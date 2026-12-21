@@ -100,12 +100,8 @@ b-table .c-sel .t-check::before { border-radius: 8px; }
 /* A06: a name that is allowed to wrap (Column.Wrap, a file name) breaks anywhere at every width, so the table's smallest width is small and a table at 768 never needs to scroll or push its actions out */
 .table.rich .t-text.wrap { overflow-wrap: anywhere; white-space: normal; min-width: 0; }
 .table.rich td.c-title { --t-pad: 8px; min-width: 0; }
-.t-explorer .table-bar .chip { flex: none; max-width: none; white-space: nowrap; height: var(--bar-h); border-radius: var(--r-full); }
 .t-explorer .table-bar .chip::after { content: ""; position: absolute; inset: -2px 0; }     /* a hit area of 40 px for a mouse too (A21) */
 @container t-table (max-width: 639px) { .t-explorer .table-bar { --bar-h: 40px; } }
-
-/* ---------- 3. Tap targets (A21, K14): at least 40 px, 44 on a touch screen or a narrow window. Dense rows of a wide table keep their small drawn icon and get the hit area from a pseudo element. ---------- */
-.chip { min-height: 40px; height: 40px; line-height: 1.45; display: inline-flex; align-items: center; gap: var(--s2); }
 .mini > button { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; min-height: 40px; height: 40px; }
 .capsule-item { line-height: 1.45; min-height: 40px; height: 40px; font-weight: 560; }
 .tabbar-item { line-height: 1.45; flex: 1 1 auto; padding: 0 var(--s4); min-height: 40px; height: 40px; font-weight: 560; }
@@ -115,12 +111,10 @@ input[type="color"] { min-height: 40px; }
 .t-fold-gap { flex: none; min-width: 40px; width: 40px; height: 40px; margin-right: 0; }
 .t-switch-btn::after { content: ""; position: absolute; inset: -12px -4px; }
 @media (pointer: coarse), (max-width: 899px) {
-  .chip { min-height: var(--touch); height: var(--touch); }
   .capsule-item, .mini > label > span, .mini > button, .tabbar-item { min-height: var(--touch); height: var(--touch); }
   .t-sort { min-height: var(--touch); margin-block: -16px; }
   .t-fold, .t-fold-gap { min-width: var(--touch); width: var(--touch); height: var(--touch); }
-  .t-explorer .t-more { min-height: var(--touch); }     /* the slot of the row's ⋯ keeps the height of the button the script puts into it, so a row does not grow when Table.js has run (SHELL-02) */
-  .t-explorer .table-bar .chip { height: var(--bar-h); min-height: var(--bar-h); }
+  .t-explorer .t-more { min-height: var(--touch); }
 }
 @media (pointer: coarse), (max-width: 899px) { .notice-title { min-height: var(--touch); } }
 

@@ -279,9 +279,6 @@ body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main 
 .choice:has(input:checked) { border-color: var(--accent); box-shadow: var(--ring-accent); background: var(--accent-soft); color: var(--on-accent-soft); }
 .choice:has(input:checked) .choice-line { color: inherit; }
 .choice:has(input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-
-/* chip: a rounded rectangle with a fine edge, for categories and filters; a button, a link or plain text */
-.chip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-h); padding: 0 var(--s3); border: 1px solid var(--glass-edge); border-radius: var(--r-m); background: var(--glass); color: var(--text-2); font: 600 var(--text-s)/1.2 var(--font); text-decoration: none; white-space: normal; overflow-wrap: anywhere; text-align: start; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 b-speak { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .speak.speaking { color: var(--accent-ink); }
@@ -598,8 +595,6 @@ body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { disp
 .tabbar-count { min-width: 20px; padding: 2px 6px; border-radius: calc(8px * var(--r-k)); background: color-mix(in oklab, currentColor 12%, transparent); font-size: 11px; text-align: center; }
 .tabbar.s .tabbar-item { min-height: 30px; padding: 0 var(--s3); font-size: 12px; }
 @media (max-width: 599px) { .capsule { display: flex; width: 100%; } }
-.chip.danger { background: var(--danger-soft); color: var(--on-danger-soft); border-color: transparent; }
-a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, var(--on-danger-soft)); }
 .chips.swipe { flex-wrap: nowrap; padding: 3px 2px; margin: -3px -2px; }
 .chips.swipe .chip { flex: none; max-width: 100%; }
 @media (min-width: 600px) { .chips.swipe { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; } }
@@ -942,7 +937,7 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 /* a dot before a name */
 .cat-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cat, var(--text-2)); vertical-align: middle; }
 /* the soft surface of a category and its text: a chip, a badge, an icon square (.cat-mark). The text is the colour mixed with the text colour, so it reads in both schemes */
-.cat-soft, .chip.cat-soft { border-color: transparent; background: color-mix(in oklab, var(--cat, var(--text-2)) 18%, var(--surface)); color: color-mix(in oklab, var(--cat, var(--text-2)) 48%, var(--text)); }
+.cat-soft { border-color: transparent; background: color-mix(in oklab, var(--cat, var(--text-2)) 18%, var(--surface)); color: color-mix(in oklab, var(--cat, var(--text-2)) 48%, var(--text)); }
 .cat-mark { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--r-m); }
 .cat-mark .icon { width: 20px; height: 20px; }
 
@@ -950,7 +945,6 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 @media (forced-colors: active) {
   body::before { display: none; }
   .card, .menu, .sheet, .side, .row, .tile, .empty, .float-bar, .action-bar, .selection-bar, .capsule, .dd-list, .dd-button, .textarea, .choice { border: 1px solid CanvasText; }
-  .chip { border: 1px solid CanvasText; }
   .nav-item[aria-current="page"], .mini input:checked + span, .choice:has(input:checked), .dd-option[aria-selected="true"], .capsule-item[aria-current="page"], .chip.on { outline: 2px solid Highlight; }
   .chip[aria-pressed="true"] { outline: 2px solid Highlight; }
   .sw { border: 1px solid ButtonText; }

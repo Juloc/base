@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.68 (on dev; the release will be 2.0.1)
 
+- **One chip look (nothing visible changes; Breaking for an app that styles `.chip` itself):** the look of the chip (kinds, on, add, danger, info, the sizes of the table bar and the check chips) is written in `Components/Chips/Chips.css` (layer `parts.chip`, linked on every page); 25 rules of `legacy.css`, `legacy-late-2.css`, `legacy-late-6.css`, `CategoryPicker.css`, `ItemBar.css` and `CheckChips.css` moved there. `part-looks.txt` is empty: every part is done.
 - **One pill look (nothing visible changes):** `.action-pill` has its look in `Components/ActionPill/ActionPill.css`, now served as its own file in the layer `parts.pill` (every page links it).
 - **One segmented look (nothing visible changes; Breaking for an app that styles `.tabbar` or `.mini` itself):** the tab bar and the mini segmented control are written in `Components/Tabs/Tabs.css` (layer `parts.segmented`, linked on every page); the rules of `legacy.css`, `legacy-late-2.css` and `legacy-late-3.css` moved there.
 - **One field look (nothing visible changes; Breaking for an app that styles `.input`, `.select` or `.field` itself):** the look of the text field, the select, the date fields and the invalid field is written in `Components/Field/Field.css` (layer `parts.field`, linked on every page); 31 rules of `legacy.css`, `legacy-late-2.css`, `legacy-late-6.css` and `FilterBar.css` moved there.

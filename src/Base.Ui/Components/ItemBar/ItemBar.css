@@ -33,9 +33,6 @@
 .menu-item { -webkit-user-select: none; user-select: none; cursor: pointer; margin-block: var(--hl-gap) 0; font-weight: 560; }
 .btn:hover, a.chip:hover, button.chip:hover, .chip.on:hover { transform: none; }
 
-/* an info mark (a badge or chip with .info): the clear blue of the state colours */
-.chip.info { background: var(--info-soft); color: var(--on-info-soft); }
-
 /* the phone (below 900 px): at most ONE band between the top bar and the content (decision of 14 Dec).
  * The toolbar's filters are icons in the top bar and the lines of its "⋮" are in the top bar's "⋮" (the frame writes them, Shell.FilterLinks); the toolbar itself is drawn only while it has something to show
  * (the search field the top bar's icon opened, or active filters as a row of chips), and then as a light row, not a card. */

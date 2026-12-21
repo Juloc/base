@@ -43,7 +43,6 @@ Components/Chart/Chart-Look.css
 Styles/legacy-late-6.css
 Components/ItemBar/ItemBar.css
 Components/JobPanel/JobPanel.css
-Components/Chips/Chips.css
 Components/Badge/QuietMark.css
 Components/Money/Money.css
 Components/Money/DayEndAmount.css

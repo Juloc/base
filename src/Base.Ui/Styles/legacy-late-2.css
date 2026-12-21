@@ -18,19 +18,9 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 
 /* ---- chips: round, on a soft shadow; the chosen one a soft tint of the colour; 34 px high with a 44 px hit area ---- */
 .chips { gap: 8px; }
-/* chips (0.4): white, a light shadow, soft when chosen; a row of them swipes on a phone */
-.chip { -webkit-user-select: none; backdrop-filter: none; -webkit-backdrop-filter: none; position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-btn); background: var(--btn-fill); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; user-select: none; cursor: pointer; text-decoration: none; box-shadow: var(--raised-small); transition: transform 0.08s, box-shadow 0.1s, background 0.15s, color 0.15s; }
 .chip::before { content: ""; position: absolute; inset: -5px 0; }
 .chip .icon { width: 16px; height: 16px; }
-button.chip:hover { background: var(--btn-fill); color: var(--text); }
-a.chip:hover { background: var(--btn-fill); color: var(--text); }
-a.chip:active, button.chip:active { transform: translateY(1px); box-shadow: var(--raised-down); }
 .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.chip[aria-pressed="true"] { border-color: transparent; background: var(--set-in-fill-deep); color: var(--accent-ink); box-shadow: var(--shadow-field); transition: transform 0.3s var(--spring), background 0.3s; }
-.chip.on { border-color: transparent; background: var(--set-in-fill-deep); color: var(--accent-ink); box-shadow: var(--shadow-field); transition: transform 0.3s var(--spring), background 0.3s; }
-button.chip.on:hover { background: var(--set-in-fill-deep); color: var(--accent-ink); transform: none; }
-a.chip.on:hover { background: var(--set-in-fill-deep); color: var(--accent-ink); transform: none; }
-.chip.add { background: transparent; color: var(--text-2); box-shadow: var(--hairline-2); }
 
 
 /* ---- rows of a list in a card: a round tile (.dot), the name (.rn) and its second line (.rm) in .g, a tag at the right; a row that acts is a soft tint under the finger or the mouse ---- */
@@ -301,8 +291,6 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .card-head > .ct { flex: 1 1 auto; }
 .switch-text { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.45; gap: 0; }
 @media (min-width: 600px) { .sheet.as-page { box-shadow: var(--shadow-float); border-radius: calc(28px * var(--r-k)) } }
-a.chip.add:hover, button.chip.add:hover { background: transparent; color: var(--text-2); }
-.chip.add:hover { background: transparent; color: var(--text-2); transform: none; }
 .chip.on:active { transform: scale(0.9); }
 
 /* ---- dark, as the reference redoes it: a plain button is a faint white surface on a black shadow, a card is solid (no blur), the field is a faint white, the pill a deep tone of the colour, a tag a little richer ---- */

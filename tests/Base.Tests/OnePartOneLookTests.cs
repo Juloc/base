@@ -27,7 +27,7 @@ public partial class OnePartOneLookTests
         new("field", @"\.(select|input|field|dd|combo|combobox)(?![\w-])", "Components/Field/") { Done = true },
         new("segmented", @"\.(mini|seg|tabbar|tabs)(?![\w-])", "Components/Tabs/") { Done = true },
         new("pill", @"\.(pill|action-pill)(?![\w-])", "Components/Pill/", "Components/ActionPill/", "Components/Dock/") { Done = true },
-        new("chip", @"\.chip(?![\w-])", "Components/Chips/"),
+        new("chip", @"\.chip(?![\w-])", "Components/Chips/") { Done = true },
     ];
 
     private static readonly Regex Forbidden = ForbiddenRx();
