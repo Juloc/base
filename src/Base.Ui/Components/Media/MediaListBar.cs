@@ -1,8 +1,35 @@
 namespace Base.Ui;
 
+/// <summary>One field of the sort menu of a <see cref="MediaListBar"/>: the key of its name, where it leads, and whether it is the one the list is sorted by now (it gets the tick and names the button).</summary>
+public readonly record struct MediaSortField(string TextKey, string Href, bool Current = false);
+
+/// <summary>How a media list shows its titles: cards or rows.</summary>
+public enum MediaViewMode { Tiles, List }
+
 /// <summary>
-/// The bar of a media list page, ONE row on a wide screen: the search field (a pill), the list tabs as one segmented track (the kit's <see cref="Capsule"/>, the current one the white key), then the filter button (its address opens a
-/// <see cref="FilterSheet"/>; <see cref="FilterCount"/> is the number of filters on), the sort split button (the current field with its arrow; the other fields are its choices, links), the direction (an arrow, icon only) and the view button.
+/// The "View" panel of a <see cref="MediaListBar"/>: the two large keys "Tiles" and "List" (links, so they work without script) and the size of the cards as a slider of <see cref="Steps"/> steps (1 small to 7 large).
+/// The slider is a field of the bar's GET form (<see cref="SizeField"/>, with a small button "Apply" under it, so it works without script too); the page reads it with <see cref="ReadSize"/> and gives it to <see cref="MediaRow.Size"/>, which sets the card width by a class per step.
+/// </summary>
+/// <param name="Mode">The view the page shows now.</param>
+/// <param name="Size">The step the cards have now (1 to <see cref="Steps"/>); null for the row's own columns (the slider then stands in the middle, <see cref="Default"/>).</param>
+/// <param name="TilesHref">Where the key "Tiles" leads (the page's address with the view and the other query kept).</param>
+/// <param name="ListHref">Where the key "List" leads.</param>
+public sealed record MediaView(MediaViewMode Mode, int? Size, string TilesHref, string ListHref)
+{
+    /// <summary>The name of the posted slider (<c>?size=N</c>).</summary>
+    public const string SizeField = "size";
+
+    /// <summary>The number of steps, and the step the slider stands on while the page has none.</summary>
+    public const int Steps = 7, Default = 4;
+
+    /// <summary>The step of a query value ("5"): a whole number from 1 to <see cref="Steps"/>; null for none or anything else (the page then uses the row's own columns).</summary>
+    public static int? ReadSize(string? raw) => int.TryParse(raw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) && n is >= 1 and <= Steps ? n : null;
+}
+
+/// <summary>
+/// The bar of a media list page, ONE row on a wide screen: the search field (a pill), the list tabs as one segmented track (the kit's <see cref="Capsule"/>, the current one the white key), then the filter button (a funnel; its address opens a
+/// <see cref="FilterSheet"/>; <see cref="FilterCount"/> is the number of filters on), the sort button (ONE button "icon, current field, chevron" whose menu opens BELOW it: "Sort by" and the fields as a list with a tick at the current one, links), the direction (a quiet arrow key, no plate) and the view button, which opens the <see cref="MediaView"/> panel under it.
+/// A list tab may carry a small icon (<see cref="NavLink.IconName"/>, the app's choice).
 /// A GET form, so the search works without script and every other control is a link. On a phone (narrow bar) there are two rows at most: the tabs (the track scrolls sideways), then the buttons; the search field hides behind a round search key at the start of the buttons' row (a link to the field, which shows over the full width while it is the target, has focus or holds a query).
 /// A control without its property is not written.
 /// </summary>
@@ -23,16 +50,15 @@ public sealed class MediaListBar(string action, string tabsLabelKey, params NavL
     public string? FilterHref { get; init; }
     public int FilterCount { get; init; }
 
-    /// <summary>The sort split button: the main part is the current field (<see cref="SplitChoice.TextKey"/> its name, <see cref="SplitChoice.Href"/> its address), the choices are the other fields (links); null for none.</summary>
-    public SplitChoice? Sort { get; init; }
-    public SplitChoice[] SortMore { get; init; } = [];
+    /// <summary>The fields of the sort menu, in the order they are listed; the one with <see cref="MediaSortField.Current"/> is the name of the button and has the tick. Empty for no sort button.</summary>
+    public MediaSortField[] SortFields { get; init; } = [];
 
     /// <summary>The address that reverses the sort (the arrow, icon only); <see cref="Descending"/> turns the arrow. Null for none.</summary>
     public string? DirectionHref { get; init; }
     public bool Descending { get; init; } = true;
 
-    /// <summary>The address of the view button (<c>BottomSheet.Opener(id)</c> of the page's view sheet); null for none.</summary>
-    public string? ViewHref { get; init; }
+    /// <summary>The view button with its panel (tiles or list, the size of the cards); null for none.</summary>
+    public MediaView? View { get; init; }
 
     public void Write(ref Html h)
     {
@@ -53,26 +79,84 @@ public sealed class MediaListBar(string action, string tabsLabelKey, params NavL
         if (FilterHref is not null)
         {
             h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: false, wide: false); h.Class("media-bar-filter"u8); h.Set(Attr.Href, FilterHref);
-            Icon.Write(ref h, Ic.Sliders);
+            Icon.Write(ref h, Ic.Filter);
             h.Open(Tag.Span); h.T("media.bar.filter"); h.Close(Tag.Span);
             if (FilterCount > 0) { h.Open(Tag.Span); h.Class("list-bar-count"u8); h.Number(FilterCount); h.Close(Tag.Span); }
             h.Close(Tag.A);
         }
-        if (Sort is { } sort) new SplitButton(sort, SortMore) { Kind = ButtonKind.Neutral, Below = true }.Write(ref h);
+        if (SortFields.Length > 0) WriteSort(ref h);
         if (DirectionHref is not null)
         {
             h.Open(Tag.Span); h.Class("media-bar-dir"u8); if (!Descending) h.Class("asc"u8);
-            new LinkButton(DirectionHref, "media.bar.direction", ButtonKind.Neutral) { IconName = Descending ? Ic.ArrowDown : Ic.ArrowUp, IconOnly = true }.Write(ref h);
+            new LinkButton(DirectionHref, "media.bar.direction", ButtonKind.Quiet) { IconName = Descending ? Ic.ArrowDown : Ic.ArrowUp, IconOnly = true }.Write(ref h);
             h.Close(Tag.Span);
         }
-        if (ViewHref is not null)
-        {
-            h.Open(Tag.Span); h.Class("media-bar-view"u8);
-            new LinkButton(ViewHref, "media.bar.view", ButtonKind.Neutral) { IconName = Ic.Grid }.Write(ref h);
-            h.Close(Tag.Span);
-        }
+        if (View is { } view) WriteView(ref h, view);
         h.Close(Tag.Div);
         h.Close(Tag.Div);
         h.Close(Tag.Form);
+    }
+
+    /// <summary>ONE button (sort icon, the current field, a chevron) of the browser's own details; its menu opens under it: the heading "Sort by", then the fields, the current one with a tick.</summary>
+    private void WriteSort(ref Html h)
+    {
+        var items = new MenuItem[SortFields.Length + 1];
+        items[0] = MenuItem.Heading("media.bar.sort_by");
+        var label = "media.bar.sort";
+        for (var i = 0; i < SortFields.Length; i++)
+        {
+            var f = SortFields[i];
+            items[i + 1] = MenuItem.Link(f.TextKey, f.Href, current: f.Current);
+            if (f.Current) label = f.TextKey;
+        }
+        h.Use("c/Menu.js");
+        h.Open(Tag.BMenu);
+        Menu.Begin(ref h, alignStart: false); h.Class("media-bar-sort"u8);
+        h.Open(Tag.Summary); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: false, wide: false);
+        Icon.Write(ref h, Ic.Sort);
+        h.Open(Tag.Span); h.T(label); h.Close(Tag.Span);
+        Icon.Write(ref h, Ic.Down);
+        h.Close(Tag.Summary);
+        Menu.Items(ref h, items);
+        h.Close(Tag.Details);
+        h.Close(Tag.BMenu);
+    }
+
+    /// <summary>The "View" button and its small panel under it: two large keys (links) and the size slider of the bar's own form with a small "Apply" button (without script the slider is sent by it or by the search's Enter).</summary>
+    private static void WriteView(ref Html h, MediaView view)
+    {
+        h.Use("c/Menu.js");
+        h.Open(Tag.BMenu);
+        Menu.Begin(ref h, alignStart: false); h.Class("media-bar-view"u8);
+        h.Open(Tag.Summary); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: false, wide: false);
+        Icon.Write(ref h, view.Mode == MediaViewMode.List ? Ic.List : Ic.Grid);
+        h.Open(Tag.Span); h.T("media.bar.view"); h.Close(Tag.Span);
+        h.Close(Tag.Summary);
+        h.Open(Tag.Div); h.Class("menu"u8); h.Class("media-view-panel"u8);
+        h.Open(Tag.Div); h.Class("media-view-keys"u8);
+        WriteKey(ref h, view.TilesHref, "media.view.tiles", Ic.Grid, view.Mode == MediaViewMode.Tiles);
+        WriteKey(ref h, view.ListHref, "media.view.list", Ic.List, view.Mode == MediaViewMode.List);
+        h.Close(Tag.Div);
+        h.Open(Tag.Label); h.Class("media-view-head"u8); h.Set(Attr.For, "media-view-size"); h.T("media.view.size"); h.Close(Tag.Label);
+        h.Open(Tag.Div); h.Class("media-view-size"u8);
+        Icon.Write(ref h, Ic.Grid, "media-view-small");
+        h.Open(Tag.Input); h.Set(Attr.Id, "media-view-size"); h.Set(Attr.Type, "range"); h.Set(Attr.NameOf, MediaView.SizeField);
+        h.Set(Attr.Min, "1"); h.Set(Attr.Max, MediaView.Steps.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Set(Attr.Step, "1");
+        h.Set(Attr.Value, (view.Size ?? MediaView.Default).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        h.Close(Tag.Input);
+        Icon.Write(ref h, Ic.Grid, "media-view-large");
+        h.Close(Tag.Div);
+        h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: false, wide: true); h.Set(Attr.Type, "submit"); h.T("media.view.apply"); h.Close(Tag.Button);
+        h.Close(Tag.Div);
+        h.Close(Tag.Details);
+        h.Close(Tag.BMenu);
+    }
+
+    private static void WriteKey(ref Html h, string href, string key, string icon, bool current)
+    {
+        h.Open(Tag.A); h.Class("media-view-key"u8); h.Set(Attr.Href, href); if (current) h.Set(Attr.AriaCurrent, "true");
+        Icon.Write(ref h, icon);
+        h.Open(Tag.Span); h.T(key); h.Close(Tag.Span);
+        h.Close(Tag.A);
     }
 }

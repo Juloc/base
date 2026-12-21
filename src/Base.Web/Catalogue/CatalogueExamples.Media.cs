@@ -43,14 +43,15 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media row", "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and the row scrolls by hand), and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge); a category never becomes two rows. With Wrap = true the same cards wrap into a grid with the same gaps (a full list page).", typeof(MediaRow))]
+    [Example("Media", "Media row", "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and the row scrolls by hand), and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge); a category never becomes two rows. With Wrap = true the same cards wrap into a grid with the same gaps (a full list page). With Size (1 small to 7 large, from the page's ?size=N, see the list bar's view panel) the row sets the card width by a class per step instead of the row's own columns (the second row here is step 2).", typeof(MediaRow))]
     private static IComponent MediaRowExample()
     {
         // show
         var cards = MediaSample();
         return new El(Tag.Div,
             new MediaRow(cards[0], cards[1], cards[2], cards[3], cards[4]) { Title = "Continue watching", AllHref = "/base/catalog" },
-            new MediaRow(cards[0], cards[1], cards[2], cards[3], cards[4]) { Title = "All series", Wrap = true }).Class("stack");
+            new MediaRow(cards[0], cards[1], cards[2], cards[3], cards[4]) { Title = "All series", Wrap = true },
+            new MediaRow(cards[0], cards[1], cards[2], cards[3], cards[4]) { Title = "Small cards", Size = 2 }).Class("stack");
         // end
     }
 
@@ -99,16 +100,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media list bar", "The bar of a media list page: ONE row on a wide bar (from 720 px): the search pill, the list tabs as one segmented track (the kit's capsule), the filter button (its address opens a FilterSheet; FilterCount shows a number), the sort split button (the current field, the other fields as its choices), the direction arrow (icon only) and the view button. A narrow bar has two rows at most: the tabs (the track scrolls sideways), then the buttons, the search behind a round key at their start (a link to the field, which opens over the full width without script). A GET form, every control but the search is a link; a control without its property is not written.", typeof(MediaListBar))]
+    [Example("Media", "Media list bar", "The bar of a media list page: ONE row on a wide bar (from 720 px): a wide search pill with its icon in the middle of its height, the list tabs as one segmented track (the kit's capsule; a tab may carry a small icon, here Trending and Top 100), the filter button (a funnel; its address opens a FilterSheet; FilterCount shows a number), the sort as ONE button (sort icon, the current field, a chevron) whose menu opens below it: \"Sort by\" and the fields as a list with a tick at the current one (SortFields), the direction as a quiet arrow key without a plate, and the view button (View): it opens a small panel under it with two large keys \"Tiles\" and \"List\" (links) and the size of the cards as a slider of 7 steps (a field of the bar's form, sent with the small \"Apply\" button or the search's Enter, so it works without script; the page reads ?size=N with MediaView.ReadSize and gives it to MediaRow.Size, which sets the card width by a class per step). A narrow bar has two rows at most: the tabs (the track scrolls sideways), then the buttons, the search behind a round key at their start (a link to the field, which opens over the full width without script). A GET form, every control but the search is a link; a control without its property is not written.", typeof(MediaListBar), typeof(MediaSortField), typeof(MediaView), typeof(MediaViewMode))]
     private static IComponent MediaListBarExample()
     {
         // show
         return new MediaListBar("/base/catalog", "catalog.media.tabs",
-            new NavLink("/base/catalog", "catalog.media.tab.for_you", true), new NavLink("/base/catalog", "catalog.media.tab.trending"), new NavLink("/base/catalog", "catalog.media.tab.top"), new NavLink("/base/catalog", "catalog.media.tab.new"))
+            new NavLink("/base/catalog", "catalog.media.tab.for_you", true), new NavLink("/base/catalog", "catalog.media.tab.trending", false, Ic.Activity), new NavLink("/base/catalog", "catalog.media.tab.top", false, Ic.Star), new NavLink("/base/catalog", "catalog.media.tab.new"))
         {
             FilterHref = FilterSheet.Opener("catalog-media-filter"), FilterCount = 2,
-            Sort = new SplitChoice("catalog.media.sort.rating", "/base/catalog"), SortMore = [new SplitChoice("catalog.media.sort.year", "/base/catalog"), new SplitChoice("catalog.media.sort.title", "/base/catalog")],
-            DirectionHref = "/base/catalog", ViewHref = "/base/catalog",
+            SortFields = [new MediaSortField("catalog.media.sort.rating", "/base/catalog", true), new MediaSortField("catalog.media.sort.year", "/base/catalog"), new MediaSortField("catalog.media.sort.title", "/base/catalog")],
+            DirectionHref = "/base/catalog", View = new MediaView(MediaViewMode.Tiles, 4, "/base/catalog", "/base/catalog"),
         };
         // end
     }

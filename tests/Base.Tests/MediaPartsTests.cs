@@ -9,7 +9,7 @@ public class MediaPartsTests
         ("media.all", "See all"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
         ("media.kind.label", "Kinds"), ("media.kind.watch", "Watch"), ("media.kind.anime", "Anime"), ("media.kind.read", "Read"), ("media.kind.listen", "Listen"), ("media.kind.play", "Play"), ("t.go", "Go"),
         ("media.play", "Play"), ("media.resume", "Resume {at}"), ("media.continue", "Continue"), ("media.episode.seen", "Seen"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.preview.title", "Preview"),
-        ("media.preview.trailer", "Trailer"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "In library"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.row.previous", "Previous cards"), ("media.bar.label", "Lists"), ("media.bar.search", "Search everything"), ("media.bar.filter", "Filter"), ("media.bar.direction", "Reverse"), ("media.bar.view", "View"), ("t.tabs", "Tabs"), ("common.more_choices", "More"), ("t.a", "For you"), ("t.b", "Trending"), ("t.sort", "Rating"), ("t.sort2", "Year"), ("media.row.next", "Next cards"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back")));
+        ("media.preview.trailer", "Trailer"), ("media.bar.sort", "Sort"), ("media.bar.sort_by", "Sort by"), ("media.view.tiles", "Tiles"), ("media.view.list", "List"), ("media.view.size", "Size"), ("media.view.apply", "Apply"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "In library"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.row.previous", "Previous cards"), ("media.bar.label", "Lists"), ("media.bar.search", "Search everything"), ("media.bar.filter", "Filter"), ("media.bar.direction", "Reverse"), ("media.bar.view", "View"), ("t.tabs", "Tabs"), ("common.more_choices", "More"), ("t.a", "For you"), ("t.b", "Trending"), ("t.sort", "Rating"), ("t.sort2", "Year"), ("t.sort3", "Title"), ("media.row.next", "Next cards"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back")));
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
 
@@ -454,37 +454,106 @@ public class MediaPartsTests
     [Fact]
     public void The_list_bar_is_a_get_form_with_search_tabs_filter_sort_direction_and_view_in_that_order()
     {
-        var html = Render(new MediaListBar("/m", "t.tabs", new NavLink("/m?l=a", "t.a", true), new NavLink("/m?l=b", "t.b"))
+        var html = Render(new MediaListBar("/m", "t.tabs", new NavLink("/m?l=a", "t.a", true, Ic.Star), new NavLink("/m?l=b", "t.b"))
         {
-            Query = "har\"bor", Keep = [("sort", "rating")], FilterHref = "#filter", FilterCount = 2, Sort = new SplitChoice("t.sort", "/m?s=rating"), SortMore = [new SplitChoice("t.sort2", "/m?s=year")],
-            DirectionHref = "/m?dir=asc", Descending = false, ViewHref = "#view",
+            Query = "har\"bor", Keep = [("sort", "rating")], FilterHref = "#filter", FilterCount = 2,
+            SortFields = [new MediaSortField("t.sort", "/m?s=rating", true), new MediaSortField("t.sort2", "/m?s=year")],
+            DirectionHref = "/m?dir=asc", Descending = false, View = new MediaView(MediaViewMode.Tiles, 5, "/m?view=tiles", "/m?view=list"),
         });
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains("method=\"get\"", html);
         Assert.Contains("id=\"media-bar-search\"", html);
         Assert.Contains("class=\"media-bar-find\"", html);
         Assert.Contains("media-bar-filter\"", html);
-        Assert.Contains(".media-bar-tools > b-menu { flex: 0 1 auto; min-width: 0; }", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css")));
+        Assert.Contains(".media-bar-tools > b-menu { flex: 0 1 auto; min-width: 0; }", css);
         Assert.Contains("href=\"#media-bar-search\"", html);
         Assert.True(html.IndexOf("class=\"media-bar-find\"", StringComparison.Ordinal) < html.IndexOf("href=\"#filter\"", StringComparison.Ordinal));      // the key stands before Filter
         Assert.Contains("value=\"har&quot;bor\"", html);
         Assert.Contains("<input type=\"hidden\" name=\"sort\" value=\"rating\">", html);
-        var order = new[] { "type=\"search\"", "class=\"capsule swipe\"", "href=\"#filter\"", "class=\"btn-split", "media-bar-dir asc", "href=\"#view\"" }.Select(x => html.IndexOf(x, StringComparison.Ordinal)).ToArray();
+        var order = new[] { "type=\"search\"", "class=\"capsule swipe\"", "href=\"#filter\"", "media-bar-sort", "media-bar-dir asc", "media-bar-view" }.Select(x => html.IndexOf(x, StringComparison.Ordinal)).ToArray();
         Assert.All(order, i => Assert.True(i >= 0));
         Assert.Equal(order.OrderBy(i => i), order);
         Assert.Contains("aria-current=\"page\"", html);
         Assert.Contains("list-bar-count", html);
-        Assert.Contains("#arrow-up", html);                                          // ascending: an arrow up, not the split button's chevron
+        Assert.Contains("#filter", html);                                            // the filter key is a funnel
+        Assert.DoesNotContain("#sliders", html);
+        Assert.Contains("#star", html[html.IndexOf("class=\"capsule swipe\"", StringComparison.Ordinal)..html.IndexOf("href=\"#filter\"", StringComparison.Ordinal)]);      // a tab can carry an icon
+        Assert.Contains("#arrow-up", html);                                          // ascending: an arrow up
         Assert.Contains("#arrow-down", Render(new MediaListBar("/m", "t.tabs") { DirectionHref = "/m" }));
+        Assert.Contains("btn ghost icon-only", html[html.IndexOf("media-bar-dir", StringComparison.Ordinal)..]);        // a quiet key: no raised plate
         Assert.DoesNotContain("style=", html);
         var bare = Render(new MediaListBar("/m", "t.tabs"));
         Assert.DoesNotContain("capsule", bare);
-        Assert.DoesNotContain("btn-split", bare);
-        Assert.Contains("class=\"media-bar-view\"", html);
-        Assert.Contains(".media-bar-view > .btn { font-size: 0;", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css")));
-        Assert.DoesNotContain("media-bar-dir", bare);
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        foreach (var gone in new[] { "btn-split", "media-bar-sort", "media-bar-view", "media-bar-dir", "media-view-panel" }) Assert.DoesNotContain(gone, bare);
         Assert.Contains("@container (min-width: 720px)", css);
         Assert.Contains(".media-bar-row { flex-flow: row nowrap; }", css);        // one row on a wide bar
+        Assert.Contains("flex: 0 1 280px;", css);                                     // a wide pill
+        Assert.Contains(".media-bar-search { display: flex; align-items: center;", css);       // a flex box, so the icon stands in the middle of its height
+        Assert.Contains(".media-bar-search > .icon { top: 50%; translate: 0 -50%; }", css);
+    }
+
+    [Fact]
+    public void The_sort_is_one_button_with_its_menu_below_listing_the_fields_with_a_tick_at_the_current_one()
+    {
+        var html = Render(new MediaListBar("/m", "t.tabs") { SortFields = [new MediaSortField("t.sort", "/m?s=rating"), new MediaSortField("t.sort2", "/m?s=year", true), new MediaSortField("t.sort3", "/m?s=title")] });
+        var sort = html[html.IndexOf("class=\"menu-wrap media-bar-sort\"", StringComparison.Ordinal)..];
+        Assert.DoesNotContain("btn-split", html);
+        Assert.Equal(1, Count(html, "<summary"));                                    // ONE button
+        Assert.Matches(@"<summary class=""btn[^>]*><svg[^>]*><use href=""[^""]*#sort""></use></svg><span>Year</span><svg[^>]*><use href=""[^""]*#down""></use></svg></summary>", sort);       // icon, the current field, chevron
+        Assert.Contains("class=\"menu-label\">Sort by<", sort);                       // the heading
+        Assert.Equal(3, Count(sort, "class=\"menu-item"));
+        Assert.Equal(1, Count(sort, "aria-current=\"true\""));
+        Assert.Contains("href=\"/m?s=year\" aria-current=\"true\"", sort);
+        Assert.Contains("#check", sort);
+        // the menu hangs under the button (never upwards), the chevron turns while it is open
+        var menuCss = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Menu", "Menu.css"));
+        Assert.Contains(".menu-wrap > .menu { position: absolute; top: calc(100% + var(--s2));", menuCss);
+        Assert.Contains(".media-bar-sort[open] > summary > .icon:last-child { transform: rotate(180deg); }", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css")));
+        Assert.Contains("<span>Sort</span>", Render(new MediaListBar("/m", "t.tabs") { SortFields = [new MediaSortField("t.sort", "/m?s=rating")] }));       // none current: the button says "Sort"
+    }
+
+    [Fact]
+    public void The_view_panel_has_two_keys_that_are_links_and_a_size_slider_in_the_bars_form_that_works_without_script()
+    {
+        var html = Render(new MediaListBar("/m", "t.tabs") { View = new MediaView(MediaViewMode.List, 6, "/m?view=tiles&size=6", "/m?view=list&size=6") });
+        var panel = html[html.IndexOf("class=\"menu media-view-panel\"", StringComparison.Ordinal)..];
+        Assert.Contains("class=\"menu-wrap media-bar-view\"", html);                    // a small panel under the button, not a dialog
+        Assert.DoesNotContain("<dialog", html);
+        Assert.Contains("href=\"/m?view=tiles&amp;size=6\"", panel);
+        Assert.Contains("href=\"/m?view=list&amp;size=6\" aria-current=\"true\"", panel);
+        Assert.Contains("#grid", panel[..panel.IndexOf("media-view-head", StringComparison.Ordinal)]);
+        Assert.Contains("#list", panel[..panel.IndexOf("media-view-head", StringComparison.Ordinal)]);
+        Assert.Contains("<input id=\"media-view-size\" type=\"range\" name=\"size\" min=\"1\" max=\"7\" step=\"1\" value=\"6\">", panel);
+        Assert.Contains("for=\"media-view-size\"", panel);
+        Assert.True(panel.IndexOf("media-view-small", StringComparison.Ordinal) < panel.IndexOf("type=\"range\"", StringComparison.Ordinal));        // the small icon left, the large one right
+        Assert.True(panel.IndexOf("type=\"range\"", StringComparison.Ordinal) < panel.IndexOf("media-view-large", StringComparison.Ordinal));
+        Assert.Contains("type=\"submit\"", panel);
+        Assert.Contains("#list", html[..html.IndexOf("class=\"menu media-view-panel\"", StringComparison.Ordinal)]);       // the button shows the current view's icon
+        Assert.Contains("value=\"4\"", Render(new MediaListBar("/m", "t.tabs") { View = new MediaView(MediaViewMode.Tiles, null, "/a", "/b") }));          // no size yet: the middle step
+        Assert.Equal(7, MediaView.Steps);
+        Assert.Equal([null, 1, 7, null, null, null], new[] { null, "1", "7", "0", "8", "x" }.Select(MediaView.ReadSize).ToArray());
+    }
+
+    [Fact]
+    public void Every_step_of_the_size_slider_has_a_width_class_on_the_row_and_no_style_attribute()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var widths = new List<string>();
+        for (var n = 1; n <= MediaView.Steps; n++)
+        {
+            var html = Render(new MediaRow(new MediaCard("A", "/a")) { Size = n });
+            Assert.Contains("class=\"media-row stack s sized media-size-" + n + "\"", html);
+            Assert.DoesNotContain("style=", html);
+            var rule = System.Text.RegularExpressions.Regex.Match(css, @"\.media-size-" + n + @" \{ --card-w: ([^;]+); \}");
+            Assert.True(rule.Success, "step " + n);
+            widths.Add(rule.Groups[1].Value);
+        }
+        Assert.Equal(MediaView.Steps, widths.Distinct().Count());                    // every step really is another width
+        Assert.DoesNotContain("sized", Render(new MediaRow(new MediaCard("A", "/a"))));
+        Assert.Contains(".media-row.sized .media-list > li { flex: 0 0 var(--card-w); }", css);
+        Assert.Contains("class=\"media-row stack s sized media-size-2\"", Render(new MediaRow(new MediaCard("A", "/a")) { Size = 2, Wrap = true }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaRow(new MediaCard("A", "/a")) { Size = 8 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaRow(new MediaCard("A", "/a")) { Size = 0 }));
     }
 
     [Fact]
