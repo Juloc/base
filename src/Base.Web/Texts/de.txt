@@ -1489,3 +1489,6 @@ deskdemo.add = Aufgabe hinzufügen
 deskdemo.s1 = 156 KB
 deskdemo.s2 = 3,8 MB
 deskdemo.s3 = 2,4 MB
+catalog.range.year = Jahr
+catalog.range.rating = Bewertung
+catalog.range.hint = Beide Enden zählen mit.

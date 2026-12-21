@@ -1489,3 +1489,6 @@ deskdemo.add = Add a task
 deskdemo.s1 = 156 KB
 deskdemo.s2 = 3.8 MB
 deskdemo.s3 = 2.4 MB
+catalog.range.year = Year
+catalog.range.rating = Rating
+catalog.range.hint = Both ends are included.

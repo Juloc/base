@@ -36,6 +36,7 @@ public class KitDemoTests
     private static string Normalise(string html)
     {
         html = Regex.Replace(html, @"/a/[0-9a-f]{16}/icons\.svg#|/a/test/icons\.svg#", "#");        // the sprite is inline in the demo: an external <use> does not work from a file
+        html = Regex.Replace(html, @"data-icons=""/a/[0-9a-f]{16}/icons\.svg""", "data-icons=\"icons.svg\"");        // the build id is a hash of every asset of the server: the demo names the icon file beside it, so no change of a css or script makes the page stale
         html = html.Replace("src=\"/icon.svg\"", "src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23888'/%3E%3C/svg%3E\"");     // the app icon is an image of the server; the demo has no server, so a plain square stands in
         html = Regex.Replace(html, @"(name=""_token""[^>]*value="")[^""]*", "$1demo");
         html = Regex.Replace(html, @"(value="")[^""]{20,}(""[^>]*name=""_token"")", "$1demo$2");
@@ -88,7 +89,9 @@ public class KitDemoTests
         page.Append(reference);
         page.Append("<script src=\"kit.js\"></script>\n</body>\n</html>\n");
         if (Environment.GetEnvironmentVariable("KIT_DEMO_WRITE") == "1") File.WriteAllText(path, page.ToString());
-        Assert.True(File.ReadAllText(path) == page.ToString(), "Kit/demo.html is out of date: run the test with KIT_DEMO_WRITE=1 to write it again from the catalogue");
+        var written = File.ReadAllText(path); var made = page.ToString();
+        var at = 0; while (at < written.Length && at < made.Length && written[at] == made[at]) at++;      // where they part, so a red run says what moved
+        Assert.True(written == made, $"Kit/demo.html is out of date: run the test with KIT_DEMO_WRITE=1 to write it again from the catalogue (first difference at {at}: file \"{Near(written, at)}\" vs catalogue \"{Near(made, at)}\")");
 
         // the demo links the kit by relative path and nothing else; no server address, no inline style
         var html = File.ReadAllText(path);
@@ -111,4 +114,6 @@ public class KitDemoTests
         Assert.DoesNotContain("import ", File.ReadAllText(Path.Combine(dir, "dock.js")));       // the helper of the desk's dock (decision 475) is as plain
         Assert.DoesNotContain("@import", File.ReadAllText(Path.Combine(dir, "kit.css")));
     }
+
+    private static string Near(string text, int at) => at >= text.Length ? "(end)" : text.Substring(Math.Max(0, at - 60), Math.Min(text.Length - Math.Max(0, at - 60), 160)).ReplaceLineEndings("\\n");
 }
