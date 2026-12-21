@@ -314,7 +314,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
     private bool _live;
     private bool _widgets;
     private bool _empty;
-    private bool _many, _remote;
+    private bool _many, _remote, _noNotices;
     private string? _open, _local;
     private bool _save;
     private IReadOnlyList<DeskIcon> _icons = [];
@@ -324,6 +324,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
     {
         _save = c.Query("save") == "1" && read is not null;       // ?save=1 (an app with a desk): the wall's icons keep their cells at the person's desk, for the walkthrough of decision 737
         if (_save && await c.Run(read!, new None()) is { Ok: true } r) _icons = r.Value.Icons ?? [];
+        _noNotices = c.Caller is { Unread: 0 };      // the demo panel shows made-up notices only to a person who has none of their own
         Query(c);
     }
 
@@ -345,7 +346,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
     {
         var state = DeskState.Empty with
         {
-            Widgets = [new DeskWidget("todo", "open", "1x1"), new DeskWidget("calendar", "today", "2x1"), new DeskWidget("todo", "list", "2x2")], Pinned = ["files", "mail", "calendar", "todo", "photos", "notes", "docker", "caddy"], Favourites = ["todo", "calendar", "notes", "files", "mail", "photos"], Folders = [new DeskFolder("System", ["docker", "caddy"])],
+            Widgets = [new DeskWidget("todo", "today", "1x1"), new DeskWidget("calendar", "today", "1x1")], Pinned = ["files", "mail", "calendar", "todo", "photos", "notes", "docker", "caddy"], Favourites = ["todo", "calendar", "notes", "files", "mail", "photos"], Folders = [new DeskFolder("System", ["docker", "caddy"])],
             Windows = [new DeskWindow("files", "https://files.example.com/", 0.03, 0.17, 0.52, 0.8, "normal"), new DeskWindow("todo", Path, 0.6, 0.17, 0.37, 0.8, "normal")],
         };
         if (_empty) state = state with { Widgets = [], Pinned = [], Favourites = [], Folders = [] };
@@ -363,9 +364,11 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
             Status = _remote ? new DeskDemoRemote() : new DeskDemoStatus(),       // a made-up battery value: a real host gives its own
             StartImage = AppIcons.FamilyPath("julos"),       // the start button is the JulOS picture
             NoticeApps = [new TrayApp(Apps[1], 2), new TrayApp(Apps[2], 1)],       // the phone's status bar: one small icon per app with notices (decision 851)
-            Remote = _remote ? "Office PC" : null,
+            Remote = "Office PC",       // the chip of the status bar (decision 852); the demo's fixed values, a real host gives the open session and the device its own battery and connection
+            Battery = 78, Online = true,
             Quick = [new QuickTile("Dark", Ic.Moon, Path, "Off"), new QuickTile("Do not disturb", Ic.Bell, Path, "Off"), new QuickTile("AI", Ic.Spark, Path, "Ask a question")],
-            Glance = new El(Tag.Div, new El(Tag.B, new Text("Mon, 7 Dec")), new El(Tag.Span, new Text("10:30 Dentist · 7 tasks open"))).Class("d-glance"),
+            Glance = new ByLanguage((l, now) => new GlanceCard(WidgetsDemo.Appointments(l, now))),
+            Notices = _noNotices ? new ByLanguage((l, now) => new NoticeList(WidgetsDemo.Notices(l, now), Path)) : null,
         });
     }
 }
@@ -376,9 +379,30 @@ internal static class WidgetsDemo
     public static IReadOnlyList<WidgetEntry> All { get; } =
     [
         new("todo", "Todo", "open", "Open tasks", [WidgetSize.Small, WidgetSize.Wide], "/base/catalog", Number("7", "tasks open")),
-        new("calendar", "Calendar", "today", "Today", [WidgetSize.Wide, WidgetSize.Large], "/base/catalog", Dates()),
+        new("todo", "Todo", "today", "Today", [WidgetSize.Small, WidgetSize.Wide], "/base/catalog", new ByLanguage((l, now) => new TasksCard(Pick(l, "Today", "Heute"), Tasks(l)))),
+        new("calendar", "Calendar", "today", "Today", [WidgetSize.Small, WidgetSize.Wide, WidgetSize.Large], "/base/catalog", new ByLanguage((l, now) => new AgendaCard(DateOnly.FromDateTime(now.UtcDateTime), Appointments(l, now)))),
+        new("calendar", "Calendar", "list", "Dates", [WidgetSize.Wide, WidgetSize.Large], "/base/catalog", Dates()),
         new("todo", "Todo", "list", "Task list", [WidgetSize.Large], "/base/catalog", Tasks()),
     ];
+
+    /// <summary>The demo's words follow the page's language (German or English).</summary>
+    public static string Pick(string language, string en, string de) => language == "de" ? de : en;
+
+    public static List<TaskLine> Tasks(string l) => [new(Pick(l, "Tidy up", "Bad putzen")), new(Pick(l, "Take out trash", "M\u00fcll rausbringen")), new(Pick(l, "Gift for Olivia", "Geschenk f\u00fcr Olivia")), new(Pick(l, "Call the dentist", "Zahnarzt anrufen"))];
+
+    /// <summary>Made-up appointments of the day for the glance and the calendar card: the first one is always still ahead, so "Up next" has one.</summary>
+    public static List<AgendaEvent> Appointments(string l, DateTimeOffset now)
+    {
+        return [new(Pick(l, "Doctor's appointment", "Termin Hausarzt"), now.AddHours(2), "15:00", Pick(l, "Park Clinic", "Praxis am Park"), 0), new(Pick(l, "Weekly market", "Wochenmarkt"), now.AddHours(5), "17:30", Pick(l, "Market square", "Marktplatz"), 2), new(Pick(l, "Training", "Training"), now.AddHours(8), "20:00", Pick(l, "Sports hall", "Sporthalle"), 5)];
+    }
+
+    /// <summary>Three made-up notices for the phone's panel: the remote session, a calendar reminder and a task that is due.</summary>
+    public static List<NoticeEntry> Notices(string l, DateTimeOffset now)
+    {
+        return [new(1, Pick(l, "Office PC", "B\u00fcro-PC"), Pick(l, "Office PC connected", "B\u00fcro-PC verbunden"), Pick(l, "Remote session running for 25 min", "Remote-Sitzung l\u00e4uft seit 25 Min"), null, "ok", now.AddMinutes(-1), false),
+            new(2, Pick(l, "Calendar", "Kalender"), Pick(l, "Doctor's appointment \u00b7 15:00", "Termin Hausarzt \u00b7 15:00"), Pick(l, "Park Clinic", "Praxis am Park"), null, "info", now.AddMinutes(-5), false),
+            new(3, "To-Do", Pick(l, "Tidy up", "Bad putzen"), Pick(l, "Due today \u00b7 home", "Heute f\u00e4llig \u00b7 Wohnung"), null, "info", now.AddMinutes(-20), false)];
+    }
 
     public static IComponent Number(string value, string label) => new El(Tag.Div, new El(Tag.B, new Text(value)), new El(Tag.Span, new Text(label))).Class("d-big");
 
@@ -407,4 +431,10 @@ internal sealed class DeskDemoRemote : IComponent
         h.Set(Attr.Data("sessions"), "{\"office\":{\"name\":\"Office PC\",\"windows\":[{\"id\":\"1\",\"app\":\"mail\",\"title\":\"Inbox\"},{\"id\":\"2\",\"app\":\"mail\",\"title\":\"Draft: trip plan\"},{\"id\":\"3\",\"app\":\"files\",\"title\":\"Projects\"}]},\"laptop\":{\"name\":\"Laptop\",\"windows\":[{\"id\":\"1\",\"app\":\"mail\",\"title\":\"Inbox (laptop)\"}]}}");
         h.Close(Tag.BDeskDemo);
     }
+}
+
+/// <summary>A part of the demo whose made-up data follows the page's language (the demo desk shows German words for a German person).</summary>
+internal sealed class ByLanguage(Func<string, DateTimeOffset, IComponent> make) : IComponent
+{
+    public void Write(ref Html h) => make(h.Texts.Language, h.Context.Now).Write(ref h);
 }

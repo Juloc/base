@@ -66,6 +66,7 @@ foot-bar-of-a-step-flow
 form-dialog
 form-with-fields
 gallery
+glance-parts
 grouped-list
 head-field
 hero-card-with-a-number-trio

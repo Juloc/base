@@ -131,6 +131,78 @@
       ]
     },
     {
+      "name": "AgendaCard",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(DateOnly day, IReadOnlyList<AgendaEvent> events)"
+      ]
+    },
+    {
+      "name": "AgendaEvent",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Colour",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Place",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Start",
+          "type": "DateTimeOffset",
+          "access": "init"
+        },
+        {
+          "name": "Time",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, DateTimeOffset Start, string Time, string Place, int Colour)"
+      ]
+    },
+    {
       "name": "AiCard",
       "folder": "src/Base.Web/Pages",
       "purpose": "The person's own switch for the AI through the hub, as one card an app puts on its own settings page: the switch, the limit of calls a day and how many of toda…",
@@ -3409,6 +3481,11 @@
       "states": [],
       "members": [
         {
+          "name": "Battery",
+          "type": "int?",
+          "access": "init"
+        },
+        {
           "name": "Frames",
           "type": "IReadOnlyList<string>",
           "access": "init"
@@ -3431,6 +3508,11 @@
         {
           "name": "Notices",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Online",
+          "type": "bool?",
           "access": "init"
         },
         {
@@ -5359,6 +5441,61 @@
       "constructors": [
         "(string Src, string Caption, string Href)"
       ]
+    },
+    {
+      "name": "GlanceCard",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "DeviceZone",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Zone",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<AgendaEvent> events)"
+      ]
+    },
+    {
+      "name": "GlanceText",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "Glyph",
@@ -10657,6 +10794,63 @@
       ]
     },
     {
+      "name": "TaskLine",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Done",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Text, bool Done)"
+      ]
+    },
+    {
+      "name": "TasksCard",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string title, IReadOnlyList<TaskLine> tasks)"
+      ]
+    },
+    {
       "name": "TerminalScreen",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "The frame of a terminal and of a remote desktop: a title bar with the state of the connection in words (a pulsing amber dot while it connects, green, red when…",
@@ -11418,6 +11612,11 @@
           "access": "init"
         },
         {
+          "name": "Battery",
+          "type": "int?",
+          "access": "init"
+        },
+        {
           "name": "DeviceZone",
           "type": "string",
           "access": "init"
@@ -11425,6 +11624,11 @@
         {
           "name": "Notices",
           "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Online",
+          "type": "bool?",
           "access": "init"
         },
         {
