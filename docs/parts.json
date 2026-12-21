@@ -6747,6 +6747,60 @@
       ]
     },
     {
+      "name": "MarkedField",
+      "folder": "src/Base.Ui/Components/MarkedField",
+      "purpose": "A text field whose recognised words an app's script can mark (a quiet highlight under the typed text), with an empty chip row under it for the same script (Chi…",
+      "ids": [
+        "marked-field"
+      ],
+      "entries": [
+        {
+          "id": "marked-field",
+          "title": "Marked field",
+          "group": "Forms",
+          "purpose": "A text field whose recognised words an app's script can mark (a quiet highlight under the typed text), with an empty chip row under it for the same script (Chi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Chips",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "MaxLength",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "PlaceholderKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Required",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Rows",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey)"
+      ]
+    },
+    {
       "name": "Markup",
       "folder": "src/Base.Ui/Components/Markup",
       "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…",

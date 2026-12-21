@@ -295,6 +295,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Forms", "Marked field", "A text field whose recognised words an app's script can mark (a quiet highlight under the typed text), with an empty chip row under it for the same script (Chips). The script answers the event \"marks\" on the field: detail = { text, marks: [] }, a listener pushes { from, length }; the base paints the ranges, and the app fills the row with button.chip. Without a listener, as here (the catalogue has no place for an example's own script), it is a plain field; Rows above 1 makes a textarea.", typeof(MarkedField))]
+    private static IComponent MarkedFieldExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new Form(Here, new MarkedField("task", "catalog.mf.label") { Id = "mf-task", PlaceholderKey = "catalog.mf.placeholder", MaxLength = 400, Required = true, Chips = true }, Button.Primary("common.save")) { Id = "mf-one" },
+            new Form(Here, new MarkedField("notes", "catalog.mf.label") { Id = "mf-notes", Rows = 2, PlaceholderKey = "catalog.mf.placeholder" }, Button.Primary("common.save")) { Id = "mf-two" }).Class("stack");
+        // end
+    }
+
     [Example("Forms", "Choice tiles", "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence. Real radio buttons, so the form posts the value with no script.", typeof(ChoiceTiles), typeof(Tile))]
     private static IComponent ChoiceTilesExample()
     {

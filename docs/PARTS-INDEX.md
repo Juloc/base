@@ -74,6 +74,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `choice-tiles-in-error` Choice tiles in error: ChoiceTiles — The same tiles after a failed post: the error stands under them in words with a mark, like every other control's (FORM-02).
 - `two-forms-on-a-page` Two forms on a page: Form — A page of several forms: each Form has an Id and posts it (hidden _form).
 - `head-field` Head field: HeadField — A value in the head that is its own field; Note holds its hint and error.
+- `marked-field` Marked field: MarkedField — A text field whose recognised words an app's script can mark (a quiet highlight under the typed text), with an empty chip row under it for the same script (Chi…
 - `choice-tiles` Choice tiles: ChoiceTiles, Tile — Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence.
 
 ## Lists
