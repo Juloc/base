@@ -68,7 +68,6 @@
 .look-map td { padding: var(--s2) var(--s3); border-top: 1px solid var(--line); vertical-align: top; }
 .look-sheet { position: relative; max-width: 360px; padding: var(--s5); border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--surface-2); box-shadow: var(--shadow-3); }
 .look-sheet::before { content: ""; position: absolute; left: 50%; top: 8px; width: 32px; height: 4px; margin-left: -16px; border-radius: 2px; background: var(--line-strong); opacity: 0.6; }
-.cat-demo .shell-tabs { position: static; margin-inline: 0; }
 .cat-demo .add-bar { position: static; }     /* in the catalogue the bar stands in the flow (in an app it is fixed above the pill on a phone), so the long page stays readable */
 @media (min-width: 900px) { .cat-item.wide .cat-pair { grid-template-columns: minmax(0, 1fr); } }
 /* the category colours */

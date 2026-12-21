@@ -22,8 +22,7 @@ img, svg { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 /* the chrome is not text to copy (above all on a phone, where a long press selects); content stays selectable */
-.pill, .mini { -webkit-user-select: none; user-select: none; }
-.tab { -webkit-user-select: none; user-select: none; font-weight: 560; }
+.mini { -webkit-user-select: none; user-select: none; }
 ::selection { background: var(--accent-soft); color: var(--on-accent-soft); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -85,32 +84,7 @@ img, svg { display: block; max-width: 100%; }
 /* ---------- the head of a phone ----------
  * 0.x let a script give the head its glass once the page had scrolled (.shell-head.scrolled). A page of the server has no such script, so the head would lie see-through over the page's text and the name of the app
  * stood on top of a row. The head is the flat surface with a soft shadow under it (no line, decision 354) from the first byte, scrolled or not: tokens only, no script (PAGE-01). */
-.shell-head {
-  position: sticky;
-  top: calc(var(--s2) + env(safe-area-inset-top));
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: var(--s1);
-  min-height: var(--head-h);
-  margin: calc(var(--s2) + env(safe-area-inset-top)) var(--s2) 0;
-  padding: var(--s1) var(--s1) var(--s1) var(--s3);
-  border-radius: var(--r-btn);
-  transition: background var(--dur-m) linear, box-shadow var(--dur-m) linear;
-  -webkit-user-select: none;
-  user-select: none;
-  background: var(--surface);
-  box-shadow: var(--plate);
-}
 /* once the page scrolls under it, the bar gets a fine line */
-.shell-head.scrolled { background: var(--surface); }
-.shell-head.has-back { padding-left: var(--s1); }
-.head-brand { display: flex; align-items: center; gap: var(--s2); min-width: 0; color: var(--text); text-decoration: none; font: 400 var(--text-l)/1.2 var(--font-head); letter-spacing: -0.02em; transition: opacity var(--dur) linear; }
-.head-brand .btile { width: 30px; height: 30px; border-radius: calc(9px * var(--r-k)); }
-.head-brand .btile .icon { width: 17px; height: 17px; }
-.shell-head.has-back .head-brand, .shell-head.scrolled .head-brand { display: none; }
-.shell-title { display: none; min-width: 0; font: 500 var(--text-l)/1.3 var(--font-head); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.shell-head.scrolled .shell-title { display: block; }
 
 /* the head of a page, in the page: a big title, a second line, the main action at the right (the start page of an app) */
 .page-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); margin: var(--s2) 0; }     /* on the edge of the cards, as the reference's heading (round 3 of look-13: it stood 12 px inside) */
@@ -127,30 +101,12 @@ img, svg { display: block; max-width: 100%; }
 /* while a bar floats above the pill the page leaves room for it */
 body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main { padding-bottom: calc(var(--pill-h) + var(--s3) + var(--s5) + 72px + env(safe-area-inset-bottom)); }
 
-/* the pill of a phone (Lavender crisp): ONE fixed box, never wider than the screen, above the gesture bar. In it: the places, swiped sideways (no snapping: a swipe stays free; a script scrolls it once at load, Dock.js), The page's actions are not in it (they stand in the top bar, decision of 2026-12-14). */
-/* while a text field has focus the pill steps aside (0.4.7): with interactive-widget=resizes-content it would otherwise sit on the keyboard */
-/* only below 900 px, where the keyboard is (decision 569): on a PC the pill holds the Save of a ShowOnChangeOf bar, which must stay while a field is being typed in */
-@media (max-width: 899px) { body:has(:is(textarea, [contenteditable]:not([contenteditable="false"]), input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=range], [type=color], [type=file], [type=image])):focus) .pill { display: none; } }
-.shell-tabs { flex: 1 1 auto; min-width: 0; height: 100%; }
-.tabs-scroll::-webkit-scrollbar { display: none; }
-/* the pill of the phone always starts at its first place, on every page, so the places never jump between pages; more places are swiped (decision 444, the owner's choice of 10 Dec) */
-.tab > span:last-child { max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tab .icon { width: 22px; height: 22px; stroke-width: 2; }
-/* the mark behind the icon of a place: none (the whole place is the capsule); kept so a part that styles it still works */
-.tab-pill { position: relative; display: grid; place-items: center; width: 48px; height: 26px; border-radius: var(--r-btn); }
-.tab-pill::before { content: none; }
-.tab-pill .icon { position: relative; }
-/* the place you are in is a capsule: a crisp line in the accent on a solid ground with a soft tint (no glow outside: the row clips it into a hard edge) */
-.tab[aria-current="page"] { color: var(--accent-ink); font-weight: 600; }
-
 
 
 /* a dot or a count on a place of the menu (navBadge()): an accent dot for something new, red for a count or "!" that needs a look */
 .nav-badge { -webkit-user-select: none; user-select: none; display: grid; place-items: center; flex: none; font: 700 10px/1 var(--font); white-space: nowrap; }
 .nav-badge.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: var(--cut-2); }
 .nav-badge.count { width: max-content; min-width: 18px; height: 18px; padding: 0 5px; border-radius: calc(9px * var(--r-k)); background: var(--danger); color: var(--on-danger); }
-.tab .nav-badge { position: absolute; top: 3px; left: calc(50% + 6px); }
-.tab .nav-badge.count { top: 0; }
 .nav-item .nav-badge { margin-left: auto; }
 .nav-item .nav-badge.dot { box-shadow: var(--halo-soft); background: var(--accent-ink); }
 .btile .icon { width: 18px; height: 18px; stroke-width: 2; }
@@ -206,9 +162,6 @@ body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main 
   .side .nav-foot { flex: none; }
   .page-back { display: block; }
   body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-bottom: calc(var(--s7) + 72px); }
-  /* the pill is only a frame: the places stand in the side list, the actions of the page stand in its head */
-  .pill { display: contents; }
-  .shell-tabs { display: none; }
 }
 /* the main button: a crisp line in the accent, a soft tint and a little light round it (the glow stays on the edge, it never lifts or moves the button) */
 .btn.go { background: var(--accent); color: var(--on-accent); border-color: transparent; letter-spacing: 0.02em; }
@@ -1073,9 +1026,9 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 /* ---------- forced colours: the system takes over the colours; what colour carried, a line or an outline carries ---------- */
 @media (forced-colors: active) {
   body::before { display: none; }
-  .card, .menu, .sheet, .side, .pill, .row, .tile, .empty, .float-bar, .action-bar, .selection-bar, .seg, .capsule, .dd-list, .dd-button, .input, .textarea, .choice { border: 1px solid CanvasText; }
+  .card, .menu, .sheet, .side, .row, .tile, .empty, .float-bar, .action-bar, .selection-bar, .seg, .capsule, .dd-list, .dd-button, .input, .textarea, .choice { border: 1px solid CanvasText; }
   .chip { border: 1px solid CanvasText; }
-  .tab[aria-current="page"] .tab-pill, .nav-item[aria-current="page"], .mini input:checked + span, .choice:has(input:checked), .dd-option[aria-selected="true"], .capsule-item[aria-current="page"], .chip.on { outline: 2px solid Highlight; }
+  .nav-item[aria-current="page"], .mini input:checked + span, .choice:has(input:checked), .dd-option[aria-selected="true"], .capsule-item[aria-current="page"], .chip.on { outline: 2px solid Highlight; }
   .chip[aria-pressed="true"] { outline: 2px solid Highlight; }
   .sw { border: 1px solid ButtonText; }
   .nav-badge { border: 1px solid ButtonText; }

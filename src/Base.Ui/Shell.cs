@@ -497,6 +497,7 @@ internal static class ShellFrame
     /// </summary>
     private static void Head(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, string home, IComponent? slot, MenuItem[]? headMenu = null, PageActions? acts = null, Toolbar? toolbar = null)
     {
+        h.Use("c/TopBar.css");
         h.Open(Tag.Header); h.Class("shell-head"u8); if (back is not null) h.Class("has-back"u8);
         if (back is not null) new LinkButton(back, "common.back", ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true }.Write(ref h);
         Brand(ref h, info, home, "head-brand"u8);
@@ -626,6 +627,7 @@ internal static class ShellFrame
 
     private static void TopBar(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, string home, bool settings, IComponent? slot, MenuItem[]? headMenu = null, PageActions? acts = null, Toolbar? toolbar = null)
     {
+        h.Use("c/TopBar.css");
         h.Open(Tag.Header); h.Class("shell-head"u8); h.Class("top-bar"u8); if (back is not null) h.Class("has-back"u8);
         if (back is not null) new LinkButton(back, "common.back", ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true }.Write(ref h);
         Brand(ref h, info, home, "head-brand"u8);
@@ -674,7 +676,7 @@ internal static class ShellFrame
             h.Close(Tag.Div);
             return;
         }
-        h.Use("c/Dock.js");
+        h.Use("c/Dock.js"); h.Use("c/Dock.css");
         h.Open(Tag.Div); h.Class("pill"u8);
         // every place is a slot and the row swipes sideways (decision 477 undone by 806: no "More"); the soft edge at a cut is the row's own (CSS, only where more follows); the dock script scrolls the current one into view
         var tabs = new List<int>();

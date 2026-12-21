@@ -275,26 +275,6 @@ a.row:hover > .chev { transform: translateX(3px); }
 .lines svg { display: block; width: 100%; height: 130px; }
 .lines path { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
-/* ---- the pill of a phone: one floating box above the gesture bar, the places as round icon buttons, the current one the colour itself; the "+" and "⋯" of the page at its end ---- */
-/* the phone's pill: the current place is a capsule centred inside the pill (it sat higher) */
-.pill { position: fixed; z-index: 30; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); height: auto; margin: 0; display: flex; gap: 4px; border: 0; border-radius: var(--r-btn); background: var(--plate-fill); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--plate); align-items: center; padding: 7px; box-sizing: border-box; }     /* a floating plate */
-.pill.inline { position: relative; z-index: auto; bottom: auto; left: auto; transform: none; margin-inline: auto; width: fit-content; display: flex; }
-/* on a wide screen the pill is no box (the wide rule at the top lost to the rule above: the actions were then placed inside the fixed, translated pill and floated in the middle of the content) */
-@media (min-width: 900px) { .pill:not(.inline) { display: contents; } }
-.shell-tabs { -webkit-user-select: none; user-select: none; height: auto; }
-/* the soft edges of the row: only where the row swipes and more follows on that side (a scroll timeline of the row itself moves --fade-l and --fade-r; nothing runs in script, a row that fits has no mask, a browser without scroll timelines has a plain hard cut). No padding at the ends: the places share the full width of the plate. */
-@property --fade-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --fade-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@keyframes fade-l { to { --fade-l: var(--s5); } }
-@keyframes fade-r { from { --fade-r: var(--s5); } }
-.tabs-scroll { position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; height: auto; display: flex; gap: 0; padding-inline: 0; -webkit-mask-image: linear-gradient(90deg, transparent, black var(--fade-l), black calc(100% - var(--fade-r)), transparent); mask-image: linear-gradient(90deg, transparent, black var(--fade-l), black calc(100% - var(--fade-r)), transparent); animation: fade-l linear both, fade-r linear both; animation-timeline: scroll(self inline), scroll(self inline); animation-range: 0 var(--s5), calc(100% - var(--s5)) 100%; }     /* the slots share the row (a slot is at least --slot, 46 px; Dock.js widens the ones whose name needs more, the others give it): a short menu spreads out, a row that does not fit swipes */
-.pill .tab:active, .pill > a:active { transform: translateY(1px); }
-.pill .tab .icon, .pill > a .icon { width: 20px; height: 20px; }
-.pill .tab-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.pill .tab[aria-current="page"], .pill > a.on { border: 0; background: none; color: var(--accent-ink); box-shadow: none; }     /* the key behind it is its ::before */
-.pill .tab::before, .pill > a::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: calc(100% - 8px); transform: translateX(-50%); z-index: -1; border-radius: var(--r-btn); transition: box-shadow 0.08s; }     /* the key: the slot (its real width) minus 8 px; a slot is never narrower than its name plus 20 px (Dock.js), so the key never touches a neighbour or cuts the name */
-.pill .tab[aria-current="page"]::before, .pill > a.on::before { --own: var(--key-fill); background: var(--own); box-shadow: var(--raised); }
-.pill .tab[aria-current="page"]:active::before, .pill > a.on:active::before { box-shadow: var(--raised-down); }
 
 /* ---- the side menu of a wide screen: a card the height of the page, the mark of the app, the places as soft rows ---- */
 .brand { color: var(--text); text-decoration: none; font: 400 var(--text-l)/1.2 var(--font-head); display: flex; align-items: center; gap: var(--s2); min-height: 0; margin: 0 8px 18px; padding: 0; border-radius: 0; font-size: 17px; font-weight: 400; letter-spacing: 0; line-height: 1.45; }
@@ -396,8 +376,6 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .field > label:has(.rv) { display: flex; justify-content: space-between; }
 .row:hover { background: color-mix(in oklab, var(--accent-ink) 6%, transparent); }
 .row:hover .dot { transform: scale(1.05); }
-.pill.inline .shell-tabs { display: block; flex: 0 1 auto; }
-.pill .shell-tabs { flex: 0 1 auto; min-width: 0; align-items: center; }
 
 /* ---- what the reference inherits and the old rules above did not: the line height of the page (1.45), and the small fixes found by the comparison with it ---- */
 .kv, .bt, .block, .field-hint { line-height: 1.45; }
@@ -411,15 +389,10 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .field > .step { align-self: flex-start; }
 .step > .btn.icon-only, .step > .btn.ghost { color: var(--accent-ink); }
 .side { -webkit-user-select: none; user-select: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.pill > a { display: grid; place-items: center; flex: none; width: 50px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); color: var(--text-2); text-decoration: none; cursor: pointer; transition: color 0.25s, background 0.35s var(--spring), transform 0.3s var(--spring); font: inherit; letter-spacing: normal; flex-direction: row; gap: 0; }
 .sheet.as-page { border: 0; box-shadow: var(--shadow-float); }
 .sheet-head { -webkit-user-select: none; user-select: none; padding-top: 12px; }
 .ct { min-width: 0; display: flex; justify-content: space-between; padding: 0; color: var(--text-2); font: 600 var(--text-s)/1.4 var(--font); letter-spacing: 0; text-transform: none; flex: 0 1 auto; }     /* ONE heading look everywhere: sentence case, one size (look 3D, owner 18 Dec); where it stands is CardTitle.css */
 .card-head > .ct { flex: 1 1 auto; }
-.pill .tab-pill { width: 20px; height: 20px; }
-/* the names under the icons of the phone's pill (the owner, 8 Dec: icons alone are not enough); many places swipe sideways, the row never wraps */
-.pill .tab { place-items: center; flex: 1 1 0; min-width: var(--slot, 46px); min-height: 0; border: 0; border-radius: var(--r-btn); color: var(--text-2); text-decoration: none; cursor: pointer; transition: color 0.25s, background 0.35s var(--spring), transform 0.3s var(--spring); font: inherit; letter-spacing: normal; position: relative; isolation: isolate; width: auto; height: 52px; padding: 7px 0 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-.pill .tab > span:last-child { white-space: nowrap; position: static; width: auto; height: auto; margin: 0; overflow: hidden; max-width: 100%; text-overflow: ellipsis; clip-path: none; font-size: var(--text-label); line-height: 1.15; font-weight: 500; }
 .switch-text { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.45; gap: 0; }
 @media (min-width: 600px) { .sheet.as-page { box-shadow: var(--shadow-float); border-radius: calc(28px * var(--r-k)) } }
 a.chip.add:hover, button.chip.add:hover { background: transparent; color: var(--text-2); }
@@ -458,11 +431,9 @@ a.chip.add:hover, button.chip.add:hover { background: transparent; color: var(--
 /* ---- the markup of the Family Design page itself (Kit/demo.html, "Reference parts"): its icon classes, its rows of settings (.lv), its fields (.fld), a switch that is a button, a segmented choice of buttons, the approval sheet (.who, .ask, .tool, .say, .acts) ---- */
 svg.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 svg.ic.sm, .btn .ic, .chip .ic, .dot .ic, .quiet .ic { width: 16px; height: 16px; }
-.pill .ic { width: 20px; height: 20px; }
 .resbox .ring .ic { width: 30px; height: 30px; stroke-width: 2.4; }
 .elrow { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .elrow .btn { flex: 1; min-width: 120px; padding: 0 16px; white-space: nowrap; }
-.pillbox { display: flex; justify-content: center; padding: 12px 0; }
 .lv { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 52px; margin: 0 -10px; padding: 6px var(--s2); border-radius: var(--r-l); transition: background 0.25s, transform 0.3s var(--spring); }
 .lv .rn, .lv .rm { line-height: 1.45; }
 .fld { display: block; margin-top: var(--s2); }
@@ -501,7 +472,6 @@ div.done { display: none; }     /* the approval sheet's own done block (demo.htm
 .step > button { transition: transform 0.25s var(--spring), box-shadow 0.3s, background 0.3s, color 0.3s; }
 .row[tabindex]:active { background: var(--accent-soft); transform: scale(0.985); }
 .row[tabindex]:focus-visible { outline: none; box-shadow: var(--focus-soft); }
-html body .pillbox > nav.pill { display: flex !important; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-scheme="light"]) .sheet { background: var(--lifted); }
 }

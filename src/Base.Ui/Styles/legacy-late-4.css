@@ -7,7 +7,6 @@
 .top-search { display: none; flex: none; margin-left: auto; }
 .top-search + .top-acts { margin-left: 0; }
 @media (max-width: 899px) {
-  body:has(.list-bar-search) .shell-head > .top-search { display: inline-grid; }
   .list-bar-search:not(:target, :focus-within, :has(input[value]:not([value=""]))) { display: none; }
 }
 .page-head.acts-only { justify-content: flex-end; }
@@ -23,10 +22,6 @@ b-pillsel.top-sel { display: none; flex: 1 1 auto; min-width: 0; align-items: ce
 b-pillsel.top-sel:not([hidden]) { display: flex; }
 b-pillsel.top-sel .pill-sel-count { flex: 1 1 auto; min-width: 0; padding-inline: var(--s1); overflow: hidden; text-overflow: ellipsis; }
 b-pillsel.top-sel .btn.top-act { background: none; border-color: transparent; box-shadow: none; color: var(--text); }
-@media (max-width: 899px) {
-  .shell-head.sel-on { background: color-mix(in oklab, var(--accent) 14%, var(--surface)); }
-  .shell-head.sel-on > :not(b-pillsel) { display: none !important; }
-}
 @media (scripting: none) { b-pillsel.top-sel[hidden] { display: none !important; } }
 .action-bar.sel-only { display: none; }
 @media (min-width: 900px) {
@@ -39,15 +34,11 @@ b-pillsel.top-sel .btn.top-act { background: none; border-color: transparent; bo
   .action-bar.sel-only { display: flex; }
   .action-bar.sel-only:not(.selecting) { display: none; }
   .shell.topbar .action-bar.sel-only { display: none; }
-  .shell.topbar > .shell-head.has-back > .btn:first-child { display: inline-grid; }     /* the way back is the first item at the top on a computer too */
-  .shell.topbar > .shell-head.sel-on { background: color-mix(in oklab, var(--accent) 14%, var(--surface)); }
-  .shell.topbar > .shell-head.sel-on > :not(b-pillsel) { display: none !important; }
   .shell:not(.topbar) b-pillsel.top-sel { display: none !important; }     /* the menu frame's wide head is only the bell: the floating bar carries the selection */
 }
 
 /* the focus ring of a control sits INSIDE its box, so a clipping parent cannot cut it and it never sticks out (look polish, 14 Dec); doubled class for the weight, as this stands before the variants */
-.btn.btn:focus-visible, .chip.chip:focus-visible, .tab.tab:focus-visible, .nav-item.nav-item:focus-visible, .capsule-item.capsule-item:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
-.pill .tab.tab:focus-visible, .pill > a.on:focus-visible, .pill > a:focus-visible { outline-offset: -3px; }
+.btn.btn:focus-visible, .chip.chip:focus-visible, .nav-item.nav-item:focus-visible, .capsule-item.capsule-item:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
 /* ---------- the variants of cards and lists (COLOR-01, decision 387) ----------
  * The app's default stands on <html> (data-cards, data-lists); a single card or list names its own as a class (v-flat, v-dense, ...), which wins over the default (the default selectors leave out what has a v- class).
  * NO lines: no border, no divider, no outline as a decoration. Rows are parted by a tint (--surface-1 on every second row) or by space. Only tokens, no colour value. Soft cards and Rows lists are the look above, so they have no rule here. */

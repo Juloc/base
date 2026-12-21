@@ -3,16 +3,11 @@
 /* ---------- decision 425: pages (UI-RULES A3 to A6, A9, B4, D1, D3 to D6): one title, the bell in the title's row, soft edges, one column of settings, a grid of cards ---------- */
 /* B4 on a phone: where the head carries the title (a page with the way back: settings areas and deep pages) the page does not write it again; its second line and its actions stay.
    A top-level place keeps the app's name in the head and its own big title in the page. */
-@media (max-width: 899px) {
-  .shell-body:has(> .shell-head.has-back) .shell-main .page-head .page-title { display: none; }
-  .shell-body:has(> .shell-head.has-back) .shell-main .page-head:not(:has(.page-sub, .page-actions)) { display: none; }
-}
 /* the bell on a wide screen stands in the row of the page title, at its right end; the head takes no room of its own, and the title's row leaves it room */
 @media (min-width: 900px) {
   .shell-body { position: relative; }
 /* on a wide screen the page has no bar: the side list carries the app, the head of the page the title (and the way back) */
   /* a wide screen has no bar, but the bell stands at the top right of the page head, as on the phone (B7): the head is a slim row that holds only the bell */
-    .shell-head { display: flex; justify-content: flex-end; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; position: absolute; top: calc(var(--s5) + var(--s1)); right: var(--s6); min-height: 0; padding: 0; z-index: 20; }
   .shell-main { padding-inline: var(--s6); padding-bottom: var(--s6); padding-top: var(--s5); }
   .shell-main .page-head { min-height: var(--touch); padding-right: calc(var(--touch) + var(--s2)); }
   .shell-main:not(:has(.page-head)) { padding-right: calc(var(--s6) + var(--touch)); }
@@ -60,13 +55,4 @@
 .act-pct { flex: none; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .head-dot { position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: var(--r-full); background: var(--danger); }
 .head-more-menu .menu-item .bell-count { margin-left: auto; }
-@media (max-width: 899px) {
-  .shell-head > :is(.head-bell, .top-gear, .person-button) { display: none; }
-  .shell-head:has(> .shell-title:not(:empty)) > .head-brand { display: none; }
-  .shell-head > .shell-title:not(:empty) { display: block; flex: 0 1 auto; min-width: min(40%, 10ch); }
-  .shell-head > .top-slot { flex: 1 1 0; }
-  .shell:has(.shell-head > .shell-title:not(:empty)) .shell-main .page-head :is(.page-title, .page-sub) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-  .shell:has(.shell-head > .shell-title:not(:empty)) .shell-main .page-head:not(:has(.page-actions)) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
-  .shell:has(.shell-head > .shell-title:not(:empty)) .shell-main .page-head > .page-actions { margin-left: auto; }
-}
 @media (min-width: 900px) { .head-more, .head-more-menu { display: none; } }

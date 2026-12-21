@@ -54,7 +54,6 @@
   .sheet.as-page.size-s:not(:has(> .sheet-end)) { visibility: hidden; }       /* the card stands on the bottom edge and grows upward: it shows once the browser has read all of it, so it does not move up while the page loads (decision 722, SHELL-02) */
   .sheet.as-page.size-s .sheet-foot { position: static; border-top-color: transparent; padding-bottom: calc(var(--s4) + env(safe-area-inset-bottom)); }
 }
-body:has(.sheet.as-page) :is(.pill:not(.inline)) { display: none; }
 body:has(.sheet.as-page) .shell-main { padding-bottom: var(--s6); }
 
 /* ---------- a table of the server ----------

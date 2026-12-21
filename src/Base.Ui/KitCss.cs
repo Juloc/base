@@ -58,7 +58,9 @@ public static class KitCss
             if (path.StartsWith("Components/", StringComparison.Ordinal) && path.EndsWith(".css", StringComparison.Ordinal) && !parts.Contains(path))
             {
                 var name = "c/" + path[(path.LastIndexOf('/') + 1)..];
-                if (!result.TryAdd(name, bytes)) throw new InvalidOperationException($"Two part files are named '{name}'; rename one.");
+                // a part with a file of its own is the layer "parts": it wins over the legacy rules without a fight of specificity or order
+                var wrapped = Encoding.UTF8.GetBytes("@layer parts {\n" + Encoding.UTF8.GetString(bytes) + (bytes.Length > 0 && bytes[^1] == (byte)'\n' ? "" : "\n") + "}\n");
+                if (!result.TryAdd(name, wrapped)) throw new InvalidOperationException($"Two part files are named '{name}'; rename one.");
             }
         return result;
     }

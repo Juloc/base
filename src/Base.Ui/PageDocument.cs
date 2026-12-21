@@ -100,6 +100,21 @@ internal static class PageDocument
         h.Close(Tag.Head);
     }
 
+    /// <summary>The name of the header that lists the stylesheets of the parts an answer holds (addresses, comma separated).</summary>
+    public const string StylesHeader = "X-Base-Styles";
+
+    /// <summary>
+    /// A part that arrives after the page (a deferred part, a swap, a stream, a dialog fetched by script) brings its stylesheets: the answer names them in this header, and the script of the part waits for them before it
+    /// shows the part (<c>styled()</c> in dom.js), so nothing ever appears without its look. A file the page has linked is not linked twice (the script looks), a page that holds the part itself links it in its head.
+    /// </summary>
+    public static void WriteStylesHeader(HttpResponse response, Assets assets, PageUses uses)
+    {
+        string? list = null;
+        foreach (var file in uses.Files)
+            if (IsStyle(file) && assets.Has(file)) list = list is null ? assets.Url(file) : list + "," + assets.Url(file);
+        if (list is not null) response.Headers[StylesHeader] = list;
+    }
+
     private static bool IsStyle(string file) => file.EndsWith(".css", StringComparison.Ordinal);
 
     /// <summary>The file of a page of the app (<c>p/ItemsPage.css</c>): it comes after the app's own stylesheet.</summary>
