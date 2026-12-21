@@ -42,7 +42,8 @@ internal static class AppIcons
     public const string FamilyPattern = "/base/app-icons/{name}.svg";
 
     /// <summary>The address of a family picture of THIS server, for <c>AppEntry.ImageHref</c>; the name is an id of <c>src/Base.Web/AppIcons</c>.</summary>
-    public static string FamilyPath(string name) => "/base/app-icons/" + name + ".svg";
+    /// None when this server has no such picture (an app's copy of an older base), so the entry keeps its symbol and no <c>img</c> points at a 404.
+    public static string? FamilyPath(string name) => Family.Value.ContainsKey(name) ? "/base/app-icons/" + name + ".svg" : null;
 
     private static readonly Lazy<IReadOnlyDictionary<string, string>> Family = new(() => Home.GetManifestResourceNames()
         .Where(n => n.StartsWith("familyicons/", StringComparison.Ordinal))

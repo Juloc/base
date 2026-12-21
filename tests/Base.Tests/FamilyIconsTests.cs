@@ -11,6 +11,7 @@ public sealed class FamilyIconsTests
         Assert.Equal(folders.Order(StringComparer.Ordinal), names.Order(StringComparer.Ordinal));
         Assert.DoesNotContain("..", names);
         Assert.Equal("/base/app-icons/to-do.svg", Base.Web.AppIcons.FamilyPath("to-do"));
-        Assert.True(Base.Service.RequestChecks.IsOwnImagePath(Base.Web.AppIcons.FamilyPath("to-do")));
+        Assert.True(Base.Service.RequestChecks.IsOwnImagePath(Base.Web.AppIcons.FamilyPath("to-do")!));
+        Assert.Null(Base.Web.AppIcons.FamilyPath("no-such-app"));   // no picture: no img that points at a 404, the symbol stays
     }
 }
