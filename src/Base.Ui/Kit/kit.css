@@ -5658,6 +5658,18 @@ b-sortable { display: block; }
 .trio.many > * { padding: var(--s2) var(--s3); border-radius: var(--r-l); background: var(--secondary-soft); }
 .trio.many > .selected { outline-offset: -2px; }
 @media (max-width: 479px) { .trio.many { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* opt-in: ShowIcon (icon tile left and tag right in the first row, the name semibold), Spark (a mini graph under the second line), NumberStrip.Raised (card material tiles, at least 14rem wide) */
+.trio > .has-icon > .number-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); min-width: 0; margin-bottom: var(--s1); }
+.trio > .has-icon > .number-top > .number-tag { display: flex; justify-content: flex-end; flex: 0 1 auto; min-width: 0; margin-bottom: 0; }
+.trio > .has-icon > b { font-variant-numeric: tabular-nums; }
+.trio > .has-icon > .number-name { color: var(--text); font-size: var(--text-s); font-weight: 600; overflow-wrap: anywhere; }
+.trio > * > .number-spark { margin-top: var(--s2); }
+.trio.many.raised { grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); gap: var(--s3); }
+.trio.many.raised > * { padding: var(--s3); border-radius: var(--r-card); background: var(--glass); box-shadow: var(--sh); transition: box-shadow 0.3s; }
+.trio.many.raised > a:hover { box-shadow: var(--shadow-float); }
+.trio.many.raised > a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.trio.many.raised > .selected { background: var(--key-fill); color: var(--accent-ink); box-shadow: var(--raised); outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 600; }
+@media (max-width: 559px) { .trio.many.raised { grid-template-columns: minmax(0, 1fr); } }
 /* a row of panels with weights: side by side and equal in height on a wide screen, stacked on a phone */
 .panel-row { display: flex; flex-direction: column; gap: var(--s4); }
 .panel-row-item { display: flex; flex-direction: column; min-width: 0; }
