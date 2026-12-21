@@ -554,6 +554,7 @@ shell.tag_admin = Admin
 shell.ask_ai = Ask the AI
 shell.search_in = Search in {name}
 shell.head_more = Menu
+shell.more = More
 bar.live = Live
 # the job panel (decision 679): the words of a long job on its page; the steps (job.step.*) are the app's
 jobpanel.done = Done.

@@ -223,7 +223,7 @@
 .media-bar .media-bar-sort > summary > .icon:last-child { width: 1rem; height: 1rem; transition: transform var(--dur) var(--ease); }
 .media-bar-sort[open] > summary > .icon:last-child { transform: rotate(180deg); }
 .media-bar-tools .btn { padding-inline: var(--s2); }
-@container (max-width: 419px) { .media-bar-filter > span:not(.list-bar-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .media-bar-view > summary { font-size: 0; gap: 0; } .media-bar-view > summary > .icon { width: var(--text-l); height: var(--text-l); } .media-bar .media-bar-sort > summary > .icon:first-child { display: none; } .media-bar-tools .media-bar-dir > .btn.icon-only { min-width: 36px; width: 36px; } }     /* a phone: the view button shows its icon only (the label stays in the link for a screen reader) */
+@container (max-width: 419px) { .media-bar:not(.media-bar-roomy) .media-bar-filter > span:not(.list-bar-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .media-bar:not(.media-bar-roomy) .media-bar-view > summary { font-size: 0; gap: 0; } .media-bar:not(.media-bar-roomy) .media-bar-view > summary > .icon { width: var(--text-l); height: var(--text-l); } .media-bar .media-bar-sort > summary > .icon:first-child { display: none; } .media-bar-tools .media-bar-dir > .btn.icon-only { min-width: 36px; width: 36px; } }     /* a phone: the view button shows its icon only (the label stays in the link for a screen reader) */
 @container (min-width: 600px) { .media-bar-search { flex: 0 1 280px; min-width: 160px; order: 0; } .media-bar-find { display: none; } .media-bar-row > .capsule { flex: 0 1 auto; } }
 @container (min-width: 720px) {
   .media-bar-row { flex-flow: row nowrap; }
@@ -256,6 +256,13 @@ b-viewsize { display: contents; }
 .media-row.sized .media-list > li { flex: 0 0 var(--card-w); }
 .media-row.sized .media-list:has(.ranked) > li { flex-basis: calc(var(--card-w) * 1.36); }
 
+/* the phone's top bar holds the search (MediaListBar.TopBarSearch): the buttons' row has the room for the words, as in the draft; only a bar under 340 px goes back to icons */
+@container (max-width: 339px) { .media-bar-roomy .media-bar-filter > span:not(.list-bar-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .media-bar-roomy .media-bar-view > summary { font-size: 0; gap: 0; } .media-bar-roomy .media-bar-view > summary > .icon { width: var(--text-l); height: var(--text-l); } }
+/* the dropdown in the phone's top bar (MediaSwitch): a small accent pill after the app's icon; the app's name beside the icon makes room for it */
+.media-switch { flex: none; min-width: 0; }
+.media-switch .menu-wrap > summary { min-height: var(--s6); padding-inline: var(--s3) var(--s2); border-radius: var(--r-full); background: var(--accent-soft); color: var(--on-accent-soft); font-weight: 600; }
+.media-switch .menu-wrap > summary .icon { width: 1rem; height: 1rem; }
+.shell-head:has(> .top-slot > .media-switch) > .head-brand > b { display: none; }
 /* the back key of a details banner: a glass pill with the arrow and the word "Back" inside the banner at the top left; the words leave room for it */
 .media-hero-back { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); }
 .media-hero > .media-hero-back > a.btn.ghost { gap: var(--s1); height: calc(var(--s5) + var(--s1)); min-height: 0; padding-inline: var(--s2) var(--s3); border-radius: var(--r-full); background: var(--glass-fill); color: var(--on-scrim); box-shadow: inset 0 0 0 1px var(--glass-ring); backdrop-filter: blur(10px); font-size: var(--text-s); font-weight: 500; }

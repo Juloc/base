@@ -7926,6 +7926,11 @@
           "access": "init"
         },
         {
+          "name": "TopBarSearch",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "View",
           "type": "MediaView",
           "access": "init"
@@ -8082,6 +8087,29 @@
       ],
       "constructors": [
         "(string TextKey, string Href, bool Current)"
+      ]
+    },
+    {
+      "name": "MediaSwitch",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "A small dropdown for the phone's top bar: a page puts it into the bar's slot (PageBody.TopBarSlot(new MediaSwitch(...))) and the bar reads \"icon, All v\"; the m…",
+      "ids": [
+        "phone-top-bar-switch"
+      ],
+      "entries": [
+        {
+          "id": "phone-top-bar-switch",
+          "title": "Phone top bar switch",
+          "group": "Media",
+          "purpose": "A small dropdown for the phone's top bar: a page puts it into the bar's slot (PageBody.TopBarSlot(new MediaSwitch(...))) and the bar reads \"icon, All v\"; the m…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string text, MenuItem[] items)"
       ]
     },
     {

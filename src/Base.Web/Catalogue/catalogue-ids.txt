@@ -124,6 +124,7 @@ pager-that-loads-in-place
 part-that-arrives-later
 passkey-button
 period-stepper
+phone-top-bar-switch
 pill
 post-and-swap
 post-button

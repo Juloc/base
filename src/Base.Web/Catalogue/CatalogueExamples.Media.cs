@@ -116,6 +116,15 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Media", "Phone top bar switch", "A small dropdown for the phone's top bar: a page puts it into the bar's slot (PageBody.TopBarSlot(new MediaSwitch(...))) and the bar reads \"icon, All v\"; the menu opens below it with the media as links (the current one ticked). It is drawn on a phone only (class slot-phone), and a page whose slot holds only this has no empty first row on a computer. Opt-in with the rest of the phone frame: MediaListBar.TopBarSearch = true makes the shell's search icon in the top bar open the bar's search (the key in the buttons' row is gone, so Filter and View show their words), and Place.PhoneBar = true on the places an app wants in the phone's bottom bar adds a last key \"More\" that opens the whole menu as a sheet. An app that sets none of them has the frame as before.", typeof(MediaSwitch))]
+    private static IComponent MediaSwitchExample()
+    {
+        // show
+        return new MediaSwitch("All",
+            MenuItem.Link(null, "/base/catalog", current: true, text: "All"), MenuItem.Link(null, "/base/catalog", text: "Films"), MenuItem.Link(null, "/base/catalog", text: "Series"), MenuItem.Link(null, "/base/catalog", text: "Anime"));
+        // end
+    }
+
     [Example("Media", "Media kind bar", "The five kinds of media with icons as the kit's capsule: the current one is the white key on the set-in track, on a phone the bar scrolls sideways.", typeof(MediaKindBar), typeof(MediaKind))]
     private static IComponent MediaKindBarExample()
     {

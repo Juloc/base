@@ -515,6 +515,30 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void A_bar_for_a_phone_whose_top_bar_holds_the_search_has_no_search_key_and_room_for_the_words_and_the_media_switch_is_a_phone_pill()
+    {
+        var bar = Render(new MediaListBar("/m", "t.tabs") { TopBarSearch = true, FilterHref = "#f", SortFields = [new MediaSortField("t.sort", "/m?s=a", true)], View = new MediaView(MediaViewMode.Tiles, null, "/a", "/b") });
+        Assert.Contains("class=\"media-bar media-bar-roomy\"", bar);
+        Assert.Contains("id=\"list-bar-search\"", bar);                                  // the shell's search icon links here
+        Assert.Contains("search media-bar-search list-bar-search", bar);
+        Assert.DoesNotContain("media-bar-find", bar);
+        Assert.DoesNotContain("media-bar-search\"", bar.Replace("search media-bar-search list-bar-search", ""));
+        var plain = Render(new MediaListBar("/m", "t.tabs") { FilterHref = "#f" });
+        Assert.Contains("class=\"media-bar\"", plain);
+        Assert.Contains("media-bar-find", plain);
+        Assert.Contains("id=\"media-bar-search\"", plain);
+        Assert.DoesNotContain("list-bar-search", plain);
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains("@container (max-width: 419px) { .media-bar:not(.media-bar-roomy) .media-bar-filter > span:not(.list-bar-count)", css);      // as before for every other bar
+        Assert.Contains("@container (max-width: 339px) { .media-bar-roomy .media-bar-filter > span:not(.list-bar-count)", css);                  // the words go only when it is really narrow
+        var sw = Render(new MediaSwitch("All", MenuItem.Link(null, "/a", current: true, text: "All"), MenuItem.Link(null, "/f", text: "Films")));
+        Assert.Contains("class=\"slot-phone media-switch\"", sw);
+        Assert.Contains("<span>All</span>", sw);
+        Assert.Contains("href=\"/f\"", sw);
+        Assert.Contains("aria-current=\"true\"", sw);
+    }
+
+    [Fact]
     public void The_sort_is_one_button_with_its_menu_below_listing_the_fields_with_a_tick_at_the_current_one()
     {
         var html = Render(new MediaListBar("/m", "t.tabs") { SortFields = [new MediaSortField("t.sort", "/m?s=rating"), new MediaSortField("t.sort2", "/m?s=year", true), new MediaSortField("t.sort3", "/m?s=title")] });

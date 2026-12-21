@@ -57,25 +57,34 @@ public sealed class MediaListBar(string action, string tabsLabelKey, params NavL
     public string? DirectionHref { get; init; }
     public bool Descending { get; init; } = true;
 
+    /// <summary>
+    /// Opt-in for a phone whose top bar holds the search: the search field gets the id <c>list-bar-search</c> and the class of the page's search, so the shell's search icon in the top bar (drawn below 900 px where the page has a search) opens it; the key in the buttons' row is not
+    /// written, and the row, which then has room, shows the words "Filter" and "View" next to their icons (down to a bar of 340 px). False: the search key stands at the start of the buttons' row as before.
+    /// </summary>
+    public bool TopBarSearch { get; init; }
+
     /// <summary>The view button with its panel (tiles or list, the size of the cards); null for none.</summary>
     public MediaView? View { get; init; }
 
     public void Write(ref Html h)
     {
-        Form.Begin(ref h, action, "media-bar", get: true);
+        Form.Begin(ref h, action, TopBarSearch ? "media-bar media-bar-roomy" : "media-bar", get: true);
         h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, "media.bar.label");
         foreach (var (name, value) in Keep) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, value); }
         h.Open(Tag.Div); h.Class("media-bar-row"u8);
-        h.Open(Tag.Div); h.Class("search"u8); h.Class("media-bar-search"u8); h.Set(Attr.Id, "media-bar-search"); Icon.Write(ref h, Ic.Search);
+        h.Open(Tag.Div); h.Class("search"u8); h.Class("media-bar-search"u8); if (TopBarSearch) h.Class("list-bar-search"u8); h.Set(Attr.Id, TopBarSearch ? "list-bar-search" : "media-bar-search"); Icon.Write(ref h, Ic.Search);
         h.Open(Tag.Input); h.Class("input"u8); h.Set(Attr.Type, "search"); h.Set(Attr.NameOf, SearchName); h.Set(Attr.Value, Query ?? "");
         h.AttrT(Attr.Placeholder, "media.bar.search"); h.AttrT(Attr.AriaLabel, "media.bar.search"); h.Set(PartWords.EnterKeyHint, "search"); h.Set(Attr.Autocomplete, "off");
         h.Close(Tag.Input);
         h.Close(Tag.Div);
         if (tabs.Length > 0) new Capsule(tabsLabelKey, tabs).Write(ref h);
         h.Open(Tag.Div); h.Class("media-bar-tools"u8);
-        h.Open(Tag.Span); h.Class("media-bar-find"u8);     // a narrow bar: the key that shows the search field (the field is the :target)
-        new LinkButton("#media-bar-search", "media.bar.search", ButtonKind.Neutral) { IconName = Ic.Search, IconOnly = true }.Write(ref h);
-        h.Close(Tag.Span);
+        if (!TopBarSearch)
+        {
+            h.Open(Tag.Span); h.Class("media-bar-find"u8);     // a narrow bar: the key that shows the search field (the field is the :target)
+            new LinkButton("#media-bar-search", "media.bar.search", ButtonKind.Neutral) { IconName = Ic.Search, IconOnly = true }.Write(ref h);
+            h.Close(Tag.Span);
+        }
         if (FilterHref is not null)
         {
             h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: false, wide: false); h.Class("media-bar-filter"u8); h.Set(Attr.Href, FilterHref);
@@ -161,5 +170,30 @@ public sealed class MediaListBar(string action, string tabsLabelKey, params NavL
         Icon.Write(ref h, icon);
         h.Open(Tag.Span); h.T(key); h.Close(Tag.Span);
         h.Close(Tag.A);
+    }
+}
+
+/// <summary>
+/// A small dropdown for the phone's top bar (<see cref="PageBody.TopBarSlot"/>): a pill with the current name and a chevron ("All" with a chevron) whose menu opens below it, the others as links (the media: All, Films, Series ...). It is drawn on a phone only (class
+/// <c>slot-phone</c>): a wide screen has the side list, and a page whose slot holds only this keeps no empty first row there. The app's name beside the icon is not drawn while it is in the bar, so it reads "icon, All v".
+/// </summary>
+/// <param name="text">The current name (words of the data).</param>
+/// <param name="items">The choices, links; the current one with <c>current: true</c>.</param>
+public sealed class MediaSwitch(string text, params MenuItem[] items) : IComponent
+{
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.Div); h.Class("slot-phone"u8); h.Class("media-switch"u8);
+        h.Use("c/Menu.js");
+        h.Open(Tag.BMenu);
+        Menu.Begin(ref h, alignStart: true);
+        h.Open(Tag.Summary); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: false, wide: false);
+        h.Open(Tag.Span); h.Text(text); h.Close(Tag.Span);
+        Icon.Write(ref h, Ic.Down);
+        h.Close(Tag.Summary);
+        Menu.Items(ref h, items);
+        h.Close(Tag.Details);
+        h.Close(Tag.BMenu);
+        h.Close(Tag.Div);
     }
 }
