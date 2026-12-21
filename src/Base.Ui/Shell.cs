@@ -321,7 +321,7 @@ internal static class ShellFrame
     {
         h.Open(Tag.A); h.Class(cls); h.Set(Attr.Href, home);
         h.Open(Tag.Span); h.Class("btile"u8);
-        if (info.OwnLogo) { h.Open(Tag.Img); h.Set(Attr.Src, "/icon.svg"); h.Set(Attr.Alt, ""); }      // the app brings its own /icon.svg (its wwwroot): the tile shows that image, from this origin (img-src 'self')
+        if (info.OwnLogo || info.DesignedIcons) { h.Open(Tag.Img); h.Set(Attr.Src, "/icon.svg"); h.Set(Attr.Alt, ""); }      // the app brings its own /icon.svg (its wwwroot or its designed set): the tile shows that image, from this origin (img-src 'self')
         else info.Mark.Write(ref h);
         h.Close(Tag.Span);
         h.Open(Tag.B); h.Text(info.AppName); h.Close(Tag.B);

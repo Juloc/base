@@ -18,7 +18,8 @@ class BHero extends HTMLElement {
     let current = 0;
     let paused = false;
     const on = (target, name, fn, opts) => { target.addEventListener(name, fn, opts); this.#off.push(() => target.removeEventListener(name, fn, opts)); };
-    const go = (slide) => slide.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start' });
+    // only the scroller moves, never the page (scrollIntoView also scrolled a page read further down back up to the hero at every change)
+    const go = (slide) => slides.scrollBy({ left: slide.getBoundingClientRect().left - slides.getBoundingClientRect().left, behavior: calm.matches ? 'auto' : 'smooth' });
     const arm = () => {
       clearTimeout(this.#timer);
       if (!seconds || paused || calm.matches || items.length < 2) { root.classList.remove('playing'); return; }       // stopped: the current dot is a full bar
