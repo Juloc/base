@@ -128,6 +128,8 @@ table.row_menu = Weitere Aktionen für diese Zeile
 table.resize = Breite dieser Spalte ändern
 table.columns = Spalten ein- und ausblenden
 table.shown = {n} angezeigt
+table.no_matches = Keine Treffer
+table.reset_filters = Filter zurücksetzen
 number.strip = Zahlen
 
 # die installierbare App (1.0 Schritt 6a): das Angebot, dass eine neue Version bereitsteht, im Modul, das den Worker anmeldet

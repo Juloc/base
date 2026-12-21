@@ -7,7 +7,7 @@ public class FilterBarTests
 {
     private static TextSet Texts => HtmlWriterTests.Texts(("s", "Search"), ("datepicker.any", "any"), ("f.state", "State"), ("f.open", "Open"), ("f.all", "All"), ("f.due", "Due"), ("f.only", "Only due"), ("f.cr", "Created"), ("f.wk", "This week"),
         ("filterbar.title", "Filter"), ("filterbar.apply", "Apply"), ("filterbar.clear", "Clear {name}"), ("filterbar.from", "From {v}"), ("filterbar.until", "Until {v}"), ("filterbar.range_from", "From"), ("filterbar.range_to", "To"),
-        ("toolbar.active", "Active"), ("toolbar.remove", "Remove {name}"), ("common.search", "Search"), ("common.close", "Close"), ("common.back", "Back"), ("dropdown.search", "Search"), ("dropdown.nothing", "Nothing"), ("dropdown.any", "any"), ("dropdown.chosen", "{n} chosen"), ("datepicker.prev", "Previous month"), ("datepicker.next", "Next month"), ("datepicker.clear", "Clear"), ("datepicker.empty", "Choose a date"));
+        ("toolbar.active", "Active"), ("toolbar.remove", "Remove {name}"), ("common.search", "Search"), ("common.close", "Close"), ("common.back", "Back"), ("dropdown.search", "Search"), ("dropdown.nothing", "Nothing"), ("dropdown.any", "any"), ("dropdown.chosen", "{n} chosen"), ("datepicker.prev", "Previous month"), ("datepicker.next", "Next month"), ("datepicker.clear", "Clear"), ("datepicker.empty", "Choose a date"), ("c.name", "Name"), ("t.empty", "Nothing yet"), ("table.resize", "Resize"), ("table.no_matches", "No matches"), ("table.reset_filters", "Reset filters"));
 
     private static string Render(IComponent c)
     {
@@ -27,6 +27,35 @@ public class FilterBarTests
 
     private static FilterBar Bar(FilterItem[] filters, string q = "") =>
         new("s", "/", filters) { SearchValue = q, Keep = [("sort", "title"), ("dir", "asc")] };
+
+    private sealed record Row(string Name);
+
+    private static readonly Column<Row>[] NameColumn = [new("c.name", static (ref Html h, Row r) => h.Text(r.Name))];
+
+    [Fact]
+    public void A_filter_that_finds_nothing_keeps_the_strip_and_the_header_and_offers_the_way_back_in_the_body()
+    {
+        var html = Render(new Table<Row>([], NameColumn, "t.empty") { Explorer = true, Head = Bar(Filters(state: "open"), q: "zz") });
+        Assert.Contains("class=\"fbar\"", html);                         // the strip stays
+        Assert.Contains("<th", html);                                    // the header stays
+        Assert.Contains("No matches", html);
+        Assert.Contains("class=\"btn go\" href=\"/?sort=title&amp;dir=asc\"", html);      // the address without search and filters, the sort kept
+        Assert.Contains("Reset filters", html);
+        Assert.DoesNotContain("Nothing yet", html);
+        Assert.True(html.IndexOf("fbar", StringComparison.Ordinal) < html.IndexOf("<th", StringComparison.Ordinal) && html.IndexOf("<th", StringComparison.Ordinal) < html.IndexOf("No matches", StringComparison.Ordinal));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "Reset filters"));   // the words and the button only in the body; the strip has no reset
+        var strip = html[..html.IndexOf("<table", StringComparison.Ordinal)];
+        Assert.DoesNotContain("Reset filters", strip);
+    }
+
+    [Fact]
+    public void A_list_that_is_empty_with_no_filter_keeps_its_empty_state()
+    {
+        var html = Render(new Table<Row>([], NameColumn, "t.empty") { Explorer = true, Head = Bar(Filters()) });
+        Assert.Contains("Nothing yet", html);
+        Assert.DoesNotContain("No matches", html);
+        Assert.DoesNotContain("<th", html);
+    }
 
     [Fact]
     public void There_is_one_look_and_the_search_is_written_inside_the_row_before_the_filters()

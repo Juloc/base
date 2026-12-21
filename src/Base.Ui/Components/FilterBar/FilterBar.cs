@@ -72,7 +72,7 @@ public sealed class FilterItem
 /// <param name="labelKey">The name of the bar for a screen reader (a text key).</param>
 /// <param name="path">Where the form asks: the path of the list page.</param>
 /// <param name="filters">The filters, in the order they stand.</param>
-public sealed class FilterBar(string labelKey, string path, FilterItem[] filters) : IComponent
+public sealed class FilterBar(string labelKey, string path, FilterItem[] filters) : IComponent, IFilterHead
 {
     private const string SheetId = "filter-sheet";
 
@@ -87,15 +87,21 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     /// <summary>The other parts of the address (a sort, the look) that every link and the form keep.</summary>
     public IReadOnlyList<(string Name, string Value)> Keep { get; init; } = [];
 
+    /// <summary>True when the search or a filter is on (a table whose rows are none then keeps this bar and says "No matches").</summary>
+    public bool Filtered => SearchValue.Length > 0 || ActiveCount() > 0;
+
+    /// <summary>The address of the list without the search and the filters; what <see cref="Keep"/> holds stays.</summary>
+    public string ResetHref => Address(noSearch: true, noFilters: true);
+
     private int ActiveCount() { var n = 0; foreach (var f in filters) if (f.Active) n++; return n; }
 
     /// <summary>The address of this list: the kept parts, the search and the filters; with <paramref name="without"/> left out (a filter taken off), or without the search (<paramref name="noSearch"/>).</summary>
-    private string Address(FilterItem? without = null, bool noSearch = false, string? more = null)
+    private string Address(FilterItem? without = null, bool noSearch = false, string? more = null, bool noFilters = false)
     {
         var parts = new List<string>(8);
         foreach (var (n, v) in Keep) parts.Add(Esc(n, v));
         if (!noSearch && SearchValue.Length > 0) parts.Add(Esc(SearchName, SearchValue));
-        foreach (var f in filters)
+        foreach (var f in noFilters ? [] : filters)
         {
             if (f == without) { if (f.Kind == FilterKind.Select && f.Neutral.Length > 0) parts.Add(Esc(f.Name, f.Neutral)); continue; }
             foreach (var (n, v) in f.Pairs()) parts.Add(Esc(n, v));

@@ -2511,6 +2511,9 @@ b-table { display: block; }
 /* ---------- Table refinement (decision 424; the owner's UI rules C1 to C7, A4 to A7) ----------
  * One bar above the rows (search, chips, "Select", the app's status), a small switch and one "⋯" in a row, a group as a header row of the same columns, one indent step of 16 px, no box inside a box, and a phone row of two lines that never
  * breaks a word. Spacing only from the steps 4, 8, 12, 16, 24 and 32 px; only tokens for colour. */
+/* a search or filter that finds nothing: the bar and the header stay, the body is ONE calm cell with "No matches" and the way back (NoMatches); never a row card, never a phone card */
+.t-explorer .table.rich tbody.t-none > tr, .t-explorer .table.rich tbody.t-none > tr > td { display: block; height: auto; padding: 0; background: none; box-shadow: none; }
+.t-explorer .table.rich tbody.t-none .empty.compact { padding: var(--s6) var(--s4); }
 .t-explorer { --t-step: 16px; --t-h: max(40px, calc(var(--row-h) * 0.75)); }     /* a comfortable row: three quarters of the density's list row (airy 48, normal and compact 40) */
 .table-bar-head, .t-explorer .table-bar > .table-bar { display: contents; }     /* the page's own wrapper of search and chips adds no box of its own (an older page that wrote the bar itself nests one: the same) */
 /* the bar: one row on a wide card; the search, the chips (they swipe, with a soft edge where there is more) and, at the right end, the status */

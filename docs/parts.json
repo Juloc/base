@@ -4394,9 +4394,19 @@
       "states": [],
       "members": [
         {
+          "name": "Filtered",
+          "type": "bool",
+          "access": "get"
+        },
+        {
           "name": "Keep",
           "type": "IReadOnlyList<ValueTuple<string, string>>",
           "access": "init"
+        },
+        {
+          "name": "ResetHref",
+          "type": "string",
+          "access": "get"
         },
         {
           "name": "SearchLabelKey",
@@ -11552,6 +11562,11 @@
           "access": "init"
         },
         {
+          "name": "Filtered",
+          "type": "bool",
+          "access": "get"
+        },
+        {
           "name": "Filters",
           "type": "ToolbarFilter[]",
           "access": "init"
@@ -11565,6 +11580,11 @@
           "name": "Menu",
           "type": "IComponent",
           "access": "init"
+        },
+        {
+          "name": "ResetHref",
+          "type": "string",
+          "access": "get"
         },
         {
           "name": "Search",
