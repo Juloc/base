@@ -219,6 +219,37 @@ public partial class OnePartOneLookTests
         Assert.True(problems.Count == 0, string.Join("\n", problems));
     }
 
+    /// <summary>
+    /// A kind or size of the button is a class beside <c>.btn</c>. An older rule on the bare class (a grey line called <c>.quiet</c>, a tile called <c>.dot</c>) matches the button too and moves or paints it unseen,
+    /// so outside the button's folder such a rule says <c>:not(.btn)</c> or only places (it may not set a look or an outer margin).
+    /// </summary>
+    [Fact]
+    public void No_bare_class_of_another_part_has_the_name_of_a_button_kind()
+    {
+        var ui = Repo.Path_("src", "Base.Ui");
+        var names = BtnKindRx().Matches(File.ReadAllText(Path.Combine(ui, "Components", "Button", "Button.css"))).Select(m => m.Groups[1].Value).ToHashSet();
+        Assert.Contains("quiet", names);
+        var bad = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(ui, "*.css", SearchOption.AllDirectories))
+        {
+            var path = Path.GetRelativePath(ui, file).Replace('\\', '/');
+            if (path.StartsWith("bin/") || path.StartsWith("obj/") || path.StartsWith("Components/Button/")) continue;
+            foreach (var rule in Rules(File.ReadAllText(file)))
+            {
+                if (!rule.Properties.Any(p => Forbidden.IsMatch(p) || p == "margin")) continue;
+                foreach (var one in TopLevelSplit(rule.Selector))
+                    if (!one.Contains(' ') && !one.Contains('>') && !one.Contains(":not(.btn)") && one.StartsWith('.') && names.Contains(BareClassRx().Match(one).Groups[1].Value)) bad.Add(path + ": " + one);
+            }
+        }
+        Assert.True(bad.Count == 0, "These rules also match a button of that kind; write .name:where(:not(.btn)):\n" + string.Join('\n', bad));
+    }
+
+    [GeneratedRegex(@"\.btn(?:\.icon-only)?\.([a-z][\w-]*)")]
+    private static partial Regex BtnKindRx();
+
+    [GeneratedRegex(@"^\.([a-z][\w-]*)(?![\w.-])")]
+    private static partial Regex BareClassRx();
+
     [Theory]
     [InlineData(".btn { box-shadow: none; }", 1)]
     [InlineData(".top-act.top-main.btn:hover { background: red; }", 1)]
