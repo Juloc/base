@@ -5259,11 +5259,11 @@ a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-o
 .money.zero { color: var(--text-2); }
 .money-sub { display: block; text-align: end; }
 
-/* ---- part: Components/Money/DayBalance.css ---- */
-/* DayBalance: the balance at the end of a day. Tokens only. */
-.day-balance { display: inline-flex; align-items: center; gap: var(--s1); font-weight: 500; }
-.day-balance.expected, .day-balance.expected .money { color: var(--text-2); font-weight: 400; }
-.day-balance-alert { display: inline-flex; color: var(--warn); }
+/* ---- part: Components/Money/DayEndAmount.css ---- */
+/* DayEndAmount: the balance at the end of a day. Tokens only. */
+.day-end-amount { display: inline-flex; align-items: center; gap: var(--s1); font-weight: 500; }
+.day-end-amount.expected, .day-end-amount.expected .money { color: var(--text-2); font-weight: 400; }
+.day-end-amount-alert { display: inline-flex; color: var(--warn); }
 /* ---- part: Components/Tabs/Tabs.css ---- */
 /* Tabs.Wrap: the tabs wrap onto a second line on a phone instead of swiping sideways; a tab is as wide as its words, never wider than the row. Structure only, no colour or size. */
 .tabbar.wraps { flex-wrap: wrap; overflow: visible; min-width: 0; }

@@ -219,7 +219,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `difference-of-two-texts` Difference of two texts: DiffView — The difference of two texts by lines, computed on the server (TextDiff: Myers' algorithm with a cap on lines and on changes, over it the box says too large to…
 - `money` Money: Money, MoneyTone — An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet.
 - `badge-with-a-text` Badge with a text: Badge, QuietMark — A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.
-- `day-balance` Day balance: DayBalance — The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong.
+- `day-balance` Day balance: DayEndAmount — The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong.
 - `widget-grid` Widget grid: WidgetGrid — The widgets of a start page: one column on a phone, two from 900 px; Span 2 spans both; a widget that writes nothing takes no room.
 - `more-link` More link: MoreLink — A quiet small link with a trailing icon under a widget: the way on to the whole list.
 - `arrow-link` Arrow link: ArrowLink — An inline underlined link with an arrow inside a sentence.

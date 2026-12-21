@@ -131,6 +131,29 @@
       ]
     },
     {
+      "name": "AddressText",
+      "folder": "src/Base.Ui",
+      "purpose": "Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller).",
+      "ids": [
+        "monotext"
+      ],
+      "entries": [
+        {
+          "id": "monotext",
+          "title": "MonoText",
+          "group": "Building blocks",
+          "purpose": "Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string address)"
+      ]
+    },
+    {
       "name": "AiCard",
       "folder": "src/Base.Web/Pages",
       "purpose": "The person's own switch for the AI through the hub, as one card an app puts on its own settings page: the switch, the limit of calls a day and how many of toda…",
@@ -933,6 +956,7 @@
         "Info",
         "Neutral",
         "No",
+        "Of",
         "OfText",
         "Ok",
         "Wait"
@@ -3026,7 +3050,7 @@
       ]
     },
     {
-      "name": "DayBalance",
+      "name": "DayEndAmount",
       "folder": "src/Base.Ui/Components/Money",
       "purpose": "The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong.",
       "ids": [
@@ -4980,6 +5004,11 @@
       "states": [],
       "members": [
         {
+          "name": "FormId",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "PlainLabel",
           "type": "string",
           "access": "init"
@@ -6530,6 +6559,11 @@
           "access": "init"
         },
         {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Mini",
           "type": "bool",
           "access": "init"
@@ -6547,6 +6581,11 @@
         {
           "name": "Wide",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Words",
+          "type": "ValueTuple<string, string>[]",
           "access": "init"
         }
       ],
@@ -7690,7 +7729,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Inline",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IComponent content)",
         "(string key)"
@@ -12146,6 +12191,30 @@
       "members": [],
       "constructors": [
         "(ValueTuple<int, IComponent>[] items)"
+      ]
+    },
+    {
+      "name": "WidgetNumber",
+      "folder": "src/Base.Ui/Components/Widget",
+      "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…",
+      "ids": [
+        "widget-tiles"
+      ],
+      "entries": [
+        {
+          "id": "widget-tiles",
+          "title": "Widget tiles",
+          "group": "Frame",
+          "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent number, IComponent words)",
+        "(int number, string wordsKey)"
       ]
     },
     {
