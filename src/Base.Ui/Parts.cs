@@ -405,6 +405,17 @@ public sealed class ActionBar(string? textKey, string? iconName, params ICompone
         h.Close(Tag.Div);
     }
 
+    /// <summary>A key of the floating bar is a large button, and only the accent and the red are coloured: every other kind is the white one (the bar is a plate, a quiet word had no edge on it).</summary>
+    private static void Key(ref Html h, IComponent a)
+    {
+        switch (a)
+        {
+            case Button b: b.WriteSlot(ref h, b.IconOnly, "lg", as_: b.Kind is ButtonKind.Quiet or ButtonKind.Outline or ButtonKind.Neutral ? ButtonKind.Tonal : null); break;
+            case LinkButton l: l.WriteSlot(ref h, l.IconOnly, "lg", as_: l.Kind is ButtonKind.Quiet or ButtonKind.Outline or ButtonKind.Neutral ? ButtonKind.Tonal : null); break;
+            default: a.Write(ref h); break;
+        }
+    }
+
     internal void WriteSelection(ref Html h)
     {
         if (!(Pill && SelectionForm is not null)) return;
@@ -414,8 +425,8 @@ public sealed class ActionBar(string? textKey, string? iconName, params ICompone
         h.Open(Tag.B); h.Class("pill-sel-n"u8); h.Text("0"); h.Close(Tag.B);
         h.Open(Tag.Span); h.T("bar.selected"); h.Close(Tag.Span);
         h.Close(Tag.Span);
-        if (SelectionActions is not null) foreach (var a in SelectionActions) a.Write(ref h);
-        h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("pill-sel-clear"u8); h.Set(Attr.Type, "button"); h.AttrT(Attr.AriaLabel, "bar.clear"); h.AttrT(Attr.Title, "bar.clear");
+        if (SelectionActions is not null) foreach (var a in SelectionActions) Key(ref h, a);
+        h.Open(Tag.Button); h.Class("btn"u8); h.Class("neutral"u8); h.Class("icon-only"u8); h.Class("lg"u8); h.Class("pill-sel-clear"u8); h.Set(Attr.Type, "button"); h.AttrT(Attr.AriaLabel, "bar.clear"); h.AttrT(Attr.Title, "bar.clear");
         Icon.Write(ref h, Ic.X);
         h.Close(Tag.Button);
         h.Close(Tag.BPillSel);
@@ -426,7 +437,7 @@ public sealed class ActionBar(string? textKey, string? iconName, params ICompone
         h.Open(Tag.Div); h.Class("action-bar"u8); h.Class("float-bar"u8); if (Pill) h.Class("action-pill"u8); if (InHeadWide) h.Class("in-head-wide"u8); h.Set(Attr.Role, "region"); h.AttrT(Attr.AriaLabel, textKey ?? "bar.actions");
         if (iconName is not null) Icon.Write(ref h, iconName);
         if (textKey is not null) { h.Open(Tag.Span); h.Class("action-bar-text"u8); h.T(textKey); h.Close(Tag.Span); }
-        foreach (var a in actions) a.Write(ref h);
+        foreach (var a in actions) Key(ref h, a);
         if (ShowOnChangeOf is { } changing) { h.Use("c/ActionPill.js"); h.Open(Tag.BChanged); h.Set(Attr.DataSelectForm, changing); h.Close(Tag.BChanged); }
         WriteSelection(ref h);
         h.Close(Tag.Div);

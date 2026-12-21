@@ -152,11 +152,11 @@ public partial class ComponentTests
     [Fact]
     public void An_action_bar_is_a_region_with_an_optional_text_and_icon_and_its_actions()
     {
-        Assert.Equal("<div class=\"action-bar float-bar\" role=\"region\" aria-label=\"Actions\"><a class=\"btn go\" href=\"/new\">Beta</a></div>",
+        Assert.Equal("<div class=\"action-bar float-bar\" role=\"region\" aria-label=\"Actions\"><a class=\"btn go lg\" href=\"/new\">Beta</a></div>",
             Render(new ActionBar(null, null, new LinkButton("/new", "t.b", ButtonKind.Primary))));
         var html = Render(new ActionBar("t.a", Ic.Info, new LinkButton("/x", "t.b", ButtonKind.Quiet)));
         Assert.StartsWith("<div class=\"action-bar float-bar\" role=\"region\" aria-label=\"Alpha &lt;&amp;&gt;\"><svg class=\"icon\"", html);
-        Assert.Contains("<span class=\"action-bar-text\">Alpha &lt;&amp;&gt;</span><a class=\"btn ghost\" href=\"/x\">Beta</a></div>", html);
+        Assert.Contains("<span class=\"action-bar-text\">Alpha &lt;&amp;&gt;</span><a class=\"btn lg\" href=\"/x\">Beta</a></div>", html);
     }
 
     [Fact]

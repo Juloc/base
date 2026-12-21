@@ -2816,6 +2816,10 @@ body:has(.sheet.as-page) .shell-main { padding-bottom: var(--s6); }
 /* nothing ever makes the page wider than the screen (0.5.1, MOBILE-02): clip, not hidden, so position: sticky keeps working */
 body { overflow-x: clip; margin: 0; min-height: 100%; color: var(--text); font: 400 var(--text-m)/1.5 var(--font); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; line-height: 1.45; }
 .icon { width: 20px; height: 20px; stroke-width: 2; }
+/* Buttons in every place: the matrix of kinds and states, one row a kind */
+.bp-matrix { display: grid; gap: var(--s3); }
+.bp-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.bp-place { position: relative; }
 /* ---- part: Styles/legacy-late-2.css ---- */
 
 
@@ -5254,6 +5258,7 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 .btn.busy { position: relative; overflow: hidden; pointer-events: none; color: transparent !important; }
 .btn.busy::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text); border-top-color: transparent; background: none; transform: none; animation: spin 0.7s linear infinite; inset: 0; margin: auto; }
 .btn.go.busy::after { border-color: var(--on-accent); border-top-color: transparent; }
+.btn.solid.busy::after { border-color: var(--on-danger); border-top-color: transparent; }
 .btn.dgo.busy::after { border-color: var(--danger); border-top-color: transparent; }
 .btn.sm.busy::after { border-color: var(--on-accent-soft); border-top-color: transparent; width: 16px; height: 16px; }
 .btn.ghost.busy::after { border-color: var(--accent-ink); border-top-color: transparent; }
