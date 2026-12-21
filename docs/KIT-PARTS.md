@@ -151,7 +151,7 @@ The big interactive parts, each server markup that works without script: `Toast`
 
 | Part | State | Component |
 |---|---|---|
-| the balance at the end of a day: the amount, quiet when expected, a warning icon with its words when something is wrong | built | `DayBalance`, `.day-balance` |
+| the balance at the end of a day: the amount, quiet when expected, a warning icon with its words when something is wrong | built | `DayEndAmount`, `.day-end-amount` |
 | day list as dense columns on a wide screen (one line per row, extra cells, one card from 1100 px) | exists | `DayList<T>` with `Dense`, `Columns` (`ColumnCell<T>`, `DayColumnWidth`), `SubHiddenInColumns` |
 ## Form range
 

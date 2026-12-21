@@ -330,12 +330,12 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Building blocks", "Day balance", "The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong.", typeof(DayBalance))]
-    private static IComponent DayBalanceExample()
+    [Example("Building blocks", "Day balance", "The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong.", typeof(DayEndAmount))]
+    private static IComponent DayEndAmountExample()
     {
         // show
-        return new El(Tag.Div, new DayBalance("1.204,50 €", MoneyTone.Plain), new DayBalance("expected 310,00 €", MoneyTone.Plain, expected: true),
-            new DayBalance("-85,20 €", MoneyTone.Out, alertText: "The account is overdrawn")).Class("stack");
+        return new El(Tag.Div, new DayEndAmount("1.204,50 €", MoneyTone.Plain), new DayEndAmount("expected 310,00 €", MoneyTone.Plain, expected: true),
+            new DayEndAmount("-85,20 €", MoneyTone.Out, alertText: "The account is overdrawn")).Class("stack");
         // end
     }
 

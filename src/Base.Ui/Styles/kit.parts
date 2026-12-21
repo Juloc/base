@@ -46,7 +46,7 @@ Components/Chips/Chips.css
 Components/Badge/Badge.css
 Components/Badge/QuietMark.css
 Components/Money/Money.css
-Components/Money/DayBalance.css
+Components/Money/DayEndAmount.css
 Components/Tabs/Tabs.css
 Components/Gallery/Gallery.css
 Components/KitParts/StateChip.css
