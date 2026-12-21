@@ -49,7 +49,6 @@ items.bulk_title = Einträge löschen
 hint.deleted_many = Einträge gelöscht.
 
 # die KI-Frage (1.0 Schritt 6b; die Worte der 0.x-Startapp)
-nav.ask = KI fragen
 nav.files = Dateien
 items.files = Dateien dieses Eintrags
 ask.title = KI fragen
