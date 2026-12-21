@@ -136,4 +136,12 @@ public class LauncherHomeTests
         Assert.Contains("data-act=\"done\"", html);
         Assert.DoesNotContain("l-round", html);
     }
+
+    [Fact]
+    public void The_home_grid_names_the_apps_that_start_a_page_and_only_the_ones_it_shows()
+    {
+        var html = Render(DeskState.Empty with { Favourites = ["a", "b", "c", "d"], Pinned = ["f"], Pages = ["c", "gone"] }, Apps);
+        Assert.Contains("data-pages=\"c\"", html);
+        Assert.DoesNotContain("data-pages", Render(DeskState.Empty with { Favourites = ["a", "b"] }, Apps));
+    }
 }

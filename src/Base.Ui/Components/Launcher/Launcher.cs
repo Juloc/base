@@ -61,6 +61,7 @@ public sealed class Launcher(DeskState state, IReadOnlyList<AppEntry> apps, stri
         var (shown, made) = HomeSet(state, apps, byId, action);
         h.Open(Tag.Div); h.Class("tiles"u8); h.Class("l-fav"u8);
         if (Math.Min(5, (shown.Count + made.Count + 3) / 4) is var rows and > 0) h.Class("r" + rows.ToString(CultureInfo.InvariantCulture));       // the rows are held before the tiles are read (decision 721)
+        if (state.Pages is { Count: > 0 } breaks && breaks.Where(shown.Contains).ToList() is { Count: > 0 } kept) h.Set(Attr.Data("pages"), string.Join(' ', kept));        // the apps that start a page: the script lays the one list out in pages
         foreach (var id in shown) DeskTiles.Write(ref h, byId[id], state, action, true, true, shown);
         foreach (var folder in made) folder.WriteButton(ref h);
         h.Close(Tag.Div);

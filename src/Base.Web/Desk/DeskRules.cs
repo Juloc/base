@@ -14,9 +14,9 @@ namespace Base.Web.Desk;
 /// </summary>
 public static partial class DeskRules
 {
-    public const string Dock = "desk.dock", Pinned = "desk.pinned", Favourites = "desk.favourites", Folders = "desk.folders", Widgets = "desk.widgets", Windows = "desk.windows", Sources = "desk.sources", Arranged = "desk.arranged", Icons = "desk.icons", Known = "desk.known";
+    public const string Dock = "desk.dock", Pinned = "desk.pinned", Favourites = "desk.favourites", Folders = "desk.folders", Widgets = "desk.widgets", Windows = "desk.windows", Sources = "desk.sources", Arranged = "desk.arranged", Icons = "desk.icons", Known = "desk.known", Pages = "desk.pages";
 
-    public const int MaxPinned = 20, MaxFavourites = 200, MaxFolders = 20, MaxFolderName = 40, MaxFolderApps = 24, MaxWidgets = 12, MaxWindows = 20, MaxDevices = 8, MaxSources = 20, MaxKnown = 400, MaxHref = 500, IconCols = 32, IconRows = 24;
+    public const int MaxPinned = 20, MaxFavourites = 200, MaxFolders = 20, MaxFolderName = 40, MaxFolderApps = 24, MaxWidgets = 12, MaxWindows = 20, MaxDevices = 8, MaxSources = 20, MaxKnown = 400, MaxPages = 20, MaxHref = 500, IconCols = 32, IconRows = 24;
 
     public static readonly string[] DockSides = ["bottom", "left", "right"];
     public static readonly string[] WidgetSizes = WidgetSize.All;
@@ -43,6 +43,7 @@ public static partial class DeskRules
         SettingRule.Bool(Arranged, SettingScope.Person),
         new(Icons, SettingScope.Person, NormalizeIcons),
         new(Known, SettingScope.Person, v => IdList(v, MaxKnown)),
+        new(Pages, SettingScope.Person, v => IdList(v, MaxPages)),
     ];
 
     private static string Write(Action<Utf8JsonWriter> write)

@@ -117,7 +117,7 @@ internal static class DeskServices
         var dock = DeskState.DefaultDock;
         if (stored.TryGetValue(DeskRules.Dock, out var d))
             try { if (JsonSerializer.Deserialize<string>(d, Json) is { } side && DeskRules.DockSides.Contains(side)) dock = side; } catch (JsonException) { }
-        return new DeskState(dock, List<string>(DeskRules.Pinned), List<string>(DeskRules.Favourites), List<DeskFolder>(DeskRules.Folders), List<DeskWidget>(DeskRules.Widgets), Windows(), List<string>(DeskRules.Sources), stored.TryGetValue(DeskRules.Arranged, out var arranged) && arranged.Trim() == "true", Icons(), stored.ContainsKey(DeskRules.Known) ? List<string>(DeskRules.Known) : null);
+        return new DeskState(dock, List<string>(DeskRules.Pinned), List<string>(DeskRules.Favourites), List<DeskFolder>(DeskRules.Folders), List<DeskWidget>(DeskRules.Widgets), Windows(), List<string>(DeskRules.Sources), stored.TryGetValue(DeskRules.Arranged, out var arranged) && arranged.Trim() == "true", Icons(), stored.ContainsKey(DeskRules.Known) ? List<string>(DeskRules.Known) : null, stored.ContainsKey(DeskRules.Pages) ? List<string>(DeskRules.Pages) : null);
     }
 }
 
@@ -142,7 +142,7 @@ public sealed class ReadDesk(SettingRules rules) : Service<None, DeskState>
 /// </summary>
 public sealed record DeskChange(string Kind, string? Value = null, bool On = true, string? Name = null, IReadOnlyList<string>? Apps = null, IReadOnlyList<DeskWindow>? Windows = null, string? Widget = null, string? Size = null, string? Was = null, IReadOnlyList<DeskFolder>? Folders = null, int? At = null, IReadOnlyList<string>? Pins = null, IReadOnlyList<DeskIcon>? Icons = null)
 {
-    public static readonly string[] Kinds = ["pin", "favourite", "folder", "folders", "order", "home", "dock", "windows", "icons", "widget", "widget_move", "widgets", "sources"];
+    public static readonly string[] Kinds = ["pin", "favourite", "folder", "folders", "order", "home", "dock", "windows", "icons", "widget", "widget_move", "widgets", "sources", "pages"];
 
     /// <summary>The change a form without script posts: the fields <c>kind</c>, <c>value</c>, <c>name</c>, <c>widget</c>, <c>size</c>, <c>apps</c> (one or more), <c>was</c> (the name a folder had) and <c>on</c> (<c>0</c> takes away; anything else adds); a folder form with <c>delete=1</c> sends no apps, so its folder is gone. The windows and all the folders at once are the script's.</summary>
     public static DeskChange FromForm(FormData form) =>
@@ -189,6 +189,7 @@ public sealed class ChangeDesk(SettingRules rules, BaseAppOptions options) : Ser
                 if (i.Apps is not null && (i.Apps.Count > DeskRules.MaxFavourites || !i.Apps.All(a => DeskRules.IsId(a)))) v.Fail("apps", Validator.NotValid);
                 if (i.Pins is not null && (i.Pins.Count > DeskRules.MaxPinned || !i.Pins.All(a => DeskRules.IsId(a)))) v.Fail("pins", Validator.NotValid);
                 break;
+            case "pages": if (i.Apps is null || i.Apps.Count > DeskRules.MaxPages || !i.Apps.All(a => DeskRules.IsId(a))) v.Fail("apps", Validator.NotValid); break;
             case "order": if (i.Apps is null) v.Fail("apps", Validator.Required); break;
             case "widget_move":
                 if (!DeskRules.IsId(i.Value)) v.Fail("value", Validator.NotValid);
@@ -229,6 +230,7 @@ public sealed class ChangeDesk(SettingRules rules, BaseAppOptions options) : Ser
             "favourite" => (DeskRules.Favourites, Toggle([.. (await Current(c, DeskRules.Favourites)).Favourites], i.Value!, i.On)),
             "dock" => (DeskRules.Dock, i.Value!),
             "sources" => (DeskRules.Sources, i.Apps ?? []),
+            "pages" => (DeskRules.Pages, i.Apps ?? []),
             "windows" => (DeskRules.Windows, DeskRules.WithLayout(await Raw(c, DeskRules.Windows), c.Client.Device!, i.Windows ?? [])),
             "icons" => (DeskRules.Icons, DeskRules.WithIcons(await Raw(c, DeskRules.Icons), c.Client.Device!, i.Icons!)),
             "order" => (DeskRules.Favourites, Ordered((await Current(c, DeskRules.Favourites)).Favourites, i.Apps!)),
