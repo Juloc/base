@@ -354,16 +354,12 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     }
 
     /// <summary>
-    /// The right end of the taskbar (decisions 500, 817 and 850): the overview of all windows (only script shows it) and the <see cref="Tray"/> part: the status the page gives (<see cref="Status"/>), the number of notices and the time over the
+    /// The right end of the taskbar (decisions 500, 817 and 850): the <see cref="Tray"/> part (the overview of all windows is a line of the start menu, decision 850): the status the page gives (<see cref="Status"/>), the number of notices and the time over the
     /// date, which opens the notices above a calendar. There is no search field and no loose person button here: the search and the person menu are in the start menu.
     /// </summary>
     private void WriteTray(ref Html h, Caller caller, int unread)
     {
         h.Open(Tag.Span); h.Class("d-tray"u8);
-        // the overview of all windows: a button that only the script of the switcher shows (Alt+O is its key)
-        h.Open(Tag.Button); h.Class("d-mb"u8); h.Class("d-sw-btn"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "overview"); h.AttrT(Attr.AriaLabel, "desk.overview"); h.AttrT(Attr.Title, "desk.overview");
-        Icon.Write(ref h, Ic.Monitor);
-        h.Close(Tag.Button);
         new Tray(new TrayData { Notices = unread, Status = Status, Zone = caller.Zone, DeviceZone = caller.DeviceZone }, NoticesId).Write(ref h);
         h.Close(Tag.Span);
     }
@@ -405,6 +401,10 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
             Icon.Write(ref h, Ic.Search); h.Open(Tag.Span); h.T("search.title"); h.Close(Tag.Span);
             h.Close(Tag.Button);
         }
+        // the overview of all windows (Alt+O): a line here, not a loose key in the tray (decision 850); only the script of the switcher shows it
+        h.Open(Tag.Button); h.Class("d-sf"u8); h.Class("d-sw-btn"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "overview"); h.AttrT(Attr.Title, "desk.overview");
+        Icon.Write(ref h, Ic.Monitor); h.Open(Tag.Span); h.T("desk.overview"); h.Close(Tag.Span);
+        h.Close(Tag.Button);
         if (personName is { Length: > 0 } person)
         {
             h.Open(Tag.Button); h.Class("d-sf"u8); h.Class("d-sf-person"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, "person-menu"); h.Set(Attr.AriaHasPopup, "menu"); h.AttrT(Attr.AriaLabel, "shell.person_menu");
@@ -469,6 +469,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
             {
                 h.Open(Tag.Button); h.Class("p-q"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, SearchPanel.Id);
                 Icon.Write(ref h, Ic.Search); h.Open(Tag.B); h.T("search.title"); h.Close(Tag.B);
+                h.Open(Tag.Span); h.T("search.quick_sub"); h.Close(Tag.Span);
                 h.Close(Tag.Button);
             }
             if (i == tiles.Count) break;

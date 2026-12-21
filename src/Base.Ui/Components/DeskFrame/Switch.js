@@ -368,7 +368,7 @@ class BSwitch extends HTMLElement {
     if (control) {
       e.preventDefault();
       const what = control.dataset.switch;
-      if (what === 'overview') this.#toggleOverview();
+      if (what === 'overview') { control.closest('[popover]')?.hidePopover?.(); this.#toggleOverview(); }
       else if (what === 'clear') this.#clearAll();
       return;
     }
