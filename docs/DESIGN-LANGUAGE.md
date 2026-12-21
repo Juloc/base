@@ -72,6 +72,7 @@ A bare element is styled from the same materials in `Styles/elements.css`, writt
 | Switch, check box, segment | SET-IN track (a switch's track is `--switch-off`, clearly darker than the card; on it takes `--switch-on`, a deep tint of the accent); the knob (white, `--knob`; on, the full accent), the tick box when chosen and the chosen part are RAISED keys | `--r-btn`, `--r-xs` |
 | Side list | SET-IN panel; the chosen item a RAISED white key | `--r-btn` |
 | Phone pill, top bar, dock | RAISED `--plate` (the bar `--surface`, the pill `--plate-fill`); the chosen place a key that fills its slot (slot minus 8 px); all slots as wide as the longest name needs (`Dock.js`), a short menu spreads out | `--r-btn` |
+| Action pill (`ActionPill`, the page's actions at the bottom) | RAISED `--plate` / `--plate-float`; every button in it a RAISED key: the main one the accent key, the others white (`--btn-fill`), pressed one pixel down | `--r-btn` |
 | Sheet, dialog | RAISED `--plate-float`; behind it the scrim (`--scrim`, `--scrim-blur`) | `--r-card` |
 | Menu, dropdown list | RAISED `--plate-float` | `--r-l` |
 | Toast | RAISED `--plate-float`, at the top; its action is a text link in the accent, not a button | `--r-btn` |
