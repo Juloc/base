@@ -118,9 +118,6 @@ a.row:hover > .chev { transform: translateX(3px); }
 .switch:active input:checked + .sw::after, .switch[aria-checked="true"]:active > .sw::after { width: 31px; transform: translateX(18px); }
 .switch input:focus-visible + .sw, .switch:focus-visible > .sw { outline: none; box-shadow: var(--field-focus); }
 .switch input:checked:focus-visible + .sw { box-shadow: var(--field-focus); }
-
-/* ---- segmented choice (.mini) with a thumb that slides to the chosen part: the thumb is a span in the markup and CSS moves it (:has), so it needs no script; capsule and tab bar share the track ---- */
-.mini { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); min-width: 186px; }
 .capsule { -webkit-user-select: none; user-select: none; align-items: center; gap: 2px; backdrop-filter: none; -webkit-backdrop-filter: none; max-width: 100%; overflow-x: auto; scrollbar-width: none; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); min-width: 186px; }
 .mini > label { position: relative; z-index: 1; display: block; }
 .mini > label > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -137,7 +134,6 @@ a.row:hover > .chev { transform: translateX(3px); }
 .mini:has(> label:nth-of-type(3) input:checked) .thumb { transform: translateX(200%); }
 .mini:has(> label:nth-of-type(4) input:checked) .thumb { transform: translateX(300%); }
 .mini:has(> label:nth-of-type(5) input:checked) .thumb { transform: translateX(400%); }
-.mini:has(input:focus-visible) { box-shadow: var(--field-focus); }
 .capsule-item[aria-current="page"] { --own: var(--key-fill); background: var(--own); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
 .tabbar-item[aria-selected="true"] { --own: var(--key-fill); background: var(--own); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
 .tabbar-item[aria-current="page"] { scroll-initial-target: nearest; --own: var(--key-fill); background: var(--own); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }

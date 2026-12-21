@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.68 (on dev; the release will be 2.0.1)
 
+- **One segmented look (nothing visible changes; Breaking for an app that styles `.tabbar` or `.mini` itself):** the tab bar and the mini segmented control are written in `Components/Tabs/Tabs.css` (layer `parts.segmented`, linked on every page); the rules of `legacy.css`, `legacy-late-2.css` and `legacy-late-3.css` moved there.
 - **One field look (nothing visible changes; Breaking for an app that styles `.input`, `.select` or `.field` itself):** the look of the text field, the select, the date fields and the invalid field is written in `Components/Field/Field.css` (layer `parts.field`, linked on every page); 31 rules of `legacy.css`, `legacy-late-2.css`, `legacy-late-6.css` and `FilterBar.css` moved there.
 - **One badge look (nothing visible changes; Breaking for an app that styles `.badge` or `.tag` itself):** `Components/Badge/Badge.css` leaves `kit.parts` and is served as its own file in the layer `parts.badge` (every page links it); the dark background-image rules of `legacy-late-2.css` moved into it.
 - **One switch look (nothing visible changes; Breaking for an app that styles `.switch` itself):** the look of `.switch` is written once, in `Components/Switch/Switch.css` (layer `parts.switch`, linked on every page like the button, `KitCss.CoreParts`); the rules of `legacy.css`, `legacy-late-2.css`, the table and the sortable list that set its height, padding or radius moved there, and `OnePartOneLookTests` allows none outside the folder.

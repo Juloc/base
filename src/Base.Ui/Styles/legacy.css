@@ -590,9 +590,6 @@ body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { disp
 .swipe::-webkit-scrollbar { display: none; }
 .swipe.more-left { --fade-l: 28px; }
 .swipe.more-right { --fade-r: 28px; }
-
-/* tabs: a white bar, radius 14, a light shadow, the chosen tab soft. A capsule (links to places) looks the same. */
-.tabbar { display: inline-flex; align-items: center; gap: 2px; padding: 4px; max-width: 100%; border: 0; border-radius: var(--r-btn); background: var(--surface-2); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .tabbar-item, .capsule-item { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; width: auto; min-height: calc(var(--control-h) - 8px); padding: 0 var(--s4); border: 0; border-radius: var(--r-row); background: none; color: var(--text-2); font: 600 var(--text-s)/1.2 var(--font); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); -webkit-user-select: none; user-select: none; }
 .tabbar-item .icon { width: 18px; height: 18px; }
 .tabbar-item:hover { color: var(--text); background: none; }
@@ -891,7 +888,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 }
 
 @media (forced-colors: active) {
-  .panel, .number-box, .timeline-card, .tabbar { border: 1px solid CanvasText; }
+  .panel, .number-box, .timeline-card { border: 1px solid CanvasText; }
   .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"] { outline: 2px solid Highlight; }
   .ch-layer { stroke: Canvas; }
 }
@@ -952,7 +949,7 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 /* ---------- forced colours: the system takes over the colours; what colour carried, a line or an outline carries ---------- */
 @media (forced-colors: active) {
   body::before { display: none; }
-  .card, .menu, .sheet, .side, .row, .tile, .empty, .float-bar, .action-bar, .selection-bar, .seg, .capsule, .dd-list, .dd-button, .textarea, .choice { border: 1px solid CanvasText; }
+  .card, .menu, .sheet, .side, .row, .tile, .empty, .float-bar, .action-bar, .selection-bar, .capsule, .dd-list, .dd-button, .textarea, .choice { border: 1px solid CanvasText; }
   .chip { border: 1px solid CanvasText; }
   .nav-item[aria-current="page"], .mini input:checked + span, .choice:has(input:checked), .dd-option[aria-selected="true"], .capsule-item[aria-current="page"], .chip.on { outline: 2px solid Highlight; }
   .chip[aria-pressed="true"] { outline: 2px solid Highlight; }

@@ -33,9 +33,6 @@ b-pillsel.pill-sel[hidden] { display: none; }
   .action-bar, .float-bar, .selection-bar { right: 0; }
   .action-bar, .float-bar, .selection-bar { left: var(--side-w); }
 }
-
-/* page tabs (decision 422): a pill track with the active tab raised, each tab as wide as its words (a few tabs do not stretch over the page); a phone keeps the track as wide as the page and the tabs share it */
-.tabbar { position: relative; grid-auto-flow: column; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); display: inline-flex; grid-auto-columns: auto; min-width: 0; padding: 4px; gap: 2px; }
 @media (max-width: 599px) { .tabbar { display: flex; width: 100%; } }
 
 /* a tag has an icon of its kind (the colour is never the only sign, KIT-05); the rest of the tag is in Components/Badge/Badge.css */
