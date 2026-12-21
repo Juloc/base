@@ -32,6 +32,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Actions
 
+- `buttons-in-every-place` Buttons in every place: Button, LinkButton, SplitButton, ActionBar — The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…
 - `buttons` Buttons: Button, LinkButton, PostButton, ButtonKind — A button sends its form; a link button leads somewhere.
 - `speak-button` Speak button: SpeakButton — A quiet icon button that speaks a text with the voice of the device in a given language (a word to learn).
 - `quiet-link` Quiet link: QuietLink — A link that looks like a quiet text button (a second way at the door, a way on without a form).

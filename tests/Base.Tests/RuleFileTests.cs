@@ -515,8 +515,8 @@ public partial class RuleFileTests
         Assert.DoesNotMatch(@"\.(btn|tile)[^{]*:active\s*\{[^}]*border-radius", styles);      // no change of shape when pressed
         Assert.DoesNotMatch(@"\.btn\s*\{[^}]*transition:[^;}]*border-radius", styles);
         Assert.Matches(@"\.btn \{[^}]*font-weight:\s*600", styles);                             // semibold
-        Assert.Matches(@"\.btn\.sm\s*\{[^}]*min-height:\s*34px", styles);                   // the row button, with the 44 px target around it
-        Assert.Matches(@"\.btn\.sm::after\s*\{[^}]*inset:\s*-5px", styles);
+        Assert.Matches(@"\.btn\.sm\s*\{[^}]*min-height:\s*40px", styles);                   // the small button, with the 44 px target around it
+        Assert.Matches(@":is\(\.sm, \.cmp, \.tbl\)::after\s*\{[^}]*inset:\s*-5px", styles);
         foreach (var sel in new[] { @"\.nav", @"\.tab", @"\.btn", @"\.chip", @"\.table th" }) Assert.Matches(@"(?m)^(?:[^{}\n]*,\s*)?" + sel + @"(?:[^{}\n]*,[^{}\n]*)?\s*\{[^}]*user-select:\s*none", styles);
         Assert.Contains("--hair", Repo.Read("src", "Base.Ui", "Kit", "tokens.css"));
         Assert.Matches(@"\.table td\s*\{[^}]*var\(--hair\)", styles);
