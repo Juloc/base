@@ -2,13 +2,13 @@
 open /overview
 open /settings
 expect text Light or dark
-press Appearance*
+press Appearance Light or dark, colour, language
 expect url /settings/appearance
 press Back
 expect url /*
 open /administration
 expect text Who may use the app
-press People*
+press People Who may use the app, invitations, roles
 expect url /people
 press Back
 expect url /*
