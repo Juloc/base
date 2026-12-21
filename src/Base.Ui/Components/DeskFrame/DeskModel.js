@@ -56,3 +56,17 @@ export function closeTarget(entries, ref) {
 export function dropStale(entries, live) {
   return entries.filter((e) => !e.session || (live.get(e.session)?.has(e.id) ?? false));
 }
+
+/** the room the wall's icon row takes at the top of the work area (icon 54 px, name, margin): a new window starts below it; maximise and the snap layouts still use the whole area (decision 838) */
+export const WALL_ROW = 112;
+
+/**
+ * Where the n-th new window without a saved place opens, as fractions of the work area: under the wall's row, each one a little lower and further right than the one before (a cascade of six), and never
+ * lower than the area allows. workH is the height of the work area in px.
+ */
+export function startPlace(n, workH) {
+  const top = Math.min(WALL_ROW / Math.max(workH, 1), 0.3);
+  const k = ((n % 6) + 6) % 6;
+  const h = Math.min(0.72, 1 - top - 0.06 - k * 0.03);
+  return { x: 0.06 + k * 0.03, y: top + k * 0.03, w: 0.6, h: Math.max(h, 0.3) };
+}
