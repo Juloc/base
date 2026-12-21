@@ -4155,7 +4155,7 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-calt td.today { border-radius: var(--r-s); background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
 @media (max-width: 599px) { .d-notices .d-cal { display: none; } }
 /* the list of an app's windows above its icon: the titles, one button each; text only, drawn by Desk.js */
-.d-wlist { position: absolute; z-index: 24; bottom: calc(var(--bar-room) + 4px); display: grid; gap: 2px; min-width: 260px; max-width: 380px; padding: var(--s1); border-radius: var(--r-l); background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); }
+.d-wlist { position: absolute; z-index: 24; bottom: calc(var(--bar-room) + 4px); display: grid; gap: 2px; min-width: 260px; max-width: 380px; padding: var(--s1); border-radius: var(--r-l); background: var(--surface); box-shadow: var(--plate-float); }       /* an opaque plate like the other popovers (the owner's window list): nothing shows through */
 .d-wlist[hidden] { display: none; }
 .d-wlist.inline { position: static; width: 320px; max-width: 100%; }
 @media (max-width: 1024px) { .d-mb { height: 44px; min-width: 44px; } .d-person { width: 44px; } }
