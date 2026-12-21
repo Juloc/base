@@ -1442,3 +1442,6 @@ catalog.filterbar.only_due = Nur mit Fälligkeit
 catalog.filterbar.created = Erstellt
 catalog.filterbar.week = Diese Woche
 catalog.filterbar.older = Älter
+catalog.range.year = Jahr
+catalog.range.rating = Bewertung
+catalog.range.hint = Beide Enden zählen mit.

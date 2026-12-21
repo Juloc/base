@@ -1442,3 +1442,6 @@ catalog.filterbar.only_due = Only with a due date
 catalog.filterbar.created = Created
 catalog.filterbar.week = This week
 catalog.filterbar.older = Older
+catalog.range.year = Year
+catalog.range.rating = Rating
+catalog.range.hint = Both ends are included.
