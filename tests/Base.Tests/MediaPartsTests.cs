@@ -757,6 +757,24 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void The_phone_bar_has_slim_36_px_controls_with_a_44_px_hit_area_close_rows_and_a_smaller_hero_pill()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var at = css.IndexOf("@container (max-width: 599px) {\n  .media-bar-row { gap: 12px; }", StringComparison.Ordinal);
+        Assert.True(at >= 0);
+        var block = css[at..css.IndexOf("\n}", at, StringComparison.Ordinal)];
+        Assert.Contains(".media-bar .capsule .capsule-item { min-height: 30px; height: 30px;", block);                  // tabs: a 36 px track
+        Assert.Contains(".media-bar .capsule .capsule-item::before { content: \"\"; position: absolute; inset: -7px 0; }", block);     // 30 + 14 = 44 to hit
+        Assert.Contains(".media-bar-tools :is(.btn, .media-bar-find) { min-height: 36px; height: 36px; }", block);
+        Assert.Contains(".media-bar-tools .btn::before { content: \"\"; position: absolute; inset: -4px 0; }", block);                // 36 + 8 = 44
+        Assert.Contains("font-size: 0.875rem;", block);                                                                  // "Empfohlen" fits whole
+        Assert.Contains(".media-bar .media-bar-tools .media-bar-dir > .btn.icon-only { width: 36px;", block);
+        Assert.Contains("@media (max-width: 599px) {\n  .hero-pill { height: 28px; bottom: var(--s2); }", css);
+        Assert.Matches(@"\.media-hero\.compact h2 \{ margin: 0; font-size: 1\.1875rem;[^}]*-webkit-line-clamp: 4;", css);   // 19 px, at most 4 lines
+        Assert.Contains(".shell-head:has(> .top-slot > .media-switch) > .grow { display: none; }", css);                // the switch at the left, after the icon
+    }
+
+    [Fact]
     public void Every_icon_the_media_parts_use_is_in_the_sprite() =>
         Assert.All(new[] { "play", "heart", "book", "video", "gamepad", "headphones", "star", "right", "left", "external", "x", "pause", "manga", "novel" }, i => Assert.True(IconSprite.Has(i), i));
 }

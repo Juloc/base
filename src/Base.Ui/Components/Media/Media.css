@@ -152,7 +152,7 @@
 
 /* the start page's banner (Compact, Poster, Rating, Facts): about two poster widths high, the title at its size in two lines, one facts line with the star first, the poster at the right turned a little and raised (at the top right on a phone, the words beside it) */
 .media-hero.compact.has-image { min-height: calc(var(--media-w) * 1.75); }
-.media-hero.compact h2 { margin: 0; font-size: var(--text-l); line-height: 1.1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.media-hero.compact h2 { margin: 0; font-size: 1.1875rem; line-height: 1.1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .media-facts { display: flex; align-items: center; gap: var(--s1); min-width: 0; overflow: hidden; white-space: nowrap; margin: 0; font: 600 var(--text-xs)/1.3 var(--font); }
 .media-rating { display: inline-flex; align-items: center; gap: var(--s1); }
 .media-rating .icon { width: 1.15em; height: 1.15em; color: var(--warn); --icon-area: currentColor; }
@@ -266,6 +266,26 @@ b-viewsize { display: contents; }
 .media-row.sized .media-list > li { flex: 0 0 var(--card-w); }
 .media-row.sized .media-list:has(.ranked) > li { flex-basis: calc(var(--card-w) * 1.36); }
 
+/* a phone (the bar's own width under 600 px, as in the draft): slimmer controls of 36 px with the hit area kept at 44 px by a pseudo element, and the rows of the bar close together */
+@container (max-width: 599px) {
+  .media-bar-row { gap: 12px; }
+  .media-bar-row > .capsule { margin: 0; }
+  .media-bar .capsule .capsule-item { min-height: 30px; height: 30px; position: relative; }
+  .media-bar .capsule .capsule-item::before { content: ""; position: absolute; inset: -7px 0; }
+  .media-bar-tools { align-items: center; }
+  .media-bar-tools :is(.btn, .media-bar-find) { min-height: 36px; height: 36px; }
+  .media-bar .media-bar-tools .btn:not(.icon-only) { padding-inline: 8px; font-size: 0.875rem; }     /* the draft's 14 px: "Empfohlen" fits whole */
+  .media-bar .media-bar-sort > summary > .icon:last-child { width: 14px; height: 14px; }
+  .media-bar .media-bar-tools .media-bar-dir > .btn.icon-only { width: 36px; min-width: 36px; }
+  .media-bar-tools .btn { position: relative; }
+  .media-bar-tools .btn::before { content: ""; position: absolute; inset: -4px 0; }
+}
+/* a phone's hero: the pill is smaller (the draft) */
+@media (max-width: 599px) {
+  .hero-pill { height: 28px; bottom: var(--s2); }
+  .hero-pill > .hero-pause { width: 22px; height: 22px; }
+  .hero-dot { height: 28px; }
+}
 /* the phone's top bar holds the search (MediaListBar.TopBarSearch): the buttons' row has the room for the words, as in the draft; only a bar under 340 px goes back to icons */
 @container (max-width: 339px) { .media-bar-roomy .media-bar-filter > span:not(.list-bar-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .media-bar-roomy .media-bar-view > summary { font-size: 0; gap: 0; } .media-bar-roomy .media-bar-view > summary > .icon { width: var(--text-l); height: var(--text-l); } }
 /* the dropdown in the phone's top bar (MediaSwitch): a small accent pill after the app's icon; the app's name beside the icon makes room for it */
@@ -273,6 +293,8 @@ b-viewsize { display: contents; }
 .media-switch .menu-wrap > summary { min-height: var(--s6); padding-inline: var(--s3) var(--s2); border-radius: var(--r-full); background: var(--accent-soft); color: var(--on-accent-soft); font-weight: 600; }
 .media-switch .menu-wrap > summary .icon { width: 1rem; height: 1rem; }
 .shell-head:has(> .top-slot > .media-switch) > .head-brand > b { display: none; }
+.shell-head:has(> .top-slot > .media-switch) > .grow { display: none; }     /* the switch stands at the left, right after the app icon */
+.shell-head > .top-slot:has(> .media-switch) { justify-content: flex-start; }
 /* the back key of a details banner: a glass pill with the arrow and the word "Back" inside the banner at the top left; the words leave room for it */
 .media-hero-back { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); }
 .media-hero > .media-hero-back > a.btn.ghost { gap: var(--s1); height: calc(var(--s5) + var(--s1)); min-height: 0; padding-inline: var(--s2) var(--s3); border-radius: var(--r-full); background: var(--glass-fill); color: var(--on-scrim); box-shadow: inset 0 0 0 1px var(--glass-ring); backdrop-filter: blur(10px); font-size: var(--text-s); font-weight: 500; }
