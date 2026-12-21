@@ -257,12 +257,16 @@ public sealed class Card(string? titleKey, params IComponent[] children) : IComp
     /// <summary>The id of the card, so a link inside the page (<c>#new-link</c>) can lead to it. Written escaped like every value.</summary>
     public string? Id { get; init; }
 
+    /// <summary>Extra data attributes on the card for an app's script (<c>("data-x", "v")</c>; each name must start with <c>data-</c>); values are escaped. Null writes nothing.</summary>
+    public (string Name, string Value)[]? Data { get; init; }
+
     public void Write(ref Html h)
     {
         h.Open(Tag.Section); if (Id is { } id) h.Set(Attr.Id, id); h.Class("card"u8); if (!Flush) h.Class("pad"u8); h.Class(Flush ? "flush"u8 : "stack"u8);
         if (Wide) h.Class("wide"u8);
         if (Tall) h.Class("tall"u8);
         if (Variant is { } v) h.Class(Look.CardClasses[(int)v]);
+        PartWords.Data(ref h, Data);
         if (titleKey is not null)
         {
             if (Action is not null) { h.Open(Tag.Div); h.Class("card-head"u8); }

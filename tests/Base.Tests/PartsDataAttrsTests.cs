@@ -24,4 +24,12 @@ public partial class Parts7aTests
         Assert.DoesNotContain("rel=", R(new LinkButton("/x", "t.b", ButtonKind.Quiet)));
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(R(new LinkButton("/x", "t.b", ButtonKind.Quiet) { NewTab = true, Rel = "next" }), "rel="));
     }
+
+    [Fact]
+    public void A_card_takes_data_attributes()
+    {
+        var html = R(new Card("t.a", new Text("x")) { Id = "c", Data = [("data-marker", "m&1")] });
+        Assert.StartsWith("<section id=\"c\" class=\"card pad stack\" data-marker=\"m&amp;1\">", html);
+        Assert.StartsWith("<section class=\"card pad stack\">", R(new Card("t.a", new Text("x"))));
+    }
 }

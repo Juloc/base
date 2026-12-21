@@ -1365,6 +1365,11 @@
           "access": "init"
         },
         {
+          "name": "Data",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
           "name": "Flush",
           "type": "bool",
           "access": "init"
@@ -4636,6 +4641,16 @@
           "access": "init"
         },
         {
+          "name": "Data",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Lead",
           "type": "IComponent",
           "access": "init"
@@ -4648,6 +4663,11 @@
         {
           "name": "SubKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SubPlural",
+          "type": "ValueTuple<string, int>?",
           "access": "init"
         },
         {
@@ -6276,6 +6296,11 @@
       "states": [],
       "members": [
         {
+          "name": "Data",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
           "name": "Dialog",
           "type": "bool",
           "access": "init"
@@ -6298,6 +6323,11 @@
         {
           "name": "NewTab",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Rel",
+          "type": "string",
           "access": "init"
         },
         {
