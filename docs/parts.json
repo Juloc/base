@@ -1291,6 +1291,11 @@
           "access": "init"
         },
         {
+          "name": "InMenu",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Name",
           "type": "string",
           "access": "init"
@@ -6642,6 +6647,11 @@
         {
           "name": "Id",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "InMenu",
+          "type": "bool",
           "access": "init"
         },
         {

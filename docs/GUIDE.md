@@ -1038,7 +1038,7 @@ Places =
 
 The base adds its own areas (Appearance, Account, AI, Installation, Connections, ...) in the groups "Personal" and "Installation". On a phone put `new SettingsAreas()` first on your `/settings` page: it is the tappable list of the areas, hidden from 900 px where the menu has them. Your area is a normal page: `page.Title(...)`, `SettingsBack.Apply` is for the base's own; use `page.Back("/settings")`.
 
-**Top bar actions (decision 748, replaces the action pill).** `new ActionBar(null, null, discard, save) { Pill = true }`, with or without `Pill`, is written by the frame in the top bar: the first primary action is the one main action (an icon on a phone, a button with its text in the page head on a computer), every other action stands behind the three dots (a popover, works without script); nothing floats over the content. The save button of a form that stands elsewhere names it:
+**Top bar actions (decision 748, replaces the action pill).** `new ActionBar(null, null, discard, save) { Pill = true }`, with or without `Pill`, is written by the frame in the top bar: the first primary action is the one main action (an icon on a phone, a button with its text in the page head on a computer), every other action stands behind the three dots (a popover, works without script); nothing floats over the content. On a wide screen the dock shows the other actions as keys and only the destructive ones stay behind the dots; `InMenu = true` on a `Button` or `LinkButton` keeps a rare action there too, as a normal menu line (decision 856). The save button of a form that stands elsewhere names it:
 
 ```csharp
 page.Add(new Card("settings.list", new Form("/settings", fields) { Id = "list-settings" }));
