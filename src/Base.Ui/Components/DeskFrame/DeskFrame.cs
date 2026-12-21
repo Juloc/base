@@ -200,9 +200,9 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         foreach (var app in listed) shown.Add(DeskFrames.Framable(app.Href, origins) ? app with { Frame = true } : app);
         var byId = new Dictionary<string, AppEntry>(StringComparer.Ordinal);
         foreach (var app in shown) byId.TryAdd(app.Id, app);
-        // the taskbar: the pinned apps, on a new desk the first four, the same rule as the phone's row (Launcher.DockIds)
+        // the taskbar: the pinned apps, every pinned app (the phone's row keeps four); on a new desk the first four (Launcher.DockIds)
         var pinned = new List<AppEntry>();
-        foreach (var id in Launcher.DockIds(state, shown, byId)) pinned.Add(byId[id]);
+        foreach (var id in Launcher.DockIds(state, shown, byId, allPinned: true)) pinned.Add(byId[id]);
 
         // without script (PAGE-01, decision 505) the page names itself, and the apps are a plain list of links: the heading is the page's title (written by the page host), this is the list
         h.Open(Tag.Nav); h.Class("sr-only"u8); h.AttrT(Attr.AriaLabel, "grid.apps");

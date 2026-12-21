@@ -4,54 +4,79 @@ namespace Base.Web.Catalogue;
 
 /// <summary>
 /// The content of the demo desk's windows (decision 850): what a Files window and a To-Do window look like when they are made of the kit's own parts: the side list (<c>nav</c>, <c>nav-item</c>), a toolbar with a search field and
-/// buttons, tabs, and list rows with a lead. Made-up data only; the English words stand here because the catalogue is English only. A real app draws its own window content; this is only for a look at the desk.
+/// buttons, tabs, and list rows with a lead. Made-up data only; every word is a text of the <c>deskdemo.*</c> keys, so the window follows the person's language. A real app draws its own window content; this is only for a look at the desk.
 /// </summary>
 internal static class DeskDemoWindows
 {
-    private static El Side(string current, params (string Icon, string Text)[] places)
+    private static T W(string key) => new("deskdemo." + key);
+
+    private static string K(string key) => "deskdemo." + key;
+
+    /// <summary>An element with a label by key (<c>aria-label</c>), so the label too is in the person's language.</summary>
+    private sealed class Named(Tag tag, string cls, string labelKey, params IComponent[] children) : IComponent
     {
-        var nav = new El(Tag.Nav).Class("nav").Set(Attr.AriaLabel, "Places");
-        foreach (var (icon, text) in places)
+        public void Write(ref Html h)
         {
-            var a = new El(Tag.A, new Icon(icon), new El(Tag.Span, new Text(text))).Class("nav-item").Set(Attr.Href, "#");
-            if (text == current) a.Set(Attr.AriaCurrent, "page");
+            h.Open(tag); h.Class(cls); h.AttrT(Attr.AriaLabel, labelKey);
+            foreach (var c in children) c.Write(ref h);
+            h.Close(tag);
+        }
+    }
+
+    /// <summary>The search field: an icon and an input whose placeholder and label are a text key.</summary>
+    private sealed class Find(string key) : IComponent
+    {
+        public void Write(ref Html h)
+        {
+            h.Open(Tag.Label); h.Class("d-find"); Icon.Write(ref h, Ic.Search);
+            h.Open(Tag.Input); h.Set(Attr.Type, "search"); h.AttrT(Attr.Placeholder, key); h.AttrT(Attr.AriaLabel, key);
+            h.Close(Tag.Input); h.Close(Tag.Label);
+        }
+    }
+
+    private static El Side(string current, params (string Icon, string Key)[] places)
+    {
+        var nav = new El(Tag.Nav).Class("nav");
+        foreach (var (icon, key) in places)
+        {
+            var a = new El(Tag.A, new Icon(icon), new El(Tag.Span, W(key))).Class("nav-item").Set(Attr.Href, "#");
+            if (key == current) a.Set(Attr.AriaCurrent, "page");
             nav.Add(a);
         }
         return nav;
     }
 
-    private static El Label(string text) => new El(Tag.Div, new Text(text)).Class("nav-label");
+    private static El Label(string key) => new El(Tag.Div, W(key)).Class("nav-label");
 
-    private static El Find(string placeholder) => new El(Tag.Label, new Icon(Ic.Search), new El(Tag.Input).Set(Attr.Type, "search").Set(Attr.Placeholder, placeholder).Set(Attr.AriaLabel, placeholder)).Class("d-find");
+    private static El Button(string key, string icon, bool primary) => new El(Tag.A, new Icon(icon), new El(Tag.Span, W(key))).Class(primary ? "btn go" : "btn ghost").Set(Attr.Href, "#");
 
-    private static El Button(string text, string icon, bool primary) => new El(Tag.A, new Icon(icon), new El(Tag.Span, new Text(text))).Class(primary ? "btn go" : "btn ghost").Set(Attr.Href, "#");
+    private static Say Count(string key, int n) => new(K(key), ("n", n.ToString(System.Globalization.CultureInfo.InvariantCulture)));
 
-    private static ListRow Item(string icon, string tone, string name, string when, string size) => new(new Lead(icon, tone), new Text(name), new Text(when), new Text(size));
+    private static ListRow Item(string icon, string tone, string name, string when, IComponent size) => new(new Lead(icon, tone), W(name), W(when), size);
 
     /// <summary>A Files window: the places at the left, the toolbar and the rows of a folder.</summary>
     public static IComponent Files() => new El(Tag.Div,
-        new El(Tag.Aside, Side("My files", (Ic.Folder, "My files"), (Ic.Clock, "Recent"), (Ic.Star, "Favourites"), (Ic.Inbox, "Downloads")), Label("Folders"), Side("", (Ic.Folder, "Documents"), (Ic.Folder, "Pictures"), (Ic.Folder, "Projects")), Label("Places"), Side("", (Ic.Disk, "Home server"), (Ic.Trash, "Bin"))).Class("d-app-side"),
+        new El(Tag.Aside, Side("mine", (Ic.Folder, "mine"), (Ic.Clock, "recent"), (Ic.Star, "fav"), (Ic.Inbox, "downloads")), Label("folders"), Side("", (Ic.Folder, "documents"), (Ic.Folder, "pictures"), (Ic.Folder, "projects")), Label("locations"), Side("", (Ic.Disk, "server"), (Ic.Trash, "bin"))).Class("d-app-side"),
         new El(Tag.Div,
-            new El(Tag.Div, new El(Tag.H2, new Text("My files")), Find("Search")).Class("d-app-head"),
-            new El(Tag.Div, Button("Folder", Ic.Plus, true), Button("Name", Ic.Sort, false)).Class("d-app-bar"),
-            new RowList(Item(Ic.Folder, "f", "Pictures", "Monday", "6 items"), Item(Ic.Folder, "f", "Documents", "Yesterday", "12 items"), Item(Ic.Music, "f", "Music", "Sunday", "48 items"), Item(Ic.Folder, "f", "Projects", "Today", "3 items"),
-                Item(Ic.Video, "f", "Videos", "Friday", "9 items"), Item(Ic.Disk, "c", "Budget.xlsx", "Yesterday", "156 KB"), Item(Ic.Image, "c", "Sunset.jpg", "Monday", "3.8 MB"), Item(Ic.Draft, "d", "Holiday plan.pdf", "Today, 09:14", "2.4 MB")),
-            new El(Tag.Div, new Text("8 items")).Class("d-app-foot")).Class("d-app-main")).Class("d-app");
+            new El(Tag.Div, new El(Tag.H2, W("mine")), new Find(K("search"))).Class("d-app-head"),
+            new El(Tag.Div, Button("newfolder", Ic.Plus, true), Button("sort", Ic.Sort, false)).Class("d-app-bar"),
+            new RowList(Item(Ic.Folder, "f", "pictures", "mon", Count("items", 6)), Item(Ic.Folder, "f", "documents", "yest", Count("items", 12)), Item(Ic.Music, "f", "music", "sun", Count("items", 48)), Item(Ic.Folder, "f", "projects", "today", Count("items", 3)),
+                Item(Ic.Video, "f", "videos", "fri", Count("items", 9)), Item(Ic.Disk, "c", "budget", "yest", W("s1")), Item(Ic.Image, "c", "sunset", "mon", W("s2")), Item(Ic.Draft, "d", "plan", "todaytime", W("s3"))),
+            new El(Tag.Div, Count("count", 8)).Class("d-app-foot")).Class("d-app-main")).Class("d-app");
 
-    private static ListRow TaskRow(string title, string sub, bool done) => new(new Lead(Ic.Check, done ? "c" : null), new Text(title), new Text(sub));
+    private static ListRow TaskRow(string n, bool done) => new(new Lead(Ic.Check, done ? "c" : null), W(n), W(n + "s"));
 
     /// <summary>A To-Do window: tabs over the day's list, the open tasks, then the done ones.</summary>
     public static IComponent Todo() => new El(Tag.Div,
         new El(Tag.Div,
-            new El(Tag.Nav, Tab("Inbox", false), Tab("Today", true), Tab("Next", false), Tab("All", false)).Class("tabbar").Set(Attr.AriaLabel, "Lists"),
-            new El(Tag.Div, new El(Tag.H2, new Text("Today")), new El(Tag.Span, new Text("3 open")).Class("d-app-count")).Class("d-app-head"),
-            new RowList(TaskRow("Clean the bathroom", "1 day overdue", false), TaskRow("Finish the holiday plan", "10:00 \u00b7 Private", false), TaskRow("Add to the shopping list", "17:30 \u00b7 Kitchen", false),
-                TaskRow("Water the plants", "Every 3 days", true), TaskRow("Pick up the parcel", "Private", true)),
-            new El(Tag.Div, Button("Add a task", Ic.Plus, true)).Class("d-app-bar")).Class("d-app-main")).Class("d-app single");
+            new Named(Tag.Nav, "tabbar", K("lists"), Tab("inbox", false), Tab("today", true), Tab("next", false), Tab("all", false)),
+            new El(Tag.Div, new El(Tag.H2, W("today")), new El(Tag.Span, Count("open", 3)).Class("d-app-count")).Class("d-app-head"),
+            new RowList(TaskRow("t1", false), TaskRow("t2", false), TaskRow("t3", false), TaskRow("t4", true), TaskRow("t5", true)),
+            new El(Tag.Div, Button("add", Ic.Plus, true)).Class("d-app-bar")).Class("d-app-main")).Class("d-app single");
 
-    private static El Tab(string text, bool current)
+    private static El Tab(string key, bool current)
     {
-        var a = new El(Tag.A, new El(Tag.Span, new Text(text))).Class("tabbar-item").Set(Attr.Href, "#");
+        var a = new El(Tag.A, new El(Tag.Span, W(key))).Class("tabbar-item").Set(Attr.Href, "#");
         if (current) a.Set(Attr.AriaCurrent, "page");
         return a;
     }

@@ -345,7 +345,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
     {
         var state = DeskState.Empty with
         {
-            Widgets = [new DeskWidget("todo", "open", "1x1"), new DeskWidget("calendar", "today", "2x1"), new DeskWidget("todo", "list", "2x2")], Pinned = ["files", "mail", "calendar", "todo", "photos"], Favourites = ["todo", "calendar", "notes", "files", "mail", "photos"], Folders = [new DeskFolder("System", ["docker", "caddy"])],
+            Widgets = [new DeskWidget("todo", "open", "1x1"), new DeskWidget("calendar", "today", "2x1"), new DeskWidget("todo", "list", "2x2")], Pinned = ["files", "mail", "calendar", "todo", "photos", "notes", "docker", "caddy"], Favourites = ["todo", "calendar", "notes", "files", "mail", "photos"], Folders = [new DeskFolder("System", ["docker", "caddy"])],
             Windows = [new DeskWindow("files", "https://files.example.com/", 0.03, 0.17, 0.52, 0.8, "normal"), new DeskWindow("todo", Path, 0.6, 0.17, 0.37, 0.8, "normal")],
         };
         if (_empty) state = state with { Widgets = [], Pinned = [], Favourites = [], Folders = [] };
