@@ -40,7 +40,7 @@ public class SmallOptionTests
 
     [Theory]
     [InlineData("a.example.com", "a.<wbr>example.<wbr>com")]
-    [InlineData("https://a.b/c/", "https://<wbr>a.<wbr>b/<wbr>c/")]
+    [InlineData("https://example.com/in/", "https://<wbr>example.<wbr>com/<wbr>in/")]
     [InlineData("nas", "nas")]
     [InlineData("<x>.y", "&lt;x&gt;.<wbr>y")]
     [InlineData("", "")]
