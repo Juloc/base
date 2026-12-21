@@ -1,4 +1,5 @@
 using Base.Service;
+using Base.Ui;
 using Base.Web;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -188,30 +189,57 @@ public class ActivityTests
     }
 
     [Fact]
-    public async Task The_shell_is_the_same_bytes_while_nothing_runs_and_carries_the_ring_and_the_lines_while_something_does()
+    public async Task The_profile_shows_the_ring_and_the_line_while_something_runs_the_result_until_it_is_seen_and_only_for_its_own_person()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db);
         var member = await kit.AddPersonAsync("Test Person", "member", "en");
-        async Task<string> Page() => await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
+        var other = await kit.AddPersonAsync("Test Other", "member", "en");
+        async Task<string> Page(TestPerson who, string path = "/") => await StartAppKit.Html(await kit.Client.SendAsync(kit.Get(path, who.Token)));
 
-        var idle = await Page();
-        Assert.DoesNotContain("act-", idle);
-        Assert.DoesNotContain("idle-name", idle);
-        Assert.Matches("""<button class="person-button" type="button" popovertarget="foot-menu" aria-haspopup="menu" aria-label="Account">""", idle);
+        var idle = await Page(member);
+        Assert.DoesNotContain("act-ring", idle);
+        Assert.DoesNotContain("av-sign", idle);
+        Assert.Contains("<span class=\"pr-line\">No new notifications</span>", idle);                       // the line is always there
 
         var list = kit.App.Services.GetRequiredService<ActivityList>();
         using (var run = list.Begin(ActivityScope.Of(member.Id), "Update Calendar"))
         {
             run.Report(0.4);
-            var busy = await Page();
-            Assert.Contains("aria-label=\"Account: Update Calendar, 40 %\"", busy);
+            var busy = await Page(member);
+            Assert.Contains("aria-label=\"Notifications and profile: Update Calendar · 40 %\"", busy);
+            Assert.Contains("<span class=\"pr-line\">Update Calendar · 40 %</span>", busy);
             Assert.Contains("stroke-dasharray=\"40 100\"", busy);
-            Assert.Contains("<span class=\"act-name\">Update Calendar</span><span class=\"act-pct\">40 %</span>", busy);
-            Assert.True(busy.IndexOf("act-list", StringComparison.Ordinal) < busy.IndexOf("class=\"menu-label\"", busy.IndexOf("id=\"foot-menu\"", StringComparison.Ordinal), StringComparison.Ordinal));
             run.Report(null);
-            Assert.Contains("class=\"act-ring act-spin\"", await Page());
+            Assert.Contains("class=\"act-ring act-spin\"", await Page(member));
+            run.Report(4, 12);
+            Assert.Contains("Update Calendar · 4 of 12", await Page(member));
+            Assert.DoesNotContain("act-ring", await Page(other));                                                // a person sees only their own job
         }
-        Assert.Equal(idle, await Page());                  // gone again: byte for byte as before
+        // ended: green until the profile is opened
+        var done = await Page(member);
+        Assert.Contains("<span class=\"pr-line ok\">Update Calendar finished</span>", done);
+        Assert.Contains("av-sign done", done);
+        Assert.DoesNotContain("finished", await Page(other));
+        // the page of the notifications shows it once and opens it: the row is quiet again
+        await Page(member, "/notifications");
+        Assert.DoesNotContain("av-sign done", await Page(member));
+        Assert.Contains("<span class=\"pr-line\">No new notifications</span>", await Page(member));
+        // a failed job stays red; the part answers for the live channel, and only for the caller
+        var bad = list.Begin(ActivityScope.Of(member.Id), "Import"); bad.Fail(); bad.Dispose();
+        var red = await Page(member);
+        Assert.Contains("<span class=\"pr-line err\">Import failed</span>", red);
+        Assert.Contains("av-sign err", red);
+        var part = await StartAppKit.Html(await kit.Client.SendAsync(Part(kit, member, NotifyHost.ProfileAt)));
+        Assert.Contains("data-profile-state", part);
+        Assert.Contains("Import failed", part);
+        Assert.DoesNotContain("Import failed", await StartAppKit.Html(await kit.Client.SendAsync(Part(kit, other, NotifyHost.ProfileAt))));
+    }
+
+    private static HttpRequestMessage Part(StartAppKit kit, TestPerson who, string path)
+    {
+        var request = kit.Get(path, who.Token);
+        request.Headers.Add("X-Base-Part", "1");
+        return request;
     }
 }

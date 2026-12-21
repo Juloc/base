@@ -17,7 +17,7 @@ internal static class NoticeEntries
 /// field <c>do</c> (<c>read</c>, <c>dismiss</c>, <c>all</c>, <c>clear</c>) and come back here. Any signed-in person; every app has it.
 /// </summary>
 [Page(Bell.Address, Permissions.Session, MaxBody = 4096)]
-internal sealed class NotificationsPage(ReadNotifications read, MarkNotificationRead mark, MarkAllNotificationsRead markAll, DismissNotification dismiss, ClearNotifications clear, BaseAppOptions options, AppId app) : Page
+internal sealed class NotificationsPage(ReadNotifications read, MarkNotificationRead mark, MarkAllNotificationsRead markAll, DismissNotification dismiss, ClearNotifications clear, BaseAppOptions options, AppId app, ShellInfo info) : Page
 {
     private const int PageSize = 50;
     private NotificationList _list = new([], 0, null);
@@ -28,6 +28,7 @@ internal sealed class NotificationsPage(ReadNotifications read, MarkNotification
         var result = await c.Run(read, new NotificationQuery(before, null, PageSize));
         if (!result.Ok) { c.Fail(result.Error!); return; }
         _list = result.Value;
+        if (c.Caller is { } who) info.Activity?.Opened(who.UserId);            // the person opened the profile page: a result that waited is seen now
     }
 
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
@@ -98,4 +99,29 @@ internal sealed class NotificationToastPart(ReadNotifications read, BaseAppOptio
     }
 
     public override IComponent Define() => new NoticeToast(_entry!);
+}
+
+/// <summary>
+/// The state of the profile for the open pages (the sign at the avatar, the line under the name, the count): <c>b-notify</c> asks for it when the live channel says that something changed. Only the caller's own (the activity list and the
+/// notifications are asked for the caller, never for an id from the query). <c>?open=1</c> is sent by a page that shows the notifications: a result that arrives while the person looks at it is seen at once.
+/// </summary>
+[Part(NotifyHost.ProfileAt, Permissions.Session)]
+internal sealed class ProfileStatePart(ReadNotifications read, ShellInfo info) : Part
+{
+    private int _unread;
+    private Caller? _caller;
+
+    public override string? TitleKey => "notif.title";
+
+    public override async ValueTask Load(PageContext c)
+    {
+        _caller = c.Caller;
+        if (_caller is null) { c.Fail(Base.Core.Error.NotFound()); return; }
+        if (c.Query("open") == "1") info.Activity?.Opened(_caller.UserId, keepShown: true);
+        var result = await c.Run(read, new NotificationQuery(null, null, 1));
+        if (!result.Ok) { c.Fail(result.Error!); return; }
+        _unread = result.Value.Unread;
+    }
+
+    public override IComponent Define() => new ProfileSnapshot(info, _caller!, _unread);
 }

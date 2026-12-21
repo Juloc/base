@@ -18,10 +18,10 @@
  * The rules here come last on purpose: they only correct what the layers above left uneven.
  * ===================================================================================================================== */
 /* icons: one stroke (2, round caps and joins, set on .icon above), a block box so that no baseline drifts, centred in every round or square holder */
-:is(.btn, .chip, .badge, .nav-item, .menu-item, .capsule-item, .tabbar-item, .person-button, .chip-x, .plus, .avatar, .ico, .tile-ico, .btile, .step > .btn, .toast, .top-search, .head-more, .head-bell) > :is(.icon, svg.ic) { display: block; flex: none; margin: 0; }
+:is(.btn, .chip, .badge, .nav-item, .menu-item, .capsule-item, .tabbar-item, .chip-x, .plus, .avatar, .ico, .tile-ico, .btile, .step > .btn, .toast, .top-search, .head-more) > :is(.icon, svg.ic) { display: block; flex: none; margin: 0; }
 /* the rule above is stronger than the eye's own (".pw-eye .pw-off"), so both eyes showed side by side; the hidden one of a password eye stays hidden */
 .btn.pw-eye:not([aria-pressed="true"]) > .icon.pw-off, .btn.pw-eye[aria-pressed="true"] > .icon.pw-on { display: none; }
-:is(.btn, .chip, .badge, .chip-x, .plus, .avatar, .ico, .person-button, .head-bell, .top-search, .head-more):not(.nav-item) { align-items: center; }
+:is(.btn, .chip, .badge, .chip-x, .plus, .avatar, .ico, .top-search, .head-more):not(.nav-item) { align-items: center; }
 .chip > .icon { width: 16px; height: 16px; stroke-width: 2; }
 .chip-x { position: relative; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; display: inline-grid; place-items: center; }
 

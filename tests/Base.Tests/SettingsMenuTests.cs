@@ -59,7 +59,7 @@ public class SettingsMenuTests
         var foot = Foot(await Page(kit, "/settings/appearance", member));
         Assert.Matches("""<a class="nav-item" href="/settings" data-nav="/settings" aria-current="page">""", foot);
         Assert.DoesNotContain("/administration", foot);
-        Assert.True(foot.IndexOf("nav-item", StringComparison.Ordinal) < foot.IndexOf("side-person", StringComparison.Ordinal));
+        Assert.True(foot.IndexOf("nav-item", StringComparison.Ordinal) < foot.IndexOf("person-row", StringComparison.Ordinal));
         // a place of work has no swap and its foot has the settings unmarked
         var work = await Page(kit, "/overview", member);
         Assert.DoesNotContain("nav-settings", work);
@@ -173,12 +173,8 @@ public class SettingsMenuTests
         // a page of an area's own (a person's page, a sub area) goes back to its own parent
         Assert.Matches("""<a class="[^"]*" href="/settings/connections"[^>]*aria-label""", await Page(kit, "/settings/connect", admin));
 
-        // the lists carry the links of the person menu: Settings for everyone, Administration for whoever may open an area of it, on a phone only
-        var menu = Between(settings, "<div class=\"menu foot-menu\"", "<div class=\"menu-sep\"");
-        Assert.Contains("class=\"menu-item phone-only\" href=\"/settings\"", menu);
-        Assert.DoesNotContain("href=\"/administration\"", menu);
-        var adminMenu = Between(await Page(kit, "/overview", admin), "<div class=\"menu foot-menu\"", "<div class=\"menu-sep\"");
-        Assert.Matches("""class="menu-item phone-only" href="/settings".*?class="menu-item phone-only" href="/administration""", adminMenu.Replace("\n", ""));
+        // no person menu: the profile is one link; the settings and the administration are places (the side list, the bottom bar of a phone)
+        Assert.DoesNotContain("foot-menu", settings);
     }
 
     [Fact]

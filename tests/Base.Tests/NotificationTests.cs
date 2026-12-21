@@ -163,7 +163,7 @@ public class NotificationTests
     // ---- the bell and the page ----
 
     [Fact]
-    public async Task Every_page_of_a_signed_in_person_has_the_bell_with_the_number_of_unread_and_it_leads_to_the_page()
+    public async Task Every_page_of_a_signed_in_person_has_the_profile_with_the_number_of_unread_and_it_leads_to_the_page()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAsync(db);
@@ -171,13 +171,15 @@ public class NotificationTests
         var ct = TestContext.Current.CancellationToken;
 
         var none = await Get(kit, ann, "/");
-        Assert.Matches(@"<a[^>]*class=""[^""]*notif-line[^""]*""[^>]*href=""/notifications""", none);     // look 3D: the bell is a line of the person menu
+        Assert.Matches(@"<a class=""nav-item person-row"" href=""/notifications""", none);     // owner, 21 Dec: the profile is the one link, no bell button
+        Assert.Contains("No new notifications", none);                                   // its line is always there
         Assert.DoesNotContain("bell-count", none);                                       // nothing unread: no number
 
         await Of(kit).SendAsync(ann.Id, new NotificationDraft("a", "One"), ct);
         var second = await Of(kit).SendAsync(ann.Id, new NotificationDraft("a", "Two"), ct);
         var two = await Get(kit, ann, "/");
         Assert.Matches(@"class=""[^""]*bell-count[^""]*""[^>]*>2<", two);
+        Assert.Contains("2 new notifications", two);
         await Post(kit, ann, "/notifications", new("do", "read"), new("id", second.ToString()));
         Assert.Matches(@"class=""[^""]*bell-count[^""]*""[^>]*>1<", await Get(kit, ann, "/"));
         // a number above 99 is "99+"

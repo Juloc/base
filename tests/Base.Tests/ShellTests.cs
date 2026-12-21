@@ -210,24 +210,23 @@ public partial class ShellTests
     }
 
     [Fact]
-    public async Task The_person_is_a_link_to_the_account_the_bell_is_in_the_head_and_the_settings_menu_ends_with_sign_out()
+    public async Task The_profile_is_one_link_to_the_notifications_and_the_settings_list_ends_with_sign_out()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db);
         await using var _ = kit;
 
-        // the person at the foot of the menu opens a small menu (decision 487): Account, Look, Sign out; the avatar of the phone's head stays a link to the account
+        // the profile is ONE link to the notifications page (decision 868): no button, no menu, no popover, no bell; settings, administration and sign-out are places and areas, not lines of a person menu
         var html = await Page(kit, "/", member);
-        Assert.DoesNotContain("<button class=\"person\"", html);                        // look 3D, Part 12: the person is no longer at the foot of the side list
-        Assert.Matches("""<button class="person-button" type="button" popovertarget="foot-menu" aria-haspopup="menu" aria-label="[^"]+">""", html);
-        var foot = Regex.Match(html, """<div class="menu foot-menu".*?</header>""", RegexOptions.Singleline).Value;
-        Assert.Contains("href=\"/account\"", foot);
-        Assert.Contains("action=\"/sign-out\"", foot);
-        Assert.Contains("action=\"/preferences\"", foot);
-        // the bell is gone from the bar: the notifications are a line of the person menu, their count stands on the avatar
-        Assert.DoesNotContain("side-bell", html);
+        Assert.DoesNotContain("<button class=\"person\"", html);
+        Assert.DoesNotContain("person-button", html);
+        Assert.DoesNotContain("foot-menu", html);
+        Assert.DoesNotContain("popovertarget=\"foot-menu\"", html);
         Assert.DoesNotContain("head-bell", html);
-        Assert.Contains("href=\"/notifications\"", foot);
+        Assert.DoesNotContain("notif-line", html);
+        Assert.Matches("""<a class="nav-item person-row" href="/notifications" data-profile="row">""", html);
+        Assert.Matches("""<a class="btn icon-only mb-av" href="/notifications" data-profile="avatar" aria-label="[^"]+" title="[^"]+">""", html);
+        Assert.Equal(2, Regex.Matches(html, "href=\"/notifications\"").Count);        // the row (a computer) and the avatar (a phone); nothing else leads there
         // the phone's list of areas ends with the same sign out; the shell head has the way back at the left with the title beside it
         var settings = await Page(kit, "/account", member);
         Assert.Contains("class=\"shell-head has-back\"", settings);
@@ -452,7 +451,8 @@ public partial class ShellTests
         Assert.Contains("class=\"top-slot\"", html);
         Assert.Contains("top-gear phone-only\" href=\"/settings\"", html);       // decision 440: a phone's gear opens the list of areas, a wide screen's the first area
         Assert.Matches("top-gear wide-only\" href=\"/[a-z/-]*\"", html);
-        Assert.Contains("person-button", html);
+        Assert.Contains("mb-av", html);        // the profile avatar, a link
+        Assert.DoesNotContain("person-button", html);
         Assert.DoesNotContain("<aside class=\"side\">", html);
         Assert.DoesNotContain("<nav class=\"shell-tabs", html);
 
@@ -466,39 +466,26 @@ public partial class ShellTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task The_phone_bar_has_one_menu_with_the_bell_the_settings_and_the_account_and_no_other_bell_or_person(bool topBar)
+    public async Task The_phone_bar_has_no_person_menu_and_no_bell_only_the_profile_link(bool topBar)
     {
-        // the owner's decision of 2026-12-11: the calm phone bar; the bell, the gear and the person are drawn outside the menu for a wide screen only (the stylesheet hides them below 900 px)
+        // owner, 21 Dec: the profile is ONE link; the bar's "⋮" holds only the page's own actions (and the app's AI), never the bell, the settings, the account or the sign-out
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db, o => topBar ? o with { Frame = AppFrame.TopBar } : o);
         await using var _ = kit;
 
         var html = await Page(kit, "/", member);
         var head = Regex.Match(html, """<header class="shell-head.*?</header>""", RegexOptions.Singleline).Value;
-        if (!topBar)
+        Assert.DoesNotContain("head-bell", head);
+        Assert.DoesNotContain("person-button", head);
+        Assert.Single(Regex.Matches(head, "class=\"btn icon-only mb-av\""));
+        if (head.Contains("<div class=\"menu head-more-menu\"", StringComparison.Ordinal))
         {
-            // the menu frame (look 3D, Part 12): the person has its own button and menu with the bell's line; the "⋮" (when the page has more actions) holds only those
-            Assert.DoesNotContain("head-bell", head);
-            Assert.Single(Regex.Matches(head, "class=\"person-button\""));
-            if (head.Contains("<div class=\"menu head-more-menu\"", StringComparison.Ordinal))
-            {
-                var own = head[head.IndexOf("<div class=\"menu head-more-menu\"", StringComparison.Ordinal)..];
-                own = own[..own.IndexOf("</div>", StringComparison.Ordinal)];
-                Assert.DoesNotContain("href=\"/notifications\"", own);
-                Assert.DoesNotContain("href=\"/account\"", own);
-            }
-            return;
+            var own = head[head.IndexOf("<div class=\"menu head-more-menu\"", StringComparison.Ordinal)..];
+            own = own[..own.IndexOf("</div>", StringComparison.Ordinal)];
+            Assert.DoesNotContain("href=\"/notifications\"", own);
+            Assert.DoesNotContain("href=\"/account\"", own);
+            Assert.DoesNotContain("/sign-out", own);
         }
-        Assert.Contains("popovertarget=\"head-more\"", head);
-        var menu = head[head.IndexOf("<div class=\"menu head-more-menu\"", StringComparison.Ordinal)..];
-        Assert.NotEmpty(menu);
-        Assert.Equal(["/notifications", "/settings", "/account"], Regex.Matches(menu, @"<a class=""menu-item"" href=""([^""]+)""").Select(m => m.Groups[1].Value).ToArray());
-        // outside the menu the bell and the person stay (for the wide screen), and the menu does not repeat their classes
-        var outside = head.Replace(menu, "");
-        Assert.DoesNotContain("head-bell", menu);
-        Assert.DoesNotContain("person-button", menu);
-        Assert.Single(Regex.Matches(outside, "head-bell"));
-        Assert.Single(Regex.Matches(outside, "person-button"));
     }
 
     [Fact]
