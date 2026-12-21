@@ -74,8 +74,12 @@ internal sealed class ConnectAskPage(ReadConnectAsk read, BeginConnectAsk begin,
         var hub = new List<IComponent> { new El(Tag.P, new T("linkto.want_hub")).Class("muted"), new FormCheck("want_signin", "linkto.want_signin", Form, true), new FormCheck("want_ai", "linkto.want_ai", Form, true) };
         if (options.SendsHubMessages) hub.Add(new FormCheck("want_notify", "linkto.want_notify", Form, true));
         // one tick per extra right of the hub (BaseAppOptions.HubScopes, decision 416): the text linkto.want.<name> of the app when it has one (both languages), else the name itself
+        // the Google client of the hub (decision 856) is ticked by default for an app that names the provider: the app needs it, and the hub's owner still grants it there (a strong right)
         foreach (var scope in AskRules.ExtraScopes(options))
-            hub.Add(HasText("linkto.want." + scope) ? new FormCheck("want_hub_" + scope, "linkto.want." + scope, Form, false) : new FormCheck("want_hub_" + scope, "", Form, false) { PlainLabel = scope });
+        {
+            var on = scope == OutsideHubClient.Scope && !options.HubScopes.Contains(scope, StringComparer.Ordinal);
+            hub.Add(HasText("linkto.want." + scope) ? new FormCheck("want_hub_" + scope, "linkto.want." + scope, Form, on) : new FormCheck("want_hub_" + scope, "", Form, on) { PlainLabel = scope });
+        }
         yield return new El(Tag.Div, [.. hub]).Class("stack").Class("only-hub");
         yield return new FormControl("scopes", "linkto.scopes", Form, maxLength: 400).Hint("linkto.scopes_hint").Hints("off").Raw();
         yield return new El(Tag.Div, new Button("linkto.connect", ButtonKind.Primary) { Name = "do", Value = "start", IconName = Ic.Check }).Class("form-actions").Class("reverse");

@@ -45,6 +45,8 @@ public sealed class OutsideTokens(OutsideStore store, OutsideClientResolver clie
             if (Fresh(row)) return row.AccessToken;
             if (await clients.ResolveAsync(provider, ct) is not { } used) { await store.SetStateAsync(userId, provider, row.Generation, OutsideState.NeedsReconnect, "client_missing", ct); return null; }
             var cl = used.Client;
+            // the connection was made with another client (an own one saved over the hub's, the hub's changed): its refresh token is not this client's, so it is not tried; the person connects again
+            if (row.ClientId is not null && row.ClientId != cl.ClientId) { await store.SetStateAsync(userId, provider, row.Generation, OutsideState.NeedsReconnect, "client_changed", ct); return null; }
             try
             {
                 var t = await client.RefreshAsync(p, cl.ClientId, cl.ClientSecret, row.RefreshToken!, ct);

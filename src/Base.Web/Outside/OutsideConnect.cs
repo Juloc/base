@@ -30,7 +30,7 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
         var state = ConnectRules.NewState();
         var verifier = ConnectRules.NewVerifier();
         var redirect = own + provider.CallbackPath;
-        await store.SaveFlowAsync(provider.Name, OutsideRules.StateHash(state), caller.UserId, OutsideRules.SessionHash(caller.SessionId), verifier, redirect, ct);
+        await store.SaveFlowAsync(provider.Name, OutsideRules.StateHash(state), caller.UserId, OutsideRules.SessionHash(caller.SessionId), verifier, redirect, cl.ClientId, ct);       // the flow remembers the client it began with
         return new OutsideBegun(client.AuthorizeUrl(provider, cl.ClientId, redirect, state, verifier), state);
     }
 
@@ -48,6 +48,9 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
         if (flow is null) return Error.NotFound("outside.flow", "There is no connect to finish (it ran out, or it was started in another session).");
         var used = await clients.ResolveAsync(provider.Name, ct);
         if (used is not { Client: var cl } || standIn.Refuses(cl.ClientId)) return Error.Invalid("outside.no_client", "This provider is not set up for this installation.");
+
+        // the client may have changed since the authorize step (an own one saved over the hub's, the hub's changed): the code belongs to the old client and is not exchanged with this one's secret
+        if (flow.ClientId is not null && flow.ClientId != cl.ClientId) return Error.Invalid("outside.client_changed", "The client of this provider changed while you were connecting. Please connect again.");
 
         OutsideTokenResponse t;
         try { t = await client.ExchangeAsync(provider, cl.ClientId, cl.ClientSecret, flow.Code, flow.RedirectUri, flow.Verifier, ct); }
@@ -77,7 +80,7 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
         if (t.RefreshToken is null && (switching || existing?.RefreshToken is not { Length: > 0 })) return Error.Invalid("outside.no_refresh", "The provider gave no long-lived access; connect again.");
 
         // the save is a write like any other (AUTH-12): the session and the person are checked AGAIN inside its transaction, because the exchange took a while and the person may have been blocked, deleted or signed out meanwhile
-        var failed = await SaveFramedAsync(caller, provider, from, label, t, ct);
+        var failed = await SaveFramedAsync(caller, provider, from, label, t, cl.ClientId, ct);
         if (failed is not null)
         {
             if (failed.Code == "outside.no_client") await revoker.TryRunDueAsync(user, ct);          // the save queued the new grant itself
@@ -89,13 +92,13 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
     }
 
     /// <summary>The save of a finished connect in its own write frame: the session still holds (and the person is active), the connection, the revoke queue's cleanup and the history line commit together. Null when it was saved, else the fixed error (also when the provider's client was removed meanwhile: nothing is saved and the grant is queued for revoking).</summary>
-    private async Task<Error?> SaveFramedAsync(Caller caller, OutsideProvider provider, ClientInfo from, string label, OutsideTokenResponse t, CancellationToken ct)
+    private async Task<Error?> SaveFramedAsync(Caller caller, OutsideProvider provider, ClientInfo from, string label, OutsideTokenResponse t, string clientId, CancellationToken ct)
     {
         await using var tx = await SqlTx.BeginAsync(data.Write, ct);
         try
         {
             if (!await gate.HoldsAsync(tx, caller, ct)) { await tx.RollbackAsync(); return Error.Unauthorized(); }
-            if (!await store.SaveAsync(tx, caller.UserId, provider.Name, label, t.RefreshToken, t.AccessToken, clock.GetUtcNow().AddSeconds(t.ExpiresIn), provider.ScopeText, ct))
+            if (!await store.SaveAsync(tx, caller.UserId, provider.Name, label, t.RefreshToken, t.AccessToken, clock.GetUtcNow().AddSeconds(t.ExpiresIn), provider.ScopeText, clientId, ct))
             {
                 // an administrator removed the client while the exchange ran (decision 581): nothing was saved, and the new grant was queued for revoking by the statement itself, so the queue row is committed
                 await tx.CommitAsync(ct);

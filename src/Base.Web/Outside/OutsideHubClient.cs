@@ -10,7 +10,11 @@ namespace Base.Web;
 public enum OutsideClientSource { Own, Hub }
 
 /// <summary>A client of a provider and where it came from. The secret is in <see cref="Client"/>: it goes to the provider's token door and nowhere else.</summary>
-public sealed record ResolvedOutsideClient(OutsideClientRow Client, OutsideClientSource Source);
+public sealed record ResolvedOutsideClient(OutsideClientRow Client, OutsideClientSource Source)
+{
+    /// <summary>Never the secret (a record prints every field).</summary>
+    public override string ToString() => $"ResolvedOutsideClient {{ ClientId = {Client.ClientId}, Source = {Source} }}";
+}
 
 /// <summary>
 /// The ONE place the base reads the client of an outside provider (decision 856): the installation's own client first (<see cref="OutsideStore.GetClientAsync"/>: it always wins, and then the hub is never asked), else the client of the linked hub
@@ -18,19 +22,23 @@ public sealed record ResolvedOutsideClient(OutsideClientRow Client, OutsideClien
 /// </summary>
 public sealed class OutsideClientResolver(OutsideStore store, OutsideHubClient hub)
 {
+    /// <summary>
+    /// The client to use, or null. An own row that exists but cannot be opened (sealed under another key, damaged) is still the own client: then there is NO client, and the hub's never stands in for it (the administrator is told on the page).
+    /// </summary>
     public async Task<ResolvedOutsideClient?> ResolveAsync(string provider, CancellationToken ct)
     {
         if (await store.GetClientAsync(provider, ct) is { } own) return new(own, OutsideClientSource.Own);
+        if (await store.HasClientAsync(provider, ct)) return null;
         return await hub.GetAsync(provider, ct) is { } fromHub ? new(fromHub, OutsideClientSource.Hub) : null;
     }
 
     /// <summary>The client as <see cref="OutsideStore.GetClientAsync"/> gave it, from whichever source.</summary>
     public async Task<OutsideClientRow?> GetClientAsync(string provider, CancellationToken ct) => (await ResolveAsync(provider, ct))?.Client;
 
-    /// <summary>Tells the hub's copy that a call to the provider with it failed (a client the provider does not know, a grant it refuses): it is fetched again as soon as the floor between two calls allows. Does nothing for an own client.</summary>
+    /// <summary>Tells the hub's copy that the provider does not know its client (<see cref="OutsideFailure.Rejected"/>: invalid_client or a 401 of the token door): it is fetched again as soon as the floor between two calls allows. Anything else (a grant that is refused, a fault) says nothing about the client. Does nothing for an own client.</summary>
     public void NoteFailure(ResolvedOutsideClient? used, OutsideFailure failure)
     {
-        if (used is { Source: OutsideClientSource.Hub } && failure is OutsideFailure.Rejected or OutsideFailure.InvalidGrant) hub.Suspect();
+        if (used is { Source: OutsideClientSource.Hub } && failure == OutsideFailure.Rejected) hub.Suspect();
     }
 }
 
@@ -83,6 +91,8 @@ public sealed class OutsideHubClient : IDisposable
     private string? _link;
     private long? _version;
     private int _failures;
+    private int _suspected;                 // set by Suspect from any thread, applied under the lock
+    private bool _noCopy;                   // the copy is known to be absent: no delete per use
 
     public OutsideHubClient(OutsideStore store, AppConnectionStore connections, HubKeyStore keys, OutsideRegistry registry, OutsideStandInGuard standIn, TimeProvider clock, ILogger<OutsideHubClient> log)
     {
@@ -106,34 +116,46 @@ public sealed class OutsideHubClient : IDisposable
     private bool Applies(string provider) => provider == OutsideProviders.GoogleName && _registry.Find(provider) is not null && !_standIn.On;
 
     /// <summary>The next call is allowed after <see cref="Floor"/> from the last one: a token exchange with the provider failed, so the copy may be old.</summary>
-    public void Suspect()
-    {
-        var earliest = _lastCall + Floor;
-        if (_nextCall > earliest) _nextCall = earliest;
-    }
+    public void Suspect() => Interlocked.Exchange(ref _suspected, 1);
 
     /// <summary>
     /// The hub's client of this provider, or null: the app does not hold the right (the copy, if any, is dropped), or the hub has none or refused. Asks the hub first when a call is due (see the class text); a failure keeps the last good copy.
+    /// A copy that was fetched through another link (another hub, another key: the link is stored with it) is dropped and never used. Nothing here throws except for the caller's own cancellation: any other fault is logged by its type and counts as no client.
     /// </summary>
     public async Task<OutsideClientRow?> GetAsync(string provider, CancellationToken ct)
     {
         if (!Applies(provider)) return null;
-        var hub = await HeldAsync(ct);
-        if (hub is null)
-        {
-            await _store.RemoveHubClientAsync(provider, ct);                // the right is gone (unlinked, taken back, another key): nothing of the hub's is kept or used
-            return null;
-        }
-        await _one.WaitAsync(ct);
         try
         {
-            var now = _clock.GetUtcNow();
+            var hub = await HeldAsync(ct);
+            if (hub is null)
+            {
+                if (!_noCopy) { await _store.RemoveHubClientAsync(provider, ct); _noCopy = true; }        // the right is gone (unlinked, taken back, another key): nothing of the hub's is kept or used
+                return null;
+            }
             var link = ConnectRules.Hash(hub.Key!) + "|" + hub.CallUrl;
-            if (link != _link) { _link = link; _nextCall = DateTimeOffset.MinValue; _failures = 0; _version = null; }       // another link: ask at once
-            if (now >= _nextCall) await FetchAsync(provider, hub, now, ct);
-            return await _store.GetHubClientAsync(provider, ct);
+            await _one.WaitAsync(ct);
+            try
+            {
+                var now = _clock.GetUtcNow();
+                if (link != _link)
+                {
+                    _link = link; _nextCall = DateTimeOffset.MinValue; _failures = 0; _version = null;       // another link (or the first look since the start): ask at once
+                    if (await _store.RemoveHubClientOfOtherLinkAsync(provider, link, ct)) _log.LogInformation("OutsideHubClient: a copy of another link was dropped");
+                }
+                if (Interlocked.Exchange(ref _suspected, 0) == 1 && _nextCall > _lastCall + Floor) _nextCall = _lastCall + Floor;
+                if (now >= _nextCall) await FetchAsync(provider, hub, link, now, ct);
+                var copy = await _store.GetHubClientAsync(provider, link, ct);
+                if (copy is not null) _noCopy = false;
+                return copy;
+            }
+            finally { _one.Release(); }
         }
-        finally { _one.Release(); }
+        catch (Exception x) when (!ct.IsCancellationRequested)
+        {
+            _log.LogWarning("OutsideHubClient: the hub's client could not be used ({Type})", x.GetType().Name);
+            return null;
+        }
     }
 
     /// <summary>The connection to ask through: the hub with its key, or null while the app does not hold the right <c>google</c> (<see cref="AskRules.HoldsHubScope"/>).</summary>
@@ -144,7 +166,7 @@ public sealed class OutsideHubClient : IDisposable
         return AskRules.HoldsHubScope(row, hub, Scope) && hub.CallUrl is not null ? hub : null;
     }
 
-    private async Task FetchAsync(string provider, HubConnection hub, DateTimeOffset now, CancellationToken ct)
+    private async Task FetchAsync(string provider, HubConnection hub, string link, DateTimeOffset now, CancellationToken ct)
     {
         _lastCall = now;
         using var req = new HttpRequestMessage(HttpMethod.Get, hub.CallUrl + Path);
@@ -162,11 +184,12 @@ public sealed class OutsideHubClient : IDisposable
                 if (Parse(body) is not { } fresh) { Failed(now, "shape"); return; }
                 _failures = 0;
                 _nextCall = now + RefreshEvery;
-                var held = await _store.GetHubClientAsync(provider, ct);
+                var held = await _store.GetHubClientAsync(provider, link, ct);
                 // the version tells that nothing changed: the copy is then not touched; a new version (or no copy) replaces it, sealed
                 if (held is null || _version != fresh.Version || held.ClientId != fresh.ClientId || held.ClientSecret != fresh.ClientSecret)
                 {
-                    await _store.SetHubClientAsync(provider, fresh.ClientId, fresh.ClientSecret, ct);
+                    await _store.SetHubClientAsync(provider, fresh.ClientId, fresh.ClientSecret, link, ct);
+                    _noCopy = false;
                     _log.LogInformation("OutsideHubClient: the client of the hub was kept (version {Version})", fresh.Version);
                 }
                 _version = fresh.Version;
@@ -177,6 +200,7 @@ public sealed class OutsideHubClient : IDisposable
                 _failures = 0;
                 _nextCall = now + AfterRefusal;
                 _version = null;
+                _noCopy = true;
                 if (await _store.RemoveHubClientAsync(provider, ct)) _log.LogWarning("OutsideHubClient: the hub gave no client ({Status}); the copy was dropped", status);
                 return;
             }
@@ -185,6 +209,7 @@ public sealed class OutsideHubClient : IDisposable
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception x) when (x is HttpRequestException or OperationCanceledException or IOException) { Failed(now, "unreachable"); }
+        catch (Exception x) when (!ct.IsCancellationRequested) { Failed(now, "fault"); _log.LogWarning("OutsideHubClient: the call failed inside the base ({Type})", x.GetType().Name); }
     }
 
     /// <summary>The call did not bring a client but nothing to drop either: the last good copy stays and the next call waits (a log line holds a fixed word only).</summary>

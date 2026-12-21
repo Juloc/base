@@ -142,7 +142,7 @@ public class OutsideHubClientTests
         Assert.NotEmpty(sealedText);
         Assert.DoesNotContain(TestGoogleHub.ClientSecret, sealedText);
         Assert.Equal(0, await w.RowsAsync("google"));                                                    // never in the row of the own client
-        Assert.Equal(TestGoogleHub.ClientSecret, (await w.Store.GetHubClientAsync("google", Ct))!.ClientSecret);
+        Assert.Equal(TestGoogleHub.ClientSecret, (await w.Store.GetClientAsync(OutsideStore.HubRow("google"), Ct))!.ClientSecret);
         // the copy is used until it is due; the hub is not asked at every use
         for (var i = 0; i < 5; i++) Assert.NotNull(await w.ResolveAsync());
         w.Clock.Advance(OutsideHubClient.RefreshEvery - TimeSpan.FromMinutes(1));
@@ -260,6 +260,7 @@ public class OutsideHubClientTests
         await using var w = await World.CreateAsync(scopes: ["signin", "google"]);
         var used = (await w.ResolveAsync())!;
         w.Resolver.NoteFailure(used, OutsideFailure.Unavailable);                                        // a fault of the provider says nothing about the client
+        w.Resolver.NoteFailure(used, OutsideFailure.InvalidGrant);                                       // nor does a grant it refuses: only a client it does not know (Rejected) counts
         w.Clock.Advance(OutsideHubClient.Floor + TimeSpan.FromSeconds(1));
         await w.ResolveAsync();
         Assert.Single(w.Hub.Calls);
@@ -361,6 +362,49 @@ public class OutsideHubClientTests
         Assert.DoesNotContain("google", without.Get<PlatformDocs>().Consumes());
         Assert.DoesNotContain("google", AskRules.HubAllowed(without.Get<BaseAppOptions>()));
         Assert.DoesNotContain("want_hub_google", (await without.Kit.VisitAsync("/settings/connect", without.Anna)).Html);
+        // the tick is on by default for an app that names the provider (the hub's owner still grants the right there)
+        Assert.Matches("<input[^>]*want_hub_google[^>]*checked|<input[^>]*checked[^>]*want_hub_google", connect);
+    }
+
+    [Fact]
+    public async Task A_copy_fetched_through_another_link_is_never_used_and_is_dropped()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin", "google"]);
+        await w.Store.SetHubClientAsync("google", "old-hub.example", "OLD-HUB-SECRET", "another-link", Ct);        // left by an older hub or key
+        w.Hub.Answer = (_, _) => Results.StatusCode(503);                                                  // the hub of now does not answer
+        Assert.Null(await w.ResolveAsync());
+        Assert.Equal(0, await w.RowsAsync("google-hub"));
+        // the hub of now answers: its client, and only its client
+        await w.Store.SetHubClientAsync("google", "old-hub.example", "OLD-HUB-SECRET", "another-link", Ct);
+        w.Hub.Answer = null;
+        w.Clock.Advance(OutsideHubClient.LongestWait);
+        Assert.Equal(TestGoogleHub.ClientId, (await w.ResolveAsync())!.Client.ClientId);
+        Assert.Equal(1, await w.RowsAsync("google-hub"));
+    }
+
+    [Fact]
+    public async Task An_own_client_that_cannot_be_opened_is_no_client_and_the_hubs_never_stands_in()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin", "google"]);
+        await w.Db.ExecAsync("insert into outside_clients (provider, client_id, secret_sealed) values ('google', 'own-client.example', 'not-a-sealed-value')");
+        Assert.Null(await w.ResolveAsync());
+        Assert.Empty(w.Hub.Calls);
+        var html = (await w.Kit.VisitAsync(Page, w.Anna)).Html;
+        Assert.Contains("cannot be read", html);
+        Assert.DoesNotContain("from JulOS", html);
+        Assert.Empty(w.Hub.Calls);
+    }
+
+    [Fact]
+    public async Task A_fault_inside_the_base_never_breaks_the_caller_and_the_next_try_works()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin", "google"]);
+        await w.Db.ExecAsync("alter table outside_clients add constraint no_hub_id check (client_id <> '" + TestGoogleHub.ClientId + "')");      // the write of the copy fails
+        Assert.Null(await w.ResolveAsync());
+        Assert.Equal(HttpStatusCode.OK, (await w.Kit.VisitAsync(Page, w.Anna)).Response.StatusCode);
+        await w.Db.ExecAsync("alter table outside_clients drop constraint no_hub_id");
+        w.Clock.Advance(OutsideHubClient.LongestWait);
+        Assert.NotNull(await w.ResolveAsync());
     }
 
     [Fact]

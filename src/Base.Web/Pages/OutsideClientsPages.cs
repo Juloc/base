@@ -20,13 +20,19 @@ internal sealed class OutsideClientsPage(OutsideRegistry registry, ReadOutsideCl
     private OutsideClientsView _view = new([]);
     private string _origin = "";
     private readonly Dictionary<string, string> _fromHub = [];       // provider -> the id of the client the linked hub gives (only where no own client is stored)
+    private readonly HashSet<string> _unreadable = [];               // providers whose own client is stored but cannot be opened: no client is used, the hub's never stands in
 
     /// <summary>Where each provider without an own client gets one: from the linked hub, when it gives one (the resolver asks the hub only when a call is due). The secret is never read here, only the id.</summary>
     private async Task ReadHubAsync(PageContext c)
     {
         _fromHub.Clear();
-        foreach (var p in _view.Providers.Where(p => p.ClientId is null))
-            if (await resolver.ResolveAsync(p.Name, c.Ct) is { Source: OutsideClientSource.Hub } hub) _fromHub[p.Name] = hub.Client.ClientId;
+        _unreadable.Clear();
+        foreach (var p in _view.Providers)
+        {
+            var used = await resolver.ResolveAsync(p.Name, c.Ct);
+            if (p.ClientId is not null) { if (used is null) _unreadable.Add(p.Name); }
+            else if (used is { Source: OutsideClientSource.Hub } hub) _fromHub[p.Name] = hub.Client.ClientId;
+        }
     }
 
     public override async ValueTask Load(PageContext c)
@@ -68,7 +74,7 @@ internal sealed class OutsideClientsPage(OutsideRegistry registry, ReadOutsideCl
                 new El(Tag.H2, new Say("outside.card", ("name", p.Display))).Class("ct"),
                 new Muted("outside.enter"),
                 // where the client comes from (decision 856): the own one always wins; with none, the linked hub's
-                p.ClientId is not null ? new Muted("outside.source_own") : _fromHub.TryGetValue(p.Name, out var hubId) ? Notice.Info(new Say("outside.source_hub", ("id", OutsideClientFile.Shorten(hubId)))) : (IComponent)new Nothing(),
+                p.ClientId is not null ? (_unreadable.Contains(p.Name) ? Notice.Warn(new Say("outside.source_unreadable", ("name", p.Display))) : new Muted("outside.source_own")) : _fromHub.TryGetValue(p.Name, out var hubId) ? Notice.Info(new Say("outside.source_hub", ("id", OutsideClientFile.Shorten(hubId)))) : (IComponent)new Nothing(),
                 new EnterLine("outside.callback", _origin + p.CallbackPath),
                 // the file's return addresses lack this app's callback: the provider will refuse the connection (null: unknown, nothing to say)
                 p.HoldsCallback(_origin) == false ? Notice.Warn(new Say("outside.mismatch", ("name", p.Display))) : (IComponent)new Nothing(),
