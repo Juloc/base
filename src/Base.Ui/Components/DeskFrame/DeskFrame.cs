@@ -74,6 +74,12 @@ public sealed class DeskWin(AppEntry app, DeskWindow place, IComponent body) : I
 }
 
 /// <summary>
+/// One quick button of the phone's notices panel (decision 851), a plain link the host points at what it does (the theme, do not disturb, the AI): <see cref="Sub"/> is the small line under the name ("Off"), <see cref="On"/> tints the button.
+/// The panel offers only what the host gives here, and the search when the desk has one.
+/// </summary>
+public sealed record QuickTile(string Label, string Icon, string Href, string? Sub = null, bool On = false);
+
+/// <summary>
 /// The desktop shell of an app (SHELL-03): what a page with <c>Workspace.Desktop</c> shows instead of the SHELL-01 frame (<see cref="PageBody.Desktop"/>). From 600 px wide: the menu bar (start, the name of the app in front,
 /// search, the bell, date and time, the person menu), the wallpaper with its widgets and the windows, and the dock with the pinned apps. On a phone the same page shows the launcher. Every part is a popover or a link: the start
 /// (the app grid with its search), the notices and the person menu open without script, and a change of the dock's side or a pin is a small form posted to <paramref name="action"/>, the page itself, which hands the fields to
@@ -143,6 +149,15 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     public IComponent? Notices { get; init; }
 
     public int NoticeCount { get; init; }
+
+    /// <summary>The unread notices per app (<see cref="TrayText.PerApp"/>): the phone's status bar shows each as a small icon with its count; none: only the total.</summary>
+    public IReadOnlyList<TrayApp> NoticeApps { get; init; } = [];
+
+    /// <summary>The name of an open remote session: a chip in the phone's status bar.</summary>
+    public string? Remote { get; init; }
+
+    /// <summary>The quick buttons of the phone's notices panel (the theme, do not disturb, the AI: only what the host offers); the search of the desk is added when there is one.</summary>
+    public IReadOnlyList<QuickTile> Quick { get; init; } = [];
 
     /// <summary>A small status at the right of the taskbar, before the clock (decision 817): a connection, a battery, a session; none by default.</summary>
     public IComponent? Status { get; init; }
@@ -220,11 +235,12 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Close(Tag.BDesk);
 
         var unread = NoticeCount > 0 ? NoticeCount : caller.Unread;
-        new Launcher(state, shown, action) { Unread = unread, SearchAt = SearchAt, SaveTo = SaveTo, Query = Query, Glance = Glance, WidgetTiles = tiles, Origins = origins, WidgetsAvailable = WidgetCatalog.Count > 0, PersonName = caller.Name }.Write(ref h);
-        // outside the desk element: the desk is not displayed on a phone, and the pill of the launcher opens this panel there
+        new Launcher(state, shown, action) { SaveTo = SaveTo, Query = Query, Glance = Glance, WidgetTiles = tiles, Origins = origins, WidgetsAvailable = WidgetCatalog.Count > 0 }.Write(ref h);
+        WritePhoneBars(ref h, caller, unread);
+        // outside the desk element: the desk is not displayed on a phone, and the quick button of the notices panel opens this panel there
         if (SearchAt is { } searchAt) SearchPanel.Write(ref h, searchAt);
-        // the centre of the notifications (SHELL-05): the popover of the bell of the menu bar and of the phone's launcher, so also outside the desk element
-        WriteNotices(ref h, unread);
+        // the centre of the notifications (SHELL-05): the popover of the taskbar's clock and of the phone's status bar, so also outside the desk element
+        WriteNotices(ref h, unread, caller);
         if (WidgetCatalog.Count > 0) WidgetTiles.WritePicker(ref h, state, WidgetCatalog, action, WidgetsOpen);
         NotifyHost.Write(ref h);
         ShellFrame.PersonMenu(ref h, info, scope, caller, next, "d-menu");
@@ -311,7 +327,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     }
 
     /// <summary>
-    /// The app switcher (decision 395, <c>Switch.js</c>): the strip of Alt+Tab (filled by the script from the windows), the line of an overview without a window, "close all" and the home bar of a phone. It stands BEFORE the menu bar, so that
+    /// The app switcher (decision 395, <c>Switch.js</c>): the strip of Alt+Tab (filled by the script from the windows), the line of an overview without a window and "close all" (the phone's three navigation buttons are <see cref="WritePhoneBars"/>). It stands BEFORE the menu bar, so that
     /// <c>b-switch:defined ~</c> shows the overview button only where the script runs (PAGE-01); every word is written here, the script makes no text. Every part is hidden until the script gives the desk a mode.
     /// </summary>
     private static void WriteSwitch(ref Html h)
@@ -320,9 +336,6 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Open(Tag.Div); h.Class("d-altab"u8); h.Set(Attr.Role, "listbox"); h.AttrT(Attr.AriaLabel, "desk.switcher"); h.Close(Tag.Div);
         h.Open(Tag.Div); h.Class("d-over-empty"u8); h.Open(Tag.Span); h.T("desk.overview_empty"); h.Close(Tag.Span); h.Close(Tag.Div);
         h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Tonal, false, false); h.Class("d-clear"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "clear"); h.T("desk.recents_clear"); h.Close(Tag.Button);
-        h.Open(Tag.Div); h.Class("d-homebar"u8);
-        h.Open(Tag.Button); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "home"); h.AttrT(Attr.AriaLabel, "desk.home"); h.AttrT(Attr.Title, "desk.home"); h.Open(Tag.I); h.Close(Tag.I); h.Close(Tag.Button);
-        h.Close(Tag.Div);
         h.Close(Tag.BSwitch);
     }
 
@@ -388,16 +401,69 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Close(Tag.Div);
     }
 
-    private void WriteNotices(ref Html h, int unread)
+    /// <summary>
+    /// The phone's two bars (decision 851, below 600 px; the stylesheet hides them above): the status bar at the top, a slim Tray of the compact kind (time and date, the apps with notices as small icons, the remote chip) that opens the notices panel by a tap
+    /// (a pull down opens it too, <c>Phone.js</c>), and the navigation at the bottom, three slim buttons: Back, Home and Open apps. Home is a link to the desk page and Open apps the popover of the recent apps, so both work without script; Back only shows with the script (it asks the history).
+    /// </summary>
+    private void WritePhoneBars(ref Html h, Caller caller, int unread)
     {
-        // the single notices above a calendar, at the clock of the taskbar (decision 817); the phone's bell opens the same panel (the calendar is for the wide desk)
+        h.Open(Tag.BPhone); h.Class("p-bars"u8); h.Use("c/Phone.js");
+        h.Open(Tag.Button); h.Class("p-status"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, NoticesId); h.AttrT(Attr.AriaLabel, "desk.notices"); h.AttrT(Attr.Title, "desk.notices");
+        new Tray(new TrayData { Notices = unread, Apps = NoticeApps, Remote = Remote, Zone = caller.Zone, DeviceZone = caller.DeviceZone }) { Compact = true }.Write(ref h);
+        h.Close(Tag.Button);
+        h.Open(Tag.Nav); h.Class("p-nav"u8); h.AttrT(Attr.AriaLabel, "desk.nav");
+        h.Open(Tag.Button); h.Class("p-back"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "back"); h.AttrT(Attr.AriaLabel, "desk.back"); h.AttrT(Attr.Title, "desk.back"); Icon.Write(ref h, Ic.Left); h.Close(Tag.Button);
+        h.Open(Tag.A); h.Class("p-home"u8); h.Set(Attr.Href, action); h.Set(DataSwitch, "home"); h.AttrT(Attr.AriaLabel, "desk.home"); h.AttrT(Attr.Title, "desk.home"); h.Open(Tag.I); h.Close(Tag.I); h.Close(Tag.A);
+        h.Open(Tag.Button); h.Class("p-recents"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, Launcher.RecentsId); h.AttrT(Attr.AriaLabel, "desk.recents"); h.AttrT(Attr.Title, "desk.recents"); h.Open(Tag.I); h.Close(Tag.I); h.Close(Tag.Button);
+        h.Close(Tag.Nav);
+        h.Close(Tag.BPhone);
+    }
+
+    private void WriteNotices(ref Html h, int unread, Caller caller)
+    {
+        // the single notices above a calendar, at the clock of the taskbar (decision 817); the phone's status bar opens the same panel from the top (decision 851): the clock and the person menu, the quick buttons, then the notices
         var panel = new AnchoredPopover(NoticesId, new Inline((ref Html p) =>
         {
+            WritePhoneHead(ref p, caller);
             p.Open(Tag.H2); p.Class("grid-title"u8); p.T("notif.title"); p.Close(Tag.H2);
             if (Notices is { } n) n.Write(ref p);
             else DeskPanel.Write(ref p, unread);
             DeskCalendar.Write(ref p);
         })) { Class = "d-notices", Align = PopoverAlign.End };
         panel.Write(ref h);
+    }
+
+    /// <summary>The top of the phone's panel (hidden from 600 px): the time over the date, the person's initial that opens the person menu, and the quick buttons the host offers with the search.</summary>
+    private void WritePhoneHead(ref Html h, Caller caller)
+    {
+        h.Open(Tag.Div); h.Class("p-head"u8);
+        Tray.WriteClock(ref h, new TrayData { Zone = caller.Zone, DeviceZone = caller.DeviceZone });
+        if (caller.Name is { Length: > 0 } name)
+        {
+            h.Open(Tag.Button); h.Class("d-mb"u8); h.Class("d-person"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, "person-menu"); h.Set(Attr.AriaHasPopup, "menu"); h.AttrT(Attr.AriaLabel, "shell.person_menu");
+            Initial(ref h, name);
+            h.Close(Tag.Button);
+        }
+        h.Close(Tag.Div);
+        var tiles = new List<QuickTile>(Quick);
+        if (tiles.Count == 0 && SearchAt is null) return;
+        h.Open(Tag.Div); h.Class("p-quick"u8);
+        var at = Math.Min(2, tiles.Count);
+        for (var i = 0; i <= tiles.Count; i++)
+        {
+            if (i == at && SearchAt is not null)
+            {
+                h.Open(Tag.Button); h.Class("p-q"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, SearchPanel.Id);
+                Icon.Write(ref h, Ic.Search); h.Open(Tag.B); h.T("search.title"); h.Close(Tag.B);
+                h.Close(Tag.Button);
+            }
+            if (i == tiles.Count) break;
+            var q = tiles[i];
+            h.Open(Tag.A); h.Class("p-q"u8); if (q.On) h.Class("on"u8); h.Set(Attr.Href, q.Href);
+            Icon.Write(ref h, q.Icon); h.Open(Tag.B); h.Text(q.Label); h.Close(Tag.B);
+            if (q.Sub is { Length: > 0 } sub) { h.Open(Tag.Span); h.Text(sub); h.Close(Tag.Span); }
+            h.Close(Tag.A);
+        }
+        h.Close(Tag.Div);
     }
 }

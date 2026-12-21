@@ -15,6 +15,7 @@ if (typeof document !== 'undefined') {
   document.addEventListener('beforetoggle', (e) => {
     const panel = e.target;
     if (e.newState !== 'open' || !(panel instanceof HTMLElement) || !panel.classList.contains('anchored')) return;
+    if (matchMedia('(max-width: 599px)').matches) { panel.classList.remove('placed'); return; }       // a phone's panels have their places in the stylesheet (decision 851), whoever opened them
     const button = (e.source instanceof Element ? e.source : null) ?? document.querySelector(`[popovertarget="${CSS.escape(panel.id)}"]`);
     if (!button || !button.closest('.d-dock, .anchor-here')) { panel.classList.remove('placed'); return; }
     const at = button.getBoundingClientRect();

@@ -7,8 +7,6 @@
 .bell-count { display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: var(--on-danger); font: 700 10px/1 var(--font); }
 .head-bell .bell-count { position: absolute; top: 5px; right: 3px; }
 .side-bell .bell-count { margin-left: auto; }
-.l-bell { margin-right: 4px; }
-.l-top .d-person { flex: none; }
 .notice-list { display: grid; gap: var(--s3); }
 .notice-bulk { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .notice-group { display: grid; gap: var(--s1); }

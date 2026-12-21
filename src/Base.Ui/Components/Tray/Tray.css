@@ -9,8 +9,17 @@
 .tray .d-clock > span { font: 400 var(--text-xs)/1.15 var(--font); color: var(--text-2); }
 .tray .d-clock > b time, .tray .d-clock > span time { font: inherit; }
 .tray-apps { display: inline-flex; align-items: center; gap: var(--s1); }
-.tray-app { position: relative; display: inline-grid; --i: 20px; }
-.tray.compact { gap: var(--s3); }
+.tray-app { position: relative; display: inline-grid; margin-right: var(--s1); }
+.tray-app .ico { --i: 18px; }
+.tray.compact { gap: var(--s2); width: 100%; }
+.tray.compact .tray-key { order: 0; }
+.tray.compact .tray-apps { order: 1; }
+.tray.compact .tray-remote { order: 2; margin-left: auto; height: 22px; }
+.tray.compact:has(.tray-apps) .d-rel { display: none; }
+.tray.compact .d-rel .d-cnt { position: static; box-shadow: none; }
+.tray.compact .d-clock > b { font: 650 var(--text-s)/1 var(--font); }
+.tray.compact .d-clock > span { font: 400 var(--text-xs)/1 var(--font); }
+.tray-app .d-kn { position: absolute; top: -5px; right: -6px; min-width: 14px; height: 14px; padding: 0 3px; display: grid; place-items: center; border-radius: 7px; background: var(--accent-fill); color: var(--on-accent); font: 650 9px/1 var(--font); }
 .tray.compact .d-clock { display: inline-flex; gap: var(--s2); align-items: baseline; }
 .tray-more { font: 600 var(--text-xs)/1 var(--font); color: var(--text-2); }
 button.tray-key { height: 44px; padding: 0 var(--s2); border: 0; border-radius: var(--r-s); background: none; color: var(--text); font: inherit; cursor: pointer; }

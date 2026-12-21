@@ -85,12 +85,12 @@ public class DeskSwitcherTests
     public void The_styles_of_the_switcher_are_in_the_kit_and_use_shadows_and_tints_not_lines()
     {
         var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
-        foreach (var part in new[] { ".d-desk.sw-over", ".d-desk.sw-cards", ".d-desk.sw-app", ".d-altab", ".d-over-empty", ".d-homebar", "b-switch:defined ~" }) Assert.Contains(part, css);
+        foreach (var part in new[] { ".d-desk.sw-over", ".d-desk.sw-cards", ".d-desk.sw-app", ".d-altab", ".d-over-empty", ".p-nav", "b-switch:defined ~" }) Assert.Contains(part, css);
         // the cards and the thumbnails are the real windows, scaled: a window keeps its frame and the overlay catches the pointer (the app behind it never sees a press)
         Assert.Matches(@"\.d-desk\.sw-(over|cards)[^{]*\.d-win[^{]*::after", css);
         Assert.Matches(@"scale\(var\(--k\)\)", css);
         // the lines of the switcher's block: no border or outline as a decoration (the owner's rule): a ring is a shadow
-        var block = string.Join("\n", css.Split('\n').Where(l => Regex.IsMatch(l, @"\.d-desk\.sw-|\.d-altab|\.d-homebar|\.d-over-empty")));
+        var block = string.Join("\n", css.Split('\n').Where(l => Regex.IsMatch(l, @"\.d-desk\.sw-|\.d-altab|\.d-over-empty")));
         Assert.DoesNotMatch(@"\bborder(-(top|right|bottom|left|width|style|color))?\s*:\s*[1-9a-z]|\boutline\s*:\s*[1-9a-z]", block);
     }
 }
