@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.67 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.68 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.67 (tagged 21 Dec)
 
 - **New part `Money`:** `new Money(shown, MoneyTone.Plain|In|Out|Zero) { Sub }` writes an amount the app has formatted (`<span class="money [in|out|zero]">`: tabular figures, no wrap, `In` in the income colour, `Zero` quiet); `Sub` is a line under it at its end (`.money-sub`). `Money.Write(ref h, shown, tone)` writes straight into a cell. The base never formats or adds money. Nothing breaks.
 - **Badge with a text, and `QuietMark`:** `Badge.Text(ref h, text, kind, icon?)` writes a badge with a ready text instead of a key; `Badge.CategoryText(ref h, text, cat, guess = false)` writes it in the soft tint of the category colour (guessed: italic).Category` (`cat` any whole number, modulo ten), with `guess` a class `guess` (italic) for a guessed category. New `new QuietMark(text)`: a span `.quiet-mark` in the quiet colour, small, no pill, ellipsis when narrow, for a side column. Nothing breaks.
