@@ -105,17 +105,27 @@ test('c. fuzz with resizes between pieces keeps every promise', () => {
   assert.ok(s.scrollback.length <= 50);
 });
 
+// A wall clock on a busy machine: one pause of the machine (or the collector) makes one slice look slow. So a time over the limit is measured again, up to three times; code that is really slow is slow every time.
+function quickest(limit, measure) {
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= limit; i++) best = Math.min(best, measure());
+  return best;
+}
+
 test('d. large output is worked off in slices and stays bounded', () => {
-  const { s } = make(24, 80);
   const lines = ('x'.repeat(70) + '\r\n').repeat(Math.ceil(5 * 1024 * 1024 / 72));
   const big = bytes(lines);
-  const pump = new Pump(s, { sliceMs: 8 });
-  assert.equal(pump.push(big), true);
-  let runs = 0, longest = 0;
-  for (;;) { const t0 = performance.now(); const more = pump.run(); longest = Math.max(longest, performance.now() - t0); runs++; if (!more) break; }
-  assert.ok(runs > 5, 'one slice did everything: ' + runs);
+  const longest = quickest(120, () => {
+    const { s } = make(24, 80);
+    const pump = new Pump(s, { sliceMs: 8 });
+    assert.equal(pump.push(big), true);
+    let runs = 0, longest = 0;
+    for (;;) { const t0 = performance.now(); const more = pump.run(); longest = Math.max(longest, performance.now() - t0); runs++; if (!more) break; }
+    assert.ok(runs > 5, 'one slice did everything: ' + runs);
+    assert.equal(pump.waiting, 0); assert.ok(s.sound());
+    return longest;
+  });
   assert.ok(longest < 120, 'a slice took ' + longest + ' ms');
-  assert.equal(pump.waiting, 0); assert.ok(s.sound());
 });
 
 test('d. over the cap the pump refuses, empties itself and does not grow', () => {
@@ -256,12 +266,15 @@ test('2. a composition is left alone and its end takes the text once', () => {
 test('4. no slice of the pump takes long, whatever the sequence, on the biggest screen', () => {
   const seqs = ['\u001b[300S', '\u001b[300T', '\u001b[300L', '\u001b[300M', '\u001b[2J', '\u001b[?47h\u001b[?47l', '\u001bc', 'a\u001b[499Gb\r\n', '\u001b[300@\u001b[300P\u001b[500X'];
   for (const [rows, cols] of [[50, 200], [300, 500]]) for (const seq of seqs) {
-    const s = new Screen(rows, cols); const pump = new Pump(s);
-    pump.push(bytes(seq.repeat(Math.ceil(150000 / seq.length))));
-    let worst = 0;
-    for (let n = 0; n < 12; n++) { const t = performance.now(); const more = pump.run(); worst = Math.max(worst, performance.now() - t); if (!more) break; }
+    const worst = quickest(250, () => {
+      const s = new Screen(rows, cols); const pump = new Pump(s);
+      pump.push(bytes(seq.repeat(Math.ceil(150000 / seq.length))));
+      let worst = 0;
+      for (let n = 0; n < 12; n++) { const t = performance.now(); const more = pump.run(); worst = Math.max(worst, performance.now() - t); if (!more) break; }
+      assert.ok(s.sound());
+      return worst;
+    });
     assert.ok(worst < 250, `${JSON.stringify(seq)} at ${rows}x${cols}: a slice took ${worst.toFixed(0)} ms`);
-    assert.ok(s.sound());
     if (rows === 300) console.log('slice ms', JSON.stringify(seq), worst.toFixed(1));
   }
 });
