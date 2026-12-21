@@ -766,6 +766,7 @@ For an app whose accounts are local and that lets people come in without the adm
        return null;                                                                                        // an Error (its message is shown) or a throw undoes everything
    }
    ```
+   An app whose own writes go through a data layer of its own (not `SqlTx`) takes the connection and the transaction of the hook with `tx.Borrowed` (decision 858) and runs them there; it never commits, rolls back or disposes them, and puts back any setting it changed for its statements.
    It is called when an invited person finishes (`InviteFinished`, `InvitedBy` is the name of who invited), when a registration finishes (`Registered`; `Pending` true in mode `approval`) and when an administrator approves (`Approved`). Keep it short: it runs inside the transaction.
 4. **The history** says `register.asked`, `register.done`, `register.approved`, `register.refused`; the limiter key per address is `register:<ip>` (AUTH-05).
 

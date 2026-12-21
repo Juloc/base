@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.68 (on dev; the release will be 2.0.1)
 
+- **`SqlTx.Borrowed` (additive, nothing breaks, decision 858):** a view made by `SqlTx.Over` (the `tx` of an `IRegistrationHook`) hands out its connection and transaction, so an app with a data layer of its own writes in the same transaction; a view that owns its transaction throws.
 - **Fixed: a flush card shows its title again.** Since the title stands above the card, a `Card` with a title, `Flush = true` and a table (or anything but a `RowList`) clipped its own title and its `Action`. The card now lets the title out and its first and last part take the round corners. A walkthrough behaviour finds it again.
 - **`InMenu` on `Button` and `LinkButton` (additive, decision 856):** `InMenu = true` keeps a rare action of a page's action bar behind the "⋮" from the start, as a normal menu line (same look as the other lines, no colour change); the dock no longer makes a key of it. Default false: nothing changes for an app that does not set it; a primary action with it is still the main action.
 - **Chart axis thins by its own width (fix):** the labels that would run into each other (`ch-opt`: every second one when a bar chart has more than six, or a line chart more than three) are now dropped when the axis is narrower than 480 px (`@container ch-axis`), not only on a phone screen. Seven day labels in a chart in a third of a wide row ran into each other. Nothing changes on a wide chart.
