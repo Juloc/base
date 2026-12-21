@@ -89,7 +89,9 @@ public class KitDemoTests
         page.Append(reference);
         page.Append("<script src=\"kit.js\"></script>\n</body>\n</html>\n");
         if (Environment.GetEnvironmentVariable("KIT_DEMO_WRITE") == "1") File.WriteAllText(path, page.ToString());
-        Assert.True(File.ReadAllText(path) == page.ToString(), "Kit/demo.html is out of date: run the test with KIT_DEMO_WRITE=1 to write it again from the catalogue");
+        var written = File.ReadAllText(path); var made = page.ToString();
+        var at = 0; while (at < written.Length && at < made.Length && written[at] == made[at]) at++;      // where they part, so a red run says what moved
+        Assert.True(written == made, $"Kit/demo.html is out of date: run the test with KIT_DEMO_WRITE=1 to write it again from the catalogue (first difference at {at}: file \"{Near(written, at)}\" vs catalogue \"{Near(made, at)}\")");
 
         // the demo links the kit by relative path and nothing else; no server address, no inline style
         var html = File.ReadAllText(path);
@@ -112,4 +114,6 @@ public class KitDemoTests
         Assert.DoesNotContain("import ", File.ReadAllText(Path.Combine(dir, "dock.js")));       // the helper of the desk's dock (decision 475) is as plain
         Assert.DoesNotContain("@import", File.ReadAllText(Path.Combine(dir, "kit.css")));
     }
+
+    private static string Near(string text, int at) => at >= text.Length ? "(end)" : text.Substring(Math.Max(0, at - 60), Math.Min(text.Length - Math.Max(0, at - 60), 160)).ReplaceLineEndings("\\n");
 }
