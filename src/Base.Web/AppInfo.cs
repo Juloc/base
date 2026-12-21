@@ -203,6 +203,12 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public Base.Ui.AppFrame Frame { get; init; } = Base.Ui.AppFrame.Menu;
 
     /// <summary>
+    /// No effect since decision 859: the settings and the administration always swap the side menu to their areas. Kept only so an app that still sets it builds (apps are lifted to a new base without a person; finance builds with warnings as errors,
+    /// so there is no [Obsolete] either). Delete the line; it will be removed in a later version.
+    /// </summary>
+    public bool SettingsBeside { get; init; }
+
+    /// <summary>
     /// The page's actions stand in a floating dock at the bottom of a wide screen (from 900 px, the menu frame): the main action and the "⋮" of every page's <c>ActionBar</c>, always visible, and the same dock turns into the selection bar (count and bulk actions)
     /// while rows are chosen. A phone is unchanged (the top bar holds them). A page does nothing: it keeps writing its <c>ActionBar</c>. On by default (owner, 20 Dec, decision 837); off: the actions stand at the top of the page, in the head row.
     /// </summary>

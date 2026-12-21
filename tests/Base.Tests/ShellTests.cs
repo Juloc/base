@@ -535,9 +535,11 @@ public partial class ShellTests
         await using var _ = kit;
         var admin = await kit.AddPersonAsync("Test Admin", "admin");
 
-        var adminList = await Page(kit, "/settings", admin);
-        Assert.Matches("href=\"/settings/installation\"[^>]*>.*?<span class=\"badge nav-tag\">Admin</span>", adminList);
-        Assert.DoesNotMatch("href=\"/settings/appearance\"[^>]*>(?:(?!</a>).)*nav-tag", adminList);
+        // since decision 859 an area tagged "Admin" is an administration area: in that list, not under the settings, and the tag (which says the same) is not drawn there
+        var adminList = await Page(kit, "/administration", admin);
+        Assert.Contains("href=\"/settings/installation\"", adminList);
+        Assert.DoesNotContain("nav-tag", adminList);
+        Assert.DoesNotContain("href=\"/settings/installation\"", await Page(kit, "/settings", admin));
         Assert.DoesNotContain("nav-tag", await Page(kit, "/settings", member));
     }
 }

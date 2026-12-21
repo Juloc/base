@@ -174,7 +174,7 @@ public class SettingsMenuTests
         Assert.Matches("""<a class="[^"]*" href="/settings/connections"[^>]*aria-label""", await Page(kit, "/settings/connect", admin));
 
         // the lists carry the links of the person menu: Settings for everyone, Administration for whoever may open an area of it, on a phone only
-        var menu = Between(settings, "<div class=\"menu foot-menu\"", "</div>");
+        var menu = Between(settings, "<div class=\"menu foot-menu\"", "<div class=\"menu-sep\"");
         Assert.Contains("class=\"menu-item phone-only\" href=\"/settings\"", menu);
         Assert.DoesNotContain("href=\"/administration\"", menu);
         var adminMenu = Between(await Page(kit, "/overview", admin), "<div class=\"menu foot-menu\"", "<div class=\"menu-sep\"");

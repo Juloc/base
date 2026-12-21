@@ -72,8 +72,9 @@ public class PeoplePageTests
         // the permission of the people is not the permission of the installation
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.VisitAsync("/settings/installation", member)).Response.StatusCode);
         // "People" is an area of the settings for whoever holds the permission, and only for them; never a place of the app's menu (decision 774)
-        Assert.Contains("href=\"/people\"", (await kit.VisitAsync("/settings", member)).Html);
-        Assert.DoesNotContain("href=\"/people\"", (await kit.VisitAsync("/settings", viewer)).Html);
+        Assert.Contains("href=\"/people\"", (await kit.VisitAsync("/administration", member)).Html);          // an area of the administration (decision 859), not of the settings
+        Assert.DoesNotContain("href=\"/people\"", (await kit.VisitAsync("/settings", member)).Html);
+        Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync("/administration", viewer)).Response.StatusCode);
         Assert.DoesNotContain("href=\"/people\"", (await kit.VisitAsync("/", member)).Html);
     }
 
@@ -96,10 +97,10 @@ public class PeoplePageTests
         Assert.Matches("href=\"/people/[0-9a-f-]{36}\"", html);
         Assert.Contains("href=\"/people/new\"", html);
         // the menu: People is an area of the settings beside Installation (decision 774), shown in the settings' side menu on its own page; the app's menu has no People
-        Assert.Contains("<a class=\"nav-item\" href=\"/people\" data-nav=\"/people\"", html);
+        Assert.Contains("<a class=\"nav-item nav-area\" href=\"/people\" data-nav=\"/people\" aria-current=\"page\">", html);
         Assert.Contains("href=\"/settings/installation\"", html);
         var ad2 = await kit.AddPersonAsync("ad2", "admin");
-        var settingsMenu = (await kit.VisitAsync("/settings", ad2)).Html;
+        var settingsMenu = (await kit.VisitAsync("/administration", ad2)).Html;
         Assert.Contains("href=\"/settings/installation\"", settingsMenu);
         Assert.Contains("href=\"/people\"", settingsMenu);
         var home = (await kit.VisitAsync("/", ad2)).Html;
