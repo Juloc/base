@@ -315,9 +315,9 @@ internal static partial class CatalogueExamples
         var state = FormState.New();
         var how = new[] { new Choice("home", "catalog.shown.home"), new Choice("domain", "catalog.shown.domain") };
         return new Form(Here,
+            new FormSegmented("how", "catalog.shown.label", state, how, start: "home"),
             new ShownWhen(state, "how", ["home"], new FormControl("folder", "catalog.shown.home_field", state)),
             new ShownWhen(state, "how", ["domain"], new FormControl("domain", "catalog.shown.domain_field", state)),
-            new FormSegmented("how", "catalog.shown.label", state, how, start: "home"),
             new Button("catalog.sheet.send", ButtonKind.Primary));
         // end
     }
