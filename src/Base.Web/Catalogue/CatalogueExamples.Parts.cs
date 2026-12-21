@@ -299,8 +299,9 @@ internal static partial class CatalogueExamples
     private static IComponent MarkedFieldExample()
     {
         // show
+        var failed = FormState.Failed(new Dictionary<string, string> { ["_form"] = "mf-one", ["task"] = "Pay the rent #home" }, new Dictionary<string, string> { ["task"] = "invalid" }, focus: false);
         return new El(Tag.Div,
-            new Form(Here, new MarkedField("task", "catalog.mf.label") { Id = "mf-task", PlaceholderKey = "catalog.mf.placeholder", MaxLength = 400, Required = true, Chips = true }, Button.Primary("common.save")) { Id = "mf-one" },
+            new Form(Here, new MarkedField("task", "catalog.mf.label", failed) { Id = "mf-task", PlaceholderKey = "catalog.mf.placeholder", MaxLength = 400, Required = true, Chips = true }, Button.Primary("common.save")) { Id = "mf-one" },
             new Form(Here, new MarkedField("notes", "catalog.mf.label") { Id = "mf-notes", Rows = 2, PlaceholderKey = "catalog.mf.placeholder" }, Button.Primary("common.save")) { Id = "mf-two" }).Class("stack");
         // end
     }

@@ -18,8 +18,10 @@ namespace Base.Ui;
 /// </summary>
 /// <param name="name">The name of the field in the post.</param>
 /// <param name="labelKey">The text key of the label; it is for screen readers only (visually hidden).</param>
-public sealed class MarkedField(string name, string labelKey) : IComponent
+/// <param name="state">The state of the form (<c>Page.Form</c>) like every field of the base: after a failed post the entered text is written back and the error stands under the field in words (FORM-02), the field marked <c>aria-invalid</c>. Null: a first visit.</param>
+public sealed class MarkedField(string name, string labelKey, FormState? state = null) : IComponent
 {
+    private readonly FormState _state = state ?? FormState.Empty;
     private string? _id;
 
     /// <summary>The lines of the field: 1 (default) is an <c>input</c>, more is a <c>textarea</c> of that many lines.</summary>
@@ -42,8 +44,9 @@ public sealed class MarkedField(string name, string labelKey) : IComponent
     public void Write(ref Html h)
     {
         var area = Rows > 1;
+        var error = _state.Error(name);
         h.Use("c/MarkedField.js");
-        h.Open(Tag.BMarked); h.Class("marked-field"u8);
+        h.Open(Tag.BMarked); h.Class("marked-field"u8); h.Class("field"u8); if (error is not null) h.Class("invalid"u8);
         h.Open(Tag.Label); h.Class("sr-only"u8); h.Set(Attr.For, Id); h.T(labelKey); h.Close(Tag.Label);
         h.Open(Tag.Div); h.Class("mf-box"u8);
         h.Open(area ? Tag.Textarea : Tag.Input); h.Class("mf-input"u8);
@@ -53,8 +56,20 @@ public sealed class MarkedField(string name, string labelKey) : IComponent
         h.Set(Attr.Autocomplete, "off");
         if (Required) h.Flag(Attr.Required);
         if (MaxLength > 0) h.Set(Attr.Maxlength, MaxLength.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        FieldFrame.Described(ref h, Id, null, error);
+        if (error is not null && _state.ClaimFocus()) h.Flag(Attr.Autofocus);
+        var value = _state.ValueIn(h.FormId, name);
+        if (area) { h.Text("\n"); h.Text(value); } else if (value.Length > 0) h.Set(Attr.Value, value);
         h.Close(area ? Tag.Textarea : Tag.Input);
         h.Close(Tag.Div);
+        if (error is not null)
+        {
+            var key = "form.error." + error;
+            if (!h.Texts.Has(key)) key = "form.error.invalid";
+            h.Open(Tag.P); h.Class("field-error"u8); h.Set(Attr.Id, Id + "-error"); Icon.Write(ref h, Ic.Alert);
+            h.Open(Tag.Span); h.T(key); h.Close(Tag.Span);
+            h.Close(Tag.P);
+        }
         if (Chips) { h.Open(Tag.Div); h.Class("chips"u8); h.Class("mf-chips"u8); h.Close(Tag.Div); }
         h.Close(Tag.BMarked);
     }

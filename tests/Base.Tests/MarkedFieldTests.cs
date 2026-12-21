@@ -5,7 +5,7 @@ namespace Base.Tests;
 /// <summary>MarkedField: a text field the app's script can mark words in, with an optional empty chip row; the markup works without script.</summary>
 public class MarkedFieldTests
 {
-    private static readonly (string, string)[] Words = [("t.label", "Task"), ("t.hint", "Type a task")];
+    private static readonly (string, string)[] Words = [("t.label", "Task"), ("t.hint", "Type a task"), ("form.error.required", "Please fill this in."), ("form.error.invalid", "Not valid.")];
 
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(Words));
 
@@ -13,7 +13,7 @@ public class MarkedFieldTests
     public void One_row_is_an_input_with_a_label_for_screen_readers_and_no_chip_row()
     {
         var html = Render(new MarkedField("text", "t.label"));
-        Assert.StartsWith("<b-marked class=\"marked-field\"><label class=\"sr-only\" for=\"f-text\">Task</label><div class=\"mf-box\"><input class=\"mf-input\" id=\"f-text\" name=\"text\" type=\"text\"", html);
+        Assert.StartsWith("<b-marked class=\"marked-field field\"><label class=\"sr-only\" for=\"f-text\">Task</label><div class=\"mf-box\"><input class=\"mf-input\" id=\"f-text\" name=\"text\" type=\"text\"", html);
         Assert.Contains("autocomplete=\"off\"", html);
         Assert.DoesNotContain("<textarea", html);
         Assert.DoesNotContain("mf-chips", html);
@@ -34,6 +34,22 @@ public class MarkedFieldTests
         Assert.DoesNotContain("<input", html);
         Assert.Contains("</textarea></div><div class=\"chips mf-chips\"></div></b-marked>", html);     // the row is empty: the app's script fills it
         Assert.DoesNotMatch(@"\sstyle\s*=", html);
+    }
+
+    [Fact]
+    public void A_failed_state_refills_the_value_and_shows_the_error_of_the_field()
+    {
+        var failed = FormState.Failed(new Dictionary<string, string> { ["text"] = "a <b> #x", ["notes"] = "two\nlines" }, new Dictionary<string, string> { ["text"] = "required", ["notes"] = "invalid" });
+        var one = Render(new MarkedField("text", "t.label", failed));
+        Assert.Contains("class=\"marked-field field invalid\"", one);
+        Assert.Contains("value=\"a &lt;b&gt; #x\"", one);
+        Assert.Contains("aria-invalid=\"true\"", one);
+        Assert.Contains("aria-describedby=\"f-text-error\"", one);
+        Assert.Contains("autofocus", one);
+        Assert.Matches("<p class=\"field-error\" id=\"f-text-error\">.*<span>Please fill this in.</span></p>", one);
+        var area = Render(new MarkedField("notes", "t.label", failed) { Rows = 2 });
+        Assert.Contains(">\ntwo\nlines</textarea>", area);
+        Assert.Contains("<span>Not valid.</span>", area);
     }
 
     [Fact]

@@ -14,3 +14,5 @@ textarea.mf-input { padding: 12px var(--s4); resize: none; }
 /* the chip row: the base's chips, wrapping; empty (before the script fills it) it takes no room */
 .mf-chips { padding-top: var(--s3); }
 .mf-chips:empty { display: none; }
+.marked-field.invalid .mf-box { background: var(--field-error-fill); box-shadow: var(--field-error); }
+.marked-field.invalid .mf-box:focus-within { box-shadow: var(--field-error-focus); }
