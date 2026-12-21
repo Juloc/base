@@ -773,6 +773,7 @@ public class MediaPartsTests
         Assert.Matches(@"\.media-hero\.compact h2 \{ margin: 0; font-size: 1\.1875rem;[^}]*-webkit-line-clamp: 4;", css);   // 19 px, at most 4 lines
         Assert.Contains(".shell-head:has(> .top-slot > .media-switch) > .grow { display: none; }", css);
         Assert.Contains(".shell-head:has(> .top-slot > .media-switch) > .head-brand { flex: none; }", css);
+        Assert.Contains(".shell:not(.topbar, .in-desk) > .shell-body > .shell-head:not(.has-back):has(> .top-slot > .media-switch) > .head-brand { flex: none; }", css);
         Assert.Contains(".shell-head > .top-slot:has(> .media-switch) { justify-content: flex-start; }", css);                // the switch at the left, after the icon
     }
 
