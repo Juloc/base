@@ -45,6 +45,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 ## Forms
 
 - `form-with-fields` Form with fields: Form, FormControl, ControlKind, HiddenField — A form the browser sends itself: post, and a hidden field with the session's token (SEC-04).
+- `code-field` Code field: ControlKind — ControlKind.Code (decision 840) is a multi-line field for code, a config file or a command: a textarea like Multiline, in the fixed-width face, 8 rows, with sp…
 - `field--help-and-button-in-one-line` Field, help and button in one line: InfoTip — A form with Layout = "line": the field takes the room and its button is exactly as high, top and bottom level (UI-RULES D7).
 - `a-field-in-error` A field in error: FormState — A wrong field shows what was entered, its error in words with a mark, and, on a real page, the first one asks for the focus (FORM-02; this example does not, or…
 - `choices` Choices: FormSelect, FormCheck, FormSwitch, FormSegmented, FormSlider, Choice — A native choice, a check box, a switch, a segmented choice and a slider.

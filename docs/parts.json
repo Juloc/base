@@ -2688,6 +2688,7 @@
       "purpose": "A form the browser sends itself: post, and a hidden field with the session's token (SEC-04).",
       "ids": [
         "form-with-fields",
+        "code-field",
         "date--month-and-time-fields--and-a-choice-of-three"
       ],
       "entries": [
@@ -2696,6 +2697,12 @@
           "title": "Form with fields",
           "group": "Forms",
           "purpose": "A form the browser sends itself: post, and a hidden field with the session's token (SEC-04)."
+        },
+        {
+          "id": "code-field",
+          "title": "Code field",
+          "group": "Forms",
+          "purpose": "ControlKind.Code (decision 840) is a multi-line field for code, a config file or a command: a textarea like Multiline, in the fixed-width face, 8 rows, with sp…"
         },
         {
           "id": "date--month-and-time-fields--and-a-choice-of-three",
@@ -2715,7 +2722,8 @@
             "Date",
             "Search",
             "Month",
-            "Time"
+            "Time",
+            "Code"
           ]
         }
       ],
@@ -4954,7 +4962,8 @@
             "Date",
             "Search",
             "Month",
-            "Time"
+            "Time",
+            "Code"
           ]
         }
       ],

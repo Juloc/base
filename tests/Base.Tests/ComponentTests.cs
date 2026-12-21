@@ -296,6 +296,24 @@ public partial class ComponentTests
     }
 
     [Fact]
+    public void A_code_control_is_a_fixed_width_textarea_with_the_helpers_of_the_browser_off_and_multiline_is_unchanged()
+    {
+        // decision 840
+        var code = Render(new FormControl("c", "t.label", FormState.Empty, ControlKind.Code, start: "a < b"));
+        Assert.Contains("<textarea class=\"textarea mono\" id=\"f-c\" name=\"c\" rows=\"8\"", code);
+        foreach (var a in new[] { "autocapitalize=\"off\"", "spellcheck=\"false\"", "autocorrect=\"off\"", "autocomplete=\"off\"", "wrap=\"off\"" }) Assert.Contains(a, code);
+        Assert.Contains("a &lt; b</textarea>", code);
+        Assert.Equal(8, (int)ControlKind.Code);
+        var multi = Render(new FormControl("m", "t.label", FormState.Empty, ControlKind.Multiline));
+        Assert.Contains("<textarea class=\"textarea\" id=\"f-m\" name=\"m\" rows=\"4\"", multi);
+        foreach (var a in new[] { "mono", "spellcheck", "autocorrect", "wrap=", "autocomplete", "autocapitalize" }) Assert.DoesNotContain(a, multi);
+        // an own autocomplete and Raw are not written twice
+        var own = Render(new FormControl("c", "t.label", FormState.Empty, ControlKind.Code).Hints("on").Raw());
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(own, "spellcheck="));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(own, "autocomplete="));
+    }
+
+    [Fact]
     public void A_hint_may_take_words_and_numbers_that_the_writer_encodes_and_a_hint_without_them_stays_as_it_was()
     {
         var html = Render((ref Html h) =>
