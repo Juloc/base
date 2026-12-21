@@ -295,7 +295,7 @@ internal sealed class CataloguePage : Page
 /// <c>ChangeDesk</c>. English only, like the catalogue.
 /// </summary>
 [Page("/base/catalog/desk", Permissions.Session, Workspace = Workspace.Desktop)]
-[Budget(Kb = 150)]   // (150 kB since decision 850 round 2: two more demo apps and the demo windows, 140 kB) the demo desk of an app that has a desk (search, saved layout) with the snap picker (decision 737), the six layouts, the window list and the key menus (decision 823) is a little over 110 kB
+[Budget(Kb = 160)]   // (160 kB since decisions 850 and 852: two more demo apps, the demo windows and the phone's glance cards, 151 kB) the demo desk of an app that has a desk (search, saved layout) with the snap picker (decision 737), the six layouts, the window list and the key menus (decision 823) is a little over 110 kB
 internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.ReadDesk? read = null) : Page
 {
     private const string Path = "/base/catalog/desk";
