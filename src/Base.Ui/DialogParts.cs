@@ -50,11 +50,15 @@ public sealed class ConfirmDialog(string titleKey, IComponent[] question, string
 /// <summary>A line of quiet text in a dialog, by key.</summary>
 public sealed class Muted(IComponent content) : IComponent
 {
+    /// <summary>Quiet words inside a line (the second fact of a cell, the host before a path): a span that stays in the line, instead of a paragraph of its own.</summary>
+    public bool Inline { get; init; }
+
     public Muted(string key) : this(new T(key)) { }
 
     public void Write(ref Html h)
     {
-        h.Open(Tag.P); h.Class("muted"u8); content.Write(ref h); h.Close(Tag.P);
+        var tag = Inline ? Tag.Span : Tag.P;
+        h.Open(tag); h.Class("muted"u8); content.Write(ref h); h.Close(tag);
     }
 }
 

@@ -728,7 +728,7 @@ internal static partial class CatalogueExamples
     private static IComponent MonoExample()
     {
         // show
-        return new El(Tag.P, new Text("Reference "), new MonoText("INV-2026-0042"), new Text(" was sent to "), new MonoText("192.0.2.10"), new Text("."));
+        return new El(Tag.P, new Text("Reference "), new MonoText("INV-2026-0042"), new Text(" was sent to "), new MonoText("192.0.2.10"), new Muted(new Text(" (office)")) { Inline = true }, new Text("."));
         // end
     }
 

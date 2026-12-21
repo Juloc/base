@@ -25,4 +25,8 @@ public class SmallOptionTests
     [Fact]
     public void The_number_of_a_widget_stands_over_its_words() =>
         Assert.Matches("<div class=\"d-big\"><b>1[,.]?234</b><span>[^<]+</span></div>", R(new WidgetNumber(1234, "t.next")));
+
+    [Fact]
+    public void Quiet_words_stay_in_the_line_and_are_encoded() =>
+        Assert.Equal("<span class=\"muted\">&lt;b&gt;</span><p class=\"muted\">x</p>", R(new Muted(new Text("<b>")) { Inline = true }) + R(new Muted(new Text("x"))));
 }
