@@ -282,13 +282,17 @@ a.row:hover > .chev { transform: translateX(3px); }
 /* on a wide screen the pill is no box (the wide rule at the top lost to the rule above: the actions were then placed inside the fixed, translated pill and floated in the middle of the content) */
 @media (min-width: 900px) { .pill:not(.inline) { display: contents; } }
 .shell-tabs { -webkit-user-select: none; user-select: none; height: auto; }
-/* the soft edges of the row: static masks (nothing runs on scroll); the row has room at both ends (the padding of .tabs-scroll > a), so the first and the last place are clear of them */
-.tabs-scroll { position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; height: auto; display: flex; gap: 0; padding-inline: 0; -webkit-mask-image: none; mask-image: none; }     /* equal slots, at least 58 px (the same as the least slot Dock.js sets, so the row does not move when it runs) (--slot: Dock.js widens all of them to the longest name): a short menu spreads out, a long one swipes */
+/* the soft edges of the row: only where the row swipes and more follows on that side (a scroll timeline of the row itself moves --fade-l and --fade-r; nothing runs in script, a row that fits has no mask, a browser without scroll timelines has a plain hard cut). No padding at the ends: the places share the full width of the plate. */
+@property --fade-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fade-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes fade-l { to { --fade-l: var(--s5); } }
+@keyframes fade-r { from { --fade-r: var(--s5); } }
+.tabs-scroll { position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; height: auto; display: flex; gap: 0; padding-inline: 0; -webkit-mask-image: linear-gradient(90deg, transparent, black var(--fade-l), black calc(100% - var(--fade-r)), transparent); mask-image: linear-gradient(90deg, transparent, black var(--fade-l), black calc(100% - var(--fade-r)), transparent); animation: fade-l linear both, fade-r linear both; animation-timeline: scroll(self inline), scroll(self inline); animation-range: 0 var(--s5), calc(100% - var(--s5)) 100%; }     /* the slots share the row (a slot is at least --slot, 46 px; Dock.js widens the ones whose name needs more, the others give it): a short menu spreads out, a row that does not fit swipes */
 .pill .tab:active, .pill > a:active { transform: translateY(1px); }
 .pill .tab .icon, .pill > a .icon { width: 20px; height: 20px; }
 .pill .tab-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pill .tab[aria-current="page"], .pill > a.on { border: 0; background: none; color: var(--accent-ink); box-shadow: none; }     /* the key behind it is its ::before */
-.pill .tab::before, .pill > a::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: max(var(--kw, 54px), calc(100% - 8px)); transform: translateX(-50%); z-index: -1; border-radius: var(--r-btn); transition: box-shadow 0.08s; }     /* the key: the slot (its real width, so a short menu that spreads out keeps it) minus 8 px, never narrower than its name plus 26 px (Dock.js sets --kw as that least width) */
+.pill .tab::before, .pill > a::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: calc(100% - 8px); transform: translateX(-50%); z-index: -1; border-radius: var(--r-btn); transition: box-shadow 0.08s; }     /* the key: the slot (its real width) minus 8 px; a slot is never narrower than its name plus 20 px (Dock.js), so the key never touches a neighbour or cuts the name */
 .pill .tab[aria-current="page"]::before, .pill > a.on::before { --own: var(--key-fill); background: var(--own); box-shadow: var(--raised); }
 .pill .tab[aria-current="page"]:active::before, .pill > a.on:active::before { box-shadow: var(--raised-down); }
 
@@ -414,7 +418,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .card-head > .ct { flex: 1 1 auto; }
 .pill .tab-pill { width: 20px; height: 20px; }
 /* the names under the icons of the phone's pill (the owner, 8 Dec: icons alone are not enough); many places swipe sideways, the row never wraps */
-.pill .tab { place-items: center; flex: 1 0 var(--slot, 58px); min-height: 0; border: 0; border-radius: var(--r-btn); color: var(--text-2); text-decoration: none; cursor: pointer; transition: color 0.25s, background 0.35s var(--spring), transform 0.3s var(--spring); font: inherit; letter-spacing: normal; position: relative; isolation: isolate; width: auto; min-width: 0; height: 52px; padding: 7px 0 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.pill .tab { place-items: center; flex: 1 1 0; min-width: var(--slot, 46px); min-height: 0; border: 0; border-radius: var(--r-btn); color: var(--text-2); text-decoration: none; cursor: pointer; transition: color 0.25s, background 0.35s var(--spring), transform 0.3s var(--spring); font: inherit; letter-spacing: normal; position: relative; isolation: isolate; width: auto; height: 52px; padding: 7px 0 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
 .pill .tab > span:last-child { white-space: nowrap; position: static; width: auto; height: auto; margin: 0; overflow: hidden; max-width: 100%; text-overflow: ellipsis; clip-path: none; font-size: var(--text-label); line-height: 1.15; font-weight: 500; }
 .switch-text { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.45; gap: 0; }
 @media (min-width: 600px) { .sheet.as-page { box-shadow: var(--shadow-float); border-radius: calc(28px * var(--r-k)) } }

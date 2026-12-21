@@ -401,7 +401,7 @@ public partial class RuleFileTests
         // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, static edge fades, and nothing else (the page's actions stand in the top bar)
         var styles = Repo.KitCss();
         Assert.Matches(@"\.pill \{[^}]*position:\s*fixed[^}]*max-width:\s*calc\(100vw - 24px\)[^}]*border-radius:\s*var\(--r-btn\)", styles);   // one fixed, round box (the look's button radius), never wider than the screen
-        Assert.Matches(@"\.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", styles); Assert.Matches(@"\.pill \.tab \{[^}]*flex:\s*1 0 var\(--slot", styles);                       // a place is a slot of at least 64 px that grows to fill the row (Dock.js fixes the width), every place is in the row
+        Assert.Matches(@"\.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", styles); Assert.Matches(@"\.pill \.tab \{[^}]*flex:\s*1 1 0;\s*min-width:\s*var\(--slot", styles);                       // the places share the row from 0, each at least --slot (Dock.js raises it to the name), every place is in the row
         var scroller = Regex.Match(styles, @"\.tabs-scroll\s*\{[^}]*\}").Value;
         Assert.DoesNotContain("scroll-snap", scroller);                                                    // a swipe is free
         Assert.Contains("mask-image", scroller);                                                           // the soft edges are static

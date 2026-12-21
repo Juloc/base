@@ -22,6 +22,8 @@ public partial class MotionTests
         ["toast-down"] = "a toast arrives after an action",
         ["hint-away"] = "the toast of a hint leaves again by itself",
         ["tick-pop"] = "a box or a done circle is ticked (an action)",
+        ["fade-l"] = "scroll-driven: the phone bar row gets its soft edge at the left as the person swipes it (nothing runs by itself)",
+        ["fade-r"] = "scroll-driven: the phone bar row has its soft edge at the right until the person has swiped to the end",
         ["list-bar-stuck"] = "scroll-driven: the bar gets its edge as the person scrolls",
     };
 

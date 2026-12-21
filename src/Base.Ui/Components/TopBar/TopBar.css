@@ -38,13 +38,11 @@
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { display: grid; width: 40px; height: 40px; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .avatar { width: 36px; height: 36px; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.top-search, .head-more, .top-acts .btn.top-act:not(.no-icon), .top-acts .page-more-btn) { width: 40px; height: 40px; }
-  /* the title has the room first: the icons stay 40 px, the title is 17 px and may wrap to a second line before it is cut */
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title:not(:empty) { flex: 1 1 0; min-width: 0; font-size: 17px; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .grow { flex: 0 0 0; }
-  /* a place of the app (no way back): the logo tile and the app's name lead the bar and the page writes no title of its own (owner, 20 Dec: no page title or sub line under the bar); a deep page keeps the way back and its title */
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:not(.has-back) > .shell-title { display: none; }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:not(.has-back) > .head-brand { display: flex; flex: 1 1 0; min-width: 0; font-size: 17px; font-weight: 600; }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:not(.has-back) > .head-brand > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head:not(.has-back)) .shell-main .page-head :is(.page-title, .page-sub) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head:not(.has-back)) .shell-main .page-head:not(:has(.page-actions)) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  /* the page's name leads the bar on every page (owner, 21 Dec, variant A; decision 860): the name at the left on one line, ending with "..." and never pushing the buttons out, then the page's main action, the "⋮" and the avatar; no logo and no app name; a deep page has the way back before its name. The page writes no heading of its own under the bar; a page without a head (WithoutHead) writes no name in the bar and keeps its own heading, so the name stands once. */
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .head-brand { display: none; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title:not(:empty) { display: block; flex: 1 1 0; min-width: 0; padding-inline: var(--s2); font: 600 17px/1.2 var(--font-head); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .grow { flex: 1 1 0; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:has(> .shell-title:not(:empty)) > .grow { flex: 0 0 0; }
+  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head :is(.page-title, .page-sub) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head:not(:has(.page-actions)) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 }
