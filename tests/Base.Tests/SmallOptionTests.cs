@@ -37,4 +37,17 @@ public class SmallOptionTests
         var html = R(new Table<string>(["a"], [new("t.next", Cell) { Wrap = true }, new("t.next", Cell) { Wrap = true }, new("t.next", Cell)], "t.next"));
         Assert.Equal(2, html.Split("c-wrap").Length); Assert.Contains("t-text wrap", html);
     }
+
+    [Theory]
+    [InlineData("a.example.com", "a.<wbr>example.<wbr>com")]
+    [InlineData("https://a.b/c/", "https://<wbr>a.<wbr>b/<wbr>c/")]
+    [InlineData("nas", "nas")]
+    [InlineData("<x>.y", "&lt;x&gt;.<wbr>y")]
+    [InlineData("", "")]
+    [InlineData("..", "..")]
+    public void An_address_breaks_after_its_dots_and_slashes(string address, string html) => Assert.Equal(html, R(new AddressText(address)));
+
+    [Fact]
+    public void A_badge_around_a_part_is_the_badge_of_its_kind() =>
+        Assert.Equal(R(Badge.OfText("4 <routes>", BadgeKind.Ok)), R(Badge.Of(new Text("4 <routes>"), BadgeKind.Ok)));
 }

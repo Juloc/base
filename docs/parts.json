@@ -131,6 +131,29 @@
       ]
     },
     {
+      "name": "AddressText",
+      "folder": "src/Base.Ui",
+      "purpose": "Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller).",
+      "ids": [
+        "monotext"
+      ],
+      "entries": [
+        {
+          "id": "monotext",
+          "title": "MonoText",
+          "group": "Building blocks",
+          "purpose": "Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string address)"
+      ]
+    },
+    {
       "name": "AiCard",
       "folder": "src/Base.Web/Pages",
       "purpose": "The person's own switch for the AI through the hub, as one card an app puts on its own settings page: the switch, the limit of calls a day and how many of toda…",
@@ -903,6 +926,7 @@
         "Info",
         "Neutral",
         "No",
+        "Of",
         "OfText",
         "Ok",
         "Wait"

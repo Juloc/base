@@ -72,3 +72,23 @@ public sealed class MonoText(IComponent content) : IComponent
         h.Open(Tag.Span); h.Class("mono"u8); content.Write(ref h); h.Close(Tag.Span);
     }
 }
+
+/// <summary>
+/// An address in a line or a cell (a host name, a path, the target of a redirect) that breaks at its dots and slashes when it does not fit, never in the middle of a word: a <c>wbr</c> after each of them. What a person copies is the address as it is.
+/// A single part longer than the line breaks as the place around it says.
+/// </summary>
+public sealed class AddressText(string address) : IComponent
+{
+    public void Write(ref Html h)
+    {
+        ReadOnlySpan<char> rest = address;
+        while (rest.IndexOfAny('.', '/') is var at && at >= 0 && at < rest.Length - 1)
+        {
+            while (at + 1 < rest.Length && rest[at + 1] is ('.' or '/')) at++;      // "https://" is one end, not three
+            if (at == rest.Length - 1) break;
+            h.Text(rest[..(at + 1)]); h.Open(Tag.Wbr);
+            rest = rest[(at + 1)..];
+        }
+        h.Text(rest);
+    }
+}
