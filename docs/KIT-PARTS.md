@@ -125,3 +125,9 @@ The big interactive parts, each server markup that works without script: `Toast`
 |---|---|---|
 | a value in the head of an item that is a text field (right-aligned figures, a suffix such as a currency sign), with its hint and error in a place of its own below the head; the input names its form with `form=` | built | `HeadField` (`.Input`, `.Note`), `.head-field` |
 | item page: head with slots, facts, sections, actions in one row with delete last | exists | `ItemPage<T>` (derive, `Read` and `Spec(item)`), `ItemSpec`, `ItemBody` |
+
+## Form range
+
+| Part | State | Component |
+|---|---|---|
+| a range with two ends (year from to, a size from to): a set-in track with the span in the accent colour and two knobs over two number fields "From" and "To" that post by their own names; without script the two fields alone; from never above to (knobs stop, typed ends swap, `FormRange.Read` swaps on the server) | built | `FormRange` (`.Read`), `b-range` (`FormRange.js`), `.rr` |
