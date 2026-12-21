@@ -223,6 +223,12 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-open { display: contents; }
 /* one continuous taskbar (decision 817): the start and the search at the left, the keys of the apps in the middle, the status, the clock with the notices and the person at the right */
 .d-keys { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: center; gap: 4px; }
+/* the remote group (the owner's reference, 18 Dec): the only pill of the bar. The remote key first, then the programs of the active session; the keys inside are the same keys as the local ones, so only the pill differs. A local app in front dims the group (away) until it is pointed at */
+.d-rgroup { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 var(--s1); min-height: calc(var(--bar-h) - 4px); border-radius: var(--r-full); background: var(--set-in-fill); box-shadow: var(--set-in); }
+.d-rkeys { display: contents; }
+.d-rgroup.away .d-rkeys { opacity: 0.68; transition: opacity 0.15s var(--ease-soft); }
+.d-rgroup.away:is(:hover, :focus-within) .d-rkeys { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .d-rgroup.away .d-rkeys { transition: none; } }
 .d-clockkey { height: 44px; padding: 0 var(--s2); gap: var(--s2); border-radius: var(--r-s); }
 .d-clockkey .d-clock { padding: 0; }
 .d-clockkey .d-rel:empty { display: none; }

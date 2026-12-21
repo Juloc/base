@@ -363,6 +363,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
             WidgetCatalog = _empty ? [] : WidgetsDemo.All, WidgetsOpen = _widgets,
             Status = _remote ? new DeskDemoRemote() : new DeskDemoStatus(),       // a made-up battery value: a real host gives its own
             StartImage = AppIcons.FamilyPath("julos"),       // the start button is the JulOS picture
+            RemoteImage = AppIcons.FamilyPath("remote"),       // the first key of the remote group
             NoticeApps = [new TrayApp(Apps[1], 2), new TrayApp(Apps[2], 1)],       // the phone's status bar: one small icon per app with notices (decision 851)
             Remote = "Office PC",       // the chip of the status bar (decision 852); the demo's fixed values, a real host gives the open session and the device its own battery and connection
             Battery = 78, Online = true,

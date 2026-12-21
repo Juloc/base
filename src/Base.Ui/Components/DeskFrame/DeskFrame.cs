@@ -171,6 +171,9 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     /// <summary>The 3D picture of the start button (a path of this server, e.g. the family's <c>julos</c> picture); none, or a picture that is not a path of this server: the kit's grid symbol (decision 850).</summary>
     public string? StartImage { get; init; }
 
+    /// <summary>The 3D picture of the remote key, the first key of the remote group of the taskbar (a path of this server, e.g. the family's <c>remote</c> picture); none, or a path that is not one of this server: the kit's monitor symbol.</summary>
+    public string? RemoteImage { get; init; }
+
 
     internal static bool Searching(string? query) => query is { } q && AppSearch.Fold(q).Length > 0;
 
@@ -216,6 +219,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Close(Tag.Nav);
         h.Open(Tag.BDesk); h.Class("d-desk"u8);
         if (SaveTo is { } save) h.Set(DataSave, save);
+        if (Base.Service.RequestChecks.IsOwnImagePath(RemoteImage)) h.Set(Attr.Data("remote-icon"), RemoteImage!);
         // the places of this app open as windows (decision 502): the script reads the id of the app and the path of this desk (it never opens that one); a deep link names the place to open
         var places = OwnPlaces && Places is not null;
         if (places) { h.Set(Attr.Data("places"), Places!.Id); h.Set(Attr.Data("places-name"), Places.Name); h.Set(Attr.Data("desk-path"), action); if (DeskPlaces.OpenPath(Open, action) is { } open) h.Set(Attr.Data("open"), open); }

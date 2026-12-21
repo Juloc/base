@@ -1,7 +1,7 @@
 // The taskbar's model (decision 819): the strokes of a key, the rows of the window list, what the X closes, and what is dropped as stale. Run by DeskTaskbarTests in node on a copy of DeskModel.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, dropStale, startPlace, WALL_ROW } from './DeskModel.js';
+import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, dropStale, startPlace, WALL_ROW, sessionsOf, activeSession, groupKeys, sessionRows, sessionTarget } from './DeskModel.js';
 
 const w = (id, app, over = {}) => ({ session: '', id, app, title: 'T' + id, min: false, front: false, ...over });
 
@@ -84,4 +84,35 @@ test('a new window opens under the wall row, cascades, and stays inside the work
   assert.equal(startPlace(6, 816).y, first.y, 'the cascade starts again after six');
   for (let n = 0; n < 12; n++) { const p = startPlace(n, 816); assert.ok(p.y + p.h <= 1, 'inside at ' + n); }
   assert.ok(startPlace(0, 300).y <= 0.3, 'a low screen does not push it down');
+});
+
+const r = (session, id, app, over = {}) => w(id, app, { session, ...over });
+
+test('the remote group shows one session: the front window\'s, else the last active one while it has a window, else the first', () => {
+  const e = [w('l', 'todo', { front: true }), r('office', '1', 'mail'), r('office', '2', 'files'), r('laptop', '1', 'mail')];
+  assert.equal(activeSession(e, ''), 'office');                 // a local window is in front, no session before: the first one
+  assert.equal(activeSession(e, 'laptop'), 'laptop');           // a local app in front keeps the last session in the group
+  assert.equal(activeSession(e, 'gone'), 'office');             // a session that has no window any more is not kept
+  const f = [r('office', '1', 'mail'), r('laptop', '1', 'mail', { front: true })];
+  assert.equal(activeSession(f, 'office'), 'laptop');           // the front window wins over the last one
+  assert.equal(activeSession([w('l', 'todo')], 'office'), '');  // no session: no group
+});
+
+test('the keys of the group are the programs of the active session only, in the order first seen, each with its windows', () => {
+  const e = [r('office', '1', 'mail'), r('laptop', '1', 'mail'), r('office', '2', 'files'), r('office', '3', 'mail'), w('l', 'todo')];
+  const k = groupKeys(e, 'office');
+  assert.deepEqual(k.map((x) => x.app), ['mail', 'files']);
+  assert.deepEqual(k[0].list.map((x) => x.id), ['1', '3']);
+  assert.deepEqual(groupKeys(e, 'laptop').map((x) => x.app), ['mail']);
+  assert.deepEqual(groupKeys(e, ''), []);
+});
+
+test('the session rows list every session, also one that is minimised; a click brings back the window that was last in front', () => {
+  const e = [r('office', '1', 'mail', { min: true }), r('office', '2', 'files', { min: true }), r('laptop', '1', 'mail'), r('laptop', '2', 'files', { min: true })];
+  assert.deepEqual(sessionRows(e, 'laptop'), [{ session: 'office', current: false, min: true }, { session: 'laptop', current: true, min: false }]);
+  assert.equal(sessionTarget(e, 'office', '2').id, '2');        // the one that was last in front
+  assert.equal(sessionTarget(e, 'laptop', 'x').id, '1');        // it is gone: the first that is not minimised
+  assert.equal(sessionTarget(e, 'office', '').id, '1');         // all minimised: the first
+  assert.equal(sessionTarget(e, 'nobody', '1'), null);          // a session that is gone has no target
+  assert.equal(sessionsOf(e).size, 2);
 });
