@@ -2484,6 +2484,7 @@ b-viewsize { display: contents; }
 .shell-head:has(> .top-slot > .media-switch) > .head-brand > b { display: none; }
 .shell-head:has(> .top-slot > .media-switch) > .grow { display: none; }     /* the switch stands at the left, right after the app icon */
 .shell-head > .top-slot:has(> .media-switch) { justify-content: flex-start; }
+.shell-head:has(> .top-slot > .media-switch) > .head-brand { flex: none; }     /* just the icon: the switch follows it at once (the brand had flex 1 and pushed the switch to the middle) */
 /* the back key of a details banner: a glass pill with the arrow and the word "Back" inside the banner at the top left; the words leave room for it */
 .media-hero-back { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); }
 .media-hero > .media-hero-back > a.btn.ghost { gap: var(--s1); height: calc(var(--s5) + var(--s1)); min-height: 0; padding-inline: var(--s2) var(--s3); border-radius: var(--r-full); background: var(--glass-fill); color: var(--on-scrim); box-shadow: inset 0 0 0 1px var(--glass-ring); backdrop-filter: blur(10px); font-size: var(--text-s); font-weight: 500; }
