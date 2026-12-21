@@ -175,10 +175,10 @@ b-table { display: block; }
 /* a small switch inside a table: the row is 34 px, so the switch is 36 by 20 and has no margin or padding of a form's switch (FormSwitch in a cell does the same); the target stays the row's height */
 .table.rich .switch { min-height: 0; margin: 0; padding: 0; gap: 0; justify-content: flex-end; }
 .table.rich .switch .sw { width: 36px; height: 20px; border-radius: 10px; }
-.table.rich .switch .sw::after { top: 2px; left: 2px; width: 16px; height: 16px; box-shadow: var(--shadow-knob-s); }
+.table.rich .switch .sw::after { top: 2px; left: 2px; width: 16px; height: 16px; box-shadow: var(--raised-small); }
 .table.rich .switch:active .sw::after { width: 16px; }
 .table.rich .switch input:checked + .sw::after, .table.rich .switch[aria-checked="true"] > .sw::after, .table.rich .switch:active input:checked + .sw::after, .table.rich .switch[aria-checked="true"]:active > .sw::after { width: 16px; transform: translateX(16px); }
-.table.rich .switch input:checked + .sw, .table.rich .switch[aria-checked="true"] > .sw { animation: none; box-shadow: none; }
+.table.rich .switch input:checked + .sw, .table.rich .switch[aria-checked="true"] > .sw { animation: none; }
 .table.rich .switch .switch-text { display: none; }
 .t-ghead > form { display: flex; align-items: center; }
 .t-explorer .t-more { display: inline-flex; }

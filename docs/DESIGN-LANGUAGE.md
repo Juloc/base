@@ -69,7 +69,7 @@ A bare element is styled from the same materials in `Styles/elements.css`, writt
 | Button (primary, secondary, outline, danger, small, icon) | RAISED with the colours of its kind; pressed with the `-down` token | `--r-btn` |
 | Card, panel | RAISED `--plate` | `--r-card` |
 | Field, search, textarea (grows with its content), dropdown button | SET-IN | `--r-field`, `--r-btn` for search |
-| Switch, check box, segment | SET-IN track; the knob, the tick box when chosen and the chosen part are RAISED keys | `--r-btn`, `--r-xs` |
+| Switch, check box, segment | SET-IN track (a switch's track is `--switch-off`, clearly darker than the card; on it takes `--switch-on`, a deep tint of the accent); the knob (white, `--knob`; on, the full accent), the tick box when chosen and the chosen part are RAISED keys | `--r-btn`, `--r-xs` |
 | Side list | SET-IN panel; the chosen item a RAISED white key | `--r-btn` |
 | Phone pill, top bar, dock | RAISED `--plate` (the bar `--surface`, the pill `--plate-fill`); the chosen place a key that fills its slot (slot minus 8 px); all slots as wide as the longest name needs (`Dock.js`), a short menu spreads out | `--r-btn` |
 | Sheet, dialog | RAISED `--plate-float`; behind it the scrim (`--scrim`, `--scrim-blur`) | `--r-card` |

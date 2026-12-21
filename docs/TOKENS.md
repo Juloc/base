@@ -188,7 +188,6 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--shadow-float`: var(--plate-float)
 - `--shadow-card`: var(--plate)
 - `--ring`: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink)
-- `--shadow-knob-s`: 0 1px 3px oklch(0 0 0 / 0.28)
 - `--shadow-3`: 0 24px 70px -26px var(--glow)
 - `--knob-shadow`: oklch(0 0 0 / 0.26)
 - `--hi`: oklch(1 0 0 / 0.18)
@@ -224,7 +223,9 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--set-in-fill-deep`: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3))
 - `--tray-fill`: light-dark(oklch(from var(--accent-base) 0.925 min(c, 0.014) h), oklch(from var(--accent-base) 0.17…
 - `--key-fill`: light-dark(var(--surface), oklch(0.36 0 0))
-- `--knob`: light-dark(oklch(1 0 0), oklch(0.5 0 0))
+- `--switch-off`: light-dark(oklch(from var(--accent-base) 0.9 min(c, 0.02) h), oklch(0 0 0 / 0.4))
+- `--switch-on`: light-dark(color-mix(in oklab, var(--accent) 38%, oklch(from var(--accent-base) 0.93 min(c, 0.02) h…
+- `--knob`: light-dark(oklch(1 0 0), oklch(0.62 0 0))
 - `--field-focus`: var(--set-in), 0 0 0 1.5px var(--accent)
 - `--field-error`: var(--set-in), 0 0 0 1px oklch(from var(--danger) l c h / 0.6)
 - `--field-error-focus`: var(--set-in), 0 0 0 1.5px var(--danger)

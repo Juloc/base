@@ -227,7 +227,6 @@
   --shadow-float: var(--plate-float);     /* what floats: a menu, a dropdown list, a dialog, a toast */
   --shadow-card: var(--plate);     /* a panel: table, chart, folding card */
   --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink);     /* the focus: a clear ring, only where the focus is (:focus-visible) */
-  --shadow-knob-s: 0 1px 3px oklch(0 0 0 / 0.28);               /* the knob of a small switch in a table row */
   --shadow-3: 0 24px 70px -26px var(--glow);
   --knob-shadow: oklch(0 0 0 / 0.26);                         /* the shadow of a knob (switch, slider) */
   --hi: oklch(1 0 0 / 0.18);                                  /* the light edge on the top of a fill */
@@ -272,7 +271,9 @@
   --set-in-fill-deep: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3));     /* the track of a switch, a segment, a check box */
   --tray-fill: light-dark(oklch(from var(--accent-base) 0.925 min(c, 0.014) h), oklch(from var(--accent-base) 0.175 min(c, 0.014) h));     /* a TRAY: a set-in plate that holds raised rows (the explorer table); clearly darker than the white rows, opaque so a sticky header never shows rows through it */
   --key-fill: light-dark(var(--surface), oklch(0.36 0 0));                          /* a white key: the chosen part of a segment, the chosen item of the side list, the tab of the pill */
-  --knob: light-dark(oklch(1 0 0), oklch(0.5 0 0));                                 /* the knob of a switch: a raised key, white (a grey in dark); on, it takes the accent */
+  --switch-off: light-dark(oklch(from var(--accent-base) 0.9 min(c, 0.02) h), oklch(0 0 0 / 0.4));     /* the track of a switch that is off: set in, clearly darker than the card */
+  --switch-on: light-dark(color-mix(in oklab, var(--accent) 38%, oklch(from var(--accent-base) 0.93 min(c, 0.02) h)), color-mix(in oklab, var(--accent) 45%, oklch(0.16 0 0)));     /* on: the track takes the accent too (a deep tint), the knob is the full accent key */
+  --knob: light-dark(oklch(1 0 0), oklch(0.62 0 0));                                 /* the knob of a switch: a raised key, white (a grey in dark); on, it takes the accent */
   --field-focus: var(--set-in), 0 0 0 1.5px var(--accent);                          /* a field in use: still set in, only a thin border in the accent */
   --field-error: var(--set-in), 0 0 0 1px oklch(from var(--danger) l c h / 0.6);    /* a field with a fault: the same border in the danger colour and a soft danger fill */
   --field-error-focus: var(--set-in), 0 0 0 1.5px var(--danger);
