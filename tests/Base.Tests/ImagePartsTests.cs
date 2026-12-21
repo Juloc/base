@@ -39,11 +39,16 @@ public class ImagePartsTests
     [Fact]
     public void An_app_icon_draws_the_apps_own_local_picture_when_it_has_no_image_href_and_the_symbol_without_one()
     {
-        var html = Render(new AppIcon(new AppEntry("a", "Todo", "/desk/icons/todo.png", "/todo", Symbol: "check")));
+        var html = Render(new AppIcon(new AppEntry("a", "Todo", "/desk/icons/todo.png", "/todo")));
         Assert.Contains("<span class=\"ico themed has-img\"", html);
         Assert.Contains("<img class=\"ico-img\" src=\"/desk/icons/todo.png\" alt=\"\" width=\"128\" height=\"128\"", html);
         // ImageHref wins over IconHref
         Assert.Contains("src=\"/p.webp\"", Render(new AppIcon(new AppEntry("a", "Todo", "/desk/icons/todo.png", "/todo", ImageHref: "/p.webp"))));
+        // an entry WITH a known symbol keeps it unless it has its own ImageHref (the places of a host share one IconHref)
+        var place = Render(new AppIcon(new AppEntry("settings", "Settings", "/icon.svg", "/settings", Symbol: "check")));
+        Assert.DoesNotContain("<img", place);
+        Assert.Contains("<svg", place);
+        Assert.Contains("src=\"/base/app-icons/mail.svg\"", Render(new AppIcon(new AppEntry("m", "Mail", "/icon.svg", "/m", Symbol: "check", ImageHref: "/base/app-icons/mail.svg"))));
         // no picture of this server: the symbol (or letter) is the fallback
         var none = Render(new AppIcon(new AppEntry("a", "Todo", "/x", "/todo", Symbol: "check") with { IconHref = "/a/../b.svg" }));
         Assert.DoesNotContain("<img", none);

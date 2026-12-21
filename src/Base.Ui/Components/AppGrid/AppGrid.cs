@@ -16,7 +16,7 @@ public interface IAppSymbols
 }
 
 /// <summary>
-/// The icon of an app (KIT-04, the owner's decisions of 11 and 21 December 2026, "Ja, 3D-Icons überall"): the app's own 3D picture IS the tile, an <c>img</c> of THIS server with no plate or border behind it (an entry's <c>ImageHref</c>, else its <c>IconHref</c>);
+/// The icon of an app (KIT-04, the owner's decisions of 11 and 21 December 2026, "Ja, 3D-Icons überall"): the app's own 3D picture IS the tile, an <c>img</c> of THIS server with no plate or border behind it (an entry's <c>ImageHref</c>, else, with no known symbol, its <c>IconHref</c>);
 /// without a picture a themed icon, one symbol of the kit's icon set (or the first letter of the name when the app has none, or the name is not a symbol of the set) in the tint of the theme,
 /// in one shape. The shape is the variable <c>--ico-r</c> of the stylesheet (a rounded square on a desktop, a circle on a phone), the tint is <c>--ico-bg</c> and <c>--ico-fg</c> of the tokens, so no markup has two forms. There is no picture of an app
 /// in the desk by default: no foreign artwork. An app MAY give <c>ImageHref</c> (decision 824): a picture that THIS server stores and serves, which the host made with <c>IconImage</c> (re-encoded, 128 px square); it is drawn
@@ -48,9 +48,11 @@ public sealed class AppIcon : IComponent
     /// <summary>The icon of an entry: an <c>ImageHref</c> that is not a path of this server (decision 824) is dropped and the symbol or letter is drawn, so data from a store never makes the desk fail.</summary>
     public AppIcon(AppEntry app) : this(app.IconHref, app.Name, app.Symbol, Picture(app)) { }
 
-    /// <summary>The picture an entry is drawn with (the owner, 21 December 2026, "3D-Icons überall"): the host's re-encoded <c>ImageHref</c> when it is a path of this server, else the app's own icon <c>IconHref</c> when that is a path of this server (the 3D icon the server serves for it); none: the symbol or letter. Never an address of another origin (SEC-02).</summary>
+    /// <summary>The picture an entry is drawn with (the owner, 21 December 2026, "3D-Icons überall"): its own <c>ImageHref</c> when that is a path of this server; else, for an entry WITHOUT a known <c>Symbol</c>, its <c>IconHref</c> when that is a path of this server (an app's own 3D icon). An entry with a known symbol and no <c>ImageHref</c> keeps its symbol (the places of a host share one <c>IconHref</c>). Never an address of another origin (SEC-02).</summary>
     private static string? Picture(AppEntry app)
-        => Base.Service.RequestChecks.IsOwnImagePath(app.ImageHref) ? app.ImageHref : Base.Service.RequestChecks.IsOwnImagePath(app.IconHref) ? app.IconHref : null;
+        => Base.Service.RequestChecks.IsOwnImagePath(app.ImageHref) ? app.ImageHref
+         : app.Symbol is not null && IconSprite.Has(app.Symbol) ? null
+         : Base.Service.RequestChecks.IsOwnImagePath(app.IconHref) ? app.IconHref : null;
 
     public void Write(ref Html h)
     {
