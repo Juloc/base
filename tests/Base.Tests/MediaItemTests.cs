@@ -63,7 +63,7 @@ public class MediaItemTests
         Assert.Equal(2, html.Split("<span class=\"lang-flag\"").Length - 1 + html.Split("<span class=\"lang-flag subtitles\"").Length - 1);      // at most two flags
         Assert.DoesNotContain("media-item-prog", Render(new MediaItem("T", "/m")));
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains(".media-item-prog .meter-row { flex: 1 1 0; max-width: 280px;", css);
+        Assert.Contains(".media-item-prog .meter-row { order: -1; flex: 0 0 min(280px, 50%); }", css);     // the bar first, at most 280 px
         Assert.Contains(".media-item-prog .meter { height: 4px; margin: 0; border-radius: var(--r-full); box-shadow: none; }", css);
     }
 
@@ -88,9 +88,10 @@ public class MediaItemTests
         Assert.Contains("border-radius: var(--r-card); background: var(--surface); box-shadow: var(--raised); }", css[css.IndexOf(".media-item {", StringComparison.Ordinal)..]);
         Assert.Contains(".media-items { display: grid; gap: var(--s2);", css);
         var phone = css[css.IndexOf("@media (max-width: 599px) {\n  .media-item {", StringComparison.Ordinal)..];
-        Assert.Contains("grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: \"cover main\" \". acts\";", phone);
+        Assert.Contains(".media-item { grid-template-columns: 56px minmax(0, 1fr) auto;", phone);           // the keys stay at the right on a phone
         Assert.Contains(".media-item-text { display: none; }", phone);
-        Assert.Contains(".media-item-acts .btn.go { width: 36px;", phone);                                    // the primary as an icon only
+        Assert.Contains(".media-item-acts { flex-direction: column;", phone);
+        Assert.Contains(".media-item-acts .btn.go:not(.top-act) { width: 36px; height: 36px;", phone);      // the primary as a round icon key
     }
 
     [Fact]

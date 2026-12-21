@@ -473,8 +473,8 @@ a.media-tag:hover { background: color-mix(in oklab, var(--on-scrim) 22%, transpa
 .media-state.busy .icon { animation: media-bob 1.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .media-state.searching .media-ring, .media-state.busy .icon { animation: none; } }
 .media-item-prog { display: flex; align-items: center; gap: var(--s2); min-width: 0; color: var(--text-2); font-size: var(--text-xs); }
-.media-item-prog > span { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.media-item-prog .meter-row { flex: 1 1 0; max-width: 280px; min-width: 60px; }     /* the bar is on a line of its own and as long at most as 280 px: the tags above it never move it */
+.media-item-prog > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.media-item-prog .meter-row { order: -1; flex: 0 0 min(280px, 50%); }     /* the bar first, on a line of its own, at most 280 px, the words after it: neither the tags above nor the words move it */
 .media-item-prog .meter { height: 4px; margin: 0; border-radius: var(--r-full); box-shadow: none; }
 .media-item-prog .mfill { border-radius: var(--r-full); background: var(--accent); background-image: none; box-shadow: none; }
 .media-item-acts { grid-area: acts; position: relative; z-index: 2; display: flex; align-items: center; align-self: center; gap: var(--s2); }
@@ -482,9 +482,9 @@ a.media-tag:hover { background: color-mix(in oklab, var(--on-scrim) 22%, transpa
 .media-item-acts .media-heart > .btn.icon-only:not(.top-act) { background: none; box-shadow: none; color: var(--text-2); }
 .media-item-acts .media-heart > .btn.icon-only:not(.top-act)[aria-pressed="true"] { background: color-mix(in oklab, var(--cat-3) 22%, var(--surface)); color: var(--cat-3); box-shadow: var(--raised-tint); }
 @media (max-width: 599px) {
-  .media-item { grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "cover main" ". acts"; gap: var(--s2); }
-  .media-item.ranked { grid-template-columns: auto 56px minmax(0, 1fr); grid-template-areas: "rank cover main" ". . acts"; }
+  .media-item { grid-template-columns: 56px minmax(0, 1fr) auto; gap: var(--s2); }     /* a phone: no words of the text, the keys stay at the right, one above the other */
+  .media-item.ranked { grid-template-columns: auto 56px minmax(0, 1fr) auto; }
   .media-item-text { display: none; }
-  .media-item-acts { align-self: start; }
-  .media-item-acts .btn.go { width: 36px; min-width: 0; padding: 0; font-size: 0; gap: 0; }
+  .media-item-acts { flex-direction: column; gap: var(--s1); }
+  .media-item-acts .btn.go:not(.top-act) { width: 36px; height: 36px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; font-size: 0; gap: 0; }     /* the main key is a circle with its icon (its word stays for a screen reader) */
 }
