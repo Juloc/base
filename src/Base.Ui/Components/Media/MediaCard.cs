@@ -14,7 +14,7 @@ public sealed record MediaHeart(string Action, bool On, params (string Name, str
 public enum MediaAvailability { None, Have, Downloading, Requested, Requestable, Missing }
 
 /// <summary>
-/// A poster card for a medium (a film, a book, a game): ONE plate (the kit's card) with the cover on top to its edges (a little taller than 2:3) and under it up to two lines of title, then the kind with its icon and the year,
+/// A poster card for a medium (a film, a book, a game): ONE plate (the kit's card) with the cover on top to its edges (a little taller than 2:3) and under it the title (up to two lines; one line with "..." in the two-part form), then the kind with its icon and the year,
 /// and the "..." menu at the end of that line (it never squeezes the words). A card has no width of its own: <see cref="MediaRow"/> gives it one by the columns of its width (7 on a wide screen down to 2 and a bit of the next on a phone). The title is the one link of the card (it is stretched over the whole card, so a tap anywhere opens the detail); the heart, the check box and the menu are separate controls above it.
 /// <see cref="Overlay"/> is a line at the foot of the picture (a play icon and "S1 E7, 12 min left") and <see cref="Progress"/> (whole percent) a bar under it; <see cref="Heart"/> adds the heart toggle at the top right;
 /// <see cref="SelectName"/> adds a check box at the top left that shows on hover or focus (and always while <see cref="Selecting"/>); <see cref="Rank"/> puts the large number beside the card (a top ten: in a <see cref="MediaRow"/> the pair of the big digit and the full card is the row's item, the digit behind the lower part; 10 and more have a smaller digit).
@@ -160,10 +160,10 @@ public sealed class MediaCard(string title, string href) : IComponent
         h.Open(Tag.Div); h.Class("media-meta"u8);
         h.Open(Tag.Span); h.Class("media-kind"u8);
         if (Kind is not null || Year is not null || Language is not null) Icon.Write(ref h, KindIcon);
-        // three spans: on a narrow card the kind word (with its dot) gives way first, then nothing else shrinks: "icon 2024 \u00b7 DE" stays
-        if (Kind is not null) { h.Open(Tag.Span); h.Text(Kind + (Year is not null || Language is not null ? " \u00b7 " : "")); h.Close(Tag.Span); }
-        if (Year is not null) { h.Open(Tag.Span); h.Class("media-yr"u8); h.Text(Year); h.Close(Tag.Span); }
-        if (Language is not null) { h.Open(Tag.Span); h.Class("media-lang"u8); h.Text((Year is not null ? "\u00b7 " : "") + Language); h.Close(Tag.Span); }
+        // three spans, each later one with its dot in front: on a narrow card the language drops out whole, then the year; the kind keeps its word ("icon Anime" stays)
+        if (Kind is not null) { h.Open(Tag.Span); h.Text(Kind); h.Close(Tag.Span); }
+        if (Year is not null) { h.Open(Tag.Span); h.Class("media-yr"u8); h.Text((Kind is not null ? "\u00b7 " : "") + Year); h.Close(Tag.Span); }
+        if (Language is not null) { h.Open(Tag.Span); h.Class("media-lang"u8); h.Text((Kind is not null || Year is not null ? "\u00b7 " : "") + Language); h.Close(Tag.Span); }
         h.Close(Tag.Span);
         if (MenuItems is { } items) new Menu("media.menu", items) { AlignStart = false }.Write(ref h);
         h.Close(Tag.Div);

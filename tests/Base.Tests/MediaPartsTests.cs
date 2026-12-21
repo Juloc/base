@@ -244,7 +244,7 @@ public class MediaPartsTests
         Assert.Contains("href=\"/details/1\"", html);
         Assert.Contains("class=\"media-body media-plate card\"", html);
         Assert.Contains("class=\"media-pill\"", html);
-        Assert.Contains("<span>Series \u00b7 </span><span class=\"media-yr\">2024</span><span class=\"media-lang\">\u00b7 DE</span>", html);
+        Assert.Contains("<span>Series</span><span class=\"media-yr\">\u00b7 2024</span><span class=\"media-lang\">\u00b7 DE</span>", html);
         Assert.Contains("media-mark busy", html);
         Assert.Contains("aria-label=\"Downloading\"", html);
         Assert.DoesNotContain("style=", html);
@@ -296,13 +296,17 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void The_kind_line_gives_way_kind_first_and_keeps_year_and_language_and_the_plus_is_the_accent()
+    public void The_kind_line_keeps_the_kind_and_drops_the_later_facts_whole_and_the_plus_is_the_accent()
     {
         var html = Render(new MediaCard("T", "/m") { Kind = "Anime", Year = "2024", Language = "DE" });
-        Assert.Contains("<span>Anime \u00b7 </span><span class=\"media-yr\">2024</span><span class=\"media-lang\">\u00b7 DE</span>", html);
+        Assert.Contains("<span>Anime</span><span class=\"media-yr\">\u00b7 2024</span><span class=\"media-lang\">\u00b7 DE</span>", html);
         Assert.Contains("<span>Anime</span>", Render(new MediaCard("T", "/m") { Kind = "Anime" }));
+        Assert.Contains("<span class=\"media-yr\">2024</span><span class=\"media-lang\">\u00b7 DE</span>", Render(new MediaCard("T", "/m") { Year = "2024", Language = "DE" }));
+        Assert.Contains("<span class=\"media-lang\">DE</span>", Render(new MediaCard("T", "/m") { Language = "DE" }));
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains(".media-kind > :is(.media-yr, .media-lang) { flex: none;", css);
+        Assert.Contains(".media-kind { flex-wrap: wrap; height: 1lh; overflow: hidden; }", css);     // a later fact that does not fit wraps out of sight, whole
+        Assert.Matches(@"\.media-pill > \.media-title \{[^}]*white-space: nowrap; text-overflow: ellipsis;", css);     // the two-part card's title is one line
         Assert.Matches(@"\.media-plus > span \{[^}]*background: var\(--accent-fill\); color: var\(--on-accent\)", css);
     }
 
