@@ -1139,7 +1139,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "TitleText",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string id, string titleKey, IComponent[] content)"
       ]
@@ -4698,10 +4704,15 @@
           "name": "Own",
           "type": "int",
           "access": "init"
+        },
+        {
+          "name": "Tri",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
-        "(string Name, string LabelKey, FilterOption[] Options, bool Multi, string AnyKey, int Own, bool Exclude)"
+        "(string Name, string LabelKey, FilterOption[] Options, bool Multi, string AnyKey, int Own, bool Exclude, bool Tri)"
       ]
     },
     {
@@ -4884,6 +4895,142 @@
       ]
     },
     {
+      "name": "FilterRange",
+      "folder": "src/Base.Ui/Components/FilterSheet",
+      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\").",
+      "ids": [
+        "filter-dialog"
+      ],
+      "entries": [
+        {
+          "id": "filter-dialog",
+          "title": "Filter dialog",
+          "group": "Dialogs",
+          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\")."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "From",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "FromName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Max",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Min",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "To",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "ToName",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string FromName, string ToName, string LabelKey, int Min, int Max, int? From, int? To)"
+      ]
+    },
+    {
+      "name": "FilterRow",
+      "folder": "src/Base.Ui/Components/FilterSheet",
+      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\").",
+      "ids": [
+        "filter-dialog"
+      ],
+      "entries": [
+        {
+          "id": "filter-dialog",
+          "title": "Filter dialog",
+          "group": "Dialogs",
+          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\")."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] controls)"
+      ]
+    },
+    {
+      "name": "FilterSection",
+      "folder": "src/Base.Ui/Components/FilterSheet",
+      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\").",
+      "ids": [
+        "filter-dialog"
+      ],
+      "entries": [
+        {
+          "id": "filter-dialog",
+          "title": "Filter dialog",
+          "group": "Dialogs",
+          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\")."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Controls",
+          "type": "IComponent[]",
+          "access": "get"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Quick",
+          "type": "Chip[]",
+          "access": "init"
+        },
+        {
+          "name": "QuickLabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, string labelKey, IComponent[] controls)"
+      ]
+    },
+    {
       "name": "FilterSheet",
       "folder": "src/Base.Ui/Components/FilterSheet",
       "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id).",
@@ -4929,6 +5076,16 @@
         },
         {
           "name": "ResetHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sections",
+          "type": "FilterSection[]",
+          "access": "init"
+        },
+        {
+          "name": "TitleText",
           "type": "string",
           "access": "init"
         }

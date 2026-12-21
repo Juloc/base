@@ -50,6 +50,9 @@ public sealed class EpisodeCard(string label, string title) : IComponent
     /// <summary>The place to resume at ("12:30"); the row then says "Resume 12:30", else "Play" when there is a <see cref="PlayHref"/>.</summary>
     public string? ResumeAt { get; init; }
 
+    /// <summary>"S1 · F7 · title": the separator stands only between two words that are there (a book has no number: "Band 1" or the title alone, never "Band 1 ·").</summary>
+    private string Name => label.Length > 0 && title.Length > 0 ? label + " \u00b7 " + title : label.Length > 0 ? label : title;
+
     /// <summary>The tile form (in an <see cref="EpisodeGrid"/>): the tick key at the right; null for none (a seen episode then shows a plain tick mark).</summary>
     public EpisodeSeen? SeenPost { get; init; }
 
@@ -60,7 +63,7 @@ public sealed class EpisodeCard(string label, string title) : IComponent
     {
         if (Progress is { } p && (p < 0 || p > 100)) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");
         var state = State switch { EpisodeState.Seen => Badge.Ok("media.episode.seen"), EpisodeState.Missing => Badge.Gone("media.episode.missing"), _ => Badge.Info("media.episode.new") };
-        new ListRow(new MediaStill(Image, true, Ic.Video), new Text(label + " \u00b7 " + title), Facts is null ? null : new Text(Facts), state)
+        new ListRow(new MediaStill(Image, true, Ic.Video), new Text(Name), Facts is null ? null : new Text(Facts), state)
         {
             Href = PlayHref,
             Extra = [.. Progress is { } v ? new IComponent[] { new Meter(v, 100) { Bare = true, LabelKey = "media.progress" } } : [], new PlayWords(PlayHref is not null, ResumeAt)],
@@ -76,8 +79,8 @@ public sealed class EpisodeCard(string label, string title) : IComponent
         new MediaStill(Image, true, Ic.Video, Progress).Write(ref h);
         h.Open(Tag.Div); h.Class("episode-text"u8);
         h.Open(Tag.Strong);
-        if (PlayHref is not null) { h.Open(Tag.A); h.Class("episode-link"u8); h.Set(Attr.Href, PlayHref); h.Text(label + " \u00b7 " + title); h.Close(Tag.A); }
-        else h.Text(label + " \u00b7 " + title);
+        if (PlayHref is not null) { h.Open(Tag.A); h.Class("episode-link"u8); h.Set(Attr.Href, PlayHref); h.Text(Name); h.Close(Tag.A); }
+        else h.Text(Name);
         h.Close(Tag.Strong);
         if (Facts is not null) { h.Open(Tag.Span); h.Text(Facts); h.Close(Tag.Span); }
         if (HereText is not null) { h.Open(Tag.Span); h.Class("episode-here"u8); h.Text(HereText); h.Close(Tag.Span); }

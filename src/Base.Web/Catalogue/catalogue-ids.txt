@@ -68,6 +68,7 @@ file-drop
 file-rows-and-file-tiles
 filter-bar
 filter-chips-with-counts
+filter-dialog
 filter-sheet
 flash
 folding-card

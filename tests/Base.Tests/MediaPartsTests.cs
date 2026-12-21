@@ -125,6 +125,24 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void An_episode_name_has_the_dot_only_between_two_words_in_the_list_and_the_tile_form_and_an_unseen_tick_is_empty()
+    {
+        string Name(string label, string title) => Render(new EpisodeCard(label, title) { PlayHref = "/p" });
+        Assert.Contains("S1 \u00b7 F7 \u00b7 Ice", Name("S1 \u00b7 F7", "Ice"));
+        Assert.DoesNotContain("\u00b7", Name("Volume 1", ""));
+        Assert.Contains("Volume 1", Name("Volume 1", ""));
+        Assert.DoesNotContain("\u00b7", Name("", "Thaw"));
+        Assert.Contains("Thaw", Name("", "Thaw"));
+        var tiles = Render(new EpisodeGrid(new EpisodeCard("Volume 1", "") { PlayHref = "/p" }, new EpisodeCard("", "Thaw") { PlayHref = "/p" }, new EpisodeCard("S1", "Ice") { PlayHref = "/p" }));
+        Assert.Contains("href=\"/p\">Volume 1</a>", tiles);
+        Assert.Contains("href=\"/p\">Thaw</a>", tiles);
+        Assert.Contains("href=\"/p\">S1 \u00b7 Ice</a>", tiles);
+        Assert.DoesNotContain("1 \u00b7<", tiles);
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".episode-tick[aria-pressed=\"false\"] .icon { opacity: 0; }", css);
+    }
+
+    [Fact]
     public void A_missing_episode_leads_nowhere_and_has_no_bar_unless_started()
     {
         var html = Render(new EpisodeCard("S1 \u00b7 F9", "Open") { State = EpisodeState.Missing });
