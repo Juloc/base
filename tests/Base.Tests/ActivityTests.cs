@@ -41,6 +41,57 @@ public class ActivityTests
         Assert.Equal(["Update"], list.For(Ann).Select(a => a.Label));
     }
 
+    [Fact]
+    public void An_ended_job_stays_for_its_person_until_they_open_the_profile_and_is_shown_there_once()
+    {
+        var list = new ActivityList();
+        var cancelled = list.Begin(ActivityScope.Of(Ann), "Export"); cancelled.Discard(); cancelled.Dispose();      // cancelled: nothing is shown after it
+        var bad = list.Begin(ActivityScope.Of(Ann), "Import"); bad.Fail(); bad.Dispose();
+        list.Begin(ActivityScope.Of(Ann), "Backup").Dispose();
+        list.Begin(ActivityScope.Everyone, "Update").Dispose();                 // for everyone: no one to tell
+        Assert.Equal([("Import", true), ("Backup", false)], list.Unseen(Ann).Select(r => (r.Label, r.Failed)));        // red first
+        Assert.Empty(list.Unseen(Bob));                                           // a person sees only their own
+        Assert.Empty(list.ResultsFor(Bob));
+        Assert.True(list.Opened(Ann));
+        Assert.Empty(list.Unseen(Ann));                                           // seen: the row is quiet again ...
+        Assert.Equal(2, list.ResultsFor(Ann).Count);                              // ... and the page still shows them this once
+        Assert.True(list.Opened(Ann));
+        Assert.Empty(list.ResultsFor(Ann));                                       // gone at the next opening
+        Assert.False(list.Opened(Ann));
+    }
+
+    [Fact]
+    public void A_new_job_takes_the_finished_line_away_but_a_failure_stays_until_seen_and_the_news_goes_out()
+    {
+        var list = new ActivityList();
+        var told = new List<Guid?>();
+        list.Changed += scope => told.Add(scope.Person);
+        list.Begin(ActivityScope.Of(Ann), "Backup").Dispose();
+        var bad = list.Begin(ActivityScope.Of(Ann), "Import"); bad.Fail(); bad.Dispose();
+        using var next = list.Begin(ActivityScope.Of(Ann), "Sync");
+        Assert.Equal(["Import"], list.Unseen(Ann).Select(r => r.Label));
+        told.Clear();
+        list.Opened(Ann);
+        Assert.Equal([Ann], told);                                                // the other open pages learn that it was seen
+    }
+
+    [Fact]
+    public void A_job_that_counts_its_items_says_so_and_a_result_that_arrives_while_the_page_is_open_is_kept_once_seen()
+    {
+        var list = new ActivityList();
+        var run = list.Begin(ActivityScope.Of(Ann), "Pictures");
+        run.Report(4, 12);
+        var view = Assert.Single(list.For(Ann));
+        Assert.Equal((4, 12, 33), (view.Done, view.Total, view.Percent));
+        run.Dispose();
+        list.Opened(Ann, keepShown: true);
+        Assert.Empty(list.Unseen(Ann));
+        Assert.Single(list.ResultsFor(Ann));
+        var more = list.Begin(ActivityScope.Of(Ann), "More"); more.Dispose();
+        list.Opened(Ann, keepShown: true);
+        Assert.Equal(["More"], list.ResultsFor(Ann).Select(r => r.Label));       // a new job took the older finished line away
+    }
+
     [Theory]
     [InlineData(-3.0, 0)]
     [InlineData(0.0, 0)]
