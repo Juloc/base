@@ -4825,6 +4825,40 @@
       ]
     },
     {
+      "name": "Flag",
+      "folder": "src/Base.Ui/Components/Flag",
+      "purpose": "The flag of a country from an ISO 3166-1 alpha-2 code in any case: a small image of the base's own SVG files (no flag emoji, so it also shows on Windows) with…",
+      "ids": [
+        "flag"
+      ],
+      "entries": [
+        {
+          "id": "flag",
+          "title": "Flag",
+          "group": "Building blocks",
+          "purpose": "The flag of a country from an ISO 3166-1 alpha-2 code in any case: a small image of the base's own SVG files (no flag emoji, so it also shows on Windows) with…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Label",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Width",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string code)"
+      ]
+    },
+    {
       "name": "Flash",
       "folder": "src/Base.Ui/Components/Flash",
       "purpose": "An event in place: the content lights up briefly when the page is shown, then fades.",
