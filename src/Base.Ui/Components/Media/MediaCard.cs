@@ -14,11 +14,11 @@ public sealed record MediaHeart(string Action, bool On, params (string Name, str
 public enum MediaAvailability { None, Have, Downloading, Requested, Requestable, Missing }
 
 /// <summary>
-/// A poster card for a medium (a film, a book, a game): ONE plate (the kit's card) with the cover on top to its edges (a little taller than 2:3) and under it the title (up to two lines; one line with "..." in the two-part form), then the kind with its icon and the year,
-/// and the "..." menu at the end of that line (it never squeezes the words). A card has no width of its own: <see cref="MediaRow"/> gives it one by the columns of its width (7 on a wide screen down to 2 and a bit of the next on a phone). The title is the one link of the card (it is stretched over the whole card, so a tap anywhere opens the detail); the heart, the check box and the menu are separate controls above it.
-/// <see cref="Overlay"/> is a line at the foot of the picture (a play icon and "S1 E7, 12 min left") and <see cref="Progress"/> (whole percent) a bar under it; <see cref="Heart"/> adds the heart toggle at the top right;
+/// A poster card for a medium (a film, a book, a game): ONE plate (the kit's card) with the cover on it as a plate of its own (all four corners rounded, a little taller than 2:3) and under it the title (up to two lines; one line with "..." in the two-part form), then the kind and the year ("Anime · 2023")
+/// and the language as a globe with "DE" (no kind icon). The heart and under it the "..." menu stand on the cover at the top right: a liked heart always, the others on hover and focus on a wide screen with a mouse and always on a phone. A card has no width of its own: <see cref="MediaRow"/> gives it one by the columns of its width (7 on a wide screen down to 2 and a bit of the next on a phone). The title is the one link of the card (it is stretched over the whole card, so a tap anywhere opens the detail); the heart, the check box and the menu are separate controls above it.
+/// <see cref="Overlay"/> is a line at the foot of the picture (a play icon and "S3 · F1 · 11 min left") and <see cref="Progress"/> (whole percent) a thin bar at the cover's bottom edge; <see cref="Heart"/> adds the heart toggle at the top right;
 /// <see cref="SelectName"/> adds a check box at the top left that shows on hover or focus (and always while <see cref="Selecting"/>); <see cref="Rank"/> puts the large number beside the card (a top ten: in a <see cref="MediaRow"/> the pair of the big digit and the full card is the row's item, the digit behind the lower part; 10 and more have a smaller digit).
-/// <see cref="Availability"/> puts a mark on the cover (in the library: a small green dot; downloading, requested, not there: a round icon mark; requestable: a large plus in the middle of the cover; each named for a screen reader). With <see cref="CoverHref"/> the card has the two-part form: the cover is its own link (a tap plays or requests)
+/// <see cref="Availability"/> puts a mark on the cover (in the library: a small green dot at the top left, and on a card with <see cref="CoverHref"/> and no overlay a round play key in the middle of the cover, always on a phone and on hover on a wide screen; downloading, requested, not there: a round icon mark; requestable: a large accent plus in the middle of the cover; each named for a screen reader). With <see cref="CoverHref"/> the card has the two-part form: the cover is its own link (a tap plays or requests)
 /// and the lower part of the plate has the title and "kind · year · language", whose title is the link to the details; heart, check box and menu stay separate controls. A card with a mark cannot also have a check box.
 /// Without <see cref="Image"/> the picture is a quiet tile with the kind's icon. Texts of the data (title, kind, year) are written escaped.
 /// </summary>
@@ -29,7 +29,7 @@ public sealed class MediaCard(string title, string href) : IComponent
     /// <summary>The address of the poster; null for the quiet tile with the kind's icon.</summary>
     public string? Image { get; init; }
 
-    /// <summary>The kind in words from the data ("Film", "Series", "Book") and its icon from the sprite.</summary>
+    /// <summary>The kind in words from the data ("Film", "Series", "Book"). <see cref="KindIcon"/> is the icon of the quiet tile a card without a picture shows (the meta line has no kind icon).</summary>
     public string? Kind { get; init; }
     public string KindIcon { get; init; } = Ic.Video;
     public string? Year { get; init; }
@@ -43,7 +43,7 @@ public sealed class MediaCard(string title, string href) : IComponent
 
     public MediaHeart? Heart { get; init; }
 
-    /// <summary>The text key of the menu button's name, and its lines; null for no menu.</summary>
+    /// <summary>The lines of the "..." menu on the cover under the heart; null for no menu.</summary>
     public MenuItem[]? MenuItems { get; init; }
 
     /// <summary>The name of a check box to choose this card (the page wraps the cards in its form); null for none. <see cref="Value"/> is what it posts.</summary>
@@ -64,7 +64,7 @@ public sealed class MediaCard(string title, string href) : IComponent
     /// <summary>The text key of the cover link's name ({title} is filled in): <c>media.cover.play</c> or <c>media.cover.request</c>.</summary>
     public string CoverKey { get; init; } = "media.cover.play";
 
-    /// <summary>The language of the title ("DE"), at the end of the kind line.</summary>
+    /// <summary>The language of the title ("DE"), at the end of the kind line behind a globe icon.</summary>
     public string? Language { get; init; }
 
     public void Write(ref Html h)
@@ -107,12 +107,20 @@ public sealed class MediaCard(string title, string href) : IComponent
             h.AttrT(Attr.AriaLabel, "media.select", ("title", title));
         }
         if (Availability == MediaAvailability.Requestable) WritePlus(ref h);
-        if (Availability is not (MediaAvailability.None or MediaAvailability.Requestable) || Heart is not null)
+        else if (Availability == MediaAvailability.Have && CoverHref is not null && Overlay is null && Progress is null) WritePlay(ref h);
+        if (Availability is not (MediaAvailability.None or MediaAvailability.Requestable))
         {
-            // the mark and the heart share one strip at the top of the cover (flex with the kit's gap), so they can never overlap: the mark gives way
+            // the mark at the top left of the cover
             h.Open(Tag.Div); h.Class("media-corner"u8);
-            if (Availability is not (MediaAvailability.None or MediaAvailability.Requestable)) WriteMark(ref h);
+            WriteMark(ref h);
+            h.Close(Tag.Div);
+        }
+        if (Heart is not null || MenuItems is not null)
+        {
+            // the heart and, under it, the "..." menu: one column at the top right of the cover, with one show rule (a liked heart always; the rest on hover and focus on a wide screen with a mouse, always on a phone)
+            h.Open(Tag.Div); h.Class("media-tools"u8);
             if (Heart is { } heart) WriteHeart(ref h, heart);
+            if (MenuItems is { } items) new Menu("media.menu", items) { AlignStart = false, Kind = ButtonKind.Neutral }.Write(ref h);
             h.Close(Tag.Div);
         }
         h.Close(Tag.Div);
@@ -141,6 +149,14 @@ public sealed class MediaCard(string title, string href) : IComponent
         h.Close(Tag.Span);
     }
 
+    /// <summary>The round play key in the middle of the cover of a title that is there (decoration: the cover link is what is tapped and has the name). On a phone, where nothing hovers, it always shows; on a wide screen with a mouse it shows while the card is hovered or has focus.</summary>
+    private void WritePlay(ref Html h)
+    {
+        h.Open(Tag.Span); h.Class("media-play"u8); h.Set(Attr.AriaHidden, "true");
+        h.Open(Tag.Span); Icon.Write(ref h, OverlayIcon); h.Close(Tag.Span);
+        h.Close(Tag.Span);
+    }
+
     private void WriteHeart(ref Html h, MediaHeart heart)
     {
         Form.Begin(ref h, heart.Action, "media-heart");
@@ -156,16 +172,20 @@ public sealed class MediaCard(string title, string href) : IComponent
 
     private void WriteMeta(ref Html h)
     {
-        if (Kind is null && Year is null && Language is null && MenuItems is null) return;
+        if (Kind is null && Year is null && Language is null) return;
         h.Open(Tag.Div); h.Class("media-meta"u8);
         h.Open(Tag.Span); h.Class("media-kind"u8);
-        if (Kind is not null || Year is not null || Language is not null) Icon.Write(ref h, KindIcon);
-        // three spans, each later one with its dot in front: on a narrow card the language drops out whole, then the year; the kind keeps its word ("icon Anime" stays)
+        // "Anime · 2023" and then the language as a globe and "DE": no kind icon. Three spans, each later one with its dot in front: on a narrow card the language drops out whole, then the year; the kind keeps its word
         if (Kind is not null) { h.Open(Tag.Span); h.Text(Kind); h.Close(Tag.Span); }
         if (Year is not null) { h.Open(Tag.Span); h.Class("media-yr"u8); h.Text((Kind is not null ? "\u00b7 " : "") + Year); h.Close(Tag.Span); }
-        if (Language is not null) { h.Open(Tag.Span); h.Class("media-lang"u8); h.Text((Kind is not null || Year is not null ? "\u00b7 " : "") + Language); h.Close(Tag.Span); }
+        if (Language is not null)
+        {
+            h.Open(Tag.Span); h.Class("media-lang"u8);
+            if (Kind is not null || Year is not null) h.Text("\u00b7 ");
+            Icon.Write(ref h, Ic.Globe); h.Text(Language);
+            h.Close(Tag.Span);
+        }
         h.Close(Tag.Span);
-        if (MenuItems is { } items) new Menu("media.menu", items) { AlignStart = false }.Write(ref h);
         h.Close(Tag.Div);
     }
 }

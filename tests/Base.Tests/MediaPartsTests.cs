@@ -244,7 +244,7 @@ public class MediaPartsTests
         Assert.Contains("href=\"/details/1\"", html);
         Assert.Contains("class=\"media-body media-plate card\"", html);
         Assert.Contains("class=\"media-pill\"", html);
-        Assert.Contains("<span>Series</span><span class=\"media-yr\">\u00b7 2024</span><span class=\"media-lang\">\u00b7 DE</span>", html);
+        Assert.Contains("<span>Series</span><span class=\"media-yr\">\u00b7 2024</span><span class=\"media-lang\">\u00b7 <svg", html);
         Assert.Contains("media-mark busy", html);
         Assert.Contains("aria-label=\"Downloading\"", html);
         Assert.DoesNotContain("style=", html);
@@ -267,19 +267,52 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void The_availability_mark_and_the_heart_share_one_strip_so_they_cannot_overlap()
+    public void The_availability_mark_stands_top_left_and_the_heart_and_the_menu_in_one_column_top_right()
     {
-        var html = Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Downloading, Heart = new MediaHeart("/like", false) });
-        var strip = html.IndexOf("class=\"media-corner\"", StringComparison.Ordinal);
-        Assert.True(strip >= 0);
+        var html = Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Downloading, Heart = new MediaHeart("/like", false), MenuItems = [MenuItem.Link(null, "/x", text: "Add")] });
         Assert.Equal(1, Count(html, "class=\"media-corner\""));
-        Assert.InRange(html.IndexOf("class=\"media-mark ", StringComparison.Ordinal), strip + 1, html.Length);
-        Assert.True(html.IndexOf("media-heart", StringComparison.Ordinal) > html.IndexOf("class=\"media-mark ", StringComparison.Ordinal));
-        Assert.DoesNotContain("media-corner", Render(new MediaCard("T", "/m")));
-        // neither is placed by itself on the cover: only the strip is, with the kit's gap between them
+        Assert.Equal(1, Count(html, "class=\"media-tools\""));
+        var tools = html.IndexOf("class=\"media-tools\"", StringComparison.Ordinal);
+        Assert.True(html.IndexOf("class=\"media-mark ", StringComparison.Ordinal) < tools);
+        Assert.InRange(html.IndexOf("media-heart", StringComparison.Ordinal), tools + 1, html.Length);
+        Assert.InRange(html.IndexOf("menu-wrap", StringComparison.Ordinal), html.IndexOf("media-heart", StringComparison.Ordinal) + 1, html.Length);       // the menu under the heart
+        Assert.True(html.IndexOf("menu-wrap", StringComparison.Ordinal) < html.IndexOf("class=\"media-pill\"", StringComparison.Ordinal));     // both on the cover, none in the meta line
+        Assert.DoesNotContain("media-corner", Render(new MediaCard("T", "/m") { Heart = new MediaHeart("/like", false) }));
+        Assert.DoesNotContain("media-tools", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have }));
+        // neither is placed by itself on the cover: only the corner and the column are
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.DoesNotMatch(@"\.media-pic > [^{]*\.media-(heart|mark)[^{]*\{[^}]*position: absolute", css);
-        Assert.Matches(@"\.media-corner \{[^}]*display: flex;[^}]*gap: var\(--s1\)", css);
+        Assert.Matches(@"\.media-tools \{[^}]*flex-direction: column;[^}]*gap: var\(--s1\)", css);
+        // one show rule for the heart and the menu: hidden only on a wide screen with a mouse, shown on hover, focus, a liked heart and an open menu
+        Assert.Contains("@media (min-width: 900px) and (hover: hover) {\n  .media-tools > .media-heart, .media-tools .menu-wrap, .media-pic > .media-play { opacity: 0; }", css);
+        Assert.Contains(".media-tools > .media-heart:has([aria-pressed=\"true\"]), .media-tools .menu-wrap[open] { opacity: 1; }", css);
+    }
+
+    [Fact]
+    public void A_title_that_is_there_has_a_play_key_on_its_cover_unless_it_shows_progress_and_a_requestable_one_keeps_its_plus()
+    {
+        var play = Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have, CoverHref = "/p" });
+        Assert.Contains("class=\"media-play\" aria-hidden=\"true\"", play);
+        Assert.Contains("#play", play[play.IndexOf("media-play", StringComparison.Ordinal)..]);
+        Assert.Contains("#book", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have, CoverHref = "/p", OverlayIcon = "book" }));
+        Assert.DoesNotContain("media-play", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have, CoverHref = "/p", Overlay = "S3 \u00b7 F1", Progress = 40 }));       // a started title shows its line and bar
+        Assert.DoesNotContain("media-play", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have }));                                                        // no cover link: nothing to play
+        var plus = Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Requestable, CoverHref = "/p" });
+        Assert.Contains("class=\"media-plus\"", plus);
+        Assert.DoesNotContain("media-play", plus);
+    }
+
+    [Fact]
+    public void The_cover_is_a_plate_with_four_round_corners_and_its_foot_is_a_text_line_over_a_thin_bar()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Matches(@"\.media-plate > \.media-pic \{[^}]*border-radius: var\(--r-card\); \}", css);
+        Assert.Matches(@"\.media-foot \{[^}]*background: linear-gradient\(to top, var\(--scrim-cover\), transparent\)", css);       // a shade, not a dark block
+        Assert.Contains(".media-foot > .meter-row { position: absolute; inset-inline: 0; bottom: 0;", css);                          // the bar at the cover's bottom edge
+        Assert.Matches(@"\.media-foot \.meter \{[^}]*height: var\(--s1\);", css);                                                    // 4 px, thin
+        var html = Render(new MediaCard("T", "/m") { Overlay = "S3 \u00b7 F1 \u00b7 11 min", Progress = 40 });
+        Assert.True(html.IndexOf("media-said", StringComparison.Ordinal) < html.IndexOf("meter-w-40", StringComparison.Ordinal));
+        Assert.Equal(1, Count(html, "class=\"media-foot\""));
     }
 
     [Fact]
@@ -298,11 +331,14 @@ public class MediaPartsTests
     [Fact]
     public void The_kind_line_keeps_the_kind_and_drops_the_later_facts_whole_and_the_plus_is_the_accent()
     {
-        var html = Render(new MediaCard("T", "/m") { Kind = "Anime", Year = "2024", Language = "DE" });
-        Assert.Contains("<span>Anime</span><span class=\"media-yr\">\u00b7 2024</span><span class=\"media-lang\">\u00b7 DE</span>", html);
+        var html = Render(new MediaCard("T", "/m") { Image = "/p.jpg", Kind = "Anime", Year = "2024", Language = "DE" });
+        Assert.Contains("<span>Anime</span><span class=\"media-yr\">\u00b7 2024</span><span class=\"media-lang\">\u00b7 <svg", html);
+        Assert.Contains("#globe", html);                                                  // the language is a globe and "DE"
+        Assert.Contains("</svg>DE</span>", html);
+        Assert.DoesNotContain("#video", html);                                            // no kind icon in the meta line
         Assert.Contains("<span>Anime</span>", Render(new MediaCard("T", "/m") { Kind = "Anime" }));
-        Assert.Contains("<span class=\"media-yr\">2024</span><span class=\"media-lang\">\u00b7 DE</span>", Render(new MediaCard("T", "/m") { Year = "2024", Language = "DE" }));
-        Assert.Contains("<span class=\"media-lang\">DE</span>", Render(new MediaCard("T", "/m") { Language = "DE" }));
+        Assert.Contains("<span class=\"media-yr\">2024</span><span class=\"media-lang\">\u00b7 <svg", Render(new MediaCard("T", "/m") { Year = "2024", Language = "DE" }));
+        Assert.Contains("<span class=\"media-lang\"><svg", Render(new MediaCard("T", "/m") { Language = "DE" }));
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains(".media-kind > :is(.media-yr, .media-lang) { flex: none;", css);
         Assert.Matches(@"\.media-kind \{[^}]*flex-wrap: wrap;[^}]*height: 1lh; overflow: hidden;", css);     // a later fact that does not fit wraps out of sight, whole
@@ -363,13 +399,12 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void A_card_is_one_plate_with_the_cover_on_top_and_the_menu_at_the_end_of_the_kind_line_and_the_width_is_by_columns()
+    public void A_card_is_one_plate_with_the_cover_on_top_and_the_menu_on_the_cover_and_the_width_is_by_columns()
     {
         var html = Render(new MediaCard("T", "/m") { Kind = "Anime", Year = "2023", MenuItems = [MenuItem.Link(null, "/x", text: "Add")], Heart = new MediaHeart("/like", true) });
         Assert.Equal(1, Count(html, "class=\"media-body media-plate card\""));
         Assert.True(html.IndexOf("class=\"media-pic\"", StringComparison.Ordinal) < html.IndexOf("class=\"media-pill\"", StringComparison.Ordinal));
-        var meta = html[html.IndexOf("class=\"media-meta\"", StringComparison.Ordinal)..];
-        Assert.True(meta.IndexOf("media-kind", StringComparison.Ordinal) < meta.IndexOf("menu-wrap", StringComparison.Ordinal));
+        Assert.DoesNotContain("menu-wrap", html[html.IndexOf("class=\"media-meta\"", StringComparison.Ordinal)..]);     // the menu is on the cover, not in the meta line
         Assert.True(html.IndexOf("media-heart", StringComparison.Ordinal) < html.IndexOf("class=\"media-pill\"", StringComparison.Ordinal));     // the heart is on the cover
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         foreach (var n in new[] { "2.65", "3.15", "4.15", "5.15", "6.15", "7.15", "8.15" }) Assert.Contains(".media-scroll > .media-list { --cols: " + n + "; }", css);      // a peek of the next card
@@ -377,7 +412,6 @@ public class MediaPartsTests
         Assert.Contains("gap: var(--s3); --cols: 2.17; }", css);                      // a phone: the next card peeks in
         Assert.Contains("flex-wrap: wrap; gap: var(--s3); --cols: 2; }", css);           // a grid never shows half a card
         Assert.Contains(".media-list > li { flex: 0 0 calc((100cqw", css);
-        Assert.Contains(".media-meta .menu-wrap { position: relative; z-index: 2; flex: none;", css);
         Assert.Contains(".media-kind > span:first-of-type { flex: 0 1 auto; min-width: 0; }", css);      // the kind word gives way first; year and language never clip
         Assert.Contains("@media (max-width: 779px) { .media-row-tools > .btn.media-arrow { display: none; } }", css);             // the menu never squeezes the words
     }
