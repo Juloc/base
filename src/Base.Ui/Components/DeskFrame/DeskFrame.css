@@ -64,7 +64,7 @@ button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, v
 .d-cell { position: absolute; z-index: 1; pointer-events: none; border-radius: 14px; background: var(--g); box-shadow: var(--g-edge); }      /* white glass, not a coloured box (the owner, 21 Dec) */
 .d-icons > * { pointer-events: auto; }
 /* the default arrangement (decision 850): icons nobody has put in a cell stand in ONE row along the top, centred, large, the name under each; an icon the person drags into a cell leaves the row and keeps its cell */
-.d-icons > .d-row { position: absolute; top: 14px; left: 0; right: 0; display: flex; justify-content: center; align-items: flex-start; gap: 12px; pointer-events: none; }
+.d-icons > .d-row { position: absolute; top: 14px; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 4px 12px; pointer-events: none; }      /* more icons than fit: a second row, never cut at the sides */
 .d-icons > .d-row > .tl { pointer-events: auto; flex: none; width: 92px; height: 108px; }
 .d-icons > .d-row > .tl .ico { --i: 56px; }     /* the row on the wall: large pictures with room (the reference), the icons put in a cell stay at the size of the cell */
 .d-icons .tl .ico { --i: 54px; }

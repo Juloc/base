@@ -35,8 +35,8 @@ public class DeskSwitcherTests
         Assert.True(desk.IndexOf("</b-switch>", StringComparison.Ordinal) < desk.IndexOf("</b-desk>", StringComparison.Ordinal));
         Assert.Matches(@"<script[^>]*src=""/a/[0-9a-f]{16}/c/Switch\.js""", desk);
 
-        // the overview button is a line of the start menu (decision 850), with its name and its words; no loose key in the tray
-        Assert.Matches("<button[^>]*class=\"[^\"]*d-sf d-sw-btn[^\"]*\"[^>]*data-switch=\"overview\"[^>]*>.*?All windows", desk);
+        // the overview button stands in the taskbar left of the clock (the owner, 21 Dec), an icon with its name as label
+        Assert.Matches("<button[^>]*class=\"[^\"]*d-sw-btn d-tray-btn[^\"]*\"[^>]*data-switch=\"overview\"[^>]*aria-label=\"All windows\"", desk);
         Assert.DoesNotContain("d-mb d-sw-btn", desk);
         // the empty overview, the phone's "close all" and the home bar are written by the server in the words of the person (never made by the script from text, SEC-05)
         foreach (var part in new[] { "class=\"d-over-empty\"", "No open windows", "data-switch=\"clear\"", "Close all", "data-switch=\"home\"", "class=\"d-altab\"", "aria-label=\"Switch windows\"" }) Assert.Contains(part, desk);

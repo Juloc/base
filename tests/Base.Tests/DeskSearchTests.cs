@@ -146,7 +146,7 @@ public class DeskSearchTests
         var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "en");
         var html = await Get(kit, viewer, "/base/catalog/desk");
         // the search button of the menu bar and the pill of the phone open one panel (a popover: no script needed to open it); its field is a GET form to the search page
-        Assert.Matches(@"<button[^>]*class=""d-sf""[^>]*popovertarget=""d-spot""", html);          // the start menu's search (decision 850; the bar has no search key)
+        Assert.Matches(@"<button[^>]*class=""d-sf d-sf-icon""[^>]*popovertarget=""d-spot""", html);          // the start menu's search, an icon in its foot (decision 850; the bar has no search key)
         Assert.Matches(@"<button[^>]*class=""p-q""[^>]*popovertarget=""d-spot""", html);          // the quick button of the notices panel (decision 851)
         var panel = html[html.IndexOf("id=\"d-spot\"", StringComparison.Ordinal)..];
         Assert.Contains("<b-search", panel);

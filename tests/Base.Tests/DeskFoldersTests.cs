@@ -187,9 +187,9 @@ public class DeskFoldersTests
         var html = await Seen(kit, person);
         var start = html.IndexOf("class=\"d-start", StringComparison.Ordinal);
         var grid = Regex.Replace(html[start..html.IndexOf("</b-desk>", start, StringComparison.Ordinal)], "<template.*?</template>", "", RegexOptions.Singleline);
-        // the form of the folder (in its panel) and the form for a new folder: method post, the token, the kind, a text field of at most 40 and a box for every app
+        // the form of the folder (in its panel): method post, the token, the kind, a text field of at most 40 and a box for every app; the start menu has no form for a new folder (the owner, 21 Dec: a folder is made by dragging)
         var forms = Regex.Matches(grid, "<form[^>]*method=\"post\"[^>]*>(?:(?!</form>).)*name=\"kind\" value=\"folder\"(?:(?!</form>).)*</form>", RegexOptions.Singleline).Select(m => m.Value).ToList();
-        Assert.Equal(2, forms.Count);
+        Assert.Single(forms);
         Assert.All(forms, f => Assert.Contains("name=\"_token\"", f));
         Assert.All(forms, f => Assert.Contains("maxlength=\"40\"", f));
         Assert.All(forms, f => Assert.Equal(Apps.Length, Regex.Matches(f, "type=\"checkbox\" name=\"apps\"").Count));

@@ -51,3 +51,4 @@
 .up-over h2 { margin: 0; font: 500 var(--text-l)/1.2 var(--font-head); }
 .up-over .up-bar { width: min(320px, 70vw); }
 .up-tray .d-rel .icon { width: 18px; height: 18px; }
+.d-dock .up-tray .d-cnt { top: -7px; right: -9px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; font-size: 10px; }      /* a small mark on the icon, not a pill over it */
