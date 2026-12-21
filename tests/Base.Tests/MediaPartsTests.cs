@@ -743,7 +743,7 @@ public class MediaPartsTests
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains(".media-said .icon { --icon-area: currentColor; }", css);                                      // the play triangle in the foot is filled
         Assert.Matches(@"\.media-foot \{[^}]*linear-gradient\(to top, var\(--scrim-cover\), transparent\), linear-gradient\(to top, var\(--scrim-cover\), transparent 60%\)", css);       // a gradient from the bottom
-        Assert.Matches(@"\.media-corner > \.media-mark \{[^}]*height: 26px; min-width: 26px;[^}]*background: color-mix\(in oklab, var\(--tone\) 14%, color-mix\(in oklab, var\(--surface\) 70%, transparent\)\); backdrop-filter: blur\(8px\); color: color-mix\(in oklab, var\(--tone\) 78%, var\(--text\)\);", css);      // calm and a little see-through
+        Assert.Matches(@"\.media-corner > \.media-mark \{[^}]*min-width: 26px; max-width: 100%;[^}]*height: 26px;[^}]*background: color-mix\(in oklab, var\(--tone\) 14%, color-mix\(in oklab, var\(--surface\) 70%, transparent\)\); backdrop-filter: blur\(8px\); color: color-mix\(in oklab, var\(--tone\) 78%, var\(--text\)\);", css);      // calm and a little see-through
         Assert.Matches(@"\.media-pill > \.media-title \{[^}]*color: var\(--text\); font-size: 0\.875rem; font-weight: 600;", css);
         Assert.Matches(@"\.media-row > \.cluster > h2 \{[^}]*color: var\(--text\); font: 700 1\.375rem", css);        // 22 px, bold, the text colour
         Assert.Contains(".media-row-tools > a.media-all {", css);
@@ -957,7 +957,8 @@ public class MediaPartsTests
         Assert.Contains("<span class=\"media-mark-words\">Downloading \u00b7 40 %</span>", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Downloading, AvailabilityPercent = 40 }));
         Assert.Contains("<span class=\"media-mark-words\">Searching</span>", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Searching }));
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains(".media-mark-words { max-width: 0; overflow: hidden; opacity: 0; transition: max-width 0.25s var(--ease)", css);
+        Assert.Contains(".media-mark-words { min-width: 0; max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: 0; transition: max-width 0.25s var(--ease)", css);
+        Assert.Contains(".media-corner { position: absolute; z-index: 2; top: var(--s2); inset-inline: var(--s2) calc(var(--s2) + 34px);", css);     // the widened tag stops before the heart
         Assert.Contains(".media-card:is(:hover, :focus-within) .media-mark-words { max-width: 14rem;", css);
     }
 

@@ -36,7 +36,7 @@
 @container (max-width: 57px) { .media-yr { display: none; } }
 .media-pic > input { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); margin: 0; opacity: 0; }
 /* the top corners of the cover: the availability mark at the top left, at the top right one column with the heart and under it the "..." menu (the same size, the kit's gap, so they never overlap) */
-.media-corner { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); display: flex; align-items: flex-start; pointer-events: none; }
+.media-corner { position: absolute; z-index: 2; top: var(--s2); inset-inline: var(--s2) calc(var(--s2) + 34px); display: flex; align-items: flex-start; pointer-events: none; }
 .media-tools { position: absolute; z-index: 2; top: var(--s2); inset-inline-end: var(--s2); display: flex; flex-direction: column; align-items: flex-end; gap: var(--s1); pointer-events: none; --glass-ring: color-mix(in oklab, var(--on-scrim) 24%, transparent); --glass-lift: inset 0 1px color-mix(in oklab, var(--on-scrim) 40%, transparent), inset 0 -1px color-mix(in oklab, var(--scrim-cover) 40%, transparent), 0 8px 18px -10px var(--scrim-cover); }
 .media-tools > * { margin: 0; pointer-events: auto; }
 .media-tools :is(.menu-wrap > summary, .media-heart > .btn):is(.btn, .icon-only):not(.top-act) { position: relative; width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0; border-radius: 50%; }     /* the heart and the menu key: the same round 34 px (a circle, not an egg), the hit area 44 px by the pseudo element */
@@ -210,14 +210,14 @@
 
 /* the availability on a cover: the green dot ("in the library"), a round icon mark (downloading, requested, not there) and the large plus of a requestable title; all named for a screen reader. The two-part card: the cover is a plate and a link of its own, under it a pill (the kit's card) with the title and the kind line, the title the link to the details */
 /* the availability tag at the top left: a round 26 px (24 on a phone) tint of its tone like the kit's badges, its icon 13 px and a ring round it (the arc is how much is there; a searching one has a quarter that turns, a download's arrow bobs; none of it under reduced motion) */
-.media-corner > .media-mark { position: relative; flex: none; display: inline-flex; align-items: center; height: 26px; min-width: 26px; border-radius: var(--r-full); background: color-mix(in oklab, var(--tone) 14%, color-mix(in oklab, var(--surface) 70%, transparent)); backdrop-filter: blur(8px); color: color-mix(in oklab, var(--tone) 78%, var(--text)); box-shadow: var(--raised-tint); font: 600 var(--text-xs)/1 var(--font); white-space: nowrap; }     /* calmer and a little see-through; on hover the tag widens into a pill with its words */
+.media-corner > .media-mark { position: relative; flex: 0 1 auto; min-width: 26px; max-width: 100%; display: inline-flex; align-items: center; height: 26px; border-radius: var(--r-full); background: color-mix(in oklab, var(--tone) 14%, color-mix(in oklab, var(--surface) 70%, transparent)); backdrop-filter: blur(8px); color: color-mix(in oklab, var(--tone) 78%, var(--text)); box-shadow: var(--raised-tint); font: 600 var(--text-xs)/1 var(--font); white-space: nowrap; }     /* calmer and a little see-through; on hover the tag widens into a pill with its words */
 .media-mark.have { --tone: var(--ok); } .media-mark.partial { --tone: var(--warn); } .media-mark.busy { --tone: var(--accent-ink); } .media-mark.searching { --tone: var(--info); } .media-mark.asked { --tone: var(--text-2); }
 .media-mark-ic { position: relative; flex: none; display: grid; place-items: center; width: 26px; height: 26px; }
 .media-mark-ic > .media-ring { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 3; }
 .media-mark-ic > .media-ring > .media-ring-track { stroke: color-mix(in oklab, var(--tone) 18%, transparent); }
 .media-mark-ic > .media-ring > .media-ring-arc { stroke: currentColor; stroke-linecap: round; }
 .media-mark-ic > .icon { position: relative; width: 13px; height: 13px; stroke-width: 2.4; }
-.media-mark-words { max-width: 0; overflow: hidden; opacity: 0; transition: max-width 0.25s var(--ease), opacity 0.25s var(--ease), padding 0.25s var(--ease); }
+.media-mark-words { min-width: 0; max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: 0; transition: max-width 0.25s var(--ease), opacity 0.25s var(--ease), padding 0.25s var(--ease); }
 .media-card:is(:hover, :focus-within) .media-mark-words { max-width: 14rem; padding-inline-end: var(--s2); opacity: 1; }
 .media-mark.searching .media-ring { animation: media-spin 1s linear infinite; }
 .media-mark.busy .media-mark-ic > .icon { animation: media-bob 1.2s ease-in-out infinite; }
