@@ -112,6 +112,15 @@ The big interactive parts, each server markup that works without script: `Toast`
 |---|---|---|
 | a value in the head of an item that is a text field (right-aligned figures, a suffix such as a currency sign), with its hint and error in a place of its own below the head; the input names its form with `form=` | built | `HeadField` (`.Input`, `.Note`), `.head-field` |
 
+## Start page parts
+
+| Part | State | Component |
+|---|---|---|
+| the widgets of a start page: one column on a phone, two from 900 px, Span 2 spans both, a widget that writes nothing takes no room | built | `WidgetGrid((span, widget), ...)`, `.widget-grid` |
+| a quiet small link with a trailing icon under a widget ("all bookings ›") | built | `MoreLink(href, textKey, icon)`, `.more-link` |
+| an inline underlined link with an arrow inside a sentence | built | `ArrowLink(href, text)`, `.arrow-link` |
+| a short day label at the start of a row with a fixed least width (today, yesterday, "Thu 3 Dec") | built | `DayLead(day, today)`, `.day-word` (the words of `DayLabel`) |
+
 ## Page patterns (decision 812, 813)
 
 | Part | State | Component |
@@ -126,6 +135,24 @@ The big interactive parts, each server markup that works without script: `Toast`
 | a value in the head of an item that is a text field (right-aligned figures, a suffix such as a currency sign), with its hint and error in a place of its own below the head; the input names its form with `form=` | built | `HeadField` (`.Input`, `.Note`), `.head-field` |
 | item page: head with slots, facts, sections, actions in one row with delete last | exists | `ItemPage<T>` (derive, `Read` and `Spec(item)`), `ItemSpec`, `ItemBody` |
 
+## Money
+
+| Part | State | Component |
+|---|---|---|
+| an amount the app has formatted, in a tone (plain, in, out, zero), tabular figures that never wrap, with an optional line under it at its end | built | `Money`, `MoneyTone`, `.money`, `.money-sub` |
+
+## Badge with a text, quiet mark
+
+| Part | State | Component |
+|---|---|---|
+| a badge or category badge whose text is data of the page (a guessed category is italic); a quiet inline text mark for a side column | built | `Badge.Text`, `Badge.CategoryText`, `QuietMark`, `.badge.guess`, `.quiet-mark` |
+
+## Day balance
+
+| Part | State | Component |
+|---|---|---|
+| the balance at the end of a day: the amount, quiet when expected, a warning icon with its words when something is wrong | built | `DayEndAmount`, `.day-end-amount` |
+| day list as dense columns on a wide screen (one line per row, extra cells, one card from 1100 px) | exists | `DayList<T>` with `Dense`, `Columns` (`ColumnCell<T>`, `DayColumnWidth`), `SubHiddenInColumns` |
 ## Form range
 
 | Part | State | Component |

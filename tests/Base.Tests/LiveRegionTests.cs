@@ -82,6 +82,34 @@ public class LiveRegionTests
     }
 
     [Fact]
+    public void The_list_of_a_live_table_is_told_as_a_mark_and_the_event_holds_no_id()
+    {
+        // decision 838
+        var hub = new LiveHub();
+        using var sub = hub.Subscribe("t");
+        hub.PublishRows("t", ["secret-1", "secret-2"]);
+        Assert.True(sub.Reader.TryRead(out var e));
+        Assert.Equal("rows", e.Name);
+        Assert.Equal(TableRows.Mark(["secret-2", "secret-1"]), e.Data);
+        Assert.Matches("^[0-9a-f]{16}$", e.Data);
+        Assert.DoesNotContain("secret", e.Data);
+        Assert.Throws<ArgumentNullException>(() => hub.PublishRows("t", null!));
+    }
+
+    [Fact]
+    public void The_mark_of_ids_ignores_order_and_repeats_and_tells_ab_c_from_a_bc()
+    {
+        Assert.Equal(TableRows.Mark(["a", "b", "c"]), TableRows.Mark(["c", "a", "b", "a"]));
+        Assert.NotEqual(TableRows.Mark(["a", "bc"]), TableRows.Mark(["ab", "c"]));
+        Assert.NotEqual(TableRows.Mark(["a"]), TableRows.Mark(["a", "b"]));
+        // pinned (SHA-256 of 4-byte big-endian length + UTF-8 per sorted distinct id, first 8 bytes in hex), so a script or an app can compute the same
+        Assert.Equal("b534ce16ac9c8b36", TableRows.Mark(["a", "bc"]));
+        Assert.Equal("e3b0c44298fc1c14", TableRows.Mark([]));
+        Assert.True(TableRows.IsMark(TableRows.Mark([])));
+        Assert.NotEqual(TableRows.Mark([]), TableRows.Mark([""]));
+    }
+
+    [Fact]
     public void A_live_log_is_the_log_view_under_a_bar_and_names_its_stream_and_level_words_only_when_it_follows_one()
     {
         // decision 447

@@ -307,6 +307,77 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Building blocks", "Money", "An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet. Sub is a line under it, at its end.", typeof(Money), typeof(MoneyTone))]
+    private static IComponent MoneyExample()
+    {
+        // show
+        return new El(Tag.Div, new Money("+2.410,00 €", MoneyTone.In), new Money("-9,99 €", MoneyTone.Out), new Money("0,00 €", MoneyTone.Zero),
+            new Money("-640,00 €") { Sub = new T("catalog.money.sub") }).Class("stack");
+        // end
+    }
+
+    [Example("Building blocks", "Badge with a text", "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.", typeof(Badge), typeof(QuietMark))]
+    private static IComponent BadgeTextExample()
+    {
+        // show
+        string[] items = ["Groceries", "Fuel"];
+        Column<string>[] columns =
+        [
+            new("catalog.p7d.table.name", static (ref Html h, string s) => Badge.CategoryText(ref h, s, 3, guess: s == "Fuel")),
+            new("catalog.p7d.table.target", static (ref Html h, string s) => new QuietMark("Contract 4711 of the energy supplier " + s).Write(ref h)),
+        ];
+        return new Table<string>(items, columns, "catalog.empty.title") { LabelKey = "catalog.p7d.table.label" };
+        // end
+    }
+
+    [Example("Building blocks", "Day balance", "The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong.", typeof(DayEndAmount))]
+    private static IComponent DayEndAmountExample()
+    {
+        // show
+        return new El(Tag.Div, new DayEndAmount("1.204,50 €", MoneyTone.Plain), new DayEndAmount("expected 310,00 €", MoneyTone.Plain, expected: true),
+            new DayEndAmount("-85,20 €", MoneyTone.Out, alertText: "The account is overdrawn")).Class("stack");
+        // end
+    }
+
+    [Example("Building blocks", "Widget grid", "The widgets of a start page: one column on a phone, two from 900 px; Span 2 spans both; a widget that writes nothing takes no room.", typeof(WidgetGrid))]
+    private static IComponent WidgetGridExample()
+    {
+        // show
+        return new WidgetGrid(
+            (1, new Card("catalog.nav.open", new El(Tag.P, new Text("One column.")))),
+            (1, new Card("catalog.nav.done", new El(Tag.P, new Text("The other.")))),
+            (1, new El(Tag.Span)),
+            (2, new Card("catalog.nav.all", new El(Tag.P, new Text("Both columns.")))));
+        // end
+    }
+
+    [Example("Building blocks", "More link", "A quiet small link with a trailing icon under a widget: the way on to the whole list.", typeof(MoreLink))]
+    private static IComponent MoreLinkExample()
+    {
+        // show
+        return new MoreLink("/base/catalog", "catalog.nav.all");
+        // end
+    }
+
+    [Example("Building blocks", "Arrow link", "An inline underlined link with an arrow inside a sentence.", typeof(ArrowLink))]
+    private static IComponent ArrowLinkExample()
+    {
+        // show
+        return new El(Tag.P, new Text("Spent less than planned, "), new ArrowLink("/base/catalog", new T("catalog.nav.all")));
+        // end
+    }
+
+    [Example("Building blocks", "Day lead", "A short day label at the start of a row with a fixed least width, so the texts after it line up.", typeof(DayLead))]
+    private static IComponent DayLeadExample()
+    {
+        // show
+        var today = new DateOnly(2026, 1, 5);
+        return new RowList(
+            new ListRow(new DayLead(today, today), new T("catalog.nav.open"), null),
+            new ListRow(new DayLead(today.AddDays(-9), today), new T("catalog.nav.done"), null));
+        // end
+    }
+
     [Example("Forms", "Choice tiles", "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence. Real radio buttons, so the form posts the value with no script.", typeof(ChoiceTiles), typeof(Tile))]
     private static IComponent ChoiceTilesExample()
     {
@@ -317,6 +388,20 @@ internal static partial class CatalogueExamples
                 new Tile("weekly", "catalog.p7a.tiles.weekly", "catalog.p7a.tiles.weekly_line"),
                 new Tile("never", "catalog.p7a.tiles.never", "catalog.p7a.tiles.never_line"),
             ], start: "weekly");
+        // end
+    }
+
+    [Example("Forms", "Shown when", "A block of fields that shows only while a chosen radio, segmented, tile or select option (or a ticked box) is picked, with no script: the controls mark their options, static CSS hides the block. Nest two for AND, give several values for OR, `Not` for the other way. No required fields inside; a browser without :has shows every block, so the server ignores what does not apply.", typeof(ShownWhen))]
+    private static IComponent ShownWhenExample()
+    {
+        // show
+        var state = FormState.New();
+        var how = new[] { new Choice("home", "catalog.shown.home"), new Choice("domain", "catalog.shown.domain") };
+        return new Form(Here,
+            new FormSegmented("how", "catalog.shown.label", state, how, start: "home"),
+            new ShownWhen(state, "how", ["home"], new FormControl("folder", "catalog.shown.home_field", state)),
+            new ShownWhen(state, "how", ["domain"], new FormControl("domain", "catalog.shown.domain_field", state)),
+            new Button("catalog.sheet.send", ButtonKind.Primary));
         // end
     }
 
