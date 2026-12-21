@@ -6396,6 +6396,35 @@
       ]
     },
     {
+      "name": "InlineChange",
+      "folder": "src/Base.Ui/Components/InlineChange",
+      "purpose": "The new text with only the part that changed marked: the start and the end both texts share stay plain, the differing middle is in a mark (a rename marks only…",
+      "ids": [
+        "inline-change"
+      ],
+      "entries": [
+        {
+          "id": "inline-change",
+          "title": "Inline change",
+          "group": "Building blocks",
+          "purpose": "The new text with only the part that changed marked: the start and the end both texts share stay plain, the differing middle is in a mark (a rename marks only…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ShowOld",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string oldText, string newText)"
+      ]
+    },
+    {
       "name": "ItemBar",
       "folder": "src/Base.Ui/Components/ItemBar",
       "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…",
@@ -6779,6 +6808,74 @@
       ],
       "constructors": [
         "(string Key, double Weight)"
+      ]
+    },
+    {
+      "name": "LanguageFlag",
+      "folder": "src/Base.Ui/Components/LanguageFlags",
+      "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…",
+      "ids": [
+        "language-flags"
+      ],
+      "entries": [
+        {
+          "id": "language-flags",
+          "title": "Language flags",
+          "group": "Building blocks",
+          "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Audio",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Language",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Language, bool Audio)"
+      ]
+    },
+    {
+      "name": "LanguageFlags",
+      "folder": "src/Base.Ui/Components/LanguageFlags",
+      "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…",
+      "ids": [
+        "language-flags"
+      ],
+      "entries": [
+        {
+          "id": "language-flags",
+          "title": "Language flags",
+          "group": "Building blocks",
+          "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Region",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Width",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(LanguageFlag[] items)"
       ]
     },
     {
