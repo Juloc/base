@@ -1,7 +1,7 @@
 # KIT-07: selectors of the kit that more than one rule defines in the same context (an override). The numbers may only fall.
 # Change the one rule at its place instead of adding a new one; after a cleanup write the lower numbers with CSS_COUNT_WRITE=1 (CssOverrideTests).
-selectors_defined_more_than_once=129
-extra_definitions=147
+selectors_defined_more_than_once=128
+extra_definitions=146
 # the 30 worst, as the reader's guide to where to merge first (not read by the test):
 # 4x .sheet.as-page
 # 4x :root
@@ -22,7 +22,6 @@ extra_definitions=147
 # 2x .action-bar
 # 2x .add-bar .plus
 # 2x .avatar
-# 2x .badge.danger
 # 2x .bars i
 # 2x .block
 # 2x .bt
@@ -33,3 +32,4 @@ extra_definitions=147
 # 2x .btn.dgo
 # 2x .btn.ghost
 # 2x .btn.ghost.dgo
+# 2x .btn.go

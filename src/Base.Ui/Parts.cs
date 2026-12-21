@@ -674,7 +674,7 @@ public static class AccentPresets
     public const string SwatchFile = "swatches.css";
 
     internal static byte[] SwatchCss() =>
-        System.Text.Encoding.UTF8.GetBytes(string.Concat(All.Select(c => $".swatch-dot.sw-{c[1..]}{{background:{c}}}\n")));
+        System.Text.Encoding.UTF8.GetBytes(string.Concat(All.Select(c => $".swatch-dot.sw-{c[1..]}{{--own:{c};background:var(--own)}}\n")));
 }
 
 /// <summary>
