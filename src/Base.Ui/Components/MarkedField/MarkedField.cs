@@ -1,7 +1,7 @@
 namespace Base.Ui;
 
 /// <summary>
-/// A text field whose recognised words an app's script can mark, with an optional row for chips under it (decision 839; made for To-Do's quick add and its add row, which then need no CSS of their own).
+/// A text field whose recognised words an app's script can mark, with an optional row for chips under it (decision 844; made for To-Do's quick add and its add row, which then need no CSS of their own).
 /// The field is a plain <c>input</c> (<see cref="Rows"/> = 1) or <c>textarea</c> that posts under <c>name</c> and works without script. With script (<c>&lt;b-marked&gt;</c>, MarkedField.js) a quiet
 /// highlight is painted UNDER the typed words: the script keeps an <c>aria-hidden</c> mirror of the text behind the field (same font, padding and line height; text set with <c>textContent</c> only)
 /// and asks the app which words to mark. The field's own text, caret and placeholder are never hidden, and a field nobody listens to looks and behaves like a plain one.
