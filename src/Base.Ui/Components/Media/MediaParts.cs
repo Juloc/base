@@ -27,7 +27,7 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
             h.Open(Tag.Div); h.Class("cluster"u8); h.Class("between"u8);
             h.Open(Tag.H2); h.Class("ct"u8); if (TitleKey is not null) h.T(TitleKey); else if (Title is not null) h.Text(Title); h.Close(Tag.H2);
             h.Open(Tag.Div); h.Class("cluster"u8); h.Class("media-row-tools"u8);
-            if (AllHref is not null) new LinkButton(AllHref, AllKey, ButtonKind.Quiet) { IconName = Ic.Right, Mini = true }.Write(ref h);
+            if (AllHref is not null) { h.Open(Tag.A); h.Class("media-all"u8); h.Set(Attr.Href, AllHref); h.Open(Tag.Span); h.T(AllKey); h.Close(Tag.Span); Icon.Write(ref h, Ic.Right); h.Close(Tag.A); }
             if (!Wrap) { h.Use("c/MediaRow.js"); WriteArrow(ref h, "media.row.previous", Ic.Left, "-1"); WriteArrow(ref h, "media.row.next", Ic.Right, "1"); }
             h.Close(Tag.Div);
             h.Close(Tag.Div);
@@ -48,7 +48,7 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
     // a round button that scrolls the row by a page; hidden until the script is there (without script the row scrolls by hand)
     private static void WriteArrow(ref Html h, string key, string icon, string step)
     {
-        h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: true, wide: false); h.Class("media-arrow"u8); h.Set(Attr.Type, "button"); h.Flag(Attr.Hidden);
+        h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Quiet, iconOnly: true, wide: false); h.Class("media-arrow"u8); h.Set(Attr.Type, "button"); h.Flag(Attr.Hidden);
         h.AttrT(Attr.AriaLabel, key); h.AttrT(Attr.Title, key); h.Set(Attr.Data("step"), step);
         Icon.Write(ref h, icon);
         h.Close(Tag.Button);

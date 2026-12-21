@@ -148,4 +148,16 @@ public class FilterDialogTests
         var css = Css("src", "Base.Ui", "Components", "Media", "Media.css");
         Assert.Contains(".media-hero h2 { font-weight: 700;", css);
     }
+
+    [Fact]
+    public void The_narrow_side_list_is_an_opt_in_look_step_that_other_pages_do_not_see()
+    {
+        Assert.Equal(Side.Wide, Look.Default.Side);
+        Assert.Equal("narrow", Look.Word(Side.Narrow));
+        var css = Css("src", "Base.Ui", "Components", "TopBar", "TopBar.css");
+        Assert.Contains(":root[data-side=\"narrow\"] { --side-w: 197px; }", css);
+        Assert.Contains(":root[data-side=\"narrow\"] .shell-main { padding-inline: 22px 32px; }", css);
+        Assert.Contains(":root[data-side=\"narrow\"] .side .nav-item { height: 37px; }", css);
+        Assert.Contains(":root[data-side=\"narrow\"] .side .nav-item .icon { width: 18px; height: 18px; }", css);
+    }
 }

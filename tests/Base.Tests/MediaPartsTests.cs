@@ -301,8 +301,8 @@ public class MediaPartsTests
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.DoesNotMatch(@"\.media-pic > [^{]*\.media-(heart|mark)[^{]*\{[^}]*position: absolute", css);
         Assert.Matches(@"\.media-tools \{[^}]*flex-direction: column;[^}]*gap: var\(--s1\)", css);
-        // one show rule for the heart and the menu: hidden only on a wide screen with a mouse, shown on hover, focus, a liked heart and an open menu
-        Assert.Contains("@media (min-width: 900px) and (hover: hover) {\n  .media-tools > .media-heart, .media-tools .menu-wrap, .media-pic > .media-play { opacity: 0; }", css);
+        // one show rule for the heart and the menu: hidden from 600 px wide (whatever the browser says about hover), shown on hover, focus, a liked heart and an open menu
+        Assert.Contains("@media (min-width: 600px) {     /* from 600 px wide the heart, the menu and the play key wait for the hover or the focus (a browser that reports no hover shows them too: the rule is the width); a phone shows them always */\n  .media-tools > .media-heart, .media-tools .menu-wrap, .media-pic > .media-play { opacity: 0; }", css);
         Assert.Contains(".media-tools > .media-heart:has([aria-pressed=\"true\"]), .media-tools .menu-wrap[open] { opacity: 1; }", css);
     }
 
@@ -416,8 +416,8 @@ public class MediaPartsTests
         Assert.Contains("background: var(--scrim-cover)", css);
         Assert.Contains("min-height: calc(var(--media-w) * 2)", css);        // a height of its own, from the poster-width token (no new token)
         Assert.Contains("min-height: calc(var(--media-w) * 3)", css);
-        Assert.Contains("linear-gradient(to right, var(--scrim-cover), transparent)", css);      // wide: the scrim darkens the text side only
-        Assert.Contains(":dir(rtl)::before { background: linear-gradient(to left, var(--scrim-cover), transparent)", css);
+        Assert.Contains("linear-gradient(to right, var(--scrim-cover), transparent 70%)", css);      // wide: two layers darken the text side only
+        Assert.Contains(":dir(rtl)::before { background: linear-gradient(to left, var(--scrim-cover), var(--scrim-cover) 40%, transparent 85%)", css);
     }
 
     [Fact]
@@ -697,7 +697,8 @@ public class MediaPartsTests
         Assert.Contains("class=\"row wrap\"", list);
         Assert.DoesNotContain("episode-tile", list);
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains("@media (min-width: 900px) { .episode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }", css);
+        Assert.Contains("@container (min-width: 840px) { .episode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }", css);      // 3 to a row where the grid has the room (its own width, not the window)
+        Assert.Contains("class=\"episode-wrap\"", html);
         Assert.Contains(".episode-grid { display: grid; grid-template-columns: minmax(0, 1fr);", css);                                 // a phone: one
         Assert.Matches(@"\.episode-text > strong \{[^}]*white-space: nowrap;", css);
         Assert.Contains(".episode-tile.current { box-shadow: inset 0 0 0 2px var(--accent)", css);
@@ -730,6 +731,29 @@ public class MediaPartsTests
         Assert.Contains("form.requestSubmit()", js);
         Assert.Contains("customElements.define('b-viewsize'", js);
         Assert.DoesNotContain("<script", html);
+    }
+
+    [Fact]
+    public void The_discover_look_of_the_draft_cards_rows_and_hero_controls_in_the_rules()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".media-said .icon { --icon-area: currentColor; }", css);                                      // the play triangle in the foot is filled
+        Assert.Matches(@"\.media-foot \{[^}]*linear-gradient\(to top, var\(--scrim-cover\), transparent\), linear-gradient\(to top, var\(--scrim-cover\), transparent 60%\)", css);       // a gradient from the bottom
+        Assert.Contains(".media-corner > .media-mark.have { width: calc(var(--s1) * 3); height: calc(var(--s1) * 3);", css);      // 12 px
+        Assert.Contains("box-shadow: 0 0 0 2px var(--surface)", css);                                                  // with a 2 px ring
+        Assert.Matches(@"\.media-pill > \.media-title \{[^}]*color: var\(--text\); font-size: 0\.875rem; font-weight: 600;", css);
+        Assert.Matches(@"\.media-row > \.cluster > h2 \{[^}]*color: var\(--text\); font: 700 1\.375rem", css);        // 22 px, bold, the text colour
+        Assert.Contains(".media-row-tools > a.media-all {", css);
+        Assert.Matches(@"\.media-row-tools > \.btn\.media-arrow \{ width: 32px; height: 32px;[^}]*box-shadow: none; border: 1px solid", css);   // quiet with a thin line
+        Assert.Matches(@"\.hero-controls > a\.btn \{[^}]*width: 38px; height: 38px;[^}]*background: none; border: 1px solid", css);     // the side arrows: a line, no disc
+        Assert.Matches(@"\.hero-pill > \.hero-pause \{ width: 26px; height: 26px;", css);
+        Assert.Contains(".hero-dot::before { content: \"\"; grid-area: 1 / 1; width: 6px; height: 6px;", css);           // dots of 6 px
+        Assert.Contains(".hero-dot[aria-current=\"true\"]::before { width: 20px;", css);                                 // the current one a bar of 20 px
+        Assert.Matches(@"\.hero-slides \{[^}]*padding: 0;", css);                                                      // no strip under the banner
+        Assert.Contains(".hero-carousel { display: grid; gap: 0;", css);
+        Assert.Contains("  .media-bar-tools { flex: 0 0 auto; margin-inline-start: auto; }", css);                     // the tools at the right edge
+        var html = Render(new MediaRow(new MediaCard("A", "/a")) { Title = "T", AllHref = "/all" });
+        Assert.Contains("<a class=\"media-all\" href=\"/all\"><span>See all</span><svg", html);                          // the chevron after the words
     }
 
     [Fact]

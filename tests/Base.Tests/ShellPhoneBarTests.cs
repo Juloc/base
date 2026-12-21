@@ -48,4 +48,17 @@ public partial class ShellTests
         var media = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains(".shell-head:has(> .top-slot > .media-switch) > .head-brand > b { display: none; }", media);
     }
+
+    [Fact]
+    public async Task Only_an_app_that_names_the_narrow_side_list_gets_the_attribute()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with { Look = Look.Default with { Side = Side.Narrow } });
+        await using var _ = kit;
+        Assert.Contains("data-side=\"narrow\"", await Page(kit, "/", member));
+        await using var db2 = await TestDb.CreateAsync(migrate: false);
+        var (kit2, member2, _) = await StartAsync(db2);
+        await using var _2 = kit2;
+        Assert.DoesNotContain("data-side", await Page(kit2, "/", member2));
+    }
 }

@@ -110,9 +110,11 @@ public sealed class EpisodeGrid(params EpisodeCard[] cards) : IComponent
 {
     public void Write(ref Html h)
     {
+        h.Open(Tag.Div); h.Class("episode-wrap"u8);      // the columns follow the room the grid has (a container), not the window
         h.Open(Tag.Ul); h.Class("episode-grid"u8);
         foreach (var c in cards) { h.Open(Tag.Li); c.WriteTile(ref h); h.Close(Tag.Li); }
         h.Close(Tag.Ul);
+        h.Close(Tag.Div);
     }
 }
 
