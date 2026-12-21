@@ -2629,8 +2629,8 @@ b-table { display: block; }
   .t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary, .t-explorer .t-more .menu-wrap > summary.btn.ghost.icon-only { width: 36px; height: 36px; }
 }
 /* a table in a flush card (the security history of the account) is part of the card in dark: no plate of its own, so no second rounded edge and shadow over the card's edge */
-@media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; } }
-:root[data-scheme="dark"] .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; }
+@media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: inherit; } }
+:root[data-scheme="dark"] .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: inherit; }
 
 /* ---------- Rows of an explorer table (owner, 19 Dec): CARDS, and one header look: a set-in strip with a raised key per label ----------
  * Every row is ONE small RAISED card (--key-fill on --raised, carried by the row, never by a cell) with rounded ends and an even gap; the padding of the panel keeps the shadow from being clipped. The check box, the actions and the "⋮" are cells of the card.
@@ -5541,6 +5541,10 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 .card:has(> .card-head:first-child) { position: relative; margin-top: var(--s6); }
 .card.flush:has(> .card-head:first-child) > .card-head:first-child { position: absolute; inset: auto 0 100% 0; align-items: flex-end; padding: var(--pad-card); padding-block: 0 var(--s1); }
 .card.pad:has(> .ct:first-child) { padding-top: var(--s3); }     /* the title above the card no longer gives the first line room inside it */
+/* a flush card clips what lies at its round edge, but its title stands above the card and would be clipped with it: the card with a title lets it out and its first and last part take the round corners */
+.card.flush:has(> :is(.ct, .card-head):first-child):not(:has(> .list)) { overflow: visible; }
+.card.flush:has(> :is(.ct, .card-head):first-child):not(:has(> .list)) > :nth-child(2) { border-start-start-radius: inherit; border-start-end-radius: inherit; overflow: hidden; }
+.card.flush:has(> :is(.ct, .card-head):first-child):not(:has(> .list)) > :last-child:not(:first-child) { border-end-start-radius: inherit; border-end-end-radius: inherit; overflow: hidden; }
 /* ---- part: Components/Button/ButtonPages.css ---- */
 /* Buttons on a page (look 3D, owner 18 Dec). The white button's edge and shadow are neutral (tokens.css, --raised-neutral): no hue of the accent in a border or a tint.
    A danger button on a page is the white button with red text; solid red stands only in the confirmation dialog (a small dialog that is not a form dialog), where the question is the whole page. */
