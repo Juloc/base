@@ -50,4 +50,16 @@ public class TrayTests
         Assert.Equal("23:41", TrayText.Time(at, TimeZoneInfo.CreateCustomTimeZone("plus1", TimeSpan.FromHours(1), "plus1", "plus1")));
         Assert.Equal("09:05", TrayText.Time(new DateTimeOffset(2026, 12, 18, 9, 5, 0, TimeSpan.Zero), TimeZoneInfo.Utc));
     }
+
+    [Fact]
+    public void The_notice_count_per_app_counts_the_unread_by_the_apps_name_and_skips_read_and_unknown_ones()
+    {
+        AppEntry[] apps = [App("mail"), App("files"), App("todo")];
+        NoticeEntry Entry(string app, bool read) => new(1, app, "t", "", null, "info", DateTimeOffset.UnixEpoch, read);
+        var counts = TrayText.PerApp([Entry("todo", false), Entry("mail", false), Entry("MAIL", false), Entry("mail", true), Entry("files", true), Entry("gone", false)], apps);
+        Assert.Equal(["mail", "todo"], counts.Select(c => c.App.Id));              // the order of the apps; files has only read ones, gone is no app
+        Assert.Equal([2, 1], counts.Select(c => c.Count));
+        Assert.Equal(3, TrayText.Total(0, counts));
+        Assert.Empty(TrayText.PerApp([], apps));
+    }
 }

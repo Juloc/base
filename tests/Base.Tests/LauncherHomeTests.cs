@@ -124,4 +124,16 @@ public class LauncherHomeTests
         Assert.Single(folders);
         Assert.Equal(["a", "b", "c", "d", "e", "f"], Launcher.HomeSet(DeskState.Empty, Apps, byId, "/").Shown.Order().ToArray());
     }
+
+    [Fact]
+    public void The_launcher_has_no_bell_and_no_avatar_the_all_apps_pill_opens_the_drawer_and_the_edit_bar_waits()
+    {
+        var html = Render(DeskState.Empty, Apps);
+        Assert.DoesNotContain("l-bell", html);
+        Assert.DoesNotContain("avatar", html);
+        Assert.Matches(@"<button[^>]*class=""l-pill""[^>]*popovertarget=""l-drawer""", html);
+        Assert.Contains("class=\"l-editbar\"", html);                  // "Widgets" and "Done" stand where the pill stands while the home screen is edited
+        Assert.Contains("data-act=\"done\"", html);
+        Assert.DoesNotContain("l-round", html);
+    }
 }

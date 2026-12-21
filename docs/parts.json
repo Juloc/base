@@ -3414,6 +3414,11 @@
           "access": "init"
         },
         {
+          "name": "NoticeApps",
+          "type": "IReadOnlyList<TrayApp>",
+          "access": "init"
+        },
+        {
           "name": "NoticeCount",
           "type": "int",
           "access": "init"
@@ -3435,6 +3440,16 @@
         },
         {
           "name": "Query",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Quick",
+          "type": "IReadOnlyList<QuickTile>",
+          "access": "init"
+        },
+        {
+          "name": "Remote",
           "type": "string",
           "access": "init"
         },
@@ -6254,11 +6269,6 @@
           "access": "init"
         },
         {
-          "name": "PersonName",
-          "type": "string",
-          "access": "init"
-        },
-        {
           "name": "Query",
           "type": "string",
           "access": "init"
@@ -6266,16 +6276,6 @@
         {
           "name": "SaveTo",
           "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "SearchAt",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Unread",
-          "type": "int",
           "access": "init"
         },
         {

@@ -45,6 +45,16 @@ public static class TrayText
     /// <summary>How many apps with notices did not fit in <paramref name="max"/> icons.</summary>
     public static int More(IReadOnlyList<TrayApp> apps, int max) => Math.Max(0, apps.Count(a => a.Count > 0) - max);
 
+    /// <summary>The unread notices counted per app (a phone's status bar shows one small icon with its count for each): an entry belongs to the app whose name it carries (without case); read entries and names no app has are not counted; the apps stay in the order of the list.</summary>
+    public static IReadOnlyList<TrayApp> PerApp(IEnumerable<NoticeEntry> entries, IReadOnlyList<AppEntry> apps)
+    {
+        var unread = entries.Where(e => !e.Read).GroupBy(e => e.App, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+        var list = new List<TrayApp>();
+        foreach (var app in apps)
+            if (unread.TryGetValue(app.Name, out var count) && list.TrueForAll(t => t.App.Name != app.Name)) list.Add(new TrayApp(app, count));
+        return list;
+    }
+
     /// <summary>A load or charge as a short word: <c>24 %</c> (rounded, kept between 0 and 100).</summary>
     public static string Percent(double value) => Math.Clamp((int)Math.Round(value, MidpointRounding.AwayFromZero), 0, 100).ToString(CultureInfo.InvariantCulture) + " %";
 
@@ -70,18 +80,24 @@ public sealed class Tray(TrayData data, string? popover = null) : IComponent
         if (!Compact && data.Status is { } status) { h.Open(Tag.Span); h.Class("tray-status"u8); status.Write(ref h); h.Close(Tag.Span); }
         if (data.Remote is { Length: > 0 } remote) { h.Open(Tag.Span); h.Class("tray-remote"u8); Icon.Write(ref h, Ic.Monitor); h.Open(Tag.Span); h.Text(remote); h.Close(Tag.Span); h.Close(Tag.Span); }
         if (Compact) AppIcons(ref h);
-        h.Use("c/Clock.js");
         if (!Compact && popover is not null) { h.Open(Tag.Button); h.Class("tray-key"u8); h.Class("d-clockkey"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, popover); h.AttrT(Attr.AriaLabel, "desk.clock"); }
         else { h.Open(Tag.Span); h.Class("tray-key"u8); }
         h.Open(Tag.Span); h.Class("d-rel"u8); Bell.Count(ref h, data.Total, "d-cnt"u8); h.Close(Tag.Span);
+        WriteClock(ref h, data);
+        h.Close(!Compact && popover is not null ? Tag.Button : Tag.Span);
+        h.Close(Tag.Span);
+    }
+
+    /// <summary>The clock (<c>b-clock</c>): the time over the date, in the person's zone, else the device's; the script keeps it running. The notices panel of a phone writes the same one, larger.</summary>
+    internal static void WriteClock(ref Html h, TrayData data)
+    {
+        h.Use("c/Clock.js");
         h.Open(Tag.BClock); h.Class("d-clock"u8);
         if (data.Zone is { Length: > 0 } chosen && chosen != Base.Service.Zones.Device) h.Set(Attr.Data("zone"), chosen);
         else if (data.DeviceZone is { Length: > 0 } device) h.Set(Attr.Data("zone"), device);
         h.Open(Tag.B); h.Clock(h.Context.Now); h.Close(Tag.B);
         h.Open(Tag.Span); h.ShortDate(h.Context.Now); h.Close(Tag.Span);
         h.Close(Tag.BClock);
-        h.Close(!Compact && popover is not null ? Tag.Button : Tag.Span);
-        h.Close(Tag.Span);
     }
 
     /// <summary>The apps that have notices, as their small icons with the count (a phone's status bar).</summary>

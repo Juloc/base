@@ -277,17 +277,18 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:focus-visible { po
     radial-gradient(58% 60% at 92% 12%, color-mix(in oklab, var(--cat-6) 40%, var(--bg)), transparent 72%),
     radial-gradient(80% 68% at 72% 104%, color-mix(in oklab, var(--cat-4) 42%, var(--bg)), transparent 72%),
     radial-gradient(50% 42% at 0% 100%, color-mix(in oklab, var(--cat-3) 28%, var(--bg)), transparent 72%),
-    linear-gradient(160deg, var(--surface-3), var(--surface-4)); position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--text); font: 400 var(--text-s)/1.35 var(--font); --ico-r: 0.5; padding-top: env(safe-area-inset-top); --l-dock: 72px; --l-bar: calc(80px + env(safe-area-inset-bottom)); padding-bottom: calc(var(--l-dock) + var(--l-bar)); }       /* the room of the dock and the search bar is held before the browser has read them: the home screen stands on them, so a page drawn while it is still loading does not move up when they arrive (decision 721, SHELL-02) */
-.launcher.inline { position: relative; inset: auto; height: 640px; max-width: 420px; margin: 0 auto; border-radius: 28px; }
+    linear-gradient(160deg, var(--surface-3), var(--surface-4)); position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--text); font: 400 var(--text-s)/1.35 var(--font); --ico-r: 0.5; padding-top: calc(env(safe-area-inset-top) + var(--p-sb, 0px)); --l-dock: 84px; --l-bar: 52px; --l-nav: calc(var(--p-nav, 0px) + env(safe-area-inset-bottom)); padding-bottom: calc(var(--l-dock) + var(--l-bar) + var(--l-nav) + 16px); }       /* the room of the dock and the search bar is held before the browser has read them: the home screen stands on them, so a page drawn while it is still loading does not move up when they arrive (decision 721, SHELL-02) */
+.launcher.inline { --p-sb: 0px; --p-nav: 0px; position: relative; inset: auto; height: 640px; max-width: 420px; margin: 0 auto; border-radius: 28px; }
 .l-glance { flex: 1; min-width: 0; }
 .d-glance > b { display: block; font: 300 40px/1.05 var(--font-head); letter-spacing: -0.035em; }
 .d-glance > span { display: block; margin-top: 6px; font: 500 var(--text-m)/1.2 var(--font); }
 .l-widgets:empty { display: none; }
-.l-widgets { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 160px; gap: 12px; padding: 18px var(--s4) 0; align-content: start; flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }       /* the widgets take the room left and scroll in their own box only when they do not fit (decision 469) */
+.l-widgets { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 160px; gap: 12px; padding: var(--s3) var(--s3) 0; align-content: start; flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }       /* the widgets take the room left and scroll in their own box only when they do not fit (decision 469) */
 .l-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }       /* the home screen as a whole does not scroll: the glance, the widgets' box, the apps, then the dock and the search bar */
-.l-top { display: flex; align-items: flex-start; padding: 12px var(--s4) 0 24px; flex-shrink: 0; }
+.l-top { display: flex; align-items: flex-start; margin: var(--s2) var(--s3) 0; padding: var(--s3) var(--s4); border-radius: 28px; background: var(--plate-fill); box-shadow: var(--plate); flex-shrink: 0; }       /* the glance stands on the base's plate, like the widgets and the dock (decision 851) */
+.l-top:has(.l-glance:empty) { display: none; }
 .l-wmore { flex-shrink: 0; height: calc(6px + var(--touch)); padding: 6px var(--s4) 0; display: flex; justify-content: center; }
-.l-widgets .wg { border-radius: 28px; background: var(--g-strong); box-shadow: var(--g-edge), var(--lift-1); }
+.l-widgets .wg { border-radius: 28px; background: var(--plate-fill); box-shadow: var(--plate); }
 .l-fav { flex-shrink: 0; grid-template-columns: repeat(4, 1fr); gap: 12px 0; padding: var(--s4) 12px 0; align-content: start; margin-top: auto; max-height: calc(5 * 92px + 20px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; --rows: 0; min-height: calc(32px + var(--rows) * (62px + 1.3 * var(--text-xs)) + max(var(--rows) - 1, 0) * 12px); }       /* the server names the rows (r1 to r5): their height is held while the tiles are still being read (decision 721) */
 .l-fav.r1 { --rows: 1; } .l-fav.r2 { --rows: 2; } .l-fav.r3 { --rows: 3; } .l-fav.r4 { --rows: 4; } .l-fav.r5 { --rows: 5; }
 .l-edge { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(22px + env(safe-area-inset-bottom)); touch-action: none; }       /* a swipe up from the bottom edge opens the open apps (Switch.js) */
@@ -307,15 +308,22 @@ b-home .tl.drop-after { box-shadow: 4px 0 0 var(--accent); }
 .l-remove .icon { width: 18px; height: 18px; }
 b-home.dragging .l-remove { display: flex; }
 b-home .l-remove.drop { background: color-mix(in oklab, var(--danger, var(--accent)) 30%, var(--g-strong)); }
-.l-dock { flex-shrink: 0; position: absolute; left: 0; right: 0; bottom: var(--l-bar); height: var(--l-dock); display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 12px 16px; justify-items: center; }
+.l-dock { position: absolute; left: var(--s3); right: var(--s3); bottom: calc(var(--l-nav) + 8px); height: 76px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; padding: 0 var(--s2); justify-items: center; border-radius: 28px; background: var(--plate-fill); box-shadow: var(--plate); }       /* the dock is one plate with the pinned apps in a row (decision 851) */
 .l-dock .tl { position: relative; }
 .l-dock .tl > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.l-bar { flex-shrink: 0; position: absolute; left: 16px; right: 16px; bottom: calc(26px + env(safe-area-inset-bottom)); height: 54px; display: flex; gap: var(--s2); }
-.l-pill { display: flex; align-items: center; gap: 12px; height: 54px; border: 0; border-radius: 27px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-1); color: var(--text-2); font: 400 var(--text-m)/1 var(--font); cursor: pointer; flex: 1; padding: 0 18px; }
-.l-round { display: flex; align-items: center; gap: 12px; height: 54px; border: 0; border-radius: 27px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-1); font: 400 var(--text-m)/1 var(--font); cursor: pointer; flex: none; width: 54px; justify-content: center; color: var(--text); }
-.l-pill .icon, .l-round .icon { width: 22px; height: 22px; }
-.l-drawer { position: fixed; inset: auto; margin: 0; z-index: 40; border: 0; color: var(--text); overflow-y: auto; left: 0; right: 0; top: 64px; bottom: 0; width: auto; height: auto; padding: var(--s2) 16px 24px; border-radius: 32px 32px 0 0; background: var(--surface); box-shadow: var(--lift-3); }
-.l-recents { position: fixed; inset: auto; margin: 0; z-index: 40; border: 0; color: var(--text); overflow-y: auto; left: 0; right: 0; top: 0; bottom: 0; width: auto; height: auto; padding: 72px var(--s4) 24px; background: color-mix(in oklab, var(--surface-2) 92%, transparent); }
+.l-bar { position: absolute; left: 0; right: 0; bottom: calc(var(--l-nav) + 8px + 76px + 12px); height: 44px; display: flex; justify-content: center; }
+.l-pill { display: flex; align-items: center; justify-content: center; gap: var(--s2); height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r-full); background: var(--plate-fill); box-shadow: var(--plate); color: var(--text); font: 600 var(--text-m)/1 var(--font); cursor: pointer; }
+.l-pill .icon { width: 18px; height: 18px; rotate: 180deg; }
+.l-editbar { display: none; gap: var(--s2); }
+b-home.editing .l-pill { display: none; }
+b-home.editing .l-editbar { display: flex; }
+b-home.editing .l-fav { background-color: color-mix(in oklab, var(--text) 6%, transparent); border-radius: 28px; }
+b-home.editing .l-fav > *, b-home.editing .l-dock > * { position: relative; scale: 0.94; }
+b-home.editing .tl, b-home.editing .tl.folder { touch-action: none; }
+b-home .l-rm { position: absolute; top: -2px; left: 4px; z-index: 2; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--plate-fill); box-shadow: var(--plate); color: var(--danger); cursor: pointer; }
+b-home .l-rm::before { content: ""; position: absolute; left: 6px; right: 6px; top: 11px; height: 2px; border-radius: 1px; background: currentColor; }
+.l-drawer { position: fixed; inset: auto; margin: 0; z-index: 40; border: 0; color: var(--text); overflow-y: auto; left: 0; right: 0; top: calc(env(safe-area-inset-top) + var(--p-sb, 0px) + 28px); bottom: var(--l-nav, 0px); width: auto; height: auto; padding: var(--s2) 16px 24px; border-radius: 32px 32px 0 0; background: var(--surface); box-shadow: var(--lift-3); }
+.l-recents { position: fixed; inset: auto; margin: 0; z-index: 40; border: 0; color: var(--text); overflow-y: auto; left: 0; right: 0; top: 0; bottom: var(--l-nav, 0px); width: auto; height: auto; padding: 72px var(--s4) 24px; background: color-mix(in oklab, var(--surface-2) 92%, transparent); }
 .l-drawer::backdrop, .l-recents::backdrop { background: var(--scrim); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .l-handle { width: 36px; height: 4px; margin: 0 auto 12px; border-radius: 2px; background: var(--text-3); opacity: 0.6; }
 .l-drawer .tiles { grid-template-columns: repeat(4, 1fr); }
@@ -329,7 +337,7 @@ b-home .l-remove.drop { background: color-mix(in oklab, var(--danger, var(--acce
 .d-switch { display: contents; }
 .d-sw-btn { display: none; }
 b-switch:defined ~ .d-dock .d-sw-btn { display: inline-flex; }
-.d-over-empty, .d-clear, .d-homebar { display: none; }
+.d-over-empty, .d-clear { display: none; }
 .d-altab { display: none; position: absolute; left: 50%; translate: -50% 0; top: 52px; z-index: 30; gap: 8px; max-width: calc(100% - 32px); padding: 14px; border-radius: 30px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-3); overflow-x: auto; scrollbar-width: none; }
 .d-desk.sw-strip .d-altab { display: flex; }
 .d-at { display: grid; justify-items: center; align-content: start; gap: 8px; flex: none; width: 92px; padding: var(--s2) 0 9px; border-radius: 20px; font: 500 var(--text-xs)/1.2 var(--font); }
@@ -383,8 +391,8 @@ b-switch:defined ~ .d-dock .d-sw-btn { display: inline-flex; }
 .d-desk.sw-over .d-win { cursor: pointer; }
 
 @media (max-width: 599px) {
-  .d-desk.sw-cards { --home-h: 26px; display: block; position: fixed; inset: 0; z-index: 45; overflow: hidden; font: 400 var(--text-s)/1.35 var(--font); color: var(--text); background: color-mix(in oklab, var(--surface-2) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-  .d-desk.sw-app { --home-h: 26px; display: block; position: fixed; inset: 0; z-index: 45; overflow: hidden; font: 400 var(--text-s)/1.35 var(--font); color: var(--text); background: var(--surface); }
+  .d-desk.sw-cards { --home-h: var(--p-nav); display: block; position: fixed; inset: 0; z-index: 45; overflow: hidden; font: 400 var(--text-s)/1.35 var(--font); color: var(--text); background: color-mix(in oklab, var(--surface-2) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .d-desk.sw-app { --home-h: var(--p-nav); display: block; position: fixed; inset: 0; z-index: 45; overflow: hidden; font: 400 var(--text-s)/1.35 var(--font); color: var(--text); background: var(--surface); }
   .d-desk.sw-cards :is(.d-bar, .d-dock, .d-wall), .d-desk.sw-app :is(.d-bar, .d-dock, .d-wall, .d-widgets, .d-snap) { display: none; }
   .d-desk.sw-cards .d-work { position: absolute; inset: 0; display: flex; flex-wrap: nowrap; justify-content: flex-start; align-content: stretch; align-items: center; gap: var(--s4); padding: 0 calc((var(--cw) * (1 - var(--k))) / 2) 60px; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .d-desk.sw-cards .d-work > .d-win { translate: 0 var(--dy, 0px); transition: translate 0.2s ease, opacity 0.2s ease; }
@@ -392,16 +400,49 @@ b-switch:defined ~ .d-dock .d-sw-btn { display: inline-flex; }
   .d-desk.sw-cards .d-work > .d-win.sw-drag { transition: none; }
   .d-desk.sw-cards .d-work > .d-win.sw-out { translate: 0 -120%; opacity: 0; }
   .d-desk.sw-cards .d-clear { display: inline-flex; position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--home-h) + 40px + env(safe-area-inset-bottom)); z-index: 6; }
-  .d-desk.sw-app .d-work { inset: 0 0 calc(var(--home-h) + env(safe-area-inset-bottom)) 0; padding-top: env(safe-area-inset-top); pointer-events: auto; }
+  .d-desk.sw-app .d-work { inset: 0 0 calc(var(--home-h) + env(safe-area-inset-bottom)) 0; padding-top: calc(env(safe-area-inset-top) + var(--p-sb)); pointer-events: auto; }
   .d-desk.sw-app .d-work > .d-win { display: none; }
   .d-desk.sw-app .d-work > .d-win.focus, .d-desk.sw-app .d-work > .d-win.focus.st-min { display: flex; left: 0; top: 0; width: 100%; height: 100%; min-height: 0; border-radius: 0; box-shadow: none; }
   .d-desk.sw-app .d-win.focus > .d-wbar, .d-desk.sw-app .d-win.focus > .d-rs { display: none; }
   .d-desk.sw-app .d-win.focus > .d-wbody, .d-desk.sw-app .d-win.focus > .d-wbody > iframe { border-radius: 0; }
-  .d-desk.sw-cards .d-homebar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: calc(var(--home-h) + env(safe-area-inset-bottom)); }
-  .d-desk.sw-app .d-homebar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: calc(var(--home-h) + env(safe-area-inset-bottom)); background: var(--surface); }
-  .d-homebar button { display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: none; touch-action: none; cursor: pointer; }
-  .d-homebar i { display: block; width: 120px; height: 4px; border-radius: 2px; background: var(--text); opacity: 0.7; }
 }
+
+/* the phone's bars (decision 851): the status bar at the top (a slim Tray of the compact kind; a tap or a pull down opens the notices panel from the top) and the navigation at the bottom (Back, Home, Open apps). Both stand above the launcher, the cards and the open app;
+ * the panel, the drawer and the recent apps leave their room. Only tokens and the base's plate material. */
+.p-bars { display: none; }
+@media (max-width: 599px) {
+  :root { --p-sb: 32px; --p-nav: 48px; }
+  .p-bars { display: contents; }
+  .p-status { position: fixed; top: 0; left: 0; right: 0; z-index: 60; box-sizing: border-box; height: calc(env(safe-area-inset-top) + var(--p-sb)); padding: env(safe-area-inset-top) var(--s4) 0; display: flex; align-items: center; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  :root:has(.d-desk.sw-app) .p-status, :root:has(.d-desk.sw-cards) .p-status { background: var(--surface); }
+  .p-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; box-sizing: border-box; height: calc(var(--p-nav) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(3, 1fr); align-items: stretch; justify-items: center; background: none; }
+  :root:has(.d-desk.sw-app) .p-nav, :root:has(.d-desk.sw-cards) .p-nav { background: var(--surface); }
+  .p-nav > * { display: grid; place-items: center; width: 100%; border: 0; padding: 0; background: none; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .p-nav > :active { background: color-mix(in oklab, var(--text) 8%, transparent); }
+  .p-nav .icon { width: 22px; height: 22px; }
+  .p-back { display: none; }
+  :root:has(b-switch:defined) .p-back { display: grid; }
+  .p-home i { display: block; width: 18px; height: 18px; border: 2.5px solid currentColor; border-radius: 50%; }
+  .p-recents i { display: block; width: 18px; height: 18px; border: 2.5px solid currentColor; border-radius: 5px; }
+  /* the panel from the top: the whole screen above the navigation, the head with the clock, the quick buttons, then the notices; "Clear all" stays at the foot */
+  .anchored.d-notices:not(.placed) { inset: 0 0 var(--p-nav) 0; width: auto; max-height: none; margin: 0; padding: calc(env(safe-area-inset-top) + var(--s4)) var(--s3) 0; border-radius: 0 0 32px 32px; background: color-mix(in oklab, var(--surface-2) 94%, transparent); box-shadow: var(--lift-3); }
+  .d-notices::backdrop, .l-drawer::backdrop, .l-recents::backdrop { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; }       /* nothing dims the navigation under a panel, and a press on it goes through */
+  .d-notices > .grid-title { margin: var(--s4) var(--s2) var(--s2); }
+  .p-head { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--s2); }
+  .p-head .d-clock { display: grid; justify-items: start; gap: 2px; text-align: left; }
+  .p-head .d-clock > b { font: 300 44px/1 var(--font-head); letter-spacing: -0.03em; }
+  .p-head .d-clock > span { font: 500 var(--text-m)/1.2 var(--font); color: var(--text-2); }
+  .p-head .d-person { width: 44px; height: 44px; }
+  .p-quick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s3); }
+  .p-q { display: grid; grid-template-columns: 28px 1fr; grid-template-rows: auto auto; column-gap: var(--s2); align-items: center; min-height: 56px; padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-full); background: var(--plate-fill); box-shadow: var(--plate); color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+  .p-q .icon { grid-row: 1 / 3; width: 22px; height: 22px; color: var(--accent-ink); }
+  .p-q b { font: 650 var(--text-m)/1.2 var(--font); }
+  .p-q > span { grid-column: 2; font: 400 var(--text-xs)/1.2 var(--font); color: var(--text-2); }
+  .p-q.on { background: var(--accent-soft); }
+  .d-notices .notice-bulk { position: sticky; bottom: var(--s3); z-index: 2; justify-content: flex-end; margin-top: var(--s2); }
+  .d-notices .notice-bulk .btn { box-shadow: var(--plate); background: var(--plate-fill); }
+}
+@media (min-width: 600px) { .p-head, .p-quick { display: none; } }
 @media (prefers-reduced-motion: reduce) { .d-desk.sw-cards .d-work > .d-win { transition: none; } }
 
 /* the search of the desk (decision 398): a panel like Spotlight on a desktop (centred, near the top), a sheet from the top on a phone; the results are the dense list of the kit, grouped by source. No lines: the groups are told apart by their names and by room */

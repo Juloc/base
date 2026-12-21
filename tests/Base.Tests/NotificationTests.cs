@@ -292,8 +292,9 @@ public class NotificationTests
         Assert.Matches(@"<script[^>]*src=""/a/[0-9a-f]{16}/c/Notify\.js""", html);
         // outside <b-desk>: the desk element is not displayed on a phone, and the sheet is the same panel
         Assert.True(html.IndexOf("id=\"d-notices\"", StringComparison.Ordinal) > html.IndexOf("</b-desk>", StringComparison.Ordinal));
-        // the phone's launcher has the bell too
-        Assert.Matches(@"<button[^>]*class=""[^""]*l-bell[^""]*""[^>]*popovertarget=""d-notices""|<button[^>]*popovertarget=""d-notices""[^>]*class=""[^""]*l-bell", html);
+        // the phone's status bar opens the same panel (decision 851); the launcher has no bell of its own
+        Assert.Matches(@"<button[^>]*class=""p-status""[^>]*popovertarget=""d-notices""", html);
+        Assert.DoesNotContain("l-bell", html);
     }
 
     [Fact]

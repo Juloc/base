@@ -139,22 +139,22 @@ public class DeskSearchTests
     // ---- the places it is opened from ----
 
     [Fact]
-    public async Task The_desk_opens_the_search_from_the_menu_bar_and_from_the_pill_of_a_phone_and_holds_the_field_ready()
+    public async Task The_desk_opens_the_search_from_the_menu_bar_and_from_the_panel_of_a_phone_and_holds_the_field_ready()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAsync(db);
         var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "en");
         var html = await Get(kit, viewer, "/base/catalog/desk");
         // the search button of the menu bar and the pill of the phone open one panel (a popover: no script needed to open it); its field is a GET form to the search page
-        Assert.Matches(@"<button[^>]*popovertarget=""d-spot""[^>]*aria-label=""Search""|<button[^>]*aria-label=""Search""[^>]*popovertarget=""d-spot""", html);
-        Assert.Matches(@"<button[^>]*class=""l-pill""[^>]*popovertarget=""d-spot""", html);
+        Assert.Matches(@"<button[^>]*class=""d-sf""[^>]*popovertarget=""d-spot""", html);          // the start menu's search (decision 850; the bar has no search key)
+        Assert.Matches(@"<button[^>]*class=""p-q""[^>]*popovertarget=""d-spot""", html);          // the quick button of the notices panel (decision 851)
         var panel = html[html.IndexOf("id=\"d-spot\"", StringComparison.Ordinal)..];
         Assert.Contains("<b-search", panel);
         Assert.Matches(@"data-src=""/desk/search/results""", panel);
         Assert.Matches(@"<form[^>]*method=""get""[^>]*action=""/desk/search""|<form[^>]*action=""/desk/search""[^>]*method=""get""", panel);
         Assert.Matches(@"<script[^>]*src=""/a/[0-9a-f]{16}/c/Search\.js""", html);
-        // the apps drawer stays reachable on a phone: its own round button
-        Assert.Matches(@"<button[^>]*class=""l-round""[^>]*popovertarget=""l-drawer""", html);
+        // the apps drawer stays reachable on a phone: the "All apps" pill
+        Assert.Matches(@"<button[^>]*class=""l-pill""[^>]*popovertarget=""l-drawer""", html);
 
         // an app without a desk keeps what it had: the search of the menu bar opens the start panel
         await using var plain = await StartAsync(db, desk: false);
