@@ -262,7 +262,7 @@ public partial class ScriptPartsTests
         Assert.Equal(2, Regex.Matches(html, "<input class=\"t-check\" type=\"checkbox\" name=\"id\" value=\"[0-9a-f-]{36}\" form=\"bulk-id\"").Count);
         Assert.Contains("<button class=\"btn ghost dgo\" type=\"submit\" form=\"bulk-id\" name=\"do\" value=\"delete\">", html);   // the action, a plain submit button
         Assert.Contains("data-selected=\"{n} selected\"", html);                                // the words of the script come from the server
-        Assert.Contains("<button class=\"btn sm\" type=\"button\" aria-pressed=\"false\" data-select>Select</button>", html);
+        Assert.Contains("<button class=\"btn cmp ghost\" type=\"button\" aria-pressed=\"false\" data-select>Select</button>", html);
         Assert.Equal(["c/Table.js"], uses.Files);
         // no inline style, handler or script
         Assert.DoesNotMatch(@"\sstyle\s*=", html);
