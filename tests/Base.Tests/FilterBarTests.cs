@@ -175,6 +175,15 @@ public class FilterBarTests
     }
 
     [Fact]
+    public void The_opened_list_is_a_popover_written_inside_the_dialog_the_field_stands_in()
+    {
+        var script = File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", "Dropdown", "Dropdown.js"]));
+        Assert.Contains("this.closest('dialog') || document.body", script);       // a modal dialog makes the rest of the page inert and covers it: the list must stand in it
+        Assert.Contains("showPopover", script);                                    // the top layer: nothing cuts it
+        Assert.Contains("class: 'dd-input'", script);                              // the search field is no bare input, so the page's field look does not draw a second ring in it
+    }
+
+    [Fact]
     public void The_row_has_the_phone_modes_button_with_the_count_and_a_sheet_and_no_pills_or_panel()
     {
         var html = Render(Bar(Filters(only: true, week: true)));

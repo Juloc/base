@@ -198,7 +198,7 @@ class BDropdown extends HTMLElement {
     const phone = !isWide(), id = this.#id, listId = id + '-list';
     const label = document.querySelector(`label[for="${CSS.escape(id)}"]`)?.textContent || '';
     const searchEl = this.#useSearch
-      ? h('input', { type: 'text', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'true', 'aria-controls': listId, 'aria-label': word(this, 'searchLabel'), placeholder: word(this, 'searchLabel'), autocomplete: 'off', spellcheck: 'false' })
+      ? h('input', { class: 'dd-input', type: 'text', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'true', 'aria-controls': listId, 'aria-label': word(this, 'searchLabel'), placeholder: word(this, 'searchLabel'), autocomplete: 'off', spellcheck: 'false' })
       : null;
     const made = new Map();
     this.#items = this.#options().map((option, n) => {
@@ -243,7 +243,10 @@ class BDropdown extends HTMLElement {
     };
     this.#ui = { list, scrim, search: searchEl, none, groups, off };
     if (searchEl) { searchEl.addEventListener('keydown', (e) => this.#onKey(e)); searchEl.addEventListener('input', () => this.#filter()); }
-    document.body.append(...(scrim ? [scrim] : []), list);
+    // the list lives in the top layer (a popover), inside the dialog when the field stands in one (a modal dialog makes everything outside it inert); without popover support it is a fixed box
+    for (const el of [scrim, list]) if (el && el.showPopover) el.setAttribute('popover', 'manual');
+    (this.closest('dialog') || document.body).append(...(scrim ? [scrim] : []), list);
+    for (const el of [scrim, list]) if (el && el.showPopover) el.showPopover();
     this.classList.add('open');
     this.#button.setAttribute('aria-expanded', 'true');
     this.#place();
