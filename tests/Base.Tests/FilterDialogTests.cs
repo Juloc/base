@@ -120,6 +120,18 @@ public class FilterDialogTests
     }
 
     [Fact]
+    public void In_the_dialog_a_segmented_choice_is_inline_the_range_knobs_stand_inside_and_the_controls_are_slim_with_a_mouse()
+    {
+        var css = Css("src", "Base.Ui", "Components", "FilterSheet", "FilterSheet.css");
+        Assert.Contains(".filter-sections .mini { display: inline-grid;", css);
+        Assert.Contains("width: fit-content;", css);
+        Assert.Contains(".filter-sections .rr-track { margin-inline: 22px; }", css);                    // half a knob box (44 px) on each side
+        Assert.Contains(".filter-sections .rr-rail { left: 0; right: 0; }", css);
+        var slim = css[css.IndexOf("@media (min-width: 600px) {     /* slim controls", StringComparison.Ordinal)..];
+        Assert.Contains(".select, .dd-button, .input) { min-height: 36px; height: 36px; }", slim);     // only from 600 px: a phone keeps 44
+    }
+
+    [Fact]
     public void The_wide_side_list_scrolls_its_places_and_keeps_its_foot_in_the_window()
     {
         var css = Css("src", "Base.Ui", "Styles", "legacy.css");
