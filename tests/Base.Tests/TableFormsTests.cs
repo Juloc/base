@@ -419,7 +419,7 @@ public class TableFormsTests
     [Fact]
     public void The_stylesheet_keeps_the_title_at_14rem_and_folds_the_priority_columns_by_the_width_of_the_panel()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        var css = Repo.KitCss();
         Assert.Contains(".t-explorer .table.rich th.c-keep { width: max(44%, 14rem); min-width: 14rem; }", css);
         Assert.Contains("@container t-table (max-width: 899px) { .table.rich .t-p-m { display: none; } }", css);
         Assert.Contains("@container t-table (max-width: 1099px) { .table.rich .t-p-l { display: none; } }", css);

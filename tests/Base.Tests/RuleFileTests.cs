@@ -372,13 +372,13 @@ public partial class RuleFileTests
         None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(", "a dialog of the browser (DIALOG-01)");
         // a dialog is a page first (the confirm page); the one script that opens a modal is DialogHost.js (decision 483), which fetches the page's card from the same origin; the blocking kind has its darker scrim in the look
         None(Scripts(), @"\.showModal\(", "a modal dialog opened by script other than the dialog host (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal));
-        Assert.Matches(@"\.sheet\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.Read("src", "Base.Ui", "Kit", "kit.css"));
+        Assert.Matches(@"\.sheet\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.KitCss());
     }
 
     [Fact]
     public void Dialogs_are_solid_and_close_when_the_page_changes()
     {
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var styles = Repo.KitCss();
         Assert.Matches(@"\.sheet\s*\{[^}]*background:\s*var\(--surface\)", styles);           // solid, never see-through
         Assert.DoesNotMatch(@"\.sheet\s*\{[^}]*(backdrop-filter|--glass)", styles);
         Assert.Matches(@"\.sheet-foot\s*\{", styles);                                          // the buttons stand outside the scrolling body
@@ -399,7 +399,7 @@ public partial class RuleFileTests
     public void The_phone_menu_is_one_floating_pill_of_all_places()
     {
         // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, static edge fades, and nothing else (the page's actions stand in the top bar)
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var styles = Repo.KitCss();
         Assert.Matches(@"\.pill \{[^}]*position:\s*fixed[^}]*max-width:\s*calc\(100vw - 24px\)[^}]*border-radius:\s*var\(--r-btn\)", styles);   // one fixed, round box (the look's button radius), never wider than the screen
         Assert.Matches(@"\.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", styles); Assert.Matches(@"\.pill \.tab \{[^}]*flex:\s*1 0 var\(--slot", styles);                       // a place is a slot of at least 64 px that grows to fill the row (Dock.js fixes the width), every place is in the row
         var scroller = Regex.Match(styles, @"\.tabs-scroll\s*\{[^}]*\}").Value;
@@ -456,7 +456,7 @@ public partial class RuleFileTests
     [Fact]
     public void The_look_has_motion_that_never_moves_a_card_and_respects_reduced_motion()
     {
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var styles = Repo.KitCss();
         Assert.DoesNotContain("@keyframes drift", styles);      // the page background stands still (decision 368)
         Assert.DoesNotMatch(@"(?m)^body::before[^\n]*animation:", styles);
         Assert.DoesNotMatch(@"\.(card|panel|tile)[^{]*:(hover|active)\s*\{[^}]*(transform|translate|rotate|scale)", styles);      // no lifting, moving or tilting of a card
@@ -478,7 +478,7 @@ public partial class RuleFileTests
             Assert.DoesNotMatch(@"--(?!accent-hue|accent-color|danger-hue)[a-z0-9-]+\s*:", text);        // an app does not redefine tokens (the red of faults may turn by its hue)
         }
         // in the base itself, colour values live in tokens.css; the styles only use the tokens (the white ground of the QR code is the one exception: a scanner needs it)
-        var styles = Regex.Replace(Repo.Read("src", "Base.Ui", "Kit", "kit.css"), @"/\*.*?\*/|url\(""data:[^""]*""\)", "", RegexOptions.Singleline);
+        var styles = Regex.Replace(Repo.KitCss(), @"/\*.*?\*/|url\(""data:[^""]*""\)", "", RegexOptions.Singleline);
         // the Family Design writes its shadows and overlays as expressions on the shadow colour (oklch(from var(--shc) ...)), on black or white with an alpha, and a few fixed neutrals (the dent of the slider knob, the knob's shadow): no hue of its own
         styles = Regex.Replace(styles, @"oklch\(from var\(--(?:shc|accent-base|danger)\)[^()]*\)|oklch\((?:1 0 0|0 0 0)(?: / [0-9.]+)?\)|oklch\(0\.9[0-9]* 0\.?0*[0-9]* 0\)|oklch\(0\.97[0-9]* 0\)|oklch\(0\.6 0\.2 27 / 0\.1\)|rgba\(255, 255, 255, [0-9.]+\)|rgba\(43, 37, 71, 0\.25\)|oklch\(from var\(--accent-base\) [^()]*(?:\([^()]*\)[^()]*)*\)", "");
         Assert.Equal(["#fff"], Regex.Matches(styles, literal).Select(m => m.Value));
@@ -496,7 +496,7 @@ public partial class RuleFileTests
     public void The_look_polish_holds_icons_stroke_states_and_the_one_band_on_a_phone()
     {
         // the owner's look direction of 14 Dec (decision 761): a stroke of 2 or more with round ends, no size change by state, one band under the top bar on a phone
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var styles = Repo.KitCss();
         Assert.Matches(@"\n\.icon \{[^}]*stroke-width:\s*2;[^}]*stroke-linecap:\s*round;[^}]*stroke-linejoin:\s*round", styles);
         Assert.DoesNotMatch(@"(^|\n)\.(icon|tab \.icon|btile \.icon)[^{]*\{[^}]*stroke-width:\s*1\.\d", styles);
         Assert.Contains(".btn:hover, a.chip:hover, button.chip:hover", styles);                // the closing layer takes the lift off (a transform sticks out of a clipped row)
@@ -511,7 +511,7 @@ public partial class RuleFileTests
     [Fact]
     public void Buttons_keep_their_shape_and_text_in_the_chrome_cannot_be_selected()
     {
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var styles = Repo.KitCss();
         Assert.DoesNotMatch(@"\.(btn|tile)[^{]*:active\s*\{[^}]*border-radius", styles);      // no change of shape when pressed
         Assert.DoesNotMatch(@"\.btn\s*\{[^}]*transition:[^;}]*border-radius", styles);
         Assert.Matches(@"\.btn \{[^}]*font-weight:\s*600", styles);                             // semibold
@@ -527,14 +527,14 @@ public partial class RuleFileTests
     {
         // an absolutely placed child (a hidden input, a .sr-only label) is placed against its nearest positioned ancestor; when the scroller between
         // them has no position, the child escapes it and makes the whole page wider than the screen (caddy and todo, 0.5.0; docs/LESSONS.md, MOBILE-02)
-        foreach (var file in new[] { Repo.Path_("src", "Base.Ui", "Kit", "kit.css"), Repo.Path_("src", "Base.Ui", "Kit", "kit.css") })
+        foreach (var file in new[] { "kit.css" })
         {
-            var css = Regex.Replace(File.ReadAllText(file), @"/\*.*?\*/", "", RegexOptions.Singleline);
+            var css = Regex.Replace(Repo.KitCss(), @"/\*.*?\*/", "", RegexOptions.Singleline);
             foreach (Match m in Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}"))
                 if (Regex.IsMatch(m.Groups[2].Value, @"overflow(-x)?:\s*(auto|scroll)\b"))
-                    Assert.True(Regex.IsMatch(m.Groups[2].Value, @"(^|[;\s])position:\s*(relative|absolute|fixed|sticky)"), $"{Rel(file)}: a scroller without a position: {m.Groups[1].Value.Trim()}");
+                    Assert.True(Regex.IsMatch(m.Groups[2].Value, @"(^|[;\s])position:\s*(relative|absolute|fixed|sticky)"), $"{file}: a scroller without a position: {m.Groups[1].Value.Trim()}");
         }
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var styles = Repo.KitCss();
         Assert.Matches(@"(?m)^html \{[^}]*overflow-x: clip;", styles); Assert.Matches(@"(?m)^body \{[^}]*overflow-x: clip;", styles);                                   // clip, not hidden: sticky bars keep working
         Assert.Matches(@"\.switch \{ position: relative;", styles);                                       // its hidden input stays inside it
     }

@@ -17,7 +17,7 @@ public class ContrastTests
         Assert.Single(compact);
         Assert.Contains("not (pointer: coarse)", compact[0].Groups[1].Value);
         // and in the styles nothing a finger presses is given a smaller fixed height
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var styles = Repo.KitCss();
         // the Family Design button is 52 px high (bigger than 44, so MOBILE-01 holds), a place of the pill 46 px with the pill's own padding around it
         Assert.Matches(@"\.btn \{[^}]*height:\s*52px", styles);
         Assert.Matches(@"\.pill \.tab \{[^}]*height:\s*(46|52)px", styles); Assert.Matches(@"\.pill > a \{[^}]*height:\s*46px", styles);

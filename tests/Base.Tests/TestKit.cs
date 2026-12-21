@@ -158,6 +158,19 @@ internal static class Repo
 
     public static string Path_(params string[] parts) => Path.Combine([Root, .. parts]);
     public static string Read(params string[] parts) => File.ReadAllText(Path_(parts));
+
+    /// <summary>Every CSS file of the look that is a source (relative to src/Base.Ui): the files listed in kit.parts in their order, then each part with a file of its own (c/&lt;name&gt;.css), so a rule moved out of the list is still looked at by the guards.</summary>
+    public static List<string> StyleSources()
+    {
+        var listed = Base.Ui.KitCss.ReadParts(Read("src", "Base.Ui", "Styles", "kit.parts"));
+        var own = Directory.EnumerateFiles(Path_("src", "Base.Ui", "Components"), "*.css", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(Path_("src", "Base.Ui"), f).Replace('\\', '/')).Where(f => !listed.Contains(f)).Order(StringComparer.Ordinal);
+        return [.. listed, .. own];
+    }
+
+    private static string? _kit;
+    /// <summary>The text of kit.css as the server puts it together at its start (decision 862): the parts of Styles/kit.parts, in order, in the layer legacy. The one way a test reads kit.css.</summary>
+    public static string KitCss() => _kit ??= Base.Ui.KitCss.Build(Base.Ui.KitCss.ReadParts(Read("src", "Base.Ui", "Styles", "kit.parts")), p => Read(["src", "Base.Ui", .. p.Split('/')]));
 }
 
 /// <summary>Every line the app logs, with its exception, for tests that look at what the log holds.</summary>

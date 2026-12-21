@@ -79,7 +79,7 @@ public partial class CssOverrideTests
     private static string KitSource()
     {
         var sb = new StringBuilder();
-        foreach (var part in KitCssTests.ReadParts(Repo.Read("src", "Base.Ui", "Styles", "kit.parts")))
+        foreach (var part in Repo.StyleSources())
             sb.Append(Repo.Read(["src", "Base.Ui", .. part.Split('/')])).Append('\n');
         return sb.ToString();
     }

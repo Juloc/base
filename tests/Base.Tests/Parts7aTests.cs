@@ -915,8 +915,8 @@ public partial class Parts7aTests
     [Fact]
     public void The_files_of_the_ring_and_the_meter_have_a_class_for_every_whole_percent_and_the_parts_name_their_files()
     {
-        var ring = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
-        var meter = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        var ring = Repo.KitCss();
+        var meter = Repo.KitCss();
         for (var i = 0; i <= 100; i++)
         {
             Assert.Contains($".dial-p-{i} {{ --ring-p: {i}; }}", ring);

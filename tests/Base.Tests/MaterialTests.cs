@@ -41,7 +41,7 @@ public partial class MaterialTests
     [Fact]
     public void A_part_css_file_writes_box_shadow_only_with_a_token_none_or_inherit()
     {
-        var parts = KitCssTests.ReadParts(Repo.Read("src", "Base.Ui", "Styles", "kit.parts"));
+        var parts = Repo.StyleSources();
         var found = new List<string>();
         foreach (var part in parts)
             foreach (var v in WrittenByHand(Repo.Read(["src", "Base.Ui", .. part.Split('/')])))

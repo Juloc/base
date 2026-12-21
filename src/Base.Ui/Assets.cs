@@ -56,6 +56,10 @@ public sealed class Assets
                 owner[path] = assembly.GetName().Name!;
             }
 
+        // kit.css and the standalone part files are made from the sources the assemblies carry (decision 862)
+        foreach (var (path, bytes) in KitCss.Files(KitCss.Sources(assemblies)))
+            if (!raw.TryAdd(path, bytes)) throw new InvalidOperationException($"The file '{path}' exists twice.");
+
         if (generated is not null)
             foreach (var (path, bytes) in generated)
             {

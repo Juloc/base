@@ -148,7 +148,7 @@ public partial class ScriptPartsTests
         foreach (var bad in new[] { 0, 100, 3240 }) Assert.Throws<ArgumentOutOfRangeException>(() => RenderDeferred(new Deferred("/x", bad)));
         Assert.Throws<ArgumentOutOfRangeException>(() => RenderDeferred(new Deferred("/x", 80, 90)));
         // every height the component allows has its class in the stylesheet, for the wide and for the phone
-        var css = new StreamReader(typeof(Deferred).Assembly.GetManifestResourceStream("assets/kit.css")!).ReadToEnd();
+        var css = Repo.KitCss();
         for (var px = Deferred.Min; px <= Deferred.Max; px += Deferred.Step) { Assert.Contains($".dh-{px} {{ height: {px}px; }}", css); Assert.Contains($".dhp-{px} {{ height: {px}px; }}", css); }
         // an address with a scheme that is not allowed cannot be written
         Assert.Throws<ArgumentException>(() => RenderDeferred(new Deferred("javascript:alert(1)", 80)));

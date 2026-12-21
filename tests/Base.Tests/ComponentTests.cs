@@ -207,14 +207,14 @@ public partial class ComponentTests
     [Fact]
     public void The_foot_of_a_dialog_wraps_so_that_three_buttons_never_widen_a_phone()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        var css = Repo.KitCss();
         Assert.Matches(@"(?m)^\.sheet-foot \{[^}]*grid-template-columns: repeat\(auto-fit", css);
     }
 
     [Fact]
     public void The_page_head_wraps_so_that_two_actions_leave_a_long_title_its_line()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        var css = Repo.KitCss();
         var head = Regex.Match(css, @"^\.page-head \{[^}]*\}", RegexOptions.Multiline).Value;
         Assert.Contains("flex-wrap: wrap", head);
         Assert.Matches(@"(?m)^\.page-head-text \{[^}]*flex: 1 1 auto; min-width: 0;", css);                // the title may shrink to its own line, never to nothing beside the actions

@@ -57,7 +57,7 @@ public class MarkedFieldTests
     {
         var assets = new Assets([typeof(Page).Assembly], new Dictionary<string, byte[]>());
         Assert.True(assets.Has("c/MarkedField.js"));
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        var css = Repo.KitCss();
         Assert.Contains(".mf-mark {", css);
         Assert.Contains(".mf-chips:empty", css);
         // the script puts text into the mirror as text, never as markup (SEC-05)

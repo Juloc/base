@@ -36,7 +36,7 @@ public partial class MotionTests
 
     private static string AllParts()
     {
-        var parts = KitCssTests.ReadParts(Repo.Read("src", "Base.Ui", "Styles", "kit.parts"));
+        var parts = Repo.StyleSources();
         return Regex.Replace(string.Join("\n", parts.Select(p => Repo.Read(["src", "Base.Ui", .. p.Split('/')]))), @"/\*.*?\*/", "", RegexOptions.Singleline);
     }
 
