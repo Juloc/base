@@ -17,7 +17,7 @@ public class TableFormsTests
     ];
 
     private static TextSet Texts => HtmlWriterTests.Texts(("c.name", "Name"), ("c.more", "More"), ("t.empty", "Nothing"), ("table.actions", "Actions"), ("table.active", "Active"), ("table.details", "Show the details"),
-        ("table.select_row", "Select this row"), ("table.resize", "Resize"), ("table.row_menu", "More"), ("table.select", "Select"), ("table.done", "Done"), ("table.selected", "{n} selected"), ("table.clear", "Clear"), ("table.select_all", "All"), ("a.del", "Delete"), ("table.columns", "Columns"));
+        ("table.select_row", "Select this row"), ("table.resize", "Resize"), ("table.row_menu", "More"), ("table.select", "Select"), ("table.done", "Done"), ("table.selected", "{n} selected"), ("table.clear", "Clear"), ("table.select_all", "All"), ("a.del", "Delete"), ("table.columns", "Columns"), ("table.changed", "The list has changed."), ("table.changed_show", "Show"));
 
     private static string Render(IComponent c)
     {
@@ -113,6 +113,34 @@ public class TableFormsTests
         Assert.Contains("<td class=\"c-gname\" colspan=\"2\">", html);       // three columns, one hidden
         Assert.DoesNotContain("<span>yalpha", html);                                  // not in the phone row's second line
         Assert.Throws<ArgumentException>(() => Render(new Table<R>([A], [Columns[0] with { Hideable = true }, Columns[1]], "t.empty")));
+    }
+
+    [Fact]
+    public void A_live_table_writes_a_hidden_polite_list_changed_notice_with_a_reload_link_and_a_table_without_live_writes_none()
+    {
+        // decision 838: no rows come from the stream; the notice is hidden markup, the script shows it
+        Column<R>[] columns = [new("c.name", static (ref Html h, R r) => h.Text(r.Name))];
+        var html = Render(new Table<R>([A], columns, "t.empty") { Live = new TableLive<R>("/api/live/x", static r => r.Name) });
+        Assert.Contains("<div class=\"t-changed\" role=\"status\" aria-live=\"polite\" data-rows=\"" + TableRows.Mark(["alpha"]) + "\" hidden>", html);
+        Assert.Contains("<a href=\"\">", html);
+        Assert.Equal(1, html.Split("t-row\" data-id=").Length - 1);
+        var custom = Render(new Table<R>([A], columns, "t.empty") { Live = new TableLive<R>("/api/live/x", static r => r.Name) { Reload = "/list?x=1" } });
+        Assert.Contains("<a href=\"/list?x=1\">", custom);
+        Assert.DoesNotContain("t-changed", Render(new Table<R>([A], columns, "t.empty")));
+    }
+
+    [Fact]
+    public void A_paged_live_table_writes_the_mark_of_the_whole_list_and_the_script_compares_marks_only()
+    {
+        Column<R>[] columns = [new("c.name", static (ref Html h, R r) => h.Text(r.Name))];
+        // the page holds one row of three; AllIds is the whole list, so the mark is the one the server publishes for it
+        var paged = Render(new Table<R>([A], columns, "t.empty") { Live = new TableLive<R>("/s", static r => r.Name) { AllIds = ["gamma", "alpha", "beta"] } });
+        Assert.Contains("data-rows=\"" + TableRows.Mark(["alpha", "beta", "gamma"]) + "\"", paged);
+        Assert.DoesNotContain("data-rows=\"" + TableRows.Mark(["alpha"]) + "\"", paged);
+        Assert.DoesNotContain("beta", paged);
+        var js = File.ReadAllText(Path.Combine(Repo.Root, "src/Base.Ui/Components/Table/Table.js"));
+        Assert.Contains("[0-9a-f]{16}", js);
+        Assert.Contains("notice.hidden = mark === notice.dataset.rows", js);
     }
 
     [Fact]

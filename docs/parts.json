@@ -10543,6 +10543,50 @@
       ]
     },
     {
+      "name": "TableLive<>",
+      "folder": "src/Base.Ui/Components/Table",
+      "purpose": "A live table (Live) also says when its rows changed: the server sends the mark of the whole list (LiveHub.PublishRows, never an id; TableLive.AllIds names the…",
+      "ids": [
+        "live-table--list-changed"
+      ],
+      "entries": [
+        {
+          "id": "live-table--list-changed",
+          "title": "Live table: list changed",
+          "group": "Parts with script",
+          "purpose": "A live table (Live) also says when its rows changed: the server sends the mark of the whole list (LiveHub.PublishRows, never an id; TableLive.AllIds names the…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AllIds",
+          "type": "IEnumerable<string>",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "Func<TRow, string>",
+          "access": "init"
+        },
+        {
+          "name": "Reload",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Stream",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Stream, Func<TRow, string> Id)"
+      ]
+    },
+    {
       "name": "TableMenu<>",
       "folder": "src/Base.Ui/Components/Table",
       "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…",
