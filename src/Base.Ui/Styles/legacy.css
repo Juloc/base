@@ -757,9 +757,14 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .fold-toggle > .fold-chevron { flex: none; width: 20px; height: 20px; color: var(--text-2); transform: rotate(-90deg); transition: transform var(--dur) var(--ease); }
 .fold-toggle[aria-expanded="true"] > .fold-chevron { transform: none; }
 .fold-toggle:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; border-radius: calc(22px * var(--r-k)); }
-.fold-values { flex: 0 1 auto; max-width: 40%; margin-left: auto; text-align: right; font-size: var(--text-s); font-variant-numeric: tabular-nums; color: var(--text-2); }
+.fold-values { flex: 0 0 auto; white-space: nowrap; margin-left: auto; text-align: right; font-size: var(--text-s); font-variant-numeric: tabular-nums; color: var(--text-2); }
 .fold-extra { display: flex; align-items: center; gap: var(--s2); flex: none; }
-@media (max-width: 599px) { .fold-toggle { gap: var(--s2); } }     /* a head with a lead, figures and actions must fit one row on a phone */
+@media (max-width: 599px) {     /* on a phone the head is two rows: chevron, lead, name and actions, then the sums on a line of their own at the right */
+  .fold-toggle { gap: var(--s2); flex-wrap: wrap; row-gap: var(--s1); }
+  .fold-text { flex: 1 1 0; overflow-wrap: normal; word-break: normal; }
+  .fold-extra { order: 2; }
+  .fold-values { order: 3; flex: 1 0 100%; white-space: normal; max-width: none; margin-left: 0; text-align: right; }
+}
 .fold-body { padding: var(--s3) var(--s4) var(--s4); background: var(--surface-1); border-top: 1px solid var(--hair); }
 
 /* timeline */
