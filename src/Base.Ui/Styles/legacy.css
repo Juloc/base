@@ -177,26 +177,13 @@ body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main 
 .field-hint { font-size: var(--text-xs); line-height: 1.4; color: var(--text-2); padding-inline: var(--s1); }
 .field-error { display: flex; gap: 6px; align-items: flex-start; font: 500 var(--text-s)/1.4 var(--font); color: var(--danger); padding-inline: var(--s1); }
 .field-error .icon { margin-top: 1px; width: 16px; height: 16px; }
-/* the input of the family (0.4): 48 px, radius 14, a white surface with a faint edge and a soft shadow; focus is a soft ring in the ink of the accent.
- * The label stays above (FORM-01); what a field wants is said in its placeholder. The dropdown button and the old native select look the same. */
-.input {
-  width: 100%; min-height: var(--input-h); padding: 0 var(--s4); border: 1px solid var(--line-2); border-radius: var(--r-field);
-  background: var(--surface); color: var(--text); font-size: var(--text-m); font-weight: 500; line-height: 1.4; box-shadow: none;
-  transition: border-color var(--dur) linear, box-shadow var(--dur) linear;
-}
-.input::placeholder, .textarea::placeholder { color: var(--text-2); opacity: 0.75; font-weight: 400; }
-.input:focus-visible { outline: none; border-color: transparent; box-shadow: var(--field-focus); }
-.field.invalid .input { border-color: var(--danger); }
+.textarea::placeholder { color: var(--text-2); opacity: 0.75; font-weight: 400; }
 .input:disabled, .select:disabled, .textarea:disabled, .dd-button:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
-.input.code { font-family: var(--font-mono); letter-spacing: 0.12em; }
 /* a search field is a rounded field with its symbol (field() with type search) */
 .search { position: relative; display: flex; align-items: center; }
 .search > .icon { position: absolute; left: var(--s4); color: var(--text-2); pointer-events: none; }
-.search > .input[type="search"] { padding-left: 46px; }
-.input[type="search"] { border-radius: var(--r-field); padding-inline: var(--s4); -webkit-appearance: none; appearance: none; }
 .input[type="search"]::-webkit-search-cancel-button { display: none; }
 .input-group { position: relative; display: flex; }
-.input-group .input { padding-right: calc(var(--control-h) + 4px); }
 .input-group .btn { position: absolute; right: 0; top: 0; }
 
 /* dropdown: a button with the value and a chevron; the list is ours, fixed above everything, a sheet from below on a phone */
@@ -521,8 +508,6 @@ b-passkey[data-mode="setup"] .field-hint { margin: 0; }
 b-zonepick, .auth-pair { display: contents; }
 .block.vals .step-end { margin-top: 4px; margin-bottom: 8px; }
 .block.vals > .muted { margin: 4px 0 8px; }
-.input.code:not(:placeholder-shown) { text-align: center; font-size: 1.2rem; }      /* the typed code is big and in the middle; the placeholder stays plain text */
-.input.code:placeholder-shown { font-family: var(--font); letter-spacing: normal; }
 .state { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .state-mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; color: var(--on-accent-soft); background: var(--tile); }
 .state-mark .icon { width: 30px; height: 30px; }
@@ -967,7 +952,7 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 /* ---------- forced colours: the system takes over the colours; what colour carried, a line or an outline carries ---------- */
 @media (forced-colors: active) {
   body::before { display: none; }
-  .card, .menu, .sheet, .side, .row, .tile, .empty, .float-bar, .action-bar, .selection-bar, .seg, .capsule, .dd-list, .dd-button, .input, .textarea, .choice { border: 1px solid CanvasText; }
+  .card, .menu, .sheet, .side, .row, .tile, .empty, .float-bar, .action-bar, .selection-bar, .seg, .capsule, .dd-list, .dd-button, .textarea, .choice { border: 1px solid CanvasText; }
   .chip { border: 1px solid CanvasText; }
   .nav-item[aria-current="page"], .mini input:checked + span, .choice:has(input:checked), .dd-option[aria-selected="true"], .capsule-item[aria-current="page"], .chip.on { outline: 2px solid Highlight; }
   .chip[aria-pressed="true"] { outline: 2px solid Highlight; }
@@ -994,7 +979,6 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 @media (min-width: 900px) { .list-bar { top: var(--s3); padding: var(--s3); } }     /* no head on a wide screen: the bar keeps a little room to the window's edge */
 .list-bar-row { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 .list-bar-search { flex: 1 1 auto; min-width: 0; }
-.list-bar-search .input { width: 100%; min-height: var(--input-h); background: var(--field); }
 .list-bar-row > .btn { flex: none; }
 .list-bar-slot { flex: none; display: inline-flex; align-items: center; }      /* in the row, so it costs no height (0.5.1) */
 .list-bar-slot[hidden] { display: none; }

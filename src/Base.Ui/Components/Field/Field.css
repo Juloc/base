@@ -1,0 +1,56 @@
+/* Field: the ONE definition of its look (layer parts.field); outside this folder a rule may only place it (OnePartOneLookTests). Each block names the file it came from. */
+
+/* from Styles/legacy.css */
+/* the input of the family (0.4): 48 px, radius 14, a white surface with a faint edge and a soft shadow; focus is a soft ring in the ink of the accent.
+ * The label stays above (FORM-01); what a field wants is said in its placeholder. The dropdown button and the old native select look the same. */
+.input {
+  width: 100%; min-height: var(--input-h); padding: 0 var(--s4); border: 1px solid var(--line-2); border-radius: var(--r-field);
+  background: var(--surface); color: var(--text); font-size: var(--text-m); font-weight: 500; line-height: 1.4; box-shadow: none;
+  transition: border-color var(--dur) linear, box-shadow var(--dur) linear;
+}
+.input::placeholder { color: var(--text-2); opacity: 0.75; font-weight: 400; }
+.input:focus-visible { outline: none; border-color: transparent; box-shadow: var(--field-focus); }
+.field.invalid .input { border-color: var(--danger); }
+.input.code { font-family: var(--font-mono); letter-spacing: 0.12em; }
+.search > .input[type="search"] { padding-left: 46px; }
+.input[type="search"] { border-radius: var(--r-field); padding-inline: var(--s4); -webkit-appearance: none; appearance: none; }
+.input-group .input { padding-right: calc(var(--control-h) + 4px); }
+.input.code:not(:placeholder-shown) { text-align: center; font-size: 1.2rem; }      /* the typed code is big and in the middle; the placeholder stays plain text */
+.input.code:placeholder-shown { font-family: var(--font); letter-spacing: normal; }
+
+/* ---------- forced colours: the system takes over the colours; what colour carried, a line or an outline carries ---------- */
+@media (forced-colors: active) {
+.input { border: 1px solid CanvasText; }
+}
+.list-bar-search .input { width: 100%; min-height: var(--input-h); background: var(--field); }
+
+/* from Components/FilterBar/FilterBar.css */
+.fb-form .field, .fb-stack .field { gap: var(--s1); justify-content: center; min-height: var(--input-h); }
+/* in the strip: one size and one inner padding for the text of every control (search, choices, dates, the tick box) */
+.fb-form :is(.dd-button, .bd-button, .list-bar-search .input) { font-size: var(--text-s); line-height: 1.3; }     /* block: an inline select leaves a line gap that made the field 2 px taller (its label stood higher) */
+.t-explorer .table-bar .fb-form .list-bar-search .input { min-height: var(--input-h); height: var(--input-h); border-radius: var(--r-btn); --own: var(--key-fill); background: var(--own); box-shadow: var(--raised); }
+.fb-search:has(.fb-x) .list-bar-search .input { padding-right: var(--s6); }
+
+/* from Styles/legacy-late-2.css */
+.input { min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r-btn); background: var(--field); box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; }
+.input:focus-visible { outline: none; background: var(--field); box-shadow: var(--field-focus); }
+.field.invalid .input { background: var(--field-error-fill); box-shadow: var(--field-error); }
+.field.invalid .select { border-color: var(--danger); background: var(--field-error-fill); box-shadow: var(--field-error); }
+.field.invalid .input:focus-visible { box-shadow: var(--field-error-focus); }
+.input { line-height: 1.45; background: var(--field); }
+/* the old native select, kept for markup written by hand; field({ type: 'select' }) makes a dropdown() instead */
+.select { width: 100%; color: var(--text); appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808590' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r-btn); box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; line-height: 1.45; background: var(--field); }
+.input:focus-visible { background: var(--field); }
+.select:focus-visible { border-color: transparent; outline: none; box-shadow: var(--field-focus); background: var(--field); }
+/* the date, month and time fields are the browser's own pickers in the look of a field: the same height, the same soft fill, the icon of the picker follows light and dark by color-scheme */
+.input[type="date"], .input[type="month"], .input[type="time"] { min-width: 0; min-height: 44px; font-variant-numeric: tabular-nums; appearance: none; -webkit-appearance: none; }
+.input[type="date"]::-webkit-date-and-time-value, .input[type="month"]::-webkit-date-and-time-value, .input[type="time"]::-webkit-date-and-time-value { text-align: start; min-height: 1.45em; }
+.input[type="date"]::-webkit-calendar-picker-indicator, .input[type="month"]::-webkit-calendar-picker-indicator, .input[type="time"]::-webkit-calendar-picker-indicator { padding: 4px; border-radius: calc(8px * var(--r-k)); opacity: 0.7; cursor: pointer; }
+.input[type="date"]::-webkit-calendar-picker-indicator:hover, .input[type="month"]::-webkit-calendar-picker-indicator:hover, .input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; background: var(--accent-soft); }
+
+/* from Styles/legacy-late-6.css */
+.t-explorer .table-bar .list-bar-search .input { min-height: var(--bar-h); height: var(--bar-h); border-radius: var(--r-full); }
+
+/* 8. Caddy 7: a page that keeps its title on a phone (PageBody.KeepTitle): the title and the sub stay in the page, the bar's own title steps aside */
+/* Docker F4: the native select kept its room for the chevron but a later rule's background shorthand took the glyph away; it is drawn again (a mid grey that reads on light and dark) */
+.select:not(.dd-native) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f9c' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; padding-right: calc(var(--s6) + var(--s3)); }

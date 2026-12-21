@@ -72,16 +72,11 @@ a.row:hover > .chev { transform: translateX(3px); }
 /* ---- fields: a soft tint with no edge, the same at rest and in use; only a clear ring shows the focus ---- */
 .field { gap: 6px; }
 .field-label { font-size: 12px; font-weight: 400; color: var(--text-2); padding-inline: 4px; }
-.input { min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r-btn); background: var(--field); box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; }
-.input:focus-visible { outline: none; background: var(--field); box-shadow: var(--field-focus); }
 .dd.open .dd-button { border-color: transparent; outline: none; background: var(--field); box-shadow: var(--field-focus); }
-.field.invalid .input { background: var(--field-error-fill); box-shadow: var(--field-error); }
 .field.invalid .dd-button { border-color: var(--danger); background: var(--field-error-fill); box-shadow: var(--field-error); }
 .field.invalid .textarea { border-color: var(--danger); background: var(--field-error-fill); box-shadow: var(--field-error); }
-.field.invalid .select { border-color: var(--danger); background: var(--field-error-fill); box-shadow: var(--field-error); }
 .field.invalid .dd-button:focus-visible { box-shadow: var(--field-error-focus); }
 .field.invalid .textarea:focus-visible { box-shadow: var(--field-error-focus); }
-.field.invalid .input:focus-visible { box-shadow: var(--field-error-focus); }
 
 /* ---- the slider (class "rng", kit.js keeps --p, the share in percent): the filled part is the colour (without the script the bar is the soft track); the knob is white with a soft shadow of the colour and a slight dent
  * in its centre; at rest and in use it looks the same, only a soft ring in the colour shows the focus on the knob ---- */
@@ -321,14 +316,10 @@ a.chip.add:hover, button.chip.add:hover { background: transparent; color: var(--
 
 :root[data-scheme="dark"] :is(.card, .delrow, .resbox, .block, .side) { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .textarea { width: 100%; color: var(--text); resize: none; overflow: hidden; field-sizing: content; min-height: 44px; padding: 0 var(--s4); border: 0; box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; padding-block: 12px; border-radius: var(--r-xl); line-height: 1.45; background: var(--field); }
-.input { line-height: 1.45; background: var(--field); }
 .dd-button { min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r-btn); box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; line-height: 1.45; background: var(--field); }
-/* the old native select, kept for markup written by hand; field({ type: 'select' }) makes a dropdown() instead */
-.select { width: 100%; color: var(--text); appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808590' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r-btn); box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; line-height: 1.45; background: var(--field); }
-.input:focus-visible, .dd.open .dd-button { background: var(--field); }
+.dd.open .dd-button { background: var(--field); }
 .dd-button:focus-visible { border-color: transparent; outline: none; box-shadow: var(--field-focus); background: var(--field); }
 .textarea:focus-visible { border-color: transparent; outline: none; box-shadow: var(--field-focus); background: var(--field); }
-.select:focus-visible { border-color: transparent; outline: none; box-shadow: var(--field-focus); background: var(--field); }
 
 /* the buttons of a sheet may wrap a long name; the handle shows on a phone, also on a sheet that is a page; the examples of the demo stand in a card like the reference's elements */
 .sheet-foot .btn { flex: none; width: 100%; min-width: 0; white-space: normal; text-align: center; line-height: 1.25; }
@@ -561,11 +552,6 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap 
 /* ---- kit parts 2 (1.4): the interactive parts. A toast in place, with its action as a form ---- */
 .toast.still { animation: none; width: 100%; max-width: 440px; }
 .toast-form { display: contents; }
-/* the date, month and time fields are the browser's own pickers in the look of a field: the same height, the same soft fill, the icon of the picker follows light and dark by color-scheme */
-.input[type="date"], .input[type="month"], .input[type="time"] { min-width: 0; min-height: 44px; font-variant-numeric: tabular-nums; appearance: none; -webkit-appearance: none; }
-.input[type="date"]::-webkit-date-and-time-value, .input[type="month"]::-webkit-date-and-time-value, .input[type="time"]::-webkit-date-and-time-value { text-align: start; min-height: 1.45em; }
-.input[type="date"]::-webkit-calendar-picker-indicator, .input[type="month"]::-webkit-calendar-picker-indicator, .input[type="time"]::-webkit-calendar-picker-indicator { padding: 4px; border-radius: calc(8px * var(--r-k)); opacity: 0.7; cursor: pointer; }
-.input[type="date"]::-webkit-calendar-picker-indicator:hover, .input[type="month"]::-webkit-calendar-picker-indicator:hover, .input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; background: var(--accent-soft); }
 /* the steps of an apply: waiting, running, done, failed; a mark, the words, the state in words */
 .apply { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ap-step { display: flex; align-items: flex-start; gap: 14px; min-height: 56px; padding: 12px 16px 12px 12px; border-radius: var(--r-l); background: var(--surface-1); }
