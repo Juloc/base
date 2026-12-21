@@ -92,10 +92,10 @@ public class KitPartsTests
     [Fact]
     public void On_a_wide_screen_the_pill_is_no_box_and_the_actions_are_placed_by_the_window_the_last_rule_decides()
     {
-        var css = Repo.KitCss();
-        var phone = css.IndexOf("\n.pill { position: fixed;", StringComparison.Ordinal);
+        var css = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.css");       // the bar's rules are in its own file (decision 862)
+        var phone = css.IndexOf("\n.pill { ", StringComparison.Ordinal);
         Assert.True(phone > 0, "the airy rule of the pill");
-        var after = System.Text.RegularExpressions.Regex.Match(css[phone..], @"@media \(min-width: 900px\) \{ \.pill:not\(\.inline\) \{ display: contents; \} \}");
+        var after = System.Text.RegularExpressions.Regex.Match(css[phone..], @"@media \(min-width: 900px\) \{\s*\.pill:not\(\.inline\) \{ display: contents; \}");
         Assert.True(after.Success, "a wide rule that gives the pill display: contents stands after the airy rule of the phone pill");
     }
 

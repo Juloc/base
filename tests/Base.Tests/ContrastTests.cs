@@ -20,7 +20,8 @@ public class ContrastTests
         var styles = Repo.KitCss();
         // the Family Design button is 52 px high (bigger than 44, so MOBILE-01 holds), a place of the pill 46 px with the pill's own padding around it
         Assert.Matches(@"\.btn \{[^}]*height:\s*52px", styles);
-        Assert.Matches(@"\.pill \.tab \{[^}]*height:\s*(46|52)px", styles); Assert.Matches(@"\.pill > a \{[^}]*height:\s*46px", styles);
+        var dock = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.css");      // the bar's rules are in its own file (decision 862)
+        Assert.Matches(@"\.pill \.tab \{[^}]*height:\s*(46|52)px", dock); Assert.Matches(@"\.pill > a \{[^}]*height:\s*46px", dock);
         Assert.Matches(@"\.switch\s*\{[^}]*min-height:\s*var\(--touch\)", styles);
     }
 }
