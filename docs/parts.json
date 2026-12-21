@@ -6516,6 +6516,35 @@
       ]
     },
     {
+      "name": "InlineChange",
+      "folder": "src/Base.Ui/Components/InlineChange",
+      "purpose": "The new text with only the part that changed marked: the start and the end both texts share stay plain, the differing middle is in a mark (a rename marks only…",
+      "ids": [
+        "inline-change"
+      ],
+      "entries": [
+        {
+          "id": "inline-change",
+          "title": "Inline change",
+          "group": "Building blocks",
+          "purpose": "The new text with only the part that changed marked: the start and the end both texts share stay plain, the differing middle is in a mark (a rename marks only…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ShowOld",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string oldText, string newText)"
+      ]
+    },
+    {
       "name": "ItemBar",
       "folder": "src/Base.Ui/Components/ItemBar",
       "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…",
