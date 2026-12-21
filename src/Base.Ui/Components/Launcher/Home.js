@@ -294,7 +294,7 @@ class BHome extends HTMLElement {
     if (!over) return;
     if (over.kind === 'remove' || over.kind === 'dock') over.el.classList.toggle('drop', on);
     else if (over.kind === 'tile' || over.kind === 'folder') over.el.classList.toggle('drop', on);
-    else if (over.kind === 'gap' && over.near) over.near.classList.toggle(over.side === 'before' ? 'drop-before' : 'drop-after', on);
+    // a gap shows itself: the icons slide aside (#room); no line is drawn beside an icon (the owner, 21 Dec)
   }
 
   /** What is under the finger that an icon may be dropped on: the remove target, the dock, a folder, an icon (the middle of it), a gap between icons, or none. */

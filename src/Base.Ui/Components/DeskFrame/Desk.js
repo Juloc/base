@@ -880,6 +880,16 @@ class BDesk extends HTMLElement {
     if (have.length) { this.#focus(have.find((w) => absolute(w.dataset.href ?? '') === href) ?? have.at(-1)); return true; }
     const kept = this.#closedOwn.get(id);
     if (kept) { this.#closedOwn.delete(id); this.#work.append(kept); this.#focus(kept); return true; }      // an own program comes back with its content
+    const tpl = [...this.querySelectorAll('template.d-owntpl')].find((t) => t.dataset.app === id);      // a program the host draws itself, not open yet (DeskFrame.OwnApps)
+    if (tpl) {
+      const win = document.importNode(tpl.content.firstElementChild, true);
+      this.#place(win, startPlace(this.#all.length, this.#work.getBoundingClientRect().height));
+      this.#work.append(win);
+      this.#adopt(win);
+      this.#focus(win);
+      this.#arrive(win);
+      return true;
+    }
     const name = link.getAttribute('aria-label') || link.textContent.trim();
     return !!this.#make(id, name, href, link.querySelector('.ico'));
   }

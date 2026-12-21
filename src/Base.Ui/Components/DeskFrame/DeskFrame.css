@@ -111,6 +111,9 @@ b-widgets.editing .wg-grip { display: none; }
 .wg-size { position: absolute; z-index: 4; right: -10px; bottom: -10px; width: 28px; height: 28px; border-radius: 50%; --own: var(--surface); background: var(--own); box-shadow: var(--plate); color: var(--text); cursor: nwse-resize; touch-action: none; }
 .wg-size::before { content: ""; position: absolute; right: 9px; bottom: 9px; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 3px 0; }
 .wg-done { grid-column: 1 / -1; justify-self: end; align-self: start; pointer-events: auto; }
+.wg-ghost { position: absolute; z-index: 6; pointer-events: none; display: grid; place-items: center; border-radius: 22px; background: color-mix(in oklab, var(--accent) 10%, transparent); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--accent) 55%, transparent); transition: width 0.15s var(--ease-soft, ease), height 0.15s var(--ease-soft, ease); }      /* the size the tile will take */
+.wg-ghost-size { padding: 4px 10px; border-radius: var(--r-full); --own: var(--surface); background: var(--own); box-shadow: var(--plate); font: 600 var(--text-s)/1.2 var(--font); color: var(--text); }
+@media (hover: none) { b-widgets:defined .wg-grip { display: none; } }      /* a finger holds the widget instead of a pencil */
 .wg:has(.menu-wrap[open]) { z-index: 6; }                 /* the open menu reaches over the tiles beside it (each tile is a stacking context of its own) */
 .wg.dragging .wg-frame { pointer-events: none; }
 .wg.drop-before, .wg.drop-after { box-shadow: var(--drop-target); }
@@ -328,7 +331,7 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:focus-visible { po
 .d-glance > b { display: block; font: 300 40px/1.05 var(--font-head); letter-spacing: -0.035em; }
 .d-glance > span { display: block; margin-top: 6px; font: 500 var(--text-m)/1.2 var(--font); }
 .l-widgets:empty { display: none; }
-.l-widgets { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 176px; gap: 12px; padding: var(--s3) var(--s3) 0; align-content: start; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }       /* the widgets take the room they need and scroll in their own box only when they do not fit (decision 469); the app icons follow them directly (the mockup, no gap) */
+.l-widgets { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 176px; gap: 12px; padding: var(--s3) var(--s3) 0; align-content: start; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }       /* the widgets take the room they need and scroll in their own box only when they do not fit (decision 469); the app icons follow them directly (the mockup, no gap) */
 .l-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }       /* the home screen as a whole does not scroll: the glance, the widgets' box, the apps, then the dock and the search bar */
 .l-top { display: flex; align-items: flex-start; margin: var(--s2) var(--s3) 0; padding: var(--s3) var(--s4); border-radius: 28px; background: var(--glass); box-shadow: var(--plate); flex-shrink: 0; }       /* the glance stands on the base's plate, like the widgets and the dock (decision 851) */
 .l-top:has(.l-glance:empty) { display: none; }
@@ -343,13 +346,11 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:focus-visible { po
 .launcher .tl > span:last-child { max-width: 82px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; text-align: center; line-height: 1.2; }       /* a long name wraps to two lines (a hyphen breaks it) instead of being cut */
 .l-fav .tl > span:last-child, .l-fav .tl.folder > span:last-child { max-width: 100%; color: var(--text); text-shadow: 0 0 2px var(--surface), 0 0 6px var(--surface), 0 1px 12px var(--surface); font-weight: 500; }       /* names under the icons, on the wallpaper, readable in light and dark */
 b-home .tl { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-b-home .tl.lifted { opacity: 0.35; }
+b-home .tl.lifted { opacity: 0; }      /* the icon is in the finger's ghost; its place is the gap the others open */
 b-home .l-fav > *, b-home .l-dock > * { transition: transform 160ms ease; }
 b-home.sliding .l-fav > *, b-home.sliding .l-dock > * { will-change: transform; }
 b-home .tl.held { transform: scale(1.1); }
-b-home .tl.drop, b-home .l-dock.drop { background: color-mix(in oklab, var(--accent) 22%, transparent); }
-b-home .tl.drop-before { box-shadow: var(--drop-start); }
-b-home .tl.drop-after { box-shadow: var(--drop-end); }
+b-home .tl.drop, b-home .l-dock.drop { background: var(--g-strong); box-shadow: var(--g-edge); }      /* white glass, not a coloured box */
 .l-remove { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 8px); z-index: 50; display: none; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 22px; transform: translateX(-50%); background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-1); color: var(--text); font: 500 var(--text-s)/1 var(--font); pointer-events: none; }
 .l-remove .icon { width: 18px; height: 18px; }
 b-home.dragging .l-remove { display: flex; }
@@ -384,6 +385,9 @@ b-home .l-rm::before { content: ""; position: absolute; left: 6px; right: 6px; t
 .d-switch { display: contents; }
 .d-card-x { display: none; }
 .d-sw-btn { display: none; }
+.d-tray-btn { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--text); cursor: pointer; align-items: center; justify-content: center; }
+.d-tray-btn:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
+.d-tray-btn .icon { width: 18px; height: 18px; }
 b-switch:defined ~ .d-dock .d-sw-btn, b-switch:defined ~ .d-start .d-sw-btn { display: inline-flex; }
 .d-over-empty, .d-clear { display: none; }
 .d-altab { display: none; position: absolute; left: 50%; translate: -50% 0; top: 52px; z-index: 30; gap: 8px; max-width: calc(100% - 32px); padding: 14px; border-radius: 30px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-3); overflow-x: auto; scrollbar-width: none; }

@@ -54,6 +54,7 @@ dialog-in-two-columns
 dialog-page
 dialog-with-a-notice
 difference-of-two-texts
+drag-helper
 dropdown-with-search
 el--text--t--say-and-sayat
 empty-state
@@ -74,6 +75,7 @@ foot-bar-of-a-step-flow
 form-dialog
 form-with-fields
 gallery
+glance-parts
 grouped-list
 head-field
 hero-card-with-a-number-trio
@@ -118,6 +120,7 @@ part-that-arrives-later
 passkey-button
 period-stepper
 pill
+popover-anchored-to-a-button
 post-and-swap
 post-button
 problem-notice
@@ -130,6 +133,7 @@ range-with-two-ends
 result-box
 result-card
 ring--meter-and-spark
+round-close-button
 rows-with-meters--links-and-tags
 search-results-and-sources
 secret-shown-once
@@ -170,6 +174,7 @@ table-with-row-keys
 table-with-tinted-rows
 task-row-with-a-tick-ring
 taskbar--windows-of-an-app
+taskbar-key-with-strokes
 terminal-and-remote-desktop-screens
 text-cut-after-some-lines
 text-steps-and-flow-steps
@@ -183,6 +188,7 @@ title--back-link-and-big-head
 toast-with-undo
 toggle-chip
 toolbar
+tray--the-status-area
 twelve-months
 two-fields--password-eye-and-a-wide-button
 two-forms-on-a-page

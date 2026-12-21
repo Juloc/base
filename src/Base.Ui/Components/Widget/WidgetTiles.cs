@@ -70,9 +70,9 @@ internal static class WidgetTiles
         var items = new List<MenuItem> { MenuItem.Heading("desk.widget_size") };
         foreach (var s in e.Sizes)
             items.Add(MenuItem.Post(SizeText(s), action, Ic.Monitor, false, ("kind", "widget"), ("value", e.AppId), ("widget", e.Id), ("size", s)) with { Current = s == size });
+        // no "earlier" and "later" (the owner, 21 Dec: unclear): the order is changed by dragging in the editing
         items.Add(MenuItem.Separator());
-        items.Add(MenuItem.Post("desk.widget_earlier", action, Ic.Left, false, ("kind", "widget_move"), ("value", e.AppId), ("widget", e.Id), ("name", "earlier")));
-        items.Add(MenuItem.Post("desk.widget_later", action, Ic.Right, false, ("kind", "widget_move"), ("value", e.AppId), ("widget", e.Id), ("name", "later")));
+        items.Add(MenuItem.Link("desk.widgets_edit", "#wedit", Ic.Edit));
         items.Add(MenuItem.Separator());
         items.Add(MenuItem.Post("desk.widget_remove", action, Ic.Trash, true, ("kind", "widget"), ("value", e.AppId), ("widget", e.Id), ("on", "0")));
         return new Menu("desk.widget_menu", [.. items]);

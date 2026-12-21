@@ -444,6 +444,11 @@
           "access": "init"
         },
         {
+          "name": "NewFolder",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "SaveTo",
           "type": "string",
           "access": "init"
@@ -3784,6 +3789,11 @@
           "access": "init"
         },
         {
+          "name": "OwnApps",
+          "type": "IReadOnlyList<DeskWin>",
+          "access": "init"
+        },
+        {
           "name": "Places",
           "type": "AppEntry",
           "access": "init"
@@ -3944,6 +3954,11 @@
         {
           "name": "App",
           "type": "AppEntry",
+          "access": "get"
+        },
+        {
+          "name": "AppId",
+          "type": "string",
           "access": "get"
         },
         {

@@ -483,6 +483,7 @@ desk.widget_remove = Remove
 desk.widget_menu = Widget menu
 desk.widgets_edit = Edit widgets
 desk.show_desktop = Show desktop
+desk.settings = Settings
 desk.widgets = Widgets
 desk.widgets_add = Add widgets
 desk.widgets_none = No widgets yet

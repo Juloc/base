@@ -150,12 +150,12 @@ public class DeskWidgetsTests
         var csp = string.Join(";", r.Headers.GetValues("Content-Security-Policy"));
         Assert.Contains("frame-src 'self' https://calendar.example.com", csp);
         Assert.Contains("frame-ancestors 'none'", csp);
-        // each tile has its menu: the sizes the widget has, earlier and later, remove, as posts with the token
+        // each tile has its menu: the sizes the widget has and remove, as posts with the token; the order is changed by dragging (no earlier and later)
         var calendar = Regex.Match(desk, "data-widget=\"calendar/dates\".*?</b-context>", RegexOptions.Singleline).Value;
         Assert.Contains("value=\"1x1\"", calendar);
         Assert.Contains("value=\"2x1\"", calendar);
         Assert.DoesNotContain("value=\"2x2\"", calendar);
-        Assert.Contains("name=\"kind\" value=\"widget_move\"", calendar);
+        Assert.DoesNotContain("name=\"kind\" value=\"widget_move\"", calendar);
         Assert.Contains("name=\"on\" value=\"0\"", calendar);
         Assert.Contains("name=\"_token\"", calendar);
         // the phone's home shows the same tiles

@@ -268,8 +268,15 @@ internal static class ShellFrame
         h.Close(Tag.Form);
     }
 
+    /// <summary>The settings of the app: its first foot place (the list of the settings areas), else where the person button leads.</summary>
+    internal static string SettingsHref(ShellInfo info, RequestScope scope)
+    {
+        foreach (var p in info.Places) if (p.Foot && !p.MenuOnly && Visible(scope, p) && WithoutFragment(p.Path) != "/" && WithoutFragment(p.Path) != "/account") return WithoutFragment(p.Path);
+        return PersonHref(info, scope);
+    }
+
     /// <summary>Where the person button leads (B5): the area Account when the app has it, else the app's own settings, else <c>/account</c>.</summary>
-    private static string PersonHref(ShellInfo info, RequestScope scope)
+    internal static string PersonHref(ShellInfo info, RequestScope scope)
     {
         foreach (var p in info.Places) if (p.Path == "/account" && Visible(scope, p)) return p.Path;
         foreach (var p in info.Places) if (p.Foot && !p.MenuOnly && Visible(scope, p) && WithoutFragment(p.Path) != "/") return WithoutFragment(p.Path);

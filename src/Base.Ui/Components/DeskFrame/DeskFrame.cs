@@ -30,6 +30,9 @@ public sealed class DeskWin(AppEntry app, DeskWindow place, IComponent body) : I
     /// <summary>The window is made of <c>body</c> and stays so (the demo desk's Files and To-Do windows, decision 851): on a phone it counts as a program (a card in the open apps, an app that fills the screen) though the script never puts a frame in it.</summary>
     public bool Own { get; init; }
 
+    /// <summary>The id of the window's app.</summary>
+    public string AppId => app.Id;
+
     /// <summary>A fraction of the work area as the step of 5 % a stylesheet class names (0 to 100).</summary>
     private static string Step(string prefix, double fraction) => prefix + ((int)Math.Round(Math.Clamp(fraction, 0, 1) * 20, MidpointRounding.AwayFromZero) * 5).ToString(CultureInfo.InvariantCulture);
 
@@ -109,6 +112,12 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
 
     /// <summary>The windows the page writes, in the order they are drawn (the last is the highest).</summary>
     public IReadOnlyList<DeskWin> Windows { get; init; } = [];
+
+    /// <summary>
+    /// Windows of the host's own programs that are not open yet (<see cref="DeskWin.Own"/>, written from <c>body</c>): each stands in the page as a template the script copies when the app's link is used (its icon, its key, the start menu),
+    /// so a program the host draws itself opens like any other. Without script the link works as it is.
+    /// </summary>
+    public IReadOnlyList<DeskWin> OwnApps { get; init; } = [];
 
     /// <summary>
     /// The widgets the host knows (SHELL-04, decision 402): the person's choice (<see cref="DeskState.Widgets"/>) is drawn from them, on the wall and on the phone's home, and the picker lists them. A tile is a frame of its fixed size at the widget's address
@@ -247,8 +256,9 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         foreach (var window in Windows) window.Write(ref h, DeskFrames.Framable(window.Href, origins) || (places && window.App.Id == Places!.Id && RequestChecks.IsLocalPath(window.Href)));
         h.Close(Tag.Main);
         new DeskDock(pinned, action) { StartImage = StartImage, Tray = new Inline((ref Html t) => WriteTray(ref t, caller, NoticeCount > 0 ? NoticeCount : caller.Unread)) }.Write(ref h);
-        WriteStart(ref h, shown, caller, next);
+        WriteStart(ref h, shown, caller, ShellFrame.PersonHref(info, scope), ShellFrame.SettingsHref(info, scope));
         if (origins.Count > 0 || places) WriteTemplate(ref h);
+        foreach (var own in OwnApps) { h.Open(Tag.Template); h.Class("d-owntpl"u8); h.Set(Attr.Data("app"), own.AppId); own.Write(ref h, false); h.Close(Tag.Template); }
         if (places) WritePlacesIcon(ref h, Symbols?.Fill([Places!])[0] ?? Places!);
         h.Close(Tag.BDesk);
 
@@ -366,6 +376,10 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     private void WriteTray(ref Html h, Caller caller, int unread)
     {
         h.Open(Tag.Span); h.Class("d-tray"u8);
+        // the overview of all windows (Alt+O), left of the clock (the owner, 21 Dec); only the script of the switcher shows it
+        h.Open(Tag.Button); h.Class("d-sw-btn"u8); h.Class("d-tray-btn"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "overview"); h.AttrT(Attr.AriaLabel, "desk.overview"); h.AttrT(Attr.Title, "desk.overview");
+        Icon.Write(ref h, Ic.Monitor);
+        h.Close(Tag.Button);
         new Tray(new TrayData { Notices = unread, Status = Status, Zone = caller.Zone, DeviceZone = caller.DeviceZone }, NoticesId).Write(ref h);
         h.Close(Tag.Span);
     }
@@ -393,7 +407,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Close(Tag.Template);
     }
 
-    private void WriteStart(ref Html h, IReadOnlyList<AppEntry> shown, Caller caller, string next)
+    private void WriteStart(ref Html h, IReadOnlyList<AppEntry> shown, Caller caller, string profile, string settings)
     {
         var personName = caller.Name;
         var open = Searching(Query);
@@ -405,40 +419,33 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Open(Tag.H2); h.Class("grid-title"u8); h.T("desk.recents"); h.Close(Tag.H2);
         h.Open(Tag.Div); h.Class("tiles"u8); h.Class("d-recent-tiles"u8); h.Close(Tag.Div);
         h.Close(Tag.Section);
-        // the foot of the start menu (decision 850): the search of every source and the person menu live here, not in the bar
+        // the foot of the start menu (the owner, 21 Dec): the person on the left opens the profile in the settings (no menu of its own); on the right the search, the settings and sign out. The overview of all windows is in the taskbar.
         h.Open(Tag.Div); h.Class("d-start-foot"u8);
-        if (SearchAt is not null)
-        {
-            h.Open(Tag.Button); h.Class("d-sf"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, SearchPanel.Id); h.AttrT(Attr.Title, "desk.search_key");
-            Icon.Write(ref h, Ic.Search); h.Open(Tag.Span); h.T("search.title"); h.Close(Tag.Span);
-            h.Close(Tag.Button);
-        }
-        // the overview of all windows (Alt+O): a line here, not a loose key in the tray (decision 850); only the script of the switcher shows it
-        h.Open(Tag.Button); h.Class("d-sf"u8); h.Class("d-sw-btn"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "overview"); h.AttrT(Attr.Title, "desk.overview");
-        Icon.Write(ref h, Ic.Monitor); h.Open(Tag.Span); h.T("desk.overview"); h.Close(Tag.Span);
-        h.Close(Tag.Button);
         if (personName is { Length: > 0 } person)
         {
-            // the look in one press (light or dark) and sign out, beside the person (the owner, 21 Dec); the person menu keeps every choice
-            var dark = caller.Theme == "dark";
-            h.Open(Tag.Span); h.Class("d-sf-end"u8);
-            Form.Begin(ref h, ShellFrame.PreferencesPath, "");
-            h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, "next"); h.Set(Attr.Value, next);
-            h.Open(Tag.Button); h.Class("d-sf"u8); h.Class("d-sf-icon"u8); h.Set(Attr.Type, "submit"); h.Set(Attr.NameOf, "scheme"); h.Set(Attr.Value, dark ? "light" : "dark");
-            h.AttrT(Attr.AriaLabel, dark ? "settings.scheme_light" : "settings.scheme_dark"); h.AttrT(Attr.Title, dark ? "settings.scheme_light" : "settings.scheme_dark");
-            Icon.Write(ref h, dark ? Ic.Sun : Ic.Moon);
+            h.Open(Tag.A); h.Class("d-sf"u8); h.Class("d-sf-person"u8); h.Set(Attr.Href, profile); h.AttrT(Attr.Title, "shell.person_menu");
+            Initial(ref h, person); h.Open(Tag.Span); h.Text(person); h.Close(Tag.Span);
+            h.Close(Tag.A);
+        }
+        h.Open(Tag.Span); h.Class("d-sf-end"u8);
+        if (SearchAt is not null)
+        {
+            h.Open(Tag.Button); h.Class("d-sf"u8); h.Class("d-sf-icon"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, SearchPanel.Id); h.AttrT(Attr.AriaLabel, "search.title"); h.AttrT(Attr.Title, "desk.search_key");
+            Icon.Write(ref h, Ic.Search);
             h.Close(Tag.Button);
-            h.Close(Tag.Form);
+        }
+        h.Open(Tag.A); h.Class("d-sf"u8); h.Class("d-sf-icon"u8); h.Set(Attr.Href, settings); h.AttrT(Attr.AriaLabel, "desk.settings"); h.AttrT(Attr.Title, "desk.settings");
+        Icon.Write(ref h, Ic.Sliders);
+        h.Close(Tag.A);
+        if (personName is { Length: > 0 })
+        {
             Form.Begin(ref h, "/sign-out", "");
             h.Open(Tag.Button); h.Class("d-sf"u8); h.Class("d-sf-icon"u8); h.Set(Attr.Type, "submit"); h.AttrT(Attr.AriaLabel, "shell.sign_out"); h.AttrT(Attr.Title, "shell.sign_out");
             Icon.Write(ref h, Ic.Logout);
             h.Close(Tag.Button);
             h.Close(Tag.Form);
-            h.Close(Tag.Span);
-            h.Open(Tag.Button); h.Class("d-sf"u8); h.Class("d-sf-person"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, "person-menu"); h.Set(Attr.AriaHasPopup, "menu"); h.AttrT(Attr.AriaLabel, "shell.person_menu");
-            Initial(ref h, person); h.Open(Tag.Span); h.Text(person); h.Close(Tag.Span);
-            h.Close(Tag.Button);
         }
+        h.Close(Tag.Span);
         h.Close(Tag.Div);
         h.Close(Tag.Div);
     }
