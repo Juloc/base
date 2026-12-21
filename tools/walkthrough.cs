@@ -1338,6 +1338,9 @@ var skippedBehaviours = new List<string>();
                 foreach (var (name, width, dark, accent) in scenarios)
                 {
                     var report = (await OneButtonScenario(name, width, dark, accent)).Split('\n');
+                    // the part files served on their own (Dock.css, TopBar.css, Button.css, RowTick.css) are on the entry: the matrix reads the computed look with them applied
+                    var sheets = (await Q("[...document.styleSheets].map((s) => s.href || '')"))?.AsArray().Select(x => (string?)x ?? "").ToList() ?? [];
+                    foreach (var file in new[] { "c/Dock.css", "c/TopBar.css" }) expect(sheets.Any(h => h.Contains("/" + file, StringComparison.Ordinal)), $"{name}: {file} is not linked on the entry, so a rule in it could change a button unseen");
                     expect(!report[0].StartsWith("0 ", StringComparison.Ordinal), $"{name}: no button was found on the entry");
                     var differences = report.Skip(1).Where(l => l.Length > 0).ToList();
                     if (differences.Count > 0) expect(false, $"{differences.Count}+ differences, e.g. " + string.Join(" | ", differences.Take(3)));

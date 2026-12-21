@@ -26,7 +26,7 @@ public partial class OnePartOneLookTests
         new("badge", @"\.(badge|tag)(?![\w-])", "Components/Badge/"),
         new("field", @"\.(select|input|field|dd|combo|combobox)(?![\w-])", "Components/Field/"),
         new("segmented", @"\.(mini|seg|tabbar|tabs)(?![\w-])", "Components/Tabs/"),
-        new("pill", @"\.(pill|action-pill)(?![\w-])", "Components/Pill/", "Components/ActionPill/"),
+        new("pill", @"\.(pill|action-pill)(?![\w-])", "Components/Pill/", "Components/ActionPill/", "Components/Dock/"),
         new("chip", @"\.chip(?![\w-])", "Components/Chips/"),
     ];
 
@@ -158,8 +158,13 @@ public partial class OnePartOneLookTests
 
     private static IEnumerable<string> PartFiles()
     {
-        foreach (var part in KitCss.ReadParts(Repo.Read("src", "Base.Ui", "Styles", "kit.parts")))
+        var listed = KitCss.ReadParts(Repo.Read("src", "Base.Ui", "Styles", "kit.parts"));
+        foreach (var part in listed)
             yield return part;
+        // the part files served on their own (Dock.css, TopBar.css, later Button.css and RowTick.css) are not in kit.parts: a rule in them that changes a button's look counts as well
+        var ui = Repo.Path_("src", "Base.Ui");
+        foreach (var f in Directory.EnumerateFiles(Path.Combine(ui, "Components"), "*.css", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(ui, f).Replace('\\', '/')).Order(StringComparer.Ordinal))
+            if (!listed.Contains(f)) yield return f;
     }
 
     /// <summary>For each part: the rules outside its folder that set a look (file, selector, properties).</summary>
