@@ -137,3 +137,9 @@ The big interactive parts, each server markup that works without script: `Toast`
 | Part | State | Component |
 |---|---|---|
 | a badge or category badge whose text is data of the page (a guessed category is italic); a quiet inline text mark for a side column | built | `Badge.Text`, `Badge.CategoryText`, `QuietMark`, `.badge.guess`, `.quiet-mark` |
+
+## Day balance
+
+| Part | State | Component |
+|---|---|---|
+| the balance at the end of a day: the amount, quiet when expected, a warning icon with its words when something is wrong | built | `DayBalance`, `.day-balance` |

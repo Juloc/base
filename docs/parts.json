@@ -2951,6 +2951,39 @@
       ]
     },
     {
+      "name": "DayBalance",
+      "folder": "src/Base.Ui/Components/Money",
+      "purpose": "The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong.",
+      "ids": [
+        "day-balance"
+      ],
+      "entries": [
+        {
+          "id": "day-balance",
+          "title": "Day balance",
+          "group": "Lists",
+          "purpose": "The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MoneyTone",
+          "values": [
+            "Plain",
+            "In",
+            "Out",
+            "Zero"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string shown, MoneyTone tone, bool expected, string alertText)"
+      ]
+    },
+    {
       "name": "DayHead",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A week as seven columns with blocks (today in the colour of the accent, a line where it is now), and the strip of the days of one week with a dot for each thin…",

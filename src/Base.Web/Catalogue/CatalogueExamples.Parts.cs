@@ -318,6 +318,15 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "Day balance", "The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong.", typeof(DayBalance))]
+    private static IComponent DayBalanceExample()
+    {
+        // show
+        return new El(Tag.Div, new DayBalance("1.204,50 €", MoneyTone.Plain), new DayBalance("expected 310,00 €", MoneyTone.Plain, expected: true),
+            new DayBalance("-85,20 €", MoneyTone.Out, alertText: "The account is overdrawn")).Class("stack");
+        // end
+    }
+
     [Example("Forms", "Choice tiles", "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence. Real radio buttons, so the form posts the value with no script.", typeof(ChoiceTiles), typeof(Tile))]
     private static IComponent ChoiceTilesExample()
     {
