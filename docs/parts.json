@@ -3479,11 +3479,6 @@
           "access": "init"
         },
         {
-          "name": "WideWidgets",
-          "type": "bool",
-          "access": "init"
-        },
-        {
           "name": "WidgetCatalog",
           "type": "IReadOnlyList<WidgetEntry>",
           "access": "init"

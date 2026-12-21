@@ -165,8 +165,6 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     /// <summary>The 3D picture of the start button (a path of this server, e.g. the family's <c>julos</c> picture); none, or a picture that is not a path of this server: the kit's grid symbol (decision 850).</summary>
     public string? StartImage { get; init; }
 
-    /// <summary>false: the computer's desk shows no widget column (only the catalogue's demo says so; the phone's home keeps its tiles and the feature stays). Default true.</summary>
-    public bool WideWidgets { get; init; } = true;
 
     internal static bool Searching(string? query) => query is { } q && AppSearch.Fold(q).Length > 0;
 
@@ -210,7 +208,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         foreach (var app in shown) { h.Open(Tag.Li); h.Open(Tag.A); h.Set(Attr.Href, app.Href); h.Text(app.Name); h.Close(Tag.A); h.Close(Tag.Li); }
         h.Close(Tag.Ul);
         h.Close(Tag.Nav);
-        h.Open(Tag.BDesk); h.Class("d-desk"u8); if (!WideWidgets) h.Class("no-wide-widgets"u8);
+        h.Open(Tag.BDesk); h.Class("d-desk"u8);
         if (SaveTo is { } save) h.Set(DataSave, save);
         // the places of this app open as windows (decision 502): the script reads the id of the app and the path of this desk (it never opens that one); a deep link names the place to open
         var places = OwnPlaces && Places is not null;

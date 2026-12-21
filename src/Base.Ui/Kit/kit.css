@@ -4374,10 +4374,6 @@ b-search { display: block; }
 .search-open { display: block; padding: var(--s2) var(--s1) 0; color: var(--text-2); font-size: var(--text-xs); }
 .search-sources { margin-top: var(--s4); }
 
-/* the computer's demo desk shows no widget column (DeskFrame.WideWidgets = false); the phone's home keeps its tiles */
-.no-wide-widgets .d-widgets { display: none; }
-.no-wide-widgets .d-widgets ~ .d-icons { right: 10px; }
-
 /* the windows of the catalogue's demo desk (DeskDemoWindows): a side list at the left, a head, a toolbar and rows, all of the kit's own parts; wide only, the desk is hidden below 600 px */
 .d-app { display: grid; grid-template-columns: 196px minmax(0, 1fr); height: 100%; min-height: 0; }
 .d-app.single { grid-template-columns: minmax(0, 1fr); }

@@ -361,7 +361,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
             Windows = [new DeskWin(Apps[3], state.Windows[0], DeskDemoWindows.Files()) { Live = _live }, new DeskWin(Apps[0], state.Windows[1], DeskDemoWindows.Todo()) { Focus = true, Title = _many ? "Todo \u00b7 shopping" : null }, .. ManyMore(state.Windows[1])],
             WidgetCatalog = _empty ? [] : WidgetsDemo.All, WidgetsOpen = _widgets,
             Status = _remote ? new DeskDemoRemote() : new DeskDemoStatus(),       // a made-up battery value: a real host gives its own
-            StartImage = AppIcons.FamilyPath("julos"), WideWidgets = false,       // the start button is the JulOS picture; the computer shows no widget column here (the phone's home keeps its tiles)
+            StartImage = AppIcons.FamilyPath("julos"),       // the start button is the JulOS picture
             NoticeApps = [new TrayApp(Apps[1], 2), new TrayApp(Apps[2], 1)],       // the phone's status bar: one small icon per app with notices (decision 851)
             Remote = _remote ? "Office PC" : null,
             Quick = [new QuickTile("Dark", Ic.Moon, Path, "Off"), new QuickTile("Do not disturb", Ic.Bell, Path, "Off"), new QuickTile("AI", Ic.Spark, Path, "Ask a question")],

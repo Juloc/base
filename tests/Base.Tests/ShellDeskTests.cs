@@ -183,7 +183,7 @@ public class DemoDeskTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("desktop", response.Headers.GetValues("X-Base-Workspace").Single());
         var html = await StartAppKit.Html(response);
-        foreach (var part in new[] { "class=\"d-desk ", "class=\"d-tray\"", "class=\"d-dock ", "class=\"launcher", "class=\"d-win", "example.com/" })
+        foreach (var part in new[] { "class=\"d-desk\"", "class=\"d-tray\"", "class=\"d-dock ", "class=\"launcher", "class=\"d-win", "example.com/" })
             Assert.Contains(part, html);
         Assert.DoesNotContain("class=\"side\"", html);
         Assert.Contains("data-context=\"desk\"", html);        // the demo has widgets: the desk's menu offers to add one
