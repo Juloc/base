@@ -83,7 +83,7 @@ public class TableFormsTests
             Selection = new TableSelection<R>("/bulk", "id", static (ref Html h, R r) => h.SetValue(Attr.Value, r.Id), new BulkAction("a.del", "delete", Ic.Check)),
         });
         Assert.Equal(1, Count(html, "<div class=\"table-bar\">"));
-        Assert.Contains("<div class=\"table-bar-head\">Name</div><button class=\"btn bar-h icon-only quiet t-select\"", html);
+        Assert.Contains("<div class=\"table-bar-head\">Name</div><button class=\"btn field-h icon-only quiet t-select\"", html);
         Assert.Contains("<div class=\"table-status\"><span class=\"table-status-text\">More</span><a class=\"btn cmp\" href=\"/review\">Name</a></div>", html);
         // a reserved width of the text: a class, so the bar does not move when a Deferred text arrives (SHELL-02); a width that is no step is refused
         var held = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, Status = new TableStatus(new T("c.more"), TextCh: 28) });

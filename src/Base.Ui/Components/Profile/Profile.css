@@ -4,8 +4,9 @@
  * The row marks itself as the current page while the notifications are open. No motion on arrival. */
 .person-row { --cut: var(--side-fill); position: relative; height: 48px; min-height: 0; gap: 17px; padding-left: calc(var(--s3) + 4px); cursor: pointer; color: var(--text); }
 .person-row:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
-.person-row[aria-current="page"] { --cut: var(--key-fill); cursor: default; }
+.person-row[aria-current="page"] { --cut: var(--key-fill); cursor: default; color: var(--accent-ink); }
 .person-row > .avatar { flex: none; width: 30px; height: 30px; font-size: 12px; margin-inline: calc((16px - 30px) / 2); }
+.person-row[aria-current="page"] .pr-name { color: var(--accent-ink); font-weight: 600; }       /* the open page: its name in the accent, as every active entry */
 .pr-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
 .pr-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--text-m)/18px var(--font); }
 .pr-line { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; color: var(--text-2); font: 500 var(--text-xs)/14px var(--font); }

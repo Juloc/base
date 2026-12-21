@@ -39,7 +39,7 @@ public sealed class NoticeTray(IReadOnlyList<ActivityView> running, IReadOnlyLis
         for (var day = 0; day < 3; day++)
         {
             var any = false;
-            foreach (var e in entries)
+            foreach (var e in entries.OrderByDescending(x => x.At))        // the newest first inside a day, whatever order the list came in
             {
                 var age = today - Format.DayNumber(e.At, zone);
                 if (Math.Min(Math.Max(age, 0), 2) != day) continue;
@@ -107,7 +107,7 @@ public sealed class NoticeTray(IReadOnlyList<ActivityView> running, IReadOnlyLis
         Tile(ref h, r.Failed ? "k-err" : "k-ok", r.Failed ? Ic.Alert : Ic.CheckCircle);
         h.Open(Tag.Span); h.Class("g"u8);
         h.Open(Tag.Span); h.Class("rn"u8); h.Text(r.Label); h.Close(Tag.Span);
-        h.Open(Tag.Span); h.Class("rm"u8); h.Text(h.StampText(r.At)); h.Close(Tag.Span);
+        h.Open(Tag.Span); h.Class("rm"u8); h.Text(h.NoticeText(r.At)); h.Close(Tag.Span);
         h.Close(Tag.Span);
         h.Open(Tag.Span); h.Class("np-end"u8);
         if (r.Failed) Tag_(ref h, "danger", Ic.Alert, "profile.tag_failed"); else Tag_(ref h, "ok", Ic.Check, "profile.tag_done");
@@ -124,7 +124,10 @@ public sealed class NoticeTray(IReadOnlyList<ActivityView> running, IReadOnlyLis
         Tile(ref h, e.Level == "danger" ? "k-err" : e.Level == "ok" ? "k-ok" : e.Level == "warn" ? "k-budget" : "k-job", e.Level == "danger" || e.Level == "warn" ? Ic.Alert : e.Level == "ok" ? Ic.CheckCircle : Ic.Bell);
         h.Open(Tag.Span); h.Class("g"u8);
         h.Open(Tag.Span); h.Class("rn"u8); h.Text(e.Title); h.Close(Tag.Span);
-        h.Open(Tag.Span); h.Class("rm"u8); h.Text(h.StampText(e.At)); if (e.Body.Length > 0) { h.Text(" · "); h.Text(e.Body.ReplaceLineEndings(" ")); } h.Close(Tag.Span);
+        h.Open(Tag.Span); h.Class("rm"u8);
+        h.Open(Tag.Span); h.Class("rt"u8); h.Text(h.NoticeText(e.At)); h.Close(Tag.Span);
+        if (e.Body.Length > 0) { h.Open(Tag.Span); h.Class("rb"u8); h.Text(e.Body.ReplaceLineEndings(" ")); h.Close(Tag.Span); }      // a phone: under the time, two lines; wide: after it with a dot (NoticeTray.css)
+        h.Close(Tag.Span);
         h.Close(Tag.Span);
         if (!e.Read) { h.Open(Tag.Span); h.Class("np-end"u8); Tag_(ref h, "accent", Ic.Bell, "profile.tag_new"); h.Close(Tag.Span); }
         h.Close(linked ? Tag.A : Tag.Div);

@@ -119,6 +119,7 @@ body { overflow-x: clip; margin: 0; min-height: 100%; color: var(--text); font: 
 
 /* the profile in the catalogue: the row of a computer on a side-list ground, the phone's avatar on its plate, side by side */
 .catalog-profile { display: grid; grid-template-columns: minmax(0, 1fr) 288px 56px; align-items: center; gap: var(--s3); }
+@media (max-width: 599px) { .catalog-profile { grid-template-columns: minmax(0, 1fr) 56px; } .catalog-profile > .rm { grid-column: 1 / -1; } }     /* a phone: the state's name above, the row and the avatar side by side */
 .catalog-profile-pc { padding: var(--s1); border-radius: var(--r-m); background: var(--side-fill); }
 .catalog-profile-pc > .person-row { width: 100%; }
 .catalog-profile-phone { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r-btn); background: var(--plate-fill); box-shadow: var(--plate); }
