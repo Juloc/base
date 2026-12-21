@@ -163,7 +163,7 @@ public static class NotifyHost
     {
         h.Use("c/Notify.js");
         h.Open(Tag.BNotify); h.Class("toasts"u8); h.Set(Attr.Role, "region"); h.Set(Attr.AriaLive, "polite"); h.AttrT(Attr.AriaLabel, "toast.region");
-        h.Set(Attr.UrlOf("data-stream"), Stream); h.Set(Attr.UrlOf("data-toast"), ToastAt); h.Set(Attr.UrlOf("data-profile"), ProfileAt);
+        h.Set(Attr.UrlOf("data-stream"), Stream); h.Set(Attr.UrlOf("data-toast"), ToastAt); h.Set(Attr.UrlOf("data-profile"), ProfileAt); h.Set(Attr.UrlOf("data-tray"), TrayAt);
         h.Close(Tag.BNotify);
     }
 }

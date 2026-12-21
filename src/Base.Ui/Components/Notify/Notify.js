@@ -26,6 +26,7 @@ class BNotify extends HTMLElement {
       this.#off = subscribe(this.dataset.stream, 'notify', this.#told);
       this.#offActivity = subscribe(this.dataset.stream, 'activity', this.#changed);
     }
+    document.addEventListener('click', this.#card);
     const body = document.querySelector('.notice-panel[data-src]');
     this.#panel = body?.closest('[popover]') ?? null;
     this.#panel?.addEventListener('toggle', this.#toggled);
@@ -35,6 +36,7 @@ class BNotify extends HTMLElement {
   disconnectedCallback() {
     if (this.#off) { this.#off(); this.#off = null; }
     if (this.#offActivity) { this.#offActivity(); this.#offActivity = null; }
+    document.removeEventListener('click', this.#card);
     clearTimeout(this.#timer);
     this.#profileRun?.abort();
     for (const control of this.#run) control.abort();
@@ -58,7 +60,7 @@ class BNotify extends HTMLElement {
   // the profile (the sign at the avatar, the line under the name, the count): the server writes it, so when the live channel says that what runs or the notifications changed the part is asked for it once (a burst of events is one ask)
   // and the three places are swapped in place. A ring that stays a ring only moves its arc, so its turn is not restarted at every percent.
   #changed = () => {
-    if (!this.dataset.profile || !document.querySelector('[data-profile]')) return;
+    if (!this.dataset.profile || !(document.querySelector('[data-profile]') || document.querySelector('[data-np]'))) return;
     clearTimeout(this.#timer);
     this.#timer = setTimeout(() => this.#profile(), 150);
   };
@@ -76,12 +78,40 @@ class BNotify extends HTMLElement {
       await styled(answer);
       const root = fragment(await answer.text()).querySelector('[data-profile-state]');
       if (root && this.#profileRun === control) this.#paint(root);
+      await this.#tray(control);
     } catch {
       // the state is as the page was written until the next change
     } finally {
       if (this.#profileRun === control) this.#profileRun = null;
     }
   }
+
+  // the page of the notifications: the tray (what runs, what ended, the notifications) is swapped for the one the server writes now; the page stays where it is
+  async #tray(control) {
+    const old = document.querySelector('[data-np="tray"]');
+    if (!old || !this.dataset.tray) return;
+    const address = new URL(this.dataset.tray, location.href);
+    if (address.origin !== location.origin) return;
+    const answer = await fetch(address, { credentials: 'same-origin', headers: { 'X-Base-Part': '1', Accept: 'text/html' }, signal: AbortSignal.any([control.signal, AbortSignal.timeout(LIMIT_MS)]) });
+    if (!answer.ok) return;
+    await styled(answer);
+    const next = fragment(await answer.text()).querySelector('[data-np="tray"]');
+    if (next && old.isConnected && next.outerHTML !== old.outerHTML) old.replaceWith(next);
+  }
+
+  // a click on an unread notice marks it read (the form of "Mark all read" carries the session's token; a link still opens, a card with none only changes)
+  #card = (e) => {
+    const card = e.target instanceof Element ? e.target.closest('.np-card[data-id]') : null;
+    const form = document.getElementById('read-all');
+    if (!card || !(form instanceof HTMLFormElement)) return;
+    const address = new URL(form.action, location.href);
+    if (address.origin !== location.origin) return;
+    const body = new URLSearchParams(new FormData(form));
+    body.set('do', 'read');
+    body.set('id', card.dataset.id);
+    card.classList.remove('unread');
+    fetch(address, { method: 'POST', body, credentials: 'same-origin', redirect: 'manual', keepalive: true }).then(() => this.#changed(), () => this.#changed());
+  };
 
   #paint(root) {
     const part = (name) => root.querySelector(`[data-for="${name}"]`);

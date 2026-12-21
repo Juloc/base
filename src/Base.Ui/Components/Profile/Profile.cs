@@ -94,13 +94,13 @@ internal static class Profile
     }
 
     /// <summary>The row at the foot of the side list (a computer): the link to the notifications page, marked as the current page while it is open.</summary>
-    public static void Row(ref Html h, Caller caller, ProfileState s, bool current)
+    public static void Row(ref Html h, string name, ProfileState s, bool current)
     {
         h.Use("c/Profile.css"); h.Use("c/ActivityRing.css");
         h.Open(Tag.A); h.Class("nav-item"u8); h.Class("person-row"u8); h.Set(Attr.Href, Bell.Address); h.Set(Attr.Data("profile"), "row"); if (current) h.Set(Attr.AriaCurrent, "page");
-        Avatar(ref h, caller.Name, s, phone: false);
+        Avatar(ref h, name, s, phone: false);
         h.Open(Tag.Span); h.Class("pr-text"u8);
-        h.Open(Tag.Span); h.Class("pr-name"u8); h.Text(caller.Name); h.Close(Tag.Span);
+        h.Open(Tag.Span); h.Class("pr-name"u8); h.Text(name); h.Close(Tag.Span);
         WriteLine(ref h, s);
         h.Close(Tag.Span);
         WriteBell(ref h, s);
@@ -108,13 +108,13 @@ internal static class Profile
     }
 
     /// <summary>The avatar in the top bar of a phone: the same link, a round key of its own.</summary>
-    public static void PhoneAvatar(ref Html h, Caller caller, ProfileState s, bool current)
+    public static void PhoneAvatar(ref Html h, string name, ProfileState s, bool current)
     {
         h.Use("c/Profile.css"); h.Use("c/ActivityRing.css");
         var line = Line(ref h, s, out _);
         h.Open(Tag.A); h.Class("btn"u8); h.Class("icon-only"u8); h.Class("mb-av"u8); h.Set(Attr.Href, Bell.Address); h.Set(Attr.Data("profile"), "avatar"); if (current) h.Set(Attr.AriaCurrent, "page");
         h.Set(Attr.AriaLabel, Raw(ref h, "profile.link") + ": " + line); h.Set(Attr.Title, Raw(ref h, "profile.link"));
-        Avatar(ref h, caller.Name, s, phone: true);
+        Avatar(ref h, name, s, phone: true);
         h.Close(Tag.A);
     }
 
@@ -154,4 +154,23 @@ internal static class Profile
 public sealed class ProfileSnapshot(ShellInfo info, Caller caller, int unread) : IComponent
 {
     public void Write(ref Html h) => Profile.State(ref h, ProfileState.Of(info, caller, unread));
+}
+
+/// <summary>
+/// The profile as one of its two shapes from a given state, for the catalogue and for tests (the shell writes it from the caller and what the app runs): the row of a computer (<c>Phone</c> false) or the avatar of a phone's top bar.
+/// <paramref name="running"/> are the jobs running now, <paramref name="unseen"/> the results not seen yet, <paramref name="unread"/> the new notifications.
+/// </summary>
+public sealed class ProfileView(string name, IReadOnlyList<ActivityView> running, IReadOnlyList<ActivityResult> unseen, int unread) : IComponent
+{
+    /// <summary>The avatar of the phone's top bar instead of the row of a computer.</summary>
+    public bool Phone { get; init; }
+
+    /// <summary>The page of the notifications is open: the row is marked as the current page.</summary>
+    public bool Current { get; init; }
+
+    public void Write(ref Html h)
+    {
+        var state = new ProfileState(running, unseen, unread);
+        if (Phone) Profile.PhoneAvatar(ref h, name, state, Current); else Profile.Row(ref h, name, state, Current);
+    }
 }

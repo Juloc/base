@@ -463,7 +463,7 @@ internal static class ShellFrame
             if (HasAdmin(info, scope)) AdminItem(ref h, inAdmin);
             for (var i = 0; i < info.Places.Count; i++)
                 if (info.Places[i].Foot && !info.Places[i].MenuOnly && Visible(scope, info.Places[i])) NavItem(ref h, info.Places[i], i == current && !inAdmin, BadgeOf(badges, info.Places[i], info, caller));
-            Profile.Row(ref h, caller, ProfileState.Of(info, caller), Fits(path, Bell.Address));
+            Profile.Row(ref h, caller.Name, ProfileState.Of(info, caller), Fits(path, Bell.Address));
             h.Close(Tag.Nav);
         }
         if (!top && !inDesk) h.Close(Tag.Aside);
@@ -491,7 +491,7 @@ internal static class ShellFrame
         FilterLinks(ref h, toolbar);
         acts?.WriteButtons(ref h, PageMoreHead, "top-acts");
         HeadMore(ref h, info, headMenu, acts);
-        Profile.PhoneAvatar(ref h, caller, ProfileState.Of(info, caller), Fits(path, Bell.Address));
+        Profile.PhoneAvatar(ref h, caller.Name, ProfileState.Of(info, caller), Fits(path, Bell.Address));
         acts?.WriteSelection(ref h, SelMoreHead);
         h.Close(Tag.Header);
     }
@@ -586,7 +586,7 @@ internal static class ShellFrame
         // the administration is a place of its own for whoever may open an area of it (the side list and the bottom bar have it; this frame has neither)
         if (HasAdmin(info, scope)) AdminGear(ref h, Fits(path, AdministrationPath));
         HeadMore(ref h, info, headMenu, acts);
-        Profile.PhoneAvatar(ref h, caller, ProfileState.Of(info, caller), Fits(path, Bell.Address));
+        Profile.PhoneAvatar(ref h, caller.Name, ProfileState.Of(info, caller), Fits(path, Bell.Address));
         acts?.WriteSelection(ref h, SelMoreHead);
         h.Close(Tag.Header);
     }

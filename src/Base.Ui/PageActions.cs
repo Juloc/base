@@ -11,7 +11,7 @@ internal sealed class PageActions
 {
     private readonly List<IComponent> _rest = [];
     private readonly List<IComponent> _change = [];
-    private IComponent? _main;
+    private IComponent? _main, _head;
     private string? _watched;
     private string? _textKey;
     private ActionBar? _selection;
@@ -26,8 +26,11 @@ internal sealed class PageActions
         foreach (var bar in bars)
         {
             if (bar is { Pill: true, SelectionForm: not null } && acts._selection is null) acts._selection = bar;
+            var first = true;
             foreach (var a in bar.Actions)
             {
+                if (bar.FirstIsHeadKey && first && acts._head is null) { acts._head = a; first = false; continue; }
+                first = false;
                 if (bar.ShowOnChangeOf is { } changing) { acts._watched = changing; acts._change.Add(a); }
                 else if (acts._main is null && IsPrimary(a)) acts._main = a;
                 else acts._rest.Add(a);
@@ -41,7 +44,7 @@ internal sealed class PageActions
 
     private static bool IsPrimary(IComponent a) => a is LinkButton { Kind: ButtonKind.Primary } or Button { Kind: ButtonKind.Primary };
 
-    public bool Any => _main is not null || _change.Count > 0 || _rest.Count > 0 || _selection is not null;
+    public bool Any => _main is not null || _head is not null || _change.Count > 0 || _rest.Count > 0 || _selection is not null;
     public bool HasRest => _rest.Count > 0;
     public bool HasSelection => _selection is { SelectionActions: not null };
 
@@ -71,7 +74,7 @@ internal sealed class PageActions
     /// <summary>The main action (and the buttons of a change), then the "⋮" of the rest. <paramref name="menuId"/> is the id of that popover.</summary>
     public void WriteButtons(ref Html h, string menuId, string cls, bool dock = false)
     {
-        if (_main is null && _change.Count == 0 && _rest.Count == 0) return;
+        if (_main is null && _head is null && _change.Count == 0 && _rest.Count == 0) return;
         h.Open(Tag.Div); h.Class(cls); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, _textKey ?? "bar.actions");
         if (_change.Count > 0)
         {
@@ -82,6 +85,7 @@ internal sealed class PageActions
             h.Close(Tag.Span);
         }
         if (_main is not null) Slot(ref h, _main, "top-act top-main");
+        if (_head is not null) { if (dock) Slot(ref h, _head, "top-act"); else IconOnly(ref h, _head, "top-act"); }       // a phone: an icon in the bar; a computer: a key in the dock
         // the dock (owner, 20 Dec: "Why is Import in the dots? There is room."): the other actions stand as keys beside the main one; only the destructive ones (and what is no button) stay behind the "⋮" from the start,
         // and ActionPill.js moves the last keys into it when the room is short. Without script every key stays (the bar may wrap).
         if (dock) foreach (var a in _rest) if (IsInline(a)) Slot(ref h, a, "top-act");
@@ -106,7 +110,7 @@ internal sealed class PageActions
     /// </summary>
     public void WriteDock(ref Html h, string menuId)
     {
-        var acts = _main is not null || _change.Count > 0 || _rest.Count > 0;
+        var acts = _main is not null || _head is not null || _change.Count > 0 || _rest.Count > 0;
         h.Use("c/ActionPill.js");      // fits the dock: names beside the icons, or icons only when the names do not fit
         h.Open(Tag.Div); h.Class("action-bar"u8); h.Class("float-bar"u8); h.Class("action-pill"u8); h.Class("actions-dock"u8); if (!acts) h.Class("sel-only"u8);
         h.Set(Attr.Role, "region"); h.AttrT(Attr.AriaLabel, _textKey ?? "bar.actions");

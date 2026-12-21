@@ -287,6 +287,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 ## RAISED
 
 - `--own`: var(--btn-fill)
+- `--cut-own`: 0 0 0 2px var(--cut, var(--surface))
 - `--m-top`: oklch(from var(--own) calc(l + 0.12) c h)
 - `--m-bot`: oklch(from var(--own) calc(l - 0.13 + 0.03 * min(c / 0.08, 1)) c h)
 - `--m-drop`: oklch(from var(--own) calc(l - 0.6 + 0.5 * min(c / 0.08, 1)) c h / calc((0.4 + 0.3 * min(c / 0.08,…

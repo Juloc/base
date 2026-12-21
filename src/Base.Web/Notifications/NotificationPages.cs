@@ -20,6 +20,7 @@ internal static class NoticeEntries
 internal sealed class NotificationsPage(ReadNotifications read, MarkNotificationRead mark, MarkAllNotificationsRead markAll, DismissNotification dismiss, ClearNotifications clear, BaseAppOptions options, AppId app, ShellInfo info) : Page
 {
     private const int PageSize = 50;
+    private const string ReadAllForm = "read-all";
     private NotificationList _list = new([], 0, null);
 
     public override async ValueTask Load(PageContext c)
@@ -28,7 +29,12 @@ internal sealed class NotificationsPage(ReadNotifications read, MarkNotification
         var result = await c.Run(read, new NotificationQuery(before, null, PageSize));
         if (!result.Ok) { c.Fail(result.Error!); return; }
         _list = result.Value;
-        if (c.Caller is { } who) info.Activity?.Opened(who.UserId);            // the person opened the profile page: a result that waited is seen now
+        if (c.Caller is { } who && info.Activity is { } activity)
+        {
+            _running = activity.For(who.UserId);
+            _ended = activity.ResultsFor(who.UserId);        // what the row showed until now ...
+            activity.Opened(who.UserId);                      // ... is seen from here on: the row is quiet again, the next opening drops it
+        }
     }
 
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
@@ -52,10 +58,17 @@ internal sealed class NotificationsPage(ReadNotifications read, MarkNotification
         return v.Error!;
     }
 
+    private IReadOnlyList<ActivityView> _running = [];
+    private IReadOnlyList<ActivityResult> _ended = [];
+
     public override void Define(PageBody page)
     {
-        page.Title("notif.title").Layout("narrow stack");
-        page.Add(new NoticeList(NoticeEntries.Of(_list.Items, options, app), Bell.Address));
+        page.Title("notif.title");
+        var entries = NoticeEntries.Of(_list.Items, options, app);
+        // "Mark all read" is the page's one key: in the dock (a computer) or an icon in the top bar (a phone), a form of the page that it names; never a button in the content
+        page.Add(new ActionBar(null, null, new Button("notif.read_all_short", ButtonKind.Neutral) { IconName = Ic.CheckAll, FormId = ReadAllForm, Disabled = _list.Unread == 0 }) { FirstIsHeadKey = true });
+        page.Add(new Form(Bell.Address, new HiddenField("do", "all")) { Id = ReadAllForm, Layout = "" });
+        page.Add(new NoticeTray(_running, _ended, entries));
         if (_list.Next is { } next) page.Add(new LinkButton(Bell.Address + "?before=" + next, "notif.older", ButtonKind.Tonal));
     }
 }
@@ -124,4 +137,31 @@ internal sealed class ProfileStatePart(ReadNotifications read, ShellInfo info) :
     }
 
     public override IComponent Define() => new ProfileSnapshot(info, _caller!, _unread);
+}
+
+/// <summary>The tray alone (what runs, what ended, the notifications by day) for the open page: <c>b-notify</c> asks for it when the live channel says something changed and swaps it in. The caller's own only; being asked from the open page, a result is seen at once.</summary>
+[Part(NotifyHost.TrayAt, Permissions.Session)]
+internal sealed class NotificationsTrayPart(ReadNotifications read, BaseAppOptions options, AppId app, ShellInfo info) : Part
+{
+    private NotificationList _list = new([], 0, null);
+    private IReadOnlyList<ActivityView> _running = [];
+    private IReadOnlyList<ActivityResult> _ended = [];
+
+    public override string? TitleKey => "notif.title";
+
+    public override async ValueTask Load(PageContext c)
+    {
+        if (c.Caller is not { } who) { c.Fail(Base.Core.Error.NotFound()); return; }
+        var result = await c.Run(read, new NotificationQuery(null, null, 50));
+        if (!result.Ok) { c.Fail(result.Error!); return; }
+        _list = result.Value;
+        if (info.Activity is { } activity)
+        {
+            activity.Opened(who.UserId, keepShown: true);
+            _running = activity.For(who.UserId);
+            _ended = activity.ResultsFor(who.UserId);
+        }
+    }
+
+    public override IComponent Define() => new NoticeTray(_running, _ended, NoticeEntries.Of(_list.Items, options, app));
 }

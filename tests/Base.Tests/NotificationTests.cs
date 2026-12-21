@@ -199,14 +199,18 @@ public class NotificationTests
         Assert.Contains("Title &lt;b&gt;bold&lt;/b&gt;", html);                          // text, never markup (SEC-05)
         Assert.Contains("Body &amp; more", html);
         Assert.DoesNotContain("<b>bold</b>", html);
-        Assert.Matches(@"<section[^>]*class=""[^""]*notice-group", html);                // a group per app, under the app's name
-        Assert.Contains("href=\"/settings\"", html);
-        // marking and dismissing are forms with the token: the page works without script
-        Assert.Matches(@"<form[^>]*method=""post""[^>]*action=""/notifications""", html);
-        Assert.Matches(@"name=""do""[^>]*value=""read""", html);
-        Assert.Matches(@"name=""id""[^>]*value=""" + one + @"""", html);
+        Assert.Contains("data-np=\"tray\"", html);                                       // one tray; the cards are the notifications by day (decision 868)
+        Assert.Matches(@"<a class=""np-card note unread"" href=""/settings"" data-id=""" + one + @"""", html);
+        Assert.Contains("<span class=\"badge accent\">", html);                           // the tag with its icon, never a dot
+        Assert.DoesNotContain("notice-group", html);
+        // "Mark all read" is the page's key (the dock or the top bar), a form with the token; the page works without script
+        Assert.Matches(@"<form[^>]*method=""post""[^>]*action=""/notifications""[^>]*id=""read-all""|<form[^>]*id=""read-all""[^>]*action=""/notifications""", html);
+        Assert.Matches(@"name=""do""[^>]*value=""all""", html);
         Assert.Contains("name=\"_token\"", html);
         Assert.DoesNotContain("<script", Regex.Replace(html, @"<script[^>]*src=""/a/[0-9a-f]{16}/[^""]+""[^>]*></script>", ""));
+        // the tray part is the caller's own only
+        Assert.Contains("Title &lt;b&gt;bold&lt;/b&gt;", await Get(kit, ann, "/notifications/tray", part: true));
+        Assert.DoesNotContain("Title", await Get(kit, await kit.AddPersonAsync("Test Cy", "member", "en"), "/notifications/tray", part: true));
         // empty: says so
         var bob = await kit.AddPersonAsync("Test Bob", "member", "en");
         Assert.Contains("No notifications", await Get(kit, bob, "/notifications"));

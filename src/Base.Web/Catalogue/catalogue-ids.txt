@@ -108,6 +108,7 @@ month-grid
 more-link
 notices-and-badges
 notifications
+notifications-tray
 number-boxes
 page-head
 page-head-with-two-actions
@@ -121,6 +122,7 @@ post-and-swap
 post-button
 problem-notice
 problem-of-a-form
+profile
 progress-and-numbers
 push-switch
 qr-code-and-steps

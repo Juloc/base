@@ -49,6 +49,11 @@
       "states": [],
       "members": [
         {
+          "name": "FirstIsHeadKey",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "InHeadWide",
           "type": "bool",
           "access": "init"
@@ -8209,6 +8214,29 @@
       ]
     },
     {
+      "name": "NoticeTray",
+      "folder": "src/Base.Ui/Components/Profile",
+      "purpose": "The content of the notifications page: one set-in tray with raised cards.",
+      "ids": [
+        "notifications-tray"
+      ],
+      "entries": [
+        {
+          "id": "notifications-tray",
+          "title": "Notifications tray",
+          "group": "Frame",
+          "purpose": "The content of the notifications page: one set-in tray with raised cards."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<ActivityView> running, IReadOnlyList<ActivityResult> results, IReadOnlyList<NoticeEntry> entries)"
+      ]
+    },
+    {
       "name": "NumberBox",
       "folder": "src/Base.Ui/Components/NumberBox",
       "purpose": "One to four number boxes in a row: a number and a label (a text key, or a ready text with NumberBox.OfText; the icon is not drawn in the B2 look); a box with a…",
@@ -8860,6 +8888,63 @@
       "members": [],
       "constructors": [
         "(Error error)"
+      ]
+    },
+    {
+      "name": "ProfileSnapshot",
+      "folder": "src/Base.Ui/Components/Profile",
+      "purpose": "The profile is ONE link to the notifications page: on a computer a row at the foot of the side list (avatar, name, a line that is always there), on a phone the…",
+      "ids": [
+        "profile"
+      ],
+      "entries": [
+        {
+          "id": "profile",
+          "title": "Profile",
+          "group": "Frame",
+          "purpose": "The profile is ONE link to the notifications page: on a computer a row at the foot of the side list (avatar, name, a line that is always there), on a phone the…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(ShellInfo info, Caller caller, int unread)"
+      ]
+    },
+    {
+      "name": "ProfileView",
+      "folder": "src/Base.Ui/Components/Profile",
+      "purpose": "The profile is ONE link to the notifications page: on a computer a row at the foot of the side list (avatar, name, a line that is always there), on a phone the…",
+      "ids": [
+        "profile"
+      ],
+      "entries": [
+        {
+          "id": "profile",
+          "title": "Profile",
+          "group": "Frame",
+          "purpose": "The profile is ONE link to the notifications page: on a computer a row at the foot of the side list (avatar, name, a line that is always there), on a phone the…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Phone",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, IReadOnlyList<ActivityView> running, IReadOnlyList<ActivityResult> unseen, int unread)"
       ]
     },
     {
