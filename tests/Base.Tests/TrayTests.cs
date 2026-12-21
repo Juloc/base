@@ -2,7 +2,7 @@ using Base.Ui;
 
 namespace Base.Tests;
 
-/// <summary>The status area (decision 839): the pure words and numbers a desktop tray and a phone status bar share, and the one markup rule that matters (the notice number is never a window count).</summary>
+/// <summary>The status area (decision 850): the pure words and numbers a desktop tray and a phone status bar share, and the one markup rule that matters (the notice number is never a window count).</summary>
 public class TrayTests
 {
     private static AppEntry App(string id) => new(id, id, "/icon.svg", "/");

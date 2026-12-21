@@ -48,7 +48,7 @@ public class AppGridTests
         // without a symbol the first letter of the name, in the same themed span
         Assert.Equal("<span class=\"ico themed\" aria-hidden=\"true\">\u00c4</span>", Render(new AppIcon("/app-icons/x.svg", "\u00e4pfel")));
         Assert.Equal("<span class=\"ico themed\" aria-hidden=\"true\">K</span>", Render(new AppIcon(App("kal", "  Kalender") with { Symbol = "no-such-symbol", IconHref = "/a:b.svg" })));
-        // an entry with an icon path of this server is drawn as that picture (decision 838); a picture is the tile, no plate (CSS)
+        // an entry with an icon path of this server is drawn as that picture (decision 843); a picture is the tile, no plate (CSS)
         Assert.Contains("<img class=\"ico-img\" src=\"/app-icons/kal.svg\"", Render(new AppIcon(App("kal", "Kalender"))));
         Assert.Matches(@"\.ico\.themed\.has-img[^{]*\{[^}]*background:\s*none", Repo.Read("src", "Base.Ui", "Kit", "kit.css"));
         // the shape is one variable of the stylesheet, the circle on a phone is the same icon with another value: no second markup; the tint is the theme's

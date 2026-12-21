@@ -33,7 +33,7 @@
       <EmbeddedResource Include="@(AppIconFile)" LogicalName="appicons/%(AppIconFile.Set)/%(AppIconFile.Filename)%(AppIconFile.Extension)" />
     </ItemGroup>
   </Target>
-  <!-- the family's 3D pictures, served once at /base/app-icons/<id>.svg (decision 838): only the icon.svg of each set (small), whatever BaseAppIcon names -->
+  <!-- the family's 3D pictures, served once at /base/app-icons/<id>.svg (decision 843): only the icon.svg of each set (small), whatever BaseAppIcon names -->
   <ItemGroup>
     <EmbeddedResource Include="AppIcons\*\icon.svg" LogicalName="familyicons/%(RecursiveDir)icon.svg" />
   </ItemGroup>

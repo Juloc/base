@@ -441,7 +441,7 @@ public static class BaseApp
         app.MapServiceEndpoints();      // the JSON door of a service that something other than a page calls ([ServiceEndpoint]); every address is on the list a test compares (RawDoors, ServiceEndpoints.Declared)
         var assets = app.Services.GetRequiredService<Assets>();
         var glyph = app.Services.GetRequiredService<DoorBrand>().Markup;
-        AppIcons.MapFamily(app);       // GET /base/app-icons/{name}.svg: the family's 3D pictures, once, same origin (decision 838)
+        AppIcons.MapFamily(app);       // GET /base/app-icons/{name}.svg: the family's 3D pictures, once, same origin (decision 843)
         app.MapPwa(info, options, new Pwa.PagesParts(() => Pwa.PagesWorker(info, assets.BuildId), () => Pwa.PagesOfflineHtml(options, assets.BuildId, glyph)), glyph);
     }
 }

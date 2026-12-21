@@ -57,7 +57,7 @@ export function dropStale(entries, live) {
   return entries.filter((e) => !e.session || (live.get(e.session)?.has(e.id) ?? false));
 }
 
-/** the room the wall's icon row takes at the top of the work area (icon 54 px, name, margin): a new window starts below it; maximise and the snap layouts still use the whole area (decision 838) */
+/** the room the wall's icon row takes at the top of the work area (icon 54 px, name, margin): a new window starts below it; maximise and the snap layouts still use the whole area (decision 843) */
 export const WALL_ROW = 112;
 
 /**

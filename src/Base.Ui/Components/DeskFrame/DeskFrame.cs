@@ -242,7 +242,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Open(Tag.Nav); h.Class("d-icons"u8); h.AttrT(Attr.AriaLabel, "grid.apps");
         h.Use("c/DeskIcons.js");
         var cells = (state.Icons ?? []).GroupBy(i => i.App).ToDictionary(g => g.Key, g => g.First());
-        // the cells the person gave stand in the grid; every other icon and the folders stand in the centred row along the top (decision 839)
+        // the cells the person gave stand in the grid; every other icon and the folders stand in the centred row along the top (decision 850)
         foreach (var id in ids) if (cells.ContainsKey(id)) DeskTiles.Write(ref h, byId[id], state, action, false, arrange: true, cell: cells[id]);
         h.Open(Tag.Div); h.Class("d-row"u8);
         foreach (var id in ids) if (!cells.ContainsKey(id)) DeskTiles.Write(ref h, byId[id], state, action, false, arrange: true);
@@ -327,7 +327,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     }
 
     /// <summary>
-    /// The right end of the taskbar (decisions 500, 817 and 839): the overview of all windows (only script shows it) and the <see cref="Tray"/> part: the status the page gives (<see cref="Status"/>), the number of notices and the time over the
+    /// The right end of the taskbar (decisions 500, 817 and 850): the overview of all windows (only script shows it) and the <see cref="Tray"/> part: the status the page gives (<see cref="Status"/>), the number of notices and the time over the
     /// date, which opens the notices above a calendar. There is no search field and no loose person button here: the search and the person menu are in the start menu.
     /// </summary>
     private void WriteTray(ref Html h, Caller caller, int unread)
@@ -370,7 +370,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         OpenPanel(ref h, StartId, "d-start", "d-shown", open);
         if (open) new LinkButton(action, "common.close", ButtonKind.Quiet) { IconName = Ic.X, IconOnly = true }.Write(ref h);
         new AppGrid(shown, state, Query, action) { IdPrefix = "s-", ContextMenus = true, Manage = true, SaveTo = SaveTo }.Write(ref h);
-        // the foot of the start menu (decision 839): the search of every source and the person menu live here, not in the bar
+        // the foot of the start menu (decision 850): the search of every source and the person menu live here, not in the bar
         h.Open(Tag.Div); h.Class("d-start-foot"u8);
         if (SearchAt is not null)
         {

@@ -782,7 +782,7 @@ class BDesk extends HTMLElement {
     if (mark && icon) mark.replaceWith(icon.cloneNode(true));
     const open = win.querySelector('.d-wbar a.menu-item');
     if (open) { open.setAttribute('href', apart(href)); open.setAttribute('target', '_blank'); open.setAttribute('rel', 'noopener noreferrer'); }
-    this.#place(win, startPlace(this.#all.length, this.#work.getBoundingClientRect().height));      // under the wall's icon row (decision 838)
+    this.#place(win, startPlace(this.#all.length, this.#work.getBoundingClientRect().height));      // under the wall's icon row (decision 843)
     this.#work.append(win);
     this.#adopt(win);
     this.#focus(win);
@@ -891,7 +891,7 @@ class BDesk extends HTMLElement {
       if (act.dataset.act === 'close') this.#close(win);
       else if (act.dataset.act === 'min') { this.#setState(win, 'min'); win.classList.remove('focus'); this.#next(); }
       else if (act.dataset.act === 'max') { this.#closePicker(); this.#toggleMax(win); }
-      else if (act.dataset.act === 'split') { this.#pickFor = act; this.#openPicker(win, act.getBoundingClientRect(), 'below', e.detail === 0); }      // the layouts under the split button (decision 839)
+      else if (act.dataset.act === 'split') { this.#pickFor = act; this.#openPicker(win, act.getBoundingClientRect(), 'below', e.detail === 0); }      // the layouts under the split button (decision 850)
       return;
     }
     // the icons on the wall (decision 506): one click selects, a double-click or Enter (a click without a count) opens; without this script an icon is a plain link

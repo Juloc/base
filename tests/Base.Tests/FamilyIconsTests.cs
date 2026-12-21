@@ -1,6 +1,6 @@
 namespace Base.Tests;
 
-/// <summary>The family's 3D pictures served once from the base (decision 838): only names of src/Base.Web/AppIcons are known.</summary>
+/// <summary>The family's 3D pictures served once from the base (decision 843): only names of src/Base.Web/AppIcons are known.</summary>
 public sealed class FamilyIconsTests
 {
     [Fact]
