@@ -20,7 +20,7 @@
 .media-link:focus-visible { outline: none; }
 .media-link:focus-visible::after { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .media-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); min-width: 0; color: var(--text-2); font-size: var(--text-s); }
-.media-kind { display: inline-flex; align-items: center; gap: var(--s1); min-width: 0; flex: 1 1 0; }
+.media-kind { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s1); min-width: 0; flex: 1 1 0; height: 1lh; overflow: hidden; }     /* the kind keeps its word (owner, 21 Dec): a fact that does not fit wraps to a hidden second line, so the language drops first, then the year, never half a word */
 .media-kind > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .media-kind .icon { flex: none; width: 1.15em; height: 1.15em; }
 .media-meta .menu-wrap { position: relative; z-index: 2; flex: none; }
@@ -71,7 +71,7 @@
 .media-hero > .media-bg { position: absolute; inset: 0; z-index: -2; }
 .media-hero > .media-bg > img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .media-hero.has-image { display: flex; align-items: center; min-height: calc(var(--media-w) * 2); }
-.media-hero.has-image > .stack { flex: 1 1 auto; min-width: 0; }     /* the column is never wider than the banner (a long facts line made it grow, and the words were cut at the right) */     /* a banner with a picture has a height of its own (a multiple of the poster width, no new token): the picture is more than a strip behind the text */
+.media-hero > .stack { flex: 1 1 auto; min-width: 0; }     /* the column is never wider than the banner (a long facts line made it grow, and the words were cut at the right) */     /* a banner with a picture has a height of its own (a multiple of the poster width, no new token): the picture is more than a strip behind the text */
 .media-hero.has-image::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--scrim-cover); }     /* a phone: the words fill the width, so the scrim lies under all of them */
 @media (min-width: 900px) {
   .media-hero.has-image { min-height: calc(var(--media-w) * 3); }
@@ -129,7 +129,6 @@
 .media-plus > span { display: grid; place-items: center; width: var(--s7); height: var(--s7); border-radius: 50%; background: var(--accent-fill); color: var(--on-accent); }
 .media-plus .icon { width: var(--s5); height: var(--s5); }
 .media-kind > :is(.media-yr, .media-lang) { flex: none; overflow: visible; }
-.media-kind { flex-wrap: wrap; height: 1lh; overflow: hidden; }     /* the kind keeps its word (owner, 21 Dec): a fact that does not fit wraps to a hidden second line, so the language drops first, then the year, never half a word */
 .media-kind > span:first-of-type { flex: 0 1 auto; min-width: 0; }     /* only a kind too long for the line alone ends in an ellipsis */
 .media-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .media-cover:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }

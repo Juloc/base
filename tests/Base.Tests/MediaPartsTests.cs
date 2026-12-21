@@ -305,7 +305,7 @@ public class MediaPartsTests
         Assert.Contains("<span class=\"media-lang\">DE</span>", Render(new MediaCard("T", "/m") { Language = "DE" }));
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains(".media-kind > :is(.media-yr, .media-lang) { flex: none;", css);
-        Assert.Contains(".media-kind { flex-wrap: wrap; height: 1lh; overflow: hidden; }", css);     // a later fact that does not fit wraps out of sight, whole
+        Assert.Matches(@"\.media-kind \{[^}]*flex-wrap: wrap;[^}]*height: 1lh; overflow: hidden;", css);     // a later fact that does not fit wraps out of sight, whole
         Assert.Matches(@"\.media-pill > \.media-title \{[^}]*white-space: nowrap; text-overflow: ellipsis;", css);     // the two-part card's title is one line
         Assert.Matches(@"\.media-plus > span \{[^}]*background: var\(--accent-fill\); color: var\(--on-accent\)", css);
     }
@@ -457,7 +457,10 @@ public class MediaPartsTests
     public void The_row_is_one_row_at_every_width_and_every_meter_width_the_parts_write_has_its_rule_in_the_kit()
     {
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Equal(1, Count(css, "flex-wrap: wrap"));          // only the grid mode (Wrap) wraps
+        // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole) and a phone's details facts wrap too, nothing else
+        var plain = System.Text.RegularExpressions.Regex.Replace(css, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
+        var wrapping = System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]+)\{[^}]*flex-wrap: wrap").Select(m => m.Groups[1].Value.Trim()).ToArray();
+        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-hero:not(.compact) .media-facts"], wrapping);
         Assert.Contains(".media-wrap > .media-list { display: flex; flex-wrap: wrap;", css);
         Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
         var kit = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
