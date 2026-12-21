@@ -96,7 +96,7 @@ internal static class Profile
     /// <summary>The row at the foot of the side list (a computer): the link to the notifications page, marked as the current page while it is open.</summary>
     public static void Row(ref Html h, string name, ProfileState s, bool current)
     {
-        h.Use("c/Profile.css"); h.Use("c/ActivityRing.css");
+        h.Use("c/Profile.css");
         h.Open(Tag.A); h.Class("nav-item"u8); h.Class("person-row"u8); h.Set(Attr.Href, Bell.Address); h.Set(Attr.Data("profile"), "row"); if (current) h.Set(Attr.AriaCurrent, "page");
         Avatar(ref h, name, s, phone: false);
         h.Open(Tag.Span); h.Class("pr-text"u8);
@@ -110,7 +110,7 @@ internal static class Profile
     /// <summary>The avatar in the top bar of a phone: the same link, a round key of its own.</summary>
     public static void PhoneAvatar(ref Html h, string name, ProfileState s, bool current)
     {
-        h.Use("c/Profile.css"); h.Use("c/ActivityRing.css");
+        h.Use("c/Profile.css");
         var line = Line(ref h, s, out _);
         h.Open(Tag.A); h.Class("btn"u8); h.Class("icon-only"u8); h.Class("mb-av"u8); h.Set(Attr.Href, Bell.Address); h.Set(Attr.Data("profile"), "avatar"); if (current) h.Set(Attr.AriaCurrent, "page");
         h.Set(Attr.AriaLabel, Raw(ref h, "profile.link") + ": " + line); h.Set(Attr.Title, Raw(ref h, "profile.link"));

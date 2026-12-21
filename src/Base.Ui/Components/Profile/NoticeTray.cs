@@ -14,7 +14,7 @@ public sealed class NoticeTray(IReadOnlyList<ActivityView> running, IReadOnlyLis
 
     public void Write(ref Html h)
     {
-        h.Use("c/NoticeTray.css"); h.Use("c/ActivityRing.css");
+        h.Use("c/NoticeTray.css"); if (running.Count > 0) h.Use("c/ActivityRing.css");
         h.Open(Tag.Div); h.Class("np-tray"u8); h.Set(Attr.Data("np"), "tray");
         if (running.Count == 0 && results.Count == 0 && entries.Count == 0)
         {
@@ -82,14 +82,15 @@ public sealed class NoticeTray(IReadOnlyList<ActivityView> running, IReadOnlyLis
         h.Close(Tag.Div);
     }
 
-    /// <summary>The thin flat bar of a job: known = a fill of that percent (a width class, no style, SEC-02), unknown = the two moving segments.</summary>
+    /// <summary>The bar of a job is the Meter's bar (one definition, Meter.css): known = a fill of that percent (a width class, no style, SEC-02), unknown = the two moving segments (ActivityRing.css).</summary>
     internal static void Bar(ref Html h, int? percent)
     {
-        h.Open(Tag.Span); h.Class("act-bar"u8);
+        h.Use("c/Meter.css");
+        h.Open(Tag.Span); h.Class("meter"u8);
         if (percent is { } p)
         {
             h.Set(Attr.Role, "progressbar"); h.Set(PartWords.AriaValueMin, "0"); h.Set(PartWords.AriaValueMax, "100"); h.Set(PartWords.AriaValueNow, p.ToString(CultureInfo.InvariantCulture));
-            h.Open(Tag.I); h.Class(Width[Math.Clamp(p, 0, 100)]); h.Close(Tag.I);
+            h.Open(Tag.I); h.Class("mfill"u8); h.Class(Width[Math.Clamp(Math.Max(p, p > 0 ? 2 : 0), 0, 100)]); h.Close(Tag.I);
         }
         else
         {

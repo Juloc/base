@@ -543,7 +543,6 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 .step-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; row-gap: 4px; }
 .step-line > b { flex: none; white-space: nowrap; font-weight: 700; }        /* "Schritt 2 von 7" is ONE line at every width; the name beside it may wrap under it */
 .step-name { flex: 0 1 auto; min-width: 0; margin-left: auto; text-align: right; color: var(--text-2); }
-.step-head .meter { margin: 0; }
 /* the end row: the quiet button on the left, the primary one on the right, one line even at 375 px (the quiet one is compact, the primary one keeps its room) */
 .step-end { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin-top: var(--s2); }
 .step-end > .btn { flex: none; }
@@ -1109,19 +1108,8 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .spark[class*="cat-"] { --sp-c: var(--cat); }
 .spark.ok { --sp-c: var(--ok); } .spark.warn { --sp-c: var(--warn); } .spark.danger { --sp-c: var(--danger); }
 
-/* ---------- meter (0.4.8, caddy): a value of a total, a bar (.meter, with its fill .mfill) under its label; the width is a class (SEC-02) ---------- */
-.meter-row { display: flex; flex-direction: column; gap: 6px; min-width: 0; --m-c: var(--accent); }
-.meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); font-size: var(--text-s); }
-.meter-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text); }
-.meter-text { flex: none; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.meter-row .meter { margin: 0; }
-.mfill { display: block; width: 0; background: var(--m-c, var(--accent)); }
-.meter-row[class*="cat-"] { --m-c: var(--cat); }
-.meter-row.ok { --m-c: var(--ok); } .meter-row.warn { --m-c: var(--warn); } .meter-row.danger { --m-c: var(--danger); }
 
 @media (forced-colors: active) {
-  .meter { border: 1px solid CanvasText; }
-  .mfill { forced-color-adjust: none; background: Highlight; }
   .spark .sp-line { stroke: CanvasText; }
   .flow-step .step-in { border: 1px solid CanvasText; }
   .drop { border-color: CanvasText; }

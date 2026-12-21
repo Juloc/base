@@ -52,8 +52,6 @@ b-pillsel.top-sel .btn.top-act { background: none; border-color: transparent; bo
 :root[data-cards="open"] .card:not(.v-soft, .v-flat, .v-fill, .delrow) { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding-inline: 0; }
 /* fill: the accent as the ground; the text, its quiet kinds and the meter follow on-accent (one such card per page, the walkthrough counts) */
 .card.v-fill, :root[data-cards="fill"] .card:not(.v-soft, .v-flat, .v-open, .delrow) { background: var(--accent-fill); color: var(--on-accent); --text: var(--on-accent); --text-2: color-mix(in oklab, var(--on-accent) 78%, transparent); --text-3: color-mix(in oklab, var(--on-accent) 62%, transparent); }
-.card.v-fill .meter, :root[data-cards="fill"] .card:not(.v-soft, .v-flat, .v-open, .delrow) .meter { background: color-mix(in oklab, var(--on-accent) 24%, transparent); }
-.card.v-fill .meter-row, :root[data-cards="fill"] .card:not(.v-soft, .v-flat, .v-open, .delrow) .meter-row { --m-c: var(--on-accent); }
 
 /* dense (and table, for a list of rows): low rows, the tile is a status dot (its tone is the colour), every second row tinted; a row that is late or danger keeps its own tint */
 .list.v-dense > li > .row, .list.v-table > li > .row, :root[data-lists="dense"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > .row, :root[data-lists="table"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > .row { min-height: var(--row-h); padding-block: 2px; border-radius: var(--r-s); }

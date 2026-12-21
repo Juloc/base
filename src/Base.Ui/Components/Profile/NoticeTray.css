@@ -1,6 +1,6 @@
 /* ---------- NoticeTray.css: the page of the notifications (decision 868) ----------
  * One set-in tray (--tray-fill, --set-in) with raised white cards (--key-fill, --raised-small), 3D icon tiles (.dot) and a tag with an icon at the right (.badge): "Läuft", "Neu", "Fertig", "Fehler", never a dot.
- * A card is at least 64 px high, its title two lines at most; a job's bar (ActivityRing.css) is thin and flat under the name and the tag. No motion on arrival. */
+ * A card is at least 64 px high, its title two lines at most; a job's bar (the Meter's, Meter.css) is thin and flat under the name and the tag. No motion on arrival. */
 .np-tray { container: nptray / inline-size; display: flex; flex-direction: column; gap: var(--s3); padding: var(--s2) 10px; border-radius: var(--r-m); background: var(--tray-fill); box-shadow: var(--set-in); }
 .np-tray > .empty { border: 0; background: none; box-shadow: none; }
 .np-grp { display: flex; flex-direction: column; gap: var(--s1); }
@@ -17,7 +17,7 @@ a.np-card:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 
 /* a job: the tile, the name, the tag at the right, the line and the bar under them */
 .np-card.job > .rn { grid-column: 2; grid-row: 1; align-self: start; margin-top: 2px; }
 .np-card.job > .rm { grid-column: 2 / -1; grid-row: 2; align-self: start; }
-.np-card.job > .act-bar { grid-column: 2 / -1; grid-row: 3; margin-top: 10px; }
+.np-card.job > .meter { grid-column: 2 / -1; grid-row: 3; margin: 10px 0 0; }
 .np-card > .np-end { grid-column: 3; grid-row: 1; align-self: start; margin-top: -2px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 /* the tone of a tile: from the kit's category colours */
 .dot.tone { color: var(--tc); background: color-mix(in oklab, var(--tc) 14%, var(--surface)); }

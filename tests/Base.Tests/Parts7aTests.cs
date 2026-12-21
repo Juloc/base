@@ -916,7 +916,7 @@ public partial class Parts7aTests
     public void The_files_of_the_ring_and_the_meter_have_a_class_for_every_whole_percent_and_the_parts_name_their_files()
     {
         var ring = Repo.KitCss();
-        var meter = Repo.KitCss();
+        var meter = Repo.Read("src", "Base.Ui", "Components", "Meter", "Meter.css");
         for (var i = 0; i <= 100; i++)
         {
             Assert.Contains($".dial-p-{i} {{ --ring-p: {i}; }}", ring);
@@ -929,6 +929,6 @@ public partial class Parts7aTests
         new Meter(1, 2).Write(ref h);
         new Menu("t.label", MenuItem.Link("t.a", "/x")).Write(ref h);
         new FoldCard("t.a").Write(ref h);
-        Assert.Equal(["c/Menu.js"], uses.Files);
+        Assert.Equal(["c/Meter.css", "c/Menu.js"], uses.Files);       // the meter names its bar; the ring is the kit's
     }
 }

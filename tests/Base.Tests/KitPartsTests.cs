@@ -58,7 +58,7 @@ public class KitPartsTests
     [Fact]
     public void The_fill_of_a_meter_is_held_inside_its_track_and_does_not_grow_on_load()
     {
-        var css = Repo.KitCss();
+        var css = Repo.Read("src", "Base.Ui", "Components", "Meter", "Meter.css");       // the bar is a part of its own (decision 868)
         var rule = System.Text.RegularExpressions.Regex.Matches(css, @"^\.mfill \{[^}]*\}", System.Text.RegularExpressions.RegexOptions.Multiline);
         Assert.NotEmpty(rule);
         Assert.Contains(rule, m => m.Value.Contains("max-width: 100%", StringComparison.Ordinal));
@@ -79,10 +79,11 @@ public class KitPartsTests
     [Fact]
     public void The_fill_of_a_meter_shows_its_tone_and_a_chip_can_be_danger()
     {
-        var css = Repo.KitCss();
+        var css = Repo.Read("src", "Base.Ui", "Components", "Meter", "Meter.css");
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(css, @"^\.mfill \{[^}]*\}", System.Text.RegularExpressions.RegexOptions.Multiline))
             if (m.Value.Contains("background:", StringComparison.Ordinal)) Assert.Matches(@"(background|--own): var\(--m-c", m.Value);
         Assert.Contains(".meter-row.danger { --m-c: var(--danger); }", css);
+        css = Repo.KitCss();
         Assert.Matches(@"\n\.chip\.danger \{[^}]*background: var\(--danger-soft\)", css);
     }
 
