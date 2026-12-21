@@ -125,9 +125,6 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `text-steps-and-flow-steps` Text steps and flow steps: TextSteps, FlowSteps, FlowStep — Text steps number the sentences of an instruction.
 - `month-grid` Month grid: MonthGrid, MonthDay, MonthChip — The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet.
 - `span-chooser` Span chooser: SpanChooser, BackSpans — A span counted back from now (24 h, 7 d, 30 d, 90 d, 1 y, all) as links in the address, beside the period stepper which steps through calendar periods.
-- `money` Money: Money, MoneyTone — An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet.
-- `badge-with-a-text` Badge with a text: Badge, QuietMark — A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.
-- `day-balance` Day balance: DayBalance — The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong.
 - `list-page` List page: ListBody<>, ListSpec<>, ListPage<> — The body of a ListPage (decision 812): the page derives from ListPage<T> and gives a ListSpec: title, ONE main action, the bar, filter chips with counts, rows…
 - `dense-list` Dense list: ListVariant — Low rows (--row-h of the look), the tile is a small status dot in the tone of the row, every second row tinted with the quiet fill instead of a line between th…
 - `grouped-list` Grouped list: RowGroup — Rows in groups: a small title and its rows in one block, the groups parted by space only.
@@ -214,3 +211,6 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `monotext` MonoText: MonoText — Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller).
 - `appearance-card` Appearance card: AppearanceCard — The settings every app has, as one card an app puts on its own settings page: light or dark, the person's own colour, the language and the time zone (a short l…
 - `ai-card` AI card: AiCard — The person's own switch for the AI through the hub, as one card an app puts on its own settings page: the switch, the limit of calls a day and how many of toda…
+- `money` Money: Money, MoneyTone — An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet.
+- `badge-with-a-text` Badge with a text: Badge, QuietMark — A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.
+- `day-balance` Day balance: DayBalance — The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong.

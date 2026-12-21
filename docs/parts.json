@@ -868,23 +868,23 @@
     {
       "name": "Badge",
       "folder": "src/Base.Ui",
-      "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.",
+      "purpose": "A notice stays in the page, in four tones (a danger notice is announced at once).",
       "ids": [
-        "badge-with-a-text",
-        "notices-and-badges"
+        "notices-and-badges",
+        "badge-with-a-text"
       ],
       "entries": [
-        {
-          "id": "badge-with-a-text",
-          "title": "Badge with a text",
-          "group": "Lists",
-          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
-        },
         {
           "id": "notices-and-badges",
           "title": "Notices and badges",
           "group": "Messages",
           "purpose": "A notice stays in the page, in four tones (a danger notice is announced at once)."
+        },
+        {
+          "id": "badge-with-a-text",
+          "title": "Badge with a text",
+          "group": "Building blocks",
+          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
         }
       ],
       "variants": [
@@ -2961,7 +2961,7 @@
         {
           "id": "day-balance",
           "title": "Day balance",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong."
         }
       ],
@@ -7159,7 +7159,7 @@
         {
           "id": "money",
           "title": "Money",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet."
         }
       ],
@@ -7198,7 +7198,7 @@
         {
           "id": "money",
           "title": "Money",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet."
         }
       ],
@@ -8489,7 +8489,7 @@
         {
           "id": "badge-with-a-text",
           "title": "Badge with a text",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
         }
       ],

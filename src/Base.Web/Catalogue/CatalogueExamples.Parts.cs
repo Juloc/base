@@ -295,7 +295,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Money", "An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet. Sub is a line under it, at its end.", typeof(Money), typeof(MoneyTone))]
+    [Example("Building blocks", "Money", "An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet. Sub is a line under it, at its end.", typeof(Money), typeof(MoneyTone))]
     private static IComponent MoneyExample()
     {
         // show
@@ -304,7 +304,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Badge with a text", "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.", typeof(Badge), typeof(QuietMark))]
+    [Example("Building blocks", "Badge with a text", "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.", typeof(Badge), typeof(QuietMark))]
     private static IComponent BadgeTextExample()
     {
         // show
@@ -318,7 +318,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Day balance", "The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong.", typeof(DayBalance))]
+    [Example("Building blocks", "Day balance", "The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong.", typeof(DayBalance))]
     private static IComponent DayBalanceExample()
     {
         // show
