@@ -1417,6 +1417,33 @@ var skippedBehaviours = new List<string>();
             });
         }
 
+        // the top bar of a phone leads with the page's name (decision 860): no logo, no app name, the name on one line that never pushes the buttons out, the same height when the page scrolls
+        foreach (var width in new[] { 320, 375 })
+        {
+            await SetView(width, 812);
+            await BehaveOwn($"the top bar of a phone at {width} px leads with the page's name, not the app, on one line, and keeps its height when the page scrolls", async expect =>
+            {
+                await Open(address + startPath);
+                var r = await Q("""
+                    (() => {
+                      const h = document.querySelector('.shell-head'); if (!h || h.getBoundingClientRect().width === 0) return null;
+                      const t = h.querySelector(':scope > .shell-title'), b = h.querySelector(':scope > .head-brand'), top = h.getBoundingClientRect().height;
+                      window.scrollTo(0, 400);
+                      const kids = [...h.children].filter(e => e.getBoundingClientRect().width > 0);
+                      return { title: !!t && t.getBoundingClientRect().width > 0 && t.textContent.trim().length > 0, brand: !!b && b.getBoundingClientRect().width > 0, top, after: h.getBoundingClientRect().height,
+                               one: !t || t.getBoundingClientRect().height < 30, out: kids.filter(e => e.getBoundingClientRect().right > innerWidth + 0.5).length };
+                    })()
+                    """);
+                expect(r is not null, "the page has no top bar on a phone");
+                if (r is null) return;
+                expect((bool)r["title"]!, "the top bar shows no page name");
+                expect(!(bool)r["brand"]!, "the top bar still shows the logo and the app name");
+                expect((bool)r["one"]!, "the page name takes more than one line");
+                expect((int)r["out"]! == 0, "a button of the top bar is pushed out of the screen");
+                expect(Math.Abs((double)r["top"]! - (double)r["after"]!) < 0.5, $"the top bar changes its height when the page scrolls ({r["top"]} to {r["after"]} px)");
+                await Shot($"topbar-{width}");
+            });
+        }
         await SetView(375, 812);
         await BehaveOwn("the head of a phone is a glass surface over scrolled content (a long page, scrolled down)", async expect =>
         {
