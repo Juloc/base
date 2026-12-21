@@ -540,7 +540,7 @@ public partial class RuleFileTests
         }
         var styles = Repo.KitCss();
         Assert.Matches(@"(?m)^html \{[^}]*overflow-x: clip;", styles); Assert.Matches(@"(?m)^body \{[^}]*overflow-x: clip;", styles);                                   // clip, not hidden: sticky bars keep working
-        Assert.Matches(@"\.switch \{ position: relative;", styles);                                       // its hidden input stays inside it
+        Assert.Matches(@"\.switch \{ position: relative;", Repo.AllCss());                                       // its hidden input stays inside it (Switch.css)
     }
 
     // ---- I18N ----
