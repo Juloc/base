@@ -103,6 +103,21 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "Table with its own order on a phone", "A column can choose its place in the second line of a phone row with PhoneOrder, without moving on a wide table: here the preview is the last line of a mail row and the date comes first under the sender. Columns without a number keep their order and come after the ones with a number.", typeof(Table<>), typeof(Column<>))]
+    private static IComponent TablePhoneOrderExample()
+    {
+        // show
+        Column<Route>[] columns =
+        [
+            new("catalog.p7d.table.name", static (ref Html h, Route r) => h.Text(r.Name)),
+            new("catalog.p7d.table.preview", static (ref Html h, Route r) => h.Text("Hello, the files are ready at " + r.Target)) { OwnLine = true, PhoneOrder = 9 },
+            new("catalog.p7d.table.target", static (ref Html h, Route r) => h.Text(r.Target)),
+            new("catalog.p7d.table.state", static (ref Html h, Route r) => h.Text(r.On ? "Today" : "Yesterday")) { PhoneOrder = 1 },
+        ];
+        return new Table<Route>(Plain, columns, "catalog.empty.title") { LabelKey = "catalog.p7d.table.label" };
+        // end
+    }
+
     [Example("Lists", "Table with detail", "A row folds open to a body that is already in the page. The fold button is a check box in a label, so it works without script; with script a click anywhere on the row opens it. DetailOpen says which rows are open when the page comes.", typeof(Table<>))]
     private static IComponent TableDetailExample()
     {
