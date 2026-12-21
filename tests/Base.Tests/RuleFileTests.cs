@@ -216,6 +216,9 @@ public partial class RuleFileTests
             // and a few random bytes can look like a mail address (a screenshot of the user test, 12 December)
             if (Path.GetExtension(file).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".ico")
                 text = string.Join('\n', Regex.Matches(Encoding.Latin1.GetString(File.ReadAllBytes(file)), @"[\x20-\x7e]{12,}").Select(m => m.Value));
+            // the drawing of a flag is numbers (paths, points, matrices) that can look like an address; only its other text is read (FlagTests checks the file itself)
+            if (rel.StartsWith("src/Base.Ui/Kit/flags/", StringComparison.Ordinal) && rel.EndsWith(".svg", StringComparison.Ordinal))
+                text = Regex.Replace(text, @"\s[\w:.-]+=""[-\d\s.,eE+#a-zA-Z()%]*""", m => Regex.IsMatch(m.Value, @"\s(d|points|transform|gradientTransform|viewBox|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|fx|fy|width|height|offset|stroke-width|stroke-dasharray|stroke-miterlimit|font-size|opacity|fill-opacity|stroke-opacity|stop-opacity)=") ? "" : m.Value);
             // a version of four numbers (a package) is no address
             if (rel is "Directory.Packages.props" or "build/Packages.props") text = Regex.Replace(text, @"Version=""[\d.]+""", "");
             // addresses: only loopback, "any", the documentation ranges (RFC 5737) and the private networks as such
