@@ -295,7 +295,7 @@ internal sealed class CataloguePage : Page
 /// <c>ChangeDesk</c>. English only, like the catalogue.
 /// </summary>
 [Page("/base/catalog/desk", Permissions.Session, Workspace = Workspace.Desktop)]
-[Budget(Kb = 175)]   // (175 kB since the look fixes of 21 Dec: the demo windows of Files and To-Do like the reference, the wall of eight apps; 160 kB since decisions 850 and 852: two more demo apps, the demo windows and the phone's glance cards, 151 kB) the demo desk of an app that has a desk (search, saved layout) with the snap picker (decision 737), the six layouts, the window list and the key menus (decision 823) is a little over 110 kB
+[Budget(Kb = 185)]   // (185 kB since the Remote and Updates mock apps of 21 Dec: two more apps on the wall and in the start menu, two own windows as templates; 175 kB since the look fixes of 21 Dec: the demo windows of Files and To-Do like the reference, the wall of eight apps; 160 kB since decisions 850 and 852: two more demo apps, the demo windows and the phone's glance cards, 151 kB) the demo desk of an app that has a desk (search, saved layout) with the snap picker (decision 737), the six layouts, the window list and the key menus (decision 823) is a little over 110 kB
 internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog texts, Base.Web.Desk.ReadDesk? read = null) : Page
 {
     private const string Path = "/base/catalog/desk";
@@ -310,6 +310,8 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog text
             new("photos", N("photos"), "/icon.svg", "https://photos.example.com/", Symbol: "image", ImageHref: AppIcons.FamilyPath("photos")), new("finance", N("finance"), "/icon.svg", "https://finance.example.com/", Symbol: "coin", ImageHref: AppIcons.FamilyPath("finance")),
             new("nas", "NAS", "/icon.svg", "https://nas.example.com/", Symbol: "disk", ImageHref: AppIcons.FamilyPath("nas")), new("docker", "Docker", "/icon.svg", "https://docker.example.com/", Symbol: "cpu", ImageHref: AppIcons.FamilyPath("docker")),
             new("catalog", N("catalog"), "/icon.svg", "/base/catalog", Symbol: "folder", ImageHref: AppIcons.FamilyPath("pages")),
+            new("remote", N("remote"), "/icon.svg", "https://remote.example.com/", "remote desktop session", Frame: true, Symbol: "monitor", ImageHref: AppIcons.FamilyPath("remote")),
+            new("updates", N("updates"), "/icon.svg", DeskDemoWindows.UpdatesKey.Origin, "update upgrade", Frame: true, Symbol: "refresh"),       // no picture of the family exists yet
         ];
     }
 
@@ -318,18 +320,18 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog text
     private AppEntry[] All => _apps ??= MakeApps(_set);
 
     /// <summary>The eight apps of the demo wall (the reference: Dateien, Mail, Kalender, To-Do, Fotos, Finanzen, NAS, Docker); the ninth, the Catalogue with the family picture "pages", is only the desk's own place.</summary>
-    private AppEntry[] Apps => All[..8];
+    private AppEntry[] Apps => [.. All[..8], All[9], All[10]];       // then the two mock apps, Remote and Updates (they open as windows from templates, OwnApps)
 
     private string Word(string key) => System.Text.Encoding.UTF8.GetString(_set.Get(key));
 
     /// <summary>What this host knows of the apps a window may show (a real desktop takes it from <c>DeskFrames</c>): four of the example apps; Caddy is not on it and opens in its own tab.</summary>
-    private static readonly string[] Framed = ["https://calendar.example.com", "https://notes.example.com", "https://files.example.com", "https://docker.example.com", "https://mail.example.com", "https://photos.example.com"];
+    private static readonly string[] Framed = ["https://calendar.example.com", "https://notes.example.com", "https://files.example.com", "https://docker.example.com", "https://mail.example.com", "https://photos.example.com", "https://remote.example.com", "https://updates.example.com"];
 
     private string? _q;
     private bool _live;
     private bool _widgets;
     private bool _empty;
-    private bool _many, _remote, _noNotices;
+    private bool _many, _noNotices;
     private string? _open, _local;
     private bool _save;
     private IReadOnlyList<DeskIcon> _icons = [];
@@ -344,12 +346,12 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog text
         Query(c);
     }
 
-    private void Query(PageContext c) { _q = c.Query("q"); _live = c.Query("live") == "1"; _widgets = c.Query("widgets") == "1"; _empty = c.Query("empty") == "1"; _open = c.Query("open"); _many = c.Query("many") == "1"; _remote = c.Query("remote") == "1"; _local = DeskFrames.Normalize(c.Query("frame")) is { } o && o.StartsWith("http://", StringComparison.Ordinal) ? o : null; }
+    private void Query(PageContext c) { _q = c.Query("q"); _live = c.Query("live") == "1"; _widgets = c.Query("widgets") == "1"; _empty = c.Query("empty") == "1"; _open = c.Query("open"); _many = c.Query("many") == "1"; _local = DeskFrames.Normalize(c.Query("frame")) is { } o && o.StartsWith("http://", StringComparison.Ordinal) ? o : null; }
 
     public override ValueTask<PageResult> Post(PageContext c, FormData form) =>
         ValueTask.FromResult(PageResult.Redirect(Path));
 
-    /// <summary><c>?many=1</c>: three more windows of Todo (a desk with several windows of one app, for the strokes and the window list); <c>?remote=1</c>: a pretend remote session with windows (<c>DeskDemo.js</c>, only for a look).</summary>
+    /// <summary><c>?many=1</c>: three more windows of Todo (a desk with several windows of one app, for the strokes and the window list)</summary>
     private IEnumerable<DeskWin> ManyMore(DeskWindow first)
     {
         if (!_many) yield break;
@@ -362,7 +364,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog text
     {
         var state = DeskState.Empty with
         {
-            Widgets = [new DeskWidget("todo", "today", "1x1"), new DeskWidget("calendar", "today", "1x1")], Pinned = ["files", "mail", "calendar", "todo", "finance", "photos", "docker"], Favourites = ["files", "mail", "calendar", "todo", "photos", "finance", "nas", "docker"],
+            Widgets = [new DeskWidget("todo", "today", "1x1"), new DeskWidget("calendar", "today", "1x1")], Pinned = ["files", "mail", "calendar", "todo", "finance", "photos", "docker"], Favourites = ["files", "mail", "calendar", "todo", "photos", "finance", "nas", "docker", "remote", "updates"],
             Windows = [new DeskWindow("files", "https://files.example.com/", 0.03, 0.17, 0.51, 0.8, "normal"), new DeskWindow("todo", Path, 0.56, 0.17, 0.41, 0.8, "normal")],
         };
         if (_empty) state = state with { Widgets = [], Pinned = [], Favourites = [], Folders = [] };
@@ -375,12 +377,13 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog text
             Frames = _local is null ? Framed : [.. Framed, _local],       // ?frame=http://localhost:PORT: a program of this machine, for a look at windows of another origin (only this machine is taken)
             Places = All[8],       // decision 502: with DeskOptions.OwnPlaces its own pages open as windows
             Open = _open,
+            OwnApps = [new DeskWin(Apps[8], new DeskWindow("remote", "https://remote.example.com/", 0.1, 0.1, 0.7, 0.75, "normal"), DeskDemoWindows.Remote()) { Own = true }, new DeskWin(Apps[9], new DeskWindow("updates", DeskDemoWindows.UpdatesKey.Origin, 0.2, 0.12, 0.45, 0.7, "normal"), DeskDemoWindows.Updates()) { Own = true }],
             Windows = [new DeskWin(Apps[2], state.Windows[0], DeskDemoWindows.Files()) { Live = _live, Own = !_live }, new DeskWin(Apps[0], state.Windows[1], DeskDemoWindows.Todo()) { Own = true, Focus = true, Title = _many ? "Todo \u00b7 shopping" : null }, .. ManyMore(state.Windows[1])],
             WidgetCatalog = _empty ? [] : WidgetsDemo.All, WidgetsOpen = _widgets,
-            Status = _remote ? new DeskDemoRemote() : null,       // no made-up battery or load (the owner, 21 Dec): a real host shows what it has
+            Status = new DeskDemoStatus(),       // the Updates button and the pretend remote host (no made-up battery or load, the owner, 21 Dec: a real host shows what it has)
             StartImage = AppIcons.FamilyPath("julos"),       // the start button is the JulOS picture
             RemoteImage = AppIcons.FamilyPath("remote"),       // the first key of the remote group
-            NoticeCount = _noNotices ? 3 : 0,       // the badge of the taskbar: the three made-up notices of the panel
+            NoticeCount = _noNotices ? 4 : 0,       // the badge of the taskbar: the four made-up notices of the panel
             NoticeApps = [new TrayApp(Apps[1], 2), new TrayApp(Apps[3], 1)],       // the phone's status bar: one small icon per app with notices (decision 851)
             Remote = Word("deskdemo.remote"),       // the chip of the status bar (decision 852); the demo's fixed values, a real host gives the open session and the device its own battery and connection
             Battery = 78, Online = true,
@@ -417,7 +420,8 @@ internal static class WidgetsDemo
     /// <summary>Three made-up notices for the phone's panel: the remote session, a calendar reminder and a task that is due.</summary>
     public static List<NoticeEntry> Notices(string l, DateTimeOffset now)
     {
-        return [new(1, Pick(l, "Office PC", "B\u00fcro-PC"), Pick(l, "Office PC connected", "B\u00fcro-PC verbunden"), Pick(l, "Remote session running for 25 min", "Remote-Sitzung l\u00e4uft seit 25 Min"), null, "ok", now.AddMinutes(-1), false),
+        return [new(4, Pick(l, "Updates", "Updates"), Pick(l, "Update available \u00b7 JulOS 1.0.2", "Update verf\u00fcgbar \u00b7 JulOS 1.0.2"), Pick(l, "Back up, download, install", "Sichern, herunterladen, installieren"), null, "info", now.AddMinutes(-2), false),
+            new(1, Pick(l, "Office PC", "B\u00fcro-PC"), Pick(l, "Office PC connected", "B\u00fcro-PC verbunden"), Pick(l, "Remote session running for 25 min", "Remote-Sitzung l\u00e4uft seit 25 Min"), null, "ok", now.AddMinutes(-1), false),
             new(2, Pick(l, "Calendar", "Kalender"), Pick(l, "Doctor's appointment \u00b7 15:00", "Termin Hausarzt \u00b7 15:00"), Pick(l, "Park Clinic", "Praxis am Park"), null, "info", now.AddMinutes(-5), false),
             new(3, "To-Do", Pick(l, "Tidy up", "Bad putzen"), Pick(l, "Due today \u00b7 home", "Heute f\u00e4llig \u00b7 Wohnung"), null, "info", now.AddMinutes(-20), false)];
     }
@@ -430,7 +434,7 @@ internal static class WidgetsDemo
         new ListRow(null, new Text("Weekly shopping"), new Text("Today")), new ListRow(null, new Text("Check the electricity bill"), new Text("Yesterday")), new ListRow(null, new Text("Book the trip"), new Text("Friday"))) { Variant = ListVariant.Dense };
 }
 
-/// <summary>The pretend remote session of the demo desk (<c>?remote=1</c>): an element whose script tells the desk two sessions with windows and answers its own asks the way a remote host would. Only for a look at the taskbar with a remote app.</summary>
+/// <summary>The pretend remote session of the demo desk (Remote app): an element whose script tells the desk two sessions with windows and answers its own asks the way a remote host would. It tells the desk its sessions only while a Remote window is open. Only for a look at the taskbar with a remote app.</summary>
 internal sealed class DeskDemoRemote : IComponent
 {
     public void Write(ref Html h)
@@ -440,6 +444,12 @@ internal sealed class DeskDemoRemote : IComponent
         h.Set(Attr.Data("sessions"), "{\"office\":{\"name\":\"Office PC\",\"windows\":[{\"id\":\"1\",\"app\":\"mail\",\"title\":\"Inbox\"},{\"id\":\"2\",\"app\":\"mail\",\"title\":\"Draft: trip plan\"},{\"id\":\"3\",\"app\":\"files\",\"title\":\"Projects\"}]},\"laptop\":{\"name\":\"Laptop\",\"windows\":[{\"id\":\"1\",\"app\":\"mail\",\"title\":\"Inbox (laptop)\"}]}}");
         h.Close(Tag.BDeskDemo);
     }
+}
+
+/// <summary>The tray's status of the demo desk: the Updates button and the pretend remote host (always there; it tells the desk its sessions only while a Remote window is open).</summary>
+internal sealed class DeskDemoStatus : IComponent
+{
+    public void Write(ref Html h) { new DeskDemoWindows.UpdatesKey().Write(ref h); new DeskDemoRemote().Write(ref h); }
 }
 
 /// <summary>A part of the demo whose made-up data follows the page's language (the demo desk shows German words for a German person).</summary>

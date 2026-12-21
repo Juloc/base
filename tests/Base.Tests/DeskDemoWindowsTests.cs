@@ -46,7 +46,7 @@ public class DeskDemoWindowsTests
         var person = await kit.AddPersonAsync("Test Viewer", "viewer");
         var response = await kit.Client.SendAsync(kit.Get("/base/catalog/desk", person.Token), TestContext.Current.CancellationToken);
         var html = await StartAppKit.Html(response);
-        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "<section class=\"d-win[^>]*data-own").Count);       // Files and To-Do: windows made of their text
+        Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(html, "<section class=\"d-win[^>]*data-own").Count);       // Files and To-Do: windows made of their text, and the templates of Remote and Updates
         Assert.Matches("<a[^>]*data-app=\"todo\"[^>]*data-frame|<a[^>]*data-frame[^>]*data-app=\"todo\"", html);       // the To-Do tile opens that window, it is no link that reloads the page
     }
 }
