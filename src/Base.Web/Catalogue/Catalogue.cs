@@ -368,8 +368,8 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
             Remote = "Office PC",       // the chip of the status bar (decision 852); the demo's fixed values, a real host gives the open session and the device its own battery and connection
             Battery = 78, Online = true,
             Quick = [new QuickTile("Dark", Ic.Moon, Path, "Off"), new QuickTile("Do not disturb", Ic.Bell, Path, "Off"), new QuickTile("AI", Ic.Spark, Path, "Ask a question")],
-            Glance = new ByLanguage(l => new GlanceCard(WidgetsDemo.Appointments(l))),
-            Notices = _noNotices ? new ByLanguage(l => new NoticeList(WidgetsDemo.Notices(l), Path)) : null,
+            Glance = new ByLanguage((l, now) => new GlanceCard(WidgetsDemo.Appointments(l, now))),
+            Notices = _noNotices ? new ByLanguage((l, now) => new NoticeList(WidgetsDemo.Notices(l, now), Path)) : null,
         });
     }
 }
@@ -380,8 +380,8 @@ internal static class WidgetsDemo
     public static IReadOnlyList<WidgetEntry> All { get; } =
     [
         new("todo", "Todo", "open", "Open tasks", [WidgetSize.Small, WidgetSize.Wide], "/base/catalog", Number("7", "tasks open")),
-        new("todo", "Todo", "today", "Today", [WidgetSize.Small, WidgetSize.Wide], "/base/catalog", new ByLanguage(l => new TasksCard(Pick(l, "Today", "Heute"), Tasks(l)))),
-        new("calendar", "Calendar", "today", "Today", [WidgetSize.Small, WidgetSize.Wide, WidgetSize.Large], "/base/catalog", new ByLanguage(l => new AgendaCard(DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime), Appointments(l)))),
+        new("todo", "Todo", "today", "Today", [WidgetSize.Small, WidgetSize.Wide], "/base/catalog", new ByLanguage((l, now) => new TasksCard(Pick(l, "Today", "Heute"), Tasks(l)))),
+        new("calendar", "Calendar", "today", "Today", [WidgetSize.Small, WidgetSize.Wide, WidgetSize.Large], "/base/catalog", new ByLanguage((l, now) => new AgendaCard(DateOnly.FromDateTime(now.UtcDateTime), Appointments(l, now)))),
         new("calendar", "Calendar", "list", "Dates", [WidgetSize.Wide, WidgetSize.Large], "/base/catalog", Dates()),
         new("todo", "Todo", "list", "Task list", [WidgetSize.Large], "/base/catalog", Tasks()),
     ];
@@ -392,16 +392,14 @@ internal static class WidgetsDemo
     public static List<TaskLine> Tasks(string l) => [new(Pick(l, "Tidy up", "Bad putzen")), new(Pick(l, "Take out trash", "M\u00fcll rausbringen")), new(Pick(l, "Gift for Olivia", "Geschenk f\u00fcr Olivia")), new(Pick(l, "Call the dentist", "Zahnarzt anrufen"))];
 
     /// <summary>Made-up appointments of the day for the glance and the calendar card: the first one is always still ahead, so "Up next" has one.</summary>
-    public static List<AgendaEvent> Appointments(string l)
+    public static List<AgendaEvent> Appointments(string l, DateTimeOffset now)
     {
-        var now = TimeProvider.System.GetUtcNow();
         return [new(Pick(l, "Doctor's appointment", "Termin Hausarzt"), now.AddHours(2), "15:00", Pick(l, "Park Clinic", "Praxis am Park"), 0), new(Pick(l, "Weekly market", "Wochenmarkt"), now.AddHours(5), "17:30", Pick(l, "Market square", "Marktplatz"), 2), new(Pick(l, "Training", "Training"), now.AddHours(8), "20:00", Pick(l, "Sports hall", "Sporthalle"), 5)];
     }
 
     /// <summary>Three made-up notices for the phone's panel: the remote session, a calendar reminder and a task that is due.</summary>
-    public static List<NoticeEntry> Notices(string l)
+    public static List<NoticeEntry> Notices(string l, DateTimeOffset now)
     {
-        var now = TimeProvider.System.GetUtcNow();
         return [new(1, Pick(l, "Office PC", "B\u00fcro-PC"), Pick(l, "Office PC connected", "B\u00fcro-PC verbunden"), Pick(l, "Remote session running for 25 min", "Remote-Sitzung l\u00e4uft seit 25 Min"), null, "ok", now.AddMinutes(-1), false),
             new(2, Pick(l, "Calendar", "Kalender"), Pick(l, "Doctor's appointment \u00b7 15:00", "Termin Hausarzt \u00b7 15:00"), Pick(l, "Park Clinic", "Praxis am Park"), null, "info", now.AddMinutes(-5), false),
             new(3, "To-Do", Pick(l, "Tidy up", "Bad putzen"), Pick(l, "Due today \u00b7 home", "Heute f\u00e4llig \u00b7 Wohnung"), null, "info", now.AddMinutes(-20), false)];
@@ -428,7 +426,7 @@ internal sealed class DeskDemoRemote : IComponent
 }
 
 /// <summary>A part of the demo whose made-up data follows the page's language (the demo desk shows German words for a German person).</summary>
-internal sealed class ByLanguage(Func<string, IComponent> make) : IComponent
+internal sealed class ByLanguage(Func<string, DateTimeOffset, IComponent> make) : IComponent
 {
-    public void Write(ref Html h) => make(h.Texts.Language).Write(ref h);
+    public void Write(ref Html h) => make(h.Texts.Language, h.Context.Now).Write(ref h);
 }

@@ -376,7 +376,7 @@ internal static partial class CatalogueExamples
         return new El(Tag.Div,
             new DeskDock([apps[0], apps[2]], "/base/catalog") { Inline = true },
             new DeskWin(apps[0], desk.Windows[0], new Text("The page of the app, with its own shell.")) { Focus = true },
-            new Launcher(desk, apps, "/base/catalog") { Inline = true, Glance = new GlanceCard([new AgendaEvent("Doctor's appointment", TimeProvider.System.GetUtcNow().AddHours(2), "15:00", "Park Clinic")]) }).Class("stack");
+            new Launcher(desk, apps, "/base/catalog") { Inline = true, Glance = new Text("Mon, 7 Dec, 2 tasks open") }).Class("stack");
         // end
     }
 
@@ -454,12 +454,11 @@ internal static partial class CatalogueExamples
     private static IComponent GlanceExample()
     {
         // show
-        var at = TimeProvider.System.GetUtcNow();
-        AgendaEvent[] events = [new("Doctor's appointment", at.AddHours(2), "15:00", "Park Clinic", 0), new("Weekly market", at.AddHours(5), "17:30", "Market square", 2), new("Training", at.AddHours(8), "20:00", "Sports hall", 5)];
+        AgendaEvent[] Events(DateTimeOffset at) => [new("Doctor's appointment", at.AddHours(2), "15:00", "Park Clinic", 0), new("Weekly market", at.AddHours(5), "17:30", "Market square", 2), new("Training", at.AddHours(8), "20:00", "Sports hall", 5)];
         var tasks = new WidgetEntry("todo", "Todo", "today", "Today", [WidgetSize.Small], "/base/catalog", new TasksCard("Today", [new("Tidy up"), new("Take out trash"), new("Gift for Olivia"), new("Call the dentist")]));
-        var agenda = new WidgetEntry("calendar", "Calendar", "today", "Today", [WidgetSize.Small], "/base/catalog", new AgendaCard(DateOnly.FromDateTime(at.UtcDateTime), events));
+        var agenda = new WidgetEntry("calendar", "Calendar", "today", "Today", [WidgetSize.Small], "/base/catalog", new ByLanguage((_, now) => new AgendaCard(DateOnly.FromDateTime(now.UtcDateTime), Events(now))));
         return new El(Tag.Div,
-            new El(Tag.Div, new GlanceCard(events)).Class("l-top"),
+            new El(Tag.Div, new ByLanguage((_, now) => new GlanceCard(Events(now)))).Class("l-top"),
             new El(Tag.Div, new WidgetFrame(tasks, WidgetSize.Small, "/base/catalog"), new WidgetFrame(agenda, WidgetSize.Small, "/base/catalog")).Class("wg-showcase")).Class("stack");
         // end
     }
