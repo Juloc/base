@@ -1,11 +1,13 @@
 // <b-switch class="d-switch">: the app switcher of the desktop (decision 395, SHELL-03). It sits inside <b-desk> and adds modes to it, which are classes of the desk and custom properties, never a move of a window (a frame that moves in
 // the document is loaded again, so a thumbnail or a card is the REAL window, kept alive, scaled down with CSS; an overlay of the stylesheet catches every press, so the program behind it never sees one):
-//   PC     Alt+Tab, or, because a browser never gets Alt+Tab from the system, Alt+` (the key above Tab, with Shift backwards): hold Alt, press the key again and again, let go of Alt to switch, Escape cancels;
+//   PC     Alt+` (the key above Tab, with Shift backwards; Alt+Tab is the system's and the browser's and is never taken, decision 821): hold Alt, press the key again and again, let go of Alt to switch, Escape cancels;
 //          Alt+O or the button of the menu bar opens the overview of all windows (arrows and Enter, a click on a window brings it forward, its close button closes it, Escape leaves).
 //   Phone  the recents button of the launcher opens the cards (sideways to browse, up to close one, a tap to open it, "close all"); a program of the launcher opens in a window of the desk that fills the screen, and the bar at its
 //          foot is the home gesture: a tap goes home, a swipe up opens the cards.
 // A program that cannot be shown in a window (no data-frame) is not a card. Without this script nothing of it shows (PAGE-01: the windows, the launcher's recents and the button's place are server markup that works without it).
 // Text is made with createElement and textContent (SEC-05); the words are what the server wrote into the element.
+import { isTextTarget } from './DeskKeys.js';
+
 const PHONE = '(max-width: 599px)';
 const MODES = ['sw-over', 'sw-cards', 'sw-app'];
 const Z0 = 5;
@@ -309,13 +311,13 @@ class BSwitch extends HTMLElement {
       if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); this.#commit(); return; }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); this.#step(e.key === 'ArrowRight' ? 1 : -1); return; }
     }
-    if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'Tab' || e.code === 'Backquote')) {
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'Backquote' && !isTextTarget(e.target)) {
       e.preventDefault();
       e.stopPropagation();
       this.#step(e.shiftKey ? -1 : 1);
       return;
     }
-    if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyO') {
+    if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyO' && !isTextTarget(e.target)) {
       e.preventDefault();
       this.#toggleOverview();
       return;

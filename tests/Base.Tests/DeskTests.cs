@@ -123,7 +123,7 @@ public class DeskTests
     [Theory]
     [InlineData("normal"), InlineData("min"), InlineData("max"), InlineData("left"), InlineData("right")]
     [InlineData("tl"), InlineData("tr"), InlineData("bl"), InlineData("br")]
-    [InlineData("third1"), InlineData("third2"), InlineData("third3")]
+    [InlineData("third1"), InlineData("third2"), InlineData("third3"), InlineData("l23"), InlineData("r23")]
     public void A_window_may_be_snapped_to_a_half_a_third_or_a_quarter(string state) => Assert.NotNull(Normalize("desk.windows", WinOf(state)));
 
     [Theory]

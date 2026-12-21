@@ -46,6 +46,7 @@ desktop-shell--dock--window--launcher
 dialog-in-two-columns
 dialog-page
 dialog-with-a-notice
+drag-helper
 dropdown-with-search
 el--text--t--say-and-sayat
 empty-state
@@ -103,6 +104,7 @@ part-that-arrives-later
 passkey-button
 period-stepper
 pill
+popover-anchored-to-a-button
 post-and-swap
 post-button
 problem-notice
@@ -114,6 +116,7 @@ quiet-link
 result-box
 result-card
 ring--meter-and-spark
+round-close-button
 rows-with-meters--links-and-tags
 search-results-and-sources
 secret-shown-once
@@ -152,6 +155,7 @@ table-with-groups
 table-with-row-keys
 table-with-tinted-rows
 taskbar--windows-of-an-app
+taskbar-key-with-strokes
 terminal-and-remote-desktop-screens
 text-cut-after-some-lines
 text-steps-and-flow-steps

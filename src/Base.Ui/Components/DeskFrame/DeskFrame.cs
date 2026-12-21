@@ -21,6 +21,9 @@ public sealed class DeskWin(AppEntry app, DeskWindow place, IComponent body) : I
     /// <summary>Where the window's program opens.</summary>
     public string Href => place.Href;
 
+    /// <summary>The title of the window when it is not the name of the app (the page that is shown knows it): the bar and the taskbar's list write it; none: the name of the app.</summary>
+    public string? Title { get; init; }
+
     /// <summary>The script shows the program itself (its address, <c>DeskWindow.Href</c>) in this window instead of <c>body</c>, when the host lists its origin (<see cref="DeskFrame.Frames"/>); the body is what a window without script and a program that cannot be shown have.</summary>
     public bool Live { get; init; }
 
@@ -47,13 +50,13 @@ public sealed class DeskWin(AppEntry app, DeskWindow place, IComponent body) : I
         h.Class(Step("wx-", place.X)); h.Class(Step("wy-", place.Y)); h.Class(Step("ww-", place.W)); h.Class(Step("wh-", place.H));
         h.Set(Attr.AriaLabel, app.Name);
         var filled = Symbols?.Fill([app])[0] ?? app;
-        h.Set(DataApp, app.Id); h.Set(DataHref, place.Href);
+        h.Set(DataApp, app.Id); h.Set(DataHref, place.Href); if (Title is { Length: > 0 } own) h.Set(Attr.Data("title"), own);
         if (framed && Live) { h.Flag(DataFrame); if (filled.Dock) h.Flag(DataDock); }      // data-dock: only the window of an app whose manifest opted in (decision 475)
         var a = app;
         var title = new Inline((ref Html w) =>
         {
             new AppIcon(filled).Write(ref w);
-            w.Open(Tag.B); w.Text(a.Name); w.Close(Tag.B);
+            w.Open(Tag.B); w.Text(Title is { Length: > 0 } ? Title : a.Name); w.Close(Tag.B);
             w.Open(Tag.Span); w.Class("d-grow"u8); w.Close(Tag.Span);
             // minimise, maximise and close: buttons that only the script of the desk shows (b-desk:defined), a window without script is where the desk left it
             w.Open(Tag.Span); w.Class("d-wctl"u8);
@@ -140,6 +143,9 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
 
     public int NoticeCount { get; init; }
 
+    /// <summary>A small status at the right of the taskbar, before the clock (decision 817): a connection, a battery, a session; none by default.</summary>
+    public IComponent? Status { get; init; }
+
     internal static bool Searching(string? query) => query is { } q && AppSearch.Fold(q).Length > 0;
 
     /// <summary>The first letter of a name in the round mark of the person (as the person button of SHELL-01).</summary>
@@ -189,11 +195,11 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         if (places) { h.Set(Attr.Data("places"), Places!.Id); h.Set(Attr.Data("places-name"), Places.Name); h.Set(Attr.Data("desk-path"), action); if (DeskPlaces.OpenPath(Open, action) is { } open) h.Set(Attr.Data("open"), open); }
         h.Use("c/Desk.js");
         h.Use("c/Switch.js");
-        h.AttrT(Attr.Data("folder-name"), "grid.folder_new"); h.AttrT(Attr.Data("wall-pick"), "desk.wall_pick", ("name", "{name}"));      // the words the wall's icons say (DeskIcons.js, decision 554)
+        h.AttrT(Attr.Data("window-list"), "desk.window_list"); h.AttrT(Attr.Data("folder-name"), "grid.folder_new"); h.AttrT(Attr.Data("wall-pick"), "desk.wall_pick", ("name", "{name}"));      // the words the wall's icons say (DeskIcons.js, decision 554)
         WriteSwitch(ref h);
         WriteSnaps(ref h);
         h.Open(Tag.A); h.Class("skip"u8); h.Set(Attr.Href, "#main"); h.T("shell.skip"); h.Close(Tag.A);
-        if (WidgetCatalog.Count > 0) new ContextMenu("desk", DeskMenus.Desk(action), new Inline(static (ref Html _) => { })) { Class = "d-wall" }.Write(ref h);
+        if (WidgetCatalog.Count > 0 || shown.Count > 0) new ContextMenu("desk", DeskMenus.Desk(action, WidgetCatalog.Count > 0), new Inline(static (ref Html _) => { })) { Class = "d-wall" }.Write(ref h);
         else { h.Open(Tag.Div); h.Class("d-wall"u8); h.Close(Tag.Div); }
         var tiles = WidgetTiles.Resolve(state, WidgetCatalog);
         h.Open(Tag.Main); h.Class("d-work"u8); h.Set(Attr.Id, "main"); h.Set(Attr.Tabindex, "-1");
@@ -206,7 +212,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         WriteIcons(ref h, shown, byId);
         foreach (var window in Windows) window.Write(ref h, DeskFrames.Framable(window.Href, origins) || (places && window.App.Id == Places!.Id && RequestChecks.IsLocalPath(window.Href)));
         h.Close(Tag.Main);
-        new DeskDock(pinned, action) { Tray = new Inline((ref Html t) => WriteTray(ref t, caller, NoticeCount > 0 ? NoticeCount : caller.Unread)) }.Write(ref h);
+        new DeskDock(pinned, action) { Lead = new Inline(WriteLead), Tray = new Inline((ref Html t) => WriteTray(ref t, caller, NoticeCount > 0 ? NoticeCount : caller.Unread)) }.Write(ref h);
         WriteStart(ref h, shown);
         if (origins.Count > 0 || places) WriteTemplate(ref h);
         if (places) WritePlacesIcon(ref h, Symbols?.Fill([Places!])[0] ?? Places!);
@@ -280,13 +286,13 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     private static readonly Attr DataSwitch = Attr.Data("switch"), DataZone = Attr.Data("zone");
 
     /// <summary>
-    /// The picker of snap layouts (like Windows 11): halves, thirds and quarters as small diagrams whose zones are buttons. Hidden; <c>Desk.js</c> shows it under the maximise button of a window when the pointer rests there and snaps the window into the zone
+    /// The picker of snap layouts (like Windows 11, and the six of the old JulOS): halves, thirds, quarters, two thirds and a third (both ways) and the whole area as small diagrams whose zones are buttons. Hidden; <c>Desk.js</c> shows it under the maximise button of a window when the pointer rests there, on a right click, a long press or the arrow down there, with the keys (Alt+Shift+L), in the window's menu and in the menu of its key, and snaps the window into the zone
     /// that is clicked. Every word is written here (an accessible name for each zone); without script it stays hidden and nothing refers to it.
     /// </summary>
     private static void WriteSnaps(ref Html h)
     {
         h.Open(Tag.Div); h.Class("d-snaps"u8); h.Flag(Attr.Hidden); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "desk.snap_layouts");
-        foreach (var (kind, zones) in new (string, string[])[] { ("halves", ["left", "right"]), ("thirds", ["third1", "third2", "third3"]), ("quarters", ["tl", "tr", "bl", "br"]) })
+        foreach (var (kind, zones) in new (string, string[])[] { ("halves", ["left", "right"]), ("thirds", ["third1", "third2", "third3"]), ("quarters", ["tl", "tr", "bl", "br"]), ("twoone", ["l23", "third3"]), ("onetwo", ["third1", "r23"]), ("full", ["max"]) })
         {
             h.Open(Tag.Div); h.Class("d-sl"u8); h.Class(kind);
             foreach (var zone in zones)
@@ -315,9 +321,19 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Close(Tag.BSwitch);
     }
 
+    /// <summary>The search at the left of the taskbar, next to the start button (decision 817): a key with the word; it opens the panel of the search when the page has one (decision 398), else the start popover, whose first line is the search field.</summary>
+    private void WriteLead(ref Html h)
+    {
+        h.Open(Tag.Button); h.Class("d-sk"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, SearchAt is null ? StartId : SearchPanel.Id); h.AttrT(Attr.AriaLabel, SearchAt is null ? "desk.search" : "search.title");
+        if (SearchAt is not null) h.AttrT(Attr.Title, "desk.search_key");
+        Icon.Write(ref h, Ic.Search);
+        h.Open(Tag.Span); h.T(SearchAt is null ? "desk.search" : "search.title"); h.Close(Tag.Span);
+        h.Close(Tag.Button);
+    }
+
     /// <summary>
-    /// The right end of the taskbar (decision 500): the overview of all windows (only script shows it), the search, the bell with its count, the clock with the date and the person. The clock is a <c>b-clock</c>: the server writes the time in the person's
-    /// zone as it knows it; the script sets it again in the zone of the person's choice, or of this device when the person has none yet, and keeps it running, so a first visit does not show the installation's zone (UTC).
+    /// The right end of the taskbar (decisions 500 and 817): the overview of all windows (only script shows it), the status the page gives (<see cref="Status"/>), the clock with the number of notices, which opens the notices above a calendar, and the person.
+    /// The clock is a <c>b-clock</c>: the server writes the time in the person's zone as it knows it; the script sets it again in the zone of the person's choice, or of this device when the person has none yet, and keeps it running, so a first visit does not show the installation's zone (UTC).
     /// </summary>
     private void WriteTray(ref Html h, Caller caller, int unread)
     {
@@ -326,24 +342,20 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Open(Tag.Button); h.Class("d-mb"u8); h.Class("d-sw-btn"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "overview"); h.AttrT(Attr.AriaLabel, "desk.overview"); h.AttrT(Attr.Title, "desk.overview");
         Icon.Write(ref h, Ic.Monitor);
         h.Close(Tag.Button);
-        // the search opens the panel of the search when the page has one (decision 398), else the start popover, whose first line is the search field
-        h.Open(Tag.Button); h.Class("d-mb"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, SearchAt is null ? StartId : SearchPanel.Id); h.AttrT(Attr.AriaLabel, SearchAt is null ? "desk.search" : "search.title");
-        if (SearchAt is not null) h.AttrT(Attr.Title, "desk.search_key");
-        Icon.Write(ref h, Ic.Search);
-        h.Close(Tag.Button);
-        h.Open(Tag.Button); h.Class("d-mb"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, NoticesId); h.AttrT(Attr.AriaLabel, "desk.notices");
+        if (Status is { } status) { h.Open(Tag.Span); h.Class("d-status"u8); status.Write(ref h); h.Close(Tag.Span); }
+        // the clock is the key of the notices: its number is the count of unread notices (Notify.js keeps every `.d-rel` current), a click opens the notices above the calendar
+        h.Use("c/Clock.js");
+        h.Open(Tag.Button); h.Class("d-mb"u8); h.Class("d-clockkey"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, NoticesId); h.AttrT(Attr.AriaLabel, "desk.clock");
         h.Open(Tag.Span); h.Class("d-rel"u8);
-        Icon.Write(ref h, Ic.Bell);
         Bell.Count(ref h, unread, "d-cnt"u8);
         h.Close(Tag.Span);
-        h.Close(Tag.Button);
-        h.Use("c/Clock.js");
-        h.Open(Tag.BClock); h.Class("d-mb"u8); h.Class("d-clock"u8);
+        h.Open(Tag.BClock); h.Class("d-clock"u8);
         // the zone the person chose, else the one their device told: a name of the IANA database as the server knows it; none: the script takes the zone of this device
         if (caller.Zone is { Length: > 0 } chosen && chosen != Base.Service.Zones.Device) h.Set(Attr.Data("zone"), chosen);
         else if (caller.DeviceZone is { Length: > 0 } device) h.Set(Attr.Data("zone"), device);
         h.ShortDate(h.Context.Now); h.Text(" "); h.Clock(h.Context.Now);
         h.Close(Tag.BClock);
+        h.Close(Tag.Button);
         h.Open(Tag.Button); h.Class("d-mb"u8); h.Class("d-person"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, "person-menu"); h.Set(Attr.AriaHasPopup, "menu"); h.AttrT(Attr.AriaLabel, "shell.person_menu");
         Initial(ref h, caller.Name);
         h.Close(Tag.Button);
@@ -351,10 +363,17 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     }
 
     /// <summary>The window the script copies for a program that opens in one: the same markup as a window of the page, empty (nothing of a program is written from text by the script, SEC-05).</summary>
-    private static void WriteTemplate(ref Html h)
+    private void WriteTemplate(ref Html h)
     {
         h.Open(Tag.Template); h.Set(Attr.Id, TemplateId);
         new DeskWin(new AppEntry("", "", "/icon.svg", "/"), new DeskWindow("", "/", 0.1, 0.1, 0.5, 0.5, "normal"), new Inline(static (ref Html _) => { })) { Live = true }.Write(ref h, true);
+        h.Close(Tag.Template);
+        // the row of the window list and the key of an app that is open and not pinned: the script copies them and sets text and addresses by property (SEC-05, decision 819)
+        h.Open(Tag.Template); h.Set(Attr.Id, "d-rowtpl");
+        new WindowRow("{name}").Write(ref h);
+        h.Close(Tag.Template);
+        h.Open(Tag.Template); h.Set(Attr.Id, "d-keytpl");
+        new ContextMenu("dock", DeskMenus.DockExtra(action), new TaskKey(new AppEntry("", "", "/icon.svg", "/")) { Dock = true }) { Class = "d-item" }.Write(ref h);
         h.Close(Tag.Template);
     }
 
@@ -377,10 +396,14 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
 
     private void WriteNotices(ref Html h, int unread)
     {
-        OpenPanel(ref h, NoticesId, "d-notices", "d-shown", false);
-        h.Open(Tag.H2); h.Class("grid-title"u8); h.T("notif.title"); h.Close(Tag.H2);
-        if (Notices is { } n) n.Write(ref h);
-        else DeskPanel.Write(ref h, unread);
-        h.Close(Tag.Div);
+        // the single notices above a calendar, at the clock of the taskbar (decision 817); the phone's bell opens the same panel (the calendar is for the wide desk)
+        var panel = new AnchoredPopover(NoticesId, new Inline((ref Html p) =>
+        {
+            p.Open(Tag.H2); p.Class("grid-title"u8); p.T("notif.title"); p.Close(Tag.H2);
+            if (Notices is { } n) n.Write(ref p);
+            else DeskPanel.Write(ref p, unread);
+            DeskCalendar.Write(ref p);
+        })) { Class = "d-notices", Align = PopoverAlign.End };
+        panel.Write(ref h);
     }
 }

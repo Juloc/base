@@ -165,6 +165,59 @@
       ]
     },
     {
+      "name": "AnchoredPopover",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "A popover that opens at its button (AnchoredPopover, decision 817): the browser's own popover, opened by popovertarget without script, put above (or, with Belo…",
+      "ids": [
+        "popover-anchored-to-a-button"
+      ],
+      "entries": [
+        {
+          "id": "popover-anchored-to-a-button",
+          "title": "Popover anchored to a button",
+          "group": "Frame",
+          "purpose": "A popover that opens at its button (AnchoredPopover, decision 817): the browser's own popover, opened by popovertarget without script, put above (or, with Belo…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "PopoverAlign",
+          "values": [
+            "Start",
+            "Center",
+            "End"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Align",
+          "type": "PopoverAlign",
+          "access": "init"
+        },
+        {
+          "name": "Below",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, IComponent body)"
+      ]
+    },
+    {
       "name": "AppEntry",
       "folder": "src/Base.Ui/Components/AppGrid",
       "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
@@ -3270,7 +3323,7 @@
           "id": "taskbar--windows-of-an-app",
           "title": "Taskbar: windows of an app",
           "group": "Frame",
-          "purpose": "The list of an app's windows above its icon in the taskbar (decision 500, D1; Desk.js): an app with several windows shows their titles, hovering or a click on…"
+          "purpose": "The list of an app's windows above its key in the taskbar and in its right-click menu (decisions 500 and 817; Desk.js): one WindowRow per window, its title (it…"
         }
       ],
       "variants": [],
@@ -3280,6 +3333,11 @@
         {
           "name": "Inline",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
           "access": "init"
         },
         {
@@ -3388,6 +3446,11 @@
         {
           "name": "SearchAt",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Status",
+          "type": "IComponent",
           "access": "init"
         },
         {
@@ -3521,6 +3584,11 @@
         {
           "name": "Live",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
           "access": "init"
         }
       ],
@@ -8468,6 +8536,42 @@
       ]
     },
     {
+      "name": "RoundClose",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "The small round X (RoundClose, decision 817): an icon only, a 28 px raised circle with a 44 px hit area and an accessible name (\"Close Session 2\" when it names…",
+      "ids": [
+        "round-close-button",
+        "drag-helper"
+      ],
+      "entries": [
+        {
+          "id": "round-close-button",
+          "title": "Round close button",
+          "group": "Frame",
+          "purpose": "The small round X (RoundClose, decision 817): an icon only, a 28 px raised circle with a 44 px hit area and an accessible name (\"Close Session 2\" when it names…"
+        },
+        {
+          "id": "drag-helper",
+          "title": "Drag helper",
+          "group": "Frame",
+          "purpose": "The one drag helper of the desk (Drag.js, decision 817): a window by its title bar or edge, an icon of the wall and anything that wants a drag use dragGesture(…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
       "name": "RowAction",
       "folder": "src/Base.Ui/Components/Table",
       "purpose": "A table over rows.",
@@ -10499,6 +10603,50 @@
       ]
     },
     {
+      "name": "TaskKey",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "The key of an app in the taskbar (TaskKey, decision 817), the same for a local and a remote app: one accent stroke for each open window of the ACTIVE app (thre…",
+      "ids": [
+        "taskbar-key-with-strokes"
+      ],
+      "entries": [
+        {
+          "id": "taskbar-key-with-strokes",
+          "title": "Taskbar key with strokes",
+          "group": "Frame",
+          "purpose": "The key of an app in the taskbar (TaskKey, decision 817), the same for a local and a remote app: one accent stroke for each open window of the ACTIVE app (thre…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Background",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Dock",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Notices",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Strokes",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(AppEntry app)"
+      ]
+    },
+    {
       "name": "TerminalScreen",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "The frame of a terminal and of a remote desktop: a title bar with the state of the connection in words (a pulsing amber dot while it connects, green, red when…",
@@ -11712,6 +11860,40 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "WindowRow",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "The list of an app's windows above its key in the taskbar and in its right-click menu (decisions 500 and 817; Desk.js): one WindowRow per window, its title (it…",
+      "ids": [
+        "taskbar--windows-of-an-app"
+      ],
+      "entries": [
+        {
+          "id": "taskbar--windows-of-an-app",
+          "title": "Taskbar: windows of an app",
+          "group": "Frame",
+          "purpose": "The list of an app's windows above its key in the taskbar and in its right-click menu (decisions 500 and 817; Desk.js): one WindowRow per window, its title (it…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Minimised",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title)"
+      ]
     },
     {
       "name": "Workspace",
