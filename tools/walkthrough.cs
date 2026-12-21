@@ -1304,7 +1304,6 @@ var skippedBehaviours = new List<string>();
                   while (row.querySelectorAll('a.tab').length < 9) { const c = first.cloneNode(true); c.removeAttribute('aria-current'); c.setAttribute('href', '/walk-more' + row.children.length); row.appendChild(c); }
                   row.querySelectorAll('a.tab').forEach(t => t.removeAttribute('aria-current'));
                   row.lastElementChild.setAttribute('aria-current', 'page');
-                  row.parentElement.classList.add('many');
                 });
                 """ });
             try
@@ -1349,6 +1348,74 @@ var skippedBehaviours = new List<string>();
             expect(worst.Length == 0, worst);
             await Shot("pill-current-phone");
         });
+
+        // the phone bar uses its whole width with 2 to 8 places (decision 818): the places are written into the row before Dock.js runs (names of different length), at 320 and 375 px. When the least widths fit, the slots
+        // fill the inner width exactly (no empty ends); no name is cut; the key (slot minus 8 px) holds its name; the last place can be scrolled fully into view; and the row scrolls only when they do not fit.
+        foreach (var width in new[] { 320, 375 })
+        {
+            await SetView(width, 812);
+            await Behave($"the pill of a phone at {width} px with 2 to 8 places: the slots fill the row, no name is cut, the last place is reachable", async expect =>
+            {
+                var candidates = new[] { startPath }.Concat(pageList.Paths.Select(l => SplitStatus(l)).Where(l => l.Status == 200 && l.Path.StartsWith('/') && !l.Path.Contains("{{", StringComparison.Ordinal)).Select(l => l.Path));
+                var (frame, found) = await FirstShellPage(candidates, async path =>
+                {
+                    await Open(address + path);
+                    if (await Eval("String(!!document.querySelector('.shell.topbar'))") == "true") return "topbar";
+                    return await Eval("String(!!document.querySelector('.shell-tabs a.tab'))") == "true" ? "pill" : "none";
+                });
+                if (frame != "pill") return;
+                var inject = await cdp.Send("Page.addScriptToEvaluateOnNewDocument", new JsonObject { ["source"] = """
+                    document.addEventListener('readystatechange', () => {
+                      const n = +(sessionStorage.getItem('walkBar') || 0);
+                      if (document.readyState !== 'interactive' || !n) return;
+                      const row = document.querySelector('.shell-tabs .tabs-scroll');
+                      if (!row) return;
+                      const names = ['Overview', 'List', 'Timeline', 'Ask the AI', 'Files', 'Notes', 'Mail', 'Calendar'];
+                      const first = row.querySelector('a.tab');
+                      while (row.children.length < n) row.appendChild(first.cloneNode(true));
+                      while (row.children.length > n) row.lastElementChild.remove();
+                      [...row.children].forEach((a, i) => { a.removeAttribute('aria-current'); a.setAttribute('href', '/walk-bar' + i); a.querySelector(':scope > span:last-child').textContent = names[i]; });
+                      row.children[Math.min(2, n - 1)].setAttribute('aria-current', 'page');
+                    });
+                    """ });
+                var bad = new List<string>();
+                try
+                {
+                    for (var n = 2; n <= 8; n++)
+                    {
+                        await Eval($"sessionStorage.setItem('walkBar', '{n}')");
+                        await Open(address + found);
+                        await Task.Delay(300);
+                        var r = await Q("""
+                            (() => {
+                              const row = document.querySelector('.shell-tabs .tabs-scroll'), tabs = [...row.children], inner = row.clientWidth;
+                              const slots = tabs.map(a => a.getBoundingClientRect().width), need = tabs.map(a => parseFloat(a.style.minWidth) || 46);
+                              const cut = tabs.filter(a => { const s = a.querySelector(':scope > span:last-child'); return s.scrollWidth > s.clientWidth; }).length;
+                              const cur = row.querySelector('[aria-current="page"]'), cw = cur.getBoundingClientRect().width - 8, cs = cur.querySelector(':scope > span:last-child').scrollWidth;
+                              row.scrollLeft = row.scrollWidth;
+                              const last = tabs[tabs.length - 1].getBoundingClientRect(), rr = row.getBoundingClientRect();
+                              row.scrollLeft = 0;
+                              return { inner, sum: slots.reduce((a, b) => a + b, 0), fits: need.reduce((a, b) => a + b, 0) <= inner + 0.5, scrolls: row.scrollWidth > row.clientWidth + 0.5, cut, keyHolds: cs <= cw, reach: last.right <= rr.right + 0.5, slots: slots.map(x => Math.round(x)).join('/') };
+                            })()
+                            """);
+                        if (r is null) { bad.Add($"{n}: no row"); continue; }
+                        var fits = (bool)r["fits"]!;
+                        if (fits && Math.Abs((double)r["sum"]! - (double)r["inner"]!) > 1) bad.Add($"{n} places: the slots add up to {r["sum"]} of {r["inner"]} px");
+                        if (fits && (bool)r["scrolls"]!) bad.Add($"{n} places fit but the row scrolls");
+                        if (!fits && !(bool)r["scrolls"]!) bad.Add($"{n} places do not fit and the row does not scroll");
+                        if ((int)r["cut"]! > 0) bad.Add($"{n} places: a name is cut ({r["slots"]})");
+                        if (!(bool)r["keyHolds"]!) bad.Add($"{n} places: the key of the current place is narrower than its name");
+                        if (!(bool)r["reach"]!) bad.Add($"{n} places: the last place cannot be scrolled fully into view");
+                    }
+                }
+                finally
+                {
+                    await cdp.Send("Page.removeScriptToEvaluateOnNewDocument", new JsonObject { ["identifier"] = (string?)inject?["identifier"] });
+                    await Eval("sessionStorage.removeItem('walkBar')");
+                }
+                expect(bad.Count == 0, string.Join("; ", bad));
+            });
+        }
 
         await SetView(375, 812);
         await BehaveOwn("the head of a phone is a glass surface over scrolled content (a long page, scrolled down)", async expect =>
