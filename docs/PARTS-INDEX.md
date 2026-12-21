@@ -204,7 +204,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `side-panel` Side panel: SidePanel — A page first: the address opens the panel and its close link is the address without it.
 - `file-drop` File drop: FileDrop, UploadPaths — A real file input in a real form (multipart, the session's token first), so it works without script.
 - `post-and-swap` Post and swap: Swap, SwapPart — A form that posts in the background and swaps named parts of the page in place (decision 731).
-- `live-table--list-changed` Live table: list changed: TableLive<> — A live table (Live) also says when its rows changed: the server sends the ids (LiveHub.PublishRows); if they differ from the rendered rows, a polite status lin…
+- `live-table--list-changed` Live table: list changed: TableLive<> — A live table (Live) also says when its rows changed: the server sends the mark of the whole list (LiveHub.PublishRows, never an id; TableLive.AllIds names the…
 
 ## Building blocks
 

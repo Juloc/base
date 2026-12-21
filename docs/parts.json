@@ -10186,7 +10186,7 @@
     {
       "name": "TableLive<>",
       "folder": "src/Base.Ui/Components/Table",
-      "purpose": "A live table (Live) also says when its rows changed: the server sends the ids (LiveHub.PublishRows); if they differ from the rendered rows, a polite status lin…",
+      "purpose": "A live table (Live) also says when its rows changed: the server sends the mark of the whole list (LiveHub.PublishRows, never an id; TableLive.AllIds names the…",
       "ids": [
         "live-table--list-changed"
       ],
@@ -10195,13 +10195,18 @@
           "id": "live-table--list-changed",
           "title": "Live table: list changed",
           "group": "Parts with script",
-          "purpose": "A live table (Live) also says when its rows changed: the server sends the ids (LiveHub.PublishRows); if they differ from the rendered rows, a polite status lin…"
+          "purpose": "A live table (Live) also says when its rows changed: the server sends the mark of the whole list (LiveHub.PublishRows, never an id; TableLive.AllIds names the…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "AllIds",
+          "type": "IEnumerable<string>",
+          "access": "init"
+        },
         {
           "name": "Id",
           "type": "Func<TRow, string>",

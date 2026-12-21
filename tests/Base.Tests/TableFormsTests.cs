@@ -121,7 +121,7 @@ public class TableFormsTests
         // decision 838: no rows come from the stream; the notice is hidden markup, the script shows it
         Column<R>[] columns = [new("c.name", static (ref Html h, R r) => h.Text(r.Name))];
         var html = Render(new Table<R>([A], columns, "t.empty") { Live = new TableLive<R>("/api/live/x", static r => r.Name) });
-        Assert.Contains("<div class=\"t-changed\" role=\"status\" aria-live=\"polite\" hidden>", html);
+        Assert.Contains("<div class=\"t-changed\" role=\"status\" aria-live=\"polite\" data-rows=\"" + TableRows.Mark(["alpha"]) + "\" hidden>", html);
         Assert.Contains("<a href=\"\">", html);
         Assert.Equal(1, html.Split("t-row\" data-id=").Length - 1);
         var custom = Render(new Table<R>([A], columns, "t.empty") { Live = new TableLive<R>("/api/live/x", static r => r.Name) { Reload = "/list?x=1" } });
@@ -130,12 +130,17 @@ public class TableFormsTests
     }
 
     [Fact]
-    public void The_table_script_compares_the_rows_event_with_the_rendered_ids_and_never_adds_rows()
+    public void A_paged_live_table_writes_the_mark_of_the_whole_list_and_the_script_compares_marks_only()
     {
+        Column<R>[] columns = [new("c.name", static (ref Html h, R r) => h.Text(r.Name))];
+        // the page holds one row of three; AllIds is the whole list, so the mark is the one the server publishes for it
+        var paged = Render(new Table<R>([A], columns, "t.empty") { Live = new TableLive<R>("/s", static r => r.Name) { AllIds = ["gamma", "alpha", "beta"] } });
+        Assert.Contains("data-rows=\"" + TableRows.Mark(["alpha", "beta", "gamma"]) + "\"", paged);
+        Assert.DoesNotContain("data-rows=\"" + TableRows.Mark(["alpha"]) + "\"", paged);
+        Assert.DoesNotContain("beta", paged);
         var js = File.ReadAllText(Path.Combine(Repo.Root, "src/Base.Ui/Components/Table/Table.js"));
-        Assert.Contains("'rows'", js);
-        Assert.Contains("tr.t-row[data-id]", js);
-        Assert.Contains("notice.hidden = same", js);
+        Assert.Contains("[0-9a-f]{16}", js);
+        Assert.Contains("notice.hidden = mark === notice.dataset.rows", js);
     }
 
     [Fact]

@@ -12,7 +12,7 @@
 //     hides or shows it. Kept in this browser by data-key of the table, beside the widths. A group's head spans the columns a name spans one shorter per hidden one; a column that shows only from a width has a cell of its own there.
 //  7. (decision 446, from the Docker app) Live values: a table with data-stream follows the page's live stream (stream.js, one connection per address) for the event "cell" ({row, col, text, state, icon}) and puts the new words, or the
 //     new state tag, into the cells of that row (data-id) and column (data-live), in the wide cell and in the phone row's second line. Nothing else changes: ticks, search, sort, open groups and the scroll stay.
-//     The event "rows" (a JSON array of all row ids, decision 838) is compared with the rendered rows (tr.t-row[data-id]); when the sets differ the hidden notice .t-changed is shown. Rows are never added or removed here.
+//     The event "rows" (the 16-hex mark of the whole list, decision 838) is compared with data-rows of the hidden notice .t-changed: another mark shows it, the same mark hides it. No id travels; rows are never added or removed here.
 // The words (the count, "Done", the labels) come from data- attributes written by the server.
 import { h, icon, word, fragment } from './dom.js';
 import { openMenuAt } from './menu-at.js';
@@ -417,14 +417,10 @@ class BTable extends HTMLElement {
   #live = null;
 
   #rows(data) {
-    let ids;
-    try { ids = JSON.parse(data); } catch { return; }
-    if (!Array.isArray(ids) || !ids.every((x) => typeof x === 'string')) return;
-    const shown = new Set([...this.querySelectorAll('tr.t-row[data-id]')].map((r) => r.dataset.id));
-    const now = new Set(ids);
-    const same = shown.size === now.size && [...shown].every((x) => now.has(x));
-    const notice = this.querySelector(':scope > .t-changed');
-    if (notice) notice.hidden = same;
+    const mark = String(data).trim();
+    if (!/^[0-9a-f]{16}$/.test(mark)) return;
+    const notice = this.querySelector(':scope > .t-changed[data-rows]');
+    if (notice) notice.hidden = mark === notice.dataset.rows;
   }
 
   #cell(data) {
