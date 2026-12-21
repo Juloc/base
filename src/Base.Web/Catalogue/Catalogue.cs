@@ -345,7 +345,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
         var state = DeskState.Empty with
         {
             Widgets = [new DeskWidget("todo", "open", "1x1"), new DeskWidget("calendar", "today", "2x1"), new DeskWidget("todo", "list", "2x2")], Pinned = ["todo", "calendar", "files"], Favourites = ["todo", "calendar", "notes", "files"], Folders = [new DeskFolder("System", ["docker", "caddy"])],
-            Windows = [new DeskWindow("calendar", "https://calendar.example.com/", 0.06, 0.06, 0.42, 0.5, "normal"), new DeskWindow("notes", "https://notes.example.com/", 0.12, 0.14, 0.42, 0.5, "normal"), new DeskWindow("todo", Path, 0.2, 0.22, 0.5, 0.58, "normal")],
+            Windows = [new DeskWindow("calendar", "https://calendar.example.com/", 0.06, 0.2, 0.42, 0.5, "normal"), new DeskWindow("notes", "https://notes.example.com/", 0.12, 0.26, 0.42, 0.5, "normal"), new DeskWindow("todo", Path, 0.2, 0.32, 0.5, 0.56, "normal")],
         };
         if (_empty) state = state with { Widgets = [], Pinned = [], Favourites = [], Folders = [] };
         if (_save) state = state with { Icons = _icons };         // ?empty=1: a desk nobody has set up yet (decision 467)

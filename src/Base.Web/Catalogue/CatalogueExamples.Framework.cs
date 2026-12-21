@@ -419,6 +419,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Frame", "Tray, the status area", "The status area (Tray, decision 838) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time over the date; the whole key opens the notices above the calendar (Notify and the calendar of the desk). The same data (TrayData) writes the compact form for a phone's status bar: the time and date in one line, the apps that have notices as small icons with their count, and a chip for an open remote session. The number is for notices only; the clock keeps itself current (b-clock).", typeof(Tray), typeof(TrayData))]
+    private static IComponent TrayExample()
+    {
+        // show
+        AppEntry mail = new("mail", "Mail", "/icon.svg", "/base/catalog", Symbol: "check"), files = new("files", "Files", "/icon.svg", "/base/catalog", Symbol: "folder");
+        var data = new TrayData { Notices = 3, Apps = [new(mail, 2), new(files, 1)], Status = new Text(TrayText.Percent(24.4)), Remote = "Office PC" };
+        return new El(Tag.Div, new El(Tag.Nav, new Tray(data)).Class("d-dock").Class("inline").Class("bottom"), new El(Tag.Div, new Tray(data) { Compact = true })).Class("stack");
+        // end
+    }
+
     [Example("Frame", "Drag helper", "The one drag helper of the desk (Drag.js, decision 817): a window by its title bar or edge, an icon of the wall and anything that wants a drag use dragGesture(event, { onStart, onMove, onEnd, onTap }). A mouse starts after 4 px, a finger after a long press (a swipe before that stays a scroll) with a short buzz, and a finger that lets go without moving gets onTap (the callers open their menu there); during the drag nothing is selected and no ghost picture starts, Escape cancels, onMove runs once a frame and the click after a drop is swallowed once. The chip here follows the pointer inside its box.", typeof(RoundClose))]
     private static IComponent DragHelperExample()
     {

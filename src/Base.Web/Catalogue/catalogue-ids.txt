@@ -169,6 +169,7 @@ title--back-link-and-big-head
 toast-with-undo
 toggle-chip
 toolbar
+tray--the-status-area
 twelve-months
 two-fields--password-eye-and-a-wide-button
 two-forms-on-a-page

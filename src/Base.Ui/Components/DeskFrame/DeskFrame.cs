@@ -60,6 +60,7 @@ public sealed class DeskWin(AppEntry app, DeskWindow place, IComponent body) : I
             w.Open(Tag.Span); w.Class("d-grow"u8); w.Close(Tag.Span);
             // minimise, maximise and close: buttons that only the script of the desk shows (b-desk:defined), a window without script is where the desk left it
             w.Open(Tag.Span); w.Class("d-wctl"u8);
+            Control(ref w, "split", "desk.snap_layouts", Ic.Sidebar);
             Control(ref w, "min", "desk.minimize", Ic.Minus);
             Control(ref w, "max", "desk.maximize", null);
             Control(ref w, "close", "common.close", Ic.X);
@@ -212,8 +213,8 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         WriteIcons(ref h, shown, byId);
         foreach (var window in Windows) window.Write(ref h, DeskFrames.Framable(window.Href, origins) || (places && window.App.Id == Places!.Id && RequestChecks.IsLocalPath(window.Href)));
         h.Close(Tag.Main);
-        new DeskDock(pinned, action) { Lead = new Inline(WriteLead), Tray = new Inline((ref Html t) => WriteTray(ref t, caller, NoticeCount > 0 ? NoticeCount : caller.Unread)) }.Write(ref h);
-        WriteStart(ref h, shown);
+        new DeskDock(pinned, action) { Tray = new Inline((ref Html t) => WriteTray(ref t, caller, NoticeCount > 0 ? NoticeCount : caller.Unread)) }.Write(ref h);
+        WriteStart(ref h, shown, caller.Name);
         if (origins.Count > 0 || places) WriteTemplate(ref h);
         if (places) WritePlacesIcon(ref h, Symbols?.Fill([Places!])[0] ?? Places!);
         h.Close(Tag.BDesk);
@@ -241,8 +242,12 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Open(Tag.Nav); h.Class("d-icons"u8); h.AttrT(Attr.AriaLabel, "grid.apps");
         h.Use("c/DeskIcons.js");
         var cells = (state.Icons ?? []).GroupBy(i => i.App).ToDictionary(g => g.Key, g => g.First());
-        foreach (var id in ids) DeskTiles.Write(ref h, byId[id], state, action, false, arrange: true, cell: cells.GetValueOrDefault(id));
+        // the cells the person gave stand in the grid; every other icon and the folders stand in the centred row along the top (decision 838)
+        foreach (var id in ids) if (cells.ContainsKey(id)) DeskTiles.Write(ref h, byId[id], state, action, false, arrange: true, cell: cells[id]);
+        h.Open(Tag.Div); h.Class("d-row"u8);
+        foreach (var id in ids) if (!cells.ContainsKey(id)) DeskTiles.Write(ref h, byId[id], state, action, false, arrange: true);
         foreach (var folder in folders) folder.WriteButton(ref h);
+        h.Close(Tag.Div);
         h.Close(Tag.Nav);
         foreach (var folder in folders) folder.WritePanel(ref h);
         WriteIconMenu(ref h, ids, byId);
@@ -321,19 +326,9 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Close(Tag.BSwitch);
     }
 
-    /// <summary>The search at the left of the taskbar, next to the start button (decision 817): a key with the word; it opens the panel of the search when the page has one (decision 398), else the start popover, whose first line is the search field.</summary>
-    private void WriteLead(ref Html h)
-    {
-        h.Open(Tag.Button); h.Class("d-sk"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, SearchAt is null ? StartId : SearchPanel.Id); h.AttrT(Attr.AriaLabel, SearchAt is null ? "desk.search" : "search.title");
-        if (SearchAt is not null) h.AttrT(Attr.Title, "desk.search_key");
-        Icon.Write(ref h, Ic.Search);
-        h.Open(Tag.Span); h.T(SearchAt is null ? "desk.search" : "search.title"); h.Close(Tag.Span);
-        h.Close(Tag.Button);
-    }
-
     /// <summary>
-    /// The right end of the taskbar (decisions 500 and 817): the overview of all windows (only script shows it), the status the page gives (<see cref="Status"/>), the clock with the number of notices, which opens the notices above a calendar, and the person.
-    /// The clock is a <c>b-clock</c>: the server writes the time in the person's zone as it knows it; the script sets it again in the zone of the person's choice, or of this device when the person has none yet, and keeps it running, so a first visit does not show the installation's zone (UTC).
+    /// The right end of the taskbar (decisions 500, 817 and 838): the overview of all windows (only script shows it) and the <see cref="Tray"/> part: the status the page gives (<see cref="Status"/>), the number of notices and the time over the
+    /// date, which opens the notices above a calendar. There is no search field and no loose person button here: the search and the person menu are in the start menu.
     /// </summary>
     private void WriteTray(ref Html h, Caller caller, int unread)
     {
@@ -342,23 +337,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Open(Tag.Button); h.Class("d-mb"u8); h.Class("d-sw-btn"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "overview"); h.AttrT(Attr.AriaLabel, "desk.overview"); h.AttrT(Attr.Title, "desk.overview");
         Icon.Write(ref h, Ic.Monitor);
         h.Close(Tag.Button);
-        if (Status is { } status) { h.Open(Tag.Span); h.Class("d-status"u8); status.Write(ref h); h.Close(Tag.Span); }
-        // the clock is the key of the notices: its number is the count of unread notices (Notify.js keeps every `.d-rel` current), a click opens the notices above the calendar
-        h.Use("c/Clock.js");
-        h.Open(Tag.Button); h.Class("d-mb"u8); h.Class("d-clockkey"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, NoticesId); h.AttrT(Attr.AriaLabel, "desk.clock");
-        h.Open(Tag.Span); h.Class("d-rel"u8);
-        Bell.Count(ref h, unread, "d-cnt"u8);
-        h.Close(Tag.Span);
-        h.Open(Tag.BClock); h.Class("d-clock"u8);
-        // the zone the person chose, else the one their device told: a name of the IANA database as the server knows it; none: the script takes the zone of this device
-        if (caller.Zone is { Length: > 0 } chosen && chosen != Base.Service.Zones.Device) h.Set(Attr.Data("zone"), chosen);
-        else if (caller.DeviceZone is { Length: > 0 } device) h.Set(Attr.Data("zone"), device);
-        h.ShortDate(h.Context.Now); h.Text(" "); h.Clock(h.Context.Now);
-        h.Close(Tag.BClock);
-        h.Close(Tag.Button);
-        h.Open(Tag.Button); h.Class("d-mb"u8); h.Class("d-person"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, "person-menu"); h.Set(Attr.AriaHasPopup, "menu"); h.AttrT(Attr.AriaLabel, "shell.person_menu");
-        Initial(ref h, caller.Name);
-        h.Close(Tag.Button);
+        new Tray(new TrayData { Notices = unread, Status = Status, Zone = caller.Zone, DeviceZone = caller.DeviceZone }, NoticesId).Write(ref h);
         h.Close(Tag.Span);
     }
 
@@ -385,12 +364,27 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Close(Tag.Template);
     }
 
-    private void WriteStart(ref Html h, IReadOnlyList<AppEntry> shown)
+    private void WriteStart(ref Html h, IReadOnlyList<AppEntry> shown, string? personName)
     {
         var open = Searching(Query);
         OpenPanel(ref h, StartId, "d-start", "d-shown", open);
         if (open) new LinkButton(action, "common.close", ButtonKind.Quiet) { IconName = Ic.X, IconOnly = true }.Write(ref h);
         new AppGrid(shown, state, Query, action) { IdPrefix = "s-", ContextMenus = true, Manage = true, SaveTo = SaveTo }.Write(ref h);
+        // the foot of the start menu (decision 838): the search of every source and the person menu live here, not in the bar
+        h.Open(Tag.Div); h.Class("d-start-foot"u8);
+        if (SearchAt is not null)
+        {
+            h.Open(Tag.Button); h.Class("d-sf"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, SearchPanel.Id); h.AttrT(Attr.Title, "desk.search_key");
+            Icon.Write(ref h, Ic.Search); h.Open(Tag.Span); h.T("search.title"); h.Close(Tag.Span);
+            h.Close(Tag.Button);
+        }
+        if (personName is { Length: > 0 } person)
+        {
+            h.Open(Tag.Button); h.Class("d-sf"u8); h.Class("d-sf-person"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, "person-menu"); h.Set(Attr.AriaHasPopup, "menu"); h.AttrT(Attr.AriaLabel, "shell.person_menu");
+            Initial(ref h, person); h.Open(Tag.Span); h.Text(person); h.Close(Tag.Span);
+            h.Close(Tag.Button);
+        }
+        h.Close(Tag.Div);
         h.Close(Tag.Div);
     }
 

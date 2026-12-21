@@ -11355,6 +11355,94 @@
       ]
     },
     {
+      "name": "Tray",
+      "folder": "src/Base.Ui/Components/Tray",
+      "purpose": "The status area (Tray, decision 838) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…",
+      "ids": [
+        "tray--the-status-area"
+      ],
+      "entries": [
+        {
+          "id": "tray--the-status-area",
+          "title": "Tray, the status area",
+          "group": "Frame",
+          "purpose": "The status area (Tray, decision 838) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Compact",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(TrayData data, string popover)"
+      ]
+    },
+    {
+      "name": "TrayData",
+      "folder": "src/Base.Ui/Components/Tray",
+      "purpose": "The status area (Tray, decision 838) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…",
+      "ids": [
+        "tray--the-status-area"
+      ],
+      "entries": [
+        {
+          "id": "tray--the-status-area",
+          "title": "Tray, the status area",
+          "group": "Frame",
+          "purpose": "The status area (Tray, decision 838) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Apps",
+          "type": "IReadOnlyList<TrayApp>",
+          "access": "init"
+        },
+        {
+          "name": "DeviceZone",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Notices",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Remote",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Status",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Total",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "Zone",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
       "name": "TriState",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time).",
