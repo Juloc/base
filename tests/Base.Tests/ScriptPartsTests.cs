@@ -221,10 +221,11 @@ public partial class ScriptPartsTests
             Assert.Contains("immutable", answer.Headers.CacheControl!.ToString());
             Assert.Equal(file.EndsWith(".js", StringComparison.Ordinal) ? "text/javascript" : "text/css", answer.Content.Headers.ContentType!.MediaType);
         }
-        // a module imports the shared helper by a relative path, which lies under the same build id
+        // a module imports the shared helper by the address of that helper's own bytes (the server writes it at start), and that address answers
         var module = await kit.Client.GetStringAsync(Regex.Match(list, "src=\"(/a/[0-9a-f]{16}/c/Deferred\\.js)\"").Groups[1].Value);
-        Assert.Contains("from './dom.js'", module);
-        Assert.Equal(HttpStatusCode.OK, (await kit.Client.GetAsync(Regex.Match(list, "src=\"(/a/[0-9a-f]{16})/c/Deferred\\.js\"").Groups[1].Value + "/c/dom.js")).StatusCode);
+        var helper = Regex.Match(module, "from '(/a/[0-9a-f]{16}/c/dom\\.js)'").Groups[1].Value;
+        Assert.NotEmpty(helper);
+        Assert.Equal(HttpStatusCode.OK, (await kit.Client.GetAsync(helper)).StatusCode);
     }
 
     [Fact]
