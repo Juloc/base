@@ -25,9 +25,6 @@ a.notice-title:hover { text-decoration: underline; }
 .notice-summary { margin: 0 0 var(--s2); color: var(--text-2); font-size: var(--text-s); }
 .notice-loading[hidden] { display: none; }
 .d-notices .notice-list { gap: var(--s2); }
-.d-notices .notice-item { background: color-mix(in oklab, var(--text) 6%, transparent); }
-.d-notices .notice-item.warn { background: var(--warn-soft); }
-.d-notices .notice-item.danger { background: var(--danger-soft); }
 .notice-from { display: none; }
 /* a phone (the mockup of the lock screen): no group heading; each app's entries are cards joined with a 3 px seam, rounded at the ends of the block, the card says "App · time" above its title */
 @media (max-width: 599px) {
@@ -82,5 +79,5 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 .d-notices .notice-from { display: block; order: -2; color: var(--text-2); font: 500 var(--text-xs)/1.2 var(--font); }
 .d-notices .notice-time { display: block; order: -1; color: var(--text-2); font: 500 var(--text-xs)/1.2 var(--font); }
 .d-notices .notice-time::before { content: "\00b7"; margin: 0 var(--s1); }
-.d-notices .notice-title, .d-notices .notice-body { flex: 0 0 100%; }
-.d-notices .notice-title { font-size: var(--text-m); line-height: 1.25; }
+.d-notices .notice-body { flex: 0 0 100%; }
+.d-notices .notice-title { flex: 0 0 100%; font-size: var(--text-m); line-height: 1.25; }
