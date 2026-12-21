@@ -14,10 +14,7 @@
 .area-text > b > .nav-tag { margin-left: var(--s2); vertical-align: middle; font-weight: 600; }
 .area-item:hover { background: var(--surface-2); }
 .area-item > .icon { margin-left: auto; color: var(--text-2); }
-.cat-demo .area-list { display: flex; }
-
-/* the action pill (ActionBar.Pill): a round soft box at the bottom centre of the content, every action in it; the folded pill of a wide screen stands there too */
-.action-pill { flex-wrap: wrap; justify-content: center; gap: var(--s1); padding: 6px; background: color-mix(in oklab, var(--surface) 97%, transparent); box-shadow: var(--shadow-float); }     /* nearly solid: a row behind it must not show through the words */
+.cat-demo .area-list { display: flex; }     /* nearly solid: a row behind it must not show through the words */
 b-pillsel.pill-sel { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s1); min-width: 0; }     /* more actions than room: the pill wraps to a second row, never cut or sticking out (UI-06) */
 b-pillsel.pill-sel[hidden] { display: none; }
 /* without script the pill shows the bulk actions beside its own, no count and no clear button (UI-25); the table's buttons under it are hidden then */

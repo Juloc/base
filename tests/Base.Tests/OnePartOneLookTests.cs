@@ -26,7 +26,7 @@ public partial class OnePartOneLookTests
         new("badge", @"\.(badge|tag)(?![\w-])", "Components/Badge/") { Done = true },
         new("field", @"\.(select|input|field|dd|combo|combobox)(?![\w-])", "Components/Field/") { Done = true },
         new("segmented", @"\.(mini|seg|tabbar|tabs)(?![\w-])", "Components/Tabs/") { Done = true },
-        new("pill", @"\.(pill|action-pill)(?![\w-])", "Components/Pill/", "Components/ActionPill/", "Components/Dock/"),
+        new("pill", @"\.(pill|action-pill)(?![\w-])", "Components/Pill/", "Components/ActionPill/", "Components/Dock/") { Done = true },
         new("chip", @"\.chip(?![\w-])", "Components/Chips/"),
     ];
 

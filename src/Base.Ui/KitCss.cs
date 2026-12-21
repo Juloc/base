@@ -40,6 +40,7 @@ public static class KitCss
         ("c/Badge.css", "parts.badge"),
         ("c/Field.css", "parts.field"),
         ("c/Tabs.css", "parts.segmented"),
+        ("c/ActionPill.css", "parts.pill"),
     ];
 
     private const string Prefix = "kitsrc/";
