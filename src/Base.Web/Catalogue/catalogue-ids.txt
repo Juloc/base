@@ -136,7 +136,7 @@ secret-shown-once
 settings-group
 settings-group-in-error
 settings-groups-on-one-page
-settings-layout
+settings-menu-entry
 settings-under-one-form
 settings-with-a-placeholder
 short-date
@@ -198,3 +198,4 @@ words-of-time
 workspace--first-state
 # removed: chart - now "Chart area stacked" in the group Charts
 # removed: chart-horizontal-bars - now "Chart bars horizontal" in the group Charts
+# removed: settings-layout - the second column is gone (decision 859)

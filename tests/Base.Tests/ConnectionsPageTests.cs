@@ -74,9 +74,11 @@ public class ConnectionsPageTests
         Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.SendFormAsync(Page, member, ("do", "hub-save"), ("hub_url", "https://hub.example.test"))).Response.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.SendFormAsync(Page + "/hub/remove", member)).Response.StatusCode);
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings"));
-        // the settings menu of the administrator has the area, the member's has not
-        Assert.Contains("href=\"/settings/connections\"", (await w.Kit.VisitAsync("/settings", w.Admin.Who)).Html);
-        Assert.DoesNotContain("href=\"/settings/connections\"", (await w.Kit.VisitAsync("/settings", member)).Html);
+        // the administration (decision 859) has the area for the administrator; a member has no administration at all, and nobody finds the area under the settings
+        Assert.Contains("href=\"/settings/connections\"", (await w.Kit.VisitAsync("/administration", w.Admin.Who)).Html);
+        Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync("/administration", member)).Response.StatusCode);
+        foreach (var who in new[] { w.Admin.Who, member }) Assert.DoesNotContain("href=\"/settings/connections\"", (await w.Kit.VisitAsync("/settings", who)).Html);
+        Assert.DoesNotContain("href=\"/administration\"", (await w.Kit.VisitAsync("/settings", member)).Html);
     }
 
     // ---- the empty page ----

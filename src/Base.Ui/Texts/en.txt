@@ -30,6 +30,9 @@ toast.region = Messages
 bar.actions = Actions
 bar.more = More
 shell.settings_nav = Settings
+shell.admin = Administration
+shell.admin_nav = Administration
+shell.back_nav = Back
 shell.account = Account
 shell.look = Look
 bar.selected = selected
@@ -108,7 +111,7 @@ deferred.retry = Try again
 deferred.needs_script = This part loads with script.
 deferred.open = Show this part
 dropdown.search = Search
-dropdown.nothing = Nothing found
+dropdown.nothing = No matches
 dropdown.any = any
 dropdown.chosen = {n} chosen
 datepicker.prev = Previous month
@@ -128,6 +131,8 @@ table.row_menu = More actions for this row
 table.resize = Change the width of this column
 table.columns = Show and hide columns
 table.shown = {n} shown
+table.no_matches = No matches
+table.reset_filters = Reset filters
 number.strip = Numbers
 
 # the installable app (1.0 step 6a): the offer that a new version waits, in the module that registers the worker

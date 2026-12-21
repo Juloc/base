@@ -4665,9 +4665,19 @@
       "states": [],
       "members": [
         {
+          "name": "Filtered",
+          "type": "bool",
+          "access": "get"
+        },
+        {
           "name": "Keep",
           "type": "IReadOnlyList<ValueTuple<string, string>>",
           "access": "init"
+        },
+        {
+          "name": "ResetHref",
+          "type": "string",
+          "access": "get"
         },
         {
           "name": "SearchLabelKey",
@@ -8247,6 +8257,29 @@
       ]
     },
     {
+      "name": "NoMatches",
+      "folder": "src/Base.Ui",
+      "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.",
+      "ids": [
+        "state-empty"
+      ],
+      "entries": [
+        {
+          "id": "state-empty",
+          "title": "State empty",
+          "group": "Messages",
+          "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string resetHref)"
+      ]
+    },
+    {
       "name": "NoScriptRefresh",
       "folder": "src/Base.Ui/Components/JobPanel",
       "purpose": "What a long job looks like on its page: the step in words, n of m with a bar, the way on when it is done, the reason and \"try again\" when it failed, and a way…",
@@ -9765,22 +9798,34 @@
     {
       "name": "SettingsAreas",
       "folder": "src/Base.Ui",
-      "purpose": "On a phone the settings are a list of areas (icon, name, a line, an arrow) and an area is a page of its own with a way back; a wide screen has the same areas i…",
+      "purpose": "On a phone the settings are a list of areas (icon, name, a line, an arrow) and an area is a page of its own with a way back; a wide screen has the same areas,…",
       "ids": [
-        "list-of-settings-areas"
+        "list-of-settings-areas",
+        "settings-menu-entry"
       ],
       "entries": [
         {
           "id": "list-of-settings-areas",
           "title": "List of settings areas",
           "group": "Frame",
-          "purpose": "On a phone the settings are a list of areas (icon, name, a line, an arrow) and an area is a page of its own with a way back; a wide screen has the same areas i…"
+          "purpose": "On a phone the settings are a list of areas (icon, name, a line, an arrow) and an area is a page of its own with a way back; a wide screen has the same areas,…"
+        },
+        {
+          "id": "settings-menu-entry",
+          "title": "Settings menu entry",
+          "group": "Frame",
+          "purpose": "An area in the side menu that the settings and the administration swap to (decision 859): icon, name, the line under it (Place.SubKey, two lines at most) and a…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Admin",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "Parent",
           "type": "string",
@@ -9893,29 +9938,6 @@
       ],
       "constructors": [
         "(string titleKey, IReadOnlyList<SettingField> fields, IReadOnlyDictionary<string, string> stored, FormState state, string action)"
-      ]
-    },
-    {
-      "name": "SettingsLayout",
-      "folder": "src/Base.Ui",
-      "purpose": "The areas beside the section (UI-12); a phone shows the list, then the section with a way back.",
-      "ids": [
-        "settings-layout"
-      ],
-      "entries": [
-        {
-          "id": "settings-layout",
-          "title": "Settings layout",
-          "group": "Frame",
-          "purpose": "The areas beside the section (UI-12); a phone shows the list, then the section with a way back."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(IComponent section)"
       ]
     },
     {
@@ -12319,6 +12341,11 @@
           "access": "init"
         },
         {
+          "name": "Filtered",
+          "type": "bool",
+          "access": "get"
+        },
+        {
           "name": "Filters",
           "type": "ToolbarFilter[]",
           "access": "init"
@@ -12332,6 +12359,11 @@
           "name": "Menu",
           "type": "IComponent",
           "access": "init"
+        },
+        {
+          "name": "ResetHref",
+          "type": "string",
+          "access": "get"
         },
         {
           "name": "Search",

@@ -924,6 +924,7 @@ aimenu.title = KI
 aimenu.tools = Werkzeuge
 aimenu.activity = Verlauf
 aimenu.tokens = Token
+aimenu.use = Nutzung
 aiact.did_and_told = Ohne Nachfrage getan
 aiact.undo = Rückgängig
 aiact.undone = Rückgängig gemacht

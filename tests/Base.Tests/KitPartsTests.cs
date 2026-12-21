@@ -56,12 +56,13 @@ public class KitPartsTests
     // The fill grows with the spring curve, which overshoots by about 4.5 %: a bar at 98 % passed the end of its track
     // while it grew (reported by the pages app, a meter at 1950 of 2000; 94 % stayed inside).
     [Fact]
-    public void The_fill_of_a_meter_is_held_inside_its_track_also_while_it_grows()
+    public void The_fill_of_a_meter_is_held_inside_its_track_and_does_not_grow_on_load()
     {
         var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
-        var rule = System.Text.RegularExpressions.Regex.Matches(css, @"^\.mfill \{[^}]*animation:[^}]*\}", System.Text.RegularExpressions.RegexOptions.Multiline);
-        Assert.Single(rule);
-        Assert.Contains("max-width: 100%", rule[0].Value);
+        var rule = System.Text.RegularExpressions.Regex.Matches(css, @"^\.mfill \{[^}]*\}", System.Text.RegularExpressions.RegexOptions.Multiline);
+        Assert.NotEmpty(rule);
+        Assert.Contains(rule, m => m.Value.Contains("max-width: 100%", StringComparison.Ordinal));
+        Assert.DoesNotContain(rule, m => m.Value.Contains("animation:", StringComparison.Ordinal));
     }
 
     // Leaving the dash of a half-chosen header box for empty shrank the clip of the TICK shape over 0.22 s: a check flashed ("select one, deselect it", the owner, 20 Dec).
@@ -80,7 +81,7 @@ public class KitPartsTests
     {
         var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(css, @"^\.mfill \{[^}]*\}", System.Text.RegularExpressions.RegexOptions.Multiline))
-            if (m.Value.Contains("background:", StringComparison.Ordinal)) Assert.Contains("background: var(--m-c", m.Value);
+            if (m.Value.Contains("background:", StringComparison.Ordinal)) Assert.Matches(@"(background|--own): var\(--m-c", m.Value);
         Assert.Contains(".meter-row.danger { --m-c: var(--danger); }", css);
         Assert.Matches(@"\n\.chip\.danger \{[^}]*background: var\(--danger-soft\)", css);
     }

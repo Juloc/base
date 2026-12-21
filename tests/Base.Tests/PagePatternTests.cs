@@ -12,7 +12,7 @@ public class PagePatternTests
     private static string Render(PageBody page) => HtmlWriterTests.Render((ref Html h) => { foreach (var c in page.Children) c.Write(ref h); }, HtmlWriterTests.Texts(
         ("t.title", "Things"), ("t.new", "New thing"), ("t.search", "Search things"), ("t.filters", "Show"), ("t.all", "All"), ("t.open", "Open"), ("t.done", "Done"),
         ("t.empty", "Nothing yet"), ("t.empty_text", "Add the first"), ("t.state", "State"), ("t.of", "Of {name}"), ("t.due", "Due"), ("t.note", "Note"), ("t.mark", "Mark done"), ("common.delete", "Delete"), ("common.edit", "Edit"), ("common.next", "Next"),
-        ("bar.actions", "Actions"), ("bar.selected", "selected"), ("bar.clear", "Clear selection"), ("common.search", "Search"), ("toolbar.active", "Active filters")));
+        ("bar.actions", "Actions"), ("bar.selected", "selected"), ("bar.clear", "Clear selection"), ("common.search", "Search"), ("toolbar.active", "Active filters"), ("table.no_matches", "No matches"), ("table.reset_filters", "Reset filters")));
 
     private static ListSpec<Thing> List(Action<ListSpecBuilder>? tune = null)
     {
@@ -22,7 +22,7 @@ public class PagePatternTests
         {
             TitleKey = "t.title",
             Action = b.NoAction ? null : new ListAction("/things/new", "t.new"),
-            Bar = new ListBar("/things") { SearchPlaceholderKey = "t.search", SearchValue = "pl" },
+            Bar = new ListBar("/things") { SearchPlaceholderKey = "t.search", SearchValue = b.Search },
             Filters = [new CountChip("/things", "t.all", 2, true), new CountChip("/things?open=1", "t.open", 1, false)],
             FiltersLabelKey = "t.filters",
             Items = b.Items ?? Things,
@@ -36,7 +36,7 @@ public class PagePatternTests
         };
     }
 
-    private sealed class ListSpecBuilder { public bool NoAction; public IReadOnlyList<Thing>? Items; public IComponent? Body; public string? Next; public TableSelection<Thing>? Selection; }
+    private sealed class ListSpecBuilder { public bool NoAction; public IReadOnlyList<Thing>? Items; public IComponent? Body; public string? Next; public string Search = "pl"; public TableSelection<Thing>? Selection; }
 
     [Fact]
     public void A_list_writes_its_title_one_main_action_the_search_and_the_chips_with_counts()
@@ -80,11 +80,22 @@ public class PagePatternTests
     public void An_empty_list_writes_the_empty_state_with_its_first_step_and_keeps_the_bar()
     {
         var page = new PageBody();
-        List(b => b.Items = []).Apply(page);
+        List(b => { b.Items = []; b.Search = ""; }).Apply(page);
         var html = Render(page);
         Assert.Contains("class=\"empty\"", html); Assert.Contains("Nothing yet", html); Assert.Contains("Add the first", html);
-        Assert.DoesNotContain("<li>", html);
+        Assert.DoesNotContain("<li>", html); Assert.DoesNotContain("No matches", html);
         Assert.Contains("name=\"q\"", html);
+    }
+
+    [Fact]
+    public void A_search_that_finds_nothing_says_no_matches_keeps_the_bar_and_offers_the_list_without_filters()
+    {
+        var page = new PageBody();
+        List(b => b.Items = []).Apply(page);
+        var html = Render(page);
+        Assert.Contains("No matches", html); Assert.Contains("href=\"/things\"", html); Assert.Contains("Reset filters", html);
+        Assert.DoesNotContain("Nothing yet", html);
+        Assert.Contains("name=\"q\"", html); Assert.Contains("value=\"pl\"", html);
     }
 
     [Fact]

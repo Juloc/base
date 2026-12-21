@@ -403,7 +403,9 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
         if (error is not null && state.ClaimFocus()) h.Flag(Attr.Autofocus);
         FieldFrame.Described(ref h, id, _hintKey, error);
         string? group = null;
-        foreach (var c in choices)
+        // several choices: what is chosen stands at the top of the list (also without script), the rest keeps its order; a list in groups keeps its order
+        var shown = Multiple && Chosen is { Count: > 0 } && !choices.Any(static c => c.Group is not null) ? [.. choices.Where(c => Chosen.Contains(c.Value)), .. choices.Where(c => !Chosen.Contains(c.Value))] : choices;
+        foreach (var c in shown)
         {
             if (c.Group != group)
             {

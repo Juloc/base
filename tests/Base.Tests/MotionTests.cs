@@ -1,0 +1,72 @@
+using System.Text.RegularExpressions;
+
+namespace Base.Tests;
+
+/// <summary>
+/// Nothing moves by itself when a page loads or content arrives (owner, 21 Dec): motion answers an action (a menu or dialog opens, a button is pressed, a box is ticked) or shows that something is loading.
+/// A keyframe animation of a part CSS file must be one of the keyframes below, each with its reason; <c>@starting-style</c> (an entry animation on arrival) is not used at all.
+/// </summary>
+public partial class MotionTests
+{
+    /// <summary>The allowed keyframes and why. A new one needs a reason here and a person's action or a loading state behind it.</summary>
+    internal static readonly Dictionary<string, string> Allowed = new()
+    {
+        ["spin"] = "a spinner: something is loading or a button is busy",
+        ["shimmer"] = "the skeleton while content loads",
+        ["act-turn"] = "the spinner of a running action",
+        ["pulse"] = "the dot of a terminal that waits for its connection (a loading state)",
+        ["sheet-in"] = "a sheet, a dropdown list, a menu or the selection bar opens (an action)",
+        ["fade-in"] = "the scrim and the popover behind an opened sheet or dialog (an action)",
+        ["window-in"] = "a dialog or a menu opens (an action)",
+        ["win-in"] = "a window of the desk opens (an action)",
+        ["toast-down"] = "a toast arrives after an action",
+        ["hint-away"] = "the toast of a hint leaves again by itself",
+        ["tick-pop"] = "a box or a done circle is ticked (an action)",
+        ["list-bar-stuck"] = "scroll-driven: the bar gets its edge as the person scrolls",
+    };
+
+    /// <summary>Keyframes that may run for ever: a spinner or a waiting dot.</summary>
+    private static readonly HashSet<string> MayRepeat = ["spin", "shimmer", "act-turn", "pulse"];
+
+    [GeneratedRegex(@"@keyframes\s+([\w-]+)")]
+    private static partial Regex Keyframes();
+
+    [GeneratedRegex(@"(?<![\w-])animation(?:-name)?\s*:\s*([^;}]*)")]
+    private static partial Regex Animation();
+
+    private static string AllParts()
+    {
+        var parts = KitCssTests.ReadParts(Repo.Read("src", "Base.Ui", "Styles", "kit.parts"));
+        return Regex.Replace(string.Join("\n", parts.Select(p => Repo.Read(["src", "Base.Ui", .. p.Split('/')]))), @"/\*.*?\*/", "", RegexOptions.Singleline);
+    }
+
+    [Fact]
+    public void Only_the_listed_keyframes_exist_and_every_listed_one_is_used()
+    {
+        var css = AllParts();
+        var defined = Keyframes().Matches(css).Select(m => m.Groups[1].Value).ToHashSet();
+        Assert.True(defined.IsSubsetOf(Allowed.Keys), "a keyframe that is not in MotionTests.Allowed (with its reason): " + string.Join(", ", defined.Except(Allowed.Keys)));
+        Assert.True(Allowed.Keys.ToHashSet().IsSubsetOf(defined), "listed but not defined any more: " + string.Join(", ", Allowed.Keys.Except(defined)));
+    }
+
+    [Fact]
+    public void An_animation_names_an_allowed_keyframe_and_only_a_spinner_repeats()
+    {
+        var problems = new List<string>();
+        foreach (Match m in Animation().Matches(AllParts()))
+        {
+            var v = m.Groups[1].Value.Trim();
+            if (v is "none" or "inherit" or "initial") continue;
+            var names = Regex.Matches(v, @"[a-z][a-z-]*").Select(x => x.Value).Where(Allowed.ContainsKey).ToList();
+            if (names.Count == 0) problems.Add("no allowed keyframe in: animation: " + v);
+            if (v.Contains("infinite") && !names.Any(MayRepeat.Contains)) problems.Add("repeats for ever: animation: " + v);
+        }
+        Assert.True(problems.Count == 0, string.Join("\n", problems));
+    }
+
+    [Fact]
+    public void Nothing_animates_on_arrival_with_starting_style()
+    {
+        Assert.DoesNotContain("@starting-style", AllParts());
+    }
+}
