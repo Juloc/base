@@ -2237,10 +2237,10 @@ b-menu { display: contents; }
 .media-kind .icon { flex: none; width: 1.15em; height: 1.15em; }
 .media-lang, .media-langs { display: inline-flex; align-items: center; gap: var(--s1); }     /* "· globe DE", "· flags" */
 .media-kindic { display: inline-flex; align-items: center; }
-/* the info line drops its facts by the room the pill has (the pill is a size container): the genre first, then the languages, then the year */
-@container (max-width: 169px) { .media-genre { display: none; } }
-@container (max-width: 119px) { .media-langs, .media-lang { display: none; } }
-@container (max-width: 79px) { .media-yr { display: none; } }
+/* the info line drops its facts by the room the pill has (the pill is a size container; measured at 13 px: icon 15, year 37, a short genre about 45, two flags with the CC mark 43, 4 px between): the year alone needs 58, with the flags 104, with a short genre as well 156 px of content. The genre is no wider than 56 px, so the steps hold. The genre drops first, then the languages, then the year */
+@container (max-width: 155px) { .media-genre { display: none; } }
+@container (max-width: 103px) { .media-langs, .media-lang { display: none; } }
+@container (max-width: 57px) { .media-yr { display: none; } }
 .media-pic > input { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); margin: 0; opacity: 0; }
 /* the top corners of the cover: the availability mark at the top left, at the top right one column with the heart and under it the "..." menu (the same size, the kit's gap, so they never overlap) */
 .media-corner { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); display: flex; align-items: flex-start; pointer-events: none; }
@@ -2422,6 +2422,7 @@ b-menu { display: contents; }
 .media-play > span { display: grid; place-items: center; width: var(--s7); height: var(--s7); border-radius: 50%; background: color-mix(in oklab, var(--surface) 90%, transparent); color: var(--accent-ink); box-shadow: var(--raised); }
 .media-play .icon { width: var(--s5); height: var(--s5); margin-inline-start: 2px; --icon-area: currentColor; }
 .media-kind > :is(.media-yr, .media-genre, .media-langs, .media-lang) { flex: none; overflow: visible; }
+.media-kind > .media-genre { max-width: 56px; overflow: hidden; }     /* no wider than the steps above count on (an ellipsis for a long genre) */
 .media-kind > span:first-of-type { flex: 0 1 auto; min-width: 0; }     /* only a kind too long for the line alone ends in an ellipsis */
 .media-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .media-cover:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }

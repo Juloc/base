@@ -871,9 +871,9 @@ public class MediaPartsTests
         Assert.Contains("lang-flags", Render(new MediaCard("T", "/m") { Languages = [new LanguageFlag("de")], Language = "DE" }));      // the flags win over the old text
         Assert.DoesNotContain("#globe", Render(new MediaCard("T", "/m") { Languages = [new LanguageFlag("de")], Language = "DE" }));
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains("@container (max-width: 169px) { .media-genre { display: none; } }", css);            // the genre drops first
-        Assert.Contains("@container (max-width: 119px) { .media-langs, .media-lang { display: none; } }", css);   // then the languages
-        Assert.Contains("@container (max-width: 79px) { .media-yr { display: none; } }", css);              // then the year
+        Assert.Contains("@container (max-width: 155px) { .media-genre { display: none; } }", css);            // the genre drops first
+        Assert.Contains("@container (max-width: 103px) { .media-langs, .media-lang { display: none; } }", css);   // then the languages
+        Assert.Contains("@container (max-width: 57px) { .media-yr { display: none; } }", css);              // then the year
         Assert.Contains(".media-pill { container-type: inline-size;", css);
     }
 
