@@ -909,7 +909,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .ch-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ch-guide { stroke: color-mix(in oklab, var(--text) 11%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1 5; stroke-linecap: round; }
 .ch-y span { position: absolute; right: calc(100% + 6px); transform: translateY(-50%); white-space: nowrap; text-align: right; font-size: 11px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.ch-axis { position: relative; height: 20px; margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--text-2); }
+.ch-axis { position: relative; height: 20px; margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--text-2); container: ch-axis / inline-size; }
 .ch-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .ch-axis span.first { transform: none; }
 .ch-axis span.last { transform: translateX(-100%); }
@@ -1562,8 +1562,9 @@ b-chart { display: block; }
 .ch-x-99 { left: 99%; }
 .ch-x-100 { left: 100%; }
 
-/* on a phone the labels that would run into each other are dropped: the first, the middle and the last stay */
-@media (max-width: 599px) { .ch-axis .ch-opt { display: none; } }
+/* on a narrow axis (a phone, or a chart in a third of a wide row) the labels that would run into each other are dropped: the first, the middle and the last stay.
+   By the width of the axis itself, not of the screen: seven day labels ("15. Dez.") in a 300 px panel of a wide page ran into each other. */
+@container ch-axis (max-width: 479px) { .ch-axis .ch-opt { display: none; } }
 /* what exists only with script: the dashed cursor and the tip (they are made by Chart.js and sit on the plot, so nothing moves) */
 @media (scripting: none) { .ch-plot { cursor: default; } }
 /* ---- part: Components/Color/Color.css ---- */
@@ -2056,6 +2057,24 @@ b-log { display: block; }
 b-feed .feed-toggle { flex: none; }
 .feed-toggle .icon { width: 16px; height: 16px; }
 .feed-title-line a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* ---- part: Components/LiveTerminal/LiveTerminal.css ---- */
+/* The live terminal (decision 841): the frame of .term (kit) with a screen of fixed rows that the script fills; only what the frame lacks. Tokens only (COLOR-01). */
+b-terminal { display: block; min-width: 0; }
+b-terminal[hidden] { display: none; }
+b-terminal .term { position: relative; }
+b-terminal .term-bar { flex-wrap: wrap; }
+b-terminal .term-bar .btn, b-terminal .term-ask .btn:not(.term-go) { flex: none; background: var(--screen-key); color: var(--screen-key-ink); box-shadow: none; }
+b-terminal .term-bar .btn:focus-visible, b-terminal .term-ask .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
+b-terminal .term-screen { height: min(70dvh, 720px); min-height: 14rem; overflow-x: hidden; overflow-y: auto; white-space: pre; overflow-wrap: normal; cursor: text; }
+b-terminal .term:focus-within .term-screen { box-shadow: inset 0 0 0 2px var(--accent-ink); }
+b-terminal .term-cursor { width: auto; height: auto; vertical-align: baseline; color: var(--screen-bg); }
+b-terminal .term-cursor.off { background: none; color: inherit; animation: none; }
+b-terminal .term-probe { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
+b-terminal .term-input { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none; overflow: hidden; font-size: 16px; }
+b-terminal .term-keys .btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+b-terminal .term-ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s2) 14px; background: var(--screen-bar); font-size: 13px; }
+b-terminal .term-ask-text { flex: 1 1 12rem; min-width: 0; }
+@media (max-width: 599px) { b-terminal .term-screen { height: min(60dvh, 520px); font-size: 12px; } }
 /* ---- part: Components/LiveRegion/LiveRegion.css ---- */
 
 
@@ -2629,8 +2648,8 @@ b-table { display: block; }
   .t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary, .t-explorer .t-more .menu-wrap > summary.btn.ghost.icon-only { width: 36px; height: 36px; }
 }
 /* a table in a flush card (the security history of the account) is part of the card in dark: no plate of its own, so no second rounded edge and shadow over the card's edge */
-@media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; } }
-:root[data-scheme="dark"] .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; }
+@media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: inherit; } }
+:root[data-scheme="dark"] .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: inherit; }
 
 /* ---------- Rows of an explorer table (owner, 19 Dec): CARDS, and one header look: a set-in strip with a raised key per label ----------
  * Every row is ONE small RAISED card (--key-fill on --raised, carried by the row, never by a cell) with rounded ends and an even gap; the padding of the panel keeps the shadow from being clipped. The check box, the actions and the "⋮" are cells of the card.
@@ -5182,8 +5201,8 @@ a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-o
 /* ---- the weekday chips (WeekdayChips): seven of the same width on ONE row, also on a phone, at most 64 px each; the phone's scrolling row of chips does not apply to them ---- */
 .chips.wdays:not(.start-chips) { display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; overflow: visible; }
 .chips.wdays:not(.start-chips) > .chip { flex: 1 1 0; justify-content: center; min-width: 0; max-width: 64px; padding: 0; transform: none; }
-/* chosen or not is what the box says (:has), never the class "on" written at the load: a chip toggled without a reload, or without script, follows its own check box */
-.chips.wdays:not(.start-chips) > .chip:not(:has(input:checked)) { background: var(--surface-2); color: var(--text-2); font-weight: 500; box-shadow: none; }
+/* chosen or not is what the box says (:has), never the class "on" written at the load: a chip toggled without a reload, or without script, follows its own check box (the unchosen look is shared with CheckChips, KitParts/CheckChips.css) */
+.chips:is(.wdays, .cchips):not(.start-chips) > .chip:not(:has(input:checked)) { background: var(--surface-2); color: var(--text-2); font-weight: 500; box-shadow: none; }
 .chips.wdays:not(.start-chips) > .chip:has(input:checked) { background: var(--accent-fill); color: var(--on-accent); font-weight: 700; box-shadow: none; }
 .chips.wdays:not(.start-chips) > .chip:has(input:focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
 
@@ -5284,6 +5303,14 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 /* ---- part: Components/KitParts/StateChip.css ---- */
 /* StateChip: the state paused (quiet, a pause mark); wait, ok and fail stay with .schip in Styles/legacy.css. */
 .schip.paused { background: var(--surface-2); color: var(--text-2); }
+/* ---- part: Components/KitParts/CheckChips.css ---- */
+/* CheckChips: choices from data as chips you tick. The row wraps (.chips.wraps); the unchosen look is shared with the weekday chips (Chips/Chips.css). */
+.chips.cchips:not(.start-chips) > .chip { max-width: 100%; transform: none; box-shadow: none; }
+.chips.cchips:not(.start-chips) > .chip > .tint-dot { margin-inline-end: 0; }
+/* ticked = the chosen-chip look of the base (accent soft and a ring of the accent), read from the box so it follows it without script */
+.chips.cchips:not(.start-chips) > .chip:has(input:checked) { background: var(--accent-soft); color: var(--on-accent-soft); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--accent-ink); }
+.chips.cchips:not(.start-chips) > .chip:has(input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+@media (pointer: coarse), (max-width: 899px) { .chips.cchips:not(.start-chips) > .chip { min-height: var(--touch); } }
 /* ---- part: Components/Notice/Notice.css ---- */
 /* Notice: every rule whose subject is the notice (.notice or its text .notice-text), in the order they had in legacy.css, with their contexts.
    Not in a @layer yet: a layered rule loses to every unlayered rule of legacy.css and the look would change; the layers come when legacy.css is empty (docs/PLAN-UI-LAYER.md, section 2).
@@ -5542,6 +5569,10 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 .card:has(> .card-head:first-child) { position: relative; margin-top: var(--s6); }
 .card.flush:has(> .card-head:first-child) > .card-head:first-child { position: absolute; inset: auto 0 100% 0; align-items: flex-end; padding: var(--pad-card); padding-block: 0 var(--s1); }
 .card.pad:has(> .ct:first-child) { padding-top: var(--s3); }     /* the title above the card no longer gives the first line room inside it */
+/* a flush card clips what lies at its round edge, but its title stands above the card and would be clipped with it: the card with a title lets it out and its first and last part take the round corners */
+.card.flush:has(> :is(.ct, .card-head):first-child):not(:has(> .list)) { overflow: visible; }
+.card.flush:has(> :is(.ct, .card-head):first-child):not(:has(> .list)) > :nth-child(2) { border-start-start-radius: inherit; border-start-end-radius: inherit; overflow: hidden; }
+.card.flush:has(> :is(.ct, .card-head):first-child):not(:has(> .list)) > :last-child:not(:first-child) { border-end-start-radius: inherit; border-end-end-radius: inherit; overflow: hidden; }
 /* ---- part: Components/Button/ButtonPages.css ---- */
 /* Buttons on a page (look 3D, owner 18 Dec). The white button's edge and shadow are neutral (tokens.css, --raised-neutral): no hue of the accent in a border or a tint.
    A danger button on a page is the white button with red text; solid red stands only in the confirmation dialog (a small dialog that is not a form dialog), where the question is the whole page. */
@@ -5642,3 +5673,56 @@ b-sortable { display: block; }
   .panel-row-item.w5 { flex-grow: 5; }
   .panel-row-item.w6 { flex-grow: 6; }
 }
+/* ---- part: Components/MarkedField/MarkedField.css ---- */
+/* MarkedField: a text field with a quiet highlight under the words an app's script marks, and an empty chip row for that script. Tokens only; light and dark follow the tokens.
+   The box carries the field's look (as .input does), the field inside is see-through, so the mirror behind it can show the marks and the typed text stays on top. */
+b-marked.marked-field { display: block; min-width: 0; }
+.mf-box { position: relative; border-radius: var(--r-btn); background: var(--field); box-shadow: var(--shadow-field); transition: box-shadow 0.25s; }
+.mf-box:has(textarea) { border-radius: var(--r-xl); }
+.mf-box:focus-within { box-shadow: var(--field-focus); }
+.mf-input { position: relative; z-index: 1; display: block; box-sizing: border-box; width: 100%; margin: 0; border: 0; outline: 0; border-radius: inherit; background: transparent; box-shadow: none; color: var(--text); font: inherit; font-weight: 400; line-height: 1.45; }
+input.mf-input { min-height: 44px; padding: 0 var(--s4); }
+textarea.mf-input { padding: 12px var(--s4); resize: none; }
+.mf-input::placeholder { color: var(--text-2); opacity: 0.75; }
+/* the mirror: behind the field, never hit, never read; its own text is clear, only a marked word is drawn */
+.mf-mirror { position: absolute; inset: 0; z-index: 0; box-sizing: border-box; overflow: hidden; pointer-events: none; color: transparent; user-select: none; -webkit-user-select: none; }
+.mf-mark { color: transparent; background: var(--accent-soft); border-radius: 6px; box-shadow: 0 0 0 2px var(--accent-soft), inset 0 -2px 0 color-mix(in oklab, var(--accent-ink) 45%, transparent); }
+/* the chip row: the base's chips, wrapping; empty (before the script fills it) it takes no room */
+.mf-chips { padding-top: var(--s3); }
+.mf-chips:empty { display: none; }
+.marked-field.invalid .mf-box { background: var(--field-error-fill); box-shadow: var(--field-error); }
+.marked-field.invalid .mf-box:focus-within { box-shadow: var(--field-error-focus); }
+/* ---- part: Components/TickCell/TickCell.css ---- */
+/* TickCell: the task cell of a table row. The ring is the base's .tick-button (26 px ring, 44 px hit area); a tone only colours the ring of an open row. */
+.tick-cell { display: flex; align-items: flex-start; gap: 2px; min-width: 0; scroll-margin-top: calc(var(--head-h) + var(--s4)); }
+.tick-cell .tick-button { margin: 0 0 0 -9px; }
+.tick-cell:target { background: var(--surface-2); border-radius: var(--r-field); }
+.tick-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; padding-top: 11px; color: inherit; text-decoration: none; }
+.tick-title { font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+.tick-title.done { color: var(--text-3); text-decoration: line-through; }
+.tick-main:hover .tick-title { text-decoration: underline; }
+.tick-main:hover .tick-title.done { text-decoration: line-through; }
+.tick-cell:target .tick-title.done { color: var(--text-2); }
+.tick-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; margin-top: 3px; font-size: 13px; color: var(--text-2); }
+.tick-sub > span { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.tick-sub .icon { width: 14px; height: 14px; }
+.tick-sub .tm { color: var(--accent-ink); }
+.tick-cell.tone-danger .tick-button:not(.done)::before { box-shadow: inset 0 0 0 2px var(--danger); background: color-mix(in oklch, var(--danger) 10%, transparent); }
+.tick-cell.tone-accent .tick-button:not(.done)::before { box-shadow: inset 0 0 0 2px var(--accent-ink); background: color-mix(in oklch, var(--accent-ink) 10%, transparent); }
+.tick-cell:not(:has(.tick-sub)) { align-items: center; }
+.tick-cell:not(:has(.tick-sub)) .tick-main { padding-top: 0; }
+/* a mouse on a wide table: one dense line, the table's other columns say what the meta line says */
+@media not (pointer: coarse) {
+  @container t-table (min-width: 640px) {
+    .tick-cell.compact { align-items: center; }
+    .tick-cell.compact .tick-main { padding-top: 0; overflow: hidden; }
+    .tick-cell.compact .tick-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tick-cell.compact .tick-sub { display: none; }
+  }
+}
+/* ---- part: Components/MainSide/MainSide.css ---- */
+/* MainSide: a main column and a side column of 320 px, side by side from 1000 px of the content's own width, stacked below (a container query). */
+.main-side { container: main-side / inline-size; }
+.main-side-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.main-side-main, .main-side-side { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
+@container main-side (min-width: 1000px) { .main-side-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: var(--s5); } }

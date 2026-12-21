@@ -27,6 +27,7 @@ chart-data-selector
 chart-donut
 chart-lines
 chart-with-legend
+check-chips
 check-list
 chips
 chips-with-a-label-and-numbers
@@ -92,9 +93,12 @@ live-feed
 live-log
 live-region
 live-table--list-changed
+live-terminal
 log
+main-and-side-column
 mark-choice
 mark-of-an-app
+marked-field
 menu
 menu-badge
 meter-with-a-threshold-mark
@@ -163,6 +167,7 @@ table-with-detail
 table-with-groups
 table-with-row-keys
 table-with-tinted-rows
+task-row-with-a-tick-ring
 taskbar--windows-of-an-app
 terminal-and-remote-desktop-screens
 text-cut-after-some-lines
