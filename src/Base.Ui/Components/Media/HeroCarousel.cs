@@ -18,7 +18,9 @@ public sealed class HeroCarousel(string id, params MediaHero[] slides) : ICompon
         if (Seconds != 0 && Seconds is < 3 or > 60) throw new ArgumentOutOfRangeException(nameof(Seconds), "A slide waits 3 to 60 seconds, or 0 for no advance.");
         var n = slides.Length;
         h.Use("c/HeroCarousel.js");
-        h.Open(Tag.Section); h.Class("hero-carousel"u8); h.Set(Attr.Of("aria-roledescription"), "carousel"); h.AttrT(Attr.AriaLabel, "media.hero.label");
+        h.Open(Tag.Section); h.Class("hero-carousel"u8);
+        if (Seconds > 0 && n > 1) { h.Class("playing"u8); h.Class("hero-s-" + Seconds.ToString(System.Globalization.CultureInfo.InvariantCulture)); }      // written as playing from the first byte: the fill starts at the first frame, the script only stops it
+        h.Set(Attr.Of("aria-roledescription"), "carousel"); h.AttrT(Attr.AriaLabel, "media.hero.label");
         h.Open(Tag.Ul); h.Class("hero-slides"u8); h.Set(Attr.Tabindex, "0"); h.AttrT(Attr.AriaLabel, "media.hero.label");
         for (var i = 0; i < n; i++)
         {
@@ -44,7 +46,7 @@ public sealed class HeroCarousel(string id, params MediaHero[] slides) : ICompon
             h.Open(Tag.Ol); h.Class("hero-dots"u8);
             for (var i = 1; i <= n; i++)
             {
-                h.Open(Tag.Li); h.Open(Tag.A); h.Class("hero-dot"u8); h.Set(Attr.Href, "#" + id + "-" + i); h.AttrT(Attr.AriaLabel, "media.hero.show", ("n", i.ToString(System.Globalization.CultureInfo.InvariantCulture))); h.Close(Tag.A); h.Close(Tag.Li);
+                h.Open(Tag.Li); h.Open(Tag.A); h.Class("hero-dot"u8); h.Set(Attr.Href, "#" + id + "-" + i); if (i == 1) h.Set(Attr.AriaCurrent, "true"); h.AttrT(Attr.AriaLabel, "media.hero.show", ("n", i.ToString(System.Globalization.CultureInfo.InvariantCulture))); h.Close(Tag.A); h.Close(Tag.Li);
             }
             h.Close(Tag.Ol);
             h.Close(Tag.Div);

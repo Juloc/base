@@ -133,9 +133,71 @@
 @media (min-width: 900px) { .hero-controls > a.btn:not(.top-act) { display: grid; place-items: center; } }
 /* waiting for the next slide (HeroCarousel.js, only with Seconds): the current dot is a longer track and fills as the time runs; the fill stops with the pause button */
 .hero-dot::after { content: ""; grid-area: 1 / 1; display: none; width: 6px; height: 6px; border-radius: 3px; background: var(--on-scrim); }
-.hero-carousel.playing .hero-dot[aria-current="true"]::before { width: 20px; opacity: 0.5; }
-.hero-carousel.playing .hero-dot[aria-current="true"]::after { display: block; width: 20px; clip-path: inset(0 100% 0 0 round 3px); animation: hero-fill var(--hero-interval) linear forwards; }
+.hero-carousel.playing .hero-dot[aria-current="true"]::before { width: 20px; opacity: 0.35; }     /* the track of the fill: a dim tint, so it never reads as a white streak */
+.hero-carousel.playing .hero-dot[aria-current="true"]::after { display: block; width: 20px; clip-path: inset(0 100% 0 0 round 3px); animation: hero-fill var(--hero-interval, 8s) linear forwards; }
+.hero-carousel.playing.alt .hero-dot[aria-current="true"]::after { animation-name: hero-fill-b; }     /* the script restarts the fill by changing the name, not by dropping the class */
+@media (prefers-reduced-motion: reduce) { .hero-carousel.playing .hero-dot[aria-current="true"]::before { opacity: 1; } .hero-carousel.playing .hero-dot[aria-current="true"]::after { display: none; } }
 @keyframes hero-fill { from { clip-path: inset(0 100% 0 0 round 3px); } to { clip-path: inset(0 0 0 0 round 3px); } }     /* the fill is clipped inside a rounded bar: both ends stay round while it fills (a squeezed bar had a flat left end) */
+@keyframes hero-fill-b { from { clip-path: inset(0 100% 0 0 round 3px); } to { clip-path: inset(0 0 0 0 round 3px); } }
+/* the length of the wait as a class (a page may not write a style): .hero-s-3 to .hero-s-60, written by HeroCarousel with Seconds */
+.hero-s-3 { --hero-interval: 3s; }
+.hero-s-4 { --hero-interval: 4s; }
+.hero-s-5 { --hero-interval: 5s; }
+.hero-s-6 { --hero-interval: 6s; }
+.hero-s-7 { --hero-interval: 7s; }
+.hero-s-8 { --hero-interval: 8s; }
+.hero-s-9 { --hero-interval: 9s; }
+.hero-s-10 { --hero-interval: 10s; }
+.hero-s-11 { --hero-interval: 11s; }
+.hero-s-12 { --hero-interval: 12s; }
+.hero-s-13 { --hero-interval: 13s; }
+.hero-s-14 { --hero-interval: 14s; }
+.hero-s-15 { --hero-interval: 15s; }
+.hero-s-16 { --hero-interval: 16s; }
+.hero-s-17 { --hero-interval: 17s; }
+.hero-s-18 { --hero-interval: 18s; }
+.hero-s-19 { --hero-interval: 19s; }
+.hero-s-20 { --hero-interval: 20s; }
+.hero-s-21 { --hero-interval: 21s; }
+.hero-s-22 { --hero-interval: 22s; }
+.hero-s-23 { --hero-interval: 23s; }
+.hero-s-24 { --hero-interval: 24s; }
+.hero-s-25 { --hero-interval: 25s; }
+.hero-s-26 { --hero-interval: 26s; }
+.hero-s-27 { --hero-interval: 27s; }
+.hero-s-28 { --hero-interval: 28s; }
+.hero-s-29 { --hero-interval: 29s; }
+.hero-s-30 { --hero-interval: 30s; }
+.hero-s-31 { --hero-interval: 31s; }
+.hero-s-32 { --hero-interval: 32s; }
+.hero-s-33 { --hero-interval: 33s; }
+.hero-s-34 { --hero-interval: 34s; }
+.hero-s-35 { --hero-interval: 35s; }
+.hero-s-36 { --hero-interval: 36s; }
+.hero-s-37 { --hero-interval: 37s; }
+.hero-s-38 { --hero-interval: 38s; }
+.hero-s-39 { --hero-interval: 39s; }
+.hero-s-40 { --hero-interval: 40s; }
+.hero-s-41 { --hero-interval: 41s; }
+.hero-s-42 { --hero-interval: 42s; }
+.hero-s-43 { --hero-interval: 43s; }
+.hero-s-44 { --hero-interval: 44s; }
+.hero-s-45 { --hero-interval: 45s; }
+.hero-s-46 { --hero-interval: 46s; }
+.hero-s-47 { --hero-interval: 47s; }
+.hero-s-48 { --hero-interval: 48s; }
+.hero-s-49 { --hero-interval: 49s; }
+.hero-s-50 { --hero-interval: 50s; }
+.hero-s-51 { --hero-interval: 51s; }
+.hero-s-52 { --hero-interval: 52s; }
+.hero-s-53 { --hero-interval: 53s; }
+.hero-s-54 { --hero-interval: 54s; }
+.hero-s-55 { --hero-interval: 55s; }
+.hero-s-56 { --hero-interval: 56s; }
+.hero-s-57 { --hero-interval: 57s; }
+.hero-s-58 { --hero-interval: 58s; }
+.hero-s-59 { --hero-interval: 59s; }
+.hero-s-60 { --hero-interval: 60s; }
 
 /* the availability on a cover: the green dot ("in the library"), a round icon mark (downloading, requested, not there) and the large plus of a requestable title; all named for a screen reader. The two-part card: the cover is a plate and a link of its own, under it a pill (the kit's card) with the title and the kind line, the title the link to the details */
 .media-corner > .media-mark { flex: none; display: grid; place-items: center; width: var(--s5); height: var(--s5); border-radius: 50%; background: var(--scrim-cover); color: var(--on-scrim); }

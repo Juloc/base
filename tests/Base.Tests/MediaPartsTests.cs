@@ -228,7 +228,7 @@ public class MediaPartsTests
         Assert.True(nav.IndexOf("hero-dots", StringComparison.Ordinal) < nav.LastIndexOf("href=\"#a-1\"", StringComparison.Ordinal));     // the next arrow after the pill
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains("@media (min-width: 900px) { .hero-controls > a.btn:not(.top-act) { display: grid;", css);      // arrows wide only
-        Assert.Contains("hero-fill var(--hero-interval)", css);      // the current dot still fills
+        Assert.Contains("hero-fill var(--hero-interval, 8s)", css);      // the current dot still fills
         Assert.Contains("hero-dot\" href=\"#a-2\"", html);      // the no-script links stay
     }
 
@@ -829,6 +829,26 @@ public class MediaPartsTests
         Assert.Contains("event.metaKey || event.ctrlKey", js);                                               // a new tab follows the link
         Assert.Contains("persisted", js);                                                                    // a page restored from the cache notes itself again
         Assert.Contains("customElements.define('b-back'", js);
+    }
+
+    [Fact]
+    public void A_timed_carousel_is_written_as_playing_and_the_script_restarts_the_fill_by_the_animation_name()
+    {
+        var timed = Render(new HeroCarousel("c", [new MediaHero("A", "x"), new MediaHero("B", "y")]) { Seconds = 8 });
+        Assert.Contains("class=\"hero-carousel playing hero-s-8\"", timed);                       // playing from the first byte, the interval as a class
+        Assert.Contains("class=\"hero-dot\" href=\"#c-1\" aria-current=\"true\"", timed);          // the first dot is the current one before any script
+        var plain = Render(new HeroCarousel("c", [new MediaHero("A", "x"), new MediaHero("B", "y")]));
+        Assert.DoesNotContain("playing", plain);
+        Assert.DoesNotContain("playing", Render(new HeroCarousel("c", [new MediaHero("A", "x")]) { Seconds = 8 }));      // one slide has nothing to wait for
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".hero-carousel.playing .hero-dot[aria-current=\"true\"]::before { width: 20px; opacity: 0.35; }", css);      // a dim track
+        Assert.Contains(".hero-carousel.playing.alt .hero-dot[aria-current=\"true\"]::after { animation-name: hero-fill-b; }", css);
+        Assert.Contains("@keyframes hero-fill-b {", css);
+        for (var n = 3; n <= 60; n++) Assert.Contains(".hero-s-" + n + " { --hero-interval: " + n + "s; }", css);
+        var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "HeroCarousel.js"));
+        Assert.Contains("root.classList.toggle('alt');", js);
+        Assert.DoesNotContain("void root.offsetWidth", js);                                              // the class is not dropped to restart: no frame of a full bar
+        Assert.Matches(@"if \(!seconds \|\| paused \|\| calm\.matches \|\| items\.length < 2\) \{ root\.classList\.remove\('playing'\); return; \}", js);
     }
 
     [Fact]

@@ -1,7 +1,7 @@
 // <b-hero> stands as the last child of a hero carousel and works on its parent. The server wrote the carousel so it works without script (a scroller that snaps, and links to every slide). This script only adds:
 // the links scroll the scroller itself (the page keeps its place, the address does not change), smooth unless the person prefers less motion, and the dot of the slide in view is marked (aria-current).
 // The arrow keys on the focused scroller are the browser's own. With data-seconds the next slide comes after that time, never when the person prefers less motion: a pause button shows, the current dot fills while it
-// waits (the class "playing" and the property --hero-interval on the carousel), and a key on the scroller or the pause button stops it until "resume" is pressed (a click on a dot only starts the wait again).
+// waits (the class "playing", which the server already wrote, and the property --hero-interval on the carousel; the script takes the class away to stop it and changes the class "alt" to restart it), and a key on the scroller or the pause button stops it until "resume" is pressed (a click on a dot only starts the wait again).
 class BHero extends HTMLElement {
   #off = [];
   #timer = 0;
@@ -21,11 +21,10 @@ class BHero extends HTMLElement {
     const go = (slide) => slide.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'nearest', inline: 'start' });
     const arm = () => {
       clearTimeout(this.#timer);
-      root.classList.remove('playing');
-      if (!seconds || paused || calm.matches || items.length < 2) return;
-      void root.offsetWidth;        // restart the filling of the dot
+      if (!seconds || paused || calm.matches || items.length < 2) { root.classList.remove('playing'); return; }       // stopped: the current dot is a full bar
       root.style.setProperty('--hero-interval', seconds + 's');
       root.classList.add('playing');
+      root.classList.toggle('alt');        // restart the filling by another animation name (never a frame without the fill, as dropping the class was)
       this.#timer = setTimeout(() => go(items[(current + 1) % items.length]), seconds * 1000);
     };
     const mark = (i) => { current = i; dots.forEach((dot, k) => { if (k === i) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current'); }); arm(); };
