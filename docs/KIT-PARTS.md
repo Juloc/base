@@ -158,3 +158,9 @@ The big interactive parts, each server markup that works without script: `Toast`
 | Part | State | Component |
 |---|---|---|
 | a range with two ends (year from to, a size from to): a set-in track with the span in the accent colour and two knobs over two number fields "From" and "To" that post by their own names; without script the two fields alone; from never above to (knobs stop, typed ends swap, `FormRange.Read` swaps on the server) | built | `FormRange` (`.Read`), `b-range` (`FormRange.js`), `.rr` |
+
+## Inline change
+
+| Part | State | Component |
+|---|---|---|
+| the new text with only the part that changed marked (a rename shows " [1080p]" marked); `ShowOld` writes the old text with what was taken out marked | built | `InlineChange(oldText, newText)`, `.inline-change mark` |
