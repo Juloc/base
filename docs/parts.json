@@ -3962,6 +3962,11 @@
           "access": "init"
         },
         {
+          "name": "Own",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Title",
           "type": "string",
           "access": "init"
