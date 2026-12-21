@@ -34,6 +34,7 @@ public class DeskDemoWindowsTests
         var html = await StartAppKit.Html(response);
         foreach (var word in new[] { "Dateien", "Kalender", "Fotos", "Finanzen", "Nicht stören", "Frage stellen", "Geändert", "39 von 100 GB belegt", "Erledigt", "Aufgabe hinzufügen" }) Assert.Contains(word, html);
         foreach (var word in new[] { "Do not disturb", "Ask a question", "Modified" }) Assert.DoesNotContain(word, html);
-        Assert.Contains("/base/app-icons/pages.svg", html);       // the Catalogue's own tile is the family picture "pages"
+        Assert.DoesNotContain("Katalog</span>", html);       // the wall shows the reference's eight apps; the Catalogue is only the desk's own place
+        Assert.NotNull(Base.Web.AppIcons.FamilyPath("pages"));       // and its picture is the family picture "pages"
     }
 }

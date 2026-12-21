@@ -4430,8 +4430,8 @@ b-search { display: block; }
 .d-find input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; box-shadow: none; color: var(--text); font: inherit; outline: none; }
 
 /* the status of the tray (decision 850): a small icon and the number, then the notice count as a round badge */
-.tray-batt { display: inline-flex; align-items: center; gap: var(--s1); }
-.tray-batt .icon { width: 15px; height: 15px; }
+.tray-load { display: inline-flex; align-items: center; gap: var(--s1); }
+.tray-load .icon { width: 15px; height: 15px; }
 .d-dock .tray .d-cnt { min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; font-size: 12px; }
 /* ---- part: Components/TaskParts/TaskParts.css ---- */
 /* The shared parts of the desktop's taskbar (decision 817): the round close button, the anchored popover, the window-list row and the taskbar key with its strokes. Only tokens; the same key, fill, rounding, strokes and menu for a local and a remote app. */
