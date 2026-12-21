@@ -28,7 +28,8 @@
       "purpose": "The page's actions, the same in every app (decision of 2026-12-14): a page adds an ActionBar and the frame writes it in the top bar, the page itself keeps noth…",
       "ids": [
         "action-bar",
-        "action-bar-with-selection-and-save"
+        "action-bar-with-selection-and-save",
+        "buttons-in-every-place"
       ],
       "entries": [
         {
@@ -42,6 +43,12 @@
           "title": "Action bar with selection and save",
           "group": "Frame",
           "purpose": "The same ActionBar with its two extras, which the frame also puts in the top bar."
+        },
+        {
+          "id": "buttons-in-every-place",
+          "title": "Buttons in every place",
+          "group": "Actions",
+          "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
         }
       ],
       "variants": [],
@@ -1198,7 +1205,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         }
       ],
@@ -1233,11 +1241,18 @@
     {
       "name": "Button",
       "folder": "src/Base.Ui",
-      "purpose": "A button sends its form; a link button leads somewhere.",
+      "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
+        "buttons-in-every-place",
         "buttons"
       ],
       "entries": [
+        {
+          "id": "buttons-in-every-place",
+          "title": "Buttons in every place",
+          "group": "Actions",
+          "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
         {
           "id": "buttons",
           "title": "Buttons",
@@ -1255,7 +1270,19 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
+          ]
+        },
+        {
+          "enum": "ButtonSize",
+          "values": [
+            "Normal",
+            "Small",
+            "Large",
+            "Compact",
+            "FieldHigh",
+            "BarHigh"
           ]
         }
       ],
@@ -1296,6 +1323,11 @@
           "access": "init"
         },
         {
+          "name": "InMenu",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Name",
           "type": "string",
           "access": "init"
@@ -1303,6 +1335,11 @@
         {
           "name": "NoValidate",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "ButtonSize",
           "access": "init"
         },
         {
@@ -1351,7 +1388,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         }
       ],
@@ -4835,6 +4873,40 @@
       ]
     },
     {
+      "name": "Flag",
+      "folder": "src/Base.Ui/Components/Flag",
+      "purpose": "The flag of a country from an ISO 3166-1 alpha-2 code in any case: a small image of the base's own SVG files (no flag emoji, so it also shows on Windows) with…",
+      "ids": [
+        "flag"
+      ],
+      "entries": [
+        {
+          "id": "flag",
+          "title": "Flag",
+          "group": "Building blocks",
+          "purpose": "The flag of a country from an ISO 3166-1 alpha-2 code in any case: a small image of the base's own SVG files (no flag emoji, so it also shows on Windows) with…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Label",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Width",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string code)"
+      ]
+    },
+    {
       "name": "Flash",
       "folder": "src/Base.Ui/Components/Flash",
       "purpose": "An event in place: the content lights up briefly when the page is shown, then fades.",
@@ -6493,6 +6565,74 @@
       ]
     },
     {
+      "name": "LanguageFlag",
+      "folder": "src/Base.Ui/Components/LanguageFlags",
+      "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…",
+      "ids": [
+        "language-flags"
+      ],
+      "entries": [
+        {
+          "id": "language-flags",
+          "title": "Language flags",
+          "group": "Building blocks",
+          "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Audio",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Language",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Language, bool Audio)"
+      ]
+    },
+    {
+      "name": "LanguageFlags",
+      "folder": "src/Base.Ui/Components/LanguageFlags",
+      "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…",
+      "ids": [
+        "language-flags"
+      ],
+      "entries": [
+        {
+          "id": "language-flags",
+          "title": "Language flags",
+          "group": "Building blocks",
+          "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Region",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Width",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(LanguageFlag[] items)"
+      ]
+    },
+    {
       "name": "LateText",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…",
@@ -6605,11 +6745,18 @@
     {
       "name": "LinkButton",
       "folder": "src/Base.Ui",
-      "purpose": "A button sends its form; a link button leads somewhere.",
+      "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
+        "buttons-in-every-place",
         "buttons"
       ],
       "entries": [
+        {
+          "id": "buttons-in-every-place",
+          "title": "Buttons in every place",
+          "group": "Actions",
+          "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
         {
           "id": "buttons",
           "title": "Buttons",
@@ -6627,7 +6774,19 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
+          ]
+        },
+        {
+          "enum": "ButtonSize",
+          "values": [
+            "Normal",
+            "Small",
+            "Large",
+            "Compact",
+            "FieldHigh",
+            "BarHigh"
           ]
         }
       ],
@@ -6660,6 +6819,11 @@
           "access": "init"
         },
         {
+          "name": "InMenu",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Mini",
           "type": "bool",
           "access": "init"
@@ -6672,6 +6836,11 @@
         {
           "name": "Rel",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "ButtonSize",
           "access": "init"
         },
         {
@@ -7291,7 +7460,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         },
         {
@@ -7316,6 +7486,11 @@
           "name": "IconName",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "KeyClasses",
+          "type": "string",
+          "access": "get"
         },
         {
           "name": "Kind",
@@ -8782,7 +8957,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         }
       ],
@@ -10089,11 +10265,18 @@
     {
       "name": "SplitButton",
       "folder": "src/Base.Ui/Components/SplitButton",
-      "purpose": "The main action and a small arrow with the alternatives, which stand above it in the shape of the whole button.",
+      "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
+        "buttons-in-every-place",
         "split-button"
       ],
       "entries": [
+        {
+          "id": "buttons-in-every-place",
+          "title": "Buttons in every place",
+          "group": "Actions",
+          "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
         {
           "id": "split-button",
           "title": "Split button",
@@ -10111,7 +10294,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         }
       ],

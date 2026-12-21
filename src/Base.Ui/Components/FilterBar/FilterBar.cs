@@ -171,7 +171,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     private void OpenButton(ref Html h, string href)
     {
         var n = ActiveCount();
-        h.Open(Tag.A); h.Class("btn"u8); h.Class("fb-open"u8); h.Set(Attr.Href, href);
+        h.Open(Tag.A); h.Class("btn"u8); h.Class("bar-h"u8); h.Class("fb-open"u8); h.Set(Attr.Href, href);
         Icon.Write(ref h, Ic.Sliders);
         h.Open(Tag.Span); h.T("filterbar.title"); h.Close(Tag.Span);
         if (n > 0) { h.Open(Tag.Span); h.Class("list-bar-count"u8); h.Number(n); h.Close(Tag.Span); }
@@ -190,7 +190,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         h.Open(Tag.Div); h.Class("fb-filters"u8);
         foreach (var f in filters) Control(ref h, f, "fb-", inside: true);
         h.Open(Tag.Div); h.Class("fb-actions"u8);
-        Button.Primary("filterbar.apply").Write(ref h);
+        new Button("filterbar.apply", ButtonKind.Primary) { Size = ButtonSize.FieldHigh }.Write(ref h);
         h.Close(Tag.Div);
         h.Close(Tag.Div);
         h.Close(Tag.Div);
@@ -243,7 +243,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
             if (bar.SearchValue.Length > 0) Hidden(ref h, bar.SearchName, bar.SearchValue);
             foreach (var f in bar.Filters) bar.Control(ref h, f, prefix);
             h.Open(Tag.Div); h.Class("fb-actions"u8);
-            Button.Primary("filterbar.apply").Write(ref h);
+            new Button("filterbar.apply", ButtonKind.Primary) { Size = ButtonSize.FieldHigh }.Write(ref h);
             h.Close(Tag.Div);
             h.Close(Tag.Form);
         }

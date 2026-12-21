@@ -17,6 +17,9 @@ public sealed class IconSet(string file, bool filled)
     /// <summary>The address of the sprite under the build id.</summary>
     public string File => file;
 
+    /// <summary>The address of another file of the base under the same build id (<c>flags/de.svg</c>): the icon file's folder.</summary>
+    internal string Asset(string path) => file[..(file.LastIndexOf('/') + 1)] + path;
+
     /// <summary>The filled pack: the areas of an icon are filled; else the lines only (the default pack).</summary>
     public bool Filled => filled;
 }
@@ -225,7 +228,8 @@ public static class Ic
         Right = "right", Search = "search", Sliders = "sliders", Sun = "sun", Trash = "trash", User = "user", X = "x", XCircle = "x-circle", Bookmark = "bookmark", Shield = "shield", ShieldUser = "shield-user", Help = "help", Phone = "phone", Laptop = "laptop", Key = "key", Copy = "copy", Bolt = "bolt", Activity = "activity",
         Bot = "bot", Coin = "coin", Calendar = "calendar", Book = "book", Cpu = "cpu", Memory = "memory", Disk = "disk", Grid = "grid", Bell = "bell", External = "external", Star = "star", Folder = "folder", Minus = "minus", EyeOff = "eye-off", Pause = "pause", Scissors = "scissors", Sort = "sort", Sidebar = "sidebar",
         Image = "image", Video = "video", Music = "music", Archive = "archive", Share = "share", Spark = "spark", Link = "link", Reply = "reply", ReplyAll = "reply-all", Forward = "forward", Send = "send", Paperclip = "paperclip", Draft = "draft",
-        Bang = "bang", CheckAll = "check-all", Keyboard = "keyboard", Terminal = "terminal", Volume = "volume", Clipboard = "clipboard", ZoomIn = "zoom-in", ZoomOut = "zoom-out";
+        Bang = "bang", CheckAll = "check-all", Keyboard = "keyboard", Terminal = "terminal", Volume = "volume", Clipboard = "clipboard", ZoomIn = "zoom-in", ZoomOut = "zoom-out",
+        Subtitles = "subtitles";
 }
 
 /// <summary>

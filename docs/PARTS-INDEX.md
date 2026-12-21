@@ -34,6 +34,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Actions
 
+- `buttons-in-every-place` Buttons in every place: Button, LinkButton, SplitButton, ActionBar — The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…
 - `buttons` Buttons: Button, LinkButton, PostButton, ButtonKind — A button sends its form; a link button leads somewhere.
 - `speak-button` Speak button: SpeakButton — A quiet icon button that speaks a text with the voice of the device in a given language (a word to learn).
 - `quiet-link` Quiet link: QuietLink — A link that looks like a quiet text button (a second way at the door, a way on without a form).
@@ -225,6 +226,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `difference-of-two-texts` Difference of two texts: DiffView — The difference of two texts by lines, computed on the server (TextDiff: Myers' algorithm with a cap on lines and on changes, over it the box says too large to…
 - `money` Money: Money, MoneyTone — An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet.
 - `badge-with-a-text` Badge with a text: Badge, QuietMark — A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.
+- `language-flags` Language flags: LanguageFlags, LanguageFlag — The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…
+- `flag` Flag: Flag — The flag of a country from an ISO 3166-1 alpha-2 code in any case: a small image of the base's own SVG files (no flag emoji, so it also shows on Windows) with…
 - `day-balance` Day balance: DayEndAmount — The balance at the end of a day: quiet when it is only expected (the app puts the word in the text), with a warning icon and its words when something is wrong.
 - `widget-grid` Widget grid: WidgetGrid — The widgets of a start page: one column on a phone, two from 900 px; Span 2 spans both; a widget that writes nothing takes no room.
 - `more-link` More link: MoreLink — A quiet small link with a trailing icon under a widget: the way on to the whole list.

@@ -114,7 +114,7 @@ public sealed class NoticeToast(NoticeEntry entry) : IComponent
         h.Close(Tag.Span);
         if (linked)
         {
-            h.Open(Tag.A); h.Class("btn"u8); h.Class("sm"u8); h.Class("toast-action"u8); h.Set(Attr.Href, entry.Link!); if (!RequestChecks.IsLocalPath(entry.Link!)) h.NewTab(); h.T("notif.toast_open"); h.Close(Tag.A);
+            h.Open(Tag.A); h.Class("btn"u8); h.Class("link"u8); h.Class("toast-action"u8); h.Set(Attr.Href, entry.Link!); if (!RequestChecks.IsLocalPath(entry.Link!)) h.NewTab(); h.T("notif.toast_open"); h.Close(Tag.A);
         }
         h.Close(Tag.Div);
     }

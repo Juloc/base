@@ -84,7 +84,10 @@ public class CssPartsTests
     {
         var core = Repo.KitCss().Length + Repo.Read("src", "Base.Ui", "Kit", "tokens.css").Length;
         Assert.True(core <= CoreBudgetBytes, $"tokens.css and kit.css are {core} bytes, the budget is {CoreBudgetBytes}: move a part out of kit.css instead of adding to it");
-        var parts = Moved.Sum(m => Repo.Read("src", "Base.Ui", m.File).Length);
+        var listed = KitCss.ReadParts(Repo.Read("src", "Base.Ui", "Styles", "kit.parts"));
+        var ui = Repo.Path_("src", "Base.Ui");
+        var parts = Directory.EnumerateFiles(Path.Combine(ui, "Components"), "*.css", SearchOption.AllDirectories)
+            .Where(f => !listed.Contains(Path.GetRelativePath(ui, f).Replace('\\', '/'))).Sum(f => File.ReadAllText(f).Length);        // every part file served on its own, the moved ones and the others
         Assert.True(core + parts <= PageBudgetBytes, $"a page with every moved part links {core + parts} bytes of CSS, the budget is {PageBudgetBytes}");
     }
 

@@ -35,7 +35,7 @@ public class StateTagTests
     {
         var css = Repo.KitCss();
         foreach (var kind in new[] { "ok", "gone", "danger", "no" })
-            Assert.Matches(@"\.badge\." + kind + @"\b[^{]*\{[^}]*(var\(--[a-z-]+\))", css);
+            Assert.Matches(@"\.badge\." + kind + @"\b[^{]*\{[^}]*(var\(--[a-z0-9-]+\))", css);
         Assert.DoesNotMatch(@"\.badge[^{]*\{[^}]*#[0-9a-fA-F]{3,6}\b", css);
     }
 

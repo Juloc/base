@@ -489,7 +489,7 @@ internal static class ShellFrame
         if (slot is not null) { h.Open(Tag.Div); h.Class("top-slot"u8); slot.Write(ref h); h.Close(Tag.Div); }
         SearchLink(ref h);
         FilterLinks(ref h, toolbar);
-        acts?.WriteButtons(ref h, PageMoreHead, "top-acts");
+        acts?.WriteButtons(ref h, PageMoreHead, "top-acts", round: true);
         HeadMore(ref h, info, headMenu, acts);
         Profile.PhoneAvatar(ref h, caller.Name, ProfileState.Of(info, caller), Fits(path, Bell.Address));
         acts?.WriteSelection(ref h, SelMoreHead);
