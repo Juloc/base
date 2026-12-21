@@ -110,6 +110,7 @@ marked-field
 media-card
 media-card-with-availability
 media-hero
+media-item
 media-kind-bar
 media-list-bar
 media-preview

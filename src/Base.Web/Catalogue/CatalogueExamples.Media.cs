@@ -46,6 +46,20 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Media", "Media item", "The list view of media: every title its own plate (the kit's raised surface, \"--s2\" between them) with the cover at the left (72 px, 56 on a phone), the main column and the actions at the right. Main column: the title (the one link, stretched over the plate), the info line (the kind as a word or, with KindAsIcon, a small icon, then the year, the genre and at the end the star with the rating), the description Text (two lines with an ellipsis; none on a phone), the tags (the availability as a tinted tag with its ring and its WORD, the Languages as flags in a quiet tag, each of Facts as a quiet grey tag) and, in a line of its own under them, the progress (ProgressText and a flat 4 px bar of at most 280 px, so the tags never move it). Rank puts a big digit in front. Actions: Primary (a LinkButton, an icon only on a phone), Heart (the kit's quiet round key) and the MenuItems; on a phone they stand under the main column in one row. MediaItemList has the head of a row (Title, AllHref) without arrows, so a page in list view can show every shelf as its first four items. Words of the data are escaped.", typeof(MediaItem), typeof(MediaItemList))]
+    private static IComponent MediaItemExample()
+    {
+        // show
+        return new MediaItemList(
+            new MediaItem("The Long Harbour", "/base/catalog") { Rank = 1, Kind = "Series", KindIcon = Ic.Video, KindAsIcon = true, Year = "2024", Genre = "Drama", Rating = "7.9", Text = "A ferry line, one winter and the people who keep it running. New episodes every Friday.",
+                Availability = MediaAvailability.Have, Languages = [new LanguageFlag("de"), new LanguageFlag("en", Audio: false)], Facts = ["24 episodes", "1080p"], Progress = 40, ProgressText = "S1 \u00b7 E5 \u00b7 11 min left",
+                Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" }, Heart = new MediaHeart("/base/catalog", true), MenuItems = MediaMenu() },
+            new MediaItem("Paper Lanterns", "/base/catalog") { Rank = 2, Kind = "Film", Year = "2021", Genre = "Thriller", Rating = "7.1", Availability = MediaAvailability.Downloading, AvailabilityPercent = 40, Facts = ["118 min"], Heart = new MediaHeart("/base/catalog", false) },
+            new MediaItem("Quiet Hours", "/base/catalog") { Kind = "Audiobook", Year = "2023", Availability = MediaAvailability.Searching, Primary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral) },
+            new MediaItem("Volume 16", "/base/catalog") { Kind = "Manga", Year = "2019", Availability = MediaAvailability.Requestable, Heart = new MediaHeart("/base/catalog", false) }) { Title = "Continue watching", AllHref = "/base/catalog" };
+        // end
+    }
+
     [Example("Media", "Media row", "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and the row scrolls by hand), and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge); a category never becomes two rows. With Wrap = true the same cards wrap into a grid with the same gaps (a full list page). With Size (1 small to 7 large, from the page's ?size=N, see the list bar's view panel) the row sets the card width by a class per step instead of the row's own columns (the second row here is step 2).", typeof(MediaRow))]
     private static IComponent MediaRowExample()
     {

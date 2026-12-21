@@ -161,15 +161,17 @@ public sealed class MediaCard(string title, string href) : IComponent
         h.Open(Tag.Span); h.Class("media-mark"u8); h.Class(cls); h.Set(Attr.Role, "img");
         if (Availability == MediaAvailability.Partial) { var words = (AvailabilityPercent ?? 50).ToString(System.Globalization.CultureInfo.InvariantCulture); h.AttrT(Attr.AriaLabel, key, ("percent", words)); h.AttrT(Attr.Title, key, ("percent", words)); }
         else { h.AttrT(Attr.AriaLabel, key); h.AttrT(Attr.Title, key); }
-        if (arc >= 0)
-        {
-            // the ring is written as markup of our own (numbers only), as the activity ring is
-            var text = "<svg class=\"media-ring\" viewBox=\"0 0 36 36\" aria-hidden=\"true\" focusable=\"false\"><circle class=\"media-ring-track\" cx=\"18\" cy=\"18\" r=\"15\"/>"
-                + (arc > 0 ? "<circle class=\"media-ring-arc\" cx=\"18\" cy=\"18\" r=\"15\" pathLength=\"100\" stroke-dasharray=\"" + arc.ToString(System.Globalization.CultureInfo.InvariantCulture) + " 100\" transform=\"rotate(-90 18 18)\"/>" : "") + "</svg>";
-            h.Raw(System.Text.Encoding.ASCII.GetBytes(text));
-        }
+        if (arc >= 0) WriteRing(ref h, arc);
         Icon.Write(ref h, icon);
         h.Close(Tag.Span);
+    }
+
+    /// <summary>The ring round an availability tag: a track and an arc of <paramref name="arc"/> percent (0: the track only), written as markup of our own (numbers only), as the activity ring is. Shared with <see cref="MediaItem"/>.</summary>
+    internal static void WriteRing(ref Html h, int arc)
+    {
+        var text = "<svg class=\"media-ring\" viewBox=\"0 0 36 36\" aria-hidden=\"true\" focusable=\"false\"><circle class=\"media-ring-track\" cx=\"18\" cy=\"18\" r=\"15\"/>"
+            + (arc > 0 ? "<circle class=\"media-ring-arc\" cx=\"18\" cy=\"18\" r=\"15\" pathLength=\"100\" stroke-dasharray=\"" + arc.ToString(System.Globalization.CultureInfo.InvariantCulture) + " 100\" transform=\"rotate(-90 18 18)\"/>" : "") + "</svg>";
+        h.Raw(System.Text.Encoding.ASCII.GetBytes(text));
     }
 
     /// <summary>The large plus in the middle of the cover of a requestable title: decoration over the cover (the cover link, when there is one, is what is tapped), named for a screen reader.</summary>
@@ -188,7 +190,10 @@ public sealed class MediaCard(string title, string href) : IComponent
         h.Close(Tag.Span);
     }
 
-    private void WriteHeart(ref Html h, MediaHeart heart)
+    private void WriteHeart(ref Html h, MediaHeart heart) => WriteHeartForm(ref h, heart, title);
+
+    /// <summary>The heart toggle (a post form with one button): shared with <see cref="MediaItem"/>.</summary>
+    internal static void WriteHeartForm(ref Html h, MediaHeart heart, string title)
     {
         Form.Begin(ref h, heart.Action, "media-heart");
         foreach (var f in heart.Fields) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, f.Name); h.Set(Attr.Value, f.Value); }

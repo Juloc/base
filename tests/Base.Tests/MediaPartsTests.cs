@@ -330,8 +330,8 @@ public class MediaPartsTests
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Matches(@"\.media-plate > \.media-pic \{[^}]*border-radius: var\(--r-card\);", css);
         Assert.Matches(@"\.media-foot \{[^}]*background: linear-gradient\(to top, var\(--scrim-cover\), transparent\)", css);       // a shade, not a dark block
-        Assert.Contains(".media-foot > .meter-row { position: absolute; inset-inline: 0; bottom: 0;", css);                          // the bar at the cover's bottom edge
-        Assert.Matches(@"\.media-foot \.meter \{[^}]*height: 3px;", css);                                                           // 3 px, thin and flat
+        Assert.Contains(".media-foot > .meter-row { position: absolute; inset-inline: var(--s2); bottom: var(--s2);", css);                // the bar floats inside the cover (its round corners cut a bar at the edge)
+        Assert.Matches(@"\.media-foot \.meter \{[^}]*height: 4px;[^}]*border-radius: var\(--r-full\);", css);                    // 4 px, round, flat
         var html = Render(new MediaCard("T", "/m") { Overlay = "S3 \u00b7 F1 \u00b7 11 min", Progress = 40 });
         Assert.True(html.IndexOf("media-said", StringComparison.Ordinal) < html.IndexOf("meter-w-40", StringComparison.Ordinal));
         Assert.Equal(1, Count(html, "class=\"media-foot\""));
@@ -613,7 +613,7 @@ public class MediaPartsTests
         // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole) and a phone's details facts wrap too, nothing else
         var plain = System.Text.RegularExpressions.Regex.Replace(css, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var wrapping = System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]+)\{[^}]*flex-wrap: wrap").Select(m => m.Groups[1].Value.Trim()).ToArray();
-        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-tags", ".media-hero:not(.compact) .media-facts"], wrapping);
+        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-tags", ".media-hero:not(.compact) .media-facts", ".media-item-tags"], wrapping);
         Assert.Contains(".media-wrap > .media-list { display: flex; flex-wrap: wrap;", css);
         Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
         var kit = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
@@ -921,10 +921,13 @@ public class MediaPartsTests
         Assert.Contains(":root .media-card .media-plate.card { --pad-card: 0; display: flex; flex-direction: column; gap: var(--s1); padding: 0; border: 0; background: none; box-shadow: none;", css);     // the wrapper has no plate look
         Assert.Matches(@"\.media-plate > \.media-pic \{[^}]*border-radius: var\(--r-card\); box-shadow: var\(--raised\); \}", css);                  // the cover is a plate of its own
         Assert.Matches(@"\.media-pill \{[^}]*border-radius: var\(--r-m\); background: var\(--surface\); box-shadow: var\(--raised\); \}", css);         // the lower part is another one
-        Assert.Contains(".media-foot .meter { height: 3px;", css);
+        Assert.Contains(".media-foot .meter { height: 4px;", css);
+        Assert.Contains(".media-foot:has(> .meter-row) { padding-bottom: calc(var(--s2) + 4px + var(--s2)); }", css);       // the line stands above the bar
+        Assert.Contains("background: color-mix(in oklab, var(--scrim-cover) 55%, transparent); border: 0; backdrop-filter: blur(12px);", css);      // the arrows: dark glass like the pill
+        Assert.Contains(".hero-controls > a.btn:not(.top-act) .icon { width: 18px; height: 18px; }", css);
         Assert.Contains("background: var(--accent); background-image: none; box-shadow: none; }", css);                                              // a flat bar
         Assert.Contains("--glass-lift: inset 0 1px color-mix(in oklab, var(--on-scrim) 40%, transparent), inset 0 -1px color-mix(in oklab, var(--scrim-cover) 40%, transparent), 0 8px 18px -10px var(--scrim-cover);", css);
-        Assert.Matches(@"\.hero-controls > a\.btn:not\(\.top-act\) \{[^}]*width: 34px; height: 34px;[^}]*background: var\(--glass-fill\); border: 0; backdrop-filter: blur\(12px\); box-shadow: inset 0 0 0 1px var\(--glass-ring\), var\(--glass-lift\);", css);
+        Assert.Matches(@"\.hero-controls > a\.btn:not\(\.top-act\) \{[^}]*width: 34px; height: 34px;[^}]*background: color-mix\(in oklab, var\(--scrim-cover\) 55%, transparent\); border: 0; backdrop-filter: blur\(12px\); box-shadow: inset 0 0 0 1px var\(--glass-ring\), var\(--glass-lift\);", css);
         Assert.Matches(@"\.hero-pill \{[^}]*height: 32px;[^}]*background: color-mix\(in oklab, var\(--scrim-cover\) 55%, transparent\); border: 0; backdrop-filter: blur\(10px\); box-shadow: inset 0 0 0 1px var\(--glass-ring\), var\(--glass-lift\);", css);
         Assert.Matches(@"\.hero-pill > \.btn\.hero-pause:not\(\.top-act\) \{ width: 22px; height: 22px;[^}]*background: transparent;", css);          // one class more than the kit's round key rule
         Assert.Contains(".hero-pill > .btn.hero-pause:not(.top-act) .icon { width: 12px; height: 12px; }", css);
