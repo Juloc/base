@@ -52,19 +52,12 @@ button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, v
 /* the work area: the windows and the widgets */
 .d-work { position: absolute; inset: 0 0 var(--bar-room) 0; pointer-events: none; }      /* the empty work area is the wall's: its context menu */
 .d-work > * { pointer-events: auto; }
+/* the widgets lie on the wall like the icons (the owner, 21 Dec): background, windows are dragged over them; they reserve no room */
 .d-widgets { pointer-events: none; position: absolute; top: 22px; right: 22px; z-index: 3; display: grid; grid-template-columns: repeat(2, 200px); grid-auto-rows: 172px; gap: 16px; }
 .d-widgets > .wg { pointer-events: auto; }
 /* the icons on the wall (decision 506): a column from the top left that flows into the next; under the windows (z 5), beside the widgets, above the taskbar (the work area ends there) */
 .d-icons { pointer-events: none; position: absolute; z-index: 1; top: 10px; left: 10px; right: 10px; bottom: 10px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 92px); grid-auto-columns: 92px; gap: 4px; align-content: start; overflow: hidden; }
 .d-widgets ~ .d-icons { right: 454px; }
-/* the widget column (the owner, 21 Dec): from 1200 px the work area ends where the widgets begin, so no window ever sits under or over a widget (a maximised or snapped window fills what is left); the widgets stand in the strip at its right. Up to four small tiles are ONE column of 200 px (room 238 px), anything wider or more is two columns (room 454 px); the icons centre in the room that is left */
-@media (min-width: 1200px) {
-  .d-work:has(> .d-widgets) { right: 454px; }
-  .d-work:has(> .d-widgets):not(:has(> .d-widgets > :is(.wg-2x1, .wg-2x2, .wg:nth-child(5)))) { right: 238px; }
-  .d-work > .d-widgets { right: auto; left: calc(100% + 16px); }
-  .d-work:not(:has(> .d-widgets > :is(.wg-2x1, .wg-2x2, .wg:nth-child(5)))) > .d-widgets { grid-template-columns: 200px; }
-  .d-work:has(> .d-widgets) > .d-icons { right: 10px; }
-}
 /* an icon the person put in a cell (decision 737): its column and row, 32 by 24 cells; the others flow around it */
 .d-icons .ic-c0 { grid-column: 1; } .d-icons .ic-c1 { grid-column: 2; } .d-icons .ic-c2 { grid-column: 3; } .d-icons .ic-c3 { grid-column: 4; } .d-icons .ic-c4 { grid-column: 5; } .d-icons .ic-c5 { grid-column: 6; } .d-icons .ic-c6 { grid-column: 7; } .d-icons .ic-c7 { grid-column: 8; } .d-icons .ic-c8 { grid-column: 9; } .d-icons .ic-c9 { grid-column: 10; } .d-icons .ic-c10 { grid-column: 11; } .d-icons .ic-c11 { grid-column: 12; } .d-icons .ic-c12 { grid-column: 13; } .d-icons .ic-c13 { grid-column: 14; } .d-icons .ic-c14 { grid-column: 15; } .d-icons .ic-c15 { grid-column: 16; } .d-icons .ic-c16 { grid-column: 17; } .d-icons .ic-c17 { grid-column: 18; } .d-icons .ic-c18 { grid-column: 19; } .d-icons .ic-c19 { grid-column: 20; } .d-icons .ic-c20 { grid-column: 21; } .d-icons .ic-c21 { grid-column: 22; } .d-icons .ic-c22 { grid-column: 23; } .d-icons .ic-c23 { grid-column: 24; } .d-icons .ic-c24 { grid-column: 25; } .d-icons .ic-c25 { grid-column: 26; } .d-icons .ic-c26 { grid-column: 27; } .d-icons .ic-c27 { grid-column: 28; } .d-icons .ic-c28 { grid-column: 29; } .d-icons .ic-c29 { grid-column: 30; } .d-icons .ic-c30 { grid-column: 31; } .d-icons .ic-c31 { grid-column: 32; }
 .d-icons .ic-r0 { grid-row: 1; } .d-icons .ic-r1 { grid-row: 2; } .d-icons .ic-r2 { grid-row: 3; } .d-icons .ic-r3 { grid-row: 4; } .d-icons .ic-r4 { grid-row: 5; } .d-icons .ic-r5 { grid-row: 6; } .d-icons .ic-r6 { grid-row: 7; } .d-icons .ic-r7 { grid-row: 8; } .d-icons .ic-r8 { grid-row: 9; } .d-icons .ic-r9 { grid-row: 10; } .d-icons .ic-r10 { grid-row: 11; } .d-icons .ic-r11 { grid-row: 12; } .d-icons .ic-r12 { grid-row: 13; } .d-icons .ic-r13 { grid-row: 14; } .d-icons .ic-r14 { grid-row: 15; } .d-icons .ic-r15 { grid-row: 16; } .d-icons .ic-r16 { grid-row: 17; } .d-icons .ic-r17 { grid-row: 18; } .d-icons .ic-r18 { grid-row: 19; } .d-icons .ic-r19 { grid-row: 20; } .d-icons .ic-r20 { grid-row: 21; } .d-icons .ic-r21 { grid-row: 22; } .d-icons .ic-r22 { grid-row: 23; } .d-icons .ic-r23 { grid-row: 24; }
@@ -271,7 +264,7 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:focus-visible { po
 .d-wbar > b-menu { display: contents; }
 .d-wbar > b-menu > .menu-wrap { position: relative; top: auto; right: auto; margin-right: 6px; }
 .d-wbar b-menu summary.btn { background: none; box-shadow: none; }
-.d-start { position: fixed; inset: auto; margin: 0; z-index: 25; border: 0; color: var(--text); background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); overflow-y: auto; left: 50%; translate: -50% 0; bottom: calc(var(--bar-room) + 4px); width: min(660px, calc(100vw - 24px)); max-height: calc(100dvh - 80px); padding: 22px; border-radius: 28px; }
+.d-start { position: fixed; inset: auto; margin: 0; z-index: 25; border: 0; color: var(--text); background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); overflow-y: auto; left: var(--bar-m, 12px); translate: none; bottom: calc(var(--bar-room) + 4px);      /* over the start button at the left (the owner, 21 Dec) */ width: min(660px, calc(100vw - 24px)); max-height: calc(100dvh - 80px); padding: 22px; border-radius: 28px; }
 .d-start .tiles { grid-template-columns: repeat(6, 1fr); }
 .d-start .grid.finding > :not(.grid-search, .grid-found) { display: none; }
 .d-start .tl .ico { --i: 46px; }

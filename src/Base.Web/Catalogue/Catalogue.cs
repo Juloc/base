@@ -377,7 +377,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog text
             Open = _open,
             Windows = [new DeskWin(Apps[2], state.Windows[0], DeskDemoWindows.Files()) { Live = _live, Own = !_live }, new DeskWin(Apps[0], state.Windows[1], DeskDemoWindows.Todo()) { Own = true, Focus = true, Title = _many ? "Todo \u00b7 shopping" : null }, .. ManyMore(state.Windows[1])],
             WidgetCatalog = _empty ? [] : WidgetsDemo.All, WidgetsOpen = _widgets,
-            Status = _remote ? new DeskDemoRemote() : new DeskDemoStatus(),       // a made-up battery value: a real host gives its own
+            Status = _remote ? new DeskDemoRemote() : null,       // no made-up battery or load (the owner, 21 Dec): a real host shows what it has
             StartImage = AppIcons.FamilyPath("julos"),       // the start button is the JulOS picture
             RemoteImage = AppIcons.FamilyPath("remote"),       // the first key of the remote group
             NoticeCount = _noNotices ? 3 : 0,       // the badge of the taskbar: the three made-up notices of the panel
@@ -428,15 +428,6 @@ internal static class WidgetsDemo
 
     private static IComponent Tasks() => new RowList(new ListRow(null, new Text("Call the dentist"), new Text("Today · 10:00")), new ListRow(null, new Text("Hand in the homework"), new Text("Today · 14:00")),
         new ListRow(null, new Text("Weekly shopping"), new Text("Today")), new ListRow(null, new Text("Check the electricity bill"), new Text("Yesterday")), new ListRow(null, new Text("Book the trip"), new Text("Friday"))) { Variant = ListVariant.Dense };
-}
-
-/// <summary>The status of the demo desk's tray (decision 850): a made-up battery value, the way a host gives a real one.</summary>
-internal sealed class DeskDemoStatus : IComponent
-{
-    public void Write(ref Html h)
-    {
-        h.Open(Tag.Span); h.Class("tray-load"u8); Icon.Write(ref h, Ic.Sun); h.Open(Tag.Span); h.Text(TrayText.Percent(24)); h.Close(Tag.Span); h.Close(Tag.Span);
-    }
 }
 
 /// <summary>The pretend remote session of the demo desk (<c>?remote=1</c>): an element whose script tells the desk two sessions with windows and answers its own asks the way a remote host would. Only for a look at the taskbar with a remote app.</summary>

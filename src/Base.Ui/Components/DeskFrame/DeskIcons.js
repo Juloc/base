@@ -70,10 +70,10 @@ if (icons && box && desk) {
 
   // ---- the cells of the wall ----
 
-  // the grid as it is on this screen: where cell 0,0 is and how many cells fit (the widgets keep their own room on the right)
+  // the grid as it is on this screen: where cell 0,0 is and how many cells fit
   const grid = () => {
     const r = icons.getBoundingClientRect();
-    const right = desk.querySelector('.d-widgets')?.getBoundingClientRect().left ?? desk.getBoundingClientRect().right;
+    const right = desk.getBoundingClientRect().right;      // the widgets are background (the owner, 21 Dec): the cells go under them too
     return { x: r.left, y: r.top, cols: Math.max(1, Math.min(COLS, Math.floor((right - r.left + 4) / CELL))), rows: Math.max(1, Math.min(ROWS, Math.floor((r.height + 4) / CELL))) };
   };
   const cellOfTile = (tile) => { const g = grid(), r = tile.getBoundingClientRect(); return { col: Math.round((r.left - g.x) / CELL), row: Math.round((r.top - g.y) / CELL) }; };
@@ -118,14 +118,14 @@ if (icons && box && desk) {
   const clearHover = () => { hover?.classList.remove('drop-on'); hover = null; dock()?.classList.remove('drop-pin'); };
   const pinned_ = (id) => pinned(id);
 
-  // what is under the pointer: the taskbar (a pin), another icon (a folder), a free cell of the wall; a window, a widget or a panel is none
+  // what is under the pointer: the taskbar (a pin), another icon (a folder), a free cell of the wall (also under a window or a widget); a panel is none
   const targetAt = (x, y, tile) => {
     const el = document.elementFromPoint(x, y);
     if (!el) return { kind: 'none' };
     if (el.closest('.d-dock')) return { kind: 'dock' };
     const other = el.closest(TILE);
     if (other && other !== tile) return { kind: 'tile', tile: other };
-    if (el.closest('.d-win, .d-widgets, .d-bar, [popover], .d-snaps')) return { kind: 'none' };
+    if (el.closest('.d-bar, [popover], .d-snaps')) return { kind: 'none' };      // a window or a widget lies over the wall: the icon goes to the cell under it (the owner, 21 Dec)
     const cell = cellAt(x, y);
     return cell && !occupied(cell.col, cell.row, tile) ? { kind: 'cell', cell } : { kind: 'none' };
   };
