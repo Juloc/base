@@ -40,4 +40,15 @@ public class WithoutHeadTests
         var headed = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/probe-headed", person.Token), ct));
         Assert.Contains("class=\"shell-title\"", headed);
     }
+
+    [Fact]
+    public void On_a_computer_an_empty_first_row_is_not_drawn_even_when_the_page_has_a_way_back()
+    {
+        // the first row never draws its back key on a computer, so a page with a way back, no title and no actions (a details page with WithoutHead) must not keep an empty row above it
+        var topBar = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "TopBar", "TopBar.css"));
+        Assert.Contains(".shell:not(.topbar, .in-desk) > .shell-body > .shell-head:not(:has(> .shell-title, > .top-slot > *, > .top-acts)), ", topBar);
+        Assert.DoesNotContain(".shell-head:not(.has-back, :has(", topBar);
+        var notify = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Notify", "Notify.css"));
+        Assert.Contains(".shell-head > :not(.head-bell, .menu), .shell-head.has-back .shell-title { display: none; }", notify);     // the reason: the back key is hidden there
+    }
 }
