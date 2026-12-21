@@ -327,6 +327,45 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Building blocks", "Widget grid", "The widgets of a start page: one column on a phone, two from 900 px; Span 2 spans both; a widget that writes nothing takes no room.", typeof(WidgetGrid))]
+    private static IComponent WidgetGridExample()
+    {
+        // show
+        return new WidgetGrid(
+            (1, new Card("catalog.nav.open", new El(Tag.P, new Text("One column.")))),
+            (1, new Card("catalog.nav.done", new El(Tag.P, new Text("The other.")))),
+            (1, new El(Tag.Span)),
+            (2, new Card("catalog.nav.all", new El(Tag.P, new Text("Both columns.")))));
+        // end
+    }
+
+    [Example("Building blocks", "More link", "A quiet small link with a trailing icon under a widget: the way on to the whole list.", typeof(MoreLink))]
+    private static IComponent MoreLinkExample()
+    {
+        // show
+        return new MoreLink("/base/catalog", "catalog.nav.all");
+        // end
+    }
+
+    [Example("Building blocks", "Arrow link", "An inline underlined link with an arrow inside a sentence.", typeof(ArrowLink))]
+    private static IComponent ArrowLinkExample()
+    {
+        // show
+        return new El(Tag.P, new Text("Spent less than planned, "), new ArrowLink("/base/catalog", new T("catalog.nav.all")));
+        // end
+    }
+
+    [Example("Building blocks", "Day lead", "A short day label at the start of a row with a fixed least width, so the texts after it line up.", typeof(DayLead))]
+    private static IComponent DayLeadExample()
+    {
+        // show
+        var today = new DateOnly(2026, 1, 5);
+        return new RowList(
+            new ListRow(new DayLead(today, today), new T("catalog.nav.open"), null),
+            new ListRow(new DayLead(today.AddDays(-9), today), new T("catalog.nav.done"), null));
+        // end
+    }
+
     [Example("Forms", "Choice tiles", "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence. Real radio buttons, so the form posts the value with no script.", typeof(ChoiceTiles), typeof(Tile))]
     private static IComponent ChoiceTilesExample()
     {
