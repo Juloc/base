@@ -339,6 +339,7 @@ b-home .l-rm::before { content: ""; position: absolute; left: 6px; right: 6px; t
  * the thumbnail or the card IS the window, scaled by transform. The scale leaves the layout box as it was, the negative margins take the difference back, so a flex row or a wrap places the scaled windows without any arithmetic. The overlay
  * on the body catches every press: the program behind it never sees one. No line anywhere: the ring of a chosen window is a shadow, the caption is the window's own title bar made large again (size / scale) and without its ground. */
 .d-switch { display: contents; }
+.d-card-x { display: none; }
 .d-sw-btn { display: none; }
 b-switch:defined ~ .d-dock .d-sw-btn { display: inline-flex; }
 .d-over-empty, .d-clear { display: none; }
@@ -404,7 +405,9 @@ b-switch:defined ~ .d-dock .d-sw-btn { display: inline-flex; }
   .d-desk.sw-cards .d-work > .d-win.sw-drag { transition: none; }
   .d-desk.sw-cards .d-work > .d-win.sw-out { translate: 0 -120%; opacity: 0; }
   .d-desk.sw-cards .d-clear { display: inline-flex; position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--home-h) + 40px + env(safe-area-inset-bottom)); z-index: 6; }
-  .d-desk.sw-app .d-work { inset: 0 0 calc(var(--home-h) + env(safe-area-inset-bottom)) 0; padding-top: calc(env(safe-area-inset-top) + var(--p-sb)); pointer-events: auto; }
+  .d-desk.sw-cards .d-card-x { display: grid; place-items: center; position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--home-h) + 88px + env(safe-area-inset-bottom)); z-index: 6; width: var(--touch); height: var(--touch); padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--text-2); cursor: pointer; }
+  .d-desk.sw-cards.sw-empty .d-card-x { display: none; }
+  .d-desk.sw-app .d-work { inset: calc(env(safe-area-inset-top) + var(--p-sb)) 0 calc(var(--home-h) + env(safe-area-inset-bottom)) 0; padding: 0; pointer-events: auto; }     /* the app's page fills the room between the status bar and the three buttons (its window is absolute, a padding would not move it) */
   .d-desk.sw-app .d-work > .d-win { display: none; }
   .d-desk.sw-app .d-work > .d-win.focus, .d-desk.sw-app .d-work > .d-win.focus.st-min { display: flex; left: 0; top: 0; width: 100%; height: 100%; min-height: 0; border-radius: 0; box-shadow: none; }
   .d-desk.sw-app .d-win.focus > .d-wbar, .d-desk.sw-app .d-win.focus > .d-rs { display: none; }

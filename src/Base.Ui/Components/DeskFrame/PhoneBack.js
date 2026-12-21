@@ -13,3 +13,9 @@ export function backStep({ panels = 0, editing = false, mode = '', page = false 
   if (mode === 'sw-app') return page ? 'page' : 'home';
   return 'none';
 }
+
+// The open apps (recents), the most recently used first (decision 851): the list the cards, the overview and the Alt strip are made from. `rank` gives a window's recency (the desk's stacking order, which a window gets when it comes to the front);
+// the sort is stable, so windows of one rank keep the order they had. Switch.js shows the cards with the oldest at the left, so the newest is at hand.
+export function recentsOrder(windows, rank) {
+  return [...windows].sort((a, b) => rank(b) - rank(a));
+}
