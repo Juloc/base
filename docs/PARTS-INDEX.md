@@ -134,7 +134,6 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `table-with-card-rows` Table with card rows: Table<> — The rows of an explorer are small raised cards with an even gap, their check box and actions inside the card, also at 375 px.
 - `table-with-tinted-rows` Table with tinted rows: ListVariant — Every second row is tinted with the quiet fill instead of a line between rows; Variant = ListVariant.Table (or Dense) on the table, or the app's default Look.L…
 - `explorer-table-that-keeps-its-title` Explorer table that keeps its title: ColumnPriority — Opt-in per column, nothing changes for a table that does not set it: KeepWide on the first column keeps the title at 14rem or more however many fixed-width col…
-- `live-table--values-and-a-list-changed-notice` Live table: values and a list-changed notice: TableLive<> — A table with Live follows the page's stream: the cells of the columns with a LiveKey change in place (LiveHub.PublishCell), and the server also tells which row…
 
 ## Messages
 
@@ -205,6 +204,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `side-panel` Side panel: SidePanel — A page first: the address opens the panel and its close link is the address without it.
 - `file-drop` File drop: FileDrop, UploadPaths — A real file input in a real form (multipart, the session's token first), so it works without script.
 - `post-and-swap` Post and swap: Swap, SwapPart — A form that posts in the background and swaps named parts of the page in place (decision 731).
+- `live-table--list-changed` Live table: list changed: TableLive<> — A live table (Live) also says when its rows changed: the server sends the ids (LiveHub.PublishRows); if they differ from the rendered rows, a polite status lin…
 
 ## Building blocks
 

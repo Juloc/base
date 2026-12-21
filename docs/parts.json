@@ -10186,16 +10186,16 @@
     {
       "name": "TableLive<>",
       "folder": "src/Base.Ui/Components/Table",
-      "purpose": "A table with Live follows the page's stream: the cells of the columns with a LiveKey change in place (LiveHub.PublishCell), and the server also tells which row…",
+      "purpose": "A live table (Live) also says when its rows changed: the server sends the ids (LiveHub.PublishRows); if they differ from the rendered rows, a polite status lin…",
       "ids": [
-        "live-table--values-and-a-list-changed-notice"
+        "live-table--list-changed"
       ],
       "entries": [
         {
-          "id": "live-table--values-and-a-list-changed-notice",
-          "title": "Live table: values and a list-changed notice",
-          "group": "Lists",
-          "purpose": "A table with Live follows the page's stream: the cells of the columns with a LiveKey change in place (LiveHub.PublishCell), and the server also tells which row…"
+          "id": "live-table--list-changed",
+          "title": "Live table: list changed",
+          "group": "Parts with script",
+          "purpose": "A live table (Live) also says when its rows changed: the server sends the ids (LiveHub.PublishRows); if they differ from the rendered rows, a polite status lin…"
         }
       ],
       "variants": [],
