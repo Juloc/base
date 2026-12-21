@@ -2270,7 +2270,7 @@
         {
           "id": "code-view",
           "title": "Code view",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "A text file shown read only with line numbers: every line goes through the Html builder (encoded), the numbers are drawn by a stylesheet counter so copying the…"
         }
       ],
@@ -3708,7 +3708,7 @@
         {
           "id": "difference-of-two-texts",
           "title": "Difference of two texts",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "The difference of two texts by lines, computed on the server (TextDiff: Myers' algorithm with a cap on lines and on changes, over it the box says too large to…"
         }
       ],

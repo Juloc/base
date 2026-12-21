@@ -29,7 +29,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Code view", "A text file shown read only with line numbers: every line goes through the Html builder (encoded), the numbers are drawn by a stylesheet counter so copying the text takes none along, and a long line scrolls sideways inside the box instead of widening the page. An optional title and a language word (only a class, nothing is coloured); an empty text shows a quiet line, and more than MaxLines (5000) lines end in a note of how many are left out.", typeof(CodeView))]
+    [Example("Building blocks", "Code view", "A text file shown read only with line numbers: every line goes through the Html builder (encoded), the numbers are drawn by a stylesheet counter so copying the text takes none along, and a long line scrolls sideways inside the box instead of widening the page. An optional title and a language word (only a class, nothing is coloured); an empty text shows a quiet line, and more than MaxLines (5000) lines end in a note of how many are left out.", typeof(CodeView))]
     private static IComponent CodeViewExample()
     {
         // show
@@ -39,7 +39,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Difference of two texts", "The difference of two texts by lines, computed on the server (TextDiff: Myers' algorithm with a cap on lines and on changes, over it the box says too large to compare and shows both sizes). Old and new line numbers and a + or - column say what changed (the tint only helps), a long run of unchanged lines folds into one row, and the numbers and signs cannot be selected, so copying takes only the text.", typeof(DiffView))]
+    [Example("Building blocks", "Difference of two texts", "The difference of two texts by lines, computed on the server (TextDiff: Myers' algorithm with a cap on lines and on changes, over it the box says too large to compare and shows both sizes). Old and new line numbers and a + or - column say what changed (the tint only helps), a long run of unchanged lines folds into one row, and the numbers and signs cannot be selected, so copying takes only the text.", typeof(DiffView))]
     private static IComponent DiffViewExample()
     {
         // show
