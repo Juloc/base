@@ -132,7 +132,7 @@ public sealed class MediaItem(string title, string href) : IComponent
             MediaAvailability.Downloading => ("busy", Ic.ArrowDown, loading, percent ?? 0),
             MediaAvailability.Searching => ("searching", Ic.Search, "media.state.searching", 25),
             MediaAvailability.Requested => ("asked", Ic.Clock, "media.state.requested", -1),
-            MediaAvailability.Requestable => ("ask", Ic.Plus, "media.state.requestable", -1),
+            MediaAvailability.Requestable => ("askable", Ic.Plus, "media.state.requestable", -1),
             _ => ("gone", Ic.X, "media.state.missing", -1),
         };
         h.Open(Tag.Span); h.Class("media-state"u8); h.Class(cls);

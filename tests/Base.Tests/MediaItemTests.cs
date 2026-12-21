@@ -18,7 +18,7 @@ public class MediaItemTests
     [InlineData(MediaAvailability.Downloading, null, "Downloading</span>", "busy", "#arrow-down", null)]
     [InlineData(MediaAvailability.Searching, null, "Searching", "searching", "#search", "25 100")]
     [InlineData(MediaAvailability.Requested, null, "Requested", "asked", "#clock", null)]
-    [InlineData(MediaAvailability.Requestable, null, "Requestable", "ask", "#plus", null)]
+    [InlineData(MediaAvailability.Requestable, null, "Requestable", "askable", "#plus", null)]
     [InlineData(MediaAvailability.Missing, null, "Not there", "gone", "#x", null)]
     public void Every_state_is_a_tinted_tag_with_its_ring_its_icon_and_its_word(MediaAvailability state, int? percent, string word, string cls, string icon, string? dash)
     {
