@@ -53,7 +53,7 @@ internal sealed class ConnectAskPage(ReadConnectAsk read, BeginConnectAsk begin,
         var notify = kind == ConnectionKind.Hub && form.Get("want_notify") == "1";
         // the app's declared extra rights of the hub (BaseAppOptions.HubScopes, decision 416) are ticks of their own; a tick for a name the app did not declare is not read, and one that is posted anyway is refused by the start
         string[] scopes = kind == ConnectionKind.Hub
-            ? [.. new[] { form.Get("want_ai") == "1" ? "ai" : null, form.Get("want_signin") == "1" || notify ? "signin" : null, notify ? ConnectScope.NotifyKey : null }.OfType<string>(), .. options.HubScopes.Where(s => form.Get("want_hub_" + s) == "1")]
+            ? [.. new[] { form.Get("want_ai") == "1" ? "ai" : null, form.Get("want_signin") == "1" || notify ? "signin" : null, notify ? ConnectScope.NotifyKey : null }.OfType<string>(), .. AskRules.ExtraScopes(options).Where(s => form.Get("want_hub_" + s) == "1")]
             : AskRules.Split(form.Get("scopes"));
         var started = await c.Run(begin, new ConnectStartInput(form.Get("granter").Trim(), kind, scopes, c.Origin));
         if (!started.Ok)
@@ -74,7 +74,7 @@ internal sealed class ConnectAskPage(ReadConnectAsk read, BeginConnectAsk begin,
         var hub = new List<IComponent> { new El(Tag.P, new T("linkto.want_hub")).Class("muted"), new FormCheck("want_signin", "linkto.want_signin", Form, true), new FormCheck("want_ai", "linkto.want_ai", Form, true) };
         if (options.SendsHubMessages) hub.Add(new FormCheck("want_notify", "linkto.want_notify", Form, true));
         // one tick per extra right of the hub (BaseAppOptions.HubScopes, decision 416): the text linkto.want.<name> of the app when it has one (both languages), else the name itself
-        foreach (var scope in options.HubScopes)
+        foreach (var scope in AskRules.ExtraScopes(options))
             hub.Add(HasText("linkto.want." + scope) ? new FormCheck("want_hub_" + scope, "linkto.want." + scope, Form, false) : new FormCheck("want_hub_" + scope, "", Form, false) { PlainLabel = scope });
         yield return new El(Tag.Div, [.. hub]).Class("stack").Class("only-hub");
         yield return new FormControl("scopes", "linkto.scopes", Form, maxLength: 400).Hint("linkto.scopes_hint").Hints("off").Raw();

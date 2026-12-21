@@ -84,9 +84,24 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
             delete from outside_clients where provider = $1
             """, ct, provider, clock.GetUtcNow()) > 0;
 
-    /// <summary>Whether a client that is not a stand-in's (its id does not start with <c>standin-</c>) is stored: the stand-in refuses to start then.</summary>
+    /// <summary>Whether a client that is not a stand-in's (its id does not start with <c>standin-</c>) is stored: the stand-in refuses to start then. The copy of the hub's client (<see cref="HubRow"/>) does not count: it is never used while the stand-in is on.</summary>
     public async Task<bool> HasRealClientAsync(CancellationToken ct = default) =>
-        await db.ScalarAsync<bool>("select exists (select 1 from outside_clients where client_id not like 'standin-%')", ct);
+        await db.ScalarAsync<bool>("select exists (select 1 from outside_clients where client_id not like 'standin-%' and provider not like '%-hub')", ct);
+
+    // ---------- the hub's copy of the client (the client of a linked hub, kept sealed like the installation's own) ----------
+
+    /// <summary>The row of the table <c>outside_clients</c> that holds the copy of the hub's client for this provider: its name and a dash and <c>hub</c> (<c>google-hub</c>). It is never the row of the installation's own client, which always wins; a provider of an app may not end in <c>-hub</c>.</summary>
+    public static string HubRow(string provider) => provider + "-hub";
+
+    /// <summary>The copy of the hub's client of this provider (sealed like the own one, bound to its own row name), or null when there is none or it cannot be opened.</summary>
+    public Task<OutsideClientRow?> GetHubClientAsync(string provider, CancellationToken ct = default) => GetClientAsync(HubRow(provider), ct);
+
+    /// <summary>Keeps the hub's client (replaces the copy). Nothing else changes: no connection of a person is touched.</summary>
+    public Task SetHubClientAsync(string provider, string clientId, string clientSecret, CancellationToken ct = default) => SetClientAsync(HubRow(provider), clientId, clientSecret, null, ct);
+
+    /// <summary>Drops the copy of the hub's client; true when there was one. The own client, the flows and the connections are not touched (a connection that was made with the hub's client fails its next refresh and needs a reconnect, as when a client goes).</summary>
+    public async Task<bool> RemoveHubClientAsync(string provider, CancellationToken ct = default) =>
+        await db.ExecAsync("delete from outside_clients where provider = $1", ct, HubRow(provider)) > 0;
 
     // ---------- the flows ----------
 

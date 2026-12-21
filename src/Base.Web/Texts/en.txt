@@ -815,6 +815,7 @@ err.connect.key_missing = This app no longer holds a key for the other app. Conn
 err.linkto.other_hub = This app is connected to another hub. Unlink it first, then connect again.
 form.error.linkto.other_hub = This app is connected to another hub. Unlink it first, then connect again.
 linkto.want_notify = Messages to people through the centre
+linkto.want.google = The Google client of the centre (a strong right: the owner grants it there)
 err.linkto.notify_needs_signin = Messages go to people who sign in through the centre: ask for the sign-in as well.
 form.error.linkto.notify_needs_signin = Messages go to people who sign in through the centre: ask for the sign-in as well.
 
@@ -1069,6 +1070,8 @@ outside.secret_hint = Stored encrypted and never shown again.
 outside.secret_kept = A secret is stored. Leave empty to keep it.
 outside.guide_link = Set up step by step
 outside.mismatch = The client file does not list this app's redirect address. {name} will refuse the connection until it is entered at the client under "Authorized redirect URIs".
+outside.source_own = Client: your own, stored here. It is the one used.
+outside.source_hub = Client: from JulOS ({id}). No own client is stored here. Enter one below and it is used instead.
 outside.file_saved = The client file was saved.
 outside.guide.title = Set up the client
 outside.guide.intro = Set up {name} step by step: about ten minutes in the console of {name}, then drop one file here.

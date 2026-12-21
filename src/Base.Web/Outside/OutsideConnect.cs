@@ -16,7 +16,7 @@ public sealed record OutsideConnected(string Label, bool Switched);
 /// The logic of connecting an outside account (decision 367), the one place the doors and the services share: the start of a flow, the finish under the person's own session and the disconnect. An app whose own service must do more at the same moment (keep
 /// its own rows, read the lists of the account) calls these and wraps them in its own service; the services of the base are thin wrappers over the same methods.
 /// </summary>
-public sealed class OutsideConnect(OutsideStore store, OutsideClient client, OutsideHttp http, OutsideRevoker revoker, OutsideStandInGuard standIn, Permissions permissions, AuditStore audit, ISessionGate gate, DataSources data, TimeProvider clock)
+public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver clients, OutsideClient client, OutsideHttp http, OutsideRevoker revoker, OutsideStandInGuard standIn, Permissions permissions, AuditStore audit, ISessionGate gate, DataSources data, TimeProvider clock)
 {
     /// <summary>
     /// Starts a flow for the signed-in person: a random state (only its hash is stored), a PKCE verifier (S256; sealed), the hash of the person's session (only that session may finish it) and the address the person goes to. The redirect address is this app's own
@@ -25,8 +25,8 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClient client, Out
     public async Task<Result<OutsideBegun>> BeginAsync(Caller caller, OutsideProvider provider, string origin, CancellationToken ct)
     {
         if (ConnectRules.OriginOf(origin) is not { } own || ConnectRules.IssProblem(own) is not null) return Error.Invalid("outside.insecure", "Connecting an outside account needs this app to be reached over https.");
-        var cl = await store.GetClientAsync(provider.Name, ct);
-        if (cl is null || standIn.Refuses(cl.ClientId)) return Error.Invalid("outside.no_client", "This provider is not set up for this installation.");
+        var used = await clients.ResolveAsync(provider.Name, ct);          // the own client first, else the one of the linked hub (decision 856)
+        if (used is not { Client: var cl } || standIn.Refuses(cl.ClientId)) return Error.Invalid("outside.no_client", "This provider is not set up for this installation.");
         var state = ConnectRules.NewState();
         var verifier = ConnectRules.NewVerifier();
         var redirect = own + provider.CallbackPath;
@@ -46,12 +46,12 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClient client, Out
         var user = caller.UserId;
         var flow = await store.TakeFinishableFlowAsync(user, provider.Name, OutsideRules.SessionHash(caller.SessionId), ct);
         if (flow is null) return Error.NotFound("outside.flow", "There is no connect to finish (it ran out, or it was started in another session).");
-        var cl = await store.GetClientAsync(provider.Name, ct);
-        if (cl is null || standIn.Refuses(cl.ClientId)) return Error.Invalid("outside.no_client", "This provider is not set up for this installation.");
+        var used = await clients.ResolveAsync(provider.Name, ct);
+        if (used is not { Client: var cl } || standIn.Refuses(cl.ClientId)) return Error.Invalid("outside.no_client", "This provider is not set up for this installation.");
 
         OutsideTokenResponse t;
         try { t = await client.ExchangeAsync(provider, cl.ClientId, cl.ClientSecret, flow.Code, flow.RedirectUri, flow.Verifier, ct); }
-        catch (OutsideException) { return Error.Invalid("outside.exchange_failed", "The provider did not accept the sign-in."); }
+        catch (OutsideException e) { clients.NoteFailure(used, e.Failure); return Error.Invalid("outside.exchange_failed", "The provider did not accept the sign-in."); }
 
         var existing = await store.GetAsync(user, provider.Name, ct);
         var label = await LabelAsync(provider, t.AccessToken, ct);

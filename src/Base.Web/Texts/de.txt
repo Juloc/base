@@ -815,6 +815,7 @@ err.connect.key_missing = Diese App hat keinen Schlüssel für die andere App me
 err.linkto.other_hub = Diese App ist mit einer anderen Zentrale verbunden. Trenne diese zuerst und verbinde dann noch einmal.
 form.error.linkto.other_hub = Diese App ist mit einer anderen Zentrale verbunden. Trenne diese zuerst und verbinde dann noch einmal.
 linkto.want_notify = Meldungen an Personen über die Zentrale
+linkto.want.google = Den Google-Client der Zentrale (ein starkes Recht: der Besitzer gibt es dort frei)
 err.linkto.notify_needs_signin = Meldungen gehen an Personen, die sich über die Zentrale anmelden: verlange das Anmelden mit.
 form.error.linkto.notify_needs_signin = Meldungen gehen an Personen, die sich über die Zentrale anmelden: verlange das Anmelden mit.
 
@@ -1069,6 +1070,8 @@ outside.secret_hint = Wird verschlüsselt gespeichert und nie wieder angezeigt.
 outside.secret_kept = Ein Geheimnis ist gespeichert. Leer lassen, um es zu behalten.
 outside.guide_link = Schritt für Schritt einrichten
 outside.mismatch = Die Client-Datei nennt die Weiterleitungs-Adresse dieser App nicht. {name} lehnt die Verbindung ab, bis sie beim Client unter „Autorisierte Weiterleitungs-URIs“ steht.
+outside.source_own = Client: dein eigener, hier gespeichert. Er wird benutzt.
+outside.source_hub = Client: von JulOS ({id}). Hier ist kein eigener Client gespeichert. Gib unten einen ein, dann wird dieser benutzt.
 outside.file_saved = Die Client-Datei wurde gespeichert.
 outside.guide.title = Client einrichten
 outside.guide.intro = {name} Schritt für Schritt einrichten: etwa zehn Minuten in der Konsole von {name}, dann legst du hier eine Datei ab.
