@@ -13,9 +13,8 @@
   height: auto; min-height: 40px; padding: 0 16px;
   border: 0; border-radius: var(--r-btn);
   background: var(--own); color: var(--btn-ink); box-shadow: var(--btn-edge);
-  font: inherit; font-weight: 600; line-height: 1.45; letter-spacing: 0.02em; text-decoration: none; white-space: nowrap;
-  cursor: pointer;
-  transition: transform 0.08s, box-shadow 0.1s, background 0.15s, color 0.15s;}
+  font: inherit; font-weight: 600; letter-spacing: 0.02em; text-decoration: none;
+  cursor: pointer;}
 .btn .icon { width: 16px; height: 16px; }
 .btn > span:empty { display: none; }
 

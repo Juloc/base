@@ -59,7 +59,9 @@ public static class KitCss
             {
                 var name = "c/" + path[(path.LastIndexOf('/') + 1)..];
                 // a part with a file of its own is the layer "parts": it wins over the legacy rules without a fight of specificity or order
-                var wrapped = Encoding.UTF8.GetBytes("@layer parts {\n" + Encoding.UTF8.GetString(bytes) + (bytes.Length > 0 && bytes[^1] == (byte)'\n' ? "" : "\n") + "}\n");
+                // the button is the base of the others: its own sublayer, the lowest of the layer parts, so a part that sizes or places a key of its own (the person's link in the head, the top bar's search) wins over it as it won over the legacy text
+                var layer = name == "c/Button.css" ? "parts.button" : "parts";
+                var wrapped = Encoding.UTF8.GetBytes("@layer " + layer + " {\n" + Encoding.UTF8.GetString(bytes) + (bytes.Length > 0 && bytes[^1] == (byte)'\n' ? "" : "\n") + "}\n");
                 if (!result.TryAdd(name, wrapped)) throw new InvalidOperationException($"Two part files are named '{name}'; rename one.");
             }
         return result;

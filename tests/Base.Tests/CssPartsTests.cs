@@ -69,6 +69,7 @@ public class CssPartsTests
         Assert.True(assets.Has("c/Dock.css") && assets.Has("c/TopBar.css"));
         var files = KitCss.Files(KitCss.Sources([typeof(Page).Assembly]));
         foreach (var (file, _) in Moved) Assert.StartsWith("@layer parts {\n", System.Text.Encoding.UTF8.GetString(files["c/" + Path.GetFileName(file)]));
+        Assert.StartsWith("@layer parts.button {\n", System.Text.Encoding.UTF8.GetString(files["c/Button.css"]));      // the base look of the others: the lowest sublayer of parts, above the legacy text, below every other part file
         Assert.StartsWith(KitCss.Header + "@layer legacy {\n", System.Text.Encoding.UTF8.GetString(files["kit.css"]));
     }
 

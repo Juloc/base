@@ -1,7 +1,8 @@
-/* The placement of the button (width, least width, display, position, flex, margin, order): what the parts layer must not carry, because every rule of the legacy text that places a button (a sheet foot, a form line, a table cell, a hidden button) has to win over it by its own specificity and order. The look is in Components/Button/Button.css. Kept at the place Button.css had in the order of kit.parts. */
+/* The placement of the button; Components/Button/Button.css (layer parts) sets none, so a rule here or in another legacy file wins by its selector. Kept at Button.css's old place in kit.parts. */
 
 .btn{
-  position: relative; display: inline-flex; flex-shrink: 0; min-width: 52px;}
+  position: relative; display: inline-flex; flex-shrink: 0; min-width: 52px;
+  line-height: 1.45; white-space: nowrap; transition: transform 0.08s, box-shadow 0.1s, background 0.15s, color 0.15s;}
 
 .btn.link{ min-width: 0;}
 
