@@ -903,6 +903,7 @@
         "Info",
         "Neutral",
         "No",
+        "OfCategory",
         "OfText",
         "Ok",
         "Wait"
@@ -1948,6 +1949,79 @@
       ],
       "constructors": [
         "(string Label, int Colour, string Tone)"
+      ]
+    },
+    {
+      "name": "CheckChip",
+      "folder": "src/Base.Ui/Components/KitParts",
+      "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value.",
+      "ids": [
+        "check-chips"
+      ],
+      "entries": [
+        {
+          "id": "check-chips",
+          "title": "Check chips",
+          "group": "Forms",
+          "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Value, string Text, int? Cat)"
+      ]
+    },
+    {
+      "name": "CheckChips",
+      "folder": "src/Base.Ui/Components/KitParts",
+      "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value.",
+      "ids": [
+        "check-chips"
+      ],
+      "entries": [
+        {
+          "id": "check-chips",
+          "title": "Check chips",
+          "group": "Forms",
+          "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "FieldLabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "FormState",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, IReadOnlyList<CheckChip> items, IReadOnlyCollection<string> chosen)"
       ]
     },
     {

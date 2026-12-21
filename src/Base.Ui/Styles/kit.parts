@@ -46,6 +46,7 @@ Components/Badge/Badge.css
 Components/Tabs/Tabs.css
 Components/Gallery/Gallery.css
 Components/KitParts/StateChip.css
+Components/KitParts/CheckChips.css
 Components/Notice/Notice.css
 Components/Card/Card.css
 Components/Button/Button.css

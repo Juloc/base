@@ -989,6 +989,7 @@ catalog.kp.time = Time
 catalog.kp.password = Password
 catalog.kp.wide = Save everything
 catalog.kp.days = Repeat on
+catalog.kp.labels = Labels
 catalog.kp2.saved = Entry moved to the bin.
 catalog.kp2.undo = Undo
 catalog.kp2.failed = Could not save.
