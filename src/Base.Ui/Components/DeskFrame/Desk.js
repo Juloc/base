@@ -198,7 +198,7 @@ class BDesk extends HTMLElement {
   #live(win) {
     const body = win.querySelector('.d-wbody');
     const href = win.dataset.href ?? '';
-    if (!body || !win.hasAttribute('data-frame') || body.querySelector('iframe') || !web(href)) return;
+    if (!body || !win.hasAttribute('data-frame') || win.hasAttribute('data-own') || body.querySelector('iframe') || !web(href)) return;
     const frame = document.createElement('iframe');
     frame.src = href;
     frame.name = frameName(matchMedia(PHONE).matches);      // the phone shell's frames say so (PhoneBack.js): the page in it leaves out its own bar of places

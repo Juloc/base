@@ -37,4 +37,16 @@ public class DeskDemoWindowsTests
         Assert.DoesNotContain("Katalog</span>", html);       // the wall shows the reference's eight apps; the Catalogue is only the desk's own place
         Assert.NotNull(Base.Web.AppIcons.FamilyPath("pages"));       // and its picture is the family picture "pages"
     }
+
+    [Fact]
+    public async Task The_demo_windows_and_the_To_Do_tile_are_programs_of_the_phone_that_the_script_never_frames()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        var person = await kit.AddPersonAsync("Test Viewer", "viewer");
+        var response = await kit.Client.SendAsync(kit.Get("/base/catalog/desk", person.Token), TestContext.Current.CancellationToken);
+        var html = await StartAppKit.Html(response);
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "<section class=\"d-win[^>]*data-own").Count);       // Files and To-Do: windows made of their text
+        Assert.Matches("<a[^>]*data-app=\"todo\"[^>]*data-frame|<a[^>]*data-frame[^>]*data-app=\"todo\"", html);       // the To-Do tile opens that window, it is no link that reloads the page
+    }
 }
