@@ -6952,6 +6952,40 @@
       ]
     },
     {
+      "name": "LiveTerminal",
+      "folder": "src/Base.Ui/Components/LiveTerminal",
+      "purpose": "A terminal that follows a session of the app's server (b-terminal): the frame of the terminal (title bar, screen, extra keys: Esc, Tab, Ctrl and Alt as sticky…",
+      "ids": [
+        "live-terminal"
+      ],
+      "entries": [
+        {
+          "id": "live-terminal",
+          "title": "Live terminal",
+          "group": "Parts with script",
+          "purpose": "A terminal that follows a session of the app's server (b-terminal): the frame of the terminal (title bar, screen, extra keys: Esc, Tab, Ctrl and Alt as sticky…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ErrorTexts",
+          "type": "IReadOnlyDictionary<string, string>",
+          "access": "init"
+        },
+        {
+          "name": "SampleLines",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string titleText, string targetName, string openAddress, string apiBase, string liveBase)"
+      ]
+    },
+    {
       "name": "LogLine",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A log: lines in a fixed-width face on a dark ground, the level of each in a colour and in its word (debug, info, warn, error).",
