@@ -957,6 +957,7 @@
         "Neutral",
         "No",
         "Of",
+        "OfCategory",
         "OfText",
         "Ok",
         "Wait"
@@ -2010,6 +2011,79 @@
       ]
     },
     {
+      "name": "CheckChip",
+      "folder": "src/Base.Ui/Components/KitParts",
+      "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value.",
+      "ids": [
+        "check-chips"
+      ],
+      "entries": [
+        {
+          "id": "check-chips",
+          "title": "Check chips",
+          "group": "Forms",
+          "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Value, string Text, int? Cat)"
+      ]
+    },
+    {
+      "name": "CheckChips",
+      "folder": "src/Base.Ui/Components/KitParts",
+      "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value.",
+      "ids": [
+        "check-chips"
+      ],
+      "entries": [
+        {
+          "id": "check-chips",
+          "title": "Check chips",
+          "group": "Forms",
+          "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "FieldLabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "FormState",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, IReadOnlyList<CheckChip> items, IReadOnlyCollection<string> chosen)"
+      ]
+    },
+    {
       "name": "CheckList",
       "folder": "src/Base.Ui/Components/CheckList",
       "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…",
@@ -2386,7 +2460,8 @@
       "purpose": "A table over rows.",
       "ids": [
         "table",
-        "table-with-a-line-of-its-own-on-a-phone"
+        "table-with-a-line-of-its-own-on-a-phone",
+        "task-row-with-a-tick-ring"
       ],
       "entries": [
         {
@@ -2400,6 +2475,12 @@
           "title": "Table with a line of its own on a phone",
           "group": "Lists",
           "purpose": "On a phone a row is two lines: the title and the other columns side by side."
+        },
+        {
+          "id": "task-row-with-a-tick-ring",
+          "title": "Task row with a tick ring",
+          "group": "Building blocks",
+          "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
         }
       ],
       "variants": [
@@ -6945,6 +7026,40 @@
       ]
     },
     {
+      "name": "LiveTerminal",
+      "folder": "src/Base.Ui/Components/LiveTerminal",
+      "purpose": "A terminal that follows a session of the app's server (b-terminal): the frame of the terminal (title bar, screen, extra keys: Esc, Tab, Ctrl and Alt as sticky…",
+      "ids": [
+        "live-terminal"
+      ],
+      "entries": [
+        {
+          "id": "live-terminal",
+          "title": "Live terminal",
+          "group": "Parts with script",
+          "purpose": "A terminal that follows a session of the app's server (b-terminal): the frame of the terminal (title bar, screen, extra keys: Esc, Tab, Ctrl and Alt as sticky…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ErrorTexts",
+          "type": "IReadOnlyDictionary<string, string>",
+          "access": "init"
+        },
+        {
+          "name": "SampleLines",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string titleText, string targetName, string openAddress, string apiBase, string liveBase)"
+      ]
+    },
+    {
       "name": "LogLine",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A log: lines in a fixed-width face on a dark ground, the level of each in a colour and in its word (debug, info, warn, error).",
@@ -7007,6 +7122,29 @@
       ]
     },
     {
+      "name": "MainSide",
+      "folder": "src/Base.Ui/Components/MainSide",
+      "purpose": "A page of a main column with a side column (a list with its numbers): the side column is 320 px beside the main one when the content itself is 1000 px wide or…",
+      "ids": [
+        "main-and-side-column"
+      ],
+      "entries": [
+        {
+          "id": "main-and-side-column",
+          "title": "Main and side column",
+          "group": "Frame",
+          "purpose": "A page of a main column with a side column (a list with its numbers): the side column is 320 px beside the main one when the content itself is 1000 px wide or…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] main, IComponent[] side)"
+      ]
+    },
+    {
       "name": "MarkChoice",
       "folder": "src/Base.Ui/Components/MarkChoice",
       "purpose": "A round mark for a category or a collection: one of the ten category colours and one symbol of the app's list, each with \"none\" first, as real radio rows.",
@@ -7027,6 +7165,60 @@
       "members": [],
       "constructors": [
         "(FormState state, IReadOnlyList<string> symbols, string color, string icon)"
+      ]
+    },
+    {
+      "name": "MarkedField",
+      "folder": "src/Base.Ui/Components/MarkedField",
+      "purpose": "A text field whose recognised words an app's script can mark (a quiet highlight under the typed text), with an empty chip row under it for the same script (Chi…",
+      "ids": [
+        "marked-field"
+      ],
+      "entries": [
+        {
+          "id": "marked-field",
+          "title": "Marked field",
+          "group": "Forms",
+          "purpose": "A text field whose recognised words an app's script can mark (a quiet highlight under the typed text), with an empty chip row under it for the same script (Chi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Chips",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "MaxLength",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "PlaceholderKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Required",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Rows",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, FormState state)"
       ]
     },
     {
@@ -10274,7 +10466,8 @@
         "table-with-a-switch",
         "explorer-table",
         "table-with-card-rows",
-        "state-empty"
+        "state-empty",
+        "task-row-with-a-tick-ring"
       ],
       "entries": [
         {
@@ -10330,6 +10523,12 @@
           "title": "State empty",
           "group": "Messages",
           "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps."
+        },
+        {
+          "id": "task-row-with-a-tick-ring",
+          "title": "Task row with a tick ring",
+          "group": "Building blocks",
+          "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
         }
       ],
       "variants": [
@@ -11109,6 +11308,168 @@
       "constructors": [
         "(string action, bool done, string labelKey)"
       ]
+    },
+    {
+      "name": "TickCell",
+      "folder": "src/Base.Ui/Components/TickCell",
+      "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…",
+      "ids": [
+        "task-row-with-a-tick-ring"
+      ],
+      "entries": [
+        {
+          "id": "task-row-with-a-tick-ring",
+          "title": "Task row with a tick ring",
+          "group": "Building blocks",
+          "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "TickTone",
+          "values": [
+            "Plain",
+            "Danger",
+            "Accent"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AnchorId",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Compact",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Done",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "DoneAction",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "DoneLabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Meta",
+          "type": "TickPart[]",
+          "access": "init"
+        },
+        {
+          "name": "SwapParts",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
+          "name": "Tone",
+          "type": "TickTone",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, string href, string tickAction, string tickLabelKey)"
+      ]
+    },
+    {
+      "name": "TickPart",
+      "folder": "src/Base.Ui/Components/TickCell",
+      "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…",
+      "ids": [
+        "task-row-with-a-tick-ring"
+      ],
+      "entries": [
+        {
+          "id": "task-row-with-a-tick-ring",
+          "title": "Task row with a tick ring",
+          "group": "Building blocks",
+          "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "TickPartKind",
+          "values": [
+            "Plain",
+            "Late",
+            "Accent",
+            "Label"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Colour",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "TickPartKind",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Text, string Icon, TickPartKind Kind, int Colour)"
+      ]
+    },
+    {
+      "name": "TickTone",
+      "folder": "src/Base.Ui/Components/TickCell",
+      "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…",
+      "ids": [
+        "task-row-with-a-tick-ring"
+      ],
+      "entries": [
+        {
+          "id": "task-row-with-a-tick-ring",
+          "title": "Task row with a tick ring",
+          "group": "Building blocks",
+          "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "TickTone",
+          "values": [
+            "Plain",
+            "Danger",
+            "Accent"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "Tile",
