@@ -61,4 +61,15 @@ public partial class ShellTests
         await using var _2 = kit2;
         Assert.DoesNotContain("data-side", await Page(kit2, "/", member2));
     }
+
+    [Fact]
+    public void An_app_with_its_own_icon_file_shows_it_in_the_brand_tile_and_other_apps_keep_the_glyph()
+    {
+        var shell = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Shell.cs"));
+        Assert.Contains("if (info.OwnLogo) { h.Open(Tag.Img); h.Set(Attr.Src, \"/icon.svg\"); h.Set(Attr.Alt, \"\"); }", shell);     // an image of this origin (img-src 'self')
+        Assert.Contains("else info.Mark.Write(ref h);", shell);
+        var app = File.ReadAllText(Repo.Path_("src", "Base.Web", "BaseApp.cs"));
+        Assert.Contains("OwnLogo = sp.GetService<IWebHostEnvironment>()?.WebRootFileProvider.GetFileInfo(\"icon.svg\").Exists == true", app);
+        Assert.Contains(".btile:has(> img) { background: none; overflow: hidden; }", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css")));
+    }
 }

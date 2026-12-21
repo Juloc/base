@@ -125,7 +125,7 @@ public sealed class MediaHero(string title, string text) : IComponent
     /// <summary>A lower banner for a start page (about two poster widths high, a little lower on a phone) with the title at its size and at most two lines (three on a phone).</summary>
     public bool Compact { get; init; }
 
-    /// <summary>The address of a small round glass key with the left arrow (named "Back") at the top left INSIDE the banner, for a details page whose head is the banner (the page then writes no head of its own); null for none.</summary>
+    /// <summary>The address of the glass pill with the arrow and "Back" at the top left INSIDE the banner, for a details page whose head is the banner (the page then writes no head of its own); null for none. Without script (or with no history) the pill follows this address (the app passes the list); with script, when the person came from a page of this site, it goes back in the history, so the list shows as it was at the same scroll place (<c>MediaBack.js</c>).</summary>
     public string? Back { get; init; }
 
     /// <summary>The address of the poster drawn at the right of the banner (decoration, empty alt: the buttons lead on); null for none.</summary>
@@ -157,8 +157,11 @@ public sealed class MediaHero(string title, string text) : IComponent
         }
         if (Back is not null)
         {
+            h.Use("c/MediaBack.js");
             h.Open(Tag.Div); h.Class("media-hero-back"u8);
+            h.Open(Tag.BBack);
             new LinkButton(Back, "common.back", ButtonKind.Quiet) { IconName = Ic.Left }.Write(ref h);
+            h.Close(Tag.BBack);
             h.Close(Tag.Div);
         }
         if (Poster is not null)

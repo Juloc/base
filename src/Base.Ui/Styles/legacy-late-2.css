@@ -53,7 +53,7 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 .btn.ghost.dgo { background: var(--btn-fill); color: var(--danger); box-shadow: var(--shadow-btn); }
 .btn.ghost.dgo:hover { background: var(--btn-fill); color: var(--danger); box-shadow: var(--shadow-btn); }
 .btn.ghost.dgo:active { box-shadow: var(--shadow-btn-down); }
-.btn.icon-only { padding: 0; width: 52px; }
+.btn.icon-only { padding: 0; width: 52px; height: 52px; }
 .btn.icon-only .icon { width: 20px; height: 20px; }
 .btn.wide { width: 100%; }
 .btn.busy { color: transparent !important; }
@@ -62,7 +62,7 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 /* the small button of a row of a table or a list (34 px, with the 44 px target around it, MOBILE-01): the look of a chip */
 .btn.sm { min-height: 34px; height: 34px; min-width: 34px; padding: 0 14px; border-radius: var(--r-btn); font-size: 13px; font-weight: 500; letter-spacing: 0; gap: 6px; }
 .btn.sm .icon { width: 16px; height: 16px; }
-.btn.sm.icon-only { padding: 0; width: 34px; }
+.btn.sm.icon-only { padding: 0; width: 34px; height: 34px; }
 .btn.sm.icon-only .icon { width: 18px; height: 18px; }
 .btn.sm.go { overflow: visible; }
 .btn.sm.go::after, .btn.sm.dgo::after { background: none; transform: none; animation: none; }

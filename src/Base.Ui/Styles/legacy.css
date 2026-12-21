@@ -678,7 +678,7 @@ b-zonepick, .auth-pair { display: contents; }
 .selection-bar .btn { background: transparent; color: var(--bg); min-height: 40px; padding-inline: var(--s3); }
 .selection-bar .btn:hover { background: color-mix(in oklab, var(--bg) 16%, transparent); }
 .selection-bar .btn.dgo { color: color-mix(in oklab, var(--danger) 55%, var(--bg)); }
-.selection-bar .btn.icon-only { min-width: 40px; width: 40px; padding: 0; }
+.selection-bar .btn.icon-only { min-width: 40px; width: 40px; height: 40px; min-height: 40px; padding: 0; }
 .selection-bar .btn:focus-visible { outline-color: var(--bg); }
 body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { display: none; }
 @media (min-width: 900px) { .action-bar, .float-bar, .selection-bar { bottom: var(--s5); left: calc(var(--side-w) + var(--s3)); } }

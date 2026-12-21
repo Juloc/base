@@ -227,7 +227,7 @@ public class MediaPartsTests
         Assert.True(nav.IndexOf("hero-pause", StringComparison.Ordinal) > pill && nav.IndexOf("hero-pause", StringComparison.Ordinal) < nav.IndexOf("hero-dots", StringComparison.Ordinal));
         Assert.True(nav.IndexOf("hero-dots", StringComparison.Ordinal) < nav.LastIndexOf("href=\"#a-1\"", StringComparison.Ordinal));     // the next arrow after the pill
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains("@media (min-width: 900px) { .hero-controls > a.btn { display: grid;", css);      // arrows wide only
+        Assert.Contains("@media (min-width: 900px) { .hero-controls > a.btn:not(.top-act) { display: grid;", css);      // arrows wide only
         Assert.Contains("hero-fill var(--hero-interval)", css);      // the current dot still fills
         Assert.Contains("hero-dot\" href=\"#a-2\"", html);      // the no-script links stay
     }
@@ -302,7 +302,7 @@ public class MediaPartsTests
         Assert.DoesNotMatch(@"\.media-pic > [^{]*\.media-(heart|mark)[^{]*\{[^}]*position: absolute", css);
         Assert.Matches(@"\.media-tools \{[^}]*flex-direction: column;[^}]*gap: var\(--s1\)", css);
         // one show rule for the heart and the menu: hidden from 600 px wide (whatever the browser says about hover), shown on hover, focus, a liked heart and an open menu
-        Assert.Contains("@media (min-width: 600px) {     /* from 600 px wide the heart, the menu and the play key wait for the hover or the focus (a browser that reports no hover shows them too: the rule is the width); a phone shows them always */\n  .media-tools > .media-heart, .media-tools .menu-wrap, .media-pic > .media-play { opacity: 0; }", css);
+        Assert.Contains("@media (min-width: 600px) {     /* from 600 px wide the heart, the menu and the play key wait for the hover or the focus (a browser that reports no hover shows them too: the rule is the width); a phone shows them always */\n  .media-tools > .media-heart, .media-tools .menu-wrap, .media-pic > :is(.media-play, .media-plus) { opacity: 0; }", css);
         Assert.Contains(".media-tools > .media-heart:has([aria-pressed=\"true\"]), .media-tools .menu-wrap[open] { opacity: 1; }", css);
     }
 
@@ -398,7 +398,7 @@ public class MediaPartsTests
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains(".media-hero.has-image:not(.compact)::before { background: linear-gradient(to right, var(--scrim-cover), var(--scrim-cover) 50%, transparent)", css);
         Assert.Contains(".media-hero:not(.compact) > .media-hero-poster { display: none; }", css);
-        Assert.Contains(".media-hero > .media-hero-back > a.btn.ghost {", css);     // stronger than the ghost button's own look, so the glass shows
+        Assert.Contains(".media-hero > .media-hero-back a.btn.ghost {", css);     // stronger than the ghost button's own look, so the glass shows
         Assert.Contains(".card.media-hero.has-back { padding-block-start:", css);
     }
 
@@ -744,9 +744,9 @@ public class MediaPartsTests
         Assert.Matches(@"\.media-pill > \.media-title \{[^}]*color: var\(--text\); font-size: 0\.875rem; font-weight: 600;", css);
         Assert.Matches(@"\.media-row > \.cluster > h2 \{[^}]*color: var\(--text\); font: 700 1\.375rem", css);        // 22 px, bold, the text colour
         Assert.Contains(".media-row-tools > a.media-all {", css);
-        Assert.Matches(@"\.media-row-tools > \.btn\.media-arrow \{ width: 32px; height: 32px;[^}]*box-shadow: none; border: 1px solid", css);   // quiet with a thin line
-        Assert.Matches(@"\.hero-controls > a\.btn \{[^}]*width: 38px; height: 38px;[^}]*background: none; border: 1px solid", css);     // the side arrows: a line, no disc
-        Assert.Matches(@"\.hero-pill > \.hero-pause \{ width: 26px; height: 26px;", css);
+        Assert.Matches(@"\.media-row-tools > \.btn\.media-arrow:not\(\.top-act\) \{ width: 32px; height: 32px;[^}]*box-shadow: none; border: 1px solid", css);   // quiet with a thin line
+        Assert.Matches(@"\.hero-controls > a\.btn:not\(\.top-act\) \{[^}]*width: 38px; height: 38px;[^}]*background: none; border: 1px solid", css);     // the side arrows: a line, no disc
+        Assert.Matches(@"\.hero-pill > \.hero-pause:not\(\.top-act\) \{ width: 26px; height: 26px;", css);
         Assert.Contains(".hero-dot::before { content: \"\"; grid-area: 1 / 1; width: 6px; height: 6px;", css);           // dots of 6 px
         Assert.Contains(".hero-dot[aria-current=\"true\"]::before { width: 20px;", css);                                 // the current one a bar of 20 px
         Assert.Matches(@"\.hero-slides \{[^}]*padding: 0;", css);                                                      // no strip under the banner
@@ -768,13 +768,61 @@ public class MediaPartsTests
         Assert.Contains(".media-bar-tools :is(.btn, .media-bar-find) { min-height: 36px; height: 36px; }", block);
         Assert.Contains(".media-bar-tools .btn::before { content: \"\"; position: absolute; inset: -4px 0; }", block);                // 36 + 8 = 44
         Assert.Contains("font-size: 0.875rem;", block);                                                                  // "Empfohlen" fits whole
-        Assert.Contains(".media-bar .media-bar-tools .media-bar-dir > .btn.icon-only { width: 36px;", block);
+        Assert.Contains(".media-bar .media-bar-tools .media-bar-dir > .btn.icon-only { width: 36px; min-width: 36px; height: 36px;", block);
         Assert.Contains("@media (max-width: 599px) {\n  .hero-pill { height: 28px; bottom: var(--s2); }", css);
         Assert.Matches(@"\.media-hero\.compact h2 \{ margin: 0; font-size: 1\.1875rem;[^}]*-webkit-line-clamp: 4;", css);   // 19 px, at most 4 lines
         Assert.Contains(".shell-head:has(> .top-slot > .media-switch) > .grow { display: none; }", css);
         Assert.Contains(".shell-head:has(> .top-slot > .media-switch) > .head-brand { flex: none; }", css);
         Assert.Contains(".shell:not(.topbar, .in-desk) > .shell-body > .shell-head:not(.has-back):has(> .top-slot > .media-switch) > .head-brand { flex: none; }", css);
         Assert.Contains(".shell-head > .top-slot:has(> .media-switch) { justify-content: flex-start; }", css);                // the switch at the left, after the icon
+    }
+
+    [Fact]
+    public void Round_icon_keys_are_circles_and_a_card_keeps_one_size_and_has_no_empty_menu_and_an_optional_id()
+    {
+        string Css(params string[] path) => File.ReadAllText(Repo.Path_(path));
+        var kit = Css("src", "Base.Ui", "Kit", "kit.css");
+        // every rule that gives a round key a width of its own gives it the same height: a width with the old button's height made an egg
+        Assert.Contains(".btn.icon-only:not(.top-act), .btn.ghost.icon-only:not(.top-act) { box-sizing: border-box; padding: 0; width: var(--control-h); min-width: 0; height: var(--control-h); min-height: var(--control-h); }", kit);
+        Assert.Contains(".btn.sm.icon-only { width: 34px; height: 34px; min-height: 34px; }", kit);
+        Assert.Contains(".btn.sm.icon-only { width: var(--touch); height: var(--touch); min-height: var(--touch); }", kit);
+        Assert.Contains(".selection-bar .btn.icon-only { min-width: 40px; width: 40px; height: 40px; min-height: 40px;", kit);
+        // every declaration block of the kit that sets the width of an icon-only button by a length also sets its height (a test of the rule, not of one place)
+        var plain = System.Text.RegularExpressions.Regex.Replace(kit, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]*\.btn(?:\.sm|\.ghost)*\.icon-only(?::not\(\.top-act\))?)\s*\{([^}]*)\}"))
+        {
+            var sel = m.Groups[1].Value.Trim(); var body = m.Groups[2].Value;
+            if (sel.Contains(',') || sel.Contains('>') || sel.Contains(' ') && !sel.StartsWith('@')) { if (sel.Contains(".t-explorer") || sel.Contains(".item-bar") || sel.Contains("form.line") || sel.Contains(".step") || sel.Contains(".page-head") || sel.Contains(".bd-head") || sel.Contains("@media")) continue; }
+            if (System.Text.RegularExpressions.Regex.IsMatch(body, @"(?<![-\w])width:\s*[\d.]+px|(?<![-\w])width:\s*var\(--(?:touch|control-h)\)"))
+                Assert.True(System.Text.RegularExpressions.Regex.IsMatch(body, @"(?<![-\w])(height|min-height):"), "a round key with a width and no height: " + sel);
+        }
+        var css = Css("src", "Base.Ui", "Components", "Media", "Media.css");
+        Assert.Contains(".media-pic > img { position: absolute; inset: 0; width: 100%; height: 100%;", css);       // the picture is no part of the cover's size: every card of a row has the same
+        Assert.Contains(".media-tools :is(.menu-wrap > summary, .media-heart > .btn):is(.btn, .icon-only):not(.top-act) { position: relative; width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0; border-radius: 50%; }", css);
+        Assert.Contains(".media-pic > :is(.media-play, .media-plus) { opacity: 0; }", css);                       // the plus follows the show rule of the heart and the play key
+        Assert.Contains(".media-pic > :is(.media-play, .media-plus)), .media-tools > .media-heart:has", css);
+        Assert.Contains(".media-tools .menu-wrap > .menu { min-width: 0; width: max-content;", css);              // the menu is no wider than the card
+        Assert.Contains("@keyframes hero-fill { from { clip-path: inset(0 100% 0 0 round 3px); } to { clip-path: inset(0 0 0 0 round 3px); } }", css);      // both ends round while it fills
+        Assert.DoesNotContain("scaleX", css[css.IndexOf("@keyframes hero-fill", StringComparison.Ordinal)..][..300]);
+        // no items: no menu; an id: on the plate
+        Assert.DoesNotContain("menu-wrap", Render(new MediaCard("T", "/m") { MenuItems = [], Heart = new MediaHeart("/l", false) }));
+        Assert.DoesNotContain("media-tools", Render(new MediaCard("T", "/m") { MenuItems = [] }));
+        Assert.Contains("class=\"media-body media-plate card\" id=\"m-7\"", Render(new MediaCard("T", "/m") { Id = "m-7" }));
+        Assert.DoesNotContain(" id=", Render(new MediaCard("T", "/m")).Replace("id=\"", "XX").Replace("XX", "id=\"").Split("class=\"media-body")[1][..40]);
+        Assert.Throws<ArgumentException>(() => Render(new MediaCard("T", "/m") { Id = "A b" }));
+    }
+
+    [Fact]
+    public void The_back_pill_goes_back_in_the_history_with_script_and_follows_its_address_without_it()
+    {
+        var html = Render(new MediaHero("T", "x") { Image = "/b.jpg", Back = "/list" });
+        Assert.Contains("<b-back><a class=\"btn ghost\" href=\"/list\"", html);                           // the address stays: without script it is the way back
+        var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "MediaBack.js"));
+        Assert.Contains("new URL(document.referrer).origin === location.origin", js);                         // only from a page of this site
+        Assert.Contains("history.length > 1", js);
+        Assert.Contains("history.back()", js);
+        Assert.Contains("event.metaKey || event.ctrlKey", js);                                               // a new tab follows the link
+        Assert.Contains("customElements.define('b-back'", js);
     }
 
     [Fact]

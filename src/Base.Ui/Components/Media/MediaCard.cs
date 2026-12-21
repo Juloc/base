@@ -67,8 +67,12 @@ public sealed class MediaCard(string title, string href) : IComponent
     /// <summary>The language of the title ("DE"), at the end of the kind line behind a globe icon.</summary>
     public string? Language { get; init; }
 
+    /// <summary>The id of the plate (a-z, 0-9, dash), so a page can return to this card by <c>#id</c> after an action (a request, a like) and the person stays where he was. Null for none.</summary>
+    public string? Id { get; init; }
+
     public void Write(ref Html h)
     {
+        if (Id is not null && !(Id.Length is > 0 and <= 80 && Id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'))) throw new ArgumentException("A card id is 1 to 80 characters of a-z, 0-9 and dash.", nameof(Id));
         if (Progress is { } p && (p < 0 || p > 100)) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");
         if (Rank is { } r && (r < 1 || r > 99)) throw new ArgumentOutOfRangeException(nameof(Rank), "A rank is 1 to 99.");
         if (Availability != MediaAvailability.None && SelectName is not null) throw new InvalidOperationException("A card with an availability mark has no check box (both stand at the top left of the cover).");
@@ -76,7 +80,7 @@ public sealed class MediaCard(string title, string href) : IComponent
         h.Open(Tag.Div); h.Class("media-card"u8); if (split) h.Class("media-split"u8); if (Rank is not null) h.Class("ranked"u8); if (Selecting) h.Class("selecting"u8);
         if (Rank is { } rank) { h.Open(Tag.Span); h.Class("media-rank"u8); if (rank > 9) h.Class("two"u8); h.Set(Attr.AriaHidden, "true"); h.Text(rank.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.Span); }
         // ONE plate (the kit's card): the cover on top to its edges, under it the lower part with the title and the kind line
-        h.Open(Tag.Div); h.Class("media-body"u8); h.Class("media-plate"u8); h.Class("card"u8);
+        h.Open(Tag.Div); h.Class("media-body"u8); h.Class("media-plate"u8); h.Class("card"u8); if (Id is not null) h.Set(Attr.Id, Id);
         WritePicture(ref h);
         h.Open(Tag.Div); h.Class("media-pill"u8);
         h.Open(Tag.H3); h.Class("media-title"u8);
@@ -115,12 +119,12 @@ public sealed class MediaCard(string title, string href) : IComponent
             WriteMark(ref h);
             h.Close(Tag.Div);
         }
-        if (Heart is not null || MenuItems is not null)
+        if (Heart is not null || MenuItems is { Length: > 0 })
         {
             // the heart and, under it, the "..." menu: one column at the top right of the cover, with one show rule (a liked heart always; the rest on hover and focus on a wide screen with a mouse, always on a phone)
             h.Open(Tag.Div); h.Class("media-tools"u8);
             if (Heart is { } heart) WriteHeart(ref h, heart);
-            if (MenuItems is { } items) new Menu("media.menu", items) { AlignStart = false, Kind = ButtonKind.Neutral }.Write(ref h);
+            if (MenuItems is { Length: > 0 } items) new Menu("media.menu", items) { AlignStart = false, Kind = ButtonKind.Neutral }.Write(ref h);
             h.Close(Tag.Div);
         }
         h.Close(Tag.Div);
