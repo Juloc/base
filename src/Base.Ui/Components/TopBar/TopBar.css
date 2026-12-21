@@ -83,8 +83,8 @@
   .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head > .page-actions { margin-left: auto; }
 }
 @media (max-width: 899px) {
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.top-search, .head-more, .mb-av, .top-acts .btn.top-act:not(.no-icon), .top-acts .page-more-btn) { width: 40px; height: 40px; }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .mb-av { display: grid; min-height: 0; padding: 0; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.top-search, .head-more, .top-acts .btn.top-act:not(.no-icon), .top-acts .page-more-btn) { width: 40px; height: 40px; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .mb-av { display: grid; }
   /* the page's name leads the bar on every page (owner, 21 Dec, variant A; decision 860): the name at the left on one line, ending with "..." and never pushing the buttons out, then the page's main action, the "⋮" and the avatar; no logo and no app name; a deep page has the way back before its name. The page writes no heading of its own under the bar; a page without a head (WithoutHead) writes no name in the bar and keeps its own heading, so the name stands once. */
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .head-brand { display: none; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title:not(:empty) { display: block; flex: 1 1 0; min-width: 0; padding-inline: var(--s2); font: 600 17px/1.2 var(--font-head); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

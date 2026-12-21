@@ -96,7 +96,7 @@ class BNotify extends HTMLElement {
     if (!answer.ok) return;
     await styled(answer);
     const next = fragment(await answer.text()).querySelector('[data-np="tray"]');
-    if (next && old.isConnected && next.outerHTML !== old.outerHTML) old.replaceWith(next);
+    if (next && old.isConnected && !next.isEqualNode(old)) old.replaceWith(next);
   }
 
   // a click on an unread notice marks it read (the form of "Mark all read" carries the session's token; a link still opens, a card with none only changes)
@@ -122,7 +122,7 @@ class BNotify extends HTMLElement {
         now.querySelector('.act-arc')?.setAttribute('stroke-dasharray', next.querySelector('.act-arc')?.getAttribute('stroke-dasharray') ?? '25 100');
         continue;
       }
-      if (now && next && now.outerHTML === next.outerHTML) continue;
+      if (now && next && now.isEqualNode(next)) continue;
       now?.remove();
       if (next) host.append(next.cloneNode(true));
     }

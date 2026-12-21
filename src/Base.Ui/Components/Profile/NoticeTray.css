@@ -27,3 +27,5 @@ a.np-card:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 
 /* wide: a notice's tag stands in the middle of its card (a running job keeps it beside the name, above the bar) */
 @container nptray (min-width: 461px) { .np-card.note > .np-end { align-self: center; grid-row: 1 / span 2; margin-block: 0; flex-direction: row; align-items: center; gap: var(--s2); } }
 .np-page { padding-bottom: var(--s2); }
+/* the way back of this page is for a phone; a computer has the side list */
+@media (min-width: 900px) { .shell-body:has(.np-tray) > .shell-head > .btn:first-child { display: none; } }

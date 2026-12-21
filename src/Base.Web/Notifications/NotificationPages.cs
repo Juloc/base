@@ -63,7 +63,7 @@ internal sealed class NotificationsPage(ReadNotifications read, MarkNotification
 
     public override void Define(PageBody page)
     {
-        page.Title("notif.title");
+        page.Title("notif.title").Back("/");        // a phone: the way back from the profile, as the draft has it (a computer shows none, NoticeTray.css)
         var entries = NoticeEntries.Of(_list.Items, options, app);
         // "Mark all read" is the page's one key: in the dock (a computer) or an icon in the top bar (a phone), a form of the page that it names; never a button in the content
         page.Add(new ActionBar(null, null, new Button("notif.read_all_short", ButtonKind.Neutral) { IconName = Ic.CheckAll, FormId = ReadAllForm, Disabled = _list.Unread == 0 }) { FirstIsHeadKey = true });

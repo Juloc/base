@@ -24,11 +24,11 @@
 @keyframes ab-ss { 0% { transform: scaleX(.08); animation-timing-function: cubic-bezier(.205028, .057051, .57661, .453971); } 19.15% { transform: scaleX(.457104); animation-timing-function: cubic-bezier(.152313, .196432, .648374, 1.004315); } 44.15% { transform: scaleX(.72796); animation-timing-function: cubic-bezier(.257759, -.003163, .211762, 1.38179); } 100% { transform: scaleX(.08); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .act-ring.act-spin, .act-ring.act-spin .act-arc { animation: none; }
-  .act-ring.act-spin .act-arc { stroke-dasharray: 30 100; }
+  .act-ring.act-spin { animation: none; }
+  .act-ring.act-spin .act-arc { animation: none; stroke-dasharray: 30 100; }
   .act-arc { transition: none; }
-  .meter.ind > b, .meter.ind > b > i { animation: none; }
+  .meter.ind > b { animation: none; }
   .meter.ind > b.s { display: none; }
   .meter.ind > b:not(.s) { left: 0; }
-  .meter.ind > b > i { width: 30%; transform: none; border-radius: var(--r-full); }
+  .meter.ind > b > i { animation: none; width: 30%; transform: none; border-radius: var(--r-full); }
 }

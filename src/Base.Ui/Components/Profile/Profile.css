@@ -7,9 +7,8 @@
 .person-row[aria-current="page"] { --cut: var(--key-fill); cursor: default; }
 .person-row > .avatar { flex: none; width: 30px; height: 30px; font-size: 12px; margin-inline: calc((16px - 30px) / 2); }
 .pr-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
-.pr-name, .pr-line { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pr-name { font: 500 var(--text-m)/18px var(--font); }
-.pr-line { margin-top: 1px; color: var(--text-2); font: 500 var(--text-xs)/14px var(--font); }
+.pr-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--text-m)/18px var(--font); }
+.pr-line { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; color: var(--text-2); font: 500 var(--text-xs)/14px var(--font); }
 .pr-line.ok { color: var(--ok); }
 .pr-line.err { color: var(--danger); }
 .pr-bell { position: relative; flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-left: auto; margin-right: 9px; color: var(--text-2); }
@@ -29,10 +28,9 @@
 .av-sign.done { background: var(--ok); color: var(--on-danger); }
 .av-sign.new { background: var(--accent); color: var(--on-accent); }
 .av-sign.new > .sg { fill: currentColor; stroke-width: 1.6; }
-.person-row .av-sign { right: -3px; bottom: -4px; }
 
 /* the phone's avatar: a 40 px round key in the top bar, the 30 px avatar and its ring inside */
-.mb-av { --cut: var(--plate-fill); position: relative; overflow: visible; }
+.mb-av { --cut: var(--plate-fill); position: relative; overflow: visible; display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; flex: none; }
 .mb-av .avatar { width: 30px; height: 30px; font-size: 12px; }
 .mb-av[aria-current="page"] { --cut: color-mix(in oklab, var(--accent) 11%, var(--plate-fill)); background: var(--accent-soft); }
 

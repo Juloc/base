@@ -1,6 +1,8 @@
 
 
 /* ---------- notifications: the bell, the list, the toast (decision 399, SHELL-05) ---------- */
+.l-bell { margin-right: 4px; }
+.l-top .d-person { flex: none; }
 .bell-count { display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: var(--on-danger); font: 700 10px/1 var(--font); }
 .notice-list { display: grid; gap: var(--s3); }
 .notice-bulk { display: flex; flex-wrap: wrap; gap: var(--s2); }
