@@ -335,7 +335,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .dd-list, .float-bar, .action-bar { border: 0; }
 .selection-bar { -webkit-user-select: none; user-select: none; border: 0; }
 .menu { -webkit-user-select: none; user-select: none; border: 0; }
-.dd-option.active { background: var(--accent-soft); }
+.dd-option.active:not([aria-selected="true"]) { background: color-mix(in oklab, var(--accent-ink) 6%, transparent); }     /* the entry the keys or the pointer are on; the chosen one keeps its own mark (accent-soft, bold, tick) */
 
 /* ---- bars and tracks that must show: the empty part is a soft tint of the colour ---- */
 .steps i { background: var(--track); }
