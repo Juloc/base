@@ -4981,6 +4981,35 @@
       ]
     },
     {
+      "name": "FormRange",
+      "folder": "src/Base.Ui/Components/FormRange",
+      "purpose": "A range from and to: a set-in track with the chosen span in the accent colour and two knobs, and under it two number fields (From, To) that post under their ow…",
+      "ids": [
+        "range-with-two-ends"
+      ],
+      "entries": [
+        {
+          "id": "range-with-two-ends",
+          "title": "Range with two ends",
+          "group": "Forms",
+          "purpose": "A range from and to: a set-in track with the chosen span in the accent colour and two knobs, and under it two number fields (From, To) that post under their ow…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "HintKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string nameFrom, string nameTo, string labelKey, FormState state, int min, int max, int startFrom, int startTo, int step)"
+      ]
+    },
+    {
       "name": "FormSegmented",
       "folder": "src/Base.Ui",
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",

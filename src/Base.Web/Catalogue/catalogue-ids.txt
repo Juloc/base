@@ -112,6 +112,7 @@ progress-and-numbers
 push-switch
 qr-code-and-steps
 quiet-link
+range-with-two-ends
 result-box
 result-card
 ring--meter-and-spark
