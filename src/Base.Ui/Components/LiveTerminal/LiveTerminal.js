@@ -8,7 +8,7 @@
 // server resumes it); the stream, the timers and the observers stop with the element.
 import { h, word } from './dom.js';
 import { subscribe } from './stream.js';
-import { Screen, Pump, InputQueue, LIMITS, applyModifiers, decodeBase64, keyText, planPaste, safeAddress, safeCode, safeId } from './terminal-screen.js';
+import { Screen, Pump, InputQueue, Offsets, LIMITS, applyModifiers, rowString, takeTyped, decodeBase64, keyText, planPaste, safeAddress, safeCode, safeId } from './terminal-screen.js';
 
 const KEYS = { Escape: '\x1b', Tab: '\t' };
 const ARROWS = { ArrowUp: 'A', ArrowDown: 'B', ArrowRight: 'C', ArrowLeft: 'D' };
@@ -19,7 +19,7 @@ class BTerminal extends HTMLElement {
   #frame = null; #view = null; #pre = null; #stateEl = null; #bar = null; #keysBar = null; #input = null; #probe = null;
   #back = null; #before = null; #cursor = null; #after = null; #ask = null; #backLast = '';
   #screen = null; #pump = null; #queue = null;
-  #id = ''; #expected = 0; #offs = []; #catching = null; #again = false; #resync = false; #replaying = false; #done = true;
+  #id = ''; #offsets = new Offsets(); #offs = []; #catching = null; #again = false; #resync = false; #replaying = false; #done = true;
   #abort = null; #observer = null; #frameId = 0; #paintTimer = 0; #sizeTimer = 0; #pollTimer = 0; #noteTimer = 0; #firstTimer = 0;
   #cell = { w: 8, h: 17 }; #pad = { x: 0, y: 0 }; #size = ''; #ctrl = false; #alt = false; #baseText = ''; #built = false; #gen = 0;
 
@@ -68,6 +68,7 @@ class BTerminal extends HTMLElement {
     this.#view.replaceChildren(this.#back, this.#before, this.#cursor, this.#after, this.#probe);
     this.#view.setAttribute('aria-label', word(this, 'wScreen'));
     this.#pre = this.#view;
+    this.#view.tabIndex = -1;                      // the input is the one stop: Shift+Tab goes out backwards, a click still focuses the input
     this.#input = h('textarea', { class: 'term-input', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': word(this, 'wInput'), rows: '1' });
     this.#frame.append(this.#input);
     if (this.#bar) {
@@ -81,6 +82,7 @@ class BTerminal extends HTMLElement {
     this.#input.addEventListener('keydown', (e) => this.#keydown(e));
     this.#input.addEventListener('beforeinput', (e) => this.#beforeinput(e));
     this.#input.addEventListener('input', (e) => this.#typed(e));
+    this.#input.addEventListener('compositionend', () => this.#composed());
     this.#input.addEventListener('paste', (e) => { e.preventDefault(); this.#paste(e.clipboardData?.getData('text') ?? ''); });
     this.#input.addEventListener('drop', (e) => e.preventDefault());
     this.#keysBar?.addEventListener('mousedown', (e) => e.preventDefault());           // the input keeps the focus
@@ -122,7 +124,7 @@ class BTerminal extends HTMLElement {
   // ---- the wire
 
   async #call(path, method, body) {
-    const init = { method, credentials: 'same-origin', headers: { 'X-Base': '1', Accept: 'application/json' }, signal: this.#abort?.signal };
+    const init = { method, credentials: 'same-origin', redirect: 'error', headers: { 'X-Base': '1', Accept: 'application/json' }, signal: this.#abort?.signal };
     if (body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
     return fetch(path, init);
   }
@@ -137,7 +139,8 @@ class BTerminal extends HTMLElement {
     this.#unsubscribe();
     this.#abort?.abort();
     this.#abort = new AbortController();
-    this.#done = false; this.#id = ''; this.#expected = 0; this.#resync = false; this.#replaying = true; this.#catching = null; this.#again = false;
+    this.#done = false; this.#id = ''; this.#offsets = new Offsets(); this.#resync = false; this.#replaying = false; this.#catching = null; this.#again = false;
+    this.#closeAsk();
     this.#pump.clear(); this.#queue?.stop();
     this.#queue = new InputQueue((piece) => this.#post('input', { data: piece }), { onLost: () => this.#lostInput() });
     this.#screen.clearAll(); this.#paint();
@@ -155,6 +158,7 @@ class BTerminal extends HTMLElement {
       return;
     }
     this.#id = body.id;
+    this.#replaying = body.resumed === true;          // only a session taken up again shows old output (whose questions were answered); a new one is answered from the start
     const live = this.dataset.live + encodeURIComponent(this.#id);
     this.#offs = [subscribe(live, 'out', (data) => this.#onOut(data)), subscribe(live, 'end', (reason) => this.#finished(String(reason).slice(0, 40)))];
     await this.#post('size', this.#sizeBody());
@@ -175,6 +179,7 @@ class BTerminal extends HTMLElement {
 
   #fail(text) {
     this.#done = true;
+    this.#closeAsk();
     this.#unsubscribe();
     this.#status('fail', text);
     this.#retry(true);
@@ -183,6 +188,7 @@ class BTerminal extends HTMLElement {
   #finished(reason) {
     if (this.#done) return;
     this.#done = true;
+    this.#closeAsk();
     this.#unsubscribe();
     this.#queue?.stop();
     const ended = reason === 'ended' || reason === 'closed';
@@ -193,6 +199,7 @@ class BTerminal extends HTMLElement {
   #lostInput() {
     if (this.#done) return;
     this.#done = true;
+    this.#closeAsk();
     this.#unsubscribe();
     this.#status('fail', word(this, 'wInputLost'));
     this.#retry(true);
@@ -212,16 +219,14 @@ class BTerminal extends HTMLElement {
     if (!Number.isSafeInteger(offset) || offset < 0) return;
     let bytes;
     try { bytes = decodeBase64(data.slice(at + 1)); } catch { return; }
-    this.#take(offset, bytes);
+    const taken = this.#offsets.feed(offset, bytes);
+    if (taken.gap) this.#catchUp(false); else this.#show(taken.bytes, false);
   }
 
-  /** Bytes that start at an offset: what was seen is skipped, a gap asks for what is missing. */
-  #take(offset, bytes, mute = false) {
-    if (offset + bytes.length <= this.#expected) return;
-    if (offset > this.#expected) { this.#catchUp(false); return; }
-    const fresh = bytes.subarray(this.#expected - offset);
-    this.#expected = offset + bytes.length;
-    if (!this.#pump.push(fresh, mute)) { this.#startOver(); return; }          // too much waits: no growing, ask the server afresh
+  /** Queues new bytes for the screen (mute: old output shown again); when too much waits it asks the server afresh instead of growing. */
+  #show(bytes, mute) {
+    if (!bytes || !bytes.length) return;
+    if (!this.#pump.push(bytes, mute)) { this.#startOver(); return; }
     this.#schedule();
   }
 
@@ -236,29 +241,27 @@ class BTerminal extends HTMLElement {
     if (!this.#id) return Promise.resolve();
     if (this.#catching) { this.#again = true; return this.#catching; }
     const gen = this.#gen;
-    this.#catching = (async () => {
+    const run = (async () => {
       do {
-        const from = this.#resync ? 0 : this.#expected;
+        const from = this.#resync ? 0 : this.#offsets.expected;
         this.#again = false;
         let body;
         try { const res = await this.#call(this.dataset.api + encodeURIComponent(this.#id) + '/output?format=raw&from=' + from, 'GET'); if (!res.ok) break; body = await res.json(); } catch { break; }
         if (gen !== this.#gen) return;
         let bytes = typeof body?.data === 'string' && body.data ? decodeBase64(body.data) : new Uint8Array(0);
         const next = Number.isSafeInteger(body?.next) && body.next >= 0 ? body.next : from + bytes.length;
-        const replay = this.#replaying || (from === 0 && this.#resync) || body.lost === true;     // old output shown again: no answers to its questions
-        if ((from === 0 && this.#resync) || body.lost) {
-          this.#pump.clear(); this.#screen.clearAll();
-          if (bytes.length > LIMITS.tailCap) bytes = bytes.subarray(bytes.length - LIMITS.tailCap);
-          this.#expected = next - bytes.length;
-          this.#resync = false;
-        }
-        if (bytes.length) this.#take(this.#expected, bytes, replay);
-        this.#expected = Math.max(this.#expected, next);
+        const lost = (from === 0 && this.#resync) || body.lost === true;
+        if (lost && bytes.length > LIMITS.tailCap) bytes = bytes.subarray(bytes.length - LIMITS.tailCap);       // of a fresh start only the tail is shown
+        const answer = this.#offsets.answer(next, bytes, lost);       // the bytes end at next, wherever the stream has got to meanwhile
+        if (answer.reset) { this.#pump.clear(); this.#screen.clearAll(); this.#resync = false; }
+        this.#show(answer.bytes, this.#replaying || lost);            // old output shown again: no answers to its questions
         if (body.ended) this.#finished(typeof body.reason === 'string' ? body.reason.slice(0, 40) : 'ended');
       } while (this.#again && !this.#done);
-    })().catch(() => {}).finally(() => { this.#catching = null; });
+    })().catch(() => {});
+    const mine = run.finally(() => { if (this.#catching === mine) this.#catching = null; });
+    this.#catching = mine;
     void fresh;
-    return this.#catching;
+    return mine;
   }
 
   // ---- keys: in order, capped, and stopped at the first failure
@@ -309,11 +312,19 @@ class BTerminal extends HTMLElement {
     else if (e.inputType === 'insertLineBreak') { e.preventDefault(); this.#sendTyped('\r', true); }
   }
 
+  // Text typed in the box is taken once and the box emptied; while a composition runs (a phone's keyboard composes ordinary words) the box is left alone, and the end of the composition takes it.
   #typed(e) {
-    const text = this.#input.value;
+    const { text, clear } = takeTyped(this.#input.value, e.isComposing);
+    if (!clear) return;
     this.#input.value = '';
-    if (e.isComposing || !text) return;
     if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop' || e.inputType === 'insertFromYank') { this.#paste(text); return; }
+    this.#sendTyped(text.replace(/\r\n|\n/g, '\r'), false);
+  }
+
+  #composed() {
+    const { text, clear } = takeTyped(this.#input.value, false);
+    if (!clear) return;
+    this.#input.value = '';
     this.#sendTyped(text.replace(/\r\n|\n/g, '\r'), false);
   }
 
@@ -391,7 +402,7 @@ class BTerminal extends HTMLElement {
     this.#before.nodeValue = rows.slice(0, s.y).map((r) => r + '\n').join('') + line.slice(0, s.x).join('');
     this.#cursor.textContent = line[s.x];
     this.#cursor.classList.toggle('off', !s.cursorOn);
-    this.#after.nodeValue = line.slice(s.x + 1).join('').replace(/ +$/, '') + '\n' + rows.slice(s.y + 1).join('\n');
+    this.#after.nodeValue = rowString(line.slice(s.x + 1)) + '\n' + rows.slice(s.y + 1).join('\n');
     if (stuck) view.scrollTop = view.scrollHeight;
   }
 }

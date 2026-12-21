@@ -14,7 +14,7 @@ export const LIMITS = Object.freeze({
   replyBurst: 10, replyPerSecond: 10,    // the answers the screen makes by itself
   pendingCap: 8 * 1024 * 1024,           // bytes of output that wait to be shown; over it the element asks the server afresh
   tailCap: 2 * 1024 * 1024,              // of a fresh answer only the last part is shown
-  sliceChunk: 4096, sliceMs: 8,          // work per frame
+  sliceChunk: 256, sliceMs: 8,           // work per frame: the clock is looked at after every chunk of this many bytes
   inputCap: 65536, inputPiece: 4000,     // characters of input that wait, and the size of one post
 });
 
@@ -49,20 +49,22 @@ export const safeId = (id) => typeof id === 'string' && ID.test(id);
 export const safeCode = (code) => (typeof code === 'string' && /^[a-z0-9_]{1,40}$/.test(code) ? code : '');
 
 /**
- * What a paste becomes. The text loses ESC (0x1b) and the C1 controls (0x80 to 0x9f, with 0x9b, the 8-bit CSI), so it cannot end a bracket early or begin a sequence; line breaks are one "\n". With bracketed paste on it goes
- * between the two bracket sequences. With it off, a text with a line break would run every line at once: the plan is to ask first, with the number of lines. A text over the cap is refused whole.
+ * What a paste becomes. The text loses every control character but tab and line feed (ESC, the other C0 controls such as Ctrl-C, Ctrl-D, Ctrl-O and DEL, and the C1 controls with 0x9b, the 8-bit CSI), so it cannot end a bracket early,
+ * begin a sequence or act as a key; line breaks are one "\n" and go out as "\r", as Enter does (also inside the brackets, as xterm does). With bracketed paste on it goes between the two bracket sequences. With it off, a text with a line
+ * break would run every line at once: the plan is to ask first, with the number of lines. A text over the cap is refused whole.
  * Returns { kind: 'send' | 'ask' | 'refuse' | 'none', data, lines }.
  */
 export function planPaste(text, bracketed, cap = LIMITS.inputCap - 32) {
   if (typeof text !== 'string' || text === '') return { kind: 'none', data: '', lines: 0 };
-  const clean = text.replace(/[\u001b\u0080-\u009f]/g, '').replace(/\r\n?/g, '\n');
+  const clean = text.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, '');
   if (clean === '') return { kind: 'none', data: '', lines: 0 };
   if (clean.length > cap) return { kind: 'refuse', data: '', lines: 0 };
   const parts = clean.split('\n');
   if (parts[parts.length - 1] === '') parts.pop();
   const lines = parts.length;
-  if (bracketed) return { kind: 'send', data: '\u001b[200~' + clean + '\u001b[201~', lines };
-  return { kind: clean.includes('\n') ? 'ask' : 'send', data: clean, lines };
+  const keys = clean.replace(/\n/g, '\r');                         // a line break is Enter
+  if (bracketed) return { kind: 'send', data: '\u001b[200~' + keys + '\u001b[201~', lines };
+  return { kind: clean.includes('\n') ? 'ask' : 'send', data: keys, lines };
 }
 
 /** Base64 to bytes without a callback per byte (a burst is megabytes). Throws on bad base64, as atob does. */
@@ -109,6 +111,46 @@ export function applyModifiers(text, ctrl, alt) {
   return alt ? '\x1b' + out : out;
 }
 
+/** A row of cells as text without its trailing blanks, found by walking back from the end (a regex on a long inner run of blanks is quadratic). */
+export function rowString(cells) {
+  let end = cells.length;
+  while (end > 0 && cells[end - 1] === ' ') end--;
+  return end === 0 ? '' : (end === cells.length ? cells.join('') : cells.slice(0, end).join(''));
+}
+
+/**
+ * Where the output stands: the offset of the next byte wanted, and what to take of a piece that starts at an offset. feed() is for the stream (a piece "offset:bytes"): what was seen is skipped (null), a gap
+ * says to ask the server ({gap}), else the new part is returned. answer() is for the server's answer to a read: its bytes END at `next`, so they start at next - length, wherever the stream has got to meanwhile;
+ * only the part past what is seen is returned. A `lost` answer (the oldest part is gone, or a fresh start) says {reset: true}: the screen starts again from these bytes.
+ */
+export class Offsets {
+  constructor() { this.expected = 0; }
+
+  feed(offset, bytes) {
+    const end = offset + bytes.length;
+    if (end <= this.expected) return { bytes: null };
+    if (offset > this.expected) return { gap: true, bytes: null };
+    const part = bytes.subarray(this.expected - offset);
+    this.expected = end;
+    return { bytes: part };
+  }
+
+  answer(next, bytes, lost) {
+    const start = next - bytes.length;
+    if (lost || start > this.expected) { this.expected = Math.max(next, 0); return { reset: true, bytes }; }
+    if (next <= this.expected) return { bytes: null };
+    const part = bytes.subarray(this.expected - start);
+    this.expected = next;
+    return { bytes: part };
+  }
+}
+
+/** What to do with the text of the input box: while a composition runs it is left alone; after it (or for a plain key) it is taken once and cleared. */
+export function takeTyped(value, composing) {
+  if (composing || !value) return { text: '', clear: false };
+  return { text: value, clear: true };
+}
+
 export class Screen {
   /**
    * @param rows, cols  the size (clamped)
@@ -122,6 +164,7 @@ export class Screen {
     this.decoder = new TextDecoder('utf-8', { fatal: false });
     const size = clampSize(rows, cols);
     this.rows = size.rows; this.cols = size.cols;
+    this.template = new Array(this.cols).fill(' ');
     this.scrollback = [];
     this.backVersion = 0;
     this.muted = false;                  // true while old output is shown again (a catch-up): its questions were answered long ago
@@ -129,7 +172,8 @@ export class Screen {
     this.reset();
   }
 
-  blankRow() { return new Array(this.cols).fill(' '); }
+  blankRow() { return this.template.slice(); }
+  blankRows(n) { return Array.from({ length: n }, () => this.template.slice()); }
   blank() { return Array.from({ length: this.rows }, () => this.blankRow()); }
 
   /** A full reset (RIS): the screen, the modes and the parser; the scrollback stays. */
@@ -163,6 +207,7 @@ export class Screen {
       return out;
     };
     this.cols = size.cols; this.rows = size.rows;
+    this.template = new Array(this.cols).fill(' ');
     this.main = fit(this.main, true);
     if (this.alt) this.alt = fit(this.alt, false);
     this.grid = onAlt && this.alt ? this.alt : this.main;
@@ -173,7 +218,7 @@ export class Screen {
   }
 
   pushScrollback(row) {
-    this.scrollback.push(row.join('').replace(/ +$/, ''));
+    this.scrollback.push(rowString(row));
     if (this.scrollback.length > this.scrollCap) this.scrollback.shift();
     this.backVersion++;
   }
@@ -288,21 +333,30 @@ export class Screen {
     this.pending = false;
   }
 
+  // Blocks of rows move with one splice each (a count of 300 on a screen of 300 rows is one move, not 300).
   scrollUp(n) {
-    const count = Math.min(n, this.rows);
-    for (let i = 0; i < count; i++) {
-      const gone = this.grid.splice(this.top, 1)[0];
-      if (this.grid === this.main && this.top === 0) this.pushScrollback(gone);
-      this.grid.splice(this.bottom, 0, this.blankRow());
-    }
+    const k = Math.min(n, this.bottom - this.top + 1);
+    const gone = this.grid.splice(this.top, k);
+    if (this.grid === this.main && this.top === 0) for (const row of gone) this.pushScrollback(row);
+    this.grid.splice(this.bottom - k + 1, 0, ...this.blankRows(k));
   }
 
   scrollDown(n) {
-    const count = Math.min(n, this.rows);
-    for (let i = 0; i < count; i++) {
-      this.grid.splice(this.bottom, 1);
-      this.grid.splice(this.top, 0, this.blankRow());
-    }
+    const k = Math.min(n, this.bottom - this.top + 1);
+    this.grid.splice(this.bottom - k + 1, k);
+    this.grid.splice(this.top, 0, ...this.blankRows(k));
+  }
+
+  insertLines(n) {
+    const k = Math.min(n, this.bottom - this.y + 1);
+    this.grid.splice(this.bottom - k + 1, k);
+    this.grid.splice(this.y, 0, ...this.blankRows(k));
+  }
+
+  deleteLines(n) {
+    const k = Math.min(n, this.bottom - this.y + 1);
+    this.grid.splice(this.y, k);
+    this.grid.splice(this.bottom - k + 1, 0, ...this.blankRows(k));
   }
 
   /** A number of the sequence: the parameter, or the default when it is missing or 0. */
@@ -340,10 +394,10 @@ export class Screen {
       case 'H': case 'f': this.y = clampY(this.n(0, 1) - 1); this.x = clampX(this.n(1, 1) - 1); break;
       case 'J': this.eraseDisplay(first > 0 ? first : 0); break;
       case 'K': this.eraseLine(first > 0 ? first : 0); break;
-      case 'L': if (this.y >= this.top && this.y <= this.bottom) for (let i = rowsN(); i > 0; i--) { this.grid.splice(this.bottom, 1); this.grid.splice(this.y, 0, this.blankRow()); } break;
-      case 'M': if (this.y >= this.top && this.y <= this.bottom) for (let i = rowsN(); i > 0; i--) { this.grid.splice(this.y, 1); this.grid.splice(this.bottom, 0, this.blankRow()); } break;
+      case 'L': if (this.y >= this.top && this.y <= this.bottom) this.insertLines(rowsN()); break;
+      case 'M': if (this.y >= this.top && this.y <= this.bottom) this.deleteLines(rowsN()); break;
       case 'P': { const row = this.grid[this.y]; row.splice(this.x, Math.min(colsN(), this.cols - this.x)); while (row.length < this.cols) row.push(' '); break; }
-      case '@': { const row = this.grid[this.y]; for (let i = colsN(); i > 0; i--) row.splice(this.x, 0, ' '); row.length = this.cols; break; }
+      case '@': { const row = this.grid[this.y]; row.splice(this.x, 0, ...new Array(colsN()).fill(' ')); row.length = this.cols; break; }
       case 'X': { const row = this.grid[this.y]; const end = Math.min(this.cols, this.x + colsN()); for (let i = this.x; i < end; i++) row[i] = ' '; break; }
       case 'S': this.scrollUp(rowsN()); break;
       case 'T': this.scrollDown(rowsN()); break;
@@ -389,12 +443,12 @@ export class Screen {
   }
 
   /** The row of the screen as text, without its trailing blanks. */
-  rowText(y) { return this.grid[y].join('').replace(/ +$/, ''); }
+  rowText(y) { return rowString(this.grid[y]); }
 
   /** The whole text, scrollback first, and the row of the cursor in it (for tests and for a copy of everything). */
   text() {
     const back = this.grid === this.main ? this.scrollback : [];
-    const lines = back.concat(this.grid.map((row) => row.join('').replace(/ +$/, '')));
+    const lines = back.concat(this.grid.map(rowString));
     return { text: lines.join('\n'), cursorRow: back.length + this.y };
   }
 

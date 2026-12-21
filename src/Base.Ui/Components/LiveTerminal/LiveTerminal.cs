@@ -14,7 +14,7 @@ namespace Base.Ui;
 /// <item><description>The live stream (<see cref="LiveBase"/> + id, server-sent events, one connection per address through <c>stream.js</c>): event <c>out</c> with <c>offset:base64</c> (the bytes that start at that offset), event <c>end</c> with the reason.</description></item>
 /// <item><description><c>POST</c> <see cref="ApiBase"/> + id + <c>/input</c> <c>{"data": text}</c> (at most 4000 characters, in order, one at a time), <c>/size</c> <c>{"rows", "cols"}</c>, <c>/close</c>. Every request carries <c>X-Base: 1</c> and the session's cookie; none is logged or stored by the script.</description></item>
 /// </list>
-/// The output is hostile and only ever shown as text: OSC and the other string controls are dropped, nothing can set a title, open a link or write the clipboard. The keyboard leaves the terminal with Shift+Tab (the label of the input says so).
+/// The output is hostile and only ever shown as text: OSC and the other string controls are dropped, nothing can set a title, open a link or write the clipboard. A paste loses every control character but tab and line feed (so it cannot end a bracket, begin a sequence or act as a key), line breaks go out as Enter, and with bracketed paste off a paste of several lines asks first. Output that was already shown before a session was taken up again is not answered a second time. The input box is the one tab stop; the keyboard leaves the terminal with Shift+Tab (the label of the input says so).
 /// </summary>
 public sealed class LiveTerminal : IComponent
 {

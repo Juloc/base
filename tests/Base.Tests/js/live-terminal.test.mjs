@@ -1,7 +1,7 @@
 // What <b-terminal> decides without the page (decision 841): the emulator, the pump, the input queue, the paste plan and the address checks.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Screen, Pump, InputQueue, LIMITS, clampSize, safeAddress, safeId, safeCode, planPaste } from './TerminalScreen.mjs';
+import { Screen, Pump, InputQueue, Offsets, takeTyped, rowString, LIMITS, clampSize, safeAddress, safeId, safeCode, planPaste } from './TerminalScreen.mjs';
 
 const enc = new TextEncoder();
 const bytes = (s) => enc.encode(s);
@@ -163,7 +163,7 @@ test('f. the screen answers only with numbers it computed, and only a few times'
   assert.ok(replies.every((r) => /^\u001b\[[0-9;?]*[Rc]$/.test(r)));
 });
 
-test('g. a paste loses ESC and the C1 controls; bracketed it is wrapped, unbracketed with lines it asks first', () => {
+test('g. a paste loses ESC, C0 controls but tab and line feed, DEL and C1; breaks are Enter; unbracketed with lines it asks first', () => {
   const evil = 'ls\u001b[201~; rm -rf x\u009b';
   const b = planPaste(evil, true);
   assert.equal(b.kind, 'send');
@@ -171,12 +171,18 @@ test('g. a paste loses ESC and the C1 controls; bracketed it is wrapped, unbrack
   assert.equal(b.data.slice(6, -6).includes('\u001b'), false); assert.equal(b.data.includes('\u009b'), false);
   assert.equal(planPaste('one line', false).kind, 'send');
   const m = planPaste('a\nb\r\nc', false);
-  assert.equal(m.kind, 'ask'); assert.equal(m.lines, 3); assert.equal(m.data, 'a\nb\nc');
+  assert.equal(m.kind, 'ask'); assert.equal(m.lines, 3); assert.equal(m.data, 'a\rb\rc');
   assert.equal(planPaste('ls\n', false).kind, 'ask');
-  assert.equal(planPaste('a\nb', true).kind, 'send');
+  assert.equal(planPaste('a\nb', true).data, '\u001b[200~a\rb\u001b[201~');
   assert.equal(planPaste('', true).kind, 'none');
   assert.equal(planPaste('\u001b', true).kind, 'none');
   assert.equal(planPaste('x'.repeat(70000), true).kind, 'refuse');
+  // no other control acts as a key in a shell without brackets: Ctrl-O, Ctrl-C, Ctrl-D, Ctrl-U, Ctrl-Z, DEL, VT, FF, NUL
+  for (const c of ['\u000f', '\u0003', '\u0004', '\u0015', '\u001a', '\u007f', '\u000b', '\u000c', '\u0000', '\u0008']) {
+    const r = planPaste('cmd' + c, false);
+    assert.equal(r.data, 'cmd', JSON.stringify(c)); assert.equal(r.kind, 'send');
+  }
+  assert.equal(planPaste('a\tb', false).data, 'a\tb');
   assert.equal(planPaste('a\u001b[200~b\nc', false).data.includes('\u001b'), false);
 });
 
@@ -212,4 +218,67 @@ test('f. old output shown again (a catch-up) is not answered; live output is', (
   pump.push(bytes('\u001b[6n'), false);
   while (pump.run());
   assert.equal(replies.length, 1);
+});
+
+test('1. offsets: what the stream delivered while a read was in flight is not taken twice, in every case', () => {
+  const bytes = (str) => new TextEncoder().encode(str);
+  const text = (r) => (r.bytes ? new TextDecoder().decode(r.bytes) : null);
+  // asked from 100; the stream brings 100:abc first; the answer then holds the same abc and more
+  let o = new Offsets(); o.expected = 100;
+  assert.equal(text(o.feed(100, bytes('abc'))), 'abc'); assert.equal(o.expected, 103);
+  assert.equal(text(o.answer(105, bytes('abcde'), false)), 'de'); assert.equal(o.expected, 105);
+  // the answer is all old: nothing
+  assert.equal(o.answer(105, bytes('cde'), false).bytes, null);
+  // a gap in the stream says to ask
+  assert.equal(o.feed(110, bytes('xyz')).gap, true); assert.equal(o.expected, 105);
+  // a piece already seen is skipped, a piece that overlaps gives only its new end
+  assert.equal(o.feed(100, bytes('abc')).bytes, null);
+  assert.equal(text(o.feed(103, bytes('cdefg'))), 'efg'); assert.equal(o.expected, 108);
+  // a lost answer starts again from its own bytes, at the offset they have
+  const l = o.answer(500, bytes('tail'), true);
+  assert.equal(l.reset, true); assert.equal(text(l), 'tail'); assert.equal(o.expected, 500);
+  assert.equal(text(o.feed(500, bytes('more'))), 'more');
+  // two answers in a row: the second brings only what the first did not
+  const t = new Offsets();
+  assert.equal(text(t.answer(3, bytes('abc'), false)), 'abc');
+  assert.equal(text(t.answer(6, bytes('abcdef'), false)), 'def');
+  // an answer that starts past what is seen (the server dropped bytes) is a reset, not a join
+  const g = new Offsets(); g.expected = 10;
+  assert.equal(g.answer(100, bytes('zz'), false).reset, true);
+});
+
+test('2. a composition is left alone and its end takes the text once', () => {
+  assert.deepEqual(takeTyped('hel', true), { text: '', clear: false });
+  assert.deepEqual(takeTyped('hello', false), { text: 'hello', clear: true });
+  assert.deepEqual(takeTyped('', false), { text: '', clear: false });     // an input event after the end finds the box empty: nothing twice
+});
+
+test('4. no slice of the pump takes long, whatever the sequence, on the biggest screen', () => {
+  const seqs = ['\u001b[300S', '\u001b[300T', '\u001b[300L', '\u001b[300M', '\u001b[2J', '\u001b[?47h\u001b[?47l', '\u001bc', 'a\u001b[499Gb\r\n', '\u001b[300@\u001b[300P\u001b[500X'];
+  for (const [rows, cols] of [[50, 200], [300, 500]]) for (const seq of seqs) {
+    const s = new Screen(rows, cols); const pump = new Pump(s);
+    pump.push(bytes(seq.repeat(Math.ceil(150000 / seq.length))));
+    let worst = 0;
+    for (let n = 0; n < 12; n++) { const t = performance.now(); const more = pump.run(); worst = Math.max(worst, performance.now() - t); if (!more) break; }
+    assert.ok(worst < 250, `${JSON.stringify(seq)} at ${rows}x${cols}: a slice took ${worst.toFixed(0)} ms`);
+    assert.ok(s.sound());
+    if (rows === 300) console.log('slice ms', JSON.stringify(seq), worst.toFixed(1));
+  }
+});
+
+test('4. plain output stays fast with the small chunks', () => {
+  const { s } = make(24, 80);
+  const pump = new Pump(s);
+  pump.push(bytes(('x'.repeat(70) + '\r\n').repeat(Math.ceil(5 * 1024 * 1024 / 72))));
+  const t = performance.now(); while (pump.run()); const took = performance.now() - t;
+  console.log('5 MB ms', took.toFixed(0));
+  assert.ok(took < 3000, '5 MB took ' + took);
+});
+
+test('5. a row with a long inner run of blanks is trimmed in linear time', () => {
+  const row = ['a', ...new Array(498).fill(' '), 'b'];
+  const t = performance.now(); for (let i = 0; i < 30000; i++) rowString(row); assert.ok(performance.now() - t < 1500);
+  assert.equal(rowString(['a', ' ', 'b', ' ', ' ']), 'a b'); assert.equal(rowString([' ', ' ']), '');
+  const { s } = make(300, 500); feed(s, ('a\u001b[499Gb\r\n').repeat(400));
+  const t2 = performance.now(); for (let y = 0; y < 300; y++) s.rowText(y); assert.ok(performance.now() - t2 < 100);
 });

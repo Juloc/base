@@ -97,6 +97,16 @@ public class LiveTerminalTests
         {
             Assert.DoesNotMatch(@"console\.|localStorage|sessionStorage|document\.cookie|indexedDB|innerHTML|outerHTML|insertAdjacentHTML|document\.title|window\.open|location\.(href|assign|replace)\s*=|clipboard\.write|execCommand|sendBeacon|EventSource|XMLHttpRequest|WebSocket", text);
         }
+        // the review: no redirect carries typed input on, the input is the one tab stop, a composition is taken at its end, the paste question closes with its session, 16 px keeps iOS from zooming
+        Assert.Contains("redirect: 'error'", script);
+        Assert.Contains("this.#view.tabIndex = -1", script);
+        Assert.Contains("addEventListener('compositionend'", script);
+        Assert.Contains("this.#offsets.answer(next, bytes, lost)", script);
+        Assert.Contains("if (this.#catching === mine) this.#catching = null", script);
+        Assert.Contains("this.#replaying = body.resumed === true", script);
+        foreach (var name in new[] { "#fail(text) {", "#finished(reason) {", "#lostInput() {" })
+            Assert.Contains("this.#closeAsk();", script[script.IndexOf(name, StringComparison.Ordinal)..][..220]);
+        Assert.Contains("font-size: 16px", Repo.Read("src", "Base.Ui", "Components", "LiveTerminal", "LiveTerminal.css"));
         // j: leaving the page stops the stream, the timers and the observer, and does not close the session
         var leave = script[script.IndexOf("disconnectedCallback()", StringComparison.Ordinal)..script.IndexOf("#el(tag", StringComparison.Ordinal)];
         Assert.Contains("this.#unsubscribe()", leave); Assert.Contains("disconnect()", leave); Assert.Contains("cancelAnimationFrame", leave); Assert.Contains("clearTimeout", leave); Assert.Contains("abort()", leave);
