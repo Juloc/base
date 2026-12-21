@@ -154,6 +154,78 @@
       ]
     },
     {
+      "name": "AgendaCard",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(DateOnly day, IReadOnlyList<AgendaEvent> events)"
+      ]
+    },
+    {
+      "name": "AgendaEvent",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Colour",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Place",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Start",
+          "type": "DateTimeOffset",
+          "access": "init"
+        },
+        {
+          "name": "Time",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, DateTimeOffset Start, string Time, string Place, int Colour)"
+      ]
+    },
+    {
       "name": "AiCard",
       "folder": "src/Base.Web/Pages",
       "purpose": "The person's own switch for the AI through the hub, as one card an app puts on its own settings page: the switch, the limit of calls a day and how many of toda…",
@@ -185,6 +257,59 @@
       ],
       "constructors": [
         "(FormState state, AiState ai, string next)"
+      ]
+    },
+    {
+      "name": "AnchoredPopover",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "A popover that opens at its button (AnchoredPopover, decision 817): the browser's own popover, opened by popovertarget without script, put above (or, with Belo…",
+      "ids": [
+        "popover-anchored-to-a-button"
+      ],
+      "entries": [
+        {
+          "id": "popover-anchored-to-a-button",
+          "title": "Popover anchored to a button",
+          "group": "Frame",
+          "purpose": "A popover that opens at its button (AnchoredPopover, decision 817): the browser's own popover, opened by popovertarget without script, put above (or, with Belo…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "PopoverAlign",
+          "values": [
+            "Start",
+            "Center",
+            "End"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Align",
+          "type": "PopoverAlign",
+          "access": "init"
+        },
+        {
+          "name": "Below",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, IComponent body)"
       ]
     },
     {
@@ -957,6 +1082,7 @@
         "Neutral",
         "No",
         "Of",
+        "OfCategory",
         "OfText",
         "Ok",
         "Wait"
@@ -1286,6 +1412,11 @@
         },
         {
           "name": "IconOnly",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "InMenu",
           "type": "bool",
           "access": "init"
         },
@@ -2010,6 +2141,79 @@
       ]
     },
     {
+      "name": "CheckChip",
+      "folder": "src/Base.Ui/Components/KitParts",
+      "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value.",
+      "ids": [
+        "check-chips"
+      ],
+      "entries": [
+        {
+          "id": "check-chips",
+          "title": "Check chips",
+          "group": "Forms",
+          "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Value, string Text, int? Cat)"
+      ]
+    },
+    {
+      "name": "CheckChips",
+      "folder": "src/Base.Ui/Components/KitParts",
+      "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value.",
+      "ids": [
+        "check-chips"
+      ],
+      "entries": [
+        {
+          "id": "check-chips",
+          "title": "Check chips",
+          "group": "Forms",
+          "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "FieldLabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "FormState",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, IReadOnlyList<CheckChip> items, IReadOnlyCollection<string> chosen)"
+      ]
+    },
+    {
       "name": "CheckList",
       "folder": "src/Base.Ui/Components/CheckList",
       "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…",
@@ -2386,7 +2590,8 @@
       "purpose": "A table over rows.",
       "ids": [
         "table",
-        "table-with-a-line-of-its-own-on-a-phone"
+        "table-with-a-line-of-its-own-on-a-phone",
+        "task-row-with-a-tick-ring"
       ],
       "entries": [
         {
@@ -2400,6 +2605,12 @@
           "title": "Table with a line of its own on a phone",
           "group": "Lists",
           "purpose": "On a phone a row is two lines: the title and the other columns side by side."
+        },
+        {
+          "id": "task-row-with-a-tick-ring",
+          "title": "Task row with a tick ring",
+          "group": "Building blocks",
+          "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
         }
       ],
       "variants": [
@@ -3447,7 +3658,7 @@
           "id": "taskbar--windows-of-an-app",
           "title": "Taskbar: windows of an app",
           "group": "Frame",
-          "purpose": "The list of an app's windows above its icon in the taskbar (decision 500, D1; Desk.js): an app with several windows shows their titles, hovering or a click on…"
+          "purpose": "The list of an app's windows above its key in the taskbar and in its right-click menu (decisions 500 and 817; Desk.js): one WindowRow per window, its title (it…"
         }
       ],
       "variants": [],
@@ -3457,6 +3668,16 @@
         {
           "name": "Inline",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "StartImage",
+          "type": "string",
           "access": "init"
         },
         {
@@ -3523,6 +3744,11 @@
       "states": [],
       "members": [
         {
+          "name": "Battery",
+          "type": "int?",
+          "access": "init"
+        },
+        {
           "name": "Frames",
           "type": "IReadOnlyList<string>",
           "access": "init"
@@ -3533,6 +3759,11 @@
           "access": "init"
         },
         {
+          "name": "NoticeApps",
+          "type": "IReadOnlyList<TrayApp>",
+          "access": "init"
+        },
+        {
           "name": "NoticeCount",
           "type": "int",
           "access": "init"
@@ -3540,6 +3771,11 @@
         {
           "name": "Notices",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Online",
+          "type": "bool?",
           "access": "init"
         },
         {
@@ -3558,6 +3794,21 @@
           "access": "init"
         },
         {
+          "name": "Quick",
+          "type": "IReadOnlyList<QuickTile>",
+          "access": "init"
+        },
+        {
+          "name": "Remote",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "RemoteImage",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "SaveTo",
           "type": "string",
           "access": "init"
@@ -3565,6 +3816,16 @@
         {
           "name": "SearchAt",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "StartImage",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Status",
+          "type": "IComponent",
           "access": "init"
         },
         {
@@ -3698,6 +3959,11 @@
         {
           "name": "Live",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
           "access": "init"
         }
       ],
@@ -5531,6 +5797,61 @@
       ]
     },
     {
+      "name": "GlanceCard",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "DeviceZone",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Zone",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<AgendaEvent> events)"
+      ]
+    },
+    {
+      "name": "GlanceText",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "Glyph",
       "folder": "src/Base.Ui",
       "purpose": "A drawn mark from the parts of a glyph, as the door and the shell show an app's icon.",
@@ -6449,11 +6770,6 @@
           "access": "init"
         },
         {
-          "name": "PersonName",
-          "type": "string",
-          "access": "init"
-        },
-        {
           "name": "Query",
           "type": "string",
           "access": "init"
@@ -6461,16 +6777,6 @@
         {
           "name": "SaveTo",
           "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "SearchAt",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Unread",
-          "type": "int",
           "access": "init"
         },
         {
@@ -6561,6 +6867,11 @@
         {
           "name": "Id",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "InMenu",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -6945,6 +7256,40 @@
       ]
     },
     {
+      "name": "LiveTerminal",
+      "folder": "src/Base.Ui/Components/LiveTerminal",
+      "purpose": "A terminal that follows a session of the app's server (b-terminal): the frame of the terminal (title bar, screen, extra keys: Esc, Tab, Ctrl and Alt as sticky…",
+      "ids": [
+        "live-terminal"
+      ],
+      "entries": [
+        {
+          "id": "live-terminal",
+          "title": "Live terminal",
+          "group": "Parts with script",
+          "purpose": "A terminal that follows a session of the app's server (b-terminal): the frame of the terminal (title bar, screen, extra keys: Esc, Tab, Ctrl and Alt as sticky…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ErrorTexts",
+          "type": "IReadOnlyDictionary<string, string>",
+          "access": "init"
+        },
+        {
+          "name": "SampleLines",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string titleText, string targetName, string openAddress, string apiBase, string liveBase)"
+      ]
+    },
+    {
       "name": "LogLine",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A log: lines in a fixed-width face on a dark ground, the level of each in a colour and in its word (debug, info, warn, error).",
@@ -7007,6 +7352,29 @@
       ]
     },
     {
+      "name": "MainSide",
+      "folder": "src/Base.Ui/Components/MainSide",
+      "purpose": "A page of a main column with a side column (a list with its numbers): the side column is 320 px beside the main one when the content itself is 1000 px wide or…",
+      "ids": [
+        "main-and-side-column"
+      ],
+      "entries": [
+        {
+          "id": "main-and-side-column",
+          "title": "Main and side column",
+          "group": "Frame",
+          "purpose": "A page of a main column with a side column (a list with its numbers): the side column is 320 px beside the main one when the content itself is 1000 px wide or…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] main, IComponent[] side)"
+      ]
+    },
+    {
       "name": "MarkChoice",
       "folder": "src/Base.Ui/Components/MarkChoice",
       "purpose": "A round mark for a category or a collection: one of the ten category colours and one symbol of the app's list, each with \"none\" first, as real radio rows.",
@@ -7027,6 +7395,60 @@
       "members": [],
       "constructors": [
         "(FormState state, IReadOnlyList<string> symbols, string color, string icon)"
+      ]
+    },
+    {
+      "name": "MarkedField",
+      "folder": "src/Base.Ui/Components/MarkedField",
+      "purpose": "A text field whose recognised words an app's script can mark (a quiet highlight under the typed text), with an empty chip row under it for the same script (Chi…",
+      "ids": [
+        "marked-field"
+      ],
+      "entries": [
+        {
+          "id": "marked-field",
+          "title": "Marked field",
+          "group": "Forms",
+          "purpose": "A text field whose recognised words an app's script can mark (a quiet highlight under the typed text), with an empty chip row under it for the same script (Chi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Chips",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "MaxLength",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "PlaceholderKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Required",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Rows",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, FormState state)"
       ]
     },
     {
@@ -8873,6 +9295,42 @@
       ]
     },
     {
+      "name": "RoundClose",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "The small round X (RoundClose, decision 817): an icon only, a 28 px raised circle with a 44 px hit area and an accessible name (\"Close Session 2\" when it names…",
+      "ids": [
+        "round-close-button",
+        "drag-helper"
+      ],
+      "entries": [
+        {
+          "id": "round-close-button",
+          "title": "Round close button",
+          "group": "Frame",
+          "purpose": "The small round X (RoundClose, decision 817): an icon only, a 28 px raised circle with a 44 px hit area and an accessible name (\"Close Session 2\" when it names…"
+        },
+        {
+          "id": "drag-helper",
+          "title": "Drag helper",
+          "group": "Frame",
+          "purpose": "The one drag helper of the desk (Drag.js, decision 817): a window by its title bar or edge, an icon of the wall and anything that wants a drag use dragGesture(…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
       "name": "RowAction",
       "folder": "src/Base.Ui/Components/Table",
       "purpose": "A table over rows.",
@@ -10274,7 +10732,8 @@
         "table-with-a-switch",
         "explorer-table",
         "table-with-card-rows",
-        "state-empty"
+        "state-empty",
+        "task-row-with-a-tick-ring"
       ],
       "entries": [
         {
@@ -10330,6 +10789,12 @@
           "title": "State empty",
           "group": "Messages",
           "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps."
+        },
+        {
+          "id": "task-row-with-a-tick-ring",
+          "title": "Task row with a tick ring",
+          "group": "Building blocks",
+          "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
         }
       ],
       "variants": [
@@ -10977,6 +11442,107 @@
       ]
     },
     {
+      "name": "TaskKey",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "The key of an app in the taskbar (TaskKey, decision 817), the same for a local and a remote app: one accent stroke for each open window of the ACTIVE app (thre…",
+      "ids": [
+        "taskbar-key-with-strokes"
+      ],
+      "entries": [
+        {
+          "id": "taskbar-key-with-strokes",
+          "title": "Taskbar key with strokes",
+          "group": "Frame",
+          "purpose": "The key of an app in the taskbar (TaskKey, decision 817), the same for a local and a remote app: one accent stroke for each open window of the ACTIVE app (thre…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Background",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Dock",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Notices",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Strokes",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(AppEntry app)"
+      ]
+    },
+    {
+      "name": "TaskLine",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Done",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Text, bool Done)"
+      ]
+    },
+    {
+      "name": "TasksCard",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string title, IReadOnlyList<TaskLine> tasks)"
+      ]
+    },
+    {
       "name": "TerminalScreen",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "The frame of a terminal and of a remote desktop: a title bar with the state of the connection in words (a pulsing amber dot while it connects, green, red when…",
@@ -11109,6 +11675,168 @@
       "constructors": [
         "(string action, bool done, string labelKey)"
       ]
+    },
+    {
+      "name": "TickCell",
+      "folder": "src/Base.Ui/Components/TickCell",
+      "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…",
+      "ids": [
+        "task-row-with-a-tick-ring"
+      ],
+      "entries": [
+        {
+          "id": "task-row-with-a-tick-ring",
+          "title": "Task row with a tick ring",
+          "group": "Building blocks",
+          "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "TickTone",
+          "values": [
+            "Plain",
+            "Danger",
+            "Accent"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AnchorId",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Compact",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Done",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "DoneAction",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "DoneLabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Meta",
+          "type": "TickPart[]",
+          "access": "init"
+        },
+        {
+          "name": "SwapParts",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
+          "name": "Tone",
+          "type": "TickTone",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, string href, string tickAction, string tickLabelKey)"
+      ]
+    },
+    {
+      "name": "TickPart",
+      "folder": "src/Base.Ui/Components/TickCell",
+      "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…",
+      "ids": [
+        "task-row-with-a-tick-ring"
+      ],
+      "entries": [
+        {
+          "id": "task-row-with-a-tick-ring",
+          "title": "Task row with a tick ring",
+          "group": "Building blocks",
+          "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "TickPartKind",
+          "values": [
+            "Plain",
+            "Late",
+            "Accent",
+            "Label"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Colour",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "TickPartKind",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Text, string Icon, TickPartKind Kind, int Colour)"
+      ]
+    },
+    {
+      "name": "TickTone",
+      "folder": "src/Base.Ui/Components/TickCell",
+      "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…",
+      "ids": [
+        "task-row-with-a-tick-ring"
+      ],
+      "entries": [
+        {
+          "id": "task-row-with-a-tick-ring",
+          "title": "Task row with a tick ring",
+          "group": "Building blocks",
+          "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "TickTone",
+          "values": [
+            "Plain",
+            "Danger",
+            "Accent"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "Tile",
@@ -11685,6 +12413,104 @@
       ]
     },
     {
+      "name": "Tray",
+      "folder": "src/Base.Ui/Components/Tray",
+      "purpose": "The status area (Tray, decision 850) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…",
+      "ids": [
+        "tray--the-status-area"
+      ],
+      "entries": [
+        {
+          "id": "tray--the-status-area",
+          "title": "Tray, the status area",
+          "group": "Frame",
+          "purpose": "The status area (Tray, decision 850) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Compact",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(TrayData data, string popover)"
+      ]
+    },
+    {
+      "name": "TrayData",
+      "folder": "src/Base.Ui/Components/Tray",
+      "purpose": "The status area (Tray, decision 850) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…",
+      "ids": [
+        "tray--the-status-area"
+      ],
+      "entries": [
+        {
+          "id": "tray--the-status-area",
+          "title": "Tray, the status area",
+          "group": "Frame",
+          "purpose": "The status area (Tray, decision 850) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Apps",
+          "type": "IReadOnlyList<TrayApp>",
+          "access": "init"
+        },
+        {
+          "name": "Battery",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "DeviceZone",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Notices",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Online",
+          "type": "bool?",
+          "access": "init"
+        },
+        {
+          "name": "Remote",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Status",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Total",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "Zone",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
       "name": "TriState",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time).",
@@ -12237,6 +13063,40 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "WindowRow",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "The list of an app's windows above its key in the taskbar and in its right-click menu (decisions 500 and 817; Desk.js): one WindowRow per window, its title (it…",
+      "ids": [
+        "taskbar--windows-of-an-app"
+      ],
+      "entries": [
+        {
+          "id": "taskbar--windows-of-an-app",
+          "title": "Taskbar: windows of an app",
+          "group": "Frame",
+          "purpose": "The list of an app's windows above its key in the taskbar and in its right-click menu (decisions 500 and 817; Desk.js): one WindowRow per window, its title (it…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Minimised",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title)"
+      ]
     },
     {
       "name": "Workspace",
