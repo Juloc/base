@@ -425,7 +425,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Progress and numbers", "A card with a tag and a line, the number trio (a number and its label, three side by side) and a meter under it. Markup and CSS only (card hero2, trio, meter, mfill).", typeof(El))]
+    [Example("Lists", "Progress and numbers", "A card with a tag and a line, the number trio (a number and its label, three side by side) and a meter under it. Markup and CSS only (card hero2, trio, meter, mfill).", typeof(El), Files = ["c/Meter.css"])]
     private static IComponent ProgressExample()
     {
         // show

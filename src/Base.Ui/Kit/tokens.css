@@ -343,6 +343,7 @@
  * A part: `--own: var(--accent-fill); background: var(--own); box-shadow: var(--raised);` and nothing else; a white part writes no --own at all (the default is the white button). ---- */
 *, *::before, *::after {
   --own: var(--btn-fill);
+  --cut-own: 0 0 0 2px var(--cut, var(--surface));                                   /* a sign cut out of what it sits on by 2 px: that part names the colour it sits on in --cut (read per element, so it is here and not on the root) */
   --m-top: oklch(from var(--own) calc(l + 0.12) c h);                                /* the light edge on top: a lighter step of the fill itself (white stays white) */
   --m-bot: oklch(from var(--own) calc(l - 0.13 + 0.03 * min(c / 0.08, 1)) c h);      /* the lower edge: a darker step of the fill */
   --m-drop: oklch(from var(--own) calc(l - 0.6 + 0.5 * min(c / 0.08, 1)) c h / calc((0.4 + 0.3 * min(c / 0.08, 1) + 0.7 * (1 - l) * (1 - min(c / 0.08, 1))) * var(--m-lift)));     /* the soft shadow: coloured under a colour, neutral under white, black-ish in the dark */

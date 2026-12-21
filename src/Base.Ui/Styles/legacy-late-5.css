@@ -34,24 +34,10 @@
   .page.columns > .wide { grid-column: 1 / -1; }
   .page.columns > .tall { grid-row: span 2; }
 }
-/* the ring of a running app (decision 775): only written while something runs; an arc with progress, a slow turn without, none when idle */
-.avatar:has(> .act-ring) { position: relative; }
 /* ---------- the calm phone bar (the owner's decision of 2026-12-11) ----------
  * Below 900 px the bar of BOTH frames shows the way back, ONE title (the brand only on a page without a title), the page's slot and a "⋮" whose popover holds the bell, the settings and the account.
  * The page's own big heading and its sub text step aside (they stay for a screen reader); the actions of the page stay. A wide screen keeps the bar as it was: the "⋮" is not drawn there. */
 .head-more { flex: none; position: relative; }
-.act-ring { position: absolute; left: -4px; top: -4px; width: calc(100% + 8px); height: calc(100% + 8px); pointer-events: none; transform: rotate(-90deg); overflow: visible; }
-.head-more > .act-ring { left: 2px; top: 2px; width: calc(100% - 4px); height: calc(100% - 4px); }
-.shell.topbar .head-more > .act-ring { display: none; }
-.act-track { fill: none; stroke-width: 2.5; stroke: var(--accent); opacity: 0.22; }
-.act-arc { fill: none; stroke-width: 2.5; stroke: var(--accent); stroke-linecap: round; transition: stroke-dasharray 0.4s ease; }
-.act-spin { animation: act-turn 2.4s linear infinite; }
-@keyframes act-turn { to { transform: rotate(270deg); } }
-@media (prefers-reduced-motion: reduce) { .act-spin { animation: none; } .act-arc { transition: none; } }
-.act-list { display: block; }
-.act-row { display: flex; gap: var(--s3); justify-content: space-between; align-items: baseline; padding: var(--s1) var(--s3); font: 500 var(--text-s)/1.3 var(--font); }
-.act-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.act-pct { flex: none; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .head-dot { position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: var(--r-full); background: var(--danger); }
 .head-more-menu .menu-item .bell-count { margin-left: auto; }
 @media (min-width: 900px) { .head-more, .head-more-menu { display: none; } }

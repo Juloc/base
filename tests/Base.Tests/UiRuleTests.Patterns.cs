@@ -46,21 +46,22 @@ public partial class UiRuleTests
     }
 
     [Fact]
-    public async Task The_person_in_the_top_bar_opens_a_small_menu_with_account_look_and_sign_out()
+    public async Task The_profile_is_one_link_and_what_the_person_menu_held_is_in_the_settings()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db);
         var member = await kit.AddPersonAsync("Test Member", "member", "en");
         var html = await BodyAsync(kit, "/", member);
-        Assert.Contains("popovertarget=\"foot-menu\"", html);
-        var start = html.IndexOf("id=\"foot-menu\"", StringComparison.Ordinal);
-        Assert.True(start > 0, "the small menu of the person is written");
-        var menu = html[start..html.IndexOf("</form></div>", start, StringComparison.Ordinal)];
-        Assert.Contains("href=\"/account\"", menu);
-        foreach (var word in new[] { "Account", "Look", "Light", "Dark", "System", "Sign out" }) Assert.Contains(word, menu);
-        Assert.DoesNotContain("<a class=\"person\"", html);                      // no longer a link to the settings
-        Assert.DoesNotContain("<button class=\"person\"", html);                 // and no longer at the foot of the side list (look 3D, Part 12)
-        Assert.Contains("notif-line", menu);                                     // the notifications are a line of this menu
+        Assert.DoesNotContain("foot-menu", html);                                // no menu, no popover
+        Assert.DoesNotContain("notif-line", html);
+        Assert.DoesNotContain("<a class=\"person\"", html);
+        Assert.DoesNotContain("<button class=\"person\"", html);
+        Assert.Contains("href=\"/notifications\"", html);
+        // nothing is lost: the account, the look and the sign-out are in the settings (the list of a phone ends with the sign-out, the side list of a computer too)
+        var settings = await BodyAsync(kit, "/settings", member);
+        Assert.Contains("href=\"/account\"", settings);
+        Assert.Contains("href=\"/settings/appearance\"", settings);
+        Assert.Contains("action=\"/sign-out\"", settings);
     }
 
     [Fact]

@@ -20,7 +20,7 @@
   .shell.topbar > .shell-head { display: flex; flex: 0 0 calc(100% - var(--s2) * 2); justify-content: flex-start; min-height: var(--bar-h); padding: var(--s2) var(--s4); }
   .shell.topbar > .shell-head > .head-brand { display: flex; }
   .shell.topbar > .shell-head > .btn:first-child, .shell.topbar > .shell-head .shell-title { display: none; }
-  .shell.topbar > .shell-head > :is(.head-bell, .top-gear, .person-button) { display: grid; }
+  .shell.topbar > .shell-head > :is(.top-gear, .mb-av) { display: inline-grid; place-items: center; }
   .shell.topbar > .shell-head > .top-gear.phone-only { display: none; }
   .shell.topbar > .shell-head > .top-gear.wide-only { display: grid; }
   .shell.topbar > .shell-head > .top-slot { display: flex; }
@@ -43,7 +43,7 @@
   .shell-head { display: flex; justify-content: flex-end; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; position: absolute; top: calc(var(--s5) + var(--s1)); right: var(--s6); min-height: 0; padding: 0; z-index: 20; }
 }
 @media (max-width: 899px) {
-  .shell-head > :is(.head-bell, .top-gear, .person-button) { display: none; }
+  .shell.topbar > .shell-head > :is(.top-gear, .mb-av) { display: inline-grid; place-items: center; }     /* the phone's bar of this frame shows the settings, the administration and the profile itself: no person menu holds them (owner, 21 Dec) */
   .shell-head:has(> .shell-title:not(:empty)) > .head-brand { display: none; }
   .shell-head > .shell-title:not(:empty) { display: block; flex: 0 1 auto; min-width: min(40%, 10ch); }
   .shell-head > .top-slot { flex: 1 1 0; }
@@ -51,7 +51,7 @@
   .shell:has(.shell-head > .shell-title:not(:empty)) .shell-main .page-head:not(:has(.page-actions)) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .shell:has(.shell-head > .shell-title:not(:empty)) .shell-main .page-head > .page-actions { margin-left: auto; }
 }
-.shell.in-desk .head-brand, .shell.in-desk .head-bell, .shell.in-desk .person-button { display: none; }
+.shell.in-desk .head-brand, .shell.in-desk .mb-av { display: none; }
 @media (max-width: 899px) {
   .shell:has(.page-head.keep-title) > .shell-head > .shell-title, .shell-body:has(.page-head.keep-title) > .shell-head > .shell-title { display: none; }
   .shell-body:has(> .shell-head.has-back) .shell-main .page-head.keep-title .page-title { display: block; }
@@ -61,23 +61,15 @@
 }
 
 /* ---- the menu frame ---- */
-.shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { position: relative; display: grid; place-items: center; flex: none; width: var(--touch); height: var(--touch); padding: 0; border: 0; border-radius: var(--r-full); background: none; cursor: pointer; }
-.shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .bell-count { position: absolute; top: -2px; right: -3px; z-index: 1; box-shadow: var(--cut-2); }     /* the count sits on the ring of the avatar */
-.shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .avatar { position: relative; }
 @media (min-width: 900px) {
   /* no bar on a computer: the head is the first row of the page, not floating and not a plate, and it scrolls with the page: the title (22 px) at the left, the page's actions at the right; the way back stays the first item */
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head { position: static; display: flex; align-items: center; justify-content: flex-start; gap: var(--s2); min-height: var(--touch); margin: var(--s5) var(--s6) 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title, .shell:not(.topbar, .in-desk) > .shell-body > .shell-head.has-back > .shell-title { display: block; flex: none; order: 1; max-width: 70%; margin-right: var(--s3); font: 600 22px/1.2 var(--font-head); letter-spacing: -0.02em; }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.head-brand, .person-button) { display: none; }     /* the app's name, the person and the search stand at the top of the side list */
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.head-brand, .mb-av) { display: none; }     /* the app's name, the person and the search stand at the top of the side list */
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .grow { display: block; flex: 1 1 0; order: 3; }
   /* a page with no head (WithoutHead) writes no title: when nothing else stands in the first row (no way back, no slot, no actions in it) the row is not drawn, so no empty gap stays above the page's own heading */
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:not(.has-back, :has(> .shell-title, > .top-slot > *, > .top-acts)), .shell:not(.topbar, .in-desk):has(.actions-dock) > .shell-body > .shell-head:not(.has-back, :has(> .shell-title, > .top-slot > *)) { display: none; }
   /* the side list (the Jularr draft): the app at the top, the places, and at the foot the person row (avatar, name, count of the notifications) that opens the person menu upward */
-  .side > .nav-foot > .person-button.side-person { position: relative; display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 48px; padding: 0 var(--s3); border: 0; border-radius: var(--r-btn); background: none; color: var(--text); font: 500 var(--text-m)/1.3 var(--font); text-align: left; cursor: pointer; }
-  .side > .nav-foot > .person-button.side-person:hover { background: var(--accent-soft); }
-  .side > .nav-foot > .person-button.side-person > .avatar { flex: none; width: 32px; height: 32px; font-size: var(--text-s); }
-  .side > .nav-foot > .person-button.side-person > .side-person-name { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .side > .nav-foot > .person-button.side-person > .bell-count { position: static; flex: none; margin-left: auto; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main { padding-top: var(--s2); }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main .page-head { padding-right: 0; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main:not(:has(.page-head)) { padding-right: var(--s6); }
@@ -90,12 +82,10 @@
   .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head :is(.page-title, .page-sub) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
   .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head:not(:has(.page-actions)) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head > .page-actions { margin-left: auto; }
-  .foot-menu .menu-item.phone-only { display: none; }
 }
 @media (max-width: 899px) {
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { display: grid; width: 40px; height: 40px; }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .avatar { width: 36px; height: 36px; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.top-search, .head-more) { width: 40px; height: 40px; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .mb-av { display: grid; }
   /* the page's name leads the bar on every page (owner, 21 Dec, variant A; decision 860): the name at the left on one line, ending with "..." and never pushing the buttons out, then the page's main action, the "⋮" and the avatar; no logo and no app name; a deep page has the way back before its name. The page writes no heading of its own under the bar; a page without a head (WithoutHead) writes no name in the bar and keeps its own heading, so the name stands once. */
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .head-brand { display: none; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title:not(:empty) { display: block; flex: 1 1 0; min-width: 0; padding-inline: var(--s2); font: 600 17px/1.2 var(--font-head); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
