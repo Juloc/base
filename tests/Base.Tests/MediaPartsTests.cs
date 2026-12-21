@@ -818,10 +818,16 @@ public class MediaPartsTests
         var html = Render(new MediaHero("T", "x") { Image = "/b.jpg", Back = "/list" });
         Assert.Contains("<b-back><a class=\"btn ghost\" href=\"/list\"", html);                           // the address stays: without script it is the way back
         var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "MediaBack.js"));
-        Assert.Contains("new URL(document.referrer).origin === location.origin", js);                         // only from a page of this site
+        Assert.DoesNotContain("document.referrer", js);                                                      // base sends no referrer: the pages note their own address
+        Assert.Contains("sessionStorage", js);
+        Assert.Contains("'base.here'", js);
+        Assert.Contains("'base.prev'", js);
+        Assert.Contains("prev.at === address(link.href)", js);                                               // from the address the pill leads to (path and query, no hash)
+        Assert.Contains("here.len === prev.len + 1", js);                                                    // in one step: no page without the module in between
         Assert.Contains("history.length > 1", js);
         Assert.Contains("history.back()", js);
         Assert.Contains("event.metaKey || event.ctrlKey", js);                                               // a new tab follows the link
+        Assert.Contains("persisted", js);                                                                    // a page restored from the cache notes itself again
         Assert.Contains("customElements.define('b-back'", js);
     }
 

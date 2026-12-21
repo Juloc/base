@@ -68,6 +68,7 @@ public sealed class MediaListBar(string action, string tabsLabelKey, params NavL
 
     public void Write(ref Html h)
     {
+        h.Use("c/MediaBack.js");        // the page notes where the person is, so a details page can go back to it
         Form.Begin(ref h, action, TopBarSearch ? "media-bar media-bar-roomy" : "media-bar", get: true);
         h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, "media.bar.label");
         foreach (var (name, value) in Keep) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, value); }

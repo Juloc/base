@@ -20,6 +20,7 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
     public void Write(ref Html h)
     {
         if (Size is { } size && (size < 1 || size > MediaView.Steps)) throw new ArgumentOutOfRangeException(nameof(Size), "A size is a step from 1 to " + MediaView.Steps + ".");
+        h.Use("c/MediaBack.js");        // the page notes where the person is, so a details page can go back to it
         h.Open(Tag.Section); h.Class("media-row"u8); h.Class("stack"u8); h.Class("s"u8);
         if (Size is { } step) { h.Class("sized"u8); h.Class(SizeClass[step - 1]); }
         if (Title is not null || TitleKey is not null || AllHref is not null)
@@ -125,7 +126,7 @@ public sealed class MediaHero(string title, string text) : IComponent
     /// <summary>A lower banner for a start page (about two poster widths high, a little lower on a phone) with the title at its size and at most two lines (three on a phone).</summary>
     public bool Compact { get; init; }
 
-    /// <summary>The address of the glass pill with the arrow and "Back" at the top left INSIDE the banner, for a details page whose head is the banner (the page then writes no head of its own); null for none. Without script (or with no history) the pill follows this address (the app passes the list); with script, when the person came from a page of this site, it goes back in the history, so the list shows as it was at the same scroll place (<c>MediaBack.js</c>).</summary>
+    /// <summary>The address of the glass pill with the arrow and "Back" at the top left INSIDE the banner, for a details page whose head is the banner (the page then writes no head of its own); null for none. Without script (or with no history) the pill follows this address (the app passes the list); with script, when the person came from exactly that address in one step (the pages note it in sessionStorage; base sends no referrer), it goes back in the history, so the list shows as it was at the same scroll place (<c>MediaBack.js</c>, loaded by the rows, the bar and the banner).</summary>
     public string? Back { get; init; }
 
     /// <summary>The address of the poster drawn at the right of the banner (decoration, empty alt: the buttons lead on); null for none.</summary>
