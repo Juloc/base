@@ -391,6 +391,20 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Forms", "Shown when", "A block of fields that shows only while a chosen radio, segmented, tile or select option (or a ticked box) is picked, with no script: the controls mark their options, static CSS hides the block. Nest two for AND, give several values for OR, `Not` for the other way. No required fields inside; a browser without :has shows every block, so the server ignores what does not apply.", typeof(ShownWhen))]
+    private static IComponent ShownWhenExample()
+    {
+        // show
+        var state = FormState.New();
+        var how = new[] { new Choice("home", "catalog.shown.home"), new Choice("domain", "catalog.shown.domain") };
+        return new Form(Here,
+            new FormSegmented("how", "catalog.shown.label", state, how, start: "home"),
+            new ShownWhen(state, "how", ["home"], new FormControl("folder", "catalog.shown.home_field", state)),
+            new ShownWhen(state, "how", ["domain"], new FormControl("domain", "catalog.shown.domain_field", state)),
+            new Button("catalog.sheet.send", ButtonKind.Primary));
+        // end
+    }
+
     // ---- Messages ----
 
     [Example("Messages", "Flash", "An event in place: the content lights up briefly when the page is shown, then fades. Use it instead of a toast for what just happened on the page, such as the row a person added.", typeof(Flash))]

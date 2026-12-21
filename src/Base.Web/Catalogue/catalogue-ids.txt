@@ -135,6 +135,7 @@ settings-layout
 settings-under-one-form
 settings-with-a-placeholder
 short-date
+shown-when
 side-menu
 side-panel
 small-bars

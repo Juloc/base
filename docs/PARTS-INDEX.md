@@ -77,6 +77,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `two-forms-on-a-page` Two forms on a page: Form — A page of several forms: each Form has an Id and posts it (hidden _form).
 - `head-field` Head field: HeadField — A value in the head that is its own field; Note holds its hint and error.
 - `choice-tiles` Choice tiles: ChoiceTiles, Tile — Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence.
+- `shown-when` Shown when: ShownWhen — A block of fields that shows only while a chosen radio, segmented, tile or select option (or a ticked box) is picked, with no script: the controls mark their o…
 
 ## Lists
 
