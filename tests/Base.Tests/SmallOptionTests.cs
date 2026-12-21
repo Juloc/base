@@ -29,4 +29,12 @@ public class SmallOptionTests
     [Fact]
     public void Quiet_words_stay_in_the_line_and_are_encoded() =>
         Assert.Equal("<span class=\"muted\">&lt;b&gt;</span><p class=\"muted\">x</p>", R(new Muted(new Text("<b>")) { Inline = true }) + R(new Muted(new Text("x"))));
+
+    [Fact]
+    public void A_column_that_wraps_says_so_on_its_cell_and_the_title_keeps_its_own_mark()
+    {
+        static void Cell(ref Html h, string s) => h.Text(s);
+        var html = R(new Table<string>(["a"], [new("t.next", Cell) { Wrap = true }, new("t.next", Cell) { Wrap = true }, new("t.next", Cell)], "t.next"));
+        Assert.Equal(2, html.Split("c-wrap").Length); Assert.Contains("t-text wrap", html);
+    }
 }
