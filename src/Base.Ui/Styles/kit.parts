@@ -74,3 +74,5 @@ Components/Pager/Pager.css
 Components/ActionPill/ActionPill.css
 Components/NumberBox/NumberBox.css
 Components/MarkedField/MarkedField.css
+Components/TickCell/TickCell.css
+Components/MainSide/MainSide.css
