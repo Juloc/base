@@ -73,11 +73,11 @@ public class CssPartsTests
     }
 
     /// <summary>
-    /// What every page links, in bytes of text before packing (measured on 21 Dec 2026 after the dock and the top bar moved out of kit.css: tokens.css plus kit.css, then plus the files of the dock and the top bar). The budget only falls:
+    /// What every page links, in bytes of text before packing (measured on 21 Dec 2026 after the dock and the top bar moved out of kit.css: tokens.css 42 KB plus kit.css 490 KB = 532 KB, plus the dock and the top bar 21 KB = 552 KB; before the move kit.css was 516 KB, a page 558 KB, 115 KB packed). The budget only falls:
     /// a part that moves out of kit.css makes it smaller, and a page then links only the parts it shows.
     /// </summary>
-    private const int CoreBudgetBytes = 560_000;
-    private const int PageBudgetBytes = 580_000;
+    private const int CoreBudgetBytes = 535_000;
+    private const int PageBudgetBytes = 556_000;
 
     [Fact]
     public void The_css_every_page_links_stays_under_its_budget()

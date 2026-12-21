@@ -1350,8 +1350,8 @@ var skippedBehaviours = new List<string>();
         });
 
         // the phone bar uses its whole width with 2 to 8 places (decision 818): the places are written into the row before Dock.js runs (names of different length), at 320 and 375 px. When the least widths fit, the slots
-        // fill the inner width exactly (no empty ends); no name is cut; the key (slot minus 8 px) holds its name; the last place can be scrolled fully into view; and the row scrolls only when they do not fit.
-        foreach (var width in new[] { 320, 375 })
+        // fill the inner width exactly (no empty ends); no name is cut or touches its neighbour; the key (slot minus 8 px) keeps 10 px at each side of its name; the last place can be scrolled fully into view; and the row scrolls only when they do not fit.
+        foreach (var width in new[] { 320, 360, 375, 412 })
         {
             await SetView(width, 812);
             await Behave($"the pill of a phone at {width} px with 2 to 8 places: the slots fill the row, no name is cut, the last place is reachable", async expect =>
@@ -1363,7 +1363,7 @@ var skippedBehaviours = new List<string>();
                     if (await Eval("String(!!document.querySelector('.shell.topbar'))") == "true") return "topbar";
                     return await Eval("String(!!document.querySelector('.shell-tabs a.tab'))") == "true" ? "pill" : "none";
                 });
-                if (frame != "pill") return;
+                if (frame != "pill") { expect(false, "no page with the phone bar was found"); return; }
                 var inject = await cdp.Send("Page.addScriptToEvaluateOnNewDocument", new JsonObject { ["source"] = """
                     document.addEventListener('readystatechange', () => {
                       const n = +(sessionStorage.getItem('walkBar') || 0);
@@ -1395,16 +1395,18 @@ var skippedBehaviours = new List<string>();
                               row.scrollLeft = row.scrollWidth;
                               const last = tabs[tabs.length - 1].getBoundingClientRect(), rr = row.getBoundingClientRect();
                               row.scrollLeft = 0;
-                              return { inner, sum: slots.reduce((a, b) => a + b, 0), fits: need.reduce((a, b) => a + b, 0) <= inner + 0.5, scrolls: row.scrollWidth > row.clientWidth + 0.5, cut, keyHolds: cs <= cw, reach: last.right <= rr.right + 0.5, slots: slots.map(x => Math.round(x)).join('/') };
+                              return { inner, sum: slots.reduce((a, b) => a + b, 0), fits: need.reduce((a, b) => a + b, 0) <= inner + 0.5, scrolls: row.scrollWidth > row.clientWidth + 0.5, cut, keyHolds: cs + 20 <= cw + 0.5, gap: Math.min(99, ...tabs.slice(1).map((a, i) => a.querySelector(':scope > span:last-child').getBoundingClientRect().left - tabs[i].querySelector(':scope > span:last-child').getBoundingClientRect().right)), reach: last.right <= rr.right + 0.5, slots: slots.map(x => Math.round(x)).join('/') };
                             })()
                             """);
                         if (r is null) { bad.Add($"{n}: no row"); continue; }
                         var fits = (bool)r["fits"]!;
+                        Console.WriteLine($"bar-measure {width}px {n} places: slots {r["slots"]} = {r["sum"]} of {r["inner"]} px, fits {fits}, scrolls {r["scrolls"]}, cut {r["cut"]}, key holds name+20 {r["keyHolds"]}, least gap between names {r["gap"]} px, last reachable {r["reach"]}");
                         if (fits && Math.Abs((double)r["sum"]! - (double)r["inner"]!) > 1) bad.Add($"{n} places: the slots add up to {r["sum"]} of {r["inner"]} px");
                         if (fits && (bool)r["scrolls"]!) bad.Add($"{n} places fit but the row scrolls");
                         if (!fits && !(bool)r["scrolls"]!) bad.Add($"{n} places do not fit and the row does not scroll");
                         if ((int)r["cut"]! > 0) bad.Add($"{n} places: a name is cut ({r["slots"]})");
-                        if (!(bool)r["keyHolds"]!) bad.Add($"{n} places: the key of the current place is narrower than its name");
+                        if (!(bool)r["keyHolds"]!) bad.Add($"{n} places: the key of the current place has less than 10 px at each side of its name");
+                        if ((double)r["gap"]! < 8) bad.Add($"{n} places: two names are {r["gap"]} px apart");
                         if (!(bool)r["reach"]!) bad.Add($"{n} places: the last place cannot be scrolled fully into view");
                     }
                 }
