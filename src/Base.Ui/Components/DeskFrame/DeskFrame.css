@@ -531,7 +531,8 @@ b-search { display: block; }
   .d-app.single { grid-template-rows: minmax(0, 1fr); }
   .d-app-side { flex-direction: row; align-items: center; gap: var(--s1); margin: var(--s2) var(--s3) 0; padding: var(--s1); border-radius: var(--r-full); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   .d-app-side > .nav { flex-direction: row; flex: none; gap: var(--s1); }
-  .d-app-side .nav-item { flex: none; white-space: nowrap; }
+  .d-app-side .nav-item { flex: none; width: auto; white-space: nowrap; }
+  .d-view { flex: none; margin-left: auto; width: auto; }
   .d-app-side > .nav-label, .d-store, .d-cols, .d-c.when { display: none; }
   .d-app-main { padding: var(--s2) var(--s3) var(--s3); overflow-y: auto; }
   .d-app-main > .list { overflow: visible; flex: none; }
