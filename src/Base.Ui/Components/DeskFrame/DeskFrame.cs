@@ -350,6 +350,8 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Open(Tag.Div); h.Class("d-altab"u8); h.Set(Attr.Role, "listbox"); h.AttrT(Attr.AriaLabel, "desk.switcher"); h.Close(Tag.Div);
         h.Open(Tag.Div); h.Class("d-over-empty"u8); h.Open(Tag.Span); h.T("desk.overview_empty"); h.Close(Tag.Span); h.Close(Tag.Div);
         h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Tonal, false, false); h.Class("d-clear"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "clear"); h.T("desk.recents_clear"); h.Close(Tag.Button);
+        // the round close of the card in the middle (the mock-up of decision 851; a swipe up closes it as well); shown on a phone's cards only
+        h.Open(Tag.Button); h.Class("d-card-x"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "close"); h.AttrT(Attr.AriaLabel, "common.close"); h.AttrT(Attr.Title, "common.close"); Icon.Write(ref h, Ic.X); h.Close(Tag.Button);
         h.Close(Tag.BSwitch);
     }
 
