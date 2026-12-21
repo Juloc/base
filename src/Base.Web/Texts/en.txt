@@ -923,6 +923,7 @@ aimenu.title = AI
 aimenu.tools = Tools
 aimenu.activity = Activity
 aimenu.tokens = Tokens
+aimenu.use = Use
 aiact.did_and_told = Done without asking
 aiact.undo = Undo
 aiact.undone = Undone

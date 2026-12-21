@@ -172,7 +172,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 
 - `--touch`: 44px
 - `--control-h`: var(--touch)
-- `--side-w`: 256px
+- `--side-w`: 280px
 - `--head-h`: 56px
 - `--bar-h`: 72px
 - `--pill-h`: 64px

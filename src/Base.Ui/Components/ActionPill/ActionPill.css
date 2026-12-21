@@ -7,6 +7,7 @@
 @media (min-width: 900px) {
   .actions-dock { display: flex; }
   .actions-dock.sel-only:not(.selecting) { display: none; }
+  .actions-dock:not(.selecting):has(> .dock-acts > .top-change.unchanged:only-child) { display: none; }     /* a form that is unchanged has no visible key: no dock, no empty plate */
   .actions-dock .dock-acts { display: flex; align-items: center; gap: 4px; }
   .action-bar.actions-dock { gap: 4px; padding: 7px; border-radius: var(--r-btn); background: light-dark(var(--surface), var(--plate-fill)); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--plate); }
   .actions-dock .page-more-btn[hidden] { display: none; }     /* the "⋮" shows only while it holds something */

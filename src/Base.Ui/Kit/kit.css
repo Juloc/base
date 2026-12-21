@@ -5438,6 +5438,10 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
   .nav-area-name { font: 500 var(--text-m)/1.3 var(--font); }
   .nav-area-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--text-2); font: 400 var(--text-xs)/1.3 var(--font); }
   .nav-area > .icon:last-child { width: 14px; height: 14px; color: var(--text-2); }
+  /* the content of an area uses the whole width beside the menu (cards, lists and rows span it); a paragraph keeps a readable measure and a single field a sensible largest width */
+  .page.narrow.settings-page { max-width: none; }
+  .settings-page :is(.muted, .field-hint, .page-sub) { max-width: 72ch; }
+  .settings-page .field { max-width: 640px; }
   /* the way back is the menu's "Back" here: the page's own one to the list is not drawn */
   .page-back.page-back-list { display: none; }
 }
@@ -5603,6 +5607,7 @@ b-sortable { display: block; }
 @media (min-width: 900px) {
   .actions-dock { display: flex; }
   .actions-dock.sel-only:not(.selecting) { display: none; }
+  .actions-dock:not(.selecting):has(> .dock-acts > .top-change.unchanged:only-child) { display: none; }     /* a form that is unchanged has no visible key: no dock, no empty plate */
   .actions-dock .dock-acts { display: flex; align-items: center; gap: 4px; }
   .action-bar.actions-dock { gap: 4px; padding: 7px; border-radius: var(--r-btn); background: light-dark(var(--surface), var(--plate-fill)); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--plate); }
   .actions-dock .page-more-btn[hidden] { display: none; }     /* the "⋮" shows only while it holds something */

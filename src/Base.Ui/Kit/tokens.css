@@ -212,7 +212,7 @@
   /* ---- sizes ---- */
   --touch: 44px;                 /* the smallest target for a finger (MOBILE-01) */
   --control-h: var(--touch);     /* height of buttons and fields; smaller only with a mouse on a wide screen (below) */
-  --side-w: 256px;
+  --side-w: 280px;
   --head-h: 56px;
   --bar-h: 72px;                 /* the top bar of a wide screen: room for a title, a set-in search and the actions */
   --pill-h: 64px;                /* the pill of a phone: one floating box, the page leaves room for it */

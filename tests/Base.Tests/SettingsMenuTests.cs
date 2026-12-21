@@ -208,4 +208,45 @@ public class SettingsMenuTests
         Assert.False(Area("settings.group.person").IsAdminArea);
         Assert.False(new Place("/b", "t.b", Ic.Plus, "x") { Admin = true }.IsAdminArea);          // no area, no administration
     }
+
+    [Fact]
+    public async Task The_polish_of_the_areas_the_full_width_a_list_page_of_entries_only_the_shield_icon_and_no_empty_dock()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, admin) = await StartAsync(db);
+        await using var _ = kit;
+
+        // under the settings and the administration the page is the width beside the menu; a page outside them keeps what it has
+        Assert.Matches("""<div class="page [^"]*narrow[^"]*settings-page""", await Page(kit, "/settings/appearance", member));
+        Assert.Matches("""<div class="page [^"]*settings-page""", await Page(kit, "/people", admin));
+        Assert.DoesNotContain("settings-page", await Page(kit, "/overview", member));
+        var css = Repo.Read("src", "Base.Ui", "Components", "SettingsLayout", "SettingsLayout.css");
+        Assert.Contains(".page.narrow.settings-page { max-width: none; }", css);
+
+        // the list page holds only entries: the AI block is a tab of the area AI
+        var list = await Page(kit, "/settings", member);
+        Assert.DoesNotContain("ai_enabled", list);
+        Assert.DoesNotContain("ai_limit", list);
+        var intro = Regex.Match(File.ReadAllText(Repo.Path_("src", "Base.Web", "Texts", "de.txt")), @"^ai\.intro = (.{12})", RegexOptions.Multiline).Groups[1].Value;
+        Assert.DoesNotContain(intro, list);                                                       // "Not available" and the card both start with this text
+        var ai = await Page(kit, "/settings/ai", member);
+        Assert.Contains(intro, ai);
+        Assert.Contains("href=\"/settings/ai\"", Between(ai, "<nav class=\"tabbar", "</nav>"));
+        Assert.Contains("href=\"/settings/ai\"", Between(await Page(kit, "/settings/ai-tools", member), "<nav class=\"tabbar", "</nav>"));
+        Assert.Contains("aria-current=\"page\"", Regex.Match(Areas(ai), """<a [^>]*href="/settings/ai-tools"[^>]*>""").Value);      // the area AI stays marked on its settings tab
+
+        // the administration is a shield with a person, not a lock
+        var foot = Foot(await Page(kit, "/overview", admin));
+        Assert.Contains("icons.svg#shield-user\"", Between(foot, "nav-admin", "</a>"));
+        Assert.DoesNotContain("#lock\"", Between(foot, "nav-admin", "</a>"));
+        Assert.Contains("id=\"shield-user\"", Repo.Read("src", "Base.Ui", "Kit", "icons.svg"));
+        Assert.Contains("id=\"shield-user-filled\"", Repo.Read("src", "Base.Ui", "Kit", "icons.svg"));
+
+        // a form that is unchanged has no visible key: the dock is not drawn then (the rule is in the part's CSS, which the kit file carries)
+        var dock = Repo.Read("src", "Base.Ui", "Components", "ActionPill", "ActionPill.css");
+        Assert.Contains(".actions-dock:not(.selecting):has(> .dock-acts > .top-change.unchanged:only-child) { display: none; }", dock);
+        Assert.Contains("top-change", await Page(kit, "/settings/list", member));
+        // the side list is a little wider, so the lines under the names do not wrap at every word
+        Assert.Contains("--side-w: 280px;", Repo.Read("src", "Base.Ui", "Kit", "tokens.css"));
+    }
 }

@@ -420,7 +420,7 @@ internal static class ShellFrame
     private static void AdminItem(ref Html h, bool current)
     {
         h.Open(Tag.A); h.Class("nav-item"u8); h.Class("nav-admin"u8); h.Set(Attr.Href, AdministrationPath); h.Set(Attr.DataNav, AdministrationPath); if (current) h.Set(Attr.AriaCurrent, "page");
-        Icon.Write(ref h, Ic.Lock);
+        Icon.Write(ref h, Ic.ShieldUser);
         h.Open(Tag.Span); h.T("shell.admin"); h.Close(Tag.Span);
         h.Close(Tag.A);
     }
@@ -786,7 +786,7 @@ internal static class ShellFrame
     private static void AdminLine(ref Html h, bool current, ReadOnlySpan<byte> only)
     {
         h.Open(Tag.A); h.Class("menu-item"u8); if (!only.IsEmpty) h.Class(only); h.Set(Attr.Href, AdministrationPath); h.Set(Attr.Role, "menuitem"); if (current) h.Set(Attr.AriaCurrent, "page");
-        Icon.Write(ref h, Ic.Lock);
+        Icon.Write(ref h, Ic.ShieldUser);
         h.Open(Tag.Span); h.Class("grow"u8); h.T("shell.admin"); h.Close(Tag.Span);
         h.Close(Tag.A);
     }
