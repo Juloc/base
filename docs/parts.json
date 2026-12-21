@@ -4777,6 +4777,11 @@
       "states": [],
       "members": [
         {
+          "name": "FormId",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "PlainLabel",
           "type": "string",
           "access": "init"
@@ -6320,6 +6325,11 @@
           "access": "init"
         },
         {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Mini",
           "type": "bool",
           "access": "init"
@@ -6332,6 +6342,11 @@
         {
           "name": "Wide",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Words",
+          "type": "ValueTuple<string, string>[]",
           "access": "init"
         }
       ],
@@ -11719,6 +11734,30 @@
       "members": [],
       "constructors": [
         "(WidgetEntry entry, string size, string action, IReadOnlyList<string> origins)"
+      ]
+    },
+    {
+      "name": "WidgetNumber",
+      "folder": "src/Base.Ui/Components/Widget",
+      "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…",
+      "ids": [
+        "widget-tiles"
+      ],
+      "entries": [
+        {
+          "id": "widget-tiles",
+          "title": "Widget tiles",
+          "group": "Frame",
+          "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent number, IComponent words)",
+        "(int number, string wordsKey)"
       ]
     },
     {
