@@ -16,6 +16,7 @@ Components/FilterBar/FilterBar.css
 Components/FileDrop/FileDrop.css
 Components/FoldCard/FoldCard.css
 Components/LiveFeed/LiveFeed.css
+Components/LiveTerminal/LiveTerminal.css
 Components/LiveRegion/LiveRegion.css
 Components/Menu/Menu.css
 Components/Meter/Meter.css
