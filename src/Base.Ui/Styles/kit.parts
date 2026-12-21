@@ -63,3 +63,5 @@ Components/FilterSheet/FilterSheet.css
 Components/Pager/Pager.css
 Components/ActionPill/ActionPill.css
 Components/NumberBox/NumberBox.css
+Components/TickCell/TickCell.css
+Components/MainSide/MainSide.css

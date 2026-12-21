@@ -85,6 +85,7 @@ live-feed
 live-log
 live-region
 log
+main-and-side-column
 mark-choice
 mark-of-an-app
 menu
@@ -151,6 +152,7 @@ table-with-detail
 table-with-groups
 table-with-row-keys
 table-with-tinted-rows
+task-row-with-a-tick-ring
 taskbar--windows-of-an-app
 terminal-and-remote-desktop-screens
 text-cut-after-some-lines
