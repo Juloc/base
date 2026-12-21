@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.67 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.68 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.67 (tagged 21 Dec)
 
 - **New part `FormRange`: a range with two ends (additive, nothing breaks; owner's meter look, 20 Dec).** `new FormRange(nameFrom, nameTo, labelKey, state, min, max, startFrom, startTo, step)` { HintKey } writes a label and two labelled number fields ("From", "To": the texts `filterbar.range_from` / `range_to`) that post under their own names; with script (`Components/FormRange/FormRange.js`, element `b-range`) a set-in track above them shows the span in the accent colour with two raised knobs, kept in sync both ways (each knob is a `role="slider"`, arrow keys, Page keys, Home and End; 44 px touch target; the groove is written by the server, so nothing jumps). From never goes above to: a knob stops at the other, typed numbers that cross swap (as `DateRange` does), and `FormRange.Read(form, nameFrom, nameTo, min, max, startFrom, startTo)` gives the posted ends kept inside the range and swapped when crossed. Whole numbers only. CSS in `Components/FormRange/FormRange.css` (in `kit.parts`). Catalogue: "Range with two ends".
 - **The phone bar spreads its places evenly over the full width (owner, 20 Dec; look only, nothing breaks):** Dock.js sets each slot to `flex: 1 0 <least slot>` and the key is `max(--kw, slot - 8 px)` in CSS, so a short menu fills the bar whatever width the row had when the script ran (it was measured too early and left the keys bunched); a long menu still swipes.
