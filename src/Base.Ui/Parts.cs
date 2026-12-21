@@ -486,6 +486,9 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
     internal string LabelKey => labelKey;
     internal ButtonKind Kind => kind;
 
+    /// <summary>A rare action: a page's action bar keeps it behind the ⋮ from the start, as a normal menu line; elsewhere it changes nothing.</summary>
+    public bool InMenu { get; init; }
+
     public string? IconName { get; init; }
     public bool IconOnly { get; init; }
     public bool Wide { get; init; }

@@ -1318,6 +1318,11 @@
           "access": "init"
         },
         {
+          "name": "InMenu",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Name",
           "type": "string",
           "access": "init"
@@ -4863,6 +4868,40 @@
       ]
     },
     {
+      "name": "Flag",
+      "folder": "src/Base.Ui/Components/Flag",
+      "purpose": "The flag of a country from an ISO 3166-1 alpha-2 code in any case: a small image of the base's own SVG files (no flag emoji, so it also shows on Windows) with…",
+      "ids": [
+        "flag"
+      ],
+      "entries": [
+        {
+          "id": "flag",
+          "title": "Flag",
+          "group": "Building blocks",
+          "purpose": "The flag of a country from an ISO 3166-1 alpha-2 code in any case: a small image of the base's own SVG files (no flag emoji, so it also shows on Windows) with…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Label",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Width",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string code)"
+      ]
+    },
+    {
       "name": "Flash",
       "folder": "src/Base.Ui/Components/Flash",
       "purpose": "An event in place: the content lights up briefly when the page is shown, then fades.",
@@ -6521,6 +6560,74 @@
       ]
     },
     {
+      "name": "LanguageFlag",
+      "folder": "src/Base.Ui/Components/LanguageFlags",
+      "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…",
+      "ids": [
+        "language-flags"
+      ],
+      "entries": [
+        {
+          "id": "language-flags",
+          "title": "Language flags",
+          "group": "Building blocks",
+          "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Audio",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Language",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Language, bool Audio)"
+      ]
+    },
+    {
+      "name": "LanguageFlags",
+      "folder": "src/Base.Ui/Components/LanguageFlags",
+      "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…",
+      "ids": [
+        "language-flags"
+      ],
+      "entries": [
+        {
+          "id": "language-flags",
+          "title": "Language flags",
+          "group": "Building blocks",
+          "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Region",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Width",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(LanguageFlag[] items)"
+      ]
+    },
+    {
       "name": "LateText",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…",
@@ -6704,6 +6811,11 @@
         {
           "name": "Id",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "InMenu",
+          "type": "bool",
           "access": "init"
         },
         {
