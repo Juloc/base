@@ -11357,7 +11357,7 @@
     {
       "name": "Tray",
       "folder": "src/Base.Ui/Components/Tray",
-      "purpose": "The status area (Tray, decision 838) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…",
+      "purpose": "The status area (Tray, decision 839) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…",
       "ids": [
         "tray--the-status-area"
       ],
@@ -11366,7 +11366,7 @@
           "id": "tray--the-status-area",
           "title": "Tray, the status area",
           "group": "Frame",
-          "purpose": "The status area (Tray, decision 838) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…"
+          "purpose": "The status area (Tray, decision 839) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…"
         }
       ],
       "variants": [],
@@ -11386,7 +11386,7 @@
     {
       "name": "TrayData",
       "folder": "src/Base.Ui/Components/Tray",
-      "purpose": "The status area (Tray, decision 838) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…",
+      "purpose": "The status area (Tray, decision 839) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…",
       "ids": [
         "tray--the-status-area"
       ],
@@ -11395,7 +11395,7 @@
           "id": "tray--the-status-area",
           "title": "Tray, the status area",
           "group": "Frame",
-          "purpose": "The status area (Tray, decision 838) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…"
+          "purpose": "The status area (Tray, decision 839) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…"
         }
       ],
       "variants": [],

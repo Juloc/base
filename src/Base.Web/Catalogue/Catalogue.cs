@@ -301,8 +301,8 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
     private const string Path = "/base/catalog/desk";
     private static readonly AppEntry[] Apps =
     [
-        new("todo", "Todo", "/icon.svg", Path, "tasks", Symbol: "check"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates", Symbol: "calendar"),
-        new("notes", "Notes", "/icon.svg", "https://notes.example.com/", "school", Symbol: "school"), new("files", "Files", "/icon.svg", "https://files.example.com/", Symbol: "folder"),
+        new("todo", "Todo", "/icon.svg", Path, "tasks", Symbol: "check", ImageHref: AppIcons.FamilyPath("to-do")), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates", Symbol: "calendar", ImageHref: AppIcons.FamilyPath("calendar")),
+        new("notes", "Notes", "/icon.svg", "https://notes.example.com/", "school", Symbol: "school", ImageHref: AppIcons.FamilyPath("school")), new("files", "Files", "/icon.svg", "https://files.example.com/", Symbol: "folder", ImageHref: AppIcons.FamilyPath("files")),
         new("docker", "Docker", "/icon.svg", "https://docker.example.com/", Symbol: "cpu"), new("caddy", "Caddy", "/icon.svg", "https://caddy.example.com/", Symbol: "shield"), new("catalog", "Catalogue", "/icon.svg", "/base/catalog", Symbol: "folder"),
     ];
 

@@ -892,7 +892,7 @@ class BDesk extends HTMLElement {
       if (act.dataset.act === 'close') this.#close(win);
       else if (act.dataset.act === 'min') { this.#setState(win, 'min'); win.classList.remove('focus'); this.#next(); }
       else if (act.dataset.act === 'max') { this.#closePicker(); this.#toggleMax(win); }
-      else if (act.dataset.act === 'split') { this.#pickFor = act; this.#openPicker(win, act.getBoundingClientRect(), 'below', e.detail === 0); }      // the layouts under the split button (decision 838)
+      else if (act.dataset.act === 'split') { this.#pickFor = act; this.#openPicker(win, act.getBoundingClientRect(), 'below', e.detail === 0); }      // the layouts under the split button (decision 839)
       return;
     }
     // the icons on the wall (decision 506): one click selects, a double-click or Enter (a click without a count) opens; without this script an icon is a plain link

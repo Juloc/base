@@ -419,7 +419,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Frame", "Tray, the status area", "The status area (Tray, decision 838) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time over the date; the whole key opens the notices above the calendar (Notify and the calendar of the desk). The same data (TrayData) writes the compact form for a phone's status bar: the time and date in one line, the apps that have notices as small icons with their count, and a chip for an open remote session. The number is for notices only; the clock keeps itself current (b-clock).", typeof(Tray), typeof(TrayData))]
+    [Example("Frame", "Tray, the status area", "The status area (Tray, decision 839) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time over the date; the whole key opens the notices above the calendar (Notify and the calendar of the desk). The same data (TrayData) writes the compact form for a phone's status bar: the time and date in one line, the apps that have notices as small icons with their count, and a chip for an open remote session. The number is for notices only; the clock keeps itself current (b-clock).", typeof(Tray), typeof(TrayData))]
     private static IComponent TrayExample()
     {
         // show

@@ -6,7 +6,7 @@ namespace Base.Ui;
 public sealed record TrayApp(AppEntry App, int Count);
 
 /// <summary>
-/// What a status area shows, as plain data (decision 838): the desktop's tray at the right of the taskbar and a phone's status bar read the SAME record. <see cref="Notices"/> is the number of unread notices (0: write none),
+/// What a status area shows, as plain data (decision 839): the desktop's tray at the right of the taskbar and a phone's status bar read the SAME record. <see cref="Notices"/> is the number of unread notices (0: write none),
 /// <see cref="Apps"/> the notices per app (a phone shows each as a small icon with its count), <see cref="Status"/> a small status the host gives (a battery, a CPU load, a connection), <see cref="Remote"/> the name of the remote
 /// session when one is open (a chip), <see cref="Zone"/> and <see cref="DeviceZone"/> the zones of the clock.
 /// </summary>
@@ -53,7 +53,7 @@ public static class TrayText
 }
 
 /// <summary>
-/// The status area (decision 838): at the right of the desktop's taskbar the status, the number of notices and the time over the date; the whole clock key opens the notices above the calendar (<paramref name="popover"/>).
+/// The status area (decision 839): at the right of the desktop's taskbar the status, the number of notices and the time over the date; the whole clock key opens the notices above the calendar (<paramref name="popover"/>).
 /// With <see cref="Compact"/> it is the phone's status bar: the clock, the notice icons of the apps and the remote chip, no popover key. The time is a <c>b-clock</c>: the server writes it in the person's zone, the script
 /// keeps it running (and sets it in the device's zone when the person has none).
 /// </summary>
