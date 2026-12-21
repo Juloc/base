@@ -36,10 +36,10 @@ public sealed class LanguageFlags(params LanguageFlag[] items) : IComponent
         var area = (region ?? "").Trim().ToLowerInvariant();
         return code switch
         {
-            "en" => English.Contains(area) ? area : "gb",
-            "pt" => area == "br" ? "br" : "pt",
-            "es" => area == "mx" ? "mx" : "es",
-            "zh" => area is "tw" or "hk" ? area : "cn",
+            "en" when English.Contains(area) => area,
+            "pt" when area == "br" => area,
+            "es" when area == "mx" => area,
+            "zh" when area is "tw" or "hk" => area,
             _ => Country.GetValueOrDefault(code),
         };
     }
@@ -55,7 +55,9 @@ public sealed class LanguageFlags(params LanguageFlag[] items) : IComponent
             var key = "langname." + code;
             var name = h.Texts.Has(key) ? h.Plain(key) : code.ToUpperInvariant();
             h.Open(Tag.Span); h.Class("lang-flag"u8); if (!item.Audio) h.Class("subtitles"u8);
-            h.Set(Attr.Role, "img"); h.AttrT(Attr.AriaLabel, item.Audio ? "langflags.audio" : "langflags.subtitles", ("language", name));
+            var how = "langflags.audio";
+            if (!item.Audio) how = "langflags.subtitles";
+            h.Set(Attr.Role, "img"); h.AttrT(Attr.AriaLabel, how, ("language", name));
             if (CountryOf(code, Region) is { } country) new Flag(country) { Width = Width, Label = "" }.Write(ref h);
             else { h.Open(Tag.Span); h.Class("flag-code"u8); h.Text(code.ToUpperInvariant()); h.Close(Tag.Span); }
             if (!item.Audio) Icon.Write(ref h, Ic.Subtitles, "lang-cc");
