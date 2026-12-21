@@ -72,6 +72,8 @@ public sealed class Badge : IComponent
 
     private Badge(string? textKey, string? text, string kind) { _textKey = textKey; _text = text; _kind = kind; }
 
+    private bool _soft;
+
     /// <summary>A badge with a ready text (a fact of the page such as "VPN · NL", encoded when written) instead of a text key; the kind keeps its tone and icon.</summary>
     public static Badge OfText(string text, BadgeKind kind = BadgeKind.Neutral) => new(null, text ?? throw new ArgumentNullException(nameof(text)), Name(kind));
 
@@ -93,6 +95,13 @@ public sealed class Badge : IComponent
         if (Array.IndexOf(PartWords.CategoryClass, cat) < 0) throw new ArgumentException("A category colour is cat-0 to cat-9.", nameof(cat));
         return new Badge(textKey, cat, true);
     }
+
+    /// <summary>
+    /// A small chip in a category colour whose words come from data (a person's own label such as "Home"; encoded when written): <paramref name="cat"/> is 0 to 9, another number falls back to 0.
+    /// It is a <see cref="Category"/> badge with the soft tint of the colour (<c>cat-soft</c>), so the text stays readable; the words say it, the colour only helps.
+    /// </summary>
+    public static Badge OfCategory(string text, int cat) =>
+        new(null, text ?? throw new ArgumentNullException(nameof(text)), PartWords.CategoryClass[cat is >= 0 and <= 9 ? cat : 0]) { _soft = true };
 
     private static string Name(BadgeKind kind) => kind switch
     {
@@ -118,6 +127,7 @@ public sealed class Badge : IComponent
         h.Close(Tag.Span);
         h.Gap();
     }
+    public void Write(ref Html h) => Write(ref h, _textKey, _text, _kind, IconName, Fixed, _soft);
 
     /// <summary>The class of a kind: the names of 0.x become those of the Family Design (accent is wait, warn is gone, none and tertiary are no).</summary>
     public static string ClassOf(string kind) => kind switch { "" or "tertiary" => "no", "accent" => "wait", "warn" => "gone", _ => kind };
@@ -152,6 +162,10 @@ public sealed class Badge : IComponent
     {
         h.Gap();
         h.Open(Tag.Span); h.Class("badge"u8); h.Class(ClassOf(kind)); if (soft) h.Class("cat-soft"u8); if (fixedWidth) h.Class("fixed"u8); if (guess) h.Class("guess"u8);
+    private static void Write(ref Html h, string? textKey, string? text, string kind, string? icon, bool fixedWidth, bool soft = false)
+    {
+        h.Gap();
+        h.Open(Tag.Span); h.Class("badge"u8); h.Class(ClassOf(kind)); if (soft) h.Class("cat-soft"u8); if (fixedWidth) h.Class("fixed"u8);
         var name = icon ?? IconOf(kind);
         if (!string.IsNullOrEmpty(name)) Icon.Write(ref h, name);
         PartWords.Put(ref h, textKey, text);
