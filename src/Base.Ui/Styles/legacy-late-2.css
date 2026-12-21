@@ -10,65 +10,7 @@
 a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 .tile:focus-visible { outline: none; box-shadow: var(--ring); }
 
-/* ---- buttons: a surface on a soft shadow (.btn), the main one the colour itself in a calm gradient with no sheen (.go, decision 359), a dangerous one a soft red surface with red text (.dgo); a light lift, a soft press ---- */
-/* ---------- button (B2): outlined with a hairline by default, filled accent for the main action, soft red for danger, text for the quiet one; 600, radius 14, and it keeps its shape and colour when pressed ---------- */
-.btn {
-  -webkit-user-select: none;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-shrink: 0;
-  height: 52px;
-  min-height: 0;
-  min-width: 52px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: var(--r-btn);
-  background: var(--btn-fill);
-  color: var(--text);
-  font: inherit;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  white-space: nowrap;
-  user-select: none;
-  cursor: pointer;
-  box-shadow: var(--raised);
-  transition: transform 0.08s, box-shadow 0.1s, background 0.15s, color 0.15s;
-}
-.btn .icon { width: 16px; height: 16px; }
-.btn:hover { background: var(--btn-fill); }
-.btn:active { transform: translateY(1px); box-shadow: var(--raised-down); }
-.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.btn.go { overflow: hidden; --own: var(--accent); background: var(--own); color: var(--on-accent); box-shadow: var(--raised); }
-.btn.go:hover { --own: var(--accent); background: var(--own); box-shadow: var(--raised); }
-.btn.go:active { box-shadow: var(--raised-down); }
-.btn.dgo { overflow: hidden; background: var(--btn-fill); color: var(--danger); box-shadow: var(--raised); }     /* on a page a danger button is the white button with red text; solid red is the confirmation dialog's (ButtonPages.css) */
-.btn.dgo:hover { background: var(--btn-fill); box-shadow: var(--raised); }
-.btn.dgo:active { box-shadow: var(--raised-down); }
-.btn.ghost { background: transparent; box-shadow: none; color: var(--accent-ink); }
-.btn.ghost:hover { background: var(--accent-soft); box-shadow: none; transform: none; }
-.btn.ghost.dgo { background: var(--btn-fill); color: var(--danger); box-shadow: var(--raised); }
-.btn.ghost.dgo:hover { background: var(--btn-fill); color: var(--danger); box-shadow: var(--raised); }
-.btn.ghost.dgo:active { box-shadow: var(--raised-down); }
-.btn.icon-only { padding: 0; width: 52px; }
-.btn.icon-only .icon { width: 20px; height: 20px; }
-.btn.wide { width: 100%; }
-.btn.busy { color: transparent !important; }
-.btn.go.busy::after { border-color: var(--on-accent); border-top-color: transparent; }
-.btn.dgo.busy::after { border-color: var(--danger); border-top-color: transparent; }
 /* the small button of a row of a table or a list (34 px, with the 44 px target around it, MOBILE-01): the look of a chip */
-.btn.sm { min-height: 34px; height: 34px; min-width: 34px; padding: 0 14px; border-radius: var(--r-btn); font-size: 13px; font-weight: 500; letter-spacing: 0; gap: 6px; }
-.btn.sm .icon { width: 16px; height: 16px; }
-.btn.sm.icon-only { padding: 0; width: 34px; }
-.btn.sm.icon-only .icon { width: 18px; height: 18px; }
-.btn.sm.go { overflow: visible; }
-.btn.sm.go::after, .btn.sm.dgo::after { background: none; transform: none; animation: none; }
-.btn.sm.quiet { background: none; box-shadow: none; color: var(--text-2); }
-.btn.sm.quiet:hover { background: var(--accent-soft); color: var(--text); transform: none; }
-.btn.sm.strong { --own: var(--accent); background: var(--own); color: var(--on-accent); box-shadow: var(--raised); }
 .btn-split > .split-more { box-shadow: var(--raised); margin-inline-start: 2px; }
 /* ---- owner points 1, 2 and 4 (decision 368): the split button keeps its words, shows as one opened control, and a row of four or more buttons stacks on a phone ---- */
 /* 1: the main part never breaks a word into letters (its least width is its longest word) and on a phone a split button takes the whole row */

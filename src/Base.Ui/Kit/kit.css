@@ -294,18 +294,6 @@ body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main 
   .pill { display: contents; }
   .shell-tabs { display: none; }
 }
-/* the main button: a crisp line in the accent, a soft tint and a little light round it (the glow stays on the edge, it never lifts or moves the button) */
-.btn.go { background: var(--accent); color: var(--on-accent); border-color: transparent; letter-spacing: 0.02em; }
-.btn.dgo { background: var(--btn-fill); color: var(--danger); border-color: transparent; }
-.btn.outline { background: var(--btn-fill); color: var(--text); border-color: transparent; box-shadow: var(--raised-line); }
-.btn.outline:hover { background: var(--btn-fill); }
-.btn.ghost { background: transparent; color: var(--accent-ink); border-color: transparent; padding: 0 var(--s3); }
-.btn.ghost.dgo { color: var(--danger); background: transparent; border-color: transparent; }
-.btn.ghost.icon-only { color: var(--text-2); }
-.btn.outline.icon-only { color: var(--text-2); }
-.btn.outline.icon-only:hover { color: var(--text); }
-.btn.ghost.icon-only:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
-.btn > span:empty { display: none; }
 /* split button (0.4.5): the main action and an arrow with a menu, one shape with a fine seam */
 .btn-split { position: relative; display: inline-flex; align-items: stretch; }
 .btn-split > .btn:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
@@ -316,19 +304,7 @@ body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main 
 /* the opened alternatives are one clean layer (decision 368): the colour of a sheet, with the gaps filled by padding, so nothing of the foot below (edges, shadows) shows through; they still stand directly above the split button (below it with .below), in its shape and width */
 .split-pop { position: absolute; z-index: 45; display: flex; flex-direction: column-reverse; gap: var(--s2); animation: fade-in var(--dur) linear; left: -8px; right: -8px; bottom: 100%; padding: 8px; background: var(--lifted); border-radius: calc(30px * var(--r-k)); box-shadow: var(--shadow-float); }
 .split-pop > .btn { width: 100%; box-shadow: var(--shadow-float); }
-.btn.busy { position: relative; color: transparent !important; pointer-events: none; }
-.btn.sm.busy::after { border-color: var(--on-accent-soft); border-top-color: transparent; width: 16px; height: 16px; }
-.btn.ghost.busy::after { border-color: var(--accent-ink); border-top-color: transparent; }
 
-/* row button: the small button in a row of a list or table (34 px high, bold). Tonal by default (soft accent); .strong is the accent fill, .quiet has no surface.
- * The target stays 44 px for a finger (MOBILE-01): the area around the button is part of it. */
-.btn.sm { position: relative; min-height: 34px; min-width: 34px; padding: 0 14px; border-radius: var(--r-row); border-color: transparent; background: var(--btn-fill); color: var(--text); font-size: var(--text-s); }
-.btn.sm:hover { background: var(--btn-fill); }
-.btn.sm.strong { background: var(--accent); color: var(--on-accent); border-color: transparent; }
-.btn.sm.strong:hover { box-shadow: var(--raised); }
-.btn.sm.quiet { border-color: transparent; background: none; color: var(--text-2); }
-.btn.sm.dgo { border-color: transparent; background: var(--btn-fill); color: var(--danger); }
-.btn.sm.dgo:hover { background: var(--btn-fill); }
 @keyframes spin { to { transform: rotate(1turn); } }
 
 /* ---------- field, input, dropdown, textarea ---------- */
@@ -653,8 +629,6 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 .auth-line { margin-top: 6px; color: var(--text-2); font-size: var(--text-s); }
 .auth-form { display: flex; flex-direction: column; gap: 16px; }
 .auth-card .btn.wide { height: 48px; font-size: var(--text-m); }
-.btn.neutral { background: var(--btn-fill); color: var(--text); border-color: transparent; }
-.btn.neutral:hover { background: var(--btn-fill); }
 .auth-aside { display: flex; justify-content: flex-end; margin-block: -8px; }
 .auth-or { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-size: var(--text-xs); }
 .auth-or::before, .auth-or::after { content: ''; flex: 1; border-top: 1px solid var(--hair); }
@@ -994,7 +968,6 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .t-gap { display: block; flex: none; width: 34px; height: 1px; }     /* the empty place of an action a row lacks (RowAction.Gap, UI-19): one small icon button wide and high */
 .table.rich td.c-act > b-menu > details > summary { display: none; }     /* a row menu without its "⋯" (TableMenu.Button = false): only the pointer opens it */
 .t-acts-m { align-items: center; justify-content: flex-end; gap: 4px; display: none; }
-.btn.sm.quiet.danger-ink { color: var(--danger); }
 .table.rich .c-active { width: 1%; }
 .t-switch { min-height: 0; }
 .t-sub-m { display: none; }
@@ -2906,65 +2879,7 @@ body { overflow-x: clip; margin: 0; min-height: 100%; color: var(--text); font: 
 a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 .tile:focus-visible { outline: none; box-shadow: var(--ring); }
 
-/* ---- buttons: a surface on a soft shadow (.btn), the main one the colour itself in a calm gradient with no sheen (.go, decision 359), a dangerous one a soft red surface with red text (.dgo); a light lift, a soft press ---- */
-/* ---------- button (B2): outlined with a hairline by default, filled accent for the main action, soft red for danger, text for the quiet one; 600, radius 14, and it keeps its shape and colour when pressed ---------- */
-.btn {
-  -webkit-user-select: none;
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-shrink: 0;
-  height: 52px;
-  min-height: 0;
-  min-width: 52px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: var(--r-btn);
-  background: var(--btn-fill);
-  color: var(--text);
-  font: inherit;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  white-space: nowrap;
-  user-select: none;
-  cursor: pointer;
-  box-shadow: var(--raised);
-  transition: transform 0.08s, box-shadow 0.1s, background 0.15s, color 0.15s;
-}
-.btn .icon { width: 16px; height: 16px; }
-.btn:hover { background: var(--btn-fill); }
-.btn:active { transform: translateY(1px); box-shadow: var(--raised-down); }
-.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.btn.go { overflow: hidden; --own: var(--accent); background: var(--own); color: var(--on-accent); box-shadow: var(--raised); }
-.btn.go:hover { --own: var(--accent); background: var(--own); box-shadow: var(--raised); }
-.btn.go:active { box-shadow: var(--raised-down); }
-.btn.dgo { overflow: hidden; background: var(--btn-fill); color: var(--danger); box-shadow: var(--raised); }     /* on a page a danger button is the white button with red text; solid red is the confirmation dialog's (ButtonPages.css) */
-.btn.dgo:hover { background: var(--btn-fill); box-shadow: var(--raised); }
-.btn.dgo:active { box-shadow: var(--raised-down); }
-.btn.ghost { background: transparent; box-shadow: none; color: var(--accent-ink); }
-.btn.ghost:hover { background: var(--accent-soft); box-shadow: none; transform: none; }
-.btn.ghost.dgo { background: var(--btn-fill); color: var(--danger); box-shadow: var(--raised); }
-.btn.ghost.dgo:hover { background: var(--btn-fill); color: var(--danger); box-shadow: var(--raised); }
-.btn.ghost.dgo:active { box-shadow: var(--raised-down); }
-.btn.icon-only { padding: 0; width: 52px; }
-.btn.icon-only .icon { width: 20px; height: 20px; }
-.btn.wide { width: 100%; }
-.btn.busy { color: transparent !important; }
-.btn.go.busy::after { border-color: var(--on-accent); border-top-color: transparent; }
-.btn.dgo.busy::after { border-color: var(--danger); border-top-color: transparent; }
 /* the small button of a row of a table or a list (34 px, with the 44 px target around it, MOBILE-01): the look of a chip */
-.btn.sm { min-height: 34px; height: 34px; min-width: 34px; padding: 0 14px; border-radius: var(--r-btn); font-size: 13px; font-weight: 500; letter-spacing: 0; gap: 6px; }
-.btn.sm .icon { width: 16px; height: 16px; }
-.btn.sm.icon-only { padding: 0; width: 34px; }
-.btn.sm.icon-only .icon { width: 18px; height: 18px; }
-.btn.sm.go { overflow: visible; }
-.btn.sm.go::after, .btn.sm.dgo::after { background: none; transform: none; animation: none; }
-.btn.sm.quiet { background: none; box-shadow: none; color: var(--text-2); }
-.btn.sm.quiet:hover { background: var(--accent-soft); color: var(--text); transform: none; }
-.btn.sm.strong { --own: var(--accent); background: var(--own); color: var(--on-accent); box-shadow: var(--raised); }
 .btn-split > .split-more { box-shadow: var(--raised); margin-inline-start: 2px; }
 /* ---- owner points 1, 2 and 4 (decision 368): the split button keeps its words, shows as one opened control, and a row of four or more buttons stacks on a phone ---- */
 /* 1: the main part never breaks a word into letters (its least width is its longest word) and on a phone a split button takes the whole row */
@@ -5020,7 +4935,6 @@ b-table .c-sel .t-check::before { border-radius: 8px; }
 @container t-table (max-width: 639px) { .t-explorer .table-bar { --bar-h: 40px; } }
 
 /* ---------- 3. Tap targets (A21, K14): at least 40 px, 44 on a touch screen or a narrow window. Dense rows of a wide table keep their small drawn icon and get the hit area from a pseudo element. ---------- */
-.btn.sm { min-height: 40px; height: 40px; min-width: 40px; }
 .chip { min-height: 40px; height: 40px; line-height: 1.45; display: inline-flex; align-items: center; gap: var(--s2); }
 .step > button { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }     /* the month and period arrows (30 px before) */
 .step > .btn { transition: transform 0.25s var(--spring), box-shadow 0.3s, background 0.3s, color 0.3s; width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
@@ -5033,7 +4947,6 @@ input[type="color"] { min-height: 40px; }
 .t-fold-gap { flex: none; min-width: 40px; width: 40px; height: 40px; margin-right: 0; }
 .t-switch-btn::after { content: ""; position: absolute; inset: -12px -4px; }
 @media (pointer: coarse), (max-width: 899px) {
-  .btn.sm.icon-only { width: var(--touch); }
   .chip { min-height: var(--touch); height: var(--touch); }
   .capsule-item, .mini > label > span, .mini > button, .tabbar-item { min-height: var(--touch); height: var(--touch); }
   .t-sort { min-height: var(--touch); margin-block: -16px; }
@@ -5326,33 +5239,72 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 .card.flush:has(> .list) { padding: 8px 18px var(--s2); overflow: visible; }
 .card.flush:has(> .list) > .card-head { padding: 0; }
 /* ---- part: Components/Button/Button.css ---- */
-/* Button: the rules of the button (.btn, its kinds and sizes) that can leave Styles/legacy.css with no change of look, in the order they had there, with their at-rule contexts.
-   Not in a @layer yet: a layered rule loses to every unlayered rule of legacy.css and the look would change; the layers come when legacy.css is empty (docs/PLAN-UI-LAYER.md, section 2).
-   The two identical definitions of `.btn:disabled` are folded into one (at the place of the later).
-   A rule moves only when no rule that stays in legacy.css and comes after it ties with it (same weight, same property, a button it can match): this file is read after legacy.css and would win that tie.
-   Stays in Styles/legacy.css on purpose, about 290 lines that name `.btn`:
-   - the base rules and kinds (`.btn`, `.btn.go|dgo|outline|ghost|neutral|wide|icon-only|busy|sm` with their sizes, spinner and hover/active/focus-visible states): later rules of the same weight set the same
-     properties and match a button too: the shared lists (`a.chip:hover, button.chip:hover`, `.btn:hover, a.chip:hover, ...`, the user-select, forced-colors and no-blur lists), `.quiet`, `.tick`, `.sheet-foot .btn, .sheet-foot .btn-split`,
-     `.step > .btn, .step > button`, `.t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary`, `.selection-bar .btn`, `.act-menu > .btn`. Moving them would let the button win where they win today.
-   - the dark and light scheme rules of the kinds (`:root[data-scheme] .btn.go|dgo|ghost.dgo`, the focus ring of `.btn.go`): they tie with each other and with the box-shadow of the split button.
-   - rules whose subject is the button but whose owner is another part: the split button (`.btn-split`, `.split-pop > .btn`), the stepper (`.step > .btn`), the sheet foot, the table's row actions (`.t-acts .btn.sm`, tick and done),
-     the top bar (`.top-acts`, `.page-acts`), the act and head menus, the toast, the selection bar, the card (`.page.narrow .card .btn`), the notice buttons, the terminal keys, `form.line > .btn`.
-   - `.btn.top-act.top-main:not(.no-icon) { box-sizing }`, `.btn.sm.icon-only` at 40 px and `--touch` (they tie with `.t-explorer .t-more .btn`), `.btn.sm` at 40 px (it ties with `.step > .btn`), `.btn.icon-only:not(.top-act)`.
-   - the lists that name the button among others (`:is(.btn, .chip, ...)`, `.btn, .chip` font and line-height, `.btn .ic`, `a:not(.btn, ...)`). */
-/* ---------- button ---------- */
-.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; pointer-events: none; }     /* the one disabled look of the kit (decision 810): half opacity, the not-allowed cursor, no hover, no tap; the label stays readable */
-.btn.sm::after { content: ""; position: absolute; inset: -5px -2px; }
-@media (min-width: 900px) { .btn.top-act.top-main { background: var(--accent-fill); color: var(--on-accent); } }
-@media (pointer: coarse), (max-width: 899px) { .btn.sm { min-height: var(--touch); height: var(--touch); min-width: var(--touch); } }
-.btn { line-height: 1.45; min-height: 40px; }
-.btn:not(.sm):not(.icon-only) { height: auto; }
-@media (pointer: coarse), (max-width: 899px) { .btn { min-height: var(--touch); } }
+/* Button: the ONE definition of the look of `.btn`. Every kind, size and state is written once, here; a stylesheet outside this folder may only PLACE a button
+   (margin, flex or grid placement, order, width, display, position, z-index; OnePartOneLookTests). A place that wants another look chooses another kind or size in the markup.
+   Kinds (classes from ButtonKind): none = white, .go = primary, .dgo = danger, .ghost = quiet, .ghost.dgo = quiet danger (white with red text, as .dgo), .outline, .neutral (white), .sm.strong, .sm.quiet.
+   Sizes: normal, .sm (the small row button), .icon-only (a square), .wide (the full row).
+   Built from three custom properties: --own (the fill, the material reads it: `box-shadow: var(--raised)`), --btn-ink (the colour of the label), --btn-edge (the shadow of the material). */
+
+/* ---------- base: the white button, normal size ---------- */
+.btn {
+  --own: var(--btn-fill); --btn-ink: var(--text); --btn-edge: var(--raised);
+  -webkit-user-select: none; user-select: none;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0;
+  height: auto; min-height: 40px; min-width: 52px; padding: 0 16px;
+  border: 0; border-radius: var(--r-btn);
+  background: var(--own); color: var(--btn-ink); box-shadow: var(--btn-edge);
+  font: inherit; font-weight: 600; line-height: 1.45; letter-spacing: 0.02em; text-decoration: none; white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.1s, background 0.15s, color 0.15s;
+}
+.btn .icon { width: 16px; height: 16px; }
+.btn > span:empty { display: none; }
+
+/* ---------- kinds ---------- */
+.btn.go { --own: var(--accent); --btn-ink: var(--on-accent); overflow: hidden; }
+.btn.dgo, .btn.ghost.dgo { --btn-ink: var(--danger); overflow: hidden; }
+.btn.outline { --btn-edge: var(--raised-line); }
+.btn.ghost { --own: transparent; --btn-ink: var(--accent-ink); --btn-edge: none; padding: 0 var(--s3); }
+.btn.ghost.dgo { --own: var(--btn-fill); --btn-edge: var(--raised); }
+.btn.sm.strong { --own: var(--accent); --btn-ink: var(--on-accent); }
+.btn.sm.quiet { --own: transparent; --btn-ink: var(--text-2); --btn-edge: none; }
+.btn.sm.quiet.danger-ink { --btn-ink: var(--danger); }
+.btn.ghost.icon-only, .btn.outline.icon-only { --btn-ink: var(--text-2); }
+
+/* ---------- sizes and shapes ---------- */
+.btn.icon-only { height: 52px; padding: 0; width: 52px; }
+.btn.icon-only .icon { width: 20px; height: 20px; }
+.btn.wide { width: 100%; }
+.btn.sm { min-height: 40px; height: 40px; min-width: 40px; padding: 0 14px; font-size: 13px; font-weight: 500; letter-spacing: 0; gap: 6px; }
+.btn.sm .icon { width: 16px; height: 16px; }
+.btn.sm.icon-only { padding: 0; width: 34px; }
+.btn.sm.icon-only .icon { width: 18px; height: 18px; }
+.btn.sm::after { content: ""; position: absolute; inset: -5px -2px; }       /* the target around the small button is 44 px for a finger (MOBILE-01) */
+.btn.sm.go { overflow: visible; }
+.btn.sm.go::after, .btn.sm.dgo::after { background: none; transform: none; animation: none; }
 /* a button with a text keeps its icon ON the line of the text (a grid stacked the icon above it); on a phone the label is hidden and the icon is centred */
 .btn.top-act:not(.no-icon) { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; white-space: nowrap; }
+@media (pointer: coarse), (max-width: 899px) {
+  .btn { min-height: var(--touch); }
+  .btn.sm { min-height: var(--touch); height: var(--touch); min-width: var(--touch); }
+  .btn.sm.icon-only { width: var(--touch); }
+}
+
+/* ---------- states ---------- */
+.btn.ghost:hover { --own: var(--accent-soft); transform: none; }
+.btn.ghost.icon-only:hover { --own: color-mix(in oklab, var(--text) 8%, transparent); }
+.btn.outline.icon-only:hover { --btn-ink: var(--text); }
+.btn.sm.quiet:hover { --own: var(--accent-soft); --btn-ink: var(--text); transform: none; }
+.btn:active { transform: translateY(1px); --btn-edge: var(--raised-down); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; pointer-events: none; }     /* the one disabled look of the kit (decision 810): half opacity, the not-allowed cursor, no hover, no tap; the label stays readable */
 /* the loading spinner sits over the label, which keeps its width (color: transparent), so a button never changes its size */
-.btn.busy { overflow: hidden; }
+.btn.busy { position: relative; overflow: hidden; pointer-events: none; color: transparent !important; }
 .btn.busy::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text); border-top-color: transparent; background: none; transform: none; animation: spin 0.7s linear infinite; inset: 0; margin: auto; }
-.btn.sm.icon-only { width: 34px; }
+.btn.go.busy::after { border-color: var(--on-accent); border-top-color: transparent; }
+.btn.dgo.busy::after { border-color: var(--danger); border-top-color: transparent; }
+.btn.sm.busy::after { border-color: var(--on-accent-soft); border-top-color: transparent; width: 16px; height: 16px; }
+.btn.ghost.busy::after { border-color: var(--accent-ink); border-top-color: transparent; }
 /* ---- part: Components/States/States.css ---- */
 /* The states of the parts (UI plan step 5b, decision 810): one look for loading, empty, error and disabled. The rules of a state that belongs to one part stand with that part; what has no part of its own stands here. */
 /* disabled: everything that cannot be used now fades to half, shows the not-allowed cursor and takes no hover or tap; the label stays readable. Button, fields, switch and check box have it in their own rules; a chip and a menu item had none (a link without href is no tab stop, so a keyboard does not reach it either) */

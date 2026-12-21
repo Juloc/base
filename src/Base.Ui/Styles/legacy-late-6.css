@@ -134,7 +134,6 @@ b-table .c-sel .t-check::before { border-radius: 8px; }
 @container t-table (max-width: 639px) { .t-explorer .table-bar { --bar-h: 40px; } }
 
 /* ---------- 3. Tap targets (A21, K14): at least 40 px, 44 on a touch screen or a narrow window. Dense rows of a wide table keep their small drawn icon and get the hit area from a pseudo element. ---------- */
-.btn.sm { min-height: 40px; height: 40px; min-width: 40px; }
 .chip { min-height: 40px; height: 40px; line-height: 1.45; display: inline-flex; align-items: center; gap: var(--s2); }
 .step > button { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }     /* the month and period arrows (30 px before) */
 .step > .btn { transition: transform 0.25s var(--spring), box-shadow 0.3s, background 0.3s, color 0.3s; width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
@@ -147,7 +146,6 @@ input[type="color"] { min-height: 40px; }
 .t-fold-gap { flex: none; min-width: 40px; width: 40px; height: 40px; margin-right: 0; }
 .t-switch-btn::after { content: ""; position: absolute; inset: -12px -4px; }
 @media (pointer: coarse), (max-width: 899px) {
-  .btn.sm.icon-only { width: var(--touch); }
   .chip { min-height: var(--touch); height: var(--touch); }
   .capsule-item, .mini > label > span, .mini > button, .tabbar-item { min-height: var(--touch); height: var(--touch); }
   .t-sort { min-height: var(--touch); margin-block: -16px; }
