@@ -43,7 +43,7 @@ public class ReleaseCandidatePartsTests
         Assert.Contains("aria-label=\"Save\" title=\"Save\"", html);
 
         // on a phone (the container's narrow rule) the text leaves the row and the button is as wide as a finger needs; on a wide table nothing changes
-        var css = Repo.KitCss();
+        var css = Repo.AllCss();
         var phone = css[css.IndexOf("@container t-table (max-width: 639px) {\n  .table-wrap", StringComparison.Ordinal)..];
         var narrow = css[css.IndexOf("@container t-table (max-width: 639px) {\n  .btn.tbl", StringComparison.Ordinal)..];            // the table size of the button (Button.css) holds the rule of the narrow table
         Assert.Matches(@"\.btn\.tbl:not\(\.quiet\):is\(\.icon-only, :has\(> \.btn-text\)\) \{[^}]*min-width: var\(--control-h\)", narrow);   // only an icon-only button or one with a .btn-text turns round; a plain word keeps its padding

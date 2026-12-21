@@ -23,7 +23,6 @@ extra_definitions=122
 # 2x .block
 # 2x .bt
 # 2x .btile .icon
-# 2x .btn.ghost.dgo
 # 2x .capsule-item[aria-current="page"]
 # 2x .cat-demo
 # 2x .cat-item
@@ -33,3 +32,4 @@ extra_definitions=122
 # 2x .check input:indeterminate::after
 # 2x .check input:indeterminate::before
 # 2x .chips
+# 2x .chips.cl-1 > a.chip:not(.on, .add):hover

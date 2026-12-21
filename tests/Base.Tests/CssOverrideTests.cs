@@ -79,8 +79,14 @@ public partial class CssOverrideTests
     private static string KitSource()
     {
         var sb = new StringBuilder();
+        // a part with a file of its own is the layer parts (Button.css, Dock.css ...), the rest the layer legacy: a selector that the part's file and the legacy text both write (the button's look in its file, its width and display in
+        // Styles/legacy-button.css) is not an override of one by the other, the layers are the context
+        var listed = Base.Ui.KitCss.ReadParts(Repo.Read("src", "Base.Ui", "Styles", "kit.parts"));
         foreach (var part in Repo.StyleSources())
-            sb.Append(Repo.Read(["src", "Base.Ui", .. part.Split('/')])).Append('\n');
+        {
+            var text = Repo.Read(["src", "Base.Ui", .. part.Split('/')]);
+            sb.Append(listed.Contains(part) ? text : "@layer parts {\n" + text + "\n}").Append('\n');
+        }
         return sb.ToString();
     }
 

@@ -175,7 +175,7 @@ internal static class Pwa
     // ---------- the worker and the page without a network ----------
 
     /// <summary>The files the page without a network needs (each under the hash of its own bytes, so they are kept for good): the look of the base.</summary>
-    public static string[] PagesOfflineFiles(Base.Ui.Assets assets) => [assets.Url("tokens.css"), assets.Url("kit.css")];
+    public static string[] PagesOfflineFiles(Base.Ui.Assets assets) => [assets.Url("tokens.css"), assets.Url("kit.css"), assets.Url("c/Button.css")];
 
     /// <summary>
     /// The worker of an app of pages (SEC-08 in the words of 1.0): it keeps ONLY the files under the build id (they never change, so the copy is as good as the file and is answered without the network) and the page without a network,
@@ -269,6 +269,7 @@ internal static class Pwa
               <title>{{name}}</title>
               <link rel="stylesheet" href="{{assets.Url("tokens.css")}}">
               <link rel="stylesheet" href="{{assets.Url("kit.css")}}">
+              <link rel="stylesheet" href="{{assets.Url("c/Button.css")}}">
             </head>
             <body>
               <main class="auth">

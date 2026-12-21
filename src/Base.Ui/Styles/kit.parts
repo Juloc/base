@@ -55,8 +55,7 @@ Components/KitParts/StateChip.css
 Components/KitParts/CheckChips.css
 Components/Notice/Notice.css
 Components/Card/Card.css
-Components/Button/Button.css
-Components/RowTick/RowTick.css
+Styles/legacy-button.css
 Components/States/States.css
 Components/SettingsLayout/SettingsLayout.css
 Components/HeadField/HeadField.css

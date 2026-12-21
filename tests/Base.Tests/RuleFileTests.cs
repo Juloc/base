@@ -515,7 +515,7 @@ public partial class RuleFileTests
     [Fact]
     public void Buttons_keep_their_shape_and_text_in_the_chrome_cannot_be_selected()
     {
-        var styles = Repo.KitCss();
+        var styles = Repo.AllCss();
         Assert.DoesNotMatch(@"\.(btn|tile)[^{]*:active\s*\{[^}]*border-radius", styles);      // no change of shape when pressed
         Assert.DoesNotMatch(@"\.btn\s*\{[^}]*transition:[^;}]*border-radius", styles);
         Assert.Matches(@"\.btn \{[^}]*font-weight:\s*600", styles);                             // semibold

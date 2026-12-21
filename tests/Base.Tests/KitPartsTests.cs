@@ -103,7 +103,7 @@ public class KitPartsTests
     [Fact]
     public void The_page_actions_stand_in_the_top_bar_and_no_rule_of_the_floating_plus_is_left()
     {
-        var css = Repo.KitCss();
+        var css = Repo.AllCss();
         foreach (var gone in new[] { "pill-act", "pill-add", "pill-more" }) Assert.DoesNotContain(gone, css);
         var phone = System.Text.RegularExpressions.Regex.Match(css, @"\.btn\.top-act:not\(\.no-icon\) \{(?<body>[^}]*)\}");
         Assert.True(phone.Success, "the main action is an icon button in the top bar");

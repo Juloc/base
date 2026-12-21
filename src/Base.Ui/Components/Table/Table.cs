@@ -849,7 +849,7 @@ public static class RowAction
 
     private static void Look(ref Html h, RowKind kind, string icon)
     {
-        if (IsTick(kind, icon)) { h.Class("row-tick"u8); if (kind == RowKind.Done) h.Class("done"u8); return; }
+        if (IsTick(kind, icon)) { h.Use("c/RowTick.css"); h.Class("row-tick"u8); if (kind == RowKind.Done) h.Class("done"u8); return; }
         h.Class("btn"u8); h.Class("tbl"u8);
         if (kind != RowKind.Main) { h.Class("quiet"u8); h.Class("icon-only"u8); }
         if (kind == RowKind.Danger) h.Class("danger-ink"u8);

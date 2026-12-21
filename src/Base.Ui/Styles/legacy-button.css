@@ -1,0 +1,62 @@
+/* The placement of the button (width, least width, display, position, flex, margin, order): what the parts layer must not carry, because every rule of the legacy text that places a button (a sheet foot, a form line, a table cell, a hidden button) has to win over it by its own specificity and order. The look is in Components/Button/Button.css. Kept at the place Button.css had in the order of kit.parts. */
+
+.btn{
+  position: relative; display: inline-flex; flex-shrink: 0; min-width: 52px;}
+
+.btn.link{ min-width: 0;}
+
+.btn.icon-only{ width: 40px; min-width: 0;}
+
+.btn.wide{ width: 100%;}
+
+.btn.sm{ min-width: 40px;}
+
+.btn.sm.icon-only{ width: 40px;}
+
+.btn.lg.icon-only{ width: 46px;}
+
+.btn.field-h.icon-only{ width: var(--input-h);}
+
+.btn.bar-h.icon-only{ width: var(--bar-h);}
+
+.btn.cmp{ min-width: 32px;}
+
+.btn.cmp.icon-only{ width: 32px;}
+
+.btn.tbl{ min-width: 28px;}
+
+.btn.tbl.icon-only{ width: 28px;}
+
+.btn.icon-only.dot{ width: 22px; min-width: 0;}
+
+.btn.split-more{ width: 40px; min-width: 0;}
+
+.sheet-foot .btn.split-more{ flex: none;}
+
+.btn.top-act:not(.no-icon){ display: inline-flex; width: 40px; min-width: 0;}
+
+@media (min-width: 900px) {
+  .btn.top-act.round:not(.no-icon){ width: var(--touch);}
+
+  .btn.dock-act:not(.no-icon){ width: auto; min-width: 50px;}
+
+  .actions-dock.short .btn.dock-act:not(.no-icon){ width: 50px;}
+
+  .btn.page-more-btn.dock-act{ width: 50px;}
+}
+@media (pointer: coarse), (max-width: 899px) {
+  .btn.icon-only, .btn.sm.icon-only{ width: var(--touch);}
+
+  .btn.sm{ min-width: var(--touch);}
+
+  .btn.lg.icon-only{ width: 46px;}
+
+  .btn.field-h.icon-only{ width: var(--input-h);}
+}
+@media (max-width: 599px) {
+  .btn.fold{ flex: none; width: var(--touch); min-width: 0;}
+}
+@container t-table (max-width: 639px) {
+  .btn.tbl.icon-only{ width: 36px;}
+}
+.btn.busy{ position: relative;}
