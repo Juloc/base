@@ -313,7 +313,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
     private bool _live;
     private bool _widgets;
     private bool _empty;
-    private bool _many, _remote;
+    private bool _many, _remote, _noNotices;
     private string? _open, _local;
     private bool _save;
     private IReadOnlyList<DeskIcon> _icons = [];
@@ -323,6 +323,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
     {
         _save = c.Query("save") == "1" && read is not null;       // ?save=1 (an app with a desk): the wall's icons keep their cells at the person's desk, for the walkthrough of decision 737
         if (_save && await c.Run(read!, new None()) is { Ok: true } r) _icons = r.Value.Icons ?? [];
+        _noNotices = c.Caller is { Unread: 0 };      // the demo panel shows made-up notices only to a person who has none of their own
         Query(c);
     }
 
@@ -368,7 +369,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
             Battery = 78, Online = true,
             Quick = [new QuickTile("Dark", Ic.Moon, Path, "Off"), new QuickTile("Do not disturb", Ic.Bell, Path, "Off"), new QuickTile("AI", Ic.Spark, Path, "Ask a question")],
             Glance = new ByLanguage(l => new GlanceCard(WidgetsDemo.Appointments(l))),
-            Notices = new ByLanguage(l => new NoticeList(WidgetsDemo.Notices(l), Path)),
+            Notices = _noNotices ? new ByLanguage(l => new NoticeList(WidgetsDemo.Notices(l), Path)) : null,
         });
     }
 }
