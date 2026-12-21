@@ -297,6 +297,9 @@
   /* ---- named pieces that are no material: a focus ring, a hairline, a glow, a seam, a drop mark. A part names one of these (or a material) in box-shadow and never writes the values (tests/Base.Tests/MaterialTests.cs) ---- */
   --focus-soft: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink);        /* the focus of a row, a link, a day, a log: a soft halo and a thin line */
   --focus-in: inset 0 0 0 2px var(--accent-ink);                                    /* the focus (or today) drawn inside a part */
+  --ring-in-ink: inset 0 0 0 1.5px var(--accent-ink);
+  --ring-in-danger: inset 0 0 0 2px var(--danger);
+  --marked-edge: 0 0 0 2px var(--accent-soft), inset 0 -2px 0 color-mix(in oklab, var(--accent-ink) 45%, transparent);     /* a marked field: a soft halo and a line under it */
   --focus-mark: 0 0 0 2px var(--accent-ink);                                        /* the chosen app on the desk */
   --halo-soft: 0 0 0 3px var(--accent-soft);
   --cut-2: 0 0 0 2px var(--surface);                                                /* a count or a dot cut out of what it sits on */

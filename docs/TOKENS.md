@@ -248,6 +248,9 @@ One line per custom property with its light value, and `dark:` when dark sets it
 
 - `--focus-soft`: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink)
 - `--focus-in`: inset 0 0 0 2px var(--accent-ink)
+- `--ring-in-ink`: inset 0 0 0 1.5px var(--accent-ink)
+- `--ring-in-danger`: inset 0 0 0 2px var(--danger)
+- `--marked-edge`: 0 0 0 2px var(--accent-soft), inset 0 -2px 0 color-mix(in oklab, var(--accent-ink) 45%, transparent)
 - `--focus-mark`: 0 0 0 2px var(--accent-ink)
 - `--halo-soft`: 0 0 0 3px var(--accent-soft)
 - `--cut-2`: 0 0 0 2px var(--surface)
