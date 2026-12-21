@@ -2307,7 +2307,7 @@
         {
           "id": "task-row-with-a-tick-ring",
           "title": "Task row with a tick ring",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
         }
       ],
@@ -9868,10 +9868,10 @@
         "table-with-a-line-of-its-own-on-a-phone",
         "table-with-detail",
         "table-with-a-switch",
-        "task-row-with-a-tick-ring",
         "explorer-table",
         "table-with-card-rows",
-        "state-empty"
+        "state-empty",
+        "task-row-with-a-tick-ring"
       ],
       "entries": [
         {
@@ -9911,12 +9911,6 @@
           "purpose": "The last column is a switch."
         },
         {
-          "id": "task-row-with-a-tick-ring",
-          "title": "Task row with a tick ring",
-          "group": "Lists",
-          "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
-        },
-        {
           "id": "explorer-table",
           "title": "Explorer table",
           "group": "Lists",
@@ -9933,6 +9927,12 @@
           "title": "State empty",
           "group": "Messages",
           "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps."
+        },
+        {
+          "id": "task-row-with-a-tick-ring",
+          "title": "Task row with a tick ring",
+          "group": "Building blocks",
+          "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
         }
       ],
       "variants": [
@@ -10680,7 +10680,7 @@
         {
           "id": "task-row-with-a-tick-ring",
           "title": "Task row with a tick ring",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
         }
       ],
@@ -10758,7 +10758,7 @@
         {
           "id": "task-row-with-a-tick-ring",
           "title": "Task row with a tick ring",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
         }
       ],
@@ -10812,7 +10812,7 @@
         {
           "id": "task-row-with-a-tick-ring",
           "title": "Task row with a tick ring",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…"
         }
       ],

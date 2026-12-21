@@ -7,7 +7,7 @@ internal static partial class CatalogueExamples
 {
     private sealed record TaskRow(string Id, string Title, bool Done, TickTone Tone, TickPart[] Meta);
 
-    [Example("Lists", "Task row with a tick ring", "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when done), the title as a link and a line of small parts under it (icon and words, late text in red, label badges). A row's id is its anchor, so the post leads back to the row and :target marks it. Compact is the dense one-line row of a mouse on a wide table. No script.", typeof(TickCell), typeof(TickPart), typeof(TickTone), typeof(Table<>), typeof(Column<>))]
+    [Example("Building blocks", "Task row with a tick ring", "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when done), the title as a link and a line of small parts under it (icon and words, late text in red, label badges). A row's id is its anchor, so the post leads back to the row and :target marks it. Compact is the dense one-line row of a mouse on a wide table. No script.", typeof(TickCell), typeof(TickPart), typeof(TickTone), typeof(Table<>), typeof(Column<>))]
     private static IComponent TickCellExample()
     {
         // show
