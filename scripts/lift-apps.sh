@@ -7,7 +7,7 @@
 # The list (default ~/.config/base/apps.txt, never in a repository): one owner/repo per line, # starts a comment, and the optional word
 # notrailer after the repo (no Co-Authored-By trailer in that app's commit).
 # Per app: a fresh clone (git clone --filter=blob:none) into ${XDG_CACHE_HOME:-~/.cache}/base-lift/<tag>/<repo>, never an existing local folder.
-# Skipped with a reason: no branch dev, no base/MANIFEST, another major than the tag, already at the tag, a private repository (check-gh needs a public one).
+# Skipped with a reason: no branch dev, no base/MANIFEST, another major than the tag, already at the tag (base/VERSION and base/COMMIT are the tag's; a copy taken from dev before the tag was set carries the same number and is lifted), a private repository (check-gh needs a public one).
 # blocked: base files edited: sync-base.sh refused, the app changed files in base/ (move the change into the base first). Then: the branch
 # base-lift/<tag> from origin/dev, sync-base.sh --tag, one commit "Base <tag>", check-gh. Green: when origin/dev is still an ancestor, push the branch
 # to dev (a fast-forward, never forced) and delete the remote branch; when dev moved, merge origin/dev once, check again, try again. A conflict or a red run
@@ -39,7 +39,7 @@ done
 [[ "$jobs" =~ ^[1-9][0-9]*$ ]] || usage
 [ -f "$list" ] || { echo "error: no list at $list" >&2; exit 2; }
 git -C "$here" rev-parse -q --verify "refs/tags/$tag" >/dev/null || { echo "error: the tag $tag does not exist in this base" >&2; exit 2; }
-tagver="${tag#v}"; tagmajor="${tagver%%.*}"
+tagver="${tag#v}"; tagmajor="${tagver%%.*}"; tagcommit="$(git -C "$here" rev-list -n 1 "$tag")"
 
 host="${GH_HOST:-gi""thub.com}"   # written split: the leak check of the repository stops on a literal host name
 remote_base="${LIFT_REMOTE_BASE:-https://$host}"
@@ -95,7 +95,11 @@ lift_one() {
   if [ ! -f base/MANIFEST ]; then status=skipped; reason="no base/MANIFEST"; finish; return; fi
   local old; old="$(tr -d '[:space:]' < base/VERSION 2>/dev/null)"
   if [ "${old%%.*}" != "$tagmajor" ]; then status=skipped; reason="base major differs ($old, tag $tag)"; finish; return; fi
-  if [ "$old" = "$tagver" ]; then status=skipped; reason="already at $tag"; finish; return; fi
+  if [ "$old" = "$tagver" ]; then
+    # the number alone does not say it: a copy taken from dev with --head has the number of the coming tag, but another commit
+    if [ "$(tr -d '[:space:]' < base/COMMIT 2>/dev/null)" = "$tagcommit" ]; then status=skipped; reason="already at $tag"; finish; return; fi
+    old="$old (untagged copy)"
+  fi
   git checkout -q -b "base-lift/$tag" origin/dev
   # a lift branch of an earlier run of this tag is this script's own: it is made anew (its pull request, if any, closes with it)
   [ "$dry" -eq 1 ] || [ -z "$(git ls-remote --heads origin "base-lift/$tag")" ] || git push -q origin --delete "base-lift/$tag" >/dev/null 2>&1
