@@ -58,7 +58,7 @@ public class KitPartsTests
     [Fact]
     public void The_fill_of_a_meter_is_held_inside_its_track_and_does_not_grow_on_load()
     {
-        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var css = Repo.Read("src", "Base.Ui", "Components", "Meter", "Meter.css");       // the bar is a part of its own (decision 868)
         var rule = System.Text.RegularExpressions.Regex.Matches(css, @"^\.mfill \{[^}]*\}", System.Text.RegularExpressions.RegexOptions.Multiline);
         Assert.NotEmpty(rule);
         Assert.Contains(rule, m => m.Value.Contains("max-width: 100%", StringComparison.Ordinal));
@@ -70,7 +70,7 @@ public class KitPartsTests
     [Fact]
     public void The_mark_of_an_unchecked_box_has_no_transition_so_no_tick_flashes_when_the_dash_goes()
     {
-        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var css = Repo.KitCss();
         Assert.Contains(".t-check:not(:checked)::after, .check input:not(:checked)::after { transition: none; }", css);
     }
 
@@ -79,10 +79,11 @@ public class KitPartsTests
     [Fact]
     public void The_fill_of_a_meter_shows_its_tone_and_a_chip_can_be_danger()
     {
-        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var css = Repo.Read("src", "Base.Ui", "Components", "Meter", "Meter.css");
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(css, @"^\.mfill \{[^}]*\}", System.Text.RegularExpressions.RegexOptions.Multiline))
             if (m.Value.Contains("background:", StringComparison.Ordinal)) Assert.Matches(@"(background|--own): var\(--m-c", m.Value);
         Assert.Contains(".meter-row.danger { --m-c: var(--danger); }", css);
+        css = Repo.KitCss();
         Assert.Matches(@"\n\.chip\.danger \{[^}]*background: var\(--danger-soft\)", css);
     }
 
@@ -92,10 +93,10 @@ public class KitPartsTests
     [Fact]
     public void On_a_wide_screen_the_pill_is_no_box_and_the_actions_are_placed_by_the_window_the_last_rule_decides()
     {
-        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
-        var phone = css.IndexOf("\n.pill { position: fixed;", StringComparison.Ordinal);
+        var css = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.css");       // the bar's rules are in its own file (decision 862)
+        var phone = css.IndexOf("\n.pill { ", StringComparison.Ordinal);
         Assert.True(phone > 0, "the airy rule of the pill");
-        var after = System.Text.RegularExpressions.Regex.Match(css[phone..], @"@media \(min-width: 900px\) \{ \.pill:not\(\.inline\) \{ display: contents; \} \}");
+        var after = System.Text.RegularExpressions.Regex.Match(css[phone..], @"@media \(min-width: 900px\) \{\s*\.pill:not\(\.inline\) \{ display: contents; \}");
         Assert.True(after.Success, "a wide rule that gives the pill display: contents stands after the airy rule of the phone pill");
     }
 
@@ -103,7 +104,7 @@ public class KitPartsTests
     [Fact]
     public void The_page_actions_stand_in_the_top_bar_and_no_rule_of_the_floating_plus_is_left()
     {
-        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var css = Repo.AllCss();
         foreach (var gone in new[] { "pill-act", "pill-add", "pill-more" }) Assert.DoesNotContain(gone, css);
         var phone = System.Text.RegularExpressions.Regex.Match(css, @"\.btn\.top-act:not\(\.no-icon\) \{(?<body>[^}]*)\}");
         Assert.True(phone.Success, "the main action is an icon button in the top bar");
@@ -116,7 +117,7 @@ public class KitPartsTests
     [Fact]
     public void The_list_bar_has_no_float_shadow()
     {
-        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var css = Repo.KitCss();
         var rule = System.Text.RegularExpressions.Regex.Match(css, @"\n\.list-bar \{(?<body>[^}]*)\}");
         Assert.True(rule.Success);
         Assert.DoesNotContain("shadow-float", rule.Groups["body"].Value);

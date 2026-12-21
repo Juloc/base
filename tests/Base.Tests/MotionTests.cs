@@ -13,7 +13,12 @@ public partial class MotionTests
     {
         ["spin"] = "a spinner: something is loading or a button is busy",
         ["shimmer"] = "the skeleton while content loads",
-        ["act-turn"] = "the spinner of a running action",
+        ["act-rot"] = "the ring of a running job whose length is not known turns (Material circular indeterminate: a loading state)",
+        ["act-dash"] = "the arc of that ring grows and its tail catches up (the same loading state)",
+        ["ab-p"] = "the bar of a running job whose length is not known: first segment (Material linear indeterminate: a loading state)",
+        ["ab-ps"] = "the same bar: the first segment's length",
+        ["ab-s"] = "the same bar: second segment",
+        ["ab-ss"] = "the same bar: the second segment's length",
         ["pulse"] = "the dot of a terminal that waits for its connection (a loading state)",
         ["sheet-in"] = "a sheet, a dropdown list, a menu or the selection bar opens (an action)",
         ["fade-in"] = "the scrim and the popover behind an opened sheet or dialog (an action)",
@@ -22,11 +27,13 @@ public partial class MotionTests
         ["toast-down"] = "a toast arrives after an action",
         ["hint-away"] = "the toast of a hint leaves again by itself",
         ["tick-pop"] = "a box or a done circle is ticked (an action)",
+        ["fade-l"] = "scroll-driven: the phone bar row gets its soft edge at the left as the person swipes it (nothing runs by itself)",
+        ["fade-r"] = "scroll-driven: the phone bar row has its soft edge at the right until the person has swiped to the end",
         ["list-bar-stuck"] = "scroll-driven: the bar gets its edge as the person scrolls",
     };
 
     /// <summary>Keyframes that may run for ever: a spinner or a waiting dot.</summary>
-    private static readonly HashSet<string> MayRepeat = ["spin", "shimmer", "act-turn", "pulse"];
+    private static readonly HashSet<string> MayRepeat = ["spin", "shimmer", "act-rot", "act-dash", "ab-p", "ab-ps", "ab-s", "ab-ss", "pulse"];
 
     [GeneratedRegex(@"@keyframes\s+([\w-]+)")]
     private static partial Regex Keyframes();
@@ -36,7 +43,7 @@ public partial class MotionTests
 
     private static string AllParts()
     {
-        var parts = KitCssTests.ReadParts(Repo.Read("src", "Base.Ui", "Styles", "kit.parts"));
+        var parts = Repo.StyleSources();
         return Regex.Replace(string.Join("\n", parts.Select(p => Repo.Read(["src", "Base.Ui", .. p.Split('/')]))), @"/\*.*?\*/", "", RegexOptions.Singleline);
     }
 

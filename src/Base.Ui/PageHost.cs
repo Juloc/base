@@ -347,7 +347,8 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
         var set = SetFor(ctx, caller);
         using var content = new PooledBuffer(2 * 1024);
-        var b = new Html(content, set, caller?.FormToken, new IconSet(assets.Url("icons.svg"), shell?.FilledIcons ?? false), new PageUses(), FormatFor(ctx, caller));
+        var uses = new PageUses();
+        var b = new Html(content, set, caller?.FormToken, new IconSet(assets.Url("icons.svg"), shell?.FilledIcons ?? false), uses, FormatFor(ctx, caller));
         page.Part.Define().Write(ref b);
         var t3 = Stopwatch.GetTimestamp();
 
@@ -355,6 +356,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         response.StatusCode = StatusCodes.Status200OK;
         response.ContentType = "text/html; charset=utf-8";
         response.Headers.CacheControl = "no-store";
+        PageDocument.WriteStylesHeader(response, assets, uses);        // the stylesheets of the parts in this answer: a script that shows it waits for them (decision 862)
         response.Headers["Server-Timing"] = string.Create(CultureInfo.InvariantCulture,
             $"shell;dur={Ms(t0, t1):0.0}, data;dur={Ms(t1, t2):0.0}, render;dur={Ms(t2, t3):0.0}, total;dur={Ms(t0, t3):0.0}");
         SetCountsHeader(response, scope, content.WrittenCount);
@@ -651,6 +653,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         response.StatusCode = status;
         response.ContentType = "text/html; charset=utf-8";
         response.Headers.CacheControl = "no-store";
+        PageDocument.WriteStylesHeader(response, assets, uses);
         response.Headers["Server-Timing"] = string.Create(CultureInfo.InvariantCulture,
             $"shell;dur={Ms(t0, t1):0.0}, data;dur={Ms(t1, t2):0.0}, render;dur={Ms(t2, t3):0.0}, total;dur={Ms(t0, t3):0.0}");
         SetCountsHeader(response, scope, bytes);

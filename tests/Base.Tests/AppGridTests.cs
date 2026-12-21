@@ -52,7 +52,7 @@ public class AppGridTests
         Assert.Contains("<img class=\"ico-img\" src=\"/app-icons/kal.svg\"", Render(new AppIcon(App("kal", "Kalender"))));
         Assert.Matches(@"\.ico\.themed\.has-img[^{]*\{[^}]*background:\s*none", Repo.Read("src", "Base.Ui", "Kit", "kit.css"));
         // the shape is one variable of the stylesheet, the circle on a phone is the same icon with another value: no second markup; the tint is the theme's
-        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var css = Repo.KitCss();
         Assert.Matches(@"--ico-r:\s*0\.28", css);
         Assert.Matches(@"\.ico-round\s*\{[^}]*--ico-r:\s*0\.5", css);
         Assert.Matches(@"\.ico\s*\{[^}]*border-radius:\s*calc\(var\(--i\) \* var\(--ico-r\)\)", css);

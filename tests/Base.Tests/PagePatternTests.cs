@@ -44,7 +44,7 @@ public class PagePatternTests
         var page = new PageBody();
         List().Apply(page);
         var html = Render(page);
-        Assert.Contains("class=\"btn go\" href=\"/things/new\"", html);
+        Assert.Contains("class=\"btn go lg\" href=\"/things/new\"", html);
         Assert.Equal(1, System.Text.RegularExpressions.Regex.Count(html, "href=\"/things/new\""));          // ONE main action (UI-30), and the empty state is not written
         Assert.Contains("name=\"q\"", html); Assert.Contains("value=\"pl\"", html); Assert.Contains("placeholder=\"Search things\"", html);
         Assert.Contains("All · 2", html); Assert.Contains("Open · 1", html);

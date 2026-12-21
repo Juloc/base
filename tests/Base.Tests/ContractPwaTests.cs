@@ -147,7 +147,10 @@ public class ContractPwaTests
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db);
         var member = await kit.AddPersonAsync("mia", "member");
-        var buildId = Regex.Match((await kit.VisitAsync("/", member)).Html, "/a/([0-9a-f]{16})/").Groups[1].Value;
+        var pageHtml = (await kit.VisitAsync("/", member)).Html;
+        var tokensUrl = Regex.Match(pageHtml, "(/a/[0-9a-f]{16}/tokens\\.css)").Groups[1].Value;       // every file has the address of its own bytes
+        var kitUrl = Regex.Match(pageHtml, "(/a/[0-9a-f]{16}/kit\\.css)").Groups[1].Value;
+        var buttonUrl = Regex.Match(pageHtml, "(/a/[0-9a-f]{16}/c/Button\\.css)").Groups[1].Value;       // the button is part of the core every page links
 
         var response = await kit.Client.GetAsync("/sw.js", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -155,11 +158,11 @@ public class ContractPwaTests
         var worker = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         // the cache is named after the versions and the build id, so a new build starts empty and the old ones are deleted when it takes over
-        Assert.Matches($"const CACHE = 'startapp-[^']+-base[^']+-{buildId}';", worker);
-        Assert.Contains($"const FILES = '/a/{buildId}/';", worker);
+        Assert.Matches($"const CACHE = 'startapp-[^']+-base[^']+-[0-9a-f]{{16}}';", worker);
+        Assert.Contains("const FILES = '/a/';", worker);
         Assert.Contains("keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))", worker);
         // what it keeps at its install: the page without a network and the look under the build id, nothing else
-        Assert.Contains($"const PRECACHE = ['/offline.html', '/a/{buildId}/tokens.css', '/a/{buildId}/kit.css'];", worker);
+        Assert.Contains($"const PRECACHE = ['/offline.html', '{tokensUrl}', '{kitUrl}', '{buttonUrl}'];", worker);
         // it writes to the cache in one place only, in the branch of the files under the build id; a page (a navigation) is asked from the network and answered with the offline page, never kept
         Assert.Single(Regex.Matches(worker, @"\.put\("));
         var filesBranch = worker[worker.IndexOf("if (url.pathname.startsWith(FILES))", StringComparison.Ordinal)..worker.IndexOf("// a page: always from the network", StringComparison.Ordinal)];
@@ -178,7 +181,7 @@ public class ContractPwaTests
         Assert.Contains(".then(() => self.skipWaiting()));", worker[worker.IndexOf("addEventListener('install'", StringComparison.Ordinal)..worker.IndexOf("addEventListener('activate'", StringComparison.Ordinal)]);
         Assert.DoesNotContain("'skip-waiting'", worker);
         // everything the worker names exists
-        foreach (var path in new[] { "/offline.html", $"/a/{buildId}/tokens.css", $"/a/{buildId}/kit.css" })
+        foreach (var path in new[] { "/offline.html", tokensUrl, kitUrl, buttonUrl })
             Assert.Equal(HttpStatusCode.OK, (await kit.Client.GetAsync(path, TestContext.Current.CancellationToken)).StatusCode);
     }
 

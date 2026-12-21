@@ -20,7 +20,6 @@ Components/LiveFeed/LiveFeed.css
 Components/LiveTerminal/LiveTerminal.css
 Components/LiveRegion/LiveRegion.css
 Components/Menu/Menu.css
-Components/Meter/Meter.css
 Components/PeriodStepper/PeriodStepper.css
 Components/Ring/Ring.css
 Components/SidePanel/SidePanel.css
@@ -59,9 +58,8 @@ Components/KitParts/StateChip.css
 Components/KitParts/CheckChips.css
 Components/Notice/Notice.css
 Components/Card/Card.css
-Components/Button/Button.css
+Styles/legacy-button.css
 Components/States/States.css
-Components/TopBar/TopBar.css
 Components/SettingsLayout/SettingsLayout.css
 Components/HeadField/HeadField.css
 Components/WidgetGrid/WidgetGrid.css
@@ -71,7 +69,6 @@ Components/FormRange/FormRange.css
 Components/ItemPage/ItemPage.css
 Components/FormDialog/FormDialog.css
 Components/Card/CardTitle.css
-Components/Button/ButtonPages.css
 Components/MoreText/MoreText.css
 Components/SortableList/SortableList.css
 Components/FilterSheet/FilterSheet.css

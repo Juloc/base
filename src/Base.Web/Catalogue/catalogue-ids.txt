@@ -14,6 +14,7 @@ badge-with-a-text
 bar-chart--donut-and-line-chart
 bottom-sheet
 buttons
+buttons-in-every-place
 capsule-and-tabs
 card
 card-variants
@@ -113,6 +114,7 @@ month-grid
 more-link
 notices-and-badges
 notifications
+notifications-tray
 number-boxes
 page-head
 page-head-with-two-actions
@@ -127,6 +129,7 @@ post-and-swap
 post-button
 problem-notice
 problem-of-a-form
+profile
 progress-and-numbers
 push-switch
 qr-code-and-steps

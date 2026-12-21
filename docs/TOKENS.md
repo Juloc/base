@@ -45,6 +45,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--on-accent-soft`: var(--accent-ink)
 - `--secondary-soft`: var(--surface-2)
 - `--on-secondary-soft`: var(--text)
+- `--tertiary`: oklch(from var(--accent-base) 0.62 min(c, 0.09) calc(h - 55))
 - `--tertiary-soft`: light-dark(oklch(from var(--accent-base) 0.93 min(c, 0.055) calc(h - 55)), oklch(from var(--accent-…
 - `--on-tertiary-soft`: light-dark(oklch(from var(--accent-base) 0.28 min(c, 0.07) calc(h - 55)), oklch(from var(--accent-b…
 - `--sh-1`: light-dark(oklch(from var(--accent-base) 0.42 min(c, 0.14) h / 0.38), oklch(0 0 0 / 0.22))
@@ -287,6 +288,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 ## RAISED
 
 - `--own`: var(--btn-fill)
+- `--cut-own`: 0 0 0 2px var(--cut, var(--surface))
 - `--m-top`: oklch(from var(--own) calc(l + 0.12) c h)
 - `--m-bot`: oklch(from var(--own) calc(l - 0.13 + 0.03 * min(c / 0.08, 1)) c h)
 - `--m-drop`: oklch(from var(--own) calc(l - 0.6 + 0.5 * min(c / 0.08, 1)) c h / calc((0.4 + 0.3 * min(c / 0.08,…
