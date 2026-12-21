@@ -150,11 +150,17 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
 
     public int NoticeCount { get; init; }
 
-    /// <summary>The unread notices per app (<see cref="TrayText.PerApp"/>): the phone's status bar shows each as a small icon with its count; none: only the total.</summary>
+    /// <summary>The unread notices per app (<see cref="TrayText.PerApp"/>): the phone's status bar shows each as a small icon; none: only the total.</summary>
     public IReadOnlyList<TrayApp> NoticeApps { get; init; } = [];
 
     /// <summary>The name of an open remote session: a chip in the phone's status bar.</summary>
     public string? Remote { get; init; }
+
+    /// <summary>Only for a fixed demo (the catalogue): the charge the phone's status bar shows. A real host gives none: the device's own battery is shown, where the browser has one (decision 852).</summary>
+    public int? Battery { get; init; }
+
+    /// <summary>Only for a fixed demo: the connection the status bar shows (true on, false off). None: the device's own (<c>navigator.onLine</c>).</summary>
+    public bool? Online { get; init; }
 
     /// <summary>The quick buttons of the phone's notices panel (the theme, do not disturb, the AI: only what the host offers); the search of the desk is added when there is one.</summary>
     public IReadOnlyList<QuickTile> Quick { get; init; } = [];
@@ -409,7 +415,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     {
         h.Open(Tag.BPhone); h.Class("p-bars"u8); h.Use("c/Phone.js");
         h.Open(Tag.Button); h.Class("p-status"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, NoticesId); h.AttrT(Attr.AriaLabel, "desk.notices"); h.AttrT(Attr.Title, "desk.notices");
-        new Tray(new TrayData { Notices = unread, Apps = NoticeApps, Remote = Remote, Zone = caller.Zone, DeviceZone = caller.DeviceZone }) { Compact = true }.Write(ref h);
+        new Tray(new TrayData { Notices = unread, Apps = NoticeApps, Remote = Remote, Battery = Battery, Online = Online, Zone = caller.Zone, DeviceZone = caller.DeviceZone }) { Compact = true }.Write(ref h);
         h.Close(Tag.Button);
         h.Open(Tag.Nav); h.Class("p-nav"u8); h.AttrT(Attr.AriaLabel, "desk.nav");
         h.Open(Tag.Button); h.Class("p-back"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "back"); h.AttrT(Attr.AriaLabel, "desk.back"); h.AttrT(Attr.Title, "desk.back"); Icon.Write(ref h, Ic.Left); h.Close(Tag.Button);

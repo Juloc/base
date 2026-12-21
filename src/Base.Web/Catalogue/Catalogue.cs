@@ -344,7 +344,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
     {
         var state = DeskState.Empty with
         {
-            Widgets = [new DeskWidget("todo", "open", "1x1"), new DeskWidget("calendar", "today", "2x1"), new DeskWidget("todo", "list", "2x2")], Pinned = ["todo", "calendar", "files"], Favourites = ["todo", "calendar", "notes", "files"], Folders = [new DeskFolder("System", ["docker", "caddy"])],
+            Widgets = [new DeskWidget("todo", "today", "1x1"), new DeskWidget("calendar", "today", "1x1")], Pinned = ["todo", "calendar", "files"], Favourites = ["todo", "calendar", "notes", "files"], Folders = [new DeskFolder("System", ["docker", "caddy"])],
             Windows = [new DeskWindow("calendar", "https://calendar.example.com/", 0.06, 0.2, 0.42, 0.5, "normal"), new DeskWindow("notes", "https://notes.example.com/", 0.12, 0.26, 0.42, 0.5, "normal"), new DeskWindow("todo", Path, 0.2, 0.32, 0.5, 0.56, "normal")],
         };
         if (_empty) state = state with { Widgets = [], Pinned = [], Favourites = [], Folders = [] };
@@ -364,9 +364,10 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
             WidgetCatalog = _empty ? [] : WidgetsDemo.All, WidgetsOpen = _widgets,
             Status = _remote ? new DeskDemoRemote() : null,
             NoticeApps = [new TrayApp(Apps[1], 2), new TrayApp(Apps[2], 1)],       // the phone's status bar: one small icon per app with notices (decision 851)
-            Remote = _remote ? "Office PC" : null,
+            Remote = "Office PC",       // the chip of the status bar (decision 852); the demo's fixed values, a real host gives the open session and the device its own battery and connection
+            Battery = 78, Online = true,
             Quick = [new QuickTile("Dark", Ic.Moon, Path, "Off"), new QuickTile("Do not disturb", Ic.Bell, Path, "Off"), new QuickTile("AI", Ic.Spark, Path, "Ask a question")],
-            Glance = new El(Tag.Div, new El(Tag.B, new Text("Mon, 7 Dec")), new El(Tag.Span, new Text("10:30 Dentist · 7 tasks open"))).Class("d-glance"),
+            Glance = new GlanceCard(WidgetsDemo.Appointments()),
         });
     }
 }
@@ -377,9 +378,18 @@ internal static class WidgetsDemo
     public static IReadOnlyList<WidgetEntry> All { get; } =
     [
         new("todo", "Todo", "open", "Open tasks", [WidgetSize.Small, WidgetSize.Wide], "/base/catalog", Number("7", "tasks open")),
-        new("calendar", "Calendar", "today", "Today", [WidgetSize.Wide, WidgetSize.Large], "/base/catalog", Dates()),
+        new("todo", "Todo", "today", "Today", [WidgetSize.Small, WidgetSize.Wide], "/base/catalog", new TasksCard("Today", [new("Tidy up"), new("Take out trash"), new("Gift for Olivia"), new("Call the dentist")])),
+        new("calendar", "Calendar", "today", "Today", [WidgetSize.Small, WidgetSize.Wide, WidgetSize.Large], "/base/catalog", new AgendaCard(DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime), Appointments())),
+        new("calendar", "Calendar", "list", "Dates", [WidgetSize.Wide, WidgetSize.Large], "/base/catalog", Dates()),
         new("todo", "Todo", "list", "Task list", [WidgetSize.Large], "/base/catalog", Tasks()),
     ];
+
+    /// <summary>Made-up appointments of the day for the glance and the calendar card: the first one is always still ahead, so "Up next" has one.</summary>
+    public static List<AgendaEvent> Appointments()
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        return [new("Doctor's appointment", now.AddHours(2), "15:00", "Park Clinic", 0), new("Weekly market", now.AddHours(5), "17:30", "Market square", 2), new("Training", now.AddHours(8), "20:00", "Sports hall", 5)];
+    }
 
     public static IComponent Number(string value, string label) => new El(Tag.Div, new El(Tag.B, new Text(value)), new El(Tag.Span, new Text(label))).Class("d-big");
 
