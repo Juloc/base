@@ -116,7 +116,7 @@ var pageList = ReadPageList(Environment.GetEnvironmentVariable("WALK_PAGES") is 
 var startPath = pageList.Start;
 
 var pictures = (Environment.GetEnvironmentVariable("WALK_PICTURES") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-    .Select(x => x.Split('=', 2)).Where(x => x.Length == 2 && x[0].Length > 0 && x[1].Length > 0).Select(x => (Name: x[0], Path: x[1])).ToList();
+    .Select(x => x.Split('=', 2)).Where(x => x.Length == 2 && x[0].Length > 0 && x[1].Length > 0).Select(x => (Name: x[0], Path: System.Text.RegularExpressions.Regex.Replace(x[1], @"\{\{[^}]*\}\}", m => m.Value.Replace('~', ' ')))).ToList();       // a query in {{...}} writes its spaces as ~ (the list is split at spaces)
 // the budget of the server time of a warm page (PERF-01), and how often it is asked: some requests to warm it, then the ones whose median counts
 const double ServerMsLimit = 30;
 const int WarmRuns = 3, MeasuredRuns = 10;
@@ -124,8 +124,10 @@ const int WarmRuns = 3, MeasuredRuns = 10;
 var fullPage = Environment.GetEnvironmentVariable("WALK_FULLPAGE") == "1";
 // WALK_STYLES=<folder>: the style dump (see the header) instead of the walk
 var styleDir = Environment.GetEnvironmentVariable("WALK_STYLES") is { Length: > 0 } stylesFolder ? stylesFolder : null;
+// WALK_WIDE=<px> (with WALK_PICTURES): the width of the wide pictures, 1440 by default
+var PicWide = int.TryParse(Environment.GetEnvironmentVariable("WALK_WIDE"), out var picWide) && picWide is >= 600 and <= 3000 ? picWide : 1440;
 var views = pictures.Count > 0
-    ? new (string Name, int Width, int Height, bool Dark, int Scale)[] { ("phone-light", 375, 812, false, 2), ("phone-dark", 375, 812, true, 2), ("wide-light", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1) }
+    ? new (string Name, int Width, int Height, bool Dark, int Scale)[] { ("phone-light", 375, 812, false, 2), ("phone-dark", 375, 812, true, 2), ("wide-light", PicWide, 900, false, 1), ("wide-dark", PicWide, 900, true, 1) }
     : [("phone", 375, 812, false, 1), ("phone-dark", 375, 812, true, 1), ("tablet", 820, 1180, false, 1), ("tablet-dark", 820, 1180, true, 1), ("wide", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1)];
 var timings = new List<Timing>();
 var measuredParts = new HashSet<string>();
@@ -665,6 +667,9 @@ var skippedBehaviours = new List<string>();
             if (pictures.Count > 0 && page.EndsWith("select")) { await Eval("for (const b of [...document.querySelectorAll('input[type=checkbox]:not([data-all])')].slice(0, 2)) { b.checked = true; b.dispatchEvent(new Event('change', { bubbles: true })); }"); await Task.Delay(400); }
             if (pictures.Count > 0 && page.EndsWith("morehead")) { await Eval("document.getElementById('page-more-head')?.showPopover() ?? document.getElementById('head-more')?.showPopover()"); await Task.Delay(400); }
             if (pictures.Count > 0 && page.EndsWith("morepage")) { await Eval("document.getElementById('page-more-page')?.showPopover()"); await Task.Delay(400); }
+            // "splitopen" opens the first split button's menu; "scrolled" scrolls the page 700 px (the sticky head of a table over its rows)
+            if (pictures.Count > 0 && page.EndsWith("splitopen")) { await Eval("document.querySelector('details.split-wrap')?.setAttribute('open', '')"); await Task.Delay(400); }
+            if (pictures.Count > 0 && page.EndsWith("scrolled")) { await Eval("window.scrollTo(0, 700)"); await Task.Delay(500); }
             if (pictures.Count > 0 && page.EndsWith("menu")) { await Eval("document.getElementById('person-menu')?.showPopover()"); await Task.Delay(400); }
             if (takePicture)
             {
