@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.68 (on dev; the release will be 2.0.1)
 
+- **Fixed: a list row's icon is shown in a dense or table list (nobody sees a dot as a status).** The rows of a dense or table list (`.v-dense`, `.v-table`, the person's lists setting) drew the icon tile as an 8 px dot and hid the icon, so the overview's "Latest entries" showed a tiny blue dot. The icon (16 px, in the tone's colour) now shows without its tile; the rows stay low.
 - **Fixed: the select's arrow pictures stand in `tokens.css` (`--select-arrow`, `--select-arrow-dd`), since a part file holds no address;** `Field.css` uses them, nothing visible changes. `RuleFileTests` reads `.switch` from the part files.
 - **CSS override count falls to 103 selectors (117 extra definitions), from 106 (121):** the one-look parts left the legacy text. `part-looks.txt` has no line any more: every part is done (a part that is not done gets its line back).
 - **One chip look (nothing visible changes; Breaking for an app that styles `.chip` itself):** the look of the chip (kinds, on, add, danger, info, the sizes of the table bar and the check chips) is written in `Components/Chips/Chips.css` (layer `parts.chip`, linked on every page); 25 rules of `legacy.css`, `legacy-late-2.css`, `legacy-late-6.css`, `CategoryPicker.css`, `ItemBar.css` and `CheckChips.css` moved there. `part-looks.txt` is empty: every part is done.
