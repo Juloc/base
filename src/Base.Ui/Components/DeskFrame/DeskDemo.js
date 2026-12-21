@@ -1,31 +1,185 @@
-// <b-deskdemo>: a pretend remote host for the catalogue's demo desk (?remote=1), only for a look at the taskbar with a remote app. It tells the desk two remote sessions with windows (desk.setSession) and answers the asks the
-// desk sends (the "desk-remote" event: activate, minimise, close) the way a real host would: it changes its own list and tells the desk again. Nothing here is used by an app.
+// <b-deskdemo>: a pretend remote host for the catalogue's demo desk, only for a look at the taskbar with a remote app. While a window of the app "remote" is open it tells the desk two remote sessions with windows
+// (desk.setSession) and answers the asks the desk sends (the "desk-remote" event: activate, minimise, close) the way a real host would: it changes its own list and tells the desk again. When the Remote window closes it
+// forgets the sessions (setSession with no windows). The window's own parts (.rm-win with data-session and data-rid) are drawn by the server; this only shows, hides and fronts them. Nothing here is used by an app.
+// <b-deskupdates>: the Updates mock window. It only PLAYS the steps of an update (SEC-05: createElement and textContent only, no markup). A real host gets the progress by polling its OWN server's status endpoint
+// (the page asks its own server, the server asks the update agent); the browser never talks to the update agent.
 class BDeskDemo extends HTMLElement {
   #desk = null;
   #sessions = {};
+  #told = false;
+  #cur = 'office';
+  #front = null;
+  #watch = null;
 
   connectedCallback() {
     this.#desk = this.closest('b-desk');
     try { this.#sessions = JSON.parse(this.dataset.sessions ?? '{}'); } catch { this.#sessions = {}; }      // the words are the server's (I18N-01)
     if (!this.#desk) return;
     this.#desk.addEventListener('desk-remote', this.#ask);
-    queueMicrotask(() => { this.#tell(); this.#desk.activateRemote?.('office', '2'); });
+    this.#desk.addEventListener('click', this.#click);
+    queueMicrotask(() => {
+      const work = this.#desk?.querySelector('.d-work');
+      if (!work) return;
+      this.#watch = new MutationObserver(this.#sync);
+      this.#watch.observe(work, { childList: true });
+      this.#sync();
+    });
   }
 
-  disconnectedCallback() { this.#desk?.removeEventListener('desk-remote', this.#ask); }
+  disconnectedCallback() {
+    this.#desk?.removeEventListener('desk-remote', this.#ask);
+    this.#desk?.removeEventListener('click', this.#click);
+    this.#watch?.disconnect();
+  }
+
+  get #win() { return this.#desk?.querySelector('.d-work > .d-win[data-app="remote"]'); }
+
+  // the host tells the sessions only while its app is open, and forgets them when it closes
+  #sync = () => {
+    const open = !!this.#win;
+    if (open && !this.#told) { this.#told = true; this.#tell(); this.#show(); }
+    else if (!open && this.#told) {
+      this.#told = false;
+      for (const [id, s] of Object.entries(this.#sessions)) this.#desk.setSession?.(id, s.name, []);
+    }
+  };
 
   #tell() { for (const [id, s] of Object.entries(this.#sessions)) this.#desk.setSession?.(id, s.name, s.windows); }
 
-  #ask = (e) => {
-    const { action, session, id } = e.detail;
+  // the pill, the count and which .rm-win shows: those of the current session that are not minimised
+  #show() {
+    const win = this.#win;
+    const s = this.#sessions[this.#cur];
+    if (!win || !s) return;
+    const name = win.querySelector('.rm-name');
+    if (name) name.textContent = s.name;
+    const n = win.querySelector('.rm-n');
+    if (n) n.textContent = String(s.windows.length);
+    for (const el of win.querySelectorAll('.rm-win')) {
+      const w = this.#sessions[el.dataset.session]?.windows.find((x) => x.id === el.dataset.rid);
+      if (!w) { el.remove(); continue; }
+      el.hidden = !!w.min || el.dataset.session !== this.#cur;
+      el.classList.toggle('front', !!this.#front && this.#front.session === el.dataset.session && this.#front.id === el.dataset.rid);
+    }
+  }
+
+  // what the desk asks, and what a press inside the window asks, are the same: the host answers
+  #act(action, session, id) {
     const s = this.#sessions[session];
     const w = s?.windows.find((x) => x.id === id);
     if (!w) return;      // a stale ask: the host answers nothing
-    if (action === 'close') s.windows = s.windows.filter((x) => x !== w);
-    else if (action === 'minimise') w.min = true;
-    else if (action === 'activate') { w.min = false; this.#tell(); this.#desk.activateRemote?.(session, id); return; }
+    if (action === 'close') { s.windows = s.windows.filter((x) => x !== w); if (this.#front?.session === session && this.#front.id === id) this.#front = null; }
+    else if (action === 'minimise') { w.min = true; if (this.#front?.session === session && this.#front.id === id) this.#front = null; }
+    else if (action === 'activate') {
+      w.min = false;
+      this.#cur = session;
+      this.#front = { session, id };
+      this.#tell();
+      this.#show();
+      const win = this.#win;
+      if (win) this.#desk.raise?.(win);      // the Remote window comes to the front of the desk, then the remote window in it
+      this.#desk.activateRemote?.(session, id);
+      return;
+    }
     this.#tell();
+    this.#show();
+  }
+
+  #ask = (e) => { const { action, session, id } = e.detail; this.#act(action, session, id); };
+
+  #click = (e) => {
+    const win = this.#win;
+    if (!win || !win.contains(e.target)) return;
+    if (e.target.closest('.rm-pill')) {      // the pill switches between the two sessions
+      const ids = Object.keys(this.#sessions);
+      this.#cur = ids[(ids.indexOf(this.#cur) + 1) % ids.length] ?? this.#cur;
+      this.#show();
+      return;
+    }
+    const rm = e.target.closest('.rm-win');
+    if (!rm) return;
+    const { session, rid } = rm.dataset;
+    const ctl = e.target.closest('[data-rm]')?.dataset.rm;
+    this.#act(ctl === 'min' ? 'minimise' : ctl === 'close' ? 'close' : 'activate', session, rid);
   };
 }
 
+class BDeskUpdates extends HTMLElement {
+  #steps = [];
+  #timers = new Set();
+
+  connectedCallback() {
+    this.#steps = (this.dataset.steps ?? '').split('|');
+    this.addEventListener('click', this.#click);
+  }
+
+  disconnectedCallback() {
+    this.removeEventListener('click', this.#click);
+    for (const t of this.#timers) clearInterval(t);
+    this.#timers.clear();
+    for (const row of this.querySelectorAll('.up-row.busy')) this.#idle(row);
+  }
+
+  #click = (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.classList.contains('up-all')) this.#all();
+    else if (b.classList.contains('up-go')) this.#run(b.closest('.up-row'));
+  };
+
+  #idle(row) {
+    row.classList.remove('busy');
+    row.querySelector('.up-prog').hidden = true;
+    row.querySelector('.up-go').disabled = false;
+    const over = this.querySelector('.up-over');
+    if (over) over.hidden = true;
+    this.#lock();
+  }
+
+  // the buttons for all wait while one runs or when nothing is left
+  #lock() {
+    const all = this.querySelector('.up-all');
+    if (all) all.disabled = !!this.querySelector('.up-row.busy') || !this.querySelector('.up-row:not(.done)');
+  }
+
+  async #all() {
+    for (const row of this.querySelectorAll('.up-row:not(.done)')) { if (!this.isConnected) return; await this.#run(row); }
+  }
+
+  // plays the five steps in about four seconds: the bar, the step's name; for JulOS itself the overlay over the whole window shows the same
+  #run(row) {
+    return new Promise((resolve) => {
+      if (!row || row.classList.contains('done') || row.classList.contains('busy')) { resolve(); return; }
+      row.classList.add('busy');
+      row.querySelector('.up-go').disabled = true;
+      const prog = row.querySelector('.up-prog');
+      prog.hidden = false;
+      const over = row.dataset.id === 'julos' ? this.querySelector('.up-over') : null;
+      if (over) over.hidden = false;
+      const bars = [prog.querySelector('.up-bar'), over?.querySelector('.up-bar')].filter(Boolean);
+      const labels = [prog.querySelector('.up-step'), over?.querySelector('.up-step')].filter(Boolean);
+      this.#lock();
+      let p = 0;
+      const timer = setInterval(() => {
+        p += 2;
+        const step = this.#steps[Math.min(this.#steps.length - 1, Math.floor(p / (100 / this.#steps.length)))] ?? '';
+        for (const bar of bars) bar.value = p;
+        for (const l of labels) l.textContent = step;
+        if (p < 100) return;
+        clearInterval(timer);
+        this.#timers.delete(timer);
+        this.#idle(row);
+        row.classList.add('done');
+        row.querySelector('.up-ver').textContent = '1.0.2';
+        row.querySelector('.up-ok').hidden = false;
+        row.querySelector('.up-go').hidden = true;
+        this.#lock();
+        resolve();
+      }, 80);
+      this.#timers.add(timer);
+    });
+  }
+}
+
 customElements.define('b-deskdemo', BDeskDemo);
+customElements.define('b-deskupdates', BDeskUpdates);
