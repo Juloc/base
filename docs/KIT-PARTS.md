@@ -153,3 +153,8 @@ The big interactive parts, each server markup that works without script: `Toast`
 |---|---|---|
 | the balance at the end of a day: the amount, quiet when expected, a warning icon with its words when something is wrong | built | `DayBalance`, `.day-balance` |
 | day list as dense columns on a wide screen (one line per row, extra cells, one card from 1100 px) | exists | `DayList<T>` with `Dense`, `Columns` (`ColumnCell<T>`, `DayColumnWidth`), `SubHiddenInColumns` |
+## Form range
+
+| Part | State | Component |
+|---|---|---|
+| a range with two ends (year from to, a size from to): a set-in track with the span in the accent colour and two knobs over two number fields "From" and "To" that post by their own names; without script the two fields alone; from never above to (knobs stop, typed ends swap, `FormRange.Read` swaps on the server) | built | `FormRange` (`.Read`), `b-range` (`FormRange.js`), `.rr` |
