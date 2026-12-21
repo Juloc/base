@@ -69,7 +69,7 @@ public class CssPartsTests
         Assert.True(assets.Has("c/Dock.css") && assets.Has("c/TopBar.css"));
         var files = KitCss.Files(KitCss.Sources([typeof(Page).Assembly]));
         foreach (var (file, _) in Moved) Assert.StartsWith("@layer parts {\n", System.Text.Encoding.UTF8.GetString(files["c/" + Path.GetFileName(file)]));
-        Assert.StartsWith("@layer parts.button {\n", System.Text.Encoding.UTF8.GetString(files["c/Button.css"]));      // the base look of the others: the lowest sublayer of parts, above the legacy text, below every other part file
+        foreach (var (file, layer) in KitCss.CoreParts) Assert.StartsWith("@layer " + layer + " {\n", System.Text.Encoding.UTF8.GetString(files[file]));      // the one-look parts: each its own sublayer of parts, the button the lowest      // the base look of the others: the lowest sublayer of parts, above the legacy text, below every other part file
         Assert.StartsWith(KitCss.Header + "@layer legacy {\n", System.Text.Encoding.UTF8.GetString(files["kit.css"]));
     }
 
@@ -78,7 +78,7 @@ public class CssPartsTests
     /// a part that moves out of kit.css makes it smaller, and a page then links only the parts it shows.
     /// </summary>
     private const int CoreBudgetBytes = 537_000;
-    private const int PageBudgetBytes = 558_000;
+    private const int PageBudgetBytes = 561_000;      // 558 000 before the one-look parts: their file headers and the "from" lines add about 2.5 KB of comment
 
     [Fact]
     public void The_css_every_page_links_stays_under_its_budget()

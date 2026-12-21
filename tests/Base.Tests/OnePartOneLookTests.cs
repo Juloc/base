@@ -22,7 +22,7 @@ public partial class OnePartOneLookTests
     internal static readonly Part[] Parts =
     [
         new("button", @"\.(btn|go|dgo)(?![\w-])", "Components/Button/") { Done = true },
-        new("switch", @"\.switch(?![\w-])", "Components/Switch/"),
+        new("switch", @"\.switch(?![\w-])", "Components/Switch/") { Done = true },
         new("badge", @"\.(badge|tag)(?![\w-])", "Components/Badge/"),
         new("field", @"\.(select|input|field|dd|combo|combobox)(?![\w-])", "Components/Field/"),
         new("segmented", @"\.(mini|seg|tabbar|tabs)(?![\w-])", "Components/Tabs/"),

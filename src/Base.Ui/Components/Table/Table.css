@@ -168,8 +168,6 @@ b-table { display: block; }
   /* on its own line the status text takes what the action leaves: the room is held by the line, so TextCh never makes the page wider than a phone (MOBILE-02, found by Caddy) */
   .table-status-text[class*="tsw-"] { flex: 1 1 auto; min-width: 0; overflow: hidden; }
 }
-/* a small switch inside a table: the row is 34 px, so the switch is 36 by 20 and has no margin or padding of a form's switch (FormSwitch in a cell does the same); the target stays the row's height */
-.table.rich .switch { min-height: 0; margin: 0; padding: 0; gap: 0; justify-content: flex-end; }
 .table.rich .switch .sw { width: 36px; height: 20px; border-radius: 10px; }
 .table.rich .switch .sw::after { top: 2px; left: 2px; width: 16px; height: 16px; box-shadow: var(--raised-small); }
 .table.rich .switch:active .sw::after { width: 16px; }

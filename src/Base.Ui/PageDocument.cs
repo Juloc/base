@@ -13,7 +13,7 @@ internal static class PageDocument
         Font.Plex => "fonts/IBMPlexSansVariable.woff2",
         _ => "fonts/InterTightVariable.woff2",
     };
-    private static readonly string[] Always = ["tokens.css", "kit.css", "c/Button.css"];      // the button belongs to the core every page links (layer parts: it wins over the legacy text whatever the order)
+    private static readonly string[] Always = ["tokens.css", "kit.css", .. KitCss.CoreParts.Select(c => c.File)];      // the button and the other parts with a definition of their own belong to the core every page links (layer parts: they win over the legacy text whatever the order)
 
     /// <summary>
     /// The person's colour as the file name of a stylesheet: six hex digits in lower case, or null (no colour of their own, or a value that is none). Only these six characters ever reach the address.

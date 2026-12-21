@@ -245,9 +245,6 @@ body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main 
   .dd-title { display: block; }
   .dd-option { min-height: 48px; font-size: var(--text-m); }
 }
-
-/* ---------- switch, checkbox, segmented choice, choice tiles ---------- */
-.switch { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); cursor: pointer; }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .switch:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
 .switch-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
