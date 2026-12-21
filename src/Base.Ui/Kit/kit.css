@@ -303,7 +303,7 @@ body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main 
 /* opened (0.4.7, the owner's wish): every alternative is a button of the split button's own shape, width and height, stacked directly above it, the first one nearest */
 /* the opened alternatives are one clean layer (decision 368): the colour of a sheet, with the gaps filled by padding, so nothing of the foot below (edges, shadows) shows through; they still stand directly above the split button (below it with .below), in its shape and width */
 .split-pop { position: absolute; z-index: 45; display: flex; flex-direction: column-reverse; gap: var(--s2); animation: fade-in var(--dur) linear; left: -8px; right: -8px; bottom: 100%; padding: 8px; background: var(--lifted); border-radius: calc(30px * var(--r-k)); box-shadow: var(--shadow-float); }
-.split-pop > .btn { width: 100%; box-shadow: var(--shadow-float); }
+.split-pop > .btn { width: 100%; }
 
 @keyframes spin { to { transform: rotate(1turn); } }
 
@@ -2436,7 +2436,7 @@ b-table { display: block; }
 @container t-table (min-width: 640px) {
   .t-explorer .table-wrap { margin: 0; overflow: clip; padding: 0 var(--s2) var(--s2); border-radius: 0 0 var(--r-m) var(--r-m); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
   .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0 var(--s1); font-size: var(--text-s); }
-  .t-explorer .table.rich thead { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--tray-fill); }     /* the strip is the ROW (tr), not a cell each: one continuous set-in strip, no seam between the cells */
+  .t-explorer .table.rich thead { position: sticky; top: var(--sticky-top, 0px); z-index: 3; background: linear-gradient(var(--tray-fill), var(--tray-fill)), var(--bg); }     /* the strip is the ROW (tr), not a cell each: one continuous set-in strip, no seam between the cells; it sticks at the very top, below a bar only where the frame has one (--sticky-top, TopBar frame), with the page's ground behind the tray tint */
   .t-explorer .table.rich th { position: relative; height: var(--t-h); padding: 0 12px; background: none; font: 600 var(--text-m)/1.2 var(--font); letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; user-select: none; }
   .t-explorer .table.rich td { height: var(--t-h); padding: 0 12px; border-top: 0; }
   .t-explorer .table.rich td.c-col, .t-explorer .table.rich td.c-title .t-text { overflow: hidden; text-overflow: ellipsis; }
@@ -2884,7 +2884,6 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 /* ---- owner points 1, 2 and 4 (decision 368): the split button keeps its words, shows as one opened control, and a row of four or more buttons stacks on a phone ---- */
 /* 1: the main part never breaks a word into letters (its least width is its longest word) and on a phone a split button takes the whole row */
 .btn-split > .btn:first-child { margin-inline-end: 0; min-width: min-content; overflow-wrap: normal; word-break: normal; hyphens: manual; }
-.split-pop > .btn { box-shadow: var(--shadow-float); }
 @media (min-width: 900px) {
   .act-menu > .btn, .act-menu form > .btn { background: var(--btn-fill); }
   .act-menu > .btn.go { background: var(--accent); color: var(--on-accent); }
@@ -4451,6 +4450,9 @@ form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
 
 /* the top bar frame (decision 438, AppFrame.TopBar): no menu of places; one bar at the top on every width (the app, the page's slot, the bell, the gear, the person); under the settings the menu of the areas stands below it */
 .top-slot { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--s2); overflow: hidden; }
+/* where a bar stands above the page (the top bar frame; the phone's head) a sticky table head stops below it, elsewhere at the very top */
+.shell.topbar { --sticky-top: calc(var(--bar-h) + var(--s4)); }
+@media (max-width: 899px) { .shell:not(.in-desk) { --sticky-top: calc(var(--bar-h) + var(--s4)); } }
 .shell.topbar > .shell-head { position: sticky; z-index: 20; background: var(--surface); }
 .top-gear[aria-current="page"] { background: var(--accent-soft); color: var(--on-accent-soft); }
 .shell.topbar > .shell-head > .top-gear.wide-only { display: none; }
@@ -4493,9 +4495,6 @@ form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
 .btn.top-act:not(.no-icon) > .act-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }     /* the label is the name for a screen reader on a phone */
 :is(.top-acts, .page-acts, .top-sel) .btn.top-act:not(.no-icon) { width: var(--touch); height: var(--touch); min-height: 0; min-width: 0; padding: 0; border-radius: 50%; position: relative; }
 .btn.top-act:not(.no-icon) .icon { width: 22px; height: 22px; }
-.btn.top-act.top-main { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; box-shadow: none; }
-.btn.top-act.top-main.no-icon { min-height: 40px; padding-inline: var(--s3); }
-.btn.top-act:not(.top-main):not(.go) { background: none; border-color: transparent; box-shadow: none; }
 .btn.page-more-btn { border-radius: 50%; }
 .btn.page-more-btn .icon { width: 22px; height: 22px; stroke-width: 2.6; }
 .top-acts .page-more-btn { display: none; }                /* the phone's "⋮" is the head's, which holds these actions */
@@ -5104,7 +5103,7 @@ a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-o
    - the dark sheen of the badge (`:root[data-scheme="dark"] .badge` and its prefers-color-scheme twin): it holds the one raw colour of the badge, and a part file holds tokens only (RuleFileTests); it waits for a token, so the style diff stays at 0. It sits at the same place in legacy.css.
    - the context rules written in Badge.css (`.t-explorer .badge`, `.t-sub-m .badge`, `.row > .badge`, `.tool .badge`, ...) are here because the badge is their subject; their owners (Table, Row) only own the context. */
 /* ---------- badge ---------- */
-.badge.tertiary { background: var(--tertiary-soft); color: var(--on-tertiary-soft); }
+.badge.tertiary { --tone: var(--tertiary); }
 .t-gname .badge { margin-left: var(--s2); vertical-align: middle; }     /* a mark after the name of a group (TableGroup.Head) */
 @container t-table (max-width: 639px) {
   .t-sub-m .badge { min-height: 0; padding: 0; border-radius: 0; background: none; font: 500 var(--text-xs)/1.3 var(--font); color: var(--text-2); }
@@ -5113,7 +5112,7 @@ a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-o
   .t-sub-m .badge.warn { color: var(--on-warn-soft); }
   .t-sub-m .badge.danger { color: var(--danger); }
 }
-.badge.cat-soft { border-color: transparent; background: color-mix(in oklab, var(--cat, var(--text-2)) 18%, var(--surface)); color: color-mix(in oklab, var(--cat, var(--text-2)) 48%, var(--text)); }
+.badge.cat-soft { --tone: var(--cat, var(--text-2)); }
 .feed-title-line .badge { margin-left: var(--s2); vertical-align: middle; }
 @container t-table (min-width: 640px) {
   .t-explorer .badge { min-height: 21px; padding: 0 8px; font-size: 0.71rem; }
@@ -5123,8 +5122,7 @@ a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-o
 .badge { -webkit-user-select: none; user-select: none; display: inline-flex; align-items: center; gap: 6px; height: 24px; min-height: 0; padding: 0 var(--s2) 0 9px; border: 0; border-radius: var(--r-btn); --tone: var(--accent); --own: var(--tag-fill); background-color: var(--own); background-image: none; color: var(--tag-ink); font: 600 11.5px/1.45 var(--font); letter-spacing: 0.01em; white-space: nowrap; box-shadow: var(--raised-tag); }
 .badge::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .badge.wait::before, .badge.danger::before { box-shadow: var(--dot-glow); }
-.badge.no { --tone: var(--text-3); background-color: var(--accent-soft); color: var(--text-2); box-shadow: none; }
-.badge.no::before { opacity: 0.5; }
+.badge.no { --tone: var(--text-3); }
 .badge:has(.icon)::before, .t-sub-m .badge::before, .badge.cat-soft::before { display: none; }
 /* a state tag is strong, with a slight shadow in its own colour (the owner, 9 Dec: "the colours must be stronger, maybe a minimally coloured shadow"; decision 437) */
 .badge.ok { --tone: var(--ok); }

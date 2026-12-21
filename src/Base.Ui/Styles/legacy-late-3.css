@@ -54,6 +54,9 @@ form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
 
 /* the top bar frame (decision 438, AppFrame.TopBar): no menu of places; one bar at the top on every width (the app, the page's slot, the bell, the gear, the person); under the settings the menu of the areas stands below it */
 .top-slot { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--s2); overflow: hidden; }
+/* where a bar stands above the page (the top bar frame; the phone's head) a sticky table head stops below it, elsewhere at the very top */
+.shell.topbar { --sticky-top: calc(var(--bar-h) + var(--s4)); }
+@media (max-width: 899px) { .shell:not(.in-desk) { --sticky-top: calc(var(--bar-h) + var(--s4)); } }
 .shell.topbar > .shell-head { position: sticky; z-index: 20; background: var(--surface); }
 .top-gear[aria-current="page"] { background: var(--accent-soft); color: var(--on-accent-soft); }
 .shell.topbar > .shell-head > .top-gear.wide-only { display: none; }

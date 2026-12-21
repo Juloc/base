@@ -15,7 +15,6 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 /* ---- owner points 1, 2 and 4 (decision 368): the split button keeps its words, shows as one opened control, and a row of four or more buttons stacks on a phone ---- */
 /* 1: the main part never breaks a word into letters (its least width is its longest word) and on a phone a split button takes the whole row */
 .btn-split > .btn:first-child { margin-inline-end: 0; min-width: min-content; overflow-wrap: normal; word-break: normal; hyphens: manual; }
-.split-pop > .btn { box-shadow: var(--shadow-float); }
 @media (min-width: 900px) {
   .act-menu > .btn, .act-menu form > .btn { background: var(--btn-fill); }
   .act-menu > .btn.go { background: var(--accent); color: var(--on-accent); }
