@@ -27,7 +27,12 @@
 .media-kind { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s1); min-width: 0; flex: 1 1 0; height: 1lh; overflow: hidden; }     /* the kind keeps its word (owner, 21 Dec): a fact that does not fit wraps to a hidden second line, so the language drops first, then the year, never half a word */
 .media-kind > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .media-kind .icon { flex: none; width: 1.15em; height: 1.15em; }
-.media-lang { display: inline-flex; align-items: center; gap: var(--s1); }     /* "· globe DE" */
+.media-lang, .media-langs { display: inline-flex; align-items: center; gap: var(--s1); }     /* "· globe DE", "· flags" */
+.media-kindic { display: inline-flex; align-items: center; }
+/* the info line drops its facts by the room the pill has (the pill is a size container): the genre first, then the languages, then the year */
+@container (max-width: 169px) { .media-genre { display: none; } }
+@container (max-width: 119px) { .media-langs, .media-lang { display: none; } }
+@container (max-width: 79px) { .media-yr { display: none; } }
 .media-pic > input { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); margin: 0; opacity: 0; }
 /* the top corners of the cover: the availability mark at the top left, at the top right one column with the heart and under it the "..." menu (the same size, the kit's gap, so they never overlap) */
 .media-corner { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); display: flex; align-items: flex-start; pointer-events: none; }
@@ -200,16 +205,15 @@
 .hero-s-60 { --hero-interval: 60s; }
 
 /* the availability on a cover: the green dot ("in the library"), a round icon mark (downloading, requested, not there) and the large plus of a requestable title; all named for a screen reader. The two-part card: the cover is a plate and a link of its own, under it a pill (the kit's card) with the title and the kind line, the title the link to the details */
-.media-corner > .media-mark { flex: none; display: grid; place-items: center; width: var(--s5); height: var(--s5); border-radius: 50%; background: var(--scrim-cover); color: var(--on-scrim); }
-.media-corner > .media-mark.have { width: calc(var(--s1) * 3); height: calc(var(--s1) * 3); margin: var(--s1); background: var(--ok); box-shadow: 0 0 0 2px var(--surface); }     /* 12 px with a 2 px ring */
-.media-corner > .media-mark .icon { width: var(--s3); height: var(--s3); }
+.media-corner > .media-mark { flex: none; display: grid; place-items: center; width: var(--s5); height: var(--s5); border-radius: 50%; background: color-mix(in oklab, var(--scrim-cover) 70%, transparent); border: 1px solid color-mix(in oklab, var(--on-scrim) 28%, transparent); backdrop-filter: blur(8px); color: var(--on-scrim); }     /* a small round glass pill with its icon (check: in the library, arrow down: downloading, clock: requested) */
+.media-corner > .media-mark .icon { width: var(--s3); height: var(--s3); stroke-width: 2.4; }
 .media-pic > .media-plus { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; }
 .media-plus > span { display: grid; place-items: center; width: var(--s7); height: var(--s7); border-radius: 50%; background: var(--accent-fill); color: var(--on-accent); }
 .media-plus .icon { width: var(--s5); height: var(--s5); }
 .media-pic > .media-play { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; }     /* the play key of a title that is there: always on a phone, on hover with a mouse (see the heart's rule) */
 .media-play > span { display: grid; place-items: center; width: var(--s7); height: var(--s7); border-radius: 50%; background: color-mix(in oklab, var(--surface) 90%, transparent); color: var(--accent-ink); box-shadow: var(--raised); }
 .media-play .icon { width: var(--s5); height: var(--s5); margin-inline-start: 2px; --icon-area: currentColor; }
-.media-kind > :is(.media-yr, .media-lang) { flex: none; overflow: visible; }
+.media-kind > :is(.media-yr, .media-genre, .media-langs, .media-lang) { flex: none; overflow: visible; }
 .media-kind > span:first-of-type { flex: 0 1 auto; min-width: 0; }     /* only a kind too long for the line alone ends in an ellipsis */
 .media-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .media-cover:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
@@ -238,7 +242,7 @@
 .media-plate > .media-pic { aspect-ratio: 169 / 249; margin-block-end: var(--s1); border-radius: var(--r-card); }     /* the cover is a plate with all four corners round, sitting on the card; the white lower part is under it */
 .media-plate > .media-pic::after { border-radius: inherit; }
 .media-plate > .media-pic > img { border-radius: inherit; }
-.media-pill { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; padding: var(--s2) var(--s2) var(--s2); }
+.media-pill { container-type: inline-size; display: flex; flex-direction: column; gap: var(--s1); min-width: 0; padding: var(--s2) var(--s2) var(--s2); }
 .media-split .media-pill { position: relative; }
 .media-pill > .media-title { margin: 0; color: var(--text); font-size: 0.875rem; font-weight: 600; display: block; white-space: nowrap; text-overflow: ellipsis; }     /* one line with "…" (owner, 21 Dec): every card of a row has the same height */
 .media-pill > .media-meta { gap: var(--s1); }

@@ -64,8 +64,20 @@ public sealed class MediaCard(string title, string href) : IComponent
     /// <summary>The text key of the cover link's name ({title} is filled in): <c>media.cover.play</c> or <c>media.cover.request</c>.</summary>
     public string CoverKey { get; init; } = "media.cover.play";
 
-    /// <summary>The language of the title ("DE"), at the end of the kind line behind a globe icon.</summary>
+    /// <summary>The language of the title ("DE"), at the end of the kind line behind a globe icon. Replaced by <see cref="Languages"/> when that is given.</summary>
     public string? Language { get; init; }
+
+    /// <summary>The kind as the small icon <see cref="KindIcon"/> instead of its word in the info line ("icon · 2023 ..."); the word stays for a screen reader.</summary>
+    public bool KindAsIcon { get; init; }
+
+    /// <summary>The genre ("Action"), after the year in the info line. When the card is too narrow the genre drops out first, whole, then the languages, then the year.</summary>
+    public string? Genre { get; init; }
+
+    /// <summary>The languages of the title as small flags at the end of the info line (<see cref="LanguageFlags"/>: a flag alone is sound, a flag with the CC mark is subtitles only); at most two are shown.</summary>
+    public LanguageFlag[]? Languages { get; init; }
+
+    /// <summary>The person's region ("us", "br") for the country of English, Portuguese, Spanish and Chinese in <see cref="Languages"/>; null for the language's own country.</summary>
+    public string? LanguageRegion { get; init; }
 
     /// <summary>The id of the plate (a-z, 0-9, dash), so a page can return to this card by <c>#id</c> after an action (a request, a like) and the person stays where he was. Null for none.</summary>
     public string? Id { get; init; }
@@ -84,7 +96,7 @@ public sealed class MediaCard(string title, string href) : IComponent
         WritePicture(ref h);
         h.Open(Tag.Div); h.Class("media-pill"u8);
         h.Open(Tag.H3); h.Class("media-title"u8);
-        h.Open(Tag.A); h.Class("media-link"u8); h.Set(Attr.Href, href); h.Text(title); h.Close(Tag.A);
+        h.Open(Tag.A); h.Class("media-link"u8); h.Set(Attr.Href, href); h.Set(Attr.Title, title); h.Text(title); h.Close(Tag.A);
         h.Close(Tag.H3);
         WriteMeta(ref h);
         h.Close(Tag.Div);
@@ -112,9 +124,9 @@ public sealed class MediaCard(string title, string href) : IComponent
         }
         if (Availability == MediaAvailability.Requestable) WritePlus(ref h);
         else if (Availability == MediaAvailability.Have && CoverHref is not null && Overlay is null && Progress is null) WritePlay(ref h);
-        if (Availability is not (MediaAvailability.None or MediaAvailability.Requestable))
+        if (Availability is MediaAvailability.Have or MediaAvailability.Downloading or MediaAvailability.Requested)
         {
-            // the mark at the top left of the cover
+            // the glass pill with its icon at the top left of the cover (requestable and missing show nothing there)
             h.Open(Tag.Div); h.Class("media-corner"u8);
             WriteMark(ref h);
             h.Close(Tag.Div);
@@ -135,13 +147,12 @@ public sealed class MediaCard(string title, string href) : IComponent
     {
         var (cls, icon, key) = Availability switch
         {
-            MediaAvailability.Have => ("have", null, "media.avail.have"),
-            MediaAvailability.Downloading => ("busy", "download", "media.avail.downloading"),
-            MediaAvailability.Requested => ("asked", Ic.Clock, "media.avail.requested"),
-            _ => ("gone", Ic.X, "media.avail.missing"),
+            MediaAvailability.Have => ("have", Ic.Check, "media.avail.have"),
+            MediaAvailability.Downloading => ("busy", Ic.ArrowDown, "media.avail.downloading"),
+            _ => ("asked", Ic.Clock, "media.avail.requested"),
         };
         h.Open(Tag.Span); h.Class("media-mark"u8); h.Class(cls); h.Set(Attr.Role, "img"); h.AttrT(Attr.AriaLabel, key); h.AttrT(Attr.Title, key);
-        if (icon is not null) Icon.Write(ref h, icon);
+        Icon.Write(ref h, icon);
         h.Close(Tag.Span);
     }
 
@@ -176,16 +187,34 @@ public sealed class MediaCard(string title, string href) : IComponent
 
     private void WriteMeta(ref Html h)
     {
-        if (Kind is null && Year is null && Language is null) return;
+        var langs = Languages is { Length: > 0 } ? Languages.Length > 2 ? Languages[..2] : Languages : null;
+        if (Kind is null && Year is null && Genre is null && Language is null && langs is null) return;
         h.Open(Tag.Div); h.Class("media-meta"u8);
         h.Open(Tag.Span); h.Class("media-kind"u8);
-        // "Anime · 2023" and then the language as a globe and "DE": no kind icon. Three spans, each later one with its dot in front: on a narrow card the language drops out whole, then the year; the kind keeps its word
-        if (Kind is not null) { h.Open(Tag.Span); h.Text(Kind); h.Close(Tag.Span); }
-        if (Year is not null) { h.Open(Tag.Span); h.Class("media-yr"u8); h.Text((Kind is not null ? "\u00b7 " : "") + Year); h.Close(Tag.Span); }
-        if (Language is not null)
+        // the info line: the kind (a word, or a small icon with the word for a screen reader), the year, the genre, the languages; each later part has its dot in front. On a narrow card the genre drops out first, whole,
+        // then the languages, then the year (container queries on the pill); the kind stays
+        var before = false;
+        if (Kind is not null)
+        {
+            h.Open(Tag.Span);
+            if (KindAsIcon) { h.Class("media-kindic"u8); Icon.Write(ref h, KindIcon); h.Open(Tag.Span); h.Class("sr-only"u8); h.Text(Kind); h.Close(Tag.Span); }
+            else h.Text(Kind);
+            h.Close(Tag.Span);
+            before = true;
+        }
+        if (Year is not null) { h.Open(Tag.Span); h.Class("media-yr"u8); h.Text((before ? "\u00b7 " : "") + Year); h.Close(Tag.Span); before = true; }
+        if (Genre is not null) { h.Open(Tag.Span); h.Class("media-genre"u8); h.Text((before ? "\u00b7 " : "") + Genre); h.Close(Tag.Span); before = true; }
+        if (langs is not null)
+        {
+            h.Open(Tag.Span); h.Class("media-langs"u8);
+            if (before) h.Text("\u00b7 ");
+            new LanguageFlags(langs) { Region = LanguageRegion }.Write(ref h);
+            h.Close(Tag.Span);
+        }
+        else if (Language is not null)
         {
             h.Open(Tag.Span); h.Class("media-lang"u8);
-            if (Kind is not null || Year is not null) h.Text("\u00b7 ");
+            if (before) h.Text("\u00b7 ");
             Icon.Write(ref h, Ic.Globe); h.Text(Language);
             h.Close(Tag.Span);
         }

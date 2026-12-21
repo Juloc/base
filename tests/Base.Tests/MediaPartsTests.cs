@@ -6,7 +6,7 @@ namespace Base.Tests;
 public class MediaPartsTests
 {
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
-        ("media.all", "See all"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
+        ("media.all", "See all"), ("langflags.audio", "{language} (audio)"), ("langflags.subtitles", "{language} (subtitles)"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
         ("media.kind.label", "Kinds"), ("media.kind.watch", "Watch"), ("media.kind.anime", "Anime"), ("media.kind.read", "Read"), ("media.kind.listen", "Listen"), ("media.kind.play", "Play"), ("t.go", "Go"),
         ("media.play", "Play"), ("media.resume", "Resume {at}"), ("media.continue", "Continue"), ("media.episode.seen", "Seen"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.preview.title", "Preview"),
         ("media.preview.trailer", "Trailer"), ("media.bar.sort", "Sort"), ("media.episode.mark", "Mark {title} as seen"), ("media.episode.unmark", "Mark {title} as not seen"), ("media.bar.sort_by", "Sort by"), ("media.view.tiles", "Tiles"), ("media.view.list", "List"), ("media.view.size", "Size"), ("media.view.apply", "Apply"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "In library"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.row.previous", "Previous cards"), ("media.bar.label", "Lists"), ("media.bar.search", "Search everything"), ("media.bar.filter", "Filter"), ("media.bar.direction", "Reverse"), ("media.bar.view", "View"), ("t.tabs", "Tabs"), ("common.more_choices", "More"), ("t.a", "For you"), ("t.b", "Trending"), ("t.sort", "Rating"), ("t.sort2", "Year"), ("t.sort3", "Title"), ("media.row.next", "Next cards"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back")));
@@ -274,12 +274,14 @@ public class MediaPartsTests
         var have = Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have });
         Assert.Contains("media-mark have", have);
         Assert.Contains("aria-label=\"In library\"", have);
-        Assert.DoesNotContain("<svg", have[have.IndexOf("media-mark", StringComparison.Ordinal)..]);     // the green dot has no word and no icon
+        Assert.Contains("#check", have[have.IndexOf("media-mark", StringComparison.Ordinal)..]);        // a glass pill with a check: in the library
+        Assert.Contains("#arrow-down", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Downloading }));
+        Assert.Contains("#clock", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Requested }));
         var plus = Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Requestable });
         Assert.Contains("class=\"media-plus\"", plus);
         Assert.Contains("aria-label=\"Request\"", plus);
         Assert.DoesNotContain("media-mark", plus);
-        foreach (var a in new[] { MediaAvailability.Requested, MediaAvailability.Missing }) Assert.Contains("media-mark", Render(new MediaCard("T", "/m") { Availability = a }));
+        Assert.DoesNotContain("media-mark", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Missing }));       // nothing at the corner for a title that is not there
         Assert.DoesNotContain("media-lang", Render(new MediaCard("T", "/m") { Kind = "Film" }));
         Assert.Throws<InvalidOperationException>(() => Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have, SelectName = "p" }));
     }
@@ -358,7 +360,7 @@ public class MediaPartsTests
         Assert.Contains("<span class=\"media-yr\">2024</span><span class=\"media-lang\">\u00b7 <svg", Render(new MediaCard("T", "/m") { Year = "2024", Language = "DE" }));
         Assert.Contains("<span class=\"media-lang\"><svg", Render(new MediaCard("T", "/m") { Language = "DE" }));
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains(".media-kind > :is(.media-yr, .media-lang) { flex: none;", css);
+        Assert.Contains(".media-kind > :is(.media-yr, .media-genre, .media-langs, .media-lang) { flex: none;", css);
         Assert.Matches(@"\.media-kind \{[^}]*flex-wrap: wrap;[^}]*height: 1lh; overflow: hidden;", css);     // a later fact that does not fit wraps out of sight, whole
         Assert.Matches(@"\.media-pill > \.media-title \{[^}]*white-space: nowrap; text-overflow: ellipsis;", css);     // the two-part card's title is one line
         Assert.Matches(@"\.media-plus > span \{[^}]*background: var\(--accent-fill\); color: var\(--on-accent\)", css);
@@ -739,8 +741,7 @@ public class MediaPartsTests
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains(".media-said .icon { --icon-area: currentColor; }", css);                                      // the play triangle in the foot is filled
         Assert.Matches(@"\.media-foot \{[^}]*linear-gradient\(to top, var\(--scrim-cover\), transparent\), linear-gradient\(to top, var\(--scrim-cover\), transparent 60%\)", css);       // a gradient from the bottom
-        Assert.Contains(".media-corner > .media-mark.have { width: calc(var(--s1) * 3); height: calc(var(--s1) * 3);", css);      // 12 px
-        Assert.Contains("box-shadow: 0 0 0 2px var(--surface)", css);                                                  // with a 2 px ring
+        Assert.Matches(@"\.media-corner > \.media-mark \{[^}]*backdrop-filter: blur\(8px\);", css);      // a small round glass pill with an icon
         Assert.Matches(@"\.media-pill > \.media-title \{[^}]*color: var\(--text\); font-size: 0\.875rem; font-weight: 600;", css);
         Assert.Matches(@"\.media-row > \.cluster > h2 \{[^}]*color: var\(--text\); font: 700 1\.375rem", css);        // 22 px, bold, the text colour
         Assert.Contains(".media-row-tools > a.media-all {", css);
@@ -849,6 +850,31 @@ public class MediaPartsTests
         Assert.Contains("root.classList.toggle('alt');", js);
         Assert.DoesNotContain("void root.offsetWidth", js);                                              // the class is not dropped to restart: no frame of a full bar
         Assert.Matches(@"if \(!seconds \|\| paused \|\| calm\.matches \|\| items\.length < 2\) \{ root\.classList\.remove\('playing'\); return; \}", js);
+    }
+
+    [Fact]
+    public void The_info_line_has_the_kind_as_a_word_or_an_icon_then_the_year_the_genre_and_the_flags_and_the_title_has_a_tooltip()
+    {
+        var html = Render(new MediaCard("A long title", "/m") { Kind = "Anime", KindIcon = Ic.Manga, KindAsIcon = true, Year = "2023", Genre = "Action", Languages = [new LanguageFlag("de"), new LanguageFlag("en", Audio: false), new LanguageFlag("ja")], Image = "/p.jpg" });
+        Assert.Contains("title=\"A long title\"", html);                                               // the full title on hover
+        Assert.Contains("<span class=\"media-kindic\"><svg", html);                                    // the kind as a small icon ...
+        Assert.Contains("<span class=\"sr-only\">Anime</span>", html);                                  // ... with its word for a screen reader
+        Assert.True(html.IndexOf("media-yr", StringComparison.Ordinal) < html.IndexOf("media-genre", StringComparison.Ordinal));
+        Assert.True(html.IndexOf("media-genre", StringComparison.Ordinal) < html.IndexOf("media-langs", StringComparison.Ordinal));
+        Assert.Contains("<span class=\"media-yr\">\u00b7 2023</span><span class=\"media-genre\">\u00b7 Action</span><span class=\"media-langs\">\u00b7 <span class=\"lang-flags\">", html);
+        Assert.Equal(2, Count(html, "class=\"lang-flag"));                                               // at most two flags
+        Assert.Contains("lang-flag subtitles", html);                                                    // the second one is subtitles only
+        var word = Render(new MediaCard("T", "/m") { Kind = "Anime", Year = "2023", Genre = "Action" });
+        Assert.Contains("<span>Anime</span><span class=\"media-yr\">\u00b7 2023</span><span class=\"media-genre\">\u00b7 Action</span>", word);
+        Assert.DoesNotContain("media-kindic", word);
+        Assert.DoesNotContain("media-langs", word);
+        Assert.Contains("lang-flags", Render(new MediaCard("T", "/m") { Languages = [new LanguageFlag("de")], Language = "DE" }));      // the flags win over the old text
+        Assert.DoesNotContain("#globe", Render(new MediaCard("T", "/m") { Languages = [new LanguageFlag("de")], Language = "DE" }));
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains("@container (max-width: 169px) { .media-genre { display: none; } }", css);            // the genre drops first
+        Assert.Contains("@container (max-width: 119px) { .media-langs, .media-lang { display: none; } }", css);   // then the languages
+        Assert.Contains("@container (max-width: 79px) { .media-yr { display: none; } }", css);              // then the year
+        Assert.Contains(".media-pill { container-type: inline-size;", css);
     }
 
     [Fact]
