@@ -127,6 +127,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `span-chooser` Span chooser: SpanChooser, BackSpans — A span counted back from now (24 h, 7 d, 30 d, 90 d, 1 y, all) as links in the address, beside the period stepper which steps through calendar periods.
 - `widget-grid` Widget grid: WidgetGrid — The widgets of a start page: one column on a phone, two from 900 px; Span 2 spans both; a widget that writes nothing takes no room.
 - `more-link` More link: MoreLink — A quiet small link with a trailing icon under a widget: the way on to the whole list.
+- `arrow-link` Arrow link: ArrowLink — An inline underlined link with an arrow inside a sentence.
 - `list-page` List page: ListBody<>, ListSpec<>, ListPage<> — The body of a ListPage (decision 812): the page derives from ListPage<T> and gives a ListSpec: title, ONE main action, the bar, filter chips with counts, rows…
 - `dense-list` Dense list: ListVariant — Low rows (--row-h of the look), the tile is a small status dot in the tone of the row, every second row tinted with the quiet fill instead of a line between th…
 - `grouped-list` Grouped list: RowGroup — Rows in groups: a small title and its rows in one block, the groups parted by space only.

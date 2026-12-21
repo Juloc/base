@@ -527,6 +527,29 @@
       ]
     },
     {
+      "name": "ArrowLink",
+      "folder": "src/Base.Ui/Components/MoreLink",
+      "purpose": "An inline underlined link with an arrow inside a sentence.",
+      "ids": [
+        "arrow-link"
+      ],
+      "entries": [
+        {
+          "id": "arrow-link",
+          "title": "Arrow link",
+          "group": "Lists",
+          "purpose": "An inline underlined link with an arrow inside a sentence."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string href, IComponent text)"
+      ]
+    },
+    {
       "name": "AttachmentEntry",
       "folder": "src/Base.Ui/Components/Files",
       "purpose": "The files that belong to something of an app (decision 407): a dense list of the files of one owner key, each with a menu (open for a picture or a PDF, downloa…",

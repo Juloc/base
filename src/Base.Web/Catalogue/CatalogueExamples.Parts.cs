@@ -315,6 +315,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "Arrow link", "An inline underlined link with an arrow inside a sentence.", typeof(ArrowLink))]
+    private static IComponent ArrowLinkExample()
+    {
+        // show
+        return new El(Tag.P, new Text("Spent less than planned, "), new ArrowLink("/base/catalog", new T("catalog.nav.all")));
+        // end
+    }
+
     [Example("Forms", "Choice tiles", "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence. Real radio buttons, so the form posts the value with no script.", typeof(ChoiceTiles), typeof(Tile))]
     private static IComponent ChoiceTilesExample()
     {
