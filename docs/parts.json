@@ -4012,6 +4012,159 @@
       ]
     },
     {
+      "name": "DocOutline",
+      "folder": "src/Base.Ui/Components/DocView",
+      "purpose": "A document of pages as a card: a bar (zoom out, the zoom in %, zoom in; \"Page n of m\" with up and down; a link to full screen) over the pages stacked in a scro…",
+      "ids": [
+        "document-view-inline",
+        "document-view-full"
+      ],
+      "entries": [
+        {
+          "id": "document-view-inline",
+          "title": "Document view inline",
+          "group": "Icons and marks",
+          "purpose": "A document of pages as a card: a bar (zoom out, the zoom in %, zoom in; \"Page n of m\" with up and down; a link to full screen) over the pages stacked in a scro…"
+        },
+        {
+          "id": "document-view-full",
+          "title": "Document view full",
+          "group": "Icons and marks",
+          "purpose": "The same document over the whole window (here held in a box): a head with a close link, the title, the zoom (\"Fit width\" is 100 %) and the download link; wide,…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Level",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Page",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, int Page, int Level)"
+      ]
+    },
+    {
+      "name": "DocPage",
+      "folder": "src/Base.Ui/Components/DocView",
+      "purpose": "A document of pages as a card: a bar (zoom out, the zoom in %, zoom in; \"Page n of m\" with up and down; a link to full screen) over the pages stacked in a scro…",
+      "ids": [
+        "document-view-inline",
+        "document-view-full"
+      ],
+      "entries": [
+        {
+          "id": "document-view-inline",
+          "title": "Document view inline",
+          "group": "Icons and marks",
+          "purpose": "A document of pages as a card: a bar (zoom out, the zoom in %, zoom in; \"Page n of m\" with up and down; a link to full screen) over the pages stacked in a scro…"
+        },
+        {
+          "id": "document-view-full",
+          "title": "Document view full",
+          "group": "Icons and marks",
+          "purpose": "The same document over the whole window (here held in a box): a head with a close link, the title, the zoom (\"Fit width\" is 100 %) and the download link; wide,…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Height",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Src",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Width",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Src, int Width, int Height)"
+      ]
+    },
+    {
+      "name": "DocView",
+      "folder": "src/Base.Ui/Components/DocView",
+      "purpose": "A document of pages as a card: a bar (zoom out, the zoom in %, zoom in; \"Page n of m\" with up and down; a link to full screen) over the pages stacked in a scro…",
+      "ids": [
+        "document-view-inline",
+        "document-view-full"
+      ],
+      "entries": [
+        {
+          "id": "document-view-inline",
+          "title": "Document view inline",
+          "group": "Icons and marks",
+          "purpose": "A document of pages as a card: a bar (zoom out, the zoom in %, zoom in; \"Page n of m\" with up and down; a link to full screen) over the pages stacked in a scro…"
+        },
+        {
+          "id": "document-view-full",
+          "title": "Document view full",
+          "group": "Icons and marks",
+          "purpose": "The same document over the whole window (here held in a box): a head with a close link, the title, the zoom (\"Fit width\" is 100 %) and the download link; wide,…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "CloseHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Current",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "DownloadHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Full",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "FullHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Held",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, string title, DocPage[] pages, DocOutline[] outline)"
+      ]
+    },
+    {
       "name": "El",
       "folder": "src/Base.Ui",
       "purpose": "A box of values to check (a name at the left, the value at the right) with a quiet line under it.",
