@@ -316,6 +316,17 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Building blocks", "Stat tiles", "One tile per item of a set (a download client, a service): the round icon tile and a tag in the first row, the value big, the name, a small second line and, when there are values, a mini graph. The tile is the card material; with an address the whole tile is one link named by its name, and the chosen tile (a filter) is marked by its look and aria-current, not by the colour alone. StatTiles puts them in a list as a grid: as many in a row as fit (least width 14 rem), one column on a phone.", typeof(StatTile), typeof(StatTiles))]
+    private static IComponent StatTilesExample()
+    {
+        // show
+        return new StatTiles("catalog.nav.all",
+            new StatTile(Ic.Down, "3.4 MB/s") { LabelText = "Usenet client", Sub = "1 active, 0 waiting", Mark = new StateTag("ok") { Text = "VPN, NL" }, Href = "/base/catalog", Selected = true },
+            new StatTile(Ic.Clock, "0 B/s") { LabelText = "Torrent client", Sub = "0 active, 4 waiting", Mark = new StateTag("warn") { Text = "Paused" }, Tone = "f" },
+            new StatTile(Ic.Activity, "128") { LabelText = "Requests", Sub = "of the last hour", Spark = [3, 5, 4, 9, 7, 12, 10, 14], SparkLabel = "Requests of the last hour: 3 to 14" });
+        // end
+    }
+
     [Example("Building blocks", "Badge with a text", "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.", typeof(Badge), typeof(QuietMark))]
     private static IComponent BadgeTextExample()
     {
