@@ -7307,6 +7307,29 @@
       ]
     },
     {
+      "name": "MoreLink",
+      "folder": "src/Base.Ui/Components/MoreLink",
+      "purpose": "A quiet small link with a trailing icon under a widget: the way on to the whole list.",
+      "ids": [
+        "more-link"
+      ],
+      "entries": [
+        {
+          "id": "more-link",
+          "title": "More link",
+          "group": "Lists",
+          "purpose": "A quiet small link with a trailing icon under a widget: the way on to the whole list."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string href, string textKey, string icon)"
+      ]
+    },
+    {
       "name": "MoreText",
       "folder": "src/Base.Ui/Components/MoreText",
       "purpose": "A long text of the data cut after a number of lines (1 to 6), with more and less.",

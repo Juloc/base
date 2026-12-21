@@ -92,6 +92,7 @@ menu-badge
 meter-with-a-threshold-mark
 monotext
 month-grid
+more-link
 notices-and-badges
 notifications
 number-boxes

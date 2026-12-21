@@ -307,6 +307,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "More link", "A quiet small link with a trailing icon under a widget: the way on to the whole list.", typeof(MoreLink))]
+    private static IComponent MoreLinkExample()
+    {
+        // show
+        return new MoreLink("/base/catalog", "catalog.nav.all");
+        // end
+    }
+
     [Example("Forms", "Choice tiles", "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence. Real radio buttons, so the form posts the value with no script.", typeof(ChoiceTiles), typeof(Tile))]
     private static IComponent ChoiceTilesExample()
     {
