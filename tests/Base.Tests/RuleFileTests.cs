@@ -119,7 +119,7 @@ public partial class RuleFileTests
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "stream-plan.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "SettingsLayout.js" or "ChartStack.js" or "SwapPlan.js" or "FilterBar.js")))
+        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "stream-plan.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "SettingsLayout.js" or "ChartStack.js" or "SwapPlan.js" or "FilterBar.js" or "terminal-screen.js")))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
@@ -150,8 +150,9 @@ public partial class RuleFileTests
         // and, from 2.0.1 (the data selector of a chart, Chart.js): a get of the selector link's own address (this origin only, same-origin credentials), the chart of the answer put in place of the old one
         // and, from 2.0.1 (decision 731), the form that posts in the background and swaps named parts (Swap.js): the form's own body with its token, to this origin, the answer read as a page (never a second post)
         // and, from 2.0.1 (decision 785), the panel of a job with steps (JobPanel.js): a get of the app's own poll part of this origin, from its last seq, again after a gap
+        // and, from 2.0.1 (decision 841), the live terminal (LiveTerminal.js): the open, output, input, size and close addresses the app wrote into the element (paths of this server, checked again), with the header X-Base
         // and, from 2.0 (decision 403), the switch of the phone push (Push.js): it posts to the three doors of the push of this origin with the header X-Base, because the browser's PushManager is script
-        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/Chart/Chart.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/DeskIcons.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/DialogHost/DialogHost.js", "src/Base.Ui/Components/JobPanel/JobPanel.js", "src/Base.Ui/Components/Launcher/Home.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Pager/Pager.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Push/Push.js", "src/Base.Ui/Components/Swap/Swap.js", "src/Base.Ui/Components/Table/Table.js", "src/Base.Ui/Components/WakeAsk/WakeAsk.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/Chart/Chart.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/DeskIcons.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/DialogHost/DialogHost.js", "src/Base.Ui/Components/JobPanel/JobPanel.js", "src/Base.Ui/Components/Launcher/Home.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/LiveTerminal/LiveTerminal.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Pager/Pager.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Push/Push.js", "src/Base.Ui/Components/Swap/Swap.js", "src/Base.Ui/Components/Table/Table.js", "src/Base.Ui/Components/WakeAsk/WakeAsk.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         // and, from 2.0 (decision 483), the dialog over the page (DialogHost.js): a get of a dialog page and the post of its form, this origin only (DialogUrl.js), with the headers X-Base and X-Base-Dialog; only the card is taken from the answer
         // and, from 2.0.1 (decision 734), the progress of a wake (WakeAsk.js): a get of the status address the server wrote into the element (a path of this server) every 3 seconds while the dialog is open; it writes text only
         var pushScript = Repo.Read("src", "Base.Ui", "Components", "Push", "Push.js");
@@ -215,6 +216,9 @@ public partial class RuleFileTests
             // and a few random bytes can look like a mail address (a screenshot of the user test, 12 December)
             if (Path.GetExtension(file).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".ico")
                 text = string.Join('\n', Regex.Matches(Encoding.Latin1.GetString(File.ReadAllBytes(file)), @"[\x20-\x7e]{12,}").Select(m => m.Value));
+            // the drawing of a flag is numbers (paths, points, matrices) that can look like an address; only its other text is read (FlagTests checks the file itself)
+            if (rel.StartsWith("src/Base.Ui/Kit/flags/", StringComparison.Ordinal) && rel.EndsWith(".svg", StringComparison.Ordinal))
+                text = Regex.Replace(text, @"\s[\w:.-]+=""[-\d\s.,eE+#a-zA-Z()%]*""", m => Regex.IsMatch(m.Value, @"\s(d|points|transform|gradientTransform|viewBox|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|fx|fy|width|height|offset|stroke-width|stroke-dasharray|stroke-miterlimit|font-size|opacity|fill-opacity|stroke-opacity|stop-opacity)=") ? "" : m.Value);
             // a version of four numbers (a package) is no address
             if (rel is "Directory.Packages.props" or "build/Packages.props") text = Regex.Replace(text, @"Version=""[\d.]+""", "");
             // addresses: only loopback, "any", the documentation ranges (RFC 5737) and the private networks as such
@@ -600,7 +604,7 @@ public partial class RuleFileTests
                 @"new(?: Error)?\(\s*ErrorKind\.\w+,\s*""([a-z_.]+)""",                                // new Error(ErrorKind.X, "code", ...)
                 @"\?\s*""([a-z_.]+)""\s*:\s*""([a-z_.]+)""\s*,",                                        // a choice between two codes
                 @"string code = ""([a-z_.]+)""",                                                       // the defaults of Error.NotFound() and friends
-                @"(?<!Head)Field\(""\w+"",\s*""([a-z_.]+)""",                                           // Field("user", "code", ...); not new HeadField(name, labelKey, ...)
+                @"(?<!Head|Marked)Field\(""\w+"",\s*""([a-z_.]+)""",                                           // Field("user", "code", ...); not new HeadField or MarkedField(name, labelKey, ...)
                 @"return ""(password\.[a-z_]+)""",                                                     // the password policy
             })
                 foreach (Match m in Regex.Matches(text, pattern))

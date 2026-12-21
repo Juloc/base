@@ -507,6 +507,34 @@ public class OutsideFlowTests
         Assert.Equal(0, await w.Count("select count(*) from outside_revoke_queue"));
     }
 
+    [Fact]
+    public async Task A_code_made_for_another_client_is_not_exchanged_and_the_person_is_asked_to_connect_again()
+    {
+        await using var w = await World.CreateAsync();
+        Stand(w, "acc-one");
+        var (state, code, cookie, _) = await w.BeginAsync(w.Anna);
+        await w.CallbackAsync(state, code, cookie);
+        await w.Store.SetClientAsync("google", "standin-other", OutsideStandInGuard.Secret, Ct);          // the client changed between the authorize step and the finish
+        var result = await w.FinishAsync(w.Anna.Token);
+        Assert.Equal("outside.client_changed", result.Error!.Code);
+        Assert.Empty(w.Stand.Exchanges);                                                                 // nothing was sent to the provider
+        Assert.Equal(0, await w.Count("select count(*) from outside_accounts"));
+    }
+
+    [Fact]
+    public async Task A_connection_made_with_another_client_is_not_refreshed_and_needs_a_new_connect()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.ConnectAsync(w.Anna, "acc")).Ok);
+        Assert.Equal("standin-client", await w.Db.ScalarAsync<string>("select client_id from outside_accounts"));          // the connection remembers its client
+        w.Clock.Advance(TimeSpan.FromMinutes(59));
+        await w.Store.SetClientAsync("google", "standin-other", OutsideStandInGuard.Secret, Ct);          // another client now (an own one over the hub's, or the hub's changed)
+        Assert.Null(await w.Svc<OutsideTokens>().AccessTokenAsync(w.Anna.Id, "google", Ct));
+        var row = (await w.Store.GetAsync(w.Anna.Id, "google", Ct))!;
+        Assert.Equal(("needs_reconnect", "client_changed"), (row.State, row.StateReason));
+        Assert.Equal(0, w.Stand.Exchanges.Count(e => e["grant_type"] == "refresh_token"));
+    }
+
     private static void Stand(World w, string account) => w.Stand.Account = account;
 
     // ---- the client of the installation ----

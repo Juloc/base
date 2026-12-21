@@ -596,6 +596,9 @@ public sealed class Button(string labelKey, ButtonKind kind) : IComponent
     /// <summary>The button cannot be pressed now (<c>disabled</c>): a move up on the first row. It fades like every disabled control.</summary>
     public bool Disabled { get; init; }
 
+    /// <summary>A rare action: a page's action bar keeps it behind the ⋮ from the start, as a normal menu line; elsewhere it changes nothing.</summary>
+    public bool InMenu { get; init; }
+
     internal ButtonKind Kind => kind;
     internal string LabelKey => labelKey;
 
