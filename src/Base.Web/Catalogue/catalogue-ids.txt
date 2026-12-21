@@ -102,6 +102,7 @@ live-log
 live-region
 live-table--list-changed
 live-terminal
+locked-frame
 log
 main-and-side-column
 mark-choice

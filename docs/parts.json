@@ -7586,6 +7586,50 @@
       ]
     },
     {
+      "name": "LockedFrame",
+      "folder": "src/Base.Ui/Components/LockedFrame",
+      "purpose": "Outside HTML (an HTML mail) in a frame that can do nothing: no script, no form, no origin of its own, and a content policy that the endpoint sends with it.",
+      "ids": [
+        "locked-frame"
+      ],
+      "entries": [
+        {
+          "id": "locked-frame",
+          "title": "Locked frame",
+          "group": "Messages",
+          "purpose": "Outside HTML (an HTML mail) in a frame that can do nothing: no script, no form, no origin of its own, and a content policy that the endpoint sends with it."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "FrameAddress",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "LoadImagesHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "OutsideImages",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string src)"
+      ]
+    },
+    {
       "name": "LogLine",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A log: lines in a fixed-width face on a dark ground, the level of each in a colour and in its word (debug, info, warn, error).",
@@ -10256,6 +10300,29 @@
       ],
       "constructors": [
         "(string Id, string Name, string ParentId, int Colour, string Icon)"
+      ]
+    },
+    {
+      "name": "PlainTextBody",
+      "folder": "src/Base.Ui/Components/LockedFrame",
+      "purpose": "Outside HTML (an HTML mail) in a frame that can do nothing: no script, no form, no origin of its own, and a content policy that the endpoint sends with it.",
+      "ids": [
+        "locked-frame"
+      ],
+      "entries": [
+        {
+          "id": "locked-frame",
+          "title": "Locked frame",
+          "group": "Messages",
+          "purpose": "Outside HTML (an HTML mail) in a frame that can do nothing: no script, no form, no origin of its own, and a content policy that the endpoint sends with it."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string text)"
       ]
     },
     {
