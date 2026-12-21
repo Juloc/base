@@ -399,6 +399,26 @@ public class Parts7bTests
     }
 
     [Fact]
+    public void A_dense_day_list_writes_its_columns_and_a_plain_one_is_unchanged()
+    {
+        Spend[] rows = [new(1, Today, "Coffee", -3)];
+        DayList<Spend> Make(bool dense) => new(rows, static r => r.Day, "chart.total", static (ref Html h, Spend r) => h.Text(r.Name))
+        {
+            Today = Today, Sub = static (ref Html h, Spend r) => h.Text("sub"), Amount = static (ref Html h, Spend r) => h.Text("9"), Dense = dense,
+            Columns = [new("chart.total", static (ref Html h, Spend r) => h.Text("cat")), new("chart.total", static (ref Html h, Spend r) => { }, DayColumnWidth.Wide)],
+            SubHiddenInColumns = static (ref Html h, Spend r) => h.Text("acct"),
+        };
+        var plain = Render(Make(false));
+        Assert.DoesNotContain("day-col", plain); Assert.DoesNotContain("day-dense", plain); Assert.DoesNotContain("day-sub-low", plain); Assert.DoesNotContain("acct", plain);
+        Assert.Contains("<span class=\"day-sub\">sub</span>", plain);
+        var dense = Render(Make(true));
+        Assert.Contains("day-dense", dense);
+        Assert.Contains("<span class=\"day-sub\">sub<span class=\"day-sub-low\">acct</span></span>", dense);
+        Assert.Matches("</span><span class=\"day-col dc-m\" title=\"[^\"]*\">cat</span><span class=\"day-col dc-w\" title=\"[^\"]*\"></span><span class=\"day-amount\">9</span>", dense);
+        NoInlineStyleOrHandler(dense);
+    }
+
+    [Fact]
     public void A_linked_day_row_is_named_by_its_title_alone_and_the_ids_are_unique_per_row()
     {
         Spend[] rows = [new(1, Today, "Coffee", -3), new(2, Today, "Coffee", -4), new(3, Today.AddDays(-1), "Train", -20)];
