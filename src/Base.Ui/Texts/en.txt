@@ -696,6 +696,7 @@ langname.ms = Malay
 langname.nb = Norwegian Bokmål
 langname.nn = Norwegian Nynorsk
 media.state.have = In the library
+media.state.partial_count = Partly here · {have} of {of}
 media.state.partial = Partly there · {percent} %
 media.state.downloading = Downloading
 media.state.downloading_percent = Downloading · {percent} %

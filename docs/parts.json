@@ -7858,6 +7858,11 @@
           "access": "init"
         },
         {
+          "name": "AvailabilityCount",
+          "type": "ValueTuple<int, int>?",
+          "access": "init"
+        },
+        {
           "name": "AvailabilityPercent",
           "type": "int?",
           "access": "init"
@@ -8203,6 +8208,11 @@
         {
           "name": "Availability",
           "type": "MediaAvailability",
+          "access": "init"
+        },
+        {
+          "name": "AvailabilityCount",
+          "type": "ValueTuple<int, int>?",
           "access": "init"
         },
         {
