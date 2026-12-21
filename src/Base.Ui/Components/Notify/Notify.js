@@ -103,13 +103,13 @@ class BNotify extends HTMLElement {
     const svg = 'http://www.w3.org/2000/svg';
     const ring = document.createElementNS(svg, 'svg');
     ring.setAttribute('class', known ? 'act-ring' : 'act-ring act-spin');
-    ring.setAttribute('viewBox', '0 0 40 40');
+    ring.setAttribute('viewBox', '0 0 39 39');
     ring.setAttribute('aria-hidden', 'true');
     ring.setAttribute('focusable', 'false');
     for (const [kind, extra] of [['act-track', null], ['act-arc', arc]]) {
       const circle = document.createElementNS(svg, 'circle');
       circle.setAttribute('class', kind);
-      circle.setAttribute('cx', '20'); circle.setAttribute('cy', '20'); circle.setAttribute('r', '18.5');
+      circle.setAttribute('cx', '19.5'); circle.setAttribute('cy', '19.5'); circle.setAttribute('r', '18.25');
       if (extra !== null) { circle.setAttribute('pathLength', '100'); circle.setAttribute('stroke-dasharray', `${extra} 100`); }
       ring.append(circle);
     }

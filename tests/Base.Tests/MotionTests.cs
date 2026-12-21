@@ -13,7 +13,12 @@ public partial class MotionTests
     {
         ["spin"] = "a spinner: something is loading or a button is busy",
         ["shimmer"] = "the skeleton while content loads",
-        ["act-turn"] = "the spinner of a running action",
+        ["act-rot"] = "the ring of a running job whose length is not known turns (Material circular indeterminate: a loading state)",
+        ["act-dash"] = "the arc of that ring grows and its tail catches up (the same loading state)",
+        ["ab-p"] = "the bar of a running job whose length is not known: first segment (Material linear indeterminate: a loading state)",
+        ["ab-ps"] = "the same bar: the first segment's length",
+        ["ab-s"] = "the same bar: second segment",
+        ["ab-ss"] = "the same bar: the second segment's length",
         ["pulse"] = "the dot of a terminal that waits for its connection (a loading state)",
         ["sheet-in"] = "a sheet, a dropdown list, a menu or the selection bar opens (an action)",
         ["fade-in"] = "the scrim and the popover behind an opened sheet or dialog (an action)",
@@ -28,7 +33,7 @@ public partial class MotionTests
     };
 
     /// <summary>Keyframes that may run for ever: a spinner or a waiting dot.</summary>
-    private static readonly HashSet<string> MayRepeat = ["spin", "shimmer", "act-turn", "pulse"];
+    private static readonly HashSet<string> MayRepeat = ["spin", "shimmer", "act-rot", "act-dash", "ab-p", "ab-ps", "ab-s", "ab-ss", "pulse"];
 
     [GeneratedRegex(@"@keyframes\s+([\w-]+)")]
     private static partial Regex Keyframes();
