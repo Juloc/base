@@ -90,6 +90,7 @@ mark-of-an-app
 menu
 menu-badge
 meter-with-a-threshold-mark
+money
 monotext
 month-grid
 notices-and-badges

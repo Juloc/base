@@ -125,6 +125,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `text-steps-and-flow-steps` Text steps and flow steps: TextSteps, FlowSteps, FlowStep — Text steps number the sentences of an instruction.
 - `month-grid` Month grid: MonthGrid, MonthDay, MonthChip — The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet.
 - `span-chooser` Span chooser: SpanChooser, BackSpans — A span counted back from now (24 h, 7 d, 30 d, 90 d, 1 y, all) as links in the address, beside the period stepper which steps through calendar periods.
+- `money` Money: Money, MoneyTone — An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet.
 - `list-page` List page: ListBody<>, ListSpec<>, ListPage<> — The body of a ListPage (decision 812): the page derives from ListPage<T> and gives a ListSpec: title, ONE main action, the bar, filter chips with counts, rows…
 - `dense-list` Dense list: ListVariant — Low rows (--row-h of the look), the tile is a small status dot in the tone of the row, every second row tinted with the quiet fill instead of a line between th…
 - `grouped-list` Grouped list: RowGroup — Rows in groups: a small title and its rows in one block, the groups parted by space only.

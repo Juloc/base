@@ -7109,6 +7109,76 @@
       ]
     },
     {
+      "name": "Money",
+      "folder": "src/Base.Ui/Components/Money",
+      "purpose": "An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet.",
+      "ids": [
+        "money"
+      ],
+      "entries": [
+        {
+          "id": "money",
+          "title": "Money",
+          "group": "Lists",
+          "purpose": "An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MoneyTone",
+          "values": [
+            "Plain",
+            "In",
+            "Out",
+            "Zero"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Sub",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string shown, MoneyTone tone)"
+      ]
+    },
+    {
+      "name": "MoneyTone",
+      "folder": "src/Base.Ui/Components/Money",
+      "purpose": "An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet.",
+      "ids": [
+        "money"
+      ],
+      "entries": [
+        {
+          "id": "money",
+          "title": "Money",
+          "group": "Lists",
+          "purpose": "An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MoneyTone",
+          "values": [
+            "Plain",
+            "In",
+            "Out",
+            "Zero"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "MonoText",
       "folder": "src/Base.Ui",
       "purpose": "Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller).",

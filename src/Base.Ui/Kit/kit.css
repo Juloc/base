@@ -5156,6 +5156,13 @@ a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-o
 .badge.danger, .badge.countdown.danger { color: var(--on-danger-soft); }
 .t-sub-m .badge.danger { background-color: transparent; color: var(--on-danger-soft); }
 .badge.info { background: var(--info-soft); color: var(--on-info-soft); }
+/* ---- part: Components/Money/Money.css ---- */
+/* Money: an amount an app has formatted. Tokens only. */
+.money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.money.in { color: var(--income); font-weight: 600; }
+.money.zero { color: var(--text-2); }
+.money-sub { display: block; text-align: end; }
+
 /* ---- part: Components/Tabs/Tabs.css ---- */
 /* Tabs.Wrap: the tabs wrap onto a second line on a phone instead of swiping sideways; a tab is as wide as its words, never wider than the row. Structure only, no colour or size. */
 .tabbar.wraps { flex-wrap: wrap; overflow: visible; min-width: 0; }

@@ -295,6 +295,15 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "Money", "An amount the app has formatted: tabular figures, never wrapped; In is the income colour, Zero is quiet. Sub is a line under it, at its end.", typeof(Money), typeof(MoneyTone))]
+    private static IComponent MoneyExample()
+    {
+        // show
+        return new El(Tag.Div, new Money("+2.410,00 €", MoneyTone.In), new Money("-9,99 €", MoneyTone.Out), new Money("0,00 €", MoneyTone.Zero),
+            new Money("-640,00 €") { Sub = new T("catalog.money.sub") }).Class("stack");
+        // end
+    }
+
     [Example("Forms", "Choice tiles", "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence. Real radio buttons, so the form posts the value with no script.", typeof(ChoiceTiles), typeof(Tile))]
     private static IComponent ChoiceTilesExample()
     {

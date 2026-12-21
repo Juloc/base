@@ -125,3 +125,9 @@ The big interactive parts, each server markup that works without script: `Toast`
 |---|---|---|
 | a value in the head of an item that is a text field (right-aligned figures, a suffix such as a currency sign), with its hint and error in a place of its own below the head; the input names its form with `form=` | built | `HeadField` (`.Input`, `.Note`), `.head-field` |
 | item page: head with slots, facts, sections, actions in one row with delete last | exists | `ItemPage<T>` (derive, `Read` and `Spec(item)`), `ItemSpec`, `ItemBody` |
+
+## Money
+
+| Part | State | Component |
+|---|---|---|
+| an amount the app has formatted, in a tone (plain, in, out, zero), tabular figures that never wrap, with an optional line under it at its end | built | `Money`, `MoneyTone`, `.money`, `.money-sub` |
