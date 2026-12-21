@@ -127,7 +127,7 @@ public partial class ShellTests
         Assert.Equal(5 + extra, slots.Length);                                  // the five places of the start app (not the settings) and the added ones
         for (var n = 1; n <= extra; n++) Assert.Contains("/more" + n, slots);
         Assert.Equal(slots.Length, Regex.Matches(pill, "class=\"tab\"").Count);   // nothing else is a slot
-        Assert.Contains("shell-tabs many", pill);                               // the soft edge of a row that swipes
+        Assert.DoesNotContain("shell-tabs many", pill);                         // the soft edge is the row's own CSS, no class
         foreach (var gone in new[] { "tab-more", "tabs-more", "popover", "menu-item" }) Assert.DoesNotContain(gone, pill);
         Assert.DoesNotContain("tabs-more", html);
     }

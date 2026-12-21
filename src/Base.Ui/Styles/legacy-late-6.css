@@ -1,6 +1,6 @@
 
 
-/* ---- the phone's pill (decisions 477 and 806): every place is a slot at its natural width and the row swipes sideways; the "+" and the "⋯" of the page sit ABOVE the pill at its right end, so they never cover a slot ---- */
+/* ---- the phone's pill (decisions 477 and 806): the places share the full row, a slot at least as wide as its name needs, and the row swipes sideways only when they do not fit; the "+" and the "⋯" of the page sit ABOVE the pill at its right end, so they never cover a slot ---- */
 @media (max-width: 899px) {
   .pill:has(.shell-tabs):not(.inline) { width: min(calc(100vw - 24px), 440px); }
   .pill .shell-tabs { flex: 1 1 auto; }
