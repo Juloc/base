@@ -815,6 +815,7 @@ var skippedBehaviours = new List<string>();
         await Cases(cases);
 
         // part 3, signed out again: the sign-in and an address nobody answers
+        await SetView(375, 900, false);                              // the list of the settings' areas ends with the sign-out on a phone (the wide frame has the profile row instead)
         await Open(address + "/settings");
         await Navigate("document.querySelector('form[action=\"/sign-out\"] button').click()");
         await Cases([("door-sign-in", Page("/sign-in")), ("door-unknown-address", Page("/this-address-is-not-a-page"))]);
@@ -888,6 +889,7 @@ var skippedBehaviours = new List<string>();
             if (!await AfterSetup()) return "The step after the setup failed (WALK_AFTER_SETUP).";
 
             // the door with an account: sign out through the form that ends the settings menu (decision 423), walk it, and sign in again through its two forms (decision 417): name and password, then a recovery code (the second factor was set on the account page above)
+            await SetView(375, 900, false);
             await Open(address + "/settings");
             await Navigate("document.querySelector('form[action=\"/sign-out\"] button').click()");
             if (pictures.Count == 0 && recovery.Count > 0) await WalkAsync("sign-in", "/sign-in");
