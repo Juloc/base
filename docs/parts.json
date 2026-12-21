@@ -3541,6 +3541,11 @@
           "access": "init"
         },
         {
+          "name": "RemoteImage",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "SaveTo",
           "type": "string",
           "access": "init"
