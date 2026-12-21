@@ -156,6 +156,7 @@ html:has(.wg-page), body:has(.wg-page) { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .d-work > .d-win { transition: none; } .d-work > .d-win.d-in { animation: none; } }
 .d-wbar { display: flex; align-items: center; gap: var(--s2); height: var(--win-bar); padding-left: 14px; border-radius: var(--win-r) var(--win-r) 0 0; background: var(--surface-2); color: var(--text-2); flex: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .d-win.focus > .d-wbar { background: var(--surface-1); color: var(--text); }
+.d-wtools { display: flex; flex: 1; min-width: 0; align-items: center; overflow: hidden; }      /* a program's own bar in the title bar (DeskWin.Bar) */
 .d-wbar b { font-weight: 600; font-size: var(--text-s); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }     /* a narrow window's title is one line with an ellipsis, never wrapped in a word */
 .d-wbar .ico { --i: 24px; box-shadow: none; }
 .d-grow { flex: 1; }

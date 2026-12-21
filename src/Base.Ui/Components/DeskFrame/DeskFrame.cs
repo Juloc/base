@@ -30,6 +30,9 @@ public sealed class DeskWin(AppEntry app, DeskWindow place, IComponent body) : I
     /// <summary>The window is made of <c>body</c> and stays so (the demo desk's Files and To-Do windows, decision 851): on a phone it counts as a program (a card in the open apps, an app that fills the screen) though the script never puts a frame in it.</summary>
     public bool Own { get; init; }
 
+    /// <summary>What a program puts into its title bar instead of the title (a remote session's bar: the session, its windows, the keys and the view, decision 850, the owner's reference): one bar, not a second one in the window. The title stays for the screen reader.</summary>
+    public IComponent? Bar { get; init; }
+
     /// <summary>The id of the window's app.</summary>
     public string AppId => app.Id;
 
@@ -63,8 +66,9 @@ public sealed class DeskWin(AppEntry app, DeskWindow place, IComponent body) : I
         var title = new Inline((ref Html w) =>
         {
             new AppIcon(filled).Write(ref w);
-            w.Open(Tag.B); w.Text(Title is { Length: > 0 } ? Title : a.Name); w.Close(Tag.B);
-            w.Open(Tag.Span); w.Class("d-grow"u8); w.Close(Tag.Span);
+            w.Open(Tag.B); if (Bar is not null) w.Class("sr-only"u8); w.Text(Title is { Length: > 0 } ? Title : a.Name); w.Close(Tag.B);
+            if (Bar is { } bar) { w.Open(Tag.Span); w.Class("d-wtools"u8); bar.Write(ref w); w.Close(Tag.Span); }
+            else { w.Open(Tag.Span); w.Class("d-grow"u8); w.Close(Tag.Span); }
             // minimise, maximise and close: buttons that only the script of the desk shows (b-desk:defined), a window without script is where the desk left it
             w.Open(Tag.Span); w.Class("d-wctl"u8);
             Control(ref w, "reload", "desk.reload", Ic.Refresh);      // reload the program in this window (the owner, 21 Dec: the layouts stay on the maximise button and in the menu)
@@ -187,6 +191,9 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     /// <summary>The 3D picture of the remote key, the first key of the remote group of the taskbar (a path of this server, e.g. the family's <c>remote</c> picture); none, or a path that is not one of this server: the kit's monitor symbol.</summary>
     public string? RemoteImage { get; init; }
 
+    /// <summary>The id of the app that shows the remote sessions (the Remote app): while a session is told (<c>setSession</c>), its window has no key of its own; the remote group's first key stands for it (the owner, 22 Dec: one remote icon).</summary>
+    public string? RemoteApp { get; init; }
+
 
     internal static bool Searching(string? query) => query is { } q && AppSearch.Fold(q).Length > 0;
 
@@ -233,6 +240,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Open(Tag.BDesk); h.Class("d-desk"u8);
         if (SaveTo is { } save) h.Set(DataSave, save);
         if (Base.Service.RequestChecks.IsOwnImagePath(RemoteImage)) h.Set(Attr.Data("remote-icon"), RemoteImage!);
+        if (RemoteApp is { } ra && ra.Length > 0) h.Set(Attr.Data("remote-app"), ra);
         // the places of this app open as windows (decision 502): the script reads the id of the app and the path of this desk (it never opens that one); a deep link names the place to open
         var places = OwnPlaces && Places is not null;
         if (places) { h.Set(Attr.Data("places"), Places!.Id); h.Set(Attr.Data("places-name"), Places.Name); h.Set(Attr.Data("desk-path"), action); if (DeskPlaces.OpenPath(Open, action) is { } open) h.Set(Attr.Data("open"), open); }

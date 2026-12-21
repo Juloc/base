@@ -164,11 +164,13 @@ internal static class DeskDemoWindows
     private static El Desk(string icon, string key) => new El(Tag.Span, new Icon(icon), new El(Tag.Span, W(key))).Class("rm-di");
 
     /// <summary>The Remote window: the toolbar of a remote session (the pill with its green dot and name, the count of its windows, keys, view, clipboard, more) over its screen: a landscape, a column of desktop icons and the session's windows.</summary>
-    public static IComponent Remote() => new El(Tag.Div,
-        new El(Tag.Div,
+    /// <summary>The session's bar in the title bar of the Remote window (<see cref="DeskWin.Bar"/>): the session pill, the windows, the keys, the view, the clipboard and more; one bar as in the owner's reference.</summary>
+    public static IComponent RemoteBar() => new El(Tag.Span,
             new Named(Tag.Button, "rm-pill", K("rm.session"), new El(Tag.Span).Class("rm-dot"), new El(Tag.B, new Text("Office PC")).Class("rm-name"), new Icon(Ic.Down)) { Button = true },
             new El(Tag.Span).Class("d-grow"), Tool(Ic.Grid, "rm.windows", count: true), Tool(Ic.Keyboard, "rm.keys"), Tool(Ic.Monitor, "rm.view", chevron: true),
-            new Named(Tag.Span, "rm-ic", K("rm.clip"), new Icon(Ic.Clipboard)), new Named(Tag.Span, "rm-ic", K("more"), new Icon(Ic.More))).Class("rm-bar"),
+            new Named(Tag.Span, "rm-ic", K("rm.clip"), new Icon(Ic.Clipboard)), new Named(Tag.Span, "rm-ic", K("more"), new Icon(Ic.More))).Class("rm-bar");
+
+    public static IComponent Remote() => new El(Tag.Div,
         new Named(Tag.Div, "rm-screen", K("rm.screen"),
             new El(Tag.Div, Desk(Ic.User, "rm.home"), Desk(Ic.Folder, "rm.projects"), Desk(Ic.Draft, "rm.notes")).Class("rm-icons"),
             RemoteWin("office", "1", Ic.Inbox, "rm.inbox", new El(Tag.Div, W("rm.l1")).Class("rm-h"), new El(Tag.Div, W("rm.l2")).Class("rm-sub")),

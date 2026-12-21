@@ -3852,6 +3852,11 @@
           "access": "init"
         },
         {
+          "name": "RemoteApp",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "RemoteImage",
           "type": "string",
           "access": "init"
@@ -4003,6 +4008,11 @@
           "name": "AppId",
           "type": "string",
           "access": "get"
+        },
+        {
+          "name": "Bar",
+          "type": "IComponent",
+          "access": "init"
         },
         {
           "name": "Focus",

@@ -390,12 +390,13 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog text
             Frames = _local is null ? Framed : [.. Framed, _local],       // ?frame=http://localhost:PORT: a program of this machine, for a look at windows of another origin (only this machine is taken)
             Places = All[8],       // decision 502: with DeskOptions.OwnPlaces its own pages open as windows
             Open = _open,
-            OwnApps = [new DeskWin(Apps[8], new DeskWindow("remote", "https://remote.example.com/", 0.1, 0.1, 0.7, 0.75, "normal"), DeskDemoWindows.Remote()) { Own = true }, new DeskWin(Apps[9], new DeskWindow("updates", DeskDemoWindows.UpdatesKey.Origin, 0.2, 0.12, 0.45, 0.7, "normal"), DeskDemoWindows.Updates()) { Own = true }],
+            OwnApps = [new DeskWin(Apps[8], new DeskWindow("remote", "https://remote.example.com/", 0.1, 0.1, 0.7, 0.75, "normal"), DeskDemoWindows.Remote()) { Own = true, Bar = DeskDemoWindows.RemoteBar() }, new DeskWin(Apps[9], new DeskWindow("updates", DeskDemoWindows.UpdatesKey.Origin, 0.2, 0.12, 0.45, 0.7, "normal"), DeskDemoWindows.Updates()) { Own = true }],
             Windows = [new DeskWin(Apps[2], state.Windows[0], DeskDemoWindows.Files()) { Live = _live, Own = !_live }, new DeskWin(Apps[0], state.Windows[1], DeskDemoWindows.Todo()) { Own = true, Focus = true, Title = _many ? "Todo \u00b7 shopping" : null }, .. ManyMore(state.Windows[1])],
             WidgetCatalog = _empty ? [] : WidgetsDemo.All, WidgetsOpen = _widgets,
             Status = new DeskDemoStatus(),       // the Updates button and the pretend remote host (no made-up battery or load, the owner, 21 Dec: a real host shows what it has)
             StartImage = AppIcons.FamilyPath("julos"),       // the start button is the JulOS picture
-            RemoteImage = AppIcons.FamilyPath("remote"),       // the first key of the remote group
+            RemoteImage = AppIcons.FamilyPath("remote"),
+            RemoteApp = "remote",       // the Remote window is the remote group's first key, no key of its own       // the first key of the remote group
             NoticeCount = _noNotices ? 4 : 0,       // the badge of the taskbar: the four made-up notices of the panel
             NoticeApps = [new TrayApp(Apps[1], 2), new TrayApp(Apps[3], 1)],       // the phone's status bar: one small icon per app with notices (decision 851)
             Remote = Word("deskdemo.remote"),       // the chip of the status bar (decision 852); the demo's fixed values, a real host gives the open session and the device its own battery and connection

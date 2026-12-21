@@ -353,12 +353,16 @@ class BDesk extends HTMLElement {
     const front = frontOf(entries);
     const room = this.querySelector('.d-keys .d-open');
     const active = this.#session = activeSession(entries, this.#session);      // the one session the remote group shows
+    // the window of the Remote app has no key of its own while a session is told: the remote group's first key stands for it (one remote icon)
+    const remoteApp = this.dataset.remoteApp ?? '';
+    const isRemoteWin = (e) => !!(remoteApp && active && e.win && e.app === remoteApp);
     const seen = new Set(), covered = new Set();
     for (const item of this.querySelectorAll('.d-keys a.d-dk[data-app]')) {
       const extra = item.hasAttribute('data-extra');
       const remote = !!item.dataset.session;
       let list = this.#entriesOf(item, entries);
       if (extra && !remote) list = list.filter((e) => !covered.has(e.win));      // a window that a pinned entry shows gives no extra key
+      if (extra && !remote) list = list.filter((e) => !isRemoteWin(e));
       if (extra && (!list.length || (remote && item.dataset.session !== active))) { item.closest('b-context.d-item')?.remove(); continue; }      // a key of a session that is not the shown one is not in the group
       this.#mark(item, list, front);
       this.#fillMenu(item, list, front);
@@ -366,7 +370,7 @@ class BDesk extends HTMLElement {
       if (!extra && !remote) for (const e of list) covered.add(e.win);
     }
     if (room) {
-      for (const [key, list] of groupEntries(entries.filter((e) => !e.session && !(e.win && covered.has(e.win))))) {
+      for (const [key, list] of groupEntries(entries.filter((e) => !e.session && !(e.win && covered.has(e.win)) && !isRemoteWin(e)))) {
         if (seen.has(key)) continue;
         seen.add(key);
         const first = list[0];
@@ -402,7 +406,7 @@ class BDesk extends HTMLElement {
     }
     const name = this.#remote.get(active)?.name ?? '';
     const key = group.querySelector('.d-rkey');
-    group.classList.toggle('away', !(front && front.session === active));
+    group.classList.toggle('away', !(front && (front.session === active || (front.win && front.app === (this.dataset.remoteApp ?? '\u0000')))));
     group.setAttribute('aria-label', name);
     key.setAttribute('aria-label', name);
     this.#mark(key, entries.filter((e) => e.session === active), null);      // open, never active: a short grey stroke
