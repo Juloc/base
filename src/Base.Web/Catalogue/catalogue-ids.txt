@@ -87,6 +87,7 @@ item-bar-over-the-pages-of-one-thing
 item-page
 job-panel
 job-with-steps
+language-flags
 list-as-tiles
 list-of-settings-areas
 list-page
