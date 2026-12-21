@@ -87,3 +87,7 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 .d-notices .notice-time::before { content: "\00b7"; margin: 0 var(--s1); }
 .d-notices .notice-title, .d-notices .notice-body { flex: 0 0 100%; }
 .d-notices .notice-title { font-size: var(--text-m); line-height: 1.25; }
+/* a wide screen: each notice is its own glass card over the wallpaper (the owner's reference of 18 Dec) */
+@media (min-width: 600px) {
+  .d-notices .notice-item, .d-notices .notice-item:first-child, .d-notices .notice-item:last-child, .d-notices .notice-item:only-child { --own: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); border-radius: 18px; }
+}

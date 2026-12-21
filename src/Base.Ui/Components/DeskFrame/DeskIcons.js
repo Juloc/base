@@ -97,6 +97,7 @@ if (icons && box && desk) {
 
   // an icon in a cell: its classes change at once, then the cells are kept
   const put = async (tile, col, row) => {
+    if (tile.parentElement !== icons) icons.prepend(tile);      // an icon of the row along the top leaves it: only the wall's grid places by cell
     for (const c of [...tile.classList]) if (/^ic-[cr]\d+$/.test(c)) tile.classList.remove(c);
     tile.classList.add(`ic-c${col}`, `ic-r${row}`);
     await save();

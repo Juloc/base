@@ -96,10 +96,10 @@ public sealed class Tray(TrayData data, string? popover = null) : IComponent
     }
 
     /// <summary>The clock (<c>b-clock</c>): the time over the date, in the person's zone, else the device's; the script keeps it running. The notices panel of a phone writes the same one, larger.</summary>
-    internal static void WriteClock(ref Html h, TrayData data, string cls = "d-clock", bool longDate = false)
+    internal static void WriteClock(ref Html h, TrayData data, string cls = "d-clock", bool longDate = false, bool seconds = false)
     {
         h.Use("c/Clock.js");
-        h.Open(Tag.BClock); h.Class(cls); if (longDate) h.Set(Attr.Data("long"), "1");
+        h.Open(Tag.BClock); h.Class(cls); if (longDate) h.Set(Attr.Data("long"), "1"); if (seconds) h.Set(Attr.Data("seconds"), "1");
         if (data.Zone is { Length: > 0 } chosen && chosen != Base.Service.Zones.Device) h.Set(Attr.Data("zone"), chosen);
         else if (data.DeviceZone is { Length: > 0 } device) h.Set(Attr.Data("zone"), device);
         h.Open(Tag.B); h.Clock(h.Context.Now); h.Close(Tag.B);

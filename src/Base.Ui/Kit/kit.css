@@ -4060,7 +4060,7 @@ button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, v
 /* an icon the person put in a cell (decision 737): its column and row, 32 by 24 cells; the others flow around it */
 .d-icons .ic-c0 { grid-column: 1; } .d-icons .ic-c1 { grid-column: 2; } .d-icons .ic-c2 { grid-column: 3; } .d-icons .ic-c3 { grid-column: 4; } .d-icons .ic-c4 { grid-column: 5; } .d-icons .ic-c5 { grid-column: 6; } .d-icons .ic-c6 { grid-column: 7; } .d-icons .ic-c7 { grid-column: 8; } .d-icons .ic-c8 { grid-column: 9; } .d-icons .ic-c9 { grid-column: 10; } .d-icons .ic-c10 { grid-column: 11; } .d-icons .ic-c11 { grid-column: 12; } .d-icons .ic-c12 { grid-column: 13; } .d-icons .ic-c13 { grid-column: 14; } .d-icons .ic-c14 { grid-column: 15; } .d-icons .ic-c15 { grid-column: 16; } .d-icons .ic-c16 { grid-column: 17; } .d-icons .ic-c17 { grid-column: 18; } .d-icons .ic-c18 { grid-column: 19; } .d-icons .ic-c19 { grid-column: 20; } .d-icons .ic-c20 { grid-column: 21; } .d-icons .ic-c21 { grid-column: 22; } .d-icons .ic-c22 { grid-column: 23; } .d-icons .ic-c23 { grid-column: 24; } .d-icons .ic-c24 { grid-column: 25; } .d-icons .ic-c25 { grid-column: 26; } .d-icons .ic-c26 { grid-column: 27; } .d-icons .ic-c27 { grid-column: 28; } .d-icons .ic-c28 { grid-column: 29; } .d-icons .ic-c29 { grid-column: 30; } .d-icons .ic-c30 { grid-column: 31; } .d-icons .ic-c31 { grid-column: 32; }
 .d-icons .ic-r0 { grid-row: 1; } .d-icons .ic-r1 { grid-row: 2; } .d-icons .ic-r2 { grid-row: 3; } .d-icons .ic-r3 { grid-row: 4; } .d-icons .ic-r4 { grid-row: 5; } .d-icons .ic-r5 { grid-row: 6; } .d-icons .ic-r6 { grid-row: 7; } .d-icons .ic-r7 { grid-row: 8; } .d-icons .ic-r8 { grid-row: 9; } .d-icons .ic-r9 { grid-row: 10; } .d-icons .ic-r10 { grid-row: 11; } .d-icons .ic-r11 { grid-row: 12; } .d-icons .ic-r12 { grid-row: 13; } .d-icons .ic-r13 { grid-row: 14; } .d-icons .ic-r14 { grid-row: 15; } .d-icons .ic-r15 { grid-row: 16; } .d-icons .ic-r16 { grid-row: 17; } .d-icons .ic-r17 { grid-row: 18; } .d-icons .ic-r18 { grid-row: 19; } .d-icons .ic-r19 { grid-row: 20; } .d-icons .ic-r20 { grid-row: 21; } .d-icons .ic-r21 { grid-row: 22; } .d-icons .ic-r22 { grid-row: 23; } .d-icons .ic-r23 { grid-row: 24; }
-.d-cell { position: absolute; z-index: 1; pointer-events: none; border-radius: 10px; background: color-mix(in oklab, var(--accent) 22%, transparent); box-shadow: var(--ring-cell); }
+.d-cell { position: absolute; z-index: 1; pointer-events: none; border-radius: 14px; background: var(--g); box-shadow: var(--g-edge); }      /* white glass, not a coloured box (the owner, 21 Dec) */
 .d-icons > * { pointer-events: auto; }
 /* the default arrangement (decision 850): icons nobody has put in a cell stand in ONE row along the top, centred, large, the name under each; an icon the person drags into a cell leaves the row and keeps its cell */
 .d-icons > .d-row { position: absolute; top: 14px; left: 0; right: 0; display: flex; justify-content: center; align-items: flex-start; gap: 12px; pointer-events: none; }
@@ -4070,11 +4070,11 @@ button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, v
 .d-icons .tl { width: 100%; height: 100%; box-sizing: border-box; padding: var(--s1); gap: var(--s1); }
 .d-icons .tl > span:last-child { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: normal; color: var(--text); text-shadow: 0 0 2px var(--surface), 0 0 6px var(--surface), 0 1px 12px var(--surface); font-weight: 500; }     /* names on the wallpaper, readable in light and dark */
 .d-icons .tl:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
-.d-icons .tl:focus-visible, .d-icons .tl.sel { background: color-mix(in oklab, var(--accent) 22%, transparent); }
+.d-icons .tl:focus-visible, .d-icons .tl.sel { background: var(--g); box-shadow: var(--g-edge); }
 .d-icons .tl.dragging { opacity: 0.35; }
 .d-ghost { position: fixed; z-index: 60; width: 92px; pointer-events: none; translate: -50% -50%; opacity: 0.94; border-radius: var(--r-l); background: var(--g-strong); box-shadow: var(--lift-2); }
 .d-dock.drop-pin { box-shadow: var(--g-edge), inset 0 0 0 2px var(--accent-fill); }
-.d-icons .tl.pick, .d-icons .tl.drop-on { background: color-mix(in oklab, var(--accent) 32%, transparent); }
+.d-icons .tl.pick, .d-icons .tl.drop-on { background: var(--g-strong); box-shadow: var(--g-edge); }
 /* the one menu of all wall icons (decision 554): no size and no place of its own, the list opens at the pointer (DeskIcons.js); without script it stays hidden */
 .d-icon-menu { position: absolute; top: 0; left: 0; width: 0; height: 0; }
 .d-icon-menu:not(:defined) { display: none; }
@@ -4093,7 +4093,7 @@ button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, v
 .wg-link { position: absolute; inset: 0; border-radius: inherit; padding: 14px; overflow: hidden; display: flex; flex-direction: column; gap: 8px; color: var(--text); text-decoration: none; }
 .wg-inline { position: absolute; inset: 0; border-radius: inherit; padding: 14px; overflow: hidden; display: flex; flex-direction: column; gap: 8px; color: var(--text); text-decoration: none; }
 .wg-link > span { color: var(--text-2); font-size: var(--text-s); }
-.wg-grip { display: none; position: absolute; top: 6px; left: 6px; z-index: 2; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; color: var(--text); background: var(--g-strong); box-shadow: var(--g-edge); cursor: grab; opacity: 0; touch-action: none; }
+.wg-grip { display: none; position: absolute; top: 8px; left: 50%; translate: -50% 0; z-index: 2; width: 44px; height: 22px; padding: 0; border: 0; border-radius: 11px; color: var(--text); background: var(--g-strong); box-shadow: var(--g-edge); cursor: grab; opacity: 0; touch-action: none; }
 .wg-grip .icon { width: 14px; height: 14px; }
 b-widgets:defined .wg-grip { display: grid; place-items: center; }
 .wg:hover .wg-grip, .wg-grip:focus-visible { opacity: 1; }
@@ -4171,7 +4171,7 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-win.live > .d-wbody { position: relative; padding: 0; }
 .d-win.live > .d-wbody > iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 0 0 var(--win-r) var(--win-r); background: var(--surface); }
 .d-win.live:not(.focus) > .d-wbody::after { content: ""; position: absolute; inset: 0; }     /* the first press on a window behind brings it to the front, not into the program */
-.d-snap { display: none; position: absolute; z-index: 15; pointer-events: none; border-radius: var(--win-r); background: color-mix(in oklab, var(--accent-fill) 22%, transparent); box-shadow: var(--g-edge); }
+.d-snap { display: none; position: absolute; z-index: 15; pointer-events: none; border-radius: var(--win-r); background: var(--g); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); }      /* the preview is white glass (the owner, 21 Dec) */
 .d-snap:is(.max, .left, .right, .tl, .tr, .bl, .br, .third1, .third2, .third3, .l23, .r23) { display: block; }      /* the preview is the box the window will have: the same rules as .st-* above, no gap */
 /* the picker of snap layouts under the maximise button (Desk.js): halves, thirds and quarters as small diagrams, each zone a button */
 .d-snaps { position: absolute; z-index: 21; display: grid; grid-template-columns: repeat(3, 64px); gap: var(--s2); padding: var(--s2); border-radius: 14px; background: var(--g, var(--surface-1)); box-shadow: var(--lift-3); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
@@ -4183,7 +4183,7 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-sl.twoone { grid-template-columns: 2fr 1fr; }
 .d-sl.onetwo { grid-template-columns: 1fr 2fr; }
 .d-sl.full { grid-template-columns: 1fr; }
-.d-sl > button { padding: 0; border: 0; border-radius: 4px; background: var(--surface-3); cursor: pointer; touch-action: manipulation; }
+.d-sl > button { min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 4px; background: var(--surface-3); cursor: pointer; touch-action: manipulation; }
 .d-sl > button:hover { background: var(--accent-fill); }
 .d-sl > button:focus-visible { background: var(--accent-fill); outline: 2px solid var(--accent-ink); outline-offset: 1px; }
 /* the steps of 5 %: a class per step, because a page may not write a style (SEC-02) */
@@ -4238,9 +4238,30 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-cal-t { margin: 0 0 var(--s2); font: 650 var(--text-s)/1.2 var(--font); }
 .d-calt { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; font-size: var(--text-xs); }
 .d-calt th { padding: 2px 0 6px; color: var(--text-2); font-weight: 500; }
-.d-calt td { height: 30px; font-variant-numeric: tabular-nums; }
-.d-calt td.today { border-radius: var(--r-s); background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+.d-calt td { height: 36px; font-variant-numeric: tabular-nums; }
+.d-calt td.today { background: radial-gradient(circle closest-side, var(--text) 94%, transparent 100%); color: var(--surface); font-weight: 700; }      /* today in a round mark (the reference) */
 @media (max-width: 599px) { .d-notices .d-cal { display: none; } }
+/* the clock's popover on a wide screen (the owner's reference of 18 Dec): no panel of its own, single glass cards stacked above the taskbar, the notices over the calendar card with the time */
+@media (min-width: 600px) {
+  .d-notices.anchored { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding: 0; border-radius: 0; width: min(360px, calc(100vw - 20px)); scrollbar-width: none; }
+  .d-notices.anchored:popover-open { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+  .d-notices > .grid-title { display: none; }
+  .d-notices .notice-bulk { justify-content: flex-end; }
+  .d-notices .notice-bulk .btn { background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge); }
+  .d-notices .empty { padding: var(--s4); border-radius: 22px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); }
+  .d-cal { margin: 0; padding: 18px 20px 14px; border-radius: 22px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); }
+}
+.d-cal-now { display: grid; gap: 2px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid color-mix(in oklab, var(--text) 10%, transparent); }
+.d-cal-now > b { font: 600 40px/1.1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.d-cal-now > span { color: var(--text-2); font-size: var(--text-s); }
+.d-cal-head { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s2); }
+.d-cal-head .d-cal-t { flex: 1; margin: 0; font-size: var(--text-m); }
+.d-cal-nav { display: flex; align-items: center; gap: 2px; }
+.d-cal-nav[hidden] { display: none; }
+.d-cal-nav button { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 var(--s2); border: 0; border-radius: var(--r-full); background: none; color: var(--text); cursor: pointer; }
+.d-cal-nav button:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
+.d-cal-nav .d-cal-today { color: var(--accent-ink); font-weight: 600; font-size: var(--text-s); }
+.d-cal-nav .icon { width: 16px; height: 16px; }
 /* the list of an app's windows above its icon: the titles, one button each; text only, drawn by Desk.js */
 .d-wlist { position: absolute; z-index: 24; bottom: calc(var(--bar-room) + 4px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 260px; max-width: 380px; padding: var(--s1); border-radius: var(--r-l); background: var(--surface); box-shadow: var(--plate-float); }       /* an opaque plate like the other popovers (the owner's window list): nothing shows through */
 .d-wlist[hidden] { display: none; }
@@ -4276,6 +4297,7 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:focus-visible { po
 .d-notices { position: fixed; inset: auto; margin: 0; z-index: 25; border: 0; color: var(--text); background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); overflow-y: auto; right: var(--bar-m); bottom: calc(var(--bar-room) + 4px); width: min(392px, calc(100vw - 20px)); max-height: calc(100dvh - 90px); padding: 14px; border-radius: 26px; }
 .d-shown { z-index: 25; }
 .menu.d-menu[popover] { bottom: calc(var(--bar-room) + 4px); left: var(--bar-m); right: auto; left: auto; top: auto; }
+.menu.d-menu.placed[popover] { bottom: auto; right: auto; }
 @media (max-width: 599px) { .menu.d-menu[popover] { bottom: auto; top: calc(env(safe-area-inset-top) + 60px); right: var(--s3); } }
 
 /* the launcher of a phone (a Pixel-like home: at a glance, widgets, the favourites, the pinned apps, the search pill) */
@@ -5048,6 +5070,10 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 .d-notices .notice-time::before { content: "\00b7"; margin: 0 var(--s1); }
 .d-notices .notice-title, .d-notices .notice-body { flex: 0 0 100%; }
 .d-notices .notice-title { font-size: var(--text-m); line-height: 1.25; }
+/* a wide screen: each notice is its own glass card over the wallpaper (the owner's reference of 18 Dec) */
+@media (min-width: 600px) {
+  .d-notices .notice-item, .d-notices .notice-item:first-child, .d-notices .notice-item:last-child, .d-notices .notice-item:only-child { --own: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); border-radius: 18px; }
+}
 /* ---- part: Styles/legacy-late-5.css ---- */
 
 

@@ -101,7 +101,7 @@ public class TaskPartsTests
     [Fact]
     public void The_calendar_under_the_notices_is_a_table_of_the_month_with_today_marked_once()
     {
-        var html = HtmlWriterTests.Render((ref Html h) => DeskCalendar.Write(ref h), HtmlWriterTests.Texts([("desk.calendar", "Calendar"), .. Enumerable.Range(1, 12).Select(i => ("fmt.month." + i, "M" + i)), .. Enumerable.Range(1, 7).Select(i => ("fmt.weekday." + i, "D" + i))]));
+        var html = HtmlWriterTests.Render((ref Html h) => DeskCalendar.Write(ref h), HtmlWriterTests.Texts([("desk.calendar", "Calendar"), ("desk.month_prev", "Prev"), ("desk.month_next", "Next"), ("fmt.today", "Today"), .. Enumerable.Range(1, 12).Select(i => ("fmt.month." + i, "M" + i)), .. Enumerable.Range(1, 7).Select(i => ("fmt.weekday." + i, "D" + i))]));
         Assert.Equal(7, Count(html, "<th "));
         Assert.Equal(1, Count(html, "class=\"today\""));
         Assert.Equal(1, Count(html, "aria-current=\"date\""));

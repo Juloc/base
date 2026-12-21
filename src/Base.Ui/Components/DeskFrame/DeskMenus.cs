@@ -60,7 +60,7 @@ internal static class DeskMenus
                 : new("desk.desk_menu", MenuItem.Link("desk.sort_icons", "#sort", Ic.List));
 
     /// <summary>A window's title bar: open in its own place, the layouts, full screen (the script answers the <c>#</c> lines).</summary>
-    public static Menu Window(AppEntry app) => new("desk.window_menu", MenuItem.Link("desk.open", app.Href, Ic.External), MenuItem.Separator(), MenuItem.Link("desk.layouts", "#layouts", Ic.Grid), MenuItem.Link("desk.fullscreen", "#full", Ic.Monitor));
+    public static Menu Window(AppEntry app) => new("desk.window_menu", MenuItem.Link("desk.reload", "#reload", Ic.Refresh), MenuItem.Link("desk.move", "#move", Ic.Sort), MenuItem.Separator(), MenuItem.Link("desk.minimize", "#min", Ic.Minus), MenuItem.Link("desk.maximize", "#max", Ic.Plus), MenuItem.Link("desk.layouts", "#layouts", Ic.Grid), MenuItem.Link("desk.fullscreen", "#full", Ic.Monitor), MenuItem.Separator(), MenuItem.Link("desk.open", app.Href, Ic.External), MenuItem.Link("common.close", "#close", Ic.X));
 }
 
 /// <summary>The tile of an app in the grids of the desktop, with or without its context menu.</summary>

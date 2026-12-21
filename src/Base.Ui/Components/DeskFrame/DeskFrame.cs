@@ -64,7 +64,7 @@ public sealed class DeskWin(AppEntry app, DeskWindow place, IComponent body) : I
             w.Open(Tag.Span); w.Class("d-grow"u8); w.Close(Tag.Span);
             // minimise, maximise and close: buttons that only the script of the desk shows (b-desk:defined), a window without script is where the desk left it
             w.Open(Tag.Span); w.Class("d-wctl"u8);
-            Control(ref w, "split", "desk.snap_layouts", Ic.Sidebar);
+            Control(ref w, "reload", "desk.reload", Ic.Refresh);      // reload the program in this window (the owner, 21 Dec: the layouts stay on the maximise button and in the menu)
             Control(ref w, "min", "desk.minimize", Ic.Minus);
             Control(ref w, "max", "desk.maximize", null);
             Control(ref w, "close", "common.close", Ic.X);
@@ -261,7 +261,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         WriteNotices(ref h, unread, caller);
         if (WidgetCatalog.Count > 0) WidgetTiles.WritePicker(ref h, state, WidgetCatalog, action, WidgetsOpen);
         NotifyHost.Write(ref h);
-        ShellFrame.PersonMenu(ref h, info, scope, caller, next, "d-menu");
+        ShellFrame.PersonMenu(ref h, info, scope, caller, next, "d-menu anchored");      // above the person button of the start menu (Anchored.js), not in a corner of the screen (the owner, 21 Dec)
         ZoneReporter.Write(ref h, caller);
     }
 
@@ -448,7 +448,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
             p.Open(Tag.H2); p.Class("grid-title"u8); p.T("notif.title"); p.Close(Tag.H2);
             if (Notices is { } n) n.Write(ref p);
             else DeskPanel.Write(ref p, unread);
-            DeskCalendar.Write(ref p);
+            DeskCalendar.Write(ref p, new TrayData { Zone = caller.Zone, DeviceZone = caller.DeviceZone });
         })) { Class = "d-notices", Align = PopoverAlign.End };
         panel.Write(ref h);
     }

@@ -48,6 +48,8 @@ const fold = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
 const pct = (v) => (Math.round(v * 1000) / 10) + '%';
 const round3 = (v) => Math.round(v * 1000) / 1000;
+const KEEP = 120;               // px of a window that stay on the screen when it is pushed past an edge (the owner, 21 Dec: a window may go partly out, like on Windows); the title bar never leaves the top
+const BAR = 44;
 
 // the person's own keys, kept in this browser: { id: { code, mods } | null } (DeskKeys.js ignores any that belongs to the browser or the system)
 function ownKeys() {
@@ -954,8 +956,15 @@ class BDesk extends HTMLElement {
       e.stopPropagation();
       wline.closest('details')?.removeAttribute('open');
       const win = wline.closest('.d-work > .d-win');
-      if (win && wline.getAttribute('href') === '#layouts') this.#openPicker(win, win.querySelector('.d-wbar').getBoundingClientRect(), 'below');
-      else if (win && wline.getAttribute('href') === '#full') this.#fullscreen(win);
+      const what = wline.getAttribute('href');
+      if (!win) return;
+      if (what === '#layouts') this.#openPicker(win, win.querySelector('.d-wbar').getBoundingClientRect(), 'below');
+      else if (what === '#full') this.#fullscreen(win);
+      else if (what === '#reload') this.#reload(win);
+      else if (what === '#move') this.#moveMode(win);
+      else if (what === '#min') { this.#setState(win, 'min'); win.classList.remove('focus'); this.#next(); }
+      else if (what === '#max') this.#toggleMax(win);
+      else if (what === '#close') this.#close(win);
       return;
     }
     const rowBtn = e.target.closest?.('.wrow [data-act]');
@@ -991,10 +1000,10 @@ class BDesk extends HTMLElement {
       if (act.dataset.act === 'close') this.#close(win);
       else if (act.dataset.act === 'min') { this.#setState(win, 'min'); win.classList.remove('focus'); this.#next(); }
       else if (act.dataset.act === 'max') { this.#closePicker(); this.#toggleMax(win); }
-      else if (act.dataset.act === 'split') { this.#pickFor = act; this.#openPicker(win, act.getBoundingClientRect(), 'below', e.detail === 0); }      // the layouts under the split button (decision 850)
+      else if (act.dataset.act === 'reload') this.#reload(win);
       return;
     }
-    // the icons on the wall (decision 506): one click selects, a double-click or Enter (a click without a count) opens; without this script an icon is a plain link
+    // the icons on the wall (decision 506): one click opens (the owner, 21 Dec: a drag is a press held, so a plain click can open); without this script an icon is a plain link
     const folder = e.target.closest('.d-icons button.tl.folder');
     if (folder && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       // a folder: the same select and open as an app; its own click would toggle the panel, so the two clicks of a double-click would open and shut it
@@ -1002,7 +1011,7 @@ class BDesk extends HTMLElement {
       this.querySelector('.d-icons .sel')?.classList.remove('sel');
       folder.classList.add('sel');
       const panel = document.getElementById(folder.getAttribute('popovertarget') ?? '');
-      if (e.detail !== 1 && panel && !panel.matches(':popover-open')) panel.showPopover?.();
+      if (panel && !panel.matches(':popover-open')) panel.showPopover?.();
       return;
     }
     const icon = e.target.closest('.d-icons a.tl');
@@ -1010,7 +1019,6 @@ class BDesk extends HTMLElement {
     if (icon && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       this.querySelector('.d-icons .sel')?.classList.remove('sel');
       icon.classList.add('sel');
-      if (e.detail === 1) { e.preventDefault(); return; }
     }
     const link = e.target.closest('a[data-frame]');
     if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -1129,8 +1137,7 @@ class BDesk extends HTMLElement {
       g.w = clamp(g.w + dx, Math.min(320, rect.width * 0.9) / rect.width, 1 - g.x);
       g.h = clamp(g.h + dy, Math.min(200, rect.height * 0.9) / rect.height, 1 - g.y);
     } else {
-      g.x = clamp(g.x + dx, 0, 1 - g.w);
-      g.y = clamp(g.y + dy, 0, 1 - g.h);
+      Object.assign(g, this.#bounded({ ...g, x: g.x + dx, y: g.y + dy }, rect));
     }
     this.#place(win, g);
     this.#sync(true);
@@ -1184,7 +1191,7 @@ class BDesk extends HTMLElement {
         const dy = (p.y - origin.y) / rect.height;
         if (mode === 'move') {
           // move: the window is shifted by the compositor (translate), nothing is laid out again
-          const x = clamp(base.x + dx, 0, 1 - base.w), y = clamp(base.y + dy, 0, 1 - base.h);
+          const { x, y } = this.#bounded({ ...base, x: base.x + dx, y: base.y + dy }, rect);
           shift = { x: (x - base.x) * rect.width, y: (y - base.y) * rect.height };
           win.style.translate = `${shift.x}px ${shift.y}px`;
           snap = zoneAt(p.x - rect.left, p.y - rect.top, rect);
@@ -1206,14 +1213,15 @@ class BDesk extends HTMLElement {
         this.classList.remove('dragging');
         this.#show(null);
         this.#drag = null;
-        // written back: a cancelled move goes back to where it was; a snap is set one frame later, so it glides from where the window was dropped
+        // written back: a cancelled move goes back to where it was
         if (cancelled) { win.style.translate = ''; this.#setState(win, was); this.#place(win, start); win.classList.remove('moving'); }
         else if (mode === 'move') {
-          const g = { ...base, x: clamp(base.x + shift.x / rect.width, 0, 1 - base.w), y: clamp(base.y + shift.y / rect.height, 0, 1 - base.h) };
+          const g = this.#bounded({ ...base, x: base.x + shift.x / rect.width, y: base.y + shift.y / rect.height }, rect);
           win.style.translate = '';
           this.#place(win, g);
-          const to = snap;
-          requestAnimationFrame(() => { win.classList.remove('moving'); if (to) { this.#setState(win, to); this.#sync(true); } });
+          // a snap takes its place at once, without a glide (the owner, 21 Dec); the transitions come back two frames later
+          if (snap) this.#setState(win, snap);
+          requestAnimationFrame(() => requestAnimationFrame(() => win.classList.remove('moving')));
         } else { if (want) this.#place(win, want); win.classList.remove('moving'); }
         this.#sync(true);
       },
@@ -1222,6 +1230,56 @@ class BDesk extends HTMLElement {
   }
 
   #geomOf(g) { return { x: g.x, y: g.y, w: g.w, h: g.h }; }
+
+  // a place a window may have: partly past the left, right and bottom edge, KEEP px always on the screen, the title bar never above the top
+  #bounded(g, rect) {
+    const kx = Math.min(KEEP, rect.width * 0.2) / rect.width, ky = BAR / rect.height;
+    return { ...g, x: clamp(g.x, kx - g.w, 1 - kx), y: clamp(g.y, 0, 1 - ky) };
+  }
+
+  // the program in a window is loaded again (the reload button and the window menu); a frame of another origin is reloaded by setting its address again
+  #reload(win) {
+    const frame = this.#frameOf(win);
+    if (!frame) return;
+    try { frame.contentWindow?.location.reload(); } catch { frame.src = frame.src; }
+  }
+
+  // "Move" of the window menu (like Windows): the window follows the pointer until a click, the arrows move it too; Enter keeps the place, Escape puts it back
+  #moveMode(win) {
+    if (this.#state(win) !== 'normal') this.#setState(win, 'normal');
+    this.#focus(win);
+    const rect = this.#work.getBoundingClientRect();
+    const start = this.#geom(win);
+    let g = { ...start }, last = null;
+    win.classList.add('moving');
+    this.classList.add('dragging');
+    const move = (e) => {
+      if (last) { g = this.#bounded({ ...g, x: g.x + (e.clientX - last.x) / rect.width, y: g.y + (e.clientY - last.y) / rect.height }, rect); this.#place(win, g); }
+      last = { x: e.clientX, y: e.clientY };
+    };
+    const key = (e) => {
+      const dx = e.key === 'ArrowLeft' ? -STEP : e.key === 'ArrowRight' ? STEP : 0, dy = e.key === 'ArrowUp' ? -STEP : e.key === 'ArrowDown' ? STEP : 0;
+      if (dx || dy) { g = this.#bounded({ ...g, x: g.x + dx, y: g.y + dy }, rect); this.#place(win, g); }
+      else if (e.key === 'Enter') done(false);
+      else if (e.key === 'Escape') done(true);
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    const press = (e) => { e.preventDefault(); e.stopPropagation(); this.#swallowUntil = performance.now() + 600; done(false); };
+    const done = (cancel) => {
+      removeEventListener('pointermove', move, true);
+      removeEventListener('keydown', key, true);
+      removeEventListener('pointerdown', press, true);
+      if (cancel) this.#place(win, start);
+      win.classList.remove('moving');
+      this.classList.remove('dragging');
+      this.#sync(true);
+    };
+    addEventListener('pointermove', move, true);
+    addEventListener('keydown', key, true);
+    setTimeout(() => addEventListener('pointerdown', press, true), 0);
+  }
 }
 
 customElements.define('b-desk', BDesk);
