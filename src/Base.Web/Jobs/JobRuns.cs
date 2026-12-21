@@ -111,7 +111,7 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
         var ended = await Append(id, new("end", Outcome: outcome), ct);
         if (_live.TryRemove(id, out var live))
         {
-            if (outcome == "cancelled") live.Handle.Discard(); else if (outcome != "ok") live.Handle.Fail();       // the profile says "finished" or "failed" until the person has seen it
+            if (outcome == "ok") live.Handle.Finish(); else if (outcome != "cancelled") live.Handle.Fail();       // the profile says "finished" or "failed" until the person has seen it
             live.Handle.Dispose();
         }
         return ended;

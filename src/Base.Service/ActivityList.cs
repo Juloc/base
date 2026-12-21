@@ -62,7 +62,7 @@ public sealed class ActivityList
         public readonly string Label = label;
         public double? Fraction;
         public int? Done, Total;
-        public bool Failed, Discarded;
+        public bool Failed, Finished;
     }
 
     /// <summary>Starts an activity. The label is plain text (the shell encodes it), at most <see cref="LabelLength"/> characters (longer is cut), never empty.</summary>
@@ -154,8 +154,8 @@ public sealed class ActivityList
         lock (_gate)
         {
             if (!_items.Remove(entry)) return;
-            // a person's own activity that ended stays as a result until they have seen it (a failure too); one for everyone has no one to tell
-            if (entry.Scope.Person is { } who && !entry.Discarded)
+            // a person's own activity that said how it ended stays as a result until they have seen it; one that said nothing (cancelled, or thrown out of) claims nothing; one for everyone has no one to tell
+            if (entry.Scope.Person is { } who && (entry.Finished || entry.Failed))
             {
                 if (!_results.TryGetValue(who, out var list)) _results[who] = list = [];
                 list.Add(new ActivityResult(++_resultId, entry.Label, entry.Failed, false, _clock.GetUtcNow()));
@@ -201,11 +201,11 @@ public sealed class ActivityHandle : IDisposable
     /// <summary>How far it is in items: "4 of 12 pictures" (the profile row says it so); the bar is <paramref name="done"/> over <paramref name="total"/>.</summary>
     public void Report(int done, int total) => _list.Report(Entry, total > 0 ? (double)Math.Clamp(done, 0, total) / total : null, Math.Max(0, done), Math.Max(0, total));
 
-    /// <summary>Call before disposing when the job failed: the person sees it red until they have opened their profile. Without it an ended job is "finished".</summary>
-    public void Fail() { if (Entry is { } e) e.Failed = true; }
+    /// <summary>Call as the last line of a job that worked: the person sees "finished" until they have opened their profile. Without it nothing is claimed: a job that threw or was cancelled never shows as finished.</summary>
+    public void Finish() { if (Entry is { } e) e.Finished = true; }
 
-    /// <summary>Call before disposing when the job was cancelled by the person: nothing is shown after it.</summary>
-    public void Discard() { if (Entry is { } e) e.Discarded = true; }
+    /// <summary>Call when the job failed: the person sees it red until they have opened their profile (it wins over <see cref="Finish"/>).</summary>
+    public void Fail() { if (Entry is { } e) e.Failed = true; }
 
     public void Dispose() => _list.End(Entry);
 }
