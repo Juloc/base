@@ -28,7 +28,7 @@ public class InlineChangeTests
     [Fact]
     public void Marks_a_changed_end_and_a_changed_start()
     {
-        Assert.Equal(Open + "name<mark>.mp4</mark></span>", R("name.mkv", "name.mp4"));
+        Assert.Equal(Open + "name.<mark>mp4</mark></span>", R("name.mkv", "name.mp4"));
         Assert.Equal(Open + "<mark>new</mark> name</span>", R("old name", "new name"));
     }
 
@@ -45,7 +45,7 @@ public class InlineChangeTests
 
     [Fact]
     public void A_repeated_letter_never_overlaps_start_and_end() =>
-        Assert.Equal(Open + "aa<mark>a</mark></span>", R("aa", "aaa"));
+        Assert.Equal(Open + "<mark>aaa</mark></span>", R("aa", "aaa"));   // a mark grows to the whole word
 
     [Fact]
     public void ShowOld_marks_what_was_taken_out()

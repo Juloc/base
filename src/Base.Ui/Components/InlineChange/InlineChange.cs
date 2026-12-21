@@ -21,6 +21,12 @@ public sealed class InlineChange(string? oldText, string? newText) : IComponent
         while (end < a.Length - start && end < b.Length - start && a[a.Length - 1 - end] == b[b.Length - 1 - end]) end++;
         if (end > 0 && char.IsLowSurrogate(a[a.Length - end]) && end < a.Length - start) end--;
         var text = ShowOld ? a : b;
+        // a mark never cuts a word or a number: it grows to whole runs of letters or of digits ("1080p" to "720p" marks "720", not "72")
+        if (text.Length - start - end > 0)
+        {
+            while (start > 0 && SameRun(text[start - 1], text[start])) start--;
+            while (end > 0 && SameRun(text[text.Length - end - 1], text[text.Length - end])) end--;
+        }
         h.Open(Tag.Span); h.Class("inline-change"u8);
         h.Text(text.AsSpan(0, start));
         if (text.Length - start - end > 0)
@@ -30,4 +36,6 @@ public sealed class InlineChange(string? oldText, string? newText) : IComponent
         h.Text(text.AsSpan(text.Length - end));
         h.Close(Tag.Span);
     }
+
+    private static bool SameRun(char x, char y) => (char.IsLetter(x) && char.IsLetter(y)) || (char.IsDigit(x) && char.IsDigit(y));
 }
