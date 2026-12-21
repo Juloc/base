@@ -85,6 +85,15 @@ public class ShownWhenTests
     }
 
     [Fact]
+    public void A_switch_marks_itself_like_a_check_box()
+    {
+        var s = new FormState(null, null);
+        var html = R(new ShownWhen(s, "tls", ["1"]), new FormSwitch("tls", "l", s), new FormSwitch("other", "l", s));
+        Assert.Contains("role=\"switch\" name=\"tls\" value=\"1\" data-on=\"a\"", html);
+        Assert.DoesNotContain("name=\"other\" value=\"1\" data-on", html);
+    }
+
+    [Fact]
     public void Shown_when_writes_data_if_and_not_writes_data_unless_and_nesting_writes_both()
     {
         var s = new FormState(null, null);
