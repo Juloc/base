@@ -16,4 +16,12 @@ public partial class Parts7aTests
         Assert.Throws<ArgumentException>(() => R(new FoldCard("t.a") { Data = [("onclick", "x")] }));
     }
 
+    [Fact]
+    public void A_link_button_takes_data_attributes_and_a_rel()
+    {
+        var html = R(new LinkButton("/more", "t.b", ButtonKind.Quiet) { Rel = "next", Data = [("data-part", "/rows")] });
+        Assert.Contains("href=\"/more\" rel=\"next\" data-part=\"/rows\"", html);
+        Assert.DoesNotContain("rel=", R(new LinkButton("/x", "t.b", ButtonKind.Quiet)));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(R(new LinkButton("/x", "t.b", ButtonKind.Quiet) { NewTab = true, Rel = "next" }), "rel="));
+    }
 }

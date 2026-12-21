@@ -457,10 +457,18 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
     /// <summary>The address is a dialog page (a <see cref="DialogCard"/>): with script the link opens that card as a dialog over the page the person is on (<c>DialogHost.js</c>, decision 483); without script it is a page of the shell.</summary>
     public bool Dialog { get; init; }
 
+    /// <summary>Extra data attributes on the link for an app's script (<c>("data-x", "v")</c>; each name must start with <c>data-</c>); values are escaped. Null writes nothing.</summary>
+    public (string Name, string Value)[]? Data { get; init; }
+
+    /// <summary>The <c>rel</c> of the link (<c>next</c> for a "more" link an app's script loads in place), written escaped. Ignored with <see cref="NewTab"/>, which writes its own <c>rel</c>. Null writes nothing.</summary>
+    public string? Rel { get; init; }
+
     /// <summary>The link as the top bar writes it (<see cref="PageActions"/>); see <see cref="Button.WriteSlot"/>.</summary>
     internal void WriteSlot(ref Html h, bool iconOnly, string? extra, bool slot = false)
     {
         h.Open(Tag.A); ButtonLook.Classes(ref h, kind, iconOnly, Wide); if (extra is not null) h.Class(extra); if (Mini) h.Class("sm"u8); if (NativeApp) h.SetHandBack(Attr.Href, href); else h.Set(Attr.Href, href); if (NewTab) h.NewTab();
+        if (Rel is { } rel && !NewTab) h.Set(Attr.Rel, rel);
+        PartWords.Data(ref h, Data);
         if (Dialog) { h.Use("c/DialogHost.js"); h.Flag(Attr.DataDialog); }
         ButtonLook.Content(ref h, labelKey, IconName, iconOnly);
         ButtonLook.Inside(ref h, labelKey, IconName, iconOnly, null, slot);
