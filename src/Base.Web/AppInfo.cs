@@ -199,11 +199,8 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// </summary>
     public bool Installable { get; init; } = true;
 
-    /// <summary>The frame of the app's pages (decision 438): <see cref="AppFrame.Menu"/> (the side menu on a wide screen and the pill of places on a phone, SHELL-01) or <see cref="AppFrame.TopBar"/> (no menu: one bar at the top with the app, a slot of the page, the bell, a gear to the settings and the person; for an app that is one workspace, the Files app). Under the settings both keep the menu of the areas.</summary>
+    /// <summary>The frame of the app's pages (decision 438): <see cref="AppFrame.Menu"/> (the side menu on a wide screen and the pill of places on a phone, SHELL-01) or <see cref="AppFrame.TopBar"/> (no menu: one bar at the top with the app, a slot of the page, the bell, a gear to the settings and the person; for an app that is one workspace, the Files app). Under the settings the menu frame swaps its side menu to the areas (decision 859).</summary>
     public Base.Ui.AppFrame Frame { get; init; } = Base.Ui.AppFrame.Menu;
-
-    /// <summary>The app lays its settings out as <c>SettingsLayout</c> (UI-12): every page under the settings, the app's and the base's, shows the list of areas beside the page and the side menu keeps the app's places. False: the menu swaps to the areas (decision 745).</summary>
-    public bool SettingsBeside { get; init; }
 
     /// <summary>
     /// The page's actions stand in a floating dock at the bottom of a wide screen (from 900 px, the menu frame): the main action and the "⋮" of every page's <c>ActionBar</c>, always visible, and the same dock turns into the selection bar (count and bulk actions)

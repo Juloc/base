@@ -81,7 +81,7 @@ public class PeoplePageTests
     public async Task The_list_shows_the_people_with_role_state_and_where_they_come_from_and_people_is_an_area_of_the_settings_not_a_place()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var (kit, admin) = await StartAsync(db, o => o with { SettingsBeside = false });
+        var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
         await kit.AddPersonAsync("mia", "member");
         await kit.Accounts.People.CreateAsync(await kit.Accounts.WhoAsync(admin.Token), "ines", "viewer", TestAccounts.Ip);

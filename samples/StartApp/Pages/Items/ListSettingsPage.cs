@@ -8,7 +8,7 @@ using Base.Web.Settings;
 namespace StartApp.Items;
 
 /// <summary>
-/// The setting of the list, the app's own area of the settings (decision 830: with <c>SettingsBeside</c> a wide screen shows the first area, so the app's own setting has an area of its own and stands first): one card with the person's
+/// The setting of the list, the app's own area of the settings (decision 859: a wide screen opens the first area, so the app's own setting has an area of its own and stands first): one card with the person's
 /// own switch "Hide what is done". Any signed-in person may change their own setting, whatever the role.
 /// </summary>
 [Page("/settings/list", Permissions.Session, MaxBody = 4096)]

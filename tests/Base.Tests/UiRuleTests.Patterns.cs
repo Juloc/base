@@ -16,7 +16,7 @@ public partial class UiRuleTests
     public async Task The_settings_are_one_page_with_the_menu_staying_and_every_sub_page_goes_back_to_it()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { SettingsBeside = false });
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o);
         var admin = await kit.AddPersonAsync("Test Admin", "admin", "en");
         var member = await kit.AddPersonAsync("Test Member", "member", "en");
 
