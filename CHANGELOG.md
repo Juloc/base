@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.68 (on dev; the release will be 2.0.1)
 
+- **Fixed: a menu entry badge without a number is the small "info" icon, no longer a dot** (`MenuBadge.Dot` keeps its name; it writes `nav-badge count glyph`: the count's pill, 18 px, in the accent, with the icon at 12 px; the owner forbids a dot as a status). The catalogue shows it on the timeline place. **Breaking only for an app that styles `.nav-badge.dot`.**
 - **Fixed: a list row's icon is shown in a dense or table list (nobody sees a dot as a status).** The rows of a dense or table list (`.v-dense`, `.v-table`, the person's lists setting) drew the icon tile as an 8 px dot and hid the icon, so the overview's "Latest entries" showed a tiny blue dot. The icon (16 px, in the tone's colour) now shows without its tile; the rows stay low.
 - **Fixed: the select's arrow pictures stand in `tokens.css` (`--select-arrow`, `--select-arrow-dd`), since a part file holds no address;** `Field.css` uses them, nothing visible changes. `RuleFileTests` reads `.switch` from the part files.
 - **CSS override count falls to 103 selectors (117 extra definitions), from 106 (121):** the one-look parts left the legacy text. `part-looks.txt` has no line any more: every part is done (a part that is not done gets its line back).

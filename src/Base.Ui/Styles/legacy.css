@@ -103,12 +103,12 @@ body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main 
 
 
 
-/* a dot or a count on a place of the menu (navBadge()): an accent dot for something new, red for a count or "!" that needs a look */
+/* a count or an icon on a place of the menu (navBadge()): the accent pill with the small "info" icon for something new (never a dot), red for a count or "!" that needs a look */
 .nav-badge { -webkit-user-select: none; user-select: none; display: grid; place-items: center; flex: none; font: 700 10px/1 var(--font); white-space: nowrap; }
-.nav-badge.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: var(--cut-2); }
 .nav-badge.count { width: max-content; min-width: 18px; height: 18px; padding: 0 5px; border-radius: calc(9px * var(--r-k)); background: var(--danger); color: var(--on-danger); }
 .nav-item .nav-badge { margin-left: auto; }
-.nav-item .nav-badge.dot { box-shadow: var(--halo-soft); background: var(--accent-ink); }
+.nav-badge.glyph { padding: 0; background: var(--accent); color: var(--on-accent); }
+.nav-badge.glyph .icon { width: 12px; height: 12px; }
 .btile .icon { width: 18px; height: 18px; stroke-width: 2; }
 /* the mark of the shell is the app's own icon (/icon.svg: the app's file when it has one, else the one the base draws), so tab, home screen and menu look the same */
 .btile:has(> img) { background: none; overflow: hidden; }

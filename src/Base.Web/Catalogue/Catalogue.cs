@@ -288,7 +288,7 @@ internal sealed class CataloguePage : Page
         });
     }
 
-    // the badges are the catalogue's own example of MenuBadge: a count on the first place and a dot on the second, whatever the app calls them
+    // the badges are the catalogue's own example of MenuBadge: a count on the first place and the small icon on "/timeline" (never a dot), whatever the app calls them
     public override void Define(PageBody page)
     {
         if (Catalogue.Entries.FirstOrDefault(e => e.Id == _only) is { } entry)
@@ -299,7 +299,7 @@ internal sealed class CataloguePage : Page
         Whole(page);
     }
 
-    private void Whole(PageBody page) => page.Title("catalog.title").Sub("catalog.sub").Badge("/", MenuBadge.Of(3)).Badge("/ask", MenuBadge.Dot).Add(new ActionBar(null, null, new LinkButton("/base/catalog", "catalog.btn.primary", ButtonKind.Primary) { IconName = Ic.Check }, new LinkButton("/base/catalog", "catalog.btn.quiet", ButtonKind.Quiet) { IconName = Ic.X })).Add(new CatalogueView(_only, _group, _query));     // the live example of the top bar's actions (decision of 2026-12-14)
+    private void Whole(PageBody page) => page.Title("catalog.title").Sub("catalog.sub").Badge("/", MenuBadge.Of(3)).Badge("/timeline", MenuBadge.Dot).Add(new ActionBar(null, null, new LinkButton("/base/catalog", "catalog.btn.primary", ButtonKind.Primary) { IconName = Ic.Check }, new LinkButton("/base/catalog", "catalog.btn.quiet", ButtonKind.Quiet) { IconName = Ic.X })).Add(new CatalogueView(_only, _group, _query));     // the live example of the top bar's actions (decision of 2026-12-14)
 }
 
 /// <summary>
