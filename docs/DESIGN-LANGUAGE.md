@@ -57,6 +57,7 @@ Rules:
 - **Spacing** is the scale `--s1` to `--s7`; a card's inner padding is `--pad-card`; the density step changes both. Equal things are spaced equally (the icons of the pill, the rows of a list).
 - **Type:** the face is `--font`; sizes are `--text-*`; headings are light and tight, labels are small. Text is `--text`, `--text-2`, `--text-3` by importance.
 - **Motion** is short (`--dur*`) and only on single parts: a key presses, a switch knob slides, a sheet rises. Nothing moves a whole card. Reduced motion stops all of it.
+- **Nothing moves by itself** (owner, 21 Dec): no animation or transition runs when a page loads or content arrives (no rising head, rows, bars or charts, no count-up, no blinking cursor, no `@starting-style`). Motion answers an action (a menu, dialog, sheet or toast opens, a key is pressed, a box is ticked) or shows loading (a spinner, the skeleton). `MotionTests` holds the list of allowed keyframes with the reason for each.
 
 ## 5. Native elements
 

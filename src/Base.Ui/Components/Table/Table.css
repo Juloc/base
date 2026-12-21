@@ -63,7 +63,6 @@ b-table { display: block; }
 .t-explorer .table-foot-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); width: 100%; min-height: 28px; }
 .t-explorer .table-foot-row .pager { margin: 0; }
 .t-explorer .bulk-actions { border-top: 0; }
-.t-explorer .table.rich tr.t-row { animation: none; }
 /* the sorting header: a link, quiet until the pointer is on it, the column in order in the ink of the accent with its arrow */
 .t-explorer .t-sort { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
 .t-explorer .t-sort .icon { width: 14px; height: 14px; flex: none; opacity: 0.35; stroke-width: 2.2; }

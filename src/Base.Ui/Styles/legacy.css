@@ -646,7 +646,6 @@ b-zonepick, .auth-pair { display: contents; }
   backdrop-filter: var(--blur-bar);
   -webkit-backdrop-filter: var(--blur-bar);
   box-shadow: var(--shadow-float);
-  animation: sheet-in var(--dur-m) var(--ease-out);
 }
 .float-bar {
   -webkit-user-select: none;
@@ -668,7 +667,6 @@ b-zonepick, .auth-pair { display: contents; }
   backdrop-filter: var(--blur-bar);
   -webkit-backdrop-filter: var(--blur-bar);
   box-shadow: var(--shadow-float);
-  animation: sheet-in var(--dur-m) var(--ease-out);
 }
 .action-bar > .icon { margin-left: var(--s3); color: var(--accent-ink); }
 .action-bar-text { flex: 1 1 auto; min-width: 0; padding-inline: var(--s3); font: 600 var(--text-s)/1.3 var(--font); }
@@ -788,9 +786,8 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 /* live feed */
 .feed-head { display: flex; align-items: center; gap: var(--s2); padding: 14px 12px 8px var(--s4); }
 .feed-title { flex: 1 1 auto; font: 700 var(--text-m)/1.2 var(--font); }
-.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink); animation: pulse 2s infinite; }
-.feed.paused .live-dot { animation: none; opacity: 0.35; }
-@keyframes pulse { 50% { opacity: 0.3; } }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink); }
+.feed.paused .live-dot { opacity: 0.35; }
 .feed-waiting { font: 700 var(--text-xs)/1 var(--font); color: var(--on-accent-soft); }
 .feed-waiting:not(:empty) { padding: 4px 8px; border-radius: calc(8px * var(--r-k)); background: var(--accent-soft); }
 .feed-list { list-style: none; margin: 0; padding: 0; }
@@ -1244,30 +1241,12 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 
 /* ---------- motion (Lavender crisp) ----------
  * CSS only (CODE-06), transform and opacity only, so nothing moves the layout and nothing repaints (PERF-*). NOTHING lifts, moves or tilts a card on hover or press; a button and a place of the pill give a little when pressed (scale),
- * a switch's knob squashes, a place of the pill pops in with a spring, the head of a page and the rows of a list rise in with a stagger, bars grow, ticks draw. prefers-reduced-motion switches all of it off. */
-/* the head and the rows rise without fading in: with a fade and a backwards fill they stood at opacity 0 until a frame was painted, so a tab in the background
-   or a picture taken early showed pale or missing buttons */
-@keyframes head-rise { from { transform: translateY(14px); } }
-@keyframes slide-in { from { opacity: 0; transform: translateX(28px); } }
-@keyframes pop-in { from { opacity: 0; scale: 0.7; } }
-@keyframes layer-grow { from { transform: scaleY(0); } }
-/* the head of a page rises; the cards of a page do not move (decision 354: motion only on single elements, never whole cards) */
-.shell-main > .page-head { animation: head-rise 0.4s var(--ease-soft) 60ms backwards; }
-/* rows and table rows follow, 50 ms apart (the first eight; the rest come with their card) */
+ * a switch's knob squashes, a place of the pill pops in with a spring, ticks draw. prefers-reduced-motion switches all of it off. */
+/* no motion on load (owner, 21 Dec): the page, its rows and its charts stand still when they arrive; motion answers an action (tests/Base.Tests/MotionTests.cs) */
 /* Step 7d: groups, tree rows, row detail and the switch column. All of it works without script: a fold is a check box inside its label, and :has() shows or hides what it governs. Only tokens. */
 /* the tree: 0.x gave a row its --depth and --level with a style attribute; here the level is in data-level, and a row inside a group stands one step deeper */
-.table.rich tr.t-row { animation: head-rise 0.45s var(--ease-soft) 250ms backwards; --depth: 0; --level: 0; }
-.table.rich tr.t-row:nth-child(2) { animation-delay: 300ms; }
-.table.rich tr.t-row:nth-child(3) { animation-delay: 350ms; }
-.table.rich tr.t-row:nth-child(4) { animation-delay: 400ms; }
-.table.rich tr.t-row:nth-child(5) { animation-delay: 450ms; }
-.table.rich tr.t-row:nth-child(6) { animation-delay: 500ms; }
-.table.rich tr.t-row:nth-child(7) { animation-delay: 550ms; }
-.table.rich tr.t-row:nth-child(8) { animation-delay: 600ms; }
-.table.rich tr.t-row:nth-child(n+9) { animation-delay: 600ms; }
+
+.table.rich tr.t-row { --depth: 0; --level: 0; }
 /* a chart's layers grow from the floor */
-.ch-layer { stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: 50% 100%; animation: layer-grow 0.5s var(--spring) 200ms backwards; --ch-c: var(--accent); fill-opacity: 0.5; stroke: var(--ch-c); }
+.ch-layer { stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: 50% 100%; --ch-c: var(--accent); fill-opacity: 0.5; stroke: var(--ch-c); }
 .ch-layer { fill: var(--ch-c); }
-@media (prefers-reduced-motion: reduce) {
-  body::before, .tab[aria-current="page"], .ch-layer, .shell-main > .page-head, .table.rich tr.t-row { animation: none; }
-}
