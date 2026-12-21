@@ -38,6 +38,7 @@ Rules of a part: markup from server C#, written for a page that works without sc
 | password reveal | K1 | `FormControl.Reveal()`: a plain button, turned on by `kit.js`; without script the field is the plain password field |
 | progress-state chip | K1 | `StateChip` (wait, ok, fail, paused; `StateChip.OfText` for a ready text) |
 | tone chip, wrapping chips, badge with a ready text | K1 | `Chip.Tone` (ok, warn, danger), `Chips.Wrap`, `Badge.OfText` |
+| learning card with rating buttons (lifted from Kata) | exists | `LearnCard`, `RateButtons`, `RateChoice`, `IntervalText`; the scheduler is `Fsrs` in `Base.Core` |
 | meter at a row's end | exists | `ListRow.Extra` with a `Meter` (under the second line, inside the text column; stays usable at 375 px) |
 | countdown tag | K1 | `CountdownTag` (calm, amber within the hour, red when passed) |
 | late text | K1 | `LateText` |

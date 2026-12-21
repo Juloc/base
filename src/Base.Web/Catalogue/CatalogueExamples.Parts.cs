@@ -487,6 +487,24 @@ internal static partial class CatalogueExamples
             new Spark([5, 4, 6, 2, 1]) { Tone = "danger", Min = null }).Class("stack");
         // end
     }
+
+    [Example("Building blocks", "Learning card", "A card to learn from (lifted from Kata): the front, a dashed cut and the back once the page says it is revealed (without script a link to the same page with a flag, RevealHref), then the rating form: a button per rating with the time until the card comes back, Good as the main button with the focus, posting rating=again|hard|good|easy and the page's hidden fields. A page chooses its ratings (Hard, Good and Easy, or all four); four stand in a row, two by two on a phone. The scheduler is Fsrs and the words of a span are IntervalText.", typeof(LearnCard), typeof(RateButtons), typeof(RateChoice), typeof(IntervalText))]
+    private static IComponent LearnCardExample()
+    {
+        // show
+        return new LearnCard(new T("catalog.learn.front"))
+        {
+            Back = new T("catalog.learn.back"),
+            Revealed = true,
+            RevealHref = "/learn?show=1",
+            Rate = new RateButtons("/learn",
+                new RateChoice(Base.Core.Rating.Again, TimeSpan.FromMinutes(1)),
+                new RateChoice(Base.Core.Rating.Hard, TimeSpan.FromDays(2)),
+                new RateChoice(Base.Core.Rating.Good, TimeSpan.FromDays(5)),
+                new RateChoice(Base.Core.Rating.Easy, TimeSpan.FromDays(12))) { Fields = [("card", "42")] },
+        };
+        // end
+    }
 }
 
 /// <summary>What a page does for each row of a list: the static <c>TickButton.Write</c> straight into the writer, no object per row.</summary>
