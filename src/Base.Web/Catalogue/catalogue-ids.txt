@@ -25,6 +25,7 @@ chart-data-selector
 chart-donut
 chart-lines
 chart-with-legend
+check-chips
 check-list
 chips
 chips-with-a-label-and-numbers
