@@ -295,7 +295,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Widget grid", "The widgets of a start page: one column on a phone, two from 900 px; Span 2 spans both; a widget that writes nothing takes no room.", typeof(WidgetGrid))]
+    [Example("Building blocks", "Widget grid", "The widgets of a start page: one column on a phone, two from 900 px; Span 2 spans both; a widget that writes nothing takes no room.", typeof(WidgetGrid))]
     private static IComponent WidgetGridExample()
     {
         // show
@@ -307,7 +307,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "More link", "A quiet small link with a trailing icon under a widget: the way on to the whole list.", typeof(MoreLink))]
+    [Example("Building blocks", "More link", "A quiet small link with a trailing icon under a widget: the way on to the whole list.", typeof(MoreLink))]
     private static IComponent MoreLinkExample()
     {
         // show
@@ -315,7 +315,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Arrow link", "An inline underlined link with an arrow inside a sentence.", typeof(ArrowLink))]
+    [Example("Building blocks", "Arrow link", "An inline underlined link with an arrow inside a sentence.", typeof(ArrowLink))]
     private static IComponent ArrowLinkExample()
     {
         // show
@@ -323,7 +323,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Day lead", "A short day label at the start of a row with a fixed least width, so the texts after it line up.", typeof(DayLead))]
+    [Example("Building blocks", "Day lead", "A short day label at the start of a row with a fixed least width, so the texts after it line up.", typeof(DayLead))]
     private static IComponent DayLeadExample()
     {
         // show

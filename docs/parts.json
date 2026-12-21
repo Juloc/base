@@ -537,7 +537,7 @@
         {
           "id": "arrow-link",
           "title": "Arrow link",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "An inline underlined link with an arrow inside a sentence."
         }
       ],
@@ -3016,7 +3016,7 @@
         {
           "id": "day-lead",
           "title": "Day lead",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "A short day label at the start of a row with a fixed least width, so the texts after it line up."
         }
       ],
@@ -7363,7 +7363,7 @@
         {
           "id": "more-link",
           "title": "More link",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "A quiet small link with a trailing icon under a widget: the way on to the whole list."
         }
       ],
@@ -11772,7 +11772,7 @@
         {
           "id": "widget-grid",
           "title": "Widget grid",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "The widgets of a start page: one column on a phone, two from 900 px; Span 2 spans both; a widget that writes nothing takes no room."
         }
       ],
