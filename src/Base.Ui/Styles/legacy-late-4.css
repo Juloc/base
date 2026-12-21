@@ -11,24 +11,16 @@
 }
 .page-head.acts-only { justify-content: flex-end; }
 /* the lines of a menu: the actions as rows (the menu is the browser's popover; it opens, closes and takes Escape without script) */
-.act-menu > .btn, .act-menu form > .btn, .head-more-menu > .btn, .head-more-menu form > .btn { width: 100%; justify-content: flex-start; padding-inline: var(--s3); border-color: transparent; background: none; box-shadow: none; border-radius: var(--hl-r); margin-block: var(--hl-gap) 0; color: var(--text); letter-spacing: 0; }
-.act-menu > .btn:hover, .head-more-menu > .btn:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
-.head-more-menu > .btn.dgo { color: var(--danger); }
-.act-menu > .btn.dgo { color: var(--danger); }
-.act-menu > .btn.go, .head-more-menu > .btn.go { color: var(--accent-ink); }
 .act-menu > .menu-label { padding: var(--s2) var(--s3) 0; }
 /* the selection bar: clear, "n selected", the actions as icons, the rest behind "⋮" */
 b-pillsel.top-sel { display: none; flex: 1 1 auto; min-width: 0; align-items: center; justify-content: flex-start; flex-wrap: nowrap; gap: var(--s1); }
 b-pillsel.top-sel:not([hidden]) { display: flex; }
 b-pillsel.top-sel .pill-sel-count { flex: 1 1 auto; min-width: 0; padding-inline: var(--s1); overflow: hidden; text-overflow: ellipsis; }
-b-pillsel.top-sel .btn.top-act { background: none; border-color: transparent; box-shadow: none; color: var(--text); }
 @media (scripting: none) { b-pillsel.top-sel[hidden] { display: none !important; } }
 .action-bar.sel-only { display: none; }
 @media (min-width: 900px) {
   .page-acts { display: flex; margin-inline-start: auto; }
   .top-acts .page-more-btn { display: inline-grid; }
-  :is(.top-acts, .page-acts, .top-sel) .btn.top-act:not(.no-icon) { width: auto; height: auto; min-height: var(--control-h); padding: 0 18px 0 14px; border-radius: var(--r-btn); }
-  .btn.top-act:not(.no-icon) > .act-label { position: static; width: auto; height: auto; margin: 0; clip-path: none; }
   .menu.act-menu[popover] { top: calc(var(--s5) + var(--touch) + var(--s2)); bottom: auto; left: auto; right: var(--s6); min-width: 200px; }
   .page-acts .menu.act-menu[popover] { top: calc(var(--s5) + var(--touch) + var(--s5)); }
   .action-bar.sel-only { display: flex; }

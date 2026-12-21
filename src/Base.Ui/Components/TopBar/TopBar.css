@@ -11,6 +11,9 @@
 .shell-head.has-back .head-brand, .shell-head.scrolled .head-brand { display: none; }
 .shell-title { display: none; min-width: 0; font: 500 var(--text-l)/1.3 var(--font-head); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shell-head.scrolled .shell-title { display: block; }
+/* where a bar stands above the page (the top bar frame; the phone's head) a sticky table head stops below it, elsewhere at the very top */
+.shell.topbar { --sticky-top: calc(var(--bar-h) + var(--s4)); }
+@media (max-width: 899px) { .shell:not(.in-desk) { --sticky-top: calc(var(--bar-h) + var(--s4)); } }
 .shell.topbar > .shell-head { position: sticky; z-index: 20; background: var(--surface); }
 .shell.topbar > .shell-head > .top-gear.wide-only { display: none; }
 @media (min-width: 900px) {
@@ -82,8 +85,6 @@
   /* the page's actions are icon buttons in the head row, at its right (the main action as an icon with its name as a tooltip and for a screen reader, the others behind the "⋮"); the page's head does not repeat them */
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-acts { order: 5; display: flex; margin-left: 0; }
   .shell:not(.topbar, .in-desk):has(.actions-dock) > .shell-body > .shell-head > .top-acts { display: none; }     /* the dock at the bottom holds the page's actions (BaseAppOptions.ActionsDock, on by default); the head row keeps only the title */
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-acts .btn.top-act:not(.no-icon) { width: var(--touch); height: var(--touch); min-height: 0; padding: 0; border-radius: 50%; }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-acts .btn.top-act:not(.no-icon) > .act-label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main .page-head > .page-acts, .shell:not(.topbar, .in-desk) > .shell-body > .shell-main .page-head.acts-only { display: none; }
   /* the head row carries the title: the page does not write it again (its sub line and its actions stay, as on a phone) */
   .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head :is(.page-title, .page-sub) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -94,7 +95,7 @@
 @media (max-width: 899px) {
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { display: grid; width: 40px; height: 40px; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .avatar { width: 36px; height: 36px; }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.top-search, .head-more, .top-acts .btn.top-act:not(.no-icon), .top-acts .page-more-btn) { width: 40px; height: 40px; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.top-search, .head-more) { width: 40px; height: 40px; }
   /* the page's name leads the bar on every page (owner, 21 Dec, variant A; decision 860): the name at the left on one line, ending with "..." and never pushing the buttons out, then the page's main action, the "⋮" and the avatar; no logo and no app name; a deep page has the way back before its name. The page writes no heading of its own under the bar; a page without a head (WithoutHead) writes no name in the bar and keeps its own heading, so the name stands once. */
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .head-brand { display: none; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title:not(:empty) { display: block; flex: 1 1 0; min-width: 0; padding-inline: var(--s2); font: 600 17px/1.2 var(--font-head); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -63,7 +63,7 @@ public partial class ShellTests
         var html = await Page(kit, "/timeline", member);
         Assert.DoesNotContain("class=\"action-bar", html);                       // no bar of its own in the page
         Assert.DoesNotContain("pill-act", html);                                  // nothing floats above the pill
-        Assert.Matches("""<header class="shell-head[^"]*">.*<div class="top-acts" role="group"[^>]*><a class="btn go top-act top-main" href="/items/new[^"]*"[^>]*><svg[^>]*>.*?</svg><span class="act-label">[^<]+</span></a>""", html);
+        Assert.Matches("""<header class="shell-head[^"]*">.*<div class="top-acts" role="group"[^>]*><a class="btn go top-act round top-main" href="/items/new[^"]*"[^>]*><svg[^>]*>.*?</svg><span class="act-label">[^<]+</span></a>""", html);
         Assert.Contains("class=\"page-acts\"", html);                            // a computer: the same in the page's own head
     }
 

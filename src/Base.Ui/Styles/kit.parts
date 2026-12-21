@@ -56,6 +56,7 @@ Components/KitParts/CheckChips.css
 Components/Notice/Notice.css
 Components/Card/Card.css
 Components/Button/Button.css
+Components/RowTick/RowTick.css
 Components/States/States.css
 Components/SettingsLayout/SettingsLayout.css
 Components/HeadField/HeadField.css
@@ -66,7 +67,6 @@ Components/FormRange/FormRange.css
 Components/ItemPage/ItemPage.css
 Components/FormDialog/FormDialog.css
 Components/Card/CardTitle.css
-Components/Button/ButtonPages.css
 Components/MoreText/MoreText.css
 Components/SortableList/SortableList.css
 Components/FilterSheet/FilterSheet.css

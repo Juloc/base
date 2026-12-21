@@ -28,7 +28,8 @@
       "purpose": "The page's actions, the same in every app (decision of 2026-12-14): a page adds an ActionBar and the frame writes it in the top bar, the page itself keeps noth…",
       "ids": [
         "action-bar",
-        "action-bar-with-selection-and-save"
+        "action-bar-with-selection-and-save",
+        "buttons-in-every-place"
       ],
       "entries": [
         {
@@ -42,6 +43,12 @@
           "title": "Action bar with selection and save",
           "group": "Frame",
           "purpose": "The same ActionBar with its two extras, which the frame also puts in the top bar."
+        },
+        {
+          "id": "buttons-in-every-place",
+          "title": "Buttons in every place",
+          "group": "Actions",
+          "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
         }
       ],
       "variants": [],
@@ -1193,7 +1200,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         }
       ],
@@ -1228,11 +1236,18 @@
     {
       "name": "Button",
       "folder": "src/Base.Ui",
-      "purpose": "A button sends its form; a link button leads somewhere.",
+      "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
+        "buttons-in-every-place",
         "buttons"
       ],
       "entries": [
+        {
+          "id": "buttons-in-every-place",
+          "title": "Buttons in every place",
+          "group": "Actions",
+          "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
         {
           "id": "buttons",
           "title": "Buttons",
@@ -1250,7 +1265,19 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
+          ]
+        },
+        {
+          "enum": "ButtonSize",
+          "values": [
+            "Normal",
+            "Small",
+            "Large",
+            "Compact",
+            "FieldHigh",
+            "BarHigh"
           ]
         }
       ],
@@ -1301,6 +1328,11 @@
           "access": "init"
         },
         {
+          "name": "Size",
+          "type": "ButtonSize",
+          "access": "init"
+        },
+        {
           "name": "Value",
           "type": "string",
           "access": "init"
@@ -1346,7 +1378,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         }
       ],
@@ -6600,11 +6633,18 @@
     {
       "name": "LinkButton",
       "folder": "src/Base.Ui",
-      "purpose": "A button sends its form; a link button leads somewhere.",
+      "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
+        "buttons-in-every-place",
         "buttons"
       ],
       "entries": [
+        {
+          "id": "buttons-in-every-place",
+          "title": "Buttons in every place",
+          "group": "Actions",
+          "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
         {
           "id": "buttons",
           "title": "Buttons",
@@ -6622,7 +6662,19 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
+          ]
+        },
+        {
+          "enum": "ButtonSize",
+          "values": [
+            "Normal",
+            "Small",
+            "Large",
+            "Compact",
+            "FieldHigh",
+            "BarHigh"
           ]
         }
       ],
@@ -6667,6 +6719,11 @@
         {
           "name": "Rel",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "ButtonSize",
           "access": "init"
         },
         {
@@ -7286,7 +7343,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         },
         {
@@ -7311,6 +7369,11 @@
           "name": "IconName",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "KeyClasses",
+          "type": "string",
+          "access": "get"
         },
         {
           "name": "Kind",
@@ -8754,7 +8817,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         }
       ],
@@ -10004,11 +10068,18 @@
     {
       "name": "SplitButton",
       "folder": "src/Base.Ui/Components/SplitButton",
-      "purpose": "The main action and a small arrow with the alternatives, which stand above it in the shape of the whole button.",
+      "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
+        "buttons-in-every-place",
         "split-button"
       ],
       "entries": [
+        {
+          "id": "buttons-in-every-place",
+          "title": "Buttons in every place",
+          "group": "Actions",
+          "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
         {
           "id": "split-button",
           "title": "Split button",
@@ -10026,7 +10097,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         }
       ],

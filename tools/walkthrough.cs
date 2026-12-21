@@ -1274,6 +1274,78 @@ var skippedBehaviours = new List<string>();
 
     async Task BehaveAsync()
     {
+        // ONE BUTTON (the catalogue's "Buttons in every place"): the same kind and size of a button looks the same in every place, at rest, hovered and pressed, in light and dark, in the accent violet and in black or white.
+        // The computed background colour, shadow, border, radius, colour, weight and height of each button are compared with the first button of its kind and size on the page (the matrix); any difference is a fault.
+        {
+            const string Props = "['backgroundColor', 'boxShadow', 'border', 'borderRadius', 'color', 'fontWeight', 'height']";
+            // the kind and the size of a button, read from its classes: the same words are the same look. A shape of its own (split, fold, wide) is part of the size, the state (busy, disabled) is left out.
+            var describe = "(e) => { const c = e.classList; const kind = c.contains('solid') ? 'confirm' : c.contains('dgo') ? (c.contains('ghost') ? 'quiet-danger' : 'danger') : c.contains('go') ? 'primary' : c.contains('ghost') ? 'quiet' : c.contains('outline') ? 'outline' : c.contains('bare') ? 'bare' : c.contains('link') ? 'link' : c.contains('screen') ? 'screen' : (c.contains('chrome') || c.contains('glass')) ? 'glass' : 'white'; "
+                + "const size = ['lg', 'sm', 'cmp', 'tbl', 'dot', 'field-h', 'bar-h', 'top-act', 'dock-act', 'round', 'icon-only', 'split-main', 'split-more', 'fold', 'wide', 'quiet', 'danger-ink'].filter((x) => c.contains(x)).sort().join('+') + ((e.closest('b-table')?.offsetWidth ?? 9999) < 640 ? '+in-narrow-table' : ''); return kind + ' ' + size; }";
+            async Task<string> OneButtonScenario(string name, int width, bool dark, string? accent)
+            {
+                await SetView(width, 900, dark);
+                await Open(address + "/base/catalog?only=buttons-in-every-place");
+                await Eval("(() => { const s = new CSSStyleSheet(); s.replaceSync('*, *::before, *::after { transition: none !important; animation: none !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; " + (accent is null ? "" : "document.documentElement.style.setProperty('--accent-person', '" + accent + "');") + " })()");
+                await Task.Delay(accent is null ? 400 : 1800);                 // a person's colour is mixed in over a moment
+                // one button of each kind and size in each place; the matrix (the first place) is the reference
+                var list = await Q("(() => { const d = " + describe + "; const seen = new Set(), out = []; document.querySelectorAll('[data-place] .btn').forEach((e) => { if (e.disabled || e.classList.contains('busy') || e.getAttribute('aria-disabled') === 'true' || e.closest('template, [hidden]') || (e.closest('details:not([open])') && !e.matches('summary'))) return; const b = e.getBoundingClientRect(); if (b.width === 0 || b.height === 0) return; const k = d(e), p = e.closest('[data-place]').dataset.place, id = p + '|' + k; if (seen.has(id)) return; seen.add(id); e.dataset.oneButton = out.length; out.push({ i: out.length, place: p, key: k }); }); return out; })()");
+                var items = list!.AsArray();
+                var faults = new List<string>();
+                var reference = new Dictionary<string, (string Place, JsonNode Style)>();
+                async Task<JsonNode?> Style(int i) => await Q("(() => { const e = document.querySelector('[data-one-button=\"" + i + "\"]'); const c = getComputedStyle(e); const o = {}; for (const p of " + Props + ") o[p] = c[p]; return o; })()");
+                // numbers to one decimal: a colour that is a hair's breadth off (a mix over another ground) is not another look
+                static string? Rounded(string? v) => v is null ? null : System.Text.RegularExpressions.Regex.Replace(v, @"-?\d+\.\d+", m => Math.Round(double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture), 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                async Task Compare(string state)
+                {
+                    foreach (var it in items)
+                    {
+                        int i = (int)it!["i"]!; string place = (string)it["place"]!, key = (string)it["key"]!;
+                        if (state != "rest")
+                        {
+                            var (x, y) = await Center($"[data-one-button=\"{i}\"]");
+                            await Task.Delay(80);                                                   // a sticky foot settles after the scroll: aim again
+                            (x, y) = await Center($"[data-one-button=\"{i}\"]");
+                            await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = "mouseMoved", ["x"] = x, ["y"] = y, ["button"] = "none" });
+                            if (state == "pressed") await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = "mousePressed", ["x"] = x, ["y"] = y, ["button"] = "left", ["buttons"] = 1, ["clickCount"] = 1 });
+                            await Task.Delay(state == "pressed" ? 400 : 150);
+                        }
+                        var st = await Style(i);
+                        if (state == "pressed")
+                        {
+                            // let go away from the button, so nothing is sent
+                            await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = "mouseMoved", ["x"] = 1, ["y"] = 1, ["button"] = "left", ["buttons"] = 1 });
+                            await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = "mouseReleased", ["x"] = 1, ["y"] = 1, ["button"] = "left", ["clickCount"] = 1 });
+                        }
+                        var id = state + "|" + key;
+                        if (!reference.TryGetValue(id, out var first)) { reference[id] = (place, st!); continue; }
+                        foreach (var prop in new[] { "backgroundColor", "boxShadow", "border", "borderRadius", "color", "fontWeight", "height" })
+                            if (Rounded((string?)st![prop]) != Rounded((string?)first.Style[prop])) faults.Add($"{name} {state}: {key}: {prop} in '{place}' is {(string?)st[prop]}, in '{first.Place}' it is {(string?)first.Style[prop]}");
+                    }
+                }
+                await Compare("rest");
+                await Compare("hover");
+                await Compare("pressed");
+                return $"{items.Count} kinds and sizes\n" + string.Join("\n", faults);
+            }
+            var scenarios = new (string Name, int Width, bool Dark, string? Accent)[]
+            {
+                ("375 light violet", 375, false, null), ("375 dark violet", 375, true, null),
+                ("1280 light violet", 1280, false, null), ("1280 dark violet", 1280, true, null),
+                ("1280 light black", 1280, false, "#000000"), ("1280 dark white", 1280, true, "#ffffff"),
+            };
+            await Behave("one button: the same kind and size looks the same in every place of the catalogue entry, at rest, hovered and pressed, light and dark, violet and black or white (background, shadow, border, radius, colour, weight, height)", async expect =>
+            {
+                foreach (var (name, width, dark, accent) in scenarios)
+                {
+                    var report = (await OneButtonScenario(name, width, dark, accent)).Split('\n');
+                    expect(!report[0].StartsWith("0 ", StringComparison.Ordinal), $"{name}: no button was found on the entry");
+                    var differences = report.Skip(1).Where(l => l.Length > 0).ToList();
+                    if (differences.Count > 0) expect(false, $"{differences.Count}+ differences, e.g. " + string.Join(" | ", differences.Take(3)));
+                    Console.WriteLine($"one button, {name}: {report[0]}, {differences.Count} differences");
+                    foreach (var line in differences.Take(40)) Console.WriteLine("  " + line);
+                }
+            });
+        }
         // the head of a phone lies over the page's text once the page scrolled (found when looking at step 5: the app name stood on top of a row). It must be a glass surface from the first byte, with no script:
         // the check reads the colour of the head while the page is scrolled and wants it mostly opaque, and takes one more picture of a long page scrolled down. Tried against the see-through head first.
         // the pill of a phone holds every place and is swiped sideways; the dock script centres the current place in the row (decision 806, which undoes the More slot of 477; 444 had it start at the first place)
