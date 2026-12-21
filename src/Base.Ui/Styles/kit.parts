@@ -74,6 +74,7 @@ Components/FilterSheet/FilterSheet.css
 Components/Pager/Pager.css
 Components/ActionPill/ActionPill.css
 Components/NumberBox/NumberBox.css
+Components/StatTile/StatTile.css
 Components/MarkedField/MarkedField.css
 Components/TickCell/TickCell.css
 Components/MainSide/MainSide.css
