@@ -9094,6 +9094,35 @@
       ]
     },
     {
+      "name": "ShownWhen",
+      "folder": "src/Base.Ui/Components/ShownWhen",
+      "purpose": "A block of fields that shows only while a chosen radio, segmented, tile or select option (or a ticked box) is picked, with no script: the controls mark their o…",
+      "ids": [
+        "shown-when"
+      ],
+      "entries": [
+        {
+          "id": "shown-when",
+          "title": "Shown when",
+          "group": "Forms",
+          "purpose": "A block of fields that shows only while a chosen radio, segmented, tile or select option (or a ticked box) is picked, with no script: the controls mark their o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Not",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(FormState state, string name, string[] values, IComponent[] parts)"
+      ]
+    },
+    {
       "name": "SidePanel",
       "folder": "src/Base.Ui/Components/SidePanel",
       "purpose": "A page first: the address opens the panel and its close link is the address without it.",

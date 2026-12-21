@@ -67,6 +67,48 @@ public sealed class FormState
         return _problem;
     }
 
+    private readonly List<(string Name, string[] Values, string Key)> _when = [];
+    private static readonly Attr DataOn = Attr.Data("on");
+    private const string WhenSlots = "abcdefghijklmnop";
+
+    /// <summary>
+    /// A slot (a letter, <c>a</c> to <c>p</c>) for "the control <paramref name="name"/> holds one of <paramref name="values"/>": <see cref="ShownWhen"/> asks for it. The same name and the same set of values (in any order) give the same slot,
+    /// so two blocks on one condition share it. The choice controls of this state (<see cref="FormSelect"/>, <see cref="FormSegmented"/>, <see cref="ChoiceTiles"/>, <see cref="FormCheck"/>) mark every option whose value is in a registered
+    /// set with <c>data-on</c>, and the kit's static CSS shows or hides a block by it (no script, no inline style). A form holds 16 different sets; a 17th throws, loudly, at the page's first render. Register before the page is written
+    /// (the constructor of the part is in time).
+    /// </summary>
+    public string When(string name, params string[] values)
+    {
+        if (ReferenceEquals(this, Empty)) throw new InvalidOperationException("FormState.Empty is shared by every page and holds no conditions: use the page's own state (or new FormState for a catalogue example).");
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        if (values is null || values.Length == 0) throw new ArgumentException("A condition needs at least one value.", nameof(values));
+        var set = values.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+        var key = name + "\0" + string.Join("\0", set);
+        for (var i = 0; i < _when.Count; i++) if (_when[i].Key == key) return WhenSlots[i].ToString();
+        if (_when.Count >= WhenSlots.Length) throw new InvalidOperationException("A form holds at most 16 different conditions (ShownWhen); this is the 17th: " + name + ".");
+        _when.Add((name, set, key));
+        return WhenSlots[_when.Count - 1].ToString();
+    }
+
+    /// <summary>The slots, space-separated, of the registered conditions on <paramref name="name"/> that the option <paramref name="value"/> belongs to; null when there is none.</summary>
+    internal string? WhenSlotsOf(string name, string value)
+    {
+        if (_when.Count == 0) return null;
+        System.Text.StringBuilder? sb = null;
+        for (var i = 0; i < _when.Count; i++)
+            if (_when[i].Name == name && Array.IndexOf(_when[i].Values, value) >= 0) (sb ??= new()).Append(sb.Length > 0 ? " " : "").Append(WhenSlots[i]);
+        return sb?.ToString();
+    }
+
+    /// <summary>
+    /// For a hand-made radio, check box or option: writes <c>data-on="…"</c> on the element being opened when its <paramref name="value"/> is in a condition registered for <paramref name="name"/>
+    /// (call it between <c>h.Open</c> and the next child, with the other attributes). Writes nothing when no <see cref="ShownWhen"/> uses the pair.
+    /// </summary>
+    public void WhenAttr(ref Html h, string name, string value)
+    {
+        if (WhenSlotsOf(name, value) is { } slots) h.Set(DataOn, slots);
+    }
+
     /// <summary>Whether the person's own entries are shown (an answer to a failed post).</summary>
     public bool Entered => _entered is not null;
 
