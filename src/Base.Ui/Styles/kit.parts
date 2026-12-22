@@ -36,8 +36,6 @@ Styles/legacy-late-2.css
 Components/DeskFrame/DeskFrame.css
 Components/MonthGrid/MonthGrid.css
 Components/TimeGrid/TimeGrid.css
-Components/YearMonths/YearMonths.css
-Components/Agenda/Agenda.css
 Components/Files/Files.css
 Styles/legacy-late-3.css
 Components/MonthSquares/MonthSquares.css
