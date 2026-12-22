@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace Base.Service;
 
@@ -53,6 +54,11 @@ public static class ToolMarks
         var n = t.Name;
         var tick = n.IndexOf('`');
         if (tick >= 0) n = n[..tick];
+        return Snake(n);
+    }
+
+    private static string Snake(string n)
+    {
         var b = new StringBuilder();
         for (var i = 0; i < n.Length; i++)
         {
@@ -155,6 +161,48 @@ public static class ToolMarks
     {
         if (info.GoesOut == true && info.IsRead) throw new InvalidOperationException($"The service {t.Name} is a read and says GoesOut: a read runs without any yes, and an address the caller chooses can carry data out. Make it a write (Op.Write, or Op.Execute without ReadsOnly), which asks the person.");
         if (info.ForeignText && Types(t).Out == typeof(None)) throw new InvalidOperationException($"The service {t.Name} says ForeignText but answers nothing: the mark is for an answer that holds text of strangers or programs.");
+    }
+
+    /// <summary>
+    /// The write tools that say nothing about <see cref="ServiceInfo.GoesOut"/> although their name or their input says they may give something to the outside (decision 904): the names of the tools, by name. The start warns once with them (it does not stop);
+    /// an app's test asserts that the list is empty, as for <see cref="Unmarked"/>. The answer is <c>GoesOut = true</c> or, after looking, <c>GoesOut = false</c>.
+    /// </summary>
+    public static IReadOnlyList<string> UnsaidOut(IEnumerable<IService> services)
+    {
+        var list = new List<string>();
+        foreach (var s in services)
+        {
+            var t = s.GetType();
+            var info = s.Info;
+            if (!IsTool(t) || info.IsRead || info.GoesOut is not null) continue;
+            var name = Name(t);
+            if (name.Split('_').Any(OutWords.Contains) || NamesAnOutside(Types(t).In, [])) list.Add(name);
+        }
+        list.Sort(StringComparer.Ordinal);
+        return list;
+    }
+
+    /// <summary>The words of a tool's name that say it may go out.</summary>
+    private static readonly HashSet<string> OutWords = ["publish", "share", "send", "invite", "install", "reinstall", "pull", "upload", "export", "import", "webhook", "source", "image", "reach", "address", "connect", "open", "fetch", "link", "feed"];
+
+    /// <summary>The last word of an input's name that says it names somewhere outside or somebody (a list of them too).</summary>
+    private static readonly HashSet<string> OutFields = ["url", "urls", "uri", "uris", "address", "addresses", "host", "hosts", "image", "images", "webhook", "webhooks", "recipient", "recipients", "to", "compose"];
+
+    /// <summary>Whether a property of the input, or of a record inside it (also the items of a list or the values of a dictionary), is named or ends in one of <see cref="OutFields"/>.</summary>
+    private static bool NamesAnOutside(Type type, HashSet<Type> seen)
+    {
+        type = Nullable.GetUnderlyingType(type) ?? type;
+        if (type.IsArray) return NamesAnOutside(type.GetElementType()!, seen);
+        if (type.IsGenericType && type.GetGenericArguments().Any(a => NamesAnOutside(a, seen))) return true;
+        if (type.IsPrimitive || type.IsEnum || type.Namespace is { } ns && (ns == "System" || ns.StartsWith("System.", StringComparison.Ordinal)) || !seen.Add(type)) return false;
+        foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (property.GetIndexParameters().Length > 0 || property.GetCustomAttribute<JsonIgnoreAttribute>() is { Condition: JsonIgnoreCondition.Always }) continue;
+            string[] written = [property.Name, property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? property.Name];
+            if (written.Any(n => OutFields.Contains(Snake(n.Replace("URL", "Url", StringComparison.Ordinal).Replace("URI", "Uri", StringComparison.Ordinal)).Split('_')[^1]))) return true;
+            if (NamesAnOutside(property.PropertyType, seen)) return true;
+        }
+        return false;
     }
 
     /// <summary>The names of <see cref="ServiceInfo.Undo"/> and <see cref="ServiceInfo.Preview"/> are checked at start (F4, TOOL-03): the named service exists, and it fits the contract each of them documents.</summary>

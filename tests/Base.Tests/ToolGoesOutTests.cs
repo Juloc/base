@@ -4,13 +4,14 @@ using Base.Core;
 using Base.Service;
 using Base.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using static Base.Tests.ToolDoorTests;
 using World = Base.Tests.ToolStatementTests.World;
 
 namespace Base.Tests;
 
 /// <summary>
-/// A tool that gives something to the outside (<see cref="ServiceInfo.GoesOut"/>, decision 904) runs only when the person approved exactly these values, in no other mode; a read never goes out;
+/// A tool that gives something to the outside (<see cref="ServiceInfo.GoesOut"/>, decision 904) runs only when the person approved exactly these values, in no other mode; a read never goes out; the start names the write tools that say nothing although they look like it;
 /// and an answer that holds text of strangers says so in the list (<see cref="ServiceInfo.ForeignText"/>, decision 905). Made-up values only.
 /// </summary>
 public sealed class ToolGoesOutTests
@@ -84,6 +85,11 @@ public sealed class ToolGoesOutTests
     // ---- the start and the list ----
 
     public sealed record Words(string Text);
+    public sealed record Addressed(string Url);
+    public sealed record Deep(string Title, List<Target>? Targets = null);
+    public sealed record Target(string Name, string CallbackUrl);
+    public sealed record ToSomebody(string Text, string To);
+    public sealed record NearMiss(string Photo, string Ghost, string Subject, int Total);
     public sealed record Said(string Text);
 
     private abstract class Fake<TIn, TOut>(ServiceInfo info) : Service<TIn, TOut>
@@ -101,6 +107,16 @@ public sealed class ToolGoesOutTests
     [Tool] private sealed class ReadLetter() : Fake<Words, Said>(new(Op.Read, "a.read") { ForeignText = true });
     [Tool] private sealed class SaveWords() : Fake<Words, None>(new(Op.Write, "a.write"));
 
+    [Tool] private sealed class AddBookmark() : Fake<Addressed, None>(new(Op.Write, "a.write"));
+    [Tool] private sealed class AddWatch() : Fake<Deep, None>(new(Op.Write, "a.write"));
+    [Tool] private sealed class AddNote() : Fake<ToSomebody, None>(new(Op.Write, "a.write"));
+    [Tool] private sealed class PublishPage() : Fake<Guid, None>(new(Op.Write, "a.write"));
+    [Tool] private sealed class SendMail() : Fake<Words, None>(new(Op.Write, "a.write") { GoesOut = false });
+    [Tool] private sealed class SaveSource() : Fake<Addressed, None>(new(Op.Write, "a.write") { GoesOut = false });
+    [Tool] private sealed class SavePhoto() : Fake<NearMiss, None>(new(Op.Write, "a.write"));
+    [Tool] private sealed class ShareBook() : Fake<Words, Said>(new(Op.Read, "a.read"));
+    private sealed class SendReminder() : Fake<Addressed, None>(new(Op.Write, "a.write"));
+
     private static void Verify(params IService[] s) => ToolMarks.Verify(s);
 
     [Fact]
@@ -110,6 +126,21 @@ public sealed class ToolGoesOutTests
             Assert.Contains("is a read and says GoesOut", Assert.Throws<InvalidOperationException>(() => Verify(read)).Message);
         Assert.Contains("answers nothing", Assert.Throws<InvalidOperationException>(() => Verify(new ForeignNothing())).Message);
         Verify(new PostWords(), new KeepWords(), new ReadLetter(), new SaveWords());
+    }
+
+    [Fact]
+    public void A_write_that_looks_like_it_goes_out_and_says_nothing_is_named_and_one_that_says_false_is_not()
+    {
+        IService[] all = [new PublishPage(), new AddBookmark(), new AddWatch(), new AddNote(), new SendMail(), new SaveSource(), new SavePhoto(), new ShareBook(), new SendReminder(), new PostWords(), new SaveWords()];
+        // a word of the name, a url input, one in a record inside a list, a "to"; not: GoesOut said (true or false), near misses (photo, ghost, total), a read, no tool
+        Assert.Equal(["add_bookmark", "add_note", "add_watch", "publish_page"], ToolMarks.UnsaidOut(all));
+
+        var logs = new TestLogs();
+        var log = logs.CreateLogger("start");
+        BaseApp.WarnUnsaidOut(all, log);
+        Assert.Contains("add_bookmark, add_note, add_watch, publish_page", Assert.Single(logs.Lines));
+        BaseApp.WarnUnsaidOut([new SaveWords()], log);
+        Assert.Single(logs.Lines);
     }
 
     [Fact]
