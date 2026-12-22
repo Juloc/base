@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **`Base.Ocr` reads one page per call (additive, decision 919; breaking only for an own implementer of `IOcr`, which needs the new method):** `IOcr.ReadPageAsync(path, mediaType, page, maxPages, ct)` gives `OcrPage(Lines, Engine, Page, Pages, Width, Height)`, width and height in the units of the line boxes. Its own timeout per page, the caller's page cap (1 to 500), `ocr_no_page` for a page outside the file. `ReadAsync` behaves as before.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.
