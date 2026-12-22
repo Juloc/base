@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased
+
+- **`Column.Beside`, `NumberBox.Tone`, a wider Timeline (additive; Caddy parts, no version bump yet).** `Column<TRow>.Beside` (a `Cell<TRow>?`) is written right after the cell's link, outside it, in `<div class="t-beside">` (a small icon link behind a name); null writes nothing as before (`Table.css`). `NumberBox.Tone` ("" the default, `ok`, `warn`, `danger`, `info`, `accent`; any other value throws) writes the classes `tone <x>` and the icon in `span.number-icon`; with `NumberStrip.Many` the tile is tinted with the tone's colour token (`NumberBox.css`); the icon size is not changed. The timeline takes the width of its page (was 760 px) and a card is one line from 700 px of its own width (`Timeline.css`).
+
 ## 2.0.1-dev.68 (on dev; the release will be 2.0.1)
 
 - **`LanguageFlags` names (fix, additive):** the 13 listed languages that had a flag but no name now have `langname.*` texts in en and de (ro, bg, sk, hr, sr, sl, et, lv, lt, is, ms, nb, nn); a tag with a region ("pt-BR", "pt_br") is looked up by its language for the name as it already was for the flag (`LanguageFlags.Primary`).
