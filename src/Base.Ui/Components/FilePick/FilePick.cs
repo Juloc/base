@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Base.Ui;
 
 /// <summary>
-/// The one "choose a file" of every app of the family (decision 886): a field in a form, one dialog behind its button with the sources of the person (this device, the Files app, Google Drive), and the files as chips with a cross.
+/// The one "choose a file" of every app of the family (decision 886): a field in a form, one dialog behind its button with the sources of the person (this device, the Files app), and the files as chips with a cross.
 /// An app writes <see cref="Field"/> in its form and reads what was chosen with the base's <c>PickedFiles.ReadAsync</c> (Base.Web); it builds no dialog, no upload and no source of its own. Without script the field is a plain
 /// <c>&lt;input type="file"&gt;</c> (PAGE-01) and posts the files of the device as any form does; the other sources need script.
 /// </summary>
@@ -12,7 +12,7 @@ public static partial class FilePick
     /// <summary>The page that is the dialog (a card, fetched by the field's script), only in an app that sets <c>BaseAppOptions.FilePick</c>.</summary>
     public const string DialogPath = "/base/pick";
 
-    /// <summary>The suffix of the hidden fields that carry a file of another source: <c>{name}.pick</c> holds <c>files:{ticket}</c> or <c>drive:{id}</c>.</summary>
+    /// <summary>The suffix of the hidden fields that carry a file of another source: <c>{name}.pick</c> holds <c>files:{ticket}</c>.</summary>
     public const string PickSuffix = ".pick";
 
     /// <summary>
@@ -23,9 +23,6 @@ public static partial class FilePick
 
     /// <summary>The page that is the dialog "Save in Files" (decision 888), and the door the script of that dialog posts to.</summary>
     public const string SaveDialogPath = "/base/pick/save", SavePath = "/base/files/save";
-
-    /// <summary>Google Drive (decision 889): the name of the outside provider, the door the dialog lists a folder at, and the page the person lands on after Google.</summary>
-    public const string DriveProvider = "google-drive", DrivePath = "/base/pick/drive", DriveDonePath = "/base/pick/drive/done";
 
     internal const string SaveNeeds = "files.save";
 
@@ -75,9 +72,6 @@ public interface IFilePickView
 
     /// <summary>The origin of the Files app this app is connected to with the right <c>files.save</c>, or null: the line "Save in Files" is not shown.</summary>
     string? SaveOrigin { get; }
-
-    /// <summary>The app offers Google Drive as a source (<c>FilePickOptions.Drive</c>): the dialog shows it, and asks "Connect Google" when the person has no connection.</summary>
-    bool Drive { get; }
 
     /// <summary>The id this app has among the apps of the family (<c>AppInfo.Id</c>): the Files app knows the app by it and frames only for its origin.</summary>
     string AppId { get; }
@@ -159,11 +153,8 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
 
     public string? FilesOrigin { get; init; }
 
-    /// <summary>The source "Google Drive" is offered (decision 889): the pane lists folders through the app's own door and shows "Connect Google" when the person has no connection.</summary>
-    public bool Drive { get; init; }
-
     private static readonly Attr DataField = Attr.Data("field"), DataMultiple = Attr.Data("multiple"), DataAccept = Attr.Data("accept"), DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataRefused = Attr.Data("refused"), DataChoose = Attr.Data("choose"),
-        DataSizeB = Attr.Data("size-b"), DataSizeK = Attr.Data("size-k"), DataSizeM = Attr.Data("size-m"), DataPane = Attr.Data("pane"), DataSrc = Attr.Data("src"), DataOrigin = Attr.Data("origin"), DataUrl = Attr.Data("url"), DataToken = Attr.Data("token"), DataPost = Attr.Data("post"), DataRoot = Attr.Data("root"), DataDriveFailed = Attr.Data("drive-failed"), DataEmpty = Attr.Data("empty"), AcceptAttr = Attr.Of("accept");
+        DataSizeB = Attr.Data("size-b"), DataSizeK = Attr.Data("size-k"), DataSizeM = Attr.Data("size-m"), DataPane = Attr.Data("pane"), DataSrc = Attr.Data("src"), DataOrigin = Attr.Data("origin"), AcceptAttr = Attr.Of("accept");
 
     private static void Source(ref Html h, string value, string icon, string longKey, string shortKey, bool on)
     {
@@ -185,13 +176,12 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
         h.AttrT(DataRefused, "drop.refused"); h.AttrT(DataChoose, "pick.choose_row"); h.AttrT(DataSizeB, "drop.size_b"); h.AttrT(DataSizeK, "drop.size_k"); h.AttrT(DataSizeM, "drop.size_m");
         var files = FilesUrl is not null && FilesOrigin is not null;
         // the switch of the sources is there only when there is something to switch between: with the device alone the dialog is its pane
-        if (files || Drive)
+        if (files)
         {
             h.Open(Tag.Div); h.Class("mini"u8); h.Class("pick-src"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, "pick.source");
             h.Open(Tag.Span); h.Class("thumb"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Span);
             Source(ref h, "dev", Ic.Laptop, "pick.src_dev", "pick.src_dev_short", true);
-            if (files) Source(ref h, "files", Ic.Folder, "pick.src_files", "pick.src_files", false);
-            if (Drive) Source(ref h, "drive", "cloud", "pick.src_drive", "pick.src_drive_short", false);
+            Source(ref h, "files", Ic.Folder, "pick.src_files", "pick.src_files", false);
             h.Close(Tag.Div);
         }
         // this device
@@ -212,25 +202,6 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
         {
             h.Open(Tag.Div); h.Class("stack"u8); h.Set(DataPane, "files"); h.Flag(Attr.Hidden); h.Set(DataOrigin, FilesOrigin!); h.Set(DataSrc, FilesUrl!);
             h.Open(Tag.Iframe); h.Class("pick-frame"u8); h.AttrT(Attr.Title, "pick.src_files"); h.Close(Tag.Iframe);
-            h.Close(Tag.Div);
-        }
-        // Google Drive: the folders and files come as JSON from the app's own door; without a connection the pane asks to connect (a form that posts to the base's connect door in a window of its own)
-        if (Drive)
-        {
-            h.Open(Tag.Div); h.Class("stack"u8); h.Set(DataPane, "drive"); h.Flag(Attr.Hidden); h.Set(DataUrl, FilePick.DrivePath);
-            h.AttrT(DataRoot, "pick.drive_root"); h.AttrT(DataDriveFailed, "pick.drive_failed"); h.AttrT(DataEmpty, "pick.drive_empty");
-            h.Open(Tag.Div); h.Class("pick-connect"u8); h.Class("stack"u8); h.Flag(Attr.Hidden);
-            h.Open(Tag.P); h.Class("muted"u8); h.T("pick.drive_connect_hint"); h.Close(Tag.P);
-            // not a form: the dialog host sends every post form of its card by fetch; the script makes a form of its own outside the card and sends it to a window of its own
-            h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Primary, false, false); h.Class("pick-connect-go"u8); h.Set(Attr.Type, "button"); h.Set(DataToken, h.FormToken ?? ""); h.Set(DataPost, "/outside/" + FilePick.DriveProvider + "/connect");
-            Icon.Write(ref h, "cloud"); h.Open(Tag.Span); h.T("pick.drive_connect"); h.Close(Tag.Span);
-            h.Close(Tag.Button);
-            h.Close(Tag.Div);
-            h.Open(Tag.Nav); h.Class("chips"u8); h.Class("wraps"u8); h.Class("pick-crumbs"u8); h.AttrT(Attr.AriaLabel, "pick.src_drive"); h.Flag(Attr.Hidden); h.Close(Tag.Nav);
-            h.Open(Tag.Ul); h.Class("list"u8); h.Class("v-rows"u8); h.Class("pick-drive-list"u8); h.Flag(Attr.Hidden); h.Close(Tag.Ul);
-            h.Open(Tag.P); h.Class("muted"u8); h.Class("pick-drive-empty"u8); h.Flag(Attr.Hidden); h.T("pick.drive_empty"); h.Close(Tag.P);
-            h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Quiet, false, false); h.Class("pick-more"u8); h.Set(Attr.Type, "button"); h.Flag(Attr.Hidden); h.T("pick.drive_more"); h.Close(Tag.Button);
-            h.Open(Tag.P); h.Class("drop-error"u8); h.Class("line-error"u8); h.Class("pick-drive-error"u8); h.Set(Attr.Role, "alert"); h.Flag(Attr.Hidden); Icon.Write(ref h, Ic.Alert); h.Open(Tag.Span); h.Close(Tag.Span); h.Close(Tag.P);
             h.Close(Tag.Div);
         }
         h.Close(Tag.BPickDlg);
@@ -263,6 +234,6 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
     }
 
     /// <summary>The dialog as a card: the title, the way back (the cross), the body above and the two buttons.</summary>
-    public static DialogCard Card(string fieldId, bool multiple, string accept, string closeHref, string? filesUrl = null, string? filesOrigin = null, bool drive = false) =>
-        new DialogCard("pick.title", closeHref, [new FilePickDialog(fieldId, multiple, accept) { FilesUrl = filesUrl, FilesOrigin = filesOrigin, Drive = drive }], [], [new Cancel(), new Go()], 'm');
+    public static DialogCard Card(string fieldId, bool multiple, string accept, string closeHref, string? filesUrl = null, string? filesOrigin = null) =>
+        new DialogCard("pick.title", closeHref, [new FilePickDialog(fieldId, multiple, accept) { FilesUrl = filesUrl, FilesOrigin = filesOrigin }], [], [new Cancel(), new Go()], 'm');
 }

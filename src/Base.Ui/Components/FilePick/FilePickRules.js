@@ -1,13 +1,11 @@
 // What the file pick decides without the page (SEC-05): which messages of the Files window are believed and which hidden values a field may hold. Pure, so node runs it (FilePickTests).
-// A ticket or a slot is 256 random bits of the Files app as base64url (43 characters); a Drive file is its id. Nothing else ever becomes a hidden input of the form.
+// A ticket or a slot is 256 random bits of the Files app as base64url (43 characters). Nothing else ever becomes a hidden input of the form.
 export const TICKET = /^[A-Za-z0-9_-]{43}$/;
-export const DRIVE_ID = /^[A-Za-z0-9_-]{6,128}$/;
 const MAX_FILES = 50;
 
-/** The value of a hidden input `{field}.pick`: `files:{ticket}` or `drive:{id}`; null for anything else. */
+/** The value of a hidden input `{field}.pick`: `files:{ticket}`; null for anything else. */
 export function pickValue(kind, id) {
   if (kind === 'files' && typeof id === 'string' && TICKET.test(id)) return 'files:' + id;
-  if (kind === 'drive' && typeof id === 'string' && DRIVE_ID.test(id)) return 'drive:' + id;
   return null;
 }
 

@@ -116,11 +116,10 @@ public static class RawDoors
         .. (options.Share ? [new RawDoor("GET", FilePaths.PublicPattern, DoorProof.Link)] : Array.Empty<RawDoor>()),
     ];
 
-    /// <summary>The doors of the file pick (decisions 888 and 889), mapped only while the app sets <c>BaseAppOptions.FilePick</c>: the save in Files (the session and the session's form token) and, with <c>FilePickOptions.Drive</c>, the listing of Google Drive (the session).</summary>
+    /// <summary>The doors of the file pick (decision 888), mapped only while the app sets <c>BaseAppOptions.FilePick</c>: the save in Files (the session and the session's form token).</summary>
     public static IReadOnlyList<RawDoor> FilePickDoors(FilePickOptions options) =>
     [
         new("POST", Base.Ui.FilePick.SavePath, DoorProof.Session),
-        .. (options.Drive ? [new RawDoor("GET", Base.Ui.FilePick.DrivePath, DoorProof.Session)] : Array.Empty<RawDoor>()),
     ];
 
     /// <summary>The icon door of the desk (decision 414), mapped only while the host sets <c>DeskOptions.AppIcons</c>. An image for the person's own page: the session, nothing else.</summary>

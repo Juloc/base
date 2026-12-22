@@ -305,7 +305,7 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
 
     /// <summary>
     /// The one "choose a file" of the family (decision 886): the field <c>FilePick.Field</c>, its dialog page <c>/base/pick</c> and <see cref="PickedFiles"/> that reads what was chosen. Null (the default): the page and the doors are not there; <c>FilePick.Field</c> then
-    /// is a plain file input that still works (PAGE-01). The sources Files and Drive are shown only when they are set up (<see cref="FilePickOptions"/>).
+    /// is a plain file input that still works (PAGE-01). The source Files is shown only when the app is connected to the Files app.
     /// </summary>
     public FilePickOptions? FilePick { get; init; }
 
@@ -323,8 +323,7 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
 }
 
 /// <summary>What an app that uses the file pick says about it (<see cref="BaseAppOptions.FilePick"/>).</summary>
-/// <param name="Drive">Whether the dialog offers Google Drive as a source (the app also names the outside provider <c>google-drive</c>, decision 889). Default false.</param>
-public sealed record FilePickOptions(bool Drive = false);
+public sealed record FilePickOptions;
 
 /// <summary>What an app that uses the file part says about it (<see cref="BaseAppOptions.Files"/>).</summary>
 /// <param name="Share">Whether a person may share a file by link (the public door <c>/f/&lt;token&gt;</c>). Default true; false leaves that door and its pages out, the app's files are only for signed-in owners.</param>

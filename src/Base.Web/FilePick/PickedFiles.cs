@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Base.Accounts;
 using Base.Core;
 using Base.Data;
@@ -50,10 +49,10 @@ internal sealed class PickOpened(Stream stream, string name, string declared, ID
     public void Dispose() { Stream.Dispose(); owner?.Dispose(); }
 }
 
-/// <summary>One source behind the dialog besides the device (<c>files</c>, <c>drive</c>): turns the id of a pick value into bytes, as the person named by <paramref name="caller"/>, refusing a body over <paramref name="maxBytes"/>.</summary>
+/// <summary>One source behind the dialog besides the device (<c>files</c>): turns the id of a pick value into bytes, as the person named by <paramref name="caller"/>, refusing a body over <paramref name="maxBytes"/>.</summary>
 internal interface IPickSource
 {
-    /// <summary>The word before the colon of the hidden value (<c>files</c>, <c>drive</c>).</summary>
+    /// <summary>The word before the colon of the hidden value (<c>files</c>).</summary>
     string Kind { get; }
 
     /// <summary>The bytes, or an error whose code says why not (<c>pick_gone</c>, <c>pick_too_large</c>, <c>pick_unavailable</c>, <c>pick_failed</c>).</summary>
@@ -62,11 +61,11 @@ internal interface IPickSource
 
 /// <summary>
 /// Reads what a person chose in a <see cref="FilePick.Field"/> (decision 886): the files of the device (the multipart file input of the field) and the picks of the other sources (the hidden values <c>{name}.pick</c>: <c>files:{ticket}</c> redeemed at the Files
-/// app, <c>drive:{id}</c> downloaded from Google Drive), ALL through <see cref="FileIntake"/>: the largest file, the type by the first bytes, the same refusals as an upload. The page that takes the post needs a body limit large enough
+/// app), ALL through <see cref="FileIntake"/>: the largest file, the type by the first bytes, the same refusals as an upload. The page that takes the post needs a body limit large enough
 /// (<c>[Page(..., MaxBody = ...)]</c>), as for a <see cref="FileDrop"/>. A source that fails is an error with the field's name in <see cref="Error.Fields"/> and a code with a text (<c>form.error.pick_gone</c> and so on): return it with
 /// <c>PageResult.Again</c> and the field says it in words. A failure disposes what was read already; the caller disposes every file it got.
 /// </summary>
-public sealed partial class PickedFiles
+public sealed class PickedFiles
 {
     private readonly DataSources _data;
     private readonly FileDisk _disk;
@@ -80,10 +79,7 @@ public sealed partial class PickedFiles
     /// <summary>At most this many files in one read, over all sources.</summary>
     public const int MaxFiles = 50;
 
-    [GeneratedRegex("^[A-Za-z0-9_-]{6,128}$", RegexOptions.None, matchTimeoutMilliseconds: 200)]
-    private static partial Regex IdShape();
-
-    /// <summary>The kind and the id of a hidden value, or null when it is none (<c>files:</c> or <c>drive:</c>, then the id of its shape: 43 characters of base64url for a ticket, 6 to 128 for a Drive id).</summary>
+    /// <summary>The kind and the id of a hidden value, or null when it is none (<c>files:</c>, then a ticket: 43 characters of base64url).</summary>
     public static (string Kind, string Id)? ParsePick(string? value)
     {
         if (value is null || value.Length > 200) return null;
@@ -91,8 +87,7 @@ public sealed partial class PickedFiles
         if (at <= 0) return null;
         var kind = value[..at];
         var id = value[(at + 1)..];
-        if (kind is not ("files" or "drive") || !IdShape().IsMatch(id)) return null;
-        if (kind == "files" && id.Length != 43) return null;
+        if (kind != "files" || !FilePick.TicketOk(id)) return null;
         return (kind, id);
     }
 

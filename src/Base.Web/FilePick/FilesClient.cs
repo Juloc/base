@@ -95,8 +95,7 @@ internal sealed class FilesClient : IDisposable
             switch (response.StatusCode)
             {
                 case HttpStatusCode.OK: break;
-                case HttpStatusCode.NotFound or HttpStatusCode.Gone: return Error.Conflict("pick_gone", "The slot is gone.");
-                case HttpStatusCode.Conflict: return Error.Conflict("pick_failed", "The Files app could not take the file (409, for example a name taken while the bytes arrived): the person may repeat it.");
+                case HttpStatusCode.NotFound or HttpStatusCode.Conflict or HttpStatusCode.Gone: return Error.Conflict("pick_gone", "The slot is gone.");
                 case HttpStatusCode.RequestEntityTooLarge: return new Error(ErrorKind.TooLarge, "pick_too_large", "The file is larger than the slot.");
                 case HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden: return Error.Forbidden("pick_unavailable", "The Files app refused the connection.");
                 default: return Error.Invalid("pick_failed", "The file could not be saved.");

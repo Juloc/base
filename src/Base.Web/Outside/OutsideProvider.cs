@@ -111,30 +111,7 @@ public sealed partial record OutsideProvider(string Name, string AuthorizeUrl, s
 /// <summary>The providers the base has a configuration for. A provider is the app's call (<see cref="OutsideProviders.Google"/> gives the first config); the app adds its scopes, its return path and its hook.</summary>
 public static class OutsideProviders
 {
-    public const string GoogleName = "google", GoogleDriveName = "google-drive";
-
-    /// <summary>The one scope of the file pick: Drive, read only.</summary>
-    public const string DriveReadOnly = "https://www.googleapis.com/auth/drive.readonly";
-
-    /// <summary>
-    /// Google Drive for the file pick (decision 889): the same Google as <see cref="Google"/> with the one scope <see cref="DriveReadOnly"/>, and the person lands on <see cref="Base.Ui.FilePick.DriveDonePath"/>, a page of the base that finishes the connect.
-    /// The account is told by its Drive permission id (<c>about.get</c>). The client is the app's own, else the Google client of the linked hub (decision 857): the hub's client must hold <c>/outside/google-drive/callback</c> as a return address.
-    /// </summary>
-    public static OutsideProvider GoogleDrive() => Google([DriveReadOnly], Base.Ui.FilePick.DriveDonePath, ReadDriveAccountAsync) with { Name = GoogleDriveName };
-
-    internal static async Task<OutsideIdentity?> ReadDriveAccountAsync(OutsideAccountRequest r, CancellationToken ct)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Get, "https://www.googleapis.com/drive/v3/about?fields=user(permissionId)");
-        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", r.AccessToken);
-        using var response = await r.Http.SendAsync(request, ct);
-        if (!response.IsSuccessStatusCode) return null;
-        try
-        {
-            using var doc = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
-            return doc.RootElement.TryGetProperty("user", out var user) && user.TryGetProperty("permissionId", out var id) && id.GetString() is { Length: > 0 and <= 200 } label ? new OutsideIdentity(label) : null;
-        }
-        catch (System.Text.Json.JsonException) { return null; }
-    }
+    public const string GoogleName = "google";
 
     /// <summary>
     /// Google (read 2026-12-04 on developers.google.com/identity/protocols/oauth2/web-server: the addresses, <c>access_type=offline</c> for a refresh token, <c>prompt</c> with <c>consent</c> and <c>select_account</c>). Asks for a refresh token
@@ -158,7 +135,7 @@ public static class OutsideProviders
     /// <summary>The APIs of the Google scopes the base knows (<c>…/auth/tasks*</c> is <c>tasks.googleapis.com</c>, <c>…/auth/calendar*</c> is <c>calendar-json.googleapis.com</c>); a scope it does not know adds nothing.</summary>
     internal static IReadOnlyList<string> GoogleApis(IEnumerable<string> scopes) =>
         [.. scopes.Where(s => s.StartsWith(GoogleScopePrefix, StringComparison.Ordinal)).Select(s => s[GoogleScopePrefix.Length..])
-            .Select(name => name.StartsWith("tasks", StringComparison.Ordinal) ? "tasks.googleapis.com" : name.StartsWith("calendar", StringComparison.Ordinal) ? "calendar-json.googleapis.com" : name.StartsWith("drive", StringComparison.Ordinal) ? "drive.googleapis.com" : null)
+            .Select(name => name.StartsWith("tasks", StringComparison.Ordinal) ? "tasks.googleapis.com" : name.StartsWith("calendar", StringComparison.Ordinal) ? "calendar-json.googleapis.com" : null)
             .OfType<string>().Distinct()];
 }
 

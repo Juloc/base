@@ -33,12 +33,6 @@ public static class BaseApp
     /// password of the minimal Compose file (OPS-02). The database has no port outside the stack (OPS-01), so a fixed password here opens nothing.</summary>
     public const string DefaultConnection = "Host=db;Username=postgres;Password=app;Database=postgres";
 
-    /// <summary>An app that offers Google Drive in the file pick (<c>FilePickOptions.Drive</c>) gets the outside provider <c>google-drive</c> next to the providers it named itself (decision 889); an app that named it already keeps its own.</summary>
-    internal static BaseAppOptions WithDrive(BaseAppOptions options) =>
-        options.FilePick is { Drive: true } && options.Outside?.Providers.Any(p => p.Name == OutsideProviders.GoogleDriveName) != true
-            ? options with { Outside = new OutsideOptions([.. options.Outside?.Providers ?? [], OutsideProviders.GoogleDrive()]) }
-            : options;
-
     /// <summary>The numbered SQL scripts of this module (the settings tables, the hub, the AI).</summary>
     public static MigrationSet Migrations => MigrationSet.FromAssembly(typeof(BaseApp).Assembly, "web");
 
@@ -50,7 +44,6 @@ public static class BaseApp
     /// </summary>
     public static AppInfo AddBase(this WebApplicationBuilder builder, BaseAppOptions options)
     {
-        options = WithDrive(options);
         var cfg = builder.Configuration;
         var services = builder.Services;
         builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
@@ -143,11 +136,6 @@ public static class BaseApp
             services.AddSingleton<IFilePickView>(sp => sp.GetRequiredService<FilePickLink>());
             services.AddHostedService(sp => sp.GetRequiredService<FilePickLink>());
             services.TryAddSingleton<FilesClient>();
-            if (options.FilePick.Drive)
-            {
-                services.TryAddSingleton<DriveClient>();                       // Google Drive, server side only (decision 889)
-                services.AddSingleton<IPickSource, DrivePickSource>();
-            }
             services.AddSingleton<IPickSource, FilesPickSource>();
         }
         services.AddSingleton(sp => new PickedFiles(sp.GetRequiredService<DataSources>(), sp.GetRequiredService<Base.Web.Files.FileDisk>(), sp.GetRequiredService<Base.Web.Files.FileUploads>(), sp.GetServices<IPickSource>(), sp.GetRequiredService<ILogger<PickedFiles>>()));      // what a person chose in a FilePick.Field, read through the intake of the files (decision 886)
@@ -279,7 +267,6 @@ public static class BaseApp
         if (route == "/desk/search" || route.StartsWith("/desk/search/", StringComparison.Ordinal)) return options.Desk is not null;       // the search of the desk exists only for an app that has a desk (decision 398)
         if (route.StartsWith(AiToolsPage.Address, StringComparison.Ordinal) || route == AiActivityPage.Address) return true;         // the tool door is in every app, and so are the pages of the person about it (TOOL-03)
         if (route == FilePaths.List || route.StartsWith("/files/", StringComparison.Ordinal)) return options.Files is not null && (options.Files.Share || !route.Contains("/share") && !route.Contains("/links/"));       // the pages of the file part exist only for an app that sets Files; the pages of the links only with Share (decision 407)
-        if (route == FilePick.DriveDonePath) return options.FilePick is { Drive: true };       // the way back from Google exists only with the Drive source (decision 889)
         if (route == FilePick.DialogPath || route.StartsWith(FilePick.DialogPath + "/", StringComparison.Ordinal)) return options.FilePick is not null;       // the pages of the file pick exist only for an app that sets FilePick (decision 886)
         if (route == SetupFrame.Address) return options.Setup is not null;           // the guided setup of the app exists only for an app that declares steps (decision 792)
         if (route == "/register") return options.Registration is not null;           // a stranger's registration, only for an app that takes people in by itself (decision 401)
@@ -460,7 +447,6 @@ public static class BaseApp
             app.MapOutsideDoors();
             if (app.Services.GetRequiredService<OutsideStandInGuard>().On) app.MapOutsideStandIn();       // /standin/outside/..., 404 under any host but this machine
         }
-        if (options.FilePick is { Drive: true }) app.MapFileDriveDoor();       // GET /base/pick/drive (RawDoors.FilePickDoors)
         if (options.FilePick is not null) app.MapFileSaveDoor();       // POST /base/files/save, only for an app that sets FilePick (RawDoors.FilePick)
         if (options.Files is { } files) app.MapFileDoors(files);       // POST /files/upload, GET /files/{id} and, with Share, GET /f/{token}; only for an app that sets Files (RawDoors.Files)
         if (options.Desk?.AppIcons is not null) Base.Web.Desk.DeskIconDoor.MapDeskIconDoor(app);       // GET /desk/icons/{id}.png, only for a host that sets DeskOptions.AppIcons (RawDoors.Desk)

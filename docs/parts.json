@@ -4620,11 +4620,6 @@
       "states": [],
       "members": [
         {
-          "name": "Drive",
-          "type": "bool",
-          "access": "init"
-        },
-        {
           "name": "FilesOrigin",
           "type": "string",
           "access": "init"

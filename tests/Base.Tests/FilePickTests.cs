@@ -53,17 +53,15 @@ public class FilePickTests
 
     [Theory]
     [InlineData("files:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", true)]
-    [InlineData("drive:1AbC_def-9XyZ", true)]
     [InlineData("files:short", false)]                                              // a ticket is 43 characters
     [InlineData("files:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", false)]       // 44
     [InlineData("files:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA!", false)]
-    [InlineData("drive:../../etc/passwd", false)]
-    [InlineData("drive:abc", false)]
+    [InlineData("files:../../etc/passwd", false)]
     [InlineData("dev:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", false)]
     [InlineData("http://example.com/a", false)]
     [InlineData(":x", false)]
     [InlineData("", false)]
-    public void Only_files_and_drive_values_of_the_shape_of_a_ticket_or_an_id_are_taken(string value, bool ok) => Assert.Equal(ok, PickedFiles.ParsePick(value) is not null);
+    public void Only_files_values_of_the_shape_of_a_ticket_are_taken(string value, bool ok) => Assert.Equal(ok, PickedFiles.ParsePick(value) is not null);
 
     [Fact]
     public void The_field_is_a_plain_file_input_without_script_and_refuses_a_name_or_an_accept_list_that_could_break_out()
@@ -92,7 +90,6 @@ public class FilePickTests
         public bool Enabled => true;
         public string? PickOrigin => null;
         public string? SaveOrigin => null;
-        public bool Drive => false;
         public string AppId => "mail";
     }
 

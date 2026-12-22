@@ -12,7 +12,7 @@ namespace Base.Web;
 /// <c>FilePick.Field</c> and a <c>FilePick.SaveLine</c> know while they write whether this app is connected to the Files app with the right <c>files.pick</c> or <c>files.save</c> (the connected apps, CONTRACT-03) and where that app is.
 /// The connections are read from the database every 30 seconds by a worker of its own and when the dialog page asks, never in a request of a page. Nothing here holds a key: <see cref="ConnectionAsync"/> opens it only for the server call.
 /// </summary>
-internal sealed class FilePickLink(NpgsqlDataSource db, AppConnections connections, AppInfo info, BaseAppOptions options, ILogger<FilePickLink> log, IEnumerable<IFileSaveSource> hooks) : BackgroundService, IFilePickView
+internal sealed class FilePickLink(NpgsqlDataSource db, AppConnections connections, AppInfo info, ILogger<FilePickLink> log, IEnumerable<IFileSaveSource> hooks) : BackgroundService, IFilePickView
 {
     public const string PickScope = "files.pick", SaveScope = "files.save";
 
@@ -29,7 +29,6 @@ internal sealed class FilePickLink(NpgsqlDataSource db, AppConnections connectio
     /// <summary>The Files app of the right <c>files.save</c>, only while the app has an <see cref="IFileSaveSource"/>: without the hook the line "Save in Files" has nothing to ask.</summary>
     public string? SaveOrigin => hooks.Any() ? _snap.Save : null;
     public string AppId => info.Id;
-    public bool Drive => options.FilePick?.Drive == true;
 
     /// <summary>
     /// The newest connection to another app of the family that carries the scope, by its origin as the browser may frame and post to it (<see cref="SecurityHeaders.FrameOrigin"/>: https, or http on this machine, no path); a row whose origin is not

@@ -1,6 +1,6 @@
 // <b-pick>: the field "choose a file" of a form (FilePick.Field) and <b-pickdlg>: the one dialog behind its button (CODE-06: plain modules, no library). Without script the field is a plain <input type="file"> and
 // this file does nothing. With script the button (a link of the dialog host, DialogHost.js, which fetches the card of the own server and shows it) opens the dialog, the person ticks files from the sources, and "Attach" hands them to the field: files of
-// the device go into the real input (so the form posts them as it always does), a file of Files or Drive becomes a hidden input `{name}.pick` with its ticket or its id, and each is a chip with a cross.
+// the device go into the real input (so the form posts them as it always does), a file of Files becomes a hidden input `{name}.pick` with its ticket, and each is a chip with a cross.
 // The words come from data- attributes the server wrote (I18N-01); nothing here sends a byte of a file anywhere.
 import { h, icon, word } from './dom.js';
 import { pickValue, fits, acceptMessage } from './FilePickRules.js';
@@ -30,7 +30,7 @@ class BPick extends HTMLElement {
 
   get multiple() { return this.hasAttribute('data-multiple'); }
 
-  /** What the dialog hands over: files of the device ({kind:'dev', file}) and picks ({kind:'files'|'drive', id, name, size}). A field that takes one file keeps the last. */
+  /** What the dialog hands over: files of the device ({kind:'dev', file}) and picks ({kind:'files', id, name, size}). A field that takes one file keeps the last. */
   attach(items) {
     const kept = this.multiple ? this.#entries : [];
     const known = new Set(kept.map(keyOf));
@@ -73,11 +73,6 @@ class BPickDlg extends HTMLElement {
   #foot = null;
   #frame = null;
   #origin = '';
-  #drive = new Map();         // id -> {id, name, size}: ticked in Google Drive, over every folder
-  #path = [];                 // the folders stepped into: [{id, name}], the top is {id: 'root'}
-  #more = '';                 // the cursor of the next page of the folder
-  #driveOn = false;
-  #channel = null;
 
   connectedCallback() {
     const dialog = this.closest('dialog');
@@ -90,14 +85,11 @@ class BPickDlg extends HTMLElement {
     for (const radio of this.querySelectorAll('input[name="pick-src"]')) radio.addEventListener('change', () => this.#show(radio.value));
     this.#devPane();
     this.#filesPane();
-    this.#drivePane();
     this.#show(this.querySelector('input[name="pick-src"]:checked')?.value || 'dev');
   }
 
   disconnectedCallback() {
     window.removeEventListener('message', this.#onMessage);
-    window.removeEventListener('focus', this.#onFocus);
-    this.#channel?.close();
   }
 
   get #accept() { return this.dataset.accept || ''; }
@@ -108,7 +100,6 @@ class BPickDlg extends HTMLElement {
     // the Files app has its own "Attach" and "Cancel" inside its page: the foot of this dialog is not shown over it
     if (this.#foot) this.#foot.hidden = src === 'files';
     if (src === 'files') this.#openFrame();
-    if (src === 'drive') this.#openDrive();
     this.#count();
   }
 
@@ -184,108 +175,15 @@ class BPickDlg extends HTMLElement {
     const list = this.querySelector('[data-pane="dev"] .pick-list');
     list.hidden = this.#dev.length === 0;
     list.replaceChildren(...this.#dev.map((d) => this.#row(d.file.name, sizeText(this, d.file.size), d.on, (on) => {
-      if (on && !this.#multiple) { for (const o of this.#dev) o.on = false; this.#drive.clear(); this.#reloadDriveRows(); }
+      if (on && !this.#multiple) for (const o of this.#dev) o.on = false;
       d.on = on;
       this.#paintDev();
       this.#count();
     })));
   }
 
-  // ---- Google Drive: the folders and files come from the own server (never from Google in this page); a person without a connection is asked to connect in a window of its own ----
-  #drivePane() {
-    const pane = this.querySelector('[data-pane="drive"]');
-    if (!pane) return;
-    this.#driveOn = true;
-    pane.querySelector('.pick-more')?.addEventListener('click', () => this.#loadDrive(this.#path[this.#path.length - 1].id, this.#more, true));
-    // the window that finished the connect says so; a browser without BroadcastChannel is caught when this window gets the focus back
-    if ('BroadcastChannel' in window) {
-      this.#channel = new BroadcastChannel('base-pick-drive');
-      this.#channel.addEventListener('message', () => this.#reloadDrive());
-    }
-    window.addEventListener('focus', this.#onFocus);
-    pane.querySelector('.pick-connect-go')?.addEventListener('click', (e) => this.#connect(e.currentTarget));
-  }
-
-  // "Connect Google": a form of its own OUTSIDE the card (the dialog host sends the forms of its card by fetch), posted to a window of its own; the page Google sends back closes it and tells this dialog
-  #connect(button) {
-    const form = h('form', { method: 'post', action: button.dataset.post, target: '_blank', hidden: true }, h('input', { type: 'hidden', name: '_token', value: button.dataset.token || '' }));
-    document.body.append(form);
-    form.submit();
-    form.remove();
-  }
-
-  #onFocus = () => {
-    const pane = this.querySelector('[data-pane="drive"]');
-    if (pane && !pane.hidden && !pane.querySelector('.pick-connect').hidden) this.#reloadDrive();
-  };
-
-  #openDrive() {
-    if (!this.#driveOn || this.#path.length) return;
-    const pane = this.querySelector('[data-pane="drive"]');
-    this.#path = [{ id: 'root', name: word(pane, 'root') }];
-    this.#loadDrive('root', '', false);
-  }
-
-  #reloadDrive() {
-    if (!this.#driveOn || !this.#path.length) return;
-    this.#loadDrive(this.#path[this.#path.length - 1].id, '', false);
-  }
-
-  async #loadDrive(folder, cursor, append) {
-    const pane = this.querySelector('[data-pane="drive"]');
-    const list = pane.querySelector('.pick-drive-list');
-    const say = (text) => { const note = pane.querySelector('.pick-drive-error'); note.hidden = !text; note.querySelector('span').textContent = text; };
-    say('');
-    try {
-      const r = await fetch(`${pane.dataset.url}?folder=${encodeURIComponent(folder)}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`, { credentials: 'same-origin', headers: { 'X-Base': '1', Accept: 'application/json' } });
-      const answer = await r.json().catch(() => ({}));
-      const connect = pane.querySelector('.pick-connect');
-      if (answer.connect) { connect.hidden = false; list.hidden = true; pane.querySelector('.pick-crumbs').hidden = true; pane.querySelector('.pick-more').hidden = true; return; }
-      if (!r.ok || !Array.isArray(answer.folders) || !Array.isArray(answer.files)) { say(word(pane, 'driveFailed')); return; }
-      connect.hidden = true;
-      this.#more = typeof answer.next === 'string' ? answer.next : '';
-      const rows = [
-        ...answer.folders.map((f) => this.#dir(f)),
-        ...answer.files.map((f) => this.#row(f.name, sizeText(this, f.size || 0), this.#drive.has(f.id), (on) => this.#tick({ id: f.id, name: f.name, size: f.size || 0 }, on))),
-      ];
-      list.replaceChildren(...(append ? [...list.children, ...rows] : rows));
-      list.hidden = list.children.length === 0;
-      pane.querySelector('.pick-drive-empty').hidden = list.children.length > 0;
-      pane.querySelector('.pick-more').hidden = !this.#more;
-      this.#crumbs(pane);
-    } catch { say(word(pane, 'driveFailed')); }
-  }
-
-  #dir(folder) {
-    const a = h('a', { class: 'row wrap', href: '#' }, h('span', { class: 'dot f' }, icon(this, 'folder')), h('div', { class: 'g' }, h('span', { class: 'rn', text: folder.name })), icon(this, 'right'));
-    a.addEventListener('click', (e) => { e.preventDefault(); this.#path.push({ id: folder.id, name: folder.name }); this.#loadDrive(folder.id, '', false); });
-    return h('li', null, a);
-  }
-
-  #crumbs(pane) {
-    const nav = pane.querySelector('.pick-crumbs');
-    nav.hidden = this.#path.length < 2;
-    nav.replaceChildren(...this.#path.map((p, i) => {
-      const last = i === this.#path.length - 1;
-      const chip = h('button', { class: last ? 'chip on' : 'chip', type: 'button', text: p.name, 'aria-current': last ? 'true' : null });
-      chip.addEventListener('click', () => { if (last) return; this.#path.length = i + 1; this.#loadDrive(p.id, '', false); });
-      return chip;
-    }));
-  }
-
-  // the rows of the folder on show take their boxes from what is ticked (a single choice cleared them)
-  #reloadDriveRows() {
-    for (const li of this.querySelectorAll('.pick-drive-list .t-check')) li.checked = false;
-  }
-
-  #tick(file, on) {
-    if (on && !this.#multiple) { this.#drive.clear(); for (const d of this.#dev) d.on = false; this.#paintDev(); }
-    if (on) this.#drive.set(file.id, file); else this.#drive.delete(file.id);
-    this.#count();
-  }
-
   // ---- what is ticked, over every source ----
-  #items() { return [...this.#dev.filter((d) => d.on).map((d) => ({ kind: 'dev', file: d.file })), ...[...this.#drive.values()].map((f) => ({ kind: 'drive', id: f.id, name: f.name, size: f.size }))]; }
+  #items() { return this.#dev.filter((d) => d.on).map((d) => ({ kind: 'dev', file: d.file })); }
 
   #count() {
     if (!this.#go) return;
@@ -375,16 +273,6 @@ class BPickSave extends HTMLElement {
   };
 }
 
-// the page after Google: it tells the dialog that waits (another window of this origin) and closes the window it was opened in
-class BPickDone extends HTMLElement {
-  connectedCallback() {
-    if (this.dataset.state !== 'done') return;
-    try { const channel = new BroadcastChannel('base-pick-drive'); channel.postMessage('connected'); channel.close(); } catch { /* the dialog is caught when its window gets the focus back */ }
-    if (window.opener) setTimeout(() => window.close(), 400);
-  }
-}
-
-customElements.define('b-pickdone', BPickDone);
 customElements.define('b-pick', BPick);
 customElements.define('b-picksave', BPickSave);
 customElements.define('b-pickdlg', BPickDlg);

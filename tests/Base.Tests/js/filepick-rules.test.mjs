@@ -1,4 +1,4 @@
-// What the file pick believes (decision 886, SEC-05): a message of the Files window only from its origin AND its own window, and hidden values of the shape of a ticket or a Drive id only.
+// What the file pick believes (decision 886, SEC-05): a message of the Files window only from its origin AND its own window, and hidden values of the shape of a ticket only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { acceptMessage, pickValue, readPickValue, fits } from './FilePickRules.mjs';
@@ -37,10 +37,9 @@ test('a message of the wrong shape is ignored', () => {
     assert.equal(acceptMessage(good(bad), ORIGIN, FRAME), null, JSON.stringify(bad)?.slice(0, 60));
 });
 
-test('only files: and drive: with the shape of a ticket or an id make a hidden value', () => {
+test('only files: with the shape of a ticket makes a hidden value', () => {
   assert.equal(pickValue('files', T1), 'files:' + T1);
-  assert.equal(pickValue('drive', '1AbC_def-9XyZ'), 'drive:1AbC_def-9XyZ');
-  for (const [kind, id] of [['files', 'short'], ['files', T1 + '!'], ['files', ''], ['drive', 'a b'], ['drive', 'abc'], ['drive', '../etc/passwd'], ['dev', T1], ['http', T1], ['', T1], ['files', null]])
+  for (const [kind, id] of [['files', 'short'], ['files', T1 + '!'], ['files', ''], ['files', '../etc/passwd'], ['dev', T1], ['http', T1], ['', T1], ['files', null]])
     assert.equal(pickValue(kind, id), null, `${kind} ${id}`);
   assert.deepEqual(readPickValue('files:' + T1), { kind: 'files', id: T1 });
   assert.equal(readPickValue('javascript:alert(1)'), null);
