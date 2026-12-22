@@ -14,7 +14,7 @@ b-picker { display: flex; flex-direction: column; gap: var(--s3); }
 a.cp-row { text-decoration: none; }
 .cp-row:has(input:checked) { background: var(--accent-soft); color: var(--on-accent-soft); }
 .cp-row:has(input:checked) .cp-tick { border-color: var(--accent-ink); background: var(--accent-ink); color: var(--surface); }
-.cp-row:has(input:focus-visible), .chip:has(input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.cp-row:has(input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
 .cp-row:not(.cp-plain) .cp-choose { min-height: var(--touch); }
 .cp-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); }
 .cp-fold[aria-expanded="false"] .icon { transform: rotate(-90deg); }

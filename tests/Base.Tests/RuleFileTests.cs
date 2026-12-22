@@ -503,7 +503,7 @@ public partial class RuleFileTests
         var styles = Repo.KitCss();
         Assert.Matches(@"\n\.icon \{[^}]*stroke-width:\s*2;[^}]*stroke-linecap:\s*round;[^}]*stroke-linejoin:\s*round", styles);
         Assert.DoesNotMatch(@"(^|\n)\.(icon|tab \.icon|btile \.icon)[^{]*\{[^}]*stroke-width:\s*1\.\d", styles);
-        Assert.Contains(".btn:hover, a.chip:hover, button.chip:hover", styles);                // the closing layer takes the lift off (a transform sticks out of a clipped row)
+        Assert.Contains(".btn:hover", styles); Assert.Contains("a.chip:hover, button.chip:hover", Repo.AllCss());                // the closing layer takes the lift off (a transform sticks out of a clipped row; the chip's rule is in Chips.css)
         Assert.Matches(@"\.nav-item\[aria-current=""page""\][^{]*\{[^}]*font-weight:\s*560", styles);     // the same weight in every state
         Assert.Contains(".list-bar:not(:has(.list-bar-chips", styles);   // an empty toolbar is not drawn on a phone
         Assert.Contains(".top-filter", styles);

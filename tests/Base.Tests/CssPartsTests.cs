@@ -78,7 +78,7 @@ public class CssPartsTests
     /// a part that moves out of kit.css makes it smaller, and a page then links only the parts it shows.
     /// </summary>
     private const int CoreBudgetBytes = 537_000;
-    private const int PageBudgetBytes = 561_000;      // 558 000 before the one-look parts: their file headers and the "from" lines add about 2.5 KB of comment
+    private const int PageBudgetBytes = 564_000;      // 558 000 before the one-look parts: their file headers, the "from" lines and the tokens they need add about 5 KB
 
     [Fact]
     public void The_css_every_page_links_stays_under_its_budget()

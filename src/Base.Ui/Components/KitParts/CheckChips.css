@@ -1,3 +1,2 @@
 
 .chips.cchips:not(.start-chips) > .chip > .tint-dot { margin-inline-end: 0; }
-.chips.cchips:not(.start-chips) > .chip:has(input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }

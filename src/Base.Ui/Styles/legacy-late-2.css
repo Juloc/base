@@ -18,9 +18,7 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 
 /* ---- chips: round, on a soft shadow; the chosen one a soft tint of the colour; 34 px high with a 44 px hit area ---- */
 .chips { gap: 8px; }
-.chip::before { content: ""; position: absolute; inset: -5px 0; }
 .chip .icon { width: 16px; height: 16px; }
-.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 
 /* ---- rows of a list in a card: a round tile (.dot), the name (.rn) and its second line (.rm) in .g, a tag at the right; a row that acts is a soft tint under the finger or the mouse ---- */
@@ -58,14 +56,8 @@ a.row:focus-visible, button.row:focus-visible, .row.link:focus-visible { outline
 a.row:hover > .chev { transform: translateX(3px); }
 .delrow .chev { flex: none; color: var(--text-3); transition: transform 0.3s var(--spring); width: 16px; height: 16px; }
 .delrow:hover .chev { transform: translateX(3px); }
-
-/* ---- fields: a soft tint with no edge, the same at rest and in use; only a clear ring shows the focus ---- */
-.field { gap: 6px; }
 .field-label { font-size: 12px; font-weight: 400; color: var(--text-2); padding-inline: 4px; }
-.dd.open .dd-button { border-color: transparent; outline: none; background: var(--field); box-shadow: var(--field-focus); }
-.field.invalid .dd-button { border-color: var(--danger); background: var(--field-error-fill); box-shadow: var(--field-error); }
 .field.invalid .textarea { border-color: var(--danger); background: var(--field-error-fill); box-shadow: var(--field-error); }
-.field.invalid .dd-button:focus-visible { box-shadow: var(--field-error-focus); }
 .field.invalid .textarea:focus-visible { box-shadow: var(--field-error-focus); }
 
 /* ---- the slider (class "rng", kit.js keeps --p, the share in percent): the filled part is the colour (without the script the bar is the soft track); the knob is white with a soft shadow of the colour and a slight dent
@@ -279,9 +271,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .row .dot { transition: transform 0.35s var(--spring); }
 .g { flex: 1 1 auto; min-width: 0; display: block; }
 .rn { overflow: hidden; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; line-height: 1.45; display: block; }
-.switch.reverse { flex-direction: row; }
 .switch .sw { order: 2; }
-.switch { -webkit-user-select: none; user-select: none; justify-content: space-between; transition: background 0.25s, transform 0.3s var(--spring); }
 .switch-text > span:first-child { display: block; overflow-wrap: anywhere; }     /* the title of a switch wraps on a phone, it is never cut with dots (Pages B-01) */
 .field > .step { align-self: flex-start; }
 .side { -webkit-user-select: none; user-select: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -291,7 +281,6 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .card-head > .ct { flex: 1 1 auto; }
 .switch-text { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.45; gap: 0; }
 @media (min-width: 600px) { .sheet.as-page { box-shadow: var(--shadow-float); border-radius: calc(28px * var(--r-k)) } }
-.chip.on:active { transform: scale(0.9); }
 
 /* ---- dark, as the reference redoes it: a plain button is a faint white surface on a black shadow, a card is solid (no blur), the field is a faint white, the pill a deep tone of the colour, a tag a little richer ---- */
 @media (prefers-color-scheme: dark) {
@@ -300,9 +289,6 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 
 :root[data-scheme="dark"] :is(.card, .delrow, .resbox, .block, .side) { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .textarea { width: 100%; color: var(--text); resize: none; overflow: hidden; field-sizing: content; min-height: 44px; padding: 0 var(--s4); border: 0; box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; padding-block: 12px; border-radius: var(--r-xl); line-height: 1.45; background: var(--field); }
-.dd-button { min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r-btn); box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; line-height: 1.45; background: var(--field); }
-.dd.open .dd-button { background: var(--field); }
-.dd-button:focus-visible { border-color: transparent; outline: none; box-shadow: var(--field-focus); background: var(--field); }
 .textarea:focus-visible { border-color: transparent; outline: none; box-shadow: var(--field-focus); background: var(--field); }
 
 /* the buttons of a sheet may wrap a long name; the handle shows on a phone, also on a sheet that is a page; the examples of the demo stand in a card like the reference's elements */
@@ -386,13 +372,12 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap 
 /* ---- look-13, round 3 (the paddings, measured against "Reference parts"): a list of rows stands in a card with the card's own inner padding (a row reaches 10 px past its content, so a card with none cut the tiles and the tags at its edge); a second line wraps on a phone; a tab bar is as wide as its tabs on a wide screen; a sheet has one inset (blocks 22 px, text 24 px, as the reference's approval sheet) and two equal buttons ---- */
 .row .rm { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
 .row > .g { min-width: 0; }
-@media (min-width: 600px) { .tabbar, .capsule { align-self: flex-start; width: auto; min-width: 360px; } }
+@media (min-width: 600px) { .capsule { align-self: flex-start; width: auto; min-width: 360px; } }
 .sheet.as-page.size-s { border-top: 0; }
 .sheet-body .stack { gap: 16px; }
 .sheet-body .stack > .say { margin: 0 2px; }
 .sheet-body p.muted { margin: 0 2px; font-size: 14px; line-height: 1.45; }
 .sheet-body .field > label, .sheet-body .field-label { margin-inline: 2px; }
-.field > .mini { align-self: stretch; }
 @media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .sheet.as-page .sheet-foot { background: var(--lifted); border-end-start-radius: inherit; border-end-end-radius: inherit; } }     /* the foot is the sheet's own colour in dark (it was the page's, a darker band) */
 :root[data-scheme="dark"] .sheet.as-page .sheet-foot { background: var(--lifted); border-end-start-radius: inherit; border-end-end-radius: inherit; }     /* the foot's fill follows the rounded lower corners of the dialog: it was a square strip that stuck out of them */
 .sheet-body > .block + p { margin: 16px 2px 0; }     /* the sentence under the values of a question (confirm dialogs) */

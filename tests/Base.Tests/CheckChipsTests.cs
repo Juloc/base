@@ -72,6 +72,6 @@ public class CheckChipsTests
         var css = Repo.AllCss();
         Assert.Contains(".chips.cchips:not(.start-chips) > .chip:has(input:checked)", css);
         Assert.Contains(".chips:is(.wdays, .cchips):not(.start-chips) > .chip:not(:has(input:checked))", css);
-        Assert.Contains("min-height: var(--touch)", System.Text.RegularExpressions.Regex.Match(css, @"@media \(pointer: coarse\), \(max-width: 899px\) \{ \.chips\.cchips[^\n]*").Value);
+        Assert.Contains("min-height: var(--touch)", System.Text.RegularExpressions.Regex.Match(css, @"@media \(pointer: coarse\), \(max-width: 899px\) \{[^@]*?\.chips\.cchips[^}]*\}").Value);
     }
 }

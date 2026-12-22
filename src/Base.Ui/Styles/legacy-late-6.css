@@ -99,8 +99,7 @@ b-table .c-sel .t-check::before { border-radius: 8px; }
 }
 /* A06: a name that is allowed to wrap (Column.Wrap, a file name) breaks anywhere at every width, so the table's smallest width is small and a table at 768 never needs to scroll or push its actions out */
 .table.rich .t-text.wrap { overflow-wrap: anywhere; white-space: normal; min-width: 0; }
-.table.rich td.c-title { --t-pad: 8px; min-width: 0; }
-.t-explorer .table-bar .chip::after { content: ""; position: absolute; inset: -2px 0; }     /* a hit area of 40 px for a mouse too (A21) */
+.table.rich td.c-title { --t-pad: 8px; min-width: 0; }     /* a hit area of 40 px for a mouse too (A21) */
 @container t-table (max-width: 639px) { .t-explorer .table-bar { --bar-h: 40px; } }
 .mini > button { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; min-height: 40px; height: 40px; }
 .capsule-item { line-height: 1.45; min-height: 40px; height: 40px; font-weight: 560; }
