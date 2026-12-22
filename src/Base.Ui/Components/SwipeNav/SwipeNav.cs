@@ -11,6 +11,7 @@ public sealed class SwipeNav(string previousHref, string nextHref, params ICompo
 
     public void Write(ref Html h)
     {
+        h.Use("c/SwipeNav.css");
         h.Use("c/SwipeNav.js");
         if (area.Length > 0) { h.Open(Tag.Div); h.Class("swipe-area"u8); h.Flag(Area); }
         h.Open(Tag.BSwipeNav); h.Class("swipe-nav"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "swipe.label");

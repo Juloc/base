@@ -95,6 +95,7 @@ public sealed class CalendarList(string id, params CalendarGroup[] groups) : ICo
 
     public void Write(ref Html h)
     {
+        h.Use("c/CalendarList.css");
         h.Open(Tag.Div); h.Class("callist"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "callist.label");
         foreach (var group in groups) Group(ref h, group);
         if (AddHref is { } add)

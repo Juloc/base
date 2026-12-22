@@ -43,10 +43,19 @@ public partial class ShellTests
     {
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "TopBar", "TopBar.css"));
         Assert.Contains("> .top-slot > :not(.slot-phone)", css);                         // a head that holds only such a part is not drawn on a computer
-        Assert.DoesNotContain("> .top-slot > *", css);
+        Assert.DoesNotContain(":has(> .shell-title, > .top-slot > *", css);             // the computer's first row asks for a part that is not for the phone alone
         Assert.Contains(".top-slot > .slot-phone { display: none; }", css);
-        var media = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains(".shell-head:has(> .top-slot > .media-switch) > .head-brand > b { display: none; }", media);
+        // on a phone the part is the left part of the bar, in place of the page's name and without the app icon
+        Assert.Contains(".shell:not(.in-desk) .shell-head:has(> .top-slot > *) > :is(.head-brand, .shell-title, .grow) { display: none; }", css);
+    }
+
+    [Fact]
+    public void A_page_without_a_name_in_the_bar_shows_the_app_there_and_never_an_empty_bar()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "TopBar", "TopBar.css"));
+        var phone = css[css.IndexOf("the page's name leads the bar", StringComparison.Ordinal)..];
+        Assert.Contains(".shell-head:is(.has-back, :has(> .shell-title:not(:empty))) > .head-brand { display: none; }", phone);
+        Assert.DoesNotContain(".shell-body > .shell-head > .head-brand { display: none; }", phone);
     }
 
     [Fact]
@@ -80,6 +89,6 @@ public partial class ShellTests
         // an icon file in the app's wwwroot counts as its own icon too, and the tile drops its plate under an image
         var app = File.ReadAllText(Repo.Path_("src", "Base.Web", "BaseApp.cs"));
         Assert.Contains("OwnLogo = sp.GetService<IWebHostEnvironment>()?.WebRootFileProvider.GetFileInfo(\"icon.svg\").Exists == true", app);
-        Assert.Contains(".btile:has(> img) { background: none; overflow: hidden; }", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css")));
+        Assert.Contains(".btile:has(> img) { background: none; overflow: hidden; }", Repo.KitCss());
     }
 }

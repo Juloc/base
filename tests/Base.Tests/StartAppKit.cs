@@ -44,7 +44,7 @@ internal sealed partial class StartAppKit(TestDb db) : IAsyncDisposable
     /// <summary>Collects what the app writes to its log (the door tests look at what it holds).</summary>
     public TestLogs Logs { get; } = new();
 
-    public static async Task<StartAppKit> StartAsync(TestDb db, bool https = false, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null, Action<WebApplicationBuilder>? configure = null, string? webRoot = null, Action<WebApplication>? map = null, DateTimeOffset? now = null)
+    public static async Task<StartAppKit> StartAsync(TestDb db, bool https = false, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null, Action<WebApplicationBuilder>? configure = null, string? webRoot = null, Action<WebApplication>? map = null, DateTimeOffset? now = null, bool listen = false)
     {
         var kit = new StartAppKit(db);
         // a test that plays at a set moment sets the clock before the app starts: the workers that run once at the start read the clock then (the summary of the quiet hours
@@ -55,7 +55,8 @@ internal sealed partial class StartAppKit(TestDb db) : IAsyncDisposable
             b.Configuration["BASE_DB"] = db.ConnectionString;
             b.Configuration["BASE_SECRET_KEY"] = TestKeys.Key;
             b.Configuration["BASE_SETUP_CODE"] = TestKeys.SetupCode;
-            b.WebHost.UseTestServer();
+            if (listen) b.WebHost.UseKestrel().UseUrls("http://127.0.0.1:0");        // a real port, for a browser
+            else b.WebHost.UseTestServer();
             b.Logging.AddProvider(kit.Logs);
             b.Logging.SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Trace);
             // the app's clock is the one of the accounts of the test: a test moves it to the next time step for the next code
@@ -66,6 +67,12 @@ internal sealed partial class StartAppKit(TestDb db) : IAsyncDisposable
         }, o => (options ?? (x => x))(o with { SecondFactor = Base.Accounts.SecondFactorMode.Required, Setup = null }));      // the sample declares a guided setup (decision 792) that would lead every administrator's first visit of "/" away; the tests of it set their own steps          // the tests' default is the rule of before 2.0.1; a test of the optional second factor sets it back
         map?.Invoke(kit.App);                                  // the app's own routes of a test, mapped after the base's
         await StartAppHost.StartAsync(kit.App);
+        if (listen)
+        {
+            kit.Origin = kit.App.Urls.First();
+            kit.Client = new HttpClient { BaseAddress = new Uri(kit.Origin) };
+            return kit;
+        }
         kit.Client = kit.App.GetTestClient();
         if (https)
         {

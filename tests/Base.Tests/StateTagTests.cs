@@ -33,9 +33,9 @@ public class StateTagTests
     [Fact]
     public void The_colours_of_every_kind_come_from_tokens()
     {
-        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var css = Repo.AllCss();      // the badge's look is in Badge.css
         foreach (var kind in new[] { "ok", "gone", "danger", "no" })
-            Assert.Matches(@"\.badge\." + kind + @"\b[^{]*\{[^}]*(var\(--[a-z-]+\))", css);
+            Assert.Matches(@"\.badge\." + kind + @"\b[^{]*\{[^}]*(var\(--[a-z0-9-]+\))", css);
         Assert.DoesNotMatch(@"\.badge[^{]*\{[^}]*#[0-9a-fA-F]{3,6}\b", css);
     }
 

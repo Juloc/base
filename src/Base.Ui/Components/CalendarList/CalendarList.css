@@ -1,5 +1,5 @@
 /* CalendarList (decision 910): foldable groups of calendars, a row each with a box in the calendar's colour. Rows are 36 px, 44 px on a phone and for a finger. A free colour is an SVG box (its fill and stroke are attributes). */
-.callist { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s2) 0 var(--s3); }
+.callist { display: flex; flex-direction: column; max-width: 360px; gap: var(--s1); padding: var(--s2) 0 var(--s3); }
 .cl-gw { position: relative; }
 .cl-g > summary { list-style: none; }
 .cl-g > summary::-webkit-details-marker { display: none; }

@@ -17,6 +17,9 @@
 /notifications
 /notifications/panel
 /notifications/toast?id={{select id from notifications order by id limit 1}}
+# every running and ended action of the person (decision 877)
+/activities
+/activities/tray
 # the base's own pages (1.0 step 6a). Taken by hand, not here: the pages of an invitation (a link is a secret shown once, and a dead link counts against the address, so twelve visits would lock it).
 /account
 /account/password

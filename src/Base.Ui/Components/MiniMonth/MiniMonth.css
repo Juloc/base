@@ -1,5 +1,5 @@
 /* MiniMonth (decision 910): a small month. Days are true circles of 26 px, smaller only where the column is narrower (the narrow side list); the number is centred by the grid. */
-.minimonth { padding: var(--s2) 0 var(--s1); }
+.minimonth { max-width: 360px; padding: var(--s2) 0 var(--s1); }
 .mm-h { display: flex; align-items: center; padding: 0 0 var(--s1) var(--s2); font-size: 13px; }
 .mm-h > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .mm-a { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--text-2); }

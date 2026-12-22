@@ -31,6 +31,7 @@ public sealed class MiniMonth(DateOnly month, DateOnly today, Func<DateOnly, str
     /// <summary>With a fragment on the two arrows, so a sheet can open again on the page an arrow leads to (CalendarTop.js).</summary>
     internal void Write(ref Html h, string arrowFragment)
     {
+        h.Use("c/MiniMonth.css");
         var first = new DateOnly(month.Year, month.Month, 1);
         var lead = ((int)first.DayOfWeek - (int)FirstDay + 7) % 7;
         var count = (lead + DateTime.DaysInMonth(first.Year, first.Month) + 6) / 7 * 7;

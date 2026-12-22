@@ -11,8 +11,7 @@ internal static partial class CatalogueExamples
         // show
         return new El(Tag.Div, new MiniMonth(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 23), d => "/base/catalog?day=" + d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
                 "/base/catalog?month=2026-11", "/base/catalog?month=2027-01")
-            { Shown = (new(2026, 12, 21), new(2026, 12, 27)), Dots = new HashSet<DateOnly> { new(2026, 12, 4), new(2026, 12, 23), new(2026, 12, 24), new(2026, 12, 29) } })
-            .Class("catalog-side");
+            { Shown = (new(2026, 12, 21), new(2026, 12, 27)), Dots = new HashSet<DateOnly> { new(2026, 12, 4), new(2026, 12, 23), new(2026, 12, 24), new(2026, 12, 29) } });
         // end
     }
 
@@ -30,7 +29,7 @@ internal static partial class CatalogueExamples
                 ]) { SettingsHref = "/base/catalog?account=alex" },
                 new CalendarGroup("From this app", [Row("dates", "Dates", true, CalendarColour.Category(2)), Row("tasks", "Tasks", false, CalendarColour.Category(8))]),
                 new CalendarGroup("sam@example.com", [Row("sam", "Sam", true, CalendarColour.Category(6))]) { Open = false, Mark = "No longer read" })
-            { AddHref = "/base/catalog?add=1" }).Class("catalog-side");
+            { AddHref = "/base/catalog?add=1" });
         // end
     }
 
