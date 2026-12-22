@@ -1486,6 +1486,7 @@ catalog.media.sort.year = Jahr
 catalog.media.sort.title = Titel
 catalog.media.play = Abspielen
 catalog.media.details = Details
+catalog.media.request = Anfragen
 catalog.media.preview = Vorschau öffnen
 catalog.mf.label = Aufgabe
 catalog.mf.placeholder = Aufgabe eintippen

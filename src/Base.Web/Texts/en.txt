@@ -1486,6 +1486,7 @@ catalog.media.sort.year = Year
 catalog.media.sort.title = Title
 catalog.media.play = Play
 catalog.media.details = Details
+catalog.media.request = Request
 catalog.media.preview = Open the preview
 catalog.mf.label = Task
 catalog.mf.placeholder = Type a task
