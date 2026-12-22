@@ -107,6 +107,10 @@ public class LinePartsTests
         Assert.DoesNotMatch("<div class=\"ln-row spare\" hidden>\\s*<input[^>]*name=\"l1_o\"", html);
         Assert.Matches("<div class=\"ln-row spare\" hidden><input[^>]*name=\"l2_o\"", html);
         Assert.Matches("<div class=\"ln-row spare\" hidden><input[^>]*name=\"l3_o\"", html);
+        // the page looks the same before and after the script runs: the keys are written, the first row cannot go up and the last one in view not down; the stylesheet leaves them out without script
+        Assert.DoesNotMatch("line-(x|move)[^>]* hidden", html);
+        Assert.Matches("line-up[^>]* disabled", html[..html.IndexOf("name=\"l1_o\"", StringComparison.Ordinal)]);
+        Assert.Matches("line-down[^>]* disabled", html[html.IndexOf("name=\"l1_o\"", StringComparison.Ordinal)..html.IndexOf("name=\"l2_o\"", StringComparison.Ordinal)]);
         Assert.DoesNotContain("name=\"l4_", html);                              // 1 row + 3 spares
         Assert.Contains("lines-foot-sum", html);
         Assert.DoesNotMatch(@"\sstyle=", html);
