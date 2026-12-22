@@ -23,6 +23,42 @@ public class WithoutHeadTests
         public override void Define(PageBody page) => page.Title("settings.title");
     }
 
+    [Page("/probe-unseen", Permissions.Session)]
+    public sealed class UnseenProbePage : Page
+    {
+        public override ValueTask Load(PageContext c) => ValueTask.CompletedTask;
+        public override void Define(PageBody page) => page.HeadUnseen().HeadUnseen().Title("settings.title");          // the title may come later, and a second call adds nothing
+    }
+
+    [Page("/probe-unseen-of", Permissions.Session)]
+    public sealed class UnseenTextProbePage : Page
+    {
+        public override ValueTask Load(PageContext c) => ValueTask.CompletedTask;
+        public override void Define(PageBody page) => page.TitleOf("A <named> thing").Add(new Text("after")).HeadUnseen();
+    }
+
+    private static int Headings(string html) => html.Split("<h1").Length - 1;
+
+    [Fact]
+    public async Task An_unseen_head_writes_the_title_once_as_a_heading_at_the_start_and_no_shell_title()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, map: app => app.MapPages(t => t == typeof(UnseenProbePage) || t == typeof(UnseenTextProbePage) || t == typeof(HeadlessProbePage), typeof(WithoutHeadTests).Assembly));
+        var person = await kit.AddPersonAsync("Test Person", "member", "en");
+
+        var byKey = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/probe-unseen", person.Token), TestContext.Current.CancellationToken));
+        Assert.Equal(1, Headings(byKey));
+        Assert.Contains("<h1 class=\"sr-only\">", byKey);
+        Assert.DoesNotContain("shell-title", byKey.Split("<body", 2)[1]);
+
+        var byText = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/probe-unseen-of", person.Token), TestContext.Current.CancellationToken));
+        Assert.Equal(1, Headings(byText));
+        Assert.True(byText.IndexOf("<h1 class=\"sr-only\">A &lt;named&gt; thing</h1>", StringComparison.Ordinal) is var at && at > 0 && at < byText.IndexOf("after", at, StringComparison.Ordinal));
+
+        var without = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/probe-headless", person.Token), TestContext.Current.CancellationToken));
+        Assert.Equal(0, Headings(without));                             // WithoutHead writes no heading: the page brings its own
+    }
+
     [Fact]
     public async Task A_page_without_a_head_writes_no_shell_title_and_a_normal_page_still_does()
     {

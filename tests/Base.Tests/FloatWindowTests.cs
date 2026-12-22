@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Base.Tests;
 
-/// <summary>The window that floats over a page (decision 893): written by the server in its state, only for the person it belongs to, its state posted with the session's token, the script's save answered with 204.</summary>
+/// <summary>The window that floats over a page (decision 905): written by the server in its state, only for the person it belongs to, its state posted with the session's token, the script's save answered with 204.</summary>
 public class FloatWindowTests
 {
     /// <summary>A made-up compose form: the window's body in the tests.</summary>

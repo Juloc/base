@@ -1,4 +1,4 @@
-// <b-window>: the window that floats over a page (decision 893). The server wrote it in its state; without script the buttons post to /window and the page loads again. This script changes the state in place and
+// <b-window>: the window that floats over a page (decision 905). The server wrote it in its state; without script the buttons post to /window and the page loads again. This script changes the state in place and
 // posts it in the background, puts the focus into the first field when the person opens it (never on a mere page load), shrinks it on Escape (nothing is discarded) and keeps what was typed: the named form is
 // posted a few seconds after typing stops and when the page is left, and a link or another form of the page waits for that post.
 const WAIT = 3000;       // after the last key
