@@ -15,6 +15,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`Fsrs.Retrievability(state, at)` (additive, nothing breaks):** the estimated chance that a card is still known, the number the scheduler already used inside; an app shows "how much is remembered" with it instead of a formula of its own. The intervals of `Review` are unchanged.
 
+- **`FormSelect.PlainLabel` (additive, nothing breaks):** a label that is plain text (a name from data, not a text key), written escaped, as `FormCheck` has it; `LabelInside` shows it too.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **Fixed: raised number tiles fill the row (`NumberStrip.Raised`, look of the opt-in tiles only):** on a very wide screen four tiles left empty places at the right (`auto-fill`); they now share the whole width (`auto-fit`).
