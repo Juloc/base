@@ -70,3 +70,6 @@ learncard.in_months_one = dalam 1 bulan
 learncard.in_months = dalam {n} bulan
 learncard.in_years_one = dalam 1 tahun
 learncard.in_years = dalam {n} tahun
+sentencefield.add = Tambah
+sentencefield.change = Ubah
+sentencefield.placeholder = Tulis saja

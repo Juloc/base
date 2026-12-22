@@ -1,0 +1,26 @@
+/* SentenceField: one raised line (the field and its add key), and below it a flat tinted plate with what was understood. One depth only: the field inside the line is not set in. */
+b-sentence.sentence { display: block; min-width: 0; container-type: inline-size; }
+.sf-form { display: flex; flex-direction: column; gap: var(--s2); }
+.sf-line { display: flex; align-items: center; gap: var(--s2); padding: var(--s2); padding-inline-start: var(--s2); border-radius: var(--r-xl); background: var(--glass); box-shadow: var(--sh); }
+.sf-line:focus-within { box-shadow: var(--sh), 0 0 0 2px var(--accent-ink); }
+.sf-line > .marked-field { flex: 1; }
+.sf-line .mf-box, .sf-line .mf-box:focus-within, .sf-line .invalid .mf-box { background: transparent; box-shadow: none; }
+.sf-line > .btn { flex: none; }
+.sf-plate { display: flex; align-items: center; gap: var(--s3); min-width: 0; padding: var(--s2) var(--s3); border-radius: var(--r-xl); background: var(--accent-soft); }
+/* nothing typed: nothing was understood. Without the script the plate holds only "Change"; with it, it waits for the first reading */
+.sentence:has(.mf-input:placeholder-shown) .sf-plate, .sentence.sf-js .sf-plate.sf-empty, .sentence:not(.sf-js) .sf-plate.sf-only-said:has(.sf-said:empty) { display: none; }
+.sf-slot { flex: 1; min-width: 0; }
+.sf-said { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+.sf-said > .icon { flex: none; width: 24px; height: 24px; }
+.sf-picture { flex: none; width: 32px; height: 42px; object-fit: cover; border-radius: 6px; }
+.sf-what { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.sf-what strong { overflow-wrap: anywhere; }
+.sf-when { color: var(--text-2); font-size: var(--text-s); overflow-wrap: anywhere; }
+.sf-said > .badge { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.sf-change { flex: none; margin-inline-start: auto; }
+/* narrow: the badges go, "Change" keeps its icon (its words stay for a screen reader) */
+@container (max-width: 480px) {
+  .sf-said > .badge { display: none; }
+  .sf-change span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sf-change.btn { width: 44px; min-width: 44px; height: 44px; padding: 0; justify-content: center; }
+}

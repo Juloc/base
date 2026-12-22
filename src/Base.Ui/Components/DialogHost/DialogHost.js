@@ -161,10 +161,12 @@ document.addEventListener('click', (e) => {
 // a form marked data-dialog (the choosing of rows: its answer is a question) shows its answer as a dialog
 document.addEventListener('submit', (e) => {
   const form = e.target;
-  if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-dialog') || e.defaultPrevented) return;
+  const key = e.submitter;
+  if (!(form instanceof HTMLFormElement) || !(form.hasAttribute('data-dialog') || key?.hasAttribute('data-dialog')) || e.defaultPrevented) return;
   e.preventDefault();
-  opener = e.submitter || null;
-  open(opener, form.action, { method: 'POST', body: new URLSearchParams(new FormData(form, e.submitter)) });
+  opener = key || null;
+  // a key marked data-dialog (SentenceField's "Change") may post its form elsewhere
+  open(opener, key?.hasAttribute('formaction') ? key.formAction : form.action, { method: 'POST', body: new URLSearchParams(new FormData(form, e.submitter)) });
 });
 
 // a dialog that is the page itself: the same post, and the saved form is replaced in the history

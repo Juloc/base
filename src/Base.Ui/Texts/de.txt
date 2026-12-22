@@ -770,3 +770,6 @@ docview.full = Vollbild
 docview.download = Herunterladen
 docview.outline = Gliederung
 docview.pages = Seiten
+sentencefield.add = Anlegen
+sentencefield.change = Ändern
+sentencefield.placeholder = Einfach schreiben

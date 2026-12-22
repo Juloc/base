@@ -1,3 +1,4 @@
+using Base.Core;
 using Base.Ui;
 
 namespace Base.Web.Catalogue;
@@ -406,6 +407,19 @@ internal static partial class CatalogueExamples
         return new El(Tag.Div,
             new Form(Here, new MarkedField("task", "catalog.mf.label", failed) { Id = "mf-task", PlaceholderKey = "catalog.mf.placeholder", MaxLength = 400, Required = true, Chips = true }, Button.Primary("common.save")) { Id = "mf-one" },
             new Form(Here, new MarkedField("notes", "catalog.mf.label") { Id = "mf-notes", Rows = 2, PlaceholderKey = "catalog.mf.placeholder" }, Button.Primary("common.save")) { Id = "mf-two" }).Class("stack");
+        // end
+    }
+
+    [Example("Forms", "Sentence field", "One line for one sentence, and below it what was understood (the base's SentenceReader reads it: subjects without a mark, a day, a time). The script posts the form to ReadPath while typing and takes the plate from the answer; \"Change\" posts the same text to the app's dialog (ChangePath). Enter adds. Without script it is a plain form, and Change is there as soon as something is typed. The day of this example is fixed (15 Jan 2027).", typeof(SentenceField), typeof(SentencePlate), typeof(PlateBadge))]
+    private static IComponent SentenceFieldExample()
+    {
+        // show
+        const string text = "Arbeitsblatt BHF bis Mittwoch 14 Uhr";
+        var written = FormState.Failed(new Dictionary<string, string> { ["_form"] = "sf-written-form", ["sentence"] = text }, new Dictionary<string, string>(), focus: false);
+        var read = SentenceReader.Read(text, new DateOnly(2027, 1, 15), CatalogueSentencePage.Rules);
+        return new El(Tag.Div,
+            new SentenceField("sentence", "catalog.sf.label", Here) { Id = "sf-new", ReadPath = "/base/catalog/sentence", ChangePath = "/base/catalog/sentence?change=1" },
+            new SentenceField("sentence", "catalog.sf.label", Here, written) { Id = "sf-written", ReadPath = "/base/catalog/sentence", ChangePath = "/base/catalog/sentence?change=1", Plate = CatalogueSentencePage.Plate(read) }).Class("stack");
         // end
     }
 

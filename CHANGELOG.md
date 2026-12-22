@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **One reader of a typed sentence, and its field (decision 932; new, additive, nothing breaks).** `Base.Core` has `SentenceReader` (lifted from To-Do's quick capture, with what Calendar's quick entry read: ranges, month names, "in zwei Wochen", "nächsten Freitag", all day, yearly, a place after "Ort:"; every kind can be switched off) with `Sentence`, `SentenceRules`, `SentenceList`. `Base.Ui` has `SentenceField` (one line with its add key, below it `SentencePlate` with what was understood and "Change"; the server reads while typing), `MarkedField.Autofocus`, and `DialogHost.js` also opens a dialog for a submit key marked `data-dialog`, posting to its `formaction`. New texts `sentencefield.*`, catalogue entry "Sentence field". See the guide section on forms.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.

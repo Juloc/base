@@ -770,3 +770,6 @@ docview.full = Full screen
 docview.download = Download
 docview.outline = Outline
 docview.pages = Pages
+sentencefield.add = Add
+sentencefield.change = Change
+sentencefield.placeholder = Just write it

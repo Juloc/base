@@ -38,6 +38,9 @@ public sealed class MarkedField(string name, string labelKey, FormState? state =
 
     public bool Required { get; init; }
 
+    /// <summary>The field takes the focus when the page opens (after an add, for the next one).</summary>
+    public bool Autofocus { get; init; }
+
     /// <summary>Write an empty chip row under the field for the app's script to fill.</summary>
     public bool Chips { get; init; }
 
@@ -57,7 +60,7 @@ public sealed class MarkedField(string name, string labelKey, FormState? state =
         if (Required) h.Flag(Attr.Required);
         if (MaxLength > 0) h.Set(Attr.Maxlength, MaxLength.ToString(System.Globalization.CultureInfo.InvariantCulture));
         FieldFrame.Described(ref h, Id, null, error);
-        if (error is not null && _state.ClaimFocus()) h.Flag(Attr.Autofocus);
+        if (error is not null ? _state.ClaimFocus() : Autofocus) h.Flag(Attr.Autofocus);
         var value = _state.ValueIn(h.FormId, name);
         if (area) { h.Text("\n"); h.Text(value); } else if (value.Length > 0) h.Set(Attr.Value, value);
         h.Close(area ? Tag.Textarea : Tag.Input);
