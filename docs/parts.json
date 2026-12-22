@@ -8159,6 +8159,11 @@
           "access": "init"
         },
         {
+          "name": "OwnWindow",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Rel",
           "type": "string",
           "access": "init"
