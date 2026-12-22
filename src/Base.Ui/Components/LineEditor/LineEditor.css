@@ -32,6 +32,7 @@ b-lines [hidden] { display: none !important; }
   .lines-head { display: none; }
   .ln-row { gap: 6px; row-gap: 6px; padding-block: 8px; border-bottom: 1px solid color-mix(in srgb, var(--text-3) 18%, transparent); }
   .line-f.n-wide, .line-f.n-text { flex: 1 1 100%; }
+  .ln-row:not(:has(> .line-f ~ .line-f)) > .line-f { flex: 1 1 8rem; }     /* a line of one field alone: the x stays on its line */
   .line-f.n-num { flex: 0 0 3.5rem; width: auto; }
   .line-f.n-money { flex: 0 0 4.75rem; width: auto; }
   .line-f.n-choice { flex: 1 1 6rem; min-width: 6rem; width: auto; }
