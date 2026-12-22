@@ -179,6 +179,7 @@ span-chooser
 spark-and-meter
 speak-button
 split-button
+stars
 start-by-script
 state-chip--countdown--late-text-and-tint-dot
 state-disabled

@@ -770,3 +770,5 @@ docview.full = Vollbild
 docview.download = Herunterladen
 docview.outline = Gliederung
 docview.pages = Seiten
+stars.of_five = {n} von 5 Sternen
+stars.none = Keine Bewertung

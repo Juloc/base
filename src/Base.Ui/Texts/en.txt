@@ -770,3 +770,5 @@ docview.full = Full screen
 docview.download = Download
 docview.outline = Outline
 docview.pages = Pages
+stars.of_five = {n} of 5 stars
+stars.none = No rating

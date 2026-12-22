@@ -82,6 +82,18 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Forms", "Stars", "A rating of 1 to 5 as five stars in one row. Stars shows it read only (0, not rated, writes nothing; a screen reader hears \"4 of 5 stars\" once). FormStars is the field: five stars and after them \"no rating\" as native radio buttons that post 0 to 5, with the arrow keys and without script; an error shows as on every field.", typeof(Stars), typeof(FormStars))]
+    private static IComponent StarsExample()
+    {
+        // show
+        var failed = FormState.Failed(new Dictionary<string, string> { ["again"] = "0" }, new Dictionary<string, string> { ["again"] = "required" }, focus: false);
+        return new El(Tag.Div,
+            new Stars(4),
+            new FormStars("stars", "catalog.stars.rating", FormState.Empty, start: 3),
+            new FormStars("again", "catalog.stars.rating", failed)).Class("stack");
+        // end
+    }
+
     [Example("Lists", "Filter bar", "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dropdown with check boxes. It is a form with method get, so every filter lives in the address and works without script; the x of an active filter and Reset filters (written only while something is filtered) are links that keep the other parts of the address. Where the row does not fit (a phone, a narrow column) it is behind one Filter (n) button that opens a sheet. Every label stands above its control; when the controls do not fit the width of the bar, it becomes the phone mode.", typeof(FilterBar), typeof(FilterItem), typeof(FilterKind), typeof(DateRange))]
     private static IComponent FilterBarExample()
     {

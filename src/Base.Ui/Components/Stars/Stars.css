@@ -1,0 +1,15 @@
+/* ---------- Stars.css: a rating of five stars in one row (Stars, FormStars). The colour is the warm token of the rating star; an empty star is its outline in the quiet text colour. ---------- */
+.stars { display: inline-flex; flex-wrap: nowrap; gap: var(--s1); color: var(--text-2); }
+.stars .star { display: inline-flex; }
+.stars .icon { width: var(--s4); height: var(--s4); }
+.stars .star.on, .stars-pick .star:has(input:checked), .stars-pick .star:has(~ .star input:checked) { color: var(--warn); --icon-area: currentColor; }
+.stars-pick { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--s2); }
+.stars-set { display: inline-flex; }
+.stars-pick label { position: relative; display: grid; place-items: center; width: var(--touch); height: var(--touch); border-radius: var(--r-full); color: var(--text-2); cursor: pointer; }
+.stars-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.stars-pick .star .icon { width: var(--s5); height: var(--s5); }
+.stars-pick .star-none .icon { width: var(--s4); height: var(--s4); }
+.stars-pick .star-none:has(input:checked) { background: var(--set-in-fill-deep); box-shadow: var(--set-in); color: var(--text); }
+.stars-pick label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.field.invalid .stars-pick { box-shadow: 0 0 0 1px var(--danger); border-radius: var(--r-btn); width: fit-content; }
+@media (forced-colors: active) { .stars .star.on, .stars-pick .star:has(input:checked), .stars-pick .star:has(~ .star input:checked) { color: Highlight; } .stars-pick .star-none:has(input:checked) { outline: 2px solid Highlight; } }

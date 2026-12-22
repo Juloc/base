@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
 - **`MediaShape.Landscape` (additive, nothing breaks, decision 917):** `new MediaCard(...) { Shape = MediaShape.Landscape }` shows the picture in 4:3 (a photo of a dish); heart, corner tag, overlay, menu and select mode are the card's own. New catalogue example "Media card with a landscape photo".
+- **New parts `Stars` and `FormStars` (additive, nothing breaks, decision 917):** `new Stars(4)` shows five stars in one row, read only (0 writes nothing; a screen reader hears "4 of 5 stars"); `new FormStars("stars", "key", state, start)` is the form field 0 to 5 with a way back to "no rating", native radio buttons that work without script, errors like every field; read it with `FormStars.Parse`. Texts `stars.*`, `Components/Stars/Stars.css` in `kit.parts`.
 
 ## 2.0.1-dev.69 (tagged 22 Dec)
 

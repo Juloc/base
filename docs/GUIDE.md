@@ -1011,6 +1011,7 @@ Move the existing rows by a migration of the app: `google_connection` to `outsid
 - **`NewTab`** on `LinkButton`, on a column's link (`Column.NewTab`, a click on the row follows it into a new tab), on `RowAction.Link` (`newTab: true`) and on a `TimelineAction` writes `target="_blank"` with `rel="noopener noreferrer"`; an unsafe address is still refused.
 - **Settings in a read service:** `c.Sql.InstanceAsync(rules, c.Ct)` and `c.Sql.PersonAsync(rules, c.UserId, c.Ct)` (`SettingsRead`, with the `SettingRules` the service takes in its constructor) read the stored settings over the request's connection, only the declared keys, one statement. In a batch the service already makes: `batch.AddInstance()` or `batch.AddPerson(c.UserId)`, then `SettingsRead.Declared(rows, rules, scope)`. The base keeps no copy of the settings in memory (only the trusted proxies), so this is one statement, not a memory read; a service that needs them can be `Op.Read`.
 - **A card with a photo (decision 917):** `new MediaCard(title, href) { Shape = MediaShape.Landscape, Image = src }` shows the picture in 4:3; everything else is the card's own.
+- **A rating of five stars (decision 917):** `new Stars(recipe.Stars)` shows it (nothing for 0); in a form `new FormStars("stars", "recipe.stars", Form, recipe.Stars)`, and `FormStars.Parse(post.Get("stars"))` reads 0 (none) to 5.
 
 ## What the third pilot round added
 

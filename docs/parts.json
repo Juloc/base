@@ -6489,6 +6489,29 @@
       ]
     },
     {
+      "name": "FormStars",
+      "folder": "src/Base.Ui/Components/Stars",
+      "purpose": "A rating of 1 to 5 as five stars in one row.",
+      "ids": [
+        "stars"
+      ],
+      "entries": [
+        {
+          "id": "stars",
+          "title": "Stars",
+          "group": "Forms",
+          "purpose": "A rating of 1 to 5 as five stars in one row."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string name, string labelKey, FormState state, int start)"
+      ]
+    },
+    {
       "name": "FormState",
       "folder": "src/Base.Ui",
       "purpose": "A wrong field shows what was entered, its error in words with a mark, and, on a real page, the first one asks for the focus (FORM-02; this example does not, or…",
@@ -12862,6 +12885,29 @@
       ],
       "constructors": [
         "(string TextKey, string Href, string Name, string Value, string IconName, bool Danger)"
+      ]
+    },
+    {
+      "name": "Stars",
+      "folder": "src/Base.Ui/Components/Stars",
+      "purpose": "A rating of 1 to 5 as five stars in one row.",
+      "ids": [
+        "stars"
+      ],
+      "entries": [
+        {
+          "id": "stars",
+          "title": "Stars",
+          "group": "Forms",
+          "purpose": "A rating of 1 to 5 as five stars in one row."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(int value)"
       ]
     },
     {
