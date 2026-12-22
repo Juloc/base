@@ -44,7 +44,7 @@ public class LearnCardTests
         var before = html[..html.IndexOf("value=\"good\"", StringComparison.Ordinal)];
         var start = before.LastIndexOf("<button", StringComparison.Ordinal);
         var tag = html[start..html.IndexOf('>', start)];
-        Assert.Contains("class=\"btn go\"", tag); Assert.Contains("autofocus", tag);
+        Assert.Contains("class=\"btn go lg\"", tag); Assert.Contains("autofocus", tag);
         Assert.Equal(1, html.Split("autofocus").Length - 1);
     }
 

@@ -8,7 +8,7 @@
 .learn-rate.c1 { grid-template-columns: minmax(0, 1fr); }
 .learn-rate.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .learn-rate.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.learn-rate .btn { display: flex; flex-direction: column; align-items: center; height: auto; min-height: 56px; padding-block: var(--s2); padding-inline: var(--s2); gap: 0; white-space: normal; min-width: 0; }
+.learn-rate .btn { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0; white-space: normal; min-width: 0; }     /* size from .btn.lg (one look per part) */
 .learn-in { font-size: var(--text-s); font-weight: 400; opacity: 0.75; }
 @media (max-width: 600px) {
   .learn-rate.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -46,6 +46,7 @@ public sealed class RateButtons(string action, params RateChoice[] choices) : IC
         var value = Value(choice.Rating);
         var main = choice.Rating == Rating.Good;
         h.Open(Tag.Button); ButtonLook.Classes(ref h, main ? ButtonKind.Primary : choice.Rating == Rating.Again ? ButtonKind.Danger : ButtonKind.Tonal, false, false);
+        h.Class("lg"u8);                        // the tall size of the kit, so the word and its interval fit as two lines (the look stays in Button/)
         h.Set(Attr.Type, "submit"); h.Set(Attr.NameOf, "rating"); h.Set(Attr.Value, value);
         if (main) h.Flag(Attr.Autofocus);       // Good has the focus, so Enter rates it, with or without script
         h.Open(Tag.B); h.T("learn." + value); h.Close(Tag.B);
