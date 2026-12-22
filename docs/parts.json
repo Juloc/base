@@ -4695,7 +4695,17 @@
           "access": "init"
         },
         {
+          "name": "FullName",
+          "type": "string",
+          "access": "get"
+        },
+        {
           "name": "HereText",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
           "type": "string",
           "access": "init"
         },
@@ -4722,6 +4732,11 @@
         {
           "name": "SeenPost",
           "type": "EpisodeSeen",
+          "access": "init"
+        },
+        {
+          "name": "SheetHref",
+          "type": "string",
           "access": "init"
         },
         {
@@ -4782,7 +4797,7 @@
       ]
     },
     {
-      "name": "EpisodeSeen",
+      "name": "EpisodeHead",
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "The tile form of the episodes in a grid.",
       "ids": [
@@ -4801,6 +4816,44 @@
       "states": [],
       "members": [
         {
+          "name": "Blocks",
+          "type": "Chips",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(Chips choice, Capsule view)"
+      ]
+    },
+    {
+      "name": "EpisodeSeen",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The tile form of the episodes in a grid.",
+      "ids": [
+        "episode-grid"
+      ],
+      "entries": [
+        {
+          "id": "episode-grid",
+          "title": "Episode grid",
+          "group": "Media",
+          "purpose": "The tile form of the episodes in a grid."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "EpisodeWord",
+          "values": [
+            "Seen",
+            "Read",
+            "Heard"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
           "name": "Action",
           "type": "string",
           "access": "init"
@@ -4808,6 +4861,21 @@
         {
           "name": "Fields",
           "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "SwapParts",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
+          "name": "UpTo",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Word",
+          "type": "EpisodeWord",
           "access": "init"
         }
       ],
@@ -4837,6 +4905,36 @@
         "Seen",
         "Missing"
       ],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "EpisodeWord",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The tile form of the episodes in a grid.",
+      "ids": [
+        "episode-grid"
+      ],
+      "entries": [
+        {
+          "id": "episode-grid",
+          "title": "Episode grid",
+          "group": "Media",
+          "purpose": "The tile form of the episodes in a grid."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "EpisodeWord",
+          "values": [
+            "Seen",
+            "Read",
+            "Heard"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
       "members": [],
       "constructors": []
     },
@@ -9165,10 +9263,39 @@
           "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary)."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "MediaAvailability",
+          "values": [
+            "None",
+            "Have",
+            "Downloading",
+            "Requested",
+            "Requestable",
+            "Missing",
+            "Partial",
+            "Searching"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Availability",
+          "type": "MediaAvailability",
+          "access": "init"
+        },
+        {
+          "name": "AvailabilityCount",
+          "type": "ValueTuple<int, int>?",
+          "access": "init"
+        },
+        {
+          "name": "AvailabilityPercent",
+          "type": "int?",
+          "access": "init"
+        },
         {
           "name": "Back",
           "type": "string",
@@ -9200,8 +9327,18 @@
           "access": "init"
         },
         {
+          "name": "Posts",
+          "type": "PostButton[]",
+          "access": "init"
+        },
+        {
           "name": "Primary",
           "type": "LinkButton",
+          "access": "init"
+        },
+        {
+          "name": "PrimaryPost",
+          "type": "PostButton",
           "access": "init"
         },
         {
