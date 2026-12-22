@@ -282,7 +282,7 @@ internal static class ShellFrame
     {
         Form.Begin(ref h, "/sign-out", "");
         h.Open(Tag.Button); h.Class(cls); h.Class("nav-signout"u8); h.Set(Attr.Type, "submit");
-        Icon.Write(ref h, Ic.Logout);
+        Icon.WriteSmall(ref h, Ic.Logout);
         h.Open(Tag.Span); h.T("shell.sign_out"); h.Close(Tag.Span);
         h.Close(Tag.Button);
         h.Close(Tag.Form);
@@ -311,7 +311,7 @@ internal static class ShellFrame
             // the group's title over its areas, as the side menu has it (decision 440); the administration is one group, its title is the page's
             if (parent is null && !admin && p.SettingsGroup != group) { group = p.SettingsGroup; h.Open(Tag.Div); h.Class("nav-label"u8); h.T(group!); h.Close(Tag.Div); }
             h.Open(Tag.A); h.Class("area-item"u8); h.Set(Attr.Href, p.Path); if (here is not null && ReferenceEquals(p, here)) h.Set(Attr.AriaCurrent, "page");
-            h.Open(Tag.Span); h.Class("area-mark"u8); Icon.Write(ref h, p.Icon); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.Class("area-mark"u8); Icon.WriteSmall(ref h, p.Icon); h.Close(Tag.Span);
             h.Open(Tag.Span); h.Class("area-text"u8);
             h.Open(Tag.B); h.T(p.TextKey); if (p.TagKey is not null && !admin) { h.Gap(); h.Open(Tag.Span); h.Class("badge"u8); h.Class("nav-tag"u8); h.T(p.TagKey); h.Close(Tag.Span); } h.Close(Tag.B);
             if (p.SubKey is not null) { h.Open(Tag.Span); h.T(p.SubKey); h.Close(Tag.Span); }
@@ -366,7 +366,7 @@ internal static class ShellFrame
         var here = SettingsHere(info, scope, path);
         h.Open(Tag.Nav); h.Class("nav"u8); h.Class("nav-top"u8); h.AttrT(Attr.AriaLabel, "shell.back_nav");
         h.Open(Tag.A); h.Class("nav-item"u8); h.Class("nav-back"u8); h.Set(Attr.Href, from);
-        Icon.Write(ref h, Ic.Left);
+        Icon.WriteSmall(ref h, Ic.Left);
         h.Open(Tag.Span); h.T("common.back"); h.Close(Tag.Span);
         h.Close(Tag.A);
         h.Close(Tag.Nav);
@@ -393,13 +393,13 @@ internal static class ShellFrame
     private static void AreaItem(ref Html h, Place p, bool current, MenuBadge badge)
     {
         h.Open(Tag.A); h.Class("nav-item"u8); h.Class("nav-area"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); if (current) h.Set(Attr.AriaCurrent, "page");
-        Icon.Write(ref h, p.Icon);
+        Icon.WriteSmall(ref h, p.Icon);
         h.Open(Tag.Span); h.Class("nav-area-text"u8);
         h.Open(Tag.Span); h.Class("nav-area-name"u8); h.T(p.TextKey); h.Close(Tag.Span);
         if (p.SubKey is not null) { h.Open(Tag.Span); h.Class("nav-area-sub"u8); h.T(p.SubKey); h.Close(Tag.Span); }
         h.Close(Tag.Span);
         badge.Write(ref h);
-        Icon.Write(ref h, Ic.Right);
+        Icon.WriteSmall(ref h, Ic.Right);
         h.Close(Tag.A);
     }
 
@@ -426,7 +426,7 @@ internal static class ShellFrame
     private static void AdminItem(ref Html h, bool current)
     {
         h.Open(Tag.A); h.Class("nav-item"u8); h.Class("nav-admin"u8); h.Set(Attr.Href, AdministrationPath); h.Set(Attr.DataNav, AdministrationPath); if (current) h.Set(Attr.AriaCurrent, "page");
-        Icon.Write(ref h, Ic.ShieldUser);
+        Icon.WriteSmall(ref h, Ic.ShieldUser);
         h.Open(Tag.Span); h.T("shell.admin"); h.Close(Tag.Span);
         h.Close(Tag.A);
     }
@@ -438,7 +438,7 @@ internal static class ShellFrame
     private static void NavItem(ref Html h, Place p, bool current, MenuBadge badge)
     {
         h.Open(Tag.A); h.Class("nav-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); if (current) h.Set(Attr.AriaCurrent, "page");
-        Icon.Write(ref h, p.Icon);
+        Icon.WriteSmall(ref h, p.Icon);
         h.Open(Tag.Span); h.T(p.TextKey); h.Close(Tag.Span);
         if (p.TagKey is not null) { h.Gap(); h.Open(Tag.Span); h.Class("badge"u8); h.Class("nav-tag"u8); h.T(p.TagKey); h.Close(Tag.Span); }
         badge.Write(ref h);
@@ -545,7 +545,7 @@ internal static class ShellFrame
         foreach (var f in toolbar.Filters)
         {
             h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("top-filter"u8); h.Set(Attr.Href, f.Href); h.AttrT(Attr.AriaLabel, f.TextKey); h.AttrT(Attr.Title, f.TextKey);
-            Icon.Write(ref h, f.IconName ?? Ic.List);
+            Icon.WriteSmall(ref h, f.IconName ?? Ic.List);
             if (f.Count > 0) { h.Open(Tag.Span); h.Class("head-dot"u8); h.Class("on-filter"u8); h.Open(Tag.Span); h.Class("sr-only"u8); h.Number(f.Count); h.Close(Tag.Span); h.Close(Tag.Span); }
             h.Close(Tag.A);
         }
@@ -588,7 +588,7 @@ internal static class ShellFrame
         if (info.AiPath is { } ai)
         {
             h.Open(Tag.A); h.Class("menu-item"u8); h.Class("top-ai"u8); h.Set(Attr.Href, ai); h.Set(Attr.Role, "menuitem");
-            Icon.Write(ref h, Ic.Spark);
+            Icon.WriteSmall(ref h, Ic.Spark);
             h.Open(Tag.Span); h.Class("grow"u8); h.T("shell.ask_ai"); h.Close(Tag.Span);
             h.Close(Tag.A);
         }
@@ -604,7 +604,7 @@ internal static class ShellFrame
         h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("top-gear"u8); if (!only.IsEmpty) h.Class(only);
         h.Set(Attr.Href, href); h.AttrT(Attr.AriaLabel, foot.TextKey); h.AttrT(Attr.Title, foot.TextKey);
         if (settings) h.Set(Attr.AriaCurrent, "page");
-        Icon.Write(ref h, foot.Icon);
+        Icon.WriteSmall(ref h, foot.Icon);
         h.Close(Tag.A);
     }
 
@@ -751,7 +751,7 @@ internal static class ShellFrame
                 }
             if (HasAdmin(info, scope)) AdminItem(ref h, false);
             h.Open(Tag.A); h.Class("nav-item"u8); h.Set(Attr.Href, PersonHref(info, scope));
-            Icon.Write(ref h, Ic.Shield);
+            Icon.WriteSmall(ref h, Ic.Shield);
             h.Open(Tag.Span); h.Text(caller.Name); h.Close(Tag.Span);
             h.Close(Tag.A);
             h.Close(Tag.Nav);
@@ -791,7 +791,7 @@ internal static class ShellFrame
             var p = info.Places[i];
             if (!(p.Foot || p.MenuOnly) || !Visible(scope, p)) continue;
             h.Open(Tag.A); h.Class("menu-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.Role, "menuitem"); if (i == current) h.Set(Attr.AriaCurrent, "page");
-            Icon.Write(ref h, p.Icon);
+            Icon.WriteSmall(ref h, p.Icon);
             h.Open(Tag.Span); h.Class("grow"u8); h.T(p.TextKey); h.Close(Tag.Span);
             h.Close(Tag.A);
         }
@@ -805,7 +805,7 @@ internal static class ShellFrame
         Separator(ref h);
         Form.Begin(ref h, "/sign-out", "");
         h.Open(Tag.Button); h.Class("menu-item"u8); h.Set(Attr.Type, "submit"); h.Set(Attr.Role, "menuitem");
-        Icon.Write(ref h, Ic.Logout);
+        Icon.WriteSmall(ref h, Ic.Logout);
         h.Open(Tag.Span); h.Class("grow"u8); h.T("shell.sign_out"); h.Close(Tag.Span);
         h.Close(Tag.Button);
         h.Close(Tag.Form);
@@ -818,7 +818,7 @@ internal static class ShellFrame
         h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("top-gear"u8);
         h.Set(Attr.Href, AdministrationPath); h.AttrT(Attr.AriaLabel, "shell.admin"); h.AttrT(Attr.Title, "shell.admin");
         if (current) h.Set(Attr.AriaCurrent, "page");
-        Icon.Write(ref h, Ic.ShieldUser);
+        Icon.WriteSmall(ref h, Ic.ShieldUser);
         h.Close(Tag.A);
     }
 
@@ -834,9 +834,9 @@ internal static class ShellFrame
         h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, "next"); h.Set(Attr.Value, next);
         h.Open(Tag.Button); h.Class("menu-item"u8); h.Set(Attr.Type, "submit"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, value);
         h.Set(Attr.Role, "menuitemradio"); h.Set(Attr.AriaChecked, on ? "true" : "false");
-        Icon.Write(ref h, icon);
+        Icon.WriteSmall(ref h, icon);
         h.Open(Tag.Span); h.Class("grow"u8); h.T(textKey); h.Close(Tag.Span);
-        if (on) Icon.Write(ref h, Ic.Check);
+        if (on) Icon.WriteSmall(ref h, Ic.Check);
         h.Close(Tag.Button);
         h.Close(Tag.Form);
     }

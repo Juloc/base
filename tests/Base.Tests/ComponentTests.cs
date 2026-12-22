@@ -106,6 +106,7 @@ public partial class ComponentTests
                     Assert.True(ids.Contains(id), $"{file} has no symbol for '{written}'");
                     Assert.True(IconSprite.Has(written), written);
                 }
+            new System.Xml.XmlDocument { XmlResolver = null }.LoadXml(sprite);                       // a browser draws nothing of a sprite that is not well formed
             Assert.Equal(Regex.Matches(sprite, "<symbol ").Count, ids.Count);                       // no id twice, none with another viewBox
             Assert.DoesNotMatch("(?i)gradient|<mask|<use|<defs|<clipPath| id=\"(?![a-z0-9-]+\" viewBox)", sprite);
             Assert.DoesNotContain(ids, i => i.EndsWith("-filled", StringComparison.Ordinal));
@@ -153,11 +154,11 @@ public partial class ComponentTests
     [Fact]
     public void A_notice_has_the_markup_of_notice_of_0x_and_its_text_is_encoded()
     {
-        Assert.Equal("<div class=\"notice\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#info\"></use></svg><div class=\"notice-text\">Alpha &lt;&amp;&gt;</div></div>",
+        Assert.Equal("<div class=\"notice\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#info\"></use></svg><div class=\"notice-text\">Alpha &lt;&amp;&gt;</div></div>",
             Render(Notice.Info("t.a")));
         Assert.Equal(Render(Notice.Info("t.a")), Render(Notice.Info("t.a")));
-        Assert.Contains("class=\"notice ok\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\">", Render(Notice.Ok("t.b")));
-        Assert.Contains("class=\"notice warn\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#alert\">", Render(Notice.Warn("t.b")));
+        Assert.Contains("class=\"notice ok\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#check-circle\">", Render(Notice.Ok("t.b")));
+        Assert.Contains("class=\"notice warn\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#alert\">", Render(Notice.Warn("t.b")));
         Assert.Contains("class=\"notice danger\" role=\"alert\">", Render(Notice.Danger(new Text("<b>x</b>"))));
         Assert.Contains("&lt;b&gt;x&lt;/b&gt;", Render(Notice.Danger(new Text("<b>x</b>"))));
     }
@@ -165,7 +166,7 @@ public partial class ComponentTests
     [Fact]
     public void A_badge_is_a_span_with_the_kind_as_a_class()
     {
-        Assert.Equal(" <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\"></use></svg>Beta</span> ", Render(Badge.Ok("t.b")));
+        Assert.Equal(" <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#check-circle\"></use></svg>Beta</span> ", Render(Badge.Ok("t.b")));
         Assert.Equal(" <span class=\"badge no\">Beta</span> ", Render(Badge.Neutral("t.b")));
     }
 
@@ -174,7 +175,7 @@ public partial class ComponentTests
     {
         var html = Render(new EmptyState(Ic.Inbox, "t.b", "t.a", "/new?x=1&y=2", "t.label"));
         Assert.Equal("<div class=\"empty\"><div class=\"empty-mark\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#inbox\"></use></svg></div>"
-            + "<h2 class=\"empty-title\">Beta</h2><p class=\"empty-text\">Alpha &lt;&amp;&gt;</p><a class=\"btn go\" href=\"/new?x=1&amp;y=2\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#plus\"></use></svg>Label</a></div>", html);
+            + "<h2 class=\"empty-title\">Beta</h2><p class=\"empty-text\">Alpha &lt;&amp;&gt;</p><a class=\"btn go\" href=\"/new?x=1&amp;y=2\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#plus\"></use></svg>Label</a></div>", html);
         Assert.DoesNotContain("<a ", Render(new EmptyState(Ic.Inbox, "t.b")));                 // no first step: no button
         Assert.Throws<ArgumentException>(() => Render(new EmptyState(Ic.Inbox, "t.b", null, "javascript:alert(1)", "t.label")));
     }
@@ -234,7 +235,7 @@ public partial class ComponentTests
         Assert.Equal("<button class=\"btn\" type=\"submit\">Beta</button>", Render(Button.Tonal("t.b")));
         Assert.Equal("<button class=\"btn go wide lg\" type=\"submit\">Beta</button>", Render(new Button("t.b", ButtonKind.Primary) { Wide = true }));
         var withIcon = Render(new Button("t.b", ButtonKind.Danger) { IconName = Ic.Trash, FormId = "f1", Name = "go", Value = "1" });
-        Assert.Equal("<button class=\"btn dgo\" type=\"submit\" form=\"f1\" name=\"go\" value=\"1\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#trash\"></use></svg>Beta</button>", withIcon);
+        Assert.Equal("<button class=\"btn dgo\" type=\"submit\" form=\"f1\" name=\"go\" value=\"1\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#trash\"></use></svg>Beta</button>", withIcon);
         // a secondary button names an address of its own (formaction); the token is the form's; only a path of this server will do
         Assert.Equal("<button class=\"btn\" type=\"submit\" form=\"f1\" formaction=\"/items/new?more=1&amp;a=b\">Beta</button>", Render(new Button("t.b", ButtonKind.Tonal) { FormId = "f1", FormAction = "/items/new?more=1&a=b" }));
         Assert.Throws<ArgumentException>(() => Render(new Button("t.b", ButtonKind.Primary) { FormAction = "https://example.com/x" }));
@@ -483,8 +484,8 @@ public partial class ComponentTests
             + "<th class=\"c-title\" scope=\"col\">Alpha &lt;&amp;&gt;</th><th scope=\"col\">Beta</th><th class=\"r t-from-l\" scope=\"col\">Label</th><th class=\"m-hide t-from-xl\" scope=\"col\">A hint</th><th class=\"c-act\" scope=\"col\"><span class=\"sr-only\">Actions</span></th></tr></thead><tbody>", html);
         // the title: a link to the row's page; the other columns hidden on a two-line row and written again in its second line (not the one that hides on a phone)
         Assert.Contains($"<tr class=\"t-row\"><td class=\"c-title\"><div class=\"t-name\"><span class=\"t-text\"><a href=\"/items/{id}\">&lt;Row&gt; &amp; one</a></span></div>"
-            + "<div class=\"t-sub-m\"><span> <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\"></use></svg>Beta</span> </span><span>7</span></div></td>", html);
-        Assert.Contains("<td class=\"c-col m-hide\"> <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\"></use></svg>Beta</span> </td><td class=\"c-col r m-hide t-from-l\">7</td><td class=\"c-col m-hide t-from-xl\">x</td>", html);
+            + "<div class=\"t-sub-m\"><span> <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#check-circle\"></use></svg>Beta</span> </span><span>7</span></div></td>", html);
+        Assert.Contains("<td class=\"c-col m-hide\"> <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#check-circle\"></use></svg>Beta</span> </td><td class=\"c-col r m-hide t-from-l\">7</td><td class=\"c-col m-hide t-from-xl\">x</td>", html);
         // the row buttons: a small form that posts (token, where to return) and a quiet icon button that links
         Assert.Contains($"<td class=\"c-act\"><div class=\"t-acts\"><form method=\"post\" action=\"/items/{id}/done\"><input type=\"hidden\" name=\"_token\" value=\"TOK\"><input type=\"hidden\" name=\"next\" value=\"/?q=&quot;x&quot;\">"
             + "<button class=\"row-tick\" type=\"submit\" name=\"done\" value=\"1\" aria-label=\"", html);

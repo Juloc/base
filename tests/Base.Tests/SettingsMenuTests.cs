@@ -256,7 +256,7 @@ public class SettingsMenuTests
 
         // the administration is a shield with a person, not a lock
         var foot = Foot(await Page(kit, "/overview", admin));
-        Assert.Contains("icons.svg#shield-user\"", Between(foot, "nav-admin", "</a>"));
+        Assert.Contains("icons-16.svg#shield-user\"", Between(foot, "nav-admin", "</a>"));
         Assert.DoesNotContain("#lock\"", Between(foot, "nav-admin", "</a>"));
         Assert.Contains("id=\"shield-user\"", Repo.Read("src", "Base.Ui", "Kit", "icons.svg"));
 

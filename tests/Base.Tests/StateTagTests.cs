@@ -8,7 +8,7 @@ public class StateTagTests
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts([
         ("state.ok", "Active"), ("state.warn", "Attention"), ("state.blocked", "Blocked"), ("state.hidden", "Hidden"), ("state.waiting", "Waiting"), ("t.own", "Own <&>")]));
 
-    private static string Icon(string name) => "<svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#" + name + "\"></use></svg>";
+    private static string Icon(string name) => "<svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#" + name + "\"></use></svg>";
 
     [Theory]
     [InlineData("ok", "ok", "check-circle", "Active")]

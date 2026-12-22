@@ -116,7 +116,7 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
         h.Close(Tag.Div);
 
         h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("sm"u8); h.Class("lines-add"u8); h.Set(Attr.Type, "button"); h.Flag(DataAdd); h.Flag(Attr.Hidden);
-        Icon.Write(ref h, Ic.Plus); h.T("lineeditor.add");
+        Icon.WriteSmall(ref h, Ic.Plus); h.T("lineeditor.add");
         h.Close(Tag.Button);
 
         if (SumColumn is not null)
@@ -214,7 +214,7 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
                 if (state.Error(name) is not { } code) continue;
                 var key = "form.error." + code;
                 if (!h.Texts.Has(key)) key = "form.error.invalid";
-                h.Open(Tag.P); h.Class("field-error"u8); h.Class("ln-error"u8); h.Set(Attr.Id, name + "-error"); Icon.Write(ref h, Ic.Alert);
+                h.Open(Tag.P); h.Class("field-error"u8); h.Class("ln-error"u8); h.Set(Attr.Id, name + "-error"); Icon.WriteSmall(ref h, Ic.Alert);
                 h.Open(Tag.Span); h.T(columns[c].LabelKey); h.Text(": "); h.T(key); h.Close(Tag.Span);
                 h.Close(Tag.P);
             }
@@ -228,7 +228,7 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
         h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("sm"u8); h.Class("icon-only"u8); h.Class(remove ? "line-x" : what == "up" ? "line-up" : "line-down");
         h.Set(Attr.Type, "button"); h.Set(remove ? DataRemove : DataMove, what); h.AttrT(Attr.AriaLabel, labelKey); h.AttrT(Attr.Title, labelKey);
         if (remove) h.Flag(Attr.Hidden);
-        Icon.Write(ref h, icon);
+        Icon.WriteSmall(ref h, icon);
         h.Close(Tag.Button);
     }
 }
