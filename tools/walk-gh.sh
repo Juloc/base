@@ -79,11 +79,11 @@ done
 [ -n "$id" ] || die "no run for $branch within 3 minutes"
 url="https://github.com/$repo/actions/runs/$id"; echo "walk: $url"
 
-# asked again and again, not 'gh run watch': one lost connection must not end the wait
-until [ "$(gh run view "$id" -R "$repo" --json status --jq .status 2>/dev/null)" = completed ]; do sleep 20; done
+# asked again and again, not 'gh run watch': one lost connection must not end the wait; once a minute, because all work of the account shares one limit of calls
+until [ "$(gh run view "$id" -R "$repo" --json status --jq .status 2>/dev/null)" = completed ]; do sleep 60; done
 done=1
 mkdir -p "$out"
-for _ in 1 2 3; do gh run download "$id" -R "$repo" -n walk -D "$out" >"$tmp/get.log" 2>&1 && break; sleep 10; done
+for _ in $(seq 1 30); do gh run download "$id" -R "$repo" -n walk -D "$out" >"$tmp/get.log" 2>&1 && break; sleep 60; done
 gh api "repos/$repo/actions/runs/$id/artifacts" --jq '.artifacts[].id' 2>/dev/null | while read -r a; do gh api -X DELETE "repos/$repo/actions/artifacts/$a" >/dev/null 2>&1; done
 if [ -z "$(find "$out" -name '*.png' -print -quit)" ]; then
   gh run view "$id" -R "$repo" --log-failed 2>/dev/null | tail -n 30 | cut -f3- >&2
