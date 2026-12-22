@@ -2618,6 +2618,11 @@
           "access": "init"
         },
         {
+          "name": "PhoneOrder",
+          "type": "int?",
+          "access": "init"
+        },
+        {
           "name": "PhoneText",
           "type": "Func<TRow, string>",
           "access": "init"
