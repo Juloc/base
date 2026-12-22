@@ -427,6 +427,7 @@ pick.choose_many = Choose files
 pick.choose_one = Choose a file
 pick.choose_row = Choose {name}
 pick.attach = Attach
+drop.zip_hint = Or one ZIP file: it is unpacked, with its folders.
 
 # the words for a failure that belongs to no field (a notice at the top of a form, FORM-02)
 err.too_many = Too many attempts. Please try again in {seconds} seconds.
@@ -797,3 +798,10 @@ docview.full = Full screen
 docview.download = Download
 docview.outline = Outline
 docview.pages = Pages
+window.shrink = Shrink
+window.full = Full screen
+window.restore = Small window
+window.close = Close, the draft stays
+window.more = More
+window.saved = Saved
+window.unsaved = Not saved

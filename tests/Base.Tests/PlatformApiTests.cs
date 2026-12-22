@@ -395,6 +395,28 @@ public class PlatformApiTests
         Assert.Contains("could not be written", kit.Logs.All);
     }
 
+    /// <summary>A routine service of the test that gives something to the outside.</summary>
+    public sealed class SendsSomething : Service<None, None>
+    {
+        public override ServiceInfo Info => new(Op.Execute, Permissions.Session) { GoesOut = true };
+        protected override ValueTask<Result<None>> Run(Call<None> c) => ValueTask.FromResult<Result<None>>(new None());
+    }
+
+    [Fact]
+    public async Task An_action_that_goes_out_needs_its_confirm_and_is_published_as_a_danger()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        static void Add(Microsoft.AspNetCore.Builder.WebApplicationBuilder b) => b.Services.AddSingleton<SendsSomething>();
+        var bare = new PlatformOptions { Actions = [new PlatformAction("send", new Localized("Send")) { Service = typeof(SendsSomething) }] };
+        var noConfirm = await Assert.ThrowsAsync<InvalidOperationException>(async () => { await using var refused = await StartAsync(db, platform: bare, configure: Add); });
+        Assert.Contains("goes out", noConfirm.Message);
+        var asking = new PlatformOptions { Actions = [PlatformAction.Post<SendsSomething>("send", new Localized("Send"), "x", new Localized("Really send?"))] };
+        await using var kit = await StartAsync(db, platform: asking, configure: Add);
+        var described = await JsonOf(await kit.Client.GetAsync("/api", ct));
+        Assert.True(described.GetProperty("actions")[0].GetProperty("danger").GetBoolean());
+    }
+
     /// <summary>A service of the test that says no: the outcome of such an action is "failed".</summary>
     public sealed class AlwaysRefuses : Service<None, None>
     {
