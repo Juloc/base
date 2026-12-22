@@ -107,15 +107,15 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media hero", "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary). With Image the picture is the background behind the words, darkened by the kit's cover scrim so the words stay legible in both schemes; without it the banner is the plain card. Here the first has a picture (the example uses the app's icon), the second none. The start page's look: Compact (a lower banner, the title in at most two lines), Rating and Facts (one line, the star first), a description of up to three lines (two on a phone), Poster (the cover at the right, turned a little and raised; at the top right on a phone). The details page's head (the first banner here): a banner that is not compact has a strong scrim under the text column and, with Back, a glass pill with the arrow and the word \"Back\" inside at the top left. With Poster the cover stands at the LEFT, upright and large (wide); Tags are small glass pills instead of the facts line (a MediaTag may have a Lead text and an icon, \"AniList\" star \"7.9\", or a coloured Dot, \"Available 16 of 24\"); Progress is the block inside the banner above the buttons (a bold line, a quiet one, a thin bar); the buttons are glass keys and the first, the main one, the accent. On a phone it has no poster and is lower, the main button has the full width and the others stand two to a row.", typeof(MediaHero), typeof(MediaTag), typeof(MediaDot), typeof(MediaHeroProgress))]
+    [Example("Media", "Media hero", "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary). With Image the picture is the background behind the words, darkened by the kit's cover scrim so the words stay legible in both schemes; without it the banner is the plain card. Here the first has a picture (the example uses the app's icon), the second none. The start page's look: Compact (a lower banner, the title in at most two lines), Rating and Facts (one line, the star first), a description of up to three lines (two on a phone), Poster (the cover at the right, turned a little and raised; at the top right on a phone). The details page's head (the first banner here): a banner that is not compact has a strong scrim under the text column and, with Back, a white 3D pill with the arrow and the word \"Back\" inside at the top left. With Poster the cover stands at the LEFT, upright and large (wide); Tags are the facts as plain words in one line (a MediaTag may have a Lead text and an icon, \"AniList\" star \"7.9\", and may be a link) and Availability stands at their end as in a list row; Progress is the block inside the banner above the buttons (a bold line, a quiet one, a thin bar); the buttons are the kit's own keys (white 3D, no glass), the first, the main one, in the accent; PrimaryPost is a main button that posts, Actions mixes links and buttons that post. On a phone it has no poster and is lower, the main button has the full width and the others stand two to a row; with ShortOnPhone a long text shows four lines and a \"More\" key opens the rest.", typeof(MediaHero), typeof(MediaTag), typeof(MediaDot), typeof(MediaHeroProgress))]
     private static IComponent MediaHeroExample()
     {
         // show
         return new El(Tag.Div,
-            new MediaHero("The Long Harbour", "A ferry line, one winter and the people who keep it running. New episodes every Friday.")
+            new MediaHero("The Long Harbour", "A ferry line, one winter and the people who keep it running. The captain counts the days to spring, the cook counts the passengers, and the boy at the rail counts the lights of the coast. New episodes every Friday.")
         {
-            Image = "/icon.svg", Back = "/base/catalog", Poster = "/icon.svg",
-            Tags = [new MediaTag("Anime"), new MediaTag("2026"), new MediaTag("24 episodes"), new MediaTag("7.9", Lead: "AniList", IconName: Ic.Star, Href: "/base/catalog"), new MediaTag("Available 16 of 24", Dot: MediaDot.Ok)],
+            Image = "/icon.svg", Back = "/base/catalog", Poster = "/icon.svg", ShortOnPhone = true,
+            Tags = [new MediaTag("Anime"), new MediaTag("2026"), new MediaTag("24 episodes"), new MediaTag("7.9", Lead: "AniList", IconName: Ic.Star, Href: "/base/catalog"), new MediaTag("English")], Availability = MediaAvailability.Partial, AvailabilityCount = (16, 24),
             Progress = new MediaHeroProgress("4 of 24 episodes seen", "Next: S1 E5 \"Thaw\" \u00b7 15 min left", 17),
             Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" },
             Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral),
@@ -174,16 +174,19 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Episode grid", "The tile form of the episodes in a grid: 3 to a row on a wide screen, 2 from 600 px, 1 on a phone. Each tile has the still (16:9) at the left, \"S1 \u00b7 F7 \u00b7 title\" on one line (an ellipsis when it is long; the one link when there is a PlayHref), the length under it and at the right a round tick key (SeenPost, a post button, aria-pressed; filled in the accent while seen). The current episode (HereText) has an accent outline, its words in the accent and a thin bar on the still. The list form (EpisodeCard in a RowList) stays for other pages.", typeof(EpisodeGrid), typeof(EpisodeSeen))]
+    [Example("Media", "Episode grid", "The tile form of the episodes in a grid. Layout Tiles (the default): a large still (16:9) on top, four to six to a row on a computer, 2 on a phone; under it number and title, length and air date (Aired) and two lines of what it is about (Summary). Layout List: the still (220 px) at the left, three lines of it, 1 to a row at every width. Poster: upright covers (volumes, books). A started episode has its bar over the whole width under the picture, in a row in the column of the words; the current one (HereText) also an accent outline. A seen one is quiet: a dimmed picture with a small tick. SeenPost gives the labelled keys Seen and Up to here, drawn while the pointer or the focus is in the tile; on a touch screen the words lead to SheetHref instead, a page with the same actions. EpisodeHead holds the season and the view above a long list. The list form (EpisodeCard in a RowList) stays for other pages.", typeof(EpisodeGrid), typeof(EpisodeSeen), typeof(EpisodeHead), typeof(EpisodeWord))]
     private static IComponent EpisodeGridExample()
     {
         // show
-        var seen = new EpisodeSeen("/base/catalog");
-        return new EpisodeGrid(
-            new EpisodeCard("S1 \u00b7 F4", "The Ice Road") { Facts = "24 min", State = EpisodeState.Seen, PlayHref = "/base/catalog", SeenPost = seen },
-            new EpisodeCard("S1 \u00b7 F5", "A Very Long Title for the Fifth Evening on the Northern Coast") { Facts = "24 min", HereText = "You were here \u00b7 15 min left", Progress = 38, PlayHref = "/base/catalog", SeenPost = seen },
-            new EpisodeCard("S1 \u00b7 F6", "Thaw") { Facts = "24 min", PlayHref = "/base/catalog", SeenPost = seen },
-            new EpisodeCard("S1 \u00b7 F7", "Open Water") { Facts = "24 min", State = EpisodeState.Missing, SeenPost = seen });
+        var seen = new EpisodeSeen("/base/catalog") { UpTo = true };
+        const string about = "The ferry stays in the harbour for a night, and somebody on board knows more about the lights than he says.";
+        var grid = new EpisodeGrid(
+            new EpisodeCard("4", "The Ice Road") { Facts = "24 min", Aired = "5 Jan 2024", Summary = about, State = EpisodeState.Seen, PlayHref = "/base/catalog", SeenPost = seen },
+            new EpisodeCard("5", "A Very Long Title for the Fifth Evening on the Northern Coast") { HereText = "15 min left", Aired = "12 Jan 2024", Summary = about, Progress = 38, PlayHref = "/base/catalog", SeenPost = seen },
+            new EpisodeCard("6", "Thaw") { Facts = "24 min", Aired = "19 Jan 2024", Summary = about, PlayHref = "/base/catalog", SeenPost = seen },
+            new EpisodeCard("7", "Open Water") { Facts = "24 min", Aired = "26 Jan 2024", State = EpisodeState.Missing });
+        return new El(Tag.Div,
+            new EpisodeHead(new Chips("catalog.title", new Chip("/base/catalog", null, true, Text: "Season 1"), new Chip("/base/catalog", null, false, Text: "Season 2")), null), grid).Class("stack");
         // end
     }
 

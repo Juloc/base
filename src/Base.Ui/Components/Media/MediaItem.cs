@@ -177,10 +177,7 @@ public sealed class MediaItem(string title, string href) : IComponent
     /// <summary>The availability as a tag: its round sign and its words.</summary>
     private void WriteState(ref Html h)
     {
-        h.Open(Tag.Span); h.Class("media-state"u8); h.Class(MediaState.Look(Availability).Class); h.Set(Attr.Role, "img"); MediaState.Name(ref h, Availability, AvailabilityPercent, AvailabilityCount);
-        h.Open(Tag.Span); h.Class("media-state-ic"u8); MediaCard.WriteSign(ref h, Availability, MediaState.Look(Availability).Icon, AvailabilityPercent, AvailabilityCount); h.Close(Tag.Span);
-        h.Open(Tag.Span); MediaState.Words(ref h, Availability, AvailabilityPercent, AvailabilityCount); h.Close(Tag.Span);
-        h.Close(Tag.Span);
+        MediaState.Write(ref h, Availability, AvailabilityPercent, AvailabilityCount);
     }
 }
 
@@ -217,6 +214,15 @@ internal static class MediaState
         MediaAvailability.Requested or MediaAvailability.Requestable or MediaAvailability.Missing => -1,
         _ => -1,
     };
+
+    /// <summary>The state as a tag, its round sign and its words (<c>media-state</c>): in a row of the list view and at the end of the facts of a details banner.</summary>
+    public static void Write(ref Html h, MediaAvailability a, int? percent, (int Have, int Of)? count)
+    {
+        h.Open(Tag.Span); h.Class("media-state"u8); h.Class(Look(a).Class); h.Set(Attr.Role, "img"); Name(ref h, a, percent, count);
+        h.Open(Tag.Span); h.Class("media-state-ic"u8); MediaCard.WriteSign(ref h, a, Look(a).Icon, percent, count); h.Close(Tag.Span);
+        h.Open(Tag.Span); Words(ref h, a, percent, count); h.Close(Tag.Span);
+        h.Close(Tag.Span);
+    }
 
     /// <summary>The words of a state, short: "Available", "6 / 12" (or the percent), "Downloading - 40 %", "Searching" ...</summary>
     public static void Words(ref Html h, MediaAvailability a, int? percent, (int Have, int Of)? count)
