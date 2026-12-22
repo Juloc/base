@@ -1,10 +1,16 @@
 # A person who is blocked loses the copy and what waits at the next contact of their device (decision 908). The second person works on device 1, the administrator on device 2.
+# each flow signs the administrator in anew, so a failed run before it does not matter
+forget cookies
+open /sign-in
+fill User name = ${user}
+fill Password = ${password}
+press Next
 open /settings
 press Sign out
 expect url /sign-in
 fill User name = second
 fill Password = ${password}
-press Sign in
+press Next
 open /quick-list
 fill Write it down = Blocked ${run}
 press Add
@@ -14,7 +20,7 @@ forget cookies
 open /sign-in
 fill User name = ${user}
 fill Password = ${password}
-press Sign in
+press Next
 open /people/00000000-0000-7000-8000-0000000000b2/block
 press Block
 device 1
@@ -25,9 +31,3 @@ device 2
 open /people/00000000-0000-7000-8000-0000000000b2/unblock
 press Unblock
 device 1
-open /sign-in
-fill User name = ${user}
-fill Password = ${password}
-press Sign in
-open /quick-list
-expect no shell

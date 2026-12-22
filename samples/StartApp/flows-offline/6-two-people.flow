@@ -1,0 +1,38 @@
+# The second person on a device sees nothing of the first, and the first nothing of the second (decision 908).
+# each flow signs the administrator in anew, so a failed run before it does not matter
+forget cookies
+open /sign-in
+fill User name = ${user}
+fill Password = ${password}
+press Next
+open /quick-list
+fill Write it down = Mine ${run}
+press Add
+expect kept text Mine ${run}
+open /settings
+press Sign out
+expect url /sign-in
+expect kept nothing
+fill User name = second
+fill Password = ${password}
+press Next
+open /quick-list
+expect no text Mine ${run}
+expect kept no text Mine ${run}
+network off
+open /quick-list
+expect shell
+expect no text Mine ${run}
+fill Write it down = Theirs ${run}
+press Add
+# the second's session goes without a sign-out, and the first signs in on the same device
+forget cookies
+network on
+open /sign-in
+expect kept text Theirs ${run}
+fill User name = ${user}
+fill Password = ${password}
+press Next
+open /quick-list
+expect no text Theirs ${run}
+expect kept no text Theirs ${run}

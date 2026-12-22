@@ -1,0 +1,24 @@
+# A session that is gone without a sign-out keeps what waits for the same person (decision 908).
+# each flow signs the administrator in anew, so a failed run before it does not matter
+forget cookies
+open /sign-in
+fill User name = ${user}
+fill Password = ${password}
+press Next
+open /quick-list
+expect no shell
+network off
+fill Write it down = Later ${run}
+press Add
+forget cookies
+network on
+open /quick-list
+expect url /sign-in
+expect kept text Later ${run}
+fill User name = ${user}
+fill Password = ${password}
+press Next
+open /quick-list
+expect no text waiting
+open /quick-list
+expect once Later ${run}

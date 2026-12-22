@@ -1,0 +1,28 @@
+# A sign-out asks while something waits, and leaves nothing on the device (decision 908). The settings, with the way to sign out, are open in a second tab.
+# each flow signs the administrator in anew, so a failed run before it does not matter
+forget cookies
+open /sign-in
+fill User name = ${user}
+fill Password = ${password}
+press Next
+open /quick-list
+expect no shell
+tab 2
+open /settings
+tab 1
+network off
+fill Write it down = Left ${run}
+press Add
+expect text 1 waiting
+tab 2
+press Sign out
+expect text Something is still waiting
+press Stay signed in
+network on
+tab 1
+expect no text waiting
+tab 2
+press Sign out
+expect url /sign-in
+expect kept nothing
+tab 1

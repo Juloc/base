@@ -1,0 +1,21 @@
+# A slow network (decision 908): after 3 seconds the shell, and the late answer of the server does not take what was done meanwhile.
+# each flow signs the administrator in anew, so a failed run before it does not matter
+forget cookies
+open /sign-in
+fill User name = ${user}
+fill Password = ${password}
+press Next
+open /quick-list
+expect no shell
+network slow
+open /quick-list
+expect shell
+fill Write it down = Slow ${run}
+press Add
+expect text Slow ${run}
+expect shell
+network on
+expect no text waiting
+expect no text waiting
+open /quick-list
+expect once Slow ${run}

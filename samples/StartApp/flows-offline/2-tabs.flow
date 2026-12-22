@@ -1,0 +1,25 @@
+# Two tabs share one queue: what one adds the other shows, and it is sent once (decision 908).
+# each flow signs the administrator in anew, so a failed run before it does not matter
+forget cookies
+open /sign-in
+fill User name = ${user}
+fill Password = ${password}
+press Next
+open /quick-list
+expect no shell
+network off
+tab 2
+open /quick-list
+expect shell
+fill Write it down = Jam ${run}
+press Add
+tab 1
+expect once Jam ${run}
+expect text 1 waiting
+network on
+expect no text waiting
+tab 2
+expect no text waiting
+open /quick-list
+expect once Jam ${run}
+tab 1
