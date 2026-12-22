@@ -241,9 +241,10 @@ b-desk.dragging iframe { pointer-events: none; }
 /* the taskbar (decision 500, D1): full width at the bottom, 48 px; the start button, the pinned apps and (from script) the open ones, one icon per app; the tray at the right. An app with several windows lists them above its icon (.d-wlist, Desk.js) */
 .d-dock { position: absolute; z-index: 20; left: var(--bar-m); right: var(--bar-m); bottom: var(--bar-m); height: var(--bar-h); display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s3) 0 var(--s2); border-radius: calc(var(--bar-h) * 0.36); background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); }
 .d-dock.inline { position: relative; inset: auto; height: 60px; width: 100%; max-width: 760px; margin: 0 auto; border-radius: 22px; }
-.d-dk { position: relative; display: grid; place-items: center; width: calc(var(--bar-h) - 8px); height: calc(var(--bar-h) - 8px); padding: 0; border: 0; border-radius: var(--r-s); background: none; color: inherit; cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.d-dk { position: relative; display: grid; place-items: center; width: calc(var(--bar-h) - 12px); height: calc(var(--bar-h) - 12px); padding: 0; border: 0; border-radius: var(--r-s); background: none; color: inherit; cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .d-dk:hover, .d-dk:focus-visible, .d-dk.open { background: color-mix(in oklab, var(--text) 10%, transparent); outline: none; }
-.d-dk .ico { --i: calc(var(--bar-h) - 20px); }
+.d-dk .ico { --i: calc(var(--bar-h) - 24px); }
+.d-rgroup .d-dk { width: calc(var(--bar-h) - 18px); height: calc(var(--bar-h) - 18px); }      /* a key's plate stays well inside the tile of the remote group */
 .d-dk[data-focused] { background: var(--key-fill); box-shadow: var(--raised); }       /* the active app: a light raised plate under its picture (decision 850) */
 .d-dk[data-focused]:hover, .d-dk[data-focused]:focus-visible { background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-ink) 30%, transparent); }
 .d-item { display: grid; }
@@ -623,3 +624,4 @@ b-search { display: block; }
 .d-sort-on, .d-sort-on * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
 .d-keyghost { position: fixed; z-index: 80; margin: 0 !important; pointer-events: none; scale: 1.04; filter: drop-shadow(0 5px 5px color-mix(in oklab, var(--text) 20%, transparent)); }
 .d-keyghost b-menu { display: none; }
+.d-keyghost .d-dk { background: none; box-shadow: none; }      /* only the picture is carried, no plate; the remote group keeps its own tile */
