@@ -93,7 +93,7 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
         if (newTab) h.NewTab();
         // the attributes of the form itself, before the first field is written
         if (autosave is not null) AutoSave.Mark(ref h, autosave);
-        if (guard) { h.Use("c/LeaveGuard.js"); h.Set(Attr.Data("guard"), h.Posted is null ? "" : "changed"); }
+        if (guard) { h.Use("c/LeaveGuard.js"); h.Set(Attr.Data("guard"), h.Posted is { Unsaved: true } ? "changed" : ""); }
         if (!get && h.FormToken is { } token) Token(ref h, token);
     }
 

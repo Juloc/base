@@ -14,7 +14,7 @@ public class FormDialogTests
         var buffer = new ArrayBufferWriter<byte>();
         var h = new Html(buffer, HtmlWriterTests.Texts(Words), "tok", null);
         c.Write(ref h);
-        return Encoding.UTF8.GetString(buffer.WrittenSpan);
+        return System.Text.RegularExpressions.Regex.Replace(Encoding.UTF8.GetString(buffer.WrittenSpan), "<template data-discard.*?</template>", "", System.Text.RegularExpressions.RegexOptions.Singleline);      // the dialog of the leave question (decision 877) has a test of its own
     }
 
     private static IEnumerable<IComponent> Fields(string title) => [new FormControl("title", "t.field", FormState.Empty, start: title)];
@@ -26,6 +26,7 @@ public class FormDialogTests
         Assert.Contains("<dialog class=\"sheet as-page\" aria-labelledby", html);
         Assert.DoesNotContain("size-s", html);                          // an edit dialog is the standard 720 px on a computer; only a question is small (decision 829)
         Assert.Contains("method=\"post\"", html);
+        Assert.Contains("data-guard=\"\"", html);                      // nothing to lose yet: leaving does not ask
         Assert.Contains("action=\"/save\"", html);
         Assert.Contains("id=\"form-dialog\"", html);
         Assert.Contains("Milk &amp; eggs", html);                       // the model reaches the fields, encoded

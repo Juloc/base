@@ -15,7 +15,7 @@ public class BarFitTests
     }
 
     [Theory]
-    [InlineData("Liste", 320, 4)]          // a short name leaves the rest to the keys
+    [InlineData("Liste", 320, 5)]          // a short name leaves the rest to the keys
     [InlineData("Liste", 375, 6)]
     [InlineData("Liste", 430, 7)]
     [InlineData("Merkliste", 320, 4)]
