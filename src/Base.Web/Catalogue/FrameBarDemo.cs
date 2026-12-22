@@ -22,16 +22,18 @@ internal sealed class FrameBarDemo : IComponent
     }
 }
 
-/// <summary>The page of the demo at <c>/base/catalog/bar</c>: a long list, a slider and the ways a soft page change can go (another page, a redirect, a page of another frame). <c>?p=2</c> is the second page, <c>?go=1</c> redirects to it.</summary>
+/// <summary>The page of the demo at <c>/base/catalog/bar</c>: a long list, a slider and the ways a soft page change can go (another page, a redirect, a page of another frame). <c>?p=2</c> is the second page, <c>?q=1</c> keeps the rows whose number holds that, <c>?go=1</c> redirects to it.</summary>
 [Page("/base/catalog/bar", Permissions.Session)]
 internal sealed class CatalogueBarPage : Page
 {
     private const string Path = "/base/catalog/bar";
     private bool _second;
+    private string _filter = "";
 
     public override ValueTask Load(PageContext c)
     {
         _second = c.Query("p") == "2";
+        _filter = c.Query("q") ?? "";
         if (c.Query("go") == "1") c.Redirect(Path + "?p=2");
         return ValueTask.CompletedTask;
     }
@@ -39,7 +41,9 @@ internal sealed class CatalogueBarPage : Page
     public override void Define(PageBody page)
     {
         var rows = new List<IComponent>();
-        for (var i = 1; i <= 30; i++) rows.Add(new ListRow(null, new Text((_second ? "Second list, row " : "First list, row ") + i), null));
+        for (var i = 1; i <= 30; i++)
+            if (_filter.Length == 0 || i.ToString(System.Globalization.CultureInfo.InvariantCulture).Contains(_filter, StringComparison.Ordinal))
+                rows.Add(new ListRow(null, new Text((_second ? "Second list, row " : "First list, row ") + i), null));
         page.Title("catalog.bardemo.page").FrameBar(new FrameBarDemo());
         var other = _second ? "catalog.bardemo.first" : "catalog.bardemo.second";
         page.Add(new El(Tag.Div,
@@ -47,6 +51,7 @@ internal sealed class CatalogueBarPage : Page
             new LinkButton(Path + "?go=1", "catalog.bardemo.redirect", ButtonKind.Quiet),
             new LinkButton("/sign-in", "catalog.bardemo.away", ButtonKind.Quiet)).Class("stack"));
         page.Add(new FormSlider("volume", "catalog.field.slider", FormState.New(), 0, 100, 70));
-        page.Add(new Card(null, new RowList(rows)));
+        page.Add(new Card(null, new El(Tag.Ul, [.. rows]).Class("list").Set(Attr.Id, "bar-list")));
+        page.Add(new Pager("/base/catalog/more") { Part = "/base/catalog/more", Into = "bar-list" });        // more rows in place (the catalogue's own part)
     }
 }

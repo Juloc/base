@@ -273,7 +273,7 @@ With script the form posts the same body (the token field stays, SEC-04), the re
 
 **How Todo switches.** `TickInPlace` (component and `TickInPlace.js`) goes: the lists carry `SwapPart` names (the old selectors `.today-groups`, `.today-side`, `.day-line`, `.table-bar-head`, `.explorer-main`, `b-table` become names) and the tick forms, the toast's Undo and the add forms say `SwapParts`; nothing else posts by script. `AddBar` and the `.quick-sheet`, `.qa-scrim`, `.qa-card`, `.add-bar` rules of `app.css` go: Todo writes `new AddBar("quick-add", "up.add")` and `new BottomSheet("quick-add", "up.add", quickForm)`; the base uses the same class names, so only Todo's own `.qa-input`, `.qa-mirror`, `.qa-chips` stay in `app.css`, and `QuickAdd.js` stays Todo's own domain logic (it marks the words of the line). The base's sheet has a head with a title and a close button, and a body of the kit's padding.
 
-## A bar that stays at the bottom (decision 869)
+## A bar that stays at the bottom (decision 880)
 
 An app can show ONE bar at the bottom of its frame that keeps running (sound) while the person moves between its pages: `BaseAppOptions.FrameBar = () => new PlayerBar()`. Without it nothing is written and no file is linked. The frame writes it on every page of a signed-in person as `<div class="frame-bar" data-keep="frame" hidden>` with your component inside; on a phone it is one plate with the places, on a wide screen a plate of its own over the content column, and in a frame without a side list or in a window of the desk it stands at the bottom of the page. The base draws the plate (`FrameBar.css`); what stands in it, and its look, is yours. While it is shown the page keeps its room at the end and the other floating bars stand above it (`--frame-bar`). The demo is `/base/catalog/bar`.
 
@@ -283,10 +283,12 @@ While `data-keep-on` is set, a link, a get form, back and forward of this origin
 
 What your own code must know:
 
-- A custom element of your bar is moved, not made again. Give it an empty `connectedMoveCallback() {}`, else the move stops and starts it. In a browser without `moveBefore` it is taken out and put in (an `<audio>` element in the page pauses there; `new Audio()` in script plays on).
+- A custom element of your bar is moved, not made again. Give it an empty `connectedMoveCallback() {}`, else the move stops and starts it. In a browser without `moveBefore` it is taken out and put back in the same task (it is told so: disconnected, then connected again, so what it starts there must not start twice).
 - A module of a page that does something ONCE at load for the page's markup uses `onPage(run)` of the base's `dom.js`: it runs now and after every soft change. Custom elements need nothing: the browser starts them itself. Listen on `document` once, outside `run`.
 - A module the new page links and this one lacks is loaded after the new markup is in place; the files of a page (`p/...css`) are on only while their page is shown.
 - Sound that must survive belongs to an object of your bar, never to an element of the page around it.
+
+Back and forward return to the same page at the same place: the page is fetched anew (never shown from a copy, so a save is always seen). Rows a pager loaded in place are not kept, as with a plain Back (the pages are `no-store`): the list starts with its first page again.
 
 ## Budgets
 
