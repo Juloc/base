@@ -53,6 +53,7 @@ public sealed class DeskWin(AppEntry app, DeskWindow place, IComponent body) : I
     /// <param name="framed">The host lists the origin of this window's address (SEC-02): the script shows the program in the window; else the window keeps what the page wrote.</param>
     internal void Write(ref Html h, bool framed)
     {
+        h.Use("c/DeskFrame.css");
         h.Open(Tag.Section); h.Class("d-win"u8);
         if (Focus) h.Class("focus"u8);
         if (place.State != "normal" && DeskWindow.States.Contains(place.State)) h.Class("st-" + place.State);
@@ -220,6 +221,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     internal void Write(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string next)
     {
         h.UseWorkspace(Workspace.Desktop);
+        h.Use("c/DeskFrame.css"); h.Use("c/TaskParts.css");       // the desk's own look, first: a later part file refines it
         var origins = Origins;
         var listed = Symbols?.Fill(apps) ?? apps;
         foreach (var window in Windows) window.Symbols = Symbols;

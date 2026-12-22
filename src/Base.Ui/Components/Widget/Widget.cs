@@ -62,7 +62,13 @@ public abstract class Widget : Part
     /// <summary>The content for <paramref name="size"/>: it fills the tile, which is 172 px high for 1x1 and 2x1 and 360 px for 2x2 on a desk (160 and 332 on a phone) and as wide as its cells.</summary>
     protected abstract IComponent Content(string size);
 
-    public sealed override IComponent Define() => new El(Tag.Div, Content(Size)).Class("wg-page").Class("wg-s-" + Size);
+    public sealed override IComponent Define() => new Framed(new El(Tag.Div, Content(Size)).Class("wg-page").Class("wg-s-" + Size));
+
+    /// <summary>The tile's page is styled by the desk's stylesheet (<c>.wg-page</c>).</summary>
+    private sealed class Framed(IComponent inner) : IComponent
+    {
+        public void Write(ref Html h) { h.Use("c/DeskFrame.css"); inner.Write(ref h); }
+    }
 
 }
 

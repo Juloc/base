@@ -478,7 +478,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Actions", "Context menu", "The Menu of an app tile, a dock item, a window's title bar or the desktop, opened where the person points (decision 389 part 5): a right click, a long press on a touch screen (about half a second) or the Menu key / Shift+F10; Escape and a press outside close it. ContextMenu(kind, menu, host) writes the custom element b-context around the host and its existing Menu; kind is app, dock, window or desk. Without script the Menu's own \"⋯\" is there, so nothing needs the script (PAGE-01). The changes of the desk post to the page of the desktop, which hands the fields to ChangeDesk (DeskChange.FromForm).", typeof(ContextMenu))]
+    [Example("Actions", "Context menu", "The Menu of an app tile, a dock item, a window's title bar or the desktop, opened where the person points (decision 389 part 5): a right click, a long press on a touch screen (about half a second) or the Menu key / Shift+F10; Escape and a press outside close it. ContextMenu(kind, menu, host) writes the custom element b-context around the host and its existing Menu; kind is app, dock, window or desk. Without script the Menu's own \"⋯\" is there, so nothing needs the script (PAGE-01). The changes of the desk post to the page of the desktop, which hands the fields to ChangeDesk (DeskChange.FromForm).", typeof(ContextMenu), Files = ["c/DeskFrame.css"])]
     private static IComponent ContextMenuExample()
     {
         // show
@@ -497,6 +497,7 @@ internal sealed class DragDemo : IComponent
 {
     public void Write(ref Html h)
     {
+        h.Use("c/TaskParts.css");
         h.Use("c/DragDemo.js");
         h.Open(Tag.BDragDemo); h.Class("drag-box"u8);
         h.Open(Tag.Span); h.Class("drag-chip"u8); h.Text("Drag me"); h.Close(Tag.Span);

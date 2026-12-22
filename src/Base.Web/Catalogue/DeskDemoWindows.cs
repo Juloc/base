@@ -183,7 +183,7 @@ internal static class DeskDemoWindows
     {
         public void Write(ref Html h)
         {
-            h.Use("c/DeskDemo.js");
+            h.Use("c/DeskDemo.css"); h.Use("c/DeskDemo.js");
             h.Open(Tag.BDeskUpdates); h.Class("up"u8); h.AttrT(Attr.Data("steps"), K("upd.steps"));
             foreach (var c in children) c.Write(ref h);
             h.Close(Tag.BDeskUpdates);
@@ -221,6 +221,7 @@ internal static class DeskDemoWindows
 
         public void Write(ref Html h)
         {
+            h.Use("c/DeskDemo.css");
             h.Open(Tag.A); h.Class("d-mb"u8); h.Class("up-tray"u8); h.Set(Attr.Href, Origin); h.Flag(Attr.Data("frame")); h.Set(Attr.Data("app"), "updates"); h.AttrT(Attr.AriaLabel, K("upd.tray")); h.AttrT(Attr.Title, K("upd.tray"));
             h.Open(Tag.Span); h.Class("d-rel"u8); Icon.Write(ref h, Ic.Refresh); h.Open(Tag.Span); h.Class("d-cnt"u8); h.Text("3"); h.Close(Tag.Span); h.Close(Tag.Span);
             h.Close(Tag.A);
