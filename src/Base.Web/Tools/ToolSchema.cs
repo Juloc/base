@@ -39,6 +39,7 @@ internal sealed record ToolShape(JsonObject Schema, string? Single, IReadOnlyLis
             if (Unwrap(p.Type) == typeof(ToolFile))
             {
                 if (file is not null) throw new InvalidOperationException($"{input.Name} has more than one ToolFile ('{file.Name}' and '{p.Name}'): a tool takes at most one file.");
+                if (p.Property?.SetMethod is null) throw new InvalidOperationException($"The ToolFile '{p.Name}' of {input.Name} must be a property that can be set (a record's parameter), so the door can put in the cleaned name.");
                 file = p;
                 schemaProps.Add((p.Name, FileSchema(maxFileBytes)));
             }

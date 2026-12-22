@@ -27,12 +27,14 @@ public class ToolFileTests
     public sealed record TwoFiles(ToolFile A, ToolFile B);
 
     private static byte[]? _received;
+    private static string? _receivedName;
+    private static Base.Data.DataSources? _sources;
 
     [Tool(Main = true)]
     private sealed class TakeFile : Service<TakeIn, Seen>
     {
         public override ServiceInfo Info => new(Op.Read, "items.read");
-        protected override ValueTask<Result<Seen>> Run(Call<TakeIn> c) { _received = c.In.Photo.Data; return ValueTask.FromResult<Result<Seen>>(new Seen(c.In.Photo.Data.Length)); }
+        protected override ValueTask<Result<Seen>> Run(Call<TakeIn> c) { _received = c.In.Photo.Data; _receivedName = c.In.Photo.Name; return ValueTask.FromResult<Result<Seen>>(new Seen(c.In.Photo.Data.Length)); }
     }
 
     [Tool(Main = true)]
@@ -54,6 +56,8 @@ public class ToolFileTests
             "png" => new ToolFileAnswer("holiday notes.txt", Png),                       // the name says text, the bytes say png: the bytes win
             "pdf" => new ToolFileAnswer("scan one.pdf", Pdf),
             "big" => new ToolFileAnswer("big.bin", new byte[10 * MB + 1]),
+            "zip" => new ToolFileAnswer("a.zip", [0x50, 0x4B, 0x03, 0x04, 1, 2, 3, 4]),
+            "text" => new ToolFileAnswer("a.txt", Encoding.ASCII.GetBytes("password: hunter2 (made up)\n")),
             _ => Error.NotFound(),
         });
     }
@@ -73,6 +77,26 @@ public class ToolFileTests
         protected override ValueTask<Result<ToolFileAnswer>> Run(Call<Want> c) => ValueTask.FromResult<Result<ToolFileAnswer>>(new ToolFileAnswer("remote.png", Png));
     }
 
+    // a ReadsOnly service that tells a write, one that writes, and one that writes only its own history line inside the audit scope
+    [Tool(Main = true)]
+    private sealed class RemoteTells : Service<NoteIn, Seen>
+    {
+        public override ServiceInfo Info => new(Op.Execute, "items.read") { ReadsOnly = true };
+        protected override ValueTask<Result<Seen>> Run(Call<NoteIn> c) { c.Wrote(); return ValueTask.FromResult<Result<Seen>>(new Seen(0)); }
+    }
+
+    [Tool(Main = true)]
+    private sealed class RemoteWrites : Service<NoteIn, Seen>
+    {
+        public override ServiceInfo Info => new(Op.Execute, "items.read") { ReadsOnly = true };
+        protected override async ValueTask<Result<Seen>> Run(Call<NoteIn> c)
+        {
+            if (c.In.Text == "audit") { using (RequestDb.Audit()) await _sources!.Write.ExecAsync("delete from sk_items where false", c.Ct); }
+            else await _sources!.Write.ExecAsync("delete from sk_items where false", c.Ct);
+            return new Seen(1);
+        }
+    }
+
     private sealed class ReadsOnlyRead : Service<Want, Seen> { public override ServiceInfo Info => new(Op.Read, "items.read") { ReadsOnly = true }; protected override ValueTask<Result<Seen>> Run(Call<Want> c) => ValueTask.FromResult<Result<Seen>>(new Seen(0)); }
     private sealed class ReadsOnlyWrite : Service<Want, Seen> { public override ServiceInfo Info => new(Op.Write, "items.write") { ReadsOnly = true }; protected override ValueTask<Result<Seen>> Run(Call<Want> c) => ValueTask.FromResult<Result<Seen>>(new Seen(0)); }
     private sealed class ReadsOnlyRoutine : Service<Want, Seen> { public override ServiceInfo Info => new(Op.Execute, "items.read") { ReadsOnly = true, Danger = Danger.Routine }; protected override ValueTask<Result<Seen>> Run(Call<Want> c) => ValueTask.FromResult<Result<Seen>>(new Seen(0)); }
@@ -84,7 +108,7 @@ public class ToolFileTests
     private static Task<StartAppKit> StartWithFileToolsAsync(TestDb db, Func<BaseAppOptions, BaseAppOptions>? options = null) =>
         StartAppKit.StartAsync(db, options: options, configure: b =>
         {
-            foreach (var service in new IService[] { new TakeFile(), new NoteOnly(), new GiveFile(), new RemoteCheck(), new RemoteFile() }) b.Services.AddSingleton(service);
+            foreach (var service in new IService[] { new TakeFile(), new NoteOnly(), new GiveFile(), new RemoteCheck(), new RemoteFile(), new RemoteTells(), new RemoteWrites() }) b.Services.AddSingleton(service);
         });
 
     private static async Task<(StartAppKit Kit, string Token, TestPerson Person)> SignedAsync(TestDb db, Func<BaseAppOptions, BaseAppOptions>? options = null, bool fileTools = true)
@@ -253,6 +277,121 @@ public class ToolFileTests
         Assert.Equal("file:///scan%20one.pdf", resource.GetProperty("uri").GetString());
         Assert.Equal("application/pdf", resource.GetProperty("mimeType").GetString());
         Assert.Equal(Pdf, Convert.FromBase64String(resource.GetProperty("blob").GetString()!));
+
+        // anything else is refused, so a text or an archive never goes around the filter of the text answer
+        foreach (var kind in new[] { "text", "zip" })
+        {
+            var (_, notAllowed, refused) = await CallAsync(kit, token, "give_file", new { kind });
+            Assert.True(notAllowed);
+            Assert.Single(refused);
+            Assert.Equal("file_type_not_allowed", ToolDoorTests.Parse(refused[0].GetProperty("text").GetString()!)["error"]!.GetValue<string>());
+            Assert.DoesNotContain("hunter2", refused[0].GetProperty("text").GetString());
+        }
+    }
+
+    [Fact]
+    public async Task The_name_of_a_file_is_cleaned_before_the_service_gets_it_and_a_name_that_is_nothing_is_required()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, token, _) = await SignedAsync(db);
+        await using var disposeKit = kit;
+
+        var (_, ok, _) = await CallAsync(kit, token, "take_file", FileArgument(Random(100), "../..\\etc/pa\r\nss\u202Ewd.png"));
+        Assert.False(ok);
+        Assert.Equal("pass" + "wd.png", _receivedName!.Replace("\u202E", ""));
+        Assert.DoesNotContain('/', _receivedName);
+        Assert.DoesNotContain('\\', _receivedName);
+        Assert.DoesNotContain('\n', _receivedName);
+        Assert.DoesNotContain('\u202E', _receivedName);
+        _receivedName = null;
+
+        var (_, longOk, _) = await CallAsync(kit, token, "take_file", FileArgument(Random(100), new string('a', 400) + ".png"));
+        Assert.False(longOk);
+        Assert.Equal(150, _receivedName!.Length);
+        Assert.EndsWith(".png", _receivedName);
+
+        foreach (var nothing in new[] { "../", "\u202E\r\n", "   " })
+        {
+            _receivedName = null;
+            var (_, refused, content) = await CallAsync(kit, token, "take_file", FileArgument(Random(100), nothing));
+            Assert.True(refused);
+            Assert.Equal("required", ToolDoorTests.Parse(content[0].GetProperty("text").GetString()!)["fields"]!["photo"]!.GetValue<string>());
+            Assert.Null(_receivedName);
+        }
+    }
+
+    private static TaskCompletionSource Done() { var done = new TaskCompletionSource(); done.SetResult(); return done; }
+
+    private sealed class Stalled(long length, TaskCompletionSource release) : HttpContent
+    {
+        protected override async Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context)
+        {
+            await release.Task;
+            await stream.WriteAsync(new byte[length]);
+        }
+
+        protected override bool TryComputeLength(out long l) { l = length; return true; }
+    }
+
+    [Fact]
+    public async Task What_is_not_the_file_must_fit_the_usual_limit_and_only_a_few_large_requests_are_read_at_a_time()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, token, _) = await SignedAsync(db);
+        await using var disposeKit = kit;
+
+        // a small file with a large note: the whole body is over MaxBodyBytes, the file's own text is not, so it is 413 as for any other tool
+        var padded = await ToolDoorTests.SendAsync(kit, ToolDoorTests.Rpc("tools/call", new { name = "take_file", arguments = new { photo = new { name = "a.png", data = Convert.ToBase64String(Random(1000)) }, note = new string('x', 100 * 1024) } }), "Bearer " + token);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, padded.Status);
+        // a file of the same size without the padding is fine
+        Assert.False((await CallAsync(kit, token, "take_file", FileArgument(Random(300 * 1024)))).IsError);
+
+        // two large requests of one caller are being read; the third is 429 busy before a byte of it is read; when one is done there is room again
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task<HttpResponseMessage> Big()
+        {
+            var req = new HttpRequestMessage(HttpMethod.Post, "/api/mcp/v1") { Content = new Stalled(200_000, release) };
+            req.Content.Headers.ContentType = new("application/json");
+            req.Headers.TryAddWithoutValidation("Authorization", "Bearer " + token);
+            return kit.Client.SendAsync(req, TestContext.Current.CancellationToken);
+        }
+        var first = Big();
+        var second = Big();
+        var busy = default(ToolDoorTests.Reply);
+        for (var i = 0; i < 100 && busy is null; i++)
+        {
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+            var probe = new HttpRequestMessage(HttpMethod.Post, "/api/mcp/v1") { Content = new Stalled(200_000, Done()) };
+            probe.Content.Headers.ContentType = new("application/json");
+            probe.Headers.TryAddWithoutValidation("Authorization", "Bearer " + token);
+            var response = await kit.Client.SendAsync(probe, TestContext.Current.CancellationToken);
+            if (response.StatusCode == HttpStatusCode.TooManyRequests) busy = new ToolDoorTests.Reply(response, JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).RootElement.Clone());
+        }
+        Assert.NotNull(busy);
+        Assert.Equal("busy", busy.ErrorCode);
+        release.SetResult();
+        foreach (var done in await Task.WhenAll(first, second)) Assert.Equal(HttpStatusCode.BadRequest, done.StatusCode);       // zeros are no JSON: the two were read, and answered
+        Assert.False((await CallAsync(kit, token, "take_file", FileArgument(Random(300 * 1024)))).IsError);
+    }
+
+    [Fact]
+    public void The_slots_hold_two_of_a_caller_and_four_of_the_app_and_give_one_back_once()
+    {
+        var slots = new ToolBodySlots();
+        var a1 = slots.TryEnter("a");
+        var a2 = slots.TryEnter("a");
+        Assert.NotNull(a1);
+        Assert.NotNull(a2);
+        Assert.Null(slots.TryEnter("a"));
+        var b1 = slots.TryEnter("b");
+        var b2 = slots.TryEnter("b");
+        Assert.NotNull(b1);
+        Assert.NotNull(b2);
+        Assert.Null(slots.TryEnter("c"));                       // four in all
+        a1!.Dispose();
+        a1.Dispose();                                           // twice gives back only one
+        Assert.NotNull(slots.TryEnter("c"));
+        Assert.Null(slots.TryEnter("c2"));
     }
 
     [Fact]
@@ -325,5 +464,38 @@ public class ToolFileTests
         Assert.Equal(Danger.None, new RemoteCheck().Info.Danger);
         Assert.True(new RemoteCheck().Info.IsRead);
         Assert.Equal(Danger.Routine, new ServiceInfo(Op.Execute, "items.read").Danger);                                // an Execute service that does not say so is still a change
+    }
+
+    [Fact]
+    public async Task A_reads_only_service_never_tells_a_write_and_a_statement_that_writes_outside_the_audit_scope_is_refused()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var kit = await StartWithFileToolsAsync(db);
+        await using var disposeKit = kit;
+        _sources = kit.App.Services.GetRequiredService<DataSources>();
+        var mia = await kit.AddPersonAsync("mia", "member");
+        var (token, _) = await ToolDoorTests.TokenAsync(db, mia.Id);
+
+        var (_, tells, toldContent) = await CallAsync(kit, token, "remote_tells", new { text = "x" });
+        Assert.True(tells);
+        Assert.Equal("internal_error", ToolDoorTests.Parse(toldContent[0].GetProperty("text").GetString()!)["error"]!.GetValue<string>());      // c.Wrote() threw
+
+        var (_, wrote, wroteContent) = await CallAsync(kit, token, "remote_writes", new { text = "plain" });
+        Assert.True(wrote);
+        Assert.Equal("reads_only_wrote", ToolDoorTests.Parse(wroteContent[0].GetProperty("text").GetString()!)["error"]!.GetValue<string>());
+        Assert.Contains(kit.Logs.Lines, e => e.Contains("remote_writes") && e.Contains("ReadsOnly"));
+
+        var (_, audited, auditedContent) = await CallAsync(kit, token, "remote_writes", new { text = "audit" });
+        Assert.False(audited);
+        Assert.Equal(1, ToolDoorTests.Parse(auditedContent[0].GetProperty("text").GetString()!)["size"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public void The_look_of_a_write_is_found_in_the_words_of_a_statement_and_not_in_its_texts_names_or_comments()
+    {
+        foreach (var write in new[] { "insert into t values ($1)", "UPDATE t set a = 1", "with x as (delete from t returning *) select * from x", "select * from t for update", "call p()", "/* c */ truncate t", "drop table t" })
+            Assert.True(ReadsOnlyWatch.LooksLikeWrite(write), write);
+        foreach (var read in new[] { "select * from t where a = 'delete from x' and b = $1", "select \"update\" from t", "select updated_at, created_at, comment, lock_count from t -- insert", "select $$drop$$, 1 /* update */", "show server_version", "select * from t where c = 'it''s an update'" })
+            Assert.False(ReadsOnlyWatch.LooksLikeWrite(read), read);
     }
 }

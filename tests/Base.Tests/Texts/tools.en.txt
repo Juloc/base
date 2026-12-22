@@ -5,3 +5,5 @@ note_only = Takes a text and says it was seen.
 give_file = Answers with a file of the kind asked for (png, pdf, big).
 remote_check = Calls another server and says how long the text was; changes nothing.
 remote_file = Calls another server and answers with a picture; changes nothing.
+remote_tells = Says it wrote although it only reads (a test of ReadsOnly).
+remote_writes = Writes although it only reads, or writes its history line (a test of ReadsOnly).

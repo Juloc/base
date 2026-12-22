@@ -299,6 +299,13 @@ internal static class ToolDoor
         var streamLimit = fileDoor ? options.MaxFileBodyBytes : options.MaxBodyBytes;
         if (request.ContentLength > streamLimit) { await Error(ctx, StatusCodes.Status413PayloadTooLarge, null, -32600, "request_too_large", "The request is too large."); return; }
         if (ctx.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit) limit.MaxRequestBodySize = streamLimit;
+        // a request that is, or may be, larger than MaxBodyBytes holds a slot while it is read: a few of one caller and of the app, else 429 before a byte is read
+        using var slot = fileDoor && (request.ContentLength is null || request.ContentLength > options.MaxBodyBytes) ? sp.GetRequiredService<ToolBodySlots>().TryEnter(limitKey) : null;
+        if (fileDoor && slot is null && (request.ContentLength is null || request.ContentLength > options.MaxBodyBytes))
+        {
+            await Error(ctx, StatusCodes.Status429TooManyRequests, null, -32000, "busy", "Too many large requests are being read now. Try again in a few seconds.", 5);
+            return;
+        }
         var body = new LimitedBody(request.Body, streamLimit);
         request.Body = body;
         JsonDocument doc;
@@ -310,7 +317,7 @@ internal static class ToolDoor
         using (doc)
         {
             var root = doc.RootElement;
-            if (fileDoor && body.BytesRead > options.MaxBodyBytes && !IsFileCall(root, sp.GetRequiredService<ToolCatalog>()))
+            if (fileDoor && body.BytesRead > options.MaxBodyBytes && !IsFileCall(root, sp.GetRequiredService<ToolCatalog>(), body.BytesRead - options.MaxBodyBytes))
             {
                 await Error(ctx, StatusCodes.Status413PayloadTooLarge, null, -32600, "request_too_large", "The request is too large.");
                 return;
@@ -320,6 +327,7 @@ internal static class ToolDoor
                 await Error(ctx, StatusCodes.Status400BadRequest, null, -32600, "invalid_request", "A JSON-RPC call with a method is expected (a batch, a list of calls, is not supported).");
                 return;
             }
+            if (body.BytesRead <= options.MaxBodyBytes) slot?.Dispose();          // a small request holds no slot past its reading
             JsonElement? id = root.TryGetProperty("id", out var idEl) && idEl.ValueKind is JsonValueKind.String or JsonValueKind.Number ? idEl : null;
             if (!root.TryGetProperty("id", out _)) { ctx.Response.StatusCode = StatusCodes.Status202Accepted; return; }        // a message without an id (notifications/initialized) is only accepted
 
@@ -356,10 +364,19 @@ internal static class ToolDoor
     }
 
     /// <summary>Whether a request is a <c>tools/call</c> of a tool that takes a file: the only one that may be larger than <see cref="ToolDoorOptions.MaxBodyBytes"/>.</summary>
-    private static bool IsFileCall(JsonElement root, ToolCatalog catalog) =>
-        root.ValueKind == JsonValueKind.Object && root.TryGetProperty("method", out var m) && m.ValueKind == JsonValueKind.String && m.GetString() == "tools/call"
-        && root.TryGetProperty("params", out var p) && p.ValueKind == JsonValueKind.Object && p.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String
-        && catalog.ByName.TryGetValue(n.GetString()!, out var tool) && tool.TakesFile;
+    private static bool IsFileCall(JsonElement root, ToolCatalog catalog, long over)
+    {
+        if (!(root.ValueKind == JsonValueKind.Object && root.TryGetProperty("method", out var m) && m.ValueKind == JsonValueKind.String && m.GetString() == "tools/call"
+              && root.TryGetProperty("params", out var p) && p.ValueKind == JsonValueKind.Object && p.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String
+              && catalog.ByName.TryGetValue(n.GetString()!, out var tool) && tool.TakesFile)) return false;
+        // what is not the file's bytes must fit the usual limit too: the part of the body over MaxBodyBytes (`over`) cannot be more than the text of the file as written
+        var data = 0L;
+        if (p.TryGetProperty("arguments", out var args) && args.ValueKind == JsonValueKind.Object)
+            foreach (var a in args.EnumerateObject())
+                if (a.Value.ValueKind == JsonValueKind.Object && string.Equals(a.Name, tool.FileField, StringComparison.OrdinalIgnoreCase) && a.Value.TryGetProperty("data", out var text) && text.ValueKind == JsonValueKind.String)
+                    data = text.GetRawText().Length;          // as written, with its quotes and escapes (a client may write a plus as \u002B)
+        return over <= data;
+    }
 
     private static Task Initialize(HttpContext ctx, IServiceProvider sp, JsonElement? id, JsonElement parameters)
     {
@@ -490,6 +507,7 @@ internal static class ToolDoor
             }
         }
 
+        if (run.Code == RequestScope.ReadsOnlyWroteCode) log.LogError("The tool {Tool} is marked ReadsOnly but ran a statement that looks like a write.", tool.Name);          // a mistake of the code, never a value
         // a write that ran says how it came to run and which thing it made or changed (an id, never a value, TOOL-05)
         var ran = gate.Run && !tool.IsRead && run.Ok;
         var how = statement is null ? (ran ? gate.Mode : null) : gate.Run && run.Code != ToolGate.ApprovalNeeded ? gate.Mode : Claimed();         // a refusal inside the write (the tool was taken back meanwhile) did not run

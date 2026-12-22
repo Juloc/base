@@ -72,6 +72,7 @@ internal sealed class ToolBinder<TIn, TOut>(Service<TIn, TOut> service, ToolShap
         {
             if (file.Data is null || file.Data.Length > maxFileBytes) return new ToolRun("file_too_large", null, null, null, $"The file is larger than {maxFileBytes} bytes, so it was not sent.", BoundId: bound);
             var type = FileKinds.Sniff(file.Data.AsSpan(0, Math.Min(file.Data.Length, FileKinds.HeadBytes)));
+            if (type != "application/pdf" && !FileKinds.IsImage(type)) return new ToolRun("file_type_not_allowed", null, null, null, $"A tool may answer with a picture (png, jpeg, gif, webp) or a pdf; this file is {type}, so it was not sent.", BoundId: bound);
             var told = new JsonObject { ["name"] = FileNames.Clean(file.Name), ["type"] = type, ["size"] = file.Data.Length };
             return new ToolRun("ok", told, BoundId: bound, File: file);
         }
@@ -116,8 +117,11 @@ internal sealed class ToolBinder<TIn, TOut>(Service<TIn, TOut> service, ToolShap
                 input = bound;
                 if (shape.FileProperty is { } fileProperty && fileProperty.GetValue(bound) is ToolFile file)
                 {
-                    if (file.Data is null || file.Data.Length == 0 || string.IsNullOrWhiteSpace(file.Name)) return Invalid("The file needs a name and its bytes.", new Dictionary<string, string> { [shape.FileField!] = "required" });
+                    // the name is cleaned as an uploaded one is (FILE-01: no path, no control or direction characters, at most 150 characters); a name that is nothing after that is missing
+                    var clean = string.IsNullOrWhiteSpace(file.Name) ? FileNames.Fallback : FileNames.Clean(file.Name);
+                    if (file.Data is null || file.Data.Length == 0 || string.IsNullOrWhiteSpace(file.Name) || (clean == FileNames.Fallback && !file.Name.Trim().Equals(FileNames.Fallback, StringComparison.OrdinalIgnoreCase))) return Invalid("The file needs a name and its bytes.", new Dictionary<string, string> { [shape.FileField!] = "required" });
                     if (file.Data.Length > maxFileBytes) return Invalid($"The file is larger than {maxFileBytes} bytes.", new Dictionary<string, string> { [shape.FileField!] = "too_large" });
+                    if (clean != file.Name) fileProperty.SetValue(bound, file with { Name = clean });
                 }
             }
             catch (Exception e) when (e is JsonException or NotSupportedException or InvalidOperationException or FormatException or OverflowException)
@@ -139,7 +143,7 @@ internal sealed class ToolBinder<TIn, TOut>(Service<TIn, TOut> service, ToolShap
 /// <param name="Arguments">The names of the arguments of the tool (<see cref="ArgumentNames"/>).</param>
 /// <param name="Restore">The service that puts back what this tool deleted (<see cref="ServiceInfo.Restore"/>), null when it names none: a call of this tool must archive (TOOL-06).</param>
 /// <param name="Preview">The binder of the read that previews this tool (<see cref="ServiceInfo.Preview"/>) and the permission it needs, null when it names none.</param>
-internal sealed record ToolEntry(string Name, bool Main, Op Op, Danger Danger, string Permission, Type Service, string ListJson, ToolBinder Binder, string? UndoTool = null, ToolBinder? Preview = null, string? PreviewPermission = null, IReadOnlyList<string>? Arguments = null, Service<AiArchived, None>? Restore = null, bool Transient = false, bool NoUndo = false, bool TakesFile = false, bool ReadsOnly = false)
+internal sealed record ToolEntry(string Name, bool Main, Op Op, Danger Danger, string Permission, Type Service, string ListJson, ToolBinder Binder, string? UndoTool = null, ToolBinder? Preview = null, string? PreviewPermission = null, IReadOnlyList<string>? Arguments = null, Service<AiArchived, None>? Restore = null, bool Transient = false, bool NoUndo = false, bool TakesFile = false, bool ReadsOnly = false, string? FileField = null)
 {
     /// <summary>The tool changes nothing: a read, or an Execute service marked <see cref="ServiceInfo.ReadsOnly"/>. The door asks this and never <c>Op == Op.Read</c>.</summary>
     public bool IsRead => Op == Op.Read || ReadsOnly;
@@ -243,7 +247,7 @@ internal sealed class ToolCatalog
                 previewPermission = previewService.Info.Permission;
             }
             var restore = info.Restore is { } restoreType ? all.First(s => s.GetType() == restoreType) as Service<AiArchived, None> : null;          // the start checked that it exists and has this shape (ToolMarks.Verify)
-            entries.Add(new ToolEntry(name, ToolMarks.Main(type), info.Op, info.Danger, info.Permission, type, entry.ToJsonString(), binder, undoName, preview, previewPermission, shape.Fields, restore, info.Transient, info.NoUndo, shape.FileField is not null, info.ReadsOnly));
+            entries.Add(new ToolEntry(name, ToolMarks.Main(type), info.Op, info.Danger, info.Permission, type, entry.ToJsonString(), binder, undoName, preview, previewPermission, shape.Fields, restore, info.Transient, info.NoUndo, shape.FileField is not null, info.ReadsOnly, shape.FileField));
         }
         foreach (var (assembly, (lines, used)) in files)
             if (lines.Keys.FirstOrDefault(k => !used.Contains(k)) is { } stale)
