@@ -1356,6 +1356,60 @@ var skippedBehaviours = new List<string>();
                 }
             });
         }
+        // ONE LOOK OF THE OTHER PARTS (the catalogue's "Parts in every place"): the switch, the badge, the field and the select, the segmented choice (capsule, tabs, the mini choice of a form), the chip and the pill look the same in every place,
+        // at rest and hovered, light and dark. The computed colour, background, shadow, border, radius and weight of each part are compared with the first one of its kind in the entry; a place may only place a part (OnePartOneLookTests).
+        {
+            const string Props = "['backgroundColor', 'boxShadow', 'borderTopColor', 'borderTopWidth', 'borderTopLeftRadius', 'color', 'fontWeight']";
+            // the part and its kind, read from its classes: the same words are the same look; a size that a place chooses on purpose (the table row, the narrow strip) is part of the key
+            var parts = "[['switch', '.switch'], ['badge', '.badge'], ['input', '.input'], ['select', '.select'], ['mini', '.mini'], ['capsule', '.seg'], ['tabbar', '.tabbar'], ['chip', '.chip'], ['pill', '.action-pill']]";
+            async Task<string> OtherPartsScenario(string name, int width, bool dark)
+            {
+                await SetView(width, 900, dark);
+                await Open(address + "/base/catalog?only=parts-in-every-place");
+                await Eval("(() => { const s = new CSSStyleSheet(); s.replaceSync('*, *::before, *::after { transition: none !important; animation: none !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; })()");
+                await Task.Delay(400);
+                var list = await Q("(() => { const seen = new Set(), out = []; for (const [part, sel] of " + parts + ") document.querySelectorAll('[data-place] ' + sel).forEach((e) => { if (e.disabled || e.closest('template, [hidden]')) return; const b = e.getBoundingClientRect(); if (b.width === 0 || b.height === 0) return; const kind = [...e.classList].filter((c) => !/^(ok|warn|danger)$/.test(c) || part === 'chip' || part === 'badge').sort().join('.'), p = e.closest('[data-place]').dataset.place, id = p + '|' + part + '|' + kind; if (seen.has(id)) return; seen.add(id); e.dataset.onePart = out.length; out.push({ i: out.length, place: p, key: part + ' ' + kind }); }); return out; })()");
+                var items = list!.AsArray();
+                var faults = new List<string>();
+                var reference = new Dictionary<string, (string Place, JsonNode Style)>();
+                static string? Rounded(string? v) => v is null ? null : System.Text.RegularExpressions.Regex.Replace(v, @"-?\d+\.\d+", m => Math.Round(double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture), 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                foreach (var state in new[] { "rest", "hover" })
+                    foreach (var it in items)
+                    {
+                        int i = (int)it!["i"]!; string place = (string)it["place"]!, key = (string)it["key"]!;
+                        if (state == "hover")
+                        {
+                            var (x, y) = await Center($"[data-one-part=\"{i}\"]");
+                            await Task.Delay(80);
+                            (x, y) = await Center($"[data-one-part=\"{i}\"]");
+                            await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = "mouseMoved", ["x"] = x, ["y"] = y, ["button"] = "none" });
+                            await Task.Delay(150);
+                        }
+                        var st = await Q("(() => { const e = document.querySelector('[data-one-part=\"" + i + "\"]'); const c = getComputedStyle(e); const o = {}; for (const p of " + Props + ") o[p] = c[p]; return o; })()");
+                        var id = state + "|" + key;
+                        if (!reference.TryGetValue(id, out var first)) { reference[id] = (place, st!); continue; }
+                        foreach (var prop in new[] { "backgroundColor", "boxShadow", "borderTopColor", "borderTopWidth", "borderTopLeftRadius", "color", "fontWeight" })
+                            if (Rounded((string?)st![prop]) != Rounded((string?)first.Style[prop])) faults.Add($"{name} {state}: {key}: {prop} in '{place}' is {(string?)st[prop]}, in '{first.Place}' it is {(string?)first.Style[prop]}");
+                    }
+                await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = "mouseMoved", ["x"] = 1, ["y"] = 1, ["button"] = "none" });
+                return $"{items.Count} parts\n" + string.Join("\n", faults);
+            }
+            var scenarios = new (string Name, int Width, bool Dark)[] { ("375 light", 375, false), ("375 dark", 375, true), ("1280 light", 1280, false), ("1280 dark", 1280, true) };
+            await Behave("one look of the other parts: a switch, badge, field, select, segmented choice, chip and pill look the same in every place of the catalogue entry, at rest and hovered, light and dark (background, shadow, border, radius, colour, weight)", async expect =>
+            {
+                foreach (var (name, width, dark) in scenarios)
+                {
+                    var report = (await OtherPartsScenario(name, width, dark)).Split('\n');
+                    var sheets = (await Q("[...document.styleSheets].map((s) => s.href || '')"))?.AsArray().Select(x => (string?)x ?? "").ToList() ?? [];
+                    foreach (var file in new[] { "c/Switch.css", "c/Badge.css", "c/Field.css", "c/Tabs.css", "c/ActionPill.css", "c/Chips.css" }) expect(sheets.Any(h => h.Contains("/" + file, StringComparison.Ordinal)), $"{name}: {file} is not linked on the entry");
+                    expect(!report[0].StartsWith("0 ", StringComparison.Ordinal), $"{name}: no part was found on the entry");
+                    var differences = report.Skip(1).Where(l => l.Length > 0).ToList();
+                    if (differences.Count > 0) expect(false, $"{differences.Count}+ differences, e.g. " + string.Join(" | ", differences.Take(3)));
+                    Console.WriteLine($"one look of the other parts, {name}: {report[0]}, {differences.Count} differences");
+                    foreach (var line in differences.Take(40)) Console.WriteLine("  " + line);
+                }
+            });
+        }
         // the head of a phone lies over the page's text once the page scrolled (found when looking at step 5: the app name stood on top of a row). It must be a glass surface from the first byte, with no script:
         // the check reads the colour of the head while the page is scrolled and wants it mostly opaque, and takes one more picture of a long page scrolled down. Tried against the see-through head first.
         // the pill of a phone holds every place and is swiped sideways; the dock script centres the current place in the row (decision 806, which undoes the More slot of 477; 444 had it start at the first place)

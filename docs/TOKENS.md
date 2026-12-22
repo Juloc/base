@@ -227,6 +227,9 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--switch-on`: light-dark(color-mix(in oklab, var(--accent) 38%, oklch(from var(--accent-base) 0.93 min(c, 0.02) h…
 - `--knob`: light-dark(oklch(1 0 0), oklch(0.62 0 0))
 - `--field-focus`: var(--set-in), 0 0 0 1.5px var(--accent)
+- `--badge-sheen`: rgba(255, 255, 255, 0.08)
+- `--select-arrow`: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' s…
+- `--select-arrow-dd`: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' s…
 - `--field-error`: var(--set-in), 0 0 0 1px oklch(from var(--danger) l c h / 0.6)
 - `--field-error-focus`: var(--set-in), 0 0 0 1.5px var(--danger)
 - `--field-error-fill`: light-dark(oklch(0.975 0.02 27), oklch(0.3 0.07 27 / 0.45))

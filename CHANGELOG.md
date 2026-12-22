@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.68 (on dev; the release will be 2.0.1)
 
+- **New catalogue entry "Parts in every place" (Building blocks):** the switch, badge, field, select, segmented choice (capsule, tabs, the form's choice), chip and the action pill in a page, a card, a form, a dialog, a table, the filter strip and the action pill; the walkthrough (`one look of the other parts`) compares each part's computed colour, background, shadow, border, radius and weight across the places, at rest and hovered, light and dark, at 375 and 1280. Parts index, tokens and `parts.json` written again.
 - **Fixed (tests and tokens after the one-look parts):** the dark sheen of a badge is the token `--badge-sheen` (a part file holds no raw colour); the tests that read a chip's, a badge's or the check chips' rules read the part files too (`Repo.AllCss()`). Nothing visible changes.
 - **Start app: the place "/ask" is gone from the menu** (the AI stays as the ⋮ line, `AiPage = "/ask"`, and the page stays); its text `nav.ask` is removed, the tests of the places and of the menu badges follow.
 - **Fixed: a menu entry badge without a number is the small "info" icon, no longer a dot** (`MenuBadge.Dot` keeps its name; it writes `nav-badge count glyph`: the count's pill, 18 px, in the accent, with the icon at 12 px; the owner forbids a dot as a status). The catalogue shows it on the timeline place. **Breaking only for an app that styles `.nav-badge.dot`.**

@@ -20,7 +20,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `search-results-and-sources` Search results and sources: SearchField, SearchResults, SearchSourceForm — The search of the desk (SHELL-03, decision 398): a field (a GET form, so it works without script), the hits grouped by source, and the form that switches the s…
 - `dialog-in-two-columns` Dialog in two columns: DialogCard, DialogCols — The body of a large dialog (size l, 940 px) in two columns.
 - `dialog-with-a-notice` Dialog with a notice: DialogCard, Notice — A notice in the body of a dialog, above its foot, with buttons of its own, and a foot with a start and an end side.
-- `menu-badge` Menu badge: MenuBadge — A dot, a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).
+- `menu-badge` Menu badge: MenuBadge — A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).
 - `workspace--first-state` Workspace, first state: WorkspaceStart, WorkspaceLinks, WorkspaceLink, Workspace — The four things that are script by nature (PAGE-01): an app's desktop, a remote picture, a terminal and a file explorer.
 - `desktop-shell--dock--window--launcher` Desktop shell: dock, window, launcher: DeskFrame, DeskDock, DeskWin, Launcher, DeskWindow — The desktop shell of a page with Workspace.Desktop (SHELL-03, decision 389; the whole thing is at /base/catalog/desk).
 - `taskbar--windows-of-an-app` Taskbar: windows of an app: DeskDock — The list of an app's windows above its icon in the taskbar (decision 500, D1; Desk.js): an app with several windows shows their titles, hovering or a click on…
@@ -233,4 +233,5 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `more-link` More link: MoreLink — A quiet small link with a trailing icon under a widget: the way on to the whole list.
 - `arrow-link` Arrow link: ArrowLink — An inline underlined link with an arrow inside a sentence.
 - `day-lead` Day lead: DayLead — A short day label at the start of a row with a fixed least width, so the texts after it line up.
+- `parts-in-every-place` Parts in every place: FormSwitch, Badge, FormControl, FormSelect, FormSegmented, Capsule, Tabs, Chips, ActionBar — The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…
 - `task-row-with-a-tick-ring` Task row with a tick ring: TickCell, TickPart, TickTone, Table<>, Column<> — The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…

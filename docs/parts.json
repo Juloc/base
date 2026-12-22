@@ -29,7 +29,8 @@
       "ids": [
         "action-bar",
         "action-bar-with-selection-and-save",
-        "buttons-in-every-place"
+        "buttons-in-every-place",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -49,6 +50,12 @@
           "title": "Buttons in every place",
           "group": "Actions",
           "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],
@@ -929,7 +936,8 @@
       "purpose": "A notice stays in the page, in four tones (a danger notice is announced at once).",
       "ids": [
         "notices-and-badges",
-        "badge-with-a-text"
+        "badge-with-a-text",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -943,6 +951,12 @@
           "title": "Badge with a text",
           "group": "Building blocks",
           "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [
@@ -1403,7 +1417,8 @@
       "folder": "src/Base.Ui",
       "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping).",
       "ids": [
-        "capsule-and-tabs"
+        "capsule-and-tabs",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -1411,6 +1426,12 @@
           "title": "Capsule and tabs",
           "group": "Frame",
           "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping)."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],
@@ -2282,7 +2303,8 @@
       "ids": [
         "chips-with-a-label-and-numbers",
         "chips",
-        "state-disabled"
+        "state-disabled",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -2302,6 +2324,12 @@
           "title": "State disabled",
           "group": "Messages",
           "purpose": "Everything that cannot be used now fades to half, shows the not-allowed cursor and takes no hover or tap, with its label still readable: buttons, fields, switc…"
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],
@@ -5194,7 +5222,8 @@
         "form-with-fields",
         "text-suggestions",
         "two-fields--password-eye-and-a-wide-button",
-        "date--month-and-time-fields--and-a-choice-of-three"
+        "date--month-and-time-fields--and-a-choice-of-three",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -5220,6 +5249,12 @@
           "title": "Date, month and time fields, and a choice of three",
           "group": "Forms",
           "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time)."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [
@@ -5415,7 +5450,8 @@
       "folder": "src/Base.Ui",
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
       "ids": [
-        "choices"
+        "choices",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -5423,6 +5459,12 @@
           "title": "Choices",
           "group": "Forms",
           "purpose": "A native choice, a check box, a switch, a segmented choice and a slider."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],
@@ -5439,7 +5481,8 @@
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
       "ids": [
         "choices",
-        "dropdown-with-search"
+        "dropdown-with-search",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -5453,6 +5496,12 @@
           "title": "Dropdown with search",
           "group": "Parts with script",
           "purpose": "A real select that works without script."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],
@@ -5591,7 +5640,8 @@
       "folder": "src/Base.Ui",
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
       "ids": [
-        "choices"
+        "choices",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -5599,6 +5649,12 @@
           "title": "Choices",
           "group": "Forms",
           "purpose": "A native choice, a check box, a switch, a segmented choice and a slider."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],
@@ -7505,7 +7561,7 @@
     {
       "name": "MenuBadge",
       "folder": "src/Base.Ui/Components/MenuBadge",
-      "purpose": "A dot, a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).",
+      "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).",
       "ids": [
         "menu-badge"
       ],
@@ -7514,7 +7570,7 @@
           "id": "menu-badge",
           "title": "Menu badge",
           "group": "Frame",
-          "purpose": "A dot, a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge)."
+          "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge)."
         }
       ],
       "variants": [],
@@ -11437,7 +11493,8 @@
       "folder": "src/Base.Ui",
       "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping).",
       "ids": [
-        "capsule-and-tabs"
+        "capsule-and-tabs",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -11445,6 +11502,12 @@
           "title": "Capsule and tabs",
           "group": "Frame",
           "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping)."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],

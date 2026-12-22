@@ -118,6 +118,7 @@ page-head-with-two-actions
 pager
 pager-that-loads-in-place
 part-that-arrives-later
+parts-in-every-place
 passkey-button
 period-stepper
 pill
