@@ -23,7 +23,7 @@ public class HubAiTests
     private const string System = "SYSTEM-PROMPT-OF-THE-APP";
     private const string Text = "TEXT-OF-THE-PERSON";
 
-    private sealed class World : IAsyncDisposable
+    internal sealed class World : IAsyncDisposable
     {
         public required TestDb Db;
         public required StartAppKit Kit;

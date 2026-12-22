@@ -18,7 +18,8 @@ public static class AiCodes
 {
     public const string Off = "ai_off", Unavailable = "ai_unavailable", Limit = "ai_limit", UsedUp = "ai_used_up", Failed = "ai_failed",
         FilesNotAllowed = "ai_files_not_allowed", UnsupportedInput = "ai_unsupported_input",
-        PicturesNotAllowed = "ai_pictures_not_allowed";
+        PicturesNotAllowed = "ai_pictures_not_allowed", OrdersOff = "ai_orders_off", OrderTooLarge = "ai_order_too_large", OrderRunning = "ai_order_running",
+        OrderStopped = "ai_order_stopped", OrderSpent = "ai_order_spent";
 
     /// <summary>The person has not switched the AI on, or no hub is set up.</summary>
     public static Error OffError() => new Error(ErrorKind.Unavailable, "ai_off", "The AI is off.");
@@ -36,6 +37,17 @@ public static class AiCodes
 
     /// <summary>The hub does not let this app order pictures (the app has no month limit for pictures there): the owner of the hub has to set one for the app. Nothing to retry.</summary>
     public static Error PicturesNotAllowedError() => new Error(ErrorKind.Unavailable, "ai_pictures_not_allowed", "The AI is not allowed to draw pictures for this app.");
+
+    /// <summary>No administrator has allowed large jobs (<c>ai.order_calls</c> is 0).</summary>
+    public static Error OrdersOffError() => new Error(ErrorKind.Unavailable, "ai_orders_off", "Large AI jobs are off.");
+    /// <summary>The order is larger than allowed; the field <c>max</c> is the largest.</summary>
+    public static Error OrderTooLargeError(int max) => new Error(ErrorKind.Invalid, "ai_order_too_large", "The AI job is too large.", new Dictionary<string, string> { ["max"] = max.ToString(CultureInfo.InvariantCulture) });
+    /// <summary>The person has a running order already.</summary>
+    public static Error OrderRunningError() => new Error(ErrorKind.Conflict, "ai_order_running", "An AI job is running already.");
+    /// <summary>The order was stopped, finished, is over or is unknown; nothing went to the hub.</summary>
+    public static Error OrderStoppedError() => new Error(ErrorKind.Conflict, "ai_order_stopped", "The AI job was stopped or is over.");
+    /// <summary>All calls of the order are used; nothing went to the hub.</summary>
+    public static Error OrderSpentError() => new Error(ErrorKind.Conflict, "ai_order_spent", "The AI job has used all its calls.");
 
     /// <summary>The hub's budget is used up for now; <paramref name="resetsAt"/> (when the hub said) is when it comes back, in the field <c>resetsAt</c>. Never retried.</summary>
     public static Error UsedUpError(DateTimeOffset? resetsAt) => new Error(ErrorKind.TooMany, "ai_used_up", "The AI is used up for now.",
@@ -119,8 +131,8 @@ public sealed record AiState(bool Configured, bool Enabled, int UsedToday, int L
 public sealed partial class HubAi : IDisposable
 {
     public const int DefaultMaxTokens = 1024, MaxTokens = 16384, MaxAnswerBytes = 200_000, MaxRequestChars = 200_000;
-    public const int DefaultDailyCalls = 20, DefaultCap = 60;
-    public const string EnabledKey = "ai.enabled", CallsKey = "ai.daily_calls", CapKey = "ai.daily_calls_cap", ModelKey = "ai.model", EffortKey = "ai.effort", PersonHeaderKey = "ai.person_header";
+    public const int DefaultDailyCalls = 20, DefaultCap = 60, MaxOrderCalls = 5000;
+    public const string EnabledKey = "ai.enabled", CallsKey = "ai.daily_calls", CapKey = "ai.daily_calls_cap", ModelKey = "ai.model", EffortKey = "ai.effort", PersonHeaderKey = "ai.person_header", OrderCallsKey = "ai.order_calls";
     public const string PersonHeader = "X-AI-Person";
     public static readonly string[] Efforts = ["minimal", "low", "medium", "high", "xhigh"];
 
@@ -133,7 +145,7 @@ public sealed partial class HubAi : IDisposable
     [GeneratedRegex("^[A-Za-z0-9._-]{1,40}$")]
     private static partial Regex ProviderPattern();
 
-    /// <summary>The settings of the AI (OPS-03): on or off and the daily limit per person, the cap for everybody and the level (model and effort) for the installation.</summary>
+    /// <summary>The settings of the AI (OPS-03): on or off and the daily limit per person, the cap for everybody, the level (model and effort) and the largest order for the installation.</summary>
     public static IReadOnlyList<SettingRule> Rules =>
     [
         SettingRule.Bool(EnabledKey, SettingScope.Person),
@@ -142,6 +154,7 @@ public sealed partial class HubAi : IDisposable
         new SettingRule(ModelKey, SettingScope.Instance, v => v.ValueKind == JsonValueKind.String && v.GetString() is { } s && ModelPattern().IsMatch(s) ? JsonSerializer.Serialize(s) : null),
         SettingRule.OneOf(EffortKey, SettingScope.Instance, Efforts),
         SettingRule.Bool(PersonHeaderKey, SettingScope.Instance),
+        SettingRule.Int(OrderCallsKey, SettingScope.Instance, 0, MaxOrderCalls),       // the largest order of a large job; 0 (the start): off
     ];
 
     private readonly HubKeyStore _keys;
@@ -176,7 +189,7 @@ public sealed partial class HubAi : IDisposable
     public async Task<Result<string>> AskAsync(Guid userId, string purpose, string system, string text, CancellationToken ct = default, int maxTokens = DefaultMaxTokens)
     {
         CheckPurpose(purpose);
-        var (result, hubCode) = await CallAsync(userId, purpose, system ?? "", text ?? "", Math.Clamp(maxTokens, 1, MaxTokens), ct);
+        var (result, hubCode) = await CallAsync(userId, purpose, system ?? "", text ?? "", Math.Clamp(maxTokens, 1, MaxTokens), ct, null, DayCount(userId), Timeout);
         LogCall(purpose, result.Error, hubCode);
         return result;
     }
@@ -193,7 +206,7 @@ public sealed partial class HubAi : IDisposable
     public async Task<Result<string>> AskAsync(Guid userId, string purpose, string system, string text, IReadOnlyList<AiImage> images, CancellationToken ct = default, int maxTokens = DefaultMaxTokens)
     {
         CheckPurpose(purpose);
-        var (result, hubCode) = await CallAsync(userId, purpose, system ?? "", text ?? "", Math.Clamp(maxTokens, 1, MaxTokens), ct, images is { Count: > 0 } ? images : null);
+        var (result, hubCode) = await CallAsync(userId, purpose, system ?? "", text ?? "", Math.Clamp(maxTokens, 1, MaxTokens), ct, images is { Count: > 0 } ? images : null, DayCount(userId), Timeout);
         LogCall(purpose, result.Error, hubCode);
         return result;
     }
@@ -283,7 +296,13 @@ public sealed partial class HubAi : IDisposable
         return found[0] == 'h' ? DerivedPerson(found[1..]) : found[1..];
     }
 
-    private async Task<(Result<string> Result, string? HubCode)> CallAsync(Guid userId, string purpose, string system, string text, int maxTokens, CancellationToken ct, IReadOnlyList<AiImage>? images = null)
+    /// <summary>Counts a call just before it is made; an error when it may not be made.</summary>
+    private delegate Task<Error?> Count(CancellationToken ct);
+
+    /// <summary>The counting of a normal call: the person's daily limit and the cap for everybody.</summary>
+    private Count DayCount(Guid userId) => async ct => await TakeCallAsync(userId, ct) ? null : AiCodes.LimitError();
+
+    private async Task<(Result<string> Result, string? HubCode)> CallAsync(Guid userId, string purpose, string system, string text, int maxTokens, CancellationToken ct, IReadOnlyList<AiImage>? images, Count count, TimeSpan timeout)
     {
         if (!await EnabledAsync(userId, ct)) return (AiCodes.OffError(), null);
         var hub = await _keys.GetAiAsync(ct);
@@ -295,15 +314,15 @@ public sealed partial class HubAi : IDisposable
             if (!AiImages.Acceptable(images) || await AiImages.PrepareAsync(images, ct) is not { } ready) return (AiCodes.UnsupportedInputError(), null);
             images = ready;
         }
-        if (!await TakeCallAsync(userId, ct)) return (AiCodes.LimitError(), null);                    // nothing goes to the hub
+        if (await count(ct) is { } refused) return (refused, null);                                   // nothing goes to the hub
 
-        if (hub.Platform) return (await CallPlatformAsync(hub, system, text, maxTokens, images, ct), null);
+        if (hub.Platform) return (await CallPlatformAsync(hub, system, text, maxTokens, images, timeout, ct), null);
         var instance = await _settings.GetInstanceAsync(ct);
         var model = instance.TryGetValue(ModelKey, out var m) && JsonDocument.Parse(m).RootElement.GetString() is { } chosen ? chosen : "default";
         var effort = instance.TryGetValue(EffortKey, out var e) ? JsonDocument.Parse(e).RootElement.GetString() : null;
 
         using var req = await HubPostAsync(hub, "/api/ai/v1/chat", ChatBody(model, _purposes?.Has(purpose) == true ? purpose : null, effort, maxTokens, system, text, images), userId, instance, ct);
-        return await SendAsync<string>(req, Timeout, MaxAnswerBytes, body => AnswerText(Encoding.UTF8.GetString(body)) is { Length: > 0 } answer ? answer : AiCodes.FailedError(), ct);
+        return await SendAsync<string>(req, timeout, MaxAnswerBytes, body => AnswerText(Encoding.UTF8.GetString(body)) is { Length: > 0 } answer ? answer : AiCodes.FailedError(), ct);
     }
 
     /// <summary>A call to the hub for a person: the body as JSON, the app key as Bearer, and the person's pseudonym unless the administrator switched it off.</summary>
@@ -340,13 +359,13 @@ public sealed partial class HubAi : IDisposable
     /// The call to the platform's AI (decision 782): the OpenAI-style <c>POST {MATAI_URL}/chat/completions</c> with the platform's key as Bearer and its model, 60 seconds at most, an answer of 200 KB at most. The text is <c>choices[0].message.content</c>.
     /// Counted before it is made like every other call; the platform's refusals become the same codes as the hub's (<see cref="AiCodes.FromHub"/> with no hub code: 429 is used up, 401, 403 and 5xx unavailable, any other failed). No question, answer or key is ever logged.
     /// </summary>
-    private async Task<Result<string>> CallPlatformAsync(AiConnection ai, string system, string text, int maxTokens, IReadOnlyList<AiImage>? images, CancellationToken ct)
+    private async Task<Result<string>> CallPlatformAsync(AiConnection ai, string system, string text, int maxTokens, IReadOnlyList<AiImage>? images, TimeSpan timeout, CancellationToken ct)
     {
         using var req = new HttpRequestMessage(HttpMethod.Post, ai.Url!.TrimEnd('/') + "/chat/completions") { Content = new ByteArrayContent(PlatformChatBody(ai.Model!, maxTokens, system, text, images)) };
         req.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ai.Key);
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        limit.CancelAfter(Timeout);
+        limit.CancelAfter(timeout);
         try
         {
             using var res = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, limit.Token);

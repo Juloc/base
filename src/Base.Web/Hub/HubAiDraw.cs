@@ -27,12 +27,12 @@ public sealed partial class HubAi
     public async Task<Result<AiPicture>> DrawAsync(Guid userId, string purpose, string prompt, IReadOnlyList<AiImage>? references = null, CancellationToken ct = default)
     {
         CheckPurpose(purpose);
-        var (result, hubCode) = await OrderAsync(userId, purpose, prompt ?? "", references is { Count: > 0 } ? references : null, ct);
+        var (result, hubCode) = await DrawCallAsync(userId, purpose, prompt ?? "", references is { Count: > 0 } ? references : null, ct, DayCount(userId));
         LogCall(purpose, result.Error, hubCode);
         return result;
     }
 
-    private async Task<(Result<AiPicture> Result, string? HubCode)> OrderAsync(Guid userId, string purpose, string prompt, IReadOnlyList<AiImage>? references, CancellationToken ct)
+    private async Task<(Result<AiPicture> Result, string? HubCode)> DrawCallAsync(Guid userId, string purpose, string prompt, IReadOnlyList<AiImage>? references, CancellationToken ct, Count count)
     {
         if (!await EnabledAsync(userId, ct)) return (AiCodes.OffError(), null);
         var hub = await _keys.GetAiAsync(ct);
@@ -45,7 +45,7 @@ public sealed partial class HubAi
                 return (AiCodes.UnsupportedInputError(), null);
             references = ready;
         }
-        if (!await TakeCallAsync(userId, ct)) return (AiCodes.LimitError(), null);
+        if (await count(ct) is { } refused) return (refused, null);
 
         using var req = await HubPostAsync(hub, "/api/ai/v1/images", DrawBody(purpose, prompt, references), userId, await _settings.GetInstanceAsync(ct), ct);
         return await SendAsync<AiPicture>(req, DrawTimeout, MaxPictureBytes, body => PictureType(body) is { } type ? new AiPicture(type, body) : AiCodes.FailedError(), ct);

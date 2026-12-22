@@ -906,6 +906,45 @@ Three parts of the base that an app with many pictures (a photo library) shares 
 2. **Facts of a picture.** `ImageFacts.Read(path)` reads the header only, no pixel is decoded, and never throws: `Width`, `Height` (as stored), `Orientation` (1 to 8, null when there is none), `TakenLocal` (EXIF DateTimeOriginal, the camera's clock time) with `Offset` (OffsetTimeOriginal, `+02:00`) and the helpers `Day`, `TakenAt` (an instant, only when the offset is known) and `Upright`; `Latitude` and `Longitude` in decimal degrees (south and west negative; no hemisphere letter or 0 and 0 gives null); `Make`, `Model`, `Lens`. A missing or wrong field is null and the others stay. A file that is no picture of the four types gives `ImageFacts.Empty`.
 3. **Jobs.** For work that must happen once, later and also after a crash or a restart (the derivatives of every new photo, an import of 200 GB, a nightly job): `BaseAppOptions.UsesJobs = true` (off: no worker, the table stays empty), register one handler per kind, `services.AddSingleton<IJobHandler, DeriveHandler>()` with `Kind`, `RunAsync(JobContext job, CancellationToken ct)` and optionally `Lease` (how long one run may take, default 15 minutes) and `MaxTries` (default 5), and queue INSIDE the write that causes the work: `await jobs.QueueAsync(tx, "derive", fileId.ToString(), new { size = 256 }, runAfter: null, ct)` (`Jobs` is injected). A job is queued once per kind and key (false when it already waits or runs; a job that is done or failed is queued again by the next call), `job.PayloadAs<T>()` reads the payload. One worker per process takes the oldest due job (`FOR UPDATE SKIP LOCKED`: several processes never run one job twice) and runs it; a handler that throws is tried again after 30 seconds, 2 minutes, 8, 32, then an hour, and the job is `failed` after `MaxTries` runs with the error kept in the table; a handler that throws `new JobLaterException(until)` instead puts its job off to that time (5 seconds to 24 hours from now) without counting the run as a try and without an error (it must not swallow it in a `catch (Exception)`); a run cut off by a restart is taken again when its lease ran out (a handler must be safe to run twice, and should watch the token). A job queue must not hold what cannot be repeated: write the handler so that a second run finds the work done. `Jobs.CountsAsync(read, kind)` gives waiting, running, done and failed for a progress page; done jobs are deleted after a week, failed ones after a month. Migration `web/006_jobs`.
 
+## Large AI jobs: an order (AI-01)
+
+A job of hundreds of AI calls that a person starts on purpose does not fit the daily limit (100 calls at most). An **order** gives it a number of calls of its own, ends after 7 days, and a person has one running order at a time. It is off until the administrator's setting `ai.order_calls` (the largest order, 0 to 5000) is above 0; **no page has a field for it yet, so nothing can switch it on by hand**. The app needs `UsesJobs = true`. One job per call, queued in the write that starts the order:
+
+```csharp
+// the write service of the person's button (AiOrders and Jobs are injected)
+var order = await orders.StartAsync(c.Tx, c.UserId, "novel.figure", pages.Count, c.Ct);
+if (!order.Ok) return order.Error;          // ai_off, ai_orders_off, ai_order_too_large (field max), ai_order_running
+foreach (var page in pages)
+    await jobs.QueueAsync(c.Tx, "figure", $"{order.Value}:{page}", new FigureJob(order.Value, page, pages.Count), ct: c.Ct);
+
+// the handler of the kind "figure"
+public async Task RunAsync(JobContext job, CancellationToken ct)
+{
+    var work = job.PayloadAs<FigureJob>()!;
+    if (await figures.HasAsync(work.Order, work.Page, ct)) return;            // stored under its key: never made twice on purpose
+    var picture = await ai.InOrder(work.Order).DrawAsync("novel.figure", "A fox on page " + work.Page, ct: ct);   // may throw JobLaterException: let it through
+    if (!picture.Ok)
+    {
+        if (picture.Error!.Code is "ai_order_stopped" or "ai_order_spent") return;     // stopped: the other jobs end here too
+        throw new InvalidOperationException(picture.Error.Code);                       // the queue tries again with its back-off
+    }
+    await figures.SaveAsync(work.Order, work.Page, picture.Value, ct);
+    if (await figures.CountAsync(work.Order, ct) == work.Total) await orders.FinishAsync(work.Order, ct);
+}
+
+// the "stop" button, and the progress of the page (a read service and its part)
+await orders.StopAsync(orderId, c.UserId, c.Ct);
+var o = await orders.ReadAsync(c.Sql, orderId, c.UserId, c.Ct);      // null: not this person's
+var state = o?.State switch { AiOrderState.Running => "running", AiOrderState.Done => "done", _ => "gone" };
+new JobPanel(new JobProgress(state, "draw", o?.Used ?? 0, o?.Calls ?? 0, null), "/books", "/books");   // texts job.step.draw and job.step.draw.n
+```
+
+- `ai.InOrder(order)` has `AskAsync(purpose, system, text, images, maxTokens)` and `DrawAsync(purpose, prompt, references)`, for job handlers only, with 5 minutes each. The person's switch, the hub and the input checks hold as in the normal call; neither the person's daily calls nor the cap for everybody is touched (the AI's own budgets still count every call).
+- A call takes one of the order's calls **before** it is made. A budget that is used up (`ai_used_up`) gives the call back and throws `JobLaterException` until the hub's `resetsAt` (else an hour); every further call of the order throws it at once without asking. A hub that is away gives the call back and answers `ai_unavailable`. Every other answer, `ai_failed` too, counts.
+- **A call cut off by a crash counts and may be made twice:** the job is taken again after its lease, and the handler skips what it already stored under its key. So an order may need a few calls more than pieces, or ends one short (`ai_order_spent`).
+- `FinishAsync` when the app has all it wanted, also after jobs that failed for good; else the person waits until the order expires. `ReadAsync` shows `ResumeAt` while the budget is used up.
+- The progress is read from the order itself, not from `JobRuns`: `MarkInterruptedAsync` at a start would end a run although the order goes on.
+
 ## Reading text from pictures and PDFs (decisions 564 to 566, OCR-01)
 
 An app that needs the text of a photo or a PDF (a receipt, an invoice) takes the optional module `Base.Ocr`; every other app carries none of it. Three steps.

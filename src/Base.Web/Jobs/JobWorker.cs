@@ -109,10 +109,11 @@ public sealed class JobWorker : BackgroundService
     }
 
     /// <summary>Deletes what was done a week ago or failed a month ago. Returns how many rows went.</summary>
-    public Task<int> PurgeAsync(CancellationToken ct)
+    public async Task<int> PurgeAsync(CancellationToken ct)
     {
         var now = _clock.GetUtcNow();
-        return _db.ExecAsync(JobStore.PurgeSql, ct, now - Jobs.KeepDone, now - Jobs.KeepFailed);
+        await _db.ExecAsync(AiOrderStore.PurgeSql, ct, now - AiOrders.Keep);      // the AI orders that ended a month ago: their jobs are this queue's
+        return await _db.ExecAsync(JobStore.PurgeSql, ct, now - Jobs.KeepDone, now - Jobs.KeepFailed);
     }
 
     private static string ErrorText(Exception e, bool leaseRanOut)
