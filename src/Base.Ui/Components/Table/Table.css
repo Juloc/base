@@ -310,7 +310,7 @@ b-table.has-under .table.rich tr.t-under > td { height: auto; padding: 0 var(--s
 }
 /* a phone: the row stays two lines with the chevron at its right end, the details take the full width under it */
 @container t-table (max-width: 639px) {
-  b-table.has-under .table.rich tr.t-row { position: relative; padding-right: calc(44px + var(--s1)); }
+  b-table.has-under .table.rich tr.t-row { position: relative; padding-right: calc(var(--touch) + var(--s1)); }
   b-table.has-under .table.rich tr.t-row > td.c-under { position: absolute; top: 50%; right: var(--s1); translate: 0 -50%; display: block; width: auto; padding: 0; }
   b-table.has-under .t-under-btn { width: 44px; height: 44px; }
   b-table.has-under .table.rich tr.t-under { display: block; }

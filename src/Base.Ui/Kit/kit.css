@@ -3235,7 +3235,7 @@ b-table.has-under .table.rich tr.t-under > td { height: auto; padding: 0 var(--s
 }
 /* a phone: the row stays two lines with the chevron at its right end, the details take the full width under it */
 @container t-table (max-width: 639px) {
-  b-table.has-under .table.rich tr.t-row { position: relative; padding-right: calc(44px + var(--s1)); }
+  b-table.has-under .table.rich tr.t-row { position: relative; padding-right: calc(var(--touch) + var(--s1)); }
   b-table.has-under .table.rich tr.t-row > td.c-under { position: absolute; top: 50%; right: var(--s1); translate: 0 -50%; display: block; width: auto; padding: 0; }
   b-table.has-under .t-under-btn { width: 44px; height: 44px; }
   b-table.has-under .table.rich tr.t-under { display: block; }
@@ -5049,7 +5049,7 @@ a.gd:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* the all-day row: small plates and task chips between the head and the hours; the label stands in the gutter */
 .calgrid .ad { align-items: start; padding: 6px 0 8px; margin-bottom: 4px; border-bottom: 1px solid var(--hair-2); }
 .ad-label { align-self: center; color: var(--text-3); font: 500 10px/1.1 var(--font); text-align: right; padding-right: 6px; hyphens: manual; }
-.ad-cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ad-cell { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
 .calgrid.tg-cols-1 .ad-cell { flex-direction: row; flex-wrap: wrap; gap: 4px; }
 .ad-chip { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 24px; padding: 2px 8px; border-radius: 8px; color: var(--text); font: 500 12px/1.25 var(--font); text-decoration: none; }
 .ad-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; text-decoration: none; }
@@ -5070,7 +5070,7 @@ a.ad-chip[class*="cat-"]:hover { background: color-mix(in oklab, var(--cat) 86%,
 .tg-track { border-radius: 0; box-shadow: none; background: repeating-linear-gradient(to bottom, var(--hair-2) 0 1px, transparent 1px 48px); }
 .tg-track.today { background: repeating-linear-gradient(to bottom, var(--hair-2) 0 1px, transparent 1px 48px), color-mix(in oklab, var(--accent) 5%, transparent); }
 /* blocks */
-.tg-block { --own: var(--cat); background: var(--cat); color: var(--on-cat); box-shadow: var(--raised-small); z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 1px; min-width: 0; margin: 1px 2px 2px; padding: 3px 7px; overflow: hidden; border-radius: 9px; font-size: 12px; line-height: 1.25; text-decoration: none; }
+.tg-block { --own: var(--cat); background: var(--cat); color: var(--on-cat); box-shadow: var(--raised-small); z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 1px; min-width: 0; margin: 1px 2px 2px; padding: var(--s1) 8px; overflow: hidden; border-radius: 9px; font-size: 12px; line-height: 1.25; text-decoration: none; }
 .tg-block > b { display: flex; align-items: center; gap: 4px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tg-block > span { color: color-mix(in oklab, currentColor 72%, transparent); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 a.tg-block:hover { background: color-mix(in oklab, var(--cat) 86%, black); }
@@ -5088,7 +5088,7 @@ a.tg-block.is-done:hover, a.tg-block.is-skipped:hover { background: color-mix(in
 .tg-block.tg-s-1 > b, .tg-block.tg-s-2 > b { flex: 0 1 auto; min-width: 2ch; max-width: 100%; }
 .tg-block.tg-s-2 > span { flex: none; }
 /* the week and three days show the titles too (Google does), small and cut; the time stays out of the narrow columns */
-.calgrid.tg-cols-7 .tg-block, .calgrid.tg-cols-3 .tg-block, .calgrid.tg-cols-4 .tg-block, .calgrid.tg-cols-5 .tg-block, .calgrid.tg-cols-6 .tg-block { padding-inline: 5px; }
+.calgrid.tg-cols-7 .tg-block, .calgrid.tg-cols-3 .tg-block, .calgrid.tg-cols-4 .tg-block, .calgrid.tg-cols-5 .tg-block, .calgrid.tg-cols-6 .tg-block { padding-inline: var(--s1); }
 .calgrid.tg-cols-7 .tg-block > b, .calgrid.tg-cols-6 .tg-block > b { font-size: 11px; }
 .calgrid.tg-cols-7 .tg-block > span, .calgrid.tg-cols-6 .tg-block > span, .calgrid.tg-cols-7 .tg-block .bm, .calgrid.tg-cols-6 .tg-block .bm { display: none; }
 .tg-now { z-index: 2; position: relative; align-self: start; height: 2px; margin-top: 5px; border-radius: 1px; background: var(--danger); pointer-events: none; }
@@ -5098,13 +5098,13 @@ a.tg-block.is-done:hover, a.tg-block.is-skipped:hover { background: color-mix(in
   .calgrid .tg-hour { padding-right: 4px; font-size: 10px; }
   .gd-n { width: 34px; height: 34px; font-size: 18px; }
   .calgrid.tg-cols-7 .gd-n { width: 28px; height: 28px; font-size: 14px; }
-  .calgrid.tg-cols-7 .ad-chip { padding: 1px 3px; font-size: 9.5px; min-height: 18px; border-radius: 5px; }
+  .calgrid.tg-cols-7 .ad-chip { padding: 1px var(--s1); font-size: 9.5px; min-height: 18px; border-radius: 5px; }
   .calgrid.tg-cols-7 .tg-block { margin: 1px 0; padding-inline: 2px; border-radius: 5px; }
   .calgrid.tg-cols-7 .tg-block > b { font-size: 9.5px; }
   .calgrid.tg-cols-3 .tg-block > span { display: none; }
   .calgrid.tg-cols-3 .tg-block > b { font-size: 11.5px; }
-  .calgrid .ad-label { font-size: 9px; padding-right: 3px; }
-  .calgrid.tg-cols-3 .ad-chip { font-size: 11px; padding: 2px 5px; }
+  .calgrid .ad-label { font-size: 9px; padding-right: var(--s1); }
+  .calgrid.tg-cols-3 .ad-chip { font-size: 11px; padding: 2px var(--s1); }
 }
 /* ---- part: Components/YearMonths/YearMonths.css ---- */
 /* YearMonths: twelve small months of a year, at most four across, fewer when the room is narrower (a month is never under 200 px), two on a phone; a dot under a day with entries, today a filled circle in the accent. */
@@ -5133,9 +5133,9 @@ a.ym-d:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
 .sd.today .sd-n { --own: var(--accent); background: var(--accent); color: var(--on-accent); box-shadow: var(--raised-small); }
 a.sd:hover .sd-n { background: var(--surface-2); }
 a.sd.today:hover .sd-n { background: var(--accent); }
-.se-list { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.se { --own: var(--cat); display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 6px 12px; border-radius: 10px; background: var(--cat); color: var(--on-cat); text-decoration: none; box-shadow: var(--raised-small); }
-.se > b { display: flex; align-items: center; gap: 5px; font: 600 14px/1.3 var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.se-list { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
+.se { --own: var(--cat); display: flex; flex-direction: column; gap: 0; min-width: 0; padding: 6px 12px; border-radius: 10px; background: var(--cat); color: var(--on-cat); text-decoration: none; box-shadow: var(--raised-small); }
+.se > b { display: flex; align-items: center; gap: var(--s1); font: 600 14px/1.3 var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .se > span { font-size: 12.5px; color: color-mix(in oklab, currentColor 72%, transparent); }
 .se .bm { flex: none; width: 12px; height: 12px; }
 a.se:hover { background: color-mix(in oklab, var(--cat) 86%, black); }
@@ -5146,7 +5146,7 @@ a.se:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (max-width: 899px) { .sched { padding: var(--s1) var(--s2) var(--s2); } .srow { grid-template-columns: 44px minmax(0, 1fr); } }
 /* on a wide screen as Google's web list: a coloured dot, the time, the title; the plates stay on a phone */
 @media (min-width: 900px) {
-  .se, .se.is-done, .se.is-skipped, .se.is-busy { display: grid; grid-template-columns: 12px 150px minmax(0, 1fr); align-items: center; column-gap: var(--s3); padding: 7px 12px; background: transparent; box-shadow: none; color: var(--text); }
+  .se, .se.is-done, .se.is-skipped, .se.is-busy { display: grid; grid-template-columns: 12px 150px minmax(0, 1fr); align-items: center; column-gap: var(--s3); padding: 8px 12px; background: transparent; box-shadow: none; color: var(--text); }
   .se::before { content: ""; grid-column: 1; grid-row: 1; width: 12px; height: 12px; border-radius: 50%; background: var(--cat); box-shadow: var(--raised-small); }
   .se.is-busy::before { background: var(--surface-2); box-shadow: var(--hairline-2); }
   .se > span { grid-column: 2; grid-row: 1; color: var(--text-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
@@ -5999,7 +5999,7 @@ b-doc[ready] .dv-img { max-width: none; width: calc(min(100%, var(--dv-w, 100%))
 .dv-side { position: relative; flex: none; width: 240px; padding: var(--s3); overflow: auto; display: flex; flex-direction: column; gap: 2px; background: var(--surface); }
 .dv-side-t { margin: var(--s3) 0 var(--s1); color: var(--text-2); font: 600 var(--text-xs)/1.3 var(--font); }
 .dv-side-t:first-child { margin-top: 0; }
-.dv-o { display: block; padding: 8px 10px; border-radius: var(--r-btn); color: var(--text); text-decoration: none; font-size: var(--text-s); }
+.dv-o { display: block; padding: 8px var(--s2); border-radius: var(--r-btn); color: var(--text); text-decoration: none; font-size: var(--text-s); }
 .dv-o.sub { padding-left: 26px; color: var(--text-2); }
 .dv-o.on { background: var(--btn-fill, var(--field)); box-shadow: var(--raised, none); font-weight: 600; }
 .dv-thumbs { display: flex; flex-wrap: wrap; gap: var(--s2); }
