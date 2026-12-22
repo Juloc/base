@@ -304,6 +304,7 @@
   --tray-fill: light-dark(oklch(from var(--accent-base) 0.925 min(c, 0.014) h), oklch(from var(--accent-base) 0.175 min(c, 0.014) h));     /* a TRAY: a set-in plate that holds raised rows (the explorer table); clearly darker than the white rows, opaque so a sticky header never shows rows through it */
   --key-fill: light-dark(var(--surface), oklch(0.36 0 0));                          /* a white key: the chosen part of a segment, the chosen item of the side list, the tab of the pill */
   --knob: light-dark(oklch(1 0 0), oklch(0.5 0 0));                                 /* the knob of a switch: a raised key, white (a grey in dark); on, it takes the accent */
+  --slider-knob: light-dark(oklch(1 0 0), oklch(0.92 0 0));                         /* the knob of a slider: white, and nearly so in dark (it is what the finger looks for) */
   --field-focus: var(--set-in), 0 0 0 1.5px var(--accent);                          /* a field in use: still set in, only a thin border in the accent */
   --field-error: var(--set-in), 0 0 0 1px oklch(from var(--danger) l c h / 0.6);    /* a field with a fault: the same border in the danger colour and a soft danger fill */
   --field-error-focus: var(--set-in), 0 0 0 1.5px var(--danger);

@@ -14,7 +14,8 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
     /// <summary>The cards wrap into a grid instead of one sideways row (a full list page): the same cards and gaps. The default is the one row that scrolls sideways at every width.</summary>
     public bool Wrap { get; init; }
 
-    /// <summary>The size of the cards as a step from 1 (small) to <see cref="MediaView.Steps"/> (large), from the page's <c>?size=N</c> (<see cref="MediaView.ReadSize"/>): the row gets the class <c>media-size-N</c>, which sets the card width (no style attribute). Null: the cards take the row's own columns.</summary>
+    /// <summary>The size of the cards from 0 (small) to 100 (large), the one <see cref="MediaView.SizeOf"/> gives (the slider of the "View" panel). It is written into the page (no style attribute) and the card width follows it, so nothing moves after loading;
+    /// a phone has its own range (from four covers in a row to one). Null: the cards take the row's own columns until the slider moves.</summary>
     public int? Size { get; init; }
 
     /// <summary>The id of the inner list (1 to 80 characters of a-z, 0-9, dash, like <see cref="MediaCard.Id"/>), so a page can add rows with a <see cref="Pager"/> whose <see cref="Pager.Into"/> names it (which takes at most 40); null for none.</summary>
@@ -23,10 +24,10 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
     public void Write(ref Html h)
     {
         MediaCard.CheckId(ListId, nameof(ListId));
-        if (Size is { } size && (size < 1 || size > MediaView.Steps)) throw new ArgumentOutOfRangeException(nameof(Size), "A size is a step from 1 to " + MediaView.Steps + ".");
+        MediaView.CheckSize(Size, nameof(Size));
         h.Use("c/MediaBack.js");        // the page notes where the person is, so a details page can go back to it
         h.Open(Tag.Section); h.Class("media-row"u8); h.Class("stack"u8); h.Class("s"u8);
-        if (Size is { } step) { h.Class("sized"u8); h.Class(SizeClass[step - 1]); }
+        if (Size is { } size) { h.Class("sized"u8); PercentClass.Write(ref h, size); }
         if (Title is not null || TitleKey is not null || AllHref is not null)
         {
             h.Open(Tag.Div); h.Class("cluster"u8); h.Class("between"u8);
@@ -47,8 +48,6 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
         if (!Wrap) { h.Open(Tag.BRowScroll); h.Close(Tag.BRowScroll); }
         h.Close(Tag.Section);
     }
-
-    internal static readonly string[] SizeClass = ["media-size-1", "media-size-2", "media-size-3", "media-size-4", "media-size-5", "media-size-6", "media-size-7"];
 
     // a round button that scrolls the row by a page; hidden until the script is there (without script the row scrolls by hand)
     private static void WriteArrow(ref Html h, string key, string icon, string step)

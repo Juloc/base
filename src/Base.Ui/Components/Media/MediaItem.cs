@@ -240,7 +240,7 @@ public sealed class MediaItemList(params MediaItem[] items) : IComponent
     private static void Say(ref Html h, string key, params (string Name, string Value)[] words) { h.AttrT(Attr.AriaLabel, key, words); h.AttrT(Attr.Title, key, words); }
 
     private static string Number(int n) => n.ToString(System.Globalization.CultureInfo.InvariantCulture);
-    /// <summary>The size of the rows as a step from 1 (compact: a small cover, no description) to <see cref="MediaView.Steps"/> (large: a big cover, four lines), from the page's <c>?size=N</c> (<see cref="MediaView.ReadSize"/>), like <see cref="MediaRow.Size"/>: the list gets the classes <c>sized media-size-N</c>, which set the cover's width, the text sizes and the description's lines; a phone keeps the description hidden. Null: the list's own look (about step 4).</summary>
+    /// <summary>The size of the rows from 0 to 100, the one <see cref="MediaView.SizeOf"/> gives (the slider of the "View" panel), like <see cref="MediaRow.Size"/>: it sets the cover's width and the text sizes. Null: <see cref="MediaView.Default"/>.</summary>
     public int? Size { get; init; }
 
     /// <summary>The id of the inner list (1 to 80 characters of a-z, 0-9, dash, like <see cref="MediaCard.Id"/>), so a page can add rows with a <see cref="Pager"/> whose <see cref="Pager.Into"/> names it (which takes at most 40); null for none.</summary>
@@ -249,9 +249,9 @@ public sealed class MediaItemList(params MediaItem[] items) : IComponent
     public void Write(ref Html h)
     {
         MediaCard.CheckId(ListId, nameof(ListId));
-        if (Size is { } size && (size < 1 || size > MediaView.Steps)) throw new ArgumentOutOfRangeException(nameof(Size), "A size is a step from 1 to " + MediaView.Steps + ".");
+        MediaView.CheckSize(Size, nameof(Size));
         h.Open(Tag.Section); h.Class("media-row"u8); h.Class("media-item-list"u8); h.Class("stack"u8); h.Class("s"u8);
-        if (Size is { } step) { h.Class("sized"u8); h.Class(MediaRow.SizeClass[step - 1]); }
+        h.Class("sized"u8); PercentClass.Write(ref h, Size ?? MediaView.Default);
         if (Title is not null || TitleKey is not null || AllHref is not null)
         {
             h.Open(Tag.Div); h.Class("cluster"u8); h.Class("between"u8);
