@@ -173,3 +173,14 @@ The big interactive parts, each server markup that works without script: `Toast`
 | Part | State | Component |
 |---|---|---|
 | a notebook cover in the media card (3:4 picture, title, a quiet second line, the "..." menu): an option of the one card, not a second card | built | `MediaCard { Shape = MediaShape.Notebook }` |
+
+## Task page (decision 935)
+
+| Part | State | Component |
+|---|---|---|
+| a day as a small inset tile, the lead of a row; today or late red, soon amber, read out in words | built | `DateTile`, `.datetile` |
+| radio group of pictures with a name; wraps wide, swipes on a phone with the chosen one in view | built | `PictureChoice`, `PictureOption`, `b-picks` (`PictureChoice.js`) |
+| the month written open under a date field, marked days with their meaning, days before the minimum off | built | `FormControl.OpenCalendar`, `b-date[data-open]` |
+| a list of the app's times with "Other time" and a free minute (no script) | built | `TimePick` (`.Read`) |
+| a row of days, and columns of any groups, with the app's own cards | built | `DayColumns`, `DayColumn`, `GroupColumns`, `ColumnGroup` |
+| a task row with date, picture, progress in the text column and a tag that never falls under the tick | built | `TickCell.Lead`, `.Picture`, `.Meter`, `.Tag` |

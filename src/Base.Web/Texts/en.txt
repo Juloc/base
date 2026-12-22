@@ -1529,3 +1529,7 @@ catalog.dialog.title = Choices in a dialog
 catalog.dialog.open = Open the dialog
 catalog.dialog.subject = Subject
 catalog.dialog.due = Due
+catalog.task.subject = Subject
+catalog.task.time = Time
+catalog.task.lessons = Days with {name}
+catalog.dialog.when = Day

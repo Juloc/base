@@ -44,6 +44,14 @@
 /settings/connect/00000000-0000-7000-8000-0000000000d1/unlink
 /settings/connect/00000000-0000-7000-8000-0000000000d2/forget
 /base/catalog?only=part-that-arrives-later
+# the parts of a task page (decision 935), each alone, and the dialog with choices
+/base/catalog/dialog
+/base/catalog?only=date-tile
+/base/catalog?only=choice-with-pictures
+/base/catalog?only=calendar-written-open
+/base/catalog?only=day-columns
+/base/catalog?only=group-columns
+/base/catalog?only=task-row-with-date-progress-and-tag
 # access tokens (1.3): the list with a live, a read-only, an ended and a taken-back token; the form; the question before one is taken back
 /settings/access-tokens
 /settings/access-tokens/new

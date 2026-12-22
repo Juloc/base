@@ -12,6 +12,10 @@ Components/Push/Push.css
 Components/DayList/DayList.css
 Components/Deferred/Deferred.css
 Components/DatePicker/DatePicker.css
+Components/DateTile/DateTile.css
+Components/PictureChoice/PictureChoice.css
+Components/TimePick/TimePick.css
+Components/DayColumns/DayColumns.css
 Components/Dropdown/Dropdown.css
 Components/FilterBar/FilterBar.css
 Components/FileDrop/FileDrop.css

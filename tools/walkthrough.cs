@@ -1519,6 +1519,8 @@ var skippedBehaviours = new List<string>();
                 await Shot($"dialog-dropdown-{w}");
                 await Click(".dd-list .dd-option", 2);
                 expect(await Eval("document.querySelector('dialog.blocking select[name=subject]').value") == "art", $"{w}: the mouse did not pick the third subject");
+                const string marked = "[...document.querySelectorAll('dialog.blocking .bd-open .mg-cell.mark button')].map(b => b.dataset.iso).join(' ')";
+                expect(await Eval(marked) == "2027-01-14 2027-01-21", $"{w}: the marked days did not follow the chosen subject: " + await Eval(marked));
                 await Press("ArrowDown");
                 expect(await Until("document.querySelector('.dd-list') !== null", 2000), $"{w}: the arrow key did not open the dropdown");
                 await Press("ArrowDown");

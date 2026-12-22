@@ -1529,3 +1529,7 @@ catalog.dialog.title = Auswahl im Dialog
 catalog.dialog.open = Dialog öffnen
 catalog.dialog.subject = Fach
 catalog.dialog.due = Bis
+catalog.task.subject = Fach
+catalog.task.time = Uhrzeit
+catalog.task.lessons = Tage mit {name}
+catalog.dialog.when = Tag
