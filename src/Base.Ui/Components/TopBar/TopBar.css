@@ -102,6 +102,7 @@
 @media (max-width: 899px) {
   .shell-head .top-acts > .btn.top-key:not(.no-icon), .shell-head > .top-filter.top-key { display: var(--k, inline-flex); }
   body:has(.list-bar-search) .shell-head > .top-search.top-key { display: var(--k, inline-grid); }
+  body:not(:has(.list-bar-search)) .shell-head > .top-search.top-key { display: none; }     /* a page with no search has no search key (decision 748; the button's own display showed it) */
   .head-more-menu > .fit-twin { display: var(--m, none); }
   body:not(:has(.list-bar-search)) .head-more-menu > .search-twin { display: none; }
   .shell-head > .head-more.rest-fit { display: var(--r, none); }

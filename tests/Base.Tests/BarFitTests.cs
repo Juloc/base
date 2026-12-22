@@ -35,5 +35,6 @@ public class BarFitTests
         var css = Repo.Read("src", "Base.Ui", "Components", "TopBar", "TopBar.css");
         for (var place = 1; place <= 8; place++) Assert.Contains("." + fit.Key(place) + " {", css);
         Assert.Equal(896, BarFit.Step(5000));
+        Assert.Contains("body:not(:has(.list-bar-search)) .shell-head > .top-search.top-key { display: none; }", css);      // no search, no search key
     }
 }
