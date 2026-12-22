@@ -388,6 +388,22 @@ public class OutsideAccountsFlowTests
         Assert.True((await w.ConnectAsync(w.Anna, "two@example.com", Account(other.Value.Account))).Ok);
     }
 
+    [Fact]
+    public async Task A_hook_that_throws_when_another_account_replaces_one_keeps_the_old_one_and_ends_the_new_grant()
+    {
+        await using var w = await World.CreateAsync(max: 1);
+        await w.AddedAsync(w.Anna, "one@example.com");
+        var before = await w.RowsAsync();
+        w.Spy.HookFails = true;
+        var failed = false;
+        try { failed = !(await w.ConnectAsync(w.Anna, "two@example.com")).Ok; }
+        catch (InvalidOperationException) { failed = true; }
+        Assert.True(failed);
+        Assert.Equal(before, await w.RowsAsync());
+        Assert.False(w.Provider.Alive(OwnId, "two@example.com"));
+        Assert.True(w.Provider.Alive(OwnId, "one@example.com"));
+    }
+
     // ---- the hub's order ----
 
     private static async Task<string> OrderAsync(World w, string action)

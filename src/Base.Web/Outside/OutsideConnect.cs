@@ -160,7 +160,13 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
         }
 
         // the save is a write like any other (AUTH-12): the session and the person are checked AGAIN inside its transaction, because the exchange took a while and the person may have been blocked, deleted or signed out meanwhile
-        var saved = await SaveFramedAsync(caller, provider, from, new Grant(label, t, asked, cl.ClientId, shared, kind, target), ct);
+        Result<Guid> saved;
+        try { saved = await SaveFramedAsync(caller, provider, from, new Grant(label, t, asked, cl.ClientId, shared, kind, target), ct); }
+        catch (Exception) when (!ct.IsCancellationRequested)
+        {
+            await RefuseAsync();          // nothing was stored (an app's hook threw): the new grant must not stay alive
+            throw;
+        }
         if (!saved.Ok)
         {
             var failed = saved.Error!;
