@@ -63,7 +63,7 @@ public partial class ShellTests
         var html = await Page(kit, "/timeline", member);
         Assert.DoesNotContain("class=\"action-bar", html);                       // no bar of its own in the page
         Assert.DoesNotContain("pill-act", html);                                  // nothing floats above the pill
-        Assert.Matches("""<header class="shell-head[^"]*">.*<div class="top-acts" role="group"[^>]*><a class="btn go top-act round top-main" href="/items/new[^"]*"[^>]*><svg[^>]*>.*?</svg><span class="act-label">[^<]+</span></a>""", html);
+        Assert.Matches("""<header class="shell-head[^"]*">.*<div class="top-acts" role="group"[^>]*><a class="btn go top-act round top-main[^"]*" href="/items/new[^"]*"[^>]*><svg[^>]*>.*?</svg><span class="act-label">[^<]+</span></a>""", html);
         Assert.Contains("class=\"page-acts\"", html);                            // a computer: the same in the page's own head
     }
 
@@ -94,10 +94,10 @@ public partial class ShellTests
         // the member may write: the place "New entry" is there; the viewer may not: it is not shown, in the side menu and in the pill alike
         var memberPage = await Page(kit, "/", member);
         var viewerPage = await Page(kit, "/", viewer);
-        Assert.Equal(["/", "/ask", "/files", "/items/new", "/overview", "/settings", "/timeline"], NavItems().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
-        Assert.Equal(["/", "/ask", "/files", "/overview", "/settings", "/timeline"], NavItems().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
-        Assert.Equal(["/", "/ask", "/files", "/items/new", "/overview", "/settings", "/timeline"], Tabs().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
-        Assert.Equal(["/", "/ask", "/files", "/overview", "/settings", "/timeline"], Tabs().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/files", "/items/new", "/overview", "/settings", "/timeline"], NavItems().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/files", "/overview", "/settings", "/timeline"], NavItems().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/files", "/items/new", "/overview", "/settings", "/timeline"], Tabs().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/files", "/overview", "/settings", "/timeline"], Tabs().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
 
         // the current place: the list holds the list and the entry's page; the settings hold themselves; the longest matching path decides
         string[] Current(string html) => NavItems().Matches(html).Where(m => m.Groups[2].Success).Select(m => m.Groups[1].Value).ToArray();
@@ -113,8 +113,8 @@ public partial class ShellTests
         o => o with { Places = [.. o.Places, .. Enumerable.Range(1, extra).Select(n => new Place("/more" + n, "nav.items", Ic.Plus, "items.read"))] };
 
     [Theory]
-    [InlineData(1)]   // six places
-    [InlineData(4)]   // nine places
+    [InlineData(1)]   // six slots
+    [InlineData(4)]   // nine slots
     public async Task The_pill_of_a_phone_writes_every_place_as_a_slot_and_has_no_More_slot_and_no_popover(int extra)
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
@@ -124,7 +124,7 @@ public partial class ShellTests
         var pill = html[html.IndexOf("<nav class=\"shell-tabs", StringComparison.Ordinal)..];
         pill = pill[..pill.IndexOf("</nav>", StringComparison.Ordinal)];
         var slots = Regex.Matches(pill, "<a class=\"tab\" href=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToArray();
-        Assert.Equal(6 + extra, slots.Length);                                  // the five places of the start app, the added ones and the settings as the last slot (a member has no administration)
+        Assert.Equal(5 + extra, slots.Length);                                  // the four places of the start app, the added ones and the settings as the last slot (a member has no administration)
         Assert.Equal("/settings", slots[^1]);
         for (var n = 1; n <= extra; n++) Assert.Contains("/more" + n, slots);
         Assert.Equal(slots.Length, Regex.Matches(pill, "class=\"tab\"").Count);   // nothing else is a slot
@@ -211,27 +211,26 @@ public partial class ShellTests
     }
 
     [Fact]
-    public async Task The_profile_is_one_link_to_the_notifications_and_the_settings_list_ends_with_sign_out()
+    public async Task The_profile_opens_a_popover_and_the_bell_is_the_link_to_the_notifications()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db);
         await using var _ = kit;
 
-        // the profile is ONE link to the notifications page (decision 868): no button, no menu, no popover, no bell; settings, administration and sign-out are places and areas, not lines of a person menu
+        // decision 877: no person menu; the picture opens the popover, the bell leads to the notifications
         var html = await Page(kit, "/", member);
         Assert.DoesNotContain("<button class=\"person\"", html);
         Assert.DoesNotContain("person-button", html);
         Assert.DoesNotContain("foot-menu", html);
-        Assert.DoesNotContain("popovertarget=\"foot-menu\"", html);
         Assert.DoesNotContain("head-bell", html);
         Assert.DoesNotContain("notif-line", html);
-        Assert.Matches("""<a class="nav-item person-row" href="/notifications" data-profile="row">""", html);
-        Assert.Matches("""<a class="btn icon-only mb-av" href="/notifications" data-profile="avatar" aria-label="[^"]+" title="[^"]+">""", html);
-        Assert.Equal(2, Regex.Matches(html, "href=\"/notifications\"").Count);        // the row (a computer) and the avatar (a phone); nothing else leads there
-        // the phone's list of areas ends with the same sign out; the shell head has the way back at the left with the title beside it
+        Assert.Matches("""<div class="nav-item person-row" data-profile="row"><button class="pr-open" type="button" popovertarget="prof-pop" aria-haspopup="dialog" aria-label="[^"]+">""", html);
+        Assert.Matches("""<a class="btn ghost icon-only mb-bell" href="/notifications" data-profile="bell" aria-label="[^"]+" title="[^"]+">""", html);
+        Assert.Matches("""<button class="btn icon-only mb-av" type="button" popovertarget="prof-pop" aria-haspopup="dialog" data-profile="avatar" aria-label="[^"]+" title="[^"]+">""", html);
+        // the phone's list of areas has no sign-out of its own; the shell head has the way back at the left with the title beside it
         var settings = await Page(kit, "/account", member);
         Assert.Contains("class=\"shell-head has-back\"", settings);
-        Assert.Matches("""<nav class="area-list".*?<button class="area-item nav-signout" type="submit">""", await Page(kit, "/settings", member));
+        Assert.DoesNotContain("nav-signout", await Page(kit, "/settings", member));
     }
 
     [Fact]
@@ -452,7 +451,8 @@ public partial class ShellTests
         Assert.Contains("class=\"top-slot\"", html);
         Assert.Contains("top-gear phone-only\" href=\"/settings\"", html);       // decision 440: a phone's gear opens the list of areas, a wide screen's the first area
         Assert.Matches("top-gear wide-only\" href=\"/[a-z/-]*\"", html);
-        Assert.Contains("mb-av", html);        // the profile avatar, a link
+        Assert.Contains("mb-av", html);        // the picture, which opens the popover
+        Assert.Contains("mb-bell", html);
         Assert.DoesNotContain("person-button", html);
         Assert.DoesNotContain("<aside class=\"side\">", html);
         Assert.DoesNotContain("<nav class=\"shell-tabs", html);
@@ -467,9 +467,9 @@ public partial class ShellTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task The_phone_bar_has_no_person_menu_and_no_bell_only_the_profile_link(bool topBar)
+    public async Task The_phone_bar_has_the_bell_and_the_picture_and_no_person_menu(bool topBar)
     {
-        // owner, 21 Dec: the profile is ONE link; the bar's "⋮" holds only the page's own actions (and the app's AI), never the bell, the settings, the account or the sign-out
+        // decision 877: the bell and the picture; the bar's "⋮" holds only the page's own actions (and the app's AI), never the bell, the settings, the account or the sign-out
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db, o => topBar ? o with { Frame = AppFrame.TopBar } : o);
         await using var _ = kit;

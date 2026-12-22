@@ -70,11 +70,11 @@ public class OptionsPartsTests
     }
 
     [Fact]
-    public void A_speak_button_is_written_hidden_with_its_text_and_language_escaped_and_carries_no_script()
+    public void A_speak_button_is_written_as_it_stays_with_its_text_and_language_escaped_and_carries_no_script()
     {
         var html = R(new SpeakButton("sa\"ya <b>", "id-ID"));
         Assert.Contains("<b-speak>", html);
-        Assert.Contains("<button class=\"btn ghost icon-only sm speak\" type=\"button\" hidden data-speak=", html);
+        Assert.Contains("<button class=\"btn ghost icon-only sm speak\" type=\"button\" data-speak=", html);
         Assert.Contains("data-speak=\"sa&quot;ya &lt;b&gt;\"", html);
         Assert.Contains("data-lang=\"id-ID\"", html);
         Assert.Contains("data-rate=\"1\"", html);

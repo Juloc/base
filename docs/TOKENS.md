@@ -83,6 +83,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--cat-7`: light-dark(oklch(0.84 0.19 128), oklch(0.89 0.18 128))
 - `--cat-8`: light-dark(oklch(0.68 0.19 25), oklch(0.76 0.17 25))
 - `--cat-9`: light-dark(oklch(0.70 0.11 62), oklch(0.78 0.10 65))
+- `--on-cat`: oklch(0.22 0.03 260)
 
 ## Chart colours
 
@@ -127,6 +128,8 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--scrim`: light-dark(oklch(0 0 0 / 0.12), oklch(0 0 0 / 0.3))
 - `--scrim-blur`: blur(2.5px)
 - `--scrim-block`: light-dark(oklch(0 0 0 / 0.2), oklch(0 0 0 / 0.4))
+- `--scrim-cover`: oklch(0 0 0 / 0.6)
+- `--on-scrim`: oklch(1 0 0)
 - `--page-bg`: var(--bg)
 
 ## Type
@@ -171,6 +174,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 
 ## Sizes
 
+- `--media-w`: 8.5rem
 - `--touch`: 44px
 - `--control-h`: var(--touch)
 - `--side-w`: 280px
@@ -219,14 +223,17 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--plate`: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0…
 - `--plate-float`: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0…
 - `--set-in`: inset 0 2px 3px var(--m-sink-dark), inset 0 -1.5px var(--m-edge) var(--m-sink-lip)
-- `--set-in-fill`: light-dark(oklch(from var(--accent-base) 0.972 min(c, 0.008) h), oklch(0 0 0 / 0.25))
+- `--set-in-fill`: var(--set-in-fill-deep)
 - `--set-in-fill-deep`: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3))
-- `--tray-fill`: light-dark(oklch(from var(--accent-base) 0.925 min(c, 0.014) h), oklch(from var(--accent-base) 0.17…
+- `--tray-fill`: var(--set-in-fill-deep)
 - `--key-fill`: light-dark(var(--surface), oklch(0.36 0 0))
 - `--switch-off`: light-dark(oklch(from var(--accent-base) 0.9 min(c, 0.02) h), oklch(0 0 0 / 0.4))
 - `--switch-on`: light-dark(color-mix(in oklab, var(--accent) 38%, oklch(from var(--accent-base) 0.93 min(c, 0.02) h…
 - `--knob`: light-dark(oklch(1 0 0), oklch(0.62 0 0))
 - `--field-focus`: var(--set-in), 0 0 0 1.5px var(--accent)
+- `--badge-sheen`: rgba(255, 255, 255, 0.08)
+- `--select-arrow`: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' s…
+- `--select-arrow-dd`: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' s…
 - `--field-error`: var(--set-in), 0 0 0 1px oklch(from var(--danger) l c h / 0.6)
 - `--field-error-focus`: var(--set-in), 0 0 0 1.5px var(--danger)
 - `--field-error-fill`: light-dark(oklch(0.975 0.02 27), oklch(0.3 0.07 27 / 0.45))
@@ -311,6 +318,10 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--ring-own`: inset 0 0 0 1.5px var(--own)
 - `--cat-bar`: inset 3px 0 0 var(--cat, var(--accent))
 - `--cat-bar-focus`: var(--cat-bar), 0 0 0 3px var(--accent-soft)
+- `--raised-ticked`: var(--raised), 0 0 0 3px var(--accent)
+- `--raised-current`: inset 0 0 0 2px var(--accent), var(--raised)
+- `--glass-line`: inset 0 0 0 1px var(--glass-ring)
+- `--glass-key`: var(--glass-line), var(--glass-lift)
 - `--ring-pick`: 0 0 0 calc(3px / var(--k)) var(--accent-ink), var(--lift-3)
 - `--raised-tag`: var(--ring-tone), var(--raised-small)
 - `--spring`: linear(0, 0.2 7%, 0.55 15%, 0.84 25%, 1.03 38%, 1.045 47%, 1.02 60%, 0.997 76%, 1)

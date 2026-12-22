@@ -83,8 +83,8 @@ public class KitPartsTests
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(css, @"^\.mfill \{[^}]*\}", System.Text.RegularExpressions.RegexOptions.Multiline))
             if (m.Value.Contains("background:", StringComparison.Ordinal)) Assert.Matches(@"(background|--own): var\(--m-c", m.Value);
         Assert.Contains(".meter-row.danger { --m-c: var(--danger); }", css);
-        css = Repo.KitCss();
-        Assert.Matches(@"\n\.chip\.danger \{[^}]*background: var\(--danger-soft\)", css);
+        css = Repo.AllCss();
+        Assert.Matches(@"(?:^|\n)\.chip\.danger \{[^}]*background: var\(--danger-soft\)", css);
     }
 
     // The airy block of kit.css sets the pill of a phone (fixed, centred, translated) after the wide rule `.pill { display: contents }` and so won over it:

@@ -94,4 +94,13 @@ public class DeskSwitcherTests
         var block = string.Join("\n", css.Split('\n').Where(l => Regex.IsMatch(l, @"\.d-desk\.sw-|\.d-altab|\.d-over-empty")));
         Assert.DoesNotMatch(@"\bborder(-(top|right|bottom|left|width|style|color))?\s*:\s*[1-9a-z]|\boutline\s*:\s*[1-9a-z]", block);
     }
+
+    [Fact]
+    public void A_closed_hidden_context_menu_never_catches_a_tap_on_its_host()
+    {
+        // the "⋯" of a launcher tile is hidden until the keyboard reaches it; its closed menu box must not take the tap on the app (round keys got a height and the box covered the tile's middle: the night's "a tap on an app did not open it")
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Styles", "legacy-desk-shared.css"));
+        Assert.Contains("b-context:defined > b-menu > .menu-wrap:not([open]) { pointer-events: none; }", css);
+        Assert.Contains("b-context:defined > b-menu > .menu-wrap:not([open]) > summary:focus-visible { pointer-events: auto; }", css);
+    }
 }

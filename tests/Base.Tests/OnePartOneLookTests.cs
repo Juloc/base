@@ -8,7 +8,7 @@ namespace Base.Tests;
 /// One part, one look: the look of a shared part (shadow, background, border, radius, colour, height, padding, font, custom properties) is written once, in the part's own folder.
 /// A stylesheet outside that folder may only place the part (margin, flex or grid placement, order, width, display, position, z-index). The subject of a selector is its last compound;
 /// the alternatives of <c>:is()</c>/<c>:where()</c> and the members of a selector list are each looked at, <c>:not()</c>/<c>:has()</c> are not the subject.
-/// <c>part-looks.txt</c> holds, per part, how many rules outside its folder still set a look; the numbers may only fall (the button is done: it has no line and allows none).
+/// <c>part-looks.txt</c> holds, per part, how many rules outside its folder still set a look; the numbers may only fall (the one-look parts are done: they have no line and allow none).
 /// Write lower numbers with <c>PART_LOOKS_WRITE=1</c>.
 /// </summary>
 public partial class OnePartOneLookTests
@@ -22,12 +22,12 @@ public partial class OnePartOneLookTests
     internal static readonly Part[] Parts =
     [
         new("button", @"\.(btn|go|dgo)(?![\w-])", "Components/Button/") { Done = true },
-        new("switch", @"\.switch(?![\w-])", "Components/Switch/"),
-        new("badge", @"\.(badge|tag)(?![\w-])", "Components/Badge/"),
-        new("field", @"\.(select|input|field|dd|combo|combobox)(?![\w-])", "Components/Field/"),
-        new("segmented", @"\.(mini|seg|tabbar|tabs)(?![\w-])", "Components/Tabs/"),
-        new("pill", @"\.(pill|action-pill)(?![\w-])", "Components/Pill/", "Components/ActionPill/", "Components/Dock/"),
-        new("chip", @"\.chip(?![\w-])", "Components/Chips/"),
+        new("switch", @"\.switch(?![\w-])", "Components/Switch/") { Done = true },
+        new("badge", @"\.(badge|tag)(?![\w-])", "Components/Badge/") { Done = true },
+        new("field", @"\.(select|input|field|dd|combo|combobox)(?![\w-])", "Components/Field/") { Done = true },
+        new("segmented", @"\.(mini|seg|tabbar|tabs)(?![\w-])", "Components/Tabs/") { Done = true },
+        new("pill", @"\.(pill|action-pill)(?![\w-])", "Components/Pill/", "Components/ActionPill/", "Components/Dock/") { Done = true },
+        new("chip", @"\.chip(?![\w-])", "Components/Chips/") { Done = true },
     ];
 
     private static readonly Regex Forbidden = ForbiddenRx();

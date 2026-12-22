@@ -171,7 +171,7 @@ public class NotificationTests
         var ct = TestContext.Current.CancellationToken;
 
         var none = await Get(kit, ann, "/");
-        Assert.Matches(@"<a class=""nav-item person-row"" href=""/notifications""", none);     // owner, 21 Dec: the profile is the one link, no bell button
+        Assert.Matches(@"<a class=""btn ghost icon-only pr-bell-btn"" href=""/notifications""", none);     // decision 877: the bell is its own key
         Assert.Contains("No new notifications", none);                                   // its line is always there
         Assert.DoesNotContain("bell-count", none);                                       // nothing unread: no number
 

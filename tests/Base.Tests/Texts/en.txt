@@ -1,0 +1,4 @@
+aitool.add_photo.title = Add a photo
+aitool.add_photo.text = A tool of the tests.
+aitool.share_entry.title = Share a text
+aitool.share_entry.text = A tool of the tests that gives something to the outside.

@@ -6,13 +6,13 @@ extra_definitions=119
 # 4x .sheet.as-page
 # 4x :root
 # 3x .capsule-item
-# 3x .chip
 # 3x .field-hint
 # 3x .field-label
-# 3x .input
-# 3x .input:focus-visible
-# 3x .switch
 # 3x .tabbar-item
+# 3x @layer parts { .chip
+# 3x @layer parts { .input
+# 3x @layer parts { .input:focus-visible
+# 3x @layer parts { .switch
 # 3x @media (min-width: 900px) { .action-bar
 # 3x @media (min-width: 900px) { .float-bar
 # 3x @media (min-width: 900px) { .selection-bar
@@ -32,4 +32,4 @@ extra_definitions=119
 # 2x .check input:indeterminate::after
 # 2x .check input:indeterminate::before
 # 2x .chips
-# 2x .chips.cl-1 > a.chip:not(.on, .add):hover
+# 2x .choice

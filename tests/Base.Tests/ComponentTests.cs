@@ -344,6 +344,15 @@ public partial class ComponentTests
     }
 
     [Fact]
+    public void A_select_with_a_plain_label_writes_it_encoded_and_looks_up_no_text()
+    {
+        var html = Render(new FormSelect("p", "", FormState.Empty, [new("a", "t.a")]) { PlainLabel = "<b>\"Task\"</b>", Dropdown = true, LabelInside = true }, ("dropdown.search", "Search"), ("dropdown.nothing", "Nothing"));
+        Assert.Contains("for=\"f-p\">&lt;b&gt;&quot;Task&quot;&lt;/b&gt;</label>", html);
+        Assert.Contains("data-prefix=\"&lt;b&gt;&quot;Task&quot;&lt;/b&gt;\"", html);
+        Assert.DoesNotContain("<b>", html);
+    }
+
+    [Fact]
     public void A_select_a_check_box_a_switch_and_a_segmented_choice_are_real_controls_in_the_markup_of_0x()
     {
         var select = Render(new FormSelect("lang", "t.label", FormState.Empty, [new("de", "t.a"), new("en", "t.b")], "en"));
@@ -492,6 +501,62 @@ public partial class ComponentTests
         var h2 = new Html(plain, T(), "TOK");
         new Table<Row>([new Row(Guid.NewGuid(), "Alpha", 1, false)], [columns[0], columns[1], columns[3]], "t.empty") { LabelKey = "t.label" }.Write(ref h2);
         Assert.Contains("<div class=\"t-sub-m\"><span>before</span><span>after</span></div>", System.Text.Encoding.UTF8.GetString(plain.WrittenSpan));
+    }
+
+    [Fact]
+    public void Each_fixed_width_of_a_column_has_its_class_and_its_rule()
+    {
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, T(), "TOK");
+        Column<Row>[] columns = [Col("t.a", "A"), Col("t.b", "B") with { Width = ColumnWidth.Small }, Col("t.label", "C") with { Width = ColumnWidth.Narrow }, Col("t.hint", "D") with { Width = ColumnWidth.Medium }];
+        new Table<Row>([new Row(Guid.NewGuid(), "Alpha", 1, false)], columns, "t.empty") { LabelKey = "t.label" }.Write(ref h);
+        var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+        var css = Repo.KitCss();
+        foreach (var name in new[] { "c-w-s", "c-w-n", "c-w-m" })
+        {
+            Assert.Contains(name, html);
+            Assert.Contains($".t-explorer .table.rich th.{name} {{ width: ", css);
+        }
+    }
+
+    private static string PhoneLine(Column<Row>[] columns)
+    {
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, T(), "TOK");
+        new Table<Row>([new Row(Guid.NewGuid(), "Alpha", 1, false)], columns, "t.empty") { LabelKey = "t.label" }.Write(ref h);
+        var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+        var from = html.IndexOf("<div class=\"t-sub-m", StringComparison.Ordinal);
+        return from < 0 ? "" : html[from..html.IndexOf("</td>", from, StringComparison.Ordinal)];
+    }
+
+    private static Column<Row> Col(string key, string text) => new(key, (ref Html h, Row r) => h.Text(text));
+
+    [Fact]
+    public void PhoneOrder_sorts_the_second_line_and_the_own_line_block_follows_its_place()
+    {
+        Column<Row>[] columns =
+        [
+            Col("t.a", "A"),
+            Col("t.b", "B"),
+            Col("t.label", "C") with { OwnLine = true, PhoneOrder = 9 },
+            Col("t.hint", "D") with { PhoneOrder = 1 },
+        ];
+        Assert.Equal("<div class=\"t-sub-m\"><span>D</span><span>B</span></div><div class=\"t-sub-m t-own\"><span>C</span></div>", PhoneLine(columns));
+    }
+
+    [Fact]
+    public void OneLine_keeps_an_own_line_to_one_line()
+    {
+        Column<Row>[] columns = [Col("t.a", "A"), Col("t.b", "B") with { OwnLine = true, OneLine = true }, Col("t.hint", "D")];
+        Assert.Equal("<div class=\"t-sub-m t-own t-one\"><span>B</span></div><div class=\"t-sub-m\"><span>D</span></div>", PhoneLine(columns));
+    }
+
+    [Fact]
+    public void PhoneHide_wins_over_PhoneOrder_and_without_any_PhoneOrder_the_wide_order_stays()
+    {
+        Column<Row>[] columns = [Col("t.a", "A"), Col("t.b", "B"), Col("t.label", "C") with { PhoneHide = true, PhoneOrder = 1 }, Col("t.hint", "D")];
+        Assert.Equal("<div class=\"t-sub-m\"><span>B</span><span>D</span></div>", PhoneLine(columns));
+        Assert.Equal("<div class=\"t-sub-m\"><span>B</span><span>C</span><span>D</span></div>", PhoneLine([columns[0], columns[1], columns[2] with { PhoneHide = false, PhoneOrder = null }, columns[3]]));
     }
 
     [Fact]
