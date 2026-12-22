@@ -74,6 +74,15 @@ public static class StartAppHost
     /// <summary>The flag that gives the start app a desk with three made-up apps (decision 398): the search of the desktop at <c>/desk/search</c>, shown in the catalogue's demo desk. It needs connect, so it turns that on too.</summary>
     public const string DeskDemoFlag = "--desk-demo";
 
+    /// <summary>The flag that gives the start app an offline list (decision 908) at <c>/quick-list</c>: its entries can be opened, ticked and added without a network. Off by default.</summary>
+    public const string OfflineDemoFlag = "--offline-demo";
+
+    /// <summary>The offline list of the start app: all an app writes besides its three services and its page.</summary>
+    public static OfflineSet QuickList => new("quick", "/quick-list", "quick.title", typeof(Items.ReadQuickList))
+    {
+        Actions = [new("tick", typeof(Items.TickQuickList)), new("add", typeof(Items.AddQuickList))],
+    };
+
     /// <summary>
     /// Makes the app. The connection string comes from the setting BASE_DB. <paramref name="configure"/> lets a test change the host (for example the test server); <paramref name="options"/> lets it
     /// change the app's definition (a place of the menu that only some roles may open).
@@ -86,6 +95,7 @@ public static class StartAppHost
         if (args.Contains(ConnectDemoFlag) || args.Contains(DeskDemoFlag)) definition = definition with { Connect = ConnectDemo };
         if (args.Contains(DeskDemoFlag))
             definition = definition with { Desk = new Base.Web.Desk.DeskOptions { OwnPlaces = true, Apps = _ => [new("todo", "Todo", "/icon.svg", "/", Symbol: "check"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates", Symbol: "calendar"), new("notes", "Notes", "/icon.svg", "https://notes.example.com/", Symbol: "school"), new("files", "Files", "/icon.svg", "https://files.example.com/", Symbol: "folder"), new("docker", "Docker", "/icon.svg", "https://docker.example.com/", Symbol: "cpu"), new("caddy", "Caddy", "/icon.svg", "https://caddy.example.com/", Symbol: "shield"), new("catalog", "Catalogue", "/icon.svg", "/base/catalog", Symbol: "folder")] } };
+        if (args.Contains(OfflineDemoFlag)) definition = definition with { Offline = [QuickList] };
         builder.Services.AddBinPurge("sk_items");        // the housekeeping of the bin (decision 484): what went into it more than 30 days ago is removed
         builder.Services.AddScoped<IHintNames, Items.ItemHintNames>();        // the name in the toast of a delete (decision 571): the title, only if the person may read the entry
         builder.AddBase(definition);

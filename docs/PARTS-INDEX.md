@@ -131,6 +131,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `text-steps-and-flow-steps` Text steps and flow steps: TextSteps, FlowSteps, FlowStep — Text steps number the sentences of an instruction.
 - `span-chooser` Span chooser: SpanChooser, BackSpans — A span counted back from now (24 h, 7 d, 30 d, 90 d, 1 y, all) as links in the address, beside the period stepper which steps through calendar periods.
 - `list-page` List page: ListBody<>, ListSpec<>, ListPage<> — The body of a ListPage (decision 812): the page derives from ListPage<T> and gives a ListSpec: title, ONE main action, the bar, filter chips with counts, rows…
+- `offline-list` Offline list: OfflineList, OfflineView — The ready list of an offline set (decision 908): rows with a round tick, a heading for each group, one field to add a line and a quiet line for what waits.
 - `dense-list` Dense list: ListVariant — Low rows (--row-h of the look), the tile is a small status dot in the tone of the row, every second row tinted with the quiet fill instead of a line between th…
 - `grouped-list` Grouped list: RowGroup — Rows in groups: a small title and its rows in one block, the groups parted by space only.
 - `list-as-tiles` List as tiles: ListVariant — One tile per row in a grid, two columns on a phone: the tile holds the lead and the tag on its first line, the name and the lines under them.

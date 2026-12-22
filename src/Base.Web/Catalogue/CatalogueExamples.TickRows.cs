@@ -1,3 +1,4 @@
+using Base.Service;
 using Base.Ui;
 
 namespace Base.Web.Catalogue;
@@ -26,6 +27,20 @@ internal static partial class CatalogueExamples
             }.Write(ref h)),
         ];
         return new Table<TaskRow>(rows, columns, "catalog.empty.title") { LabelKey = "catalog.p7d.table.label" };
+        // end
+    }
+
+    [Example("Lists", "Offline list", "The ready list of an offline set (decision 908): rows with a round tick, a heading for each group, one field to add a line and a quiet line for what waits. With the set declared in BaseAppOptions.Offline it opens, ticks and takes new lines without a network; each tick is a small form, so it works without script too.", typeof(OfflineList), typeof(OfflineView))]
+    private static IComponent OfflineListExample()
+    {
+        // show
+        OfflineRow[] rows =
+        [
+            new("row-1", "Milk") { Sub = "2 bottles", Group = "Cold shelf", Version = "4" },
+            new("row-2", "Butter") { Group = "Cold shelf", Done = true, Version = "7" },
+            new("row-3", "Bread") { Group = "Bakery", Version = "1" },
+        ];
+        return new OfflineList(new OfflineView("example", "/base/catalog", rows));
         // end
     }
 

@@ -5,3 +5,6 @@ items.col.note = Catatan
 items.col.done = Selesai
 items.state.done = Selesai
 settings.list = Daftar
+
+# the offline list (decision 908)
+quick.title = Daftar cepat

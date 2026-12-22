@@ -134,6 +134,7 @@ more-link
 notices-and-badges
 notifications
 number-boxes
+offline-list
 page-head
 page-head-with-two-actions
 page-inside-another-app-s-dialog
