@@ -270,9 +270,9 @@
   --plate: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0 0 0 1px var(--m-plate-ring), 0 4px 0 var(--m-plate-step), 0 14px 30px -18px var(--m-plate-fall), 0 2px 6px -3px var(--m-plate-near);
   --plate-float: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0 0 0 1px var(--m-plate-ring), 0 4px 0 var(--m-plate-step), 0 24px 50px -18px var(--m-plate-fall);
   --set-in: inset 0 2px 3px var(--m-sink-dark), inset 0 -1.5px var(--m-edge) var(--m-sink-lip);
-  --set-in-fill: light-dark(oklch(from var(--accent-base) 0.972 min(c, 0.008) h), oklch(0 0 0 / 0.25));
-  --set-in-fill-deep: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3));     /* the track of a switch, a segment, a check box */
-  --tray-fill: light-dark(oklch(from var(--accent-base) 0.925 min(c, 0.014) h), oklch(from var(--accent-base) 0.175 min(c, 0.014) h));     /* a TRAY: a set-in plate that holds raised rows (the explorer table); clearly darker than the white rows, opaque so a sticky header never shows rows through it */
+  --set-in-fill: var(--set-in-fill-deep);     /* one set-in ground (owner, 22 Dec): fields, trays, tracks and grooves all use --set-in-fill-deep; this name only points to it */
+  --set-in-fill-deep: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3));     /* THE set-in ground: fields, trays, the track of a switch, a segment, a bar or a slider, a check box */
+  --tray-fill: var(--set-in-fill-deep);     /* a TRAY (a set-in plate that holds raised rows) is the same ground as every other set-in part */
   --key-fill: light-dark(var(--surface), oklch(0.36 0 0));                          /* a white key: the chosen part of a segment, the chosen item of the side list, the tab of the pill */
   --switch-off: light-dark(oklch(from var(--accent-base) 0.9 min(c, 0.02) h), oklch(0 0 0 / 0.4));     /* the track of a switch that is off: set in, clearly darker than the card */
   --switch-on: light-dark(color-mix(in oklab, var(--accent) 38%, oklch(from var(--accent-base) 0.93 min(c, 0.02) h)), color-mix(in oklab, var(--accent) 45%, oklch(0.16 0 0)));     /* on: the track takes the accent too (a deep tint), the knob is the full accent key */
