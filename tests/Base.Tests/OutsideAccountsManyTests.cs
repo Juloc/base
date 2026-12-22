@@ -1,6 +1,7 @@
 using Base.Accounts;
 using Base.Core;
 using Base.Data;
+using Base.Web;
 
 namespace Base.Tests;
 
@@ -36,5 +37,28 @@ public class OutsideAccountsManyTests
         Assert.Equal("23505", two.SqlState);
         var taken = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => db.ExecAsync("insert into outside_accounts (user_id, provider, account_label, is_default) values ($1, 'google', 'B@EXAMPLE.COM', false)", anna));
         Assert.Equal("23505", taken.SqlState);
+    }
+
+    private static OutsideProvider Provider() => OutsideProviders.Google(["https://scope.example/a"], "/settings/google", (_, _) => Task.FromResult<OutsideIdentity?>(null));
+
+    [Fact]
+    public void An_app_opts_in_with_two_to_five_accounts_and_declares_the_larger_sets_it_may_ask_for()
+    {
+        Assert.Equal(1, Provider().MaxAccounts);
+        foreach (var n in new[] { 1, 5 }) Assert.Null((Provider() with { MaxAccounts = n }).Problem(false));
+        foreach (var n in new[] { 0, 6, -1 }) Assert.Contains("MaxAccounts", (Provider() with { MaxAccounts = n }).Problem(false));
+        var sets = new Dictionary<string, IReadOnlyList<string>> { ["write"] = ["https://scope.example/w"], ["more"] = ["https://scope.example/m1", "https://scope.example/m2"] };
+        var p = Provider() with { ScopeSets = sets };
+        Assert.Null(p.Problem(false));
+        Assert.Contains("ScopeSets", (p with { ScopeSets = new Dictionary<string, IReadOnlyList<string>> { ["Not Plain"] = ["x"] } }).Problem(false));
+        Assert.Contains("ScopeSets", (p with { ScopeSets = new Dictionary<string, IReadOnlyList<string>> { ["x"] = [] } }).Problem(false));
+        Assert.Contains("ScopeSets", (p with { ScopeSets = new Dictionary<string, IReadOnlyList<string>> { ["x"] = ["a b"] } }).Problem(false));
+
+        // what a flow asks: the base scopes, the named set, and the sets the account holds in full already; never anything else
+        Assert.Equal(["https://scope.example/a"], p.AskedScopes([], null));
+        Assert.Equal(["https://scope.example/a", "https://scope.example/w"], p.AskedScopes(["https://scope.example/a"], "write"));
+        Assert.Equal(["https://scope.example/a", "https://scope.example/w"], p.AskedScopes(["https://scope.example/a", "https://scope.example/w", "https://scope.example/foreign", "https://scope.example/m1"], null));
+        Assert.Null(p.AskedScopes([], "https://scope.example/w"));
+        Assert.Null(p.AskedScopes([], "unknown"));
     }
 }
