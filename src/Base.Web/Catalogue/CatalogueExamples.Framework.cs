@@ -89,30 +89,15 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Table with a line of its own on a phone", "On a phone a row is two lines: the title and the other columns side by side. A column with OwnLine stands on a line of its own under the title, so a cell that is a status with parts (a name, a state, a time) has a line each instead of one that runs on. Wide, it is a column like the others.", typeof(Table<>), typeof(Column<>))]
+    [Example("Lists", "Table with a line of its own on a phone", "On a phone a row is two lines: the title and the other columns side by side. A column with OwnLine stands on a line of its own under the title, so a cell that is a status with parts (a name, a state, a time) has a line each instead of one that runs on. PhoneOrder chooses its place there without moving it on a wide table: here the state is last on a phone though it stands before the target. Wide, it is a column like the others.", typeof(Table<>), typeof(Column<>))]
     private static IComponent TableOwnLineExample()
     {
         // show
         Column<Route>[] columns =
         [
             new("catalog.p7d.table.name", static (ref Html h, Route r) => h.Text(r.Name)),
+            new("catalog.p7d.table.state", static (ref Html h, Route r) => { h.Open(Tag.Span); h.Text(r.On ? "Online" : "Off"); h.Close(Tag.Span); h.Open(Tag.Span); h.Text("checked a minute ago"); h.Close(Tag.Span); }) { OwnLine = true, PhoneOrder = 9 },
             new("catalog.p7d.table.target", static (ref Html h, Route r) => h.Text(r.Target)),
-            new("catalog.p7d.table.state", static (ref Html h, Route r) => { h.Open(Tag.Span); h.Text(r.On ? "Online" : "Off"); h.Close(Tag.Span); h.Open(Tag.Span); h.Text("checked a minute ago"); h.Close(Tag.Span); }) { OwnLine = true },
-        ];
-        return new Table<Route>(Plain, columns, "catalog.empty.title") { LabelKey = "catalog.p7d.table.label" };
-        // end
-    }
-
-    [Example("Lists", "Table with its own order on a phone", "A column can choose its place in the second line of a phone row with PhoneOrder, without moving on a wide table: here the preview is the last line of a mail row and the date comes first under the sender. Columns without a number keep their order and come after the ones with a number.", typeof(Table<>), typeof(Column<>))]
-    private static IComponent TablePhoneOrderExample()
-    {
-        // show
-        Column<Route>[] columns =
-        [
-            new("catalog.p7d.table.name", static (ref Html h, Route r) => h.Text(r.Name)),
-            new("catalog.p7d.table.preview", static (ref Html h, Route r) => h.Text("Hello, the files are ready at " + r.Target)) { OwnLine = true, PhoneOrder = 9 },
-            new("catalog.p7d.table.target", static (ref Html h, Route r) => h.Text(r.Target)),
-            new("catalog.p7d.table.state", static (ref Html h, Route r) => h.Text(r.On ? "Today" : "Yesterday")) { PhoneOrder = 1 },
         ];
         return new Table<Route>(Plain, columns, "catalog.empty.title") { LabelKey = "catalog.p7d.table.label" };
         // end

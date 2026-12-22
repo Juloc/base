@@ -97,7 +97,6 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `table-with-groups` Table with groups: Table<>, TableGroup<>, TableGroups<>, TableSwitch, GroupCell — Rows in folding blocks.
 - `table-as-a-tree` Table as a tree: Table<> — A row with children: the children lie in a soft block under it, a second level in a block inside it, and the page gives the lists.
 - `table-with-a-line-of-its-own-on-a-phone` Table with a line of its own on a phone: Table<>, Column<> — On a phone a row is two lines: the title and the other columns side by side.
-- `table-with-its-own-order-on-a-phone` Table with its own order on a phone: Table<>, Column<> — A column can choose its place in the second line of a phone row with PhoneOrder, without moving on a wide table: here the preview is the last line of a mail ro…
 - `table-with-detail` Table with detail: Table<> — A row folds open to a body that is already in the page.
 - `table-with-a-switch` Table with a switch: Table<>, TableActive<> — The last column is a switch.
 - `short-date` Short date: FormatWriters — The date in words for a list of days: weekday, day and month name in the person's language and zone (Sun 22 Nov, German So., 22.

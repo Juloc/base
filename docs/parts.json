@@ -2472,7 +2472,6 @@
       "ids": [
         "table",
         "table-with-a-line-of-its-own-on-a-phone",
-        "table-with-its-own-order-on-a-phone",
         "task-row-with-a-tick-ring"
       ],
       "entries": [
@@ -2487,12 +2486,6 @@
           "title": "Table with a line of its own on a phone",
           "group": "Lists",
           "purpose": "On a phone a row is two lines: the title and the other columns side by side."
-        },
-        {
-          "id": "table-with-its-own-order-on-a-phone",
-          "title": "Table with its own order on a phone",
-          "group": "Lists",
-          "purpose": "A column can choose its place in the second line of a phone row with PhoneOrder, without moving on a wide table: here the preview is the last line of a mail ro…"
         },
         {
           "id": "task-row-with-a-tick-ring",
@@ -12126,7 +12119,6 @@
         "table-with-groups",
         "table-as-a-tree",
         "table-with-a-line-of-its-own-on-a-phone",
-        "table-with-its-own-order-on-a-phone",
         "table-with-detail",
         "table-with-a-switch",
         "explorer-table",
@@ -12158,12 +12150,6 @@
           "title": "Table with a line of its own on a phone",
           "group": "Lists",
           "purpose": "On a phone a row is two lines: the title and the other columns side by side."
-        },
-        {
-          "id": "table-with-its-own-order-on-a-phone",
-          "title": "Table with its own order on a phone",
-          "group": "Lists",
-          "purpose": "A column can choose its place in the second line of a phone row with PhoneOrder, without moving on a wide table: here the preview is the last line of a mail ro…"
         },
         {
           "id": "table-with-detail",

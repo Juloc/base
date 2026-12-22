@@ -609,7 +609,6 @@ catalog.p7d.table.changes = {n} changes waiting
 catalog.p7d.table.review = Review
 catalog.p7d.table.state = State
 catalog.p7d.table.mark = paused
-catalog.p7d.table.preview = Preview
 catalog.p7d.dialog.title = A route
 catalog.p7d.dialog.name = Name
 catalog.p7d.dialog.target = Target
