@@ -4727,6 +4727,11 @@
           "access": "init"
         },
         {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Rail",
           "type": "IComponent",
           "access": "init"
