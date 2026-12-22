@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.72 (on dev; the release will be 2.0.1)
 
+- **`Place.AreaLast` (additive):** a settings area of the app that is rarely needed stands last in its group, after the base's own.
 - **Three faults of the desk with real apps (22 Dec, look and behaviour):** an own place (settings, store, people) has its own key in the taskbar, with its tile's name, and is pinned by its own id; a tile list whose tiles have buttons (`ListVariant.Tiles`) keeps 280 px a tile, its buttons stand in one line and two tags beside each other; the phone's lower row shows no plate while nothing is pinned.
 - **The settings as an app in a desk window, own places between the phone's bars (decision 928, look and behaviour of every desk):** a side list with a search (`SettingsWindow`, `b-setfind`), the administration under the own areas; on a phone a tap on an own place and a deep link open a window (`BDesk.openPlace`), so the status bar and the navigation stay. Nothing to change in an app.
 - **Updates on the desk (decision 903, additive):** `DeskFrame.Updates` (`DeskUpdates`: the app that lists them, the number, the ring, `Poll`, an address of the own server) shows a key left of the clock and, while the desk's own server is updated (`DeskSelfUpdate`), a sheet over the screen with the five steps.

@@ -27,4 +27,19 @@ public class SettingsAreaOrderTests
         Assert.True(areas.FindIndex(p => p.Path == "/settings/mine") < areas.FindIndex(p => p.Path == "/settings/installation"));
         Assert.Equal("/", places[0].Path);      // a place that is no area keeps its slot
     }
+
+    [Fact]
+    public void An_area_marked_last_stands_after_the_base_s_own_in_its_group()
+    {
+        const string person = "settings.group.person";
+        var places = BaseApp.WithBasePlaces(new BaseAppOptions("t", "T", typeof(SettingsAreaOrderTests).Assembly) { Places =
+        [
+            new("/settings/end", "account.title", "link", Permissions.Session, SettingsGroup: person) { AreaLast = true },
+            new("/settings/own", "account.title", "link", Permissions.Session, SettingsGroup: person),
+        ] });
+        var mine = places.Where(p => p.SettingsGroup == person).Select(p => p.Path).ToList();
+        Assert.True(mine.Count > 2);
+        Assert.Equal("/settings/own", mine[0]);
+        Assert.Equal("/settings/end", mine[^1]);
+    }
 }
