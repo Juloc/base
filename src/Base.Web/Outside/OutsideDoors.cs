@@ -4,11 +4,12 @@ using Base.Accounts;
 using Base.Core;
 using Base.Service;
 using Base.Ui;
+using Microsoft.AspNetCore.Http.Features;
 
 namespace Base.Web;
 
 /// <summary>
-/// The two doors of the connect of an outside account, which are not pages (SEC-03, decision 367), in the shape of the hub's flow (<see cref="HubDoors"/>), mapped only while the app names a provider and listed in <see cref="RawDoors.Outside"/>:
+/// The two doors of the connect of an outside account and the hub's door about its Google grant (<see cref="OutsideHubGrant"/>), which are not pages (SEC-03, decision 367), in the shape of the hub's flow (<see cref="HubDoors"/>), mapped only while the app names a provider and listed in <see cref="RawDoors.Outside"/>:
 /// <list type="bullet">
 /// <item><c>POST /outside/{provider}/connect</c>: the form of a page of a signed-in person (its own origin, the session, the session's form token, and the provider's permission). It makes the flow (<see cref="OutsideConnect.BeginAsync"/>), sets a short
 /// <c>SameSite=Lax</c> cookie that holds the state (the one cookie that must come along with the navigation back from the provider), and answers with a page that moves on (<see cref="GoOn"/>: a 303 from a form to another server is refused by
@@ -24,6 +25,17 @@ internal static class OutsideDoors
     {
         app.MapPost(OutsidePaths.ConnectPattern, ConnectAsync).ExcludeFromDescription();
         app.MapGet(OutsidePaths.CallbackPattern, CallbackAsync).ExcludeFromDescription();
+        app.MapPost(HubPaths.GoogleGrant, GrantAsync).ExcludeFromDescription();
+    }
+
+    /// <summary>The hub's server, no cookie and no origin: the signed token is the proof (SEC-04), and the body is cut off while it is read (<see cref="OutsideHubGrant"/>).</summary>
+    private static async Task<IResult> GrantAsync(HttpContext ctx, OutsideHubGrant grant)
+    {
+        var request = ctx.Request;
+        if (request.ContentLength > RawDoors.MaxBody) return new Error(ErrorKind.TooLarge, "too_large", "The request is too large.").ToHttp();
+        if (ctx.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit) limit.MaxRequestBodySize = RawDoors.MaxBody;
+        request.Body = new LimitedBody(request.Body, RawDoors.MaxBody);
+        return await grant.HandleAsync(ctx);
     }
 
     private sealed class GoOnResult(string to) : IResult

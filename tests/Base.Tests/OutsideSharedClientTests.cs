@@ -54,6 +54,7 @@ public class OutsideSharedClientTests
         public async Task LinkAsync(params string[] scopes)
         {
             var address = Hub.PublicUrl ?? Hub.Url;
+            await Svc<HubSettingsStore>().SaveAsync(address, TestGoogleHub.SignInClient, "app-secret-0000", false, Ct);          // the hub the app signs in with: whose tokens its doors take
             await Svc<HubKeyStore>().SaveAsync(address, Hub.PublicUrl is null ? null : Hub.Url, TestGoogleHub.Key, Ct);
             await using var tx = await SqlTx.BeginAsync(Svc<DataSources>().Write, Ct);
             await Svc<AppConnectionStore>().SaveAsync(tx, address, "hub", "Test Hub", address, null, scopes.Length > 0 ? scopes : ["signin", "google"], "app-1", null, null, null, ConnectRules.Hash(TestGoogleHub.Key), null, null, Ct);
@@ -124,10 +125,12 @@ public class OutsideSharedClientTests
         public required TestGoogleHub Hub;
         public required App A, B;
 
-        public static async Task<World> CreateAsync()
+        /// <param name="publicUrl">The hub's address as people know it, when the apps call it at another one.</param>
+        public static async Task<World> CreateAsync(string? publicUrl = null)
         {
             var provider = new TestGoogle();
             var hub = await TestGoogleHub.StartAsync();
+            hub.PublicUrl = publicUrl;
             return new World { Provider = provider, Hub = hub, A = await App.CreateAsync(provider, hub, "http://localhost:8081"), B = await App.CreateAsync(provider, hub, "http://localhost:8082") };
         }
 
@@ -368,9 +371,7 @@ public class OutsideSharedClientTests
     [InlineData("other host")]
     public async Task A_start_the_hub_does_not_take_sends_nobody_to_Google(string how)
     {
-        await using var w = await World.CreateAsync();
-        w.Hub.PublicUrl = "https://hub.example.com";                    // what people know; the app calls the hub inside its own network
-        await w.A.LinkAsync();
+        await using var w = await World.CreateAsync("https://hub.example.com");          // what people know; the app calls the hub inside its own network
         Assert.NotNull(await w.A.Svc<OutsideClientResolver>().ResolveAsync("google", Ct));          // the app holds the client, so only the start can fail
         IResult With(string address) => Results.Json(new { redirectUri = address, expiresIn = 600 });
         w.Hub.ReturnAnswer = how switch
@@ -398,6 +399,119 @@ public class OutsideSharedClientTests
         // the next page says it in words
         var page = await w.A.Kit.Client.SendAsync(w.A.Kit.Get("/settings/outside", w.A.Anna.Token, null, "startapp_hint=err.outside.hub_unreachable"), Ct);
         Assert.Contains("JulOS cannot be reached", await page.Content.ReadAsStringAsync(Ct));
+    }
+
+    // ---- ending the whole grant is the hub's order ----
+
+    private sealed record GrantAnswer(HttpStatusCode Status, string Body, string? Cache);
+
+    private static async Task<GrantAnswer> PostGrantAsync(App app, string? token, string path = HubPaths.GoogleGrant, string field = "token")
+    {
+        var res = await app.Kit.Client.PostAsync(path, new FormUrlEncodedContent(token is null ? [] : [new KeyValuePair<string, string>(field, token)]), Ct);
+        return new(res.StatusCode, await res.Content.ReadAsStringAsync(Ct), res.Headers.CacheControl?.ToString());
+    }
+
+    private static async Task<string> OrderAsync(World w, App app, string action, string sub = "sub-anna")
+    {
+        var answer = await PostGrantAsync(app, w.Hub.GrantToken(action, sub, app.Clock.GetUtcNow()));
+        Assert.Equal((HttpStatusCode.OK, "no-store"), (answer.Status, answer.Cache));
+        return answer.Body;
+    }
+
+    private static Task HubPersonAsync(App app, TestPerson who, string sub) => app.Db.ExecAsync("update users set hub_sub = $2 where id = $1", who.Id, sub);
+
+    [Fact]
+    public async Task The_hubs_order_names_the_connection_and_ends_the_grant_for_all_apps()
+    {
+        await using var w = await World.CreateAsync();
+        await HubPersonAsync(w.A, w.A.Anna, "sub-anna");
+        await HubPersonAsync(w.B, w.B.Anna, "sub-anna");
+        Assert.Equal("{\"connected\":false}", await OrderAsync(w, w.A, "status"));
+        await w.ConnectBothAsync();
+        Assert.Equal("{\"connected\":true}", await OrderAsync(w, w.A, "status"));
+        Assert.Equal("{\"connected\":false}", await OrderAsync(w, w.A, "status", "sub-nobody"));
+        Assert.Equal("{\"revoked\":false}", await OrderAsync(w, w.A, "revoke", "sub-nobody"));
+        Assert.Empty(w.Provider.RevokeCalls);
+
+        Assert.Equal("{\"revoked\":true}", await OrderAsync(w, w.A, "revoke"));
+        Assert.Single(w.Provider.RevokeCalls);
+        Assert.False(w.Provider.Alive(HubId, "acc"));                                  // the first good answer ends the grant for all
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_accounts"));
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_revoke_queue"));
+        Assert.Equal("{\"connected\":false}", await OrderAsync(w, w.A, "status"));
+        Assert.Equal("{\"revoked\":false}", await OrderAsync(w, w.A, "revoke"));        // nothing left
+        await OrderAsync(w, w.B, "revoke");                                             // the other app only tidies up
+        Assert.Equal(0, await w.B.Count("select count(*) from outside_accounts"));
+    }
+
+    [Fact]
+    public async Task A_revoke_that_Google_does_not_answer_is_kept_and_tried_again()
+    {
+        await using var w = await World.CreateAsync();
+        await HubPersonAsync(w.A, w.A.Anna, "sub-anna");
+        Assert.True((await w.A.ConnectAsync(w.A.Anna, "acc")).Ok);
+        w.Provider.FailRevoke = 503;
+        Assert.Equal("{\"revoked\":false}", await OrderAsync(w, w.A, "revoke"));
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_accounts"));
+        Assert.Equal(1, await w.A.Count("select count(*) from outside_revoke_queue"));
+        w.Provider.FailRevoke = null;
+        w.A.Clock.Advance(TimeSpan.FromMinutes(2));
+        await w.A.Svc<OutsideRevoker>().RunDueAsync(Ct);
+        Assert.False(w.Provider.Alive(HubId, "acc"));
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_revoke_queue"));
+    }
+
+    [Fact]
+    public async Task A_connection_on_the_apps_own_client_is_not_the_hubs_and_stays()
+    {
+        await using var w = await World.CreateAsync();
+        await HubPersonAsync(w.A, w.A.Anna, "sub-anna");
+        await w.A.OwnClientAsync();
+        Assert.True((await w.A.ConnectAsync(w.A.Anna, "acc")).Ok);
+        Assert.Equal("{\"connected\":false}", await OrderAsync(w, w.A, "status"));
+        Assert.Equal("{\"revoked\":false}", await OrderAsync(w, w.A, "revoke"));
+        Assert.Equal(1, await w.A.Count("select count(*) from outside_accounts"));
+        Assert.Empty(w.Provider.RevokeCalls);
+    }
+
+    [Fact]
+    public async Task A_token_that_is_not_exactly_the_hubs_order_is_a_400_and_ends_nothing()
+    {
+        await using var w = await World.CreateAsync();
+        await HubPersonAsync(w.A, w.A.Anna, "sub-anna");
+        Assert.True((await w.A.ConnectAsync(w.A.Anna, "acc")).Ok);
+        var now = w.A.Clock.GetUtcNow();
+        string T(Action<Dictionary<string, object>>? tamper = null, string typ = "google-grant+jwt", System.Security.Cryptography.ECDsa? key = null) => w.Hub.GrantToken("revoke", "sub-anna", now, tamper, typ, key);
+        var logout = T(c =>
+        {
+            c["events"] = new Dictionary<string, object> { [HubTokens.LogoutEvent] = new Dictionary<string, object>() };
+            c.Remove("action");
+        }, "logout+jwt");
+        var bad = new (string Why, string? Token)[]
+        {
+            ("nothing", null), ("not a token", "abc"), ("typ JWT", T(typ: "JWT")), ("typ of a statement", T(typ: "tool+jwt")), ("a logout token", logout),
+            ("another key", T(key: w.Hub.OtherKey)), ("another audience", T(c => c["aud"] = "another-app")), ("another issuer", T(c => c["iss"] = "http://127.0.0.1:1")),
+            ("expired", T(c => { c["iat"] = now.ToUnixTimeSeconds() - 600; c["exp"] = now.ToUnixTimeSeconds() - 480; })),
+            ("lives too long", T(c => c["exp"] = now.ToUnixTimeSeconds() + 121)), ("from the future", T(c => { c["iat"] = now.ToUnixTimeSeconds() + 600; c["exp"] = now.ToUnixTimeSeconds() + 660; })),
+            ("no iat", T(c => c.Remove("iat"))), ("no jti", T(c => c.Remove("jti"))), ("no sub", T(c => c.Remove("sub"))), ("no action", T(c => c.Remove("action"))), ("another action", T(c => c["action"] = "delete")),
+        };
+        foreach (var (why, token) in bad)
+        {
+            var answer = await PostGrantAsync(w.A, token);
+            Assert.True(answer.Status == HttpStatusCode.BadRequest, why + ": " + answer.Status);
+            Assert.Equal("no-store", answer.Cache);
+        }
+        Assert.Empty(w.Provider.RevokeCalls);
+        Assert.Equal(1, await w.A.Count("select count(*) from outside_accounts"));
+
+        // the order works once, and it is no logout token
+        var once = w.Hub.GrantToken("status", "sub-anna", now);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostGrantAsync(w.A, once, HubPaths.BackChannelLogout, "logout_token")).Status);
+        Assert.Equal(HttpStatusCode.OK, (await PostGrantAsync(w.A, once)).Status);
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostGrantAsync(w.A, once)).Status);
+        var withEvent = T(c => c["events"] = new Dictionary<string, object> { [HubTokens.LogoutEvent] = new Dictionary<string, object>() });
+        Assert.Equal(HttpStatusCode.BadRequest, (await PostGrantAsync(w.A, withEvent, HubPaths.BackChannelLogout, "logout_token")).Status);
+        Assert.Equal(1, await w.A.Count("select count(*) from sessions where user_id = $1", w.A.Anna.Id));
     }
 
     // ---- the migration ----

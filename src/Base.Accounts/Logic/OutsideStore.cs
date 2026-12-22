@@ -297,6 +297,33 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     public Task<bool> IsHubClientAsync(string provider, string clientId, CancellationToken ct = default) =>
         db.ScalarAsync<bool>("select outside_is_hub_client($1, $2)", ct, provider, clientId);
 
+    // ---------- the hub's order about its own grant (decision 892) ----------
+
+    /// <summary>Whether the person has a connection to this provider on the hub's client: what the hub asks before it ends the whole grant.</summary>
+    public Task<bool> IsOnHubClientAsync(Guid userId, string provider, CancellationToken ct = default) =>
+        db.ScalarAsync<bool>($"select exists (select 1 from outside_accounts where user_id = $1 and provider = $2 and {OnHubClient})", ct, userId, provider);
+
+    /// <summary>
+    /// The hub's order to end its grant, the ONE case where a token on the hub's client is queued for revoking: the connection goes (and the person's open flow) and its token is queued, in one statement. <c>Forgot</c> says whether there was a connection; the row is the
+    /// queued token for the caller to try at once (its next try by the worker is set as after a first failure, so the two do not send it at the same moment), null when there is no token to send. A connection on another client is not touched.
+    /// </summary>
+    public async Task<(bool Forgot, OutsideRevokeRow? Row)> ForgetForHubAsync(Guid userId, string provider, CancellationToken ct = default)
+    {
+        var now = clock.GetUtcNow();
+        var rows = await db.QueryAsync($"""
+            with a as (delete from outside_accounts where user_id = $1 and provider = $2 and {OnHubClient} returning user_id, provider, refresh_sealed, access_sealed, account_label),
+                 f as (delete from outside_flows where user_id = $1 and provider = $2 and exists (select 1 from a)),
+                 q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $3, $4 from a where {HasHeldToken} returning id, token_sealed, purpose)
+            select q.id, q.token_sealed, q.purpose from a left join q on true
+            """, r => (Id: r.IsDBNull(0) ? (long?)null : r.GetInt64(0), Token: r.TextOrNull(1), Purpose: r.TextOrNull(2)), ct, userId, provider, now + OutsideRules.Backoff(1), now);
+        if (rows.Count == 0) return (false, null);
+        var (id, sealedToken, purpose) = rows[0];
+        if (id is not { } queued) return (true, null);
+        if (Open(sealedToken, Owner(purpose!, provider, userId)) is { Length: > 0 } token) return (true, new OutsideRevokeRow(queued, userId, provider, token, 0));
+        await RevokeDoneAsync(queued, ct);          // sealed under another key: there is nothing to revoke with
+        return (true, null);
+    }
+
     // ---------- the queue of tokens to revoke ----------
 
     /// <summary>

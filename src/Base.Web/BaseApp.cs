@@ -75,6 +75,7 @@ public static class BaseApp
         services.AddSingleton<OutsideClient>();
         services.AddSingleton<OutsideHubClient>();          // the Google client of the linked hub, asked only when no own client is stored (decision 857)
         services.AddSingleton<OutsideClientResolver>();     // the one read of an outside client: own first, else the hub's
+        services.AddSingleton<OutsideHubGrant>();           // the hub's door about its Google grant (decision 892), mapped with the outside doors
         services.AddSingleton<OutsideConnect>();
         services.AddSingleton<OutsideTokens>();            // the access token of a person for the app's workers (refreshed one at a time)
         services.AddSingleton<OutsideRevoker>();

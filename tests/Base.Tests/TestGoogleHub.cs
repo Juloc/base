@@ -1,3 +1,7 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -56,8 +60,35 @@ internal sealed class TestGoogleHub : IAsyncDisposable
         return hub;
     }
 
+    public const string SignInClient = "app-signin-client";
+    private const string Kid = "google-test-key";
+    private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+    public ECDsa OtherKey { get; } = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+
+    /// <summary>The hub's order about its grant, signed as the hub signs a logout token. Everything can be made wrong on purpose.</summary>
+    public string GrantToken(string action, string sub, DateTimeOffset now, Action<Dictionary<string, object>>? tamper = null, string typ = "google-grant+jwt", ECDsa? signWith = null)
+    {
+        var claims = new Dictionary<string, object>
+        {
+            ["iss"] = Url, ["aud"] = SignInClient, ["sub"] = sub, ["action"] = action,
+            ["iat"] = now.ToUnixTimeSeconds(), ["exp"] = now.ToUnixTimeSeconds() + 120, ["jti"] = Rnd.Hex(),
+        };
+        tamper?.Invoke(claims);
+        var credentials = new SigningCredentials(new ECDsaSecurityKey(signWith ?? _key) { KeyId = Kid }, SecurityAlgorithms.EcdsaSha256);
+        return new JsonWebTokenHandler().CreateToken(JsonSerializer.Serialize(claims), credentials, new Dictionary<string, object> { ["typ"] = typ });
+    }
+
     private void Map(IEndpointRouteBuilder app)
     {
+        app.MapGet("/.well-known/openid-configuration", () => Results.Json(new Dictionary<string, object>
+        {
+            ["issuer"] = Url, ["authorization_endpoint"] = Url + "/oidc/authorize", ["token_endpoint"] = Url + "/oidc/token", ["jwks_uri"] = Url + "/oidc/jwks",
+        }));
+        app.MapGet("/oidc/jwks", () =>
+        {
+            var p = _key.ExportParameters(false);
+            return Results.Json(new { keys = new[] { new { kty = "EC", crv = "P-256", x = Base64UrlEncoder.Encode(p.Q.X!), y = Base64UrlEncoder.Encode(p.Q.Y!), kid = Kid, use = "sig", alg = "ES256" } } });
+        });
         app.MapGet("/api/apps/v1/google-client", (HttpContext ctx) =>
         {
             int n;
