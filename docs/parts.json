@@ -13109,7 +13109,7 @@
     {
       "name": "SplitList",
       "folder": "src/Base.Ui/Components/SplitView",
-      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordina…",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordinar…",
       "ids": [
         "list-and-entry-side-by-side"
       ],
@@ -13118,7 +13118,7 @@
           "id": "list-and-entry-side-by-side",
           "title": "List and entry side by side",
           "group": "Frame",
-          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordina…"
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordinar…"
         }
       ],
       "variants": [],
@@ -13138,7 +13138,7 @@
     {
       "name": "SplitMark",
       "folder": "src/Base.Ui/Components/SplitView",
-      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordina…",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordinar…",
       "ids": [
         "list-and-entry-side-by-side"
       ],
@@ -13147,7 +13147,7 @@
           "id": "list-and-entry-side-by-side",
           "title": "List and entry side by side",
           "group": "Frame",
-          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordina…"
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordinar…"
         }
       ],
       "variants": [],
@@ -13172,7 +13172,7 @@
     {
       "name": "SplitPane",
       "folder": "src/Base.Ui/Components/SplitView",
-      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordina…",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordinar…",
       "ids": [
         "list-and-entry-side-by-side"
       ],
@@ -13181,7 +13181,7 @@
           "id": "list-and-entry-side-by-side",
           "title": "List and entry side by side",
           "group": "Frame",
-          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordina…"
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordinar…"
         }
       ],
       "variants": [],
@@ -13211,7 +13211,7 @@
     {
       "name": "SplitRow",
       "folder": "src/Base.Ui/Components/SplitView",
-      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordina…",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordinar…",
       "ids": [
         "list-and-entry-side-by-side"
       ],
@@ -13220,7 +13220,7 @@
           "id": "list-and-entry-side-by-side",
           "title": "List and entry side by side",
           "group": "Frame",
-          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordina…"
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordinar…"
         }
       ],
       "variants": [],
@@ -13285,7 +13285,7 @@
     {
       "name": "SplitView",
       "folder": "src/Base.Ui/Components/SplitView",
-      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordina…",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordinar…",
       "ids": [
         "list-and-entry-side-by-side"
       ],
@@ -13294,7 +13294,7 @@
           "id": "list-and-entry-side-by-side",
           "title": "List and entry side by side",
           "group": "Frame",
-          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordina…"
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordinar…"
         }
       ],
       "variants": [],
