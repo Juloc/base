@@ -39,7 +39,7 @@ internal static class Catalogue
     public static IEnumerable<Type> Required(Assembly ui) =>
         ui.GetExportedTypes().Where(t => !t.IsInterface && (!t.IsAbstract || t.IsSealed) && (t.GetInterfaces().Contains(typeof(IComponent)) || Extra.Contains(t.Name)) && !t.IsAssignableTo(typeof(Attribute)));
 
-    private static readonly HashSet<string> Extra = ["RowAction", "Ic", "IconSprite", "IconSet", "Qr", "AccentPresets", "ErrorPages", "ButtonKind", "ColumnFrom", "RowKind", "ControlKind", "Choice", "NavLink", "FormState", "TableSelection", "BulkAction", "TableSort", "TablePanel", "TableMenu", "CardVariant", "ListVariant"];
+    private static readonly HashSet<string> Extra = ["RowAction", "Ic", "IconSprite", "IconSet", "Qr", "AccentPresets", "ErrorPages", "ButtonKind", "ColumnFrom", "RowKind", "ControlKind", "Choice", "NavLink", "FormState", "TableSelection", "BulkAction", "TableSort", "TablePanel", "TableUnder", "TableMenu", "CardVariant", "ListVariant"];
 
     public const string Path = "/base/catalog";
 
