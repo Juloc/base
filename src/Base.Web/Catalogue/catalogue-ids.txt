@@ -25,6 +25,7 @@ chart-bars
 chart-bars-horizontal
 chart-bars-horizontal-stacked
 chart-bars-stacked
+chart-close-to-its-values
 chart-data-selector
 chart-donut
 chart-lines

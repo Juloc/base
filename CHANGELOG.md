@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **A chart of lines can start close to its values, and a chart can show target lines (additive, opt-in, decision 922):** `Chart.Scale` (`ChartScale.Close` or `ChartScale.Between`, lines only; another kind throws), `Chart.Targets` (`ChartTarget`, a named line at a value), `ChartSeries.Cat` (category colour 0 to 9), `ChartMath.CloseScale` and `RoundScale`. A chart that sets none of them writes the same HTML as before, **except the screen reader's sentence of a chart of lines**: it now says "from first to last value, lowest, highest" per series instead of a total and a peak. New texts `chart.series.line`, `chart.scale`, `chart.target`, `chart.goal`; catalogue entry "Chart close to its values".
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.

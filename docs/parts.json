@@ -1916,6 +1916,7 @@
         "chart-bars-horizontal",
         "chart-bars-horizontal-stacked",
         "chart-lines",
+        "chart-close-to-its-values",
         "chart-donut",
         "chart-with-legend"
       ],
@@ -1961,6 +1962,12 @@
           "title": "Chart lines",
           "group": "Charts",
           "purpose": "Several smooth lines (Kind = ChartKind.Lines), one per series, each with a dot on its places (up to 16 places) and a soft lift; the scale is the highest single…"
+        },
+        {
+          "id": "chart-close-to-its-values",
+          "title": "Chart close to its values",
+          "group": "Charts",
+          "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…"
         },
         {
           "id": "chart-donut",
@@ -2018,8 +2025,18 @@
           "access": "init"
         },
         {
+          "name": "Scale",
+          "type": "ChartScale",
+          "access": "init"
+        },
+        {
           "name": "Select",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Targets",
+          "type": "IReadOnlyList<ChartTarget>",
           "access": "init"
         },
         {
@@ -2272,6 +2289,40 @@
       ]
     },
     {
+      "name": "ChartScale",
+      "folder": "src/Base.Ui/Components/Chart",
+      "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…",
+      "ids": [
+        "chart-close-to-its-values"
+      ],
+      "entries": [
+        {
+          "id": "chart-close-to-its-values",
+          "title": "Chart close to its values",
+          "group": "Charts",
+          "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "Between"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "From",
+          "type": "double?",
+          "access": "get"
+        },
+        {
+          "name": "To",
+          "type": "double?",
+          "access": "get"
+        }
+      ],
+      "constructors": []
+    },
+    {
       "name": "ChartSelect",
       "folder": "src/Base.Ui/Components/Chart",
       "purpose": "The selector alone (ChartSelect): a set-in track with a white raised key on the chosen part, a list of plain links.",
@@ -2299,7 +2350,8 @@
       "folder": "src/Base.Ui/Components/Chart",
       "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
       "ids": [
-        "chart-area-stacked"
+        "chart-area-stacked",
+        "chart-close-to-its-values"
       ],
       "entries": [
         {
@@ -2307,6 +2359,12 @@
           "title": "Chart area stacked",
           "group": "Charts",
           "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
+        },
+        {
+          "id": "chart-close-to-its-values",
+          "title": "Chart close to its values",
+          "group": "Charts",
+          "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…"
         }
       ],
       "variants": [],
@@ -2315,6 +2373,11 @@
       ],
       "states": [],
       "members": [
+        {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
         {
           "name": "Colour",
           "type": "int",
@@ -2338,6 +2401,47 @@
       ],
       "constructors": [
         "(string Label, int Colour, string Tone)"
+      ]
+    },
+    {
+      "name": "ChartTarget",
+      "folder": "src/Base.Ui/Components/Chart",
+      "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…",
+      "ids": [
+        "chart-close-to-its-values"
+      ],
+      "entries": [
+        {
+          "id": "chart-close-to-its-values",
+          "title": "Chart close to its values",
+          "group": "Charts",
+          "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "Keyed"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "Label",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "double",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(double Value, string Label)"
       ]
     },
     {
