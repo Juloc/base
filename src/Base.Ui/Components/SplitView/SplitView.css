@@ -1,5 +1,5 @@
-/* SplitView (decision 929): the list at the left, the opened entry at the right. Below the breakpoint the list is not displayed and the entry is an ordinary page. The breakpoint is 1280 px of window: 1280 px of window = the side list (256 px)
-   and the two page margins (38 px each) beside them. A media query, not a container query, because the page around it (its height, the title in the head row) changes with it. */
+/* SplitView (decision 929): the list at the left, the opened entry at the right. Below the breakpoint the list is not displayed and the entry is an ordinary page. The breakpoint is 1280 px of window: some 900 px of content beside the side list
+   A media query, not a container query, because the page around it (its height, the title in the head row) changes with it. */
 .split-view { min-width: 0; }
 .split-pane, .split-scroll { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
 .split-side { display: none; }     /* after the line above: the side is a pane too */
