@@ -17,13 +17,13 @@ internal sealed class CatalogueMediaPage : Page
 
     private static readonly (string Title, string Kind, string Icon, string Year, string Genre, string Rating, string Fact, string Text)[] Works =
     [
-        ("The Long Harbour", "Series", Ic.Video, "2024", "Drama", "7.9", "24 episodes", "A ferry line, one winter and the people who keep it running. When the last boat stays out overnight, the harbour master has to choose between the timetable and the town, and finds that nobody waited for her answer."),
-        ("Paper Lanterns", "Film", Ic.Video, "2021", "Thriller, Mystery", "7.1", "118 min", "Two sisters carry the lights of a festival along a coast that is slowly leaving them. Every lantern holds a name, and one of the names is still alive."),
+        ("The Long Harbour", "Series", Ic.Tv, "2024", "Drama", "7.9", "24 episodes", "A ferry line, one winter and the people who keep it running. When the last boat stays out overnight, the harbour master has to choose between the timetable and the town, and finds that nobody waited for her answer."),
+        ("Paper Lanterns", "Film", Ic.Film, "2021", "Thriller, Mystery", "7.1", "118 min", "Two sisters carry the lights of a festival along a coast that is slowly leaving them. Every lantern holds a name, and one of the names is still alive."),
         ("Quiet Hours", "Audiobook", Ic.Headphones, "2023", "Essay", "8.4", "9 h 20 min", "A night nurse writes down what a hospital sounds like when nobody is speaking."),
         ("Signal Fires", "Game", Ic.Gamepad, "2025", "Adventure", "8.8", "20 h", "A small game about keeping a chain of beacons alight through one long night. The wind changes, the wood runs out, and somebody on the far hill has begun to answer in a rhythm of their own."),
         ("The Lamp Keeper of the Northern Coast and Other Stories", "Light novel", Ic.Novel, "2022", "Slice of Life, Fantasy", "7.6", "12 volumes", "Short stories from an island with one lamp, one keeper and far too many visitors."),
-        ("Night Ferry", "Anime", Ic.Video, "2026", "Action", "8.1", "12 episodes", "The ferry only runs at night, and only for those who no longer remember where they wanted to go. Its youngest deckhand does."),
-        ("Lost Reel", "Film", Ic.Video, "1978", "Documentary", "6.9", "74 min", "A box of film without a label, found under a cinema that never had a projector."),
+        ("Night Ferry", "Anime", Ic.Star, "2026", "Action", "8.1", "12 episodes", "The ferry only runs at night, and only for those who no longer remember where they wanted to go. Its youngest deckhand does."),
+        ("Lost Reel", "Film", Ic.Film, "1978", "Documentary", "6.9", "74 min", "A box of film without a label, found under a cinema that never had a projector."),
         ("Open Water", "Manga", Ic.Manga, "2019", "Sport", "7.4", "16 volumes", "A swimmer who is afraid of the deep end trains for the longest race of the year."),
     ];
 

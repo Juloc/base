@@ -55,9 +55,9 @@ SOFTWARE.
 
 Before 1.1 the base carried Inter and Space Grotesk; both are gone.
 
-The icons (`src/Base.Ui/Kit/icons.svg`, drawn once from the `ui/icons.js` of 0.x) are own drawings, taken from JulOS and extended in the same style. The older everyday ones (folder, cloud, globe, shield ...)
-follow the style of the Feather set by Cole Bemis (MIT License); where they match it, its MIT licence applies. `shield-user` (the administration, decision 859) is an own drawing in the same grid and stroke: the `shield` outline with a head and shoulders inside.
-The brand logos (the `brand-*` symbols of the icon file: WhatsApp, Instagram, GitHub, since 0.5.1) are the paths of Simple Icons 16.39.0 (CC0 1.0); the marks
+The icons (`src/Base.Ui/Kit/icons.svg` and `icons-16.svg`, the set "Relief") are own drawings. Where a motif still follows the shape of the Feather set by Cole Bemis (MIT License; folder, cloud, globe,
+shield ...), its MIT licence applies.
+The brand logos (the `brand-*` symbols of the icon file: WhatsApp, Instagram, GitHub, since 0.5.1) are drawn from the paths of Simple Icons 16.39.0 (CC0 1.0); the marks
 are trademarks of their owners (Meta Platforms; GitHub Inc.) and are shown only to link to their service.
 
 The QR code generator (`src/Base.Ui/Qr.cs`, a port of the `qr.js` of 0.x) and the sign-in code under `src/Base.Accounts` were taken from JulOS (same owner, MIT).

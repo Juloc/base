@@ -43,7 +43,7 @@ public sealed class MediaCard(string title, string href) : IComponent
 
     /// <summary>The kind in words from the data ("Film", "Series", "Book"). <see cref="KindIcon"/> is the icon of the quiet tile a card without a picture shows (the meta line has no kind icon).</summary>
     public string? Kind { get; init; }
-    public string KindIcon { get; init; } = Ic.Video;
+    public string KindIcon { get; init; } = Ic.Film;
     public string? Year { get; init; }
 
     /// <summary>The line at the foot of the picture ("S1 E7 - 12 min left") with a play icon; null for none.</summary>
@@ -169,7 +169,7 @@ public sealed class MediaCard(string title, string href) : IComponent
         if (Overlay is not null || Progress is not null)
         {
             h.Open(Tag.Div); h.Class("media-foot"u8);
-            if (Overlay is not null) { h.Open(Tag.Span); h.Class("media-said"u8); Icon.Write(ref h, OverlayIcon); h.Open(Tag.Span); h.Text(Overlay); h.Close(Tag.Span); h.Close(Tag.Span); }
+            if (Overlay is not null) { h.Open(Tag.Span); h.Class("media-said"u8); Icon.WriteSmall(ref h, OverlayIcon); h.Open(Tag.Span); h.Text(Overlay); h.Close(Tag.Span); h.Close(Tag.Span); }
             if (Progress is { } p) new Meter(p, 100) { Bare = true, LabelKey = "media.progress" }.Write(ref h);
             h.Close(Tag.Div);
         }
@@ -225,7 +225,7 @@ public sealed class MediaCard(string title, string href) : IComponent
     {
         var arc = MediaState.Arc(state, percent, count);
         if (arc >= 0) WriteRing(ref h, arc);
-        if (state != MediaAvailability.Partial) Icon.Write(ref h, icon);
+        if (state != MediaAvailability.Partial) Icon.WriteSmall(ref h, icon);
     }
 
     /// <summary>The ring of an availability sign: a track and an arc of <paramref name="arc"/> percent (0: the track only), written as markup of our own (numbers only), as the activity ring is. Shared with <see cref="MediaItem"/>.</summary>
@@ -240,7 +240,7 @@ public sealed class MediaCard(string title, string href) : IComponent
     private static void WritePlus(ref Html h)
     {
         h.Open(Tag.Span); h.Class("media-plus"u8); h.Set(Attr.Role, "img"); h.AttrT(Attr.AriaLabel, "media.avail.requestable");
-        h.Open(Tag.Span); Icon.Write(ref h, Ic.Plus); h.Close(Tag.Span);
+        h.Open(Tag.Span); Icon.WriteSmall(ref h, Ic.Plus); h.Close(Tag.Span);
         h.Close(Tag.Span);
     }
 
@@ -248,7 +248,7 @@ public sealed class MediaCard(string title, string href) : IComponent
     private void WritePlay(ref Html h)
     {
         h.Open(Tag.Span); h.Class("media-play"u8); h.Set(Attr.AriaHidden, "true");
-        h.Open(Tag.Span); Icon.Write(ref h, OverlayIcon); h.Close(Tag.Span);
+        h.Open(Tag.Span); Icon.WriteSmall(ref h, OverlayIcon); h.Close(Tag.Span);
         h.Close(Tag.Span);
     }
 
@@ -256,7 +256,7 @@ public sealed class MediaCard(string title, string href) : IComponent
     private void WriteCornerKey(ref Html h)
     {
         h.Open(Tag.Span); h.Class("media-key"u8); h.Set(Attr.AriaHidden, "true");
-        h.Open(Tag.Span); Icon.Write(ref h, CoverKey == "media.cover.request" ? Ic.Plus : OverlayIcon); h.Close(Tag.Span);
+        h.Open(Tag.Span); Icon.WriteSmall(ref h, CoverKey == "media.cover.request" ? Ic.Plus : OverlayIcon); h.Close(Tag.Span);
         h.Close(Tag.Span);
     }
 
@@ -271,7 +271,7 @@ public sealed class MediaCard(string title, string href) : IComponent
         h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: true, wide: false); h.Class("sm"u8); h.Set(Attr.Type, "submit");
         var key = heart.On ? "media.unlike" : "media.like";
         h.AttrT(Attr.AriaLabel, key, ("title", title)); h.AttrT(Attr.Title, key, ("title", title)); h.Set(Attr.AriaPressed, heart.On ? "true" : "false");
-        Icon.Write(ref h, "heart");
+        Icon.WriteSmall(ref h, "heart");
         h.Close(Tag.Button);
         h.Close(Tag.Form);
     }
@@ -290,7 +290,7 @@ public sealed class MediaCard(string title, string href) : IComponent
         if (Kind is not null)
         {
             h.Open(Tag.Span);
-            if (KindAsIcon) { h.Class("media-kindic"u8); Icon.Write(ref h, KindIcon); h.Open(Tag.Span); h.Class("sr-only"u8); h.Text(Kind); h.Close(Tag.Span); }
+            if (KindAsIcon) { h.Class("media-kindic"u8); Icon.WriteSmall(ref h, KindIcon); h.Open(Tag.Span); h.Class("sr-only"u8); h.Text(Kind); h.Close(Tag.Span); }
             else h.Text(Kind);
             h.Close(Tag.Span);
             before = true;
@@ -308,7 +308,7 @@ public sealed class MediaCard(string title, string href) : IComponent
         {
             h.Open(Tag.Span); h.Class("media-lang"u8);
             if (before) h.Text("\u00b7 ");
-            Icon.Write(ref h, Ic.Globe); h.Text(Language);
+            Icon.WriteSmall(ref h, Ic.Globe); h.Text(Language);
             h.Close(Tag.Span);
         }
         h.Close(Tag.Span);
