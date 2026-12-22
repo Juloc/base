@@ -19,7 +19,7 @@
 .daycols .empty-day > .col-head b, .groupcols .empty-day .col-head b { color: var(--text-2); }
 .col-items { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
 .col-items > li { min-width: 0; }
-.col-items .card { margin: 0; padding: 8px 12px; }
+.daycols-box .col-items > li > .card.pad { margin: 0; padding: 8px 12px; }
 @container daycols (max-width: 699px) {
   .daycols { grid-auto-flow: row; }
   .daycols > .daycol { min-height: 0; padding: 8px 12px; }

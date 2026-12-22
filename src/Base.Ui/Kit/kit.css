@@ -1914,7 +1914,7 @@ b-date[data-range] > .bd-button { flex: 1 1 auto; }
 /* the calendar written open (data-open): under the field, its room held from the first paint (6 weeks, one height), marked days on a soft ground with a line that says what the mark means; without script only the native field */
 b-date[data-open] { display: flex; flex-direction: column; gap: var(--s2); }
 .bd-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s3); }
-.bd-row > * { flex: 1 1 180px; min-width: 0; }
+.bd-row > * { flex: 1 1 130px; min-width: 0; }
 .bd-read { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--input-h); font-variant-numeric: tabular-nums; }
 .bd-read .icon { flex: none; width: 18px; height: 18px; color: var(--text-2); }
 .bd-open { display: flex; flex-direction: column; gap: var(--s1); width: 100%; max-width: 420px; }
@@ -1940,21 +1940,21 @@ b-date[data-open] { display: flex; flex-direction: column; gap: var(--s2); }
 .datetile.soon :is(small, b) { color: var(--on-cat); }
 /* ---- part: Components/PictureChoice/PictureChoice.css ---- */
 /* PictureChoice: small pictures with a name as radios. Wide they wrap; on a phone one row that swipes. The radio itself is only hidden while script runs, so without it the group is plain radios. */
-.picks { position: relative; display: flex; flex-wrap: wrap; gap: var(--s2); padding: 4px; }
-.pick { position: relative; flex: 0 0 76px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: var(--r-m); cursor: pointer; text-align: center; font: 500 var(--text-s)/1.3 var(--font); }
-.pick img { width: 48px; height: 64px; object-fit: cover; border-radius: var(--r-xs); }
-.pick span { max-width: 100%; overflow-wrap: anywhere; }
-.pick input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
-.pick:has(input:checked) { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); font-weight: 700; }
-.pick:has(input:focus-visible) { box-shadow: var(--ring); }
+.picpicks { position: relative; display: flex; flex-wrap: wrap; gap: var(--s2); padding: 4px; }
+.picpick { position: relative; flex: 0 0 76px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: var(--r-m); cursor: pointer; text-align: center; font: 500 var(--text-s)/1.3 var(--font); }
+.picpick img { width: 48px; height: 64px; object-fit: cover; border-radius: var(--r-xs); }
+.picpick span { max-width: 100%; overflow-wrap: anywhere; }
+.picpick input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.picpick:has(input:checked) { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); font-weight: 700; }
+.picpick:has(input:focus-visible) { box-shadow: var(--ring); }
 @media (max-width: 599px) {
-  .picks { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .pick { flex-basis: 68px; }
-  .pick img { width: 40px; height: 54px; }
+  .picpicks { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .picpick { flex-basis: 68px; }
+  .picpick img { width: 40px; height: 54px; }
 }
 @media (scripting: none) {
-  .picks { flex-wrap: wrap; overflow-x: visible; }
-  .pick input { position: static; width: auto; height: auto; opacity: 1; }
+  .picpicks { flex-wrap: wrap; overflow-x: visible; }
+  .picpick input { position: static; width: auto; height: auto; opacity: 1; }
 }
 /* ---- part: Components/TimePick/TimePick.css ---- */
 /* TimePick: the list of times; the free field only while "Other time" is chosen (no script). */
@@ -1984,7 +1984,7 @@ b-date[data-open] { display: flex; flex-direction: column; gap: var(--s2); }
 .daycols .empty-day > .col-head b, .groupcols .empty-day .col-head b { color: var(--text-2); }
 .col-items { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
 .col-items > li { min-width: 0; }
-.col-items .card { margin: 0; padding: 8px 12px; }
+.daycols-box .col-items > li > .card.pad { margin: 0; padding: 8px 12px; }
 @container daycols (max-width: 699px) {
   .daycols { grid-auto-flow: row; }
   .daycols > .daycol { min-height: 0; padding: 8px 12px; }
@@ -6627,6 +6627,7 @@ textarea.mf-input { padding: 12px var(--s4); resize: none; }
 .tick-cell:not(:has(.tick-sub, .tick-meter)) { align-items: center; }
 .tick-cell:not(:has(.tick-sub, .tick-meter)) .tick-main { padding-top: 0; }
 /* the options of a task row (decision 935): a lead before the ring, a picture after it, progress inside the text column, a tag beside the title that moves under the TITLE (never under the ring) where the column is narrow */
+.tick-cell:has(.tick-lead) { padding-block: 4px; }
 .tick-lead { flex: none; display: inline-flex; align-self: center; }
 .tick-lead + form .tick-button, .tick-lead + .tick-button { margin-left: 0; }
 .tick-picture { flex: none; display: inline-flex; align-self: center; margin-right: var(--s2); }

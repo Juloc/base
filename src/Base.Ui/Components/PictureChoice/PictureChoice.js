@@ -11,7 +11,7 @@ class BPicks extends HTMLElement {
 
   // only sideways, and only this row: the page does not scroll
   #centre() {
-    const chosen = this.querySelector('input:checked')?.closest('.pick');
+    const chosen = this.querySelector('input:checked')?.closest('.picpick');
     if (!chosen || this.scrollWidth <= this.clientWidth) return;
     this.scrollLeft = chosen.offsetLeft - (this.clientWidth - chosen.offsetWidth) / 2;
   }

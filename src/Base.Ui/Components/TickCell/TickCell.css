@@ -17,6 +17,7 @@
 .tick-cell:not(:has(.tick-sub, .tick-meter)) { align-items: center; }
 .tick-cell:not(:has(.tick-sub, .tick-meter)) .tick-main { padding-top: 0; }
 /* the options of a task row (decision 935): a lead before the ring, a picture after it, progress inside the text column, a tag beside the title that moves under the TITLE (never under the ring) where the column is narrow */
+.tick-cell:has(.tick-lead) { padding-block: 4px; }
 .tick-lead { flex: none; display: inline-flex; align-self: center; }
 .tick-lead + form .tick-button, .tick-lead + .tick-button { margin-left: 0; }
 .tick-picture { flex: none; display: inline-flex; align-self: center; margin-right: var(--s2); }

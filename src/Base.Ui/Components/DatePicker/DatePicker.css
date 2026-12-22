@@ -20,7 +20,7 @@ b-date[data-range] > .bd-button { flex: 1 1 auto; }
 /* the calendar written open (data-open): under the field, its room held from the first paint (6 weeks, one height), marked days on a soft ground with a line that says what the mark means; without script only the native field */
 b-date[data-open] { display: flex; flex-direction: column; gap: var(--s2); }
 .bd-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s3); }
-.bd-row > * { flex: 1 1 180px; min-width: 0; }
+.bd-row > * { flex: 1 1 130px; min-width: 0; }
 .bd-read { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--input-h); font-variant-numeric: tabular-nums; }
 .bd-read .icon { flex: none; width: 18px; height: 18px; color: var(--text-2); }
 .bd-open { display: flex; flex-direction: column; gap: var(--s1); width: 100%; max-width: 420px; }

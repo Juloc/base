@@ -21,12 +21,12 @@ public sealed class PictureChoice(string name, string labelKey, FormState state,
         var id = "f-" + name;
         FieldFrame.Begin(ref h, error);
         h.Open(Tag.Span); h.Class("field-label"u8); h.T(labelKey); h.Close(Tag.Span);
-        h.Open(Tag.BPicks); h.Class("picks"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, labelKey);
+        h.Open(Tag.BPicks); h.Class("picpicks"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, labelKey);
         FieldFrame.Described(ref h, id, null, error);
         for (var i = 0; i < options.Length; i++)
         {
             ref readonly var o = ref options[i];
-            h.Open(Tag.Label); h.Class("pick"u8);
+            h.Open(Tag.Label); h.Class("picpick"u8);
             h.Open(Tag.Input); h.Set(Attr.Type, "radio"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, o.Value); if (o.Value == chosen) h.Flag(Attr.Checked); state.WhenAttr(ref h, name, o.Value);
             if (i == 0 && error is not null && state.ClaimFocus()) h.Flag(Attr.Autofocus);
             h.Open(Tag.Img); h.Set(Attr.Src, o.Picture); h.Set(Attr.Alt, "");

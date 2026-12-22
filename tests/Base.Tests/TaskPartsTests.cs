@@ -85,4 +85,12 @@ public class TaskPartsTests
         Assert.True(rich.IndexOf("tick-body", StringComparison.Ordinal) > rich.IndexOf("tick-button", StringComparison.Ordinal));
         Assert.True(rich.IndexOf("tick-meter", StringComparison.Ordinal) < rich.IndexOf("</a>", StringComparison.Ordinal));
     }
+
+    /// <summary>A class of a new part must not be one another part has: ".pick" once styled the month grid of every date picker and the rows of a choosing list.</summary>
+    [Fact]
+    public void The_picture_choice_styles_only_classes_of_its_own()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Components", "PictureChoice", "PictureChoice.css");
+        Assert.DoesNotMatch(@"\.(pick|picks)(?![-\w])", css);
+    }
 }
