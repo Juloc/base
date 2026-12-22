@@ -13,8 +13,19 @@ public class MediaPartsTests
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
 
-    private static MediaCard Full() => new("Harbour <b>", "/m/1") { Image = "/p/1.jpg", Kind = "Series", Year = "2024", Overlay = "S1 E7", Progress = 40, Heart = new MediaHeart("/like", false, ("id", "1")), SelectName = "pick", Value = "1", Rank = 3,
+    private static MediaCard Full(MediaShape shape = MediaShape.Poster) => new("Harbour <b>", "/m/1") { Image = "/p/1.jpg", Kind = "Series", Year = "2024", Overlay = "S1 E7", Progress = 40, Heart = new MediaHeart("/like", false, ("id", "1")), SelectName = "pick", Value = "1", Rank = 3, Shape = shape,
         MenuItems = [MenuItem.Link(null, "/x", text: "Add")] };
+
+    [Fact]
+    public void A_notebook_shape_adds_exactly_one_class_to_the_picture_and_the_default_is_unchanged()
+    {
+        var poster = Render(Full());
+        Assert.Equal(poster, Render(Full(MediaShape.Poster)));
+        Assert.Contains("<div class=\"media-pic\">", poster);
+        Assert.DoesNotContain("notebook", poster);
+        var book = Render(Full(MediaShape.Notebook));
+        Assert.Equal(poster.Replace("class=\"media-pic\"", "class=\"media-pic notebook\""), book);
+    }
 
     [Fact]
     public void A_card_has_one_link_with_the_escaped_title_and_the_controls_are_separate()
@@ -990,6 +1001,27 @@ public class MediaPartsTests
         Assert.Contains("background: color-mix(in oklab, var(--tone) 12%, var(--surface)); color: color-mix(in oklab, var(--tone) 75%, var(--text));", css);
         Assert.Contains(".hero-pill > .btn.hero-pause:not(.top-act) .icon { width: 12px; height: 12px; stroke-width: 2.6; }", css);
         Assert.Contains("padding-inline: var(--s1) var(--s2);", css[css.IndexOf(".hero-pill {", StringComparison.Ordinal)..]);
+    }
+
+    [Fact]
+    public void In_select_mode_the_check_box_is_in_a_label_that_covers_the_plate_so_a_tap_anywhere_ticks_it()
+    {
+        var html = Render(new MediaCard("T", "/m") { SelectName = "pick", Value = "7", Selecting = true, Selected = true, CoverHref = "/p" });
+        Assert.Contains("class=\"media-card media-split selecting\"", html);
+        var plate = html[html.IndexOf("class=\"media-body media-plate card\"", StringComparison.Ordinal)..];
+        Assert.Contains("<label class=\"media-pick\"><input type=\"checkbox\" name=\"pick\" value=\"7\" checked aria-label=\"Choose T\"></label>", plate);
+        Assert.True(plate.IndexOf("</label>", StringComparison.Ordinal) > plate.IndexOf("class=\"media-pill\"", StringComparison.Ordinal));        // the last child of the plate, after the cover and the title
+        Assert.Equal(1, Count(html, "<input type=\"checkbox\""));
+        Assert.DoesNotContain("<label", Render(new MediaCard("T", "/m")));                                            // no select name: no label
+        Assert.DoesNotContain("media-pick", Render(new MediaCard("T", "/m") { Heart = new MediaHeart("/l", false) }));
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".media-body { position: relative;", css);
+        Assert.Contains(".media-pick { position: absolute; z-index: 3; top: var(--s2); inset-inline-start: var(--s2); width: 20px; height: 20px; }", css);     // otherwise as big as the box
+        Assert.Contains(".selecting .media-pick { inset: 0; width: auto; height: auto; cursor: pointer; }", css);                                              // select mode: the whole plate
+        Assert.Contains(".selecting .media-pick > input { inset: var(--s2) auto auto var(--s2); width: 20px; height: 20px; }", css);                           // the box keeps its place
+        Assert.Contains(".media-card:has(.media-pick > input:checked) > .media-plate > .media-pic { box-shadow: var(--raised), 0 0 0 3px var(--accent); }", css);  // a ticked card has a ring
+        Assert.Contains(".media-pick > input:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }", css);
+        Assert.Contains(".media-card:is(:hover, :focus-within, .selecting) .media-pick > input, .media-pick > input:checked { opacity: 1; }", css);        // the hover rule that shows the box stays
     }
 
     [Fact]
