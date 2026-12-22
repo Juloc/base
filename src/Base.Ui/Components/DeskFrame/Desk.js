@@ -411,6 +411,13 @@ class BDesk extends HTMLElement {
     key.setAttribute('aria-label', name);
     this.#mark(key, entries.filter((e) => e.session === active), null);      // open, never active: a short grey stroke
     key.title = name;
+    // more than one session: their number on the remote key, so two open sessions show (the owner, 22 Dec); the key lists them
+    const sessions = sessionsOf(entries).size;
+    let count = key.querySelector(':scope > .d-rcount');
+    if (sessions > 1) {
+      if (!count) { count = document.createElement('span'); count.className = 'd-rcount'; count.setAttribute('aria-hidden', 'true'); key.append(count); }
+      count.textContent = String(sessions);
+    } else count?.remove();
     const room = group.querySelector('.d-rkeys');
     for (const { app, list } of groupKeys(entries, active)) {
       if (seen.has(active + '|' + app)) continue;

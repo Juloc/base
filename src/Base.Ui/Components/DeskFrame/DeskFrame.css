@@ -241,7 +241,10 @@ b-desk.dragging iframe { pointer-events: none; }
 /* one continuous taskbar (decision 817): the start and the search at the left, the keys of the apps in the middle, the status, the clock with the notices and the person at the right */
 .d-keys { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: center; gap: 4px; }
 /* the remote group (the owner's reference, 18 Dec): the only pill of the bar. The remote key first, then the programs of the active session; the keys inside are the same keys as the local ones, so only the pill differs. A local app in front dims the group (away) until it is pointed at */
-.d-rgroup { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 var(--s1); min-height: calc(var(--bar-h) - 4px); border-radius: var(--r-full); background: var(--set-in-fill); box-shadow: var(--set-in); }
+.d-rgroup { flex: none; display: flex; align-items: center; gap: 4px; margin: 0 6px; padding: 0 6px; min-height: calc(var(--bar-h) - 8px); border-radius: 16px; background: color-mix(in oklab, var(--accent) 12%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 28%, transparent), var(--plate); }      /* the remote session is a tile of its own in the bar (the owner's reference): its key first, then its programs */
+.d-rkey { position: relative; }
+.d-rkey::after { content: ""; position: absolute; right: -4px; top: 22%; bottom: 22%; width: 1px; background: color-mix(in oklab, var(--accent) 30%, transparent); }      /* the remote key apart from the programs of its session */
+.d-rcount { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; display: grid; place-items: center; background: var(--accent-fill); color: var(--on-accent); font: 700 10px/1 var(--font); }      /* the number of open sessions, from two on */
 .d-rkeys { display: contents; }
 .d-rgroup.away .d-rkeys { opacity: 0.68; transition: opacity 0.15s var(--ease-soft); }
 .d-rgroup.away:is(:hover, :focus-within) .d-rkeys { opacity: 1; }
