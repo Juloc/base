@@ -22,6 +22,7 @@ public class FilePickFilesTests
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private const string Origin = "https://files.example.com";
+    private const string Sandbox = "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox";
     private static readonly string Ticket = new('A', 43);
     private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, .. Enumerable.Range(0, 200).Select(i => (byte)i)];
 
@@ -318,6 +319,7 @@ public class FilePickFilesTests
         Assert.Contains("&amp;accept=image%2F%2A&amp;source=drive\"", dialog);
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(dialog, "<iframe").Count);
         Assert.DoesNotContain("<iframe src", dialog);        // the script gives a frame its address when its source is first chosen
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(dialog, "<iframe[^>]* sandbox=\"" + Sandbox + "\"").Count);
         Assert.Equal("", FrameSrc(response));          // the dialog card itself frames nothing: the frame lives on the page that opens it
     }
 

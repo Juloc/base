@@ -12,6 +12,9 @@ public static partial class FilePick
     /// <summary>The page that is the dialog (a card, fetched by the field's script), only in an app that sets <c>BaseAppOptions.FilePick</c>.</summary>
     public const string DialogPath = "/base/pick";
 
+    /// <summary>The sandbox of every frame that shows the Files app: its own page with script, forms and the windows it opens (the sign-in), nothing else (no top navigation, no download, no modal).</summary>
+    public const string FrameSandbox = "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox";
+
     /// <summary>The suffix of the hidden fields that carry a file of another source: <c>{name}.pick</c> holds <c>files:{ticket}</c>.</summary>
     public const string PickSuffix = ".pick";
 
@@ -123,7 +126,7 @@ internal sealed class FilePickField(string name, string labelKey) : IComponent
 public sealed class FileSaveDialog(string fileRef, string filesUrl, string filesOrigin, string token) : IComponent
 {
     private static readonly Attr DataRef = Attr.Data("ref"), DataToken = Attr.Data("token"), DataPost = Attr.Data("post"), DataOrigin = Attr.Data("origin"), DataSrc = Attr.Data("src"), DataSaved = Attr.Data("saved"), DataOpen = Attr.Data("open"),
-        DataGone = Attr.Data("gone"), DataTooLarge = Attr.Data("too-large"), DataFailed = Attr.Data("failed"), DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack");
+        DataGone = Attr.Data("gone"), DataTooLarge = Attr.Data("too-large"), DataFailed = Attr.Data("failed"), DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), Sandboxed = Attr.Of("sandbox");
 
     public void Write(ref Html h)
     {
@@ -132,7 +135,7 @@ public sealed class FileSaveDialog(string fileRef, string filesUrl, string files
         h.Set(DataRef, fileRef); h.Set(DataToken, token); h.Set(DataPost, FilePick.SavePath); h.Set(DataOrigin, filesOrigin); h.Set(DataSrc, filesUrl);
         h.Set(DataIcons, h.Icons.File); if (h.Icons.Filled) h.Set(DataPack, "filled");
         h.AttrT(DataSaved, "pick.saved"); h.AttrT(DataOpen, "pick.saved_open"); h.AttrT(DataGone, "pick.save_gone"); h.AttrT(DataTooLarge, "pick.save_too_large"); h.AttrT(DataFailed, "pick.save_failed");
-        h.Open(Tag.Iframe); h.Class("pick-frame"u8); h.AttrT(Attr.Title, "pick.save_title"); h.Close(Tag.Iframe);
+        h.Open(Tag.Iframe); h.Class("pick-frame"u8); h.Set(Sandboxed, FilePick.FrameSandbox); h.AttrT(Attr.Title, "pick.save_title"); h.Close(Tag.Iframe);
         h.Open(Tag.P); h.Class("drop-error"u8); h.Class("line-error"u8); h.Class("pick-error"u8); h.Set(Attr.Role, "alert"); h.Flag(Attr.Hidden); Icon.Write(ref h, Ic.Alert); h.Open(Tag.Span); h.Close(Tag.Span); h.Close(Tag.P);
         h.Close(Tag.BPickSave);
     }
@@ -162,7 +165,7 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
     public string? FilesOrigin { get; init; }
 
     private static readonly Attr DataField = Attr.Data("field"), DataMultiple = Attr.Data("multiple"), DataAccept = Attr.Data("accept"), DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataRefused = Attr.Data("refused"), DataChoose = Attr.Data("choose"),
-        DataSizeB = Attr.Data("size-b"), DataSizeK = Attr.Data("size-k"), DataSizeM = Attr.Data("size-m"), DataPane = Attr.Data("pane"), DataSrc = Attr.Data("src"), DataOrigin = Attr.Data("origin"), AcceptAttr = Attr.Of("accept");
+        DataSizeB = Attr.Data("size-b"), DataSizeK = Attr.Data("size-k"), DataSizeM = Attr.Data("size-m"), DataPane = Attr.Data("pane"), DataSrc = Attr.Data("src"), DataOrigin = Attr.Data("origin"), AcceptAttr = Attr.Of("accept"), Sandboxed = Attr.Of("sandbox");
 
     private static void Source(ref Html h, string value, string icon, string longKey, string shortKey, bool on)
     {
@@ -178,7 +181,7 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
     private void Frame(ref Html h, string source, string titleKey, string url)
     {
         h.Open(Tag.Div); h.Class("stack"u8); h.Set(DataPane, source); h.Flag(Attr.Hidden); h.Set(DataOrigin, FilesOrigin!); h.Set(DataSrc, url);
-        h.Open(Tag.Iframe); h.Class("pick-frame"u8); h.AttrT(Attr.Title, titleKey); h.Close(Tag.Iframe);
+        h.Open(Tag.Iframe); h.Class("pick-frame"u8); h.Set(Sandboxed, FilePick.FrameSandbox); h.AttrT(Attr.Title, titleKey); h.Close(Tag.Iframe);
         h.Close(Tag.Div);
     }
 

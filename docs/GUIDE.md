@@ -940,6 +940,8 @@ An app that lets a person attach a file (a mail, a receipt, a school note) write
 
 A call to the Files app has limits: a redeem whose body stalls for 30 seconds or takes over 10 minutes is the field error `pick_unavailable`, and of the answer to a save at most 8 KB are read.
 
+Every frame of the Files app is sandboxed (`FilePick.FrameSandbox`: script, its own origin, forms and the windows it opens, nothing else).
+
 **Who is offered the Files app.** "Dateien" and "Google Drive" are offered only to a person whose account in this app is connected with the hub; without that the dialog shows only "Dieses Gerät" and no switch, so nothing fails later (the save dialog says "Verbinde dein Konto zuerst mit JulOS." and frames nothing). An app cannot know the other side: when the person's account in Files has no hub subject, the Files page says so inside the frame. An app that runs without a hub therefore has the dialog with this device alone.
 
 **Where the field may stand.** The dialog is the one of the dialog host (DIALOG-01), and the host holds ONE dialog: a field inside a `FormDialog<T>` would be replaced by the pick's dialog, so put the field on a page (`FormPage<T>`, a plain `Form`), as Mail's compose page. In a `FormDialog` it stays the plain file input (its `Multipart = true` posts the files); with script the button would replace the form, so do not use it there.

@@ -285,6 +285,7 @@ public class FilePickSaveTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await response.Content.ReadAsStringAsync(Ct);
         Assert.Contains("<b-picksave", html);
+        Assert.Matches("<iframe[^>]* sandbox=\"allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox\"", html);
         Assert.Contains("data-src=\"" + Origin + "/save?app=", html);
         Assert.Contains("&amp;name=a%20b.pdf&amp;size=312&amp;from=", html);          // the name is cleaned, the size is a number
         Assert.DoesNotContain("from=evil", html);                                     // the app's own name, never a value of the request
