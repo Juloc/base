@@ -139,8 +139,11 @@ internal sealed class ToolBinder<TIn, TOut>(Service<TIn, TOut> service, ToolShap
 /// <param name="Arguments">The names of the arguments of the tool (<see cref="ArgumentNames"/>).</param>
 /// <param name="Restore">The service that puts back what this tool deleted (<see cref="ServiceInfo.Restore"/>), null when it names none: a call of this tool must archive (TOOL-06).</param>
 /// <param name="Preview">The binder of the read that previews this tool (<see cref="ServiceInfo.Preview"/>) and the permission it needs, null when it names none.</param>
-internal sealed record ToolEntry(string Name, bool Main, Op Op, Danger Danger, string Permission, Type Service, string ListJson, ToolBinder Binder, string? UndoTool = null, ToolBinder? Preview = null, string? PreviewPermission = null, IReadOnlyList<string>? Arguments = null, Service<AiArchived, None>? Restore = null, bool Transient = false, bool NoUndo = false, bool TakesFile = false)
+internal sealed record ToolEntry(string Name, bool Main, Op Op, Danger Danger, string Permission, Type Service, string ListJson, ToolBinder Binder, string? UndoTool = null, ToolBinder? Preview = null, string? PreviewPermission = null, IReadOnlyList<string>? Arguments = null, Service<AiArchived, None>? Restore = null, bool Transient = false, bool NoUndo = false, bool TakesFile = false, bool ReadsOnly = false)
 {
+    /// <summary>The tool changes nothing: a read, or an Execute service marked <see cref="ServiceInfo.ReadsOnly"/>. The door asks this and never <c>Op == Op.Read</c>.</summary>
+    public bool IsRead => Op == Op.Read || ReadsOnly;
+
     /// <summary>The names the tool takes as arguments (from its input record, <see cref="ToolShape.Fields"/>): the door refuses any other name (decision 352).</summary>
     public IReadOnlyList<string> ArgumentNames => Arguments ?? [];
 }
@@ -201,7 +204,7 @@ internal sealed class ToolCatalog
             Describe(name, description, type);
             var (tin, tout) = ServiceEndpoints.ServiceTypes(type)!.Value;
             var shape = ToolShape.Of(tin, maxFileBytes);
-            if (tout == typeof(ToolFileAnswer) && service.Info.Op != Op.Read) throw new InvalidOperationException($"The tool {name} ({type.Name}) answers with a ToolFileAnswer but is not a read: a file is only the answer of a read (a change that ran must not end as an error because its file is too large).");
+            if (tout == typeof(ToolFileAnswer) && !service.Info.IsRead) throw new InvalidOperationException($"The tool {name} ({type.Name}) answers with a ToolFileAnswer but is not a read (an Op.Read service, or an Execute one with ReadsOnly): a file is only the answer of a read (a change that ran must not end as an error because its file is too large).");
             var schema = shape.Schema;
             foreach (var field in file.Lines.Keys.Where(k => k.StartsWith(name + ".", StringComparison.Ordinal)))
             {
@@ -220,7 +223,7 @@ internal sealed class ToolCatalog
                 ["name"] = name,
                 ["description"] = description,
                 ["inputSchema"] = schema,
-                ["annotations"] = new JsonObject { ["readOnlyHint"] = info.Op == Op.Read, ["destructiveHint"] = info.Danger >= Danger.Dangerous, ["openWorldHint"] = false },
+                ["annotations"] = new JsonObject { ["readOnlyHint"] = info.IsRead, ["destructiveHint"] = info.Danger >= Danger.Dangerous, ["openWorldHint"] = false },
             };
             if (info.Transient || info.NoUndo)
             {
@@ -240,7 +243,7 @@ internal sealed class ToolCatalog
                 previewPermission = previewService.Info.Permission;
             }
             var restore = info.Restore is { } restoreType ? all.First(s => s.GetType() == restoreType) as Service<AiArchived, None> : null;          // the start checked that it exists and has this shape (ToolMarks.Verify)
-            entries.Add(new ToolEntry(name, ToolMarks.Main(type), info.Op, info.Danger, info.Permission, type, entry.ToJsonString(), binder, undoName, preview, previewPermission, shape.Fields, restore, info.Transient, info.NoUndo, shape.FileField is not null));
+            entries.Add(new ToolEntry(name, ToolMarks.Main(type), info.Op, info.Danger, info.Permission, type, entry.ToJsonString(), binder, undoName, preview, previewPermission, shape.Fields, restore, info.Transient, info.NoUndo, shape.FileField is not null, info.ReadsOnly));
         }
         foreach (var (assembly, (lines, used)) in files)
             if (lines.Keys.FirstOrDefault(k => !used.Contains(k)) is { } stale)
@@ -282,7 +285,7 @@ internal sealed class ToolCatalog
     public IEnumerable<ToolEntry> Listed(Permissions permissions, string role)
     {
         var undos = All.Where(t => t.UndoTool is not null).Select(t => t.UndoTool!).ToHashSet(StringComparer.Ordinal);
-        return All.Where(t => t.Op != Op.Read && t.Danger != Danger.Critical && !undos.Contains(t.Name) && permissions.Has(role, t.Permission));
+        return All.Where(t => !t.IsRead && t.Danger != Danger.Critical && !undos.Contains(t.Name) && permissions.Has(role, t.Permission));
     }
 
     /// <summary>
@@ -296,7 +299,7 @@ internal sealed class ToolCatalog
         foreach (var t in All)
         {
             if (after is not null && string.CompareOrdinal(t.Name, after) <= 0) continue;
-            if ((!all && !t.Main) || t.Danger == Danger.Critical || !permissions.Has(caller.Role, t.Permission) || (caller.ReadOnly && t.Op != Op.Read)) continue;
+            if ((!all && !t.Main) || t.Danger == Danger.Critical || !permissions.Has(caller.Role, t.Permission) || (caller.ReadOnly && !t.IsRead)) continue;
             if (page.Count == size) { next = Cursor.Encode(page[^1].Name); break; }
             page.Add(t);
         }

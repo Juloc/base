@@ -58,13 +58,33 @@ public class ToolFileTests
         });
     }
 
+    // an Execute service that calls "another server" and changes nothing: the door treats it as a read (ReadsOnly)
+    [Tool(Main = true)]
+    private sealed class RemoteCheck : Service<NoteIn, Seen>
+    {
+        public override ServiceInfo Info => new(Op.Execute, "items.read") { ReadsOnly = true };
+        protected override ValueTask<Result<Seen>> Run(Call<NoteIn> c) => ValueTask.FromResult<Result<Seen>>(new Seen(c.In.Text.Length));
+    }
+
+    [Tool(Main = true)]
+    private sealed class RemoteFile : Service<Want, ToolFileAnswer>
+    {
+        public override ServiceInfo Info => new(Op.Execute, "items.read") { ReadsOnly = true, Danger = Danger.None };
+        protected override ValueTask<Result<ToolFileAnswer>> Run(Call<Want> c) => ValueTask.FromResult<Result<ToolFileAnswer>>(new ToolFileAnswer("remote.png", Png));
+    }
+
+    private sealed class ReadsOnlyRead : Service<Want, Seen> { public override ServiceInfo Info => new(Op.Read, "items.read") { ReadsOnly = true }; protected override ValueTask<Result<Seen>> Run(Call<Want> c) => ValueTask.FromResult<Result<Seen>>(new Seen(0)); }
+    private sealed class ReadsOnlyWrite : Service<Want, Seen> { public override ServiceInfo Info => new(Op.Write, "items.write") { ReadsOnly = true }; protected override ValueTask<Result<Seen>> Run(Call<Want> c) => ValueTask.FromResult<Result<Seen>>(new Seen(0)); }
+    private sealed class ReadsOnlyRoutine : Service<Want, Seen> { public override ServiceInfo Info => new(Op.Execute, "items.read") { ReadsOnly = true, Danger = Danger.Routine }; protected override ValueTask<Result<Seen>> Run(Call<Want> c) => ValueTask.FromResult<Result<Seen>>(new Seen(0)); }
+    private sealed class ReadsOnlyUndo : Service<Want, Seen> { public override ServiceInfo Info => new(Op.Execute, "items.read") { ReadsOnly = true, Undo = typeof(TakeFile) }; protected override ValueTask<Result<Seen>> Run(Call<Want> c) => ValueTask.FromResult<Result<Seen>>(new Seen(0)); }
+
     [Tool] private sealed class TwoFilesTool : Service<TwoFiles, None> { public override ServiceInfo Info => new(Op.Read, "items.read"); protected override ValueTask<Result<None>> Run(Call<TwoFiles> c) => ValueTask.FromResult<Result<None>>(new None()); }
     [Tool] private sealed class WriteGivesFile : Service<Want, ToolFileAnswer> { public override ServiceInfo Info => new(Op.Write, "items.write"); protected override ValueTask<Result<ToolFileAnswer>> Run(Call<Want> c) => ValueTask.FromResult<Result<ToolFileAnswer>>(Error.NotFound()); }
 
     private static Task<StartAppKit> StartWithFileToolsAsync(TestDb db, Func<BaseAppOptions, BaseAppOptions>? options = null) =>
         StartAppKit.StartAsync(db, options: options, configure: b =>
         {
-            foreach (var service in new IService[] { new TakeFile(), new NoteOnly(), new GiveFile() }) b.Services.AddSingleton(service);
+            foreach (var service in new IService[] { new TakeFile(), new NoteOnly(), new GiveFile(), new RemoteCheck(), new RemoteFile() }) b.Services.AddSingleton(service);
         });
 
     private static async Task<(StartAppKit Kit, string Token, TestPerson Person)> SignedAsync(TestDb db, Func<BaseAppOptions, BaseAppOptions>? options = null, bool fileTools = true)
@@ -256,5 +276,54 @@ public class ToolFileTests
              "mia | via=token client=the_laptop tool=give_file result=ok",
              "mia | via=token client=the_laptop tool=take_file result=ok"], history);
         Assert.DoesNotContain(history, h => h.Contains("holiday") || h.Contains("secret name") || h.Contains(".png") || h.Contains(".txt"));
+    }
+
+    // ---- an Execute service that only reads (ServiceInfo.ReadsOnly) ----
+
+    [Fact]
+    public async Task A_reads_only_execute_tool_runs_without_approval_through_a_token_that_only_reads_and_may_answer_with_a_file()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var kit = await StartWithFileToolsAsync(db);
+        await using var disposeKit = kit;
+        var mia = await kit.AddPersonAsync("mia", "member");
+        var (token, _) = await ToolDoorTests.TokenAsync(db, mia.Id, readOnly: true);
+
+        var list = await ToolDoorTests.AsAsync(kit, token, "tools/list");
+        var tools = list.Result.GetProperty("tools").EnumerateArray().ToDictionary(t => t.GetProperty("name").GetString()!);
+        Assert.True(tools["remote_check"].GetProperty("annotations").GetProperty("readOnlyHint").GetBoolean());
+        Assert.False(tools["remote_check"].GetProperty("annotations").GetProperty("destructiveHint").GetBoolean());
+        Assert.True(tools["remote_file"].GetProperty("annotations").GetProperty("readOnlyHint").GetBoolean());
+
+        var (_, isError, content) = await CallAsync(kit, token, "remote_check", new { text = "abcd" });
+        Assert.False(isError);
+        Assert.Equal(4, ToolDoorTests.Parse(content[0].GetProperty("text").GetString()!)["size"]!.GetValue<int>());
+
+        var (_, fileError, file) = await CallAsync(kit, token, "remote_file", new { kind = "any" });
+        Assert.False(fileError);
+        Assert.Equal("image", file[1].GetProperty("type").GetString());
+        Assert.Equal(Png, Convert.FromBase64String(file[1].GetProperty("data").GetString()!));
+
+        Assert.Equal(["mia | via=token client=the_laptop tool=remote_check result=ok", "mia | via=token client=the_laptop tool=remote_file result=ok"], await ToolDoorTests.HistoryAsync(db));
+    }
+
+    private static void Verify(params IService[] s)
+    {
+        var c = new ServiceCollection();
+        foreach (var x in s) c.AddSingleton(x);
+        c.BuildServiceProvider().VerifyServices();
+    }
+
+    [Fact]
+    public void ReadsOnly_stops_the_start_on_a_read_a_write_another_danger_or_an_undo_and_is_fine_on_an_execute_service()
+    {
+        Assert.Contains("is Read", Assert.Throws<InvalidOperationException>(() => Verify(new ReadsOnlyRead())).Message);
+        Assert.Contains("is Write", Assert.Throws<InvalidOperationException>(() => Verify(new ReadsOnlyWrite())).Message);
+        Assert.Contains("declares the danger Routine", Assert.Throws<InvalidOperationException>(() => Verify(new ReadsOnlyRoutine())).Message);
+        Assert.Contains("Undo, Preview", Assert.Throws<InvalidOperationException>(() => Verify(new ReadsOnlyUndo(), new TakeFile())).Message);
+        Verify(new RemoteCheck(), new RemoteFile());
+        Assert.Equal(Danger.None, new RemoteCheck().Info.Danger);
+        Assert.True(new RemoteCheck().Info.IsRead);
+        Assert.Equal(Danger.Routine, new ServiceInfo(Op.Execute, "items.read").Danger);                                // an Execute service that does not say so is still a change
     }
 }

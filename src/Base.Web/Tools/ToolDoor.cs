@@ -188,15 +188,15 @@ internal static class ToolDoor
     /// </summary>
     private static async Task<(GateOutcome Gate, ToolRun? Refused)> GateAsync(IServiceProvider sp, RequestScope scope, Caller caller, ToolEntry tool, ToolStatement? statement, JsonElement arguments, CancellationToken ct)
     {
-        var mode = tool.Op == Op.Read ? ToolMode.Read : statement?.Mode ?? ToolMode.Freed;
+        var mode = tool.IsRead ? ToolMode.Read : statement?.Mode ?? ToolMode.Freed;
         string? actual = null;
-        if (mode == ToolMode.Approved && tool.Op != Op.Read)
+        if (mode == ToolMode.Approved && !tool.IsRead)
         {
             try { actual = ToolArgs.Fingerprint(arguments); }
             catch (FormatException) { return (default, new ToolRun("invalid_arguments", null, null, null, "The arguments cannot be fingerprinted (a name twice in one object, or a text that is not valid Unicode).")); }
         }
         FreedMode? freed = null;
-        if (tool.Op != Op.Read && tool.Danger == Danger.Routine && !caller.ReadOnly && mode == ToolMode.Freed)
+        if (!tool.IsRead && tool.Danger == Danger.Routine && !caller.ReadOnly && mode == ToolMode.Freed)
             freed = await FreedToolStore.ModeAsync(scope.Sql, caller.UserId, tool.Name, ct);
         var gate = ToolGate.Decide(caller, tool, mode, statement?.Fingerprint, actual, freed, statement?.Card ?? false);
         if (gate.Run) return (gate, null);
@@ -491,7 +491,7 @@ internal static class ToolDoor
         }
 
         // a write that ran says how it came to run and which thing it made or changed (an id, never a value, TOOL-05)
-        var ran = gate.Run && tool.Op != Op.Read && run.Ok;
+        var ran = gate.Run && !tool.IsRead && run.Ok;
         var how = statement is null ? (ran ? gate.Mode : null) : gate.Run && run.Code != ToolGate.ApprovalNeeded ? gate.Mode : Claimed();         // a refusal inside the write (the tool was taken back meanwhile) did not run
         // a statement that a write found used before is refused as a statement is (nothing ran, nothing was written)
         if (run.Error?.Code == ReplayCode) { await StatementRefused(ctx, sp, "replay", id); return; }

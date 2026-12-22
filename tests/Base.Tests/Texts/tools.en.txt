@@ -3,3 +3,5 @@ take_file = Takes one file and says how large it was.
 take_file.photo = The picture to take.
 note_only = Takes a text and says it was seen.
 give_file = Answers with a file of the kind asked for (png, pdf, big).
+remote_check = Calls another server and says how long the text was; changes nothing.
+remote_file = Calls another server and answers with a picture; changes nothing.

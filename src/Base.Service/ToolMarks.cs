@@ -115,10 +115,17 @@ public static class ToolMarks
         {
             var t = s.GetType();
             var info = s.Info;
+            if (info.ReadsOnly)
+            {
+                if (info.Op != Op.Execute) throw new InvalidOperationException($"The service {t.Name} says ReadsOnly but is {info.Op}: ReadsOnly is only for an Execute service that changes nothing.");
+                if (info.Declared is { } declared && declared != Danger.None) throw new InvalidOperationException($"The service {t.Name} says ReadsOnly and declares the danger {declared}: a service that only reads is None.");
+                if (info.StepUp is not null) throw new InvalidOperationException($"The service {t.Name} says ReadsOnly and has a step-up: a step-up is Critical, a read is None.");
+                if (info.Undo is not null || info.Preview is not null || info.Restore is not null || info.NoUndo) throw new InvalidOperationException($"The service {t.Name} says ReadsOnly and names an Undo, Preview, Restore or NoUndo: a service that changes nothing has none of them.");
+            }
             if (info.Declared is { } d)
             {
                 if (info.Op == Op.Read && d != Danger.None) throw new InvalidOperationException($"The service {t.Name} is a read and declares the danger {d}: a read is None (mark one that shows secrets Secret = true).");
-                if (info.Op != Op.Read && d == Danger.None) throw new InvalidOperationException($"The service {t.Name} changes or runs something and declares the danger None: that is for a read.");
+                if (!info.IsRead && d == Danger.None) throw new InvalidOperationException($"The service {t.Name} changes or runs something and declares the danger None: that is for a read.");
                 if (info.StepUp is not null && d != Danger.Critical) throw new InvalidOperationException($"The service {t.Name} has a step-up, which is Critical, and declares {d}.");
             }
             VerifyUndoAndPreview(t, info, all);
@@ -136,7 +143,7 @@ public static class ToolMarks
     public static void CheckNoUndo(Type t, ServiceInfo info)
     {
         if (!info.NoUndo) return;
-        if (info.Op == Op.Read || info.Danger != Danger.Dangerous) throw new InvalidOperationException($"The service {t.Name} says NoUndo, which is only for a write that declares Danger = Danger.Dangerous (it has {info.Danger}; TOOL-06).");
+        if (info.IsRead || info.Danger != Danger.Dangerous) throw new InvalidOperationException($"The service {t.Name} says NoUndo, which is only for a write that declares Danger = Danger.Dangerous (it has {info.Danger}; TOOL-06).");
         if (info.Undo is not null) throw new InvalidOperationException($"The service {t.Name} says NoUndo and names an undo: it cannot be both.");
     }
 
@@ -146,11 +153,11 @@ public static class ToolMarks
         if (info.Undo is { } undo)
         {
             if (!IsTool(t)) throw new InvalidOperationException($"The service {t.Name} names an undo but is not a [Tool]: only a tool can be run in the mode \"do it, tell, let me undo\".");
-            if (info.Op == Op.Read) throw new InvalidOperationException($"The service {t.Name} is a read and names an undo: a read changes nothing.");
+            if (info.IsRead) throw new InvalidOperationException($"The service {t.Name} is a read and names an undo: a read changes nothing.");
             if (info.Danger != Danger.Routine) throw new InvalidOperationException($"The service {t.Name} names an undo but its danger is {info.Danger}: only a routine tool is ever done without the approval of the person.");
             var found = all.FirstOrDefault(s => s.GetType() == undo) ?? throw new InvalidOperationException($"The undo {undo.Name} of {t.Name} is no service of this app.");
             if (!IsTool(undo)) throw new InvalidOperationException($"The undo {undo.Name} of {t.Name} is not a [Tool].");
-            if (found.Info.Op == Op.Read) throw new InvalidOperationException($"The undo {undo.Name} of {t.Name} is a read: an undo changes something.");
+            if (found.Info.IsRead) throw new InvalidOperationException($"The undo {undo.Name} of {t.Name} is a read: an undo changes something.");
             if (Types(undo).In != typeof(Guid)) throw new InvalidOperationException($"The undo {undo.Name} of {t.Name} must take one Guid, the id the call of {t.Name} is recorded with.");
             if (!NamesAnId(t)) throw new InvalidOperationException($"The service {t.Name} names an undo but gives no id: it must answer with a Guid (or a record with a Guid Id) or take a Guid (or a record with a Guid Id), so the history can name what was done.");
         }
@@ -165,9 +172,9 @@ public static class ToolMarks
         }
         if (info.Preview is { } preview)
         {
-            if (info.Op == Op.Read) throw new InvalidOperationException($"The service {t.Name} is a read and names a preview: a read changes nothing.");
+            if (info.IsRead) throw new InvalidOperationException($"The service {t.Name} is a read and names a preview: a read changes nothing.");
             var found = all.FirstOrDefault(s => s.GetType() == preview) ?? throw new InvalidOperationException($"The preview {preview.Name} of {t.Name} is no service of this app.");
-            if (found.Info.Op != Op.Read) throw new InvalidOperationException($"The preview {preview.Name} of {t.Name} must be a read: it changes nothing.");
+            if (!found.Info.IsRead) throw new InvalidOperationException($"The preview {preview.Name} of {t.Name} must be a read: it changes nothing.");
             // a preview is shown to the model on every refusal that asks for an approval, so it is held to the never-list of a tool (TOOL-04, decision 352): a secret read, a service of the accounts or of the areas Public, Door or System must not be one by mistake
             if (NeverBecause(preview, found.Info) is { } why) throw new InvalidOperationException($"The preview {preview.Name} of {t.Name} may never be shown to a model: {why} (TOOL-04: a preview is held to the never-list of a tool).");
             if (Types(preview).In != Types(t).In) throw new InvalidOperationException($"The preview {preview.Name} of {t.Name} must take the same input ({Types(t).In.Name}) as the service it previews.");
