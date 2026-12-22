@@ -527,4 +527,23 @@ public partial class ComponentTests
 
     [GeneratedRegex("\"((?:items|common|shell|settings|lang|toast|bar|table|color|hint|nav|about|error)\\.[a-z0-9_.]+)\"")]
     private static partial Regex KeyLiteral();
+
+    [Fact]
+    public void The_cover_head_marks_what_only_a_wide_screen_shows()
+    {
+        var html = Render(new CoverHead(null, "Title") { Sub = "Author", SubWide = " · read by X", Tags = ["Book", "2016"], WideTags = ["2016"] });
+        Assert.Contains(">Author<span class=\"cover-head-wide\">", html);
+        Assert.Contains("<li>Book</li><li class=\"cover-head-wide\">2016</li>", html);
+    }
+
+    [Fact]
+    public void A_queue_is_an_empty_sortable_list_and_its_line_has_a_grip_the_keyboard_reaches()
+    {
+        (string, string)[] words = [("sort.moved", "Moved to {n}"), ("queue.playing", "Playing"), ("queue.remove", "Remove"), ("queue.move", "Move")];
+        var list = Render(new QueueList("t.a"), words);
+        Assert.Contains("<b-sortable", list);
+        Assert.Contains("class=\"list sortable queue\"", list);
+        var line = Render(QueueList.Template("line"), words);
+        Assert.Contains("class=\"sort-grip\" tabindex=\"0\" role=\"button\"", line);
+    }
 }

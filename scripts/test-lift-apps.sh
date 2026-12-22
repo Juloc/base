@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Proves, without the network, that lift-apps.sh does what decision 790 says: local bare repositories as the apps' remotes, a throwaway base with the tags
 # v2.0.0 and v2.0.1, and a stub instead of check-gh.sh (LIFT_CHECK_CMD). Cases: green then a fast-forward into dev; dev moved during the check then a merge
-# and a second check; an app that edited base files is blocked; an app already at the tag, one without dev and a private one are skipped; notrailer; the reports.
+# and a second check; an app that edited base files is blocked; an app with the tag's number but another commit is lifted; an app already at the tag, one without dev and a private one are skipped; notrailer; the reports.
 #
 #   scripts/test-lift-apps.sh
 #
@@ -35,6 +35,10 @@ mkapp() { # name version
   g -C "$w" init -q -b dev; g -C "$w" add -A; g -C "$w" commit -q -m "app"; g -C "$w" remote add origin "$remote/owner/$name"; g -C "$w" push -q origin dev
 }
 mkapp green 2.0.0; mkapp moved 2.0.0; mkapp edited 2.0.0; mkapp current 2.0.1; mkapp quiet 2.0.0; mkapp priv 2.0.0
+mkapp early 2.0.1
+# "early": a copy taken from dev before the tag was set: the number of the tag, another commit and older files
+(cd "$tmp/seed-early" && echo 1111111111111111111111111111111111111111 > base/COMMIT && echo "// before 2.0.1" > base/src/Base.Core/Marker.cs && source "$repo/scripts/lib.sh" && write_manifest "$PWD/base")
+g -C "$tmp/seed-early" commit -q -am "early copy"; g -C "$tmp/seed-early" push -q origin dev
 git init -q --bare -b main "$remote/owner/nodev"
 # "edited": a file of base/ was changed in the app
 echo "// hacked" >> "$tmp/seed-edited/base/src/Base.Core/Marker.cs"; g -C "$tmp/seed-edited" commit -q -am "edit base"; g -C "$tmp/seed-edited" push -q origin dev
@@ -65,6 +69,7 @@ owner/green
 owner/moved
 owner/edited   # base files edited
 owner/current
+owner/early
 owner/quiet notrailer
 owner/priv
 owner/nodev
@@ -100,16 +105,17 @@ check "green: the base copy is v2.0.1 and the remote lift branch is gone" bash -
 check "moved: dev is a merge that holds the other commit, the check ran twice" bash -c '[ "$(git -C "$1" rev-list --parents -n1 dev | wc -w)" -eq 3 ] && git -C "$1" show dev:later.txt >/dev/null && [ "$(wc -l < "$2/calls-moved")" -eq 2 ]' _ "$remote/owner/moved" "$tmp"
 check "edited: blocked, dev untouched, nothing pushed" bash -c 'grep -q "^owner/edited | blocked | base files edited" <<< "$1" && [ "$(git -C "$2" rev-list --count dev)" -eq 2 ] && [ -z "$(git ls-remote --heads "$2" "base-lift/*")" ]' _ "$rep" "$remote/owner/edited"
 check "current: skipped, already at the tag" has "owner/current | skipped | already at v2.0.1" "$rep"
+check "early: the tag's number with another commit is lifted to the tag" bash -c '[ "$(git -C "$1" show dev:base/COMMIT)" = "$2" ] && [ "$(git -C "$1" show dev:base/src/Base.Core/Marker.cs)" = "// 2.0.1" ] && grep -q "^owner/early | green | 2.0.1 (untagged copy) -> 2.0.1" <<< "$3"' _ "$remote/owner/early" "$(git -C "$repo" rev-list -n 1 v2.0.1)" "$rep"
 check "no dev: skipped" has "owner/nodev | skipped | no branch dev" "$rep"
 check "private: skipped" has "owner/priv | skipped | private" "$rep"
 check "notrailer: committed without the trailer" bash -c '[ "$(git -C "$1" log -1 --format=%s dev)" = "Base v2.0.1" ] && ! grep -q "Co-Authored-By" <<< "$2"' _ "$remote/owner/quiet" "$(msg quiet)"
 check "report line of a green app: status, commit on dev, run URL" has "owner/green | green | 2.0.0 -> 2.0.1 | $(tip green) | https://example.com/runs/green" "$rep"
-check "rollout has the green ones only (green, moved, quiet)" bash -c 'diff <(cat <<< "$1") <(printf "%s\n" "owner/green $2" "owner/moved $3" "owner/quiet $4") >/dev/null' _ "$roll" "$(tip green)" "$(tip moved)" "$(tip quiet)"
-check "the summary counts" has "lift v2.0.1: 7 apps: 3 green, 0 red, 1 blocked, 3 skipped" "$out"
+check "rollout has the green ones only (green, moved, early, quiet)" bash -c 'diff <(cat <<< "$1") <(printf "%s\n" "owner/green $2" "owner/moved $3" "owner/early $4" "owner/quiet $5") >/dev/null' _ "$roll" "$(tip green)" "$(tip moved)" "$(tip early)" "$(tip quiet)"
+check "the summary counts" has "lift v2.0.1: 8 apps: 4 green, 0 red, 1 blocked, 3 skipped" "$out"
 
 echo "a second run changes nothing (all green ones are at the tag now)"
 out="$("$L" v2.0.1 --list "$tmp/apps.txt" 2>&1)"
-check "second run: 0 green, the three are skipped as already at the tag" has "7 apps: 0 green, 0 red, 1 blocked, 6 skipped" "$out"
+check "second run: 0 green, the four are skipped as already at the tag" has "8 apps: 0 green, 0 red, 1 blocked, 7 skipped" "$out"
 
 if [ "${#failed[@]}" -eq 0 ]; then echo "lift apps: green"; exit 0; fi
 echo "lift apps: red ($(IFS=';'; echo "${failed[*]}"))"; exit 1
