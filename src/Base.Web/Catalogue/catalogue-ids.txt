@@ -15,6 +15,7 @@ badge-with-a-text
 bar-chart--donut-and-line-chart
 bottom-sheet
 buttons
+buttons-of-a-form-and-of-a-row
 calendar-bar
 capsule-and-tabs
 card
@@ -101,6 +102,7 @@ job-with-steps
 language-flags
 learning-card
 line-editor
+link-tiles
 list-as-tiles
 list-of-settings-areas
 list-page
@@ -229,6 +231,7 @@ week-grid-and-weekday-strip
 week-square-year-grid
 weekday-chips
 widget-grid
+widget-link-and-rows
 widget-tiles
 words-of-time
 workspace--first-state
