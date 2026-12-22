@@ -1635,11 +1635,18 @@
     {
       "name": "CalendarBar",
       "folder": "src/Base.Ui/Components/CalendarBar",
-      "purpose": "The one-line bar of a calendar: Today, back, forward, the date (which opens a date choice, here as a dialog) and a menu of views.",
+      "purpose": "What only a whole page shows: PageBody.SideSlot puts the small month and the calendars under the places of the side menu, and CalendarBar { InTopBar = true } s…",
       "ids": [
+        "calendar-in-the-frame",
         "calendar-bar"
       ],
       "entries": [
+        {
+          "id": "calendar-in-the-frame",
+          "title": "Calendar in the frame",
+          "group": "Calendar",
+          "purpose": "What only a whole page shows: PageBody.SideSlot puts the small month and the calendars under the places of the side menu, and CalendarBar { InTopBar = true } s…"
+        },
         {
           "id": "calendar-bar",
           "title": "Calendar bar",
@@ -1654,6 +1661,21 @@
         {
           "name": "DateDialog",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "InTopBar",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "MenuExtra",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Month",
+          "type": "MiniMonth",
           "access": "init"
         },
         {

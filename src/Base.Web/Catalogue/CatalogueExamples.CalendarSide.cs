@@ -41,4 +41,13 @@ internal static partial class CatalogueExamples
             new Card(null, new Text("Week 52: swipe here on a phone.")));
         // end
     }
+
+    [Example("Calendar", "Calendar in the frame", "What only a whole page shows: PageBody.SideSlot puts the small month and the calendars under the places of the side menu, and CalendarBar { InTopBar = true } stands in a phone's top bar, with the views and the calendars in a sheet from below and the small month behind the date. The sample page is made up.", typeof(CalendarBar))]
+    private static IComponent KitCalendarFrameExample()
+    {
+        // show
+        // page.HeadUnseen().SideSlot(sideParts).Add(new CalendarBar(...) { InTopBar = true, Month = month, MenuExtra = calendars });
+        return new LinkButton("/base/catalog/calendar", "catalog.calpage");
+        // end
+    }
 }

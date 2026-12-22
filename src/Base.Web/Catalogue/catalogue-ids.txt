@@ -18,6 +18,7 @@ bottom-sheet
 buttons
 buttons-in-every-place
 calendar-bar
+calendar-in-the-frame
 calendar-list
 capsule-and-tabs
 card
