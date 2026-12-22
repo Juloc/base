@@ -78,22 +78,27 @@ open /quick-list
 expect no text waiting
 open /quick-list
 expect once Later ${run}
-# a sign-out asks while something waits, and leaves nothing on the device
+# a sign-out asks while something waits, and leaves nothing on the device (the settings, with the way to sign out, are open in a second tab)
+tab 2
+open /settings
+tab 1
 network off
 fill Write it down = Left ${run}
 press Add
 expect text 1 waiting
-press Person menu
+tab 2
 press Sign out
 expect text Something is still waiting
 press Stay signed in
 network on
+tab 1
 expect no text waiting
-press Person menu
+tab 2
 press Sign out
 expect url /sign-in
 expect kept nothing
 # the second person on the same device sees nothing of the first
+tab 1
 open /sign-in
 fill User name = second
 fill Password = ${password}

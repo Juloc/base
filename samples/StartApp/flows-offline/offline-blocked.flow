@@ -1,6 +1,5 @@
 # A person who is blocked loses the copy and what waits at the next contact of their device (decision 908). The second person works on device 1, the administrator on device 2.
-open /quick-list
-press Person menu
+open /settings
 press Sign out
 expect url /sign-in
 fill User name = second

@@ -117,6 +117,10 @@ class OfflineList extends HTMLElement {
   }
 
   rows(rows, none) {
+    // the same rows as shown: nothing is replaced, so a row under a finger and the focus stay where they are
+    const key = `${none} ${JSON.stringify(rows)}`;
+    if (key === this.key) return;
+    this.key = key;
     const list = this.querySelector('[data-rows]');
     const focused = this.contains(document.activeElement) ? document.activeElement.closest('[data-row]')?.dataset.row : null;
     const nodes = [];
