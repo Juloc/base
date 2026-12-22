@@ -38,6 +38,7 @@ class BHome extends HTMLElement {
   #live = null;
   #picked = null;           // the layout while an icon is picked up by the keyboard
   #over = null;             // the special target a carried item is over
+  #rows = 0;                // the rows of a page on this screen
   #tileH = 0;               // px of a tile as its content has it
   #count = 0;               // the pages the pager has now
   #edgeDir = 0; #edgeTimer = 0;   // an item held at the pager's edge turns the page
@@ -61,7 +62,7 @@ class BHome extends HTMLElement {
     this.addEventListener('touchend', this.#tend, { passive: true });
     this.addEventListener('touchcancel', this.#tcancel, { passive: true });
     addEventListener('resize', this.#resized);
-    this.#watch = new ResizeObserver(() => { if (this.#fav && this.#fav.clientWidth !== this.#w) this.#layout(); });
+    this.#watch = new ResizeObserver(() => { if (this.#fav && this.#fav.clientWidth !== this.#w) { this.#rows = 0; this.#layout(); } });
     if (this.#fav) this.#watch.observe(this.#fav);
     this.#layout();
   }
@@ -87,7 +88,7 @@ class BHome extends HTMLElement {
 
   // ---- the pages: ONE free grid (decision 870): every app, folder and widget has a page and cells; the pager scrolls sideways with snap and the dots show the page. The rules are DeskGrid.js, the moving GridMove.js ----
 
-  #resized = () => { if (!this.#drag) requestAnimationFrame(() => this.#layout()); };
+  #resized = () => { if (!this.#drag && !this.editing) requestAnimationFrame(() => { this.#rows = 0; this.#layout(); }); };
 
   /** The items of the grid: the app units (a tile with its menu), the folders and the widget tiles. */
   #items() { return phoneEls(this.#fav); }
@@ -105,7 +106,9 @@ class BHome extends HTMLElement {
     const tile = this.#tileH || ROW - gap;
     const pitch = tile + gap;
     const top = parseFloat(cs.paddingTop) || 0;
-    const rows = Math.max(MIN_ROWS, Math.floor((fav.clientHeight - top - (parseFloat(cs.paddingBottom) || 0) + gap) / pitch));
+    // the rows a page has are measured once for this size of the screen, not again while the editing or the dots change the room (an item must not move to another page because a bar appeared)
+    this.#rows ||= Math.max(MIN_ROWS, Math.floor((fav.clientHeight - top - (parseFloat(cs.paddingBottom) || 0) + gap) / pitch));
+    const rows = this.#rows;
     return {
       cols: COLS, rows, pages: MAX_PAGES, stride: COLS, cw: colw, ch: pitch, tile, gap,
       at: (p, grab) => { const g = Math.max(0, Math.round((p.x - grab.x - r.left + fav.scrollLeft) / colw)); return { page: Math.floor(g / COLS), col: g % COLS, row: Math.round((p.y - grab.y - r.top - top) / pitch) }; },

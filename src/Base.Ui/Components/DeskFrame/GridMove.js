@@ -141,28 +141,27 @@ export function moveOnGrid(e, o) {
     el.style.translate = `${t.x}px ${t.y}px`;
   };
   const settleBack = (list, animate) => { const a = o.area(); show(els, list, a, { animate, skip: el }); };
+  // where the item would land for this pointer: the cell box, the others slid away; a special target (the taskbar, a folder) leaves the grid as it was
+  const update = (p) => {
+    special = o.special?.(p) ?? null;
+    const a = o.area();
+    if (special) { if (result !== start) { result = start; settleBack(start, true); } showBox(null); return; }
+    const to = a.at(p, grab, me);
+    const moved = clamp({ ...me, ...to }, a.cols, a.rows);
+    const next = place(start, moved, a.cols, a.rows, a.pages);
+    if (!next) { showBox(null); return; }
+    const at = next.find((i) => i.id === me.id);
+    showBox(a.rect(at.page, at.col, at.row, at.w, at.h));
+    if (next.some((i, n) => !result[n] || i.id !== result[n].id || i.col !== result[n].col || i.row !== result[n].row || i.page !== result[n].page)) { result = next; settleBack(next, true); }
+  };
   dragGesture(e, {
     hold: o.hold,
     onTap: o.onTap,
     onStart: (p) => { el.classList.add('dragging'); o.onStart?.(p); },
-    onMove: (p) => {
-      last = p;
-      follow(p);
-      o.onMove?.(p);
-      special = o.special?.(p) ?? null;
-      const a = o.area();
-      if (special) { if (result !== start) { result = start; settleBack(start, true); } showBox(null); return; }
-      const to = a.at(p, grab, me);
-      const moved = clamp({ ...me, ...to }, a.cols, a.rows);
-      const next = place(start, moved, a.cols, a.rows, a.pages);
-      if (!next) { showBox(null); return; }
-      const at = next.find((i) => i.id === me.id);
-      showBox(a.rect(at.page, at.col, at.row, at.w, at.h));
-      if (!result.length || next.some((i, n) => !result[n] || i.id !== result[n].id || i.col !== result[n].col || i.row !== result[n].row || i.page !== result[n].page)) { result = next; settleBack(next, true); follow(p); }
-    },
+    onMove: (p) => { last = p; follow(p); o.onMove?.(p); update(p); follow(p); },
     onEnd: (p, cancelled) => {
+      if (!cancelled && p) update(p);          // a quick flick may end before the last frame was painted
       showBox(null);
-      const from = t;
       const before = new Map(els.map((x) => [x, x.getBoundingClientRect()]));
       el.style.translate = '';
       el.classList.remove('dragging');
@@ -170,7 +169,6 @@ export function moveOnGrid(e, o) {
       if (cancelled) { show(els, start, a, { animate: true, before }); o.onEnd?.(); return; }
       if (special) { show(els, start, a, { animate: true, before }); o.onSpecial?.(p ?? last, special); o.onEnd?.(); return; }
       show(els, result, a, { animate: true, before });
-      if (from.x || from.y) { /* the carried item glides from the pointer to its cell: its before box already holds the translation */ }
       keep(result);
       o.onDrop?.(result, result.find((i) => i.id === me.id));
       o.onEnd?.();

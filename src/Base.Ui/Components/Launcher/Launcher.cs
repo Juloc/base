@@ -47,8 +47,6 @@ public sealed class Launcher(DeskState state, IReadOnlyList<AppEntry> apps, stri
         h.Open(Tag.Div); h.Class("l-glance"u8); Glance?.Write(ref h); h.Close(Tag.Div);
         h.Close(Tag.Div);
 
-        if (WidgetsAvailable) { h.Open(Tag.Div); h.Class("l-wmore"u8); new LinkButton(action + "?widgets=1", "desk.widgets_add", ButtonKind.Quiet) { IconName = Ic.Plus }.Write(ref h); h.Close(Tag.Div); }
-
         // the home screen (decision 467, 469): the favourites that are in no folder, else every app that is in none, and the person's folders after them; a person who has chosen nothing yet does not find an empty screen.
         // The pinned apps stand in the dock, else the first four. What is shown is what a first arrangement makes the favourites (HomeArrange).
         var (shown, made) = HomeSet(state, apps, byId, action);

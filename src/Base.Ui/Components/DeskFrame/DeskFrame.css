@@ -108,7 +108,7 @@ b-widgets.editing .wg-grip { display: none; }
 .wg-rm::after { content: ""; position: absolute; left: 8px; top: 13px; width: 12px; height: 2px; border-radius: 1px; background: currentColor; rotate: -45deg; }
 .wg-size { position: absolute; z-index: 4; right: -10px; bottom: -10px; width: 28px; height: 28px; border-radius: 50%; --own: var(--surface); background: var(--own); box-shadow: var(--plate); color: var(--text); cursor: nwse-resize; touch-action: none; }
 .wg-size::before { content: ""; position: absolute; right: 9px; bottom: 9px; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 3px 0; }
-.wg-done { grid-column: 1 / -1; justify-self: end; align-self: start; pointer-events: auto; }
+.wg-done { position: fixed; top: 14px; left: 50%; translate: -50% 0; z-index: 21; pointer-events: auto; }      /* "Done" of the wall's widget editing: over the grid, not one of its items */
 @media (hover: none) { b-widgets:defined .wg-grip { display: none; } }      /* a finger holds the widget instead of a pencil */
 .wg:has(.menu-wrap[open]) { z-index: 6; }                 /* the open menu reaches over the tiles beside it (each tile is a stacking context of its own) */
 .wg.dragging .wg-frame { pointer-events: none; }
@@ -330,7 +330,6 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:focus-visible { po
 .l-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }       /* the home screen as a whole does not scroll: the glance, the widgets' box, the apps, then the dock and the search bar */
 .l-top { display: flex; align-items: flex-start; margin: var(--s2) var(--s3) 0; padding: var(--s3) var(--s4); border-radius: 28px; background: var(--glass); box-shadow: var(--plate); flex-shrink: 0; }       /* the glance stands on the base's plate, like the widgets and the dock (decision 851) */
 .l-top:has(.l-glance:empty) { display: none; }
-.l-wmore { display: none; flex-shrink: 0; height: calc(6px + var(--touch)); padding: 6px var(--s4) 0; justify-content: center; }
 .l-fav .wg { margin-inline: 6px; border-radius: 28px; background: var(--glass); box-shadow: var(--plate); }       /* the cards are white glass (the kit's card material); the dock keeps the plate fill */
 .l-fav .wg:has(.wg-inline) .wg-skel { display: none; }       /* the host's own content is there with the page: the skeleton's tint would only grey the plate (decision 852) */
 .l-fav { flex: 1 1 auto; min-height: calc(32px + 4 * 92px); grid-template-columns: repeat(4, 1fr); gap: 12px 0; padding: var(--s4) 12px 0; align-content: start; overflow-y: hidden; overscroll-behavior: contain; padding-bottom: 12px; }       /* the home grid takes what the glance and the dock leave: as many rows as fit, at least four (Home.js) */
@@ -363,7 +362,6 @@ b-home .l-remove.drop { background: color-mix(in oklab, var(--danger, var(--acce
 .l-editbar { display: none; gap: var(--s2); }
 b-home.editing .l-pill { display: none; }
 b-home.editing .l-editbar { display: flex; }
-b-home.editing .l-wmore { display: flex; }
 b-home.editing .l-fav { background-color: color-mix(in oklab, var(--text) 6%, transparent); border-radius: 28px; }
 b-home.editing .l-fav > :not(.l-snap, .l-widgets), b-home.editing .l-dock > * { position: relative; scale: 0.94; }
 b-home.editing .tl, b-home.editing .tl.folder { touch-action: none; }
