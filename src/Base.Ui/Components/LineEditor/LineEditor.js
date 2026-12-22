@@ -73,14 +73,27 @@ class BLines extends HTMLElement {
     this.#sum();
   }
 
+  // the sum is written the way the server wrote its own (data of the first text): the decimal mark, a group mark when it used one, and the suffix
+  #style = null;
   #sum() {
     const out = this.querySelector('.lines-foot-sum');
     if (!out) return;
     const lang = document.documentElement.lang || undefined;
+    if (!this.#style) {
+      const suffix = out.dataset.suffix || '';
+      const first = suffix && out.textContent.endsWith(suffix) ? out.textContent.slice(0, -suffix.length).trim() : out.textContent.trim();
+      const m = /[.,](\d{1,2})$/.exec(first);
+      const own = new Intl.NumberFormat(lang).formatToParts(1000.5);
+      const dec = m ? first[m.index] : own.find((p) => p.type === 'decimal')?.value ?? '.';
+      const other = dec === ',' ? '.' : ',';
+      this.#style = { dec, group: first.includes(other) ? other : '', suffix };
+    }
+    const { dec, group, suffix } = this.#style;
     let total = 0;
     for (const input of this.querySelectorAll('.line:not([hidden]) input[data-sum]')) total += BLines.parse(input.value, lang);
-    const text = new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.round(total * 100) / 100);
-    out.textContent = out.dataset.suffix ? `${text} ${out.dataset.suffix}` : text;
+    let [whole, frac] = (Math.round(total * 100) / 100).toFixed(2).split('.');
+    if (group) whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, group);
+    out.textContent = whole + dec + frac + (suffix ? ` ${suffix}` : '');
   }
 
   // "1.234,50", "1,234.50", "12,5", "12.5", "1,234" (a thousand in English, a decimal in German), "2 €": the number, or 0
