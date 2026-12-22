@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.68 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.69 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.68 (tagged 22 Dec)
 
 - **`LanguageFlags` names (fix, additive):** the 13 listed languages that had a flag but no name now have `langname.*` texts in en and de (ro, bg, sk, hr, sr, sl, et, lv, lt, is, ms, nb, nn); a tag with a region ("pt-BR", "pt_br") is looked up by its language for the name as it already was for the flag (`LanguageFlags.Primary`).
 - **Table: `Column.PhoneOrder` (new, opt-in; nothing changes without it):** a column chooses its place in the second line of a phone row (a number; a column without one counts as its place in the wide order), so a mail row can show sender, subject, date and last its preview on its own line, while the wide order stays. The first column stays the title. Catalogue example "Table with its own order on a phone".
