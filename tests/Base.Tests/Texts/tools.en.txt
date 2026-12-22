@@ -1,0 +1,5 @@
+# the tools of the tests of the file door (ToolFileTests); the file is read for the services of this assembly
+take_file = Takes one file and says how large it was.
+take_file.photo = The picture to take.
+note_only = Takes a text and says it was seen.
+give_file = Answers with a file of the kind asked for (png, pdf, big).

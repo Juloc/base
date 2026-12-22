@@ -7,6 +7,7 @@ using Base.Accounts;
 using Base.Core;
 using Base.Data;
 using Base.Service;
+using Base.Web.Files;
 using Microsoft.AspNetCore.Http.Features;
 
 namespace Base.Web;
@@ -293,9 +294,13 @@ internal static class ToolDoor
             return;
         }
 
-        if (request.ContentLength > options.MaxBodyBytes) { await Error(ctx, StatusCodes.Status413PayloadTooLarge, null, -32600, "request_too_large", "The request is too large."); return; }
-        if (ctx.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit) limit.MaxRequestBodySize = options.MaxBodyBytes;
-        request.Body = new LimitedBody(request.Body, options.MaxBodyBytes);
+        // an app with a tool that takes a file lets the stream be larger (the file in base 64); what is not the call of such a tool is held to MaxBodyBytes after it is read (below)
+        var fileDoor = sp.GetRequiredService<ToolCatalog>().HasFileTool;
+        var streamLimit = fileDoor ? options.MaxFileBodyBytes : options.MaxBodyBytes;
+        if (request.ContentLength > streamLimit) { await Error(ctx, StatusCodes.Status413PayloadTooLarge, null, -32600, "request_too_large", "The request is too large."); return; }
+        if (ctx.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit) limit.MaxRequestBodySize = streamLimit;
+        var body = new LimitedBody(request.Body, streamLimit);
+        request.Body = body;
         JsonDocument doc;
         try { doc = await JsonDocument.ParseAsync(request.Body, cancellationToken: ct); }
         catch (JsonException) { await Error(ctx, StatusCodes.Status400BadRequest, null, -32700, "parse_error", "The body is not valid JSON."); return; }
@@ -305,6 +310,11 @@ internal static class ToolDoor
         using (doc)
         {
             var root = doc.RootElement;
+            if (fileDoor && body.BytesRead > options.MaxBodyBytes && !IsFileCall(root, sp.GetRequiredService<ToolCatalog>()))
+            {
+                await Error(ctx, StatusCodes.Status413PayloadTooLarge, null, -32600, "request_too_large", "The request is too large.");
+                return;
+            }
             if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("method", out var m) || m.ValueKind != JsonValueKind.String)
             {
                 await Error(ctx, StatusCodes.Status400BadRequest, null, -32600, "invalid_request", "A JSON-RPC call with a method is expected (a batch, a list of calls, is not supported).");
@@ -344,6 +354,12 @@ internal static class ToolDoor
             }
         }
     }
+
+    /// <summary>Whether a request is a <c>tools/call</c> of a tool that takes a file: the only one that may be larger than <see cref="ToolDoorOptions.MaxBodyBytes"/>.</summary>
+    private static bool IsFileCall(JsonElement root, ToolCatalog catalog) =>
+        root.ValueKind == JsonValueKind.Object && root.TryGetProperty("method", out var m) && m.ValueKind == JsonValueKind.String && m.GetString() == "tools/call"
+        && root.TryGetProperty("params", out var p) && p.ValueKind == JsonValueKind.Object && p.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String
+        && catalog.ByName.TryGetValue(n.GetString()!, out var tool) && tool.TakesFile;
 
     private static Task Initialize(HttpContext ctx, IServiceProvider sp, JsonElement? id, JsonElement parameters)
     {
@@ -503,11 +519,35 @@ internal static class ToolDoor
             w.WriteStartArray("content");
             w.WriteStartObject(); w.WriteString("type", "text"); w.WriteString("text", text.Text); w.WriteEndObject();
             if (note is not null) { w.WriteStartObject(); w.WriteString("type", "text"); w.WriteString("text", note); w.WriteEndObject(); }
+            if (run.Ok && run.File is { } file) WriteFile(w, file);
             w.WriteEndArray();
             w.WriteBoolean("isError", !run.Ok);
             WriteMeta(w, tool.Transient);
             w.WriteEndObject();
         });
+    }
+
+    /// <summary>The content item of a file: a picture the browser draws as MCP <c>image</c>, anything else as an embedded <c>resource</c> with a <c>blob</c>. The type is what the first bytes say, never what the service or the name says (FILE-02).</summary>
+    private static void WriteFile(Utf8JsonWriter w, ToolFileAnswer file)
+    {
+        var type = FileKinds.Sniff(file.Data.AsSpan(0, Math.Min(file.Data.Length, FileKinds.HeadBytes)));
+        w.WriteStartObject();
+        if (FileKinds.IsImage(type))
+        {
+            w.WriteString("type", "image");
+            w.WriteBase64String("data", file.Data);
+            w.WriteString("mimeType", type);
+        }
+        else
+        {
+            w.WriteString("type", "resource");
+            w.WriteStartObject("resource");
+            w.WriteString("uri", "file:///" + Uri.EscapeDataString(FileNames.Clean(file.Name)));
+            w.WriteString("mimeType", FileKinds.Served(type));
+            w.WriteBase64String("blob", file.Data);
+            w.WriteEndObject();
+        }
+        w.WriteEndObject();
     }
 
     /// <summary>The <c>_meta</c> of a result: <c>"transient": true</c> for a tool whose answer is only for the moment (<see cref="ServiceInfo.Transient"/>), so a client keeps only the name, the state and a short line; nothing for any other tool.</summary>

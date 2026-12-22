@@ -126,7 +126,7 @@ public static class BaseApp
         services.AddHostedService<Base.Web.Notifications.QuietSummaryWorker>();
         services.AddSingleton<Notifications.INotificationSink, Base.Web.Push.PushSink>();     // the push is a sink of the notifications: the call returns at once, the sending is in the background
         services.AddSingleton<HealthState>();
-        services.AddSingleton(sp => ToolCatalog.Build(sp.GetServices<IService>()));      // the tools of the app, made once; a tool without a description stops the start (MapBase asks for it)
+        services.AddSingleton(sp => ToolCatalog.Build(sp.GetServices<IService>(), sp.GetRequiredService<BaseAppOptions>().Tools.MaxFileBytes));      // the tools of the app, made once; a tool without a description stops the start (MapBase asks for it)
         services.AddSingleton<RateLimit>();
         services.AddSingleton(new Base.Web.Files.FileDisk(cfg["BASE_DATA"] ?? "data"));      // where the bytes of the files are (FILE-01): the data folder's own subfolder
         services.AddSingleton<Base.Web.Files.FileUploads>();

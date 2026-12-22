@@ -21,6 +21,18 @@ public sealed class NoToolAttribute(string reason) : Attribute
     public string Reason { get; } = reason;
 }
 
+/// <summary>
+/// One file as the argument of a tool (a property of the input record, at most one per tool): the tool door reads it from <c>{"name": "...", "data": "&lt;base64&gt;"}</c>, at most <c>ToolDoorOptions.MaxFileBytes</c> (10 MB) and not empty. The type of the file is what its first bytes say
+/// (FILE-02), never the name: a service that keeps it passes it through the file road (<c>FileKinds.Sniff</c>).
+/// </summary>
+public sealed record ToolFile(string Name, byte[] Data);
+
+/// <summary>
+/// The answer of a tool that is a file (the output type of a read service): the door tells the model the name, the sniffed type and the size, and sends the bytes as MCP <c>image</c> content (png, jpeg, gif, webp) or as an embedded <c>resource</c> with a <c>blob</c>;
+/// the bytes are never part of the text. An answer over <c>ToolDoorOptions.MaxFileBytes</c> is the error <c>file_too_large</c>.
+/// </summary>
+public sealed record ToolFileAnswer(string Name, byte[] Data);
+
 /// <summary>The marks of the services: what stops the start (the never-list of TOOL-04, the name of a tool) and what is only reported (a service with no mark, or two).</summary>
 public static class ToolMarks
 {
