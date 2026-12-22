@@ -8,6 +8,8 @@ import { dragGesture } from './Drag.js';
 import { place, clamp } from './DeskGrid.js';
 import { gridEls, wallArea, arrange, show, keep, saveGrid, showBox, moveOnGrid } from './GridMove.js';
 
+const HOLD = 360;             // ms a finger holds a widget before it lifts (as an icon, Home.js)
+
 const el = (tag, cls, attrs = {}) => { const n = document.createElement(tag); n.className = cls; for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
 
 class BWidgets extends HTMLElement {
@@ -17,6 +19,7 @@ class BWidgets extends HTMLElement {
 
   connectedCallback() {
     this.addEventListener('click', this.#click);
+    this.addEventListener('submit', this.#submit);
     this.addEventListener('pointerdown', this.#down);
     addEventListener('keydown', this.#key);
     addEventListener('pointerdown', this.#outside, true);
@@ -86,17 +89,42 @@ class BWidgets extends HTMLElement {
     if (size) this.#resize(e, tile); else this.#move(e, tile);
   };
 
-  // a finger held still on a widget starts the editing (a phone has no pencil); a frame of another app takes its own presses, so this works on the parts of the tile outside a frame
+  // a finger held on a widget starts the editing and carries the widget on at once, like an icon; a frame of another app takes its own presses, so this works on the parts of the tile outside a frame
   #hold(e) {
-    if (e.pointerType !== 'touch' || !e.target.closest?.('.wg')) return;
-    const from = { x: e.clientX, y: e.clientY };
-    let timer = 0;
-    const stop = () => { clearTimeout(timer); removeEventListener('pointermove', move, true); removeEventListener('pointerup', stop, true); removeEventListener('pointercancel', stop, true); };
-    const move = (m) => { if (Math.hypot(m.clientX - from.x, m.clientY - from.y) > 10) stop(); };
-    timer = setTimeout(() => { stop(); navigator.vibrate?.(12); this.#start(); }, 450);
-    addEventListener('pointermove', move, true);
-    addEventListener('pointerup', stop, true);
-    addEventListener('pointercancel', stop, true);
+    const tile = e.pointerType === 'mouse' ? null : e.target.closest?.('.wg');
+    const g = tile && !e.target.closest('.menu') ? this.#grid() : null;
+    if (g) moveOnGrid(e, { ...g, el: tile, hold: HOLD, onStart: () => this.#start(), onDrop: (list) => this.#save(list) });
+  }
+
+  // a size chosen in the menu, or "Remove": done here at once, the page is not written again (without script the form posts it); a step of a preset is two cells: small 2 x 2, medium 4 x 2, large 4 x 4
+  #submit = (e) => {
+    const f = e.target;
+    const tile = f.closest?.('.wg');
+    if (!tile || f.elements.kind?.value !== 'widget') return;
+    const size = /^(\d+)x(\d+)$/.exec(f.elements.size?.value ?? '');
+    const g = this.#grid();
+    if (f.elements.on?.value === '0') { e.preventDefault(); this.#remove(tile); return; }
+    if (!size || !g) return;
+    e.preventDefault();
+    f.closest('details')?.removeAttribute('open');
+    const els = g.els(), a = g.area();
+    const start = arrange(els, a, g.phone);
+    const me = start.find((i) => i.el === tile);
+    const next = me && place(start, clamp({ ...me, w: 2 * size[1], h: 2 * size[2] }, a.cols, a.rows), a.cols, a.rows, a.pages);
+    if (!next) return;
+    show(els, next, a, { animate: true });
+    this.#sized(tile, next, me);
+    for (const b of tile.querySelectorAll('.menu [aria-checked], .menu [aria-current]')) { const on = b.closest('form') === f; if (b.hasAttribute('aria-checked')) b.setAttribute('aria-checked', String(on)); else if (!on) b.removeAttribute('aria-current'); }
+  };
+
+  // the tile has new cells: they are kept, and the widget's frame is asked for them
+  #sized(tile, list, was) {
+    keep(list);
+    const now = list.find((i) => i.el === tile);
+    const m = this.#meta(tile);
+    const frame = tile.querySelector('.wg-frame');
+    if (frame && m.src && now && (now.w !== was.w || now.h !== was.h)) frame.src = `${m.src}?size=${now.w}x${now.h}`;
+    this.#save(list);
   }
 
   // the grid the tiles lie in (decision 870): the wall's (.d-icons) or the phone's home pages (b-home gives it); a page without one (the catalogue's showcase) does not move its tiles
@@ -140,11 +168,7 @@ class BWidgets extends HTMLElement {
         showBox(null);
         tile.classList.remove('sizing');
         if (cancelled) { show(els, start, g.area(), { animate: true }); return; }
-        keep(result);
-        const m = this.#meta(tile);
-        const frame = tile.querySelector('.wg-frame');
-        if (frame && m.src && (cells.w !== me.w || cells.h !== me.h)) frame.src = `${m.src}?size=${cells.w}x${cells.h}`;
-        this.#save(result);
+        this.#sized(tile, result, me);
       },
     });
   }

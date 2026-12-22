@@ -270,10 +270,9 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         // outside the desk element: the desk is not displayed on a phone, and the quick button of the notices panel opens this panel there
         if (SearchAt is { } searchAt) SearchPanel.Write(ref h, searchAt);
         // the centre of the notifications (SHELL-05): the popover of the taskbar's clock and of the phone's status bar, so also outside the desk element
-        WriteNotices(ref h, unread, caller);
+        WriteNotices(ref h, unread, caller, ShellFrame.SettingsHref(info, scope));
         if (WidgetCatalog.Count > 0) WidgetTiles.WritePicker(ref h, state, WidgetCatalog, action, WidgetsOpen);
         NotifyHost.Write(ref h);
-        ShellFrame.PersonMenu(ref h, info, scope, caller, next, "d-menu anchored");      // above the person button of the start menu (Anchored.js), not in a corner of the screen (the owner, 21 Dec)
         ZoneReporter.Write(ref h, caller);
     }
 
@@ -506,31 +505,28 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Close(Tag.BPhone);
     }
 
-    private void WriteNotices(ref Html h, int unread, Caller caller)
+    private void WriteNotices(ref Html h, int unread, Caller caller, string settings)
     {
         // the single notices above a calendar, at the clock of the taskbar (decision 817); the phone's status bar opens the same panel from the top (decision 851): the clock and the person menu, the quick buttons, then the notices
         var panel = new AnchoredPopover(NoticesId, new Inline((ref Html p) =>
         {
-            WritePhoneHead(ref p, caller);
+            WritePhoneHead(ref p, caller, settings);
             p.Open(Tag.H2); p.Class("grid-title"u8); p.T("notif.title"); p.Close(Tag.H2);
             if (Notices is { } n) n.Write(ref p);
             else DeskPanel.Write(ref p, unread);
             DeskCalendar.Write(ref p, new TrayData { Zone = caller.Zone, DeviceZone = caller.DeviceZone });
+            // a phone: the grip at the foot closes the panel by a tap, or pushed up (Phone.js); the approved mock-up of 20 Dec
+            p.Open(Tag.Button); p.Class("p-grip"u8); p.Set(Attr.Type, "button"); p.Set(Attr.PopoverTarget, NoticesId); p.Set(Attr.Of("popovertargetaction"), "hide"); p.AttrT(Attr.AriaLabel, "notif.close"); p.Close(Tag.Button);
         })) { Class = "d-notices", Align = PopoverAlign.End };
         panel.Write(ref h);
     }
 
-    /// <summary>The top of the phone's panel (hidden from 600 px): the time over the date, the person's initial that opens the person menu, and the quick buttons the host offers with the search.</summary>
-    private void WritePhoneHead(ref Html h, Caller caller)
+    /// <summary>The top of the phone's panel (hidden from 600 px): the time over the date, the way into the settings, and the quick buttons the host offers with the search.</summary>
+    private void WritePhoneHead(ref Html h, Caller caller, string settings)
     {
         h.Open(Tag.Div); h.Class("p-head"u8);
         Tray.WriteClock(ref h, new TrayData { Zone = caller.Zone, DeviceZone = caller.DeviceZone });
-        if (caller.Name is { Length: > 0 } name)
-        {
-            h.Open(Tag.Button); h.Class("d-mb"u8); h.Class("d-person"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, "person-menu"); h.Set(Attr.AriaHasPopup, "menu"); h.AttrT(Attr.AriaLabel, "shell.person_menu");
-            Initial(ref h, name);
-            h.Close(Tag.Button);
-        }
+        h.Open(Tag.A); h.Class("d-mb"u8); h.Class("p-gear"u8); h.Set(Attr.Href, settings); h.AttrT(Attr.AriaLabel, "desk.settings"); h.AttrT(Attr.Title, "desk.settings"); Icon.Write(ref h, Ic.Sliders); h.Close(Tag.A);
         h.Close(Tag.Div);
         var tiles = new List<QuickTile>(Quick);
         if (tiles.Count == 0 && SearchAt is null) return;

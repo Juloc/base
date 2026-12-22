@@ -252,8 +252,7 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-start-btn .ico.soft { --i: 40px; border-radius: var(--r-m); background: var(--accent-fill); color: var(--on-accent-mark); box-shadow: var(--raised-small); }
 .d-open { display: contents; }
 /* one continuous taskbar (decision 817): the start and the search at the left, the keys of the apps in the middle, the status, the clock with the notices and the person at the right */
-.d-keys { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; padding-block: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; }      /* the keys stand in the middle, and when they do not fit the bar scrolls sideways (Desk.js: the wheel turns it, a soft fade at the ends) */
-.d-keys::before, .d-keys::after { content: ""; flex: none; margin-inline: auto; }
+.d-keys { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: safe center; gap: 4px; padding-block: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; }      /* the keys stand in the middle, and when they do not fit the bar scrolls sideways (Desk.js: the wheel turns it, a soft fade at the ends) */
 .d-item[hidden] { display: none; }
 b-desk:defined .d-keys b-menu { display: none; }      /* with script a key's menu is the one Desk.js draws over it */
 /* the remote group (the owner's reference, 18 Dec): the only pill of the bar. The remote key first, then the programs of the active session; the keys inside are the same keys as the local ones, so only the pill differs. A local app in front dims the group (away) until it is pointed at */
@@ -401,7 +400,7 @@ b-home.editing .l-fav > :not(.l-snap, .l-widgets), b-home.editing .l-dock > * { 
 b-home.editing .tl, b-home.editing .tl.folder { touch-action: none; }
 b-home .l-rm { position: absolute; top: -2px; left: 4px; z-index: 2; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--plate-fill); box-shadow: var(--plate); color: var(--danger); cursor: pointer; }
 b-home .l-rm::before { content: ""; position: absolute; left: 6px; right: 6px; top: 11px; height: 2px; border-radius: 1px; background: currentColor; }
-.l-drawer { position: fixed; inset: auto; margin: 0; z-index: 40; border: 0; color: var(--text); overflow-y: auto; left: 0; right: 0; top: calc(env(safe-area-inset-top) + var(--p-sb, 0px) + 28px); bottom: var(--l-nav, 0px); width: auto; height: auto; padding: var(--s2) 16px 24px; border-radius: 32px 32px 0 0; background: var(--surface); box-shadow: var(--lift-3); }
+.l-drawer { position: fixed; inset: auto; margin: 0; z-index: 40; border: 0; color: var(--text); overflow-y: auto; left: 0; right: 0; top: calc(env(safe-area-inset-top) + var(--p-sb, 0px)); bottom: var(--l-nav, 0px); width: auto; height: auto; padding: var(--s2) 16px 24px; border-radius: 0; background: var(--surface); box-shadow: none; }
 .l-recents { position: fixed; inset: auto; margin: 0; z-index: 40; border: 0; color: var(--text); overflow-y: auto; left: 0; right: 0; top: 0; bottom: var(--l-nav, 0px); width: auto; height: auto; padding: 72px var(--s4) 24px; background: color-mix(in oklab, var(--surface-2) 92%, transparent); }
 .l-drawer::backdrop, .l-recents::backdrop { background: var(--scrim); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .l-handle { width: 36px; height: 4px; margin: 0 auto 12px; border-radius: 2px; background: var(--text-3); opacity: 0.6; }
@@ -509,24 +508,32 @@ b-switch:defined ~ .d-dock .d-sw-btn, b-switch:defined ~ .d-start .d-sw-btn { di
   .p-home i { display: block; width: 18px; height: 18px; border: 2.5px solid currentColor; border-radius: 50%; }
   .p-recents i { display: block; width: 18px; height: 18px; border: 2.5px solid currentColor; border-radius: 5px; }
   /* the panel from the top: the whole screen above the navigation, the head with the clock, the quick buttons, then the notices; "Clear all" stays at the foot */
-  .anchored.d-notices:not(.placed) { inset: 0 0 calc(var(--p-nav) + env(safe-area-inset-bottom)) 0; width: auto; height: auto; max-height: none; margin: 0; padding: calc(env(safe-area-inset-top) + var(--s4)) var(--s3) 0; border-radius: 0 0 32px 32px; background: color-mix(in oklab, var(--surface-2) 94%, transparent); box-shadow: var(--lift-3); }
+  .anchored.d-notices:not(.placed) { inset: 0 0 calc(var(--p-nav) + env(safe-area-inset-bottom)) 0; width: auto; height: auto; max-height: none; margin: 0; padding: calc(env(safe-area-inset-top) + var(--s4)) var(--s3) 0; border-radius: 0; background: var(--surface-2); box-shadow: none; }
+  .anchored.d-notices:popover-open { display: flex; flex-direction: column; }
+  .p-grip { flex: none; position: sticky; bottom: 0; z-index: 3; display: grid; place-items: center; height: 30px; margin: auto calc(-1 * var(--s3)) 0; padding: 0; border: 0; background: var(--surface-2); touch-action: none; cursor: pointer; }
+  .p-grip::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--text-3); opacity: 0.55; }
+  /* the bars take the fill of the panel that is open, so the panel fills the screen from edge to edge */
+  :root:has(.d-notices:popover-open, .l-recents:popover-open) .p-nav { background: var(--surface-2); }
+  :root:has(.l-drawer:popover-open) :is(.p-nav, .p-status) { background: var(--surface); }
+  .p-gear { width: 44px; height: 44px; display: grid; place-items: center; color: var(--text-2); }
   .d-notices::backdrop, .l-drawer::backdrop, .l-recents::backdrop { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; }       /* nothing dims the navigation under a panel, and a press on it goes through */
-  .d-notices > .grid-title { margin: var(--s4) var(--s2) var(--s2); }
+  .d-notices > .grid-title { display: none; }      /* the head and the cards say what this is */
   .p-head { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--s2); }
   .p-head .d-clock { display: grid; justify-items: start; gap: 2px; text-align: left; }
   .p-head .d-clock > b { font: 300 44px/1 var(--font-head); letter-spacing: -0.03em; }
   .p-head .d-clock > span { font: 500 var(--text-m)/1.2 var(--font); color: var(--text-2); }
-  .p-head .d-person { width: 44px; height: 44px; }
   .p-quick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s3); }
   .p-q { display: grid; grid-template-columns: 28px 1fr; grid-template-rows: auto auto; column-gap: var(--s2); align-items: center; min-height: 56px; padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-full); background: var(--plate-fill); box-shadow: var(--plate); color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
   .p-q .icon { grid-row: 1 / 3; width: 22px; height: 22px; color: var(--accent-ink); }
   .p-q b { font: 650 var(--text-m)/1.2 var(--font); }
   .p-q > span { grid-column: 2; font: 400 var(--text-xs)/1.2 var(--font); color: var(--text-2); }
   .p-q.on { background: var(--accent-soft); }
-  .d-notices .notice-bulk { position: sticky; bottom: var(--s3); z-index: 2; justify-content: flex-end; margin-top: var(--s2); }
+  .d-notices .notice-list { display: flex; flex-direction: column; margin-top: var(--s4); }
+  .d-notices .notice-bulk { order: 1; justify-content: flex-end; }      /* "Clear all" at the foot, under the cards */
+  .d-notices .notice-bulk form:has([value="all"]) { display: none; }
   .d-notices .notice-bulk .btn { box-shadow: var(--plate); background: var(--plate-fill); }
 }
-@media (min-width: 600px) { .p-head, .p-quick { display: none; } }
+@media (min-width: 600px) { .p-head, .p-quick, .p-grip { display: none; } }
 @media (prefers-reduced-motion: reduce) { .d-desk.sw-cards .d-work > .d-win { transition: none; } }
 
 /* the search of the desk (decision 398): a panel like Spotlight on a desktop (centred, near the top), a sheet from the top on a phone; the results are the dense list of the kit, grouped by source. No lines: the groups are told apart by their names and by room */

@@ -607,6 +607,7 @@ notif.none_text = Was deine Apps dir sagen, erscheint hier.
 notif.summary = {count} ungelesen
 notif.unread = ungelesen
 notif.read_all = Alle als gelesen markieren
+notif.close = Mitteilungen schließen
 notif.clear = Alle löschen
 notif.mark_read = Als gelesen markieren
 notif.dismiss = Entfernen
