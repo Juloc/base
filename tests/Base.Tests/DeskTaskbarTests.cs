@@ -61,6 +61,6 @@ public class DeskTaskbarTests
         var closeBranch = rowAct[..rowAct.IndexOf("this.#closeList();", StringComparison.Ordinal)];
         Assert.DoesNotContain("#focus(", closeBranch);                          // the X closes without switching to the window
         Assert.Contains("this.#askRemote('close', e)", rowAct);
-        Assert.DoesNotContain("postMessage", desk);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(desk, @"postMessage\("));      // the one answer to a frame (#tell, decision 873); a remote row of the host still goes out as the desk-remote event
     }
 }
