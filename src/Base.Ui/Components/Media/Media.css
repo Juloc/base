@@ -222,7 +222,7 @@ b-picture { display: none; }
 .media-mark-ic { position: relative; flex: none; display: grid; place-items: center; width: var(--mark); height: var(--mark); }
 .media-mark-ic > .icon { width: 58%; height: 58%; stroke-width: 3; }
 .media-mark-ic > .media-ring + .icon { width: 46%; height: 46%; stroke-width: 2.8; }
-.media-ring { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 3; }
+.media-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-width: 3; }     /* overflow: a thick ring reaches the edge of its box, and at a size with a part of a pixel the box cut it at the right */
 .media-ring-track { stroke: color-mix(in oklab, var(--sign) 26%, transparent); }
 .media-ring-arc { stroke: currentColor; stroke-linecap: round; }
 .partial > * > .media-ring { inset: 21%; width: 58%; height: 58%; stroke-width: 6.5; }     /* partly there: the ring alone is the sign, thick enough to be read at a small size */
@@ -452,7 +452,7 @@ a.media-tag:hover { text-decoration: underline; text-underline-offset: 3px; }
 .media-state-ic { position: relative; flex: none; display: grid; place-items: center; width: 18px; height: 18px; }
 .media-state-ic > .icon { width: 13px; height: 13px; stroke-width: 3; }
 .media-state-ic > .media-ring + .icon { width: 9px; height: 9px; }
-.media-state.partial .media-ring { inset: 2px; width: 14px; height: 14px; stroke-width: 7; }
+.media-state.partial .media-ring { inset: 2px; width: 14px; height: 14px; stroke-width: 6.5; }
 
 /* the same places on every card (MediaCard.Corners, a calendar of releases): the key of the cover (play, request) small and round in its lower corner at the start, the heart in the other one, both always there, by mouse and by touch; nothing covers the middle of the picture and nothing appears on hover */
 .media-card.corners .media-tools { inset: auto 0 0; flex-direction: column-reverse; }
