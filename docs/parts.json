@@ -164,7 +164,7 @@
         {
           "id": "agenda--schedule-view",
           "title": "Agenda (schedule view)",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right."
         }
       ],
@@ -187,7 +187,7 @@
         {
           "id": "agenda--schedule-view",
           "title": "Agenda (schedule view)",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right."
         }
       ],
@@ -226,7 +226,7 @@
         {
           "id": "agenda--schedule-view",
           "title": "Agenda (schedule view)",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right."
         }
       ],
@@ -320,13 +320,13 @@
         {
           "id": "time-rail",
           "title": "Time rail",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…"
         },
         {
           "id": "week-grid-and-weekday-strip",
           "title": "Week grid and weekday strip",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…"
         }
       ],
@@ -1292,7 +1292,7 @@
         {
           "id": "time-rail",
           "title": "Time rail",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…"
         }
       ],
@@ -3447,7 +3447,7 @@
         {
           "id": "week-grid-and-weekday-strip",
           "title": "Week grid and weekday strip",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…"
         }
       ],
@@ -3677,7 +3677,7 @@
         {
           "id": "time-rail",
           "title": "Time rail",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…"
         }
       ],
@@ -9480,7 +9480,7 @@
         {
           "id": "month-grid",
           "title": "Month grid",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet."
         }
       ],
@@ -9519,7 +9519,7 @@
         {
           "id": "month-grid",
           "title": "Month grid",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet."
         }
       ],
@@ -9558,7 +9558,7 @@
         {
           "id": "month-grid",
           "title": "Month grid",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet."
         }
       ],
@@ -12233,7 +12233,7 @@
         {
           "id": "week-grid-and-weekday-strip",
           "title": "Week grid and weekday strip",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…"
         }
       ],
@@ -13401,7 +13401,7 @@
         {
           "id": "time-rail",
           "title": "Time rail",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…"
         }
       ],
@@ -13470,7 +13470,7 @@
         {
           "id": "time-rail",
           "title": "Time rail",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…"
         }
       ],
@@ -14227,7 +14227,7 @@
         {
           "id": "week-grid-and-weekday-strip",
           "title": "Week grid and weekday strip",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…"
         }
       ],
@@ -14271,7 +14271,7 @@
         {
           "id": "week-grid-and-weekday-strip",
           "title": "Week grid and weekday strip",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…"
         }
       ],
@@ -14676,7 +14676,7 @@
         {
           "id": "twelve-months-of-a-year",
           "title": "Twelve months of a year",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "A year as twelve small months (Google's year view): seven columns of days from the first day of the week, a dot under a day that has entries, today a filled ci…"
         }
       ],

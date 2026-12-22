@@ -45,7 +45,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Time rail", "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by side, a line where it is now, and an all-day row with plates and a task chip that ticks. A block can be done (pale, a check), skipped (pale, struck) or busy (grey stripes), and carry a small icon and a text after the time. Server markup and style only; a place and a size are classes, so a page writes no style.", typeof(DayRail), typeof(TimeBlock), typeof(BlockState), typeof(AllDayItem), typeof(TimeGrid))]
+    [Example("Calendar", "Time rail", "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by side, a line where it is now, and an all-day row with plates and a task chip that ticks. A block can be done (pale, a check), skipped (pale, struck) or busy (grey stripes), and carry a small icon and a text after the time. Server markup and style only; a place and a size are classes, so a page writes no style.", typeof(DayRail), typeof(TimeBlock), typeof(BlockState), typeof(AllDayItem), typeof(TimeGrid))]
     private static IComponent KitTimeRailExample()
     {
         // show
@@ -64,7 +64,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Week grid and weekday strip", "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the accent; an all-day row; a line where it is now), and the strip of the days of one week with a dot for each thing that is due (at most three) and the day chosen; a day with an address is a link, so the choice lives in the address.", typeof(WeekGrid), typeof(DayHead), typeof(AllDayItem), typeof(WeekStrip), typeof(StripDay))]
+    [Example("Calendar", "Week grid and weekday strip", "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the accent; an all-day row; a line where it is now), and the strip of the days of one week with a dot for each thing that is due (at most three) and the day chosen; a day with an address is a link, so the choice lives in the address.", typeof(WeekGrid), typeof(DayHead), typeof(AllDayItem), typeof(WeekStrip), typeof(StripDay))]
     private static IComponent KitWeekExample()
     {
         // show
@@ -83,7 +83,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Twelve months of a year", "A year as twelve small months (Google's year view): seven columns of days from the first day of the week, a dot under a day that has entries, today a filled circle in the accent, and every day a link. No script.", typeof(YearMonths))]
+    [Example("Calendar", "Twelve months of a year", "A year as twelve small months (Google's year view): seven columns of days from the first day of the week, a dot under a day that has entries, today a filled circle in the accent, and every day a link. No script.", typeof(YearMonths))]
     private static IComponent KitYearMonthsExample()
     {
         // show
@@ -92,7 +92,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Agenda (schedule view)", "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right. On a wide screen an entry is a row of dot, time and title; on a phone it is a coloured plate. An entry can be done, skipped or busy and carry a small icon. No script.", typeof(Agenda), typeof(AgendaDay), typeof(AgendaEntry))]
+    [Example("Calendar", "Agenda (schedule view)", "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right. On a wide screen an entry is a row of dot, time and title; on a phone it is a coloured plate. An entry can be done, skipped or busy and carry a small icon. No script.", typeof(Agenda), typeof(AgendaDay), typeof(AgendaEntry))]
     private static IComponent KitAgendaExample()
     {
         // show

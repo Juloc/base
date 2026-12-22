@@ -140,7 +140,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Month grid", "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet. A day with entries shows a few chips (in a category colour when the chip has one) and \"+n\" and leads to its place in a list; an empty day leads to \"new entry\" when the page gives one. The month is chosen with the period stepper above it. On a phone the chips stay, tiny. No script.", typeof(MonthGrid), typeof(MonthDay), typeof(MonthChip))]
+    [Example("Calendar", "Month grid", "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet. A day with entries shows a few chips (in a category colour when the chip has one) and \"+n\" and leads to its place in a list; an empty day leads to \"new entry\" when the page gives one. The month is chosen with the period stepper above it. On a phone the chips stay, tiny. No script.", typeof(MonthGrid), typeof(MonthDay), typeof(MonthChip))]
     private static IComponent MonthGridExample()
     {
         // show
