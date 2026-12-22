@@ -4977,8 +4977,13 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
   .mg-split > .mg-sticky { position: sticky; top: var(--s4); }
 }
 /* a chip with a category colour (MonthChip.Cat): a small plate like the blocks of the time grids, 3D edges from its own colour, dark text; a past one is pale */
-.mg-chip[class*="cat-"] { --own: var(--cat); background: var(--cat); color: var(--on-cat); border-radius: 6px; font-weight: 600; box-shadow: var(--raised-small); }
-.mg-chip[class*="cat-"].past { color: var(--text); background: color-mix(in oklab, var(--cat) 35%, var(--surface)); box-shadow: none; }
+.mg-chip[class*="cat-"] { --own: var(--cat); --chip-fill: var(--cat); background: var(--chip-fill); color: var(--on-cat); border-radius: 6px; font-weight: 600; box-shadow: var(--raised-small); }
+.mg-chip[class*="cat-"].past { --chip-fill: color-mix(in oklab, var(--cat) 35%, var(--surface)); color: var(--text); box-shadow: none; }
+/* with colours (.cats, decision 909): every number has the same height, so today's circle (as wide as high) takes no more room than the others and the chips of a week stand level; all tiles of a week are as high as the fullest (height: 1px makes the row's height the one the tile's 100% means) */
+.mgrid.cats .mg-cell { height: 1px; }
+.mgrid.cats .mg-day { height: 100%; }
+.mgrid.cats .mg-num { height: 22px; line-height: 22px; }
+.mgrid.cats .mg-cell.today .mg-num { display: block; width: 22px; min-width: 0; padding: 0; margin: 0 0 0 -4px; text-align: center; border-radius: 50%; }
 /* a phone: seven narrow columns cannot hold a title, so a day is its number and a dot with the count of its entries; the list under the grid has the words */
 @media (max-width: 599px) {
   .mgrid { border-spacing: 2px; }
@@ -4993,13 +4998,15 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
   .mgrid.cats { border-spacing: 2px; }
   .mgrid.cats th { padding-inline: 2px; text-align: center; letter-spacing: 0; }
   .mgrid.cats .mg-day { min-height: 74px; align-items: stretch; gap: 2px; padding: 3px 2px; border-radius: var(--r-s); }
-  .mgrid.cats .mg-num { align-self: center; }
+  .mgrid.cats .mg-num { align-self: center; height: 20px; line-height: 20px; }
   .mgrid.cats .mg-chips { display: flex; gap: 2px; }
-  .mgrid.cats .mg-chip { padding: 1px 2px; font-size: 9px; border-radius: 4px; text-overflow: clip; }
+  .mgrid.cats .mg-chip { position: relative; padding: 1px 2px; font-size: 9px; border-radius: 4px; text-overflow: clip; }
+  /* a cut title fades into its own plate before the edge (a short one has plain plate there anyway) */
+  .mgrid.cats .mg-chip[class*="cat-"]::after { content: ""; position: absolute; top: 1px; bottom: 1px; right: 0; width: 7px; border-radius: 0 4px 4px 0; background: linear-gradient(to right, transparent, var(--chip-fill) 75%); }
   .mgrid.cats .mg-more { padding: 0; font-size: 9px; text-align: center; }
   .mgrid.cats .mg-count:not(.solo) { display: none; }
-  .mgrid.cats .mg-count.solo { display: inline-grid; place-items: center; align-self: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-full); background: var(--accent-soft); color: var(--on-accent-soft); font: 700 var(--text-label)/1 var(--font); font-variant-numeric: tabular-nums; }
-  .mgrid.cats .mg-cell.today .mg-num { margin: 0; align-self: center; }
+  .mgrid.cats .mg-count.solo { display: inline-grid; place-items: center; align-self: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: var(--r-full); background: var(--accent-soft); color: var(--on-accent-soft); font: 700 var(--text-label)/1 var(--font); font-variant-numeric: tabular-nums; }
+  .mgrid.cats .mg-cell.today .mg-num { width: 20px; margin: 0; align-self: center; }
 }
 
 /* the month grid as a PICKER (DatePicker.js builds it on the page with these classes): small round keys, no chips; today is a soft tile, the chosen day the accent key */
@@ -5113,19 +5120,21 @@ a.tg-block.is-done:hover, a.tg-block.is-skipped:hover { background: color-mix(in
   .calgrid.tg-cols-3 .ad-chip { font-size: 11px; padding: 2px var(--s1); }
 }
 /* ---- part: Components/YearMonths/YearMonths.css ---- */
-/* YearMonths: twelve small months of a year, at most four across, fewer when the room is narrower (a month is never under 200 px), two on a phone; a dot under a day with entries, today a filled circle in the accent. */
+/* YearMonths: twelve small months of a year, at most four across, fewer when the room is narrower (a month is never under 200 px), two on a phone; a dot below a day with entries, today a filled circle in the accent above where the dot stands. */
 .ygrid12 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(200px, 22%)), 1fr)); gap: var(--s3); }
 .ym { padding: var(--s3); }
 .ym-t { margin: 0 0 6px 4px; font: 600 var(--text-m, 15px)/1.3 var(--font-head); }
 .ym-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
 .ym-w { color: var(--text-3); font: 600 10px/22px var(--font); }
-.ym-d { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; color: var(--text); text-decoration: none; font: 500 12px/1 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; }
-a.ym-d:hover { background: var(--surface-2); }
+/* a day is its number in a band as high as the circle (--yd) and, below it, the band of the dot (decision 909): the circle of today (and of hover) is a layer of its own, --yd wide and high at every width, centred on the number, and the dot never touches it */
+.ym-d { --yd: 24px; position: relative; display: grid; place-items: center; align-self: start; height: calc(var(--yd) + 7px); padding-bottom: 7px; border-radius: var(--r-s); color: var(--text); text-decoration: none; font: 500 12px/1 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; isolation: isolate; }
+a.ym-d::before { content: ""; position: absolute; z-index: -1; top: 0; left: calc(50% - var(--yd) / 2); width: var(--yd); height: var(--yd); border-radius: 50%; }
+a.ym-d:hover::before { background: var(--surface-2); }
 a.ym-d:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
-.ym-d.busy::after { content: ""; position: absolute; bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: var(--accent); }
-.ym-d.today { --own: var(--accent); background: var(--accent); color: var(--on-accent); box-shadow: var(--raised-small); }
-.ym-d.today::after { background: var(--on-accent); }
-@media (max-width: 899px) { .ygrid12 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } .ym { padding: var(--s2); } .ym-d { font-size: 11px; } .ym-w { font-size: 9px; line-height: 18px; } }
+.ym-d.busy::after { content: ""; position: absolute; bottom: 1px; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+.ym-d.today { color: var(--on-accent); }
+.ym-d.today::before, a.ym-d.today:hover::before { --own: var(--accent); background: var(--accent); box-shadow: var(--raised-small); }
+@media (max-width: 899px) { .ygrid12 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } .ym { padding: var(--s2); } .ym-d { --yd: 18px; font-size: 11px; } .ym-w { font-size: 9px; line-height: 18px; } }
 /* ---- part: Components/Agenda/Agenda.css ---- */
 /* Agenda: Google's schedule view. A day a row (weekday over a round date at the left), its entries at the right: coloured plates on a phone, dot, time and title on a wide screen. */
 .sched { padding: var(--s2) var(--s3) var(--s3); }
@@ -5374,9 +5383,13 @@ b-pillsel.top-sel .btn.top-act { background: none; border-color: transparent; bo
 /* tiles: each row is a tile in a grid (two columns on a phone); the tile is the lead and the tag on its first line, the name and the lines under them */
 .list.v-tiles, :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: var(--s2); }
 .list.v-tiles > li > :is(.row, .addrow), :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > :is(.row, .addrow) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: start; gap: var(--s3); width: auto; min-height: 104px; margin: 0; padding: var(--s4); border-radius: var(--r-l); background: var(--tint, var(--surface-1)); }
-.list.v-tiles > li > .row > :is(.dot, .app-lead), :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > .row > :is(.dot, .app-lead) { grid-column: 1; grid-row: 1; }
-.list.v-tiles > li > .row > .g, :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > .row > .g { grid-column: 1 / -1; grid-row: 2; }
-.list.v-tiles > li > .row > :not(.g, .dot, .app-lead), :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > .row > :not(.g, .dot, .app-lead) { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; }
+/* every tile of a line is as high as the highest; the lead and the tags stand in the first line and a tag that does not fit beside the lead goes below it, never onto it (decision 909) */
+.list.v-tiles > li, :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li { display: flex; flex-direction: column; }
+.list.v-tiles > li > :is(.row, .addrow), :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > :is(.row, .addrow) { flex: 1 0 auto; }
+.list.v-tiles > li > .row, :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > .row { display: flex; flex-flow: row wrap; align-content: flex-start; }
+.list.v-tiles > li > .row > .g, :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > .row > .g { order: 1; flex: 1 0 100%; min-width: 0; }
+.list.v-tiles > li > .row > :not(.g, .dot, .app-lead), :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > .row > :not(.g, .dot, .app-lead) { flex: 0 1 auto; max-width: 100%; margin: 0 0 0 auto; }
+.list.v-tiles > li > .row > .g > .meter, :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > .row > .g > .meter { margin-top: var(--s3); }
 .list.v-tiles > li > .row.danger, :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > .row.danger { background: var(--danger-soft); }
 .list.v-tiles > li > .addrow, :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > .addrow { grid-template-rows: auto 1fr; align-items: center; font: inherit; }
 .list.v-tiles > li > .addrow::after, :root[data-lists="tiles"] .list:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) > li > .addrow::after { display: none; }
