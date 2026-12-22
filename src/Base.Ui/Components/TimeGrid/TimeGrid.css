@@ -34,7 +34,7 @@ a.ad-t:hover { text-decoration: underline; }
 .ad-chip[class*="cat-"] { --own: var(--cat); background: var(--cat); color: var(--on-cat); box-shadow: var(--raised-small); }
 a.ad-chip[class*="cat-"]:hover { background: color-mix(in oklab, var(--cat) 86%, black); }
 /* hours, lines and tracks: a line at each full hour (every 4 rows), today's track a faint tint of the accent */
-.calgrid .tg-hour { align-self: start; margin-top: -7px; padding-right: 6px; color: var(--text-3); font: 500 10.5px/1 var(--font); font-variant-numeric: tabular-nums; text-align: right; }
+.calgrid .tg-hour { align-self: start; margin-top: -7px; padding-right: 6px; color: var(--text-3); font: 500 10.5px/1 var(--font); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .calgrid .tg-hour.tg-r-1 { visibility: hidden; }
 .tg-track { border-radius: 0; box-shadow: none; background: repeating-linear-gradient(to bottom, var(--hair-2) 0 1px, transparent 1px 48px); }
 .tg-track.today { background: repeating-linear-gradient(to bottom, var(--hair-2) 0 1px, transparent 1px 48px), color-mix(in oklab, var(--accent) 5%, transparent); }
@@ -45,7 +45,7 @@ a.ad-chip[class*="cat-"]:hover { background: color-mix(in oklab, var(--cat) 86%,
 a.tg-block:hover { background: color-mix(in oklab, var(--cat) 86%, black); }
 a.tg-block:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .bm { flex: none; width: 12px; height: 12px; }
-.tg-block.is-done, .tg-block.is-skipped { background: color-mix(in oklab, var(--cat) 38%, var(--surface)); box-shadow: var(--raised-small); }
+.tg-block.is-done, .tg-block.is-skipped { color: var(--text); background: color-mix(in oklab, var(--cat) 38%, var(--surface)); box-shadow: var(--raised-small); }
 a.tg-block.is-done:hover, a.tg-block.is-skipped:hover { background: color-mix(in oklab, var(--cat) 48%, var(--surface)); }
 .tg-block.is-skipped > b { text-decoration: line-through; }
 .tg-block.is-busy { background: repeating-linear-gradient(135deg, var(--surface-2) 0 6px, var(--surface) 6px 12px); color: var(--text-2); box-shadow: var(--hairline-2); }
@@ -64,6 +64,7 @@ a.tg-block.is-done:hover, a.tg-block.is-skipped:hover { background: color-mix(in
 .tg-now::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
 @media (max-width: 899px) {
   .calgrid { --gut: 34px; }
+  .calgrid .tg-hour { padding-right: 4px; font-size: 10px; }
   .gd-n { width: 34px; height: 34px; font-size: 18px; }
   .calgrid.tg-cols-7 .gd-n { width: 28px; height: 28px; font-size: 14px; }
   .calgrid.tg-cols-7 .ad-chip { padding: 1px 3px; font-size: 9.5px; min-height: 18px; border-radius: 5px; }

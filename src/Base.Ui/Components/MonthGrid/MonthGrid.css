@@ -26,7 +26,7 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 }
 /* a chip with a category colour (MonthChip.Cat): a small plate like the blocks of the time grids, 3D edges from its own colour, dark text; a past one is pale */
 .mg-chip[class*="cat-"] { --own: var(--cat); background: var(--cat); color: var(--on-cat); border-radius: 6px; font-weight: 600; box-shadow: var(--raised-small); }
-.mg-chip[class*="cat-"].past { background: color-mix(in oklab, var(--cat) 35%, var(--surface)); box-shadow: none; }
+.mg-chip[class*="cat-"].past { color: var(--text); background: color-mix(in oklab, var(--cat) 35%, var(--surface)); box-shadow: none; }
 /* a phone: seven narrow columns cannot hold a title, so a day is its number and a dot with the count of its entries; the list under the grid has the words */
 @media (max-width: 599px) {
   .mgrid { border-spacing: 2px; }

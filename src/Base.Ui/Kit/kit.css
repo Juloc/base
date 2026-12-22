@@ -4909,7 +4909,7 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 }
 /* a chip with a category colour (MonthChip.Cat): a small plate like the blocks of the time grids, 3D edges from its own colour, dark text; a past one is pale */
 .mg-chip[class*="cat-"] { --own: var(--cat); background: var(--cat); color: var(--on-cat); border-radius: 6px; font-weight: 600; box-shadow: var(--raised-small); }
-.mg-chip[class*="cat-"].past { background: color-mix(in oklab, var(--cat) 35%, var(--surface)); box-shadow: none; }
+.mg-chip[class*="cat-"].past { color: var(--text); background: color-mix(in oklab, var(--cat) 35%, var(--surface)); box-shadow: none; }
 /* a phone: seven narrow columns cannot hold a title, so a day is its number and a dot with the count of its entries; the list under the grid has the words */
 @media (max-width: 599px) {
   .mgrid { border-spacing: 2px; }
@@ -5001,7 +5001,7 @@ a.ad-t:hover { text-decoration: underline; }
 .ad-chip[class*="cat-"] { --own: var(--cat); background: var(--cat); color: var(--on-cat); box-shadow: var(--raised-small); }
 a.ad-chip[class*="cat-"]:hover { background: color-mix(in oklab, var(--cat) 86%, black); }
 /* hours, lines and tracks: a line at each full hour (every 4 rows), today's track a faint tint of the accent */
-.calgrid .tg-hour { align-self: start; margin-top: -7px; padding-right: 6px; color: var(--text-3); font: 500 10.5px/1 var(--font); font-variant-numeric: tabular-nums; text-align: right; }
+.calgrid .tg-hour { align-self: start; margin-top: -7px; padding-right: 6px; color: var(--text-3); font: 500 10.5px/1 var(--font); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .calgrid .tg-hour.tg-r-1 { visibility: hidden; }
 .tg-track { border-radius: 0; box-shadow: none; background: repeating-linear-gradient(to bottom, var(--hair-2) 0 1px, transparent 1px 48px); }
 .tg-track.today { background: repeating-linear-gradient(to bottom, var(--hair-2) 0 1px, transparent 1px 48px), color-mix(in oklab, var(--accent) 5%, transparent); }
@@ -5012,7 +5012,7 @@ a.ad-chip[class*="cat-"]:hover { background: color-mix(in oklab, var(--cat) 86%,
 a.tg-block:hover { background: color-mix(in oklab, var(--cat) 86%, black); }
 a.tg-block:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .bm { flex: none; width: 12px; height: 12px; }
-.tg-block.is-done, .tg-block.is-skipped { background: color-mix(in oklab, var(--cat) 38%, var(--surface)); box-shadow: var(--raised-small); }
+.tg-block.is-done, .tg-block.is-skipped { color: var(--text); background: color-mix(in oklab, var(--cat) 38%, var(--surface)); box-shadow: var(--raised-small); }
 a.tg-block.is-done:hover, a.tg-block.is-skipped:hover { background: color-mix(in oklab, var(--cat) 48%, var(--surface)); }
 .tg-block.is-skipped > b { text-decoration: line-through; }
 .tg-block.is-busy { background: repeating-linear-gradient(135deg, var(--surface-2) 0 6px, var(--surface) 6px 12px); color: var(--text-2); box-shadow: var(--hairline-2); }
@@ -5031,6 +5031,7 @@ a.tg-block.is-done:hover, a.tg-block.is-skipped:hover { background: color-mix(in
 .tg-now::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
 @media (max-width: 899px) {
   .calgrid { --gut: 34px; }
+  .calgrid .tg-hour { padding-right: 4px; font-size: 10px; }
   .gd-n { width: 34px; height: 34px; font-size: 18px; }
   .calgrid.tg-cols-7 .gd-n { width: 28px; height: 28px; font-size: 14px; }
   .calgrid.tg-cols-7 .ad-chip { padding: 1px 3px; font-size: 9.5px; min-height: 18px; border-radius: 5px; }
@@ -5042,19 +5043,18 @@ a.tg-block.is-done:hover, a.tg-block.is-skipped:hover { background: color-mix(in
   .calgrid.tg-cols-3 .ad-chip { font-size: 11px; padding: 2px 5px; }
 }
 /* ---- part: Components/YearMonths/YearMonths.css ---- */
-/* YearMonths: twelve small months of a year, four across (three below 1100 px, two on a phone); a dot under a day with entries, today a filled circle in the accent. */
-.ygrid12 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
+/* YearMonths: twelve small months of a year, at most four across, fewer when the room is narrower (a month is never under 200 px), two on a phone; a dot under a day with entries, today a filled circle in the accent. */
+.ygrid12 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(200px, 22%)), 1fr)); gap: var(--s3); }
 .ym { padding: var(--s3); }
 .ym-t { margin: 0 0 6px 4px; font: 600 var(--text-m, 15px)/1.3 var(--font-head); }
 .ym-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
 .ym-w { color: var(--text-3); font: 600 10px/22px var(--font); }
-.ym-d { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; color: var(--text); text-decoration: none; font: 500 12px/1 var(--font); font-variant-numeric: tabular-nums; }
+.ym-d { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; color: var(--text); text-decoration: none; font: 500 12px/1 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; }
 a.ym-d:hover { background: var(--surface-2); }
 a.ym-d:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
-.ym-d.busy::after { content: ""; position: absolute; bottom: 2px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+.ym-d.busy::after { content: ""; position: absolute; bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: var(--accent); }
 .ym-d.today { --own: var(--accent); background: var(--accent); color: var(--on-accent); box-shadow: var(--raised-small); }
 .ym-d.today::after { background: var(--on-accent); }
-@media (max-width: 1100px) { .ygrid12 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 899px) { .ygrid12 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } .ym { padding: var(--s2); } .ym-d { font-size: 11px; } .ym-w { font-size: 9px; line-height: 18px; } }
 /* ---- part: Components/Agenda/Agenda.css ---- */
 /* Agenda: Google's schedule view. A day a row (weekday over a round date at the left), its entries at the right: coloured plates on a phone, dot, time and title on a wide screen. */
@@ -5076,7 +5076,7 @@ a.sd.today:hover .sd-n { background: var(--accent); }
 .se .bm { flex: none; width: 12px; height: 12px; }
 a.se:hover { background: color-mix(in oklab, var(--cat) 86%, black); }
 a.se:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.se.is-done, .se.is-skipped { background: color-mix(in oklab, var(--cat) 38%, var(--surface)); box-shadow: var(--raised-small); }
+.se.is-done, .se.is-skipped { color: var(--text); background: color-mix(in oklab, var(--cat) 38%, var(--surface)); box-shadow: var(--raised-small); }
 .se.is-skipped > b { text-decoration: line-through; }
 .se.is-busy { background: repeating-linear-gradient(135deg, var(--surface-2) 0 6px, var(--surface) 6px 12px); color: var(--text-2); box-shadow: var(--hairline-2); }
 @media (max-width: 899px) { .sched { padding: var(--s1) var(--s2) var(--s2); } .srow { grid-template-columns: 44px minmax(0, 1fr); } }
