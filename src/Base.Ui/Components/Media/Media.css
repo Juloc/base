@@ -262,12 +262,16 @@
 .media-hero-poster > img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: inherit; }
 .media-hero-poster::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--raised); pointer-events: none; }
 .media-hero.compact > .stack { position: relative; z-index: 1; }
-.media-hero-poster ~ .stack > :is(h2, .media-facts) { max-width: 66%; }
+.media-hero.compact > .stack > p:not(.media-facts) { margin: 0; max-width: 34rem; font-size: var(--text-s); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }     /* the description: two lines on a phone (three beside a poster), three on a wide banner */
+.media-hero-poster ~ .stack > :is(h2, .media-facts), .media-hero.compact > .media-hero-poster ~ .stack > p { max-width: 66%; }
+.media-hero.compact > .media-hero-poster ~ .stack > p:not(.media-facts) { -webkit-line-clamp: 3; }     /* a narrow column beside the poster, so one line more */
 @media (min-width: 900px) {
-  .media-hero.compact.has-image { min-height: calc(var(--media-w) * 2); }
+  .media-hero.compact.has-image { min-height: calc(var(--media-w) * 2); padding-block-start: var(--s5); }
+  .media-hero.compact > .stack > p:not(.media-facts) { font-size: var(--text-m); -webkit-line-clamp: 3; }
   .media-hero.compact h2 { font-size: var(--text-xxl); line-height: 1.1; -webkit-line-clamp: 2; }
   .media-hero-poster { top: 50%; inset-inline-end: 14%; width: calc(var(--media-w) * 1.2); transform: translateY(-50%) rotate(5deg); }
-  .media-hero-poster ~ .stack > :is(h2, .media-facts) { max-width: none; }
+  .media-hero-poster ~ .stack > :is(h2, .media-facts), .media-hero.compact > .media-hero-poster ~ .stack > p.media-facts { max-width: none; }
+  .media-hero.compact > .media-hero-poster ~ .stack > p:not(.media-facts) { max-width: 34rem; }
   .media-hero .stack .media-facts { font-size: var(--text-s); }
 }
 
