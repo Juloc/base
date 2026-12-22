@@ -44,4 +44,14 @@ internal static partial class CatalogueExamples
             new ScoreView(sheet) { Hands = ScoreHands.Both, Layout = ScoreLayout.Band }).Class("stack");
         // end
     }
+
+    [Example("Music", "Piano keys", "A keyboard of real buttons, each with data-k (its midi number) and its name for a screen reader. The states are classes: down (pressed), next (to be played, left for the left hand), bad (wrong), and the finger number on a key. A script of the app sets the same classes while the person plays.", typeof(PianoKeys), Wide = true)]
+    private static IComponent PianoKeysExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new PianoKeys("C3", 15) { NextRight = [64], NextLeft = [48], Fingers = new Dictionary<int, int> { [64] = 3, [48] = 5 } },
+            new PianoKeys("C4", 8) { Pressed = [60], Wrong = [62], NextRight = [66], Names = false }).Class("stack");
+        // end
+    }
 }

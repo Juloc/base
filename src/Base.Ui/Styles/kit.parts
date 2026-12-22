@@ -96,3 +96,4 @@ Components/EmbeddedPage/EmbeddedPage.css
 Components/CalendarBar/CalendarBar.css
 Components/StepRows/StepRows.css
 Components/Music/ScoreView.css
+Components/Music/PianoKeys.css

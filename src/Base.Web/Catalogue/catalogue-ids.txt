@@ -143,6 +143,7 @@ part-that-arrives-later
 passkey-button
 period-stepper
 phone-top-bar-switch
+piano-keys
 pill
 post-and-swap
 post-button

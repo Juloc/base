@@ -780,3 +780,5 @@ score.note.g = G
 score.note.a = A
 score.note.b = H
 score.note.bflat = B
+pianokeys.label = Tastatur
+pianokeys.sharp = {name} Kreuz

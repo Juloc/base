@@ -11223,6 +11223,65 @@
       ]
     },
     {
+      "name": "PianoKeys",
+      "folder": "src/Base.Ui/Components/Music",
+      "purpose": "A keyboard of real buttons, each with data-k (its midi number) and its name for a screen reader.",
+      "ids": [
+        "piano-keys"
+      ],
+      "entries": [
+        {
+          "id": "piano-keys",
+          "title": "Piano keys",
+          "group": "Music",
+          "purpose": "A keyboard of real buttons, each with data-k (its midi number) and its name for a screen reader."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Fingers",
+          "type": "IReadOnlyDictionary<int, int>",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Names",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "NextLeft",
+          "type": "IReadOnlyCollection<int>",
+          "access": "init"
+        },
+        {
+          "name": "NextRight",
+          "type": "IReadOnlyCollection<int>",
+          "access": "init"
+        },
+        {
+          "name": "Pressed",
+          "type": "IReadOnlyCollection<int>",
+          "access": "init"
+        },
+        {
+          "name": "Wrong",
+          "type": "IReadOnlyCollection<int>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string from, int white)"
+      ]
+    },
+    {
       "name": "PickerItem",
       "folder": "src/Base.Ui/Components/CategoryPicker",
       "purpose": "A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last a…",

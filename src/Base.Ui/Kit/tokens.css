@@ -297,6 +297,19 @@
   --field-focus: var(--set-in), 0 0 0 1.5px var(--accent);                          /* a field in use: still set in, only a thin border in the accent */
   --field-error: var(--set-in), 0 0 0 1px oklch(from var(--danger) l c h / 0.6);    /* a field with a fault: the same border in the danger colour and a soft danger fill */
   --field-error-focus: var(--set-in), 0 0 0 1.5px var(--danger);
+  /* the keys of a keyboard (PianoKeys, decision 914): ivory and black in light and dark, as deep as real ones, in a tray with a strip of felt */
+  --piano-ivory: oklch(1 0 0);
+  --piano-name: oklch(0.51 0.022 220);
+  --piano-white-fill: linear-gradient(oklch(0.972 0.003 220), var(--piano-ivory) 30%);
+  --piano-white-shadow: inset 0 -7px 0 oklch(0.89 0.01 220), inset 0 -8px 1px var(--piano-ivory), inset 1px 0 0 var(--piano-ivory);
+  --piano-white-down: linear-gradient(oklch(0.94 0.007 220), oklch(0.965 0.005 220));
+  --piano-white-down-shadow: inset 0 -2px 0 oklch(0.85 0.012 220), inset 0 4px 8px -4px oklch(0 0 0 / 0.33);
+  --piano-white-bad: linear-gradient(oklch(0.95 0.025 28), oklch(0.83 0.095 28));
+  --piano-black-fill: linear-gradient(oklch(0.37 0.013 230), oklch(0.2 0.009 220) 85%);
+  --piano-black-shadow: inset 0 -9px 0 oklch(0.33 0.013 230), inset 0 -10px 1px oklch(0.5 0.018 230), inset 1px 0 0 oklch(0.47 0.015 230), inset -1px 0 0 oklch(0 0 0 / 0.55), 0 4px 6px -1px oklch(0 0 0 / 0.55);
+  --piano-black-down-shadow: inset 0 -3px 0 oklch(0.33 0.013 230), 0 1px 2px oklch(0 0 0 / 0.55);
+  --piano-bed: light-dark(oklch(from var(--accent-base) 0.3 min(c, 0.03) h), oklch(0.1 0 0));
+  --piano-bed-shadow: inset 0 3px 0 light-dark(oklch(0.55 0.17 25), oklch(0.45 0.14 25)), var(--plate);
   --field-error-fill: light-dark(oklch(0.975 0.02 27), oklch(0.3 0.07 27 / 0.45));
   --plate-fill: light-dark(var(--surface-2), oklch(0.27 0 0));                      /* a bar that floats: the pill, the top bar, the dock */
   --side-fill: light-dark(var(--surface-2), oklch(0.19 0 0));                       /* the side list: set in */
