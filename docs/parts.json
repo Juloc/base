@@ -5086,6 +5086,11 @@
           "name": "TitleKey",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Zip",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -5872,6 +5877,133 @@
       ]
     },
     {
+      "name": "FloatWindow",
+      "folder": "src/Base.Ui/Components/FloatWindow",
+      "purpose": "A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim.",
+      "ids": [
+        "floating-window"
+      ],
+      "entries": [
+        {
+          "id": "floating-window",
+          "title": "Floating window",
+          "group": "Dialogs",
+          "purpose": "A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Actions",
+          "type": "IReadOnlyList<WindowAction>",
+          "access": "init"
+        },
+        {
+          "name": "BarTitle",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Body",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "CloseHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "FormId",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "PageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SaveHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Subtitle",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleText",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "FloatWindowView",
+      "folder": "src/Base.Ui/Components/FloatWindow",
+      "purpose": "A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim.",
+      "ids": [
+        "floating-window"
+      ],
+      "entries": [
+        {
+          "id": "floating-window",
+          "title": "Floating window",
+          "group": "Dialogs",
+          "purpose": "A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "Open",
+        "Full",
+        "Small"
+      ],
+      "members": [
+        {
+          "name": "Focus",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Inline",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Next",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(FloatWindow window, FloatState state)"
+      ]
+    },
+    {
       "name": "FlowStep",
       "folder": "src/Base.Ui/Components/Steps",
       "purpose": "Text steps number the sentences of an instruction.",
@@ -6424,6 +6556,11 @@
         {
           "name": "Multiple",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "PlainLabel",
+          "type": "string",
           "access": "init"
         },
         {
@@ -8032,6 +8169,11 @@
           "access": "init"
         },
         {
+          "name": "OwnWindow",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Rel",
           "type": "string",
           "access": "init"
@@ -8787,6 +8929,11 @@
           "access": "init"
         },
         {
+          "name": "CoverPost",
+          "type": "MediaPost",
+          "access": "init"
+        },
+        {
           "name": "Genre",
           "type": "string",
           "access": "init"
@@ -9145,6 +9292,11 @@
           "access": "init"
         },
         {
+          "name": "Genres",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
           "name": "Heart",
           "type": "MediaHeart",
           "access": "init"
@@ -9195,6 +9347,21 @@
           "access": "init"
         },
         {
+          "name": "PrimaryPost",
+          "type": "MediaPost",
+          "access": "init"
+        },
+        {
+          "name": "PrimaryPostIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "PrimaryPostKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Progress",
           "type": "int?",
           "access": "init"
@@ -9215,7 +9382,27 @@
           "access": "init"
         },
         {
+          "name": "SelectName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Selected",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Selecting",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
           "type": "string",
           "access": "init"
         },
@@ -9256,6 +9443,16 @@
         {
           "name": "AllKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ListId",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "int?",
           "access": "init"
         },
         {
@@ -9445,6 +9642,47 @@
       "constructors": []
     },
     {
+      "name": "MediaPost",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…",
+      "ids": [
+        "media-card-with-availability",
+        "media-item"
+      ],
+      "entries": [
+        {
+          "id": "media-card-with-availability",
+          "title": "Media card with availability",
+          "group": "Media",
+          "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…"
+        },
+        {
+          "id": "media-item",
+          "title": "Media item",
+          "group": "Media",
+          "purpose": "The list view of media: every title its own plate (the kit's raised surface, \"--s2\" between them) with the cover at the left (72 px, 56 on a phone), the main c…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Action, ValueTuple<string, string>[] Fields)"
+      ]
+    },
+    {
       "name": "MediaPreview",
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "The preview of a work: backdrop, title, facts in one line, a short text, the trailer on another site (https only, new tab) and the page's actions.",
@@ -9526,6 +9764,11 @@
         },
         {
           "name": "AllKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ListId",
           "type": "string",
           "access": "init"
         },
@@ -10512,6 +10755,11 @@
         },
         {
           "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
           "type": "string",
           "access": "init"
         },
@@ -15557,6 +15805,74 @@
       "constructors": []
     },
     {
+      "name": "WindowAction",
+      "folder": "src/Base.Ui/Components/FloatWindow",
+      "purpose": "A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim.",
+      "ids": [
+        "floating-window"
+      ],
+      "entries": [
+        {
+          "id": "floating-window",
+          "title": "Floating window",
+          "group": "Dialogs",
+          "purpose": "A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "WindowActionKind",
+          "values": [
+            "Main",
+            "Plain",
+            "Quiet"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "WindowActionKind",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string LabelKey, string Icon, WindowActionKind Kind)"
+      ]
+    },
+    {
       "name": "Workspace",
       "folder": "src/Base.Ui/Components/Workspace",
       "purpose": "The four things that are script by nature (PAGE-01): an app's desktop, a remote picture, a terminal and a file explorer.",
@@ -15745,6 +16061,33 @@
       "constructors": [
         "(string labelKey, int year, DateOnly today, IReadOnlySet<DateOnly> busy, Func<DateOnly, string> hrefFor)"
       ]
+    },
+    {
+      "name": "ZipFiles",
+      "folder": "src/Base.Ui/Components/FileDrop",
+      "purpose": "A real file input in a real form (multipart, the session's token first), so it works without script.",
+      "ids": [
+        "file-drop"
+      ],
+      "entries": [
+        {
+          "id": "file-drop",
+          "title": "File drop",
+          "group": "Parts with script",
+          "purpose": "A real file input in a real form (multipart, the session's token first), so it works without script."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Files",
+          "type": "IReadOnlyList<ZipFileEntry>",
+          "access": "get"
+        }
+      ],
+      "constructors": []
     },
     {
       "name": "ZonePick",

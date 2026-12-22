@@ -133,7 +133,7 @@ public class CalendarPartsTests
     {
         var year = Repo.Read("src", "Base.Ui", "Components", "YearMonths", "YearMonths.css");
         Assert.Contains("width: var(--yd); height: var(--yd); border-radius: 50%;", year);       // the circle follows its own size, not the column
-        Assert.Contains("height: calc(var(--yd) + 7px); padding-bottom: 7px;", year);           // the band of the dot, below the circle
+        Assert.Contains("height: calc(var(--yd) + 8px); padding-bottom: 8px;", year);           // the band of the dot, below the circle
         var month = Repo.Read("src", "Base.Ui", "Components", "MonthGrid", "MonthGrid.css");
         Assert.Contains(".mgrid.cats .mg-day { height: 100%; }", month);
         Assert.Contains(".mgrid.cats .mg-num { height: 22px; line-height: 22px; }", month);
