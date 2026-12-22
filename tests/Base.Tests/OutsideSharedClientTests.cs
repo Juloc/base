@@ -14,8 +14,8 @@ namespace Base.Tests;
 /// </summary>
 public class OutsideSharedClientTests
 {
-    private const string Scope = "https://scope.example/a";
-    private const string HubId = TestGoogleHub.ClientId;
+    private const string ScopeA = "https://scope.example/a", ScopeB = "https://scope.example/b";
+    private const string HubId = TestGoogleHub.ClientId, OwnId = "own-client.example", OwnSecret = "OWN-CLIENT-SECRET-VALUE";
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
     private static readonly OutsideProviderInput Google = new("google");
 
@@ -26,6 +26,7 @@ public class OutsideSharedClientTests
         public required TestGoogle Provider;
         public required TestGoogleHub Hub;
         public required TestPerson Anna, Ben;
+        public required Hook Asked;
         public ManualTime Clock => Kit.Accounts.Clock;
         public T Svc<T>() where T : notnull => Kit.App.Services.GetRequiredService<T>();
         public OutsideStore Store => Svc<OutsideStore>();
@@ -33,11 +34,17 @@ public class OutsideSharedClientTests
         public static async Task<App> CreateAsync(TestGoogle provider, TestGoogleHub hub, string origin, bool linked = true)
         {
             var db = await TestDb.CreateAsync(migrate: false);
+            var asked = new Hook();
+            async Task<OutsideIdentity?> Who(OutsideAccountRequest r, CancellationToken ct)
+            {
+                if (asked.Run is { } run) await run();          // something that happens between the exchange and the save
+                return provider.AccountOf(r.AccessToken) is { Length: > 0 } a ? new OutsideIdentity(a) : null;
+            }
             var kit = await StartAppKit.StartAsync(db,
-                options: o => o with { Outside = new OutsideOptions([OutsideProviders.Google([Scope], "/settings/google", (r, _) => Task.FromResult(provider.AccountOf(r.AccessToken) is { Length: > 0 } a ? new OutsideIdentity(a) : null), "items.write")]) },
+                options: o => o with { Outside = new OutsideOptions([OutsideProviders.Google([ScopeA, ScopeB], "/settings/google", Who, "items.write")]) },
                 configure: b => b.Services.AddSingleton(new OutsideHttp(new HttpClient(provider, disposeHandler: false))));
             kit.UseOrigin(origin);
-            var app = new App { Db = db, Kit = kit, Provider = provider, Hub = hub, Anna = await kit.AddPersonAsync("anna", "admin"), Ben = await kit.AddPersonAsync("ben", "member") };
+            var app = new App { Db = db, Kit = kit, Provider = provider, Hub = hub, Asked = asked, Anna = await kit.AddPersonAsync("anna", "admin"), Ben = await kit.AddPersonAsync("ben", "member") };
             if (linked) await app.LinkAsync();
             return app;
         }
@@ -92,6 +99,11 @@ public class OutsideSharedClientTests
             return await Svc<OutsideTokens>().AccessTokenAsync(who.Id, "google", Ct) is not null;
         }
 
+        /// <summary>This app has a client of its own.</summary>
+        public Task OwnClientAsync(string id = OwnId) => Store.SetClientAsync("google", id, OwnSecret, Ct);
+
+        public async Task<bool> DisconnectAsync(TestPerson who) => (await RunAsync(who, Svc<DisconnectOutside>(), Google)).Ok;
+
         public Task<long> Count(string sql, params object?[] args) => Db.ScalarAsync<long>(sql, args);
 
         public async ValueTask DisposeAsync()
@@ -100,6 +112,8 @@ public class OutsideSharedClientTests
             await Db.DisposeAsync();
         }
     }
+
+    private sealed class Hook { public Func<Task>? Run; }
 
     /// <summary>Two apps, one hub, one Google.</summary>
     private sealed class World : IAsyncDisposable
@@ -155,5 +169,179 @@ public class OutsideSharedClientTests
         Assert.True(await w.A.WorksAsync(w.A.Anna));
         Assert.Empty(w.Provider.RevokeCalls);
         Assert.Equal(0, await w.A.Count("select count(*) from outside_revoke_queue"));
+    }
+
+    // ---- nothing done in one app ends the other app's access ----
+
+    [Fact]
+    public async Task A_disconnect_forgets_only_this_app()
+    {
+        await using var w = await World.CreateAsync();
+        await w.ConnectBothAsync();
+        Assert.True((await w.A.RunAsync(w.A.Anna, w.A.Svc<DisconnectOutside>(), Google)).Ok);
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_accounts"));
+        await w.NothingEndedAsync();
+    }
+
+    [Theory]
+    [InlineData(ScopeA)]                                                                // fewer than asked
+    [InlineData(ScopeA + " " + ScopeB + " https://scope.example/more")]                // more than asked
+    public async Task A_grant_with_other_scopes_is_refused_and_not_revoked(string granted)
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.B.ConnectAsync(w.B.Anna, "acc")).Ok);
+        w.Provider.GrantedScope = granted;
+        var refused = await w.A.ConnectAsync(w.A.Anna, "acc");
+        Assert.Equal("outside.scope", refused.Error!.Code);
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_accounts"));
+        w.Provider.GrantedScope = null;
+        await w.NothingEndedAsync();
+    }
+
+    [Fact]
+    public async Task A_grant_of_an_unknown_account_is_refused_and_not_revoked_and_one_of_a_client_that_went_meanwhile_too()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.B.ConnectAsync(w.B.Anna, "acc")).Ok);
+        Assert.Equal("outside.account_unknown", (await w.A.ConnectAsync(w.A.Anna, "")).Error!.Code);
+        // the right is taken back between the exchange and the save: nothing is saved
+        await w.A.GoAndComeBackAsync(w.A.Anna, "acc");
+        w.A.Asked.Run = () => w.A.Store.RemoveHubClientAsync("google", Ct);
+        Assert.Equal("outside.no_client", (await w.A.FinishAsync(w.A.Anna)).Error!.Code);
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_accounts"));
+        await w.NothingEndedAsync();
+    }
+
+    [Fact]
+    public async Task Another_account_for_the_same_person_forgets_the_old_one_without_a_revoke()
+    {
+        await using var w = await World.CreateAsync();
+        await w.ConnectBothAsync();
+        var second = await w.A.ConnectAsync(w.A.Anna, "acc-two");
+        Assert.True(second.Value.Switched);
+        await w.NothingEndedAsync();
+    }
+
+    [Fact]
+    public async Task A_change_and_a_removal_of_the_client_revoke_nothing_of_the_hubs_grant()
+    {
+        await using var w = await World.CreateAsync();
+        await w.ConnectBothAsync();
+        await w.A.OwnClientAsync();                                                     // a change: an own client over the hub's
+        Assert.False(await w.A.WorksAsync(w.A.Anna));                                   // the person connects again
+        await w.NothingEndedAsync();
+        Assert.True((await w.A.RunAsync(w.A.Anna, w.A.Svc<RemoveOutsideClient>(), Google)).Ok);
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_accounts"));
+        await w.NothingEndedAsync();
+    }
+
+    [Fact]
+    public async Task The_right_taken_back_drops_the_copy_and_a_disconnect_still_revokes_nothing()
+    {
+        await using var w = await World.CreateAsync();
+        await w.ConnectBothAsync();
+        await w.A.LinkAsync("signin");
+        Assert.False(await w.A.WorksAsync(w.A.Anna));                                   // no client here any more: the copy is dropped
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_clients"));
+        Assert.True(await w.A.DisconnectAsync(w.A.Anna));
+        await w.NothingEndedAsync();
+    }
+
+    [Fact]
+    public async Task A_refresh_that_crosses_the_end_of_the_copy_queues_nothing()
+    {
+        await using var w = await World.CreateAsync();
+        await w.ConnectBothAsync();
+        w.Provider.DuringRefresh = () => w.A.Store.RemoveHubClientAsync("google", Ct);
+        await w.A.WorksAsync(w.A.Anna);
+        w.Provider.DuringRefresh = null;
+        await w.NothingEndedAsync();
+    }
+
+    [Fact]
+    public async Task A_person_deleted_in_the_app_leaves_the_grant_alone()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.A.ConnectAsync(w.A.Ben, "acc")).Ok);
+        Assert.True((await w.B.ConnectAsync(w.B.Anna, "acc")).Ok);
+        Assert.Equal(1, await w.A.Kit.Accounts.Users.DeleteAsync(w.A.Ben.Id, Ct));
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_accounts"));
+        await w.NothingEndedAsync();
+    }
+
+    [Theory]
+    [InlineData("disconnect")]
+    [InlineData("switch")]
+    [InlineData("remove")]
+    [InlineData("delete")]
+    public async Task An_own_client_that_is_the_hubs_client_is_not_revoked_either(string moment)
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.B.ConnectAsync(w.B.Anna, "acc")).Ok);
+        await w.A.OwnClientAsync(HubId);                                                // the administrator typed the very client of the hub in by hand
+        Assert.True((await w.A.ConnectAsync(w.A.Ben, "acc")).Ok);
+        // as a connection made before this version has it: not marked, only the client id says whose it is
+        await w.A.Db.ExecAsync("update outside_accounts set hub_client = false, client_id = null");
+        if (moment == "disconnect") Assert.True(await w.A.DisconnectAsync(w.A.Ben));
+        else if (moment == "switch") Assert.True((await w.A.ConnectAsync(w.A.Ben, "acc-two")).Value.Switched);
+        else if (moment == "remove") Assert.True((await w.A.RunAsync(w.A.Anna, w.A.Svc<RemoveOutsideClient>(), Google)).Ok);
+        else Assert.Equal(1, await w.A.Kit.Accounts.Users.DeleteAsync(w.A.Ben.Id, Ct));
+        await w.NothingEndedAsync();
+    }
+
+    [Theory]
+    [InlineData("disconnect")]
+    [InlineData("refused")]
+    [InlineData("switch")]
+    [InlineData("remove")]
+    [InlineData("delete")]
+    public async Task An_own_client_that_is_another_one_is_revoked_as_before(string moment)
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.B.ConnectAsync(w.B.Anna, "acc")).Ok);
+        await w.A.OwnClientAsync();
+        if (moment == "refused")
+        {
+            w.Provider.GrantedScope = ScopeA;
+            Assert.Equal("outside.scope", (await w.A.ConnectAsync(w.A.Ben, "acc")).Error!.Code);
+            w.Provider.GrantedScope = null;
+        }
+        else Assert.True((await w.A.ConnectAsync(w.A.Ben, "acc")).Ok);
+        if (moment == "disconnect") Assert.True(await w.A.DisconnectAsync(w.A.Ben));
+        if (moment == "switch") Assert.True((await w.A.ConnectAsync(w.A.Ben, "acc-two")).Value.Switched);
+        if (moment == "remove") Assert.True((await w.A.RunAsync(w.A.Anna, w.A.Svc<RemoveOutsideClient>(), Google)).Ok);
+        if (moment == "delete") Assert.Equal(1, await w.A.Kit.Accounts.Users.DeleteAsync(w.A.Ben.Id, Ct));
+        w.A.Clock.Advance(TimeSpan.FromHours(2));
+        await w.A.Svc<OutsideRevoker>().RunDueAsync(Ct);
+        Assert.NotEmpty(w.Provider.RevokeCalls);
+        Assert.False(w.Provider.Alive(OwnId, "acc"));
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_revoke_queue"));
+        Assert.True(await w.B.WorksAsync(w.B.Anna));                                    // another client: another grant
+    }
+
+    // ---- the migration ----
+
+    [Fact]
+    public async Task The_migration_marks_no_old_connection_and_drops_only_what_was_queued_where_the_hubs_client_is_the_only_one()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var accounts = AccountsModule.Migrations;
+        var before = MigrationSet.From("accounts", [.. accounts.Scripts.Where(s => string.CompareOrdinal(s.Id, "accounts/036") < 0)]);
+        await new Migrator(db.Data, [before]).RunAsync(Ct);
+        var user = Guid.NewGuid();
+        var other = Guid.NewGuid();
+        await db.ExecAsync("insert into users (id, name, password_hash, totp_secret) values ($1, 'ben', 'x', 'x'), ($2, 'cy', 'x', 'x')", user, other);
+        // google: only the hub's copy. mail: an own client AND a copy. cal: an own client alone
+        await db.ExecAsync("insert into outside_clients (provider, client_id, secret_sealed) values ('google-hub', 'hub-id', 's'), ('mail', 'own-id', 's'), ('mail-hub', 'hub-id', 's'), ('cal', 'own-id', 's')");
+        await db.ExecAsync("insert into outside_revoke_queue (user_id, provider, token_sealed) values ($1, 'google', 't'), ($1, 'mail', 't'), ($1, 'cal', 't')", user);
+        await db.ExecAsync("insert into outside_accounts (user_id, provider, account_label, refresh_sealed, client_id) values ($1, 'mail', 'a', 'r', 'own-id'), ($1, 'cal', 'b', 'r', null), ($2, 'mail', 'c', 'r', 'hub-id')", user, other);
+
+        await new Migrator(db.Data, [accounts]).RunAsync(Ct);
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from outside_accounts where hub_client"));
+        Assert.Equal("cal,mail", await db.ScalarAsync<string>("select string_agg(provider, ',' order by provider) from outside_revoke_queue"));
+        // the trigger: an own client's token is queued, one with the hub's client id is not
+        await db.ExecAsync("delete from outside_revoke_queue");
+        await db.ExecAsync("delete from users");
+        Assert.Equal("cal,mail", await db.ScalarAsync<string>("select string_agg(provider, ',' order by provider) from outside_revoke_queue"));
     }
 }

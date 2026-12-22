@@ -30,6 +30,9 @@ internal sealed class TestGoogle : HttpMessageHandler
     /// <summary>While set, a revoke is answered with this status and nothing ends.</summary>
     public int? FailRevoke { get; set; }
 
+    /// <summary>What happens while a refresh is being answered (something else in the app at the same moment).</summary>
+    public Func<Task>? DuringRefresh { get; set; }
+
     /// <summary>The person approves at the address the app sent the browser to, for this account: the code Google sends back.</summary>
     public string Consent(Uri authorize, string account)
     {
@@ -53,6 +56,7 @@ internal sealed class TestGoogle : HttpMessageHandler
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         var form = System.Web.HttpUtility.ParseQueryString(request.Content is null ? "" : await request.Content.ReadAsStringAsync(ct));
+        if (form["grant_type"] == "refresh_token" && DuringRefresh is { } during) await during();
         lock (_tokens)
         {
             if (request.RequestUri!.AbsoluteUri.EndsWith("/revoke", StringComparison.Ordinal)) return Revoke(form["token"] ?? "");

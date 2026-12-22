@@ -35,6 +35,17 @@ public sealed class OutsideClientResolver(OutsideStore store, OutsideHubClient h
     /// <summary>The client as <see cref="OutsideStore.GetClientAsync"/> gave it, from whichever source.</summary>
     public async Task<OutsideClientRow?> GetClientAsync(string provider, CancellationToken ct) => (await ResolveAsync(provider, ct))?.Client;
 
+    /// <summary>The client of the linked hub, also when the app has its own (the copy is kept, the own one still wins): null when the hub gives none.</summary>
+    public Task<OutsideClientRow?> HubClientAsync(string provider, CancellationToken ct) => hub.GetAsync(provider, ct);
+
+    /// <summary>
+    /// Called before a moment that would revoke (decision 892): an app with its OWN client learns the id of the hub's, so that a client that is the same one is not revoked at Google. Does nothing without an own client (what came from the hub is marked on the connection already).
+    /// </summary>
+    public async Task LearnHubClientAsync(string provider, CancellationToken ct)
+    {
+        if (await store.HasClientAsync(provider, ct)) await hub.GetAsync(provider, ct);
+    }
+
     /// <summary>Tells the hub's copy that the provider does not know its client (<see cref="OutsideFailure.Rejected"/>: invalid_client or a 401 of the token door): it is fetched again as soon as the floor between two calls allows. Anything else (a grant that is refused, a fault) says nothing about the client. Does nothing for an own client.</summary>
     public void NoteFailure(ResolvedOutsideClient? used, OutsideFailure failure)
     {

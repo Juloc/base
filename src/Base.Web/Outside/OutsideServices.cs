@@ -60,7 +60,7 @@ public sealed class SaveOutsideClient(OutsideRegistry registry, OutsideStore sto
 /// Not a tool: a client is the administrator's setting, never an AI's.
 /// </summary>
 [NoTool("A client of the installation is the administrator's setting; a step-up guards it.")]
-public sealed class RemoveOutsideClient(OutsideRegistry registry, OutsideStore store, AuditStore audit) : Service<OutsideProviderInput, None>
+public sealed class RemoveOutsideClient(OutsideRegistry registry, OutsideStore store, OutsideClientResolver clients, AuditStore audit) : Service<OutsideProviderInput, None>
 {
     // Execute: the store owns its connection (one statement of its own)
     public override ServiceInfo Info => new(Op.Execute, BasePermissions.Settings, Area.Admin) { StepUp = "outside.client" };         // a step-up makes a service critical (as the one that sets the client)
@@ -69,6 +69,7 @@ public sealed class RemoveOutsideClient(OutsideRegistry registry, OutsideStore s
 
     protected override async ValueTask<Result<None>> Run(Call<OutsideProviderInput> c)
     {
+        await clients.LearnHubClientAsync(c.In.Provider, c.Ct);          // a client that is the hub's is forgotten, not revoked (decision 892)
         var had = await store.RemoveClientAsync(c.In.Provider, c.Ct);
         if (had) await audit.AddAsync(c.Caller.Name, "outside.client_removed", c.Client.Address, $"provider={c.In.Provider}", c.Ct);        // the history names the provider only, never a client or a person's account
         return new None();     // the worker of the revoke queue tells the provider within half a minute (the tokens are other people's, not this request's)
