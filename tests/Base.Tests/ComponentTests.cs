@@ -503,6 +503,22 @@ public partial class ComponentTests
         Assert.Contains("<div class=\"t-sub-m\"><span>before</span><span>after</span></div>", System.Text.Encoding.UTF8.GetString(plain.WrittenSpan));
     }
 
+    [Fact]
+    public void Each_fixed_width_of_a_column_has_its_class_and_its_rule()
+    {
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, T(), "TOK");
+        Column<Row>[] columns = [Col("t.a", "A"), Col("t.b", "B") with { Width = ColumnWidth.Small }, Col("t.label", "C") with { Width = ColumnWidth.Narrow }, Col("t.hint", "D") with { Width = ColumnWidth.Medium }];
+        new Table<Row>([new Row(Guid.NewGuid(), "Alpha", 1, false)], columns, "t.empty") { LabelKey = "t.label" }.Write(ref h);
+        var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        foreach (var name in new[] { "c-w-s", "c-w-n", "c-w-m" })
+        {
+            Assert.Contains(name, html);
+            Assert.Contains($".t-explorer .table.rich th.{name} {{ width: ", css);
+        }
+    }
+
     private static string PhoneLine(Column<Row>[] columns)
     {
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();

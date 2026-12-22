@@ -139,8 +139,8 @@ public enum ColumnFrom { Always, M, L, Xl }
 /// </summary>
 public enum ColumnPriority { None, Medium, Low }
 
-/// <summary>The width of a column on a wide explorer table (decision 431): <see cref="Auto"/> shares what is left (the title takes 44 % then); <see cref="Narrow"/> 8rem for a short value (a place, a number), <see cref="Medium"/> 12rem for a date and time or a short word. The title column with a width no longer takes 44 %; the columns left on Auto share the rest.</summary>
-public enum ColumnWidth { Auto, Narrow, Medium }
+/// <summary>The width of a column on a wide explorer table (decision 431): <see cref="Auto"/> shares what is left (the title takes 44 % then); <see cref="Small"/> 5.5rem for one or two marks (icons), <see cref="Narrow"/> 8rem for a short value (a place, a number), <see cref="Medium"/> 12rem for a date and time or a short word. The title column with a width no longer takes 44 %; the columns left on Auto share the rest.</summary>
+public enum ColumnWidth { Auto, Narrow, Medium, Small }
 
 /// <summary>
 /// A column: the key of its header text, and how a row writes its cell. <see cref="Link"/> turns the cell into a link to the row's page; <see cref="From"/> shows the column only from a width on;
@@ -513,7 +513,7 @@ public sealed class Table<TRow> : IComponent
             if (col.End) h.Class("r"u8);
             if (col.PhoneHide) h.Class("m-hide"u8);
             if (col.State && c > 0) h.Class("c-state"u8);
-            if (col.Width == ColumnWidth.Narrow) h.Class("c-w-n"u8); else if (col.Width == ColumnWidth.Medium) h.Class("c-w-m"u8);
+            if (col.Width == ColumnWidth.Narrow) h.Class("c-w-n"u8); else if (col.Width == ColumnWidth.Medium) h.Class("c-w-m"u8); else if (col.Width == ColumnWidth.Small) h.Class("c-w-s"u8);
             if (c == 0 && col.KeepWide) h.Class("c-keep"u8);
             if (c > 0) { var from = FromClass(col.From); if (!from.IsEmpty) h.Class(from); var pri = PriorityClass(col.Priority); if (!pri.IsEmpty) h.Class(pri); }
             if (col.Hidden) h.Class("t-hid"u8);
