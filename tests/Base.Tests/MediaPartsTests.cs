@@ -993,6 +993,27 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void In_select_mode_the_check_box_is_in_a_label_that_covers_the_plate_so_a_tap_anywhere_ticks_it()
+    {
+        var html = Render(new MediaCard("T", "/m") { SelectName = "pick", Value = "7", Selecting = true, Selected = true, CoverHref = "/p" });
+        Assert.Contains("class=\"media-card media-split selecting\"", html);
+        var plate = html[html.IndexOf("class=\"media-body media-plate card\"", StringComparison.Ordinal)..];
+        Assert.Contains("<label class=\"media-pick\"><input type=\"checkbox\" name=\"pick\" value=\"7\" checked aria-label=\"Choose T\"></label>", plate);
+        Assert.True(plate.IndexOf("</label>", StringComparison.Ordinal) > plate.IndexOf("class=\"media-pill\"", StringComparison.Ordinal));        // the last child of the plate, after the cover and the title
+        Assert.Equal(1, Count(html, "<input type=\"checkbox\""));
+        Assert.DoesNotContain("<label", Render(new MediaCard("T", "/m")));                                            // no select name: no label
+        Assert.DoesNotContain("media-pick", Render(new MediaCard("T", "/m") { Heart = new MediaHeart("/l", false) }));
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".media-body { position: relative;", css);
+        Assert.Contains(".media-pick { position: absolute; z-index: 3; top: var(--s2); inset-inline-start: var(--s2); width: 20px; height: 20px; }", css);     // otherwise as big as the box
+        Assert.Contains(".selecting .media-pick { inset: 0; width: auto; height: auto; cursor: pointer; }", css);                                              // select mode: the whole plate
+        Assert.Contains(".selecting .media-pick > input { inset: var(--s2) auto auto var(--s2); width: 20px; height: 20px; }", css);                           // the box keeps its place
+        Assert.Contains(".media-card:has(.media-pick > input:checked) > .media-plate > .media-pic { box-shadow: var(--raised), 0 0 0 3px var(--accent); }", css);  // a ticked card has a ring
+        Assert.Contains(".media-pick > input:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }", css);
+        Assert.Contains(".media-card:is(:hover, :focus-within, .selecting) .media-pick > input, .media-pick > input:checked { opacity: 1; }", css);        // the hover rule that shows the box stays
+    }
+
+    [Fact]
     public void Every_icon_the_media_parts_use_is_in_the_sprite() =>
         Assert.All(new[] { "play", "heart", "book", "video", "gamepad", "headphones", "star", "right", "left", "external", "x", "pause", "manga", "novel" }, i => Assert.True(IconSprite.Has(i), i));
 }
