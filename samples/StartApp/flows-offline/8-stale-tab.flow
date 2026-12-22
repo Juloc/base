@@ -1,0 +1,26 @@
+# A tab that stayed open while another person took over the device deletes and adds nothing of theirs (decision 908). Tab 1 keeps the first person's account page, tab 2 signs out and the second signs in.
+# each flow signs the administrator in anew, so a failed run before it does not matter
+forget cookies
+open /sign-in
+fill User name = ${user}
+fill Password = ${password}
+press Next
+open /account
+tab 2
+open /account
+press Sign out
+expect url /sign-in
+fill User name = second
+fill Password = ${password}
+press Next
+open /quick-list
+fill Write it down = Kept ${run}
+press Add
+expect kept text Kept ${run}
+expect no text waiting
+# the first person's tab signs out late: the server refuses it, and what is on the device is not this tab's to delete
+tab 1
+press Sign out
+tab 2
+expect kept text Kept ${run}
+tab 1

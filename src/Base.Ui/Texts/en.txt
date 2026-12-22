@@ -798,6 +798,7 @@ offline.why.gone = no longer there
 offline.why.denied = not allowed
 offline.why.invalid = not valid
 offline.why.old = waited too long
+offline.why.full = too many are still waiting
 offline.why.too_large = too large
 offline.why.other = not possible
 offline.leave.title = Something is still waiting

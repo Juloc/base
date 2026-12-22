@@ -58,7 +58,7 @@ class OfflineList extends HTMLElement {
     event.preventDefault();
     if (!action) return;
     queue(this.dataset.set, action).then(
-      () => { if (act === this.names.add) form.reset(); },
+      (id) => { if (id && act === this.names.add) form.reset(); },          // nothing added: the line stays in the field
       () => form.submit());          // no store on this browser: the form goes as it is
   }
 
@@ -109,7 +109,7 @@ class OfflineList extends HTMLElement {
       item.dataset.note = note.seq;
       item.querySelector('span').textContent = this.dataset.wDropped
         .replace('{what}', () => note.label)
-        .replace('{why}', () => (note.old ? this.dataset.wOld : note.why));
+        .replace('{why}', () => (note.old ? this.dataset.wOld : note.full ? this.dataset.wFull : note.why));
       return item;
     });
     list.replaceChildren(...items);

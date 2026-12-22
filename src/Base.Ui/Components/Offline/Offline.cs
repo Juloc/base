@@ -63,7 +63,7 @@ public sealed class OfflineList(OfflineView view) : IComponent
 
     private static readonly Attr DataSet = Attr.Data("set"), DataTick = Attr.Data("tick"), DataAdd = Attr.Data("add"), DataShell = Attr.Data("shell"), DataRow = Attr.Data("row"), DataVersion = Attr.Data("version"), DataMark = Attr.Data("mark"),
         DataRows = Attr.Data("rows"), DataNotes = Attr.Data("notes"), DataTemplate = Attr.Data("tpl"), DataTitle = Attr.Data("title"), DataDismiss = Attr.Data("dismiss"),
-        WordOff = Attr.Data("w-off"), WordWaiting = Attr.Data("w-waiting"), WordSignIn = Attr.Data("w-signin"), WordDropped = Attr.Data("w-dropped"), WordOld = Attr.Data("w-old"), WordTick = Attr.Data("w-tick"), WordUntick = Attr.Data("w-untick"), WordNothing = Attr.Data("w-nothing");
+        WordOff = Attr.Data("w-off"), WordWaiting = Attr.Data("w-waiting"), WordSignIn = Attr.Data("w-signin"), WordDropped = Attr.Data("w-dropped"), WordOld = Attr.Data("w-old"), WordFull = Attr.Data("w-full"), WordTick = Attr.Data("w-tick"), WordUntick = Attr.Data("w-untick"), WordNothing = Attr.Data("w-nothing");
 
     public void Write(ref Html h)
     {
@@ -79,6 +79,7 @@ public sealed class OfflineList(OfflineView view) : IComponent
         h.AttrT(WordSignIn, "offline.signin");
         h.AttrT(WordDropped, "offline.dropped");
         h.AttrT(WordOld, "offline.why.old");
+        h.AttrT(WordFull, "offline.why.full");
         h.AttrT(WordTick, "offline.tick");
         h.AttrT(WordUntick, "offline.untick");
         h.AttrT(WordNothing, "offline.nothing");

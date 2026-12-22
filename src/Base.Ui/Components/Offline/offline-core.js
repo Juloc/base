@@ -5,6 +5,7 @@ const NAME = 'base-offline';
 const DAY = 86400000;
 const WAIT_DAYS = 28;          // the server remembers a number for 30 days: what waited longer is never sent
 const BATCH = 100;
+const MOST_WAITING = 500;
 const STORES = ['meta', 'copies', 'queue', 'notes'];
 
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel(NAME) : null;
@@ -77,12 +78,13 @@ const owner = () => tx('readonly', (s) => got(s('meta').get('me')));
 const pagePerson = () => document.querySelector('b-offline[data-person]')?.dataset.person ?? '';
 const declared = () => (document.querySelector('b-offline')?.dataset.sets ?? '').split(',').filter(Boolean);
 
-/** Deletes everything, or with a set what belongs to that set. */
-export async function wipe(set) {
+/** Deletes everything, or with a set what belongs to that set; only while the store belongs to the person of this tab, else nothing. */
+export async function wipe(set, person = pagePerson()) {
   await tx('readwrite', async (s) => {
+    const me = await got(s('meta').get('me'));
+    if (person && me?.person && me.person !== person) return;          // meanwhile it is somebody else's
     if (!set) {
       for (const name of ['copies', 'queue', 'notes']) s(name).clear();
-      const me = await got(s('meta').get('me'));
       if (me) s('meta').put({ key: 'me', person: '', device: me.device, lang: me.lang });
       return;
     }
@@ -162,16 +164,24 @@ export async function waitingCount() {
 
 /**
  * Puts an action into the queue and sends it when it can: { name, input, row, version, mark, label }. `input` is the input of the app's service (at most 1 KB as JSON), `label` what the quiet line names when the action is not
- * taken over. Returns its id.
+ * taken over. Returns its id, or null when nothing was added: the store belongs to another person meanwhile, or 500 actions already wait (a note then says so).
  */
 export async function queue(set, action) {
   const me = await claim();
   if (!me) throw new Error('nobody is signed in on this device');
   const input = action.input ?? {};
   if (new TextEncoder().encode(JSON.stringify(input)).length > 1024) throw new RangeError('the input of an action is at most 1 KB');
-  const id = newId();
-  await tx('readwrite', (s) => {
-    s('queue').add({ id, set, name: action.name, input, row: action.row ?? null, version: action.version ?? '', mark: action.mark || null, at: new Date().toISOString(), label: action.label ?? '', tried: false, sent: false });
+  const made = newId();
+  const id = await tx('readwrite', async (s) => {
+    if ((await got(s('meta').get('me')))?.person !== me.person) return null;          // signed out or another person meanwhile
+    if ((await all(s, 'queue')).filter((e) => !e.sent).length >= MOST_WAITING) {
+      for (const n of await all(s, 'notes'))
+        if (n.full && n.set === set) s('notes').delete(n.seq);          // said once
+      s('notes').add({ set, label: action.label ?? '', full: true });
+      return null;
+    }
+    s('queue').add({ id: made, set, name: action.name, input, row: action.row ?? null, version: action.version ?? '', mark: action.mark || null, at: new Date().toISOString(), label: action.label ?? '', tried: false, sent: false });
+    return made;
   });
   tell();
   sync([set]);
@@ -246,11 +256,11 @@ async function call(set, me, body) {
     return null;          // not our answer (a proxy's page): keep everything
   }
   if (res.status === 410 && data?.error === 'offline.gone') {
-    await wipe(data.scope === 'set' ? set : undefined);
+    await wipe(data.scope === 'set' ? set : undefined, me.person);
     return null;
   }
   if (res.status === 409 && data?.error === 'offline.other_person') {
-    await wipe();
+    await wipe(undefined, me.person);
     return null;
   }
   return res.ok ? data : null;
@@ -271,7 +281,7 @@ async function sendOne(set, me) {
   let view = await call(set, me);
   if (!view) return;
   if (view.person !== me.person) {
-    await wipe();
+    await wipe(undefined, me.person);
     return;
   }
   let sent = false;
@@ -333,7 +343,7 @@ export function sync(sets = []) {
         wanted.clear();
         for (const set of round) {
           if (here.includes(set)) await sendOne(set, me);
-          else if (here.length && known.includes(set)) await wipe(set);          // the app no longer declares it
+          else if (here.length && known.includes(set)) await wipe(set, me.person);          // the app no longer declares it
         }
       });
     } finally {

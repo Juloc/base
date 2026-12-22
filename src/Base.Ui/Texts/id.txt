@@ -97,6 +97,7 @@ offline.why.gone = sudah tidak ada
 offline.why.denied = tidak diizinkan
 offline.why.invalid = tidak sah
 offline.why.old = terlalu lama menunggu
+offline.why.full = terlalu banyak yang masih menunggu
 offline.why.too_large = terlalu besar
 offline.why.other = tidak mungkin
 offline.leave.title = Masih ada yang menunggu
