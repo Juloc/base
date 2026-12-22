@@ -176,6 +176,9 @@ calbar.previous = Zurück
 calbar.next = Weiter
 calbar.date = Datum wählen
 calbar.view = Ansicht wechseln
+minimonth.label = Kleiner Monat
+minimonth.previous = Voriger Monat
+minimonth.next = Nächster Monat
 
 # step 7d: the formats of the server (numbers, sizes, dates, relative times) and the words of a day
 fmt.decimal = ,
