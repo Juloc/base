@@ -39,7 +39,7 @@ public sealed record Place(string Path, string TextKey, string Icon, string Perm
     public string? NavGroup { get; init; }
 
     /// <summary>
-    /// The path of the place that is the HEAD of the foldable group this place stands in (decision 869), or null for a place of its own. A head is a place that others name here; it is the group's name and icon in the side menu
+    /// The path of the place that is the HEAD of the foldable group this place stands in (decision 876), or null for a place of its own. A head is a place that others name here; it is the group's name and icon in the side menu
     /// (it opens its group, and without script it leads to the group's first place), its places stand under it without icons. One level only: the head has no <see cref="Under"/> itself. A phone's bottom bar
     /// shows the head and no sub-place; the sub-places are in the menu of the "⋮". Null for every place of an app that has no groups: nothing changes.
     /// </summary>
@@ -416,7 +416,7 @@ internal static class ShellFrame
         h.Close(Tag.A);
     }
 
-    /// <summary>The places of a group the person may open (decision 869), in the order of the list.</summary>
+    /// <summary>The places of a group the person may open (decision 876), in the order of the list.</summary>
     private static List<Place> GroupPlaces(ShellInfo info, RequestScope scope, Place head) =>
         NavGroups.Under(info.Places, head).Where(p => Visible(scope, p) && !p.MenuOnly && !p.IsArea && !p.Foot).ToList();
 
@@ -463,7 +463,7 @@ internal static class ShellFrame
                 for (var i = 0; i < info.Places.Count; i++)
                 {
                     var p = info.Places[i];
-                    if (!Visible(scope, p) || p.MenuOnly || p.IsArea || p.Foot || p.Under is not null) continue;      // a place under a head is written with its group (decision 869)
+                    if (!Visible(scope, p) || p.MenuOnly || p.IsArea || p.Foot || p.Under is not null) continue;      // a place under a head is written with its group (decision 876)
                     var subs = NavGroups.IsHead(info.Places, p) ? GroupPlaces(info, scope, p) : null;
                     if (subs is { Count: 0 }) continue;       // a head with no place the person may open is not shown
                     if (p.NavGroup is not null && p.NavGroup != navGroup) { h.Open(Tag.Div); h.Class("nav-label"u8); h.T(p.NavGroup); h.Close(Tag.Div); }
@@ -556,7 +556,7 @@ internal static class ShellFrame
         // the page's other actions come first, then its own lines (decision 523)
         if (acts is { HasRest: true }) acts.WriteRest(ref h);
         if (pageItems is not null) Menu.Lines(ref h, pageItems);
-        // the places of the groups (decision 869): the bottom bar has the head only, so here stand the places as a plain list under the head's name
+        // the places of the groups (decision 876): the bottom bar has the head only, so here stand the places as a plain list under the head's name
         if (groups is not null)
             foreach (var (head, places) in groups)
             {
@@ -650,7 +650,7 @@ internal static class ShellFrame
         foreach (var i in tabs)
         {
             var p = info.Places[i];
-            // groups (decision 869): the bar has the head only, leading to its first place and marked while one of its places is open; the places are in the menu of the "⋮"
+            // groups (decision 876): the bar has the head only, leading to its first place and marked while one of its places is open; the places are in the menu of the "⋮"
             var href = p.Path;
             var held = i == current;
             if (p.Under is not null) continue;

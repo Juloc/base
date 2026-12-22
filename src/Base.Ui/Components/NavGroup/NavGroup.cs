@@ -1,7 +1,7 @@
 namespace Base.Ui;
 
 /// <summary>
-/// The rules of the foldable groups of the side menu (decision 869), pure logic: which places are heads, which are under them, and what is wrong with a list of places. An app that gives no <see cref="Place.Under"/> has no groups.
+/// The rules of the foldable groups of the side menu (decision 876), pure logic: which places are heads, which are under them, and what is wrong with a list of places. An app that gives no <see cref="Place.Under"/> has no groups.
 /// </summary>
 internal static class NavGroups
 {
@@ -28,7 +28,7 @@ internal static class NavGroups
 }
 
 /// <summary>
-/// One foldable group of the side menu (decision 869, the owner's look B): the head (icon, name, a chevron) and the places under it, which stand without icons in a list of their own. The group of the current page is written OPEN and its head does not close it;
+/// One foldable group of the side menu (decision 876, the owner's look B): the head (icon, name, a chevron) and the places under it, which stand without icons in a list of their own. The group of the current page is written OPEN and its head does not close it;
 /// every other group is written closed. Written by the shell from the places that name a head in <see cref="Place.Under"/>; the catalogue shows it. Without script a closed head is a link to the group's first place, so every place can be reached; with script
 /// (<c>c/NavGroup.js</c>, linked only by a page that has a group) a click on a head opens or closes its group.
 /// </summary>

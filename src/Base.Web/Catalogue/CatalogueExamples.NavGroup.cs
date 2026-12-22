@@ -2,7 +2,7 @@ using Base.Ui;
 
 namespace Base.Web.Catalogue;
 
-/// <summary>The foldable groups of the side menu (decision 869): one open with the current page, one closed.</summary>
+/// <summary>The foldable groups of the side menu (decision 876): one open with the current page, one closed.</summary>
 internal static partial class CatalogueExamples
 {
     [Example("Frame", "Side menu with groups", "A place of the side menu can be the head of a group (Place.Under names it): the head has an icon, a name and a chevron, its places stand under it without icons and fold away. The group of the current page is written open and stays open; the other groups are written closed and open with a click (without script a closed head leads to its first place). On a phone the bottom bar has the head only and the places are in the menu of the \"⋮\". Here the markup is shown with made-up places: \"Discover\" is open, \"Library\" closed.", typeof(NavGroupView), typeof(Place), Wide = true, Files = ["c/NavGroup.css"])]

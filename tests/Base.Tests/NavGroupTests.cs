@@ -3,7 +3,7 @@ using Base.Ui;
 
 namespace Base.Tests;
 
-/// <summary>The foldable groups of the side menu (decision 869): the check of Under at start, and the markup: one open group for the current page, aria-expanded right, every place reachable without script.</summary>
+/// <summary>The foldable groups of the side menu (decision 876): the check of Under at start, and the markup: one open group for the current page, aria-expanded right, every place reachable without script.</summary>
 public class NavGroupTests
 {
     private static Place P(string path, string? under = null) => new(path, "t." + path.Trim('/').Replace('/', '.'), Ic.Search, "") { Under = under };

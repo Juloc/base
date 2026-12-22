@@ -1,4 +1,4 @@
-/* NavGroup.css: foldable groups of the side menu (decision 869, look B). The open group is a soft tray reaching 4 px beyond the list with 4 px padding (icons stay in their column); its places have no icons and no motion on arrival, only a click turns the chevron. */
+/* NavGroup.css: foldable groups of the side menu (decision 876, look B). The open group is a soft tray reaching 4 px beyond the list with 4 px padding (icons stay in their column); its places have no icons and no motion on arrival, only a click turns the chevron. */
 .ng-head { width: 100%; border: 0; font-family: inherit; font-size: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
 .ng-head > span { flex: 1 1 auto; }
 .ng-chev { margin-left: auto; transition: transform .2s; opacity: .7; }
