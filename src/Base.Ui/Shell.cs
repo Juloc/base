@@ -691,7 +691,7 @@ internal static class ShellFrame
     private static void PopoverOf(ref Html h, ShellInfo info, Caller caller, string next)
     {
         var role = info.RoleName?.Invoke(caller.Role, h.Texts.Language) ?? "";
-        Profile.Popover(ref h, caller.Name, role, caller.Theme, ProfileState.Of(info, caller), RequestChecks.LocalOrNull(next) ?? "/");
+        Profile.Popover(ref h, caller.Name, role, caller.Theme, ProfileState.Of(info, caller), RequestChecks.LocalOrNull(next.Split('?')[0]) ?? "/");       // the path alone: nothing of the query is written back into the page
     }
 
     private static void EndTab(ref Html h, string path, string icon, string textKey, bool current)

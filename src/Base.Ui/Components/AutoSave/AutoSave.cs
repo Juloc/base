@@ -30,6 +30,6 @@ internal static class AutoSave
         h.Open(Tag.Div); h.Class("autosave-failed"u8); h.Set(Attr.Data("autosave-failed"), ""); h.Flag(Attr.Hidden);
         Notice.Danger(new T("save.failed")).Write(ref h);
         h.Close(Tag.Div);
-        h.Open(Tag.Span); h.Class("sr-only"u8); h.Set(Attr.Role, "status"); h.Set(Attr.Data("autosave-said"), Raw(ref h, "save.done")); h.Close(Tag.Span);
+        h.Open(Tag.Span); h.Class("sr-only"u8); h.Set(Attr.AriaLive, "polite"); h.Set(Attr.Data("autosave-said"), Raw(ref h, "save.done")); h.Close(Tag.Span);
     }
 }

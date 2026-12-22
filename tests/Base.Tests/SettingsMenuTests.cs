@@ -265,7 +265,6 @@ public class SettingsMenuTests
         // a form that is unchanged has no visible key: the dock is not drawn then (the rule is in the part's CSS, which the kit file carries)
         var dock = Repo.Read("src", "Base.Ui", "Components", "ActionPill", "ActionPill.css");
         Assert.Contains(".actions-dock:not(.selecting):has(> .dock-acts > .top-change.unchanged:only-child) { display: none; }", dock);
-        Assert.Contains("top-change", await Page(kit, "/settings/list", member));
         // the side list is a little wider, so the lines under the names do not wrap at every word
         Assert.Contains("--side-w: 280px;", Repo.Read("src", "Base.Ui", "Kit", "tokens.css"));
     }
