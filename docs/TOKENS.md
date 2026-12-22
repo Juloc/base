@@ -117,6 +117,14 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--screen-key-ink`: oklch(0.94 0.01 270)
 - `--screen-dim`: oklch(0.75 0.02 270)
 
+## What stands on a picture
+
+- `--picture-ink`: oklch(1 0 0)
+- `--picture-ink-2`: oklch(1 0 0 / 0.86)
+- `--picture-key`: oklch(1 0 0 / 0.16)
+- `--picture-scrim`: oklch(0.15 0.02 285 / 0.72)
+- `--picture-scrim-2`: oklch(0.15 0.02 285 / 0.45)
+
 ## Card of the look
 
 - `--glass`: light-dark(oklch(1 0 0), oklch(from var(--accent-base) 0.185 min(c, 0.016) h))

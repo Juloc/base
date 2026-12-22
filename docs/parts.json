@@ -3101,6 +3101,78 @@
       ]
     },
     {
+      "name": "CoverBackdrop",
+      "folder": "src/Base.Ui/Components/CoverHead",
+      "purpose": "CoverHead: the head of a page about one thing with a picture (an album, an audiobook).",
+      "ids": [
+        "head-with-a-cover"
+      ],
+      "entries": [
+        {
+          "id": "head-with-a-cover",
+          "title": "Head with a cover",
+          "group": "Frame",
+          "purpose": "CoverHead: the head of a page about one thing with a picture (an album, an audiobook)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string picture, string id)"
+      ]
+    },
+    {
+      "name": "CoverHead",
+      "folder": "src/Base.Ui/Components/CoverHead",
+      "purpose": "CoverHead: the head of a page about one thing with a picture (an album, an audiobook).",
+      "ids": [
+        "head-with-a-cover"
+      ],
+      "entries": [
+        {
+          "id": "head-with-a-cover",
+          "title": "Head with a cover",
+          "group": "Frame",
+          "purpose": "CoverHead: the head of a page about one thing with a picture (an album, an audiobook)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Actions",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
+          "name": "BackHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tags",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string picture, string title)"
+      ]
+    },
+    {
       "name": "Crumb",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "The parts of a page's head: the title alone, a title row with a round picture, the way back, a big head with a large tile and tags, and the breadcrumb for a tr…",
@@ -6176,6 +6248,35 @@
       "members": [],
       "constructors": [
         "(string id, string textKey)"
+      ]
+    },
+    {
+      "name": "InlineChange",
+      "folder": "src/Base.Ui/Components/InlineChange",
+      "purpose": "The new text with only the part that changed marked: the start and the end both texts share stay plain, the differing middle is in a mark (a rename marks only…",
+      "ids": [
+        "inline-change"
+      ],
+      "entries": [
+        {
+          "id": "inline-change",
+          "title": "Inline change",
+          "group": "Building blocks",
+          "purpose": "The new text with only the part that changed marked: the start and the end both texts share stay plain, the differing middle is in a mark (a rename marks only…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ShowOld",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string oldText, string newText)"
       ]
     },
     {
@@ -12367,6 +12468,88 @@
       ],
       "constructors": [
         "(string Href, string TextKey, string IconName, int Count)"
+      ]
+    },
+    {
+      "name": "Track",
+      "folder": "src/Base.Ui/Components/TrackList",
+      "purpose": "TrackList: flat lines of number, name and time.",
+      "ids": [
+        "tracks-and-chapters"
+      ],
+      "entries": [
+        {
+          "id": "tracks-and-chapters",
+          "title": "Tracks and chapters",
+          "group": "Forms",
+          "purpose": "TrackList: flat lines of number, name and time."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "None",
+        "Heard",
+        "Current"
+      ],
+      "members": [
+        {
+          "name": "Data",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Number",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "TrackState",
+          "access": "init"
+        },
+        {
+          "name": "Time",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(int Number, string Title, string Time)"
+      ]
+    },
+    {
+      "name": "TrackList",
+      "folder": "src/Base.Ui/Components/TrackList",
+      "purpose": "TrackList: flat lines of number, name and time.",
+      "ids": [
+        "tracks-and-chapters"
+      ],
+      "entries": [
+        {
+          "id": "tracks-and-chapters",
+          "title": "Tracks and chapters",
+          "group": "Forms",
+          "purpose": "TrackList: flat lines of number, name and time."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey, IReadOnlyList<Track> tracks)"
       ]
     },
     {
