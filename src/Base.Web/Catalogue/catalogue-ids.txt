@@ -15,6 +15,7 @@ badge-with-a-text
 bar-chart--donut-and-line-chart
 bottom-sheet
 buttons
+calendar-bar
 capsule-and-tabs
 card
 card-variants

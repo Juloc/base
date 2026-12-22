@@ -1575,6 +1575,40 @@
       "constructors": []
     },
     {
+      "name": "CalendarBar",
+      "folder": "src/Base.Ui/Components/CalendarBar",
+      "purpose": "The one-line bar of a calendar: Today, back, forward, the date (which opens a date choice, here as a dialog) and a menu of views.",
+      "ids": [
+        "calendar-bar"
+      ],
+      "entries": [
+        {
+          "id": "calendar-bar",
+          "title": "Calendar bar",
+          "group": "Calendar",
+          "purpose": "The one-line bar of a calendar: Today, back, forward, the date (which opens a date choice, here as a dialog) and a menu of views."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "DateDialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Trailing",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string todayHref, string previousHref, string nextHref, string dateLong, string dateShort, string dateHref, string viewKey, MenuItem[] views)"
+      ]
+    },
+    {
       "name": "Candidate",
       "folder": "src/Base.Ui/Components/SuggestionCard",
       "purpose": "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line…",
