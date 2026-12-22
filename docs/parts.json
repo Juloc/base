@@ -13083,6 +13083,133 @@
       ]
     },
     {
+      "name": "StepRow",
+      "folder": "src/Base.Ui/Components/StepRows",
+      "purpose": "Numbered steps with a state each: done carries a check, the current one is filled with the accent, the rest wait.",
+      "ids": [
+        "step-rows"
+      ],
+      "entries": [
+        {
+          "id": "step-rows",
+          "title": "Step rows",
+          "group": "Lists",
+          "purpose": "Numbered steps with a state each: done carries a check, the current one is filled with the accent, the rest wait."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "Done",
+        "Now",
+        "Open"
+      ],
+      "members": [
+        {
+          "name": "Action",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "End",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "EndText",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "StepState",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(StepState State, string Title)"
+      ]
+    },
+    {
+      "name": "StepRows",
+      "folder": "src/Base.Ui/Components/StepRows",
+      "purpose": "Numbered steps with a state each: done carries a check, the current one is filled with the accent, the rest wait.",
+      "ids": [
+        "step-rows"
+      ],
+      "entries": [
+        {
+          "id": "step-rows",
+          "title": "Step rows",
+          "group": "Lists",
+          "purpose": "Numbered steps with a state each: done carries a check, the current one is filled with the accent, the rest wait."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "FoldDone",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "FoldKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "StartAt",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(StepRow[] rows)"
+      ]
+    },
+    {
+      "name": "StepState",
+      "folder": "src/Base.Ui/Components/StepRows",
+      "purpose": "Numbered steps with a state each: done carries a check, the current one is filled with the accent, the rest wait.",
+      "ids": [
+        "step-rows"
+      ],
+      "entries": [
+        {
+          "id": "step-rows",
+          "title": "Step rows",
+          "group": "Lists",
+          "purpose": "Numbered steps with a state each: done carries a check, the current one is filled with the accent, the rest wait."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "Done",
+        "Now",
+        "Open"
+      ],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "Steps",
       "folder": "src/Base.Ui",
       "purpose": "A QR code drawn on the server as one SVG (no script), and the marker of a setup in steps.",

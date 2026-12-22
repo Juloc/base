@@ -770,3 +770,4 @@ docview.full = Vollbild
 docview.download = Herunterladen
 docview.outline = Gliederung
 docview.pages = Seiten
+steprows.done = {n} fertig

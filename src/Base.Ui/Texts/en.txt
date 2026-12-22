@@ -770,3 +770,4 @@ docview.full = Full screen
 docview.download = Download
 docview.outline = Outline
 docview.pages = Pages
+steprows.done = {n} done
