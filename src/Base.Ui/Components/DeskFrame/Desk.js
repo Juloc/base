@@ -7,6 +7,7 @@
 // calls the few public methods below. An app in a window may ask for another window of its own origin or set its title (decision 501, D3) through ONE message listener that takes a message only from that window's own frame and exact origin
 // (DeskOpenFilter.js) and draws text only; a frame that moves in the document is loaded again, so no window is ever moved out of the work area.
 import { acceptOpen, placeAllowed } from './DeskOpenFilter.js';
+import { FrameSessions } from './FrameSessions.js';
 import { frameName } from './PhoneBack.js';
 import { dragGesture } from './Drag.js';
 import { frontOf, groupEntries, strokes, resolve, closeTarget, startPlace, sessionsOf, activeSession, groupKeys, sessionRows, sessionTarget } from './DeskModel.js';
@@ -89,6 +90,7 @@ class BDesk extends HTMLElement {
   #lastWin = new Map();         // session id -> the id of the window that was last in front there (a click on the session brings that one back)
   #hover = 0;                   // timer of the hover that opens or closes the list
   #lastOpen = new WeakMap();    // window -> the time of its last request for a window (a flood of requests costs nothing more)
+  #frames = new FrameSessions();      // the sessions programs told from their frames (base.desk.session), each bound to its window: only that frame is asked about it
 
   get #all() { return [...this.querySelectorAll('.d-work > .d-win')]; }
 
@@ -240,6 +242,7 @@ class BDesk extends HTMLElement {
     this.#frontRemote = null;
     if (this.#state(win) === 'min') this.#setState(win, 'normal');
     const others = this.#all.filter((w) => w !== win).sort((a, b) => (parseInt(a.style.zIndex, 10) || Z0) - (parseInt(b.style.zIndex, 10) || Z0));
+    for (const w of others) if (w.classList.contains('focus') && w.querySelector(':scope > .d-wbar > .d-wtools[data-program]')) this.#tell(w, { t: 'base.desk.blur' });      // its menus under the title bar close
     others.forEach((w, i) => { w.classList.remove('focus'); w.style.zIndex = String(Math.min(Z0 + i, Z1 - 1)); });
     win.classList.add('focus');
     win.style.zIndex = String(Math.min(Z0 + others.length, Z1));
@@ -305,6 +308,12 @@ class BDesk extends HTMLElement {
 
   // the host acts on a remote window: the desk only says what the person asked, with the session and the window id of the row it was asked at
   #askRemote(action, ref) {
+    // a session a program told from its frame: the ask goes to exactly that frame, with the id the program gave (never to the host, never to another frame); a window that is gone gets nothing
+    if (this.#frames.has(ref.session)) {
+      const told = this.#frames.route(ref.session, (w) => this.#all.includes(w));
+      if (told) this.#tell(told.win, { t: 'base.desk.remote', action, session: told.id, ...(typeof ref.id === 'string' && ref.id ? { id: ref.id } : {}), ...(typeof ref.app === 'string' && ref.app ? { app: ref.app } : {}) });
+      return;
+    }
     this.dispatchEvent(new CustomEvent('desk-remote', { bubbles: true, detail: { action, session: ref.session, id: ref.id } }));
   }
 
@@ -833,12 +842,100 @@ class BDesk extends HTMLElement {
     if (!win) return;
     const ask = acceptOpen(e, this.#frameOf(win).contentWindow, this.#originOf(win));
     if (!ask) return;
+    if (ask.kind !== 'open' && ask.kind !== 'title') { this.#fromProgram(win, ask); return; }      // a session, its front window, the bar: these come right after one another, no pause between them
     const now = Date.now();
     if (now - (this.#lastOpen.get(win) ?? 0) < 100) return;
     this.#lastOpen.set(win, now);
     if (ask.kind === 'title') this.#retitle(win, ask.title);
     else this.#openUrl(win, ask.url, ask.title);
   };
+
+  // ---- a program with sessions of other machines in its window (the Remote app; the owner's reference of 18 Dec) ----
+
+  // what the frame of <win> told: hello (a new page in the window: what the old one told is forgotten, and the desk says what it takes), a session with its windows (or its end), its front window, its bar
+  #fromProgram(win, ask) {
+    if (ask.kind === 'hello') { this.#forgetFrame(win); this.#tell(win, { t: 'base.desk.hello', can: ['session', 'bar', 'launch'] }); return; }
+    if (ask.kind === 'bar') { this.#programBar(win, ask.tools); return; }
+    if (ask.kind === 'front') {
+      // only the window in front may say which of its machine's windows is in front, and only of a session it told; a session in the background never takes the front
+      const key = this.#frames.key(win, ask.id);
+      if (!win.classList.contains('focus') || !this.#frames.owns(win, key)) return;
+      this.activateRemote(key, ask.win);
+      win.classList.add('focus');
+      return;
+    }
+    if (ask.end || !ask.windows.length) { this.setSession(this.#frames.end(win, ask.id), '', []); return; }
+    this.setSession(this.#frames.tell(win, ask.id), ask.name, ask.windows, ask.pins);
+  }
+
+  // the window closed or shows a new page: its sessions and its bar are forgotten (a stale row of its menu then acts on nothing)
+  #forgetFrame(win) {
+    for (const key of this.#frames.forget(win)) this.setSession(key, '', []);
+    this.#programBar(win, []);
+  }
+
+  // a message to the frame of <win>: to the origin of its address only (never '*'), so nobody else can read it
+  #tell(win, message) {
+    const frame = this.#frameOf(win), origin = this.#originOf(win);
+    if (!frame || !frame.contentWindow || !origin || origin === 'null') return;
+    try { frame.contentWindow.postMessage(message, origin); } catch { /* the frame went */ }
+  }
+
+  // the program's bar in the title bar of its window (one bar, decision 850): the title stays for the screen reader; no tools: the plain title again
+  #programBar(win, tools) {
+    const bar = win.querySelector(':scope > .d-wbar');
+    if (!bar) return;
+    const title = bar.querySelector(':scope > b'), grow = bar.querySelector(':scope > .d-grow');
+    let box = bar.querySelector(':scope > .d-wtools[data-program]');
+    if (!tools.length) { box?.remove(); title?.classList.remove('sr-only'); grow?.removeAttribute('hidden'); return; }
+    if (!box) {
+      box = document.createElement('span');
+      box.className = 'd-wtools';
+      box.dataset.program = '';
+      box.setAttribute('role', 'toolbar');
+      box.setAttribute('aria-label', title?.textContent ?? '');
+      (grow ?? bar.querySelector(':scope > .d-wctl'))?.before(box);
+      box.addEventListener('click', (e) => this.#toolPressed(win, e));
+    }
+    title?.classList.add('sr-only');
+    grow?.setAttribute('hidden', '');
+    const parts = tools.map((t) => this.#tool(t));
+    const pills = parts.filter((b) => b.classList.contains('pill'));
+    const space = document.createElement('span');
+    space.className = 'd-grow';
+    box.replaceChildren(...pills, space, ...parts.filter((b) => !b.classList.contains('pill')));
+  }
+
+  // one tool: text and numbers by property, icons only from the server's template (SEC-05)
+  #tool(t) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'd-wtool' + (t.pill ? ' pill' : t.text ? ' text' : '');
+    b.dataset.tool = t.id;
+    b.setAttribute('aria-label', t.label);
+    b.title = t.label;
+    if (t.dot) { const d = document.createElement('span'); d.className = 'd-wdot ' + t.dot; b.append(d); }
+    if (t.icon) b.append(this.#toolIcon(t.icon));
+    if (t.text) { const x = document.createElement(t.pill ? 'b' : 'span'); x.textContent = t.text; b.append(x); }
+    if (t.count !== undefined) { const c = document.createElement('b'); c.className = 'd-wcount'; c.textContent = String(t.count); b.append(c); }
+    if (t.chevron) b.append(this.#toolIcon('down'));
+    return b;
+  }
+
+  #toolIcon(name) {
+    const svg = document.getElementById('d-tooltpl')?.content.querySelector(`[data-ic="${name}"] svg`);
+    return svg ? svg.cloneNode(true) : document.createElement('span');
+  }
+
+  // a tool was pressed: the program opens its menu in its frame, under the tool (x and w from the frame's left edge)
+  #toolPressed(win, e) {
+    const b = e.target.closest('button.d-wtool');
+    const frame = this.#frameOf(win);
+    if (!b || !frame) return;
+    if (!win.classList.contains('focus')) this.#focus(win);
+    const fr = frame.getBoundingClientRect(), br = b.getBoundingClientRect();
+    this.#tell(win, { t: 'base.desk.tool', id: b.dataset.tool, x: Math.round(br.left - fr.left), w: Math.round(br.width) });
+  }
 
   // the title of a window: the bar and the taskbar's list show it; an empty one is the name of the app again
   #retitle(win, title) {
@@ -937,6 +1034,7 @@ class BDesk extends HTMLElement {
     const wasFront = win.classList.contains('focus');
     const had = wasFront || win.contains(document.activeElement);
     if (win.hasAttribute('data-own') && win.dataset.app) { win.classList.remove('focus'); this.#closedOwn.set(win.dataset.app, win); }
+    this.#forgetFrame(win);
     win.remove();
     if (wasFront) this.#next(); else this.#sync(true);
     if (had) this.#enter(this.#all.find((w) => w.classList.contains('focus')));

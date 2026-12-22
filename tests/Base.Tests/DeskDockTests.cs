@@ -21,7 +21,11 @@ public class DeskDockTests
         {
             File.Copy(Repo.Path_("src", "Base.Ui", "Components", "DeskFrame", "DeskOpenFilter.js"), Path.Combine(dir.FullName, "DeskOpenFilter.mjs"));
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "desk-open-filter.test.mjs"), Path.Combine(dir.FullName, "desk-open-filter.test.mjs"));
-            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "desk-open-filter.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
+            File.Copy(Repo.Path_("src", "Base.Ui", "Components", "DeskFrame", "FrameSessions.js"), Path.Combine(dir.FullName, "FrameSessions.js"));
+            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "frame-sessions.test.mjs"), Path.Combine(dir.FullName, "frame-sessions.test.mjs"));
+            File.Copy(Repo.Path_("src", "Base.Ui", "Kit", "dock.js"), Path.Combine(dir.FullName, "dock.mjs"));
+            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "dock-from-desk.test.mjs"), Path.Combine(dir.FullName, "dock-from-desk.test.mjs"));
+            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "desk-open-filter.test.mjs", "frame-sessions.test.mjs", "dock-from-desk.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
             using var proc = System.Diagnostics.Process.Start(start)!;
             var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
             var error = await proc.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);

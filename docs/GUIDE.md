@@ -754,6 +754,22 @@ How it stays safe: the desk takes a message only from the iframe it made for tha
 
 **The remote group (decision 850).** A desk with remote sessions (`setSession`, `activateRemote`, the `desk-remote` event) shows ONE pill at the end of the taskbar: the remote key (`DeskFrame.RemoteImage` gives its picture), then the programs of the active session as the same keys a local app has (strokes: one per window of the active app, a short grey one in the background). With several sessions the remote key lists them; a key with several windows lists only the windows, and every row and menu line carries the session and the window id, so an action never reaches another machine. Pins, sorting and moving the group per machine are not built yet.
 
+**A program with sessions in a frame (decision 873, the Remote app).** The program tells the desk its sessions from its own frame, through `dock.js`, and gets the asks back there; nothing is sent until the desk answers the hello:
+
+```js
+baseDesk.on('hello', ({ can }) => { /* ['session', 'bar', 'launch']: move the bar into the title bar, hide the own taskbar */ });
+baseDesk.on('remote', ({ action, session, id, app }) => { /* activate | minimise | close a window, launch a program; check session and id are current */ });
+baseDesk.on('tool', ({ id, x, w }) => { /* open the menu of tool <id> at the top of the frame, x px from its left */ });
+baseDesk.on('blur', () => { /* another window came to the front: close the menus */ });
+baseDesk.hello();                                         // a new page: the desk forgets what this window told before
+baseDesk.session('conn.1', 'Office PC', [{ id: '101', app: 'thunar.desktop', title: 'Files', min: false }], [{ app: 'thunar.desktop', title: 'Files' }]);
+baseDesk.front('conn.1', '101');                          // taken only while this window is the front one
+baseDesk.bar([{ id: 'session', pill: true, dot: 'ok', text: 'Office PC', label: 'Sessions: Office PC', chevron: true }, { id: 'keys', icon: 'keyboard', text: 'Keys', label: 'Keys' }]);
+baseDesk.forget('conn.1');
+```
+
+The desk binds each session to the window whose frame told it (`FrameSessions.js`): two windows never share a session, an ask goes only to that window with the id it gave, and a window that closes or says hello again has its sessions and bar forgotten. Every message has a fixed shape (ids `[A-Za-z0-9._:-]{1,64}`, at most 64 windows, 32 pins, 12 tools, icons from a short list, text through `cleanTitle`); one entry of the wrong shape drops the whole message. The program still checks that an ask is for its current session and a window it told last, and changes its session id on every reconnect.
+
 **An app's own places as windows (decisions 502 and 503).** An app with a desk sets `DeskOptions.OwnPlaces = true` and gives the desk page `Places = <the app's own entry>`. Its pages (not the desk, a workspace, a door or a never-framed page) are then framed by their own origin only, a link to one of them inside the desk opens a window, and a visit from the address bar leads to the desk with that window open (`/?open=/hosts`; `?nodesk=1` keeps a visit on its page). The desk page never opens inside a window.
 
 ## An app that is itself a hub or a sign-in centre (decision 400)
