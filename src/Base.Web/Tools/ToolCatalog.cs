@@ -146,7 +146,7 @@ internal sealed class ToolBinder<TIn, TOut>(Service<TIn, TOut> service, ToolShap
 internal sealed record ToolEntry(string Name, bool Main, Op Op, Danger Danger, string Permission, Type Service, string ListJson, ToolBinder Binder, string? UndoTool = null, ToolBinder? Preview = null, string? PreviewPermission = null, IReadOnlyList<string>? Arguments = null, Service<AiArchived, None>? Restore = null, bool Transient = false, bool NoUndo = false, bool TakesFile = false, bool ReadsOnly = false, string? FileField = null, bool GoesOut = false)
 {
     /// <summary>Only the person's approval of exactly the values runs this tool: it is dangerous, or it gives something to the outside (<see cref="ServiceInfo.GoesOut"/>, decision 904). The one truth of the gate, the door and the person's pages.</summary>
-    public bool AlwaysAsks => Danger == Danger.Dangerous || GoesOut;
+    public bool AlwaysAsks => ServiceInfo.Asks(Danger, GoesOut);
 
     /// <summary>Whether a person may free the tool, and a chat's yes covers it: a routine tool that does not always ask.</summary>
     public bool MayBeFreed => Danger == Danger.Routine && !AlwaysAsks;

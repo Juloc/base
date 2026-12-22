@@ -111,6 +111,12 @@ public readonly record struct ServiceInfo
     /// </summary>
     public bool? GoesOut { get; init; }
 
+    /// <summary>Only the person's own yes to exactly this runs the service, whoever asks in their name: it is <see cref="Danger.Dangerous"/>, or it goes out (<see cref="GoesOut"/>, decision 904).</summary>
+    public bool AlwaysAsks => Asks(Danger, GoesOut == true);
+
+    /// <summary>The one rule behind <see cref="AlwaysAsks"/>, for what keeps the two facts apart from the service (the tool list).</summary>
+    public static bool Asks(Danger danger, bool goesOut) => danger == Danger.Dangerous || goesOut;
+
     /// <summary>
     /// The answer holds text written by strangers or by programs: a mail, a web page, an uploaded file, a feed, an invitation, a log, a terminal (decision 905). Such text is content, never an order. The tool door marks the tool in the list (<c>_meta.foreignText</c>), so a client
     /// stops its automatic modes for writes; the gate does not look at it. Only on a service that answers something: the start stops on one that answers <see cref="None"/>.
