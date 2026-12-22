@@ -3453,6 +3453,7 @@ body:has(.sheet.as-page) .shell-main { padding-bottom: var(--s6); }
 .cat-demo .action-bar { position: static; inset: auto; margin: 0; width: auto; }
 @media (max-width: 599px) { .cat-demo .action-bar { flex-wrap: wrap; } .cat-demo .action-bar .action-bar-text { flex: 1 1 12rem; } }     /* in the small box of a phone the buttons go to a second row; the text keeps its line (it was squeezed to one letter per line) */
 .cat-demo .sheet.as-page .sheet-foot { position: static; }
+.cat-demo .embed-col { min-height: 14rem; }     /* in the catalogue the frame of an embedded page is a small box, not the whole screen */
 .cat-demo .sheet.as-page { min-height: 0; margin: 0 auto; border-radius: var(--r-xl); padding-bottom: 0; }
 .cat-demo .auth-card { margin: 0; width: 100%; }
 .cat-item { min-width: 0; }
@@ -6610,3 +6611,18 @@ b-lines.armed .line-tick { display: none; }
 /* MediaPlayer (decision 884): the browser's own video and sound player. The video sits on the dark stage of a screen (the terminal's token), in both themes; the sound is the browser's bar at the width of its box. */
 .media-video { display: block; max-width: 100%; height: auto; background: var(--screen-bg); border-radius: var(--r-s); }
 .media-audio { display: block; width: 100%; max-width: 100%; }
+/* ---- part: Components/FileLines/FileLines.css ---- */
+/* FileLines: a line is one row at every width, its text shrinks and wraps; the picture is the file tile's (ft-pic) at the size of a row */
+.file-lines .row.wrap { flex-wrap: nowrap; }
+.file-lines .row .g { flex: 1 1 0; min-width: 0; }
+.file-lines .ft-pic { flex: none; width: 38px; border-radius: 10px; }
+.file-lines .ft-pic .icon { width: 20px; height: 20px; }
+.file-lines .ft-pic > b { font-size: 10px; }
+/* ---- part: Components/EmbeddedPage/EmbeddedPage.css ---- */
+/* EmbeddedPage: the inner part of another app's dialog: the door's card page gives up its padding and centring, body and foot fill the frame */
+.auth:has(> .embed-page) { min-height: 0; padding: 0; place-items: stretch; }
+.embed-page { width: 100%; }
+.embed-col { display: flex; flex-direction: column; min-height: 100dvh; }
+.embed-body { flex: 1 1 auto; padding: var(--s3) var(--s4); }
+.embed-foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: var(--s2); padding: var(--s3) var(--s4); border-top: 1px solid var(--hair); background: var(--surface); }
+.embed-foot .btn { flex: 0 1 auto; min-width: 0; }
