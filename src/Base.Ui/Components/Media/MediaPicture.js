@@ -1,4 +1,4 @@
-// <b-picture> stands right after a picture of a media part (a cover, a still, a banner). Until the picture is there the ground under it shows (the picture's own colour or the calm surface of the card), never white. Without this
+// <b-picture> stands right after a picture of a media part (a cover, a still, a banner). Until the picture is there the ground under it shows (the calm surface of the box), never white. Without this
 // script the picture simply appears. With it a picture that is still loading is kept unseen until it is whole and then fades in; one that is there already, or comes at once from the browser's own store, does not fade, and
 // nothing fades for a person who prefers less motion (the stylesheet).
 const AT_ONCE_MS = 80;

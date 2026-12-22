@@ -5,7 +5,7 @@ namespace Base.Web.Catalogue;
 
 /// <summary>
 /// Made-up covers and banners for the catalogue's media examples: a sky, a sun and hills in the colours of a small palette, drawn as SVG and served from this server's own origin with the other samples
-/// (<see cref="CatalogueSamplePages"/>). Nothing in them is real. <see cref="Colour"/> is the main colour of a picture, as an app would keep it beside its own pictures (<c>MediaCard.ImageColor</c>).
+/// (<see cref="CatalogueSamplePages"/>). Nothing in them is real. <see cref="Small"/> are the smaller files of a cover (250 and 500 px wide), as an app offers them (<c>MediaCard.Sources</c>).
 /// </summary>
 internal static class CatalogueSampleArt
 {
@@ -20,15 +20,15 @@ internal static class CatalogueSampleArt
 
     public const int Count = 8;
 
-    public static readonly (string Name, int Width, int Height)[] All = [.. Enumerable.Range(1, Count).Select(i => ("poster-" + i, 400, 600)), .. Enumerable.Range(1, Count).Select(i => ("wide-" + i, 1600, 700))];
+    public static readonly (string Name, int Width, int Height)[] All = [.. Enumerable.Range(1, Count).Select(i => ("poster-" + i, 1000, 1500)), .. Enumerable.Range(1, Count).Select(i => ("poster-" + i + "-250", 250, 375)), .. Enumerable.Range(1, Count).Select(i => ("poster-" + i + "-500", 500, 750)), .. Enumerable.Range(1, Count).Select(i => ("wide-" + i, 1600, 700))];
 
     public static string Poster(int i) => CatalogueSamplePages.Path("poster-" + (i % Count + 1));
     public static string Wide(int i) => CatalogueSamplePages.Path("wide-" + (i % Count + 1));
-    public static string Colour(int i) => Palettes[i % Count][3];
+    public static Base.Ui.MediaSource[] Small(int i) => [new(250, CatalogueSamplePages.Path($"poster-{i % Count + 1}-250")), new(500, CatalogueSamplePages.Path($"poster-{i % Count + 1}-500"))];
 
     public static byte[] Draw(string name, int w, int h)
     {
-        var i = int.Parse(name.AsSpan(name.IndexOf('-') + 1), CultureInfo.InvariantCulture) - 1;
+        var i = int.Parse(name.Split('-')[1], CultureInfo.InvariantCulture) - 1;
         var c = Palettes[i];
         var svg = new StringBuilder();
         svg.Append(CultureInfo.InvariantCulture, $"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {w} {h}\" width=\"{w}\" height=\"{h}\"><defs><linearGradient id=\"s\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"{c[0]}\"/><stop offset=\"0.75\" stop-color=\"{c[1]}\"/></linearGradient></defs>");

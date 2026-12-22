@@ -27,7 +27,7 @@ public sealed class HeroCarousel(string id, params MediaHero[] slides) : ICompon
         {
             h.Open(Tag.Li); h.Set(Attr.Id, id + "-" + (i + 1)); h.Set(Attr.Role, "group"); h.Set(Attr.Of("aria-roledescription"), "slide");
             h.AttrT(Attr.AriaLabel, "media.hero.slide", ("n", (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)), ("m", n.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-            slides[i].Write(ref h);
+            slides[i].WriteIn(ref h, i == 0 ? MediaLoad.High : MediaLoad.Low);        // the first banner before everything else, the next ones after what is seen
             h.Close(Tag.Li);
         }
         h.Close(Tag.Ul);

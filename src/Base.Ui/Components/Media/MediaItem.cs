@@ -12,8 +12,11 @@ public sealed class MediaItem(string title, string href) : IComponent
     /// <summary>The address of the poster; null for the quiet tile with the kind's icon.</summary>
     public string? Image { get; init; }
 
-    /// <summary>The main colour of the picture (<c>#rrggbb</c>), as <see cref="MediaCard.ImageColor"/>.</summary>
-    public string? ImageColor { get; init; }
+    /// <summary>Smaller files of the same picture (250 and 500 px wide are the usual ones), so a small card loads a small file: <c>[new(250, "/cover/7?w=250"), new(500, "/cover/7?w=500")]</c>. Empty: only <see cref="Image"/>.</summary>
+    public MediaSource[] Sources { get; init; } = [];
+
+    /// <summary>When the picture is loaded; null leaves it to the list (<see cref="MediaItemList.EagerFirst"/>), else <see cref="MediaLoad.Lazy"/>.</summary>
+    public MediaLoad? Load { get; init; }
 
     public string? Kind { get; init; }
     public string KindIcon { get; init; } = Ic.Video;
@@ -83,7 +86,10 @@ public sealed class MediaItem(string title, string href) : IComponent
     /// <summary>The id of the plate (a-z, 0-9, dash); null for none.</summary>
     public string? Id { get; init; }
 
-    public void Write(ref Html h)
+    public void Write(ref Html h) => WriteIn(ref h, MediaLoad.Lazy, MediaPicture.ItemRoom(MediaView.Default));
+
+    /// <summary>The row in its list: what the list says of the loading of its pictures and the width its covers have.</summary>
+    internal void WriteIn(ref Html h, MediaLoad load, string room)
     {
         if (Progress is { } p && (p < 0 || p > 100)) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");
         if (AvailabilityPercent is { } ap && (ap < 0 || ap > 100)) throw new ArgumentOutOfRangeException(nameof(AvailabilityPercent), "An availability is a whole percent from 0 to 100.");
@@ -94,7 +100,7 @@ public sealed class MediaItem(string title, string href) : IComponent
         if (PrimaryPost is not null && PrimaryPostKey is null) throw new InvalidOperationException("A PrimaryPost needs the text key of its words (PrimaryPostKey).");
         h.Open(Tag.Div); h.Class("media-item"u8); if (Rank is not null) h.Class("ranked"u8); if (Selecting) h.Class("selecting"u8); if (Id is not null) h.Set(Attr.Id, Id);
         if (Rank is { } rank) { h.Open(Tag.Span); h.Class("media-item-rank"u8); h.Set(Attr.AriaHidden, "true"); h.Text(rank.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.Span); }
-        h.Open(Tag.Div); h.Class("media-item-cover"u8); new MediaStill(Image, false, KindIcon, color: ImageColor).Write(ref h); h.Close(Tag.Div);
+        h.Open(Tag.Div); h.Class("media-item-cover"u8); new MediaStill(Image, false, KindIcon) { Load = Load ?? load, Sources = Sources, Room = room }.Write(ref h); h.Close(Tag.Div);
         h.Open(Tag.Div); h.Class("media-item-main"u8);
         h.Open(Tag.H3); h.Class("media-item-title"u8); h.Open(Tag.A); h.Class("media-link"u8); h.Set(Attr.Href, href); h.Set(Attr.Title, title); h.Text(title); h.Close(Tag.A); h.Close(Tag.H3);
         WriteMeta(ref h);
@@ -256,6 +262,9 @@ public sealed class MediaItemList(params MediaItem[] items) : IComponent
     /// <summary>The size of the rows from 0 to 100, the one <see cref="MediaView.SizeOf"/> gives (the slider of the "View" panel), like <see cref="MediaRow.Size"/>: it sets the cover's width and the text sizes. Null: <see cref="MediaView.Default"/>.</summary>
     public int? Size { get; init; }
 
+    /// <summary>How many of the first rows load their pictures at once (<see cref="MediaLoad.Eager"/>), for a list that is seen when the page opens; the others are lazy. A row with its own <c>Load</c> keeps it.</summary>
+    public int EagerFirst { get; init; }
+
     /// <summary>The id of the inner list (1 to 80 characters of a-z, 0-9, dash, like <see cref="MediaCard.Id"/>), so a page can add rows with a <see cref="Pager"/> whose <see cref="Pager.Into"/> names it (which takes at most 40); null for none.</summary>
     public string? ListId { get; init; }
 
@@ -275,7 +284,8 @@ public sealed class MediaItemList(params MediaItem[] items) : IComponent
             h.Close(Tag.Div);
         }
         h.Open(Tag.Ul); h.Class("media-items"u8); if (ListId is not null) h.Set(Attr.Id, ListId);
-        foreach (var item in items) { h.Open(Tag.Li); item.Write(ref h); h.Close(Tag.Li); }
+        var room = MediaPicture.ItemRoom(Size ?? MediaView.Default);
+        for (var i = 0; i < items.Length; i++) { h.Open(Tag.Li); items[i].WriteIn(ref h, i < EagerFirst ? MediaLoad.Eager : MediaLoad.Lazy, room); h.Close(Tag.Li); }
         h.Close(Tag.Ul);
         h.Close(Tag.Section);
     }

@@ -18,6 +18,9 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
     /// a phone has its own range (from four covers in a row to one). Null: the cards take the row's own columns until the slider moves.</summary>
     public int? Size { get; init; }
 
+    /// <summary>How many of the first cards load their pictures at once (<see cref="MediaLoad.Eager"/>), for a row that is seen when the page opens; the others are lazy. A card with its own <c>Load</c> keeps it.</summary>
+    public int EagerFirst { get; init; }
+
     /// <summary>The id of the inner list (1 to 80 characters of a-z, 0-9, dash, like <see cref="MediaCard.Id"/>), so a page can add rows with a <see cref="Pager"/> whose <see cref="Pager.Into"/> names it (which takes at most 40); null for none.</summary>
     public string? ListId { get; init; }
 
@@ -41,7 +44,8 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
         if (!Wrap) h.Use("c/Swipe.js");
         h.Open(Tag.Div); if (Wrap) h.Class("media-wrap"u8); else { h.Class("swipe"u8); h.Class("media-scroll"u8); }
         h.Open(Tag.Ul); h.Class("media-list"u8); if (ListId is not null) h.Set(Attr.Id, ListId);
-        foreach (var c in cards) { h.Open(Tag.Li); c.Write(ref h); h.Close(Tag.Li); }
+        var room = MediaPicture.CardRoom(Size, Wrap);
+        for (var i = 0; i < cards.Length; i++) { h.Open(Tag.Li); cards[i].WriteIn(ref h, i < EagerFirst ? MediaLoad.Eager : MediaLoad.Lazy, room); h.Close(Tag.Li); }
         h.Close(Tag.Ul);
         if (!Wrap) { h.Open(Tag.BSwipe); h.Close(Tag.BSwipe); }
         h.Close(Tag.Div);
@@ -82,7 +86,7 @@ public sealed class RankList(string? titleKey, params RankItem[] items) : ICompo
             h.Open(Tag.Li); h.Class("media-card"u8); h.Class("ranked"u8);
             h.Open(Tag.Span); h.Class("media-rank"u8); h.Set(Attr.AriaHidden, "true"); h.Text(n.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.Span);
             h.Open(Tag.Div); h.Class("media-pic"u8);
-            if (it.Image is not null) MediaPicture.Write(ref h, it.Image, null);
+            if (it.Image is not null) MediaPicture.Write(ref h, it.Image, MediaLoad.Lazy, [], "68px");
             else Icon.Write(ref h, it.KindIcon);
             h.Close(Tag.Div);
             h.Open(Tag.Div); h.Class("media-body"u8);
@@ -124,8 +128,12 @@ public sealed class MediaHero(string title, string text) : IComponent
 {
     public string? Image { get; init; }
 
-    /// <summary>The main colour of the picture (<c>#rrggbb</c>), as <see cref="MediaCard.ImageColor"/>: it fills the banner until the picture is there. Null: a dark calm surface, so the white words can be read at once.</summary>
-    public string? ImageColor { get; init; }
+    /// <summary>Smaller files of <see cref="Image"/> and of <see cref="Poster"/> (<see cref="MediaSource"/>), for a phone and for the small poster. Empty: only the one file.</summary>
+    public MediaSource[] Sources { get; init; } = [];
+    public MediaSource[] PosterSources { get; init; } = [];
+
+    /// <summary>When the pictures of the banner are loaded; null: <see cref="MediaLoad.Eager"/>, and in a <see cref="HeroCarousel"/> the first slide <see cref="MediaLoad.High"/> and the others <see cref="MediaLoad.Low"/>. A banner further down a page may be <see cref="MediaLoad.Lazy"/>.</summary>
+    public MediaLoad? Load { get; init; }
     public LinkButton? Primary { get; init; }
     public LinkButton? Secondary { get; init; }
 
@@ -153,13 +161,16 @@ public sealed class MediaHero(string title, string text) : IComponent
     /// <summary>More buttons after the second (a banner with more than two): the first is the main one, every other is a secondary.</summary>
     public LinkButton[] More { get; init; } = [];
 
-    public void Write(ref Html h)
+    public void Write(ref Html h) => WriteIn(ref h, MediaLoad.Eager);
+
+    /// <summary>The banner as a slide: when its pictures are loaded unless it says so itself.</summary>
+    internal void WriteIn(ref Html h, MediaLoad load)
     {
         h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("media-hero"u8); if (Image is not null) h.Class("has-image"u8); if (Compact) h.Class("compact"u8); if (Back is not null) h.Class("has-back"u8);
         if (Image is not null)
         {
             h.Open(Tag.Div); h.Class("media-bg"u8); h.Set(Attr.AriaHidden, "true");
-            MediaPicture.Write(ref h, Image, ImageColor, lazy: false);
+            MediaPicture.Write(ref h, Image, Load ?? load, Sources, "100vw");
             h.Close(Tag.Div);
         }
         if (Back is not null)
@@ -174,7 +185,7 @@ public sealed class MediaHero(string title, string text) : IComponent
         if (Poster is not null)
         {
             h.Open(Tag.Div); h.Class("media-hero-poster"u8); h.Set(Attr.AriaHidden, "true");
-            MediaPicture.Write(ref h, Poster, ImageColor);
+            MediaPicture.Write(ref h, Poster, Load ?? (load == MediaLoad.High ? MediaLoad.Eager : load), PosterSources, Compact ? "(max-width: 899px) 102px, 164px" : "(max-width: 899px) 168px, 240px");
             h.Close(Tag.Div);
         }
         h.Open(Tag.Div); h.Class("stack"u8);

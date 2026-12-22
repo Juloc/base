@@ -2214,8 +2214,7 @@ b-headlines:not([hidden]) { display: contents; }          /* the lines of a page
 /* ---------- Media.css: the parts of a media app (MediaCard, MediaRow, RankList, MediaHero). Material tokens and kit classes only; MediaKindBar is the kit's capsule and has no rules here. ---------- */
 
 /* the poster: to the card's edge at 2:3, a raised plate whose light edge lies OVER the picture (the pseudo element), so the material reads on the image as on every plate */
-.media-pic { position: relative; display: grid; place-items: center; aspect-ratio: 2 / 3; border-radius: var(--r-card); background: var(--picture-wait); color: var(--text-2); }     /* the ground a picture stands on until it is there: a calm surface of the card, never white */
-.media-ground { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }     /* the picture's own colour (ImageColor), over that ground */
+.media-pic { position: relative; display: grid; place-items: center; aspect-ratio: 2 / 3; border-radius: var(--r-card); background: var(--picture-wait); color: var(--text-2); }     /* the ground a picture stands on until it is there: a calm surface of the card, never white; the box has its size from the first byte (aspect-ratio) */
 :is(.media-pic, .media-bg, .media-hero-poster) > img.coming { opacity: 0; }     /* MediaPicture.js: a picture that is still loading is kept unseen until it is whole ... */
 :is(.media-pic, .media-bg, .media-hero-poster) > img.fading { animation: media-fade 0.28s var(--ease); }     /* ... and then fades in; one that is there already does not */
 b-picture { display: none; }

@@ -625,19 +625,42 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void A_picture_stands_on_a_ground_of_its_colour_and_a_wrong_colour_is_refused()
+    public void A_picture_stands_on_a_calm_ground_in_a_box_whose_size_is_known_and_fades_in_only_when_it_comes_late()
     {
-        var html = Render(new MediaCard("T", "/m") { Image = "/p.jpg", ImageColor = "#5b3b8c" });
-        Assert.Contains("<div class=\"media-pic\"><svg class=\"media-ground\"", html);
-        Assert.Contains("fill=\"#5b3b8c\"/></svg><img src=\"/p.jpg\" alt=\"\" loading=\"lazy\" decoding=\"async\"><b-picture></b-picture>", html);
-        Assert.DoesNotContain("style=", html);
-        Assert.DoesNotContain("media-ground", Render(new MediaCard("T", "/m") { Image = "/p.jpg" }));
-        Assert.Contains("fill=\"#112233\"", Render(new MediaHero("T", "x") { Image = "/w.jpg", ImageColor = "#112233" }));
-        Assert.Contains("fill=\"#112233\"", Render(new MediaItem("T", "/m") { Image = "/w.jpg", ImageColor = "#112233" }));
-        foreach (var bad in new[] { "red", "#12345", "#12345g", "#1234567", "\"><b>x" }) Assert.Throws<ArgumentException>(() => Render(new MediaCard("T", "/m") { Image = "/p.jpg", ImageColor = bad }));
+        var html = Render(new MediaCard("T", "/m") { Image = "/p.jpg" });
+        Assert.Contains("<div class=\"media-pic\"><img src=\"/p.jpg\" alt=\"\" loading=\"lazy\" decoding=\"async\"><b-picture></b-picture>", html);
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Matches(@"\.media-pic \{[^}]*background: var\(--picture-wait\);", css);
+        Assert.Matches(@"\.media-pic \{[^}]*aspect-ratio: 2 / 3;[^}]*background: var\(--picture-wait\);", css);
+        Assert.Matches(@"\.media-hero-poster \{[^}]*aspect-ratio: 162 / 228;[^}]*background: var\(--picture-wait-dark\);", css);
         Assert.Contains("@media (prefers-reduced-motion: reduce) { :is(.media-pic, .media-bg, .media-hero-poster) > img.fading { animation: none; } }", css);
+    }
+
+    [Fact]
+    public void The_app_chooses_when_a_picture_is_loaded_and_offers_smaller_files()
+    {
+        MediaCard Card(MediaLoad? load = null) => new("T", "/m") { Image = "/p.jpg", Load = load };
+        var row = Render(new MediaRow(Card(), Card(), Card(MediaLoad.High), Card()) { EagerFirst = 2 });
+        Assert.Equal(1, Count(row, "loading=\"lazy\""));                          // the first two at once, the third says it itself, the fourth lazy
+        Assert.Equal(1, Count(row, "fetchpriority=\"high\""));
+        Assert.Equal(4, Count(Render(new MediaRow(Card(), Card(), Card(), Card())), "loading=\"lazy\""));
+        Assert.Equal(1, Count(Render(new MediaItemList(new MediaItem("A", "/a") { Image = "/p.jpg" }, new MediaItem("B", "/b") { Image = "/p.jpg" }) { EagerFirst = 1 }), "loading=\"lazy\""));
+
+        // the first slide of a hero before everything else, the next ones after what is seen; none of them lazy, or the next slide would come empty
+        MediaHero Slide() => new("T", "x") { Image = "/w.jpg", Poster = "/p.jpg", Compact = true };
+        var hero = Render(new HeroCarousel("h", Slide(), Slide(), Slide()));
+        Assert.Equal(1, Count(hero, "fetchpriority=\"high\""));
+        Assert.Equal(4, Count(hero, "fetchpriority=\"low\""));
+        Assert.DoesNotContain("loading=\"lazy\"", hero);
+        Assert.DoesNotContain("fetchpriority", Render(Slide()));
+
+        MediaSource[] small = [new(250, "/p?w=250"), new(500, "/p?w=500")];
+        var card = Render(new MediaRow(new MediaCard("T", "/m") { Image = "/p.jpg", Sources = small }) { Size = 40 });
+        Assert.Contains("<img srcset=\"/p?w=250 250w, /p?w=500 500w\" sizes=\"auto, (max-width: 640px) 41vw, 164px\" src=\"/p.jpg\"", card);       // the width the size gives the card (the stylesheet has the same formula)
+        Assert.Contains("sizes=\"(max-width: 640px) 41vw, 164px\"", Render(new MediaRow(new MediaCard("T", "/m") { Image = "/p.jpg", Sources = small }) { Size = 40, EagerFirst = 1 }));        // auto is for lazy pictures only
+        Assert.Contains("sizes=\"auto, (max-width: 640px) 56px, 72px\"", Render(new MediaItemList(new MediaItem("T", "/m") { Image = "/p.jpg", Sources = small })));
+        Assert.DoesNotContain("srcset", row);
+        foreach (var bad in new[] { "javascript:x", "/a b", "/a,b", "" }) Assert.Throws<ArgumentException>(() => Render(new MediaCard("T", "/m") { Image = "/p.jpg", Sources = [new(250, bad)] }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaCard("T", "/m") { Image = "/p.jpg", Sources = [new(0, "/p")] }));
     }
 
     [Fact]

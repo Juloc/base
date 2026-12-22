@@ -44,7 +44,7 @@ internal sealed class CatalogueMediaPage : Page
         var state = States[i % States.Length];
         return new MediaCard(w.Title, "/base/catalog")
         {
-            Image = CatalogueSampleArt.Poster(i), ImageColor = CatalogueSampleArt.Colour(i), Kind = w.Kind, KindIcon = w.Icon, KindAsIcon = true, Year = w.Year, Genre = w.Genre, Rank = rank,
+            Image = CatalogueSampleArt.Poster(i), Sources = CatalogueSampleArt.Small(i), Kind = w.Kind, KindIcon = w.Icon, KindAsIcon = true, Year = w.Year, Genre = w.Genre, Rank = rank,
             Languages = [new LanguageFlag("de"), new LanguageFlag("en", Audio: false)], Availability = state, AvailabilityCount = state == MediaAvailability.Partial ? (6 + i % 4, 12) : null, AvailabilityPercent = state == MediaAvailability.Downloading ? 40 : null,
             CoverHref = "/base/catalog", Heart = new MediaHeart(Path, i % 5 == 0), Overlay = i % 6 == 0 ? "S1 \u00b7 E5" : null, Progress = i % 6 == 0 ? 40 : null,
         };
@@ -57,7 +57,7 @@ internal sealed class CatalogueMediaPage : Page
         var there = state is MediaAvailability.Have or MediaAvailability.Partial;
         return new MediaItem(w.Title, "/base/catalog")
         {
-            Image = CatalogueSampleArt.Poster(i), ImageColor = CatalogueSampleArt.Colour(i), Kind = w.Kind, KindIcon = w.Icon, KindAsIcon = true, Year = w.Year, Genre = w.Genre, Rating = w.Rating, Facts = [w.Fact], Text = w.Text,
+            Image = CatalogueSampleArt.Poster(i), Sources = CatalogueSampleArt.Small(i), Kind = w.Kind, KindIcon = w.Icon, KindAsIcon = true, Year = w.Year, Genre = w.Genre, Rating = w.Rating, Facts = [w.Fact], Text = w.Text,
             Languages = i % 3 == 2 ? [new LanguageFlag("en")] : [new LanguageFlag("de"), new LanguageFlag("en", Audio: false)], Availability = state, AvailabilityCount = state == MediaAvailability.Partial ? (6, 12) : null, AvailabilityPercent = state == MediaAvailability.Downloading ? 40 : null,
             Progress = i % 4 == 0 ? 40 : null, ProgressText = i % 4 == 0 ? "S1 \u00b7 E5 \u00b7 11 min left" : null, Heart = new MediaHeart(Path, i % 5 == 0),
             Primary = there ? new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" } : null,
@@ -70,7 +70,7 @@ internal sealed class CatalogueMediaPage : Page
         var w = Works[i];
         return new MediaHero(w.Title, w.Text)
         {
-            Compact = true, Image = CatalogueSampleArt.Wide(i), ImageColor = CatalogueSampleArt.Colour(i), Poster = CatalogueSampleArt.Poster(i), Rating = w.Rating, Facts = [w.Kind, w.Year, w.Genre],
+            Compact = true, Image = CatalogueSampleArt.Wide(i), Poster = CatalogueSampleArt.Poster(i), PosterSources = CatalogueSampleArt.Small(i), Rating = w.Rating, Facts = [w.Kind, w.Year, w.Genre],
             Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" }, Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral),
         };
     }
@@ -80,8 +80,8 @@ internal sealed class CatalogueMediaPage : Page
         page.Title("catalog.title")
             .Add(new HeroCarousel("media-demo", Slide(0), Slide(1), Slide(3), Slide(5)))
             .Add(new MediaListBar(Path, "catalog.media.tabs", new NavLink(Path, "catalog.media.tab.for_you", true), new NavLink(Path, "catalog.media.tab.new")) { View = new MediaView(_list ? MediaViewMode.List : MediaViewMode.Tiles, _size, Path, Path + "?view=list") { SaveTo = Path } });
-        if (_list) { page.Add(new MediaItemList([.. Enumerable.Range(0, 16).Select(Item)]) { Title = "All titles", Size = _size, ListId = "media-demo-list" }); return; }
-        page.Add(new MediaRow([.. Enumerable.Range(0, 12).Select(i => Card(i))]) { Title = "Continue watching", AllHref = "/base/catalog", Size = _size })
+        if (_list) { page.Add(new MediaItemList([.. Enumerable.Range(0, 16).Select(Item)]) { Title = "All titles", Size = _size, EagerFirst = 6, ListId = "media-demo-list" }); return; }
+        page.Add(new MediaRow([.. Enumerable.Range(0, 12).Select(i => Card(i))]) { Title = "Continue watching", AllHref = "/base/catalog", Size = _size, EagerFirst = 7 })
             .Add(new MediaRow([.. Enumerable.Range(0, 10).Select(i => Card(i + 3, i + 1))]) { Title = "Top 10 today", Size = _size })
             .Add(new MediaRow([.. Enumerable.Range(0, 24).Select(i => Card(i + 1))]) { Title = "All titles", Wrap = true, Size = _size, ListId = "media-demo-grid" });
     }

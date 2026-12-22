@@ -70,6 +70,7 @@ class BViewSize extends HTMLElement {
       this.#hold = null;
       document.cookie = `${this.dataset.cookie}=${input.value}; Path=/; Max-Age=${YEAR}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
       clearAddresses([this.#name, this.dataset.old]);
+      for (const img of document.querySelectorAll(':is(.media-card, .media-item) img[srcset]')) if (img.clientWidth) img.sizes = Math.ceil(img.clientWidth) + 'px';       // a larger cover takes the larger file
       const { action, tokenName, token } = this.dataset;
       if (action && token) fetch(action, { method: 'POST', body: new URLSearchParams({ [tokenName]: token, [this.#name]: input.value }), redirect: 'manual', credentials: 'same-origin', keepalive: true }).catch(() => {});
     };

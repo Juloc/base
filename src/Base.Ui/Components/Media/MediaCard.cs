@@ -32,8 +32,11 @@ public sealed class MediaCard(string title, string href) : IComponent
     /// <summary>The address of the poster; null for the quiet tile with the kind's icon.</summary>
     public string? Image { get; init; }
 
-    /// <summary>The main colour of the picture as <c>#rrggbb</c> (the app reads it once when it keeps the picture): it fills the cover until the picture is there. Null: a calm surface in the card's own colour. Never white either way.</summary>
-    public string? ImageColor { get; init; }
+    /// <summary>Smaller files of the same picture (250 and 500 px wide are the usual ones), so a small card loads a small file: <c>[new(250, "/cover/7?w=250"), new(500, "/cover/7?w=500")]</c>. Empty: only <see cref="Image"/>.</summary>
+    public MediaSource[] Sources { get; init; } = [];
+
+    /// <summary>When the picture is loaded; null leaves it to the row (<see cref="MediaRow.EagerFirst"/>), else <see cref="MediaLoad.Lazy"/>.</summary>
+    public MediaLoad? Load { get; init; }
 
     /// <summary>The shape of the picture: <see cref="MediaShape.Poster"/> (2:3, as always) or <see cref="MediaShape.Notebook"/> (3:4, a notebook's cover); it adds the class <c>notebook</c> to the picture and changes nothing else.</summary>
     public MediaShape Shape { get; init; }
@@ -100,7 +103,10 @@ public sealed class MediaCard(string title, string href) : IComponent
     /// <summary>The id of the plate (a-z, 0-9, dash), so a page can return to this card by <c>#id</c> after an action (a request, a like) and the person stays where he was. Null for none.</summary>
     public string? Id { get; init; }
 
-    public void Write(ref Html h)
+    public void Write(ref Html h) => WriteIn(ref h, MediaLoad.Lazy, MediaPicture.CardRoom(null, grid: false));
+
+    /// <summary>The card in a row: what the row says of the loading of its pictures and the width its cards have.</summary>
+    internal void WriteIn(ref Html h, MediaLoad load, string room)
     {
         CheckId(Id, nameof(Id));
         if (Progress is { } p && (p < 0 || p > 100)) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");
@@ -114,7 +120,7 @@ public sealed class MediaCard(string title, string href) : IComponent
         if (Rank is { } rank) { h.Open(Tag.Span); h.Class("media-rank"u8); if (rank > 9) h.Class("two"u8); h.Set(Attr.AriaHidden, "true"); h.Text(rank.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.Span); }
         // ONE plate (the kit's card): the cover on top to its edges, under it the lower part with the title and the kind line
         h.Open(Tag.Div); h.Class("media-body"u8); h.Class("media-plate"u8); h.Class("card"u8); if (Id is not null) h.Set(Attr.Id, Id);
-        WritePicture(ref h);
+        WritePicture(ref h, Load ?? load, room);
         h.Open(Tag.Div); h.Class("media-pill"u8);
         h.Open(Tag.H3); h.Class("media-title"u8);
         h.Open(Tag.A); h.Class("media-link"u8); h.Set(Attr.Href, href); h.Set(Attr.Title, title); h.Text(title); h.Close(Tag.A);
@@ -144,10 +150,10 @@ public sealed class MediaCard(string title, string href) : IComponent
         h.Close(Tag.Label);
     }
 
-    private void WritePicture(ref Html h)
+    private void WritePicture(ref Html h, MediaLoad load, string room)
     {
         h.Open(Tag.Div); h.Class("media-pic"u8); if (Shape == MediaShape.Notebook) h.Class("notebook"u8);
-        if (Image is not null) MediaPicture.Write(ref h, Image, ImageColor);
+        if (Image is not null) MediaPicture.Write(ref h, Image, load, Sources, room);
         else Icon.Write(ref h, KindIcon, "l");
         if (Overlay is not null || Progress is not null)
         {
