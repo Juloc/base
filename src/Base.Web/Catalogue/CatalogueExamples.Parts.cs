@@ -140,16 +140,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Month grid", "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet. A day with entries shows a few chips and \"+n\" and leads to its place in a list; an empty day leads to \"new entry\" when the page gives one. The month is chosen with the period stepper above it. On a phone the chips give way to a dot with the count. No script.", typeof(MonthGrid), typeof(MonthDay), typeof(MonthChip))]
+    [Example("Calendar", "Month grid", "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet. A day with entries shows a few chips (in a category colour when the chip has one) and \"+n\" and leads to its place in a list; an empty day leads to \"new entry\" when the page gives one. The month is chosen with the period stepper above it. On a phone the chips stay, tiny. No script.", typeof(MonthGrid), typeof(MonthDay), typeof(MonthChip))]
     private static IComponent MonthGridExample()
     {
         // show
         var month = Period.Of(PeriodKind.Month, new DateOnly(2026, 11, 1));
         var days = new Dictionary<DateOnly, MonthDay>
         {
-            [new(2026, 11, 4)] = new(1, [new("Dentist")], "/base/catalog"),
-            [new(2026, 11, 12)] = new(3, [new("Team lunch"), new("Pick up the parcel", Muted: true), new("Call back")], "/base/catalog"),
-            [new(2026, 11, 26)] = new(2, [new("Training"), new("Birthday")], "/base/catalog"),
+            [new(2026, 11, 4)] = new(1, [new("Dentist", Cat: 0)], "/base/catalog"),
+            [new(2026, 11, 12)] = new(3, [new("Team lunch", Cat: 3), new("Pick up the parcel", Muted: true, Cat: 7), new("Call back", Cat: 5)], "/base/catalog"),
+            [new(2026, 11, 26)] = new(2, [new("Training", Cat: 2), new("Birthday")], "/base/catalog"),
         };
         return new El(Tag.Div,
             new PeriodStepper("/base/catalog", month) { Kinds = [PeriodKind.Month] },

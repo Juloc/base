@@ -154,6 +154,127 @@
       ]
     },
     {
+      "name": "Agenda",
+      "folder": "src/Base.Ui/Components/Agenda",
+      "purpose": "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right.",
+      "ids": [
+        "agenda--schedule-view"
+      ],
+      "entries": [
+        {
+          "id": "agenda--schedule-view",
+          "title": "Agenda (schedule view)",
+          "group": "Calendar",
+          "purpose": "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string labelKey, DateOnly today, IReadOnlyList<AgendaDay> days)"
+      ]
+    },
+    {
+      "name": "AgendaDay",
+      "folder": "src/Base.Ui/Components/Agenda",
+      "purpose": "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right.",
+      "ids": [
+        "agenda--schedule-view"
+      ],
+      "entries": [
+        {
+          "id": "agenda--schedule-view",
+          "title": "Agenda (schedule view)",
+          "group": "Calendar",
+          "purpose": "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Day",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "Entries",
+          "type": "IReadOnlyList<AgendaEntry>",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly Day, IReadOnlyList<AgendaEntry> Entries, string Href)"
+      ]
+    },
+    {
+      "name": "AgendaEntry",
+      "folder": "src/Base.Ui/Components/Agenda",
+      "purpose": "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right.",
+      "ids": [
+        "agenda--schedule-view"
+      ],
+      "entries": [
+        {
+          "id": "agenda--schedule-view",
+          "title": "Agenda (schedule view)",
+          "group": "Calendar",
+          "purpose": "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "Normal",
+        "Done",
+        "Skipped",
+        "Busy"
+      ],
+      "members": [
+        {
+          "name": "Cat",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "BlockState",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "When",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, string When, int Cat, string Href, string Mark, BlockState State)"
+      ]
+    },
+    {
       "name": "AiCard",
       "folder": "src/Base.Web/Pages",
       "purpose": "The person's own switch for the AI through the hub, as one card an app puts on its own settings page: the switch, the limit of calls a day and how many of toda…",
@@ -185,6 +306,67 @@
       ],
       "constructors": [
         "(FormState state, AiState ai, string next)"
+      ]
+    },
+    {
+      "name": "AllDayItem",
+      "folder": "src/Base.Ui/Components/KitParts2",
+      "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…",
+      "ids": [
+        "time-rail",
+        "week-grid-and-weekday-strip"
+      ],
+      "entries": [
+        {
+          "id": "time-rail",
+          "title": "Time rail",
+          "group": "Calendar",
+          "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…"
+        },
+        {
+          "id": "week-grid-and-weekday-strip",
+          "title": "Week grid and weekday strip",
+          "group": "Calendar",
+          "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cat",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Done",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TickAction",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TickFields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, int Cat, string Href)"
       ]
     },
     {
@@ -1098,6 +1280,32 @@
       "constructors": [
         "(string icon, string tone, IComponent title, IComponent sub, IComponent[] tags)"
       ]
+    },
+    {
+      "name": "BlockState",
+      "folder": "src/Base.Ui/Components/KitParts2",
+      "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…",
+      "ids": [
+        "time-rail"
+      ],
+      "entries": [
+        {
+          "id": "time-rail",
+          "title": "Time rail",
+          "group": "Calendar",
+          "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "Normal",
+        "Done",
+        "Skipped",
+        "Busy"
+      ],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "BlockTitle",
@@ -3342,7 +3550,7 @@
     {
       "name": "DayHead",
       "folder": "src/Base.Ui/Components/KitParts2",
-      "purpose": "A week as seven columns with blocks (today in the colour of the accent, a line where it is now), and the strip of the days of one week with a dot for each thin…",
+      "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…",
       "ids": [
         "week-grid-and-weekday-strip"
       ],
@@ -3350,8 +3558,8 @@
         {
           "id": "week-grid-and-weekday-strip",
           "title": "Week grid and weekday strip",
-          "group": "Lists",
-          "purpose": "A week as seven columns with blocks (today in the colour of the accent, a line where it is now), and the strip of the days of one week with a dot for each thin…"
+          "group": "Calendar",
+          "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…"
         }
       ],
       "variants": [],
@@ -3361,6 +3569,11 @@
         {
           "name": "DayOfMonth",
           "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
           "access": "init"
         },
         {
@@ -3375,7 +3588,7 @@
         }
       ],
       "constructors": [
-        "(int Weekday, int DayOfMonth, bool Today)"
+        "(int Weekday, int DayOfMonth, bool Today, string Href)"
       ]
     },
     {
@@ -3567,7 +3780,7 @@
     {
       "name": "DayRail",
       "folder": "src/Base.Ui/Components/KitParts2",
-      "purpose": "A day as a time rail: the hours at the left, each block as high as it lasts (a quarter of an hour is the step), blocks that overlap side by side, and a line wh…",
+      "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…",
       "ids": [
         "time-rail"
       ],
@@ -3575,14 +3788,19 @@
         {
           "id": "time-rail",
           "title": "Time rail",
-          "group": "Lists",
-          "purpose": "A day as a time rail: the hours at the left, each block as high as it lasts (a quarter of an hour is the step), blocks that overlap side by side, and a line wh…"
+          "group": "Calendar",
+          "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "AllDay",
+          "type": "IReadOnlyList<AllDayItem>",
+          "access": "init"
+        },
         {
           "name": "FromHour",
           "type": "int",
@@ -9835,7 +10053,7 @@
         {
           "id": "month-grid",
           "title": "Month grid",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet."
         }
       ],
@@ -9843,6 +10061,11 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
         {
           "name": "Muted",
           "type": "bool",
@@ -9855,7 +10078,7 @@
         }
       ],
       "constructors": [
-        "(string Text, bool Muted)"
+        "(string Text, bool Muted, int? Cat)"
       ]
     },
     {
@@ -9869,7 +10092,7 @@
         {
           "id": "month-grid",
           "title": "Month grid",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet."
         }
       ],
@@ -9908,7 +10131,7 @@
         {
           "id": "month-grid",
           "title": "Month grid",
-          "group": "Lists",
+          "group": "Calendar",
           "purpose": "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet."
         }
       ],
@@ -12700,7 +12923,7 @@
     {
       "name": "StripDay",
       "folder": "src/Base.Ui/Components/KitParts2",
-      "purpose": "A week as seven columns with blocks (today in the colour of the accent, a line where it is now), and the strip of the days of one week with a dot for each thin…",
+      "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…",
       "ids": [
         "week-grid-and-weekday-strip"
       ],
@@ -12708,8 +12931,8 @@
         {
           "id": "week-grid-and-weekday-strip",
           "title": "Week grid and weekday strip",
-          "group": "Lists",
-          "purpose": "A week as seven columns with blocks (today in the colour of the accent, a line where it is now), and the strip of the days of one week with a dot for each thin…"
+          "group": "Calendar",
+          "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…"
         }
       ],
       "variants": [],
@@ -13991,7 +14214,7 @@
     {
       "name": "TimeBlock",
       "folder": "src/Base.Ui/Components/KitParts2",
-      "purpose": "A day as a time rail: the hours at the left, each block as high as it lasts (a quarter of an hour is the step), blocks that overlap side by side, and a line wh…",
+      "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…",
       "ids": [
         "time-rail"
       ],
@@ -13999,13 +14222,18 @@
         {
           "id": "time-rail",
           "title": "Time rail",
-          "group": "Lists",
-          "purpose": "A day as a time rail: the hours at the left, each block as high as it lasts (a quarter of an hour is the step), blocks that overlap side by side, and a line wh…"
+          "group": "Calendar",
+          "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…"
         }
       ],
       "variants": [],
       "factories": [],
-      "states": [],
+      "states": [
+        "Normal",
+        "Done",
+        "Skipped",
+        "Busy"
+      ],
       "members": [
         {
           "name": "Cat",
@@ -14014,6 +14242,11 @@
         },
         {
           "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
           "type": "string",
           "access": "init"
         },
@@ -14028,19 +14261,29 @@
           "access": "init"
         },
         {
+          "name": "State",
+          "type": "BlockState",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Title",
           "type": "string",
           "access": "init"
         }
       ],
       "constructors": [
-        "(string Title, int Start, int Minutes, int Cat, string Href)"
+        "(string Title, int Start, int Minutes, int Cat, string Href, BlockState State, string Mark, string Sub)"
       ]
     },
     {
       "name": "TimeGrid",
       "folder": "src/Base.Ui/Components/KitParts2",
-      "purpose": "A day as a time rail: the hours at the left, each block as high as it lasts (a quarter of an hour is the step), blocks that overlap side by side, and a line wh…",
+      "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…",
       "ids": [
         "time-rail"
       ],
@@ -14048,8 +14291,8 @@
         {
           "id": "time-rail",
           "title": "Time rail",
-          "group": "Lists",
-          "purpose": "A day as a time rail: the hours at the left, each block as high as it lasts (a quarter of an hour is the step), blocks that overlap side by side, and a line wh…"
+          "group": "Calendar",
+          "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…"
         }
       ],
       "variants": [],
@@ -14797,7 +15040,7 @@
     {
       "name": "WeekGrid",
       "folder": "src/Base.Ui/Components/KitParts2",
-      "purpose": "A week as seven columns with blocks (today in the colour of the accent, a line where it is now), and the strip of the days of one week with a dot for each thin…",
+      "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…",
       "ids": [
         "week-grid-and-weekday-strip"
       ],
@@ -14805,14 +15048,19 @@
         {
           "id": "week-grid-and-weekday-strip",
           "title": "Week grid and weekday strip",
-          "group": "Lists",
-          "purpose": "A week as seven columns with blocks (today in the colour of the accent, a line where it is now), and the strip of the days of one week with a dot for each thin…"
+          "group": "Calendar",
+          "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "AllDay",
+          "type": "IReadOnlyList<IReadOnlyList<AllDayItem>>",
+          "access": "init"
+        },
         {
           "name": "FromHour",
           "type": "int",
@@ -14836,7 +15084,7 @@
     {
       "name": "WeekStrip",
       "folder": "src/Base.Ui/Components/KitParts2",
-      "purpose": "A week as seven columns with blocks (today in the colour of the accent, a line where it is now), and the strip of the days of one week with a dot for each thin…",
+      "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…",
       "ids": [
         "week-grid-and-weekday-strip"
       ],
@@ -14844,8 +15092,8 @@
         {
           "id": "week-grid-and-weekday-strip",
           "title": "Week grid and weekday strip",
-          "group": "Lists",
-          "purpose": "A week as seven columns with blocks (today in the colour of the accent, a line where it is now), and the strip of the days of one week with a dot for each thin…"
+          "group": "Calendar",
+          "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…"
         }
       ],
       "variants": [],
@@ -15236,6 +15484,35 @@
       ],
       "constructors": [
         "(string labelKey, int year, IReadOnlyList<int> values)"
+      ]
+    },
+    {
+      "name": "YearMonths",
+      "folder": "src/Base.Ui/Components/YearMonths",
+      "purpose": "A year as twelve small months (Google's year view): seven columns of days from the first day of the week, a dot under a day that has entries, today a filled ci…",
+      "ids": [
+        "twelve-months-of-a-year"
+      ],
+      "entries": [
+        {
+          "id": "twelve-months-of-a-year",
+          "title": "Twelve months of a year",
+          "group": "Calendar",
+          "purpose": "A year as twelve small months (Google's year view): seven columns of days from the first day of the week, a dot under a day that has entries, today a filled ci…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "FirstDay",
+          "type": "DayOfWeek",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey, int year, DateOnly today, IReadOnlySet<DateOnly> busy, Func<DateOnly, string> hrefFor)"
       ]
     },
     {
