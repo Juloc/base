@@ -50,6 +50,20 @@ public class NavGroupTests
     }
 
     [Fact]
+    public void A_place_shows_its_icon_only_when_it_or_its_head_asks()
+    {
+        var d = P("/d"); var dp = new[] { P("/d/a", "/d"), P("/d/m", "/d") with { Icon = Ic.Film, ShowIcon = true } };
+        static int Icons(string html) => Regex.Matches(html, "<svg").Count;
+        var plain = Render(new NavGroupView(d, [dp[0]], dp[0], "ng-d"));
+        Assert.Equal(2, Icons(plain));                                                                  // the head's own and the chevron
+        Assert.DoesNotContain("with-icons", plain);
+        var one = Render(new NavGroupView(d, dp, dp[0], "ng-d"));
+        Assert.Equal(3, Icons(one));
+        Assert.Contains("class=\"ng-list with-icons\"", one); Assert.Contains("#film", one);
+        Assert.Equal(4, Icons(Render(new NavGroupView(d with { ShowIcon = true }, dp, dp[0], "ng-d"))));
+    }
+
+    [Fact]
     public void A_head_that_keeps_the_place_is_a_link_to_the_same_place_of_its_group()
     {
         var d = P("/d"); var dp = new[] { P("/d/a", "/d"), P("/d/m", "/d"), P("/d/x", "/d") };

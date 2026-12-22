@@ -48,10 +48,16 @@ public sealed record Place(string Path, string TextKey, string Icon, string Perm
 
     /// <summary>
     /// The path of the place that is the HEAD of the foldable group this place stands in (decision 876), or null for a place of its own. A head is a place that others name here; it is the group's name and icon in the side menu
-    /// (it opens its group, and without script it leads to the group's first place), its places stand under it without icons. One level only: the head has no <see cref="Under"/> itself. A phone's bottom bar
+    /// (it opens its group, and without script it leads to the group's first place), its places stand under it without icons (<see cref="ShowIcon"/> writes them). One level only: the head has no <see cref="Under"/> itself. A phone's bottom bar
     /// shows the head and no sub-place; the sub-places are in the menu of the "⋮". Null for every place of an app that has no groups: nothing changes.
     /// </summary>
     public string? Under { get; init; }
+
+    /// <summary>
+    /// Opt-in: this place shows its <see cref="Icon"/> also where it stands under a head (<see cref="Under"/>), whose places are words only otherwise; on the head itself it means every place of its group. For groups whose places are told apart by a sign
+    /// (one per medium: film, series, music), each with an icon of its own.
+    /// </summary>
+    public bool ShowIcon { get; init; }
 
     /// <summary>
     /// Opt-in for the head of a group (decision 942): a click on the closed head always leads to a page instead of only folding the group open, and it keeps the place of the group the person is in: from <c>/discover/films</c> the head
@@ -613,6 +619,7 @@ internal static class ShellFrame
                 foreach (var p in places)
                 {
                     h.Open(Tag.A); h.Class("menu-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.Role, "menuitem"); if (current >= 0 && ReferenceEquals(info.Places[current], p)) h.Set(Attr.AriaCurrent, "page");
+                    if (head.ShowIcon || p.ShowIcon) Icon.Write(ref h, p.Icon);
                     h.Open(Tag.Span); h.Class("grow"u8); h.T(p.TextKey); h.Close(Tag.Span);
                     h.Close(Tag.A);
                 }
