@@ -94,6 +94,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Fixed: rows with a `SpeakButton` moved while the page loaded.** The server wrote the button hidden and the script showed it after the first paint, so on a phone each row grew. Now it is written as it stays; without script the style leaves it out, and a browser that cannot speak loses it. Apps change nothing.
 
+- **Calendar files: one reader and one writer, `Base.Core.Ics` (additive, nothing breaks, decision 926).** `IcsReader.Read`/`ReadAsync` (events with rules, exceptions, changed dates, alarms, time zones of IANA, Outlook and the file, bounded and never throwing on bad input) and `IcsWriter.Write` (for Google, Apple and Outlook). Guide section "Calendar files". Kalender and School Notes can drop their own readers.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.
