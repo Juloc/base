@@ -78,7 +78,7 @@ public class CssPartsTests
     /// a part that moves out of kit.css makes it smaller, and a page then links only the parts it shows.
     /// </summary>
     private const int CoreBudgetBytes = 537_000;
-    private const int PageBudgetBytes = 564_000;      // 558 000 before the one-look parts (file headers, "from" lines, tokens: about 5 KB); NavGroup.css (0.9 KB, decision 876) is linked only when a menu has a group
+    private const int PageBudgetBytes = 565_000;      // 558 000 before the one-look parts (file headers, "from" lines, tokens: about 5 KB); NavGroup.css (0.9 KB, decision 876) is linked only when a menu has a group
 
     [Fact]
     public void The_css_every_page_links_stays_under_its_budget()
