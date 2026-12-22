@@ -9868,7 +9868,8 @@
       "purpose": "One to four number boxes in a row: a number and a label (a text key, or a ready text with NumberBox.OfText; the icon is not drawn in the B2 look); a box with a…",
       "ids": [
         "number-boxes",
-        "state-tiles-and-a-row-of-panels"
+        "state-tiles-and-a-row-of-panels",
+        "raised-number-tiles-with-icon--tag-and-graph"
       ],
       "entries": [
         {
@@ -9882,6 +9883,12 @@
           "title": "State tiles and a row of panels",
           "group": "Lists",
           "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…"
+        },
+        {
+          "id": "raised-number-tiles-with-icon--tag-and-graph",
+          "title": "Raised number tiles with icon, tag and graph",
+          "group": "Building blocks",
+          "purpose": "The number tiles with three opt-in options: ShowIcon draws the icon as a small round tile at the start of the first row and puts the tag (Badge) at its end; Sp…"
         }
       ],
       "variants": [],
@@ -9911,6 +9918,21 @@
           "access": "init"
         },
         {
+          "name": "ShowIcon",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Spark",
+          "type": "IReadOnlyList<double>",
+          "access": "init"
+        },
+        {
+          "name": "SparkLabel",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Sub",
           "type": "string",
           "access": "init"
@@ -9927,7 +9949,8 @@
       "purpose": "One to four number boxes in a row: a number and a label (a text key, or a ready text with NumberBox.OfText; the icon is not drawn in the B2 look); a box with a…",
       "ids": [
         "number-boxes",
-        "state-tiles-and-a-row-of-panels"
+        "state-tiles-and-a-row-of-panels",
+        "raised-number-tiles-with-icon--tag-and-graph"
       ],
       "entries": [
         {
@@ -9941,6 +9964,12 @@
           "title": "State tiles and a row of panels",
           "group": "Lists",
           "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…"
+        },
+        {
+          "id": "raised-number-tiles-with-icon--tag-and-graph",
+          "title": "Raised number tiles with icon, tag and graph",
+          "group": "Building blocks",
+          "purpose": "The number tiles with three opt-in options: ShowIcon draws the icon as a small round tile at the start of the first row and puts the tag (Badge) at its end; Sp…"
         }
       ],
       "variants": [],
@@ -9949,6 +9978,11 @@
       "members": [
         {
           "name": "Many",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Raised",
           "type": "bool",
           "access": "init"
         }

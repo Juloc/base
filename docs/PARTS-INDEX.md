@@ -216,6 +216,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Building blocks
 
+- `raised-number-tiles-with-icon--tag-and-graph` Raised number tiles with icon, tag and graph: NumberBox, NumberStrip — The number tiles with three opt-in options: ShowIcon draws the icon as a small round tile at the start of the first row and puts the tag (Badge) at its end; Sp…
 - `el--text--t--say-and-sayat` El, Text, T, Say and SayAt: El, Text, T, Say, SayAt — The frame of a page is a small tree of these.
 - `monotext` MonoText: MonoText, AddressText — Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller).
 - `appearance-card` Appearance card: AppearanceCard — The settings every app has, as one card an app puts on its own settings page: light or dark, the person's own colour, the language and the time zone (a short l…

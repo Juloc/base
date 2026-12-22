@@ -144,6 +144,7 @@ progress-and-numbers
 push-switch
 qr-code-and-steps
 quiet-link
+raised-number-tiles-with-icon--tag-and-graph
 range-with-two-ends
 result-box
 result-card
