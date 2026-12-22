@@ -76,7 +76,7 @@ public class CssPartsTests
     /// <summary>
     /// What every page links, in bytes of text before packing (measured on 21 Dec 2026 after the dock and the top bar moved out of kit.css: tokens.css 42 KB plus kit.css 490 KB = 532 KB (536 000 characters), plus the dock and the top bar 21 KB = 552 KB; before the move kit.css was 516 KB, a page 558 KB, 115 KB packed). The budget only falls:
     /// a part that moves out of kit.css makes it smaller, and a page then links only the parts it shows.
-    /// Raised once for the bar at the bottom of the frame (decision 869, FrameBar.css and its rule in Dock.css, 2.5 KB; only an app that asks for the bar links FrameBar.css).
+    /// Raised once for the bar at the bottom of the frame (decision 880, FrameBar.css and its rule in Dock.css, 2.5 KB; only an app that asks for the bar links FrameBar.css).
     /// </summary>
     private const int CoreBudgetBytes = 537_000;
     private const int PageBudgetBytes = 561_000;
