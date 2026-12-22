@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **New part: a window that floats over the pages (additive, adds rules to kit.css; apps change nothing; decision 905).** Register one `IFloatWindow`; while it answers a `FloatWindow`, the server writes it on every page: open (bottom right), full (the content area) or small (a bar above the action pill), a phone the whole screen. State by `POST /window` (works without script), Escape shrinks, the app's form is saved by script while typing and when the page is left, `c.ShowWindow()` opens it with the cursor in the first field. New: `Components/FloatWindow`, tag `b-window`, texts `window.*`, catalogue entry "Floating window". See the guide section "The window that floats over a page".
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.

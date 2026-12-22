@@ -1380,6 +1380,12 @@ catalog.swap.written = Written {count} times since the app started
 catalog.sheet.open = Open the sheet
 catalog.sheet.title = A sheet over its page
 catalog.sheet.send = Send
+catalog.window.title = Reply
+catalog.window.to = To
+catalog.window.subject = Subject
+catalog.window.text = Message
+catalog.window.file = File
+catalog.window.discard = Discard
 catalog.addbar.label = Add something
 
 catalog.wake.title = Wake the file server?
