@@ -108,7 +108,7 @@ b-widgets.editing .wg-grip { display: none; }
 .wg-rm::after { content: ""; position: absolute; left: 8px; top: 13px; width: 12px; height: 2px; border-radius: 1px; background: currentColor; rotate: -45deg; }
 .wg-size { position: absolute; z-index: 4; right: -10px; bottom: -10px; width: 28px; height: 28px; border-radius: 50%; --own: var(--surface); background: var(--own); box-shadow: var(--plate); color: var(--text); cursor: nwse-resize; touch-action: none; }
 .wg-size::before { content: ""; position: absolute; right: 9px; bottom: 9px; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 3px 0; }
-.d-icons > .btn.wg-done { position: fixed; bottom: calc(var(--bar-room, 72px) + 14px); left: 50%; translate: -50% 0; z-index: 21; margin: 0; pointer-events: auto; }      /* "Done" of the wall's widget editing: over the taskbar, not one of the grid's items */
+.d-widgets > .btn.wg-done { position: fixed; bottom: calc(var(--bar-room, 72px) + 14px); left: 50%; translate: -50% 0; z-index: 21; margin: 0; pointer-events: auto; }      /* "Done" of the wall's widget editing: over the taskbar, not one of the grid's items */
 @media (hover: none) { b-widgets:defined .wg-grip { display: none; } }      /* a finger holds the widget instead of a pencil */
 .wg:has(.menu-wrap[open]) { z-index: 6; }                 /* the open menu reaches over the tiles beside it (each tile is a stacking context of its own) */
 .wg.dragging .wg-frame { pointer-events: none; }
