@@ -178,7 +178,7 @@ public static class IcsReader
             else if (_zone is not null)
             {
                 if (Parse(text, name, nameEnd) is not { } p) return;
-                if (name == "TZID") _zoneId = p.Value.Trim();
+                if (name == "TZID") _zoneId = IcsText.Unescape(p.Value).Trim();
                 else if (name == "X-LIC-LOCATION") _zoneLocation = p.Value.Trim();
             }
             else if (name is "X-WR-CALNAME" or "NAME" or "METHOD")
