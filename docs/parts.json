@@ -5086,6 +5086,11 @@
           "name": "TitleKey",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Zip",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -15745,6 +15750,33 @@
       "constructors": [
         "(string labelKey, int year, DateOnly today, IReadOnlySet<DateOnly> busy, Func<DateOnly, string> hrefFor)"
       ]
+    },
+    {
+      "name": "ZipFiles",
+      "folder": "src/Base.Ui/Components/FileDrop",
+      "purpose": "A real file input in a real form (multipart, the session's token first), so it works without script.",
+      "ids": [
+        "file-drop"
+      ],
+      "entries": [
+        {
+          "id": "file-drop",
+          "title": "File drop",
+          "group": "Parts with script",
+          "purpose": "A real file input in a real form (multipart, the session's token first), so it works without script."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Files",
+          "type": "IReadOnlyList<ZipFileEntry>",
+          "access": "get"
+        }
+      ],
+      "constructors": []
     },
     {
       "name": "ZonePick",
