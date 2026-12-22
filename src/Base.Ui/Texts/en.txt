@@ -830,3 +830,5 @@ err.paperless.not_connected = Paperless is not connected.
 err.paperless.no_address = The address of your Paperless is not set yet.
 err.paperless.pattern_slow = This pattern takes too long or is not valid.
 err.paperless.consumer_failed = The document could not be taken over.
+err.paperless.too_slow = This document took too long.
+err.paperless.search_off = This search is switched off. Switch it on and try again.

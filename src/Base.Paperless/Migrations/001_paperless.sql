@@ -1,6 +1,8 @@
 -- Decision 916: the read-only Paperless reader. Every row names its person (DATA-03) and goes with the person (AUTH-12).
 create table paperless_connections (
   user_id       uuid primary key references users (id) on delete cascade,
+  -- new at every connect: a job that opened an older one writes nothing any more
+  id            uuid not null,
   -- the address the token was tested with: a token is never sent to another one
   base_url      text not null,
   -- sealed with the base's RowSecret, bound to this table, column and person
@@ -22,6 +24,9 @@ create table paperless_searches (
   run_started      timestamptz,
   run_horizon      timestamptz,
   run_new          int not null default 0,
+  -- whether the run has its horizon and types; the job that works on the run claims it here, and only that one writes
+  run_prepared     boolean not null default false,
+  run_id           uuid,
   last_run_at      timestamptz,
   last_new         int not null default 0,
   -- a code only (never a message that could hold an address or a token)

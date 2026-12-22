@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace Base.Paperless;
 
 /// <summary>Queues every switched-on search whose last run is older than the interval, once a minute. A button (fetch now) never waits for it.</summary>
-public sealed class PaperlessScheduler(PaperlessStore store, PaperlessOptions options, Jobs jobs, TimeProvider time, ILogger<PaperlessScheduler> log) : BackgroundService
+internal sealed class PaperlessScheduler(PaperlessStore store, PaperlessOptions options, PaperlessAccess access, Jobs jobs, TimeProvider time, ILogger<PaperlessScheduler> log) : BackgroundService
 {
     private static readonly TimeSpan Every = TimeSpan.FromMinutes(1);
 
@@ -22,6 +22,7 @@ public sealed class PaperlessScheduler(PaperlessStore store, PaperlessOptions op
             """, static r => (Person: r.GetGuid(0), Kind: r.GetString(1)), ct, time.GetUtcNow() - TimeSpan.FromMinutes(setup.Interval));
         foreach (var (person, kind) in due.Where(d => options.Find(d.Kind) is not null))
         {
+            if (!await access.MayAsync(person, ct)) continue;
             await using var tx = await SqlTx.BeginAsync(store.Data, ct);
             await PaperlessRunner.QueueAsync(jobs, tx, person, kind, "due", 0, ct);
             await tx.CommitAsync(ct);

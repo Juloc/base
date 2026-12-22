@@ -101,6 +101,12 @@ internal sealed class MadeUpPaperless
 
     public PaperlessFake Handler { get; }
 
+    /// <summary>Documents whose own address always answers 500 while the rest of the server works.</summary>
+    public HashSet<long> Broken { get; } = [];
+
+    /// <summary>The documents' own addresses, and with <see cref="Down"/> everything, answer 500.</summary>
+    public bool Down { get; set; }
+
     public MadeUpPaperless() => Handler = new PaperlessFake(Answer);
 
     public FakeDoc Add(long id, string title, long type = 1, string content = "made-up text")
@@ -128,12 +134,14 @@ internal sealed class MadeUpPaperless
         var path = request.RequestUri!.AbsolutePath;
         if (request.Headers.Authorization?.Parameter != Token) return new HttpResponseMessage(HttpStatusCode.Unauthorized);
         var q = HttpUtility.ParseQueryString(request.RequestUri.Query);
+        if (Down) return new HttpResponseMessage(HttpStatusCode.InternalServerError);
         if (path == "/api/document_types/") return PaperlessFake.Json(JsonSerializer.Serialize(new { next = (string?)null, results = Types.Select(t => new { id = t.Id, name = t.Name }) }));
         var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
         if (parts is ["api", "documents"]) { Before?.Invoke(request); return List(q); }
         FakeDoc? doc;
         lock (Docs) doc = parts.Length >= 3 && long.TryParse(parts[2], out var id) ? Docs.FirstOrDefault(d => d.Id == id) : null;
         if (doc is null) return new HttpResponseMessage(HttpStatusCode.NotFound);
+        if (Broken.Contains(doc.Id)) return new HttpResponseMessage(HttpStatusCode.InternalServerError);
         if (parts.Length == 4 && parts[3] == "download") return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Pdf) };
         return PaperlessFake.Json(JsonSerializer.Serialize(new { id = doc.Id, title = doc.Title, created = "2026-11-30", modified = doc.Modified.ToString("O"), document_type = doc.Type, tags = Array.Empty<long>(), content = doc.Content, original_file_name = $"d{doc.Id}.pdf" }));
     }

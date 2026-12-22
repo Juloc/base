@@ -39,11 +39,12 @@ public sealed class PaperlessFind
     private readonly IPaperlessSource _source;
     private readonly PaperlessTarget _target;
     private readonly FileSaver? _files;
+    private readonly CancellationToken _limit;
     private bool _over;
 
-    internal PaperlessFind(IPaperlessSource source, PaperlessTarget target, FileSaver? files, Guid person, string kind, PaperlessDocument document)
+    internal PaperlessFind(IPaperlessSource source, PaperlessTarget target, FileSaver? files, Guid person, string kind, PaperlessDocument document, CancellationToken limit)
     {
-        (_source, _target, _files, Person, Kind, Document) = (source, target, files, person, kind, document);
+        (_source, _target, _files, Person, Kind, Document, _limit) = (source, target, files, person, kind, document, limit);
     }
 
     public Guid Person { get; }
@@ -64,14 +65,16 @@ public sealed class PaperlessFind
     {
         if (_over) throw new InvalidOperationException("A find is used only while it is taken.");
         if (_files is null) throw new InvalidOperationException("This find has no file part.");
+        // the document's own time limit counts too, whatever token the consumer gives
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _limit);
         var path = Path.Combine(Path.GetTempPath(), "paperless-" + Guid.NewGuid().ToString("N"));
         var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.ReadWrite, Share = FileShare.None, Options = FileOptions.DeleteOnClose | FileOptions.Asynchronous };
         if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
         await using var temp = new FileStream(path, options);
-        var fetched = await _source.DownloadAsync(_target, Summary.Id, temp, original: true, rules: null, ct);
+        var fetched = await _source.DownloadAsync(_target, Summary.Id, temp, original: true, rules: null, linked.Token);
         if (!fetched.Ok) return fetched.Error!;
         temp.Position = 0;
-        return await _files.SaveAsync(Person, temp, name ?? Document.OriginalFileName ?? fetched.Value.FileName, ownerKey, ct);
+        return await _files.SaveAsync(Person, temp, name ?? Document.OriginalFileName ?? fetched.Value.FileName, ownerKey, linked.Token);
     }
 
     internal void Close() => _over = true;

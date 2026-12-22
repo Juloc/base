@@ -18,6 +18,7 @@ public class PaperlessTests : IAsyncLifetime
 
     private readonly MadeUpPaperless _server = new();
     private readonly Consumer _consumer = new();
+    private readonly PaperlessOptions _options = new("items.read", [new PaperlessKind("receipt", "catalog.paperless.receipts", "rechnung")]);
     private TestDb _db = null!;
     private StartAppKit _kit = null!;
 
@@ -45,7 +46,7 @@ public class PaperlessTests : IAsyncLifetime
             configure: b =>
             {
                 b.Services.AddSingleton<IPaperlessSource>(new PaperlessClient(new RecordingTime(), _ => _server.Handler));
-                b.Services.AddPaperless(new PaperlessOptions("items.read", [new PaperlessKind("receipt", "catalog.paperless.receipts", "rechnung")]));
+                b.Services.AddPaperless(_options);
                 b.Services.AddSingleton<IPaperlessConsumer>(_consumer);
             });
         Worker.Paused = true;
@@ -214,6 +215,130 @@ public class PaperlessTests : IAsyncLifetime
         await RunJobsAsync();
         Assert.Equal(4, _consumer.TimesOf(1));
         Assert.Equal("again", await StateOfAsync(a, 1));
+    }
+
+    [Fact]
+    public async Task A_document_that_cannot_be_read_while_the_server_works_fails_and_the_next_one_arrives()
+    {
+        for (var i = 1; i <= 8; i++) _server.Add(i, "d" + i);
+        _server.Broken.Add(7);
+        var a = await PersonAsync("Test A");
+
+        for (var i = 0; i < 3; i++) await FetchAsync(a);
+
+        Assert.Equal(1, _consumer.TimesOf(8));
+        Assert.Equal("failed", await StateOfAsync(a, 7));
+        Assert.Equal((7L, PaperlessCodes.Unreachable), (await StateAsync(a)).Value.Searches.Single().Failures.Select(f => (f.DocumentId, f.Code)).Single());
+    }
+
+    [Fact]
+    public async Task A_server_that_is_down_stops_the_run_and_records_nothing()
+    {
+        _server.Add(1, "d1");
+        var a = await PersonAsync("Test A");
+        _server.Add(2, "d2");
+        _consumer.Take = (_, _) => { _server.Down = true; return Task.FromResult(PaperlessVerdict.Taken); };
+
+        await FetchAsync(a);
+
+        Assert.Equal(1L, await _db.ScalarAsync<long>("select count(*) from paperless_documents"));
+        Assert.Equal(PaperlessCodes.Unreachable, (await StateAsync(a)).Value.Searches.Single().LastError);
+    }
+
+    [Fact]
+    public async Task A_document_over_its_time_limit_is_tried_again_and_the_next_one_arrives()
+    {
+        _server.Add(1, "slow");
+        _server.Add(2, "quick");
+        _options.DocumentLimit = TimeSpan.FromMilliseconds(500);
+        _consumer.Take = async (find, _) =>
+        {
+            // a consumer that does not watch its token
+            if (find.Summary.Id == 1) await Task.Delay(TimeSpan.FromSeconds(3), Ct);
+            return PaperlessVerdict.Taken;
+        };
+        var a = await PersonAsync("Test A");
+
+        await FetchAsync(a);
+
+        Assert.Equal(("again", "taken"), (await StateOfAsync(a, 1), await StateOfAsync(a, 2)));
+        Assert.Equal(PaperlessCodes.TooSlow, await _db.ScalarAsync<string>("select code from paperless_documents where document_id = 1"));
+    }
+
+    [Fact]
+    public async Task Two_jobs_of_one_search_at_once_hand_each_document_over_once()
+    {
+        for (var i = 1; i <= 3; i++) _server.Add(i, "d" + i);
+        var a = await PersonAsync("Test A");
+        var runner = _kit.App.Services.GetServices<IJobHandler>().Single(h => h.Kind == "paperless.run");
+        var job = new JobContext(0, "paperless.run", "test", JsonSerializer.SerializeToElement(new PaperlessJob(a, "receipt", 0), new JsonSerializerOptions(JsonSerializerDefaults.Web)), 1);
+        var second = false;
+        _consumer.Take = async (_, _) =>
+        {
+            if (!second)
+            {
+                second = true;
+                await runner.RunAsync(job, Ct);
+                Assert.Empty(_consumer.Seen);
+            }
+            return PaperlessVerdict.Taken;
+        };
+
+        await runner.RunAsync(job, Ct);
+
+        Assert.Equal([1L, 2, 3], _consumer.Seen.Select(s => s.Id));
+        // the second one is looked at again later, so nothing that was asked for is lost
+        Assert.Equal(1L, await _db.ScalarAsync<long>("select count(*) from jobs where key like '%.later%' and state = 'waiting'"));
+    }
+
+    [Fact]
+    public async Task A_new_connection_while_a_document_is_taken_gets_no_record_and_no_place_of_the_old_one()
+    {
+        _server.Add(1, "d1");
+        _server.Add(2, "d2");
+        var a = await PersonAsync("Test A");
+        _consumer.Take = async (_, _) =>
+        {
+            Assert.True((await CallAsync<ConnectPaperless, ConnectPaperlessInput, None>(a, new(MadeUpPaperless.Token))).Ok);
+            return PaperlessVerdict.Taken;
+        };
+
+        await FetchAsync(a);
+
+        Assert.Single(_consumer.Seen);
+        Assert.Equal(0L, await _db.ScalarAsync<long>("select count(*) from paperless_documents"));
+        Assert.Equal(0L, await _db.ScalarAsync<long>("select cursor_id from paperless_searches where user_id = $1", a));
+    }
+
+    [Fact]
+    public async Task Trying_again_with_the_search_off_is_refused_and_the_document_stays_listed()
+    {
+        _server.Add(1, "hard to read");
+        _consumer.Take = (_, _) => Task.FromResult(PaperlessVerdict.Again("receipt.no_total"));
+        var a = await PersonAsync("Test A");
+        for (var i = 0; i < 3; i++) await FetchAsync(a);
+        Assert.True((await CallAsync<SavePaperlessSearch, SavePaperlessSearchInput, None>(a, new("receipt", false))).Ok);
+
+        var refused = await CallAsync<RetryPaperlessDocument, RetryPaperlessInput, None>(a, new("receipt", 1));
+
+        Assert.Equal(PaperlessCodes.SearchOff, refused.Error!.Code);
+        Assert.Equal("failed", await StateOfAsync(a, 1));
+    }
+
+    [Fact]
+    public async Task Nothing_is_fetched_for_a_person_who_is_blocked()
+    {
+        _server.Add(1, "d1");
+        var a = await PersonAsync("Test A");
+        await _db.ExecAsync("update users set state = 'blocked' where id = $1", a);
+        var asked = _server.Handler.Calls;
+
+        await FetchAsync(a);
+        await _kit.App.Services.GetRequiredService<PaperlessScheduler>().TickAsync(Ct);
+
+        Assert.Empty(_consumer.Seen);
+        Assert.Equal(asked, _server.Handler.Calls);
+        Assert.False(await Worker.RunOnceAsync(Ct));
     }
 
     [Fact]

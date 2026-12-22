@@ -41,7 +41,8 @@ public static class PaperlessCodes
 {
     public const string Unreachable = "paperless.unreachable", Refused = "paperless.refused", RateLimited = "paperless.rate_limited", TooLarge = "paperless.too_large",
         Address = "paperless.address", Failed = "paperless.failed", NotADocument = "paperless.not_a_document", TokenRequired = "paperless.token_required",
-        NotConnected = "paperless.not_connected", NoAddress = "paperless.no_address", PatternSlow = "paperless.pattern_slow", ConsumerFailed = "paperless.consumer_failed";
+        NotConnected = "paperless.not_connected", NoAddress = "paperless.no_address", PatternSlow = "paperless.pattern_slow", ConsumerFailed = "paperless.consumer_failed",
+        TooSlow = "paperless.too_slow", SearchOff = "paperless.search_off";
 
     /// <summary>A failure that says the Paperless (not one document) is not usable now: a run stops and goes on later.</summary>
     internal static bool Stops(string code) => code is Unreachable or Refused or RateLimited or Address;

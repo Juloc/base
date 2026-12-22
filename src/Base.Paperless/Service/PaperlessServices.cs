@@ -101,15 +101,16 @@ public sealed class ConnectPaperless(PaperlessOptions options, PaperlessStore st
         if (!tested.Ok) return tested.Error!;
 
         await using var tx = await SqlTx.BeginAsync(store.Data, c.Ct);
+        // the connection first: a job that is writing a record holds this row, so what follows sees that record
+        await tx.ExecAsync("""
+            insert into paperless_connections (user_id, id, base_url, token_sealed, created_at) values ($1, $2, $3, $4, $5)
+            on conflict (user_id) do update set id = excluded.id, base_url = excluded.base_url, token_sealed = excluded.token_sealed
+            """, c.Ct, c.UserId, Guid.NewGuid(), setup.Address.AbsoluteUri, store.Seal(c.UserId, token), time.GetUtcNow());
         if (existing is { } before && before.BaseUrl != setup.Address.AbsoluteUri)
         {
             await tx.ExecAsync("delete from paperless_documents where user_id = $1", c.Ct, c.UserId);
-            await tx.ExecAsync("update paperless_searches set cursor_modified = null, cursor_id = 0, cursor_types = '', run_started = null, run_horizon = null, last_new = 0 where user_id = $1", c.Ct, c.UserId);
+            await tx.ExecAsync("update paperless_searches set cursor_modified = null, cursor_id = 0, cursor_types = '', run_started = null, run_horizon = null, run_id = null, last_new = 0 where user_id = $1", c.Ct, c.UserId);
         }
-        await tx.ExecAsync("""
-            insert into paperless_connections (user_id, base_url, token_sealed, created_at) values ($1, $2, $3, $4)
-            on conflict (user_id) do update set base_url = excluded.base_url, token_sealed = excluded.token_sealed
-            """, c.Ct, c.UserId, setup.Address.AbsoluteUri, store.Seal(c.UserId, token), time.GetUtcNow());
         await tx.ExecAsync("update paperless_searches set last_error = null, last_run_at = null where user_id = $1", c.Ct, c.UserId);
         await tx.CommitAsync(c.Ct);
         c.Wrote();
@@ -170,6 +171,7 @@ public sealed class SavePaperlessSearch(PaperlessOptions options) : Service<Save
               cursor_modified = case when (s.type_pattern, s.text_filter) = (excluded.type_pattern, excluded.text_filter) then s.cursor_modified end,
               cursor_id = case when (s.type_pattern, s.text_filter) = (excluded.type_pattern, excluded.text_filter) then s.cursor_id else 0 end,
               run_started = case when (s.type_pattern, s.text_filter) = (excluded.type_pattern, excluded.text_filter) then s.run_started end,
+              run_id = case when (s.type_pattern, s.text_filter) = (excluded.type_pattern, excluded.text_filter) then s.run_id end,
               last_error = null, last_run_at = null
             """, c.Ct, c.UserId, kind.Id, c.In.Enabled, pattern, text);
         return new None();
@@ -271,6 +273,9 @@ public sealed class RetryPaperlessDocument(PaperlessOptions options, Jobs jobs) 
         // updated_at in the past: it is taken also by a run that is already going on
         if (await c.Tx.ExecAsync("update paperless_documents set state = 'waiting', tries = 0, code = null, updated_at = to_timestamp(0) where user_id = $1 and kind = $2 and document_id = $3", c.Ct, c.UserId, c.In.Kind!, c.In.DocumentId) != 1)
             return Error.NotFound();
+        var on = await c.Tx.QueryAsync("select 1 from paperless_searches where user_id = $1 and kind = $2 and enabled", static r => r.GetInt32(0), c.Ct, c.UserId, c.In.Kind!);
+        // a search that is off runs nothing: the document would stand waiting and be seen nowhere (the refusal takes the change back)
+        if (on.Count == 0) return Error.Conflict(PaperlessCodes.SearchOff, "The search is switched off.");
         await PaperlessRunner.QueueAsync(jobs, c.Tx, c.UserId, c.In.Kind!, "now", 0, c.Ct);
         return new None();
     }
@@ -285,8 +290,9 @@ public sealed class DisconnectPaperless(PaperlessOptions options) : Service<None
 
     protected override async ValueTask<Result<None>> Run(Call<None> c)
     {
-        await c.Tx.ExecAsync("delete from paperless_documents where user_id = $1", c.Ct, c.UserId);
+        // the searches first: a job that is writing a record holds its row, so the delete of the records sees that record
         await c.Tx.ExecAsync("delete from paperless_searches where user_id = $1", c.Ct, c.UserId);
+        await c.Tx.ExecAsync("delete from paperless_documents where user_id = $1", c.Ct, c.UserId);
         if (await c.Tx.ExecAsync("delete from paperless_connections where user_id = $1", c.Ct, c.UserId) != 1) return Error.NotFound(PaperlessCodes.NotConnected, "There is no connection.");
         return new None();
     }

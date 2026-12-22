@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
 
-- **New optional module `Base.Paperless` (additive, nothing breaks, decision 916): a read-only Paperless reader.** One address per installation (admin), one sealed token per person, searches by document type and text for the kinds the app declares, a preview, import by the job queue through `IPaperlessConsumer`, services (tools: read state, fetch now, retry one) and, in `Base.Ui`, `PaperlessCard`, `PaperlessConnectForm`, `PaperlessSearchForm` with texts `paperless.*`. `IPaperlessSource` also works alone (list, document, file info, download with SHA-256, names). An app without it builds none of it; see the guide section "Reading documents from Paperless".
+- **New optional module `Base.Paperless` (additive, nothing breaks, decision 916): a read-only Paperless reader.** One address per installation (admin), one sealed token per person, searches by document type and text for the kinds the app declares, a preview, import by the job queue through `IPaperlessConsumer`, services (tools: read state, fetch now, retry one) and, in `Base.Ui`, `PaperlessCard`, `PaperlessConnectForm`, `PaperlessSearchForm` with texts `paperless.*`. One document that cannot be read or takes too long never blocks a search. `IPaperlessSource` also works alone (list, document, file info, download with SHA-256, names). An app without it builds none of it; see the guide section "Reading documents from Paperless".
 
 ## 2.0.1-dev.70 (tagged 22 Dec)
 

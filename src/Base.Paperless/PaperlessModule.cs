@@ -18,6 +18,12 @@ public sealed record PaperlessKind(string Id, string TitleKey, string DefaultTyp
 public sealed record PaperlessOptions(string Permission, IReadOnlyList<PaperlessKind> Kinds)
 {
     internal PaperlessKind? Find(string? id) => Kinds.FirstOrDefault(k => k.Id == id);
+
+    /// <summary>How long one document may take, download included (a test shortens it); over it the document is tried again.</summary>
+    internal TimeSpan DocumentLimit { get; set; } = TimeSpan.FromMinutes(10);
+
+    /// <summary>After this long a job ends its batch early and queues the next one.</summary>
+    internal TimeSpan BatchLimit { get; set; } = TimeSpan.FromMinutes(10);
 }
 
 /// <summary>
@@ -72,6 +78,7 @@ public static class PaperlessModule
         services.TryAddSingleton(sp => new PaperlessClient(sp.GetRequiredService<TimeProvider>()));
         services.TryAddSingleton<IPaperlessSource>(sp => sp.GetRequiredService<PaperlessClient>());
         services.AddSingleton<PaperlessStore>();
+        services.AddSingleton<PaperlessAccess>();
         services.AddSingleton<IJobHandler, PaperlessRunner>();
         services.AddSingleton<PaperlessScheduler>();
         services.AddHostedService(sp => sp.GetRequiredService<PaperlessScheduler>());
