@@ -394,6 +394,23 @@ public class OcrTests
     }
 
     [Fact]
+    public async Task A_short_page_without_a_picture_gives_the_little_text_it_has_in_both_reads()
+    {
+        var b = new PdfDocumentBuilder();
+        var font = b.AddStandard14Font(Standard14Font.Helvetica);
+        b.AddPage(PageSize.A4).AddText("Signed by both", 12, new PdfPoint(25, 700), font);
+        var pdf = b.Build();
+        using var reader = Reader();
+        var page = await ReadPage(reader, "short.pdf", pdf, "application/pdf", 1);
+        Assert.True(page.Ok, page.Error?.Message);
+        Assert.Equal("Signed by both", Assert.Single(page.Value.Lines).Text);
+        Assert.Equal("pdf_text", page.Value.Engine);
+        var whole = await Read(reader, "short2.pdf", pdf, "application/pdf");
+        Assert.Equal("Signed by both", Assert.Single(whole.Value.Lines).Text);
+        Assert.False(reader.EngineLoaded);
+    }
+
+    [Fact]
     public async Task A_page_that_is_not_there_a_pdf_over_the_cap_of_the_call_and_a_cancelled_token_are_refused()
     {
         using var reader = Reader();

@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
-- **`Base.Ocr` reads one page per call (additive, decision 919; breaking only for an own implementer of `IOcr`, which needs the new method):** `IOcr.ReadPageAsync(path, mediaType, page, maxPages, ct)` gives `OcrPage(Lines, Engine, Page, Pages, Width, Height)`, width and height in the units of the line boxes. Its own timeout per page, the caller's page cap (1 to 500), `ocr_no_page` for a page outside the file. `ReadAsync` behaves as before.
+- **`Base.Ocr` reads one page per call (additive, decision 919; breaking only for an own implementer of `IOcr`, which needs the new method):** `IOcr.ReadPageAsync(path, mediaType, page, maxPages, ct)` gives `OcrPage(Lines, Engine, Page, Pages, Width, Height)`, width and height in the units of the line boxes. Its own timeout per page, the caller's page cap (1 to 500), `ocr_no_page` for a page outside the file. A PDF page with fewer than 40 letters and no picture gives its text in both reads (before: nothing).
 
 ## 2.0.1-dev.69 (tagged 22 Dec)
 

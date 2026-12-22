@@ -180,7 +180,7 @@ internal sealed class OcrReader(OcrOptions options, TimeProvider? time = null) :
         }
     }
 
-    /// <summary>One page: the text of a digital page, else what its largest picture shows, else nothing.</summary>
+    /// <summary>One page: the text of a digital page, else what its largest picture shows, else the little text it has.</summary>
     private async Task<Result<PageRead>> ReadOnePageAsync(PdfDocument doc, int number, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
@@ -193,12 +193,12 @@ internal sealed class OcrReader(OcrOptions options, TimeProvider? time = null) :
             var letters = page.Letters.Count(l => l.Value.Length > 0 && char.IsLetterOrDigit(l.Value[0]));
             var share = 0d;
             foreach (var im in page.GetImages()) share = Math.Max(share, im.BoundingBox.Width * im.BoundingBox.Height / (page.Width * page.Height));
-            if (Layout.IsDigital(letters, share, options))
+            image = Layout.IsDigital(letters, share, options) ? null : LargestImage(page);
+            // a digital page, or a short one with no picture to recognise (a page of signatures): its own text; a page with neither gives no lines
+            if (image is null)
                 return new PageRead(Layout.Lines(page.GetWords().Select(w => (w.Text, (float)w.BoundingBox.Left, (float)(page.Height - w.BoundingBox.Top), (float)w.BoundingBox.Right, (float)(page.Height - w.BoundingBox.Bottom))), number).ToList(), false, width, height);
-            image = LargestImage(page);
         }
         catch (Exception e) when (e is not OperationCanceledException) { return Fail("ocr_unreadable", "The PDF could not be read."); }
-        if (image is null) return new PageRead([], false, width, height);      // a page with neither text nor a picture: nothing to read
         return await RecogniseAsync(image, number, ct);
     }
 
