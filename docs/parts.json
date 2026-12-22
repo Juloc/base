@@ -1367,6 +1367,83 @@
       "constructors": []
     },
     {
+      "name": "Candidate",
+      "folder": "src/Base.Ui/Components/SuggestionCard",
+      "purpose": "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line…",
+      "ids": [
+        "suggestion-card"
+      ],
+      "entries": [
+        {
+          "id": "suggestion-card",
+          "title": "Suggestion card",
+          "group": "Lists",
+          "purpose": "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MoneyTone",
+          "values": [
+            "Plain",
+            "In",
+            "Out",
+            "Zero"
+          ]
+        },
+        {
+          "enum": "SuggestFit",
+          "values": [
+            "None",
+            "Good",
+            "Maybe"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "End",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Fit",
+          "type": "SuggestFit",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tone",
+          "type": "MoneyTone",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Id, string Title, string Sub, string End, string Icon, SuggestFit Fit, MoneyTone Tone)"
+      ]
+    },
+    {
       "name": "Capsule",
       "folder": "src/Base.Ui",
       "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping).",
@@ -2097,11 +2174,18 @@
     {
       "name": "CheckList",
       "folder": "src/Base.Ui/Components/CheckList",
-      "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…",
+      "purpose": "Rows to choose ONE from, in a form (the pick dialog of a booking or a person): the same CheckList with Single = true, so the rows are radio buttons of one name…",
       "ids": [
+        "single-choice-list",
         "check-list"
       ],
       "entries": [
+        {
+          "id": "single-choice-list",
+          "title": "Single choice list",
+          "group": "Forms",
+          "purpose": "Rows to choose ONE from, in a form (the pick dialog of a booking or a person): the same CheckList with Single = true, so the rows are radio buttons of one name…"
+        },
         {
           "id": "check-list",
           "title": "Check list",
@@ -2117,6 +2201,11 @@
           "name": "Id",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Single",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -2126,11 +2215,18 @@
     {
       "name": "CheckRow",
       "folder": "src/Base.Ui/Components/CheckList",
-      "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…",
+      "purpose": "Rows to choose ONE from, in a form (the pick dialog of a booking or a person): the same CheckList with Single = true, so the rows are radio buttons of one name…",
       "ids": [
+        "single-choice-list",
         "check-list"
       ],
       "entries": [
+        {
+          "id": "single-choice-list",
+          "title": "Single choice list",
+          "group": "Forms",
+          "purpose": "Rows to choose ONE from, in a form (the pick dialog of a booking or a person): the same CheckList with Single = true, so the rows are radio buttons of one name…"
+        },
         {
           "id": "check-list",
           "title": "Check list",
@@ -2143,8 +2239,23 @@
       "states": [],
       "members": [
         {
+          "name": "End",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "On",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "string",
           "access": "init"
         },
         {
@@ -2164,7 +2275,7 @@
         }
       ],
       "constructors": [
-        "(string Value, string TextKey, bool On, string Text)"
+        "(string Value, string TextKey, bool On, string Text, string Sub, string End, string Icon)"
       ]
     },
     {
@@ -7109,6 +7220,158 @@
       ]
     },
     {
+      "name": "LineColumn",
+      "folder": "src/Base.Ui/Components/LineEditor",
+      "purpose": "The lines of a receipt or an invoice inside the page's own form: a row of fields per line (a wide name, a choice, a number, an amount), spare rows to type into…",
+      "ids": [
+        "line-editor"
+      ],
+      "entries": [
+        {
+          "id": "line-editor",
+          "title": "Line editor",
+          "group": "Forms",
+          "purpose": "The lines of a receipt or an invoice inside the page's own form: a row of fields per line (a wide name, a choice, a number, an amount), spare rows to type into…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "LineKind",
+          "values": [
+            "Text",
+            "Number",
+            "Money",
+            "Choice"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Kind",
+          "type": "LineKind",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "MaxLength",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Options",
+          "type": "LineOption[]",
+          "access": "init"
+        },
+        {
+          "name": "Start",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Wide",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Name, string LabelKey, LineKind Kind, int MaxLength, bool Wide, string Start, LineOption[] Options)"
+      ]
+    },
+    {
+      "name": "LineEditor",
+      "folder": "src/Base.Ui/Components/LineEditor",
+      "purpose": "The lines of a receipt or an invoice inside the page's own form: a row of fields per line (a wide name, a choice, a number, an amount), spare rows to type into…",
+      "ids": [
+        "line-editor"
+      ],
+      "entries": [
+        {
+          "id": "line-editor",
+          "title": "Line editor",
+          "group": "Forms",
+          "purpose": "The lines of a receipt or an invoice inside the page's own form: a row of fields per line (a wide name, a choice, a number, an amount), spare rows to type into…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Spares",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "SumColumn",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SumLabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SumSuffix",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SumText",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string prefix, string labelKey, FormState state, LineColumn[] columns, IReadOnlyList<string[]> rows, int max)"
+      ]
+    },
+    {
+      "name": "LineEntry",
+      "folder": "src/Base.Ui/Components/LineEditor",
+      "purpose": "The lines of a receipt or an invoice inside the page's own form: a row of fields per line (a wide name, a choice, a number, an amount), spare rows to type into…",
+      "ids": [
+        "line-editor"
+      ],
+      "entries": [
+        {
+          "id": "line-editor",
+          "title": "Line editor",
+          "group": "Forms",
+          "purpose": "The lines of a receipt or an invoice inside the page's own form: a row of fields per line (a wide name, a choice, a number, an amount), spare rows to type into…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Index",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Values",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(int Index, IReadOnlyList<string> Values)"
+      ]
+    },
+    {
       "name": "LinkButton",
       "folder": "src/Base.Ui",
       "purpose": "A button sends its form; a link button leads somewhere.",
@@ -12036,6 +12299,129 @@
       ],
       "constructors": [
         "(DayHead Head, int Due, bool Chosen, string Href)"
+      ]
+    },
+    {
+      "name": "SuggestExtra",
+      "folder": "src/Base.Ui/Components/SuggestionCard",
+      "purpose": "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line…",
+      "ids": [
+        "suggestion-card"
+      ],
+      "entries": [
+        {
+          "id": "suggestion-card",
+          "title": "Suggestion card",
+          "group": "Lists",
+          "purpose": "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Action, string LabelKey, ValueTuple<string, string>[] Fields)"
+      ]
+    },
+    {
+      "name": "SuggestionCard",
+      "folder": "src/Base.Ui/Components/SuggestionCard",
+      "purpose": "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line…",
+      "ids": [
+        "suggestion-card"
+      ],
+      "entries": [
+        {
+          "id": "suggestion-card",
+          "title": "Suggestion card",
+          "group": "Lists",
+          "purpose": "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Best",
+          "type": "Candidate?",
+          "access": "init"
+        },
+        {
+          "name": "CandidateField",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Connected",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Extra",
+          "type": "SuggestExtra?",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NotConnectedKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Others",
+          "type": "IReadOnlyList<Candidate>",
+          "access": "init"
+        },
+        {
+          "name": "PickKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SearchHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SearchKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "YesKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string questionKey, string postAction)"
       ]
     },
     {
