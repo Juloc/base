@@ -122,14 +122,7 @@ public sealed class MediaCard(string title, string href) : IComponent
         h.Close(Tag.Div);
         // the check box inside a label that is the last child of the plate: as big as the box, at the top left of the cover, while the card is not in select mode (the links work); while it is (Selecting) the label covers the whole plate,
         // so a tap anywhere on the card ticks or unticks it without script, and the box keeps its place
-        if (SelectName is not null)
-        {
-            h.Open(Tag.Label); h.Class("media-pick"u8);
-            h.Open(Tag.Input); h.Set(Attr.Type, "checkbox"); h.Set(Attr.NameOf, SelectName); h.Set(Attr.Value, Value ?? ""); if (Selected) h.Flag(Attr.Checked);
-            h.AttrT(Attr.AriaLabel, "media.select", ("title", title));
-            h.Close(Tag.Input);
-            h.Close(Tag.Label);
-        }
+        if (SelectName is not null) WritePick(ref h, SelectName, Value, Selected, title);
         h.Close(Tag.Div);
         h.Close(Tag.Div);
     }
@@ -138,6 +131,16 @@ public sealed class MediaCard(string title, string href) : IComponent
     internal static void CheckId(string? id, string name)
     {
         if (id is not null && !(id.Length is > 0 and <= 80 && id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'))) throw new ArgumentException("A card or list id is 1 to 80 characters of a-z, 0-9 and dash.", name);
+    }
+
+    /// <summary>The check box of a card or item in its label: shared with <see cref="MediaItem"/>.</summary>
+    internal static void WritePick(ref Html h, string name, string? value, bool selected, string title)
+    {
+        h.Open(Tag.Label); h.Class("media-pick"u8);
+        h.Open(Tag.Input); h.Set(Attr.Type, "checkbox"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, value ?? ""); if (selected) h.Flag(Attr.Checked);
+        h.AttrT(Attr.AriaLabel, "media.select", ("title", title));
+        h.Close(Tag.Input);
+        h.Close(Tag.Label);
     }
 
     private void WritePicture(ref Html h)

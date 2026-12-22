@@ -8,7 +8,7 @@ public class MediaItemTests
     private static string Render(IComponent c, string language = "en") => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
         ("media.state.have", "In the library"), ("media.state.partial", "Partly there \u00b7 {percent} %"), ("media.state.downloading", "Downloading"), ("media.state.downloading_percent", "Downloading \u00b7 {percent} %"),
         ("media.state.searching", "Searching"), ("media.state.requested", "Requested"), ("media.state.requestable", "Requestable"), ("media.state.missing", "Not there"),
-        ("media.all", "See all"), ("media.state.partial_count", "Partly here \u00b7 {have} of {of}"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.progress", "Progress"),
+        ("media.all", "See all"), ("media.state.partial_count", "Partly here \u00b7 {have} of {of}"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
         ("langflags.audio", "{language} (audio)"), ("langflags.subtitles", "{language} (subtitles)"), ("t.go", "Play")));
 
     [Theory]
@@ -149,5 +149,19 @@ public class MediaItemTests
         Assert.Contains("2024 \u00b7 Drama, &lt;Crime&gt;", html.Replace("&#xB7;", "\u00b7"));
         Assert.DoesNotContain("Old", html);
         Assert.Contains("Drama", Render(new MediaItem("T", "/m") { Genres = ["Drama"] }));
+    }
+
+    [Fact]
+    public void An_item_can_be_ticked_like_a_card_and_in_select_mode_the_label_covers_the_row()
+    {
+        var html = Render(new MediaItem("T", "/m") { SelectName = "pick", Value = "7", Selecting = true, Selected = true, Availability = MediaAvailability.Have, Heart = new MediaHeart("/like", false) });
+        Assert.Contains("class=\"media-item selecting\"", html);
+        Assert.EndsWith("<label class=\"media-pick\"><input type=\"checkbox\" name=\"pick\" value=\"7\" checked aria-label=\"Choose T\"></label></div>", html);
+        Assert.Contains("media-state", html);                                             // availability and check box together
+        Assert.DoesNotContain("media-pick", Render(new MediaItem("T", "/m")));
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".selecting .media-pick { inset: 0; width: auto; height: auto; cursor: pointer; }", css);
+        Assert.Contains(".media-item:is(:hover, :focus-within, .selecting) .media-pick > input { opacity: 1; }", css);
+        Assert.Contains(".media-item:has(.media-pick > input:checked) { box-shadow: var(--raised), 0 0 0 3px var(--accent); }", css);
     }
 }

@@ -55,6 +55,14 @@ public sealed class MediaItem(string title, string href) : IComponent
     /// <summary>The place in a top ten (1 to 99): a big digit in front.</summary>
     public int? Rank { get; init; }
 
+    /// <summary>The name of a check box to choose this item (the page wraps the items in its form); null for none. <see cref="Value"/> is what it posts. It works as <see cref="MediaCard.SelectName"/> does; here it may stand with an <see cref="Availability"/>.</summary>
+    public string? SelectName { get; init; }
+    public string? Value { get; init; }
+
+    /// <summary>Select mode: a tap anywhere on the row ticks or unticks it.</summary>
+    public bool Selecting { get; init; }
+    public bool Selected { get; init; }
+
     public LinkButton? Primary { get; init; }
 
     /// <summary>Instead of <see cref="Primary"/> (both throw): the main key as a submit button of a small post form, for a tap that changes data (a request). It looks like the primary <see cref="LinkButton"/> with <see cref="PrimaryPostKey"/> as its words and <see cref="PrimaryPostIcon"/>.</summary>
@@ -80,7 +88,7 @@ public sealed class MediaItem(string title, string href) : IComponent
         if (Id is not null && !(Id.Length is > 0 and <= 80 && Id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'))) throw new ArgumentException("An item id is 1 to 80 characters of a-z, 0-9 and dash.", nameof(Id));
         if (Primary is not null && PrimaryPost is not null) throw new InvalidOperationException("An item's main key is a link (Primary) or a post (PrimaryPost), not both.");
         if (PrimaryPost is not null && PrimaryPostKey is null) throw new InvalidOperationException("A PrimaryPost needs the text key of its words (PrimaryPostKey).");
-        h.Open(Tag.Div); h.Class("media-item"u8); if (Rank is not null) h.Class("ranked"u8); if (Id is not null) h.Set(Attr.Id, Id);
+        h.Open(Tag.Div); h.Class("media-item"u8); if (Rank is not null) h.Class("ranked"u8); if (Selecting) h.Class("selecting"u8); if (Id is not null) h.Set(Attr.Id, Id);
         if (Rank is { } rank) { h.Open(Tag.Span); h.Class("media-item-rank"u8); h.Set(Attr.AriaHidden, "true"); h.Text(rank.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.Span); }
         h.Open(Tag.Div); h.Class("media-item-cover"u8); new MediaStill(Image, false, KindIcon).Write(ref h); h.Close(Tag.Div);
         h.Open(Tag.Div); h.Class("media-item-main"u8);
@@ -105,6 +113,8 @@ public sealed class MediaItem(string title, string href) : IComponent
             if (MenuItems is { Length: > 0 } items) new Menu("media.menu", items) { AlignStart = false }.Write(ref h);
             h.Close(Tag.Div);
         }
+        // as on a card: the label is the last child, so while selecting it covers the whole row
+        if (SelectName is not null) MediaCard.WritePick(ref h, SelectName, Value, Selected, title);
         h.Close(Tag.Div);
     }
 
