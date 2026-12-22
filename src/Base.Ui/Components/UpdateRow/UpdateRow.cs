@@ -6,9 +6,19 @@ namespace Base.Ui;
 /// <summary>Where one update is: <c>Ready</c> (the button is there), <c>Running</c> (the live area), <c>Done</c> (current, with a badge) or <c>Failed</c> (put back, with the step that failed).</summary>
 public enum UpdateRowState { Ready, Running, Done, Failed }
 
+/// <summary>The two tags of an update, in <see cref="UpdateRow"/> and <see cref="UpdateHead"/>: security (warn tone, shield), restart (info tone, power).</summary>
+internal static class UpdateTags
+{
+    public static void Write(ref Html h, bool security, bool restart)
+    {
+        if (security) Badge.WarnTone(ref h, "updaterow.tag_security", Ic.Shield);
+        if (restart) new Badge("updaterow.tag_restart", BadgeKind.Info) { IconName = "power" }.Write(ref h);
+    }
+}
+
 /// <summary>
 /// One update in the list of an updates page (the owner's design of 22 December): the family picture (or a symbol tile), the name as a link to the detail page, "from to" and the size, small tags (security, restart), a live area
-/// (five step marks and the words of the step now, written hidden until it runs), the percent, a state badge, on a wide screen the primary button "Update" (the owner's one exception to "no action buttons in list rows": this list only) and,
+/// (five step marks and the words of the step now, written hidden until it runs), the percent, a state badge, on a wide screen the white raised key "Update" (the owner's one exception to "no action buttons in list rows": this list only) and,
 /// on every screen, a menu whose first line is the same action on a phone. The row is 64 px high in every state: it only changes what is shown inside, never its size. Texts: <c>updaterow.*</c>; names, versions and the
 /// live words are the app's data (encoded). The whole row opens the detail page; the button and the menu sit above that link. Put the rows in an <see cref="UpdateList"/>.
 /// </summary>
@@ -109,8 +119,7 @@ public sealed class UpdateRow(string name, string detailHref) : IComponent
         h.Close(Tag.Div);
         // tags: written for wide screens only (the stylesheet hides them on a phone)
         h.Open(Tag.Span); h.Class("ur-tags"u8);
-        if (Security) { Badge.Gone("updaterow.tag_security").Write(ref h); }
-        if (Restart) { Badge.Neutral("updaterow.tag_restart").Write(ref h); }
+        UpdateTags.Write(ref h, Security, Restart);
         h.Close(Tag.Span);
         // the end: percent, state, button, menu
         h.Open(Tag.Span); h.Class("row-end"u8);
@@ -122,7 +131,7 @@ public sealed class UpdateRow(string name, string detailHref) : IComponent
         if (State == UpdateRowState.Ready && _action is not null)
         {
             h.Open(Tag.Span); h.Class("ur-one"u8);
-            PostButton.Write(ref h, _action, "updaterow.go", ButtonKind.Primary, "upload", false, ActionFields);
+            PostButton.Write(ref h, _action, "updaterow.go", ButtonKind.Outline, "upload", false, ActionFields);
             h.Close(Tag.Span);
         }
         WriteMenu(ref h);

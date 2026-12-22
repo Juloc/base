@@ -127,13 +127,26 @@ public class UpdatePartsTests
         Assert.Contains("<a class=\"rn ur-name\" href=\"/updates/finance\">Fin &lt;ance&gt;</a>", html);
         Assert.Contains("2.2.0", html); Assert.Contains("<b>2.3.0</b>", html); Assert.Contains("72", html);
         Assert.Contains("<span class=\"ur-live\" hidden>", html);
-        Assert.Contains("<span class=\"ur-one\">", html);                                   // the primary button of a wide screen
+        Assert.Contains("<span class=\"ur-one\">", html);                                   // the button of a wide screen
+        Assert.Contains("class=\"btn outline sm\"", html); Assert.DoesNotContain("btn go", html);   // the white raised key, not the accent one
         Assert.Contains("<div class=\"ur-menu-go\">", html);                                // the same action in the ⋮ menu
         Assert.Equal(2, Count(html, "action=\"/updates/finance/go\""));
         Assert.Contains("Security", html); Assert.Contains("Restart", html);
         Assert.Equal(5, Count(html, "<i></i>"));                                            // five marks, none lit
         Assert.Contains("1 update", html);
         Assert.DoesNotMatch(@"\sstyle\s*=", html);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_tags_are_the_shield_in_warn_tone_and_the_power_sign_in_info_tone(bool head)
+    {
+        var html = Render(head ? Head() : new UpdateList([Row(security: true)]));
+        var security = Between(html, "<span class=\"badge warn\">", "</span>");
+        Assert.Contains("#shield", security); Assert.Contains("Security", security);
+        var restart = Between(html, "<span class=\"badge info\">", "</span>");
+        Assert.Contains("#power", restart); Assert.Contains("Restart", restart);
     }
 
     [Fact]
