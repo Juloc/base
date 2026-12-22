@@ -447,7 +447,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
                 return;
 
             case PageResult.Kind.Redirect:
-                // the background save of a floating window (decision 905): the post did its work, and the script wants no page back
+                // the background save of a floating window (decision 930): the post did its work, and the script wants no page back
                 if (request.Headers.ContainsKey(FloatWindows.SaveHeader) && result is { SessionToken: null, EndSession: false })
                 {
                     SetCounts(ctx, scope, 0, t0, t1);
@@ -636,7 +636,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             }
             b.Close(Tag.Div);
             ShellFrame.End(ref b, shell, scope, caller, path, here, body.Badges, bars, inDesk: inDesk, place: body.NamedPlace);
-            floating?.Write(ref b);      // over the page, after it (decision 905)
+            floating?.Write(ref b);      // over the page, after it (decision 930)
         }
         else
         {
@@ -672,7 +672,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     }
 
     /// <summary>
-    /// The app's floating window for this answer (<see cref="IFloatWindow"/>, decision 905), or null: only a whole page of a signed-in person in the shell (not a part, a widget, the desk, a dialog's fetch), and not the window's own page.
+    /// The app's floating window for this answer (<see cref="IFloatWindow"/>, decision 930), or null: only a whole page of a signed-in person in the shell (not a part, a widget, the desk, a dialog's fetch), and not the window's own page.
     /// The kept state is read from its cookie; a mark "just opened" is used once.
     /// </summary>
     private async ValueTask<FloatWindowView?> FloatingAsync(HttpContext ctx, RequestScope scope, Caller? caller, PageBody body)

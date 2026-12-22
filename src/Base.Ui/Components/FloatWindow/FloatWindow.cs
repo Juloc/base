@@ -3,7 +3,7 @@ using Base.Service;
 namespace Base.Ui;
 
 /// <summary>
-/// The window that floats over the pages of an app (decision 905): the app's answer to "is one open for this caller". Registered in the container as <b>one</b> provider (scoped or singleton) and asked once for each
+/// The window that floats over the pages of an app (decision 930): the app's answer to "is one open for this caller". Registered in the container as <b>one</b> provider (scoped or singleton) and asked once for each
 /// whole page of a signed-in person, before the page is written, so the server writes the finished window and no script swaps it in. Null: nothing is written, the page is byte for byte as without a provider.
 /// It should answer from one call of a service (the page's budget of trips counts it). A provider that throws shows no window and never breaks the page.
 /// </summary>

@@ -129,7 +129,7 @@ public sealed class PageContext
     internal const string SpeakKey = "base.speak";
 
     /// <summary>
-    /// The person has just opened the floating window (<see cref="IFloatWindow"/>, decision 905): the next page shows it open with the cursor in its first field, whatever state an earlier one left.
+    /// The person has just opened the floating window (<see cref="IFloatWindow"/>, decision 930): the next page shows it open with the cursor in its first field, whatever state an earlier one left.
     /// Call it in the post that opens it, before the redirect.
     /// </summary>
     public void ShowWindow() => KeepState(FloatState.Open, "", focus: true);

@@ -256,7 +256,7 @@ page.Add(new Deferred("/items/counts", 40, 40));      // 40 px for one row of nu
 
 The part is asked after the page, counted as its own request, and has 100 ms. Without script its place is a plain link to the part's address (PAGE-01). The page never jumps when it arrives (SHELL-02).
 
-## The window that floats over a page (decision 905)
+## The window that floats over a page (decision 930)
 
 For something a person writes while going on through the app (Mail's compose). The app registers one provider; while it answers a window, the server writes it, finished, on every page of a signed-in person in the shell (not on the window's own page, `PageHref`). No window: the page is the same byte for byte, and no script is loaded. Its CSS rules are part of `kit.css`.
 

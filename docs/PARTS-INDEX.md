@@ -178,7 +178,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `filter-sheet` Filter sheet: FilterSheet, FilterGroup, FilterOption — The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id).
 - `filter-dialog` Filter dialog: FilterSection, FilterRow, FilterRange — The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, "Filter · Anime").
 - `bottom-sheet` Bottom sheet: BottomSheet — A sheet over its page that a link opens by the address (decision 732).
-- `floating-window` Floating window: FloatWindowView, FloatWindow, WindowAction — A window that floats over the pages of an app without blocking them (decision 905): not modal, no scrim.
+- `floating-window` Floating window: FloatWindowView, FloatWindow, WindowAction — A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim.
 
 ## Icons and marks
 

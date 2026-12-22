@@ -227,7 +227,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Dialogs", "Floating window", "A window that floats over the pages of an app without blocking them (decision 905): not modal, no scrim. The app registers one IFloatWindow; while it answers a window, the server writes it on every page: a plate at the bottom right, the whole content area, or a bar above the action pill; a phone shows it as the whole screen. The state is a plain post to /window, so it works without script; with script it changes in place, Escape shrinks it, and the named form is saved a few seconds after typing stops and when the page is left. Here the three states stand in the flow.", typeof(FloatWindowView), typeof(FloatWindow), typeof(WindowAction), Wide = true)]
+    [Example("Dialogs", "Floating window", "A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim. The app registers one IFloatWindow; while it answers a window, the server writes it on every page: a plate at the bottom right, the whole content area, or a bar above the action pill; a phone shows it as the whole screen. The state is a plain post to /window, so it works without script; with script it changes in place, Escape shrinks it, and the named form is saved a few seconds after typing stops and when the page is left. Here the three states stand in the flow.", typeof(FloatWindowView), typeof(FloatWindow), typeof(WindowAction), Wide = true)]
     private static IComponent FloatingWindowExample()
     {
         // show

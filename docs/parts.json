@@ -5879,7 +5879,7 @@
     {
       "name": "FloatWindow",
       "folder": "src/Base.Ui/Components/FloatWindow",
-      "purpose": "A window that floats over the pages of an app without blocking them (decision 905): not modal, no scrim.",
+      "purpose": "A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim.",
       "ids": [
         "floating-window"
       ],
@@ -5888,7 +5888,7 @@
           "id": "floating-window",
           "title": "Floating window",
           "group": "Dialogs",
-          "purpose": "A window that floats over the pages of an app without blocking them (decision 905): not modal, no scrim."
+          "purpose": "A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim."
         }
       ],
       "variants": [],
@@ -5963,7 +5963,7 @@
     {
       "name": "FloatWindowView",
       "folder": "src/Base.Ui/Components/FloatWindow",
-      "purpose": "A window that floats over the pages of an app without blocking them (decision 905): not modal, no scrim.",
+      "purpose": "A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim.",
       "ids": [
         "floating-window"
       ],
@@ -5972,7 +5972,7 @@
           "id": "floating-window",
           "title": "Floating window",
           "group": "Dialogs",
-          "purpose": "A window that floats over the pages of an app without blocking them (decision 905): not modal, no scrim."
+          "purpose": "A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim."
         }
       ],
       "variants": [],
@@ -15807,7 +15807,7 @@
     {
       "name": "WindowAction",
       "folder": "src/Base.Ui/Components/FloatWindow",
-      "purpose": "A window that floats over the pages of an app without blocking them (decision 905): not modal, no scrim.",
+      "purpose": "A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim.",
       "ids": [
         "floating-window"
       ],
@@ -15816,7 +15816,7 @@
           "id": "floating-window",
           "title": "Floating window",
           "group": "Dialogs",
-          "purpose": "A window that floats over the pages of an app without blocking them (decision 905): not modal, no scrim."
+          "purpose": "A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim."
         }
       ],
       "variants": [
