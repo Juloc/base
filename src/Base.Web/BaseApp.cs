@@ -113,7 +113,7 @@ public static class BaseApp
         // the offline sets (decision 908): their services are resolved and checked at MapBase; an app without any gets nothing but the empty list
         services.AddSingleton(sp => new OfflineStore(sp.GetRequiredService<DataSources>().Write, sp.GetRequiredService<TimeProvider>()));
         services.AddSingleton(sp => OfflineRegistry.Build(sp, options.Offline));
-        services.AddScoped(sp => new OfflineSets(sp.GetRequiredService<Base.Service.RequestScope>(), sp.GetRequiredService<OfflineRegistry>(), sp.GetRequiredService<OfflineStore>(), sp.GetRequiredService<TextCatalog>(), sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<OfflineSets>>()));
+        services.AddScoped(sp => new OfflineSets(sp.GetRequiredService<Base.Service.RequestScope>(), sp.GetRequiredService<OfflineRegistry>(), sp.GetRequiredService<OfflineStore>(), sp.GetRequiredService<TextCatalog>(), sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<RateLimit>(), sp.GetRequiredService<ILogger<OfflineSets>>()));
         if (options.Offline.Count > 0)
         {
             services.AddSingleton(new OfflineInfo([.. options.Offline.Select(s => s.Name)]));

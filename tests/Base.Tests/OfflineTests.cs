@@ -364,6 +364,67 @@ public class OfflineTests
         Assert.Equal((third, false, (string?)null), (three.Id, three.VersionMatches, three.RowVersion));
     }
 
+    // ---- sizes and how many ----
+
+    [Fact]
+    public async Task Sizes_are_counted_as_the_device_counts_them_in_plain_UTF_8()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var probe = new OfflineProbe();
+        probe.Rows.Add(new OfflineRow("cyrillic", new string('ж', 900)));
+        probe.Rows.Add(new OfflineRow("japanese", new string('あ', 600)));
+        probe.Rows.Add(new OfflineRow("emoji", string.Concat(Enumerable.Repeat("😀", 400))));
+        probe.Rows.Add(new OfflineRow("over", new string('あ', 700)));
+        var set = new OfflineSet("probe", "/probe", "nav.items", typeof(ProbeRows)) { Actions = [new("say", typeof(ProbeAct))] };
+        await using var kit = await StartAsync(db, o => o with { Offline = [set] }, b => { b.Services.AddSingleton(probe); b.Services.AddSingleton<ProbeRows>(); b.Services.AddSingleton<ProbeAct>(); });
+        var who = await kit.AddPersonAsync("Ann", "member", "en");
+
+        var read = await Json(kit, Read(kit, who, Guid.NewGuid(), "probe"));
+        Assert.Equal(["cyrillic", "japanese", "emoji"], read.Body.GetProperty("rows").EnumerateArray().Select(r => r.GetProperty("id").GetString()).ToArray());
+
+        object Say(string text) => new { id = Ids.New(), name = "say", input = new { text } };
+        // {"text":"..."} is 11 bytes and the text: 1024 is the most on the device and here
+        string[] texts = [new('ж', 200), new('あ', 200), string.Concat(Enumerable.Repeat("😀", 200)), new('あ', 337), new('a', 1013), new('a', 1014), new('あ', 338), new('"', 507)];
+        var sent = await Json(kit, Send(kit, who, Guid.NewGuid(), [.. texts.Select(Say)], set: "probe"));
+        Assert.Equal(["done", "done", "done", "done", "done", "dropped", "dropped", "dropped"], States(sent.Body));
+        Assert.Equal("too large", sent.Body.GetProperty("answers")[5].GetProperty("why").GetString());
+
+        // a whole batch of the longest of everything fits the body of one POST
+        var wide = new string('あ', 200);
+        var batch = Enumerable.Range(0, OfflineDoors.MostActions)
+            .Select(_ => (object)new { id = Ids.New(), name = "say", at = DateTimeOffset.UtcNow.ToString("O"), row = wide, version = wide[..100], mark = wide, input = new { text = new string('あ', 337) } }).ToArray();
+        var full = await Json(kit, Send(kit, who, Guid.NewGuid(), batch, set: "probe"));
+        Assert.Equal(HttpStatusCode.OK, full.Status);
+        Assert.All(States(full.Body), s => Assert.Equal("done", s));
+    }
+
+    [Fact]
+    public async Task Past_300_actions_a_minute_a_person_waits_and_loses_nothing()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db);
+        var ann = await kit.AddPersonAsync("Ann", "member", "en");
+        var bob = await kit.AddPersonAsync("Bob", "member", "en");
+        var device = Guid.NewGuid();
+        // refused actions count too
+        object[] Refused(int n) => [.. Enumerable.Range(0, n).Select(_ => (object)new { id = Ids.New(), name = "nothing" })];
+        foreach (var n in new[] { 100, 100, 99 }) Assert.Equal(n, States((await Json(kit, Send(kit, ann, device, Refused(n)))).Body).Length);
+
+        object[] two = [Add(Ids.New(), "Milk"), Add(Ids.New(), "Bread")];
+        var part = await Json(kit, Send(kit, ann, device, two));          // what still fits runs, the rest is not answered
+        Assert.Equal(HttpStatusCode.OK, part.Status);
+        Assert.Equal(["done"], States(part.Body));
+        var response = await kit.Client.SendAsync(Send(kit, ann, device, two), Ct);
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+        Assert.True(int.Parse(response.Headers.GetValues("Retry-After").Single(), System.Globalization.CultureInfo.InvariantCulture) is > 0 and <= 60);
+        Assert.Equal(1, await ItemsAsync(db));
+        Assert.Equal(["done"], States((await Json(kit, Send(kit, bob, Guid.NewGuid(), [Add(Ids.New(), "Jam")]))).Body));          // per person
+
+        kit.Accounts.Clock.Advance(TimeSpan.FromMinutes(1));
+        Assert.Equal(["done", "done"], States((await Json(kit, Send(kit, ann, device, two))).Body));
+        Assert.Equal(3, await ItemsAsync(db));
+    }
+
     // ---- what stops the start ----
 
     private static string Refused(Func<BaseAppOptions, BaseAppOptions> change) =>
@@ -373,7 +434,8 @@ public class OfflineTests
             b.Configuration["BASE_SECRET_KEY"] = TestKeys.Key;
             b.WebHost.UseTestServer();
             b.Services.AddSingleton(new OfflineProbe());
-            foreach (var t in new[] { typeof(ProbeRows), typeof(ProbeAct), typeof(DeleteProbe), typeof(DangerousProbe), typeof(SecretProbe), typeof(TransientProbe), typeof(OutsideProbe), typeof(NoUndoProbe), typeof(SecretRows), typeof(StepUpProbe), typeof(GoesOutProbe) })
+            foreach (var t in new[] { typeof(ProbeRows), typeof(ProbeAct), typeof(DeleteProbe), typeof(DangerousProbe), typeof(SecretProbe), typeof(TransientProbe), typeof(OutsideProbe), typeof(NoUndoProbe), typeof(SecretRows), typeof(StepUpProbe), typeof(GoesOutProbe),
+                typeof(AdminProbe), typeof(AdminRows), typeof(RemoveProbe), typeof(ClearProbe), typeof(DropProbe), typeof(EmptyProbe), typeof(DiscardProbe) })
                 b.Services.AddSingleton(t);
         }, change)).Message;
 
@@ -392,6 +454,10 @@ public class OfflineTests
         Assert.Contains("GoesOut", Refused(o => o with { Offline = [Probe(act: typeof(GoesOutProbe))] }));
         Assert.Contains("Secret", Refused(o => o with { Offline = [Probe(read: typeof(SecretRows))] }));
         Assert.Contains("Op.Read", Refused(o => o with { Offline = [Probe(read: typeof(ProbeAct))] }));
+        Assert.Contains("area is Admin", Refused(o => o with { Offline = [Probe(act: typeof(AdminProbe))] }));
+        Assert.Contains("area is Admin", Refused(o => o with { Offline = [Probe(read: typeof(AdminRows))] }));
+        foreach (var named in new[] { typeof(RemoveProbe), typeof(ClearProbe), typeof(DropProbe), typeof(EmptyProbe), typeof(DiscardProbe) })
+            Assert.Contains("it deletes", Refused(o => o with { Offline = [Probe(act: named)] }));
         Assert.Contains("not a registered service", Refused(o => o with { Offline = [Probe(act: typeof(OfflineTests))] }));
     }
 
@@ -533,6 +599,27 @@ internal class ProbeAct(OfflineProbe probe) : Service<OfflineInput<ProbeNote>, O
 }
 
 internal sealed class DeleteProbe(OfflineProbe probe) : ProbeAct(probe);
+
+internal sealed class RemoveProbe(OfflineProbe probe) : ProbeAct(probe);
+
+internal sealed class ClearProbe(OfflineProbe probe) : ProbeAct(probe);
+
+internal sealed class DropProbe(OfflineProbe probe) : ProbeAct(probe);
+
+internal sealed class EmptyProbe(OfflineProbe probe) : ProbeAct(probe);
+
+internal sealed class DiscardProbe(OfflineProbe probe) : ProbeAct(probe);
+
+internal sealed class AdminProbe(OfflineProbe probe) : ProbeAct(probe)
+{
+    public override ServiceInfo Info => new(Op.Write, "items.write", Area.Admin);
+}
+
+internal sealed class AdminRows(OfflineProbe probe) : Service<None, IReadOnlyList<OfflineRow>>
+{
+    public override ServiceInfo Info => new(Op.Read, "items.read", Area.Admin);
+    protected override ValueTask<Result<IReadOnlyList<OfflineRow>>> Run(Call<None> c) => ValueTask.FromResult<Result<IReadOnlyList<OfflineRow>>>(probe.Rows);
+}
 
 internal sealed class DangerousProbe(OfflineProbe probe) : ProbeAct(probe)
 {

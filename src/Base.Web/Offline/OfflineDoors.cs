@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Base.Core;
 using Base.Service;
@@ -25,7 +26,8 @@ public static class OfflinePaths
 /// </summary>
 internal static class OfflineDoors
 {
-    public const int MostActions = 100, MaxBody = 256 * 1024;
+    // 100 actions with the longest row, version, mark and input, every character of them escaped, are about 430 KB
+    public const int MostActions = 100, MaxBody = 512 * 1024;
 
     private sealed record Send(string? Token, Guid Person, IReadOnlyList<OfflineEnvelope?>? Actions);
 
@@ -80,7 +82,12 @@ internal static class OfflineDoors
         if (!rows.Ok) { await FailedRead(ctx, rows.Error!); return; }
         var (replies, stop) = await sets.ApplyAsync(entry, device, actions!, rows.Value, request.Headers.AcceptLanguage, ct);
         // what ran is answered even when the batch stopped, so the device does not wait for it; only a batch that ran nothing says why it stopped
-        if (stop is not null && replies.Count == 0) { await Fail(ctx, stop.Status, stop.Code); return; }
+        if (stop is not null && replies.Count == 0)
+        {
+            if (stop.RetryAfter > 0) ctx.Response.Headers.RetryAfter = stop.RetryAfter.ToString(CultureInfo.InvariantCulture);
+            await Fail(ctx, stop.Status, stop.Code);
+            return;
+        }
         await Json(ctx, 200, new { answers = replies });
     }
 

@@ -74,12 +74,14 @@ internal static class OfflineRules
 
     private static bool IsName(string? name) => name is { Length: > 0 and <= 30 } && char.IsAsciiLetterLower(name[0]) && name.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-');
 
+    private static readonly string[] Deleting = ["Delete", "Purge", "Trash", "Erase", "Remove", "Clear", "Drop", "Empty", "Discard"];
+
     /// <summary>
     /// Why a service may not be the read or an action of an offline set, or null when it may. What deletes, is dangerous or critical, goes outside or handles something sensitive is never done later from a device.
     /// </summary>
     public static string? Refusal(Type service, ServiceInfo info, bool action)
     {
-        if (info.Area is not (Area.User or Area.Admin)) return $"its area is {info.Area}: an offline set is for a signed-in person";
+        if (info.Area != Area.User) return $"its area is {info.Area}: an offline set is for a signed-in person's own list, never administration";
         if (info.StepUp is not null) return "it has a step-up: a confirmation cannot happen later on a device";
         if (info.Secret) return "it is marked Secret: nothing sensitive goes on a device";
         if (info.Transient) return "it is marked Transient (its answer is only for the moment): nothing sensitive goes on a device";
@@ -89,7 +91,7 @@ internal static class OfflineRules
         if (info.Restore is not null) return "it names a restore: it deletes";
         if (info.NoUndo) return "it says NoUndo: it cannot be taken back";
         if (info.GoesOut == true) return "it says GoesOut: what goes outside is never done later from a device";
-        if (service.Name.StartsWith("Delete", StringComparison.Ordinal) || service.Name.StartsWith("Purge", StringComparison.Ordinal) || service.Name.StartsWith("Trash", StringComparison.Ordinal) || service.Name.StartsWith("Erase", StringComparison.Ordinal))
+        if (Deleting.Any(word => service.Name.StartsWith(word, StringComparison.Ordinal)))
             return "it deletes (its name says so)";
         return null;
     }

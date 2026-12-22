@@ -23,6 +23,9 @@ internal sealed record OfflineReply(Guid Id, string State, string? Why);
 public sealed class OfflineSets
 {
     private const int MostInput = 1024, MostRowId = 200, MostVersion = 100, MostMark = 200;
+
+    /// <summary>The most offline actions of one person in a minute, the refused ones too; past it the device waits and sends the rest later.</summary>
+    internal const int ActionsPerMinute = 300;
     private static readonly TimeSpan Oldest = TimeSpan.FromDays(7), Ahead = TimeSpan.FromMinutes(2);
     private static readonly Error Repeat = Error.Conflict("offline.repeat", "This action ran already.");
 
@@ -31,10 +34,11 @@ public sealed class OfflineSets
     private readonly OfflineStore _store;
     private readonly TextCatalog _texts;
     private readonly TimeProvider _clock;
+    private readonly RateLimit _limit;
     private readonly ILogger _log;
 
-    internal OfflineSets(RequestScope scope, OfflineRegistry registry, OfflineStore store, TextCatalog texts, TimeProvider clock, ILogger log) =>
-        (_scope, _registry, _store, _texts, _clock, _log) = (scope, registry, store, texts, clock, log);
+    internal OfflineSets(RequestScope scope, OfflineRegistry registry, OfflineStore store, TextCatalog texts, TimeProvider clock, RateLimit limit, ILogger log) =>
+        (_scope, _registry, _store, _texts, _clock, _limit, _log) = (scope, registry, store, texts, clock, limit, log);
 
     /// <summary>The rows of a set for its page. A refusal of the read service fails the page as any other.</summary>
     public async ValueTask<OfflineView> LoadAsync(PageContext c, string set)
@@ -82,11 +86,38 @@ public sealed class OfflineSets
             var row = given;
             if (row.Fields is { Count: > 0 } fields) row = row with { Fields = fields.Where(f => set.Fields.Contains(f.Key)).ToDictionary(StringComparer.Ordinal) };
             if (row.Id is not { Length: > 0 and <= MostRowId } || !ids.Add(row.Id) || row.Version.Length > MostVersion || row.Mark?.Length > MostMark
-                || JsonSerializer.SerializeToUtf8Bytes(row, ServiceEndpoints.Json).Length > set.RowBytes) { left++; continue; }
+                || BytesOf(JsonSerializer.SerializeToElement(row, ServiceEndpoints.Json)) > set.RowBytes) { left++; continue; }
             rows.Add(row);
         }
         if (left > 0) _log.LogWarning("Offline set {Set}: {Count} rows are not shown (more than {Most} rows, a row over {Bytes} bytes, or an id or version that does not fit).", set.Name, left, set.MaxRows, set.RowBytes);
         return rows;
+    }
+
+    /// <summary>
+    /// The bytes of a JSON value as the device counts them: the UTF-8 of what <c>JSON.stringify</c> writes, where only the quote, the backslash and control characters are escaped. .NET's encoders write letters that are not ASCII
+    /// (the default one) or above U+FFFF (the relaxed one) as <c>\uXXXX</c>, so their length is another.
+    /// </summary>
+    private static int BytesOf(JsonElement value) => value.ValueKind switch
+    {
+        JsonValueKind.Object => 1 + Math.Max(1, value.EnumerateObject().Sum(p => BytesOf(p.Name) + BytesOf(p.Value) + 2)),
+        JsonValueKind.Array => 1 + Math.Max(1, value.EnumerateArray().Sum(v => BytesOf(v) + 1)),
+        JsonValueKind.String => BytesOf(value.GetString()!),
+        _ => value.GetRawText().Length,
+    };
+
+    private static int BytesOf(string text)
+    {
+        var bytes = 2;
+        foreach (var rune in text.EnumerateRunes())
+            bytes += rune.Value switch { '"' or '\\' or '\b' or '\t' or '\n' or '\f' or '\r' => 2, < 0x20 => 6, _ => rune.Utf8SequenceLength };
+        return bytes;
+    }
+
+    /// <summary>The bytes of the input of an action, null when a text in it is no text (half a surrogate pair).</summary>
+    private static int? InputBytes(JsonObject input)
+    {
+        try { return BytesOf(JsonSerializer.SerializeToElement(input, ServiceEndpoints.Json)); }
+        catch (Exception e) when (e is InvalidOperationException or ArgumentException or JsonException) { return null; }
     }
 
     /// <summary>The moment of an action: the device's, unless it is older than 7 days or ahead of now (a little ahead is a clock that runs fast and counts as now); then the arrival, and the app is told.</summary>
@@ -109,13 +140,15 @@ public sealed class OfflineSets
         var replies = new List<OfflineReply>(actions.Count);
         foreach (var a in actions)
         {
+            // every action counts, one that is refused or ran before too; what is past the limit is not looked at and stays on the device
+            if (!_limit.Allow("offline", caller.UserId.ToString("N"), ActionsPerMinute, out var wait)) return (replies, Error.TooMany(wait));
             if (a.Id == Guid.Empty) { replies.Add(new(a.Id, "dropped", Why(words, "invalid"))); continue; }
             if (await _store.FindAsync(caller.UserId, a.Id, ct) is { } before) { replies.Add(new(a.Id, before.State, Why(words, before.Code))); continue; }
 
             IOfflineRunner? runner = null;
             object? input = null;
             var code = a.Name is null || !entry.Actions.TryGetValue(a.Name, out runner) || a.Row?.Length > MostRowId || a.Version?.Length > MostVersion || a.Mark?.Length > MostMark ? "invalid"
-                : a.Input is not null && Encoding.UTF8.GetByteCount(a.Input.ToJsonString()) > MostInput ? "too_large"
+                : a.Input is not null && InputBytes(a.Input) is not <= MostInput and var size ? size is null ? "invalid" : "too_large"
                 : !runner.TryInput(a.Input, out input) ? "invalid" : null;
             if (code is not null) { replies.Add(await DropAsync(caller.UserId, a.Id, set, device, code, words, ct)); continue; }
 
