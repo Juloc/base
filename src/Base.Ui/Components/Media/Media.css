@@ -127,13 +127,13 @@ b-picture { display: none; }
 .hero-carousel { display: grid; gap: 0; position: relative; }
 .hero-slides { position: relative; display: flex; gap: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 0; scrollbar-width: none; }
 .hero-slides::-webkit-scrollbar { display: none; }
-.hero-slides > li { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.hero-slides > li { display: grid; grid-template-columns: minmax(0, 1fr); flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }     /* a grid: a banner with less text is as high as the highest, so the controls stand inside every one */
 .hero-slides:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: var(--r-card); }
 .hero-pause[hidden] { display: none; }
 /* the controls lie inside the banner: the nav covers the carousel and lets clicks through; the arrows sit at the sides (wide only, vertically centred), pause and dots in one glass pill at the bottom centre (the raised glass, tokens.css) */
 .hero-controls { position: absolute; inset: 0; pointer-events: none; }
 .hero-controls > * { pointer-events: auto; }
-.hero-pill { position: absolute; inset-inline-start: 50%; bottom: var(--s4); translate: -50% 0; display: flex; align-items: center; gap: var(--s1); height: 40px; padding-inline: 5px var(--s2); border-radius: var(--r-full); background: var(--glass-face); backdrop-filter: blur(6px); box-shadow: var(--raised-glass); color: var(--on-glass); }     /* a raised plate of glass, as high as the arrows; the dots are hollows in it, the pause key a white key on it */
+.hero-pill { position: absolute; inset-inline-start: 50%; bottom: var(--s4); translate: -50% 0; display: flex; align-items: center; gap: var(--s1); height: 40px; padding-inline: 5px var(--s2); border-radius: var(--r-full); background: var(--glass-face); backdrop-filter: var(--glass-back); box-shadow: var(--raised-glass); color: var(--on-glass); }     /* a raised plate of glass, as high as the arrows; the dots are hollows in it, the pause key a white key on it */
 .hero-pill:not(:has(> .hero-pause:not([hidden]))) { padding-inline: var(--s2); }
 .hero-dots { display: flex; margin: 0; padding: 0; list-style: none; }
 .hero-dot { display: grid; place-items: center; width: 18px; height: 40px; }
@@ -144,8 +144,8 @@ b-picture { display: none; }
 .hero-dot:focus-visible { outline: 2px solid var(--on-glass); outline-offset: -4px; border-radius: var(--r-full); }
 .hero-carousel:has(.hero-controls) .media-hero { padding-block-end: calc(var(--s4) + 40px + var(--s3)); }
 @media (min-width: 900px) { .hero-carousel:has(.hero-controls) .media-hero { padding-inline-start: calc(var(--s3) + 40px + var(--s4)); } }
-/* the fill of the current dot: a small raised key in the accent. While the next slide is awaited (HeroCarousel.js, only with Seconds) it grows as the time runs; it is full while the slides stand still */
-.hero-dot[aria-current="true"]::after { content: ""; grid-area: 1 / 1; width: 32px; height: 8px; border-radius: 4px; --own: var(--accent); background: var(--own); box-shadow: var(--raised-small); }
+/* the fill of the current dot: a small raised key, white as the pause key. While the next slide is awaited (HeroCarousel.js, only with Seconds) it grows as the time runs; it is full while the slides stand still */
+.hero-dot[aria-current="true"]::after { content: ""; grid-area: 1 / 1; width: 32px; height: 8px; border-radius: 4px; --own: var(--on-glass); background: var(--own); box-shadow: var(--raised-small); }
 .hero-carousel.playing .hero-dot[aria-current="true"]::after { clip-path: inset(0 100% 0 0 round 4px); animation: hero-fill var(--hero-interval, 8s) linear forwards; }
 .hero-carousel.playing.alt .hero-dot[aria-current="true"]::after { animation-name: hero-fill-b; }     /* the script restarts the fill by changing the name, not by dropping the class */
 @media (prefers-reduced-motion: reduce) { .hero-carousel.playing .hero-dot[aria-current="true"]::after { clip-path: none; animation: none; } }
@@ -236,8 +236,8 @@ b-picture { display: none; }
 @media (prefers-reduced-motion: reduce) { .searching .media-ring, .busy > * > .media-ring + .icon { animation: none; } .media-mark-words { transition: none; } }
 @media (max-width: 599px) { .media-mark-words { display: none; } }
 .media-pic > :is(.media-plus, .media-play, .media-key) { position: absolute; inset: auto 0 0; z-index: 1; container-type: inline-size; padding: var(--tool-gap); pointer-events: none; }     /* the key of the cover (play for a title that is there, plus for a requestable one) in its lower corner at the start, as large as the heart: nothing stands in the middle of a picture (owner, 22 Dec). Always on a phone, on hover with a mouse (see the heart's rule); a calendar's card (MediaCard.Corners) shows it always */
-.media-pic:has(> .media-foot > .media-said) > :is(.media-play, .media-key) { display: none; }     /* a started title says it in its foot line, which has the play sign already */
-.media-pic:has(> .media-foot) > :is(.media-play, .media-key) { padding-bottom: calc(var(--tool-gap) + var(--s3)); }     /* above the bar */
+.media-pic:has(> .media-foot > .media-said) > :is(.media-play, .media-plus, .media-key) { display: none; }     /* a started title says it in its foot line, which has the play sign already */
+.media-pic:has(> .media-foot) > :is(.media-play, .media-plus, .media-key) { padding-bottom: calc(var(--tool-gap) + var(--s3)); }     /* above the bar */
 :is(.media-play, .media-plus, .media-key) > span { display: grid; place-items: center; width: var(--tool); aspect-ratio: 1; border-radius: 50%; background: var(--own); color: var(--accent-ink); box-shadow: var(--raised); transition: scale 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease); }     /* a white key of the look */
 :is(.media-play, .media-key) .icon { width: 50%; height: 50%; --icon-area: currentColor; }
 .media-plus .icon { width: 54%; height: 54%; }
