@@ -3,7 +3,7 @@ namespace Base.Ui;
 /// <summary>The state of an episode for the person: not seen yet, seen, or missing (not in the library).</summary>
 public enum EpisodeState { New, Seen, Missing }
 
-/// <summary>How an <see cref="EpisodeGrid"/> lays its tiles out: <see cref="Tiles"/> with the picture on top (2 to a row on a phone, 3 wide) or <see cref="List"/> with the picture at the left and the whole title to be read (1 to a row, 2 wide).</summary>
+/// <summary>How an <see cref="EpisodeGrid"/> lays its tiles out: <see cref="Tiles"/> with the picture on top (small tiles, as many as fit: 2 on a phone) or <see cref="List"/> with the picture at the left and the whole title to be read (1 to a row at every width).</summary>
 public enum EpisodeLayout { Tiles, List }
 
 /// <summary>The picture at the start of a media row: the still (16:9) or the poster (2:3) as a raised plate of <see cref="MediaCard"/> (class <c>media-pic</c>), or the quiet tile with the kind's icon. Decoration: the title stands next to it.</summary>
@@ -106,8 +106,8 @@ public sealed class EpisodeCard(string label, string title) : IComponent
 }
 
 /// <summary>
-/// A grid of <see cref="EpisodeCard"/> tiles. <see cref="EpisodeLayout.Tiles"/>: the picture on top, 2 to a row on a phone, 3 where the grid has 560 px; <see cref="EpisodeLayout.List"/>: the picture at the left,
-/// 1 to a row, 2 where the grid has 840 px; the title takes up to two lines in both. With <see cref="Poster"/> (volumes, books, albums) the tiles are upright covers, 3 to a row on a phone up to 6 wide, the tick key on the cover's corner.
+/// A grid of <see cref="EpisodeCard"/> tiles. <see cref="EpisodeLayout.Tiles"/>: small tiles with the picture on top, as many as fit (2 on a phone); <see cref="EpisodeLayout.List"/>: the picture at the left,
+/// 1 to a row at every width; the title takes up to two lines in both. With <see cref="Poster"/> (volumes, books, albums) the tiles are upright covers, 3 to a row on a phone up to 6 wide, the tick key on the cover's corner.
 /// The same cards as in a <see cref="RowList"/> (the list form stays for other pages); here each is the tile form with its tick key, and the current one (<see cref="EpisodeCard.HereText"/>) has an accent outline.
 /// </summary>
 public sealed class EpisodeGrid(params EpisodeCard[] cards) : IComponent

@@ -402,7 +402,7 @@ public class MediaPartsTests
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains(".media-hero.has-image:not(.compact)::before { background: linear-gradient(to right, var(--scrim-cover), var(--scrim-cover) 50%, transparent)", css);
         Assert.Contains(".media-hero:not(.compact) > .media-hero-poster { display: none; }", css);
-        Assert.Contains(".media-hero > .media-hero-back a.btn.ghost {", css);     // stronger than the ghost button's own look, so the glass shows
+        Assert.Matches(@"\.media-hero > \.media-hero-back a\.btn\.ghost \{[^}]*background: var\(--surface\); color: var\(--text\); box-shadow: var\(--raised\);", css);     // stronger than the ghost button's own look: a white 3D pill
         Assert.Contains(".card.media-hero.has-back { padding-block-start:", css);
     }
 
@@ -641,7 +641,7 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void A_details_hero_has_glass_pills_a_progress_block_inside_and_glass_buttons_with_the_poster_at_the_left()
+    public void A_details_hero_has_white_tags_a_progress_block_inside_and_the_kits_own_buttons_with_the_poster_at_the_left()
     {
         var html = Render(new MediaHero("T", "x")
         {
@@ -667,7 +667,8 @@ public class MediaPartsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaHero("T", "x") { Progress = new MediaHeroProgress("a", null, 101) }));
         Assert.Contains(".media-hero:not(.compact):has(> .media-hero-poster) { display: grid; grid-template-columns:", css);       // wide: poster column, text column
         Assert.Contains(".media-hero:not(.compact) > .media-hero-poster { position: static;", css);                                  // upright, not turned
-        Assert.Contains(".media-hero:not(.compact) .media-actions > .btn:not(.go) { background: var(--glass-fill);", css);            // glass keys, the main one stays the accent
+        Assert.DoesNotContain(".media-actions > .btn:not(.go) { background: var(--glass-fill);", css);                                 // no glass: the Look's own 3D keys (owner, 22 Dec)
+        Assert.Matches(@"\.media-tag \{[^}]*background: var\(--surface\); color: var\(--text\);", css);                                   // white tags
         Assert.Contains(".media-hero:not(.compact) .media-actions { display: grid; grid-template-columns: 1fr 1fr; }", css);        // a phone: two to a row
         Assert.Contains(".media-hero:not(.compact) .media-actions > .btn.go { grid-column: 1 / -1; }", css);                        // and the main one over the full width
     }
@@ -726,6 +727,8 @@ public class MediaPartsTests
         Assert.DoesNotContain("backdrop", covers);
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains(".episode-grid.pic-side { grid-template-columns: minmax(0, 1fr); }", css);
+        Assert.DoesNotContain(".episode-grid.pic-side { grid-template-columns: repeat(", css);                                          // one list, never two columns
+        Assert.Contains(".episode-grid.pic-top { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }", css);                  // small tiles
         Assert.Contains(".episode-grid.posters { grid-template-columns: repeat(3, minmax(0, 1fr)); }", css);                           // 3 covers on a phone
         Assert.Contains("@container (min-width: 840px) { .episode-grid.posters { grid-template-columns: repeat(6, minmax(0, 1fr)); } }", css);
         Assert.Contains(".episode-grid.posters .episode-tile > :is(.episode-seen, .episode-tick.mark) { position: absolute;", css);
@@ -953,7 +956,7 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void The_card_is_two_blobs_the_hero_glass_has_a_lift_and_the_heart_is_a_glass_circle()
+    public void The_card_is_two_blobs_the_carousel_glass_has_a_lift_and_the_heart_is_a_glass_circle()
     {
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains(":root .media-card .media-plate.card { --pad-card: 0; display: flex; flex-direction: column; gap: var(--s1); padding: 0; border: 0; background: none; box-shadow: none;", css);     // the wrapper has no plate look
@@ -970,8 +973,6 @@ public class MediaPartsTests
         Assert.Matches(@"\.hero-pill > \.btn\.hero-pause:not\(\.top-act\) \{ width: 22px; height: 22px;[^}]*background: transparent;", css);          // one class more than the kit's round key rule
         Assert.Contains(".hero-pill > .btn.hero-pause:not(.top-act) .icon { width: 12px; height: 12px; stroke-width: 2.6; }", css);
         Assert.Contains(".hero-pill > .btn.hero-pause:not(.top-act):hover { background: color-mix(in oklab, var(--on-scrim) 14%, transparent); }", css);
-        Assert.Contains("box-shadow: inset 0 0 0 1px var(--glass-ring), var(--glass-lift); backdrop-filter: blur(10px); font-size: var(--text-s);", css);      // the back pill
-        Assert.Contains(".media-actions > .btn:not(.go) { background: var(--glass-fill); color: var(--on-scrim); box-shadow: inset 0 0 0 1px var(--glass-ring), var(--glass-lift);", css);
         Assert.Matches(@"\.media-tools \.media-heart > \.btn\.icon-only:not\(\.top-act\) \{ width: 30px; height: 30px;[^}]*background: color-mix\(in oklab, var\(--scrim-cover\) 55%, transparent\); backdrop-filter: blur\(10px\); color: var\(--on-scrim\);", css);
     }
 

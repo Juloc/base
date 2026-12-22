@@ -115,7 +115,7 @@ public sealed record MediaHeroProgress(string Title, string? Detail, int Percent
 /// white on it in both schemes, stay legible); without a picture the banner is the plain card. Words of the data (title, text) are written escaped.
 /// The start page's look: <see cref="Compact"/> (a lower banner, the title at most two lines), <see cref="Rating"/> and <see cref="Facts"/> (one line under the title, the star first), <see cref="Poster"/> (the cover at the right, turned a little and raised;
 /// at the top right on a phone). The text may be empty: then there is no paragraph. A banner that is not compact is a details page's head: with a picture its scrim is strong under the text column (white words read on a bright picture) and fades out to the picture side;
-/// <see cref="Back"/> puts a glass pill with the arrow and the word "Back" inside the banner at the top left; on a phone (under 600 px) the poster is not drawn and the banner is lower, the text keeps all its lines.
+/// <see cref="Back"/> puts a white 3D pill with the arrow and the word "Back" inside the banner at the top left; on a phone (under 600 px) the poster is not drawn and the banner is lower, the text keeps all its lines.
 /// </summary>
 public sealed class MediaHero(string title, string text) : IComponent
 {
@@ -126,7 +126,7 @@ public sealed class MediaHero(string title, string text) : IComponent
     /// <summary>A lower banner for a start page (about two poster widths high, a little lower on a phone) with the title at its size and at most two lines (three on a phone).</summary>
     public bool Compact { get; init; }
 
-    /// <summary>The address of the glass pill with the arrow and "Back" at the top left INSIDE the banner, for a details page whose head is the banner (the page then writes no head of its own); null for none. Without script (or with no history) the pill follows this address (the app passes the list); with script, when the person came from exactly that address in one step (the pages note it in sessionStorage; base sends no referrer), it goes back in the history, so the list shows as it was at the same scroll place (<c>MediaBack.js</c>, loaded by the rows, the bar and the banner).</summary>
+    /// <summary>The address of the white pill with the arrow and "Back" at the top left INSIDE the banner, for a details page whose head is the banner (the page then writes no head of its own); null for none. Without script (or with no history) the pill follows this address (the app passes the list); with script, when the person came from exactly that address in one step (the pages note it in sessionStorage; base sends no referrer), it goes back in the history, so the list shows as it was at the same scroll place (<c>MediaBack.js</c>, loaded by the rows, the bar and the banner).</summary>
     public string? Back { get; init; }
 
     /// <summary>The address of the poster drawn at the right of the banner (decoration, empty alt: the buttons lead on); null for none.</summary>
@@ -135,7 +135,7 @@ public sealed class MediaHero(string title, string text) : IComponent
     /// <summary>The rating shown first in the facts line behind a star ("7,9"); null for none.</summary>
     public string? Rating { get; init; }
 
-    /// <summary>The details form: the facts as small glass pills (<see cref="MediaTag"/>) instead of the facts line (it then replaces <see cref="Rating"/> and <see cref="Facts"/>).</summary>
+    /// <summary>The details form: the facts as small white tags (<see cref="MediaTag"/>) instead of the facts line (it then replaces <see cref="Rating"/> and <see cref="Facts"/>).</summary>
     public MediaTag[] Tags { get; init; } = [];
 
     /// <summary>The details form: the progress block inside the banner above the buttons; null for none.</summary>

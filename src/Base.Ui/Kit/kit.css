@@ -2594,12 +2594,12 @@ b-viewsize { display: contents; }
 .shell-head > .top-slot:has(> .media-switch) { justify-content: flex-start; }
 .shell-head:has(> .top-slot > .media-switch) > .head-brand { flex: none; }
 .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:not(.has-back):has(> .top-slot > .media-switch) > .head-brand { flex: none; }     /* as specific as the phone rule of TopBar.css (flex: 1 1 0) plus the :has, so it wins there too */     /* just the icon: the switch follows it at once (the brand had flex 1 and pushed the switch to the middle) */
-/* the back key of a details banner: a glass pill with the arrow and the word "Back" inside the banner at the top left; the words leave room for it */
+/* the back key of a details banner: a white 3D pill with the arrow and the word "Back" inside the banner at the top left; the words leave room for it */
 .media-hero-back { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); }
 b-back { display: contents; }
-.media-hero > .media-hero-back a.btn.ghost { gap: var(--s1); height: calc(var(--s5) + var(--s1)); min-height: 0; padding-inline: var(--s2) var(--s3); border-radius: var(--r-full); background: var(--glass-fill); color: var(--on-scrim); box-shadow: inset 0 0 0 1px var(--glass-ring), var(--glass-lift); backdrop-filter: blur(10px); font-size: var(--text-s); font-weight: 500; }
+.media-hero > .media-hero-back a.btn.ghost { gap: var(--s1); height: calc(var(--s5) + var(--s1)); min-height: 0; padding-inline: var(--s2) var(--s3); border-radius: var(--r-full); background: var(--surface); color: var(--text); box-shadow: var(--raised); font-size: var(--text-s); font-weight: 500; }     /* the Look's white 3D key, no glass (owner, 22 Dec) */
 .card.media-hero.has-back { padding-block-start: calc(var(--s5) + var(--s2) * 3); }     /* the key (10 px from the top, 39 px high) and a gap: the words start below it */
-/* a details banner (not compact): wide, the poster stands at the LEFT, upright and large, the text column at the right; the facts are small glass pills, the progress block and the buttons stand inside the banner (the buttons glass keys, the main one the accent) */
+/* a details banner (not compact): wide, the poster stands at the LEFT, upright and large, the text column at the right; the facts are small white tags, the progress block and the buttons stand inside the banner (the buttons glass keys, the main one the accent) */
 .media-hero:not(.compact) > .media-hero-poster ~ .stack > :is(h2, .media-facts) { max-width: none; }
 @media (min-width: 600px) {
   .media-hero:not(.compact):has(> .media-hero-poster) { display: grid; grid-template-columns: clamp(10.5rem, 18vw, 15rem) minmax(0, 1fr); align-items: end; column-gap: clamp(var(--s4), 3vw, var(--s7)); }
@@ -2607,8 +2607,8 @@ b-back { display: contents; }
   .media-hero:not(.compact) > .media-hero-poster { position: static; z-index: 1; width: auto; aspect-ratio: 2 / 2.95; transform: none; border-radius: var(--r-m); }
 }
 .media-tags { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s1); margin: 0; }
-.media-tag { display: inline-flex; align-items: center; gap: var(--s1); height: calc(var(--s5) - var(--s1)); padding-inline: var(--s2); border-radius: var(--r-full); background: var(--glass-fill); color: var(--on-scrim); box-shadow: inset 0 0 0 1px var(--glass-ring); backdrop-filter: blur(10px); font: 500 var(--text-xs)/1 var(--font); white-space: nowrap; text-decoration: none; }
-a.media-tag:hover { background: color-mix(in oklab, var(--on-scrim) 22%, transparent); }
+.media-tag { display: inline-flex; align-items: center; gap: var(--s1); height: calc(var(--s5) - var(--s1)); padding-inline: var(--s2); border-radius: var(--r-full); background: var(--surface); color: var(--text); box-shadow: 0 1px 3px color-mix(in oklab, var(--scrim-cover) 40%, transparent); font: 500 var(--text-xs)/1 var(--font); white-space: nowrap; text-decoration: none; }     /* the Look's small 3D tag on white, no glass (owner, 22 Dec) */
+a.media-tag:hover { background: var(--accent-soft); color: var(--accent-ink); }
 .media-tag .icon { width: 1em; height: 1em; color: var(--warn); --icon-area: currentColor; }
 .media-dot { flex: none; width: calc(var(--s1) * 2); height: calc(var(--s1) * 2); border-radius: 50%; background: var(--text-3); }
 .media-dot.ok { background: var(--ok); } .media-dot.accent { background: var(--accent); } .media-dot.warn { background: var(--warn); } .media-dot.info { background: var(--info); }
@@ -2617,7 +2617,6 @@ a.media-tag:hover { background: color-mix(in oklab, var(--on-scrim) 22%, transpa
 .media-hero-progress > p > b { font-weight: 650; }
 .media-hero-progress > p > span { margin-inline-start: var(--s2); color: color-mix(in oklab, var(--on-scrim) 78%, transparent); }
 .media-hero-progress .meter { height: 6px; margin: 0; background: var(--glass-fill); box-shadow: none; }
-.media-hero:not(.compact) .media-actions > .btn:not(.go) { background: var(--glass-fill); color: var(--on-scrim); box-shadow: inset 0 0 0 1px var(--glass-ring), var(--glass-lift); backdrop-filter: blur(14px); }
 /* a details banner on a phone: no poster, lower, the text with all its lines */
 @media (max-width: 599px) {
   .media-hero.has-image:not(.compact) { min-height: calc(var(--media-w) * 1.75); }
@@ -2640,8 +2639,8 @@ a.media-tag:hover { background: color-mix(in oklab, var(--on-scrim) 22%, transpa
 .episode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin: 0; padding: 0; list-style: none; }     /* Tiles: the picture on top, 2 to a row on a phone */
 .episode-wrap { container-type: inline-size; }
 @container (min-width: 560px) { .episode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.episode-grid.pic-side { grid-template-columns: minmax(0, 1fr); }     /* List: the picture at the left, 1 to a row, 2 where there is room */
-@container (min-width: 840px) { .episode-grid.pic-side { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.episode-grid.pic-top { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }     /* Tiles: small, as many as fit (2 on a phone, 6 wide; owner, 22 Dec) */
+.episode-grid.pic-side { grid-template-columns: minmax(0, 1fr); }     /* List: ONE column at every width, the picture at the left */
 .episode-grid.posters { grid-template-columns: repeat(3, minmax(0, 1fr)); }     /* covers: 3 on a phone, 4, then 6 wide */
 @container (min-width: 560px) { .episode-grid.posters { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @container (min-width: 840px) { .episode-grid.posters { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
