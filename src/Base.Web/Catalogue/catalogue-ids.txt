@@ -11,6 +11,7 @@ attachments
 auth-card
 avatar
 badge-with-a-text
+bar-at-the-bottom-of-the-frame
 bar-chart--donut-and-line-chart
 bottom-sheet
 buttons

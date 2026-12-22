@@ -8530,6 +8530,29 @@
       ]
     },
     {
+      "name": "PageBody",
+      "folder": "src/Base.Ui",
+      "purpose": "BaseAppOptions.FrameBar: a bar of the app at the bottom of every page of its frame (a player).",
+      "ids": [
+        "bar-at-the-bottom-of-the-frame"
+      ],
+      "entries": [
+        {
+          "id": "bar-at-the-bottom-of-the-frame",
+          "title": "Bar at the bottom of the frame",
+          "group": "Frame",
+          "purpose": "BaseAppOptions.FrameBar: a bar of the app at the bottom of every page of its frame (a player)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
       "name": "PageHead",
       "folder": "src/Base.Ui",
       "purpose": "The one heading of a page, a way back, a second line and the main action.",
