@@ -390,6 +390,8 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Close(Tag.Span);
     }
 
+    private static readonly string[] ToolIcons = [Ic.Grid, Ic.Keyboard, Ic.Monitor, Ic.Clipboard, Ic.Volume, Ic.More, Ic.Down];
+
     /// <summary>The window the script copies for a program that opens in one: the same markup as a window of the page, empty (nothing of a program is written from text by the script, SEC-05).</summary>
     private void WriteTemplate(ref Html h)
     {
@@ -407,6 +409,10 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         new TaskMenuLine().Write(ref h);
         h.Close(Tag.Template);
         WriteTaskWords(ref h);
+        // the icons a program's bar in its title bar may name (Desk.js #programBar, DeskOpenFilter.js TOOL_ICONS): the script copies them, it never makes one
+        h.Open(Tag.Template); h.Set(Attr.Id, "d-tooltpl");
+        foreach (var ic in ToolIcons) { h.Open(Tag.Span); h.Set(Attr.Data("ic"), ic); Icon.Write(ref h, ic); h.Close(Tag.Span); }
+        h.Close(Tag.Template);
         h.Open(Tag.Template); h.Set(Attr.Id, "d-keytpl");
         new ContextMenu("dock", DeskMenus.DockExtra(action), new TaskKey(new AppEntry("", "", "/icon.svg", "/")) { Dock = true }) { Class = "d-item" }.Write(ref h);
         h.Close(Tag.Template);

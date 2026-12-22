@@ -154,6 +154,21 @@ html:has(.wg-page), body:has(.wg-page) { background: transparent; }
 .d-wbar { display: flex; align-items: center; gap: var(--s2); height: var(--win-bar); padding-left: 14px; border-radius: var(--win-r) var(--win-r) 0 0; background: var(--surface-2); color: var(--text-2); flex: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .d-win.focus > .d-wbar { background: var(--surface-1); color: var(--text); }
 .d-wtools { display: flex; flex: 1; min-width: 0; align-items: center; overflow: hidden; }      /* a program's own bar in the title bar (DeskWin.Bar) */
+/* the bar a program in a frame names (base.desk.bar, Desk.js #programBar): its session pill with the dot, then its tools with an icon, a word, a number, an arrow */
+.d-wtools[data-program] { gap: 2px; }
+.d-wtools[data-program] > .d-grow { flex: 1; }
+.d-wtool { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 0; border-radius: var(--r-full); background: none; color: inherit; font: inherit; font-size: var(--text-s); white-space: nowrap; cursor: pointer; }
+.d-wtool:hover, .d-wtool:focus-visible { background: var(--surface-3); outline: none; }
+.d-wtool:not(.text):not(.pill) { width: 30px; padding: 0; justify-content: center; }
+.d-wtool .icon { width: 16px; height: 16px; color: var(--text-2); flex: none; }
+.d-wtool.pill .icon, .d-wtool.text .icon:last-child:not(:first-child) { width: 12px; height: 12px; }
+.d-wtool b { font-weight: 650; }
+.d-wtool.pill { flex: 0 1 auto; min-width: 0; }
+.d-wtool.pill b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.d-wcount { font-variant-numeric: tabular-nums; }
+.d-wdot { width: 8px; height: 8px; flex: none; border-radius: var(--r-full); background: var(--ok); }
+.d-wdot.warn { background: var(--warn); }
+.d-wdot.off { background: var(--text-3); }
 .d-wbar b { font-weight: 600; font-size: var(--text-s); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }     /* a narrow window's title is one line with an ellipsis, never wrapped in a word */
 .d-wbar .ico { --i: 24px; box-shadow: none; }
 .d-grow { flex: 1; }

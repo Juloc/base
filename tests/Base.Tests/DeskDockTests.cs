@@ -21,7 +21,11 @@ public class DeskDockTests
         {
             File.Copy(Repo.Path_("src", "Base.Ui", "Components", "DeskFrame", "DeskOpenFilter.js"), Path.Combine(dir.FullName, "DeskOpenFilter.mjs"));
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "desk-open-filter.test.mjs"), Path.Combine(dir.FullName, "desk-open-filter.test.mjs"));
-            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "desk-open-filter.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
+            File.Copy(Repo.Path_("src", "Base.Ui", "Components", "DeskFrame", "FrameSessions.js"), Path.Combine(dir.FullName, "FrameSessions.js"));
+            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "frame-sessions.test.mjs"), Path.Combine(dir.FullName, "frame-sessions.test.mjs"));
+            File.Copy(Repo.Path_("src", "Base.Ui", "Kit", "dock.js"), Path.Combine(dir.FullName, "dock.mjs"));
+            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "dock-from-desk.test.mjs"), Path.Combine(dir.FullName, "dock-from-desk.test.mjs"));
+            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "desk-open-filter.test.mjs", "frame-sessions.test.mjs", "dock-from-desk.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
             using var proc = System.Diagnostics.Process.Start(start)!;
             var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
             var error = await proc.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
@@ -43,7 +47,8 @@ public class DeskDockTests
         Assert.Single(Regex.Matches(desk, @"addEventListener\('message'"));                    // ONE listener
         Assert.Contains("acceptOpen(e, ", desk);
         Assert.Contains("f.contentWindow === e.source", desk);
-        Assert.DoesNotContain("postMessage", desk);                                            // the desk answers nobody: no pill, no pick
+        Assert.Single(Regex.Matches(desk, @"postMessage\("));                                  // the desk answers only through #tell (decision 873): to the window's own frame, at that window's origin, never '*'
+        Assert.Contains("frame.contentWindow.postMessage(message, origin)", desk);
         Assert.DoesNotContain("base.dock", desk);                                              // the pills are gone: base.dock messages are never read
         Assert.Contains("textContent", desk);
     }
@@ -60,7 +65,8 @@ public class DeskDockTests
         Assert.Contains("base.desk.open", helper);
         Assert.Contains("base.desk.title", helper);
         Assert.Contains("window.baseDock = baseDock", helper);                                 // kept, harmless
-        Assert.DoesNotContain("addEventListener", helper);                                     // the helper hears nobody
+        Assert.Single(Regex.Matches(helper, @"addEventListener\('message'"));                 // the helper hears ONLY the desk that frames it (decision 873)
+        Assert.Contains("e.source !== window.parent || e.origin !== desk", helper);
     }
 
     [Fact]

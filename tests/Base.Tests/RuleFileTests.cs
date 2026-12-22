@@ -119,7 +119,7 @@ public partial class RuleFileTests
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("Drag.js" or "DeskSort.js" or "DeskGrid.js" or "GridMove.js" or "DeskModel.js" or "DeskLayouts.js" or "DeskKeys.js" or "Anchored.js" or "dom.js" or "pwa.js" or "stream.js" or "stream-plan.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "PhoneBack.js" or "PhoneStatus.js" or "DialogHost.js" or "DialogUrl.js" or "SettingsLayout.js" or "ChartStack.js" or "SwapPlan.js" or "FilterBar.js" or "terminal-screen.js")))
+        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("Drag.js" or "DeskSort.js" or "DeskGrid.js" or "GridMove.js" or "DeskModel.js" or "DeskLayouts.js" or "DeskKeys.js" or "Anchored.js" or "dom.js" or "pwa.js" or "stream.js" or "stream-plan.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "FrameSessions.js" or "PhoneBack.js" or "PhoneStatus.js" or "DialogHost.js" or "DialogUrl.js" or "SettingsLayout.js" or "ChartStack.js" or "SwapPlan.js" or "FilterBar.js" or "terminal-screen.js")))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
