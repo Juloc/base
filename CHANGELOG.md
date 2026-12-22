@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.72 (on dev; the release will be 2.0.1)
 
+- **New: the head of a menu group may keep the place (additive, opt-in, decision 942):** `Place.KeepsPlace` on the head makes the closed head a link to the place with the same name in its group (`/discover/films` to `/library/films`), on a phone's bar too.
+
 ## 2.0.1-dev.71 (tagged 22 Dec)
 
 - **Fixed: a table with a row menu no longer changes its row height once after loading.** The "⋯" that script puts into each row has its room and its dots from the first paint.
