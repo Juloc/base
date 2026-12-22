@@ -509,7 +509,7 @@ public partial class ComponentTests
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();
         var h = new Html(buffer, T(), "TOK");
         Column<Row>[] columns = [Col("t.a", "A"), Col("t.b", "B") with { Width = ColumnWidth.Small }, Col("t.label", "C") with { Width = ColumnWidth.Narrow }, Col("t.hint", "D") with { Width = ColumnWidth.Medium }];
-        new Table<Row>([new Row(Guid.NewGuid(), "Alpha", 1, false)], columns, "t.empty") { LabelKey = "t.label", Explorer = true }.Write(ref h);
+        new Table<Row>([new Row(Guid.NewGuid(), "Alpha", 1, false)], columns, "t.empty") { LabelKey = "t.label" }.Write(ref h);
         var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
         var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         foreach (var name in new[] { "c-w-s", "c-w-n", "c-w-m" })
