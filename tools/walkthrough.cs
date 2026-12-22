@@ -1218,8 +1218,8 @@ var skippedBehaviours = new List<string>();
             await SetView(1100, 800);
             await Open(address + "/people");
             // the add button is not a dialog link in the base; marked as one here, as an app's would be
-            // (and the dialog script loaded, which a page loads only when it has a dialog link)
-            await Eval("window.__walkMark = 1; [...document.querySelectorAll('a[href=\"/people/new\"]')].forEach(a => a.setAttribute('data-dialog', '')); const u = [...document.scripts].map(x => x.src).find(x => /\\/a\\/[^/]+\\//.test(x)); import(u.replace(/(\\/a\\/[^/]+\\/).*/, '$1c/DialogHost.js')).then(() => window.__walkDialog = 1)");
+            // (and the dialog script loaded, which a page loads only when it has a dialog link; every file has an address of its own, decision 862, so it is read from the form's page)
+            await Eval("window.__walkMark = 1; [...document.querySelectorAll('a[href=\"/people/new\"]')].forEach(a => a.setAttribute('data-dialog', '')); fetch('/people/new').then(r => r.text()).then(t => import(t.match(/\\/a\\/[^\"]+\\/c\\/DialogHost\\.js/)[0])).then(() => window.__walkDialog = 1)");
             await Until("window.__walkDialog === 1", 3000);
             await Eval("[...document.querySelectorAll('a[href=\"/people/new\"]')].find(a => a.checkVisibility())?.click()");
             expect(await Until("document.querySelector('dialog.blocking[open] [name=name]') !== null", 4000), "done: the add dialog did not open over the people page: " + await Eval("location.pathname + ' ' + document.querySelectorAll('a[href=\"/people/new\"]').length + ' ' + [...document.querySelectorAll('dialog')].map(d => d.className).join(';')"));
@@ -2640,7 +2640,7 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
                 : 'button, a[href], summary, input[type=submit], input[type=button], input[type=reset], input[type=image], [role=button], [role=link], [role=menuitem], [role=tab]';
               D.querySelectorAll('[data-flow-target]').forEach((e) => e.removeAttribute('data-flow-target'));
               const seen = [...D.querySelectorAll(what)].filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert]'));
-              const wants = wanted.split(' | ').map((w) => norm(w).toLowerCase());     // "More | Menu": the name differs between a phone and a wide screen
+              const wants = wanted.split(' | ').map((w) => (/\S\*$/.test(w.trim()) ? norm(w) + '*' : norm(w)).toLowerCase());     // "More | Menu": the name differs between a phone and a wide screen
               // a "*" in a name stands for any text ("* Open": the count tile "12 Open", whose number changes)
               const same = (n, w) => w.includes('*') ? new RegExp('^' + w.split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$').test(n) : n === w;
               const hits = seen.filter((e) => wants.some((w) => same(nameOf(e).toLowerCase(), w)));
