@@ -6658,7 +6658,7 @@ b-lines.armed .line-tick { display: none; }
   .calbar-extra { display: none; }
 }
 /* ---- part: Components/FloatWindow/FloatWindow.css ---- */
-/* The window that floats over a page (FloatWindow, decision 893), as the owner approved it for Mail: a plate at the bottom right, not modal; full: the content area beside the side menu; small: a bar above the
+/* The window that floats over a page (FloatWindow, decision 905), as the owner approved it for Mail: a plate at the bottom right, not modal; full: the content area beside the side menu; small: a bar above the
    page's action pill (without one it stands at the edge). A phone: the whole screen, shrink at the left and the actions in the head; the bar stands over the pill of the places. Nothing moves on a page load. */
 b-window.cw { display: contents; }
 b-window.cw .cw-state, b-window.cw .cw-close { display: none; }
