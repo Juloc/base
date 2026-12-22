@@ -89,7 +89,7 @@ class BEndless extends HTMLElement {
     if (!head) return null;
     if (!head.dataset.today) return head;
     if (this.#x) return this.#single ? this.#items.querySelector(':scope > .today') ?? head : head;
-    return (head.querySelector('.mgrid') ? null : head.querySelector('.srow:has(> .today)')) ?? head;       // a month is entered at its grid
+    return (head.querySelector('.mgrid') ? null : head.querySelector('.srow:has(> .today), .prog-day.today')) ?? head;       // a month is entered at its grid
   }
 
   // the view runs to a place (a browser without scrollend: at most this long)
@@ -101,7 +101,8 @@ class BEndless extends HTMLElement {
     if (Math.abs(by) < 2) return;
     const calm = !smooth || matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!calm) this.#moving = performance.now();
-    this.#view.scrollBy({ [this.#x ? 'left' : 'top']: by, behavior: calm ? 'instant' : 'smooth' });
+    // to a place, not by a way: on a phone, where every day is a stop (scroll-snap-stop), a way of several days would end at the first one
+    this.#view.scrollTo({ [this.#x ? 'left' : 'top']: this.#at + by, behavior: calm ? 'instant' : 'smooth' });
     if (calm) this.#look();
   }
 

@@ -8,11 +8,11 @@ public class ReleaseCalendarTests
 {
     private static readonly (string, string)[] Words =
     [
-        ("l", "L"), ("none", "Nothing"), ("time.allday", "all day"), ("releases.all", "Show all"), ("month.more", "+{n}"), ("month.entries.one", "{n} entry"), ("month.entries.other", "{n} entries"), ("strip.due.one", "{n} due"), ("strip.due.other", "{n} due"),
+        ("l", "L"), ("none", "Nothing"), ("release.details", "Details"), ("time.allday", "all day"), ("releases.all", "Show all"), ("month.more", "+{n}"), ("month.entries.one", "{n} entry"), ("month.entries.other", "{n} entries"), ("strip.due.one", "{n} due"), ("strip.due.other", "{n} due"),
         ("rel.one", "{n} release"), ("rel.other", "{n} releases"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.cover.play", "Play {title}"), ("media.cover.request", "Request {title}"),
         ("media.avail.have", "Here"), ("media.avail.missing", "Missing"), ("media.avail.upcoming", "Soon"), ("media.avail.requested", "Asked"), ("media.state.have", "Here"), ("media.state.missing", "Missing"), ("media.state.upcoming", "Soon"),
         ("media.state.requested", "Asked"), ("calbar.label", "Bar"), ("calbar.today", "Today"), ("calbar.previous", "Back"), ("calbar.next", "On"), ("calbar.date", "Choose"), ("calbar.view", "Views"), ("v.week", "Week"),
-        .. Enumerable.Range(1, 7).Select(i => ("fmt.weekday." + i, "D" + i)), .. Enumerable.Range(1, 12).Select(i => ("day.mon." + i, "Month" + i)),
+        .. Enumerable.Range(1, 7).Select(i => ("fmt.weekday." + i, "D" + i)), .. Enumerable.Range(0, 7).Select(i => ("day.wd." + i, "W" + i)), .. Enumerable.Range(1, 12).Select(i => ("day.mon." + i, "Month" + i)),
     ];
 
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(Words));
@@ -37,6 +37,31 @@ public class ReleaseCalendarTests
         Assert.Equal(2, Count(html, "rh-\\d+ on\""));                                                   // only hours with something are open
         Assert.Equal(5, Count(html, "class=\"rw-none\""));
         Assert.DoesNotContain("style=", html);
+    }
+
+    private static ReleaseItem Item(string id, string? time = null) => new("Title " + id, "/t/" + id)
+    {
+        Id = id, Kind = "Film", Cat = 1, Unit = "S1", Time = time, Availability = MediaAvailability.Have, Primary = new LinkButton("/play/" + id, "v.week", ButtonKind.Primary), Heart = new MediaHeart("/like", false),
+    };
+
+    [Fact]
+    public void A_plate_holds_no_other_control_and_opens_its_own_window()
+    {
+        var html = Render(new ReleaseWeek(Week, Monday.AddDays(1), [new ReleaseDay(Monday, [.. Enumerable.Range(1, 5).Select(i => new Release(new ReleasePlate(Item("p-" + i))))])]) { NoneKey = "none", Plates = true });
+        Assert.Contains(">+2</label>", html);                                                           // three of them stand in the all-day line
+        Assert.Matches("<button class=\"rl-plate cat-1\" type=\"button\" popovertarget=\"w-p-1\"[^>]*>(?:(?!<form|<a ).)*?</button><div class=\"rl-window\" id=\"w-p-1\" popover=\"auto\" role=\"dialog\"", html);
+        Assert.Contains("data-swap=\"p-1\"", html); Assert.Contains("href=\"/play/p-1\"", html); Assert.Contains("href=\"/t/p-1\"", html);
+        Assert.DoesNotContain("style=", html);
+    }
+
+    [Fact]
+    public void The_shelf_and_the_programme_show_each_day_and_mark_today()
+    {
+        var shelf = Render(new ReleaseShelf(Week, Monday.AddDays(1), [new(Monday, [("17:30", Card("A", "c-1")), (null, Card("B", "c-2"))]), new(Monday.AddDays(1), [])]) { NoneKey = "none" });
+        Assert.Contains("<section class=\"shelf-day today\" id=\"d-2026-12-22\"", shelf); Assert.Equal(1, Count(shelf, "class=\"shelf-time\"")); Assert.Equal(2, Count(shelf, "class=\"shelf-card\"")); Assert.Equal(1, Count(shelf, "class=\"shelf-none\"")); Assert.Equal(1, Count(shelf, "data-long="));
+        var program = Render(new ReleaseProgram(Monday.AddDays(1), [new(Monday, []), new(Monday.AddDays(1), [Item("t-1", "17:30")])]) { NoneKey = "none" });
+        Assert.Contains("<section class=\"prog-day none\"", program); Assert.Contains("<section class=\"prog-day today\"", program); Assert.Contains("rl-tile no-wide", program); Assert.Contains("<b class=\"rl-tile-time\">17:30</b>", program);
+        Assert.DoesNotContain("style=", shelf + program);
     }
 
     [Fact]
