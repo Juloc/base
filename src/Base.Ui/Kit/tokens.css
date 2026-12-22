@@ -186,6 +186,7 @@
   --text-xs: 0.75rem;     /* body small, label medium */
   --text-s: 0.8125rem;    /* body medium, label large, title small: one step more compact than Material 3 */
   --text-m: 0.9375rem;    /* body large, title medium */
+  --text-ml: 1.0625rem;    /* the name in a row of an updates page: one step over the body */
   --text-l: 1.125rem;     /* title large: 18 px */
   --text-xl: 2.125rem;    /* headline: 34 px, 400, -0.035em */
   --text-xxl: 2rem;
