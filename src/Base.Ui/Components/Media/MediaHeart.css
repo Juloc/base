@@ -1,6 +1,7 @@
 /* The heart of a card and of a row: where it stands and when it shows (the look of the key: MediaKeys.css). Served on its own as c/MediaHeart.css, linked by what has a heart, after Media.css. It is written beside the picture and laid over a place of the plate, so one markup carries the three looks the owner chooses from (23 Dec). As it stands (b): the picture is clean, the heart is in the lower part at the right of the title, always there; a narrow card has it beside the info line, the title keeps its room.
    data-heart="a" (on any element round the cards): a raised white key at the top right of the cover, like the play key. data-heart="c": nothing at rest but a small heart at the corner of a favourite; the key comes with the pointer or the focus */
 .media-fav { grid-area: 2 / 1; z-index: 2; container-type: inline-size; display: flex; justify-content: flex-end; align-items: flex-start; padding: calc(var(--s2) - 4px) calc(var(--s2) - 5px); pointer-events: none; }
+.media-heart [aria-pressed="false"] > .heart-on, .media-heart [aria-pressed="true"] > .heart-off { display: none; }
 .media-fav > .media-heart { margin: 0; pointer-events: auto; }
 .media-card:has(.media-fav) { --fav-room: 24px; }     /* what the words leave free for the heart */
 .media-card:not(.slim) .media-plate:has(> .media-fav) .media-title { padding-inline-end: var(--fav-room); }
