@@ -50,7 +50,7 @@ public class AppGridTests
         Assert.Equal("<span class=\"ico themed\" aria-hidden=\"true\">K</span>", Render(new AppIcon(App("kal", "  Kalender") with { Symbol = "no-such-symbol", IconHref = "/a:b.svg" })));
         // an entry with an icon path of this server is drawn as that picture (decision 843); a picture is the tile, no plate (CSS)
         Assert.Contains("<img class=\"ico-img\" src=\"/app-icons/kal.svg\"", Render(new AppIcon(App("kal", "Kalender"))));
-        Assert.Matches(@"\.ico\.themed\.has-img[^{]*\{[^}]*background:\s*none", Repo.Read("src", "Base.Ui", "Kit", "kit.css"));
+        Assert.Matches(@"\.ico\.themed\.has-img[^{]*\{[^}]*background:\s*none", Repo.KitCss());
         // the shape is one variable of the stylesheet, the circle on a phone is the same icon with another value: no second markup; the tint is the theme's
         var css = Repo.KitCss();
         Assert.Matches(@"--ico-r:\s*0\.28", css);
