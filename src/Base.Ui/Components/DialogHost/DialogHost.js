@@ -5,6 +5,7 @@
 // posts the same way and replaces its history entry, so Back never returns to a form that was saved (A32). Focus goes into the dialog and back to what opened it.
 import { dialogUrl } from './DialogUrl.js';
 import { styled } from './dom.js';
+import './LeaveGuard.js';        // an edit in the dialog asks before it is closed unsaved
 
 const ASK = { 'X-Base': '1', 'X-Base-Dialog': '1' };
 let host = null;

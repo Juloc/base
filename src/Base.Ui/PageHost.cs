@@ -471,6 +471,14 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
                     ctx.Response.Cookies.Append(Cookies.StepName(app, request.IsHttps), step, Cookies.StepOptions(request, result.StepLife));
                 else if (result.ClearStep)
                     ctx.Response.Cookies.Append(Cookies.StepName(app, request.IsHttps), "", Cookies.StepOptions(request, TimeSpan.Zero));
+                // a form that saves at once (AutoSave.js, decision 877): the post passed the same checks as a press; its answer is an empty 204 that only the script understands, with no hint left for a later page
+                if (request.Headers[AutoSaveHeader] == "1" && result.SessionToken is null && result.StepToken is null && !result.EndSession)
+                {
+                    SetCounts(ctx, scope, 0, t0, t1);
+                    ctx.Response.Headers[SavedHeader] = "1";
+                    ctx.Response.StatusCode = StatusCodes.Status204NoContent;
+                    return;
+                }
                 if (result.Hint is { } key && SetFor(ctx, caller).Has(key))
                     ctx.Response.Cookies.Append(Cookies.HintName(app, request.IsHttps), HintCookie.Encode(key, result.HintValues, result.HintAction, result.HintItem), Cookies.Options(request, HintAge));
                 if (RequestChecks.IsLocalPath(result.To!)) SeeOther(ctx, scope, result.To!, t0, t1);
@@ -773,6 +781,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         RequestChecks.IsSilentCandidate(request) && request.Headers.TryGetValue("Sec-Fetch-Dest", out var dest) && dest.ToString() == "document" && !request.Headers.ContainsKey(DialogHeader) && !request.Headers.ContainsKey(ProbeHeader);
 
     internal const string DialogHeader = "X-Base-Dialog", ProbeHeader = "X-Base-Probe";
+    internal const string AutoSaveHeader = "X-Base-Autosave", SavedHeader = "X-Base-Saved";
 
     /// <summary>A 302 to another server (<see cref="PageContext.Away"/>, a get): the silent sign-in through the hub (decision 758).</summary>
     private static void Found(HttpContext ctx, RequestScope scope, string to, long t0, long t1)
