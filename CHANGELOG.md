@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.73 (on dev; the release will be 2.0.1)
 
+- **`SplitView`, four touches (only pages with a list beside its entry):** a long name stays on one line, the search above the list has no plate of its own, the action pill may be 720 px wide there, so four keys keep their names in German too, and the link "Load pictures" of a `LockedFrame` stands apart from its sentence.
+
 ## 2.0.1-dev.72 (tagged 22 Dec)
 
 ## 2.0.1-dev.71 (tagged 22 Dec)
