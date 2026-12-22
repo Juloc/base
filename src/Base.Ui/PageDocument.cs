@@ -91,7 +91,8 @@ internal static class PageDocument
         foreach (var file in uses.Files)
             if (file.EndsWith(".js", StringComparison.Ordinal))
             {
-                h.Open(Tag.Script); h.Set(Attr.Type, "module"); h.Set(Attr.Src, assets.Url(file)); h.Close(Tag.Script);
+                // a "*.first.js" file is a classic script that the head waits for: it must have run before the first paint (SplitList: the list stands where it was); everything else is a module
+                h.Open(Tag.Script); if (!file.EndsWith(".first.js", StringComparison.Ordinal)) h.Set(Attr.Type, "module"); h.Set(Attr.Src, assets.Url(file)); h.Close(Tag.Script);
             }
         if (installable && caller is not null)
         {

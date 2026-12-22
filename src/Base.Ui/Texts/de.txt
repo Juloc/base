@@ -329,6 +329,7 @@ day.yesterday = Gestern
 day.tomorrow = Morgen
 day.empty = Für diesen Tag ist nichts geplant.
 pager.more = Mehr laden
+split.unread = Ungelesen
 sort.up = Nach oben
 sort.down = Nach unten
 sort.shown = Angezeigt:

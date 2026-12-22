@@ -1,0 +1,91 @@
+using System.Buffers;
+using System.Text;
+using System.Text.RegularExpressions;
+using Base.Ui;
+
+namespace Base.Tests;
+
+/// <summary>The list beside its opened entry (<see cref="SplitView"/>, <see cref="SplitList"/>, decision 929): the markup of both sides, the chosen row, the entry alone, ids and anchors, and the size of a page of 50 rows.</summary>
+public class SplitViewTests
+{
+    private static readonly (string, string)[] Words = [("t.list", "Inbox"), ("split.unread", "Unread"), ("pager.more", "Load more"), ("t.att", "Attachment")];
+
+    private static string R(IComponent c)
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(Words), "tok", null);
+        c.Write(ref h);
+        return Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    private static SplitView View(IEnumerable<SplitRow> rows, string? more = null) => new(
+        new SplitPane(new SplitList("/mail?f=a&b=1", "t.list", rows) { MoreHref = more }) { TitleKey = "t.list", Bar = new Text("search") },
+        new SplitPane(new Text("the mail")) { Title = "Re <x>" });
+
+    [Fact]
+    public void Both_sides_have_their_heading_bar_and_scrolling_body()
+    {
+        var html = R(View([new SplitRow("1", "/mail/1", "Ann", "18:37")], more: "/mail?after=1"));
+        Assert.StartsWith("<div class=\"split-view two\"><section class=\"split-pane split-side\" aria-label=\"Inbox\"><h2 class=\"split-title\">Inbox</h2><div class=\"split-bar\">search</div><div class=\"split-scroll\"><ul class=\"list card split-list\" aria-label=\"Inbox\">", html);
+        Assert.Contains("<div class=\"split-pane split-entry\"><div class=\"split-title\" aria-hidden=\"true\">Re &lt;x&gt;</div><div class=\"split-scroll\">the mail</div></div></div>", html);
+        Assert.Contains("<a href=\"/mail?after=1\">Load more", html);
+        Assert.Contains("<b-splitlist data-list=\"/mail?f=a&amp;b=1\"></b-splitlist></div>", html);      // after the rows and the "more" link, inside the scrolling body
+    }
+
+    [Fact]
+    public void The_chosen_and_the_unread_row_say_so_and_marks_have_words()
+    {
+        var html = R(View([
+            new SplitRow("1", "/mail/1", "Ann", "18:37") { Current = true, Line = "Subject", Third = "Start of the text", Lead = new Avatar("Ann") },
+            new SplitRow("2", "/mail/2", "Bea", "Sat") { Unread = true, Marks = [new(Ic.Folder, "t.att")] },
+        ]));
+        Assert.Single(Regex.Matches(html, "aria-current=\"true\""));
+        Assert.Matches("<li id=\"row-1\"><a class=\"row wrap\" href=\"/mail/1#row-1\" aria-current=\"true\"", html);
+        Assert.Contains("<span class=\"rm\">Subject</span><span class=\"rm split-third\">Start of the text</span>", html);
+        Assert.Contains("<span class=\"split-who unread\">Bea</span><span class=\"sr-only\">Unread</span>", html);
+        Assert.Contains("<span class=\"split-mark\" title=\"Attachment\">", html);
+        Assert.Contains("<span class=\"split-when unread\">Sat</span>", html);
+        Assert.Contains("<span class=\"split-who\">Ann</span><span class=\"split-when\">18:37</span>", html);
+    }
+
+    [Fact]
+    public void Without_a_list_only_the_entry_is_written_and_no_script_is_asked_for()
+    {
+        var uses = new PageUses();
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(Words), "tok", null, uses);
+        new SplitView(null, new SplitPane(new Text("the mail"))).Write(ref h);
+        Assert.Equal("<div class=\"split-view\"><div class=\"split-pane split-entry\"><div class=\"split-scroll\">the mail</div></div></div>", Encoding.UTF8.GetString(buffer.WrittenSpan));
+        Assert.DoesNotContain("c/SplitList.first.js", uses.Files);
+    }
+
+    [Fact]
+    public void Ids_and_anchors_are_encoded_and_the_rows_are_plain_links()
+    {
+        var html = R(View([new SplitRow("a b\"<", "/mail/1?q=1", "Ann", "x"), new SplitRow("2", "/mail/2#own", "Bea", "y")]));
+        Assert.Contains("id=\"row-a b&quot;&lt;\"", html);
+        Assert.Contains("href=\"/mail/1?q=1#row-a%20b%22%3C\"", html);
+        Assert.Contains("href=\"/mail/2#own\"", html);      // an address that has its own anchor keeps it
+        Assert.DoesNotMatch(@"\sstyle=|\son[a-z]+=", html);
+        Assert.Equal("row-7", SplitList.Anchor("7"));
+    }
+
+    [Fact]
+    public void A_page_of_fifty_rows_with_three_lines_is_well_inside_the_budget()
+    {
+        var rows = Enumerable.Range(0, 50).Select(i => new SplitRow($"{Guid.Empty}{i}", $"/mail/{Guid.Empty}{i}", "A sender with a long name", "18:37")
+        {
+            Lead = new Avatar("A"), Line = "A subject of the usual length here", Third = new string('t', 120), Unread = true, Marks = [new(Ic.Folder, "t.att")],
+        });
+        Assert.InRange(Encoding.UTF8.GetByteCount(R(View(rows))), 1, 70_000);
+    }
+
+    [Fact]
+    public void Only_the_first_script_is_classic_and_kit_css_holds_the_rules()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        foreach (var rule in new[] { ".split-side { display: none; }", "@media (min-width: 1280px)", "grid-template-columns: clamp(360px, 34%, 620px) minmax(0, 1fr)" })
+            Assert.Contains(rule, css);
+        Assert.Contains("!file.EndsWith(\".first.js\"", File.ReadAllText(Repo.Path_("src", "Base.Ui", "PageDocument.cs")));
+    }
+}
