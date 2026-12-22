@@ -1,0 +1,346 @@
+using System.Buffers;
+using System.Net;
+using System.Text;
+using Base.Ui;
+using Base.Web;
+using Base.Web.Catalogue;
+
+namespace Base.Tests;
+
+/// <summary>The parts of the updates pages (UpdateHead, UpdateHero, UpdateRow with UpdateList, StepTimeline): the view and its JSON, the states, what stays written in every state, and the poll script that writes class names and text only.</summary>
+public class UpdatePartsTests
+{
+    private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(typeof(Page).Assembly, typeof(Catalogue).Assembly);
+
+    private static string Render(IComponent c, string language = "en")
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, Real[language], "tok", null, null);
+        c.Write(ref h);
+        return Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    private static TimelineStep Step(string key, string state, int seconds = 0, TimelineMeter? meter = null, params TimelineLine[] lines) => new(key, state, "What " + key, lines, seconds, meter);
+
+    private static StepTimelineView View(string state, params string[] stepStates)
+    {
+        var steps = StepTimelineView.Keys.Select((k, i) => Step(k, stepStates[i], i * 10, k == "download" ? new TimelineMeter(30, 72, "MB") : null,
+            new TimelineLine("a <b>line</b> of " + k, stepStates[i] == "done" ? "done" : stepStates[i] == "failed" ? "failed" : "wait"), new TimelineLine("second", "wait"))).ToArray();
+        return new StepTimelineView(state, steps, "Result & words");
+    }
+
+    [Fact]
+    public void A_timeline_view_goes_to_json_and_back_unchanged()
+    {
+        var view = View("running", "done", "running", "wait", "wait", "wait");
+        var back = StepTimelineView.FromJson(view.ToJson());
+        Assert.Equal(view.State, back.State);
+        Assert.Equal(view.Result, back.Result);
+        Assert.Equal(5, back.Steps.Count);
+        for (var i = 0; i < 5; i++)
+        {
+            Assert.Equal(view.Steps[i].Key, back.Steps[i].Key);
+            Assert.Equal(view.Steps[i].State, back.Steps[i].State);
+            Assert.Equal(view.Steps[i].What, back.Steps[i].What);
+            Assert.Equal(view.Steps[i].Seconds, back.Steps[i].Seconds);
+            Assert.Equal(view.Steps[i].Meter, back.Steps[i].Meter);
+            Assert.Equal(view.Steps[i].Lines, back.Steps[i].Lines);
+        }
+        Assert.Equal(view.ToJson(), back.ToJson());
+        Assert.Contains("\"meter\":null", view.ToJson());
+        Assert.Contains("\"meter\":{\"done\":30,\"total\":72,\"unit\":\"MB\"}", view.ToJson());
+    }
+
+    [Fact]
+    public void A_step_without_a_measured_time_shows_a_dash_in_the_page_and_in_the_poll_answer()
+    {
+        var steps = StepTimelineView.Keys.Select((k, i) => Step(k, "done", i) with { Untimed = i == 0 }).ToArray();
+        var view = new StepTimelineView("done", steps, "ok");
+        var html = Render(new StepTimeline(view, "/u/state"));
+        Assert.Equal(1, Count(html, "class=\"ud-time muted\">\u2013<"));
+        Assert.DoesNotContain(">0:00<", html); Assert.Contains(">0:01<", html);
+        Assert.Equal(1, Count(view.ToJson(), "\"untimed\":true"));
+        Assert.True(StepTimelineView.FromJson(view.ToJson()).Steps[0].Untimed);
+        Assert.False(StepTimelineView.FromJson(view.ToJson()).Steps[1].Untimed);
+        Assert.Contains("s.untimed === true", Repo.Read("src", "Base.Ui", "Components", "StepTimeline", "StepTimeline.js"));
+    }
+
+    [Fact]
+    public void A_timeline_has_exactly_the_five_steps_in_order_and_known_states()
+    {
+        var ok = StepTimelineView.Keys.Select(k => Step(k, "wait")).ToArray();
+        Assert.Throws<ArgumentException>(() => new StepTimelineView("running", ok[..4], ""));
+        Assert.Throws<ArgumentException>(() => new StepTimelineView("running", [ok[1], ok[0], ok[2], ok[3], ok[4]], ""));
+        Assert.Throws<ArgumentException>(() => new StepTimelineView("paused", ok, ""));
+        Assert.Throws<ArgumentException>(() => new StepTimelineView("running", [Step("backup", "busy"), ok[1], ok[2], ok[3], ok[4]], ""));
+        Assert.Throws<ArgumentException>(() => new StepTimelineView("running", [Step("backup", "wait", 0, null, new TimelineLine("x", "running")), ok[1], ok[2], ok[3], ok[4]], ""));
+        Assert.Throws<ArgumentException>(() => new StepTimeline(View("ready", "wait", "wait", "wait", "wait", "wait"), "https://example.com/state"));
+    }
+
+    [Fact]
+    public void The_states_of_steps_and_lines_become_classes_and_every_line_is_written_from_the_start()
+    {
+        var html = Render(new StepTimeline(View("running", "done", "running", "wait", "wait", "failed"), "/u/state"));
+        Assert.Contains("<li class=\"ud-step ok\" data-step=\"backup\">", html);
+        Assert.Contains("<li class=\"ud-step run\" data-step=\"download\" aria-current=\"step\">", html);
+        Assert.Contains("<li class=\"ud-step wait\" data-step=\"install\">", html);
+        Assert.Contains("<li class=\"ud-step fail\" data-step=\"check\">", html);
+        Assert.Equal(10, Count(html, "<span class=\"ud-lm\""));            // two lines in each of the five steps, whatever the state
+        Assert.Contains("<li class=\"ok\">", html); Assert.Contains("<li class=\"fail\">", html); Assert.Contains("<li class=\"wait\">", html);
+        Assert.Contains("a &lt;b&gt;line&lt;/b&gt; of backup", html);        // a line is text, never markup (SEC-05)
+        Assert.DoesNotContain("<b>line</b>", html);
+        Assert.Contains("30 of 72 MB", html);
+        Assert.Contains("class=\"ud-time muted\">0:00<", html); Assert.Contains(">0:10<", html); Assert.Contains(">\u2013<", html);   // a time per step, a dash for one that has not started
+        Assert.Contains("<p class=\"ud-result\" role=\"status\">Result &amp; words</p>", html);
+        Assert.DoesNotMatch(@"\sstyle\s*=", html);
+    }
+
+    [Fact]
+    public void The_poll_address_and_the_refresh_belong_to_a_running_timeline_only()
+    {
+        var running = Render(new StepTimeline(View("running", "done", "running", "wait", "wait", "wait"), "/u/state"));
+        Assert.Contains("data-poll=\"/u/state\"", running); Assert.Contains("<noscript><meta http-equiv=\"refresh\" content=\"3\"></noscript>", running);
+        var picture = Render(new StepTimeline(View("running", "done", "running", "wait", "wait", "wait"), "/u/state") { Live = false });
+        Assert.DoesNotContain("data-poll", picture);
+        var done = Render(new StepTimeline(View("done", "done", "done", "done", "done", "done"), "/u/state"));
+        Assert.DoesNotContain("data-poll", done); Assert.DoesNotContain("<noscript>", done); Assert.Contains("class=\"ud-result ok\"", done);
+        var failed = Render(new StepTimeline(View("failed", "done", "done", "done", "done", "failed"), "/u/state"));
+        Assert.Contains("class=\"ud-result fail\" role=\"alert\"", failed);
+    }
+
+    [Fact]
+    public void The_poll_script_writes_class_names_and_text_only()
+    {
+        var js = Repo.Read("src", "Base.Ui", "Components", "StepTimeline", "StepTimeline.js");
+        Assert.DoesNotMatch(@"innerHTML|outerHTML|insertAdjacent|createElement|document\.write|\.append\(|\.replaceChildren|Range\(|DOMParser|eval\(|new Function", js);
+        Assert.Contains("textContent", js);
+        Assert.Contains("u.origin === location.origin", js);
+        Assert.Contains("p.startsWith('//')", js);                     // a path of this origin only
+        Assert.Contains("credentials: 'same-origin'", js);
+        Assert.Matches(@"customElements\.define\('b-steptimeline', ", js);
+    }
+
+    [Fact]
+    public void The_texts_of_the_three_parts_exist_in_both_languages()
+    {
+        foreach (var lang in new[] { "en", "de" })
+            foreach (var key in new[] { "steptimeline.step.backup", "steptimeline.step.download", "steptimeline.step.install", "steptimeline.step.restart", "steptimeline.step.check", "steptimeline.steps", "steptimeline.progress", "steptimeline.part",
+                "updatehero.ready", "updatehero.ready_one", "updatehero.running", "updatehero.running_one", "updatehero.done", "updatehero.failed", "updatehero.progress",
+                "updaterow.go", "updaterow.more", "updaterow.details", "updaterow.tag_security", "updaterow.tag_restart", "updaterow.state_done", "updaterow.state_failed", "updaterow.runs", "updatelist.count", "updatelist.count_one", "updatehistory.title", "updatehistory.updated", "updatehistory.put_back" })
+                Assert.True(Real[lang].Has(key), $"{lang}: {key}");
+    }
+
+    private static UpdateRow Row(UpdateRowState state = UpdateRowState.Ready, bool security = false) => new("Fin <ance>", "/updates/finance")
+    {
+        Id = "finance", From = "2.2.0", To = "2.3.0", SizeBytes = 72_000_000, State = state, Security = security, Restart = security, Step = 1, StepPercent = 40, Percent = 28, Now = "Download · 24 of 72 MB",
+        ActionAddress = "/updates/finance/go", ActionFields = [("update", "finance")],
+    };
+
+    [Fact]
+    public void A_ready_row_has_the_button_the_phone_line_the_tags_and_its_live_area_hidden()
+    {
+        var html = Render(new UpdateList([Row(security: true)]) { Title = "Home server" });
+        Assert.Contains("<a class=\"rn ur-name\" href=\"/updates/finance\">Fin &lt;ance&gt;</a>", html);
+        Assert.Contains("2.2.0", html); Assert.Contains("<b>2.3.0</b>", html); Assert.Contains("72", html);
+        Assert.Contains("<span class=\"ur-live\" hidden>", html);
+        Assert.Contains("<span class=\"ur-one\">", html);                                   // the button of a wide screen
+        Assert.Contains("class=\"btn outline sm\"", html); Assert.DoesNotContain("btn go", html);   // the white raised key, not the accent one
+        Assert.Contains("<div class=\"ur-menu-go\">", html);                                // the same action in the ⋮ menu
+        Assert.Equal(2, Count(html, "action=\"/updates/finance/go\""));
+        Assert.Contains("Security", html); Assert.Contains("Restart", html);
+        Assert.Equal(5, Count(html, "<i></i>"));                                            // five marks, none lit
+        Assert.Contains("1 update", html);
+        Assert.DoesNotMatch(@"\sstyle\s*=", html);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_tags_are_the_shield_in_warn_tone_and_the_power_sign_in_info_tone(bool head)
+    {
+        var html = Render(head ? Head() : new UpdateList([Row(security: true)]));
+        var security = Between(html, "<span class=\"badge warn\">", "</span>");
+        Assert.Contains("#shield", security); Assert.Contains("Security", security);
+        var restart = Between(html, "<span class=\"badge info\">", "</span>");
+        Assert.Contains("#power", restart); Assert.Contains("Restart", restart);
+    }
+
+    [Fact]
+    public void A_running_row_shows_the_live_area_and_no_button_and_the_marks_follow_the_step()
+    {
+        var html = Render(new UpdateList([Row(UpdateRowState.Running)]));
+        Assert.DoesNotContain("<span class=\"ur-live\" hidden>", html);
+        Assert.Contains("<span class=\"rm ur-sub\" hidden>", html);
+        Assert.DoesNotContain("ur-one", html); Assert.DoesNotContain("ur-menu-go", html);
+        Assert.Contains("<i class=\"ok\"></i><i class=\"run ur-sp-40\"></i><i></i><i></i><i></i>", html);
+        Assert.Contains("Download · 24 of 72 MB", html); Assert.Contains("28 %", html);
+        Assert.DoesNotContain("<span class=\"ur-pct\" hidden>", html);
+        Assert.Contains("is-run", html);
+    }
+
+    [Fact]
+    public void A_done_and_a_failed_row_say_so_with_a_badge()
+    {
+        var done = Render(new UpdateList([Row(UpdateRowState.Done)]));
+        Assert.Contains("up to date", done); Assert.Contains("2.3.0 runs · just now", done); Assert.Contains("is-ok", done); Assert.DoesNotContain("ur-one", done);
+        var mixed = Render(new UpdateList([Row(UpdateRowState.Done), Row(), Row()]) { Title = "Apps" });       // the head counts what still waits, not what is up to date
+        Assert.Contains("2 updates", mixed); Assert.DoesNotContain("3 updates", mixed);
+        var failed = Render(new UpdateList([Row(UpdateRowState.Failed)]));
+        Assert.Contains("put back", failed); Assert.Contains("<i class=\"ok\"></i><i class=\"fail\"></i><i></i><i></i><i></i>", failed);
+        Assert.Contains("is-fail", failed);
+    }
+
+    [Fact]
+    public void A_current_list_is_the_head_alone_with_the_ok_tag()
+    {
+        var html = Render(new UpdateList([]) { Title = "Lap <top>", Subtitle = "Windows 11", Current = true }, "de");
+        Assert.Contains("ur-group ur-current", html); Assert.Contains("Lap &lt;top&gt;", html);
+        Assert.Contains("<span class=\"badge ok\">", html); Assert.Contains("aktuell", html);
+        Assert.DoesNotContain("<ul", html); Assert.DoesNotContain("ur-gn", html);
+    }
+
+    [Fact]
+    public void The_history_encodes_every_word_and_tags_the_result()
+    {
+        var html = Render(new UpdateHistory([
+            new UpdatePast("Cal <endar>", "1.4<0", "yesterday & 03:12", false) { ImageHref = "/img/calendar.svg" },
+            new UpdatePast("Mail", null, "20.12.", true),
+        ]), "de");
+        Assert.Contains("Zuletzt", html);
+        Assert.Contains("Cal &lt;endar&gt; <span class=\"ur-v\">1.4&lt;0</span>", html);
+        Assert.Contains("yesterday &amp; 03:12", html);
+        Assert.Contains("src=\"/img/calendar.svg\"", html); Assert.Contains("ur-pic sym", html);
+        var ok = Between(html, "<span class=\"badge ok\">", "</span>"); Assert.Contains("aktualisiert", ok); Assert.Contains("#check-circle", ok);
+        var back = Between(html, "<span class=\"badge warn\">", "</span>"); Assert.Contains("zurückgesetzt", back); Assert.Contains("#refund", back);
+        Assert.Equal(1, Count(html, "class=\"ur-v\""));
+        Assert.Equal("", Render(new UpdateHistory([])));
+        Assert.Throws<ArgumentException>(() => new UpdatePast("x", null, "now", false) { ImageHref = "https://example.com/a.svg" });
+    }
+
+    [Fact]
+    public void A_back_link_is_for_every_width_unless_it_says_wide_only()
+    {
+        Assert.Contains("<a class=\"back-link\" href=\"/updates\">", Render(new BackLink("/updates", "updatehistory.title")));
+        Assert.Contains("<a class=\"back-link wide-only\" href=\"/updates\">", Render(new BackLink("/updates", "updatehistory.title") { WideOnly = true }));
+        Assert.Contains(".back-link.wide-only { display: none; }", Repo.KitCss());
+    }
+
+    [Fact]
+    public void The_note_is_a_shield_and_an_encoded_sentence()
+    {
+        var html = Render(new UpdateNote("Saved <first> & then"));
+        Assert.StartsWith("<p class=\"muted ur-foot\">", html);
+        Assert.Contains("#shield", html); Assert.Contains("<span>Saved &lt;first&gt; &amp; then</span>", html);
+    }
+
+    [Fact]
+    public void A_row_takes_only_paths_of_this_server()
+    {
+        Assert.Throws<ArgumentException>(() => new UpdateRow("x", "https://example.com/x"));
+        Assert.Throws<ArgumentException>(() => new UpdateRow("x", "/x") { ImageHref = "https://example.com/a.svg" });
+        Assert.Throws<ArgumentException>(() => new UpdateRow("x", "/x") { ActionAddress = "//example.com/go" });
+        Assert.Throws<ArgumentException>(() => new UpdateHero(UpdateHeroState.Ready, 1) { ImageHref = "https://example.com/a.svg" });
+        Assert.Contains("src=\"/img/hosts.svg\"", Render(new UpdateRow("x", "/x") { ImageHref = "/img/hosts.svg" }.AsList()));
+        Assert.Contains("ur-pic sym", Render(new UpdateRow("x", "/x").AsList()));
+    }
+
+    [Fact]
+    public void The_hero_shows_its_meter_only_while_something_runs_and_keeps_its_parts_in_every_state()
+    {
+        var ready = Render(new UpdateHero(UpdateHeroState.Ready, 8) { Why = "3 with a security fix" });
+        Assert.Contains("8 updates ready", ready); Assert.Contains("<span class=\"ur-hero-n\" aria-hidden=\"true\">8</span>", ready); Assert.Contains("<div class=\"ur-hero-meter\" hidden>", ready);
+        Assert.Equal("1 update ready", Between(Render(new UpdateHero(UpdateHeroState.Ready, 1)), "role=\"status\">", "</div>"));
+        var running = Render(new UpdateHero(UpdateHeroState.Running, 3) { Percent = 42, Now = "Finance: Download" });
+        Assert.DoesNotContain("ur-hero-meter\" hidden", running); Assert.Contains("42 %", running); Assert.Contains("Updates running", running); Assert.Contains("role=\"meter\"", running);
+        var done = Render(new UpdateHero(UpdateHeroState.Done, 0));
+        Assert.Contains("ur-hero done", done); Assert.Contains("Everything is up to date", done); Assert.Contains("ur-hero-why", done);
+        Assert.Contains("Done · 2 put back", Render(new UpdateHero(UpdateHeroState.Failed, 2)));
+        Assert.Contains("Alles aktuell", Render(new UpdateHero(UpdateHeroState.Done, 0), "de"));
+    }
+
+    private static UpdateHead Head(int? percent = null, string state = "", string? text = "ready") => new("Fin <ance>", "2.3.0") { From = "2.2.0", Where = "Home & server", Security = true, Restart = true, Percent = percent, RingState = state, RingText = text };
+
+    [Fact]
+    public void The_head_writes_the_name_the_versions_the_tags_and_encodes_the_words()
+    {
+        var html = Render(Head());
+        Assert.Contains("<div class=\"ud-name\">Fin &lt;ance&gt;</div>", html);
+        Assert.Contains("2.2.0", html); Assert.Contains("<b>2.3.0</b>", html); Assert.Contains("Home &amp; server", html);
+        Assert.Contains("Security", html); Assert.Contains("Restart", html);
+        Assert.DoesNotContain("<h1", html);
+        Assert.DoesNotMatch(@"\sstyle\s*=", html);
+        Assert.Contains("<span class=\"ud-sym\" aria-hidden=\"true\">", html);
+        Assert.Contains("src=\"/img/finance.svg\"", Render(new UpdateHead("x", "1") { ImageHref = "/img/finance.svg" }));
+        Assert.Throws<ArgumentException>(() => new UpdateHead("x", "1") { ImageHref = "https://example.com/a.svg" });
+        Assert.Throws<ArgumentException>(() => Render(new UpdateHead("x", "1") { RingState = "warn" }));
+    }
+
+    [Fact]
+    public void The_head_keeps_the_same_elements_and_classes_in_every_state_but_the_ring_share_and_colour()
+    {
+        var waiting = Render(Head());
+        var running = Render(Head(7, "", "step 2/5"));
+        var done = Render(Head(100, "ok", "done"));
+        var failed = Render(Head(64, "danger", null));
+        Assert.Contains("class=\"ud-ring dial-p-0\"", waiting); Assert.Contains("<b class=\"ud-pct\">\u2013</b>", waiting);
+        Assert.Contains("class=\"ud-ring dial-p-7\"", running); Assert.Contains("7 %", running); Assert.Contains("step 2/5", running);
+        Assert.Contains("class=\"ud-ring ok dial-p-100\"", done);
+        Assert.Contains("class=\"ud-ring danger dial-p-64\"", failed); Assert.Contains("<span class=\"ud-eta muted\"></span>", failed);
+        static string Shape(string html) => System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(html, ">[^<]*<", "><"), "ud-ring[^\"]*dial-p-[0-9]+", "ud-ring");
+        Assert.Equal(Shape(waiting), Shape(running)); Assert.Equal(Shape(waiting), Shape(done)); Assert.Equal(Shape(waiting), Shape(failed));
+    }
+
+    [Fact]
+    public async Task An_app_that_asks_for_them_serves_the_pictures_of_the_embedded_sets_only()
+    {
+        var token = TestContext.Current.CancellationToken;
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { AppPictures = true });
+        foreach (var id in new[] { "finance", "hosts" })
+        {
+            var r = await kit.Client.GetAsync(AppPictures.Href(id), token);
+            Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+            Assert.Equal("image/svg+xml", r.Content.Headers.ContentType!.MediaType);
+            Assert.Equal("nosniff", r.Headers.GetValues("X-Content-Type-Options").Single());
+            Assert.Equal("no-cache", r.Headers.CacheControl!.ToString());
+            Assert.NotNull(r.Headers.ETag);
+            using var own = typeof(AppPictures).Assembly.GetManifestResourceStream($"appicons/{id}/icon.svg")!;
+            using var copy = new MemoryStream();
+            await own.CopyToAsync(copy, token);
+            Assert.Equal(copy.ToArray(), await r.Content.ReadAsByteArrayAsync(token));
+        }
+        foreach (var path in new[] { "/base/app-pictures/nope.svg", "/base/app-pictures/mail.svg", "/base/app-pictures/..%2Ffinance%2Ficon.svg", "/base/app-pictures/..%5Cfinance.svg", "/base/app-pictures/finance" })
+            Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.GetAsync(path, token)).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_app_pictures_are_off_by_default()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.GetAsync("/base/app-pictures/finance.svg", TestContext.Current.CancellationToken)).StatusCode);
+    }
+
+    [Fact]
+    public void The_address_of_a_picture_is_a_path_of_this_server_and_null_for_an_unknown_id()
+    {
+        Assert.Equal("/base/app-pictures/finance.svg", AppPictures.Href("finance"));
+        Assert.True(Base.Service.RequestChecks.IsOwnImagePath(AppPictures.Href("hosts")));
+        foreach (var id in new[] { "nope", "", "../finance", "finance/../paper", "Finance" }) Assert.Null(AppPictures.Href(id));
+    }
+
+    [Fact]
+    public void The_catalogue_has_the_parts()
+    {
+        var ids = File.ReadAllLines(Repo.Path_("src", "Base.Web", "Catalogue", "catalogue-ids.txt"));
+        Assert.Contains("update-head", ids); Assert.Contains("update-hero", ids); Assert.Contains("update-list", ids); Assert.Contains("update-history", ids); Assert.Contains("update-note", ids); Assert.Contains("step-timeline", ids);
+    }
+
+    private static int Count(string text, string part) { var n = 0; for (var i = text.IndexOf(part, StringComparison.Ordinal); i >= 0; i = text.IndexOf(part, i + part.Length, StringComparison.Ordinal)) n++; return n; }
+    private static string Between(string text, string a, string b) { var i = text.IndexOf(a, StringComparison.Ordinal) + a.Length; return text[i..text.IndexOf(b, i, StringComparison.Ordinal)]; }
+}
+
+internal static class UpdateRowTestExtensions
+{
+    public static UpdateList AsList(this UpdateRow row) => new([row]);
+}
