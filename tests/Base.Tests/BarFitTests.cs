@@ -26,6 +26,24 @@ public class BarFitTests
     [InlineData("Ein sehr langer Seitenname mit vielen Wörtern", 430, 4)]
     public void The_keys_get_half_of_the_bar_or_all_the_name_leaves(string name, int screen, int keys) => Assert.Equal(keys, Keys(new BarFit(2, name, back: false), screen));
 
+    [Theory]
+    [InlineData("Things to remember", false)]
+    [InlineData("Ein sehr langer Seitenname mit vielen Wörtern", false)]
+    [InlineData("Ein sehr langer Seitenname mit vielen Wörtern", true)]
+    public void The_main_action_stands_on_a_phone_of_375_px_whatever_the_name(string name, bool back)
+    {
+        var fit = new BarFit(2, name, back);
+        Assert.True(BarFit.Step(fit.MainWidth) <= 375);
+        Assert.Contains("." + fit.Main() + " {", Repo.Read("src", "Base.Ui", "Components", "TopBar", "TopBar.css"));
+    }
+
+    [Fact]
+    public void A_short_name_keeps_the_main_action_as_early_as_its_place_does()
+    {
+        var fit = new BarFit(2, "Liste", back: false);
+        Assert.Equal(fit.Key(1), fit.Main());
+    }
+
     [Fact]
     public void A_class_names_the_width_from_which_a_key_stands_in_the_bar_rounded_to_a_step_of_the_stylesheet()
     {

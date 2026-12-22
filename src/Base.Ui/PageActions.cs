@@ -62,7 +62,7 @@ internal sealed class PageActions
     public void Plan(BarFit fit, int filters)
     {
         var i = 0;
-        if (MainMoves) _fit[_main!] = fit.Key(++i);
+        if (MainMoves) { _fit[_main!] = fit.Main(); i++; }
         if (HeadMoves) _fit[_head!] = fit.Key(++i);
         i += filters;
         foreach (var a in _rest) if (IsKey(a)) _fit[a] = fit.Key(++i);

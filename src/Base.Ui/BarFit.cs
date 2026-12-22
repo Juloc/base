@@ -11,13 +11,19 @@ namespace Base.Ui;
 /// <param name="back">The bar has a way back before the name.</param>
 internal sealed class BarFit(int fixedKeys, string name, bool back)
 {
-    private const int Key44 = 44, Edges = 32, Letter10 = 95, NamePadding = 20;
+    private const int Key44 = 44, Edges = 32, Letter10 = 95, NamePadding = 20, NameLeast = 116;
 
     /// <summary>The estimated width of the name at 17 px (the stylesheet cuts it with "…" when the estimate is short).</summary>
     private readonly int _name = name.Length == 0 ? 0 : name.Length * Letter10 / 10 + NamePadding;
 
     /// <summary>The class of the key at place <paramref name="place"/> (1: the first to keep) of those that may leave the bar: it needs the fixed keys, the "⋮" and <paramref name="place"/> keys.</summary>
     public string Key(int place) => Slots(fixedKeys + 1 + place);
+
+    /// <summary>The class of the page's main action, the last to leave: it stays also when the name gets a little less than half, as long as the name has <c>NameLeast</c> px (at 375 px it always stands).</summary>
+    public string Main() => "kw-" + Step(MainWidth).ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>From which width on the main action stands in the bar.</summary>
+    public int MainWidth => Math.Min(Width(fixedKeys + 2), Key44 * (fixedKeys + 2) + NameLeast + Edges + (back ? Key44 : 0));
 
     /// <summary>The class of the search's key, the first to leave: after all <paramref name="movable"/> others, with the "⋮" counted only when it stands anyway.</summary>
     public string Search(int movable, bool menuStands) => Slots(fixedKeys + movable + 1 + (menuStands ? 1 : 0));
