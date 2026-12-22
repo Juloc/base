@@ -8893,6 +8893,15 @@
           ]
         },
         {
+          "enum": "MediaLoad",
+          "values": [
+            "Lazy",
+            "Eager",
+            "High",
+            "Low"
+          ]
+        },
+        {
           "enum": "MediaShape",
           "values": [
             "Poster",
@@ -8954,11 +8963,6 @@
           "access": "init"
         },
         {
-          "name": "ImageColor",
-          "type": "string",
-          "access": "init"
-        },
-        {
           "name": "Kind",
           "type": "string",
           "access": "init"
@@ -8986,6 +8990,11 @@
         {
           "name": "Languages",
           "type": "LanguageFlag[]",
+          "access": "init"
+        },
+        {
+          "name": "Load",
+          "type": "MediaLoad?",
           "access": "init"
         },
         {
@@ -9031,6 +9040,11 @@
         {
           "name": "Shape",
           "type": "MediaShape",
+          "access": "init"
+        },
+        {
+          "name": "Sources",
+          "type": "MediaSource[]",
           "access": "init"
         },
         {
@@ -9135,7 +9149,17 @@
           "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary)."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "MediaLoad",
+          "values": [
+            "Lazy",
+            "Eager",
+            "High",
+            "Low"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
@@ -9160,8 +9184,8 @@
           "access": "init"
         },
         {
-          "name": "ImageColor",
-          "type": "string",
+          "name": "Load",
+          "type": "MediaLoad?",
           "access": "init"
         },
         {
@@ -9172,6 +9196,11 @@
         {
           "name": "Poster",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "PosterSources",
+          "type": "MediaSource[]",
           "access": "init"
         },
         {
@@ -9192,6 +9221,11 @@
         {
           "name": "Secondary",
           "type": "LinkButton",
+          "access": "init"
+        },
+        {
+          "name": "Sources",
+          "type": "MediaSource[]",
           "access": "init"
         },
         {
@@ -9271,6 +9305,15 @@
             "Partial",
             "Searching"
           ]
+        },
+        {
+          "enum": "MediaLoad",
+          "values": [
+            "Lazy",
+            "Eager",
+            "High",
+            "Low"
+          ]
         }
       ],
       "factories": [],
@@ -9322,11 +9365,6 @@
           "access": "init"
         },
         {
-          "name": "ImageColor",
-          "type": "string",
-          "access": "init"
-        },
-        {
           "name": "Kind",
           "type": "string",
           "access": "init"
@@ -9349,6 +9387,11 @@
         {
           "name": "Languages",
           "type": "LanguageFlag[]",
+          "access": "init"
+        },
+        {
+          "name": "Load",
+          "type": "MediaLoad?",
           "access": "init"
         },
         {
@@ -9412,6 +9455,11 @@
           "access": "init"
         },
         {
+          "name": "Sources",
+          "type": "MediaSource[]",
+          "access": "init"
+        },
+        {
           "name": "Text",
           "type": "string",
           "access": "init"
@@ -9458,6 +9506,11 @@
         {
           "name": "AllKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "EagerFirst",
+          "type": "int",
           "access": "init"
         },
         {
@@ -9780,6 +9833,11 @@
         {
           "name": "AllKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "EagerFirst",
+          "type": "int",
           "access": "init"
         },
         {
