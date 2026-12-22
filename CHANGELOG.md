@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
 
+- **Fixed: a live region changes only what the server changed, and keeps what the person is doing (nothing breaks; decision 940).** New content no longer replaces whole elements: nodes stay, rows are matched by key, only new and changed rows glow, ticks, typed values, open states, the focus and the horizontal place stay, and while a text is being typed or a menu, list, dialog or sheet of the region is open the update waits and is asked for once afterwards. `LiveRegion.js` is linked before the other modules of a page. A custom element other than a table, menu, context or swap is replaced only when its markup differs. A filter bar that comes into the page later applies at once like one written at load.
+
 ## 2.0.1-dev.70 (tagged 22 Dec)
 
 - **New part: a window that floats over the pages (additive, adds rules to kit.css; apps change nothing; decision 930).** Register one `IFloatWindow`; while it answers a `FloatWindow`, the server writes it on every page: open (bottom right), full (the content area) or small (a bar above the action pill), a phone the whole screen. State by `POST /window` (works without script), Escape shrinks, the app's form is saved by script while typing and when the page is left, `c.ShowWindow()` opens it with the cursor in the first field. New: `Components/FloatWindow`, tag `b-window`, texts `window.*`, catalogue entry "Floating window". See the guide section "The window that floats over a page".
