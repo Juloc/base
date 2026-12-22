@@ -229,7 +229,7 @@ public static class Ic
         Bot = "bot", Coin = "coin", Calendar = "calendar", Book = "book", Cpu = "cpu", Memory = "memory", Disk = "disk", Grid = "grid", Bell = "bell", External = "external", Star = "star", Folder = "folder", Minus = "minus", EyeOff = "eye-off", Pause = "pause", Scissors = "scissors", Sort = "sort", Sidebar = "sidebar",
         Image = "image", Video = "video", Music = "music", Archive = "archive", Share = "share", Spark = "spark", Link = "link", Reply = "reply", ReplyAll = "reply-all", Forward = "forward", Send = "send", Paperclip = "paperclip", Draft = "draft",
         Bang = "bang", CheckAll = "check-all", Keyboard = "keyboard", Terminal = "terminal", Volume = "volume", Clipboard = "clipboard", ZoomIn = "zoom-in", ZoomOut = "zoom-out", Wifi = "wifi",
-        Subtitles = "subtitles";
+        Subtitles = "subtitles", Pin = "pin", PinOff = "pin-off", Restore = "restore", Square = "square";
 }
 
 /// <summary>

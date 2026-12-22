@@ -37,11 +37,12 @@ public class TaskPartsTests
     }
 
     [Fact]
-    public void A_taskbar_key_has_one_accent_stroke_per_window_of_the_active_app_at_most_five_and_a_grey_one_in_the_background()
+    public void A_taskbar_key_has_one_accent_stroke_for_the_active_app_two_for_several_windows_and_a_grey_one_in_the_background()
     {
         var app = new AppEntry("todo", "Todo", "/icon.svg", "/base/catalog");
-        Assert.Equal(3, Count(Render(new TaskKey(app) { Strokes = 3 }), "<i class=\"on\"></i>"));
-        Assert.Equal(5, Count(Render(new TaskKey(app) { Strokes = 9 }), "<i class=\"on\"></i>"));
+        Assert.Equal(1, Count(Render(new TaskKey(app) { Strokes = 1 }), "<i class=\"on\"></i>"));
+        Assert.Equal(2, Count(Render(new TaskKey(app) { Strokes = 3 }), "<i class=\"on\"></i>"));
+        Assert.Equal(2, Count(Render(new TaskKey(app) { Strokes = 9 }), "<i class=\"on\"></i>"));
         var back = Render(new TaskKey(app) { Background = true });
         Assert.Contains("<i></i>", back);
         Assert.DoesNotContain("class=\"on\"", back);

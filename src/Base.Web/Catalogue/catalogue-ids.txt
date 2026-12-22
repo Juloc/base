@@ -178,6 +178,7 @@ table-with-groups
 table-with-row-keys
 table-with-tinted-rows
 task-row-with-a-tick-ring
+taskbar--the-list-of-a-click-and-the-lines-of-a-menu
 taskbar--windows-of-an-app
 taskbar-key-with-strokes
 terminal-and-remote-desktop-screens

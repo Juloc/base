@@ -254,4 +254,12 @@
 <symbol id="bang-filled" viewBox="0 0 24 24"><path d="M12 5.5v8.5M12 18.7v.01"/></symbol>
 <symbol id="check-all" viewBox="0 0 24 24"><path d="m2.5 12.5 4.5 4.5 9-10M11 15.5l1.5 1.5 9-10"/></symbol>
 <symbol id="check-all-filled" viewBox="0 0 24 24"><path d="m2.5 12.5 4.5 4.5 9-10M11 15.5l1.5 1.5 9-10"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><g transform="rotate(38 12 12)"><path d="M7 3h10M9 3v6l-4 4v1h14v-1l-4-4V3M12 14v7"/></g></symbol>
+<symbol id="pin-filled" viewBox="0 0 24 24"><g transform="rotate(38 12 12)"><path d="M7 3h10M9 3v6l-4 4v1h14v-1l-4-4V3M12 14v7"/></g></symbol>
+<symbol id="pin-off" viewBox="0 0 24 24"><g transform="rotate(38 12 12)"><path d="M7 3h10M9 3v6l-4 4v1h14v-1l-4-4V3M12 14v7"/></g><path d="M3 3l18 18"/></symbol>
+<symbol id="pin-off-filled" viewBox="0 0 24 24"><g transform="rotate(38 12 12)"><path d="M7 3h10M9 3v6l-4 4v1h14v-1l-4-4V3M12 14v7"/></g><path d="M3 3l18 18"/></symbol>
+<symbol id="restore" viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M8.5 8.5V6A2.5 2.5 0 0 1 11 3.5h7.5A2.5 2.5 0 0 1 21 6v7.5a2.5 2.5 0 0 1-2.5 2.5h-3"/></symbol>
+<symbol id="restore-filled" viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M8.5 8.5V6A2.5 2.5 0 0 1 11 3.5h7.5A2.5 2.5 0 0 1 21 6v7.5a2.5 2.5 0 0 1-2.5 2.5h-3"/></symbol>
+<symbol id="square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></symbol>
+<symbol id="square-filled" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></symbol>
 </svg>

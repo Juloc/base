@@ -402,8 +402,34 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Open(Tag.Template); h.Set(Attr.Id, "d-rowtpl");
         new WindowRow("{name}").Write(ref h);
         h.Close(Tag.Template);
+        h.Open(Tag.Template); h.Set(Attr.Id, "d-choicetpl");
+        new WindowChoice().Write(ref h);
+        h.Close(Tag.Template);
+        h.Open(Tag.Template); h.Set(Attr.Id, "d-linetpl");
+        new TaskMenuLine().Write(ref h);
+        h.Close(Tag.Template);
+        WriteTaskWords(ref h);
         h.Open(Tag.Template); h.Set(Attr.Id, "d-keytpl");
         new ContextMenu("dock", DeskMenus.DockExtra(action), new TaskKey(new AppEntry("", "", "/icon.svg", "/")) { Dock = true }) { Class = "d-item" }.Write(ref h);
+        h.Close(Tag.Template);
+    }
+
+    /// <summary>
+    /// The words and the small pictures the taskbar's lists and menus say (the owner's reference of 22 Dec). The script makes no text and no picture of its own: it reads these once (<c>template#d-words</c>, the words with <c>{name}</c> and <c>{n}</c>
+    /// filled in by it; <c>template#d-icons</c>, the sprite's pictures by name) and puts them into the rows it draws.
+    /// </summary>
+    private static void WriteTaskWords(ref Html h)
+    {
+        h.Open(Tag.Template); h.Set(Attr.Id, "d-words");
+        foreach (var (word, key) in new[] { ("active", "desk.tb_active"), ("open", "desk.tb_open"), ("min", "desk.minimised"), ("sessions", "desk.tb_sessions"), ("remote", "desk.tb_remote"), ("minimise", "desk.minimize"), ("restore", "desk.tb_restore"),
+            ("front", "desk.tb_front"), ("closeWin", "desk.tb_close_window"), ("openApp", "desk.open"), ("newWin", "desk.tb_new"), ("pin", "desk.pin"), ("unpin", "desk.unpin"), ("start", "desk.tb_start"), ("pinned", "desk.tb_pinned"), ("showSessions", "desk.tb_sessions_show") })
+        { h.Open(Tag.I); h.Set(Attr.Data("w"), word); h.T(key); h.Close(Tag.I); }
+        foreach (var (word, key, arg) in new[] { ("programs", "desk.tb_programs", "name"), ("closeNamed", "desk.close_named", "name"), ("many", "desk.tb_many", "n") })
+        { h.Open(Tag.I); h.Set(Attr.Data("w"), word); h.T(key, arg, "{" + arg + "}"); h.Close(Tag.I); }
+        h.Close(Tag.Template);
+        h.Open(Tag.Template); h.Set(Attr.Id, "d-icons");
+        foreach (var name in new[] { Ic.Check, Ic.Minus, Ic.Plus, Ic.Monitor, Ic.Pin, Ic.PinOff, Ic.Restore, Ic.Square, Ic.X })
+        { h.Open(Tag.I); h.Set(Attr.Data("i"), name); Icon.Write(ref h, name); h.Close(Tag.I); }
         h.Close(Tag.Template);
     }
 

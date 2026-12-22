@@ -380,7 +380,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Frame", "Taskbar: windows of an app", "The list of an app's windows above its key in the taskbar and in its right-click menu (decisions 500 and 817; Desk.js): one WindowRow per window, its title (it activates the window) and the small round X (RoundClose, it closes only that window, without switching to it); the row of the active window is coloured; no tick, no app head, no \u22ee. The list shows when a key of an app with several windows is clicked. An app in a window asks the desk for another window of its own with baseDesk.open(url, title) and sets its title with baseDesk.title(text) (Kit/dock.js, decision 501; BaseAppOptions.Dock); the desk takes the message only from that window's own frame and exact origin, only for an address of that origin, and draws the title as text. A remote window is a row of the same shape: its X is bound to the session and the window id. The markup here is what the script makes, written with the same parts; with no script the key is the link of the app.", typeof(DeskDock), typeof(WindowRow))]
+    [Example("Frame", "Taskbar: windows of an app", "The list of an app's windows above its key in the taskbar and in its right-click menu (decisions 500 and 817; Desk.js): one WindowRow per window, its title (it activates the window) and the small round X (RoundClose, it closes only that window, without switching to it); the row of the active window is coloured; a tick for the active window (a minimised one says so), no app head, no \u22ee. The windows list on a click; the same rows with their X are in the right-click menu. An app in a window asks the desk for another window of its own with baseDesk.open(url, title) and sets its title with baseDesk.title(text) (Kit/dock.js, decision 501; BaseAppOptions.Dock); the desk takes the message only from that window's own frame and exact origin, only for an address of that origin, and draws the title as text. A remote window is a row of the same shape: its X is bound to the session and the window id. The markup here is what the script makes, written with the same parts; with no script the key is the link of the app.", typeof(DeskDock), typeof(WindowRow))]
     private static IComponent TaskbarWindowsExample()
     {
         // show
@@ -389,6 +389,21 @@ internal static partial class CatalogueExamples
                 new WindowRow("Session 1 \u00b7 build") { Current = true },
                 new WindowRow("Session 2 \u00b7 logs") { Minimised = true },
                 new WindowRow("Session 3 \u00b7 a page with a very long title that is cut")).Class("d-wlist").Class("inline").Set(Attr.Role, "menu")).Class("stack");
+        // end
+    }
+
+    [Example("Frame", "Taskbar: the list of a click and the lines of a menu", "What a click on a key of an app with several windows lists (WindowChoice: the app's icon, the window's title in bold, under it small Active, Open or Minimised, a tick for the active one; no X) and the lines of the right-click menu over a key (TaskMenuLine: an icon and a word, then the pin line). Desk.js copies both from templates and fills them with textContent; nothing opens by hovering.", typeof(WindowChoice), typeof(TaskMenuLine))]
+    private static IComponent TaskbarChoiceExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new El(Tag.Div,
+                new WindowChoice { Title = "Todo \u00b7 shopping", State = "Active", Current = true },
+                new WindowChoice { Title = "Todo", State = "Minimised" }).Class("d-wlist").Class("inline").Set(Attr.Role, "menu"),
+            new El(Tag.Div,
+                new TaskMenuLine { Icon = Ic.Minus, Text = "Minimise" },
+                new TaskMenuLine { Icon = Ic.X, Text = "Close window" },
+                new TaskMenuLine { Icon = Ic.Pin, Text = "Pin to taskbar" }).Class("d-wlist").Class("inline").Set(Attr.Role, "menu")).Class("stack");
         // end
     }
 
@@ -410,7 +425,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Frame", "Taskbar key with strokes", "The key of an app in the taskbar (TaskKey, decision 817), the same for a local and a remote app: one accent stroke for each open window of the ACTIVE app (three to five too), a short grey stroke for an app that is open in the background, a number only for notices. The active app's key is filled with the accent tint. Desk.js writes the strokes from the windows; the parts here show the three states.", typeof(TaskKey))]
+    [Example("Frame", "Taskbar key with strokes", "The key of an app in the taskbar (TaskKey, decision 817), the same for a local and a remote app: one long accent stroke for the ACTIVE app, two short ones when it has several open windows, a short grey stroke for an app that is open in the background, a number only for notices. The active app's key is filled with the accent tint. Desk.js writes the strokes from the windows; the parts here show the three states.", typeof(TaskKey))]
     private static IComponent TaskKeyExample()
     {
         // show

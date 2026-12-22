@@ -239,13 +239,16 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-start-btn .ico.soft { --i: 40px; border-radius: var(--r-m); background: var(--accent-fill); color: var(--on-accent-mark); box-shadow: var(--raised-small); }
 .d-open { display: contents; }
 /* one continuous taskbar (decision 817): the start and the search at the left, the keys of the apps in the middle, the status, the clock with the notices and the person at the right */
-.d-keys { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: center; gap: 4px; }
+.d-keys { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; padding-block: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; }      /* the keys stand in the middle, and when they do not fit the bar scrolls sideways (Desk.js: the wheel turns it, a soft fade at the ends) */
+.d-keys::before, .d-keys::after { content: ""; flex: none; margin-inline: auto; }
+.d-item[hidden] { display: none; }
+b-desk:defined .d-keys b-menu { display: none; }      /* with script a key's menu is the one Desk.js draws over it */
 /* the remote group (the owner's reference, 18 Dec): the only pill of the bar. The remote key first, then the programs of the active session; the keys inside are the same keys as the local ones, so only the pill differs. A local app in front dims the group (away) until it is pointed at */
-.d-rgroup { flex: none; display: flex; align-items: center; gap: 4px; margin: 0 6px; padding: 0 6px; min-height: calc(var(--bar-h) - 8px); border-radius: 16px; background: color-mix(in oklab, var(--accent) 12%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 28%, transparent), var(--plate); }      /* the remote session is a tile of its own in the bar (the owner's reference): its key first, then its programs */
-.d-rkey { position: relative; }
+.d-rgroup { flex: none; max-width: 100%; display: flex; align-items: center; gap: 4px; margin: 0 6px; padding: 0 6px; min-height: calc(var(--bar-h) - 8px); border-radius: 16px; background: color-mix(in oklab, var(--accent) 12%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 28%, transparent), var(--plate); }      /* the remote session is a tile of its own in the bar (the owner's reference): its key first, then its programs */
+.d-rkey { position: relative; flex: none; }
 .d-rkey::after { content: ""; position: absolute; right: -4px; top: 22%; bottom: 22%; width: 1px; background: color-mix(in oklab, var(--accent) 30%, transparent); }      /* the remote key apart from the programs of its session */
-.d-rcount { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; display: grid; place-items: center; background: var(--accent-fill); color: var(--on-accent); font: 700 10px/1 var(--font); }      /* the number of open sessions, from two on */
-.d-rkeys { display: contents; }
+.d-rkeys { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; }      /* the programs of the session scroll in the pill when they do not fit */
+.d-rkeys[hidden] { display: none; }
 .d-rgroup.away .d-rkeys { opacity: 0.68; transition: opacity 0.15s var(--ease-soft); }
 .d-rgroup.away:is(:hover, :focus-within) .d-rkeys { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .d-rgroup.away .d-rkeys { transition: none; } }
@@ -280,10 +283,22 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-cal-nav button:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
 .d-cal-nav .d-cal-today { color: var(--accent-ink); font-weight: 600; font-size: var(--text-s); padding: 0 var(--s3); }
 .d-cal-nav .icon { width: 16px; height: 16px; }
-/* the list of an app's windows above its icon: the titles, one button each; text only, drawn by Desk.js */
-.d-wlist { position: absolute; z-index: 24; bottom: calc(var(--bar-room) + 4px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 260px; max-width: 380px; padding: var(--s1); border-radius: var(--r-l); background: var(--surface); box-shadow: var(--plate-float); }       /* an opaque plate like the other popovers (the owner's window list): nothing shows through */
+/* the list or the menu over a key of the taskbar (the owner's reference of 22 Dec): opened by a click (the windows) or a right click and a long press (the menu), 9 px over the bar, in the middle of its key; an opaque plate; drawn by Desk.js */
+.d-wlist { position: absolute; z-index: 24; bottom: calc(var(--bar-m) + var(--bar-h) + 9px); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2px; width: 246px; max-width: calc(100% - 16px); max-height: calc(100% - var(--bar-room) - 24px); overflow-y: auto; padding: 7px; border-radius: 20px; background: var(--surface); box-shadow: var(--plate-float); scrollbar-width: thin; }
+.d-wlist[data-kind="list"] { width: 245px; padding: 8px; border-radius: 22px; }
 .d-wlist[hidden] { display: none; }
+.d-wlist:focus { outline: none; }
 .d-wlist.inline { position: static; width: 320px; max-width: 100%; }
+.d-wlist .wrow { min-height: 37px; border-radius: 12px; gap: 3px; padding-right: 5px; }
+.d-wlist .wrow-t { gap: 6px; padding: 0 11px; font-size: var(--text-s); }
+.d-wlist .wrow-t > em { font-size: 11px; }
+.d-wlist .wrow .rx { width: 30px; height: 30px; background: none; box-shadow: none; }
+.d-wlist .wrow .rx .icon { width: 13px; height: 13px; }
+.d-pop-t { padding: 7px 10px 9px; font: 650 var(--text-xs)/1.2 var(--font); color: var(--text-2); }
+.d-pop-h { display: flex; align-items: center; gap: 11px; margin-bottom: 4px; padding: 7px 10px 11px; border-bottom: 1px solid var(--line); font: 650 var(--text-s)/1.2 var(--font); }
+.d-pop-h .ico { --i: 31px; flex: none; }
+.d-pop-h > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d-pop-sep { height: 0; margin: 4px 8px; border: 0; border-top: 1px solid var(--line); }
 @media (max-width: 1024px) { .d-mb { height: 44px; min-width: 44px; } .d-person { width: 44px; } }
 
 /* the context menu: the Menu inside <b-context> is the "⋯" at the corner of its host; with script it is hidden until the keyboard reaches it and opens at the pointer instead (ContextMenu.js) */
@@ -586,3 +601,9 @@ b-search { display: block; }
 .tray-load { display: inline-flex; align-items: center; gap: var(--s1); }
 .tray-load .icon { width: 15px; height: 15px; }
 .d-dock .tray .d-cnt { min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; font-size: 12px; }
+
+/* sorting the keys (DeskSort.js): the key being carried stands pale in its place, its copy follows the pointer */
+.d-sorting { opacity: 0.22; }
+.d-sort-on, .d-sort-on * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+.d-keyghost { position: fixed; z-index: 80; margin: 0 !important; pointer-events: none; scale: 1.04; filter: drop-shadow(0 5px 5px color-mix(in oklab, var(--text) 20%, transparent)); }
+.d-keyghost b-menu { display: none; }

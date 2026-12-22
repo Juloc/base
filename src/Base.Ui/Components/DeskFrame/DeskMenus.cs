@@ -40,19 +40,15 @@ internal static class DeskMenus
     }
 
     /// <summary>
-    /// The lines that act on the window of the app a key stands for (decision 819): layouts, maximise or restore, minimise, full screen. They are links to <c>#...</c> that <c>Desk.js</c> answers; the script hides them for an app that has no
-    /// window of this desk. The window rows (title and round X) are put above them by the script.
+    /// A pinned key of the taskbar, without script: open, take away from the taskbar. With script the key has no "⋯": a right click or a long press opens the menu <c>Desk.js</c> draws over the key (its windows, open or new window, pin or unpin;
+    /// the owner's reference of 22 Dec), so this is only the way for a page without script (PAGE-01).
     /// </summary>
-    private static MenuItem[] WindowLines() =>
-        [MenuItem.Separator(), MenuItem.Link("desk.layouts", "#layouts", Ic.Grid), MenuItem.Link("desk.maximize", "#max", Ic.Plus), MenuItem.Link("desk.minimize", "#min", Ic.Minus), MenuItem.Link("desk.fullscreen", "#full", Ic.Monitor)];
-
-    /// <summary>A pinned key of the taskbar: open, the window lines, take away from the taskbar.</summary>
     public static Menu DockItem(AppEntry app, string action) =>
-        new("desk.app_menu", [MenuItem.Link("desk.open", app.Href, Ic.External), .. WindowLines(), MenuItem.Separator(), Change("desk.unpin", action, Ic.Grid, "pin", app.Id, false)]);
+        new("desk.app_menu", [MenuItem.Link("desk.open", app.Href, Ic.External), MenuItem.Separator(), Change("desk.unpin", action, Ic.PinOff, "pin", app.Id, false)]);
 
-    /// <summary>The key of an app that is open and not pinned (the script copies it): open, the window lines, pin to the taskbar (the script puts the app's id into the form).</summary>
+    /// <summary>The key of an app that is open and not pinned (the script copies it): open, pin to the taskbar (the script puts the app's id into the form).</summary>
     public static Menu DockExtra(string action) =>
-        new("desk.app_menu", [MenuItem.Link("desk.open", "#open", Ic.External), .. WindowLines(), MenuItem.Separator(), MenuItem.Post("desk.pin", action, Ic.Grid, false, ("kind", "pin"), ("value", ""), ("on", "1"))]);
+        new("desk.app_menu", [MenuItem.Link("desk.open", "#open", Ic.External), MenuItem.Separator(), MenuItem.Post("desk.pin", action, Ic.Pin, false, ("kind", "pin"), ("value", ""), ("on", "1"))]);
 
     /// <summary>The desktop's own menu (right click on the wall): add a widget (when the host has some) and sort the icons by name (the script answers the <c>#sort</c> line). The picker of the widgets is a page state (?widgets=1), so it opens without script. The taskbar has no side to choose any more (decision 500).</summary>
     public static Menu Desk(string action, bool widgets = true) =>

@@ -11789,7 +11789,7 @@
     {
       "name": "TaskKey",
       "folder": "src/Base.Ui/Components/TaskParts",
-      "purpose": "The key of an app in the taskbar (TaskKey, decision 817), the same for a local and a remote app: one accent stroke for each open window of the ACTIVE app (thre…",
+      "purpose": "The key of an app in the taskbar (TaskKey, decision 817), the same for a local and a remote app: one long accent stroke for the ACTIVE app, two short ones when…",
       "ids": [
         "taskbar-key-with-strokes"
       ],
@@ -11798,7 +11798,7 @@
           "id": "taskbar-key-with-strokes",
           "title": "Taskbar key with strokes",
           "group": "Frame",
-          "purpose": "The key of an app in the taskbar (TaskKey, decision 817), the same for a local and a remote app: one accent stroke for each open window of the ACTIVE app (thre…"
+          "purpose": "The key of an app in the taskbar (TaskKey, decision 817), the same for a local and a remote app: one long accent stroke for the ACTIVE app, two short ones when…"
         }
       ],
       "variants": [],
@@ -11862,6 +11862,40 @@
       ],
       "constructors": [
         "(string Text, bool Done)"
+      ]
+    },
+    {
+      "name": "TaskMenuLine",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "What a click on a key of an app with several windows lists (WindowChoice: the app's icon, the window's title in bold, under it small Active, Open or Minimised,…",
+      "ids": [
+        "taskbar--the-list-of-a-click-and-the-lines-of-a-menu"
+      ],
+      "entries": [
+        {
+          "id": "taskbar--the-list-of-a-click-and-the-lines-of-a-menu",
+          "title": "Taskbar: the list of a click and the lines of a menu",
+          "group": "Frame",
+          "purpose": "What a click on a key of an app with several windows lists (WindowChoice: the app's icon, the window's title in bold, under it small Active, Open or Minimised,…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
       ]
     },
     {
@@ -13418,6 +13452,45 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "WindowChoice",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "What a click on a key of an app with several windows lists (WindowChoice: the app's icon, the window's title in bold, under it small Active, Open or Minimised,…",
+      "ids": [
+        "taskbar--the-list-of-a-click-and-the-lines-of-a-menu"
+      ],
+      "entries": [
+        {
+          "id": "taskbar--the-list-of-a-click-and-the-lines-of-a-menu",
+          "title": "Taskbar: the list of a click and the lines of a menu",
+          "group": "Frame",
+          "purpose": "What a click on a key of an app with several windows lists (WindowChoice: the app's icon, the window's title in bold, under it small Active, Open or Minimised,…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
     },
     {
       "name": "WindowRow",
