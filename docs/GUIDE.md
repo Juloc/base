@@ -290,6 +290,25 @@ With script the form posts the same body (the token field stays, SEC-04), the re
 
 **How Todo switches.** `TickInPlace` (component and `TickInPlace.js`) goes: the lists carry `SwapPart` names (the old selectors `.today-groups`, `.today-side`, `.day-line`, `.table-bar-head`, `.explorer-main`, `b-table` become names) and the tick forms, the toast's Undo and the add forms say `SwapParts`; nothing else posts by script. `AddBar` and the `.quick-sheet`, `.qa-scrim`, `.qa-card`, `.add-bar` rules of `app.css` go: Todo writes `new AddBar("quick-add", "up.add")` and `new BottomSheet("quick-add", "up.add", quickForm)`; the base uses the same class names, so only Todo's own `.qa-input`, `.qa-mirror`, `.qa-chips` stay in `app.css`, and `QuickAdd.js` stays Todo's own domain logic (it marks the words of the line). The base's sheet has a head with a title and a close button, and a body of the kit's padding.
 
+## A form whose result computes along (decision 937)
+
+For a calculator: the server computes, the person sees the result while typing. `LiveForm(action, result, fields...)` is a `Form` and a `SwapPart` side by side; `Swap.js` posts the form 250 ms after the last keystroke or change and puts ONLY the result in place (the fields are never replaced, so focus and caret stay; errors of the answer are written at their fields, without moving the focus). Only the newest answer counts. Without script the button "Calculate" sends the form and the whole page comes back; the same button returns when a send fails. It is a post with the session's token, the answer is `no-store`, and the page stores nothing, so private amounts never stand in an address.
+
+```csharp
+public override async ValueTask<PageResult> Post(PageContext c, FormData form)
+{
+    _gross = form.Get("gross");
+    var result = await c.Run(calculate, _gross);                 // a Read service; nothing is written
+    if (!result.Ok) return PageResult.From(result.Error!);       // the field errors stand at their fields
+    _net = result.Value;
+    return PageResult.Render();                                  // no Load: give the fields what was read as their start
+}
+page.Add(new LiveForm("/pay", [new NumberStrip("pay.result", new NumberBox(Ic.Wallet, _net, "pay.net"))], new FormControl("gross", "pay.gross", Form, start: _gross).Hints(inputmode: "decimal")));
+```
+
+- Give the result the same shape in every state (empty, wrong entry, computed), so nothing jumps, and the same parts from the first load (a part that appears only in an answer brings no script).
+- The result stays in sight: sticky under the app bar on a phone (at most half the window), beside the fields from 900 px of content. It may hold forms of its own. Two live forms on one page need two `Name`s.
+
 ## Budgets
 
 Every page has four: service calls, trips to the database, HTML size, and server time.

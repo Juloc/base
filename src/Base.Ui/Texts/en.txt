@@ -9,6 +9,7 @@ form.error.clock = Please write it as HH:MM, for example 22:00.
 form.error.same_time = From and To must not be the same time.
 form.error.no_day = Choose at least one day.
 steps.label = Step {n} of {of}
+form.calculate = Calculate
 form.password.show = Show password
 kit.started = Started
 kit.stopped = Stopped

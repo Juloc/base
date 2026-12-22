@@ -8611,6 +8611,40 @@
       ]
     },
     {
+      "name": "LiveForm",
+      "folder": "src/Base.Ui/Components/LiveForm",
+      "purpose": "A form whose result computes along (LiveForm): the server computes and writes the result; with script the form is posted after a short pause and only the resul…",
+      "ids": [
+        "live-calculator-form"
+      ],
+      "entries": [
+        {
+          "id": "live-calculator-form",
+          "title": "Live calculator form",
+          "group": "Forms",
+          "purpose": "A form whose result computes along (LiveForm): the server computes and writes the result; with script the form is posted after a short pause and only the resul…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ButtonKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string action, IComponent[] result, IComponent[] fields)"
+      ]
+    },
+    {
       "name": "LiveLog",
       "folder": "src/Base.Ui/Components/LiveLog",
       "purpose": "The log (LogView) with a bar: the title and the download of the whole log (DownloadHref, a plain link).",

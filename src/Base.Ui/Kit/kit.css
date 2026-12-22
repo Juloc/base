@@ -2093,6 +2093,22 @@ b-terminal .term-keys .btn[aria-pressed="true"] { background: var(--accent-soft)
 b-terminal .term-ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s2) 14px; background: var(--screen-bar); font-size: 13px; }
 b-terminal .term-ask-text { flex: 1 1 12rem; min-width: 0; }
 @media (max-width: 599px) { b-terminal .term-screen { height: min(60dvh, 520px); font-size: 12px; } }
+/* ---- part: Components/LiveForm/LiveForm.css ---- */
+/* LiveForm (decision 937): the result and the fields of a form that computes along. Narrow: the result on top, sticky under the app bar, at most half the window; wide (by the content's own width): beside the fields. */
+.live-form { container: live-form / inline-size; }
+.live-grid { display: flex; flex-direction: column; gap: var(--s4); align-items: stretch; }
+.live-result { position: sticky; top: calc(var(--head-h) + var(--s3) + env(safe-area-inset-top, 0px)); z-index: 6; max-height: 50dvh; overflow: auto; background: var(--bg); min-width: 0; }
+.live-result > .swap-part { display: flex; flex-direction: column; gap: var(--s3); }
+.live-fields { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
+.live-fields :is(input, select, textarea) { scroll-margin-block: 50dvh 0; }
+b-swap[data-failed] .live-result { opacity: 0.5; }      /* the last send failed: what stands here is of an earlier entry, and the button is back */
+@media (min-width: 900px) { .shell:not(.topbar) .live-result { top: var(--s3); } }
+@container live-form (min-width: 900px) {
+  .live-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+  .live-result { max-height: calc(100dvh - var(--head-h) - var(--s5)); }
+  .live-fields :is(input, select, textarea) { scroll-margin-block: 0; }
+}
+@media (scripting: enabled) { b-swap[data-live]:not([data-failed]) .live-go { display: none; } }
 /* ---- part: Components/LiveRegion/LiveRegion.css ---- */
 
 

@@ -2,7 +2,7 @@
 // inside the element (or of the undo button of a toast, which stands outside) posts the SAME body, with the session's token in it, to this origin; the browser follows the redirect; the answer must be a page of this one;
 // each part named in data-parts (data-swap="name") that the answer and the page both carry is put in place of the old one, the scroll place and the focus stay, the toast the answer carries is shown, the counts of the menu are
 // taken over and the toast is said in a polite live region. A fault before the post is sent: the form is sent as it is. After it (the post is done): the page the post led to is opened, never a second post.
-import { partNames, swappable, postable, fallback, replaceTarget, pathTo, nodeAt } from './SwapPlan.js';
+import { partNames, swappable, postable, fallback, replaceTarget, pathTo, nodeAt, latestOnly, LIVE_PAUSE } from './SwapPlan.js';
 
 const TOAST = '.toasts:not(b-notify)';        // the toast of a redirect (b-notify.toasts is the live region of the notifications)
 const PART = (name) => `[data-swap="${name}"]`;
@@ -143,6 +143,57 @@ function onSubmit(event, names) {
   post(form, event.submitter, names).finally(() => { busy = false; });
 }
 
+// ---- a live form (decision 937, LiveForm.cs): sent while the person types, only the result swapped ----
+
+// the errors of the answer go to the fields that are already there (the inputs are never replaced, so the focus and the caret stay); a failure of the whole form stands at its top
+function syncFields(form, fresh) {
+  const nameOf = (field) => field.querySelector('[name]')?.name;
+  const answered = new Map([...fresh.querySelectorAll('.field')].map((field) => [nameOf(field), field]));
+  for (const field of form.querySelectorAll('.field')) {
+    const next = answered.get(nameOf(field));
+    if (!next) continue;
+    field.classList.toggle('invalid', next.classList.contains('invalid'));
+    field.querySelector('.field-error')?.remove();
+    const error = next.querySelector('.field-error');
+    if (error) field.append(take(error));
+    for (const control of field.querySelectorAll('[name]')) {
+      const twin = next.querySelector(`[name="${CSS.escape(control.name)}"]`);
+      for (const attr of ['aria-invalid', 'aria-describedby']) {
+        if (twin?.hasAttribute(attr)) control.setAttribute(attr, twin.getAttribute(attr));
+        else control.removeAttribute(attr);
+      }
+    }
+  }
+  form.querySelector(':scope > .notice')?.remove();
+  const notice = fresh.querySelector(':scope > .notice');
+  if (notice) form.prepend(take(notice));
+}
+
+function live(host, form) {
+  return latestOnly(
+    async (signal) => {
+      const address = new URL(form.getAttribute('action') || '', location.href);
+      const answer = await fetch(address, { method: 'POST', body: new URLSearchParams(new FormData(form)), credentials: 'same-origin', headers: { Accept: 'text/html' }, signal });
+      if (!swappable({ type: answer.headers.get('Content-Type') || '', answerUrl: answer.url, pageUrl: location.href })) throw new Error('no page');
+      return new DOMParser().parseFromString(await answer.text(), 'text/html');
+    },
+    (next) => {
+      const pairs = partNames(host.dataset.parts).map((name) => [host.querySelector(PART(name)), next.querySelector(PART(name))]);
+      const fresh = next.querySelector('b-swap[data-live] form.live-fields');
+      if (!fresh || pairs.some(([old, now]) => !old || !now)) throw new Error('not the page');       // signed out, refused: the button comes back
+      for (const [old, now] of pairs) {
+        // the room never shrinks while the person types, so what is below does not jump
+        const box = old.closest('.live-result');
+        if (box) box.style.minHeight = box.offsetHeight + 'px';
+        old.replaceWith(take(now));
+      }
+      syncFields(form, fresh);
+      host.removeAttribute('data-failed');
+    },
+    () => host.setAttribute('data-failed', ''),
+  );
+}
+
 // the undo button of a toast stands outside the element: it swaps the parts of the page too
 function onToast(event) {
   if (!(event.target instanceof HTMLFormElement) || !event.target.matches('.toast-form')) return;
@@ -151,16 +202,42 @@ function onToast(event) {
 }
 
 class BSwap extends HTMLElement {
-  #on = (event) => { if (this.contains(event.target)) onSubmit(event, partNames(this.dataset.parts)); };
+  #send = null;
+  #timer = 0;
+  #on = (event) => {
+    if (!this.contains(event.target)) return;
+    if (this.#send && event.target.matches('form.live-fields')) {
+      clearTimeout(this.#timer);
+      if (this.hasAttribute('data-failed')) return;      // the plain post: the whole page, with whatever the server says
+      event.preventDefault();
+      this.#send();
+      return;
+    }
+    onSubmit(event, partNames(this.dataset.parts));
+  };
+  #typed = (event) => {
+    if (!event.target.closest('form.live-fields')) return;
+    clearTimeout(this.#timer);
+    this.#timer = setTimeout(() => this.#send(), LIVE_PAUSE);
+  };
 
   connectedCallback() {
     this.addEventListener('submit', this.#on);
+    const form = this.hasAttribute('data-live') ? this.querySelector('form.live-fields') : null;
+    if (form && typeof fetch === 'function' && typeof DOMParser === 'function') {
+      this.#send = live(this, form);
+      this.addEventListener('input', this.#typed);
+      this.addEventListener('change', this.#typed);
+    }
     if (!members.size) document.addEventListener('submit', onToast);
     members.add(this);
   }
 
   disconnectedCallback() {
     this.removeEventListener('submit', this.#on);
+    this.removeEventListener('input', this.#typed);
+    this.removeEventListener('change', this.#typed);
+    clearTimeout(this.#timer);
     members.delete(this);
     if (!members.size) document.removeEventListener('submit', onToast);
   }

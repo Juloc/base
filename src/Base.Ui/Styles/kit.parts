@@ -18,6 +18,7 @@ Components/FileDrop/FileDrop.css
 Components/FoldCard/FoldCard.css
 Components/LiveFeed/LiveFeed.css
 Components/LiveTerminal/LiveTerminal.css
+Components/LiveForm/LiveForm.css
 Components/LiveRegion/LiveRegion.css
 Components/Menu/Menu.css
 Components/Meter/Meter.css

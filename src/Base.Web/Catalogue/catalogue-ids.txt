@@ -107,6 +107,7 @@ list-as-tiles
 list-of-settings-areas
 list-page
 list-with-an-add-row-and-a-delete-row
+live-calculator-form
 live-feed
 live-log
 live-region

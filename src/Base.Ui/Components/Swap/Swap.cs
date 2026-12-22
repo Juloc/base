@@ -14,7 +14,7 @@ public static class Swap
     /// <summary>An optional key an app puts on a control (<c>data-swap-focus="item-7"</c>) so that <c>Swap.js</c> finds the same control again when a post moves its row elsewhere in the swapped part and keeps the focus on it.</summary>
     public static readonly Attr FocusAttr = Attr.Data("swap-focus");
 
-    private static readonly Attr Parts = Attr.Data("parts");
+    private static readonly Attr Parts = Attr.Data("parts"), Live = Attr.Data("live");
 
     /// <summary>The most parts one form names.</summary>
     public const int MaxParts = 20;
@@ -23,12 +23,13 @@ public static class Swap
     public static bool IsName(string value) => LiveRegion.IsName(value);
 
     /// <summary>Opens the element that makes the form beneath it post in the background; null or empty does nothing and returns false (the caller then writes no closing tag). Names must be valid and are written in the order given.</summary>
-    internal static bool Open(ref Html h, IReadOnlyList<string>? names)
+    internal static bool Open(ref Html h, IReadOnlyList<string>? names, bool live = false)
     {
         if (names is not { Count: > 0 }) return false;
         if (names.Count > MaxParts || names.Any(n => !IsName(n))) throw new ArgumentException("A part name is 1 to 40 characters of a-z, 0-9, dot, dash, underscore, and a form names at most " + MaxParts + ".", nameof(names));
         h.Use("c/Swap.js");
         h.Open(Tag.BSwap); h.Set(Parts, string.Join(' ', names.Distinct(StringComparer.Ordinal)));
+        if (live) h.Flag(Live);
         return true;
     }
 }

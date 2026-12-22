@@ -1,7 +1,7 @@
 // What <b-swap> decides without the page (decision 731).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { partNames, swappable, postable, fallback, replaceTarget, pathTo, nodeAt } from './SwapPlan.mjs';
+import { partNames, swappable, postable, fallback, replaceTarget, pathTo, nodeAt, latestOnly, LIVE_PAUSE } from './SwapPlan.mjs';
 
 const PAGE = 'https://app.example/today?x=1';
 
@@ -57,4 +57,34 @@ test('the focus path leads from a part to a node and finds the same place in the
   const fresh = node('part', node('a'), node('ul', node('li'), node('li', node('button'))));
   assert.equal(nodeAt(fresh, path).name, 'button');
   assert.equal(nodeAt(node('part', node('a')), path), null);
+});
+
+test('a live form: an older answer never overwrites a newer one, whatever order they arrive in, and the older ask is aborted', async () => {
+  const asks = [];
+  const taken = [];
+  const failed = [];
+  const run = latestOnly((signal) => new Promise((resolve, reject) => asks.push({ signal, resolve, reject })), (a) => taken.push(a), () => failed.push(1));
+  const first = run();
+  const second = run();
+  assert.equal(asks[0].signal.aborted, true);
+  asks[1].resolve('new');
+  asks[0].resolve('old');
+  await Promise.all([first, second]);
+  assert.deepEqual(taken, ['new']);
+  // a late failure of an old ask (the abort) says nothing
+  const third = run();
+  const fourth = run();
+  asks[2].reject(new Error('aborted'));
+  asks[3].resolve('newest');
+  await Promise.all([third, fourth]);
+  assert.deepEqual(taken, ['new', 'newest']);
+  assert.equal(failed.length, 0);
+});
+
+test('a live form: only the newest ask that fails, or whose answer cannot be used, says so', async () => {
+  let failed = 0;
+  await latestOnly(async () => { throw new Error('offline'); }, () => {}, () => failed++)();
+  await latestOnly(async () => 'x', () => { throw new Error('not the page'); }, () => failed++)();
+  assert.equal(failed, 2);
+  assert.equal(LIVE_PAUSE, 250);
 });

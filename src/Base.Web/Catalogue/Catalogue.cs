@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Http;
+using Base.Core;
 using System.Reflection;
 using Base.Service;
 using Base.Ui;
@@ -51,6 +53,16 @@ internal static class Catalogue
     [ThreadStatic] internal static Func<string, string?>? PickQuery;
 
     internal static string? Pick(string key) => PickQuery?.Invoke(key);
+
+    // the form of the live calculator: the page's state and what was posted to it, set while the page is written (the examples are made then)
+    [ThreadStatic] internal static FormState? PageState;
+    [ThreadStatic] internal static FormData? PostedData;
+
+    /// <summary>The page's <c>Page.Form</c> while an example is made.</summary>
+    internal static FormState State => PageState ?? FormState.New();
+
+    /// <summary>What the post of an example sent under this name, else <paramref name="start"/>.</summary>
+    internal static string Sent(string name, string start) => PostedData?.Get(name) is { Length: > 0 } v ? v : start;
 
     internal static void Writing(string? id, bool single) { _from = id; _single = single; }
 
@@ -127,7 +139,7 @@ internal static class Catalogue
         if (from < 0 || to < 0) throw new InvalidOperationException($"The example {method} has no // show ... // end.");
         var code = lines[(from + 1)..to];
         var indent = code.Where(l => l.Trim().Length > 0).Min(l => l.Length - l.TrimStart().Length);
-        return System.Text.RegularExpressions.Regex.Replace(string.Join('\n', code.Select(l => l.Length >= indent ? l[indent..] : l)), @"\bHere\b|Catalogue\.Here\(""(hint=counts)""\)|Catalogue\.Here\(\)", m => m.Groups[1].Success ? "\"/base/catalog?" + m.Groups[1].Value + "\"" : "\"/base/catalog\"");
+        return System.Text.RegularExpressions.Regex.Replace(string.Join('\n', code.Select(l => l.Length >= indent ? l[indent..] : l)), @"\bHere\b|Catalogue\.Here\(""(hint=counts|calc=1)""\)|Catalogue\.Here\(\)", m => m.Groups[1].Success ? "\"/base/catalog?" + m.Groups[1].Value + "\"" : "\"/base/catalog\"");
     }
 }
 
@@ -138,25 +150,27 @@ internal static class CatalogueFiles
 }
 
 /// <summary>One example alone, for the bare answer: no code, no heading, nothing around it.</summary>
-internal sealed class ExampleAlone(Catalogue.Entry entry, Func<string, string?>? query = null) : IComponent
+internal sealed class ExampleAlone(Catalogue.Entry entry, Func<string, string?>? query = null, FormState? state = null, FormData? posted = null) : IComponent
 {
     public void Write(ref Html h)
     {
         h.Open(Tag.Div); h.Class("cat-bare"u8);
         Catalogue.Writing(entry.Id, true);
         Catalogue.PickQuery = query;
-        try { entry.Make().Write(ref h); } finally { Catalogue.Writing(null, false); Catalogue.PickQuery = null; }
+        Catalogue.PageState = state; Catalogue.PostedData = posted;
+        try { entry.Make().Write(ref h); } finally { Catalogue.Writing(null, false); Catalogue.PickQuery = null; Catalogue.PageState = null; Catalogue.PostedData = null; }
         h.Close(Tag.Div);
     }
 }
 
 /// <summary>Writes the examples with their code, grouped; the page's one component.</summary>
-internal sealed class CatalogueView(string? only = null, string? group = null, Func<string, string?>? query = null) : IComponent
+internal sealed class CatalogueView(string? only = null, string? group = null, Func<string, string?>? query = null, FormState? state = null, FormData? posted = null) : IComponent
 {
     public void Write(ref Html h)
     {
         Catalogue.PickQuery = query;
-        try { WriteAll(ref h); } finally { Catalogue.PickQuery = null; }
+        Catalogue.PageState = state; Catalogue.PostedData = posted;
+        try { WriteAll(ref h); } finally { Catalogue.PickQuery = null; Catalogue.PageState = null; Catalogue.PostedData = null; }
     }
 
     private void WriteAll(ref Html h)
@@ -251,6 +265,7 @@ internal sealed class CataloguePage : Page
     private string? _group;
     private bool _bare;
     private Func<string, string?>? _query;
+    private FormData? _posted;
 
     public override ValueTask Load(PageContext c)
     {
@@ -258,23 +273,33 @@ internal sealed class CataloguePage : Page
         // the made-up mail of the locked frame's example (decision 869): answered as locked HTML, the way an app's own endpoint answers its mails; the pictures only with images=1
         if (c.Query("locked") == "sample") { c.File(Base.Web.Files.LockedHtml.Answer(CatalogueExamples.LockedSample, c.Query(LockedFrame.ImagesParam) == "1")); return ValueTask.CompletedTask; }
         _only = c.Query("only");
-        _group = c.Query("group");
+        // the answer of the live calculator's post names the part it came from: its group is the page
+        _group = c.Query("group") ?? (Catalogue.Entries.FirstOrDefault(e => e.Id == c.Query("from")) is { } part ? Catalogue.GroupSlug(part.Group) : null);
         // ?bare=1 with an id that is an example: that example alone, for the frames of the single view; ?scheme= only light or dark, for that answer (anything else is dropped, nothing is echoed)
         _bare = c.Query("bare") == "1" && Catalogue.Entries.Any(e => e.Id == _only);
         _scheme = c.Query("scheme") is "light" or "dark" ? c.Query("scheme") : null;
         // a demo link of a part (a sort link) comes with from=<part>: it goes back to the part's anchor (decision 545)
-        if (c.Query("from") is { } from && Catalogue.Back(from, _only) is var back && back != Catalogue.Path) c.Redirect(back);
+        if (HttpMethods.IsGet(c.Request.Method) && c.Query("from") is { } from && Catalogue.Back(from, _only) is var back && back != Catalogue.Path) c.Redirect(back);
         return ValueTask.CompletedTask;
     }
 
-    public override ValueTask<PageResult> Post(PageContext c, FormData form)
+    public override async ValueTask<PageResult> Post(PageContext c, FormData form)
     {
+        // the live calculator: computed in the post, nothing kept, the page is the answer (decision 937)
+        if (c.Query("calc") == "1")
+        {
+            await Load(c);
+            _posted = form;
+            var wrong = new Dictionary<string, string>();
+            CatalogueExamples.Share(form.Get("total"), form.Get("parts"), wrong);
+            return wrong.Count > 0 ? PageResult.From(new Error(ErrorKind.Invalid, "invalid", "Not a number.", wrong)) : PageResult.Render();
+        }
         var back = Catalogue.Back(c.Query("from"), c.Query("only"));
-        return ValueTask.FromResult(c.Query("hint") switch
+        return c.Query("hint") switch
         {
             "counts" => PageResult.Redirect(back, "catalog.hint.counts", [("changed", 12), ("kept", 3)], new HintAction("/base/catalog", "catalog.hint.undo")),
             _ => PageResult.Redirect(back, "catalog.hint"),
-        });
+        };
     }
 
     // the badges are the catalogue's own example of MenuBadge: a count on the first place and a dot on the second, whatever the app calls them
@@ -282,13 +307,13 @@ internal sealed class CataloguePage : Page
     {
         if (Catalogue.Entries.FirstOrDefault(e => e.Id == _only) is { } entry)
         {
-            if (_bare) { page.Title("catalog.title").Alone(_scheme).Add(new ExampleAlone(entry, _query)); return; }
+            if (_bare) { page.Title("catalog.title").Alone(_scheme).Add(new ExampleAlone(entry, _query, Form, _posted)); return; }
             page.FramesSelf();       // the single view frames its own bare answer, and only the single view (SEC-02)
         }
         Whole(page);
     }
 
-    private void Whole(PageBody page) => page.Title("catalog.title").Sub("catalog.sub").Badge("/", MenuBadge.Of(3)).Badge("/ask", MenuBadge.Dot).Add(new ActionBar(null, null, new LinkButton("/base/catalog", "catalog.btn.primary", ButtonKind.Primary) { IconName = Ic.Check }, new LinkButton("/base/catalog", "catalog.btn.quiet", ButtonKind.Quiet) { IconName = Ic.X })).Add(new CatalogueView(_only, _group, _query));     // the live example of the top bar's actions (decision of 2026-12-14)
+    private void Whole(PageBody page) => page.Title("catalog.title").Sub("catalog.sub").Badge("/", MenuBadge.Of(3)).Badge("/ask", MenuBadge.Dot).Add(new ActionBar(null, null, new LinkButton("/base/catalog", "catalog.btn.primary", ButtonKind.Primary) { IconName = Ic.Check }, new LinkButton("/base/catalog", "catalog.btn.quiet", ButtonKind.Quiet) { IconName = Ic.X })).Add(new CatalogueView(_only, _group, _query, Form, _posted));     // the live example of the top bar's actions (decision of 2026-12-14)
 }
 
 /// <summary>

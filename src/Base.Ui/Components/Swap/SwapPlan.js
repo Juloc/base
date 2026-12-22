@@ -57,3 +57,26 @@ export function nodeAt(root, path) {
   }
   return n;
 }
+
+/** How long the typing of a live form (decision 937) rests before it is sent. */
+export const LIVE_PAUSE = 250;
+
+/**
+ * Only the newest answer counts (decision 937): each call of the returned function aborts the ask before it and starts one; its answer is taken only while no newer one was started, so an older answer never overwrites a
+ * newer one, in whatever order they arrive. A failed ask (or a take that throws) calls fail, but only for the newest one.
+ */
+export function latestOnly(ask, take, fail) {
+  let turn = 0;
+  let running = null;
+  return async () => {
+    const mine = ++turn;
+    running?.abort();
+    running = new AbortController();
+    try {
+      const answer = await ask(running.signal);
+      if (mine === turn) take(answer);
+    } catch {
+      if (mine === turn) fail();
+    }
+  };
+}
