@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
 
+- **Table: `ColumnWidth.Small` (additive):** a column of 5.5rem on a wide explorer table for one or two marks (a clip, a star), so the text beside it keeps the room.
+
 ## 2.0.1-dev.70 (tagged 22 Dec)
 
 - **New part: a window that floats over the pages (additive, adds rules to kit.css; apps change nothing; decision 930).** Register one `IFloatWindow`; while it answers a `FloatWindow`, the server writes it on every page: open (bottom right), full (the content area) or small (a bar above the action pill), a phone the whole screen. State by `POST /window` (works without script), Escape shrinks, the app's form is saved by script while typing and when the page is left, `c.ShowWindow()` opens it with the cursor in the first field. New: `Components/FloatWindow`, tag `b-window`, texts `window.*`, catalogue entry "Floating window". See the guide section "The window that floats over a page".

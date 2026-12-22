@@ -2870,7 +2870,8 @@
           "values": [
             "Auto",
             "Narrow",
-            "Medium"
+            "Medium",
+            "Small"
           ]
         }
       ],
