@@ -49,11 +49,11 @@ public class AppGridTests
         Assert.Equal("<span class=\"ico themed\" aria-hidden=\"true\">\u00c4</span>", Render(new AppIcon("/app-icons/x.svg", "\u00e4pfel")));
         Assert.Equal("<span class=\"ico themed\" aria-hidden=\"true\">K</span>", Render(new AppIcon(App("kal", "  Kalender") with { Symbol = "no-such-symbol" })));
         // the shape is one variable of the stylesheet, the circle on a phone is the same icon with another value: no second markup; the tint is the theme's
-        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var css = Repo.KitCss();
         Assert.Matches(@"--ico-r:\s*0\.28", css);
         Assert.Matches(@"\.ico-round\s*\{[^}]*--ico-r:\s*0\.5", css);
         Assert.Matches(@"\.ico\s*\{[^}]*border-radius:\s*calc\(var\(--i\) \* var\(--ico-r\)\)", css);
-        Assert.Matches(@"\.ico\.themed\s*\{[^}]*background:\s*var\(--ico-bg\)[^}]*color:\s*var\(--ico-fg\)", css);
+        Assert.Matches(@"\.ico\.themed\s*\{[^}]*--own:\s*var\(--ico-bg\);\s*background:\s*var\(--own\)[^}]*color:\s*var\(--ico-fg\)", css);
         var tokens = Repo.Read("src", "Base.Ui", "Kit", "tokens.css");
         Assert.Matches(@"--ico-bg:\s*light-dark\(", tokens);
         Assert.Matches(@"--ico-fg:\s*light-dark\(", tokens);

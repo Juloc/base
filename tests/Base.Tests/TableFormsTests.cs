@@ -83,8 +83,8 @@ public class TableFormsTests
             Selection = new TableSelection<R>("/bulk", "id", static (ref Html h, R r) => h.SetValue(Attr.Value, r.Id), new BulkAction("a.del", "delete", Ic.Check)),
         });
         Assert.Equal(1, Count(html, "<div class=\"table-bar\">"));
-        Assert.Contains("<div class=\"table-bar-head\">Name</div><button class=\"btn sm quiet t-select\"", html);
-        Assert.Contains("<div class=\"table-status\"><span class=\"table-status-text\">More</span><a class=\"btn sm\" href=\"/review\">Name</a></div>", html);
+        Assert.Contains("<div class=\"table-bar-head\">Name</div><button class=\"btn field-h icon-only quiet t-select\"", html);
+        Assert.Contains("<div class=\"table-status\"><span class=\"table-status-text\">More</span><a class=\"btn cmp\" href=\"/review\">Name</a></div>", html);
         // a reserved width of the text: a class, so the bar does not move when a Deferred text arrives (SHELL-02); a width that is no step is refused
         var held = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, Status = new TableStatus(new T("c.more"), TextCh: 28) });
         Assert.Contains("<span class=\"table-status-text tsw-28\">", held);
@@ -419,7 +419,7 @@ public class TableFormsTests
     [Fact]
     public void The_stylesheet_keeps_the_title_at_14rem_and_folds_the_priority_columns_by_the_width_of_the_panel()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        var css = Repo.KitCss();
         Assert.Contains(".t-explorer .table.rich th.c-keep { width: max(44%, 14rem); min-width: 14rem; }", css);
         Assert.Contains("@container t-table (max-width: 899px) { .table.rich .t-p-m { display: none; } }", css);
         Assert.Contains("@container t-table (max-width: 1099px) { .table.rich .t-p-l { display: none; } }", css);

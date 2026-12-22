@@ -10,7 +10,7 @@ public class VariantTests
 
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), T());
 
-    private static string Css() => Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+    private static string Css() => Repo.KitCss();
 
     // the rules of this slice stand at the end of Styles/legacy.css, after the marker; the part files that follow it in kit.css (Components/<Name>/<Name>.css, each opens with a "---- part:" line) are not this slice
     private static string Rules()

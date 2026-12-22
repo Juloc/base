@@ -62,7 +62,7 @@ public class MediaItemTests
         Assert.Equal(3, html.Split("class=\"media-item-tag\"").Length - 1);                                        // the flags tag and the two facts: quiet tags
         Assert.Equal(2, html.Split("<span class=\"lang-flag\"").Length - 1 + html.Split("<span class=\"lang-flag subtitles\"").Length - 1);      // at most two flags
         Assert.DoesNotContain("media-item-prog", Render(new MediaItem("T", "/m")));
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = string.Concat(new[] { "Media/Media.css", "Button/MediaKeys.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
         Assert.Contains(".media-item-prog .meter-row { order: -1; flex: 0 0 min(280px, 50%); }", css);     // the bar first, at most 280 px
         Assert.Contains(".media-item-prog .meter { height: 4px; margin: 0; border-radius: var(--r-full); box-shadow: none; }", css);
     }
@@ -83,7 +83,7 @@ public class MediaItemTests
         var acts = html[html.IndexOf("class=\"media-item-acts\"", StringComparison.Ordinal)..];
         Assert.True(acts.IndexOf("href=\"/play\"", StringComparison.Ordinal) < acts.IndexOf("media-heart", StringComparison.Ordinal));     // the primary, then the heart, then the menu
         Assert.True(acts.IndexOf("media-heart", StringComparison.Ordinal) < acts.IndexOf("menu-wrap", StringComparison.Ordinal));
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = string.Concat(new[] { "Media/Media.css", "Button/MediaKeys.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
         Assert.Contains("grid-template-columns: 72px minmax(0, 1fr) auto; grid-template-areas: \"cover main acts\";", css);
         Assert.Contains("border-radius: var(--r-card); background: var(--surface); box-shadow: var(--raised); }", css[css.IndexOf(".media-item {", StringComparison.Ordinal)..]);
         Assert.Contains(".media-items { display: grid; gap: var(--s2);", css);
@@ -91,7 +91,8 @@ public class MediaItemTests
         Assert.Contains(".media-item { grid-template-columns: 56px minmax(0, 1fr) auto;", phone);           // the keys stay at the right on a phone
         Assert.Contains(".media-item-text { display: none; }", phone);
         Assert.Contains(".media-item-acts { flex-direction: column;", phone);
-        Assert.Contains(".media-item-acts .btn.go:not(.top-act) { width: 36px; height: 36px;", phone);      // the primary as a round icon key
+        // the primary as a round icon key: the key's look stands with the button (MediaKeys.css)
+        Assert.Contains(".media-item-acts .btn.go:not(.top-act) { width: 36px; height: 36px;", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Button", "MediaKeys.css")));
     }
 
     [Fact]
@@ -122,7 +123,7 @@ public class MediaItemTests
     [Fact]
     public void Every_step_of_the_list_size_has_its_class_and_changes_cover_text_and_lines()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = string.Concat(new[] { "Media/Media.css", "Button/MediaKeys.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
         var looks = new List<string>();
         for (var n = 1; n <= MediaView.Steps; n++)
         {
@@ -143,7 +144,7 @@ public class MediaItemTests
     [Fact]
     public void A_wide_row_shows_three_lines_and_several_genres_are_joined()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = string.Concat(new[] { "Media/Media.css", "Button/MediaKeys.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
         Assert.Contains("@media (min-width: 900px) { .media-item-text { -webkit-line-clamp: 3; } }", css);
         var html = Render(new MediaItem("T", "/m") { Year = "2024", Genre = "Old", Genres = ["Drama", "<Crime>"] });
         Assert.Contains("2024 \u00b7 Drama, &lt;Crime&gt;", html.Replace("&#xB7;", "\u00b7"));
@@ -159,9 +160,9 @@ public class MediaItemTests
         Assert.EndsWith("<label class=\"media-pick\"><input type=\"checkbox\" name=\"pick\" value=\"7\" checked aria-label=\"Choose T\"></label></div>", html);
         Assert.Contains("media-state", html);                                             // availability and check box together
         Assert.DoesNotContain("media-pick", Render(new MediaItem("T", "/m")));
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = string.Concat(new[] { "Media/Media.css", "Button/MediaKeys.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
         Assert.Contains(".selecting .media-pick { inset: 0; width: auto; height: auto; cursor: pointer; }", css);
         Assert.Contains(".media-item:is(:hover, :focus-within, .selecting) .media-pick > input { opacity: 1; }", css);
-        Assert.Contains(".media-item:has(.media-pick > input:checked) { box-shadow: var(--raised), 0 0 0 3px var(--accent); }", css);
+        Assert.Contains(".media-item:has(.media-pick > input:checked) { box-shadow: var(--raised-ticked); }", css);
     }
 }
