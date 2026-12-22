@@ -181,6 +181,7 @@ table-with-a-long-first-line
 table-with-a-switch
 table-with-card-rows
 table-with-detail
+table-with-details-under-the-row
 table-with-groups
 table-with-row-keys
 table-with-tinted-rows

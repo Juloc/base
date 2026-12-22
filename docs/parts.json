@@ -11612,7 +11612,8 @@
       "folder": "src/Base.Ui/Components/Speak",
       "purpose": "A quiet icon button that speaks a text with the voice of the device in a given language (a word to learn).",
       "ids": [
-        "speak-button"
+        "speak-button",
+        "table-with-details-under-the-row"
       ],
       "entries": [
         {
@@ -11620,6 +11621,12 @@
           "title": "Speak button",
           "group": "Actions",
           "purpose": "A quiet icon button that speaks a text with the voice of the device in a given language (a word to learn)."
+        },
+        {
+          "id": "table-with-details-under-the-row",
+          "title": "Table with details under the row",
+          "group": "Parts with script",
+          "purpose": "Opt-in in place of the side panel (TablePanel.Under = new TableUnder(page, details), decision 882): a click or Enter on a row, or on the chevron at its end, fo…"
         }
       ],
       "variants": [],
@@ -12561,7 +12568,8 @@
       "folder": "src/Base.Ui/Components/Table",
       "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…",
       "ids": [
-        "explorer-table"
+        "explorer-table",
+        "table-with-details-under-the-row"
       ],
       "entries": [
         {
@@ -12569,6 +12577,12 @@
           "title": "Explorer table",
           "group": "Lists",
           "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+        },
+        {
+          "id": "table-with-details-under-the-row",
+          "title": "Table with details under the row",
+          "group": "Parts with script",
+          "purpose": "Opt-in in place of the side panel (TablePanel.Under = new TableUnder(page, details), decision 882): a click or Enter on a row, or on the chevron at its end, fo…"
         }
       ],
       "variants": [],
@@ -12598,6 +12612,11 @@
         {
           "name": "Start",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Under",
+          "type": "TableUnder<TRow>",
           "access": "init"
         }
       ],
@@ -12796,6 +12815,40 @@
       ],
       "constructors": [
         "(string Action, bool On, string LabelKey, string Next)"
+      ]
+    },
+    {
+      "name": "TableUnder<>",
+      "folder": "src/Base.Ui/Components/Table",
+      "purpose": "Opt-in in place of the side panel (TablePanel.Under = new TableUnder(page, details), decision 882): a click or Enter on a row, or on the chevron at its end, fo…",
+      "ids": [
+        "table-with-details-under-the-row"
+      ],
+      "entries": [
+        {
+          "id": "table-with-details-under-the-row",
+          "title": "Table with details under the row",
+          "group": "Parts with script",
+          "purpose": "Opt-in in place of the side panel (TablePanel.Under = new TableUnder(page, details), decision 882): a click or Enter on a row, or on the chevron at its end, fo…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Details",
+          "type": "Cell<TRow>",
+          "access": "init"
+        },
+        {
+          "name": "Page",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Page, Cell<TRow> Details)"
       ]
     },
     {
