@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.70 (tagged 22 Dec)
 
 - **One reader of a typed sentence, and its field (decision 932; new, additive, nothing breaks).** `Base.Core` has `SentenceReader` (lifted from To-Do's quick capture, with what Calendar's quick entry read: ranges, month names, "in zwei Wochen", "nächsten Freitag", all day, yearly, a place after "Ort:"; every kind can be switched off) with `Sentence`, `SentenceRules`, `SentenceList`. `Base.Ui` has `SentenceField` (one line with its add key, below it `SentencePlate` with what was understood and "Change"; the server reads while typing), `MarkedField.Autofocus`, and `DialogHost.js` also opens a dialog for a submit key marked `data-dialog`, posting to its `formaction`. New texts `sentencefield.*`, catalogue entry "Sentence field". See the guide section on forms.
 - **New part: a window that floats over the pages (additive, adds rules to kit.css; apps change nothing; decision 930).** Register one `IFloatWindow`; while it answers a `FloatWindow`, the server writes it on every page: open (bottom right), full (the content area) or small (a bar above the action pill), a phone the whole screen. State by `POST /window` (works without script), Escape shrinks, the app's form is saved by script while typing and when the page is left, `c.ShowWindow()` opens it with the cursor in the first field. New: `Components/FloatWindow`, tag `b-window`, texts `window.*`, catalogue entry "Floating window". See the guide section "The window that floats over a page".
