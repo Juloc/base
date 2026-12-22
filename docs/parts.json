@@ -6227,6 +6227,29 @@
       ]
     },
     {
+      "name": "FormActions",
+      "folder": "src/Base.Ui/Components/Button",
+      "purpose": "FormActions puts the buttons at the foot of a form at the right.",
+      "ids": [
+        "buttons-of-a-form-and-of-a-row"
+      ],
+      "entries": [
+        {
+          "id": "buttons-of-a-form-and-of-a-row",
+          "title": "Buttons of a form and of a row",
+          "group": "Forms",
+          "purpose": "FormActions puts the buttons at the foot of a form at the right."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] buttons)"
+      ]
+    },
+    {
       "name": "FormCheck",
       "folder": "src/Base.Ui",
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
@@ -8195,6 +8218,60 @@
       ]
     },
     {
+      "name": "LinkTile",
+      "folder": "src/Base.Ui/Components/LinkTile",
+      "purpose": "Cards that are one link each, as many beside each other as fit (one column on a phone).",
+      "ids": [
+        "link-tiles"
+      ],
+      "entries": [
+        {
+          "id": "link-tiles",
+          "title": "Link tiles",
+          "group": "Lists",
+          "purpose": "Cards that are one link each, as many beside each other as fit (one column on a phone)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Address",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "AddressHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Badge",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Content",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
+          "name": "Foot",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string href, string title)"
+      ]
+    },
+    {
       "name": "ListBody<>",
       "folder": "src/Base.Ui/Components/ListPage",
       "purpose": "The body of a ListPage (decision 812): the page derives from ListPage<T> and gives a ListSpec: title, ONE main action, the bar, filter chips with counts, rows…",
@@ -8241,11 +8318,18 @@
     {
       "name": "ListRow",
       "folder": "src/Base.Ui/Components/KitParts",
-      "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…",
+      "purpose": "FormActions puts the buttons at the foot of a form at the right.",
       "ids": [
+        "buttons-of-a-form-and-of-a-row",
         "rows-with-meters--links-and-tags"
       ],
       "entries": [
+        {
+          "id": "buttons-of-a-form-and-of-a-row",
+          "title": "Buttons of a form and of a row",
+          "group": "Forms",
+          "purpose": "FormActions puts the buttons at the foot of a form at the right."
+        },
         {
           "id": "rows-with-meters--links-and-tags",
           "title": "Rows with meters, links and tags",
@@ -8261,6 +8345,11 @@
       "members": [
         {
           "name": "Danger",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "EndButtons",
           "type": "bool",
           "access": "init"
         },
@@ -14691,6 +14780,30 @@
       ]
     },
     {
+      "name": "TileGrid",
+      "folder": "src/Base.Ui/Components/LinkTile",
+      "purpose": "Cards that are one link each, as many beside each other as fit (one column on a phone).",
+      "ids": [
+        "link-tiles"
+      ],
+      "entries": [
+        {
+          "id": "link-tiles",
+          "title": "Link tiles",
+          "group": "Lists",
+          "purpose": "Cards that are one link each, as many beside each other as fit (one column on a phone)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] tiles)",
+        "(IEnumerable<IComponent> tiles)"
+      ]
+    },
+    {
       "name": "TimeBlock",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…",
@@ -15760,6 +15873,35 @@
       ]
     },
     {
+      "name": "WidgetLink",
+      "folder": "src/Base.Ui/Components/Widget",
+      "purpose": "What fills a widget tile when it leads somewhere, always in a new tab: WidgetLink makes the whole tile one link (with something beside its content, a ring), Wi…",
+      "ids": [
+        "widget-link-and-rows"
+      ],
+      "entries": [
+        {
+          "id": "widget-link-and-rows",
+          "title": "Widget link and rows",
+          "group": "Frame",
+          "purpose": "What fills a widget tile when it leads somewhere, always in a new tab: WidgetLink makes the whole tile one link (with something beside its content, a ring), Wi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Aside",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string href, IComponent[] content)"
+      ]
+    },
+    {
       "name": "WidgetNumber",
       "folder": "src/Base.Ui/Components/Widget",
       "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…",
@@ -15781,6 +15923,68 @@
       "constructors": [
         "(IComponent number, IComponent words)",
         "(int number, string wordsKey)"
+      ]
+    },
+    {
+      "name": "WidgetRow",
+      "folder": "src/Base.Ui/Components/Widget",
+      "purpose": "What fills a widget tile when it leads somewhere, always in a new tab: WidgetLink makes the whole tile one link (with something beside its content, a ring), Wi…",
+      "ids": [
+        "widget-link-and-rows"
+      ],
+      "entries": [
+        {
+          "id": "widget-link-and-rows",
+          "title": "Widget link and rows",
+          "group": "Frame",
+          "purpose": "What fills a widget tile when it leads somewhere, always in a new tab: WidgetLink makes the whole tile one link (with something beside its content, a ring), Wi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Badge",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Href, string Name, IComponent Badge)"
+      ]
+    },
+    {
+      "name": "WidgetRows",
+      "folder": "src/Base.Ui/Components/Widget",
+      "purpose": "What fills a widget tile when it leads somewhere, always in a new tab: WidgetLink makes the whole tile one link (with something beside its content, a ring), Wi…",
+      "ids": [
+        "widget-link-and-rows"
+      ],
+      "entries": [
+        {
+          "id": "widget-link-and-rows",
+          "title": "Widget link and rows",
+          "group": "Frame",
+          "purpose": "What fills a widget tile when it leads somewhere, always in a new tab: WidgetLink makes the whole tile one link (with something beside its content, a ring), Wi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string href, IComponent head, WidgetRow[] rows)"
       ]
     },
     {

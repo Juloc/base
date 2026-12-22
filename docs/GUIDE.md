@@ -761,6 +761,14 @@ public sealed class OpenWidget(ReadCounts counts) : Widget
 
 The widget page has no shell, a transparent background and one box of the exact tile size (`wg-page`): use the kit's parts (`RowList` with `ListVariant.Dense`, `Meter`, `Spark`, `d-big` for a big number), keep a part's height inside the box, and give it no scroll. The text is the person's language through `Texts` as on every page. Your own desk (an app with `Desk`) lists its widgets with `WidgetCatalog.Own(options, c)`; a hub reads another app's with `WidgetCatalog.FromAbout(appId, appName, origin, about.widgets, language)` and passes both lists as `DeskFrame.WidgetCatalog` (the origin of the other app must be in `Frames`, else the tile is a link). The desk page also passes `WidgetsOpen = c.Query("widgets") == "1"` for the picker, and posts go to `ChangeDesk` as for the other changes of the desk.
 
+### Tiles and widgets that are links (decision 933, KIT-07)
+
+An app builds these from parts, with no class of its own.
+
+- **A tile that is one link:** `new TileGrid(sites.Select(s => new LinkTile("/sites/" + s.Id, s.Name) { Lead = new Lead(Ic.Globe, "c"), Badge = Badge.Ok("sites.online"), Address = host, AddressHref = url, Content = [meter], Foot = new T("sites.tile.changed") }))`. The title is the tile's heading and its link covers the card; the address is a link of its own in a new tab, or plain text when `AddressHref` is null. `Content` lies under the link: no control in it. The grid has one column on a phone and more the wider the screen is. A small tile of a list stays `RowList` with `ListVariant.Tiles`.
+- **A widget:** the whole tile `new WidgetLink("/learn", number) { Aside = ring }`, or rows `new WidgetRows("/", new T("nav.sites"), new WidgetRow("/sites/" + id, name, badge))` (at most 6). Every link opens in a new tab, because the desk's frame may not navigate the desk.
+- **Buttons:** `new FormActions(Button.Primary("common.save", Ic.Check))` at the foot of a form; `new ListRow(lead, title, sub, new PostButton(...)) { EndButtons = true }` for a row whose button may go under the text.
+
 ## Windows of an app in the desk's taskbar (decisions 475, 500, 501, SEC-05)
 
 An app that runs in a window of the hub's desk can ask the desk for another window of its own (for Remote: one per session) and set the title of its window. The desk shows them grouped under the app's icon in the taskbar, with the list of their titles. Three steps:
