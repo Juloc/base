@@ -43,29 +43,36 @@ public sealed class OutsideHubGrant(HubSettingsStore settings, HubDirectory dire
     }
 
     /// <summary>
-    /// Forgets EVERY connection of the person on the hub's client (decision 912: there may be several Google accounts, each a grant of its own) and revokes each token at Google: true only when there was one and Google confirmed all of them. An answer that does not
-    /// come leaves that token in the queue, which keeps trying.
+    /// Forgets EVERY connection of the person on the hub's client (decision 912: there may be several Google accounts, each a grant of its own) and revokes each token at Google: true only when there was one, all of them went and Google confirmed all. Each account
+    /// goes in a transaction of its own, so an app's hook that fails for one keeps that one only. An answer that does not come leaves that token in the queue, which keeps trying.
     /// </summary>
     private async Task<bool> RevokeAsync(HttpContext ctx, UserRow person, OutsideProvider provider)
     {
         var ct = ctx.RequestAborted;
-        List<(Guid Account, OutsideRevokeRow? Row)> ended;
-        // queued and forgotten first, in one transaction (with what the app's hook removes): whatever happens after it, the order is not lost
-        await using (var tx = await SqlTx.BeginAsync(data.Write, ct))
+        var theirs = (await store.ListAsync(person.Id, provider.Name, ct)).Where(a => a.HubClient).Select(a => a.Id!.Value).ToList();
+        var sent = new List<OutsideRevokeRow>();
+        foreach (var account in theirs)
         {
-            ended = await store.ForgetAllForHubAsync(tx, person.Id, provider.Name, ct);
-            foreach (var one in ended) await provider.ForgottenAsync(tx, person.Id, one.Account, ct);
-            if (ended.Count > 0) await audit.AddAsync(tx, person.Name, "outside.disconnect", ctx.ClientIp(), $"provider={provider.Name}", ct);
-            await tx.CommitAsync(ct);
+            try
+            {
+                // queued and forgotten first, in one transaction (with what the app's hook removes): whatever happens after it, the order is not lost
+                await using var tx = await SqlTx.BeginAsync(data.Write, ct);
+                var (forgot, row) = await store.ForgetForHubAsync(tx, person.Id, provider.Name, account, ct);
+                if (!forgot) continue;
+                await provider.ForgottenAsync(tx, person.Id, account, ct);
+                await audit.AddAsync(tx, person.Name, "outside.disconnect", ctx.ClientIp(), $"provider={provider.Name}", ct);
+                await tx.CommitAsync(ct);
+                if (row is not null) sent.Add(row);
+            }
+            catch (Exception e) when (!ct.IsCancellationRequested) { log.LogError(e, "A connection of the provider {Provider} could not be forgotten on the hub's order", provider.Name); }
         }
         // side by side: the hub waits for one answer, also for a person with several accounts
-        var sent = ended.Where(e => e.Row is not null).Select(e => e.Row!).ToList();
         var answers = await Task.WhenAll(sent.Select(row => client.RevokeAsync(provider, row.Token, ct)));
         for (var i = 0; i < sent.Count; i++)
         {
             if (answers[i]) await store.RevokeDoneAsync(sent[i].Id, ct);
             else await store.RevokeFailedAsync(sent[i].Id, sent[i].Attempts, ct);
         }
-        return ended.Count > 0 && sent.Count == ended.Count && answers.All(a => a);          // an account with no token to send was not confirmed by anyone
+        return theirs.Count > 0 && sent.Count == theirs.Count && answers.All(a => a);          // an account that stayed, or had no token to send, was not confirmed by anyone
     }
 }

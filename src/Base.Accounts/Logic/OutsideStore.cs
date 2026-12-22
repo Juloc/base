@@ -485,31 +485,35 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     /// <summary>The same for the account with this id.</summary>
     public Task<(bool Forgot, OutsideRevokeRow? Row)> ForgetForHubAsync(Guid userId, string provider, Guid accountId, CancellationToken ct = default) => ForgetOneForHubAsync(userId, provider, accountId, ct);
 
-    /// <summary>The same for EVERY account of the person on the hub's client, inside a transaction of the caller: one entry per account that went, each with its queued token.</summary>
-    public async Task<List<(Guid Account, OutsideRevokeRow? Row)>> ForgetAllForHubAsync(SqlTx tx, Guid userId, string provider, CancellationToken ct = default) => await ForgetHubAsync(tx, userId, provider, true, null, ct);
+    /// <summary>The same for the account with this id inside a transaction of the caller, so what an app keeps for it can go with it.</summary>
+    public async Task<(bool Forgot, OutsideRevokeRow? Row)> ForgetForHubAsync(SqlTx tx, Guid userId, string provider, Guid accountId, CancellationToken ct = default)
+    {
+        var gone = await ForgetHubAsync(tx, userId, provider, accountId, ct);
+        return gone.Count == 0 ? (false, null) : (true, gone[0].Row);
+    }
 
     private async Task<(bool, OutsideRevokeRow?)> ForgetOneForHubAsync(Guid userId, string provider, Guid? accountId, CancellationToken ct)
     {
         await using var tx = await SqlTx.BeginAsync(db, ct);
-        var gone = await ForgetHubAsync(tx, userId, provider, false, accountId, ct);
+        var gone = await ForgetHubAsync(tx, userId, provider, accountId, ct);
         await tx.CommitAsync(ct);
         return gone.Count == 0 ? (false, null) : (true, gone[0].Row);
     }
 
     private static readonly string ForgetHubSql = $"""
-        with a as (delete from outside_accounts where user_id = $1 and provider = $2 and ($5::boolean or {Which(6)}) and {OnHubClient} returning id, user_id, provider, refresh_sealed, access_sealed, account_label, client_id, is_default),
+        with a as (delete from outside_accounts where user_id = $1 and provider = $2 and {Which(5)} and {OnHubClient} returning id, user_id, provider, refresh_sealed, access_sealed, account_label, client_id, is_default),
              f as (delete from outside_flows where user_id = $1 and provider = $2 and exists (select 1 from a)),
              n as ({NextDefault("a")}),
              q as (insert into outside_revoke_queue ({QueueColumns}, by_hub) select user_id, provider, {HeldToken}, account_label, $3, $4, {ClientOf("client_id", "$2")}, true from a where {HasHeldToken} returning id, token_sealed, purpose, account_label)
         select a.id, q.id, q.token_sealed, q.purpose from a left join q on q.account_label = a.account_label
         """;
 
-    private async Task<List<(Guid Account, OutsideRevokeRow? Row)>> ForgetHubAsync(SqlTx tx, Guid userId, string provider, bool all, Guid? accountId, CancellationToken ct)
+    private async Task<List<(Guid Account, OutsideRevokeRow? Row)>> ForgetHubAsync(SqlTx tx, Guid userId, string provider, Guid? accountId, CancellationToken ct)
     {
         await LockAsync(tx, userId, provider, ct);
         var now = clock.GetUtcNow();
         var rows = await tx.QueryAsync(ForgetHubSql, r => (Account: r.GetGuid(0), Id: r.IsDBNull(1) ? (long?)null : r.GetInt64(1), Token: r.TextOrNull(2), Purpose: r.TextOrNull(3)), ct,
-            userId, provider, now + OutsideRules.Backoff(1), now, all, accountId);
+            userId, provider, now + OutsideRules.Backoff(1), now, accountId);
         var gone = new List<(Guid, OutsideRevokeRow?)>();
         foreach (var r in rows)
         {

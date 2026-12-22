@@ -23,6 +23,7 @@ public class OutsideAccountsFlowTests
     {
         public Func<Task>? BeforeSave;
         public bool HookFails;
+        public Guid? HookFailsFor;
         public List<(Guid User, Guid Account)> Ended { get; } = [];
     }
 
@@ -55,7 +56,7 @@ public class OutsideAccountsFlowTests
             async Task Ended(OutsideDisconnected gone, CancellationToken ct)
             {
                 await gone.Tx.ExecAsync("delete from app_rows where account = $1 and user_id = $2", ct, gone.Account, gone.UserId);
-                if (spy.HookFails) throw new InvalidOperationException("the app cannot forget now");
+                if (spy.HookFails || spy.HookFailsFor == gone.Account) throw new InvalidOperationException("the app cannot forget now");
                 spy.Ended.Add((gone.UserId, gone.Account));
             }
             var kit = await StartAppKit.StartAsync(db,
@@ -417,6 +418,29 @@ public class OutsideAccountsFlowTests
         Assert.Equal(0, await w.Count("select count(*) from outside_revoke_queue"));
         Assert.Equal("{\"connected\":false}", await OrderAsync(w, "status"));
         Assert.Equal("{\"revoked\":false}", await OrderAsync(w, "revoke"));
+    }
+
+    [Fact]
+    public async Task A_hook_that_fails_for_one_account_keeps_that_one_only_and_the_hubs_order_is_not_confirmed()
+    {
+        await using var w = await World.CreateAsync(hubClient: true);
+        await w.Db.ExecAsync("update users set hub_sub = 'sub-anna' where id = $1", w.Anna.Id);
+        await w.AddedAsync(w.Anna, "one@example.com");
+        var two = await w.AddedAsync(w.Anna, "two@example.com");
+        await w.AddedAsync(w.Anna, "three@example.com");
+        w.Spy.HookFailsFor = two;
+
+        Assert.Equal("{\"revoked\":false}", await OrderAsync(w, "revoke"));
+        Assert.Equal(["*two@example.com"], await w.LabelsAsync(w.Anna));
+        Assert.Equal(1, await w.Count("select count(*) from app_rows where account = $1", two));
+        Assert.Equal(1, await w.Count("select count(*) from app_rows"));
+        Assert.False(w.Provider.Alive(HubId, "one@example.com"));
+        Assert.True(w.Provider.Alive(HubId, "two@example.com"));
+        Assert.False(w.Provider.Alive(HubId, "three@example.com"));
+
+        w.Spy.HookFailsFor = null;                                                  // the hub asks again
+        Assert.Equal("{\"revoked\":true}", await OrderAsync(w, "revoke"));
+        Assert.Empty(await w.AccountsAsync(w.Anna));
     }
 
     [Fact]
