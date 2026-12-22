@@ -25,7 +25,7 @@
 :where(input:not([class]):user-invalid, textarea:not([class]):user-invalid, select:not([class]):user-invalid, [aria-invalid="true"]:not([class])) { box-shadow: var(--set-in), inset 0 0 0 1.5px var(--danger); background: var(--danger-soft); }
 :where(input:not([class]), textarea:not([class]))::placeholder { color: var(--text-3); }
 :where(input[type="file"]:not([class])) { max-width: 100%; color: var(--text-2); }
-::file-selector-button { margin-inline-end: var(--s3); min-height: 36px; }
+input::file-selector-button { margin-inline-end: var(--s3); min-height: 36px; }
 :where(input[type="range"]:not([class])) { width: 100%; accent-color: var(--accent); }
 :where(input[type="color"]:not([class])) { width: 44px; height: 44px; padding: 4px; border: 0; border-radius: var(--r-m); background: var(--set-in-fill); box-shadow: var(--set-in); }
 :where(input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"], input[type="week"], input[type="number"], input[type="search"]):not([class]) { font-variant-numeric: tabular-nums; }

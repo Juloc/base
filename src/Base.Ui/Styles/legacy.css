@@ -982,6 +982,9 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
   .table.rich .t-sub-m.t-own { flex-wrap: wrap; white-space: normal; overflow: visible; }     /* a column with OwnLine: its cell is one line of its own and may wrap, with its parts side by side */
   .table.rich .t-sub-m.t-own > span { display: flex; flex-wrap: wrap; gap: 0 8px; }     /* the parts of an own-line cell (spans) stand side by side with a dot between, as the columns of the shared line do */
   .table.rich .t-sub-m.t-own > span > span:not(:empty) ~ span::before { content: "·"; margin-right: 8px; }
+  .table.rich .t-sub-m.t-one { flex-wrap: nowrap; white-space: nowrap; }     /* a column with OneLine: its own line, cut with dots (the first words of a mail) */
+  .table.rich .t-sub-m.t-one > span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .t-sub-m > span > .icon { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; }     /* marks written straight into a cell stand in the line, not on a line of their own */
   .table.rich tr.t-row > td.c-sel { grid-area: ck; display: none; width: auto; margin-right: 12px; }
   .table-panel.selecting tr.t-row > td.c-sel { display: block; }
   .table.rich td.c-act { grid-area: acts; width: auto; }

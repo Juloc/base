@@ -2923,6 +2923,11 @@
           "access": "init"
         },
         {
+          "name": "OneLine",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "OwnLine",
           "type": "bool",
           "access": "init"

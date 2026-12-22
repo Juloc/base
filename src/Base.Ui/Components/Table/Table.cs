@@ -164,6 +164,9 @@ public readonly record struct Column<TRow>(string HeaderKey, Cell<TRow> Write)
     /// <summary>On a phone row this column stands on a line of its own under the title (the others share one line, side by side with dots): for a cell that is a sentence or a status with its own parts, so each cell of a row has one line.</summary>
     public bool OwnLine { get; init; }
 
+    /// <summary>With <see cref="OwnLine"/>: that line is one line and ends in dots instead of breaking over several, for text of any length of which the first words are enough (the start of a mail). Without it an own line may break.</summary>
+    public bool OneLine { get; init; }
+
     /// <summary>Opt-in: the place of this column in the second line of a phone row; columns are put in the order of these numbers; a column without one counts as its place in the wide order (the first after the title is 1), so a high number moves a column to the end and a low one to the front. The first column stays the title. Wide, the order of the columns does not change. Null (the default) keeps the wide order.</summary>
     public int? PhoneOrder { get; init; }
 
@@ -879,7 +882,7 @@ public sealed class Table<TRow> : IComponent
             if (columns[c].OwnLine)
             {
                 if (opened) { h.Close(Tag.Div); opened = false; }
-                h.Open(Tag.Div); h.Class("t-sub-m"u8); h.Class("t-own"u8);
+                h.Open(Tag.Div); h.Class("t-sub-m"u8); h.Class("t-own"u8); if (columns[c].OneLine) h.Class("t-one"u8);
                 h.Open(Tag.Span);
                 if (Live is not null && columns[c].LiveKey is { } ownKey) h.Set(DataLive, ownKey);
                 WriteSecondCell(ref h, columns[c], row);
