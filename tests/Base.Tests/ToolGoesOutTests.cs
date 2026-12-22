@@ -38,6 +38,7 @@ public sealed class ToolGoesOutTests
         {
             Assert.False(o.Run);
             Assert.Equal(ToolGate.ApprovalNeeded, o.Code);
+            Assert.Equal(ToolGate.NeedsApprovalAlways, o.Message);          // never "or free it": nobody can
             Assert.True(o.WantsPreview);
         }
 
@@ -80,6 +81,7 @@ public sealed class ToolGoesOutTests
         Assert.True(ToolGate.Decide(Who(Via.Hub), inside, ToolMode.Chat, null, null, null).Run);
         Assert.True(ToolGate.Decide(Who(), inside, ToolMode.Freed, null, null, FreedMode.Free).Run);
         Assert.True(ToolGate.Decide(hub, inside, ToolMode.Approved, Right, Right, null, card: true).Run);
+        Assert.Equal(ToolGate.NeedsApproval, ToolGate.Decide(Who(), inside, ToolMode.Freed, null, null, null).Message);
     }
 
     // ---- the start and the list ----

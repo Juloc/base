@@ -52,6 +52,9 @@ internal static class ToolGate
 
     public const string NeedsApproval = "This tool changes data. A change through the tool door needs the approval of the person for these exact values, or the person must have freed this tool in the app (Settings, AI tools), so nothing was done.";
 
+    /// <summary>The same for a tool that nobody can free (dangerous, or it goes out): freeing is not offered as a way.</summary>
+    public const string NeedsApprovalAlways = "This tool always asks: it runs only when the person approved these exact values, so nothing was done.";
+
 
     public static GateOutcome Decide(Caller caller, ToolEntry tool, ToolMode mode, string? approvedFingerprint, string? actualFingerprint, FreedMode? freed, bool card = false)
     {
@@ -75,7 +78,7 @@ internal static class ToolGate
                 if (freed == FreedMode.DoAndTell && tool.UndoTool is not null) return GateOutcome.Allow("do_and_tell");
                 break;
         }
-        return GateOutcome.Refuse(ApprovalNeeded, NeedsApproval);
+        return GateOutcome.Refuse(ApprovalNeeded, tool.MayBeFreed ? NeedsApproval : NeedsApprovalAlways);
     }
 
     private static bool Same(string a, string b) => CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(a), Encoding.UTF8.GetBytes(b));
