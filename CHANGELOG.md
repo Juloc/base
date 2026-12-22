@@ -11,6 +11,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`LinkButton.OwnWindow` (additive):** a link button that opens a window of this app which keeps its opener (`rel="opener"`), for a sign-in or connect window that hands its answer back and closes itself. Only for an address of this server; anything else throws.
 
+- **`DocView` and `LineEditor` look the same before and after their script runs (nothing breaks):** the zoom and page keys, the x and the moves of a line and "+ line" are written by the server and left out by the stylesheet only where no script runs (`scripting: none`); a page of a document has its room (`width` and `height`) before its picture is there.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **Fixed: raised number tiles fill the row (`NumberStrip.Raised`, look of the opt-in tiles only):** on a very wide screen four tiles left empty places at the right (`auto-fill`); they now share the whole width (`auto-fit`).
