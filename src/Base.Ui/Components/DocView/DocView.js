@@ -17,6 +17,7 @@ class BDoc extends HTMLElement {
     if (!this.#box || !this.#root) return;
     this.#imgs = [...this.#box.querySelectorAll('.dv-img')];
     this.#full = this.#root.classList.contains('dv-full');
+    for (const img of this.#imgs) img.style.setProperty('--dv-w', (Number(img.getAttribute('width')) || 0) + 'px');
     this.#current = Number(this.querySelector('.dv-thumbs a.on')?.dataset.page) || 1;
     const on = (target, name, fn, options) => { target.addEventListener(name, fn, options); this.#off.push(() => target.removeEventListener(name, fn, options)); };
     on(this, 'click', (e) => this.#click(e));
