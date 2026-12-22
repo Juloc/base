@@ -311,7 +311,7 @@ public class UpdatePartsTests
     public void The_catalogue_has_the_parts()
     {
         var ids = File.ReadAllLines(Repo.Path_("src", "Base.Web", "Catalogue", "catalogue-ids.txt"));
-        Assert.Contains("update-head", ids); Assert.Contains("update-hero", ids); Assert.Contains("update-list", ids); Assert.Contains("step-timeline", ids);
+        Assert.Contains("update-head", ids); Assert.Contains("update-hero", ids); Assert.Contains("update-list", ids); Assert.Contains("update-history", ids); Assert.Contains("update-note", ids); Assert.Contains("step-timeline", ids);
     }
 
     private static int Count(string text, string part) { var n = 0; for (var i = text.IndexOf(part, StringComparison.Ordinal); i >= 0; i = text.IndexOf(part, i + part.Length, StringComparison.Ordinal)) n++; return n; }
