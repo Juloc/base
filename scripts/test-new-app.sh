@@ -44,6 +44,7 @@ check "the Dockerfile copies base/ui exactly when base/ui exists" bash -c 'if [ 
 check "the solution lists the app, its tests and every module" bash -c 'for p in "src/TestApp/TestApp.csproj" "tests/TestApp.Tests/TestApp.Tests.csproj" "base/src/Base.Service/Base.Service.csproj" "base/src/Base.Ui/Base.Ui.csproj" "base/src/Base.Web/Base.Web.csproj"; do grep -q "$p" "$1/TestApp.slnx" || exit 1; done' _ "$app"
 
 check "the optional OCR module is in base/ but not in the solution (OCR-01): an app that does not read text builds none of it" bash -c '[ ! -d "$1/base/src/Base.Ocr" ] || ! grep -q "Base.Ocr" "$1/TestApp.slnx"' _ "$app"
+check "the optional Paperless module is in base/ but not in the solution (decision 916)" bash -c '[ ! -d "$1/base/src/Base.Paperless" ] || ! grep -q "Base.Paperless" "$1/TestApp.slnx"' _ "$app"
 
 echo "it builds and is clean"
 check "builds (app, tests, modules)" nice -n 10 dotnet build "$app/TestApp.slnx" -clp:ErrorsOnly

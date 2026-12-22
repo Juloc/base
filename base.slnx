@@ -7,6 +7,7 @@
     <Project Path="src/Base.Service/Base.Service.csproj" />
     <Project Path="src/Base.Ui/Base.Ui.csproj" />
     <Project Path="src/Base.Ocr/Base.Ocr.csproj" />
+    <Project Path="src/Base.Paperless/Base.Paperless.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/StartApp/StartApp.csproj" />
