@@ -9790,7 +9790,7 @@
     {
       "name": "MemoryCard",
       "folder": "src/Base.Ui/Components/PhotoGrid",
-      "purpose": "The big picture card with up to two smaller ones above the pictures: picture, title, a line and one link each.",
+      "purpose": "The big picture card with up to four smaller ones above the pictures: picture, title, a line and one link each.",
       "ids": [
         "memory-row"
       ],
@@ -9799,7 +9799,7 @@
           "id": "memory-row",
           "title": "Memory row",
           "group": "Media",
-          "purpose": "The big picture card with up to two smaller ones above the pictures: picture, title, a line and one link each."
+          "purpose": "The big picture card with up to four smaller ones above the pictures: picture, title, a line and one link each."
         }
       ],
       "variants": [],
@@ -9834,7 +9834,7 @@
     {
       "name": "MemoryRow",
       "folder": "src/Base.Ui/Components/PhotoGrid",
-      "purpose": "The big picture card with up to two smaller ones above the pictures: picture, title, a line and one link each.",
+      "purpose": "The big picture card with up to four smaller ones above the pictures: picture, title, a line and one link each.",
       "ids": [
         "memory-row"
       ],
@@ -9843,7 +9843,7 @@
           "id": "memory-row",
           "title": "Memory row",
           "group": "Media",
-          "purpose": "The big picture card with up to two smaller ones above the pictures: picture, title, a line and one link each."
+          "purpose": "The big picture card with up to four smaller ones above the pictures: picture, title, a line and one link each."
         }
       ],
       "variants": [],

@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
-- **New parts `PhotoGrid`, `YearRail` and `MemoryRow` (additive, nothing breaks, decision 920):** pictures by day in their real shapes with choosing (`PhotoGrid.Choose`, a plain form without script), a jump rail of years from 900 px, and one big memory card with up to two smaller ones. `DayList.js` also chooses a tile of the grid; the day list looks and behaves as before.
+- **New parts `PhotoGrid`, `YearRail` and `MemoryRow` (additive, nothing breaks, decision 920):** pictures by day in their real shapes with choosing (`PhotoGrid.Choose`, a plain form without script), a jump rail of years from 900 px, and one big memory card with up to four smaller ones; from 900 px short days stand side by side, from 1800 px the rows are 250 px high and the fourth and fifth memory show. `DayList.js` also chooses a tile of the grid; the day list looks and behaves as before.
 
 ## 2.0.1-dev.69 (tagged 22 Dec)
 

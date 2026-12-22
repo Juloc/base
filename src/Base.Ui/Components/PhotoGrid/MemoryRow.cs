@@ -4,12 +4,12 @@ namespace Base.Ui;
 public sealed record MemoryCard(string Href, string Src, string Title, string Line);
 
 /// <summary>
-/// The big picture card with up to two smaller ones above a <see cref="PhotoGrid"/> (decision 920); each card is one link. On a phone only the first one shows. The picture is decoration: the title and line name the link.
+/// The big picture card with up to four smaller ones above a <see cref="PhotoGrid"/> (decision 920); each card is one link. The fourth and fifth show from 1800 px, on a phone only the first one. The picture is decoration: the title and line name the link.
 /// </summary>
 public sealed class MemoryRow : IComponent
 {
     /// <summary>The most cards; more is an <see cref="ArgumentException"/>.</summary>
-    public const int MaxCards = 3;
+    public const int MaxCards = 5;
 
     private readonly MemoryCard[] _cards;
 

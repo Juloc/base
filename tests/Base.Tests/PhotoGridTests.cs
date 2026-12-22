@@ -27,12 +27,22 @@ public class PhotoGridTests
     public void A_tile_gets_the_class_of_its_shape(int width, int height, string shape) =>
         Assert.Contains($"class=\"ph-item {shape}\"", Render(Grid(Tile(width, height))));
 
+    [Theory]
+    [InlineData(1, "ph-s3")]        // one 4:3 picture: 1.35, the least a day is wide
+    [InlineData(2, "ph-s6")]        // 2.74
+    [InlineData(5, "ph-s14")]       // 6.91
+    [InlineData(20, "ph-sfull")]
+    public void A_day_is_as_wide_as_its_pictures_and_gaps(int pictures, string width) =>
+        Assert.Contains($"class=\"ph-day {width}\"", Render(Grid([.. Enumerable.Range(0, pictures).Select(_ => Tile())])));
+
     [Fact]
     public void Every_shape_class_the_part_can_write_is_in_the_stylesheet()
     {
         var css = Repo.Read("src", "Base.Ui", "Components", "PhotoGrid", "PhotoGrid.css");
         for (var step = 40; step <= 300; step += 5)
             Assert.Contains($".ph-r{step} {{ --r: {step / 100}.{step % 100:00}; }}", css);
+        for (var step = 3; step <= 32; step++)
+            Assert.Contains($".ph-s{step} {{ --s: {step / 2}{(step % 2 == 0 ? "" : ".5")}; }}", css);
     }
 
     [Fact]
@@ -111,7 +121,7 @@ public class PhotoGridTests
     }
 
     [Fact]
-    public void The_year_rail_marks_the_current_year_and_the_memory_row_takes_at_most_three()
+    public void The_year_rail_marks_the_current_year_and_the_memory_row_takes_at_most_five()
     {
         var rail = Render(new YearRail([("2026", "/?y=2026"), ("<2025>", "/?y=2025")], "2026"));
         Assert.Contains("href=\"/?y=2026\" aria-current=\"true\">2026</a>", rail);
@@ -120,7 +130,7 @@ public class PhotoGridTests
         Assert.Contains("alt=\"\"", row);
         Assert.Contains("<b>&lt;t&gt;</b>", row);
         var card = new MemoryCard("/m", "/t.webp", "T", "L");
-        Assert.Throws<ArgumentException>(() => new MemoryRow(card, card, card, card));
+        Assert.Throws<ArgumentException>(() => new MemoryRow(card, card, card, card, card, card));
         Assert.Equal("", Render(new MemoryRow()));
     }
 }

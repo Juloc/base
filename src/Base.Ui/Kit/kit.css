@@ -5984,26 +5984,65 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 /* PhotoGrid, YearRail and MemoryRow (decision 920). Every row of the grid is filled by the pictures' own shapes: a tile grows in proportion to --r (width to height) from the basis --r * --rh, so the tiles of a row are equally high
  * without a fixed height and without cropping; the filler after the last tile keeps the last row from stretching. --r is one of the classes below (steps of 0.05 from 0.40 to 3.00; written out, no style attribute, CSP). */
 .photo-grid { display: flex; flex-direction: column; gap: var(--s4); --rh: 210px; --day-top: calc(var(--head-h) + env(safe-area-inset-top, 0px)); }
-@media (min-width: 900px) { .photo-grid { --day-top: 0px; } }
+.ph-day { min-width: 0; }
+/* from 900 px short days stand side by side: a day is as wide as its pictures at the row height (--s, a class in steps of 0.5), at most the whole width */
+@media (min-width: 900px) {
+  .photo-grid { flex-direction: row; flex-wrap: wrap; align-content: flex-start; column-gap: var(--s5); --day-top: 0px; }
+  .photo-grid > :not(.ph-day) { flex: 1 0 100%; }
+  .ph-day { flex: 0 1 min(100%, calc(var(--s) * var(--rh))); }
+  .ph-day.ph-sfull { flex-basis: 100%; }
+}
+@media (min-width: 1800px) { .photo-grid { --rh: 250px; } }
 .ph-head { position: sticky; top: var(--day-top); z-index: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); margin: 0; padding: var(--s2) 0; background: var(--page-bg); font: 650 17px/1.3 var(--font); }
 .ph-sub { font-size: var(--text-s); font-weight: 500; color: var(--text-2); }
 .ph-rows { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s2); list-style: none; margin: 0; padding: 0; }
 .ph-rows::after { content: ""; flex: 1000 1 0; }
 .ph-item { position: relative; flex: var(--r) 1 calc(var(--r) * var(--rh)); aspect-ratio: var(--r); min-width: 0; min-height: 0; margin: 0; border-radius: 10px; }
-.ph-link { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: inherit; background: var(--surface-3); color: #fff; text-decoration: none; }
+.ph-link { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: inherit; background: var(--surface-3); color: var(--on-scrim); text-decoration: none; }
 .ph-link:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 .ph-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ph-wait { display: block; width: 100%; height: 100%; }
-.ph-mark { position: absolute; right: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 0 var(--s2); line-height: 20px; border-radius: 99px; background: rgb(0 0 0 / .55); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ph-mark { position: absolute; right: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 0 var(--s2); line-height: 20px; border-radius: 99px; background: var(--scrim-cover); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ph-mark .icon { width: 12px; height: 12px; }
-.ph-fav { position: absolute; left: 8px; bottom: 8px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
+.ph-fav { position: absolute; left: 8px; bottom: 8px; filter: drop-shadow(0 1px 2px var(--scrim-cover)); }
 .ph-fav .icon { display: block; width: 18px; height: 18px; }
 /* choosing: the check box of the kit at the top left of its tile; a chosen picture steps back in its accent frame */
 .ph-item > .day-check { position: absolute; left: 8px; top: 8px; z-index: 1; padding: 0; }
-.ph-item .t-check:not(:checked)::before { background: rgb(255 255 255 / .4); box-shadow: inset 0 0 0 2px #fff; }
+.ph-item .t-check:not(:checked)::before { background: color-mix(in oklab, var(--scrim-cover) 40%, transparent); box-shadow: inset 0 0 0 2px var(--on-scrim); }
 .ph-item:has(.t-check:checked) > .ph-link { background: var(--accent-soft); }
 .ph-item:has(.t-check:checked) .ph-img, .ph-item:has(.t-check:checked) .ph-wait { transform: scale(.9); border-radius: 12px; }
 @media (max-width: 600px) { .photo-grid { --rh: 124px; } .ph-rows { gap: 4px; } .ph-item { border-radius: 6px; } }
+/* the widths of a day */
+.ph-s3 { --s: 1.5; }
+.ph-s4 { --s: 2; }
+.ph-s5 { --s: 2.5; }
+.ph-s6 { --s: 3; }
+.ph-s7 { --s: 3.5; }
+.ph-s8 { --s: 4; }
+.ph-s9 { --s: 4.5; }
+.ph-s10 { --s: 5; }
+.ph-s11 { --s: 5.5; }
+.ph-s12 { --s: 6; }
+.ph-s13 { --s: 6.5; }
+.ph-s14 { --s: 7; }
+.ph-s15 { --s: 7.5; }
+.ph-s16 { --s: 8; }
+.ph-s17 { --s: 8.5; }
+.ph-s18 { --s: 9; }
+.ph-s19 { --s: 9.5; }
+.ph-s20 { --s: 10; }
+.ph-s21 { --s: 10.5; }
+.ph-s22 { --s: 11; }
+.ph-s23 { --s: 11.5; }
+.ph-s24 { --s: 12; }
+.ph-s25 { --s: 12.5; }
+.ph-s26 { --s: 13; }
+.ph-s27 { --s: 13.5; }
+.ph-s28 { --s: 14; }
+.ph-s29 { --s: 14.5; }
+.ph-s30 { --s: 15; }
+.ph-s31 { --s: 15.5; }
+.ph-s32 { --s: 16; }
 /* the shapes */
 .ph-r40 { --r: 0.40; }
 .ph-r45 { --r: 0.45; }
@@ -6063,21 +6102,23 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 .year-rail { display: none; }
 @media (min-width: 900px) {
   .year-rail { position: fixed; right: var(--s3); top: 50%; transform: translateY(-50%); z-index: 4; display: flex; flex-direction: column; max-height: calc(100vh - 160px); overflow-y: auto; padding: var(--s1); border-radius: 16px; background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
-  .page:has(.year-rail) { padding-right: 80px; }
+  .page:has(.year-rail) { padding-right: calc(var(--s7) + var(--s5)); }
 }
 .year-rail a { flex: none; padding: var(--s1) var(--s2); border-radius: 12px; font-size: 13px; font-weight: 600; text-align: center; color: var(--text-2); text-decoration: none; }
 .year-rail a[aria-current] { background: var(--surface); color: var(--text); box-shadow: var(--raised-small); }
 
-/* the memories: the first card big, up to two smaller beside it; on a phone only the first */
+/* the memories: the first card big, up to two smaller beside it, from 1800 px up to four; on a phone only the first */
 .memory-row { display: grid; gap: var(--s3); grid-template-columns: 2fr; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); list-style: none; margin: 0 0 var(--s4); padding: 0; }
 .memory-row > li { min-width: 0; margin: 0; }
-.memory { position: relative; display: block; height: 340px; overflow: hidden; border-radius: 22px; background: var(--surface-3); color: #fff; text-decoration: none; box-shadow: var(--raised); }
+.memory { position: relative; display: block; height: 340px; overflow: hidden; border-radius: 22px; background: var(--surface-3); color: var(--on-scrim); text-decoration: none; box-shadow: var(--raised); }
 .memory:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 .memory-img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.memory-text { position: absolute; inset: auto 0 0; display: grid; padding: var(--s7) var(--s4) var(--s3); background: linear-gradient(transparent, rgb(0 0 0 / .68)); }
+.memory-text { position: absolute; inset: auto 0 0; display: grid; padding: var(--s7) var(--s4) var(--s3); background: linear-gradient(transparent, var(--scrim-cover)); }
 .memory-text b { font-size: 17px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .memory-line { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 li:first-child > .memory .memory-text b { font-size: 24px; }
+@media (max-width: 1799px) { .memory-row > li:nth-child(n+4) { display: none; } }
+@media (min-width: 1800px) { .memory { height: 440px; } }
 @media (max-width: 600px) { .memory-row { grid-template-columns: minmax(0, 1fr); } .memory-row > li + li { display: none; } .memory { height: 232px; border-radius: 18px; } }
 /* ---- part: Components/DocView/DocView.css ---- */
 /* DocView: a document of page pictures, inline (a card with a bar over a scroll box) and full (the whole window: head, side column or phone foot bar). Tokens only; the zoom is the unitless percent --dv-z that DocView.js sets (100 = fit width). Nothing moves by itself. */

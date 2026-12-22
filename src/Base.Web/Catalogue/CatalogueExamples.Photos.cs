@@ -4,7 +4,7 @@ namespace Base.Web.Catalogue;
 
 internal static partial class CatalogueExamples
 {
-    [Example("Media", "Photo grid", "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a style attribute; the last row is not stretched and nothing moves while the pictures load. A tile is a link to the picture, with a heart for a favourite, a play mark and length for a video, and a calm placeholder of the right shape while its thumbnail is not ready. Choosing is the mechanism of the day list: a check box on every tile and the buttons under the grid send a plain form without script; with script Select shows the boxes and a bar shows the count. A day with a null title is a block without a heading, for an album.", typeof(PhotoGrid), typeof(PhotoDay), typeof(PhotoTile), Wide = true)]
+    [Example("Media", "Photo grid", "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a style attribute; the last row is not stretched and nothing moves while the pictures load. A tile is a link to the picture, with a heart for a favourite, a play mark and length for a video, and a calm placeholder of the right shape while its thumbnail is not ready. Choosing is the mechanism of the day list: a check box on every tile and the buttons under the grid send a plain form without script; with script Select shows the boxes and a bar shows the count. From 900 px short days stand side by side. A day with a null title is a block without a heading, for an album.", typeof(PhotoGrid), typeof(PhotoDay), typeof(PhotoTile), Wide = true)]
     private static IComponent PhotoGridExample()
     {
         // show
@@ -33,14 +33,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Memory row", "The big picture card with up to two smaller ones above the pictures: picture, title, a line and one link each. On a phone only the big one shows.", typeof(MemoryRow), typeof(MemoryCard), Wide = true)]
+    [Example("Media", "Memory row", "The big picture card with up to four smaller ones above the pictures: picture, title, a line and one link each. The fourth and fifth card show from 1800 px; on a phone only the big one shows.", typeof(MemoryRow), typeof(MemoryCard), Wide = true)]
     private static IComponent MemoryRowExample()
     {
         // show
         return new MemoryRow(
             new MemoryCard("/base/catalog?memory=1", "/base/catalog/sample/photo-2.svg", "Today 3 years ago: at the sea", "32 pictures · 22 December 2023"),
             new MemoryCard("/base/catalog?memory=2", "/base/catalog/sample/photo-1.svg", "Snow week", "1 year ago · 18"),
-            new MemoryCard("/base/catalog?memory=3", "/base/catalog/sample/photo-3.svg", "Autumn 2026", "The best · 24"));
+            new MemoryCard("/base/catalog?memory=3", "/base/catalog/sample/photo-3.svg", "Autumn 2026", "The best · 24"),
+            new MemoryCard("/base/catalog?memory=4", "/base/catalog/sample/photo-2.svg", "Birthdays", "Every year · 41"),
+            new MemoryCard("/base/catalog?memory=5", "/base/catalog/sample/photo-1.svg", "Balloons", "Summer 2024 · 15"));
         // end
     }
 }
