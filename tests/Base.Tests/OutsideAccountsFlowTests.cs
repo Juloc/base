@@ -250,6 +250,25 @@ public class OutsideAccountsFlowTests
         Assert.Equal(0, await w.Count("select count(*) from outside_flows"));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_grant_for_an_account_that_was_disconnected_while_the_finish_ran_is_ended_but_never_on_the_hubs_client(bool hubClient)
+    {
+        await using var w = await World.CreateAsync(hubClient: hubClient);
+        var one = await w.AddedAsync(w.Anna, "one@example.com");
+        w.Spy.BeforeSave = async () => await w.Db.ExecAsync("delete from outside_accounts where id = $1", one);          // gone, and nothing queued for it
+        Assert.Equal("outside.account_gone", (await w.ConnectAsync(w.Anna, "one@example.com", Account(one))).Error!.Code);
+        Assert.Equal(0, await w.Count("select count(*) from outside_accounts"));
+        Assert.Equal(0, await w.Count("select count(*) from outside_revoke_queue"));
+        if (hubClient) Assert.Empty(w.Provider.RevokeCalls);
+        else
+        {
+            Assert.Single(w.Provider.RevokeCalls);
+            Assert.False(w.Provider.Alive(OwnId, "one@example.com"));
+        }
+    }
+
     // ---- another person ----
 
     [Fact]

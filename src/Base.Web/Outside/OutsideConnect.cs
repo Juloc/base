@@ -117,14 +117,16 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
         var holder = label is null ? null : await store.HolderOfAsync(provider.Name, label, ct);
         var otherHolds = holder is { } h && h != user;
 
+        async Task EndGrantAsync()
+        {
+            await store.QueueRevokeAsync(user, provider.Name, t.RefreshToken ?? t.AccessToken, label, cl.ClientId, ct);
+            await revoker.TryRunDueAsync(user, ct);
+        }
+
         // revoked at once only when nothing depends on the grant; with an unknown account and an existing connection nothing is revoked (it may be the same account)
         async Task RefuseAsync()
         {
-            if (!shared && match is null && !otherHolds && (mine.Count == 0 || label is not null))
-            {
-                await store.QueueRevokeAsync(user, provider.Name, t.RefreshToken ?? t.AccessToken, label, cl.ClientId, ct);
-                await revoker.TryRunDueAsync(user, ct);
-            }
+            if (!shared && match is null && !otherHolds && (mine.Count == 0 || label is not null)) await EndGrantAsync();
         }
 
         // what THIS flow asked for, not what the provider's configuration says (a larger set of one account, decision 912)
@@ -163,6 +165,8 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
         {
             var failed = saved.Error!;
             if (failed.Code == "outside.no_client") await revoker.TryRunDueAsync(user, ct);          // the save queued the new grant itself
+            // the account was disconnected while this finish ran: nothing keeps the grant, though the list read before still names the account
+            else if (failed.Code == "outside.account_gone") { if (!shared) await EndGrantAsync(); }
             else if (failed.Code is not ("outside.account_in_use" or "outside.already_connected")) await RefuseAsync();          // a connect that won at the same moment keeps its grant; any other refusal revokes this one
             return failed;
         }
