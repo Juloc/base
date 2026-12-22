@@ -28,5 +28,5 @@ internal sealed class FilePickPage(IFilePickView view) : Page
         ? origin + "/pick?app=" + Uri.EscapeDataString(view.AppId) + "&multiple=" + (_multiple ? "1" : "0") + (_accept.Length > 0 ? "&accept=" + Uri.EscapeDataString(_accept) : "")
         : null;
 
-    public override void Define(PageBody page) => page.Title("pick.title").AddDialog(FilePickDialog.Card(_field, _multiple, _accept, "/", FilesUrl(), view.PickOrigin));
+    public override void Define(PageBody page) => page.Title("pick.title").AddDialog(FilePickDialog.Card(_field, _multiple, _accept, "/", FilesUrl(), view.PickOrigin, view.Drive));
 }

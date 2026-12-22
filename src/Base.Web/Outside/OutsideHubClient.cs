@@ -113,7 +113,7 @@ public sealed class OutsideHubClient : IDisposable
     }
 
     /// <summary>Whether the hub's client may be used for this provider at all: it is the google provider, the app names it, and the stand-in is not on (a real secret never goes next to a made-up server).</summary>
-    private bool Applies(string provider) => provider == OutsideProviders.GoogleName && _registry.Find(provider) is not null && !_standIn.On;
+    private bool Applies(string provider) => provider is OutsideProviders.GoogleName or OutsideProviders.GoogleDriveName && _registry.Find(provider) is not null && !_standIn.On;
 
     /// <summary>The next call is allowed after <see cref="Floor"/> from the last one: a token exchange with the provider failed, so the copy may be old.</summary>
     public void Suspect() => Interlocked.Exchange(ref _suspected, 1);

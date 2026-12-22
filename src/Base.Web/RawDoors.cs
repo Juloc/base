@@ -120,6 +120,7 @@ public static class RawDoors
     public static IReadOnlyList<RawDoor> FilePickDoors(FilePickOptions options) =>
     [
         new("POST", Base.Ui.FilePick.SavePath, DoorProof.Session),
+        .. (options.Drive ? [new RawDoor("GET", Base.Ui.FilePick.DrivePath, DoorProof.Session)] : Array.Empty<RawDoor>()),
     ];
 
     /// <summary>The icon door of the desk (decision 414), mapped only while the host sets <c>DeskOptions.AppIcons</c>. An image for the person's own page: the session, nothing else.</summary>

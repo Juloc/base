@@ -251,6 +251,8 @@ public partial class RuleFileTests
                 // and the links of the guide page to Google's public console (the scope prefix and the console), with the test that looks for them
                 if (host == "console.cloud.google.com" && Rel(file) is "src/Base.Web/Pages/OutsideGuidePages.cs" or "tests/Base.Tests/OutsideGuideTests.cs") continue;
                 if (host == "www.googleapis.com" && Rel(file) == "tests/Base.Tests/OutsideGuideTests.cs") continue;
+                // and the Drive API of the file pick (decision 879): the public address of a service, in the client that calls it and its test
+                if (host == "www.googleapis.com" && Rel(file) is "src/Base.Web/FilePick/DriveClient.cs" or "tests/Base.Tests/FilePickDriveTests.cs") continue;
                 findings.Add($"{Rel(file)}: server name {host}");
             }
         Assert.True(findings.Count == 0, "possibly private (SEC-06):\n" + string.Join("\n", findings.Distinct().Take(30)));

@@ -92,6 +92,7 @@ public class FilePickTests
         public bool Enabled => true;
         public string? PickOrigin => null;
         public string? SaveOrigin => null;
+        public bool Drive => false;
         public string AppId => "mail";
     }
 

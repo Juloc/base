@@ -38,7 +38,7 @@ internal static class AskRules
     /// A strong right: the hub's owner grants it at the hub; an app without that provider never asks for it.
     /// </summary>
     public static IEnumerable<string> ExtraScopes(BaseAppOptions options) =>
-        options.Outside?.Providers.Any(p => p.Name == OutsideProviders.GoogleName) == true && !options.HubScopes.Contains(OutsideHubClient.Scope, StringComparer.Ordinal) ? [.. options.HubScopes, OutsideHubClient.Scope] : options.HubScopes;
+        options.Outside?.Providers.Any(p => p.Name is OutsideProviders.GoogleName or OutsideProviders.GoogleDriveName) == true && !options.HubScopes.Contains(OutsideHubClient.Scope, StringComparer.Ordinal) ? [.. options.HubScopes, OutsideHubClient.Scope] : options.HubScopes;
 
     /// <summary>The declared extra rights of the hub: each a scope name, none of the built-in ones, no duplicate, all together at most <see cref="MaxScopes"/>. A wrong list stops the start.</summary>
     public static void CheckHubScopes(BaseAppOptions options)

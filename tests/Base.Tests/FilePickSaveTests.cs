@@ -158,7 +158,7 @@ public class FilePickSaveTests
     }
 
     [Theory]
-    [InlineData(409, 409, "gone")]
+    [InlineData(409, 502, "failed")]          // 409 exists: a failed save the person can repeat, never a success
     [InlineData(404, 409, "gone")]
     [InlineData(413, 413, "too_large")]
     [InlineData(403, 502, "unavailable")]
@@ -193,6 +193,7 @@ public class FilePickSaveTests
         public bool Enabled => true;
         public string? PickOrigin => null;
         public string? SaveOrigin => origin;
+        public bool Drive => false;
         public string AppId => "mail";
     }
 
