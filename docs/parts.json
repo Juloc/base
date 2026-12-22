@@ -14455,6 +14455,7 @@
         "explorer-table",
         "table-with-card-rows",
         "state-empty",
+        "table-with-pinned-columns",
         "task-row-with-a-tick-ring"
       ],
       "entries": [
@@ -14511,6 +14512,12 @@
           "title": "State empty",
           "group": "Messages",
           "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps."
+        },
+        {
+          "id": "table-with-pinned-columns",
+          "title": "Table with pinned columns",
+          "group": "Parts with script",
+          "purpose": "For a list with many columns that must all stay (decision 941): Pinned = true on an explorer."
         },
         {
           "id": "task-row-with-a-tick-ring",
@@ -14607,6 +14614,11 @@
         {
           "name": "Panel",
           "type": "TablePanel<TRow>?",
+          "access": "init"
+        },
+        {
+          "name": "Pinned",
+          "type": "bool",
           "access": "init"
         },
         {
