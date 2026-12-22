@@ -100,7 +100,7 @@ rep="$(cat "$rm/lift-v2.0.1.md" 2>/dev/null)"; roll="$(cat "$rm/lift-v2.0.1.roll
 tip() { git -C "$remote/owner/$1" rev-parse dev; }
 msg() { git -C "$remote/owner/$1" log -1 --format=%B dev; }
 check "exit code 0 (no red)" test "$rc" -eq 0
-check "green: dev is a fast-forward to the commit 'Base v2.0.1' with the trailer" bash -c '[ "$(git -C "$1" log -1 --format=%s dev)" = "Base v2.0.1" ] && [ "$(git -C "$1" rev-list --count dev)" -eq 2 ] && grep -q "Co-Authored-By: Claude Opus 5.5" <<< "$2" && [ "$(git -C "$1" log -1 --format=%an dev)" = Juloc ]' _ "$remote/owner/green" "$(msg green)"
+check "green: dev is a fast-forward to the commit 'Base v2.0.1' with the trailer" bash -c '[ "$(git -C "$1" log -1 --format=%s dev)" = "Base v2.0.1" ] && [ "$(git -C "$1" rev-list --count dev)" -eq 2 ] && grep -q "Co-Authored-By: Claude Opus 5.6" <<< "$2" && [ "$(git -C "$1" log -1 --format=%an dev)" = Juloc ]' _ "$remote/owner/green" "$(msg green)"
 check "green: the base copy is v2.0.1 and the remote lift branch is gone" bash -c '[ "$(git -C "$1" show dev:base/VERSION | tr -d "[:space:]")" = 2.0.1 ] && [ -z "$(git ls-remote --heads "$1" "base-lift/*")" ]' _ "$remote/owner/green"
 check "moved: dev is a merge that holds the other commit, the check ran twice" bash -c '[ "$(git -C "$1" rev-list --parents -n1 dev | wc -w)" -eq 3 ] && git -C "$1" show dev:later.txt >/dev/null && [ "$(wc -l < "$2/calls-moved")" -eq 2 ]' _ "$remote/owner/moved" "$tmp"
 check "edited: blocked, dev untouched, nothing pushed" bash -c 'grep -q "^owner/edited | blocked | base files edited" <<< "$1" && [ "$(git -C "$2" rev-list --count dev)" -eq 2 ] && [ -z "$(git ls-remote --heads "$2" "base-lift/*")" ]' _ "$rep" "$remote/owner/edited"

@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **`tools/check-gh.sh` waits with one conditional call a minute (tool only, nothing breaks).** `gh run watch` asked GitHub several times every 20 seconds; with many checks at once the hour's 5000 calls ran out, every check stopped, and a lost connection was reported as "red". An unchanged answer costs nothing now, a failed call is no result, and no result after two hours is "could not run" (exit 2). `lift-apps.sh` looks at pull request checks every 90 seconds.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.
