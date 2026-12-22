@@ -1,17 +1,16 @@
-// <b-widgets data-save="/api/desk" data-done="Done">: the widget tiles of the desk and of a phone's home (SHELL-04, decision 402). The server writes every tile at its fixed size with its context menu (the sizes and remove: forms without
-// script), so nothing here is needed to use them. This adds the editing (the owner, 21 Dec: move, size and remove a widget smoothly, on a desktop and a phone): the pencil on a tile or its menu (desktop), a finger held on a widget or the
-// editing of the home screen (phone) starts it; every tile then gets a cover over its frame (the frame of another app takes every press inside it), a round X that removes it and a corner that sizes it. A tile dragged by its cover follows
-// the pointer and the others glide out of its way (the order property, so no frame is moved in the document and loads again); the corner shows a preview of the size the tile will take (1x1, 2x1, 2x2, those the widget has) and the tile
-// takes it at the drop. Every change is sent to POST /api/desk (header X-Base, this origin): the order (kind "widgets"), a size or a removal (kind "widget"). "Done", Escape or a press beside the widgets ends the editing. Made with
-// createElement only (SEC-05).
+// <b-widgets data-save="/api/desk" data-done="Done">: the widget tiles of the desk and of a phone's home (SHELL-04, decisions 402 and 870). The server writes every tile with its cells and its context menu (the sizes and remove: forms without
+// script), so nothing here is needed to use them. The tiles are items of the ONE free grid of the wall or the home pages (GridMove.js, DeskGrid.js: an app, a folder and a widget each lie in cells, anywhere). This adds the editing (the owner,
+// 22 Dec: move, size and remove a widget smoothly): the pencil on a tile or its menu (desktop), a finger held on a widget or the editing of the home screen (phone) starts it; every tile then gets a cover over its frame (the frame of another app
+// takes every press inside it), a round X that removes it and a corner that sizes it. A tile dragged by its cover follows the pointer, a white-glass box shows its cells and the icons, folders and widgets around it slide out of its way; the corner sizes
+// it in cells, any W x H up to the whole area, with the true cells in the box ("4 × 2"). Every change is sent to POST /api/desk (header X-Base, this origin): the layout of all items (kind "icons") or a removal (kind "widget"). "Done", Escape or a press
+// beside the widgets ends the editing. Made with createElement only (SEC-05).
 import { dragGesture } from './Drag.js';
-
-const SAVE_AFTER = 500;       // ms after the last drop
+import { place, clamp } from './DeskGrid.js';
+import { gridEls, wallArea, arrange, show, keep, saveGrid, showBox, moveOnGrid } from './GridMove.js';
 
 const el = (tag, cls, attrs = {}) => { const n = document.createElement(tag); n.className = cls; for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
 
 class BWidgets extends HTMLElement {
-  #timer = 0;
   #done = null;
   #home = null;
   #watch = null;
@@ -21,7 +20,6 @@ class BWidgets extends HTMLElement {
     this.addEventListener('pointerdown', this.#down);
     addEventListener('keydown', this.#key);
     addEventListener('pointerdown', this.#outside, true);
-    addEventListener('pagehide', this.#leave);
     // a phone: the editing of the home screen is the editing of its widgets too
     this.#home = this.closest('b-home');
     if (this.#home) {
@@ -33,7 +31,6 @@ class BWidgets extends HTMLElement {
   disconnectedCallback() {
     removeEventListener('keydown', this.#key);
     removeEventListener('pointerdown', this.#outside, true);
-    removeEventListener('pagehide', this.#leave);
     this.#watch?.disconnect();
   }
 
@@ -53,7 +50,7 @@ class BWidgets extends HTMLElement {
     for (const tile of this.#tiles()) {
       const name = tile.querySelector('.wg-frame')?.title || tile.querySelector('.wg-link b')?.textContent || '';
       tile.append(el('div', 'wg-cover', { 'aria-hidden': 'true' }), el('button', 'wg-rm', { type: 'button', 'aria-label': name, title: name }));
-      if ((this.#meta(tile).sizes ?? '').split(' ').filter(Boolean).length > 1) tile.append(el('span', 'wg-size', { 'aria-hidden': 'true' }));
+      tile.append(el('span', 'wg-size', { 'aria-hidden': 'true' }));
     }
     if (!this.#home) {
       this.#done = el('button', 'btn btn-primary wg-done', { type: 'button' });
@@ -102,135 +99,65 @@ class BWidgets extends HTMLElement {
     addEventListener('pointercancel', stop, true);
   }
 
-  // the tiles in the order they are shown (the order property, set while dragging, else the document's)
-  #shown() { return this.#tiles().map((t, i) => ({ t, o: t.style.order === '' ? i : +t.style.order })).sort((a, b) => a.o - b.o).map((x) => x.t); }
-
-  // the others glide to their new places (FLIP): their old boxes are taken before the order changes, and each starts from there
-  #reorder(list) {
-    const before = new Map(list.map((t) => [t, t.getBoundingClientRect()]));
-    list.forEach((t, i) => { t.style.order = String(i); });
-    for (const t of list) {
-      if (t.classList.contains('dragging')) continue;
-      const a = before.get(t), b = t.getBoundingClientRect();
-      const dx = a.left - b.left, dy = a.top - b.top;
-      if (dx || dy) t.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    }
+  // the grid the tiles lie in (decision 870): the wall's (.d-icons) or the phone's home pages (b-home gives it); a page without one (the catalogue's showcase) does not move its tiles
+  #grid() {
+    if (this.#home?.grid) return this.#home.grid();
+    const box = this.closest('.d-icons');
+    return box ? { els: () => gridEls(box), area: () => wallArea(box), phone: false } : null;
   }
 
-  // a tile follows the pointer; the others make room as it passes them; the order is kept at the drop (the document's order is not changed, so no frame loads again)
+  // a tile follows the pointer by its cover; a white-glass box shows its cells and the others (icons, folders, widgets) slide out of its way; the layout of every item is kept at the drop
   #move(e, tile) {
-    let list = this.#shown();
-    list.forEach((t, i) => { t.style.order = String(i); });
-    const r0 = tile.getBoundingClientRect();
-    const grab = { x: e.clientX - r0.left, y: e.clientY - r0.top };
-    let t = { x: 0, y: 0 };
-    const follow = (p) => {
-      const r = tile.getBoundingClientRect();
-      const base = { x: r.left - t.x, y: r.top - t.y };
-      t = { x: p.x - grab.x - base.x, y: p.y - grab.y - base.y };
-      tile.style.translate = `${t.x}px ${t.y}px`;
-    };
-    dragGesture(e, {
-      hold: 0,
-      onStart: () => tile.classList.add('dragging'),
-      onMove: (p) => {
-        follow(p);
-        // the place of the tile the pointer is over (its inner part, so a tile that just made room is not taken back at once)
-        const best = list.findIndex((o) => {
-          if (o === tile || o.getAnimations().length) return false;
-          const r = o.getBoundingClientRect(), mx = r.width * 0.2, my = r.height * 0.2;
-          return p.x > r.left + mx && p.x < r.right - mx && p.y > r.top + my && p.y < r.bottom - my;
-        });
-        const at = list.indexOf(tile);
-        if (best < 0 || best === at) return;
-        list = list.filter((o) => o !== tile);
-        list.splice(best, 0, tile);
-        this.#reorder(list);
-        follow(p);
-      },
-      onEnd: (_p, cancelled) => {
-        const from = t;
-        tile.style.translate = '';
-        tile.classList.remove('dragging');
-        if (from.x || from.y) tile.animate([{ translate: `${from.x}px ${from.y}px` }, { translate: '0 0' }], { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' });
-        if (cancelled) return;
-        this.#saveOrder();
-      },
-    });
+    const g = this.#grid();
+    if (!g) return;
+    moveOnGrid(e, { ...g, el: tile, hold: 0, onDrop: (list) => this.#save(list) });
   }
 
-  // the corner: a preview shows the size the tile takes (among the sizes the widget has) while the pointer moves; the tile takes it at the drop and the widget's frame is asked for it
+  // the corner: the tile is sized in cells, any width and height from 1 x 1 up to the whole area; a box with the true cells ("4 × 2") shows what it takes and the items in its way slide aside; at the drop the frame is asked for the new cells
   #resize(e, tile) {
-    const sizes = (this.#meta(tile).sizes ?? '').split(' ').filter(Boolean);
-    const now = ['1x1', '2x1', '2x2'].find((s) => tile.classList.contains('wg-' + s)) ?? sizes[0];
-    const box = tile.getBoundingClientRect();
-    const css = getComputedStyle(this);
-    const gap = parseFloat(css.columnGap) || 12;
-    const col = (this.clientWidth - parseFloat(css.paddingLeft || '0') - parseFloat(css.paddingRight || '0') - gap) / 2;
-    const row = parseFloat(css.gridAutoRows) || box.height;
-    const own = this.getBoundingClientRect();
-    const dims = (s) => ({ w: +s[0] * col + (+s[0] - 1) * gap, h: +s[2] * row + (+s[2] - 1) * gap });
-    let size = now;
-    const ghost = el('div', 'wg-ghost', { 'aria-hidden': 'true' });
-    const label = el('span', 'wg-ghost-size');
-    ghost.append(label);
-    const show = (s) => {
-      const d = dims(s);
-      Object.assign(ghost.style, { left: (box.left - own.left + this.scrollLeft) + 'px', top: (box.top - own.top + this.scrollTop) + 'px', width: d.w + 'px', height: d.h + 'px' });
-      label.textContent = s.replace('x', ' × ');
-    };
-    const set = (s) => { for (const x of ['1x1', '2x1', '2x2']) tile.classList.toggle('wg-' + x, x === s); };
+    const g = this.#grid();
+    if (!g) return;
+    const els = g.els();
+    const start = arrange(els, g.area(), g.phone);
+    const me = start.find((i) => i.el === tile);
+    if (!me) return;
+    const r0 = tile.getBoundingClientRect();
+    const cw = r0.width / me.w, ch = r0.height / me.h;
+    let result = start, cells = { w: me.w, h: me.h };
     dragGesture(e, {
       hold: 0,
-      onStart: () => { tile.classList.add('sizing'); this.append(ghost); show(size); },
+      onStart: () => tile.classList.add('sizing'),
       onMove: (p) => {
-        const w = box.width + p.dx, h = box.height + p.dy;
-        const want = w > col * 1.4 ? (h > row * 1.4 ? '2x2' : '2x1') : '1x1';
-        const pick = sizes.includes(want) ? want : sizes.slice().sort((a, b) => Math.abs(+a[0] * +a[2] - +want[0] * +want[2]) - Math.abs(+b[0] * +b[2] - +want[0] * +want[2]))[0];
-        if (pick && pick !== size) { size = pick; show(size); }
+        const a = g.area();
+        const w = Math.max(1, Math.min(a.cols, Math.round((r0.width + p.dx) / cw))), h = Math.max(1, Math.min(a.rows, Math.round((r0.height + p.dy) / ch)));
+        const next = place(start, clamp({ ...me, w, h }, a.cols, a.rows), a.cols, a.rows, a.pages);
+        if (!next) return;
+        const at = next.find((i) => i.el === tile);
+        showBox(a.rect(at.page, at.col, at.row, at.w, at.h), `${at.w} × ${at.h}`);
+        if (at.w !== cells.w || at.h !== cells.h || next.some((i, n) => i.col !== result[n]?.col || i.row !== result[n]?.row || i.page !== result[n]?.page)) { cells = { w: at.w, h: at.h }; result = next; show(els, next, a, { animate: true }); }
       },
       onEnd: (_p, cancelled) => {
-        ghost.remove();
+        showBox(null);
         tile.classList.remove('sizing');
-        if (cancelled || size === now) return;
-        this.#reorderSize(tile, () => set(size));
+        if (cancelled) { show(els, start, g.area(), { animate: true }); return; }
+        keep(result);
         const m = this.#meta(tile);
         const frame = tile.querySelector('.wg-frame');
-        if (frame && m.src) frame.src = m.src + '?size=' + size;
-        this.#post({ kind: 'widget', value: m.app, widget: m.wid, size, on: true });
+        if (frame && m.src && (cells.w !== me.w || cells.h !== me.h)) frame.src = `${m.src}?size=${cells.w}x${cells.h}`;
+        this.#save(result);
       },
     });
   }
 
-  // a change of size: every tile glides from its old box to its new one
-  #reorderSize(tile, change) {
-    const list = this.#tiles();
-    const before = new Map(list.map((t) => [t, t.getBoundingClientRect()]));
-    change();
-    for (const t of list) {
-      const a = before.get(t), b = t.getBoundingClientRect();
-      if (a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height) continue;
-      t.animate([{ translate: `${a.left - b.left}px ${a.top - b.top}px`, scale: `${a.width / b.width} ${a.height / b.height}`, transformOrigin: '0 0' }, { translate: '0 0', scale: '1 1', transformOrigin: '0 0' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    }
-  }
+  #save(list) { saveGrid(this.dataset.save, list); }
 
   #remove(tile) {
     if (!tile) return;
     const m = this.#meta(tile);
     tile.remove();
+    const g = this.#grid();
+    if (g) { const list = arrange(g.els(), g.area(), g.phone); keep(list); this.#save(list); }
     this.#post({ kind: 'widget', value: m.app, widget: m.wid, on: false });
-  }
-
-  #saveOrder() {
-    clearTimeout(this.#timer);
-    this.#timer = setTimeout(() => this.#sendOrder(false), SAVE_AFTER);
-  }
-
-  #leave = () => { if (this.#timer) { clearTimeout(this.#timer); this.#sendOrder(true); } };
-
-  #sendOrder(leaving) {
-    this.#timer = 0;
-    this.#post({ kind: 'widgets', apps: this.#shown().map((t) => t.dataset.widget) }, leaving);
   }
 
   async #post(body, leaving = false) {

@@ -254,13 +254,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         else { h.Open(Tag.Div); h.Class("d-wall"u8); h.Close(Tag.Div); }
         var tiles = WidgetTiles.Resolve(state, WidgetCatalog);
         h.Open(Tag.Main); h.Class("d-work"u8); h.Set(Attr.Id, "main"); h.Set(Attr.Tabindex, "-1");
-        if (tiles.Count > 0)
-        {
-            h.Open(Tag.BWidgets); h.Class("d-widgets"u8); h.Use("c/Widgets.js"); if (SaveTo is { } to) h.Set(DataSave, to); h.AttrT(Attr.Data("done"), "desk.edit_done");
-            WidgetTiles.WriteAll(ref h, tiles, origins, action);
-            h.Close(Tag.BWidgets);
-        }
-        WriteIcons(ref h, shown, byId);
+        WriteIcons(ref h, shown, byId, tiles, origins);
         foreach (var window in Windows) window.Write(ref h, DeskFrames.Framable(window.Href, origins) || (places && window.App.Id == Places!.Id && RequestChecks.IsLocalPath(window.Href)));
         h.Close(Tag.Main);
         new DeskDock(pinned, action) { StartImage = StartImage, Tray = new Inline((ref Html t) => WriteTray(ref t, caller, NoticeCount > 0 ? NoticeCount : caller.Unread)) }.Write(ref h);
@@ -287,19 +281,23 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     /// The icons on the wall (decision 506, pattern D1): the person's grid, the same tiles and folders as the phone's home screen, as a column from the top left that flows into the next one. They stand under the windows and beside the widgets (<c>.d-icons</c>);
     /// the work area ends above the taskbar. Plain links and popovers: without script a click opens (a folder opens its panel); the script adds select and double-click.
     /// </summary>
-    private void WriteIcons(ref Html h, List<AppEntry> shown, Dictionary<string, AppEntry> byId)
+    private void WriteIcons(ref Html h, List<AppEntry> shown, Dictionary<string, AppEntry> byId, List<(WidgetEntry Entry, string Size)> tiles, IReadOnlyCollection<string> origins)
     {
         var (ids, folders) = Launcher.HomeSet(state, shown, byId, action, "dw-");
-        if (ids.Count == 0 && folders.Count == 0) return;
+        if (ids.Count == 0 && folders.Count == 0 && tiles.Count == 0) return;
         h.Open(Tag.Nav); h.Class("d-icons"u8); h.AttrT(Attr.AriaLabel, "grid.apps");
         h.Use("c/DeskIcons.js");
-        var cells = (state.Icons ?? []).GroupBy(i => i.App).ToDictionary(g => g.Key, g => g.First());
-        // the cells the person gave stand in the grid; every other icon and the folders stand in the centred row along the top (decision 850)
-        foreach (var id in ids) if (cells.ContainsKey(id)) DeskTiles.Write(ref h, byId[id], state, action, false, arrange: true, cell: cells[id]);
-        h.Open(Tag.Div); h.Class("d-row"u8);
-        foreach (var id in ids) if (!cells.ContainsKey(id)) DeskTiles.Write(ref h, byId[id], state, action, false, arrange: true);
+        var cells = (state.Icons ?? []).Where(i => i.Widget is null).GroupBy(i => i.App).ToDictionary(g => g.Key, g => g.First());
+        // ONE free grid of cells of 96 px (decision 870): icons, folders and widgets, each where the person put it; what has no cell yet is placed by the script (DeskGrid.js settle), without script the grid flows
+        foreach (var id in ids) DeskTiles.Write(ref h, byId[id], state, action, false, arrange: true, cell: cells.GetValueOrDefault(id));
         foreach (var folder in folders) folder.WriteButton(ref h);
-        h.Close(Tag.Div);
+        if (tiles.Count > 0)
+        {
+            // the widgets are children of the one grid (display: contents); Widgets.js edits them, DeskIcons.js places them
+            h.Open(Tag.BWidgets); h.Class("d-widgets"u8); h.Use("c/Widgets.js"); if (SaveTo is { } to) h.Set(DataSave, to); h.AttrT(Attr.Data("done"), "desk.edit_done");
+            WidgetTiles.WriteAll(ref h, tiles, origins, action, state.Icons);
+            h.Close(Tag.BWidgets);
+        }
         h.Close(Tag.Nav);
         foreach (var folder in folders) folder.WritePanel(ref h);
         WriteIconMenu(ref h, ids, byId);

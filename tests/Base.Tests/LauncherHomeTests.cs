@@ -138,10 +138,21 @@ public class LauncherHomeTests
     }
 
     [Fact]
-    public void The_home_grid_names_the_apps_that_start_a_page_and_only_the_ones_it_shows()
+    public void Items_with_cells_carry_them_as_classes_with_their_size_and_page_and_the_others_carry_none()
     {
-        var html = Render(DeskState.Empty with { Favourites = ["a", "b", "c", "d"], Pinned = ["f"], Pages = ["c", "gone"] }, Apps);
-        Assert.Contains("data-pages=\"c\"", html);
-        Assert.DoesNotContain("data-pages", Render(DeskState.Empty with { Favourites = ["a", "b"] }, Apps));
+        var state = DeskState.Empty with
+        {
+            Favourites = ["a", "b", "c"], Pinned = ["f"],
+            Folders = [new DeskFolder("Work", ["d", "e"])],
+            Icons = [new DeskIcon("a", 3, 2), new DeskIcon("b", 0, 1, W: 2, H: 3, Page: 2), new DeskIcon(DeskIcon.Folder(0), 1, 1)],
+        };
+        var html = Render(state, Apps);
+        var a = Regex.Match(html, "<a class=\"tl ic-c3 ic-r2\"[^>]*data-app=\"a\"");
+        Assert.True(a.Success, "app a at 3,2 with no size classes and no page");
+        Assert.DoesNotContain("ic-w1", a.Value);
+        var b = Regex.Match(html, "<a class=\"tl ic-c0 ic-r1 ic-w2 ic-h3\"[^>]*data-p=\"2\"[^>]*data-app=\"b\"");
+        Assert.True(b.Success, "app b with its span and its page");
+        Assert.Matches("<button class=\"tl folder ic-c1 ic-r1\"[^>]*data-key=\"folder-0\"", html);
+        Assert.DoesNotMatch("<a class=\"tl[^\"]*ic-c[^>]*data-app=\"c\"", html);        // c has no cell: the script places it
     }
 }

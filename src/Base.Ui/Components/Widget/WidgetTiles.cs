@@ -28,20 +28,23 @@ internal static class WidgetTiles
 
     private static readonly Attr Sandboxed = Attr.Of("sandbox"), Referrer = Attr.Of("referrerpolicy"), Loading = Attr.Of("loading");
 
-    public static void WriteAll(ref Html h, List<(WidgetEntry Entry, string Size)> tiles, IReadOnlyCollection<string> origins, string action)
+    public static void WriteAll(ref Html h, List<(WidgetEntry Entry, string Size)> tiles, IReadOnlyCollection<string> origins, string action, IReadOnlyList<DeskIcon>? icons = null)
     {
-        foreach (var (entry, size) in tiles) Write(ref h, entry, size, origins, action);
+        foreach (var (entry, size) in tiles) Write(ref h, entry, size, origins, action, icons?.FirstOrDefault(i => i.Widget == entry.Id && i.App == entry.AppId));
     }
 
-    internal static void Write(ref Html h, WidgetEntry entry, string size, IReadOnlyCollection<string> origins, string action)
+    /// <summary>One tile. <paramref name="place"/> is the cells the person gave it in the free grid (decision 870): written as classes (<c>ic-c</c>, <c>ic-r</c>, <c>ic-w</c>, <c>ic-h</c>); without it the tile has the cells of its preset size and the script places it.</summary>
+    internal static void Write(ref Html h, WidgetEntry entry, string size, IReadOnlyCollection<string> origins, string action, DeskIcon? place = null)
     {
+        var (w, hh) = place is null ? WidgetSize.Cells(size) : (place.W, place.H);
+        var cells = w.ToString(System.Globalization.CultureInfo.InvariantCulture) + "x" + hh.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var host = new Inline((ref Html w) =>
         {
             w.Open(Tag.Div); w.Class("wg-skel"u8); w.Close(Tag.Div);
             if (entry.Content is { } own) { w.Open(Tag.Div); w.Class("wg-inline"u8); own.Write(ref w); w.Close(Tag.Div); }
             else if (entry.IsOwn || DeskFrames.Framable(entry.Src, origins))
             {
-                w.Open(Tag.Iframe); w.Class("wg-frame"u8); w.Set(Attr.Src, entry.Src + "?size=" + size); w.Set(Attr.Title, entry.Name);
+                w.Open(Tag.Iframe); w.Class("wg-frame"u8); w.Set(Attr.Src, entry.Src + "?size=" + cells); w.Set(Attr.Title, entry.Name);
                 w.Set(Sandboxed, Sandbox); w.Set(Referrer, "no-referrer"); w.Set(Loading, "lazy");
                 w.Close(Tag.Iframe);
             }
@@ -58,9 +61,9 @@ internal static class WidgetTiles
             Icon.Write(ref w, Ic.Edit);
             w.Close(Tag.Button);
             // what the editing needs to keep a change: the app, the widget and the sizes it has
-            w.Open(Tag.Span); w.Class("wg-meta"u8); w.Flag(Attr.Hidden); w.Set(Attr.Data("app"), entry.AppId); w.Set(Attr.Data("wid"), entry.Id); w.Set(Attr.Data("sizes"), string.Join(' ', entry.Sizes)); w.Set(Attr.Data("src"), entry.IsOwn || DeskFrames.Framable(entry.Src, origins) ? entry.Src : ""); w.Close(Tag.Span);
+            w.Open(Tag.Span); w.Class("wg-meta"u8); w.Flag(Attr.Hidden); w.Set(Attr.Data("app"), entry.AppId); w.Set(Attr.Data("wid"), entry.Id); w.Set(Attr.Data("sizes"), string.Join(' ', entry.Sizes)); w.Set(Attr.Data("cells"), cells); if (place is { Page: > 0 }) w.Set(Attr.Data("p"), place.Page.ToString(System.Globalization.CultureInfo.InvariantCulture)); w.Set(Attr.Data("src"), entry.IsOwn || DeskFrames.Framable(entry.Src, origins) ? entry.Src : ""); w.Close(Tag.Span);
         });
-        new ContextMenu("widget", TileMenu(entry, size, action), host) { Class = "wg wg-" + size, Mark = ("widget", entry.Key) }.Write(ref h);
+        new ContextMenu("widget", TileMenu(entry, size, action), host) { Class = "wg" + (place is null ? "" : " ic-c" + place.Col + " ic-r" + place.Row) + " ic-w" + w + " ic-h" + hh, Mark = ("widget", entry.Key) }.Write(ref h);
     }
 
     private static string SizeText(string size) => size switch { WidgetSize.Wide => "desk.widget_2x1", WidgetSize.Large => "desk.widget_2x2", _ => "desk.widget_1x1" };
