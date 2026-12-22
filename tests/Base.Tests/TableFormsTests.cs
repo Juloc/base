@@ -53,6 +53,18 @@ public class TableFormsTests
     }
 
     [Fact]
+    public void A_table_that_keeps_its_row_buttons_on_a_phone_is_reached_by_the_rule_that_shows_them()
+    {
+        // the class stands on the panel, so the rule has to ask for a table INSIDE it: asked for on the table itself, the option did nothing and a row without a page of its own had no buttons on a phone
+        var html = Render(new Table<R>([A], Columns, "t.empty") { ShowActionsOnPhone = true, Actions = static (ref Html h, R r) => h.Text("ACT") });
+        Assert.Matches("class=\"panel table-panel[^\"]* t-showq\"", html);
+        Assert.DoesNotMatch("<table class=\"[^\"]*t-showq", html);
+        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        Assert.Contains(".t-showq .table.rich .t-acts .btn.quiet:not(.done) { display: inline-flex; }", css);
+        Assert.DoesNotContain(".table.rich.t-showq", css);
+    }
+
+    [Fact]
     public void Filter_chips_have_the_side_menu_look_and_plain_chips_none()
     {
         Assert.Contains("class=\"chips swipe cl-1\"", Render(new FilterChips("c.name", new CountChip("/x", "c.name", 1, true))));
