@@ -4,7 +4,7 @@
 .stage-bar > :first-child { justify-self: start; }
 .stage-bar > :last-child { justify-self: end; }
 .stage-count { text-align: center; font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stage-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; display: flex; flex-direction: column; justify-content: safe center; padding: var(--s3) var(--s5); }
+.stage-body { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; display: flex; flex-direction: column; justify-content: safe center; padding: var(--s3) var(--s5); }
 .stage-content { width: min(1000px, 100%); margin: 0 auto; font-size: 20px; }
 .stage-nav { display: flex; justify-content: center; gap: var(--s3); padding: var(--s3) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom, 0px)); }
 .stage-nav > .btn { flex: 0 1 220px; justify-content: center; min-height: 48px; }

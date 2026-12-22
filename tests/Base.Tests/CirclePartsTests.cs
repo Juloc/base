@@ -124,14 +124,14 @@ public class CirclePartsTests
         Assert.Contains("aria-label=\"&lt;Game&gt;\"", middle);
         Assert.Contains("class=\"btn go stage-next\" role=\"link\" aria-disabled=\"true\"", Render(Stage("3")));
         Assert.Contains("href=\"/songs\"", first);
-        Assert.Contains("<b-keep-awake", first);
+        Assert.Contains("<b-keepawake", first);
     }
 
     [Fact]
     public void The_awake_tag_is_written_hidden()
     {
         var html = Render(new KeepAwake());
-        Assert.StartsWith("<b-keep-awake class=\"keep-awake\"><span class=\"awake-tag\" hidden>", html);
-        Assert.Contains("Screen stays on</span></b-keep-awake>", html);
+        Assert.StartsWith("<b-keepawake class=\"keep-awake\"><span class=\"awake-tag\" hidden>", html);
+        Assert.Contains("Screen stays on</span></b-keepawake>", html);
     }
 }

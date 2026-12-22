@@ -1,4 +1,4 @@
-// <b-keep-awake>: holds a screen wake lock while the page is open and visible (CODE-06). The tag inside shows only while the lock is held; no API or a refusal is silent.
+// <b-keepawake>: holds a screen wake lock while the page is open and visible (CODE-06). The tag inside shows only while the lock is held; no API or a refusal is silent.
 
 class BKeepAwake extends HTMLElement {
   #lock = null;
@@ -47,4 +47,4 @@ class BKeepAwake extends HTMLElement {
   }
 }
 
-customElements.define('b-keep-awake', BKeepAwake);
+customElements.define('b-keepawake', BKeepAwake);
