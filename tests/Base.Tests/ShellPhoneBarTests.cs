@@ -43,10 +43,10 @@ public partial class ShellTests
     {
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "TopBar", "TopBar.css"));
         Assert.Contains("> .top-slot > :not(.slot-phone)", css);                         // a head that holds only such a part is not drawn on a computer
-        Assert.DoesNotContain("> .top-slot > *", css);
+        Assert.DoesNotContain(":has(> .shell-title, > .top-slot > *", css);             // the computer's first row asks for a part that is not for the phone alone
         Assert.Contains(".top-slot > .slot-phone { display: none; }", css);
-        var media = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains(".shell-head:has(> .top-slot > .media-switch) > .head-brand > b { display: none; }", media);
+        // on a phone the part is the left part of the bar, in place of the page's name and without the app icon
+        Assert.Contains(".shell:not(.in-desk) .shell-head:has(> .top-slot > *) > :is(.head-brand, .shell-title, .grow) { display: none; }", css);
     }
 
     [Fact]

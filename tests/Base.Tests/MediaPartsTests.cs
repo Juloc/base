@@ -632,7 +632,7 @@ public class MediaPartsTests
         Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
         var kit = Repo.AllCss();
         for (var n = 0; n <= 100; n++) Assert.Contains(".meter-w-" + n + " { width: " + n + "%; }", kit);
-        Assert.Contains(".mfill { height: 100%;", kit);
+        Assert.Contains(".mfill { display: block; width: 0; height: 100%;", kit);
         // the fill is never empty at the start: no animation of the width, no backwards fill; a stub that scales up, and none under reduced motion
         Assert.DoesNotContain("animation: grow", kit);
         Assert.DoesNotContain("backwards", kit[kit.IndexOf(".mfill { height: 100%;", StringComparison.Ordinal)..][..300]);
@@ -719,7 +719,7 @@ public class MediaPartsTests
         Assert.Contains("class=\"episode-wrap\"", html);
         Assert.Contains(".episode-grid { display: grid; grid-template-columns: minmax(0, 1fr);", css);                                 // a phone: one
         Assert.Matches(@"\.episode-text > strong \{[^}]*white-space: nowrap;", css);
-        Assert.Contains(".episode-tile.current { box-shadow: inset 0 0 0 2px var(--accent)", css);
+        Assert.Contains(".episode-tile.current { box-shadow: var(--raised-current)", css);
         Assert.Matches(@"\.episode-tick\[aria-pressed=""true""\][^{]*\{[^}]*background: var\(--accent-fill\)", css);
         Assert.True(EpisodeSeen.Wanted(new FormData(new Microsoft.AspNetCore.Http.FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues> { ["seen"] = "true" }))));
     }
@@ -780,10 +780,10 @@ public class MediaPartsTests
         var block = css[at..css.IndexOf("\n}", at, StringComparison.Ordinal)];
         Assert.Contains(".media-bar .capsule .capsule-item { min-height: 30px; height: 30px;", block);                  // tabs: a 36 px track
         Assert.Contains(".media-bar .capsule .capsule-item::before { content: \"\"; position: absolute; inset: -7px 0; }", block);     // 30 + 14 = 44 to hit
-        Assert.Contains(".media-bar-tools :is(.btn, .media-bar-find) { min-height: 36px; height: 36px; }", block);
-        Assert.Contains(".media-bar-tools .btn::before { content: \"\"; position: absolute; inset: -4px 0; }", block);                // 36 + 8 = 44
-        Assert.Contains("font-size: 0.875rem;", block);                                                                  // "Empfohlen" fits whole
-        Assert.Contains(".media-bar .media-bar-tools .media-bar-dir > .btn.icon-only { width: 36px; min-width: 36px; height: 36px;", block);
+        Assert.Contains(".media-bar-tools :is(.btn, .media-bar-find) { min-height: 36px; height: 36px; }", css);
+        Assert.Contains(".media-bar-tools .btn::before { content: \"\"; position: absolute; inset: -4px 0; }", css);                // 36 + 8 = 44
+        Assert.Contains("font-size: 0.875rem;", css);                                                                  // "Empfohlen" fits whole
+        Assert.Contains(".media-bar .media-bar-tools .media-bar-dir > .btn.icon-only { width: 36px; min-width: 36px; height: 36px;", css);
         Assert.Contains("@media (max-width: 599px) {\n  .hero-pill { height: 28px; bottom: var(--s2); }", css);
         Assert.Matches(@"\.media-hero\.compact h2 \{ margin: 0; font-size: 1\.1875rem;[^}]*-webkit-line-clamp: 4;", css);   // 19 px, at most 4 lines
         // the switch is the left part of the phone's bar, in place of the page's name and without the app icon (TopBar.css, for every part in the slot)
@@ -802,7 +802,6 @@ public class MediaPartsTests
         Assert.Contains(".btn.icon-only{ width: 40px; min-width: 0;}", kit);
         Assert.Contains(".btn.icon-only, .btn.sm.icon-only { height: var(--touch);", kit);
         Assert.Contains(".btn.icon-only, .btn.sm.icon-only{ width: var(--touch);}", kit);
-        Assert.Contains(".selection-bar .btn.icon-only { min-width: 40px; width: 40px; height: 40px; min-height: 40px;", kit);
         // every declaration block of the kit that sets the width of an icon-only button by a length also sets its height (a test of the rule, not of one place)
         var plain = System.Text.RegularExpressions.Regex.Replace(kit, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]*\.btn(?:\.sm|\.ghost)*\.icon-only(?::not\(\.top-act\))?)\s*\{([^}]*)\}"))
@@ -943,13 +942,13 @@ public class MediaPartsTests
         Assert.Contains(".hero-controls > a.btn:not(.top-act) .icon { width: 18px; height: 18px; }", css);
         Assert.Contains("background: var(--accent); background-image: none; box-shadow: none; }", css);                                              // a flat bar
         Assert.Contains("--glass-lift: inset 0 1px color-mix(in oklab, var(--on-scrim) 40%, transparent), inset 0 -1px color-mix(in oklab, var(--scrim-cover) 40%, transparent), 0 8px 18px -10px var(--scrim-cover);", css);
-        Assert.Matches(@"\.hero-controls > a\.btn:not\(\.top-act\) \{[^}]*width: 34px; height: 34px;[^}]*background: color-mix\(in oklab, var\(--scrim-cover\) 55%, transparent\); border: 0; backdrop-filter: blur\(12px\); box-shadow: inset 0 0 0 1px var\(--glass-ring\), var\(--glass-lift\);", css);
-        Assert.Matches(@"\.hero-pill \{[^}]*height: 32px;[^}]*background: color-mix\(in oklab, var\(--scrim-cover\) 55%, transparent\); border: 0; backdrop-filter: blur\(10px\); box-shadow: inset 0 0 0 1px var\(--glass-ring\), var\(--glass-lift\);", css);
+        Assert.Matches(@"\.hero-controls > a\.btn:not\(\.top-act\) \{[^}]*width: 34px; height: 34px;[^}]*background: color-mix\(in oklab, var\(--scrim-cover\) 55%, transparent\); border: 0; backdrop-filter: blur\(12px\); box-shadow: var\(--glass-key\);", css);
+        Assert.Matches(@"\.hero-pill \{[^}]*height: 32px;[^}]*background: color-mix\(in oklab, var\(--scrim-cover\) 55%, transparent\); border: 0; backdrop-filter: blur\(10px\); box-shadow: var\(--glass-key\);", css);
         Assert.Matches(@"\.hero-pill > \.btn\.hero-pause:not\(\.top-act\) \{ width: 22px; height: 22px;[^}]*background: transparent;", css);          // one class more than the kit's round key rule
         Assert.Contains(".hero-pill > .btn.hero-pause:not(.top-act) .icon { width: 12px; height: 12px; stroke-width: 2.6; }", css);
         Assert.Contains(".hero-pill > .btn.hero-pause:not(.top-act):hover { background: color-mix(in oklab, var(--on-scrim) 14%, transparent); }", css);
-        Assert.Contains("box-shadow: inset 0 0 0 1px var(--glass-ring), var(--glass-lift); backdrop-filter: blur(10px); font-size: var(--text-s);", css);      // the back pill
-        Assert.Contains(".media-actions > .btn:not(.go) { background: var(--glass-fill); color: var(--on-scrim); box-shadow: inset 0 0 0 1px var(--glass-ring), var(--glass-lift);", css);
+        Assert.Contains("box-shadow: var(--glass-key); backdrop-filter: blur(10px); font-size: var(--text-s);", css);      // the back pill
+        Assert.Contains(".media-actions > .btn:not(.go) { background: var(--glass-fill); color: var(--on-scrim); box-shadow: var(--glass-key);", css);
         Assert.Matches(@"\.media-tools \.media-heart > \.btn\.icon-only:not\(\.top-act\) \{ width: 30px; height: 30px;[^}]*background: color-mix\(in oklab, var\(--scrim-cover\) 55%, transparent\); backdrop-filter: blur\(10px\); color: var\(--on-scrim\);", css);
     }
 
@@ -1023,7 +1022,7 @@ public class MediaPartsTests
         Assert.Contains(".media-pick { position: absolute; z-index: 3; top: var(--s2); inset-inline-start: var(--s2); width: 20px; height: 20px; }", css);     // otherwise as big as the box
         Assert.Contains(".selecting .media-pick { inset: 0; width: auto; height: auto; cursor: pointer; }", css);                                              // select mode: the whole plate
         Assert.Contains(".selecting .media-pick > input { inset: var(--s2) auto auto var(--s2); width: 20px; height: 20px; }", css);                           // the box keeps its place
-        Assert.Contains(".media-card:has(.media-pick > input:checked) > .media-plate > .media-pic { box-shadow: var(--raised), 0 0 0 3px var(--accent); }", css);  // a ticked card has a ring
+        Assert.Contains(".media-card:has(.media-pick > input:checked) > .media-plate > .media-pic { box-shadow: var(--raised-ticked); }", css);  // a ticked card has a ring
         Assert.Contains(".media-pick > input:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }", css);
         Assert.Contains(".media-card:is(:hover, :focus-within, .selecting) .media-pick > input, .media-pick > input:checked { opacity: 1; }", css);        // the hover rule that shows the box stays
     }

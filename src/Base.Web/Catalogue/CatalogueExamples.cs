@@ -91,7 +91,7 @@ internal static partial class CatalogueExamples
     {
         // show
         static IComponent Area(string icon, string title, string sub) =>
-            new El(Tag.A, new El(Tag.Span, new Icon(icon)).Class("area-mark"), new El(Tag.Span, new El(Tag.B, new T(title)), new El(Tag.Span, new T(sub))).Class("area-text"), new Icon(Ic.Right)).Class("area-item").Set(Attr.Href, "/base/catalog");
+            new El(Tag.A, new El(Tag.Span, new Icon(icon)).Class("dot"), new El(Tag.Span, new El(Tag.B, new T(title)), new El(Tag.Span, new T(sub))).Class("area-text"), new Icon(Ic.Right)).Class("area-item").Set(Attr.Href, "/base/catalog");
         return new El(Tag.Nav, Area(Ic.Eye, "settings.appearance", "settings.sub.appearance"), Area(Ic.Shield, "account.title", "settings.sub.account"), Area(Ic.Sliders, "install.title", "settings.sub.install")).Class("area-list");
         // end
     }

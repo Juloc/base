@@ -59,6 +59,7 @@ Components/Card/Card.css
 Styles/legacy-button.css
 Components/States/States.css
 Components/SettingsLayout/SettingsLayout.css
+Components/AutoSave/AutoSave.css
 Components/HeadField/HeadField.css
 Components/WidgetGrid/WidgetGrid.css
 Components/MoreLink/MoreLink.css

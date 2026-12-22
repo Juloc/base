@@ -68,7 +68,7 @@ public class NavGroupTests
         Assert.Contains("/NavGroup.css", inside); Assert.Contains("/NavGroup.js", inside);
         // the phone: the bar has no place under the head, the head leads to its first place and is marked, the menu of the dots lists the places under the head's name
         var bar = Regex.Match(inside, @"<nav class=""shell-tabs.*?</nav>", RegexOptions.Singleline).Value;
-        Assert.Equal(5, Regex.Matches(bar, @"<a class=""tab""").Count);        // six slots before: the two under the head are one slot now
+        Assert.Equal(4, Regex.Matches(bar, @"<a class=""tab""").Count);        // five slots before: the two under the head are one slot now
         Assert.Matches(@"<a class=""tab"" href=""/[a-z]+"" data-nav=""/[a-z]+"" aria-current=""page"">", bar);
         var menu = Regex.Match(inside, @"head-more-menu.*?</header>", RegexOptions.Singleline).Value;
         Assert.Contains("class=\"menu-label\"", menu); Assert.Contains("href=\"/timeline\"", menu); Assert.Contains("href=\"/files\"", menu);

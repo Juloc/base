@@ -29,11 +29,15 @@ public partial class MotionTests
         ["tick-pop"] = "a box or a done circle is ticked (an action)",
         ["fade-l"] = "scroll-driven: the phone bar row gets its soft edge at the left as the person swipes it (nothing runs by itself)",
         ["fade-r"] = "scroll-driven: the phone bar row has its soft edge at the right until the person has swiped to the end",
+        ["hero-fill"] = "the hero carousel: the current dot fills while the slide waits (owner: the carousel stays)",
+        ["hero-fill-b"] = "the same fill under a second name, so the script can restart it",
+        ["media-spin"] = "the loading mark of a media availability tag: it turns while the title is searched (a loading state)",
+        ["media-bob"] = "the loading mark of a media availability tag: the arrow of a download bobs (a loading state)",
         ["list-bar-stuck"] = "scroll-driven: the bar gets its edge as the person scrolls",
     };
 
     /// <summary>Keyframes that may run for ever: a spinner or a waiting dot.</summary>
-    private static readonly HashSet<string> MayRepeat = ["spin", "shimmer", "act-rot", "act-dash", "ab-p", "ab-ps", "ab-s", "ab-ss", "pulse"];
+    private static readonly HashSet<string> MayRepeat = ["spin", "shimmer", "act-rot", "act-dash", "ab-p", "ab-ps", "ab-s", "ab-ss", "pulse", "media-spin", "media-bob"];
 
     [GeneratedRegex(@"@keyframes\s+([\w-]+)")]
     private static partial Regex Keyframes();

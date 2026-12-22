@@ -6141,6 +6141,11 @@
       "states": [],
       "members": [
         {
+          "name": "Autosave",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Confirms",
           "type": "string",
           "access": "init"
@@ -6151,12 +6156,22 @@
           "access": "init"
         },
         {
+          "name": "Guard",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Id",
           "type": "string",
           "access": "init"
         },
         {
           "name": "Layout",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Reload",
           "type": "string",
           "access": "init"
         },
@@ -7206,7 +7221,7 @@
         }
       ],
       "constructors": [
-        "(string file, bool filled)"
+        "(string file, bool filled, Func<string, string> address)"
       ]
     },
     {
@@ -10921,7 +10936,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Source",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IReadOnlyList<ActivityView> running, IReadOnlyList<ActivityResult> results, IReadOnlyList<NoticeEntry> entries)"
       ]
@@ -11783,7 +11804,7 @@
     {
       "name": "ProfileSnapshot",
       "folder": "src/Base.Ui/Components/Profile",
-      "purpose": "The profile is ONE link to the notifications page: on a computer a row at the foot of the side list (avatar, name, a line that is always there), on a phone the…",
+      "purpose": "The bell is its own key with the number of new notifications; the picture (a row at the foot of the side list on a computer, a key in the top bar on a phone) o…",
       "ids": [
         "profile"
       ],
@@ -11792,7 +11813,7 @@
           "id": "profile",
           "title": "Profile",
           "group": "Frame",
-          "purpose": "The profile is ONE link to the notifications page: on a computer a row at the foot of the side list (avatar, name, a line that is always there), on a phone the…"
+          "purpose": "The bell is its own key with the number of new notifications; the picture (a row at the foot of the side list on a computer, a key in the top bar on a phone) o…"
         }
       ],
       "variants": [],
@@ -11801,40 +11822,6 @@
       "members": [],
       "constructors": [
         "(ShellInfo info, Caller caller, int unread)"
-      ]
-    },
-    {
-      "name": "ProfileView",
-      "folder": "src/Base.Ui/Components/Profile",
-      "purpose": "The profile is ONE link to the notifications page: on a computer a row at the foot of the side list (avatar, name, a line that is always there), on a phone the…",
-      "ids": [
-        "profile"
-      ],
-      "entries": [
-        {
-          "id": "profile",
-          "title": "Profile",
-          "group": "Frame",
-          "purpose": "The profile is ONE link to the notifications page: on a computer a row at the foot of the side list (avatar, name, a line that is always there), on a phone the…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Current",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Phone",
-          "type": "bool",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string name, IReadOnlyList<ActivityView> running, IReadOnlyList<ActivityResult> unseen, int unread)"
       ]
     },
     {
@@ -12813,6 +12800,40 @@
       ],
       "constructors": [
         "(string TitleKey, IReadOnlyList<SettingField> Fields)"
+      ]
+    },
+    {
+      "name": "ShellProfile",
+      "folder": "src/Base.Ui/Components/Profile",
+      "purpose": "The bell is its own key with the number of new notifications; the picture (a row at the foot of the side list on a computer, a key in the top bar on a phone) o…",
+      "ids": [
+        "profile"
+      ],
+      "entries": [
+        {
+          "id": "profile",
+          "title": "Profile",
+          "group": "Frame",
+          "purpose": "The bell is its own key with the number of new notifications; the picture (a row at the foot of the side list on a computer, a key in the top bar on a phone) o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Phone",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, IReadOnlyList<ActivityView> running, IReadOnlyList<ActivityResult> unseen, int unread)"
       ]
     },
     {

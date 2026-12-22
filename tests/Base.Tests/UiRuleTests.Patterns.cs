@@ -39,8 +39,8 @@ public partial class UiRuleTests
             Assert.True(back > 0 && html.Substring(back, 200).Contains($"href=\"{list}\"", StringComparison.Ordinal), sub + ": the way back leads to its list");
             Assert.Contains("<nav class=\"nav nav-settings\"", html);
         }
-        // Save and Cancel appear only once something has changed (script): the bar carries the element that hides it until then
-        Assert.Contains("<b-changed", await BodyAsync(kit, "/settings/list", member));      // the list setting is the app's own area of the settings
+        // a setting saves at once (decision 877): no Save and Cancel, the form posts each change itself
+        Assert.Contains("data-autosave", await BodyAsync(kit, "/settings/list", member));      // the list setting is the app's own area of the settings
         var shell = Repo.Read("src", "Base.Ui", "Shell.cs");
         Assert.Contains("SettingsNav(", shell);
     }

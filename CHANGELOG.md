@@ -5,6 +5,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.69 (on dev; the release will be 2.0.1)
+
+- **The profile is a bell and a popover (look change for every app, decision 877; supersedes 868 where it differs).** The bell is its own key with the number badge (phone: left of the picture in the top bar; PC: at the end of the profile row) and leads to `/notifications`; the picture opens one popover with the running action, "All actions" (new page `/activities` with the running and ended jobs of the person), Account, light or dark as a small switch, and Sign out. The number is no sign on the picture any more. The phone's list of areas (`/settings`, `/administration`) is a set-in tray with raised entries and big group titles and has no sign-out. **Breaking:** `Base.Ui.ProfileView` is now `Base.Ui.ShellProfile` (it clashed with an app's own `ProfileView`); CSS that used `.area-mark` or `.nav-signout`, or `a.person-row` / `a.mb-av`, has no target any more. New texts `profile.open`, `profile.all` and others (en, de, id); `profile.link` is gone. An app whose own route is `/activities` must move it.
+- **Settings save at once (additive; a look change on the base's cards).** `new Form(..) { Autosave = true, Reload = "lang" }` has no save button: each change is posted as the form always was, and the server answers a saved post with an empty 204 (`X-Base-Autosave` / `X-Base-Saved`); a failed save says "Not saved" and puts the old values back; without script a plain save button stands in the form. Used by quiet hours, appearance, AI and the start app's list settings. Apps change their own cards the same way (and drop the save button and the `ShowOnChangeOf` bar).
+- **An edit asks before it is left (additive for a form; every `FormDialog` and `FormPage` does it).** Links, the cross, Cancel, Escape and closing the tab ask "Discard changes?" when the form holds something unsaved; a submit and an unchanged form never ask.
+- **A phone's top bar: the page's name and the keys half and half** (before: the main action only). The name gets at least half of the bar as long as it needs it, the keys (search, page actions, filters, "⋮", bell, picture) the other half, and what one side does not need the other takes. What does not fit goes into the "⋮" (the search first, the main action last; bell and picture stay). Chosen by CSS from the width, nothing moves after load.
+
+## 2.0.1-dev.68 (on dev; the release will be 2.0.1)
 
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
