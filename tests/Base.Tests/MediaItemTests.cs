@@ -1,0 +1,108 @@
+using Base.Ui;
+
+namespace Base.Tests;
+
+/// <summary>MediaItem and MediaItemList: the list view of media, the state words, the checked ranges, the progress on a line of its own, escaped words.</summary>
+public class MediaItemTests
+{
+    private static string Render(IComponent c, string language = "en") => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
+        ("media.state.have", "In the library"), ("media.state.partial", "Partly there \u00b7 {percent} %"), ("media.state.downloading", "Downloading"), ("media.state.downloading_percent", "Downloading \u00b7 {percent} %"),
+        ("media.state.searching", "Searching"), ("media.state.requested", "Requested"), ("media.state.requestable", "Requestable"), ("media.state.missing", "Not there"),
+        ("media.all", "See all"), ("media.state.partial_count", "Partly here \u00b7 {have} of {of}"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.progress", "Progress"),
+        ("langflags.audio", "{language} (audio)"), ("langflags.subtitles", "{language} (subtitles)"), ("t.go", "Play")));
+
+    [Theory]
+    [InlineData(MediaAvailability.Have, null, "In the library", "have", "#check", "100 100")]
+    [InlineData(MediaAvailability.Partial, 40, "Partly there \u00b7 40 %", "partial", "#check", "40 100")]
+    [InlineData(MediaAvailability.Downloading, 40, "Downloading \u00b7 40 %", "busy", "#arrow-down", "40 100")]
+    [InlineData(MediaAvailability.Downloading, null, "Downloading</span>", "busy", "#arrow-down", null)]
+    [InlineData(MediaAvailability.Searching, null, "Searching", "searching", "#search", "25 100")]
+    [InlineData(MediaAvailability.Requested, null, "Requested", "asked", "#clock", null)]
+    [InlineData(MediaAvailability.Requestable, null, "Requestable", "askable", "#plus", null)]
+    [InlineData(MediaAvailability.Missing, null, "Not there", "gone", "#x", null)]
+    public void Every_state_is_a_tinted_tag_with_its_ring_its_icon_and_its_word(MediaAvailability state, int? percent, string word, string cls, string icon, string? dash)
+    {
+        var html = Render(new MediaItem("T", "/m") { Availability = state, AvailabilityPercent = percent });
+        var tag = html[html.IndexOf("class=\"media-state ", StringComparison.Ordinal)..];
+        Assert.StartsWith("class=\"media-state " + cls + "\"", tag);
+        Assert.Contains(word, tag);
+        Assert.Contains(icon, tag);
+        if (dash is null) Assert.DoesNotContain("media-ring-arc", tag[..tag.IndexOf("</span></span>", StringComparison.Ordinal)]);
+        else Assert.Contains("stroke-dasharray=\"" + dash + "\"", tag);
+        Assert.DoesNotContain("media-state", Render(new MediaItem("T", "/m")));
+    }
+
+    [Fact]
+    public void The_percent_and_the_rank_are_checked_and_the_words_of_the_data_are_escaped()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaItem("T", "/m") { AvailabilityPercent = 101 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaItem("T", "/m") { Progress = -1 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaItem("T", "/m") { Rank = 0 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaItem("T", "/m") { Rank = 100 }));
+        Assert.Throws<ArgumentException>(() => Render(new MediaItem("T", "/m") { Id = "A b" }));
+        var html = Render(new MediaItem("A <b> & \"c\"", "/m?x=1&y=2") { Kind = "K<i>", Year = "2024", Genre = "G&H", Text = "<script>x</script>", Facts = ["a<b"], ProgressText = "S1 <E5>", Progress = 10 });
+        Assert.Contains("A &lt;b&gt; &amp; &quot;c&quot;", html);
+        Assert.DoesNotContain("<b>", html);
+        Assert.DoesNotContain("<script>", html);
+        Assert.DoesNotContain("K<i>", html);
+        Assert.Contains("S1 &lt;E5&gt;", html);
+        Assert.Contains("href=\"/m?x=1&amp;y=2\"", html);
+        Assert.DoesNotContain("style=", html);
+    }
+
+    [Fact]
+    public void The_progress_is_a_line_of_its_own_under_the_tags_with_the_text_first_and_a_flat_bar()
+    {
+        var html = Render(new MediaItem("T", "/m") { Availability = MediaAvailability.Have, Languages = [new LanguageFlag("de"), new LanguageFlag("en", Audio: false), new LanguageFlag("ja")], Facts = ["24 episodes", "1080p"], Progress = 40, ProgressText = "S1 \u00b7 E5 \u00b7 11 min left" });
+        Assert.Equal(1, html.Split("class=\"media-item-prog\"").Length - 1);
+        Assert.True(html.IndexOf("class=\"media-item-tags\"", StringComparison.Ordinal) < html.IndexOf("class=\"media-item-prog\"", StringComparison.Ordinal));      // under the tags, never beside them
+        var prog = html[html.IndexOf("class=\"media-item-prog\"", StringComparison.Ordinal)..];
+        Assert.True(prog.IndexOf("S1 \u00b7 E5 \u00b7 11 min left", StringComparison.Ordinal) < prog.IndexOf("meter-w-40", StringComparison.Ordinal));
+        Assert.DoesNotContain("media-item-prog", html[..html.IndexOf("class=\"media-item-prog\"", StringComparison.Ordinal)]);
+        Assert.Equal(3, html.Split("class=\"media-item-tag\"").Length - 1);                                        // the flags tag and the two facts: quiet tags
+        Assert.Equal(2, html.Split("<span class=\"lang-flag\"").Length - 1 + html.Split("<span class=\"lang-flag subtitles\"").Length - 1);      // at most two flags
+        Assert.DoesNotContain("media-item-prog", Render(new MediaItem("T", "/m")));
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".media-item-prog .meter-row { order: -1; flex: 0 0 min(280px, 50%); }", css);     // the bar first, at most 280 px
+        Assert.Contains(".media-item-prog .meter { height: 4px; margin: 0; border-radius: var(--r-full); box-shadow: none; }", css);
+    }
+
+    [Fact]
+    public void The_item_has_the_cover_the_main_column_and_the_actions_in_one_plate_and_the_phone_has_no_text()
+    {
+        var html = Render(new MediaItem("Title", "/m") { Id = "i-7", Rank = 3, Image = "/p.jpg", Kind = "Anime", KindAsIcon = true, KindIcon = Ic.Manga, Year = "2023", Genre = "Action", Rating = "7.9", Text = "A story.",
+            Primary = new LinkButton("/play", "t.go", true) { IconName = "play" }, Heart = new MediaHeart("/like", true), MenuItems = [MenuItem.Link(null, "/x", text: "Add")] });
+        Assert.Contains("class=\"media-item ranked\" id=\"i-7\"", html);
+        Assert.Contains("<span class=\"media-item-rank\" aria-hidden=\"true\">3</span>", html);
+        var order = new[] { "media-item-rank", "media-item-cover", "media-item-main", "media-item-acts" }.Select(x => html.IndexOf(x, StringComparison.Ordinal)).ToArray();
+        Assert.Equal(order.OrderBy(i => i), order);
+        Assert.Equal(1, html.Split("class=\"media-link\"").Length - 1);                                      // one link; the cover is decoration
+        Assert.Contains("<span class=\"sr-only\">Anime</span>", html);
+        Assert.Contains("<span class=\"media-item-rating\"><svg", html);
+        Assert.Contains("class=\"media-item-text\">A story.</p>", html);
+        var acts = html[html.IndexOf("class=\"media-item-acts\"", StringComparison.Ordinal)..];
+        Assert.True(acts.IndexOf("href=\"/play\"", StringComparison.Ordinal) < acts.IndexOf("media-heart", StringComparison.Ordinal));     // the primary, then the heart, then the menu
+        Assert.True(acts.IndexOf("media-heart", StringComparison.Ordinal) < acts.IndexOf("menu-wrap", StringComparison.Ordinal));
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains("grid-template-columns: 72px minmax(0, 1fr) auto; grid-template-areas: \"cover main acts\";", css);
+        Assert.Contains("border-radius: var(--r-card); background: var(--surface); box-shadow: var(--raised); }", css[css.IndexOf(".media-item {", StringComparison.Ordinal)..]);
+        Assert.Contains(".media-items { display: grid; gap: var(--s2);", css);
+        var phone = css[css.IndexOf("@media (max-width: 599px) {\n  .media-item {", StringComparison.Ordinal)..];
+        Assert.Contains(".media-item { grid-template-columns: 56px minmax(0, 1fr) auto;", phone);           // the keys stay at the right on a phone
+        Assert.Contains(".media-item-text { display: none; }", phone);
+        Assert.Contains(".media-item-acts { flex-direction: column;", phone);
+        Assert.Contains(".media-item-acts .btn.go:not(.top-act) { width: 36px; height: 36px;", phone);      // the primary as a round icon key
+    }
+
+    [Fact]
+    public void The_list_has_the_head_of_a_row_without_arrows_and_one_plate_per_item()
+    {
+        var html = Render(new MediaItemList(new MediaItem("A", "/a"), new MediaItem("B", "/b")) { Title = "Continue", AllHref = "/all" });
+        Assert.Contains("<h2 class=\"ct\">Continue</h2>", html);
+        Assert.Contains("<a class=\"media-all\" href=\"/all\"><span>See all</span><svg", html);
+        Assert.DoesNotContain("media-arrow", html);
+        Assert.Equal(2, html.Split("class=\"media-item\"").Length - 1);
+        Assert.Equal(2, html.Split("<li>").Length - 1);
+        Assert.DoesNotContain("<h2", Render(new MediaItemList(new MediaItem("A", "/a"))));
+    }
+}

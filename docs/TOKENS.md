@@ -127,6 +127,8 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--scrim`: light-dark(oklch(0 0 0 / 0.12), oklch(0 0 0 / 0.3))
 - `--scrim-blur`: blur(2.5px)
 - `--scrim-block`: light-dark(oklch(0 0 0 / 0.2), oklch(0 0 0 / 0.4))
+- `--scrim-cover`: oklch(0 0 0 / 0.6)
+- `--on-scrim`: oklch(1 0 0)
 - `--page-bg`: var(--bg)
 
 ## Type
@@ -171,6 +173,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 
 ## Sizes
 
+- `--media-w`: 8.5rem
 - `--touch`: 44px
 - `--control-h`: var(--touch)
 - `--side-w`: 256px
