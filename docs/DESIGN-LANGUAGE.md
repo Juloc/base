@@ -51,6 +51,8 @@ Rules:
 - **Black/white mode:** an accent with no chroma (black or white) is mirrored by the formula in `--accent`, `--accent-ink`, `--accent-soft`: a black accent is black in light and white in dark. No part checks for it; it follows from the tokens.
 - **A fill is flat** (`--accent-fill` is the colour itself); its depth is the material, not a gradient. Its text is `--on-accent`; a mark on it (the tick of a check box or a done circle, a plus, a dash, a symbol) is `--on-accent-mark`: white in light and dark, also on the lighter violet of dark, and dark only when white would fall under 3:1 (a light yellow, light green, white).
 - **Status colours** (`--ok`, `--warn`, `--danger`, `--info`) are the same in every app and never the accent. A state tile uses its own colour for fill **and** edges (`--own: var(--tile-ok)` and the other three, `--raised-small`); a tag or a notice names its tone (`--tone: var(--ok)`) and takes `--tag-fill` (the tone thinned out over the surface, clearly coloured), `--tag-ink` (its text, 4.5:1 or more on that fill) and `--raised-tag` (a thin border in the tone and a small raised edge of its own fill).
+- **What is there and what is partly there** (media; owner, 22 Dec): `--have` and `--partly` are vivid flat fills with a dark ink of their own hue (`--on-have`, `--on-partly`), RAISED in the small size, the same in light and dark; every other state is quiet words with a sign, no plate.
+- **A picture never shows white:** until it is there its place has `--picture-wait` (a banner `--picture-wait-dark`), then it fades in; a picture that is there already does not fade.
 - **The accent tile** (`--tile-fill`, ink `--accent-ink`) is the small symbol tile: a pale raised tile in the accent behind a symbol, centred.
 
 ## 4. Radius, spacing, type, motion
@@ -73,6 +75,7 @@ A bare element is styled from the same materials in `Styles/elements.css`, writt
 | Card, panel | RAISED `--plate` | `--r-card` |
 | Field, search, textarea (grows with its content), dropdown button | SET-IN | `--r-field`, `--r-btn` for search |
 | Switch, check box, segment | SET-IN track (a switch's track is `--switch-off`, clearly darker than the card; on it takes `--switch-on`, a deep tint of the accent); the knob (white, `--knob`; on, the full accent), the tick box when chosen and the chosen part are RAISED keys | `--r-btn`, `--r-xs` |
+| Slider | SET-IN groove filled in the accent up to a white RAISED knob | half its height |
 | Side list | SET-IN panel; the chosen item a RAISED white key | `--r-btn` |
 | Phone pill, top bar, dock | RAISED `--plate` (the bar `--surface`, the pill `--plate-fill`); the chosen place a key that fills its slot (slot minus 8 px); the places share the whole row (no empty ends), each at least as wide as its name plus 20 px (`Dock.js`; a long name takes more and the others give it), the row swipes with a soft edge only where more follows | `--r-btn` |
 | Action pill (`ActionPill`, the page's actions at the bottom) | RAISED `--plate` / `--plate-float`; every button in it a RAISED key: the main one the accent key, the others white (`--btn-fill`), pressed one pixel down | `--r-btn` |
@@ -80,7 +83,7 @@ A bare element is styled from the same materials in `Styles/elements.css`, writt
 | Menu, dropdown list | RAISED `--plate-float` | `--r-l` |
 | Toast | RAISED `--plate-float`, at the top; its action is a text link in the accent, not a button | `--r-btn` |
 | Tag, notice (banner) | status colour thinned out, thin border in the same colour, small RAISED | `--r-btn`, `--r-l` |
-| Media card, rank list, media hero | the poster is a RAISED plate whose edge lies over the picture; the foot line stands on `--scrim-cover` in `--on-scrim`; a poster's width is `--media-w`; the kind bar is the segment (a key on a set-in track) | `--r-card`, `--r-m`, `--r-l` |
+| Media card, rank list, media hero | the poster is a RAISED plate whose edge lies over the picture; a top ten's digit is an accent fill with a light outline painted under it and one soft shadow; the foot line stands on `--scrim-cover` in `--on-scrim`; a poster's width is `--media-w`; the kind bar is the segment (a key on a set-in track) | `--r-card`, `--r-m`, `--r-l` |
 | Small symbol tile, avatar | RAISED tile in the accent or the state colour | `--r-m` |
 
 ## 7. Page patterns

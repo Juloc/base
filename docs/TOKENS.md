@@ -66,6 +66,14 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--income`: light-dark(oklch(0.51 0.19 152), oklch(0.85 0.25 152))
 - `--warn`: light-dark(oklch(0.74 0.18 68), oklch(0.85 0.18 82))
 - `--warn-soft`: color-mix(in oklab, var(--warn) 18%, var(--surface))
+- `--have`: oklch(0.79 0.2 151)
+- `--on-have`: oklch(0.26 0.065 152)
+- `--partly`: oklch(0.82 0.165 77)
+- `--on-partly`: oklch(0.31 0.075 62)
+- `--rank-line`: light-dark(oklch(1 0 0), oklch(from var(--accent-base) 0.93 min(c, 0.05) h))
+- `--rank-shade`: light-dark(oklch(from var(--accent) 0.35 min(c, 0.12) h / 0.45), oklch(0 0 0 / 0.7))
+- `--picture-wait`: linear-gradient(160deg, light-dark(oklch(from var(--accent-base) 0.92 min(c, 0.03) h), oklch(from v…
+- `--picture-wait-dark`: linear-gradient(160deg, oklch(from var(--accent-base) 0.42 min(c, 0.06) h), oklch(from var(--accent…
 - `--on-warn-soft`: light-dark(oklch(0.42 0.13 65), oklch(0.92 0.12 85))
 - `--info`: light-dark(oklch(0.55 0.21 255), oklch(0.78 0.16 250))
 - `--info-soft`: color-mix(in oklab, var(--info) 14%, var(--surface))
@@ -230,6 +238,8 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--switch-off`: light-dark(oklch(from var(--accent-base) 0.9 min(c, 0.02) h), oklch(0 0 0 / 0.4))
 - `--switch-on`: light-dark(color-mix(in oklab, var(--accent) 38%, oklch(from var(--accent-base) 0.93 min(c, 0.02) h…
 - `--knob`: light-dark(oklch(1 0 0), oklch(0.62 0 0))
+- `--knob`: light-dark(oklch(1 0 0), oklch(0.5 0 0))
+- `--slider-knob`: light-dark(oklch(1 0 0), oklch(0.92 0 0))
 - `--field-focus`: var(--set-in), 0 0 0 1.5px var(--accent)
 - `--badge-sheen`: rgba(255, 255, 255, 0.08)
 - `--select-arrow`: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' s…

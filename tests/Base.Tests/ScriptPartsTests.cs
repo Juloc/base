@@ -230,6 +230,18 @@ public partial class ScriptPartsTests
     }
 
     [Fact]
+    public void The_head_says_light_or_dark_before_the_first_stylesheet()
+    {
+        string Head(string? scheme) { var b = new System.Buffers.ArrayBufferWriter<byte>(); PageDocument.WriteHead(new Html(b, HtmlWriterTests.Texts(("t", "T"))), "t", null, null, HtmlWriterTests.Texts(("t", "T")), null, new Assets(typeof(Page).Assembly), new PageUses(), scheme: scheme); return System.Text.Encoding.UTF8.GetString(b.WrittenSpan); }
+        foreach (var (scheme, content) in new[] { ((string?)null, "light dark"), ("dark", "dark"), ("light", "light") })
+        {
+            var html = Head(scheme);
+            var at = html.IndexOf("<meta name=\"color-scheme\" content=\"" + content + "\">", StringComparison.Ordinal);
+            Assert.InRange(at, 1, html.IndexOf("rel=\"stylesheet\"", StringComparison.Ordinal) - 1);       // else the browser draws the empty page white first
+        }
+    }
+
+    [Fact]
     public async Task A_part_that_names_a_file_the_build_does_not_have_stops_at_the_head_and_not_in_the_browser()
     {
         var uses = new PageUses();
