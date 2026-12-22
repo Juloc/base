@@ -151,10 +151,12 @@ public sealed partial class HubAi : IDisposable
     private readonly PersonZone _zone;
     private readonly ILogger<HubAi> _log;
     private readonly HttpClient _http;
+    private readonly AiPurposes? _purposes;
 
-    public HubAi(HubKeyStore keys, SettingsStore settings, NpgsqlDataSource db, TimeProvider clock, PersonZone zone, ILogger<HubAi> log)
+    public HubAi(HubKeyStore keys, SettingsStore settings, NpgsqlDataSource db, TimeProvider clock, PersonZone zone, ILogger<HubAi> log, IServiceProvider? services = null)
     {
         (_keys, _settings, _db, _clock, _zone, _log) = (keys, settings, db, clock, zone, log);
+        _purposes = services?.GetService<AiPurposes>();
         // no redirect (the key must not travel on), no proxy, never to a link-local address; the time limit is ours, per call
         var handler = HubDirectory.CreateHandler();
         handler.PooledConnectionLifetime = TimeSpan.FromMinutes(5);
@@ -174,7 +176,7 @@ public sealed partial class HubAi : IDisposable
     public async Task<Result<string>> AskAsync(Guid userId, string purpose, string system, string text, CancellationToken ct = default, int maxTokens = DefaultMaxTokens)
     {
         CheckPurpose(purpose);
-        var (result, hubCode) = await CallAsync(userId, system ?? "", text ?? "", Math.Clamp(maxTokens, 1, MaxTokens), ct);
+        var (result, hubCode) = await CallAsync(userId, purpose, system ?? "", text ?? "", Math.Clamp(maxTokens, 1, MaxTokens), ct);
         LogCall(purpose, result.Error, hubCode);
         return result;
     }
@@ -191,14 +193,16 @@ public sealed partial class HubAi : IDisposable
     public async Task<Result<string>> AskAsync(Guid userId, string purpose, string system, string text, IReadOnlyList<AiImage> images, CancellationToken ct = default, int maxTokens = DefaultMaxTokens)
     {
         CheckPurpose(purpose);
-        var (result, hubCode) = await CallAsync(userId, system ?? "", text ?? "", Math.Clamp(maxTokens, 1, MaxTokens), ct, images is { Count: > 0 } ? images : null);
+        var (result, hubCode) = await CallAsync(userId, purpose, system ?? "", text ?? "", Math.Clamp(maxTokens, 1, MaxTokens), ct, images is { Count: > 0 } ? images : null);
         LogCall(purpose, result.Error, hubCode);
         return result;
     }
 
+    internal static bool IsPurposeKey(string? key) => key is not null && PurposePattern().IsMatch(key);
+
     private static void CheckPurpose(string purpose)
     {
-        if (!PurposePattern().IsMatch(purpose ?? "")) throw new ArgumentException("The purpose is a short key: a-z, digits, dot, dash, underscore, at most 40 characters.", nameof(purpose));
+        if (!IsPurposeKey(purpose)) throw new ArgumentException("The purpose is a short key: a-z, digits, dot, dash, underscore, at most 40 characters.", nameof(purpose));
     }
 
     /// <summary>The one line a call writes: the purpose and the code, never a text, a picture or a key.</summary>
@@ -279,7 +283,7 @@ public sealed partial class HubAi : IDisposable
         return found[0] == 'h' ? DerivedPerson(found[1..]) : found[1..];
     }
 
-    private async Task<(Result<string> Result, string? HubCode)> CallAsync(Guid userId, string system, string text, int maxTokens, CancellationToken ct, IReadOnlyList<AiImage>? images = null)
+    private async Task<(Result<string> Result, string? HubCode)> CallAsync(Guid userId, string purpose, string system, string text, int maxTokens, CancellationToken ct, IReadOnlyList<AiImage>? images = null)
     {
         if (!await EnabledAsync(userId, ct)) return (AiCodes.OffError(), null);
         var hub = await _keys.GetAiAsync(ct);
@@ -298,7 +302,7 @@ public sealed partial class HubAi : IDisposable
         var model = instance.TryGetValue(ModelKey, out var m) && JsonDocument.Parse(m).RootElement.GetString() is { } chosen ? chosen : "default";
         var effort = instance.TryGetValue(EffortKey, out var e) ? JsonDocument.Parse(e).RootElement.GetString() : null;
 
-        using var req = await HubPostAsync(hub, "/api/ai/v1/chat", ChatBody(model, effort, maxTokens, system, text, images), userId, instance, ct);
+        using var req = await HubPostAsync(hub, "/api/ai/v1/chat", ChatBody(model, _purposes?.Has(purpose) == true ? purpose : null, effort, maxTokens, system, text, images), userId, instance, ct);
         return await SendAsync<string>(req, Timeout, MaxAnswerBytes, body => AnswerText(Encoding.UTF8.GetString(body)) is { Length: > 0 } answer ? answer : AiCodes.FailedError(), ct);
     }
 
@@ -403,6 +407,23 @@ public sealed partial class HubAi : IDisposable
         catch (JsonException) { return null; }
     }
 
+    /// <summary>Tells the gateway the app's purposes (<c>PUT /api/ai/v1/purposes</c>); the status, or 0 when it did not answer within 10 seconds. The answer's body is never read.</summary>
+    internal async Task<int> PutPurposesAsync(AiConnection hub, byte[] body, CancellationToken ct)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Put, hub.CallUrl + "/api/ai/v1/purposes") { Content = new ByteArrayContent(body) };
+        req.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", hub.Key);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            using var res = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, limit.Token);
+            return (int)res.StatusCode;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception x) when (x is HttpRequestException or OperationCanceledException or IOException) { return 0; }
+    }
+
     /// <summary>The models the hub lets this app use, for the administrator's choice of the level. Not counted: it is no AI call.</summary>
     public async Task<Result<AiModels>> ModelsAsync(CancellationToken ct = default)
     {
@@ -424,13 +445,14 @@ public sealed partial class HubAi : IDisposable
         catch (Exception x) when (x is HttpRequestException or OperationCanceledException or IOException) { return AiCodes.UnavailableError(); }
     }
 
-    private static byte[] ChatBody(string model, string? effort, int maxTokens, string system, string text, IReadOnlyList<AiImage>? images = null)
+    private static byte[] ChatBody(string model, string? purpose, string? effort, int maxTokens, string system, string text, IReadOnlyList<AiImage>? images = null)
     {
         using var ms = new MemoryStream();
         using (var w = new Utf8JsonWriter(ms))
         {
             w.WriteStartObject();
             w.WriteString("model", model);
+            if (purpose is not null) w.WriteString("purpose", purpose);
             if (effort is not null) w.WriteString("effort", effort);
             w.WriteNumber("maxTokens", maxTokens);
             w.WriteBoolean("stream", false);

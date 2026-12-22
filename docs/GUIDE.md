@@ -607,6 +607,8 @@ An app asks the AI of the hub in one line and gets the text or a fixed code (AI-
 
 Pictures the AI draws (2.0.1): `var picture = await ai.DrawAsync(person, "novel.figure", "A fox in the snow", ct: ct);` gives `Result<AiPicture>` (`MediaType` png, jpeg or webp, read from the first bytes, and `Data`). Up to four `AiImage` references to follow (png, jpeg, webp). It takes 45 to 60 seconds (5 minutes at most): call it from a job, never while a page waits. It counts as one call of the person. The owner of the AI allows pictures on the app's page there with a month limit, else `ai_pictures_not_allowed`; the platform's own AI cannot draw (`ai_unavailable`).
 
+Tasks of the app (2.0.1, opt-in): `services.AddAiPurposes(new AiPurpose("novel.figure", AiPurposeKind.Image, "Figur zeichnen", "Draw a figure"));` once, with up to 20 (kinds `Text`, `Speech`, `Image`; a wrong key or name, a double key or more stop the start). The base tells the list to the AI gateway in the background and puts the purpose into the calls of `AskAsync` that name a registered key, so the owner of the AI can choose a model for each task. An app that registers none changes nothing.
+
 ## Let other apps connect (CONTRACT-03, 1.1)
 
 An app that other apps of the family may ask for a key (to call its own door, `BaseAppOptions.Doors`) offers *connect* instead of pasting keys: the person signs in once at this app, ticks what the other app may do, and the other app's server fetches its key with a one-time code. The base builds the whole granting half; the app declares its scopes and checks the key at its door.

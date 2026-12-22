@@ -8,6 +8,7 @@ using Base.Web.Net;
 using Base.Web.Settings;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Base.Tests;
 
@@ -33,10 +34,10 @@ public class HubAiTests
         public ManualTime Clock => Kit.Accounts.Clock;
         public HubAi Ai => Kit.App.Services.GetRequiredService<HubAi>();
 
-        public static async Task<World> CreateAsync(bool connect = true, bool enable = true)
+        public static async Task<World> CreateAsync(bool connect = true, bool enable = true, AiPurpose[]? purposes = null)
         {
             var db = await TestDb.CreateAsync(migrate: false);
-            var kit = await StartAppKit.StartAsync(db);
+            var kit = await StartAppKit.StartAsync(db, configure: purposes is null ? null : b => b.Services.AddAiPurposes(purposes));
             var hub = await TestAiHub.StartAsync();
             var w = new World { Db = db, Kit = kit, Hub = hub, Admin = await kit.AddPersonAsync("jul", "admin") };
             if (connect) await w.ConnectAsync(hub.Url, null, TestAiHub.Key);
@@ -815,6 +816,78 @@ public class HubAiTests
             Assert.Equal(AiCodes.UnsupportedInput, (await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, images, ct)).Error!.Code);
         Assert.Empty(w.Hub.Pictures);
         Assert.Equal(0L, await w.CountedAsync());
+    }
+
+    private static readonly AiPurpose[] TwoPurposes =
+    [
+        new("test.ask", AiPurposeKind.Text, "Fragen", "Ask"),
+        new("test.draw", AiPurposeKind.Image, "Zeichnen", "Draw"),
+    ];
+
+    [Fact]
+    public async Task The_chat_body_names_the_purpose_only_when_the_app_registered_it()
+    {
+        await using (var w = await World.CreateAsync())
+        {
+            Assert.True((await w.AskAsync()).Ok);
+            Assert.Equal($$"""{"model":"default","maxTokens":1024,"stream":false,"messages":[{"role":"system","content":"{{System}}"},{"role":"user","content":"{{Text}}"}]}""", Assert.Single(w.Hub.Chats).Body);
+            Assert.DoesNotContain(w.Kit.App.Services.GetServices<IHostedService>(), s => s.GetType().Name == "AiPurposesReporter");
+        }
+        await using (var w = await World.CreateAsync(purposes: TwoPurposes))
+        {
+            Assert.True((await w.AskAsync()).Ok);
+            Assert.True((await w.Ai.AskAsync(w.AdminId, "test.other", System, Text, TestContext.Current.CancellationToken)).Ok);
+            Assert.Equal("test.ask", w.Hub.Chats[0].Json.GetProperty("purpose").GetString());
+            Assert.False(w.Hub.Chats[1].Json.TryGetProperty("purpose", out _));
+        }
+    }
+
+    [Fact]
+    public void A_wrong_registration_of_purposes_throws_at_the_start()
+    {
+        static AiPurpose P(string key, string de = "Name", string en = "Name") => new(key, AiPurposeKind.Speech, de, en);
+        AiPurpose[][] wrong =
+        [
+            [P("Upper")], [P("a b")], [P(new string('a', 41))], [P("a", de: " ")], [P("a", en: new string('n', 61))], [P("a"), P("a")],
+            [new AiPurpose("a", (AiPurposeKind)7, "n", "n")], [.. Enumerable.Range(0, 21).Select(i => P("p" + i))],
+        ];
+        foreach (var list in wrong) Assert.Throws<ArgumentException>(() => new ServiceCollection().AddAiPurposes(list));
+        var services = new ServiceCollection().AddAiPurposes([.. Enumerable.Range(0, 20).Select(i => P("p" + i, new string('n', 60)))]);
+        Assert.Throws<InvalidOperationException>(() => services.AddAiPurposes(P("a")));
+    }
+
+    [Fact]
+    public async Task The_purposes_are_told_once_again_after_a_change_and_an_old_or_away_gateway_is_survived()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var w = await World.CreateAsync(connect: false, purposes: TwoPurposes);
+        var worker = w.Get<AiPurposesReporter>();
+        await worker.TickAsync(ct);                                                // no hub yet: nothing
+        Assert.Empty(w.Hub.Purposes);
+        w.Hub.PurposesStatus = 503;
+        await w.ConnectAsync(w.Hub.Url, null, TestAiHub.Key);
+        await worker.TickAsync(ct);
+        await worker.TickAsync(ct);                                                // not before the pause is over
+        Assert.Single(w.Hub.Purposes);
+        w.Hub.PurposesStatus = 404;
+        w.Clock.Advance(TimeSpan.FromMinutes(1));
+        await worker.TickAsync(ct);
+        w.Clock.Advance(TimeSpan.FromHours(23));
+        await worker.TickAsync(ct);
+        Assert.Equal(2, w.Hub.Purposes.Count);
+        w.Hub.PurposesStatus = 204;
+        w.Clock.Advance(TimeSpan.FromHours(2));
+        await worker.TickAsync(ct);
+        await worker.TickAsync(ct);                                                // told: not again
+        Assert.Equal(3, w.Hub.Purposes.Count);
+        var call = w.Hub.Purposes[2];
+        Assert.Equal("Bearer " + TestAiHub.Key, call.Headers["Authorization"]);
+        Assert.Equal("""[{"key":"test.ask","kind":"text","name":{"de":"Fragen","en":"Ask"}},{"key":"test.draw","kind":"image","name":{"de":"Zeichnen","en":"Draw"}}]""", call.Body);
+        await using var other = await TestAiHub.StartAsync("test-app-key-0000-bbbb");
+        await w.ConnectAsync(other.Url, null, "test-app-key-0000-bbbb");           // another address and key: told again
+        await worker.TickAsync(ct);
+        Assert.Single(other.Purposes);
+        Assert.Equal(3, w.Hub.Purposes.Count);
     }
 
     [Fact]
