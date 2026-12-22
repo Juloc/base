@@ -42,8 +42,15 @@ class BDate extends HTMLElement {
   #view = null;        // the first day of the month shown
   #focus = null;       // the day that holds the focus in the grid
 
+  #inline = false;     // data-open: the calendar stands written under the field, no popup
+  #marked = new Set(); // data-marked: the days that carry the app's mark (ISO text)
+  #mark = '';          // what the mark means (the line under the month, and said at each marked day)
+  #legend = null;
+  #unfollow = null;    // data-follow: stops listening to the field the marks follow
+
   connectedCallback() {
-    if (this.#button) return;
+    if (this.#button) { if (this.#inline && !this.#unfollow) { this.#follow(); this.#render(); } return; }
+    if (this.hasAttribute('data-open')) { this.#openCalendar(); return; }
     const inputs = this.querySelectorAll('input');
     const input = inputs[0];
     if (!input) return;
@@ -66,7 +73,78 @@ class BDate extends HTMLElement {
     if (input.autofocus) this.#button.focus();
   }
 
-  disconnectedCallback() { this.#close(false); }
+  disconnectedCallback() {
+    if (!this.#inline) this.#close(false);
+    else { this.#unfollow?.(); this.#unfollow = null; }
+  }
+
+  // moved in the page again (a dialog fetched over it): listen where it stands now
+  #follow() {
+    const name = this.dataset.follow;
+    if (!name) return;
+    const scope = this.closest('form') ?? this.closest('dialog') ?? document, field = CSS.escape(name);
+    const sets = [...this.querySelectorAll(':scope > .bd-set')];
+    const pick = () => {
+      const chosen = scope.querySelector(`input[type="radio"][name="${field}"]:checked, select[name="${field}"], input[type="hidden"][name="${field}"]`)?.value ?? '';
+      const set = sets.find((s) => s.dataset.value === chosen);
+      this.#marked = new Set((set?.dataset.marked || '').split(' ').filter(Boolean));
+      this.#mark = set?.dataset.mark || '';
+    };
+    const changed = (e) => { if (e.target.name === name) { pick(); this.#render(); } };
+    scope.addEventListener('change', changed);
+    this.#unfollow = () => scope.removeEventListener('change', changed);
+    pick();
+  }
+
+  // the calendar written open in the form: the field reads the chosen day, the month under it stays
+  #openCalendar() {
+    if (this.#button) return;
+    const input = this.querySelector('input[type="date"]'), room = this.querySelector('.bd-open');
+    if (!input || !room) return;
+    this.#inline = true;
+    this.#input = input;
+    this.#marked = new Set((this.dataset.marked || '').split(' ').filter(Boolean));
+    this.#mark = this.dataset.mark || '';
+    const id = input.id || nextId('bd');
+    this.#valueEl = h('span', { class: 'bd-value' });
+    this.#button = h('output', { class: 'input bd-read', id, 'aria-describedby': input.getAttribute('aria-describedby') }, this.#valueEl, icon(this, 'calendar'));
+    input.removeAttribute('id');
+    input.type = 'hidden';
+    input.after(this.#button);
+    const title = h('div', { class: 'bd-title', 'aria-live': 'polite' });
+    const prev = h('button', { class: 'btn icon-only', type: 'button', 'aria-label': word(this, 'prev') }, icon(this, 'left'));
+    const next = h('button', { class: 'btn icon-only', type: 'button', 'aria-label': word(this, 'next') }, icon(this, 'right'));
+    const body = h('div', { class: 'bd-body' });
+    const clear = input.required ? null : h('button', { class: 'btn ghost sm', type: 'button', text: word(this, 'clear') });
+    this.#legend = h('p', { class: 'bd-legend' }, h('i', { 'aria-hidden': 'true' }), h('span'));
+    room.append(h('div', { class: 'bd-head' }, prev, title, next), body, h('div', { class: 'bd-foot' }, this.#legend, clear));
+    this.#ui = { pop: room, title, body, prev, off: () => {} };
+    const start = this.#clamp(parse(input.value) || today());
+    this.#view = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1));
+    this.#focus = start;
+    const turn = (months) => { this.#view = addMonths(this.#view, months); this.#focus = this.#clamp(addMonths(this.#focus, months)); this.#render(); };
+    prev.addEventListener('click', () => turn(-1));
+    next.addEventListener('click', () => turn(1));
+    clear?.addEventListener('click', () => { this.#set(null); this.#render(); });
+    body.addEventListener('click', (e) => {
+      const day = e.target.closest('.mg-day');
+      if (!day) return;
+      this.#set(parse(day.dataset.iso));
+      this.#moveFocus(parse(day.dataset.iso));
+    });
+    body.addEventListener('keydown', (e) => this.#onKey(e));
+    input.addEventListener('change', () => this.#paint());
+    this.#paint();
+    this.#follow();
+    this.#render();
+  }
+
+  // a day before the minimum (or after the maximum) cannot take the focus
+  #clamp(date) {
+    if (!this.#inline) return date;
+    const min = parse(this.#input.getAttribute('min')), max = parse(this.#input.getAttribute('max'));
+    return min && date < min ? min : max && date > max ? max : date;
+  }
 
   #rangeText(s, e) {
     const full = dayFormat();
@@ -153,27 +231,34 @@ class BDate extends HTMLElement {
     const weekday = formatter({ weekday: 'short' });
     const head = h('tr', {}, [0, 1, 2, 3, 4, 5, 6].map((i) => h('th', { scope: 'col', text: weekday.format(addDays(new Date(Date.UTC(2024, 0, 1)), i)) })));
     const last = new Date(Date.UTC(view.getUTCFullYear(), view.getUTCMonth() + 1, 0)).getUTCDate();
-    const weeks = Math.ceil((lead + last) / 7), focusIso = toIso(this.#focus);
+    const weeks = this.#inline ? 6 : Math.ceil((lead + last) / 7), focusIso = toIso(this.#focus);      // written open it keeps one height
     const rows = [], min = this.#input.getAttribute('min'), max = this.#input.getAttribute('max');
     for (let w = 0; w < weeks; w++) {
       const cells = [];
       for (let i = 0; i < 7; i++) {
         const day = addDays(start, w * 7 + i), iso = toIso(day), inMonth = day.getUTCMonth() === view.getUTCMonth();
         const isChosen = chosen && toIso(chosen) === iso, isToday = toIso(now) === iso;
-        const label = dayFormat().format(day), off = !!((min && iso < min) || (max && iso > max));       // min and max of the input (ISO text compares like dates)
+        const marked = this.#marked.has(iso), label = dayFormat().format(day) + (marked ? ', ' + this.#mark : ''), off = !!((min && iso < min) || (max && iso > max));       // min and max of the input (ISO text compares like dates)
         const button = h('button', {
           class: 'mg-day', type: 'button', 'data-iso': iso, tabindex: iso === focusIso ? '0' : '-1', 'aria-label': label,
           'aria-pressed': isChosen ? 'true' : 'false', 'aria-current': isToday ? 'date' : null, disabled: off,
         }, h('span', { class: 'mg-num', text: String(day.getUTCDate()) }));
-        cells.push(h('td', { class: 'mg-cell' + (inMonth ? '' : ' out') + (isToday ? ' today' : '') + (isChosen ? ' sel' : '') }, button));
+        cells.push(h('td', { class: 'mg-cell' + (inMonth ? '' : ' out') + (isToday ? ' today' : '') + (isChosen ? ' sel' : '') + (marked ? ' mark' : '') }, button));
       }
       rows.push(h('tr', {}, cells));
     }
     body.replaceChildren(h('table', { class: 'mgrid pick', 'aria-label': title.textContent }, h('thead', {}, head), h('tbody', {}, rows)));
     if (this.#to) this.#band();
+    if (this.#inline) {
+      const min = this.#input.getAttribute('min');
+      this.#ui.prev.disabled = !!min && toIso(view) <= min;
+      this.#legend.lastElementChild.textContent = this.#mark;
+      this.#legend.classList.toggle('none', !this.#marked.size);
+    }
   }
 
   #moveFocus(date) {
+    date = this.#clamp(date);
     this.#focus = date;
     if (date.getUTCMonth() !== this.#view.getUTCMonth() || date.getUTCFullYear() !== this.#view.getUTCFullYear()) this.#view = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
     this.#render();
@@ -187,8 +272,8 @@ class BDate extends HTMLElement {
 
   #onKey(e) {
     const keys = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.#close(true); return; }
-    if (e.key === 'Tab') { this.#close(true); return; }
+    if (e.key === 'Escape' && !this.#inline) { e.preventDefault(); e.stopPropagation(); this.#close(true); return; }     // written open there is nothing to close: Escape stays the dialog's
+    if (e.key === 'Tab' && !this.#inline) { this.#close(true); return; }
     if (!e.target.closest('.mg-day')) return;
     if (e.key in keys) { e.preventDefault(); this.#moveFocus(addDays(this.#focus, keys[e.key])); }
     else if (e.key === 'PageDown') { e.preventDefault(); this.#step(e.shiftKey ? 12 : 1); }

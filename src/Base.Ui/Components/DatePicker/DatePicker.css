@@ -17,4 +17,20 @@ b-date[data-range] { display: flex; align-items: center; gap: var(--s2); }
 b-date[data-range] > .input { flex: 1 1 0; min-width: 0; }
 b-date[data-range] > .bd-button { flex: 1 1 auto; }
 .bd-dash { flex: none; color: var(--text-2); }
+/* the calendar written open (data-open): under the field, its room held from the first paint (6 weeks, one height), marked days on a soft ground with a line that says what the mark means; without script only the native field */
+b-date[data-open] { display: flex; flex-direction: column; gap: var(--s2); }
+.bd-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s3); }
+.bd-row > * { flex: 1 1 180px; min-width: 0; }
+.bd-read { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--input-h); font-variant-numeric: tabular-nums; }
+.bd-read .icon { flex: none; width: 18px; height: 18px; color: var(--text-2); }
+.bd-open { display: flex; flex-direction: column; gap: var(--s1); width: 100%; max-width: 420px; }
+.bd-open .mgrid.pick .mg-day { height: 40px; max-width: 40px; aspect-ratio: auto; }
+.bd-open .bd-foot { justify-content: space-between; align-items: center; gap: var(--s2); min-height: 36px; }
+.bd-legend { display: flex; align-items: center; gap: var(--s2); margin: 0; color: var(--text-2); font-size: var(--text-s); }
+.bd-legend.none { visibility: hidden; }
+.bd-legend i { flex: none; width: 18px; height: 18px; border-radius: var(--r-full); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.mgrid.pick .mg-cell.mark:not(.sel) .mg-day { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+.mgrid.pick .mg-cell.mark.out:not(.sel) .mg-day { opacity: 0.6; }
+@media (scripting: enabled) { b-date[data-open] > .bd-open { min-height: 356px; } }
+@media (scripting: none) { .bd-open { display: none; } }
 @media (max-width: 599px) { .bd-pop { padding: var(--s5) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom)); border-radius: var(--r-xl) var(--r-xl) 0 0; } }

@@ -180,6 +180,39 @@ public sealed class FormControl : IComponent
         return this;
     }
 
+    private bool _open;
+    private IReadOnlyCollection<DateOnly>? _marked;
+    private string? _markKey;
+    private (string Name, string Value)[]? _markWords;
+    private IComponent? _beside;
+
+    /// <summary>
+    /// A date field with its month written open under it (decision 935), in the look of the month grid: the days of <paramref name="marked"/> stand on a soft ground and a line names what that means
+    /// (<paramref name="markKey"/>, with <paramref name="markWords"/> for its places: "Days with {subject}"); a screen reader hears it at each such day. Days before <see cref="Range"/>'s minimum are off. <paramref name="beside"/> stands at the side of the field
+    /// (a <see cref="TimePick"/>). Without script the native date field stays and no calendar shows. Only for a date.
+    /// </summary>
+    public FormControl OpenCalendar(IReadOnlyCollection<DateOnly>? marked = null, string? markKey = null, IComponent? beside = null, params (string Name, string Value)[] markWords)
+    {
+        if (_kind != ControlKind.Date) throw new InvalidOperationException($"The field '{_name}' is not a date: only a date has a calendar.");
+        if (marked is { Count: > 0 } && markKey is null) throw new ArgumentException("Marked days need a key that says what the mark means.", nameof(markKey));
+        _open = true; _marked = marked; _markKey = markKey; _markWords = markWords; _beside = beside;
+        return this;
+    }
+
+    private string? _followField, _followKey;
+    private MarkSet[] _sets = [];
+
+    /// <summary>
+    /// The marked days follow another field of the form (a subject, chosen by radios or a select): every choice's days go with the page, so nothing is asked while choosing. <paramref name="markKey"/> says what a mark means and may name the
+    /// choice (<c>{name}</c>, the set's <see cref="MarkSet.Name"/>); a choice without a set marks nothing. Needs <see cref="OpenCalendar"/> first.
+    /// </summary>
+    public FormControl MarksFollow(string field, string markKey, params MarkSet[] sets)
+    {
+        if (!_open) throw new InvalidOperationException($"The field '{_name}' has no open calendar: OpenCalendar comes first.");
+        _followField = field; _followKey = markKey; _sets = sets;
+        return this;
+    }
+
     public FormControl Required() { _required = true; return this; }
 
     /// <summary>
@@ -217,6 +250,7 @@ public sealed class FormControl : IComponent
     {
         var error = _state.Error(_name);
         var value = _echo ? _state.ValueIn(h.FormId, _name, _start) : "";
+        if (_open) BeginCalendar(ref h);
         FieldFrame.Begin(ref h, error);
         h.Open(Tag.Label); if (_labelHidden) h.Class("sr-only"u8); h.Set(Attr.For, _id); h.T(_labelKey); h.Close(Tag.Label);
         var focus = _autofocus || (error is not null && _state.ClaimFocus());
@@ -240,7 +274,7 @@ public sealed class FormControl : IComponent
         {
             if (_kind == ControlKind.Search) { h.Open(Tag.Div); h.Class("search"u8); Icon.Write(ref h, Ic.Search); }
             if (_reveal) { h.Use("kit.js"); h.Open(Tag.Div); h.Class("input-group"u8); h.Class("pw"u8); }
-            if (_kind == ControlKind.Date) DatePickerOpen(ref h);
+            if (_kind == ControlKind.Date && !_open) DatePickerOpen(ref h);
             h.Open(Tag.Input); h.Class("input"u8); if (_class is not null) h.Class(_class);
             h.Set(Attr.Id, _id); h.Set(Attr.NameOf, _name);
             h.Set(Attr.Type, _kind switch { ControlKind.Password => "password", ControlKind.Number => "number", ControlKind.Date => "date", ControlKind.Month => "month", ControlKind.Time => "time", ControlKind.Search => "search", _ => "text" });
@@ -256,7 +290,7 @@ public sealed class FormControl : IComponent
                 foreach (var v in _suggestions) { h.Open(Tag.Option); h.Set(Attr.Value, v); h.Close(Tag.Option); }
                 h.Close(Tag.Datalist);
             }
-            if (_kind == ControlKind.Date) h.Close(Tag.BDate);
+            if (_kind == ControlKind.Date && !_open) h.Close(Tag.BDate);
             if (_kind == ControlKind.Search) h.Close(Tag.Div);
             if (_reveal)
             {
@@ -267,6 +301,36 @@ public sealed class FormControl : IComponent
             }
         }
         FieldFrame.End(ref h, _id, _hintKey, error, _hintWords);
+        if (_open) EndCalendar(ref h);
+    }
+
+    private static readonly Attr DataOpen = Attr.Data("open"), DataMarked = Attr.Data("marked"), DataMark = Attr.Data("mark"), DataFollow = Attr.Data("follow"), DataValue = Attr.Data("value");
+
+    private static string Days(IReadOnlyCollection<DateOnly> days) => string.Join(' ', days.Select(d => d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)));
+
+    // <b-date data-open> holds the field, what stands beside it and the room of the calendar the script writes (it keeps its height from the first paint, so nothing moves)
+    private void BeginCalendar(ref Html h)
+    {
+        DateRange.OpenPicker(ref h, _placeholderKey ?? "datepicker.empty", false);
+        h.Flag(DataOpen);
+        if (_marked is { Count: > 0 })
+        {
+            h.Set(DataMarked, Days(_marked));
+            if (_markWords is { Length: > 0 } words) h.AttrT(DataMark, _markKey!, words); else h.AttrT(DataMark, _markKey!);
+        }
+        if (_followField is not null) h.Set(DataFollow, _followField);
+        foreach (var set in _sets)
+        {
+            h.Open(Tag.Span); h.Class("bd-set"u8); h.Flag(Attr.Hidden); h.Set(DataValue, set.Value); h.AttrT(DataMark, _followKey!, ("name", set.Name)); h.Set(DataMarked, Days(set.Days)); h.Close(Tag.Span);
+        }
+        if (_beside is not null) { h.Open(Tag.Div); h.Class("bd-row"u8); }
+    }
+
+    private void EndCalendar(ref Html h)
+    {
+        if (_beside is { } beside) { beside.Write(ref h); h.Close(Tag.Div); }
+        h.Open(Tag.Div); h.Class("bd-open"u8); h.Close(Tag.Div);
+        h.Close(Tag.BDate);
     }
 
     /// <summary>The date picker of the base (<c>b-date</c>, <c>DatePicker.js</c>): with script it shows the day in the page's language with a calendar and keeps the ISO value in this input; without script the native field works.</summary>
@@ -285,6 +349,9 @@ public sealed class FormControl : IComponent
         FieldFrame.Described(ref h, _id, _hintKey, error);
     }
 }
+
+/// <summary>The marked days of one choice for <see cref="FormControl.MarksFollow"/>: the value of the other field, the words that name it in the legend and its days.</summary>
+public readonly record struct MarkSet(string Value, string Name, IReadOnlyCollection<DateOnly> Days);
 
 /// <summary>What every control of a form shares: the box with the class <c>invalid</c>, the hint line and the error in words with its mark (FORM-02).</summary>
 internal static class FieldFrame

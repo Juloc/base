@@ -1,0 +1,5 @@
+/* TimePick: the list of times; the free field only while "Other time" is chosen (no script). */
+.timepick { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.timepick > .select { flex: 1 1 8rem; min-width: 0; }
+.timepick > input { flex: 1 1 7rem; min-width: 0; }
+.timepick:not(:has(option[value="other"]:checked)) > input { display: none; }
