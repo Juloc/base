@@ -23,7 +23,6 @@ public sealed class LearnCard(IComponent front) : IComponent
     public void Write(ref Html h)
     {
         if (Back is not null && !Revealed && RevealHref is null) throw new InvalidOperationException("A card with a hidden back needs RevealHref (the page's link that shows it).");
-        h.Use("c/Learn.css");
         h.Open(Tag.Div); h.Class("learn"u8); h.Class("stack"u8);
         h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("stack"u8); h.Class("learn-card"u8);
         h.Open(Tag.Div); h.Class("learn-front"u8); front.Write(ref h); h.Close(Tag.Div);

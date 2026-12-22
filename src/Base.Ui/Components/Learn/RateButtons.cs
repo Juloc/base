@@ -31,7 +31,6 @@ public sealed class RateButtons(string action, params RateChoice[] choices) : IC
         for (var i = 0; i < choices.Length; i++)
             for (var j = 0; j < i; j++)
                 if (choices[i].Rating == choices[j].Rating) throw new ArgumentException("A rating appears once.", nameof(choices));
-        h.Use("c/Learn.css");
         Form.Begin(ref h, action, "", Id);
         foreach (var (name, value) in Fields) new HiddenField(name, value).Write(ref h);
         h.Open(Tag.Div); h.Class("learn-rate"u8); h.Class(choices.Length switch { 1 => "c1", 2 => "c2", 3 => "c3", _ => "c4" });
