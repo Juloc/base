@@ -1,6 +1,6 @@
 namespace Base.Ui;
 
-/// <summary>The round tile at the start of a row (<c>dot</c>): an icon, in a tone (<c>f</c> folder, <c>c</c> done, <c>d</c> danger, or none).</summary>
+/// <summary>The round tile at the start of a row (<c>dot</c>): an icon, in a tone (<c>f</c> folder, <c>c</c> done, <c>d</c> danger, or none) or in the colour of a category (<c>cat-0 cat-soft</c> to <c>cat-9 cat-soft</c>).</summary>
 public sealed class Lead(string icon, string? tone = null) : IComponent
 {
     public void Write(ref Html h)
