@@ -184,16 +184,46 @@ public sealed class AiOrderTests
     }
 
     [Fact]
-    public async Task A_hub_that_is_away_gives_the_call_back_and_an_answer_that_is_no_use_counts()
+    public async Task A_call_the_hub_may_have_taken_counts_and_one_it_refused_is_given_back_and_put_off()
     {
         await using var w = await CreateAsync();
         var order = (await StartAsync(w, 3)).Value;
-        w.Hub.Answer = _ => Task.FromResult(TestAiHub.Error(503, "provider_off"));
+        w.Hub.Answer = _ => Task.FromResult(TestAiHub.Error(503, "provider_error"));
         Assert.Equal(AiCodes.Unavailable, (await AskAsync(w, order)).Error!.Code);
-        Assert.Equal(0, await UsedAsync(w, order));
         w.Hub.Answer = _ => Task.FromResult(TestAiHub.Error(400, "bad_request"));
         Assert.Equal(AiCodes.Failed, (await AskAsync(w, order)).Error!.Code);
+        Assert.Equal(2, await UsedAsync(w, order));
+
+        w.Hub.Answer = _ => Task.FromResult(TestAiHub.Error(503, "provider_off"));
+        Assert.Equal(w.Clock.GetUtcNow().AddMinutes(10), (await Assert.ThrowsAsync<JobLaterException>(() => AskAsync(w, order))).Until);
+        Assert.Equal(2, await UsedAsync(w, order));
+    }
+
+    [Fact]
+    public async Task Our_own_time_limit_counts_the_call()
+    {
+        await using var w = await CreateAsync();
+        var order = (await StartAsync(w, 3)).Value;
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        w.Hub.Answer = async _ => { await release.Task; return TestAiHub.Error(503, "provider_off"); };
+        w.Ai.OrderTimeout = TimeSpan.FromSeconds(2);
+        Assert.Equal(AiCodes.Unavailable, (await AskAsync(w, order)).Error!.Code);
+        release.SetResult();
         Assert.Equal(1, await UsedAsync(w, order));
+        Assert.Null((await ReadAsync(w, order, w.AdminId))!.ResumeAt);
+    }
+
+    [Fact]
+    public async Task A_hub_that_cannot_be_reached_gives_the_call_back_and_puts_the_order_off()
+    {
+        await using var w = await CreateAsync();
+        var order = (await StartAsync(w, 3)).Value;
+        Assert.True((await w.ConnectAsync("http://127.0.0.1:1", null, TestAiHub.Key)).Ok);      // nothing listens there
+        var until = w.Clock.GetUtcNow().AddMinutes(10);
+        Assert.Equal(until, (await Assert.ThrowsAsync<JobLaterException>(() => AskAsync(w, order))).Until);
+        Assert.Equal(0, await UsedAsync(w, order));
+        Assert.Equal(until, (await ReadAsync(w, order, w.AdminId))!.ResumeAt!.Value, TimeSpan.FromMilliseconds(1));
+        Assert.Equal(AiCodes.Unavailable, (await w.AskAsync()).Error!.Code);                    // a normal call answers as before
     }
 
     [Fact]

@@ -30,8 +30,8 @@ public sealed partial class HubAi
 
     /// <summary>
     /// The calls of an order (<see cref="AiOrders.StartAsync"/>), for a job handler. Each takes one of the order's calls before it is made and none of the day's. <c>ai_order_stopped</c> (stopped, finished, expired or unknown) and
-    /// <c>ai_order_spent</c> send nothing. When the AI's budget is used up the call is given back and <see cref="JobLaterException"/> is thrown, at once for every further call until then; an AI that is away gives the call back and answers
-    /// <c>ai_unavailable</c>; every other answer counts.
+    /// <c>ai_order_spent</c> send nothing. When the AI's budget is used up, or it surely made nothing (no connection, or a refusal of a hub that is away or not ready), the call is given back and <see cref="JobLaterException"/> is thrown, at once for
+    /// every further call until then (the hub's <c>resetsAt</c>, else an hour; 10 minutes for one that is away). Every other answer counts, also <c>ai_unavailable</c> of a call the AI may have taken (our time limit, a broken connection).
     /// </summary>
     public AiOrderClient InOrder(Guid orderId) => new(this, orderId);
 
@@ -48,6 +48,9 @@ public sealed partial class HubAi
         return InOrderAsync(orderId, purpose, (user, count) => DrawCallAsync(user, purpose, prompt ?? "", references is { Count: > 0 } ? references : null, ct, count), ct);
     }
 
+    /// <summary>How long an order waits when the AI is surely away or not ready, so that a night without it fails no job.</summary>
+    private static readonly TimeSpan AwayPause = TimeSpan.FromMinutes(10);
+
     private async Task<Result<T>> InOrderAsync<T>(Guid orderId, string purpose, Func<Guid, Count, Task<(Result<T> Result, string? HubCode)>> call, CancellationToken ct)
     {
         var order = await FindOrderAsync(orderId, ct);
@@ -57,23 +60,23 @@ public sealed partial class HubAi
             return refused;
         }
         var taken = false;
-        var (result, hubCode) = await call(order!.UserId, async token =>
+        var count = new Count(async token =>
         {
             taken = (await _db.ScalarAsync<int?>(AiOrderStore.TakeSql, token, orderId, _clock.GetUtcNow())) is not null;
             // not taken: stopped or put off meanwhile (another call), else all calls are used
             return taken ? null : OrderRefusal(await FindOrderAsync(orderId, token)) ?? AiCodes.OrderSpentError();
         });
+        var (result, hubCode) = await call(order!.UserId, count);
         LogCall(purpose, result.Error, hubCode);
         if (!taken) return result;
+        var now = _clock.GetUtcNow();
+        DateTimeOffset until;
         if (result.Error?.Code == AiCodes.UsedUp)
-        {
-            var now = _clock.GetUtcNow();
-            var until = result.Error.Fields?.TryGetValue("resetsAt", out var at) == true && DateTimeOffset.TryParse(at, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var t) && t > now ? t : now + TimeSpan.FromHours(1);
-            await _db.ExecAsync(AiOrderStore.PostponeSql, CancellationToken.None, orderId, until);
-            throw new JobLaterException(until);
-        }
-        if (result.Error?.Code == AiCodes.Unavailable) await _db.ExecAsync(AiOrderStore.GiveBackSql, CancellationToken.None, orderId);
-        return result;
+            until = result.Error.Fields?.TryGetValue("resetsAt", out var at) == true && DateTimeOffset.TryParse(at, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var t) && t > now ? t : now + TimeSpan.FromHours(1);
+        else if (count.NothingMade) until = now + AwayPause;
+        else return result;
+        await _db.ExecAsync(AiOrderStore.PostponeSql, CancellationToken.None, orderId, until);      // the call is given back, the order waits
+        throw new JobLaterException(until);
     }
 
     private sealed record OrderRow(Guid UserId, string State, DateTimeOffset? ResumeAt, DateTimeOffset ExpiresAt);

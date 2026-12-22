@@ -8,7 +8,7 @@ namespace Base.Web;
 /// <summary>Where an order stands: it takes calls (<see cref="Running"/>), the app finished it, the person stopped it, or its seven days are over.</summary>
 public enum AiOrderState { Running, Done, Stopped, Expired }
 
-/// <summary>An order as the app's page shows it: how many calls it may make, how many were used, its state and, while the AI's budget is used up, when it goes on.</summary>
+/// <summary>An order as the app's page shows it: how many calls it may make, how many were used, its state and, while the AI's budget is used up or it is away, when it goes on.</summary>
 public sealed record AiOrder(Guid Id, string Purpose, int Calls, int Used, AiOrderState State, DateTimeOffset? ResumeAt, DateTimeOffset ExpiresAt);
 
 /// <summary>
@@ -87,8 +87,6 @@ internal static class AiOrderStore
         where id = $1 and state = 'running' and expires_at > $2 and used < calls and (resume_at is null or resume_at <= $2)
         returning used
         """;
-
-    public const string GiveBackSql = "update ai_orders set used = used - 1 where id = $1 and used > 0";
 
     public const string PostponeSql = "update ai_orders set used = used - 1, resume_at = $2 where id = $1 and used > 0";
 

@@ -64,6 +64,9 @@ public static class AiCodes
     // the request could not be used (a bug of the app or a text too large): no answer
     private static readonly HashSet<string> FailedCodes = ["bad_request", "bad_person", "request_too_large"];
 
+    /// <summary>A code by which the hub says that it, its provider or this app's key is not ready.</summary>
+    internal static bool NotReady(string hubCode) => UnavailableCodes.Contains(hubCode);
+
     /// <summary>
     /// The hub's error <c>code</c> as one of ours; the HTTP status decides only for a code we do not know. The hub's message is never read.
     /// <c>budget_exceeded</c> is used up whatever its scope (<c>day</c>, <c>month</c>, <c>person_day</c>, <c>person_month</c>), with its <c>resetsAt</c>.
@@ -296,11 +299,26 @@ public sealed partial class HubAi : IDisposable
         return found[0] == 'h' ? DerivedPerson(found[1..]) : found[1..];
     }
 
-    /// <summary>Counts a call just before it is made; an error when it may not be made.</summary>
-    private delegate Task<Error?> Count(CancellationToken ct);
+    /// <summary>The counting of one call: <see cref="TakeAsync"/> counts it just before it is made (an error: it may not be made), and after it <see cref="NothingMade"/> says that the AI surely made nothing for it.</summary>
+    private sealed class Count(Func<CancellationToken, Task<Error?>> take)
+    {
+        public Task<Error?> TakeAsync(CancellationToken ct) => take(ct);
+        public bool NothingMade { get; set; }
+    }
 
     /// <summary>The counting of a normal call: the person's daily limit and the cap for everybody.</summary>
-    private Count DayCount(Guid userId) => async ct => await TakeCallAsync(userId, ct) ? null : AiCodes.LimitError();
+    private Count DayCount(Guid userId) => new(async ct => await TakeCallAsync(userId, ct) ? null : AiCodes.LimitError());
+
+    /// <summary>
+    /// Whether a refusal surely made nothing: 401 and 403, 502 to 504 without a code of the hub (something in front of it), and the codes that say it is not ready. Not <c>timeout</c> and <c>provider_error</c>: the work may have been done.
+    /// </summary>
+    private static bool RefusedUnmade(int status, string? hubCode) =>
+        hubCode is not ("timeout" or "provider_error") && (status is 401 or 403 || (hubCode is null ? status is 502 or 503 or 504 : AiCodes.NotReady(hubCode)));
+
+    /// <summary>Whether a call failed before a connection to the AI stood, so nothing was sent: the connection refused, the name or the certificate wrong, no answer to the connect. Our own time limit is not one of these.</summary>
+    private static bool NeverSent(Exception x, CancellationToken limit) =>
+        x is HttpRequestException { HttpRequestError: HttpRequestError.ConnectionError or HttpRequestError.NameResolutionError or HttpRequestError.SecureConnectionError or HttpRequestError.ProxyTunnelError }
+        || (x is OperationCanceledException { InnerException: TimeoutException } && !limit.IsCancellationRequested);       // the handler's own 5 seconds to connect
 
     private async Task<(Result<string> Result, string? HubCode)> CallAsync(Guid userId, string purpose, string system, string text, int maxTokens, CancellationToken ct, IReadOnlyList<AiImage>? images, Count count, TimeSpan timeout)
     {
@@ -314,15 +332,15 @@ public sealed partial class HubAi : IDisposable
             if (!AiImages.Acceptable(images) || await AiImages.PrepareAsync(images, ct) is not { } ready) return (AiCodes.UnsupportedInputError(), null);
             images = ready;
         }
-        if (await count(ct) is { } refused) return (refused, null);                                   // nothing goes to the hub
+        if (await count.TakeAsync(ct) is { } refused) return (refused, null);                         // nothing goes to the hub
 
-        if (hub.Platform) return (await CallPlatformAsync(hub, system, text, maxTokens, images, timeout, ct), null);
+        if (hub.Platform) return (await CallPlatformAsync(hub, system, text, maxTokens, images, timeout, count, ct), null);
         var instance = await _settings.GetInstanceAsync(ct);
         var model = instance.TryGetValue(ModelKey, out var m) && JsonDocument.Parse(m).RootElement.GetString() is { } chosen ? chosen : "default";
         var effort = instance.TryGetValue(EffortKey, out var e) ? JsonDocument.Parse(e).RootElement.GetString() : null;
 
         using var req = await HubPostAsync(hub, "/api/ai/v1/chat", ChatBody(model, _purposes?.Has(purpose) == true ? purpose : null, effort, maxTokens, system, text, images), userId, instance, ct);
-        return await SendAsync<string>(req, timeout, MaxAnswerBytes, body => AnswerText(Encoding.UTF8.GetString(body)) is { Length: > 0 } answer ? answer : AiCodes.FailedError(), ct);
+        return await SendAsync<string>(req, timeout, MaxAnswerBytes, body => AnswerText(Encoding.UTF8.GetString(body)) is { Length: > 0 } answer ? answer : AiCodes.FailedError(), count, ct);
     }
 
     /// <summary>A call to the hub for a person: the body as JSON, the app key as Bearer, and the person's pseudonym unless the administrator switched it off.</summary>
@@ -336,7 +354,7 @@ public sealed partial class HubAi : IDisposable
     }
 
     /// <summary>Sends a call to the hub and reads its answer: at most <paramref name="maxBytes"/> (more is <c>ai_failed</c>), a refusal by its code, no answer within <paramref name="timeout"/> is <c>ai_unavailable</c>.</summary>
-    private async Task<(Result<T> Result, string? HubCode)> SendAsync<T>(HttpRequestMessage req, TimeSpan timeout, int maxBytes, Func<byte[], Result<T>> read, CancellationToken ct)
+    private async Task<(Result<T> Result, string? HubCode)> SendAsync<T>(HttpRequestMessage req, TimeSpan timeout, int maxBytes, Func<byte[], Result<T>> read, Count count, CancellationToken ct)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(timeout);
@@ -347,19 +365,24 @@ public sealed partial class HubAi : IDisposable
             if (!res.IsSuccessStatusCode)
             {
                 var (code, resetsAt) = HubError(Utf8(body));
+                count.NothingMade = RefusedUnmade((int)res.StatusCode, code);
                 return (AiCodes.FromHub((int)res.StatusCode, code, resetsAt), code);
             }
             return (body is null ? AiCodes.FailedError() : read(body), null);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }                // the caller gave up: no code, the call is cancelled
-        catch (Exception x) when (x is HttpRequestException or OperationCanceledException or IOException) { return (AiCodes.UnavailableError(), null); }   // away, or our own time limit
+        catch (Exception x) when (x is HttpRequestException or OperationCanceledException or IOException)
+        {
+            count.NothingMade = NeverSent(x, limit.Token);
+            return (AiCodes.UnavailableError(), null);                                                 // away, or our own time limit
+        }
     }
 
     /// <summary>
     /// The call to the platform's AI (decision 782): the OpenAI-style <c>POST {MATAI_URL}/chat/completions</c> with the platform's key as Bearer and its model, 60 seconds at most, an answer of 200 KB at most. The text is <c>choices[0].message.content</c>.
     /// Counted before it is made like every other call; the platform's refusals become the same codes as the hub's (<see cref="AiCodes.FromHub"/> with no hub code: 429 is used up, 401, 403 and 5xx unavailable, any other failed). No question, answer or key is ever logged.
     /// </summary>
-    private async Task<Result<string>> CallPlatformAsync(AiConnection ai, string system, string text, int maxTokens, IReadOnlyList<AiImage>? images, TimeSpan timeout, CancellationToken ct)
+    private async Task<Result<string>> CallPlatformAsync(AiConnection ai, string system, string text, int maxTokens, IReadOnlyList<AiImage>? images, TimeSpan timeout, Count count, CancellationToken ct)
     {
         using var req = new HttpRequestMessage(HttpMethod.Post, ai.Url!.TrimEnd('/') + "/chat/completions") { Content = new ByteArrayContent(PlatformChatBody(ai.Model!, maxTokens, system, text, images)) };
         req.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
@@ -370,11 +393,19 @@ public sealed partial class HubAi : IDisposable
         {
             using var res = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, limit.Token);
             var body = Utf8(await ReadCappedAsync(res, MaxAnswerBytes, limit.Token));
-            if (!res.IsSuccessStatusCode) return AiCodes.FromHub((int)res.StatusCode, null, null);
+            if (!res.IsSuccessStatusCode)
+            {
+                count.NothingMade = RefusedUnmade((int)res.StatusCode, null);
+                return AiCodes.FromHub((int)res.StatusCode, null, null);
+            }
             return body is not null && PlatformAnswerText(body) is { Length: > 0 } answer ? answer : AiCodes.FailedError();
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-        catch (Exception x) when (x is HttpRequestException or OperationCanceledException or IOException) { return AiCodes.UnavailableError(); }
+        catch (Exception x) when (x is HttpRequestException or OperationCanceledException or IOException)
+        {
+            count.NothingMade = NeverSent(x, limit.Token);
+            return AiCodes.UnavailableError();
+        }
     }
 
     /// <summary>The body of the OpenAI-style call: the model, the messages (a system one and the person's, pictures as <c>image_url</c> parts with a data address) and the largest answer.</summary>

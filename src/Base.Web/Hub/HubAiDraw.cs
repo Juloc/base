@@ -45,10 +45,10 @@ public sealed partial class HubAi
                 return (AiCodes.UnsupportedInputError(), null);
             references = ready;
         }
-        if (await count(ct) is { } refused) return (refused, null);
+        if (await count.TakeAsync(ct) is { } refused) return (refused, null);
 
         using var req = await HubPostAsync(hub, "/api/ai/v1/images", DrawBody(purpose, prompt, references), userId, await _settings.GetInstanceAsync(ct), ct);
-        return await SendAsync<AiPicture>(req, DrawTimeout, MaxPictureBytes, body => PictureType(body) is { } type ? new AiPicture(type, body) : AiCodes.FailedError(), ct);
+        return await SendAsync<AiPicture>(req, DrawTimeout, MaxPictureBytes, body => PictureType(body) is { } type ? new AiPicture(type, body) : AiCodes.FailedError(), count, ct);
     }
 
     /// <summary>No model: the hub takes the administrator's choice for the purpose, else its default.</summary>
