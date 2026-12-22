@@ -60,6 +60,7 @@ dialog-in-two-columns
 dialog-page
 dialog-with-a-notice
 difference-of-two-texts
+document-tiles
 document-view-full
 document-view-inline
 dropdown-with-search

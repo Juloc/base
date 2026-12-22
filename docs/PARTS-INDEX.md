@@ -193,6 +193,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `icons` Icons: Icon, Ic, IconSprite, IconSet — One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app.
 - `mark-of-an-app` Mark of an app: Glyph — A drawn mark from the parts of a glyph, as the door and the shell show an app's icon.
 - `qr-code-and-steps` QR code and steps: QrCode, Qr, Steps — A QR code drawn on the server as one SVG (no script), and the marker of a setup in steps.
+- `document-tiles` Document tiles: DocGrid, DocTile, DocHit — Documents as whole A4 pages (210:297, so nothing jumps) with their facts under them: two on a phone, about 188 px wide on a laptop, about 236 px from 1600 px.
 - `icons-of-the-machine-and-the-day` Icons of the machine and the day: Icon — The icons the apps asked for: bot, coin, calendar, book, cpu, memory, disk and trash, drawn on the 24 grid in both packs.
 - `gallery` Gallery: Gallery, GalleryItem — Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…
 - `document-view-inline` Document view inline: DocView, DocPage, DocOutline — A document of pages as a card: a bar (zoom out, the zoom in %, zoom in; "Page n of m" with up and down; a link to full screen) over the pages stacked in a scro…

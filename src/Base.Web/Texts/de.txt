@@ -1565,3 +1565,7 @@ catalog.bardemo.redirect = Über eine Weiterleitung
 catalog.bardemo.away = Anmeldung (normales Laden)
 catalog.bardemo.text = Zwei Zeilen, eine Taste und eine Zahl, die über den Seitenwechsel weiterzählt. Die Demoseite hat eine lange Liste und Links.
 catalog.bardemo.open = Demo öffnen
+
+# documents as tiles (decision 943)
+catalog.docs.due = Frist 15. Januar
+catalog.docs.paid = Bezahlt

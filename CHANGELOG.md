@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.73 (on dev; the release will be 2.0.1)
 
+- **New: `DocGrid` and `DocTile` (additive, nothing breaks, decision 943):** documents as whole A4 pages (210:297) with title, at most two lines, page count, one badge and a marked search hit; a quiet card with the file icon when there is no picture. Own part file `c/DocTile.css`, texts `doctile.pages` (en, de), `Tag.Q`, catalogue example "Document tiles", `DocTileTests`.
+
 ## 2.0.1-dev.72 (tagged 22 Dec)
 
 ## 2.0.1-dev.71 (tagged 22 Dec)

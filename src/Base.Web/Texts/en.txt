@@ -1565,3 +1565,7 @@ catalog.bardemo.redirect = Through a redirect
 catalog.bardemo.away = Sign-in (a plain load)
 catalog.bardemo.text = Two lines, a key and a number that keeps counting over a page change. The demo page has a long list and links.
 catalog.bardemo.open = Open the demo
+
+# documents as tiles (decision 943)
+catalog.docs.due = Due 15 January
+catalog.docs.paid = Paid

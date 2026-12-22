@@ -173,3 +173,9 @@ The big interactive parts, each server markup that works without script: `Toast`
 | Part | State | Component |
 |---|---|---|
 | a notebook cover in the media card (3:4 picture, title, a quiet second line, the "..." menu): an option of the one card, not a second card | built | `MediaCard { Shape = MediaShape.Notebook }` |
+
+## Parts of an app of documents (decision 943)
+
+| Part | Component |
+|---|---|
+| documents as whole A4 pages with their facts, a search hit marked | `DocGrid`, `DocTile`, `DocHit` |

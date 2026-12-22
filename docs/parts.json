@@ -4567,6 +4567,63 @@
       ]
     },
     {
+      "name": "DocGrid",
+      "folder": "src/Base.Ui/Components/DocTile",
+      "purpose": "Documents as whole A4 pages (210:297, so nothing jumps) with their facts under them: two on a phone, about 188 px wide on a laptop, about 236 px from 1600 px.",
+      "ids": [
+        "document-tiles"
+      ],
+      "entries": [
+        {
+          "id": "document-tiles",
+          "title": "Document tiles",
+          "group": "Icons and marks",
+          "purpose": "Documents as whole A4 pages (210:297, so nothing jumps) with their facts under them: two on a phone, about 188 px wide on a laptop, about 236 px from 1600 px."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(DocTile[] tiles)"
+      ]
+    },
+    {
+      "name": "DocHit",
+      "folder": "src/Base.Ui/Components/DocTile",
+      "purpose": "Documents as whole A4 pages (210:297, so nothing jumps) with their facts under them: two on a phone, about 188 px wide on a laptop, about 236 px from 1600 px.",
+      "ids": [
+        "document-tiles"
+      ],
+      "entries": [
+        {
+          "id": "document-tiles",
+          "title": "Document tiles",
+          "group": "Icons and marks",
+          "purpose": "Documents as whole A4 pages (210:297, so nothing jumps) with their facts under them: two on a phone, about 188 px wide on a laptop, about 236 px from 1600 px."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Words",
+          "type": "string[]",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Text, string[] Words)"
+      ]
+    },
+    {
       "name": "DocOutline",
       "folder": "src/Base.Ui/Components/DocView",
       "purpose": "A document of pages as a card: a bar (zoom out, the zoom in %, zoom in; \"Page n of m\" with up and down; a link to full screen) over the pages stacked in a scro…",
@@ -4656,6 +4713,55 @@
       ],
       "constructors": [
         "(string Src, int Width, int Height)"
+      ]
+    },
+    {
+      "name": "DocTile",
+      "folder": "src/Base.Ui/Components/DocTile",
+      "purpose": "Documents as whole A4 pages (210:297, so nothing jumps) with their facts under them: two on a phone, about 188 px wide on a laptop, about 236 px from 1600 px.",
+      "ids": [
+        "document-tiles"
+      ],
+      "entries": [
+        {
+          "id": "document-tiles",
+          "title": "Document tiles",
+          "group": "Icons and marks",
+          "purpose": "Documents as whole A4 pages (210:297, so nothing jumps) with their facts under them: two on a phone, about 188 px wide on a laptop, about 236 px from 1600 px."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Hit",
+          "type": "DocHit",
+          "access": "init"
+        },
+        {
+          "name": "Lines",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
+          "name": "Pages",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tag",
+          "type": "Badge",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string href, string title)"
       ]
     },
     {
