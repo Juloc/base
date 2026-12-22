@@ -88,6 +88,9 @@ public class CalendarPartsTests
         Assert.Contains("<span class=\"mg-count\">3</span>", html);                                // chips shown: the count is not the lone mark
         var bare = Render(new MonthGrid("l", month, new DateOnly(2026, 12, 2), new Dictionary<DateOnly, MonthDay> { [new(2026, 12, 3)] = new(2, [], "/d") }));
         Assert.Contains("mg-count solo", bare);
+        Assert.Contains("class=\"mgrid cats\"", html);                                            // chips in colour stay on a phone
+        var plain = Render(new MonthGrid("l", month, new DateOnly(2026, 12, 2), new Dictionary<DateOnly, MonthDay> { [new(2026, 12, 3)] = new(1, [new("A")], "/d") }));
+        Assert.Contains("class=\"mgrid\"", plain);                                                // without a colour the grid of the other apps stays as it was
     }
 
     [Fact]
