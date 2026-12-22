@@ -17,6 +17,7 @@ class BEndless extends HTMLElement {
   #x = false;
   #run = { before: null, after: null };
   #moving = 0;
+  #aim = '';
   #frame = 0;
   #timer = 0;
   #key = '';
@@ -84,12 +85,17 @@ class BEndless extends HTMLElement {
     return (head.querySelector('.mgrid') ? null : head.querySelector('.srow:has(> .today)')) ?? head;       // a month is entered at its grid
   }
 
+  // the view runs to a place (a browser without scrollend: at most this long)
+  get #running() { return this.#moving > 0 && performance.now() - this.#moving < 1200; }
+
   #go(el, smooth) {
+    this.#aim = el.closest('[data-key]')?.dataset.key ?? '';
     const by = this.#edge(el);
     if (Math.abs(by) < 2) return;
     const calm = !smooth || matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!calm) this.#moving = performance.now();
     this.#view.scrollBy({ [this.#x ? 'left' : 'top']: by, behavior: calm ? 'instant' : 'smooth' });
+    if (calm) this.#look();
   }
 
   /* ---- what is on the screen ---- */
@@ -167,15 +173,14 @@ class BEndless extends HTMLElement {
     this.#step(side).then((moved) => { if (!moved) location.assign(link.href); });
   }
 
-  // the first element of the stretch beside the one on the screen
+  // the first element of the stretch beside the one on the screen, or beside the one the view is running to (a second press while it runs goes one further)
   #beside(side) {
     const keys = [...new Set(this.#elements().map((el) => el.dataset.key))];
-    const key = keys[keys.indexOf(this.#key) + (side === 'before' ? -1 : 1)];
+    const key = keys[keys.indexOf(this.#running && this.#aim || this.#key) + (side === 'before' ? -1 : 1)];
     return key ? this.#head(key) : null;
   }
 
   async #step(side) {
-    if (this.#moving) { this.#moving = 0; this.#look(); }
     const to = this.#beside(side) ?? (await this.#more(side) ? this.#beside(side) : null);
     if (!to) return false;
     this.#go(to, true);
@@ -185,11 +190,10 @@ class BEndless extends HTMLElement {
   /* ---- more ---- */
   #near() {
     // while the view runs to a place nothing is put in before it (that would stop it); the end of the run looks again
-    const running = this.#moving && performance.now() - this.#moving < 1200;
     const far = this.#size * (this.#single ? 2.5 : 0.95);
     const strip = this.#single ? this.#strips : null;
     const span = this.#x ? this.#view.scrollWidth - this.#view.clientWidth : this.#view.scrollHeight - this.#view.clientHeight;
-    if (!running && (this.#at < far || strip && strip.scrollLeft < strip.clientWidth / 2)) this.#more('before');
+    if (!this.#running && (this.#at < far || strip && strip.scrollLeft < strip.clientWidth / 2)) this.#more('before');
     if (span - this.#at < far || strip && strip.scrollWidth - strip.clientWidth * 1.5 < strip.scrollLeft) this.#more('after');
   }
 
