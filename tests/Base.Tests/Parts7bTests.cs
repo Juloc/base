@@ -399,6 +399,15 @@ public class Parts7bTests
     }
 
     [Fact]
+    public void The_second_line_of_a_day_row_wraps_only_when_asked()
+    {
+        Spend[] rows = [new(1, Today, "Coffee", -3)];
+        string Html(bool wraps) => Render(new DayList<Spend>(rows, static r => r.Day, "chart.total", static (ref Html h, Spend r) => h.Text(r.Name)) { Today = Today, Sub = static (ref Html h, Spend r) => h.Text("sub"), SubWraps = wraps });
+        Assert.Contains("<span class=\"day-sub\">sub</span>", Html(false));
+        Assert.Contains("<span class=\"day-sub wraps\">sub</span>", Html(true));
+    }
+
+    [Fact]
     public void A_dense_day_list_writes_its_columns_and_a_plain_one_is_unchanged()
     {
         Spend[] rows = [new(1, Today, "Coffee", -3)];
