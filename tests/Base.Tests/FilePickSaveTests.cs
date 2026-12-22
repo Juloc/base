@@ -157,6 +157,48 @@ public class FilePickSaveTests
         Assert.Single(w.Stub.Seen);
     }
 
+    /// <summary>An answer that never ends: whatever is read of it is counted.</summary>
+    private sealed class Endless : HttpContent
+    {
+        public long Read;
+
+        private sealed class Bytes(Endless owner) : Stream
+        {
+            public override bool CanRead => true;
+            public override bool CanSeek => false;
+            public override bool CanWrite => false;
+            public override long Length => throw new NotSupportedException();
+            public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+            public override void Flush() { }
+            public override int Read(byte[] buffer, int offset, int count) { Array.Fill(buffer, (byte)' ', offset, count); owner.Read += count; return count; }
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+            public override void SetLength(long value) => throw new NotSupportedException();
+            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        }
+
+        protected override Task<Stream> CreateContentReadStreamAsync() => Task.FromResult<Stream>(new Bytes(this));
+        protected override Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context) => throw new NotSupportedException("the answer must not be buffered");
+        protected override bool TryComputeLength(out long length) { length = 0; return false; }
+    }
+
+    [Fact]
+    public async Task An_endless_or_too_long_answer_to_a_save_is_read_to_the_limit_and_no_further()
+    {
+        var connection = new AppConnection(Origin, Origin, "KEY-of-the-files-app", ["files.save"]);
+        var endless = new Endless();
+        var said = new HttpResponseMessage(HttpStatusCode.OK) { Content = endless };
+        using var client = new FilesClient(new Files(_ => said));
+        var saved = await client.SaveAsync(connection, Slot, "sub-1", new MemoryStream([1]), 1, Ct);
+        Assert.Equal("pick_failed", saved.Error!.Code);
+        Assert.Equal(FilesClient.MaxSaveAnswer + 1, endless.Read);
+        // one byte over the limit, and a good answer of exactly the limit
+        static string Answer(int length) => """{"name":"a.pdf"}""".PadRight(length);
+        using var over = new FilesClient(new Files(_ => Json(HttpStatusCode.OK, Answer(FilesClient.MaxSaveAnswer + 1))));
+        Assert.Equal("pick_failed", (await over.SaveAsync(connection, Slot, "sub-1", new MemoryStream([1]), 1, Ct)).Error!.Code);
+        using var full = new FilesClient(new Files(_ => Json(HttpStatusCode.OK, Answer(FilesClient.MaxSaveAnswer))));
+        Assert.Equal("a.pdf", (await full.SaveAsync(connection, Slot, "sub-1", new MemoryStream([1]), 1, Ct)).Value.Name);
+    }
+
     [Theory]
     [InlineData(409, 409, "gone")]
     [InlineData(404, 409, "gone")]

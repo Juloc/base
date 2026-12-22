@@ -27,6 +27,15 @@ internal sealed class FilesClient : IDisposable
     /// <summary>How long the answer's head may take (the bytes follow at their own pace under the caller's token).</summary>
     public TimeSpan HeadLimit { get; set; } = TimeSpan.FromSeconds(30);
 
+    /// <summary>The body of a redeem ends after this long without a byte.</summary>
+    public TimeSpan IdleLimit { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>The body of a redeem ends after this long in all.</summary>
+    public TimeSpan BodyLimit { get; set; } = TimeSpan.FromMinutes(10);
+
+    /// <summary>The most of the answer to a save that is read.</summary>
+    internal const int MaxSaveAnswer = 8192;
+
     public void Dispose() => _http.Dispose();
 
     private static Error Wrong(string code) => Error.Invalid(code, "The file could not be taken from the Files app.");
@@ -34,7 +43,8 @@ internal sealed class FilesClient : IDisposable
     /// <summary>
     /// Redeems a ticket: <c>POST {files}/api/files/v1/pick/redeem</c> with the connect key as Bearer, <c>{ticket, sub}</c> as JSON and <c>X-Max-Bytes</c>. 200 is the bytes (a stream the caller reads and the answer is closed with it); 404 and 409 are
     /// a ticket that is gone or a file that changed (<c>pick_gone</c>), 413 a file over the limit (<c>pick_too_large</c>), 401 and 403 a connection that does not hold the right (<c>pick_unavailable</c>), anything else <c>pick_failed</c>.
-    /// A body larger than <paramref name="maxBytes"/> is refused by its length when it says one and is cut by the intake when it does not.
+    /// A body larger than <paramref name="maxBytes"/> is refused by its length when it says one and is cut by the intake when it does not. A body that stalls (<see cref="IdleLimit"/>) or takes too long (<see cref="BodyLimit"/>) ends with a
+    /// <see cref="TimeoutException"/> from the stream, which <see cref="PickedFiles"/> makes a field error.
     /// </summary>
     public async Task<Result<PickOpened>> RedeemAsync(AppConnection files, string ticket, string? sub, long maxBytes, CancellationToken ct)
     {
@@ -59,7 +69,7 @@ internal sealed class FilesClient : IDisposable
             if (response.Content.Headers.ContentLength > maxBytes) { response.Dispose(); return Wrong("pick_too_large"); }
             var stream = await response.Content.ReadAsStreamAsync(ct);
             var name = NameOf(response);
-            var opened = new PickOpened(stream, name, "", response);
+            var opened = new PickOpened(new TimedStream(stream, IdleLimit, BodyLimit), name, "", response);
             response = null;
             return opened;
         }
@@ -91,7 +101,7 @@ internal sealed class FilesClient : IDisposable
         {
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
             limit.CancelAfter(SaveLimit);
-            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseContentRead, limit.Token);
+            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
             switch (response.StatusCode)
             {
                 case HttpStatusCode.OK: break;
@@ -100,8 +110,12 @@ internal sealed class FilesClient : IDisposable
                 case HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden: return Error.Forbidden("pick_unavailable", "The Files app refused the connection.");
                 default: return Error.Invalid("pick_failed", "The file could not be saved.");
             }
-            if (response.Content.Headers.ContentLength > 8192) return Error.Invalid("pick_failed", "The answer is too large.");
-            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(limit.Token));
+            // never buffered first, and never more than the limit whatever Content-Length says: reading stops at the first byte more
+            var answer = new byte[MaxSaveAnswer + 1];
+            await using var body = await response.Content.ReadAsStreamAsync(limit.Token);
+            var length = await body.ReadAtLeastAsync(answer, answer.Length, throwOnEndOfStream: false, limit.Token);
+            if (length > MaxSaveAnswer) return Error.Invalid("pick_failed", "The answer is too large.");
+            using var doc = JsonDocument.Parse(answer.AsMemory(0, length));
             string? Text(string name) => doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
             return new FilesSaved(Text("name") is { Length: <= 300 } n ? n : null, Text("link"));
         }
@@ -119,6 +133,44 @@ internal sealed class FilesClient : IDisposable
         if (!raw.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase)) return raw;
         try { return Uri.UnescapeDataString(raw[Prefix.Length..]); }
         catch (UriFormatException) { return ""; }
+    }
+}
+
+/// <summary>The body of a redeem with its two limits: no byte for <paramref name="idle"/>, or <paramref name="total"/> in all, ends it with a <see cref="TimeoutException"/>. Read with <c>ReadAsync</c> only.</summary>
+internal sealed class TimedStream(Stream inner, TimeSpan idle, TimeSpan total) : Stream
+{
+    private readonly long _started = System.Diagnostics.Stopwatch.GetTimestamp();
+
+    public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+    {
+        var left = total - System.Diagnostics.Stopwatch.GetElapsedTime(_started);
+        if (left <= TimeSpan.Zero) throw new TimeoutException("The body took too long.");
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(left < idle ? left : idle);
+        try { return await inner.ReadAsync(buffer, limit.Token); }
+        catch (Exception e) when (e is OperationCanceledException or IOException && limit.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        {
+            throw new TimeoutException("The body stalled or took too long.", e);
+        }
+    }
+
+    public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) => ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+    public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+    public override bool CanRead => true;
+    public override bool CanSeek => false;
+    public override bool CanWrite => false;
+    public override long Length => throw new NotSupportedException();
+    public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+    public override void Flush() { }
+    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) inner.Dispose();
+        base.Dispose(disposing);
     }
 }
 

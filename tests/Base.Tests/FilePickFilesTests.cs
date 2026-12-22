@@ -130,6 +130,14 @@ public class FilePickFilesTests
         public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 
+    /// <summary>Content that hands out its stream as it is (no buffering, no length), like a body on the wire.</summary>
+    private sealed class Unbuffered(Stream body) : HttpContent
+    {
+        protected override Task<Stream> CreateContentReadStreamAsync() => Task.FromResult(body);
+        protected override Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context) => throw new NotSupportedException();
+        protected override bool TryComputeLength(out long length) { length = 0; return false; }
+    }
+
     /// <summary>A source that is the real redeem against a stub of the Files app (the same call the base's source makes, without the connected-apps tables).</summary>
     private sealed class Redeeming(FilesClient client) : IPickSource
     {
@@ -223,6 +231,49 @@ public class FilePickFilesTests
             var read = await w.PickedWith(new Redeeming(client)).ReadAsync(request, form, "files", caller, Ct);
             Assert.Equal("pick_gone", read.Error!.Fields!["files"]);
         }
+    }
+
+    /// <summary>A body that gives a few bytes and then nothing, or a byte every moment for ever.</summary>
+    private sealed class Slow(TimeSpan? every) : Stream
+    {
+        private bool _first = true;
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default)
+        {
+            if (every is { } pause) await Task.Delay(pause, ct);
+            else if (!_first) await Task.Delay(Timeout.InfiniteTimeSpan, ct);
+            _first = false;
+            buffer.Span[0] = (byte)'a';
+            return 1;
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]          // stalls after the first byte: the idle limit
+    [InlineData(true)]           // a byte now and then for ever: the limit of the whole body
+    public async Task A_redeem_that_stalls_or_never_ends_is_a_field_error_and_leaves_no_half_file(bool drips)
+    {
+        await using var w = await World.CreateAsync();
+        var (request, form) = Post("files:" + Ticket);
+        using var client = new FilesClient(new Stub((_, _) => new HttpResponseMessage(HttpStatusCode.OK) { Content = new Unbuffered(new Slow(drips ? TimeSpan.FromMilliseconds(20) : null)) }))
+        {
+            IdleLimit = drips ? TimeSpan.FromSeconds(20) : TimeSpan.FromMilliseconds(200),
+            BodyLimit = drips ? TimeSpan.FromMilliseconds(300) : TimeSpan.FromSeconds(60),
+        };
+        var read = await w.PickedWith(new Redeeming(client)).ReadAsync(request, form, "files", w.CallerOf(), Ct);
+        Assert.False(read.Ok);
+        Assert.Equal("pick_unavailable", read.Error!.Fields!["files"]);
+        Assert.Empty(w.Stored());
     }
 
     [Fact]

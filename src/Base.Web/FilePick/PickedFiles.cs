@@ -121,7 +121,16 @@ public sealed class PickedFiles
                 var opened = await source.OpenAsync(id, caller, limits.MaxFile, ct);
                 if (!opened.Ok) return Fail(name, opened.Error!.Code);
                 using var open = opened.Value;
-                if (await TakeAsync(open.Stream, FileNames.Clean(open.Name), open.Declared, limits, name, made, ct) is { } error) return error;
+                try
+                {
+                    if (await TakeAsync(open.Stream, FileNames.Clean(open.Name), open.Declared, limits, name, made, ct) is { } error) return error;
+                }
+                catch (Exception e) when (e is TimeoutException or HttpRequestException or IOException or OperationCanceledException && !ct.IsCancellationRequested)
+                {
+                    // the source stalled, took too long or broke off in the middle: the intake removed what it had of this file
+                    _log.LogInformation("A picked file of another source did not arrive ({Type}).", e.GetType().Name);
+                    return Fail(name, "pick_unavailable");
+                }
             }
             var ready = made;
             made = [];
