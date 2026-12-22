@@ -6670,7 +6670,7 @@ b-lines.armed .line-tick { display: none; }
 .picture-tile-text b { font-size: 20px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .picture-tile-line { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (min-width: 1800px) { .picture-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .picture-tile { height: 250px; } }
-@media (max-width: 600px) { .picture-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .picture-tile { height: 128px; border-radius: 18px; } .picture-tile-text { padding: var(--s7) var(--s3) var(--s2); } .picture-tile-text b { font-size: 17px; } }
+@media (max-width: 600px) { .picture-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } .picture-tile { height: 128px; border-radius: 18px; } .picture-tile-text { padding: var(--s7) var(--s3) var(--s2); } .picture-tile-text b { font-size: 17px; } }
 /* ---- part: Components/SongSheet/SongSheet.css ---- */
 /* SongSheet (decision 931): the chord is the ::before of its syllable (data-chord), so it is neither copied nor part of the words. A word does not break; only one wider than the line wraps between its syllables. */
 .song-sheet { font-size: 19px; line-height: 1.3; }
@@ -6688,7 +6688,7 @@ b-lines.armed .line-tick { display: none; }
 @media (max-width: 600px) { .song-sheet { font-size: 17px; } .song-stage { font-size: 23px; } }
 /* ---- part: Components/KeepAwake/KeepAwake.css ---- */
 /* KeepAwake (decision 931): the quiet tag; hidden until the lock is held. */
-.awake-tag { display: inline-flex; align-items: center; gap: var(--s1); padding: 2px var(--s2); border-radius: 99px; background: var(--surface-3); color: var(--text-2); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.awake-tag { display: inline-flex; align-items: center; gap: var(--s1); padding: var(--s1) var(--s2); border-radius: 99px; background: var(--surface-3); color: var(--text-2); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .awake-tag .icon { width: 14px; height: 14px; }
 /* ---- part: Components/StepStage/StepStage.css ---- */
 /* StepStage (decision 931): it covers the screen; the content scrolls between the bar and the two buttons. */

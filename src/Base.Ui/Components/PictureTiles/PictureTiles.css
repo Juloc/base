@@ -8,4 +8,4 @@
 .picture-tile-text b { font-size: 20px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .picture-tile-line { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (min-width: 1800px) { .picture-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .picture-tile { height: 250px; } }
-@media (max-width: 600px) { .picture-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .picture-tile { height: 128px; border-radius: 18px; } .picture-tile-text { padding: var(--s7) var(--s3) var(--s2); } .picture-tile-text b { font-size: 17px; } }
+@media (max-width: 600px) { .picture-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } .picture-tile { height: 128px; border-radius: 18px; } .picture-tile-text { padding: var(--s7) var(--s3) var(--s2); } .picture-tile-text b { font-size: 17px; } }
