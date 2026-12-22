@@ -1,11 +1,11 @@
 namespace Base.Ui;
 
 /// <summary>
-/// One title as a row of the list view (the owner's draft): its own plate (the kit's raised surface) with the cover at the left (72 px, 2:3; 56 px on a phone), the main column and the actions at the right. The title is the one link (stretched over the plate; the cover is decoration, the controls stand above it).
-/// The main column has the title, the info line (<see cref="Kind"/> as a word or, with <see cref="KindAsIcon"/>, as a small icon, <see cref="Year"/>, <see cref="Genre"/> and at its end the star with <see cref="Rating"/>), the description <see cref="Text"/> (two lines with an ellipsis, up to three from 900 px, over the whole width between the cover and the keys; none on a phone),
-/// the tags (the availability as a tinted tag with its ring and its WORD: "In the library", "Partly there - 40 %", "Downloading - 40 %", "Searching", "Requested", "Requestable"; the <see cref="Languages"/> as flags in a quiet tag; each of <see cref="Facts"/> as a quiet grey tag) and,
-/// in a line of its own under them, the progress (<see cref="ProgressText"/> and a flat 4 px bar of at most 280 px, so the tags never move it). <see cref="Rank"/> puts a big digit in front (a top ten). At the right (on a phone under the main column in one row, the primary key as an icon only):
-/// <see cref="Primary"/> (a <see cref="LinkButton"/>) or <see cref="PrimaryPost"/> (the same key as a post), <see cref="Heart"/> (the kit's quiet round key) and the "..." <see cref="MenuItems"/>. <see cref="Id"/> is the plate's id (a-z, 0-9, dash) so a page can return by <c>#id</c>. Words of the data are written escaped; equal heights do not matter here.
+/// One title as a calm row of the list view: its own plate (the kit's raised surface) with the cover at the left, the main column and, at the right, a column that is as wide in every row, so the eye runs down straight lines. The title is the one link (stretched over the plate; the cover is decoration, the controls stand above it).
+/// The main column has the title, ONE line of plain facts (<see cref="Kind"/> as a word or, with <see cref="KindAsIcon"/>, as a small icon, <see cref="Year"/>, <see cref="Genre"/>, the star with <see cref="Rating"/>, then <see cref="Facts"/>: the length, the number of episodes; no tags; when it is too narrow the last facts drop out whole, then the genre ends in "..."),
+/// the description <see cref="Text"/> (one line, two from 1400 px, none on a phone) and, only for a title that is started (<see cref="Progress"/> above 0), a thin bar with <see cref="ProgressText"/>. The column at the right has the availability ("Available", "6 / 12", "Downloading - 40 %"), the <see cref="Languages"/> as flags and the keys:
+/// <see cref="Heart"/> and <see cref="Primary"/> (a <see cref="LinkButton"/>) or <see cref="PrimaryPost"/> (the same as a post), round keys of one size with their icon only (the words are the name for a screen reader and the tooltip), then the "..." <see cref="MenuItems"/>. A key a row does not have leaves its place empty, so the keys of all rows stand under each other;
+/// what no row of a list has takes no room. On a phone the availability and the flags stand under the facts and the keys one above the other. <see cref="Rank"/> puts a big digit in front (a top ten). <see cref="Id"/> is the plate's id (a-z, 0-9, dash) so a page can return by <c>#id</c>. Words of the data are written escaped.
 /// </summary>
 public sealed class MediaItem(string title, string href) : IComponent
 {
@@ -24,29 +24,29 @@ public sealed class MediaItem(string title, string href) : IComponent
     /// <summary>Several genres, written joined with ", " where <see cref="Genre"/> stands; when given they replace it.</summary>
     public string[] Genres { get; init; } = [];
 
-    /// <summary>The rating as the page writes it ("7.9"), behind a star at the end of the info line.</summary>
+    /// <summary>The rating as the page writes it ("7.9"), behind a star in the line of facts.</summary>
     public string? Rating { get; init; }
 
-    /// <summary>The description: two lines with an ellipsis, none on a phone.</summary>
+    /// <summary>The description: one line with an ellipsis, two from 1400 px, none on a phone.</summary>
     public string? Text { get; init; }
 
-    /// <summary>The availability as a tag with its word; <see cref="MediaAvailability.None"/> for none.</summary>
+    /// <summary>The availability as a tag with its word, at the right; <see cref="MediaAvailability.None"/> for none.</summary>
     public MediaAvailability Availability { get; init; }
 
     /// <summary>Whole percent 0 to 100 for <see cref="MediaAvailability.Partial"/> and <see cref="MediaAvailability.Downloading"/> (the arc of the ring and the number in the word).</summary>
     public int? AvailabilityPercent { get; init; }
 
-    /// <summary>For <see cref="MediaAvailability.Partial"/>: how many of how many are there ("8 of 12 episodes"): the word says "Partly here - 8 of 12" and the arc of the ring is that share. <c>Of</c> is more than 0 and <c>Have</c> from 0 to <c>Of</c>.</summary>
+    /// <summary>For <see cref="MediaAvailability.Partial"/>: how many of how many are there ("8 of 12 episodes"): the tag says "8 / 12" and the arc of the ring is that share. <c>Of</c> is more than 0 and <c>Have</c> from 0 to <c>Of</c>.</summary>
     public (int Have, int Of)? AvailabilityCount { get; init; }
 
-    /// <summary>The languages as small flags (at most two) in a quiet tag; see <see cref="LanguageFlags"/>.</summary>
+    /// <summary>The languages as small flags (at most two) at the right; see <see cref="LanguageFlags"/>.</summary>
     public LanguageFlag[]? Languages { get; init; }
     public string? LanguageRegion { get; init; }
 
-    /// <summary>Quiet grey tags after the others ("24 episodes", "1080p").</summary>
+    /// <summary>More plain facts at the end of the line ("24 episodes", "118 min"); keep it to what a person chooses by. They drop out whole, the last first, when the row is narrow.</summary>
     public string[] Facts { get; init; } = [];
 
-    /// <summary>Whole percent 0 to 100 of the progress bar; null for none.</summary>
+    /// <summary>Whole percent 0 to 100 of the progress bar; null and 0 (not started) for none.</summary>
     public int? Progress { get; init; }
 
     /// <summary>The words before the bar ("S1 - E5 - 11 min left").</summary>
@@ -65,13 +65,14 @@ public sealed class MediaItem(string title, string href) : IComponent
 
     public LinkButton? Primary { get; init; }
 
-    /// <summary>Instead of <see cref="Primary"/> (both throw): the main key as a submit button of a small post form, for a tap that changes data (a request). It looks like the primary <see cref="LinkButton"/> with <see cref="PrimaryPostKey"/> as its words and <see cref="PrimaryPostIcon"/>.</summary>
+    /// <summary>Instead of <see cref="Primary"/> (both throw): the main key as a submit button of a small post form, for a tap that changes data (a request). It looks like <see cref="Primary"/>, with <see cref="PrimaryPostKey"/> as its name and <see cref="PrimaryPostIcon"/>.</summary>
+    /// <summary>The main action, shown as a round key with its <see cref="LinkButton.IconName"/> (a chevron when it has none); its words are the name for a screen reader and the tooltip.</summary>
     public MediaPost? PrimaryPost { get; init; }
 
     /// <summary>The text key of the words of <see cref="PrimaryPost"/>; needed with it.</summary>
     public string? PrimaryPostKey { get; init; }
 
-    /// <summary>The icon of <see cref="PrimaryPost"/>; null for none. A phone shows the key as a round icon, so give one.</summary>
+    /// <summary>The icon of <see cref="PrimaryPost"/>; null for a chevron.</summary>
     public string? PrimaryPostIcon { get; init; }
     public MediaHeart? Heart { get; init; }
     public MenuItem[]? MenuItems { get; init; }
@@ -95,24 +96,16 @@ public sealed class MediaItem(string title, string href) : IComponent
         h.Open(Tag.H3); h.Class("media-item-title"u8); h.Open(Tag.A); h.Class("media-link"u8); h.Set(Attr.Href, href); h.Set(Attr.Title, title); h.Text(title); h.Close(Tag.A); h.Close(Tag.H3);
         WriteMeta(ref h);
         if (Text is not null) { h.Open(Tag.P); h.Class("media-item-text"u8); h.Text(Text); h.Close(Tag.P); }
-        WriteTags(ref h);
-        if (Progress is { } pr)
+        if (Progress is > 0 and { } pr)
         {
             h.Open(Tag.Div); h.Class("media-item-prog"u8);
-            if (ProgressText is not null) { h.Open(Tag.Span); h.Text(ProgressText); h.Close(Tag.Span); }
             new Meter(pr, 100) { Bare = true, LabelKey = "media.progress" }.Write(ref h);
             h.Close(Tag.Div);
         }
         h.Close(Tag.Div);
-        if (Primary is not null || PrimaryPost is not null || Heart is not null || MenuItems is { Length: > 0 })
-        {
-            h.Open(Tag.Div); h.Class("media-item-acts"u8);
-            Primary?.Write(ref h);
-            if (PrimaryPost is { } post) new PostButton(post.Action, PrimaryPostKey!) { Kind = ButtonKind.Primary, Mini = false, IconName = PrimaryPostIcon, Fields = post.Fields }.Write(ref h);
-            if (Heart is { } heart) MediaCard.WriteHeartForm(ref h, heart, title);
-            if (MenuItems is { Length: > 0 } items) new Menu("media.menu", items) { AlignStart = false }.Write(ref h);
-            h.Close(Tag.Div);
-        }
+            if (ProgressText is not null) { h.Open(Tag.Span); h.Text(ProgressText); h.Close(Tag.Span); }
+        WriteSide(ref h);
+        WriteKeys(ref h);
         // as on a card: the label is the last child, so while selecting it covers the whole row
         if (SelectName is not null) MediaCard.WritePick(ref h, SelectName, Value, Selected, title);
         h.Close(Tag.Div);
@@ -121,44 +114,61 @@ public sealed class MediaItem(string title, string href) : IComponent
     private void WriteMeta(ref Html h)
     {
         var genre = Genres.Length > 0 ? string.Join(", ", Genres) : Genre;
-        if (Kind is null && Year is null && genre is null && Rating is null) return;
+    /// <summary>One line of plain facts: the kind, the year and the genre as one text that may end in an ellipsis, the rating, then the other facts, each whole or not at all.</summary>
+        if (Kind is null && Year is null && genre is null && Rating is null && Facts.Length == 0) return;
         h.Open(Tag.P); h.Class("media-item-meta"u8);
-        h.Open(Tag.Span); h.Class("media-item-info"u8);
         var before = false;
-        if (Kind is not null)
+        if (Kind is not null || Year is not null || genre is not null)
         {
-            if (KindAsIcon) { h.Open(Tag.Span); h.Class("media-kindic"u8); Icon.Write(ref h, KindIcon); h.Open(Tag.Span); h.Class("sr-only"u8); h.Text(Kind); h.Close(Tag.Span); h.Close(Tag.Span); }
-            else h.Text(Kind);
+            h.Open(Tag.Span); h.Class("media-item-info"u8);
+            if (Kind is not null)
+            {
+                if (KindAsIcon) { h.Open(Tag.Span); h.Class("media-kindic"u8); Icon.Write(ref h, KindIcon); h.Open(Tag.Span); h.Class("sr-only"u8); h.Text(Kind); h.Close(Tag.Span); h.Close(Tag.Span); if (Year is not null || genre is not null) h.Text(" "); }
+                else { h.Text(Kind); before = true; }
+            }
+            if (Year is not null) { h.Text((before ? " \u00b7 " : "") + Year); before = true; }
+            if (genre is not null) h.Text((before ? " \u00b7 " : "") + genre);
+            h.Close(Tag.Span);
             before = true;
         }
-        if (Year is not null) { h.Text((before ? " \u00b7 " : "") + Year); before = true; }
-        if (genre is not null) h.Text((before ? " \u00b7 " : "") + genre);
-        h.Close(Tag.Span);
-        if (Rating is not null) { h.Open(Tag.Span); h.Class("media-item-rating"u8); Icon.Write(ref h, Ic.Star); h.Text(Rating); h.Close(Tag.Span); }
+        if (Rating is not null) { h.Open(Tag.Span); h.Class("media-item-rating"u8); if (before) h.Text("\u00b7 "); Icon.Write(ref h, Ic.Star); h.Text(Rating); h.Close(Tag.Span); before = true; }
+        if (Facts.Length > 0)
+        {
+            h.Open(Tag.Span); h.Class("media-item-facts"u8);
+            foreach (var fact in Facts) { h.Open(Tag.Span); h.Text((before ? "\u00b7 " : "") + fact); h.Close(Tag.Span); before = true; }
+            h.Close(Tag.Span);
+        }
         h.Close(Tag.P);
     }
 
-    private void WriteTags(ref Html h)
+    /// <summary>The availability and the flags, each in its own place of the column at the right (an empty place stays, so the rows line up).</summary>
+    private void WriteSide(ref Html h)
     {
-        var langs = Languages is { Length: > 0 } ? Languages.Length > 2 ? Languages[..2] : Languages : null;
-        if (Availability == MediaAvailability.None && langs is null && Facts.Length == 0) return;
-        h.Open(Tag.Div); h.Class("media-item-tags"u8);
+        h.Open(Tag.Div); h.Class("media-item-side"u8);
         if (Availability != MediaAvailability.None) WriteState(ref h);
-        if (langs is not null) { h.Open(Tag.Span); h.Class("media-item-tag"u8); new LanguageFlags(langs) { Region = LanguageRegion }.Write(ref h); h.Close(Tag.Span); }
-        foreach (var fact in Facts) { h.Open(Tag.Span); h.Class("media-item-tag"u8); h.Text(fact); h.Close(Tag.Span); }
+        if (Languages is { Length: > 0 } langs) { h.Open(Tag.Span); h.Class("media-item-langs"u8); new LanguageFlags(langs.Length > 2 ? langs[..2] : langs) { Region = LanguageRegion }.Write(ref h); h.Close(Tag.Span); }
         h.Close(Tag.Div);
     }
 
-    /// <summary>The availability as a tinted tag: the small ring with its icon and the word.</summary>
+    /// <summary>The round keys: the heart, the main action, the menu. The heart and the main action keep their places when a row has only one of them.</summary>
+    private void WriteKeys(ref Html h)
+    {
+        h.Open(Tag.Div); h.Class("media-item-acts"u8);
+        if (Heart is { } heart) MediaCard.WriteHeartForm(ref h, heart, title); else Gap(ref h);
+        if (Primary is { } main) (main.IconName is null ? new LinkButton(main.Href, main.LabelKey, main.Kind) { IconName = Ic.Right, NewTab = main.NewTab, Dialog = main.Dialog, Data = main.Data, Words = main.Words, Id = main.Id, Rel = main.Rel } : main).WriteSlot(ref h, iconOnly: true, extra: "media-item-main-key");
+        else if (PrimaryPost is { } post) new PostButton(post.Action, PrimaryPostKey!) { Kind = ButtonKind.Primary, Mini = false, IconName = PrimaryPostIcon ?? Ic.Right, IconOnly = true, Fields = post.Fields }.Write(ref h);
+        else Gap(ref h);
+        if (MenuItems is { Length: > 0 } items) new Menu("media.menu", items) { AlignStart = false }.Write(ref h);
+        h.Close(Tag.Div);
+
+        static void Gap(ref Html h) { h.Open(Tag.Span); h.Class("media-item-gap"u8); h.Close(Tag.Span); }
+    }
+
+    /// <summary>The availability as a tag: its round sign and its words.</summary>
     private void WriteState(ref Html h)
     {
-        var (cls, icon, _) = MediaState.Look(Availability);
-        var arc = MediaState.Arc(Availability, AvailabilityPercent, AvailabilityCount);
-        h.Open(Tag.Span); h.Class("media-state"u8); h.Class(cls);
-        h.Open(Tag.Span); h.Class("media-state-ic"u8); h.Set(Attr.AriaHidden, "true");
-        if (arc >= 0) MediaCard.WriteRing(ref h, arc);
-        Icon.Write(ref h, icon);
-        h.Close(Tag.Span);
+        h.Open(Tag.Span); h.Class("media-state"u8); h.Class(MediaState.Look(Availability).Class); h.Set(Attr.Role, "img"); MediaState.Name(ref h, Availability, AvailabilityPercent, AvailabilityCount);
+        h.Open(Tag.Span); h.Class("media-state-ic"u8); MediaCard.WriteSign(ref h, Availability, MediaState.Look(Availability).Icon, AvailabilityPercent, AvailabilityCount); h.Close(Tag.Span);
         h.Open(Tag.Span); MediaState.Words(ref h, Availability, AvailabilityPercent, AvailabilityCount); h.Close(Tag.Span);
         h.Close(Tag.Span);
     }
