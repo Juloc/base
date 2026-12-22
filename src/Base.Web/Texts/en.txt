@@ -1512,3 +1512,7 @@ catalog.steprows.long = Level 2 · Reading and pulse
 catalog.steprows.done = Done
 catalog.steprows.now = Now
 catalog.steprows.skip = Skip
+catalog.practice.again = Start again
+catalog.practice.play = Play E
+catalog.practice.hint = Right hand, finger 3
+catalog.practice.side = The settings of the app stand here.

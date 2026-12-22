@@ -1,0 +1,8 @@
+/* ---------- MeasureKeys.css: the measure numbers of a piece as keys (decision 915; mockup plan-klavier). ---------- */
+.mkeys { display: flex; gap: var(--s1); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 3px; }
+.mk { display: grid; place-items: center; flex: 1 0 28px; height: 32px; border-radius: calc(10px * var(--r-k)); background: var(--set-in-fill-deep); box-shadow: var(--set-in); color: var(--text-2); font: 600 12px/1 var(--font); text-decoration: none; opacity: 0.45; }
+.mk.in { opacity: 1; }
+.mk.ok { background: var(--ok-soft); color: var(--ok); }
+.mk.late { background: var(--warn-soft); color: var(--on-warn-soft); }
+.mk.cur { background: var(--key-fill); box-shadow: var(--raised-small); color: var(--text); outline: 2px solid var(--accent); }
+.mk:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; }

@@ -1512,3 +1512,7 @@ catalog.steprows.long = Stufe 2 · Lesen und Puls
 catalog.steprows.done = Fertig
 catalog.steprows.now = Jetzt
 catalog.steprows.skip = Überspringen
+catalog.practice.again = Von vorn
+catalog.practice.play = Spiel E
+catalog.practice.hint = Rechts, Finger 3
+catalog.practice.side = Hier stehen die Einstellungen der App.

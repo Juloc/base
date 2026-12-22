@@ -97,3 +97,5 @@ Components/CalendarBar/CalendarBar.css
 Components/StepRows/StepRows.css
 Components/Music/ScoreView.css
 Components/Music/PianoKeys.css
+Components/Practice/MeasureKeys.css
+Components/Practice/PracticeStage.css

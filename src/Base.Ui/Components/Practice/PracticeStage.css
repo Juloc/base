@@ -1,0 +1,60 @@
+/* ---------- PracticeStage.css: the practice page over the whole window (decision 915; mockup plan-klavier). Wide: sheet and settings side by side; narrow or low: the settings are a sheet from below. ---------- */
+.practice { position: fixed; inset: 0; display: grid; grid-template-areas: "head head" "sheet side" "keys keys"; grid-template-columns: minmax(0, 1fr) 316px; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; background: var(--bg); touch-action: manipulation; }
+.practice:not(:has(> .practice-side)) { grid-template-columns: minmax(0, 1fr) 0; }
+.practice.held { position: relative; height: 640px; border-radius: var(--r-xl); box-shadow: var(--plate); }
+.practice-head { display: flex; grid-area: head; align-items: center; gap: var(--s3); padding: max(var(--s2), env(safe-area-inset-top)) var(--s3) var(--s2); }
+.practice-name { display: flex; flex-direction: column; min-width: 0; }
+.practice-name b { overflow: hidden; font-size: 18px; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
+.practice-name span { color: var(--text-2); font-size: 12px; white-space: nowrap; }
+.practice-head .mkeys { flex: 1; max-width: 520px; margin: 0 auto; }
+.practice-acts { display: flex; align-items: center; gap: var(--s1); margin-left: auto; }
+.practice-set:focus-within { outline: 2px solid var(--accent-ink); }
+.practice-sheet { display: flex; flex-direction: column; grid-area: sheet; min-width: 0; min-height: 0; margin: 0 0 var(--s3) var(--s3); padding: var(--s3) var(--s4) var(--s1); border-radius: calc(28px * var(--r-k)); background: var(--surface); box-shadow: var(--plate); }
+.practice-say { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); min-height: 34px; }
+.practice-say .badge { padding-block: var(--s1); font-size: 16px; font-weight: 650; }
+.practice-say .badge .icon { width: 18px; height: 18px; }
+.practice-say .rm { margin: 0; font-size: 15px; white-space: normal; }
+.practice-sheet > .score { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.practice-sheet > .score.score-band { --score-h: clamp(140px, calc(100dvh - 430px), 300px); margin: 0 calc(-1 * var(--s4)); overflow: hidden; }
+.practice-sheet > .score.score-band.two { --score-h: clamp(200px, calc(100dvh - 340px), 430px); }
+.practice-sheet .score-line .score-svg { max-width: none; max-height: max(120px, calc((100dvh - 400px) * 0.62 + 48px)); }
+.practice-sheet .two .score-line .score-svg { max-height: max(160px, calc(100dvh - 320px)); }
+.practice-side { display: flex; flex-direction: column; grid-area: side; gap: var(--s3); min-height: 0; margin: 0 var(--s3) var(--s3); padding: var(--s4); overflow: auto; border-radius: calc(28px * var(--r-k)); background: var(--surface); box-shadow: var(--plate); scrollbar-width: none; }
+.practice-side > .ct { margin: 0; color: var(--text); font-size: 17px; }
+.practice-keys { grid-area: keys; min-width: 0; padding: 0 var(--s3) calc(var(--s3) + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) and (min-height: 520px) {
+  .practice:has(.practice-toggle:checked) { grid-template-columns: minmax(0, 1fr) 0; }
+  .practice:has(.practice-toggle:checked) > .practice-side { display: none; }
+  .practice:has(.practice-toggle:checked) > .practice-sheet, .practice:not(:has(> .practice-side)) > .practice-sheet { margin-right: var(--s3); }
+}
+@media (max-width: 899px), (max-height: 519px) {
+  .practice { grid-template-areas: "head" "sheet" "keys"; grid-template-columns: minmax(0, 1fr); }
+  .practice:not(:has(> .practice-side)) { grid-template-columns: minmax(0, 1fr); }
+  .practice-head { position: relative; z-index: 10; }
+  .practice-sheet { margin-right: var(--s3); }
+  .practice-side { position: fixed; z-index: 9; inset: auto var(--s2) var(--s2) var(--s2); display: none; max-height: 82dvh; margin: 0; box-shadow: var(--shadow-float), var(--plate); }
+  .practice.held > .practice-side { position: absolute; max-height: 70%; }
+  .practice:has(.practice-toggle:checked) > .practice-side { display: flex; }
+}
+@media (max-width: 699px) {
+  .practice-head { flex-wrap: wrap; gap: var(--s1); padding-inline: var(--s2); }
+  .practice-name { flex: 1; }
+  .practice-head .mkeys { order: 9; flex: 1 0 100%; max-width: none; }
+  .practice-head .mk { height: 28px; }
+  .practice-sheet { margin: 0 var(--s2) var(--s2); padding: var(--s2) var(--s2) 0; border-radius: calc(22px * var(--r-k)); }
+  .practice-say .rm { font-size: 14px; }
+  .practice-keys { padding: 0 var(--s2) calc(var(--s2) + env(safe-area-inset-bottom)); }
+  .practice-sheet .score-line .score-svg, .practice-sheet .two .score-line .score-svg { max-height: none; }
+  .practice-sheet > .score.score-band { --score-h: 170px; margin: 0 calc(-1 * var(--s2)); }
+  .practice-sheet > .score.score-band.two { --score-h: 250px; }
+}
+@media (max-height: 519px) {
+  .practice-head { padding-block: var(--s1); }
+  .practice-head .mk { height: 26px; }
+  .practice-sheet { flex-direction: row; align-items: center; gap: var(--s3); margin-bottom: var(--s1); padding: var(--s1) var(--s3); }
+  .practice-say { flex: 0 0 130px; flex-direction: column; align-items: flex-start; }
+  .practice-sheet > .score { align-self: stretch; }
+  .practice-sheet .score-line .score-svg, .practice-sheet .two .score-line .score-svg { max-height: max(100px, calc(60dvh - 66px)); }
+  .practice-sheet > .score.score-band, .practice-sheet > .score.score-band.two { --score-h: max(100px, calc(60dvh - 76px)); margin: 0; }
+  .practice-keys { padding-bottom: var(--s1); }
+}

@@ -8666,6 +8666,113 @@
       ]
     },
     {
+      "name": "MeasureKey",
+      "folder": "src/Base.Ui/Components/Practice",
+      "purpose": "The measures of a piece as keys, each a link (practise this measure): coloured when it went well or stuck, ringed when it is being played, faded outside the ra…",
+      "ids": [
+        "measure-keys"
+      ],
+      "entries": [
+        {
+          "id": "measure-keys",
+          "title": "Measure keys",
+          "group": "Music",
+          "purpose": "The measures of a piece as keys, each a link (practise this measure): coloured when it went well or stuck, ringed when it is being played, faded outside the ra…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "None",
+        "Ok",
+        "Late"
+      ],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "InRange",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Number",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "MeasureState",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(int Number, string Href, MeasureState State, bool Current, bool InRange)"
+      ]
+    },
+    {
+      "name": "MeasureKeys",
+      "folder": "src/Base.Ui/Components/Practice",
+      "purpose": "The measures of a piece as keys, each a link (practise this measure): coloured when it went well or stuck, ringed when it is being played, faded outside the ra…",
+      "ids": [
+        "measure-keys"
+      ],
+      "entries": [
+        {
+          "id": "measure-keys",
+          "title": "Measure keys",
+          "group": "Music",
+          "purpose": "The measures of a piece as keys, each a link (practise this measure): coloured when it went well or stuck, ringed when it is being played, faded outside the ra…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<MeasureKey> measures)"
+      ]
+    },
+    {
+      "name": "MeasureState",
+      "folder": "src/Base.Ui/Components/Practice",
+      "purpose": "The measures of a piece as keys, each a link (practise this measure): coloured when it went well or stuck, ringed when it is being played, faded outside the ra…",
+      "ids": [
+        "measure-keys"
+      ],
+      "entries": [
+        {
+          "id": "measure-keys",
+          "title": "Measure keys",
+          "group": "Music",
+          "purpose": "The measures of a piece as keys, each a link (practise this measure): coloured when it went well or stuck, ringed when it is being played, faded outside the ra…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "None",
+        "Ok",
+        "Late"
+      ],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "MediaAvailability",
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…",
@@ -11445,6 +11552,85 @@
       ],
       "constructors": [
         "(string action, string labelKey)"
+      ]
+    },
+    {
+      "name": "PracticeStage",
+      "folder": "src/Base.Ui/Components/Practice",
+      "purpose": "The page without a menu for practising: PageBody.WholeWindow() takes the shell away, and the page adds this one part: the head (back, title, measure keys, icon…",
+      "ids": [
+        "practice-stage"
+      ],
+      "entries": [
+        {
+          "id": "practice-stage",
+          "title": "Practice stage",
+          "group": "Music",
+          "purpose": "The page without a menu for practising: PageBody.WholeWindow() takes the shell away, and the page adds this one part: the head (back, title, measure keys, icon…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Actions",
+          "type": "IComponent[]",
+          "access": "init"
+        },
+        {
+          "name": "BackHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Held",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Keys",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Measures",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Sheet",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Side",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "SideTitleKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Status",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
       ]
     },
     {

@@ -115,6 +115,7 @@ main-and-side-column
 mark-choice
 mark-of-an-app
 marked-field
+measure-keys
 media-card
 media-card-with-a-notebook-cover
 media-card-with-availability
@@ -147,6 +148,7 @@ piano-keys
 pill
 post-and-swap
 post-button
+practice-stage
 problem-notice
 problem-of-a-form
 progress-and-numbers

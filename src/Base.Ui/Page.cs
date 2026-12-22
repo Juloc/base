@@ -374,6 +374,16 @@ public sealed class PageBody
     }
 
     /// <summary>
+    /// The page has no menu and takes the whole window (decision 915, a practice page): no shell and no head, but the title of the document and a heading for a screen reader, the texts, the theme and the security headers of every page (nobody may frame it).
+    /// The page writes its own way back (<see cref="PracticeStage"/> has one).
+    /// </summary>
+    public PageBody WholeWindow()
+    {
+        IsBare = true;
+        return this;
+    }
+
+    /// <summary>
     /// The page is its parts alone like <see cref="Bare"/>, and its own origin may frame it (<c>frame-ancestors 'self'</c>, nobody else; SEC-02): the isolated preview of the catalogue. <paramref name="scheme"/> is <c>light</c> or <c>dark</c> and
     /// sets <c>data-scheme</c> on the root element of this answer only (anything else is dropped, nothing is stored).
     /// </summary>

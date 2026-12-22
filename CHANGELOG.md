@@ -9,6 +9,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **New part `StepRows` (additive, nothing breaks, decision 913):** numbered steps with a state each, a link or an action, and done steps at the start folded into one line.
 - **New part `ScoreView` (additive, nothing breaks, decision 914):** a score as svg from `ScoreSheet`, `ScoreMeasure` and `ScoreNote`; `Tag.G` and `Tag.SvgText` are new.
 - **New part `PianoKeys` (additive, nothing breaks, decision 914):** a keyboard of buttons with states as classes and finger numbers; new `--piano-*` tokens.
+- **New parts `PracticeStage` and `MeasureKeys`, and `PageBody.WholeWindow()` (additive, nothing breaks, decision 915):** a page without the menu for practising.
 
 ## 2.0.1-dev.69 (tagged 22 Dec)
 

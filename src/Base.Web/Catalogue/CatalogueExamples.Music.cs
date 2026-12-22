@@ -54,4 +54,40 @@ internal static partial class CatalogueExamples
             new PianoKeys("C4", 8) { Pressed = [60], Wrong = [62], NextRight = [66], Names = false }).Class("stack");
         // end
     }
+
+    [Example("Music", "Measure keys", "The measures of a piece as keys, each a link (practise this measure): coloured when it went well or stuck, ringed when it is being played, faded outside the range in practice.", typeof(MeasureKeys), typeof(MeasureKey), typeof(MeasureState), Wide = true)]
+    private static IComponent MeasureKeysExample()
+    {
+        // show
+        return new MeasureKeys([
+            new(1, "/base/catalog", MeasureState.Ok, InRange: false), new(2, "/base/catalog", MeasureState.Ok), new(3, "/base/catalog", MeasureState.Late),
+            new(4, "/base/catalog", Current: true), new(5, "/base/catalog"), new(6, "/base/catalog"), new(7, "/base/catalog", InRange: false), new(8, "/base/catalog", InRange: false)]);
+        // end
+    }
+
+    [Example("Music", "Practice stage", "The page without a menu for practising: PageBody.WholeWindow() takes the shell away, and the page adds this one part: the head (back, title, measure keys, icon actions), the sheet, a column for the settings that closes (on a narrow or low window it is a sheet from below; no script) and the keys. Here it is held in a box.", typeof(PracticeStage), Wide = true)]
+    private static IComponent PracticeStageExample()
+    {
+        // show
+        var sheet = new ScoreSheet(4, 4, 0, [
+            new([new("a1", "E4", 1, 3), new("a2", "E4", 1, 3), new("a3", "F4", 1, 4), new("a4", "G4", 1, 5)], [new("b1", "C3", 4, 5)]),
+            new([new("a5", "G4", 1, 5), new("a6", "F4", 1, 4), new("a7", "E4", 1, 3), new("a8", "D4", 1, 2)], [new("b2", "G3", 4, 1)]),
+            new([new("a9", "C4", 1, 1), new("a10", "C4", 1, 1), new("a11", "D4", 1, 2), new("a12", "E4", 1, 3)], [new("b3", "C3", 4, 5)]),
+            new([new("a13", "E4", 1.5, 3), new("a14", "D4", 0.5, 2), new("a15", "D4", 2, 2)], [new("b4", "G3", 4, 1)]),
+        ]);
+        return new PracticeStage
+        {
+            Held = true,
+            BackHref = "/base/catalog",
+            Title = "Ode to Joy",
+            Sub = "L. v. Beethoven",
+            Measures = new MeasureKeys([new(1, "/base/catalog", Current: true), new(2, "/base/catalog"), new(3, "/base/catalog"), new(4, "/base/catalog")]),
+            Actions = [new LinkButton("/base/catalog", "catalog.practice.again", ButtonKind.Quiet) { IconName = Ic.Refresh, IconOnly = true }],
+            Status = new El(Tag.Span, Badge.Wait("catalog.practice.play"), new El(Tag.Span, new T("catalog.practice.hint")).Class("rm")).Class("cluster"),
+            Sheet = new ScoreView(sheet),
+            Side = new El(Tag.P, new T("catalog.practice.side")).Class("muted"),
+            Keys = new PianoKeys("C3", 15) { NextRight = [64], Fingers = new Dictionary<int, int> { [64] = 3 } },
+        };
+        // end
+    }
 }
