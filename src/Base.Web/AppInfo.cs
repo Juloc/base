@@ -199,6 +199,11 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// </summary>
     public bool Installable { get; init; } = true;
 
+    /// <summary>
+    /// The lists a person can open, tick and add to without a network (decision 908, SEC-08): at most <see cref="OfflineSet.MostSets"/>, nothing sensitive. Empty (the default): the worker keeps no data and nothing changes.
+    /// </summary>
+    public IReadOnlyList<OfflineSet> Offline { get; init; } = [];
+
     /// <summary>The frame of the app's pages (decision 438): <see cref="AppFrame.Menu"/> (the side menu on a wide screen and the pill of places on a phone, SHELL-01) or <see cref="AppFrame.TopBar"/> (no menu: one bar at the top with the app, a slot of the page, the bell, a gear to the settings and the person; for an app that is one workspace, the Files app). Under the settings both keep the menu of the areas.</summary>
     public Base.Ui.AppFrame Frame { get; init; } = Base.Ui.AppFrame.Menu;
 

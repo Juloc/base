@@ -185,11 +185,14 @@ internal static class Pwa
     /// starts with an empty cache and the old ones are deleted when the new worker takes over. A new worker takes over at once and asks nobody (decision 742): the pages are never kept and the files
     /// are under the build id, so the next page load shows the new version by itself. A page comes through navigation preload (decision 744): the browser asks the server while the worker starts.
     /// </summary>
-    public static string PagesWorker(AppInfo info, string buildId)
+    public static string PagesWorker(AppInfo info, string buildId, OfflineWorkerPart? offline = null)
     {
         var cache = $"{info.Id}-{info.Version}{(info.Commit is null ? "" : "+" + info.Commit)}-base{info.BaseVersion}-{buildId}";
         string Json(string x) => JsonSerializer.Serialize(x);
         string Js(IEnumerable<string> xs) => "[" + string.Join(", ", xs.Select(x => "'" + x + "'")) + "]";
+        // an app with offline sets (decision 908): the rule for their addresses; an app without gets the worker as before
+        var lists = offline is null ? "" : "\n" + ListWorker(offline.Lists);
+        var listCase = offline is null ? "" : "\n    const list = req.mode === 'navigate' && url.search === '' && LISTS[url.pathname];\n    if (list) { e.respondWith(listPage(e, list)); return; }";
         return $$"""
             /* Service worker of {{info.Name}} (made by the base): the app can be installed and says so when there is no network.
              * It keeps ONLY the files under /a/{{buildId}}/ (they never change) and the page without a network, never a page and never an answer that needs a session (SEC-08).
@@ -197,7 +200,7 @@ internal static class Pwa
             const CACHE = '{{cache}}';
             const FILES = '/a/{{buildId}}/';
             const OFFLINE = '/offline.html';
-            const PRECACHE = {{Js(["/offline.html", .. PagesOfflineFiles(buildId)])}};
+            const PRECACHE = {{Js(["/offline.html", .. (offline is null ? PagesOfflineFiles(buildId) : PagesOfflineFiles(buildId).Union(offline.Precache))])}};{{lists}}
 
             self.addEventListener('install', (e) => {
               // a new worker takes over at once (decision 742): it never holds an old version and asks nobody; the page the person is on is not reloaded, the next page load is the new version
@@ -210,7 +213,7 @@ internal static class Pwa
             });
             self.addEventListener('fetch', (e) => {
               const req = e.request, url = new URL(req.url);
-              if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+              if (req.method !== 'GET' || url.origin !== self.location.origin) return;{{listCase}}
               // a file under the build id: the kept copy, else the network (and kept for the next time)
               if (url.pathname.startsWith(FILES)) {
                 e.respondWith(caches.match(req).then((m) => m || fetch(req).then((res) => {
@@ -255,6 +258,50 @@ internal static class Pwa
 
             """;
     }
+
+    /// <summary>
+    /// The rule of the offline sets in the worker (SEC-08, decision 908): for exactly the declared address, without a network or after 3 seconds, the shell of the set, and only while this device holds a copy of it that has not run out.
+    /// Else it is as for every page. A late answer of the server is dropped: the shell's script reads the rows itself and lays what waits over them. The shell is a file under the build id and holds no person and no row.
+    /// </summary>
+    private static string ListWorker(string lists) => $$"""
+        const LISTS = {{lists}};
+        const SLOW = 3000;
+        // the copy of a set on this device (the script of the page writes it): { lang, at } or null. The store is never made here: an upgrade would leave it without its shelves.
+        const kept = (set) => new Promise((done) => {
+          let open;
+          try { open = indexedDB.open('base-offline'); } catch { done(null); return; }
+          open.addEventListener('upgradeneeded', () => open.transaction.abort());
+          open.addEventListener('error', (e) => { e.preventDefault(); done(null); });
+          open.addEventListener('success', () => {
+            const db = open.result;
+            try {
+              const tx = db.transaction(['meta', 'copies']);
+              const me = tx.objectStore('meta').get('me'), copy = tx.objectStore('copies').get(set);
+              tx.addEventListener('complete', () => { db.close(); done(me.result && me.result.person && copy.result ? { lang: me.result.lang, at: copy.result.at } : null); });
+              tx.addEventListener('abort', () => { db.close(); done(null); });
+            } catch { db.close(); done(null); }
+          });
+        });
+        const shell = async (list) => {
+          const copy = await kept(list.set);
+          if (!copy || Date.now() - copy.at > list.days * 86400000) return null;
+          return (await caches.match(list.shells[copy.lang] || list.shells.en)) || null;
+        };
+        const listPage = async (e, list) => {
+          const net = Promise.resolve(e.preloadResponse).then((pre) => pre || fetch(e.request));
+          let timer;
+          try {
+            const first = await Promise.race([net, new Promise((r) => { timer = setTimeout(r, SLOW, null); })]);
+            if (first) return first;
+            const page = await shell(list);
+            if (!page) return await net;
+            e.waitUntil(net.catch(() => {}));
+            return page;
+          } catch {
+            return (await shell(list)) || (await caches.match(OFFLINE)) || Response.error();
+          } finally { clearTimeout(timer); }
+        };
+        """;
 
     /// <summary>The page without a network of an app of pages: static, no script and no inline style (SEC-02), the mark drawn inline, both languages (it cannot know the person's), the look from the files under the build id.</summary>
     public static string PagesOfflineHtml(BaseAppOptions o, string buildId, string glyph)

@@ -55,6 +55,7 @@ public static class BaseApp
         var info = AppInfo.From(options);
         Describe.Check(options);        // the description and the colours the contract and the installed app publish: a wrong one stops the start
         Pwa.Check(options);
+        OfflineRules.Check(options);        // the offline sets (decision 908): too many, or larger than the limits, stops the start
         AppIcons.Check(options);        // a designed icon set that is not embedded stops the start
         Base.Web.RawDoors.Check(options);        // the app's own raw doors (decision 400): a wrong declaration stops the start
         ApiDoor.Validate(options.Doors, Base.Web.RawDoors.ReservedFor(options));      // an own door (SEC-07) may not lie on what the base serves or on a raw door of the app
@@ -109,6 +110,16 @@ public static class BaseApp
         services.AddSingleton(sp => new Base.Web.Desk.SearchSources(sp.GetServices<Base.Web.Desk.ISearchSource>()));
         services.AddSingleton(new SettingRules([.. SettingRules.OfTheBaseFor(options.Languages), .. (options.Files is null ? [] : SettingRules.OfFiles), .. (options.Desk is null ? [] : Base.Web.Desk.DeskRules.All), .. (options.Registration is null ? [] : SettingRules.OfRegistration), .. options.Settings]));
         services.AddSingleton<SettingsStore>();
+        // the offline sets (decision 908): their services are resolved and checked at MapBase; an app without any gets nothing but the empty list
+        services.AddSingleton(sp => new OfflineStore(sp.GetRequiredService<DataSources>().Write, sp.GetRequiredService<TimeProvider>()));
+        services.AddSingleton(sp => OfflineRegistry.Build(sp, options.Offline));
+        services.AddScoped(sp => new OfflineSets(sp.GetRequiredService<Base.Service.RequestScope>(), sp.GetRequiredService<OfflineRegistry>(), sp.GetRequiredService<OfflineStore>(), sp.GetRequiredService<TextCatalog>(), sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<OfflineSets>>()));
+        if (options.Offline.Count > 0)
+        {
+            services.AddSingleton(new OfflineInfo([.. options.Offline.Select(s => s.Name)]));
+            services.AddSingleton(sp => new OfflineShells(sp.GetRequiredService<Assets>(), sp.GetRequiredService<TextCatalog>(), sp.GetRequiredService<ShellInfo>(), sp.GetRequiredService<OfflineRegistry>()));
+            services.AddHostedService(sp => new OfflinePurgeWorker(sp.GetRequiredService<OfflineStore>(), sp.GetRequiredService<ILogger<OfflinePurgeWorker>>(), sp.GetService<ErrorBuffer>()));
+        }
         services.AddSingleton<Base.Accounts.IFirstStartDefaults, Base.Web.Door.FirstStartDefaults>();       // the language and the time zone of the first start become the installation's defaults (decision 802)
         services.AddServices<SessionAccess>(options.Id, PermissionTable(options.Roles), [typeof(AccountsModule).Assembly, typeof(BaseApp).Assembly, .. AppAssemblies(options)]);
         services.AddSingleton<IClientReader, WebClientReader>();
@@ -441,10 +452,29 @@ public static class BaseApp
         if (options.Files is { } files) app.MapFileDoors(files);       // POST /files/upload, GET /files/{id} and, with Share, GET /f/{token}; only for an app that sets Files (RawDoors.Files)
         if (options.Desk?.AppIcons is not null) Base.Web.Desk.DeskIconDoor.MapDeskIconDoor(app);       // GET /desk/icons/{id}.png, only for a host that sets DeskOptions.AppIcons (RawDoors.Desk)
         app.MapLiveStream(Base.Ui.NotifyHost.Stream, Permissions.Session, caller => Base.Web.Notifications.Notifier.Topic(caller.UserId));      // the bell and the toast (decision 399): the person's own topic
+        var offline = options.Offline.Count > 0 ? MapOffline(app, options) : null;       // GET and POST /api/offline/<set> and the shells (decision 908)
         app.MapServiceEndpoints();      // the JSON door of a service that something other than a page calls ([ServiceEndpoint]); every address is on the list a test compares (RawDoors, ServiceEndpoints.Declared)
         var assets = app.Services.GetRequiredService<Assets>();
         var glyph = app.Services.GetRequiredService<DoorBrand>().Markup;
-        app.MapPwa(info, options, new Pwa.PagesParts(() => Pwa.PagesWorker(info, assets.BuildId), () => Pwa.PagesOfflineHtml(options, assets.BuildId, glyph)), glyph);
+        app.MapPwa(info, options, new Pwa.PagesParts(() => Pwa.PagesWorker(info, assets.BuildId, offline?.Worker), () => Pwa.PagesOfflineHtml(options, assets.BuildId, glyph)), glyph);
+    }
+
+    /// <summary>The offline sets of an app (decision 908): every service and text is checked now, then the two addresses of each set and the shells are mapped.</summary>
+    private static OfflineShells MapOffline(WebApplication app, BaseAppOptions options)
+    {
+        var registry = app.Services.GetRequiredService<OfflineRegistry>();
+        var texts = app.Services.GetRequiredService<TextCatalog>();
+        foreach (var entry in registry.Sets)
+            if (new[] { "de", "en" }.FirstOrDefault(l => !texts.For(l).Has(entry.Set.TitleKey)) is { } missing)
+                throw new InvalidOperationException($"The offline set '{entry.Set.Name}': the title '{entry.Set.TitleKey}' is no text in Texts/{missing}.txt.");
+        if (app.Environment.WebRootFileProvider.GetFileInfo("sw.js").Exists)
+            throw new InvalidOperationException("The app has a sw.js of its own in wwwroot: the offline sets need the worker of the base.");
+        if (ServiceEndpoints.Declared(app.Services, options.Doors).FirstOrDefault(e => e.Path.StartsWith(OfflinePaths.Prefix, StringComparison.OrdinalIgnoreCase)) is { } taken)
+            throw new InvalidOperationException($"{taken.Service.Name}: {taken.Path} lies where the offline sets are.");
+        app.MapOfflineDoors(registry);
+        var shells = app.Services.GetRequiredService<OfflineShells>();
+        shells.Map(app);
+        return shells;
     }
 }
 

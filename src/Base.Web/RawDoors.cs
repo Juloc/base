@@ -120,18 +120,22 @@ public static class RawDoors
     public static IReadOnlyList<RawDoor> Desk(Base.Web.Desk.DeskOptions options) =>
         options.AppIcons is null ? [] : [new("GET", Base.Web.Desk.DeskPaths.IconPattern, DoorProof.Session)];
 
+    /// <summary>The two JSON addresses of each offline set (decision 908), only for an app that declares them: the session, and for sending the form token too.</summary>
+    public static IReadOnlyList<RawDoor> Offline(BaseAppOptions options) =>
+        [.. options.Offline.SelectMany(s => new RawDoor[] { new("GET", OfflinePaths.Of(s.Name), DoorProof.Session), new("POST", OfflinePaths.Of(s.Name), DoorProof.Session) })];
+
     /// <summary>
     /// The raw doors this app maps: always the first list, the connect doors only with <c>BaseAppOptions.Connect</c>, the doors of the outside accounts only with a provider in <c>BaseAppOptions.Outside</c>, and last the doors the app declares itself
     /// (<c>BaseAppOptions.RawDoors</c>, decision 400): the one list a test of the host compares with the endpoints it really maps.
     /// </summary>
     public static IReadOnlyList<RawDoor> Of(BaseAppOptions options) =>
-        [.. All, .. (options.Platform is { Configure.Count: > 0 } ? PlatformSettings : []), .. (options.Connect is { Enabled: true } ? Connect : []), .. (options.Outside is { Enabled: true } ? Outside : []), .. (options.Files is { } files ? Files(files) : []), .. (options.Desk is { } desk ? Desk(desk) : []), .. options.RawDoors];
+        [.. All, .. Offline(options), .. (options.Platform is { Configure.Count: > 0 } ? PlatformSettings : []), .. (options.Connect is { Enabled: true } ? Connect : []), .. (options.Outside is { Enabled: true } ? Outside : []), .. (options.Files is { } files ? Files(files) : []), .. (options.Desk is { } desk ? Desk(desk) : []), .. options.RawDoors];
 
     /// <summary>Every path the base may serve below /api: what no own door and no declared endpoint may lie on, whether the app offers connect or not.</summary>
     public static IEnumerable<string> Reserved => All.Concat(Connect).Concat(PlatformSettings).Select(d => d.Path);
 
     /// <summary>The same and the paths of the app's own raw doors: an own door of SEC-07 skips the session, so it must not cover one of them (the start is refused).</summary>
-    public static IEnumerable<string> ReservedFor(BaseAppOptions options) => Reserved.Concat(options.RawDoors.Select(d => d.Path)).Distinct(StringComparer.OrdinalIgnoreCase);
+    public static IEnumerable<string> ReservedFor(BaseAppOptions options) => Reserved.Concat(Offline(options).Select(d => d.Path)).Concat(options.RawDoors.Select(d => d.Path)).Distinct(StringComparer.OrdinalIgnoreCase);
 
     private static readonly string[] Methods = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 
@@ -142,6 +146,7 @@ public static class RawDoors
     public static void Check(BaseAppOptions options)
     {
         var taken = All.Concat(Connect).Concat(PlatformSettings).Concat(Outside).Concat(Files(new FilesOptions())).Concat(Desk(new Base.Web.Desk.DeskOptions { AppIcons = _ => null })).Select(d => d.Method + " " + RouteBinding.Shape(d.Path).ToLowerInvariant()).ToHashSet();
+        foreach (var d in Offline(options)) taken.Add(d.Method + " " + d.Path);
         foreach (var d in options.RawDoors)
         {
             if (!Methods.Contains(d.Method, StringComparer.Ordinal)) throw new InvalidOperationException($"The raw door '{d.Method} {d.Path}': the method is one of {string.Join(", ", Methods)}, in capitals.");
