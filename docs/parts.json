@@ -9287,6 +9287,11 @@
       "states": [],
       "members": [
         {
+          "name": "Actions",
+          "type": "IComponent[]",
+          "access": "init"
+        },
+        {
           "name": "Availability",
           "type": "MediaAvailability",
           "access": "init"
@@ -9334,11 +9339,6 @@
         {
           "name": "Poster",
           "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Posts",
-          "type": "PostButton[]",
           "access": "init"
         },
         {
