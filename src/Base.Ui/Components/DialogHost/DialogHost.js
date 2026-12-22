@@ -41,7 +41,13 @@ const load = async (doc) => {
     const app = document.querySelector('link[rel=stylesheet][href*="/app.css"]');
     if (app && !/\/p\/[^/]+$/.test(href)) app.before(link); else document.head.append(link);
   }
-  for (const src of dialogAssets(named('script[type=module][src]', 'src'), has('script[type=module][src]', 'src'), location.href)) waits.push(import(src).catch(() => {}));
+  for (const src of dialogAssets(named('script[type=module][src]', 'src'), has('script[type=module][src]', 'src'), location.href)) {
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = src;
+    waits.push(new Promise((ready) => { script.onload = script.onerror = ready; }));
+    document.head.append(script);
+  }
   await Promise.all(waits);
 };
 

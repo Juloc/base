@@ -7,7 +7,7 @@
 .pick:has(input:checked) { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); font-weight: 700; }
 .pick:has(input:focus-visible) { box-shadow: var(--ring); }
 @media (max-width: 599px) {
-  .picks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .picks { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .pick { flex-basis: 68px; }
   .pick img { width: 40px; height: 54px; }
 }

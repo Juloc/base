@@ -42,6 +42,7 @@ internal static class DayWords
         var weekday = Encoding.UTF8.GetString(h.Texts.Get("day.wd." + ((int)day.DayOfWeek).ToString(CultureInfo.InvariantCulture)));
         var month = Encoding.UTF8.GetString(h.Texts.Get("day.mon." + day.Month.ToString(CultureInfo.InvariantCulture)));
         var number = day.Day.ToString(CultureInfo.InvariantCulture);
-        h.T(day.Year == today.Year ? "day.format" : "day.format_year", ("weekday", weekday), ("day", number), ("month", month), ("year", day.Year.ToString(CultureInfo.InvariantCulture)));
+        var key = day.Year == today.Year ? "day.format" : "day.format_year";
+        h.T(key, ("weekday", weekday), ("day", number), ("month", month), ("year", day.Year.ToString(CultureInfo.InvariantCulture)));
     }
 }
