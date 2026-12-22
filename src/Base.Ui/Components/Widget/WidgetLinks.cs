@@ -23,7 +23,7 @@ public sealed class WidgetLink(string href, params IComponent[] content) : IComp
 public sealed record WidgetRow(string Href, string Name, IComponent? Badge = null);
 
 /// <summary>
-/// A widget's tile with a few rows that lead elsewhere (decision 933): <paramref name="head"/> names the tile and its link covers what the rows leave free; each row is a link of its own above it. All links open in a new tab. A name too long
+/// A widget's tile with a few rows that lead elsewhere (decision 939): <paramref name="head"/> names the tile and its link covers what the rows leave free; each row is a link of its own above it. All links open in a new tab. A name too long
 /// for its row is cut with "…". At most <see cref="MaxRows"/> rows: a widget does not scroll.
 /// </summary>
 public sealed class WidgetRows(string href, IComponent head, params WidgetRow[] rows) : IComponent

@@ -2,7 +2,7 @@ using Base.Ui;
 
 namespace Base.Web.Catalogue;
 
-/// <summary>Tiles that are one link, the linked tiles of a widget, the buttons of a form and of a row (decision 933).</summary>
+/// <summary>Tiles that are one link, the linked tiles of a widget, the buttons of a form and of a row (decision 939).</summary>
 internal static partial class CatalogueExamples
 {
     [Example("Lists", "Link tiles", "Cards that are one link each, as many beside each other as fit (one column on a phone). The title's link covers the whole card; the address under it is a link of its own that opens in a new tab, or plain text. Lead and badge at the top, content (a meter) and a quiet foot. For small tiles of a list use RowList with the Tiles variant.", typeof(LinkTile), typeof(TileGrid))]

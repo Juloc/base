@@ -3,7 +3,7 @@ using Base.Ui;
 
 namespace Base.Tests;
 
-/// <summary>The parts of decision 933: tiles that are one link, a widget's linked tile and rows, the buttons of a form and of a row.</summary>
+/// <summary>The parts of decision 939: tiles that are one link, a widget's linked tile and rows, the buttons of a form and of a row.</summary>
 public class LinkTileTests
 {
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(("t.head", "Sites"), ("t.save", "Save")));

@@ -1,7 +1,7 @@
 namespace Base.Ui;
 
 /// <summary>
-/// A card that is one link, for an overview of things that have more than a name (decision 933): at the top a lead and a badge, the title as a heading, under it an optional address (a link of its own that opens in a new tab, or plain
+/// A card that is one link, for an overview of things that have more than a name (decision 939): at the top a lead and a badge, the title as a heading, under it an optional address (a link of its own that opens in a new tab, or plain
 /// text), the content (a <see cref="Meter"/>, a quiet line) and a quiet foot. The title's link covers the whole card; the address is its sibling in the markup, never inside it, and lies above it. What stands in <see cref="Content"/>
 /// lies under the link, so it holds no control. Written into a <see cref="TileGrid"/>.
 /// <para>Which of the two: a <see cref="ListRow"/> in a <see cref="RowList"/> with <see cref="ListVariant.Tiles"/> is a small tile of a list (lead, name, a second line, a tag), where the whole row is the link. This part is for a tile with a
