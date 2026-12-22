@@ -190,7 +190,7 @@ internal static class MediaState
     /// <summary>The arc of the ring in percent; -1 for a state with no ring.</summary>
     public static int Arc(MediaAvailability a, int? percent, (int Have, int Of)? count) => a switch
     {
-        MediaAvailability.Have => 100,
+        MediaAvailability.Have => -1,       // a full disc with a tick: a ring round it would say nothing more
         MediaAvailability.Partial => PartialPercent(percent, count),
         MediaAvailability.Downloading => percent ?? 0,
         MediaAvailability.Searching => 25,
@@ -198,13 +198,12 @@ internal static class MediaState
         _ => -1,
     };
 
-    /// <summary>The words of a state: "In the library", "Partly there - 8 of 12" (or the percent), "Downloading - 40 %", "Searching" ...</summary>
+    /// <summary>The words of a state, short: "Available", "6 / 12" (or the percent), "Downloading - 40 %", "Searching" ...</summary>
     public static void Words(ref Html h, MediaAvailability a, int? percent, (int Have, int Of)? count)
     {
-        var number = System.Globalization.CultureInfo.InvariantCulture;
-        if (a == MediaAvailability.Partial && count is { } c) h.T("media.state.partial_count", ("have", c.Have.ToString(number)), ("of", c.Of.ToString(number)));
-        else if (a == MediaAvailability.Partial) h.T("media.state.partial", ("percent", PartialPercent(percent, count).ToString(number)));
-        else if (a == MediaAvailability.Downloading && percent is { } p) h.T("media.state.downloading_percent", ("percent", p.ToString(number)));
+        if (a == MediaAvailability.Partial && count is { } c) h.T("media.state.partial_count", ("have", Number(c.Have)), ("of", Number(c.Of)));
+        else if (a == MediaAvailability.Partial) h.T("media.state.partial", ("percent", Number(PartialPercent(percent, count))));
+        else if (a == MediaAvailability.Downloading && percent is { } p) h.T("media.state.downloading_percent", ("percent", Number(p)));
         else h.T(Look(a).Key);
     }
 }
@@ -220,6 +219,27 @@ public sealed class MediaItemList(params MediaItem[] items) : IComponent
     public string? AllHref { get; init; }
     public string AllKey { get; init; } = "media.all";
 
+
+    /// <summary>The name of a state on the open element, for a screen reader and as a tooltip: "6 / 12" says too little when it is only heard, so it is "6 of 12 available" there.</summary>
+    public static void Name(ref Html h, MediaAvailability a, int? percent, (int Have, int Of)? count)
+    {
+        if (a == MediaAvailability.Partial && count is { } c) { Say(ref h, "media.avail.partial_count", ("have", Number(c.Have)), ("of", Number(c.Of))); return; }
+        if (a == MediaAvailability.Partial) { Say(ref h, "media.avail.partial", ("percent", Number(PartialPercent(percent, count)))); return; }
+        var key = a switch
+        {
+            MediaAvailability.Have => "media.avail.have",
+            MediaAvailability.Downloading => "media.avail.downloading",
+            MediaAvailability.Searching => "media.avail.searching",
+            MediaAvailability.Requested => "media.avail.requested",
+            MediaAvailability.Requestable => "media.state.requestable",
+            _ => "media.avail.missing",
+        };
+        Say(ref h, key);
+    }
+
+    private static void Say(ref Html h, string key, params (string Name, string Value)[] words) { h.AttrT(Attr.AriaLabel, key, words); h.AttrT(Attr.Title, key, words); }
+
+    private static string Number(int n) => n.ToString(System.Globalization.CultureInfo.InvariantCulture);
     /// <summary>The size of the rows as a step from 1 (compact: a small cover, no description) to <see cref="MediaView.Steps"/> (large: a big cover, four lines), from the page's <c>?size=N</c> (<see cref="MediaView.ReadSize"/>), like <see cref="MediaRow.Size"/>: the list gets the classes <c>sized media-size-N</c>, which set the cover's width, the text sizes and the description's lines; a phone keeps the description hidden. Null: the list's own look (about step 4).</summary>
     public int? Size { get; init; }
 

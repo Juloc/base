@@ -2254,14 +2254,14 @@ b-headlines:not([hidden]) { display: contents; }          /* the lines of a page
 .selecting .media-pick { inset: 0; width: auto; height: auto; cursor: pointer; }     /* select mode: a tap anywhere on the card ticks or unticks it (above the cover link, the title link and the heart) */
 .selecting .media-pick > input { inset: var(--s2) auto auto var(--s2); width: 20px; height: 20px; }     /* the box keeps its place and look */
 .media-card:has(.media-pick > input:checked) > .media-plate > .media-pic { box-shadow: var(--raised), 0 0 0 3px var(--accent); }     /* a ticked card: an accent ring on the cover */
-/* the top corners of the cover: the availability mark at the top left, at the top right one column with the heart and under it the "..." menu (the same size, the kit's gap, so they never overlap) */
-.media-corner { position: absolute; z-index: 2; top: var(--s2); inset-inline: var(--s2) calc(var(--s2) + 34px); display: flex; align-items: flex-start; pointer-events: none; }
-.media-tools { position: absolute; z-index: 2; top: var(--s2); inset-inline-end: var(--s2); display: flex; flex-direction: column; align-items: flex-end; gap: var(--s1); pointer-events: none; --glass-ring: color-mix(in oklab, var(--on-scrim) 24%, transparent); --glass-lift: inset 0 1px color-mix(in oklab, var(--on-scrim) 40%, transparent), inset 0 -1px color-mix(in oklab, var(--scrim-cover) 40%, transparent), 0 8px 18px -10px var(--scrim-cover); }
+/* the keys on a cover (the heart, the "..." menu, play and plus) grow and shrink with it, as the sign does: their strip or layer is as wide as the cover, so 1cqi is 1 % of it.
+   The top corners of the cover: the availability mark at the top left, at the top right one column with the heart and under it the "..." menu (the same size, the kit's gap, so they never overlap) */
+.media-tools { --tool: clamp(22px, 14cqi + 9px, 40px); position: absolute; z-index: 2; inset: 0 0 auto; container-type: inline-size; padding: clamp(var(--s1), 6%, var(--s3)); display: flex; flex-direction: column; align-items: flex-end; gap: var(--s1); pointer-events: none; --glass-ring: color-mix(in oklab, var(--on-scrim) 24%, transparent); --glass-lift: inset 0 1px color-mix(in oklab, var(--on-scrim) 40%, transparent), inset 0 -1px color-mix(in oklab, var(--scrim-cover) 40%, transparent), 0 8px 18px -10px var(--scrim-cover); }
 .media-tools > * { margin: 0; pointer-events: auto; }
-.media-tools :is(.menu-wrap > summary, .media-heart > .btn):is(.btn, .icon-only):not(.top-act) { position: relative; width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0; border-radius: 50%; }     /* the heart and the menu key: the same round 34 px (a circle, not an egg), the hit area 44 px by the pseudo element */
+.media-tools :is(.menu-wrap > summary, .media-heart > .btn):is(.btn, .icon-only):not(.top-act) { position: relative; width: var(--tool); height: var(--tool); min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }     /* the heart and the menu key: the same circle, the hit area larger by the pseudo element */
 .media-tools :is(.menu-wrap > summary, .media-heart > .btn)::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
 .media-tools .menu-wrap > .menu { min-width: 0; width: max-content; max-width: min(12rem, calc(var(--media-w) - var(--s2))); }     /* the menu is no wider than the card, so the first card of a row does not cut it at the row's edge */
-.media-tools .menu-wrap > summary .icon { width: 1rem; height: 1rem; }
+.media-tools :is(.menu-wrap > summary, .media-heart > .btn) .icon { width: 52%; height: 52%; }
 .media-card:is(:hover, :focus-within, .selecting) .media-pick > input, .media-pick > input:checked { opacity: 1; }
 
 /* the rank: the large number beside the picture */
@@ -2427,27 +2427,33 @@ b-headlines:not([hidden]) { display: contents; }          /* the lines of a page
 .hero-s-59 { --hero-interval: 59s; }
 .hero-s-60 { --hero-interval: 60s; }
 
-/* the availability on a cover: the green dot ("in the library"), a round icon mark (downloading, requested, not there) and the large plus of a requestable title; all named for a screen reader. The two-part card: the cover is a plate and a link of its own, under it a pill (the kit's card) with the title and the kind line, the title the link to the details */
-/* the availability tag at the top left: a round 26 px (24 on a phone) tint of its tone like the kit's badges, its icon 13 px and a ring round it (the arc is how much is there; a searching one has a quarter that turns, a download's arrow bobs; none of it under reduced motion) */
-.media-corner > .media-mark { position: relative; flex: 0 1 auto; min-width: 26px; max-width: 100%; display: inline-flex; align-items: center; height: 26px; border-radius: var(--r-full); background: color-mix(in oklab, var(--tone) 14%, color-mix(in oklab, var(--surface) 70%, transparent)); backdrop-filter: blur(8px); color: color-mix(in oklab, var(--tone) 78%, var(--text)); box-shadow: var(--raised-tint); font: 600 var(--text-xs)/1 var(--font); white-space: nowrap; }     /* calmer and a little see-through; on hover the tag widens into a pill with its words */
-.media-mark.have { --tone: var(--ok); } .media-mark.partial { --tone: var(--warn); } .media-mark.busy { --tone: var(--accent-ink); } .media-mark.searching { --tone: var(--info); } .media-mark.asked { --tone: var(--text-2); }
-.media-mark-ic { position: relative; flex: none; display: grid; place-items: center; width: 26px; height: 26px; }
-.media-mark-ic > .media-ring { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 3; }
-.media-mark-ic > .media-ring > .media-ring-track { stroke: color-mix(in oklab, var(--tone) 18%, transparent); }
-.media-mark-ic > .media-ring > .media-ring-arc { stroke: currentColor; stroke-linecap: round; }
-.media-mark-ic > .icon { position: relative; width: 13px; height: 13px; stroke-width: 2.4; }
-.media-mark-words { min-width: 0; max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: 0; transition: max-width 0.25s var(--ease), opacity 0.25s var(--ease), padding 0.25s var(--ease); }
-.media-card:is(:hover, :focus-within) .media-mark-words { max-width: 14rem; padding-inline-end: var(--s2); opacity: 1; }
-.media-mark.searching .media-ring { animation: media-spin 1s linear infinite; }
-.media-mark.busy .media-mark-ic > .icon { animation: media-bob 1.2s ease-in-out infinite; }
+/* the availability on a cover: a round sign at the top left that grows and shrinks with the cover (its strip is as wide as the cover, so 1cqi is 1 % of it): a fresh green disc with a tick (available), a warm disc with a ring as full as the title is there
+   (partly), the accent with an arrow and a ring (downloading), blue with a magnifier (searching), quiet with a clock (requested); on hover it widens into a pill with its words. A requestable title has the large plus in the middle instead */
+.media-corner { position: absolute; z-index: 2; inset: 0 0 auto; container-type: inline-size; padding: clamp(var(--s1), 6%, var(--s3)); pointer-events: none; }
+:is(.media-mark, .media-state).have { --tone: var(--have); --sign: var(--on-have); }
+:is(.media-mark, .media-state).partial { --tone: var(--partly); --sign: var(--on-partly); }
+:is(.media-mark, .media-state).busy { --sign: var(--accent-ink); }
+:is(.media-mark, .media-state).searching { --sign: var(--info); }
+.media-mark { --tone: var(--surface); --sign: var(--text-2); --mark: clamp(18px, 15cqi + 5px, 44px); display: flex; align-items: center; width: fit-content; max-width: calc(100% - 14cqi - 15px); height: var(--mark); border-radius: var(--r-full); background: var(--tone); color: var(--sign); box-shadow: var(--raised-small); font: 650 clamp(11px, 5cqi + 4px, 16px)/1 var(--font); white-space: nowrap; }
+.media-mark-ic { position: relative; flex: none; display: grid; place-items: center; width: var(--mark); height: var(--mark); }
+.media-mark-ic > .icon { width: 58%; height: 58%; stroke-width: 3; }
+.media-mark-ic > .media-ring + .icon { width: 46%; height: 46%; stroke-width: 2.8; }
+.media-ring { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 3; }
+.media-ring-track { stroke: color-mix(in oklab, var(--sign) 26%, transparent); }
+.media-ring-arc { stroke: currentColor; stroke-linecap: round; }
+.partial > * > .media-ring { inset: 21%; width: 58%; height: 58%; stroke-width: 6.5; }     /* partly there: the ring alone is the sign, thick enough to be read at a small size */
+.media-mark-words { min-width: 0; max-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; opacity: 0; transition: max-width 0.25s var(--ease), opacity 0.25s var(--ease), padding 0.25s var(--ease); }
+.media-card:is(:hover, :focus-within) .media-mark-words { max-width: 14rem; padding-inline-end: 0.75em; opacity: 1; }
+.searching .media-ring { animation: media-spin 1s linear infinite; }
+.busy > * > .media-ring + .icon { animation: media-bob 1.2s ease-in-out infinite; }
 @keyframes media-spin { to { transform: rotate(360deg); } }
 @keyframes media-bob { 50% { translate: 0 1px; } }
-@media (prefers-reduced-motion: reduce) { .media-mark.searching .media-ring, .media-mark.busy .media-mark-ic > .icon { animation: none; } .media-mark-words { transition: none; } }
-@media (max-width: 599px) { .media-corner > .media-mark { height: 24px; min-width: 24px; } .media-mark-ic { width: 24px; height: 24px; } .media-mark-words { display: none; } }
-.media-pic > :is(.media-plus, .media-play) { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; }     /* the key in the middle of the cover (play for a title that is there, plus for a requestable one): always on a phone, on hover with a mouse (see the heart's rule) */
-.media-play > span, .media-plus > span { display: grid; place-items: center; width: var(--s7); height: var(--s7); border-radius: 50%; background: color-mix(in oklab, var(--surface) 90%, transparent); color: var(--accent-ink); box-shadow: var(--raised); transition: scale 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease); }
-.media-play .icon { width: var(--s5); height: var(--s5); margin-inline-start: 2px; --icon-area: currentColor; }
-.media-plus .icon { width: var(--s5); height: var(--s5); }
+@media (prefers-reduced-motion: reduce) { .searching .media-ring, .busy > * > .media-ring + .icon { animation: none; } .media-mark-words { transition: none; } }
+@media (max-width: 599px) { .media-mark-words { display: none; } }
+.media-pic > :is(.media-plus, .media-play) { position: absolute; inset: 0; z-index: 1; container-type: inline-size; display: grid; place-items: center; pointer-events: none; }     /* the key in the middle of the cover (play for a title that is there, plus for a requestable one): always on a phone, on hover with a mouse (see the heart's rule) */
+.media-play > span, .media-plus > span { display: grid; place-items: center; width: clamp(28px, 30cqi + 6px, 84px); aspect-ratio: 1; border-radius: 50%; background: color-mix(in oklab, var(--surface) 90%, transparent); color: var(--accent-ink); box-shadow: var(--raised); transition: scale 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease); }
+.media-play .icon { width: 44%; height: 44%; margin-inline-start: 4%; --icon-area: currentColor; }
+.media-plus .icon { width: 46%; height: 46%; }
 .media-pic > form.media-cover:has(:focus-visible) ~ :is(.media-play, .media-plus) > span, .media-pic > .media-cover:is(:hover, :focus-visible) ~ :is(.media-play, .media-plus) > span { scale: 1.08; background: var(--accent); color: var(--on-accent); }     /* over the cover: the key grows and fills with the accent */
 @media (prefers-reduced-motion: reduce) { .media-play > span, .media-plus > span { transition: none; } .media-pic > form.media-cover:has(:focus-visible) ~ :is(.media-play, .media-plus) > span, .media-pic > .media-cover:is(:hover, :focus-visible) ~ :is(.media-play, .media-plus) > span { scale: none; } }
 .media-kind > :is(.media-yr, .media-genre, .media-langs, .media-lang) { flex: none; overflow: visible; }
@@ -2494,7 +2500,7 @@ b-headlines:not([hidden]) { display: contents; }          /* the lines of a page
   .media-card:hover .media-plate > .media-pic { translate: 0 -3px; }
   .media-card:hover .media-plate > .media-pic > img { scale: 1.045; clip-path: inset(2.15% round calc(var(--r-card) / 1.045)); }
 }
-.media-tools .media-heart > .btn.icon-only:not(.top-act) { width: 30px; height: 30px; min-width: 30px; min-height: 30px; border: 0; background: color-mix(in oklab, var(--scrim-cover) 55%, transparent); backdrop-filter: blur(10px); color: var(--on-scrim); box-shadow: inset 0 0 0 1px var(--glass-ring), var(--glass-lift); }     /* off: a glass circle, not a white key */
+.media-tools .media-heart > .btn.icon-only:not(.top-act) { border: 0; background: color-mix(in oklab, var(--scrim-cover) 55%, transparent); backdrop-filter: blur(10px); color: var(--on-scrim); box-shadow: inset 0 0 0 1px var(--glass-ring), var(--glass-lift); }     /* off: a glass circle, not a white key */
 .media-tools .media-heart > .btn.icon-only:not(.top-act)[aria-pressed="true"] { color: color-mix(in oklab, var(--cat-3) 80%, var(--on-scrim)); }     /* on: the same glass circle with a filled heart in the favourite colour (no plate) */
 .media-heart [aria-pressed="true"] .icon { --icon-area: currentColor; }
 @media (min-width: 600px) {     /* from 600 px wide the heart, the menu and the play key wait for the hover or the focus (a browser that reports no hover shows them too: the rule is the width); a phone shows them always */

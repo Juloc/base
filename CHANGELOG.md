@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **Media parts, third round (look change, decision 924):**
+  - **Availability:** "Verfügbar"/"Available" on a fresh green, "6 / 12" on a warm orange-yellow (no word "da"/"here"), the rest quiet; the sign on a cover is a disc with a tick or a ring and grows with the cover. New tokens `--have`, `--on-have`, `--partly`, `--on-partly`. Texts `media.state.*` and `media.avail.*` changed; new `media.avail.partial_count`.
 - **The size slider acts at once on the whole page (with script):** `MediaView.js` no longer sends the form; while the slider moves every `MediaRow` and `MediaItemList` takes the step (the title at the top of the view stays put), and on release `size` goes into the address, the page's links of the same path (href and `data-part`) and hidden size fields. Without script "Apply" works as before.
 - **`MediaItemList.Size` (1 to 7, like `MediaRow.Size`) and more of the description on a wide row:** each step sets the cover width, the text sizes and the description lines of the list view (step 1 has no description, step 7 a big cover and four lines; a phone keeps the description hidden); from 900 px a `MediaItem` shows up to three lines (look change on wide screens). New `MediaItem.Genres`, joined with ", ", replaces `Genre` when given.
 - **`MediaRow.ListId` and `MediaItemList.ListId` (additive):** the id of the inner list, so a page adds rows with `Pager` (`Into`) without writing the parts' classes by hand.
