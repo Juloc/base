@@ -1,8 +1,11 @@
+using System.Globalization;
+
 namespace Base.Ui;
 
 /// <summary>
 /// What the page's <see cref="ActionBar"/>s become in the frame (decision of 2026-12-14, "Ja, base für alle"): the top bar's actions, the same on every app and without a change in the app's code.
-/// The first primary action (a primary <see cref="LinkButton"/> or <see cref="Button"/>) is the ONE main action: an icon on a phone, a button with its text on a computer. Every other action stands behind
+/// The first primary action (a primary <see cref="LinkButton"/> or <see cref="Button"/>) is the ONE main action: an icon on a phone, a button with its text on a computer. A phone's top bar shows as many of the other actions as fit
+/// (decision 877: each with an icon, not destructive, not marked InMenu; the stylesheet chooses by the width, so nothing moves after load), the rest stands behind
 /// a "⋮" (a popover, so it opens without script, PAGE-01). The buttons of a bar that shows only on a change (<see cref="ActionBar.ShowOnChangeOf"/>, Save and Cancel) stand beside it as they are, hidden until the form
 /// changed. While rows are chosen (<see cref="ActionBar.SelectionForm"/>) the bar turns into the selection bar: clear, "n selected", the actions as icons, the rest behind "⋮".
 /// Nothing floats over the content on a phone. The frame writes this in the head (the page's own head on a computer in the menu frame, the top bar in the top bar frame).
@@ -15,6 +18,8 @@ internal sealed class PageActions
     private string? _watched;
     private string? _textKey;
     private ActionBar? _selection;
+    private readonly Dictionary<IComponent, int> _fit = new(ReferenceEqualityComparer.Instance);      // the actions that also stand in the bar, with the number of keys the bar must have room for
+    private const int MostKeys = 10;          // beyond it an action is a line of the "⋮" only (TopBar.css has a rule per number)
 
     private PageActions() { }
 
@@ -41,6 +46,11 @@ internal sealed class PageActions
 
     /// <summary>A button or link that is not destructive and not marked <c>InMenu</c> (a rare action): the dock shows it as a key of its own.</summary>
     private static bool IsInline(IComponent a) => a is LinkButton { InMenu: false, Kind: not (ButtonKind.Danger or ButtonKind.QuietDanger) } or Button { InMenu: false, Kind: not (ButtonKind.Danger or ButtonKind.QuietDanger) };
+
+    private static bool IsKey(IComponent a) => IsInline(a) && a is LinkButton { IconName: not null } or Button { IconName: not null };
+
+    /// <summary>The class that hides the "⋮" from the width on where every other action stands in the bar; null when some are only in the menu.</summary>
+    public string? AllFitClass => _rest.Count > 0 && _rest.All(_fit.ContainsKey) ? "rest-fit-" + _fit.Values.Max().ToString(CultureInfo.InvariantCulture) : null;
 
     private static bool IsPrimary(IComponent a) => a is LinkButton { Kind: ButtonKind.Primary } or Button { Kind: ButtonKind.Primary };
 
@@ -72,7 +82,7 @@ internal sealed class PageActions
     }
 
     /// <summary>The main action (and the buttons of a change), then the "⋮" of the rest. <paramref name="menuId"/> is the id of that popover.</summary>
-    public void WriteButtons(ref Html h, string menuId, string cls, bool dock = false, bool round = false)
+    public void WriteButtons(ref Html h, string menuId, string cls, bool dock = false, bool round = false, int? besides = null)
     {
         if (_main is null && _head is null && _change.Count == 0 && _rest.Count == 0) return;
         // the key's own classes: top-act (the size of a bar's key), dock-act in the dock, round where the head keeps the icon at every width
@@ -88,6 +98,17 @@ internal sealed class PageActions
         }
         if (_main is not null) Slot(ref h, _main, act + " top-main");
         if (_head is not null) { if (dock) Slot(ref h, _head, act); else IconOnly(ref h, _head, act); }       // a phone: an icon in the bar; a computer: a key in the dock
+        if (besides is { } keys)
+        {
+            // the "⋮", the main action and what else stands in the bar come first; each further action needs one key more
+            var n = keys + (_main is not null ? 1 : 0) + (_head is not null ? 1 : 0) + _change.Count + 1;
+            foreach (var a in _rest)
+            {
+                if (!IsKey(a) || ++n > MostKeys) continue;
+                _fit[a] = n;
+                IconOnly(ref h, a, "top-act round top-x fit-" + n.ToString(CultureInfo.InvariantCulture));
+            }
+        }
         // the dock (owner, 20 Dec: "Why is Import in the dots? There is room."): the other actions stand as keys beside the main one; only the destructive ones, the ones marked InMenu (and what is no button) stay behind the "⋮" from the start,
         // and ActionPill.js moves the last keys into it when the room is short. Without script every key stays (the bar may wrap).
         if (dock) foreach (var a in _rest) if (IsInline(a)) Slot(ref h, a, act);
@@ -130,13 +151,16 @@ internal sealed class PageActions
         if (_textKey is not null) { h.Open(Tag.Div); h.Class("menu-label"u8); h.T(_textKey); h.Close(Tag.Div); }
         // a button of the menu is a line of the menu (the existing menu item), not a button in a list
         foreach (var a in items)
+        {
+            var twin = _fit.TryGetValue(a, out var n) ? "fit-twin fit-" + n.ToString(CultureInfo.InvariantCulture) : null;
             switch (a)
             {
-                case LinkButton l: l.WriteSlot(ref h, false, null, menu: true); break;
-                case Button b: b.WriteSlot(ref h, false, null, menu: true); break;
+                case LinkButton l: l.WriteSlot(ref h, false, twin, menu: true); break;
+                case Button b: b.WriteSlot(ref h, false, twin, menu: true); break;
                 case PostButton p: p.WriteAsMenuItem(ref h); break;
                 default: a.Write(ref h); break;
             }
+        }
     }
 
     /// <summary>The selection bar, written hidden: the script (<c>b-pillsel</c>) shows it while a check box of the form is ticked and the head hides what it holds. Up to three actions stand as icons, more: two and a "⋮".</summary>
