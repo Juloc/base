@@ -185,7 +185,7 @@ internal static class ToolDoor
 
     /// <summary>
     /// The gate before a tool runs (TOOL-03, <see cref="ToolGate.Decide"/>): the way in says how the call claims its right (<see cref="ToolStatement"/>: a token claims nothing, so a read is <see cref="ToolMode.Read"/> and a write <see cref="ToolMode.Freed"/>, which only the app's own
-    /// list of freed tools can grant), the fingerprint of the arguments really given is made only when an approval has to be compared with them, and the list is asked (one statement on the read connection) only for a routine write that a token that may write
+    /// list of freed tools can grant), the fingerprint of the arguments really given is made only when an approval has to be compared with them, and the list is asked (one statement on the read connection) only for a write that may be freed (<see cref="ToolEntry.MayBeFreed"/>) that a token that may write
     /// calls. When the call needs an approval it does not have, the refusal carries what the tool says it would do (<see cref="ServiceInfo.Preview"/>), so whoever must approve can see it.
     /// </summary>
     private static async Task<(GateOutcome Gate, ToolRun? Refused)> GateAsync(IServiceProvider sp, RequestScope scope, Caller caller, ToolEntry tool, ToolStatement? statement, JsonElement arguments, CancellationToken ct)
@@ -198,7 +198,7 @@ internal static class ToolDoor
             catch (FormatException) { return (default, new ToolRun("invalid_arguments", null, null, null, "The arguments cannot be fingerprinted (a name twice in one object, a text that is not valid Unicode, or a file that is not just a name and its bytes).")); }
         }
         FreedMode? freed = null;
-        if (!tool.IsRead && tool.Danger == Danger.Routine && !caller.ReadOnly && mode == ToolMode.Freed)
+        if (!tool.IsRead && tool.MayBeFreed && !caller.ReadOnly && mode == ToolMode.Freed)
             freed = await FreedToolStore.ModeAsync(scope.Sql, caller.UserId, tool.Name, ct);
         var gate = ToolGate.Decide(caller, tool, mode, statement?.Fingerprint, actual, freed, statement?.Card ?? false);
         if (gate.Run) return (gate, null);

@@ -130,6 +130,7 @@ public static class ToolMarks
             }
             VerifyUndoAndPreview(t, info, all);
             CheckNoUndo(t, info);
+            CheckOutsideAndForeign(t, info);
             if (!IsTool(t)) continue;
             if (NeverBecause(t, info) is { } why) throw new InvalidOperationException($"The service {t.Name} carries [Tool] but may never be a tool: {why} (TOOL-04).");
             var name = Name(t);
@@ -145,6 +146,15 @@ public static class ToolMarks
         if (!info.NoUndo) return;
         if (info.IsRead || info.Danger != Danger.Dangerous) throw new InvalidOperationException($"The service {t.Name} says NoUndo, which is only for a write that declares Danger = Danger.Dangerous (it has {info.Danger}; TOOL-06).");
         if (info.Undo is not null) throw new InvalidOperationException($"The service {t.Name} says NoUndo and names an undo: it cannot be both.");
+    }
+
+    /// <summary>
+    /// A service that reads never says <see cref="ServiceInfo.GoesOut"/> = true (decision 904): a read runs without any yes, and an address the caller chooses can carry data out in itself. A service that answers <see cref="None"/> holds no <see cref="ServiceInfo.ForeignText"/>.
+    /// </summary>
+    public static void CheckOutsideAndForeign(Type t, ServiceInfo info)
+    {
+        if (info.GoesOut == true && info.IsRead) throw new InvalidOperationException($"The service {t.Name} is a read and says GoesOut: a read runs without any yes, and an address the caller chooses can carry data out. Make it a write (Op.Write, or Op.Execute without ReadsOnly), which asks the person.");
+        if (info.ForeignText && Types(t).Out == typeof(None)) throw new InvalidOperationException($"The service {t.Name} says ForeignText but answers nothing: the mark is for an answer that holds text of strangers or programs.");
     }
 
     /// <summary>The names of <see cref="ServiceInfo.Undo"/> and <see cref="ServiceInfo.Preview"/> are checked at start (F4, TOOL-03): the named service exists, and it fits the contract each of them documents.</summary>
