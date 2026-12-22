@@ -1377,7 +1377,7 @@
         {
           "id": "suggestion-card",
           "title": "Suggestion card",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line…"
         }
       ],
@@ -2174,23 +2174,23 @@
     {
       "name": "CheckList",
       "folder": "src/Base.Ui/Components/CheckList",
-      "purpose": "Rows to choose ONE from, in a form (the pick dialog of a booking or a person): the same CheckList with Single = true, so the rows are radio buttons of one name…",
+      "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…",
       "ids": [
-        "single-choice-list",
-        "check-list"
+        "check-list",
+        "single-choice-list"
       ],
       "entries": [
-        {
-          "id": "single-choice-list",
-          "title": "Single choice list",
-          "group": "Forms",
-          "purpose": "Rows to choose ONE from, in a form (the pick dialog of a booking or a person): the same CheckList with Single = true, so the rows are radio buttons of one name…"
-        },
         {
           "id": "check-list",
           "title": "Check list",
           "group": "Forms",
           "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…"
+        },
+        {
+          "id": "single-choice-list",
+          "title": "Single choice list",
+          "group": "Building blocks",
+          "purpose": "Rows to choose ONE from, in a form (the pick dialog of a booking or a person): the same CheckList with Single = true, so the rows are radio buttons of one name…"
         }
       ],
       "variants": [],
@@ -2215,23 +2215,23 @@
     {
       "name": "CheckRow",
       "folder": "src/Base.Ui/Components/CheckList",
-      "purpose": "Rows to choose ONE from, in a form (the pick dialog of a booking or a person): the same CheckList with Single = true, so the rows are radio buttons of one name…",
+      "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…",
       "ids": [
-        "single-choice-list",
-        "check-list"
+        "check-list",
+        "single-choice-list"
       ],
       "entries": [
-        {
-          "id": "single-choice-list",
-          "title": "Single choice list",
-          "group": "Forms",
-          "purpose": "Rows to choose ONE from, in a form (the pick dialog of a booking or a person): the same CheckList with Single = true, so the rows are radio buttons of one name…"
-        },
         {
           "id": "check-list",
           "title": "Check list",
           "group": "Forms",
           "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…"
+        },
+        {
+          "id": "single-choice-list",
+          "title": "Single choice list",
+          "group": "Building blocks",
+          "purpose": "Rows to choose ONE from, in a form (the pick dialog of a booking or a person): the same CheckList with Single = true, so the rows are radio buttons of one name…"
         }
       ],
       "variants": [],
@@ -7230,7 +7230,7 @@
         {
           "id": "line-editor",
           "title": "Line editor",
-          "group": "Forms",
+          "group": "Parts with script",
           "purpose": "The lines of a receipt or an invoice inside the page's own form: a row of fields per line (a wide name, a choice, a number, an amount), spare rows to type into…"
         }
       ],
@@ -7299,7 +7299,7 @@
         {
           "id": "line-editor",
           "title": "Line editor",
-          "group": "Forms",
+          "group": "Parts with script",
           "purpose": "The lines of a receipt or an invoice inside the page's own form: a row of fields per line (a wide name, a choice, a number, an amount), spare rows to type into…"
         }
       ],
@@ -7348,7 +7348,7 @@
         {
           "id": "line-editor",
           "title": "Line editor",
-          "group": "Forms",
+          "group": "Parts with script",
           "purpose": "The lines of a receipt or an invoice inside the page's own form: a row of fields per line (a wide name, a choice, a number, an amount), spare rows to type into…"
         }
       ],
@@ -12312,7 +12312,7 @@
         {
           "id": "suggestion-card",
           "title": "Suggestion card",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line…"
         }
       ],
@@ -12351,7 +12351,7 @@
         {
           "id": "suggestion-card",
           "title": "Suggestion card",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line…"
         }
       ],

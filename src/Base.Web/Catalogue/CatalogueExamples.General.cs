@@ -87,7 +87,7 @@ internal static partial class CatalogueExamples
         public void Write(ref Html h) => make(h.Texts.Language).Write(ref h);
     }
 
-    [Example("Forms", "Line editor", "The lines of a receipt or an invoice inside the page's own form: a row of fields per line (a wide name, a choice, a number, an amount), spare rows to type into, a tick \"remove\" and a sum under the amount column. One spare row is in view; without script the next save brings the next one. With script the next spare appears at \"+ line\", the tick becomes an x, a row moves up and down (its position field is renewed) and the sum follows the amounts. The page reads it with LineEditor.Read (blank and removed rows skipped, the order the person left, a cap); a wrong field shows its error at the field. On a phone the name has the first line, the other fields and the x the second.", typeof(LineEditor), typeof(LineColumn), typeof(LineEntry))]
+    [Example("Parts with script", "Line editor", "The lines of a receipt or an invoice inside the page's own form: a row of fields per line (a wide name, a choice, a number, an amount), spare rows to type into, a tick \"remove\" and a sum under the amount column. One spare row is in view; without script the next save brings the next one. With script the next spare appears at \"+ line\", the tick becomes an x, a row moves up and down (its position field is renewed) and the sum follows the amounts. The page reads it with LineEditor.Read (blank and removed rows skipped, the order the person left, a cap); a wrong field shows its error at the field. On a phone the name has the first line, the other fields and the x the second.", typeof(LineEditor), typeof(LineColumn), typeof(LineEntry))]
     private static IComponent LineEditorExample()
     {
         // show
@@ -117,7 +117,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Forms", "Single choice list", "Rows to choose ONE from, in a form (the pick dialog of a booking or a person): the same CheckList with Single = true, so the rows are radio buttons of one name and the post carries the one value (CheckList.ReadOne drops a forged one). A row may be a rich row with a lead, a second line and an end value. Works without script, with the arrow keys and a screen reader.", typeof(CheckList), typeof(CheckRow))]
+    [Example("Building blocks", "Single choice list", "Rows to choose ONE from, in a form (the pick dialog of a booking or a person): the same CheckList with Single = true, so the rows are radio buttons of one name and the post carries the one value (CheckList.ReadOne drops a forged one). A row may be a rich row with a lead, a second line and an end value. Works without script, with the arrow keys and a screen reader.", typeof(CheckList), typeof(CheckRow))]
     private static IComponent SingleChoiceExample()
     {
         // show
@@ -132,7 +132,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Suggestion card", "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line, an amount and a tag \"Good match\"), the main button (a post with the session's token and the app's hidden values), \"Find another\" (a link to the app's pick dialog) and a quiet extra step, then more candidates with a small \"This one\" button. Without a candidate it says so and offers the search; with the other app not connected it is one muted sentence and nothing to press.", typeof(SuggestionCard), typeof(Candidate), typeof(SuggestExtra))]
+    [Example("Building blocks", "Suggestion card", "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line, an amount and a tag \"Good match\"), the main button (a post with the session's token and the app's hidden values), \"Find another\" (a link to the app's pick dialog) and a quiet extra step, then more candidates with a small \"This one\" button. Without a candidate it says so and offers the search; with the other app not connected it is one muted sentence and nothing to press.", typeof(SuggestionCard), typeof(Candidate), typeof(SuggestExtra))]
     private static IComponent SuggestionCardExample()
     {
         // show
