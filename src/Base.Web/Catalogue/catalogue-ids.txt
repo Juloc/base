@@ -55,6 +55,8 @@ dialog-in-two-columns
 dialog-page
 dialog-with-a-notice
 difference-of-two-texts
+document-view-full
+document-view-inline
 dropdown-with-search
 el--text--t--say-and-sayat
 empty-state
@@ -78,8 +80,6 @@ foot-bar-of-a-step-flow
 form-dialog
 form-with-fields
 gallery
-document-view-inline
-document-view-full
 grouped-list
 head-field
 hero-card-with-a-number-trio
