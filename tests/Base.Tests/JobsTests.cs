@@ -123,6 +123,38 @@ public class JobsTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_handler_that_puts_its_job_off_counts_no_try_and_the_job_runs_again_after_the_time()
+    {
+        await QueueAsync("t", "k1");
+        var wanted = TimeSpan.FromMinutes(10);
+        var handler = new Handler("t", (_, _) => wanted == TimeSpan.Zero ? Task.CompletedTask : throw new JobLaterException(_clock.GetUtcNow() + wanted), maxTries: 1);
+        var worker = Worker(handler);
+        Assert.True(await worker.RunOnceAsync(Ct));
+        Assert.Equal("waiting", await StateAsync());                    // not failed, though the handler allows one run only
+        Assert.Equal(0, await TriesAsync());
+        Assert.Equal(_clock.GetUtcNow().AddMinutes(10), await RunAfterAsync());
+        Assert.Equal(0L, await _db.ScalarAsync<long>("select count(*) from jobs where last_error is not null"));
+        Assert.False(await worker.RunOnceAsync(Ct));
+
+        // a time that is past waits 5 seconds, one far away a day
+        _clock.Advance(TimeSpan.FromMinutes(10));
+        wanted = TimeSpan.FromHours(-1);
+        Assert.True(await worker.RunOnceAsync(Ct));
+        Assert.Equal(_clock.GetUtcNow().AddSeconds(5), await RunAfterAsync());
+        _clock.Advance(TimeSpan.FromSeconds(5));
+        wanted = TimeSpan.FromDays(30);
+        Assert.True(await worker.RunOnceAsync(Ct));
+        Assert.Equal(_clock.GetUtcNow().AddHours(24), await RunAfterAsync());
+
+        _clock.Advance(TimeSpan.FromHours(24));
+        wanted = TimeSpan.Zero;
+        Assert.True(await worker.RunOnceAsync(Ct));
+        Assert.Equal("done", await StateAsync());
+        Assert.Equal(1, await TriesAsync());
+        Assert.Equal(1, handler.Runs.Last().Tries);
+    }
+
+    [Fact]
     public async Task A_failing_handler_is_tried_again_with_a_back_off_and_then_the_job_is_failed()
     {
         await QueueAsync("t", "k1");
