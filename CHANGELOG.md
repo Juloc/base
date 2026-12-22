@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.73 (on dev; the release will be 2.0.1)
 
+- **Fixed: a column of an explorer table keeps the width it was dragged to (every app, nothing to change).** The border between two columns is moved: what one gains the next gives, so nothing jumps back when the mouse is let go and the last columns stay in the window. One column (the widest without a width of its own) takes what is left and keeps at least 160 px. A double click on a border brings the page's own widths back. A pinned table scrolls sideways as before.
+
 ## 2.0.1-dev.72 (tagged 22 Dec)
 
 ## 2.0.1-dev.71 (tagged 22 Dec)
