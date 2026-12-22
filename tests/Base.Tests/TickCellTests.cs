@@ -72,7 +72,7 @@ public class TickCellTests
     [Fact]
     public void Kit_css_holds_the_rules_of_both_parts()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        var css = Repo.KitCss();
         foreach (var rule in new[] { ".tick-cell", ".tick-cell.tone-danger .tick-button", ".tick-cell.tone-accent .tick-button", ".tick-title.done", ".tick-sub", ".tick-cell.compact", ".main-side { container: main-side / inline-size; }", "@container main-side (min-width: 1000px)", "grid-template-columns: minmax(0, 1fr) 320px" })
             Assert.Contains(rule, css);
     }

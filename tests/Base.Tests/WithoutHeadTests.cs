@@ -85,6 +85,6 @@ public class WithoutHeadTests
         Assert.Contains(".shell:not(.topbar, .in-desk) > .shell-body > .shell-head:not(:has(> .shell-title, > .top-slot > :not(.slot-phone), > .top-acts)), ", topBar);     // a phone-only slot (Jularr's medium switch) does not keep the row either
         Assert.DoesNotContain(".shell-head:not(.has-back, :has(", topBar);
         var notify = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Notify", "Notify.css"));
-        Assert.Contains(".shell-head > :not(.head-bell, .menu), .shell-head.has-back .shell-title { display: none; }", notify);     // the reason: the back key is hidden there
+        Assert.Contains(".shell-head > :not(.menu), .shell-head.has-back .shell-title { display: none; }", notify);     // the reason: the back key is hidden there
     }
 }

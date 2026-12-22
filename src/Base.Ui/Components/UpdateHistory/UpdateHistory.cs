@@ -23,6 +23,8 @@ public sealed class UpdateHistory(IReadOnlyList<UpdatePast> rows) : IComponent
     public void Write(ref Html h)
     {
         if (rows.Count == 0) return;
+        h.Use("c/UpdateRow.css");       // the picture of a row
+        h.Use("c/UpdateHistory.css");
         h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("stack"u8); h.Class("ur-past"u8);
         h.Open(Tag.H2); h.Class("ct"u8); h.T("updatehistory.title"); h.Close(Tag.H2);
         h.Open(Tag.Ul); h.Class("list"u8);

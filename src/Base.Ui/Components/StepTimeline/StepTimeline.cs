@@ -112,6 +112,7 @@ public sealed class StepTimeline(StepTimelineView view, string pollAddress) : IC
 
     public void Write(ref Html h)
     {
+        h.Use("c/StepTimeline.css");
         h.Use("c/StepTimeline.js");
         var running = view.State == "running";
         h.Open(Tag.BStepTimeline); h.Set(DataState, view.State);

@@ -47,10 +47,13 @@ public class SmallPartsTests
     }
 
     [Fact]
-    public void A_menu_badge_is_a_dot_a_count_or_a_mark_with_words_for_a_screen_reader_and_none_is_nothing()
+    public void A_menu_badge_is_an_icon_a_count_or_a_mark_with_words_for_a_screen_reader_and_none_is_nothing()
     {
         string W(MenuBadge b) { var buffer = new System.Buffers.ArrayBufferWriter<byte>(); var h = new Html(buffer, All["en"]); b.Write(ref h); return System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan); }
-        Assert.Equal("<span class=\"nav-badge dot\"><span class=\"sr-only\">Something new here</span></span>", W(MenuBadge.Dot));
+        var dot = W(MenuBadge.Dot);
+        Assert.StartsWith("<span class=\"nav-badge count glyph\"><svg", dot);                 // something new is the small icon in the pill of a count, never a dot
+        Assert.EndsWith("<span class=\"sr-only\">Something new here</span></span>", dot);
+        Assert.DoesNotContain("class=\"nav-badge dot", dot);
         Assert.Equal("<span class=\"nav-badge count\"><span aria-hidden=\"true\">12</span><span class=\"sr-only\">12 Needs attention</span></span>", W(MenuBadge.Of(12)));
         Assert.Contains("<span aria-hidden=\"true\">99+</span>", W(MenuBadge.Of(250)));
         Assert.Equal("<span class=\"nav-badge count\"><span aria-hidden=\"true\">!</span><span class=\"sr-only\">Needs attention</span></span>", W(MenuBadge.Mark));

@@ -101,9 +101,9 @@ public class FilterDialogTests
     {
         var css = Css("src", "Base.Ui", "Components", "FilterSheet", "FilterSheet.css");
         Assert.Contains("font: 500 var(--text-s)/1.3 var(--font); }", css);                                    // the one style of the dialog
-        Assert.Matches(@"\.filter-sections \.chip, \.filter-sections \.chip\.on \{[^}]*border: 0;[^}]*font: inherit; transform: none; \}", css);
-        Assert.Matches(@"\.filter-sections \.chip:has\(input:checked\) \{[^}]*background: var\(--accent-soft\)", css);
-        Assert.DoesNotMatch(@"\.filter-sections \.chip:has\(input:checked\) \{[^}]*(font-weight|border|padding)", css);       // chosen changes no size, weight or border
+        // one chip look (Chips.css, the owner's look of one part): the dialog gives a chip no look of its own, only the state "without" of its pair, in the chip's folder
+        Assert.DoesNotMatch(@"\.filter-sections \.chip[^-{]*\{[^}]*(background|border|font|box-shadow)", css);
+        Assert.Contains(".chip-pair:has(.chip-not input:checked) > .chip:first-child { background: var(--danger-soft);", Css("src", "Base.Ui", "Components", "Chips", "Chips.css"));
         Assert.Contains("grid-template-columns: 12rem minmax(0, 1fr)", css);                                      // wide: the list left, the column right
         Assert.Contains("width: min(920px, calc(100vw - 48px))", css);
         Assert.Contains(".qa-card:has(.filter-sections) { height: calc(100dvh - var(--s5)); max-height: none; }", css);        // a phone: a full-height sheet
@@ -127,8 +127,7 @@ public class FilterDialogTests
         Assert.Contains("width: fit-content;", css);
         Assert.Contains(".filter-sections .rr-track { margin-inline: 22px; }", css);                    // half a knob box (44 px) on each side
         Assert.Contains(".filter-sections .rr-rail { left: 0; right: 0; }", css);
-        var slim = css[css.IndexOf("@media (min-width: 600px) {     /* slim controls", StringComparison.Ordinal)..];
-        Assert.Contains(".select, .dd-button, .input) { min-height: 36px; height: 36px; }", slim);     // only from 600 px: a phone keeps 44
+        Assert.DoesNotMatch(@":is\([^)]*\.(select|input|dd-button)[^)]*\) \{[^}]*height", css);     // the field's height is the field's own (one look per part)
     }
 
     [Fact]
@@ -138,7 +137,7 @@ public class FilterDialogTests
         Assert.Contains(".side .nav:not(.nav-foot) { flex: 1 1 auto; min-height: 0; overflow-y: auto;", css);
         Assert.Contains(".side .nav-foot { flex: none; }", css);
         Assert.Contains("position: sticky; top: 0; height: 100dvh;", css);                // as high as the window
-        var kit = Css("src", "Base.Ui", "Kit", "kit.css");
+        var kit = Repo.AllCss();
         Assert.Contains(".side .nav:not(.nav-foot) { flex: 1 1 auto; min-height: 0; overflow-y: auto;", kit);
     }
 
