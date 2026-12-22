@@ -511,7 +511,7 @@ public partial class ComponentTests
         Column<Row>[] columns = [Col("t.a", "A"), Col("t.b", "B") with { Width = ColumnWidth.Small }, Col("t.label", "C") with { Width = ColumnWidth.Narrow }, Col("t.hint", "D") with { Width = ColumnWidth.Medium }];
         new Table<Row>([new Row(Guid.NewGuid(), "Alpha", 1, false)], columns, "t.empty") { LabelKey = "t.label" }.Write(ref h);
         var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
-        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var css = Repo.KitCss();
         foreach (var name in new[] { "c-w-s", "c-w-n", "c-w-m" })
         {
             Assert.Contains(name, html);

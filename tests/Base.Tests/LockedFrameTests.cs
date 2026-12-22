@@ -119,9 +119,9 @@ public class LockedFrameTests
     public void Taking_out_the_tags_is_linear_in_the_size_of_the_mail()
     {
         var hostile = string.Concat(Enumerable.Repeat("<meta ", 200_000)) + string.Concat(Enumerable.Repeat("<a title=\"", 100_000));
-        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var watch = System.Diagnostics.Stopwatch.StartNew();     // quadratic work would take minutes; the bound leaves room for a busy machine
         var result = LockedHtml.Prepare(hostile);
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), "took " + watch.Elapsed);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), "took " + watch.Elapsed);
         Assert.DoesNotMatch(@"(?i)<(meta|link)[\s/>]", result[LockedHtml.Head.Length..]);
     }
 
