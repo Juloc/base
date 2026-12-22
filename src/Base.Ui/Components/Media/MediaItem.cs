@@ -2,7 +2,7 @@ namespace Base.Ui;
 
 /// <summary>
 /// One title as a row of the list view (the owner's draft): its own plate (the kit's raised surface) with the cover at the left (72 px, 2:3; 56 px on a phone), the main column and the actions at the right. The title is the one link (stretched over the plate; the cover is decoration, the controls stand above it).
-/// The main column has the title, the info line (<see cref="Kind"/> as a word or, with <see cref="KindAsIcon"/>, as a small icon, <see cref="Year"/>, <see cref="Genre"/> and at its end the star with <see cref="Rating"/>), the description <see cref="Text"/> (two lines with an ellipsis; none on a phone),
+/// The main column has the title, the info line (<see cref="Kind"/> as a word or, with <see cref="KindAsIcon"/>, as a small icon, <see cref="Year"/>, <see cref="Genre"/> and at its end the star with <see cref="Rating"/>), the description <see cref="Text"/> (two lines with an ellipsis, up to three from 900 px, over the whole width between the cover and the keys; none on a phone),
 /// the tags (the availability as a tinted tag with its ring and its WORD: "In the library", "Partly there - 40 %", "Downloading - 40 %", "Searching", "Requested", "Requestable"; the <see cref="Languages"/> as flags in a quiet tag; each of <see cref="Facts"/> as a quiet grey tag) and,
 /// in a line of its own under them, the progress (<see cref="ProgressText"/> and a flat 4 px bar of at most 280 px, so the tags never move it). <see cref="Rank"/> puts a big digit in front (a top ten). At the right (on a phone under the main column in one row, the primary key as an icon only):
 /// <see cref="Primary"/> (a <see cref="LinkButton"/>) or <see cref="PrimaryPost"/> (the same key as a post), <see cref="Heart"/> (the kit's quiet round key) and the "..." <see cref="MenuItems"/>. <see cref="Id"/> is the plate's id (a-z, 0-9, dash) so a page can return by <c>#id</c>. Words of the data are written escaped; equal heights do not matter here.
@@ -20,6 +20,9 @@ public sealed class MediaItem(string title, string href) : IComponent
 
     public string? Year { get; init; }
     public string? Genre { get; init; }
+
+    /// <summary>Several genres, written joined with ", " where <see cref="Genre"/> stands; when given they replace it.</summary>
+    public string[] Genres { get; init; } = [];
 
     /// <summary>The rating as the page writes it ("7.9"), behind a star at the end of the info line.</summary>
     public string? Rating { get; init; }
@@ -107,7 +110,8 @@ public sealed class MediaItem(string title, string href) : IComponent
 
     private void WriteMeta(ref Html h)
     {
-        if (Kind is null && Year is null && Genre is null && Rating is null) return;
+        var genre = Genres.Length > 0 ? string.Join(", ", Genres) : Genre;
+        if (Kind is null && Year is null && genre is null && Rating is null) return;
         h.Open(Tag.P); h.Class("media-item-meta"u8);
         h.Open(Tag.Span); h.Class("media-item-info"u8);
         var before = false;
@@ -118,7 +122,7 @@ public sealed class MediaItem(string title, string href) : IComponent
             before = true;
         }
         if (Year is not null) { h.Text((before ? " \u00b7 " : "") + Year); before = true; }
-        if (Genre is not null) h.Text((before ? " \u00b7 " : "") + Genre);
+        if (genre is not null) h.Text((before ? " \u00b7 " : "") + genre);
         h.Close(Tag.Span);
         if (Rating is not null) { h.Open(Tag.Span); h.Class("media-item-rating"u8); Icon.Write(ref h, Ic.Star); h.Text(Rating); h.Close(Tag.Span); }
         h.Close(Tag.P);
@@ -206,9 +210,14 @@ public sealed class MediaItemList(params MediaItem[] items) : IComponent
     public string? AllHref { get; init; }
     public string AllKey { get; init; } = "media.all";
 
+    /// <summary>The size of the rows as a step from 1 (compact: a small cover, no description) to <see cref="MediaView.Steps"/> (large: a big cover, four lines), from the page's <c>?size=N</c> (<see cref="MediaView.ReadSize"/>), like <see cref="MediaRow.Size"/>: the list gets the classes <c>sized media-size-N</c>, which set the cover's width, the text sizes and the description's lines; a phone keeps the description hidden. Null: the list's own look (about step 4).</summary>
+    public int? Size { get; init; }
+
     public void Write(ref Html h)
     {
+        if (Size is { } size && (size < 1 || size > MediaView.Steps)) throw new ArgumentOutOfRangeException(nameof(Size), "A size is a step from 1 to " + MediaView.Steps + ".");
         h.Open(Tag.Section); h.Class("media-row"u8); h.Class("media-item-list"u8); h.Class("stack"u8); h.Class("s"u8);
+        if (Size is { } step) { h.Class("sized"u8); h.Class(MediaRow.SizeClass[step - 1]); }
         if (Title is not null || TitleKey is not null || AllHref is not null)
         {
             h.Open(Tag.Div); h.Class("cluster"u8); h.Class("between"u8);

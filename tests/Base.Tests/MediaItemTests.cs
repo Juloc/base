@@ -118,4 +118,36 @@ public class MediaItemTests
         Assert.Throws<InvalidOperationException>(() => Render(new MediaItem("T", "/m") { Primary = new LinkButton("/p", "t.go"), PrimaryPost = new MediaPost("/r"), PrimaryPostKey = "t.go" }));
         Assert.Throws<InvalidOperationException>(() => Render(new MediaItem("T", "/m") { PrimaryPost = new MediaPost("/r") }));
     }
+
+    [Fact]
+    public void Every_step_of_the_list_size_has_its_class_and_changes_cover_text_and_lines()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var looks = new List<string>();
+        for (var n = 1; n <= MediaView.Steps; n++)
+        {
+            var html = Render(new MediaItemList(new MediaItem("A", "/a")) { Size = n });
+            Assert.Contains("class=\"media-row media-item-list stack s sized media-size-" + n + "\"", html);
+            var rule = System.Text.RegularExpressions.Regex.Match(css, @"\n\.media-item-list\.media-size-" + n + @" \{ (--item-cover: [^}]+) \}");
+            Assert.True(rule.Success, "step " + n);
+            looks.Add(rule.Groups[1].Value);
+        }
+        Assert.Equal(MediaView.Steps, looks.Select(l => l.Split(';')[0]).Distinct().Count());          // every step another cover width
+        Assert.Contains("--item-lines: 4", looks[6]);
+        Assert.Contains(".media-item-list.media-size-1 .media-item-text { display: none; }", css);
+        Assert.DoesNotContain("sized", Render(new MediaItemList(new MediaItem("A", "/a"))));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaItemList() { Size = 0 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaItemList() { Size = 8 }));
+    }
+
+    [Fact]
+    public void A_wide_row_shows_three_lines_and_several_genres_are_joined()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains("@media (min-width: 900px) { .media-item-text { -webkit-line-clamp: 3; } }", css);
+        var html = Render(new MediaItem("T", "/m") { Year = "2024", Genre = "Old", Genres = ["Drama", "<Crime>"] });
+        Assert.Contains("2024 \u00b7 Drama, &lt;Crime&gt;", html.Replace("&#xB7;", "\u00b7"));
+        Assert.DoesNotContain("Old", html);
+        Assert.Contains("Drama", Render(new MediaItem("T", "/m") { Genres = ["Drama"] }));
+    }
 }
