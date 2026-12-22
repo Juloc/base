@@ -9707,6 +9707,11 @@
           "access": "init"
         },
         {
+          "name": "Slim",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Sources",
           "type": "MediaSource[]",
           "access": "init"
@@ -9820,6 +9825,20 @@
       ],
       "variants": [
         {
+          "enum": "MediaAvailability",
+          "values": [
+            "None",
+            "Have",
+            "Downloading",
+            "Requested",
+            "Requestable",
+            "Missing",
+            "Partial",
+            "Searching",
+            "Upcoming"
+          ]
+        },
+        {
           "enum": "MediaLoad",
           "values": [
             "Lazy",
@@ -9915,6 +9934,11 @@
         {
           "name": "Secondary",
           "type": "LinkButton",
+          "access": "init"
+        },
+        {
+          "name": "ShortOnPhone",
+          "type": "bool",
           "access": "init"
         },
         {
