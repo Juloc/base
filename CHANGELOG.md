@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **base beside pages of the host's own (additive, decision 911):** `UseBase` also works on any `IApplicationBuilder`, so a host can give base's requests a branch: `app.UseWhen(BaseApp.IsBaseRequest, branch => branch.UseBase())`. Every endpoint base maps (pages, parts, files, doors, service endpoints, live streams) carries the mark `BaseEndpoint` (`BaseEndpoint.Is(endpoint)`). New options `BaseAppOptions.DataFolder` (the data folder while `BASE_DATA` is not set, default `data`) and `BaseAppOptions.PoolSize` (the most connections each of the two pools opens; default the driver's 100).
+- **Changes for every app (nothing to do):** an endpoint of `MapBase` that is reached without `UseBase` answers 500 (fail closed; before, it answered without any of base's headers). `AddBase` no longer sets the host's `ForwardedHeadersOptions`: `UseBase` forwards with options of its own, so a `UseForwardedHeaders` of the host's no longer believes every address. An app that relied on that for a middleware of its own configures the options itself.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.
