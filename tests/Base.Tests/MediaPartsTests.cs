@@ -1084,4 +1084,15 @@ public class MediaPartsTests
         Assert.Throws<ArgumentException>(() => Render(new MediaRow() { ListId = "A b" }));
         Assert.Throws<ArgumentException>(() => Render(new MediaItemList() { ListId = "" }));
     }
+
+    [Fact]
+    public void A_tab_can_have_the_persons_own_words_escaped_instead_of_a_key()
+    {
+        var link = new NavLink("/c/1", "") { Text = "Mine <b> & co" };
+        foreach (var html in new[] { Render(new Capsule("t.tabs", link)), Render(new Tabs("t.tabs", link)) })
+        {
+            Assert.Contains("Mine &lt;b&gt; &amp; co", html);
+            Assert.DoesNotContain("<b>", html);
+        }
+    }
 }

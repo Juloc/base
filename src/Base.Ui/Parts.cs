@@ -308,7 +308,11 @@ public sealed class Card(string? titleKey, params IComponent[] children) : IComp
 }
 
 /// <summary>A place of a bar of links: where it leads, the key of its text, whether it is the page the person is on, and an optional icon.</summary>
-public readonly record struct NavLink(string Href, string TextKey, bool Current = false, string? IconName = null);
+public readonly record struct NavLink(string Href, string TextKey, bool Current = false, string? IconName = null)
+{
+    /// <summary>Words of the data (a name a person typed), written escaped instead of the text of <see cref="TextKey"/> (which may then be empty); null (the default): the key.</summary>
+    public string? Text { get; init; }
+}
 
 /// <summary>
 /// A bar of links to places or states (<c>capsule()</c> of 0.x): plain links, the current one marked with <c>aria-current</c> and drawn as the filled pill. The page decides which is current, from
@@ -323,7 +327,7 @@ public sealed class Capsule(string labelKey, params NavLink[] items) : IComponen
         {
             h.Open(Tag.A); h.Class("capsule-item"u8); h.Set(Attr.Href, i.Href); if (i.Current) h.Set(Attr.AriaCurrent, "page");
             if (i.IconName is not null) Icon.Write(ref h, i.IconName);
-            h.T(i.TextKey);
+            if (i.Text is { } own) h.Text(own); else h.T(i.TextKey);
             h.Close(Tag.A);
         }
         h.Open(Tag.BSwipe); h.Close(Tag.BSwipe);
@@ -351,7 +355,7 @@ public sealed class Tabs(string labelKey, params NavLink[] items) : IComponent
             h.Open(Tag.A); h.Class("tabbar-item"u8); h.Set(Attr.Href, i.Href);
             if (i.Current) h.Set(Attr.AriaCurrent, "page");
             if (i.IconName is not null) Icon.Write(ref h, i.IconName);
-            h.Open(Tag.Span); h.T(i.TextKey); h.Close(Tag.Span);
+            h.Open(Tag.Span); if (i.Text is { } own) h.Text(own); else h.T(i.TextKey); h.Close(Tag.Span);
             h.Close(Tag.A);
         }
         if (!Wrap) { h.Open(Tag.BSwipe); h.Close(Tag.BSwipe); }
