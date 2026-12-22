@@ -6,6 +6,16 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **The size slider acts at once on the whole page (with script):** `MediaView.js` no longer sends the form; while the slider moves every `MediaRow` and `MediaItemList` takes the step (the title at the top of the view stays put), and on release `size` goes into the address, the page's links of the same path (href and `data-part`) and hidden size fields. Without script "Apply" works as before.
+- **`MediaItemList.Size` (1 to 7, like `MediaRow.Size`) and more of the description on a wide row:** each step sets the cover width, the text sizes and the description lines of the list view (step 1 has no description, step 7 a big cover and four lines; a phone keeps the description hidden); from 900 px a `MediaItem` shows up to three lines (look change on wide screens). New `MediaItem.Genres`, joined with ", ", replaces `Genre` when given.
+- **`MediaRow.ListId` and `MediaItemList.ListId` (additive):** the id of the inner list, so a page adds rows with `Pager` (`Into`) without writing the parts' classes by hand.
+- **A `MediaItem` can be ticked (additive):** `SelectName`, `Value`, `Selecting`, `Selected` as on `MediaCard`, the same `label.media-pick` (in select mode a tap anywhere on the row ticks it, a ticked row has an accent ring); an item may have an availability and a check box.
+- **`NavLink.Text` (additive):** words a person typed (the name of a collection) for a tab of `Capsule`, `Tabs` or `MediaListBar`, written escaped instead of the text key.
+- **Fixed: the info line of a media item ends in "…" when it is too long** (a phone cut the genre hard); the rating stays whole.
+- **Fixed: an open sheet (the filter) on a media page started 15 px too low:** the page's spacing between rows no longer gives a margin to fixed layers (sheets, dialogs, popovers, panels, toasts).
+- **Fixed: a sized grid (`MediaRow` with `Wrap`) ends at the right edge:** the step's width is the least width of a card and the cards of a row share the rest (large steps left an empty strip); sideways rows keep the fixed width. On a narrow screen neighbouring large steps therefore look the same.
+- **A media cover and a media item's main key can post (additive, nothing breaks):** `MediaCard.CoverPost = new MediaPost(action, ("id", "1"))` in place of `CoverHref` (both throw) makes the cover a submit button of a small post form with the same look and two-part form, named by `CoverKey`; `MediaItem.PrimaryPost` with `PrimaryPostKey` and `PrimaryPostIcon` does the same for the main key in place of `Primary`. A request no longer needs a GET that changes data; it works without script. A card with `SelectName` stands in the page's own form, where a form cannot be nested: do not give such a card a `CoverPost`.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.
