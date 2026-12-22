@@ -6538,6 +6538,20 @@ b-sortable { display: block; }
   .panel-row-item.w5 { flex-grow: 5; }
   .panel-row-item.w6 { flex-grow: 6; }
 }
+/* opt-in: PanelRow.VeryWide: stacked until the row's own content is 1700 px wide, then side by side, each at its own height; a chart with Chart.Grow then follows the window's height (at most 480 px) */
+.panel-wide { container: panel-wide / inline-size; }
+.panel-row.very-wide { flex-direction: column; align-items: stretch; }
+.panel-row.very-wide > .panel-row-item { flex: none; }
+@container panel-wide (min-width: 1700px) {
+  .panel-row.very-wide { flex-direction: row; align-items: flex-start; gap: var(--s5); }
+  .panel-row.very-wide > .panel-row-item { flex: 1 1 0; }
+  .panel-row.very-wide > .panel-row-item.w2 { flex-grow: 2; }
+  .panel-row.very-wide > .panel-row-item.w3 { flex-grow: 3; }
+  .panel-row.very-wide > .panel-row-item.w4 { flex-grow: 4; }
+  .panel-row.very-wide > .panel-row-item.w5 { flex-grow: 5; }
+  .panel-row.very-wide > .panel-row-item.w6 { flex-grow: 6; }
+  .panel-row.very-wide .ch-plot.ch-grow { height: clamp(var(--ch-h, 190px), calc(100dvh - 500px), 480px); }
+}
 /* ---- part: Components/MarkedField/MarkedField.css ---- */
 /* MarkedField: a text field with a quiet highlight under the words an app's script marks, and an empty chip row for that script. Tokens only; light and dark follow the tokens.
    The box carries the field's look (as .input does), the field inside is see-through, so the mirror behind it can show the marks and the typed text stays on top. */

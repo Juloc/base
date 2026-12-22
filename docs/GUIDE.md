@@ -309,6 +309,10 @@ page.Add(new LiveForm("/pay", [new NumberStrip("pay.result", new NumberBox(Ic.Wa
 - Give the result the same shape in every state (empty, wrong entry, computed), so nothing jumps, and the same parts from the first load (a part that appears only in an answer brings no script).
 - The result stays in sight: sticky under the app bar on a phone (at most half the window), beside the fields from 900 px of content. It may hold forms of its own. Two live forms on one page need two `Name`s.
 
+## Columns for very wide content (decision 938)
+
+`new PanelRow((2, chart), (1, numbers)) { VeryWide = true }`: two or three columns beside each other only when the row's own content is 1700 px wide or more (a 2560 px window has them, a 1440 px one does not), under each other in the order written otherwise; they align at the top and keep their own heights. A column with several parts is one `El(Tag.Div, ...).Class("stack")`. `Chart.Grow = true` lets a chart in such a column follow the window's height (from `Height` up to 480 px). Panels of equal height from 720 px are the plain `PanelRow`; a main column with a narrow side column is `MainSide`.
+
 ## Budgets
 
 Every page has four: service calls, trips to the database, HTML size, and server time.

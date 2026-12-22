@@ -315,6 +315,9 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
     /// <summary>The word for a computed value (<see cref="ChartPoint.Computed"/>), a text key; the page may say something else (an "estimated" of its own).</summary>
     public string ComputedKey { get; init; } = "chart.computed";
 
+    /// <summary>In a column of a very wide <see cref="PanelRow"/> the plot is as high as the window allows, between <see cref="Height"/> and 480 px; elsewhere it changes nothing.</summary>
+    public bool Grow { get; init; }
+
     public static bool IsHeight(int px) => px is >= MinHeight and <= MaxHeight && px % HeightStep == 0;
 
     public void Write(ref Html h)
@@ -336,7 +339,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
                 var shortDate = new string(b[..Base.Ui.Format.ShortDate(b, day, today, spec)]);
                 made[i] = p with { Label = label, TitleValues = p.TitleValues ?? (p.TitleKey is not null ? [("date", shortDate)] : null), Day = null };
             }
-            new Chart(id, series, made) { TitleKey = TitleKey, Actions = Actions, Format = Format, Kind = Kind, Height = Height, Select = Select, Empty = Empty, Scale = Scale, Targets = Targets, ComputedKey = ComputedKey }.Write(ref h);
+            new Chart(id, series, made) { TitleKey = TitleKey, Actions = Actions, Format = Format, Kind = Kind, Height = Height, Select = Select, Empty = Empty, Scale = Scale, Targets = Targets, ComputedKey = ComputedKey, Grow = Grow }.Write(ref h);
             return;
         }
         if (series.Count == 0) throw new ArgumentException("A chart has at least one series.", nameof(series));
@@ -442,7 +445,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         else for (var g = 1; g <= 3; g++) widest = Math.Max(widest, format(Scale is null ? top * g * 25 / 100 : from + (top - from) * g / 4).Length);
         if (Scale is not null) widest = Math.Max(widest, Math.Max(format(from).Length, format(top).Length));
         h.Open(Tag.BChart); h.Class("ch-body"u8); h.Class("ch-yw-" + Math.Clamp(widest, 2, 12)); if (bars) { h.Class(horizontal ? "ch-bars-h"u8 : "ch-bars"u8); if (stacked) h.Class("ch-stack"u8); } else if (lines) h.Class("ch-lines"u8);
-        h.Open(Tag.Div); h.Class("ch-plot"u8); if (Height != DefaultHeight) h.Class("ch-h-" + Height); h.Set(Attr.Role, "group"); if (TitleKey is not null) h.AttrT(Attr.AriaLabel, TitleKey); h.Set(Attr.AriaDescribedBy, summaryId);
+        h.Open(Tag.Div); h.Class("ch-plot"u8); if (Height != DefaultHeight) h.Class("ch-h-" + Height); if (Grow) h.Class("ch-grow"u8); h.Set(Attr.Role, "group"); if (TitleKey is not null) h.AttrT(Attr.AriaLabel, TitleKey); h.Set(Attr.AriaDescribedBy, summaryId);
         h.Open(Tag.Div); h.Class("ch-y"u8); h.Set(Attr.AriaHidden, "true");
         if (horizontal) for (var i = 0; i < n; i++) { h.Open(Tag.Span); h.Text(points[i].Label); h.Close(Tag.Span); }
         else for (int g = Scale is null ? 25 : 0, last = Scale is null ? 75 : 100; g <= last; g += 25) { h.Open(Tag.Span); h.Class("ch-y-" + g); h.Text(format(Scale is null ? top * g / 100 : from + (top - from) * g / 100)); h.Close(Tag.Span); }
@@ -574,7 +577,10 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
             var max = horizontal ? 18 : 28;
             if (name.Length > max) name = name[..(char.IsHighSurrogate(name[max - 2]) ? max - 2 : max - 1)].TrimEnd() + "\u2026";
             h.Open(Tag.SvgText);
-            h.Set(Attr.X, horizontal ? at : "6"); h.Set(Attr.Y, ChartMath.Num(baseline[t]));
+            h.Set(Attr.X, horizontal ? at : "6");
+            // a growing plot is taller than Height: the name then stands at its line in percent, moved by the px it had
+            if (Grow && !horizontal) { h.Set(Attr.Y, at); h.Set(Dy, ChartMath.Num(baseline[t] - (1 - share[t]) * Height)); }
+            else h.Set(Attr.Y, ChartMath.Num(baseline[t]));
             if (horizontal) { h.Set(Dx, right ? "-4" : "4"); if (right) h.Set(TextAnchor, "end"); }
             h.Text(name);
             h.Close(Tag.SvgText);
@@ -582,7 +588,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         h.Close(Tag.Svg);
     }
 
-    private static readonly Attr X1 = Attr.Of("x1"), Y1 = Attr.Of("y1"), X2 = Attr.Of("x2"), Y2 = Attr.Of("y2"), Dx = Attr.Of("dx"), TextAnchor = Attr.Of("text-anchor"), DataGoal = Attr.Data("goal");
+    private static readonly Attr X1 = Attr.Of("x1"), Y1 = Attr.Of("y1"), X2 = Attr.Of("x2"), Y2 = Attr.Of("y2"), Dx = Attr.Of("dx"), Dy = Attr.Of("dy"), TextAnchor = Attr.Of("text-anchor"), DataGoal = Attr.Data("goal");
 
     private void WriteSummary(ref Html h, Func<double, string> format, int n, double from = 0, double top = 0, IReadOnlyList<ChartTarget>? targets = null)
     {

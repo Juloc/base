@@ -1907,8 +1907,9 @@
     {
       "name": "Chart",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.",
+      "purpose": "PanelRow with VeryWide = true: two or three columns beside each other only when the content itself is 1700 px wide (a container query; a 2560 px window has the…",
       "ids": [
+        "very-wide-columns",
         "state-empty",
         "chart-area-stacked",
         "chart-bars",
@@ -1922,6 +1923,12 @@
         "chart-with-legend"
       ],
       "entries": [
+        {
+          "id": "very-wide-columns",
+          "title": "Very wide columns",
+          "group": "Frame",
+          "purpose": "PanelRow with VeryWide = true: two or three columns beside each other only when the content itself is 1700 px wide (a container query; a 2560 px window has the…"
+        },
         {
           "id": "state-empty",
           "title": "State empty",
@@ -2024,6 +2031,11 @@
         {
           "name": "Format",
           "type": "Func<double, string>",
+          "access": "init"
+        },
+        {
+          "name": "Grow",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -11387,11 +11399,18 @@
     {
       "name": "PanelRow",
       "folder": "src/Base.Ui/Components/NumberBox",
-      "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…",
+      "purpose": "PanelRow with VeryWide = true: two or three columns beside each other only when the content itself is 1700 px wide (a container query; a 2560 px window has the…",
       "ids": [
+        "very-wide-columns",
         "state-tiles-and-a-row-of-panels"
       ],
       "entries": [
+        {
+          "id": "very-wide-columns",
+          "title": "Very wide columns",
+          "group": "Frame",
+          "purpose": "PanelRow with VeryWide = true: two or three columns beside each other only when the content itself is 1700 px wide (a container query; a 2560 px window has the…"
+        },
         {
           "id": "state-tiles-and-a-row-of-panels",
           "title": "State tiles and a row of panels",
@@ -11402,7 +11421,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "VeryWide",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(ValueTuple<int, IComponent>[] panels)"
       ]

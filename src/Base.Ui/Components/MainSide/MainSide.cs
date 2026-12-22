@@ -3,7 +3,7 @@ namespace Base.Ui;
 /// <summary>
 /// A page of a main column with a side column (the Today page of To-Do, a list with its numbers): the side column is 320 px beside the main one when the content is at least 1000 px wide (a container query on the content's own width,
 /// not the window's), under it otherwise, so a narrow window or a phone reads the main column first. <c>new MainSide([table], [card, card])</c>. Works without script. (<see cref="PanelRow"/> is panels with weights; the item page's columns
-/// are by the window's width and are for facts and sections: this is the page layout of a list.)
+/// are by the window's width and are for facts and sections: this is the page layout of a list. Columns of equal rank beside each other on a very wide content are <see cref="PanelRow.VeryWide"/>.)
 /// </summary>
 public sealed class MainSide(IComponent[] main, IComponent[] side) : IComponent
 {

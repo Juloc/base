@@ -112,13 +112,22 @@ public sealed class NumberStrip(string labelKey, params NumberBox[] boxes) : ICo
 /// <summary>
 /// An inline row of panels with weights: <c>new PanelRow((2, wide), (1, narrow))</c> puts a 2fr panel beside a 1fr one on a wide screen, equal in height, and stacks them on a phone. A weight is 1 to 6. A panel is any component, usually a <see cref="Card"/>;
 /// it is stretched to the height of the row. Works without script. (The page layout <c>columns</c> is a grid of equal columns for a whole page and has no weights, so it is not reused.)
+/// Use it for panels beside each other; for a list with a narrow column of numbers beside it use <see cref="MainSide"/>.
 /// </summary>
 public sealed class PanelRow(params (int Weight, IComponent Panel)[] panels) : IComponent
 {
+    /// <summary>
+    /// For very wide content (decision 938): two or three columns stand beside each other only when the row's own content is at least 1700 px wide (a container query, so a 2560 px window has them and a 1440 px one does not)
+    /// and under each other in the order written otherwise; they align at the top and keep their own heights. A <see cref="Chart"/> with <see cref="Chart.Grow"/> in them grows with the window's height.
+    /// </summary>
+    public bool VeryWide { get; init; }
+
     public void Write(ref Html h)
     {
         if (panels.Length == 0) throw new ArgumentException("A row holds at least one panel.", nameof(panels));
-        h.Open(Tag.Div); h.Class("panel-row"u8);
+        if (VeryWide && panels.Length is < 2 or > 3) throw new ArgumentException("A very wide row holds two or three columns.", nameof(panels));
+        if (VeryWide) { h.Open(Tag.Div); h.Class("panel-wide"u8); }
+        h.Open(Tag.Div); h.Class("panel-row"u8); if (VeryWide) h.Class("very-wide"u8);
         foreach (var (weight, panel) in panels)
         {
             if (weight is < 1 or > 6) throw new ArgumentOutOfRangeException(nameof(panels), "A weight is 1 to 6.");
@@ -127,5 +136,6 @@ public sealed class PanelRow(params (int Weight, IComponent Panel)[] panels) : I
             h.Close(Tag.Div);
         }
         h.Close(Tag.Div);
+        if (VeryWide) h.Close(Tag.Div);
     }
 }

@@ -226,6 +226,7 @@ two-fields--password-eye-and-a-wide-button
 two-forms-on-a-page
 values-box-and-number-trio
 values-box-and-quiet-line
+very-wide-columns
 video
 wake-a-sleeping-resource
 week-grid-and-weekday-strip
