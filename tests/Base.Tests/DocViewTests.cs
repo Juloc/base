@@ -55,7 +55,7 @@ public class DocViewTests
         Assert.Contains("Page 1 of 3", html);
         Assert.Contains("href=\"/doc/full\"", html);
         Assert.Contains("data-act=\"in\"", html);
-        Assert.Contains("dv-js", html);                      // the zoom and previous/next are hidden by the stylesheet until the script is ready
+        Assert.Contains("dv-js", html);                      // the zoom and previous/next are left out by the stylesheet where no script runs
         Assert.DoesNotContain("style=", html);
         Assert.DoesNotContain("<b>title", html);             // the title is plain text
         Assert.DoesNotContain("dv-full", html);
