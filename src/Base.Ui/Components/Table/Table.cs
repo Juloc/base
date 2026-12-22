@@ -139,8 +139,8 @@ public enum ColumnFrom { Always, M, L, Xl }
 /// </summary>
 public enum ColumnPriority { None, Medium, Low }
 
-/// <summary>The width of a column on a wide explorer table (decision 431): <see cref="Auto"/> shares what is left (the title takes 44 % then); <see cref="Narrow"/> 8rem for a short value (a place, a number), <see cref="Medium"/> 12rem for a date and time or a short word. The title column with a width no longer takes 44 %; the columns left on Auto share the rest.</summary>
-public enum ColumnWidth { Auto, Narrow, Medium }
+/// <summary>The width of a column on a wide explorer table (decision 431): <see cref="Auto"/> shares what is left (the title takes 44 % then); <see cref="Small"/> 5.5rem for one or two marks (icons), <see cref="Narrow"/> 8rem for a short value (a place, a number), <see cref="Medium"/> 12rem for a date and time or a short word. The title column with a width no longer takes 44 %; the columns left on Auto share the rest.</summary>
+public enum ColumnWidth { Auto, Narrow, Medium, Small }
 
 /// <summary>
 /// A column: the key of its header text, and how a row writes its cell. <see cref="Link"/> turns the cell into a link to the row's page; <see cref="From"/> shows the column only from a width on;
@@ -176,6 +176,9 @@ public readonly record struct Column<TRow>(string HeaderKey, Cell<TRow> Write)
 
     /// <summary>On a phone row this column stands on a line of its own under the title (the others share one line, side by side with dots): for a cell that is a sentence or a status with its own parts, so each cell of a row has one line.</summary>
     public bool OwnLine { get; init; }
+
+    /// <summary>With <see cref="OwnLine"/>: that line is one line and ends in dots instead of breaking over several, for text of any length of which the first words are enough (the start of a mail). Without it an own line may break.</summary>
+    public bool OneLine { get; init; }
 
     /// <summary>Opt-in: the place of this column in the second line of a phone row; columns are put in the order of these numbers; a column without one counts as its place in the wide order (the first after the title is 1), so a high number moves a column to the end and a low one to the front. The first column stays the title. Wide, the order of the columns does not change. Null (the default) keeps the wide order.</summary>
     public int? PhoneOrder { get; init; }
@@ -518,7 +521,7 @@ public sealed class Table<TRow> : IComponent
             if (col.End) h.Class("r"u8);
             if (col.PhoneHide) h.Class("m-hide"u8);
             if (col.State && c > 0) h.Class("c-state"u8);
-            if (col.Width == ColumnWidth.Narrow) h.Class("c-w-n"u8); else if (col.Width == ColumnWidth.Medium) h.Class("c-w-m"u8);
+            if (col.Width == ColumnWidth.Narrow) h.Class("c-w-n"u8); else if (col.Width == ColumnWidth.Medium) h.Class("c-w-m"u8); else if (col.Width == ColumnWidth.Small) h.Class("c-w-s"u8);
             if (c == 0 && col.KeepWide) h.Class("c-keep"u8);
             if (c > 0) { var from = FromClass(col.From); if (!from.IsEmpty) h.Class(from); var pri = PriorityClass(col.Priority); if (!pri.IsEmpty) h.Class(pri); }
             if (col.Hidden) h.Class("t-hid"u8);
@@ -905,7 +908,7 @@ public sealed class Table<TRow> : IComponent
             if (columns[c].OwnLine)
             {
                 if (opened) { h.Close(Tag.Div); opened = false; }
-                h.Open(Tag.Div); h.Class("t-sub-m"u8); h.Class("t-own"u8);
+                h.Open(Tag.Div); h.Class("t-sub-m"u8); h.Class("t-own"u8); if (columns[c].OneLine) h.Class("t-one"u8);
                 h.Open(Tag.Span);
                 if (Live is not null && columns[c].LiveKey is { } ownKey) h.Set(DataLive, ownKey);
                 WriteSecondCell(ref h, columns[c], row);

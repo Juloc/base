@@ -268,7 +268,7 @@ public class OcrTests
     [Fact]
     public async Task The_timer_releases_an_idle_engine_by_itself_and_zero_keeps_it()
     {
-        using var reader = Reader(o => o.IdleRelease = TimeSpan.FromMilliseconds(200));
+        using var reader = Reader(o => o.IdleRelease = TimeSpan.FromSeconds(3));
         Assert.True((await Read(reader, "a.png", BlankPicture(), "image/png")).Ok);
         Assert.True(reader.EngineLoaded);
         var until = DateTime.UtcNow.AddSeconds(30);
@@ -349,6 +349,107 @@ public class OcrTests
         Assert.True(picture.Ok, picture.Error?.Message);
         Assert.Equal("ocr", picture.Value.Engine);
         Assert.Contains(picture.Value.Lines, l => Squash(l.Text).Contains("summe") && l.Page == 1);
+    }
+
+    // ---- one page per call ----
+
+    private static async Task<Result<OcrPage>> ReadPage(OcrReader reader, string name, byte[] bytes, string mediaType, int page, int maxPages = 500)
+    {
+        var path = Temp(name, bytes);
+        try { return await reader.ReadPageAsync(path, mediaType, page, maxPages, CancellationToken.None); }
+        finally { Gone(path); }
+    }
+
+    private static void Inside(OcrPage page) => Assert.All(page.Lines, l => { Assert.InRange(l.X0, 0, page.Width); Assert.InRange(l.X1, l.X0, page.Width); Assert.InRange(l.Y0, 0, page.Height); Assert.InRange(l.Y1, l.Y0, page.Height); });
+
+    /// <summary>A digital PDF of three pages of text and a fourth page with nothing on it when <paramref name="empty"/>.</summary>
+    private static byte[] ThreePages(bool empty = false)
+    {
+        var b = new PdfDocumentBuilder();
+        var font = b.AddStandard14Font(Standard14Font.Helvetica);
+        foreach (var word in new[] { "first", "second", "third" }) b.AddPage(PageSize.A4).AddText($"This is the {word} page of a made up contract with enough letters", 12, new PdfPoint(25, 700), font);
+        if (empty) b.AddPage(PageSize.A4);
+        return b.Build();
+    }
+
+    [Fact]
+    public async Task One_page_of_a_digital_pdf_is_read_alone_with_its_number_the_page_count_and_the_size_of_the_boxes()
+    {
+        using var reader = Reader(o => o.MaxPdfPages = 1);      // the cap of ReadPageAsync is the caller's, not this one
+        var page = await ReadPage(reader, "three.pdf", ThreePages(), "application/pdf", 2);
+        Assert.True(page.Ok, page.Error?.Message);
+        Assert.Equal((2, 3, "pdf_text"), (page.Value.Page, page.Value.Pages, page.Value.Engine));
+        var line = Assert.Single(page.Value.Lines);
+        Assert.Equal("This is the second page of a made up contract with enough letters", line.Text);
+        Assert.Equal(2, line.Page);
+        Assert.InRange(page.Value.Width, 594, 596);
+        Assert.InRange(page.Value.Height, 841, 843);
+        Inside(page.Value);
+
+        var empty = await ReadPage(reader, "four.pdf", ThreePages(empty: true), "application/pdf", 4);
+        Assert.True(empty.Ok, empty.Error?.Message);
+        Assert.Empty(empty.Value.Lines);
+        Assert.Equal((4, 4, "pdf_text"), (empty.Value.Page, empty.Value.Pages, empty.Value.Engine));
+        Assert.False(reader.EngineLoaded);
+    }
+
+    [Fact]
+    public async Task A_short_page_without_a_picture_gives_the_little_text_it_has_in_both_reads()
+    {
+        var b = new PdfDocumentBuilder();
+        var font = b.AddStandard14Font(Standard14Font.Helvetica);
+        b.AddPage(PageSize.A4).AddText("Signed by both", 12, new PdfPoint(25, 700), font);
+        var pdf = b.Build();
+        using var reader = Reader();
+        var page = await ReadPage(reader, "short.pdf", pdf, "application/pdf", 1);
+        Assert.True(page.Ok, page.Error?.Message);
+        Assert.Equal("Signed by both", Assert.Single(page.Value.Lines).Text);
+        Assert.Equal("pdf_text", page.Value.Engine);
+        var whole = await Read(reader, "short2.pdf", pdf, "application/pdf");
+        Assert.Equal("Signed by both", Assert.Single(whole.Value.Lines).Text);
+        Assert.False(reader.EngineLoaded);
+    }
+
+    [Fact]
+    public async Task A_page_that_is_not_there_a_pdf_over_the_cap_of_the_call_and_a_cancelled_token_are_refused()
+    {
+        using var reader = Reader();
+        foreach (var number in new[] { 0, 4, -1 })
+            Assert.Equal("ocr_no_page", (await ReadPage(reader, "three.pdf", ThreePages(), "application/pdf", number)).Error?.Code);
+        Assert.Equal("ocr_no_page", (await ReadPage(reader, "a.png", BlankPicture(), "image/png", 2)).Error?.Code);
+        Assert.Equal("ocr_too_many_pages", (await ReadPage(reader, "three.pdf", ThreePages(), "application/pdf", 1, maxPages: 2)).Error?.Code);
+        Assert.Equal("ocr_too_many_pages", (await ReadPage(reader, "three.pdf", ThreePages(), "application/pdf", 1, maxPages: 0)).Error?.Code);      // clamped to 1
+        Assert.Equal("ocr_too_many_pages", (await ReadPage(reader, "long.pdf", PdfWithPages(501, 501), "application/pdf", 1, maxPages: int.MaxValue)).Error?.Code);      // clamped to 500
+        Assert.False(reader.EngineLoaded);
+
+        using var cancelled = new CancellationTokenSource();
+        cancelled.Cancel();
+        var path = Temp("three.pdf", ThreePages());
+        try { await Assert.ThrowsAnyAsync<OperationCanceledException>(() => reader.ReadPageAsync(path, "application/pdf", 1, 10, cancelled.Token)); }
+        finally { Gone(path); }
+    }
+
+    [Fact]
+    public async Task The_size_of_a_recognised_page_is_that_of_the_scaled_picture_and_its_boxes_lie_inside()
+    {
+        NeedAFont();
+        using var reader = Reader();
+        var png = TextPicture(1600, ("Summe 12,34 EUR", 300), ("Danke fuer den Einkauf", 1500));
+        var picture = await ReadPage(reader, "a.png", png, "image/png", 1);
+        Assert.True(picture.Ok, picture.Error?.Message);
+        Assert.Equal((1, 1, "ocr", 1200f, 1600f), (picture.Value.Page, picture.Value.Pages, picture.Value.Engine, picture.Value.Width, picture.Value.Height));
+        Assert.NotEmpty(picture.Value.Lines);
+        Inside(picture.Value);
+
+        var scan = new PdfDocumentBuilder();
+        scan.AddPage(PageSize.A4);
+        scan.AddPage(PageSize.A4).AddPng(png, new PdfRectangle(0, 0, 595, 842));
+        var second = await ReadPage(reader, "scan.pdf", scan.Build(), "application/pdf", 2);
+        Assert.True(second.Ok, second.Error?.Message);
+        Assert.Equal((2, 2, "ocr", 1200f, 1600f), (second.Value.Page, second.Value.Pages, second.Value.Engine, second.Value.Width, second.Value.Height));
+        Assert.Contains(second.Value.Lines, l => Squash(l.Text).Contains("summe"));
+        Assert.All(second.Value.Lines, l => Assert.Equal(2, l.Page));
+        Inside(second.Value);
     }
 
     /// <summary>A PNG of one pixel whose header says <paramref name="width"/> by <paramref name="height"/> (the checksum is made again, so the decoder accepts the header): the limits are checked on the header, so no pixel of it is ever made.</summary>

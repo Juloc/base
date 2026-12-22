@@ -201,7 +201,7 @@ internal static partial class CatalogueExamples
         return new Table<Route>(Plain, columns, "catalog.empty.title") { LabelKey = "catalog.p7d.table.label", Explorer = true };
         // end
     }
-    [Example("Lists", "Table with pinned columns", "For a list with many columns that must all stay (decision 941): Pinned = true on an explorer. From 640 px of its own width the table scrolls sideways inside its card, the check box and the name stay at the left and the row actions at the right, with one quiet edge at each side while something is under it. The app gives the table its least width with the CSS property --t-min (here 1760px). Not for a table that fits; the head does not stick to the window here.", typeof(Table<>), Wide = true)]
+    [Example("Parts with script", "Table with pinned columns", "For a list with many columns that must all stay (decision 941): Pinned = true on an explorer. From 640 px of its own width the table scrolls sideways inside its card, the check box and the name stay at the left and the row actions at the right, with one quiet edge at each side while something is under it. The app gives the table its least width with the CSS property --t-min (here 1760px). Not for a table that fits; the head does not stick to the window here.", typeof(Table<>), Wide = true)]
     private static IComponent TablePinnedExample()
     {
         // show
@@ -220,7 +220,7 @@ internal static partial class CatalogueExamples
             new("catalog.p7d.table.port", static (ref Html h, Route r) => h.Text(r.Target[(r.Target.LastIndexOf(':') + 1)..])) { End = true, PhoneHide = true },
             new("catalog.p7d.pin.created", static (ref Html h, Route r) => h.Text("2026-12-01")) { PhoneHide = true },
         ];
-        Route[] rows = [.. Enumerable.Range(0, 14).Select(static i => new Route(RouteId(20 + i), $"web-{i + 1}.example.com", $"192.0.2.{20 + i}:8080", i % 5 != 4))];
+        Route[] rows = [.. Enumerable.Range(0, 6).Select(static i => new Route(RouteId(20 + i), $"web-{i + 1}.example.com", $"192.0.2.{20 + i}:8080", i % 5 != 4))];
         var table = new Table<Route>(rows, columns, "catalog.empty.title")
         {
             LabelKey = "catalog.p7d.table.label",
