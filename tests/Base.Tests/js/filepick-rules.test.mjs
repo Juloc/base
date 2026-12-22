@@ -13,7 +13,7 @@ test('a message of the origin and of the frame is taken', () => {
   assert.deepEqual(acceptMessage(good(pick), ORIGIN, FRAME), { type: 'pick', files: [{ ticket: T1, name: 'a.pdf', size: 12, type: 'application/pdf' }] });
   assert.deepEqual(acceptMessage(good({ type: 'base.files.cancel', v: 1 }), ORIGIN, FRAME), { type: 'cancel' });
   assert.deepEqual(acceptMessage(good({ type: 'base.files.save', v: 1, slot: T2 }), ORIGIN, FRAME), { type: 'save', slot: T2 });
-  assert.equal(acceptMessage({ origin: ORIGIN, source: OTHER, data: pick }, ORIGIN, FRAME, OTHER)?.type, 'pick', 'the popup counts as the second own window');
+  assert.equal(acceptMessage({ origin: ORIGIN, source: OTHER, data: pick }, ORIGIN, FRAME, OTHER)?.type, 'pick', 'every window the dialog names is its own');
 });
 
 test('a message from another origin is ignored', () => {
@@ -26,6 +26,14 @@ test('a message from another window of the right origin is ignored', () => {
   assert.equal(acceptMessage({ origin: ORIGIN, source: null, data: pick }, ORIGIN, FRAME), null);
   assert.equal(acceptMessage({ origin: ORIGIN, source: FRAME, data: pick }, ORIGIN, null, undefined), null, 'no own window: nobody is believed');
   assert.equal(acceptMessage(good(pick), '', FRAME), null, 'no origin known: nobody is believed');
+});
+
+test('the dialog makes two frames (Files and Google Drive): both are believed, a third window is not', () => {
+  const DRIVE = { name: 'drive frame' };
+  assert.equal(acceptMessage({ origin: ORIGIN, source: DRIVE, data: pick }, ORIGIN, FRAME, DRIVE)?.type, 'pick');
+  assert.equal(acceptMessage(good(pick), ORIGIN, FRAME, DRIVE)?.type, 'pick');
+  assert.equal(acceptMessage({ origin: ORIGIN, source: OTHER, data: pick }, ORIGIN, FRAME, DRIVE), null);
+  assert.equal(acceptMessage({ origin: 'https://drive.example.com', source: DRIVE, data: pick }, ORIGIN, FRAME, DRIVE), null);
 });
 
 test('a message of the wrong shape is ignored', () => {

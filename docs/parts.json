@@ -5083,7 +5083,7 @@
     {
       "name": "FilePickDialog",
       "folder": "src/Base.Ui/Components/FilePick",
-      "purpose": "The card behind FilePick.Field (the page /base/pick): the switch of the sources on top (short names on a phone), the pane of the chosen source, and in the foot…",
+      "purpose": "The card behind FilePick.Field (the page /base/pick): the switch of the sources on top when the Files app is connected too (then also Google Drive; short names…",
       "ids": [
         "file-pick-dialog",
         "file-pick"
@@ -5093,7 +5093,7 @@
           "id": "file-pick-dialog",
           "title": "File pick dialog",
           "group": "Dialogs",
-          "purpose": "The card behind FilePick.Field (the page /base/pick): the switch of the sources on top (short names on a phone), the pane of the chosen source, and in the foot…"
+          "purpose": "The card behind FilePick.Field (the page /base/pick): the switch of the sources on top when the Files app is connected too (then also Google Drive; short names…"
         },
         {
           "id": "file-pick",

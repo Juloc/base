@@ -71,7 +71,7 @@ class BPickDlg extends HTMLElement {
   #dev = [];          // {file, on}
   #go = null;
   #foot = null;
-  #frame = null;
+  #frames = [];        // the two frames of the Files page this dialog made: "Files" and "Google Drive"
   #origin = '';
 
   connectedCallback() {
@@ -97,43 +97,37 @@ class BPickDlg extends HTMLElement {
 
   #show(src) {
     for (const pane of this.querySelectorAll('[data-pane]')) pane.hidden = pane.dataset.pane !== src;
-    // the Files app has its own "Attach" and "Cancel" inside its page: the foot of this dialog is not shown over it
-    if (this.#foot) this.#foot.hidden = src === 'files';
-    if (src === 'files') this.#openFrame();
+    // the Files page has its own "Attach" and "Cancel" inside it: the foot of this dialog is not shown over a frame
+    if (this.#foot) this.#foot.hidden = src !== 'dev';
+    if (src !== 'dev') this.#openFrame(src);
     this.#count();
   }
 
-  // ---- the Files app: its page in a frame, and the messages it sends back (SEC-05: only from its origin AND from the window this dialog opened) ----
+  // ---- the Files app: its page in a frame (once for Files, once for Google Drive), and the messages it sends back (SEC-05: only from its origin AND from a frame this dialog made) ----
   #filesPane() {
-    const pane = this.querySelector('[data-pane="files"]');
-    this.#frame = pane?.querySelector('iframe') || null;
-    if (!pane || !this.#frame) return;
-    this.#origin = pane.dataset.origin || '';
+    this.#frames = [...this.querySelectorAll('[data-pane] iframe')];
+    if (!this.#frames.length) return;
+    this.#origin = this.#frames[0].closest('[data-pane]').dataset.origin || '';
     window.addEventListener('message', this.#onMessage);
   }
 
-  /** The address of the Files page, only when it is on the origin the server named. */
-  #filesUrl() {
-    const pane = this.querySelector('[data-pane="files"]');
+  /** Gives a frame its address when its source is first chosen, and only an address on the origin the server named. */
+  #openFrame(src) {
+    const pane = this.querySelector(`[data-pane="${src}"]`);
+    const frame = pane?.querySelector('iframe');
+    if (!frame || frame.getAttribute('src')) return;
     try {
-      const url = new URL(pane?.dataset.src || '');
-      return url.origin === this.#origin && (url.protocol === 'https:' || url.protocol === 'http:') ? url.href : '';
-    } catch { return ''; }
-  }
-
-  #openFrame() {
-    if (!this.#frame || this.#frame.getAttribute('src')) return;
-    const url = this.#filesUrl();
-    if (url) this.#frame.setAttribute('src', url);
+      const url = new URL(pane.dataset.src || '');
+      if (url.origin === this.#origin && (url.protocol === 'https:' || url.protocol === 'http:')) frame.setAttribute('src', url.href);
+    } catch { /* no address: the frame stays empty */ }
   }
 
   #onMessage = (event) => {
-    const message = acceptMessage(event, this.#origin, this.#frame?.contentWindow);
+    const message = acceptMessage(event, this.#origin, ...this.#frames.map((f) => f.contentWindow));
     if (!message) return;
-    if (message.type === 'pick') this.#field.attach(message.files.map((f) => ({ kind: 'files', id: f.ticket, name: f.name, size: f.size })));
-    if (message.type === 'pick' || message.type === 'cancel') {
-        closeDialog(this);
-    }
+    // the files of the device that are ticked go along, so that nothing chosen in another source is lost (a field of one file keeps the last: the one of this message)
+    if (message.type === 'pick') this.#field.attach([...this.#items(), ...message.files.map((f) => ({ kind: 'files', id: f.ticket, name: f.name, size: f.size }))]);
+    if (message.type === 'pick' || message.type === 'cancel') closeDialog(this);
   };
 
   // ---- this device: a drop field, the chooser of the browser (on a phone: the camera, the photos or the files), and the files as rows with a check box ----

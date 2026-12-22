@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Base.Ui;
 
 /// <summary>
-/// The one "choose a file" of every app of the family (decision 886): a field in a form, one dialog behind its button with the sources of the person (this device, the Files app), and the files as chips with a cross.
+/// The one "choose a file" of every app of the family (decision 886): a field in a form, one dialog behind its button with the sources of the person (this device, the Files app and, through the Files app, Google Drive, decision 889), and the files as chips with a cross.
 /// An app writes <see cref="Field"/> in its form and reads what was chosen with the base's <c>PickedFiles.ReadAsync</c> (Base.Web); it builds no dialog, no upload and no source of its own. Without script the field is a plain
 /// <c>&lt;input type="file"&gt;</c> (PAGE-01) and posts the files of the device as any form does; the other sources need script.
 /// </summary>
@@ -167,6 +167,13 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
         h.Close(Tag.Label);
     }
 
+    private void Frame(ref Html h, string source, string titleKey, string url)
+    {
+        h.Open(Tag.Div); h.Class("stack"u8); h.Set(DataPane, source); h.Flag(Attr.Hidden); h.Set(DataOrigin, FilesOrigin!); h.Set(DataSrc, url);
+        h.Open(Tag.Iframe); h.Class("pick-frame"u8); h.AttrT(Attr.Title, titleKey); h.Close(Tag.Iframe);
+        h.Close(Tag.Div);
+    }
+
     public void Write(ref Html h)
     {
         if (!FilePick.AcceptOk(accept)) throw new ArgumentException("The accept list is exact types, extensions and type/*, comma between (at most 200 characters).", nameof(accept));
@@ -182,6 +189,7 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
             h.Open(Tag.Span); h.Class("thumb"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Span);
             Source(ref h, "dev", Ic.Laptop, "pick.src_dev", "pick.src_dev_short", true);
             Source(ref h, "files", Ic.Folder, "pick.src_files", "pick.src_files", false);
+            Source(ref h, "drive", "cloud", "pick.src_drive", "pick.src_drive_short", false);
             h.Close(Tag.Div);
         }
         // this device
@@ -197,12 +205,12 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
         h.Open(Tag.P); h.Class("drop-error"u8); h.Class("line-error"u8); h.Class("pick-error"u8); h.Set(Attr.Role, "alert"); h.Flag(Attr.Hidden); Icon.Write(ref h, Ic.Alert); h.Open(Tag.Span); h.Close(Tag.Span); h.Close(Tag.P);
         h.Open(Tag.Ul); h.Class("list"u8); h.Class("v-rows"u8); h.Class("pick-list"u8); h.Flag(Attr.Hidden); h.Close(Tag.Ul);
         h.Close(Tag.Div);
-        // the Files app: its own page in a frame (it knows the folders and has its own "Attach" and "Cancel"); the address is set by the script when the person opens this source
+        // the Files app: its own page in a frame (it knows the folders and has its own "Attach" and "Cancel"); Google Drive is a second frame of the same page, which the Files app answers with the person's Drive (decision 889).
+        // The address of a frame is set by the script when the person first opens its source
         if (files)
         {
-            h.Open(Tag.Div); h.Class("stack"u8); h.Set(DataPane, "files"); h.Flag(Attr.Hidden); h.Set(DataOrigin, FilesOrigin!); h.Set(DataSrc, FilesUrl!);
-            h.Open(Tag.Iframe); h.Class("pick-frame"u8); h.AttrT(Attr.Title, "pick.src_files"); h.Close(Tag.Iframe);
-            h.Close(Tag.Div);
+            Frame(ref h, "files", "pick.src_files", FilesUrl!);
+            Frame(ref h, "drive", "pick.src_drive", FilesUrl + "&source=drive");
         }
         h.Close(Tag.BPickDlg);
     }

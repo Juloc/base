@@ -232,6 +232,8 @@ public class FilePickFilesTests
         // no connection to the Files app: no source, no frame
         var dialog = await (await w.Kit.Client.SendAsync(w.Kit.Get("/base/pick?field=pick-attach", w.Ann.Token), Ct)).Content.ReadAsStringAsync(Ct);
         Assert.DoesNotContain("value=\"files\"", dialog);
+        Assert.DoesNotContain("value=\"drive\"", dialog);
+        Assert.DoesNotContain("source=drive", dialog);
         Assert.DoesNotContain("<iframe", dialog);
         var none = await w.Kit.Client.SendAsync(w.Kit.Get("/base/catalog?only=file-pick", w.Ann.Token), Ct);
         Assert.DoesNotContain(Origin, FrameSrc(none));          // (the catalogue's own preview frames this origin: 'self')
@@ -250,6 +252,10 @@ public class FilePickFilesTests
         Assert.Contains("data-origin=\"" + Origin + "\"", dialog);
         Assert.Contains("data-src=\"" + Origin + "/pick?app=", dialog);
         Assert.Contains("&amp;multiple=1&amp;accept=image%2F%2A\"", dialog);
+        Assert.Contains("value=\"drive\"", dialog);         // Google Drive comes with the Files connection: the same page, asked for the Drive
+        Assert.Contains("&amp;accept=image%2F%2A&amp;source=drive\"", dialog);
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(dialog, "<iframe").Count);
+        Assert.DoesNotContain("<iframe src", dialog);        // the script gives a frame its address when its source is first chosen
         Assert.Equal("", FrameSrc(response));          // the dialog card itself frames nothing: the frame lives on the page that opens it
     }
 
