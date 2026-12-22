@@ -984,3 +984,4 @@ window.close = Schließen, der Entwurf bleibt
 window.more = Mehr
 window.saved = Gespeichert
 window.unsaved = Nicht gespeichert
+viewswitch.label = Ansicht

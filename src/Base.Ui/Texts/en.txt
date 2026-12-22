@@ -984,3 +984,4 @@ window.close = Close, the draft stays
 window.more = More
 window.saved = Saved
 window.unsaved = Not saved
+viewswitch.label = View

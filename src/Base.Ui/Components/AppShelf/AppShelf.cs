@@ -38,9 +38,9 @@ public sealed class ShelfApp(string name, string href)
 
     internal void WritePicture(ref Html h)
     {
-        h.Open(Tag.Span); h.Class("as-pic"u8); if (Rounded) h.Class("round"u8); h.Set(Attr.AriaHidden, "true");
+        h.Open(Tag.Span); h.Class("as-pic"u8); if (Rounded) h.Class("round"u8); if (_image is null) h.Class("sym"u8); h.Set(Attr.AriaHidden, "true");
         if (_image is not null) { h.Open(Tag.Img); h.Set(Attr.Src, _image); h.Set(Attr.Alt, ""); h.Set(Attr.Width, "128"); h.Set(Attr.Height, "128"); h.Close(Tag.Img); }
-        else { h.Class("sym"u8); h.Text(name.Length > 0 ? name[..1] : "?"); }
+        else { h.Text(name.Length > 0 ? name[..1] : "?"); }
         h.Close(Tag.Span);
     }
 
@@ -86,24 +86,50 @@ public sealed class AppShelf(string title, IReadOnlyList<ShelfApp> apps) : IComp
             h.Open(Tag.Li); h.Class("as-app"u8);
             if (Large)
             {
-                h.Open(Tag.Span); h.Class("as-shot"u8); h.Set(Attr.AriaHidden, "true");
+                h.Open(Tag.Span); h.Class("as-shot"u8); if (app.Preview is null) h.Class("plain"u8); h.Set(Attr.AriaHidden, "true");
                 if (app.Preview is { } shot) { h.Open(Tag.Img); h.Set(Attr.Src, shot); h.Set(Attr.Alt, ""); h.Set(Loading, "lazy"); h.Close(Tag.Img); }
-                else { h.Class("plain"u8); app.WritePicture(ref h); }
+                else app.WritePicture(ref h);
                 h.Close(Tag.Span);
                 app.WriteTags(ref h);
             }
             h.Open(Tag.Div); h.Class("as-foot"u8);
             app.WritePicture(ref h);
             h.Open(Tag.Div); h.Class("as-text"u8);
+            h.Open(Tag.Span); h.Class("as-top"u8);
             h.Open(Tag.A); h.Class("as-name"u8); h.Set(Attr.Href, app.Href); h.Text(app.Name); h.Close(Tag.A);
+            if (!Large) app.WriteTags(ref h);
+            h.Close(Tag.Span);
             if (app.Line is not null) { h.Open(Tag.Span); h.Class("as-line"u8); h.Text(app.Line); h.Close(Tag.Span); }
             h.Close(Tag.Div);
-            if (!Large) app.WriteTags(ref h);
             if (app.Action is not null) { h.Open(Tag.Div); h.Class("as-do"u8); app.Action.Write(ref h); h.Close(Tag.Div); }
             h.Close(Tag.Div);
             h.Close(Tag.Li);
         }
         h.Close(Tag.Ul);
         h.Close(Tag.Section);
+    }
+}
+
+/// <summary>
+/// The pictures of an app on its page (decision 942): large, 16:10, side by side in a well that is swiped or scrolled; each opens in full in a new tab. Decoration beside the words of the page: a picture has the caption as its name.
+/// </summary>
+/// <param name="pictures">Paths of this server with a caption each, at most <see cref="Max"/>.</param>
+public sealed class AppPictures(IReadOnlyList<(string Src, string Caption)> pictures) : IComponent
+{
+    public const int Max = 12;
+
+    public void Write(ref Html h)
+    {
+        if (pictures.Count > Max) throw new ArgumentException($"An app shows at most {Max} pictures.", nameof(pictures));
+        h.Use("c/AppShelf.css");
+        h.Open(Tag.Ul); h.Class("card"u8); h.Class("as-pictures"u8); h.Set(Attr.Tabindex, "0");
+        foreach (var (src, caption) in pictures)
+        {
+            if (!RequestChecks.IsOwnImagePath(src)) throw new ArgumentException("The picture is a path of this server (KIT-04).", nameof(pictures));
+            h.Open(Tag.Li); h.Open(Tag.A); h.Set(Attr.Href, src); h.NewTab();
+            h.Open(Tag.Img); h.Set(Attr.Src, src); h.Set(Attr.Alt, caption); h.Close(Tag.Img);
+            h.Close(Tag.A); h.Close(Tag.Li);
+        }
+        h.Close(Tag.Ul);
     }
 }
