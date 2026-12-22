@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.69 (on dev; the release will be 2.0.1)
 
+- **New tool `tools/walk-gh.sh` (additive, apps change nothing):** the walkthrough of the last commit on GitHub instead of on this machine: a throwaway branch, the pictures into a folder, then branch and artifact are deleted. Public repositories only.
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.
 - **Guide: what Google says about one project for a family, and the smallest Drive scope** (docs only; a test shows that the preview of a tool that takes a file works with the short form of its approval, decision 881).
 - **`PageBody.HeadUnseen()` (new, opt-in; additive, decision 893):** a page without a visible head keeps its heading: like `WithoutHead()`, and the title (`Title` or `TitleOf`) is written once as an unseen `h1` at the start of the page. `WithoutHead()` is as before; `ListPage.HeadHidden` uses the new way. An app's own hidden heading part can go.
