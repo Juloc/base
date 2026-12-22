@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
 
+- **`LineEditor` on a phone takes two lines a row, and the original of `DocView` uses the height of the window (nothing breaks):** the summed amount stands beside the name instead of alone on a third line, numbers keep room for their decimals, and a card up to 679 px wide folds this way too (between 600 and 664 px the row buttons fell onto a line of their own). A save that is refused shows the rows in the order the person left them; before, a moved row went back to its old place. `DocView` inline is as high as the window leaves (at least 70 %).
+
 ## 2.0.1-dev.70 (tagged 22 Dec)
 
 - **New part: a window that floats over the pages (additive, adds rules to kit.css; apps change nothing; decision 930).** Register one `IFloatWindow`; while it answers a `FloatWindow`, the server writes it on every page: open (bottom right), full (the content area) or small (a bar above the action pill), a phone the whole screen. State by `POST /window` (works without script), Escape shrinks, the app's form is saved by script while typing and when the page is left, `c.ShowWindow()` opens it with the cursor in the first field. New: `Components/FloatWindow`, tag `b-window`, texts `window.*`, catalogue entry "Floating window". See the guide section "The window that floats over a page".

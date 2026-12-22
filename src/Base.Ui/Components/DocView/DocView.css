@@ -10,7 +10,7 @@ b-doc { display: contents; }
 .dv-zoom, .dv-page { font-size: var(--text-s); font-variant-numeric: tabular-nums; padding-inline: 6px; white-space: nowrap; }
 .dv-zoomctl { display: inline-flex; align-items: center; gap: 2px; }
 
-.dv-pages { position: relative; display: flex; flex-direction: column; gap: var(--s3); padding: var(--s3); max-height: 70vh; overflow: auto; background: var(--field); touch-action: pan-x pan-y; }
+.dv-pages { position: relative; display: flex; flex-direction: column; gap: var(--s3); padding: var(--s3); max-height: max(70vh, calc(100vh - 13rem)); overflow: auto; background: var(--field); touch-action: pan-x pan-y; }
 .dv-img { display: block; flex: none; max-width: 100%; height: auto; margin-inline: auto; background: var(--surface); box-shadow: var(--raised-small, none); }
 /* the width attribute gives a page its room before the picture is there; with script the size at 100 % is the same. Fit is the page's own pixel width (--dv-w, set by DocView.js) or the box when that is narrower; zoom multiplies it, so a page is never blown up beyond its pixels unless the person zooms in */
 b-doc[ready] .dv-img { max-width: none; width: calc(min(100%, var(--dv-w, 100%)) * var(--dv-z) / 100); }

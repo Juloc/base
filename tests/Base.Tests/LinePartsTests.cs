@@ -130,6 +130,19 @@ public class LinePartsTests
         Assert.Contains("id=\"l0_amount-error\"", again);
     }
 
+    [Fact]
+    public void A_refused_save_comes_back_in_the_order_the_person_left_the_rows()
+    {
+        var failed = FormState.Failed(new Dictionary<string, string>
+        {
+            ["l0_name"] = "Milk", ["l0_amount"] = "abc", ["l0_o"] = "2", ["l1_name"] = "Bread", ["l1_amount"] = "2", ["l1_o"] = "1",
+        }, new Dictionary<string, string> { ["l0_amount"] = "invalid" }, focus: false);
+        var html = R(new LineEditor("l", "t.label", failed, Columns, [["Milk", "1", "1"], ["Bread", "1", "2"]]));
+        var bread = html.IndexOf("name=\"l1_name\"", StringComparison.Ordinal);
+        Assert.InRange(bread, 0, html.IndexOf("name=\"l0_name\"", StringComparison.Ordinal));     // the script numbers the rows as they stand, so the move is kept
+        Assert.Matches("line-up[^>]* disabled", html[bread..html.IndexOf("name=\"l0_name\"", StringComparison.Ordinal)]);
+    }
+
     // ---- the suggestion card ----
 
     private static readonly Candidate Best = new("b1", "HARDWARE <STORE>", "Checking account", "-86,30", null, SuggestFit.Good, MoneyTone.Out);

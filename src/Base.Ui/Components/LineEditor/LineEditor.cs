@@ -26,7 +26,7 @@ public readonly record struct LineEntry(int Index, IReadOnlyList<string> Values)
 /// to take a row out and to move it, and an optional sum under the money column. It works WITHOUT script (PAGE-01): every row posts its fields as <c>prefix + index + "_" + column</c>, its position as <c>..._o</c> and its tick
 /// "remove" as <c>..._x</c>; the page reads them with <see cref="Read"/>. One spare row is in view, the others are <c>hidden</c> and only script shows them ("+ line"); without script the next save brings the next spare.
 /// With script (<c>LineEditor.js</c>) the tick is an x button, a row moves up and down (its position field is renewed), and the sum follows the amounts (German and English decimal comma or point).
-/// A wrong field shows its error at the field (FORM-02): name it by <see cref="FieldName"/> of the entry's index. Phone: the wide column has the first line, the other fields and the remove button the second, no heads.
+/// A wrong field shows its error at the field (FORM-02): name it by <see cref="FieldName"/> of the entry's index. Phone: the wide column and the summed amount have the first line, the other fields and the remove button the second, no heads.
 /// </summary>
 public sealed class LineEditor(string prefix, string labelKey, FormState state, LineColumn[] columns, IReadOnlyList<string[]> rows, int max = 300) : IComponent
 {
@@ -108,16 +108,23 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
         h.Close(Tag.Div);
 
         // what script uses stands there from the server on and the stylesheet hides it without script, so nothing changes once the page is there
-        var lastInView = Math.Min(Math.Max(filled, rows.Count - 1), total - 1);
+        // a refused save comes back in the order the person left the rows: the script numbers them anew in the order of the page, so rows in the order of their numbers would undo a move
+        var order = Enumerable.Range(0, total).ToArray();
+        var formId = h.FormId;
+        if (owns)
+            order = [.. order.OrderBy(i => int.TryParse(state.ValueIn(formId, FieldName(prefix, i, "o"), ""), NumberStyles.None, CultureInfo.InvariantCulture, out var o) ? o : i + 1)];     // stable
+        bool Hidden(int i) => i > filled && i >= rows.Count;
+        var firstInView = Array.FindIndex(order, i => !Hidden(i));
+        var lastInView = Array.FindLastIndex(order, i => !Hidden(i));
         h.Open(Tag.Div); h.Class("lines-list"u8);
-        for (var i = 0; i < total; i++)
+        for (var at = 0; at < total; at++)
         {
-            var hidden = i > filled && i >= rows.Count;
-            WriteRow(ref h, i, i < rows.Count ? rows[i] : null, hidden, i == lastInView, owns);
+            var i = order[at];
+            WriteRow(ref h, i, i < rows.Count ? rows[i] : null, Hidden(i), at == firstInView, at == lastInView, owns);
         }
         h.Close(Tag.Div);
 
-        h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("sm"u8); h.Class("lines-add"u8); h.Set(Attr.Type, "button"); h.Flag(DataAdd); if (lastInView == total - 1) h.Flag(Attr.Hidden);     // no spare row left to show
+        h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("sm"u8); h.Class("lines-add"u8); h.Set(Attr.Type, "button"); h.Flag(DataAdd); if (!order.Any(Hidden)) h.Flag(Attr.Hidden);     // no spare row left to show
         Icon.Write(ref h, Ic.Plus); h.T("lineeditor.add");
         h.Close(Tag.Button);
 
@@ -149,7 +156,7 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
         h.Class(col.Wide ? "n-wide" : col.Kind switch { LineKind.Number => "n-num", LineKind.Money => "n-money", LineKind.Choice => "n-choice", _ => "n-text" });
     }
 
-    private void WriteRow(ref Html h, int i, string[]? saved, bool hidden, bool last, bool owns)
+    private void WriteRow(ref Html h, int i, string[]? saved, bool hidden, bool first, bool last, bool owns)
     {
         h.Open(Tag.Div); h.Class("ln-row"u8);
         var removedName = FieldName(prefix, i, "x");
@@ -198,7 +205,7 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
         // the controls: without script the tick "remove"; with script the x and the two moves (the stylesheet shows the one or the other)
         h.Open(Tag.Div); h.Class("line-ctl"u8);
         h.Open(Tag.Span); h.Class("line-move"u8);
-        WriteSmall(ref h, "lineeditor.up", "up", Ic.Down, off: i == 0);
+        WriteSmall(ref h, "lineeditor.up", "up", Ic.Down, off: first);
         WriteSmall(ref h, "lineeditor.down", "down", Ic.Down, off: last);
         h.Close(Tag.Span);
         WriteSmall(ref h, "lineeditor.remove", "x", Ic.X, remove: true);

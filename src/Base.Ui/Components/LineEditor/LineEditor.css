@@ -1,5 +1,5 @@
 /* LineEditor: the lines of a receipt or an invoice, a row of fields per line, inside the page's own form. Without script a row has its tick "remove"; with script the x and the moves stand there instead, from the first paint on (scripting: enabled).
- * Wide: the heads over the fields, the wide column takes the room, the narrow ones have a fixed width by their kind. Phone: no heads, the wide (and a plain text) column on the first line, the others and the remove key on the second. */
+ * Wide: the heads over the fields, the wide column takes the room, the narrow ones have a fixed width by their kind. Phone: no heads, two lines: the wide column and the summed amount on the first, the others and the remove key on the second. */
 b-lines { display: block; container: lines / inline-size; }
 b-lines [hidden] { display: none !important; }
 .lines-head { display: flex; align-items: center; gap: var(--s2); padding-bottom: var(--s1); color: var(--text-2); font-size: var(--text-xs); font-weight: 600; }
@@ -28,10 +28,13 @@ b-lines [hidden] { display: none !important; }
 .lines-foot { display: flex; justify-content: flex-end; align-items: baseline; gap: var(--s3); padding: var(--s2) calc(6.5rem + var(--s2)) 0 0; font-weight: 600; }
 .lines-foot-label { color: var(--text-2); font-weight: 400; }
 .lines-foot-sum { font-variant-numeric: tabular-nums; }
-@container lines (max-width: 599px) {
+@container lines (max-width: 679px) {
   .lines-head { display: none; }
-  .ln-row { gap: 6px; row-gap: 6px; padding-block: 8px; border-bottom: 1px solid color-mix(in srgb, var(--text-3) 18%, transparent); }
+  .ln-row { reading-flow: flex-visual; gap: 6px; row-gap: 6px; padding-block: 8px; border-bottom: 1px solid color-mix(in srgb, var(--text-3) 18%, transparent); }
   .line-f.n-wide, .line-f.n-text { flex: 1 1 100%; }
+  .ln-row:has([data-sum]) > .line-f.n-wide { flex: 1 1 calc(100% - 5.75rem - 6px); order: -2; }
+  .ln-row > .line-f.n-money:has([data-sum]) { flex: 0 0 5.75rem; order: -1; }     /* the amount belongs beside the name, not alone on a third line */
+  .line-f .input.num { padding-inline: 10px; }
   .line-f.n-num { flex: 0 0 3.5rem; width: auto; }
   .line-f.n-money { flex: 0 0 4.75rem; width: auto; }
   .line-f.n-choice { flex: 1 1 6rem; min-width: 6rem; width: auto; }
