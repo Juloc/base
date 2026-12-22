@@ -31,12 +31,12 @@ public class PagePatternTests
                 Name = static t => t.Name, Lead = static _ => new Lead(Ic.Bookmark), Fact = static t => new Text("Today"),
                 State = static t => t.Done ? Badge.Ok("t.done") : Badge.Wait("t.open"), Href = static t => "/things/" + t.Name.Length,
             } : null,
-            Body = b.Body, Empty = new ListEmpty(Ic.Bookmark, "t.empty", "t.empty_text", "/things/new", "t.new"), Next = b.Next,
+            HeadHidden = b.HeadHidden, Body = b.Body, Empty = new ListEmpty(Ic.Bookmark, "t.empty", "t.empty_text", "/things/new", "t.new"), Next = b.Next,
             Selection = b.Selection,
         };
     }
 
-    private sealed class ListSpecBuilder { public bool NoAction; public IReadOnlyList<Thing>? Items; public IComponent? Body; public string? Next; public TableSelection<Thing>? Selection; }
+    private sealed class ListSpecBuilder { public bool NoAction; public bool HeadHidden; public IReadOnlyList<Thing>? Items; public IComponent? Body; public string? Next; public TableSelection<Thing>? Selection; }
 
     [Fact]
     public void A_list_writes_its_title_one_main_action_the_search_and_the_chips_with_counts()
@@ -51,6 +51,17 @@ public class PagePatternTests
         Assert.Contains("class=\"chip on\"", html);
         Assert.Equal("t.title", page.TitleKey);
         Assert.Single(page.Children.OfType<ActionBar>());
+    }
+
+    [Fact]
+    public void A_list_with_a_hidden_head_writes_its_title_as_one_unseen_heading_before_the_list()
+    {
+        var page = new PageBody();
+        List(b => b.HeadHidden = true).Apply(page);
+        var html = Render(page);
+        Assert.StartsWith("<h1 class=\"sr-only\">", html);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Count(html, "<h1"));
+        Assert.True(page.NoHead && page.NoBarTitle);
     }
 
     [Fact]
