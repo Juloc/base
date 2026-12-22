@@ -32,3 +32,5 @@ a.se:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .se.is-done > b, .se.is-skipped > b { color: var(--text-2); }
   .se-list { gap: 0; }
 }
+/* a very wide screen (decision 909): the days run in two columns, read down and then across */
+@media (min-width: 1900px) { .sched { columns: 2; column-gap: var(--s6, 40px); column-rule: 1px solid var(--hair-2); } .srow { break-inside: avoid; border-bottom: 1px solid var(--hair-2); } .srow + .srow { border-top: 0; } .sm-title { break-after: avoid; } .sched > .sm-title:first-child { margin-top: 0; } }
