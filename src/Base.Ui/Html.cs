@@ -13,6 +13,9 @@ public sealed class PageUses
 
     /// <summary>The workspace the page being written names in its attribute (zero for a page that names none). Set by the pipeline; a part of a test has no collector and checks nothing.</summary>
     internal Workspace Workspace { get; set; }
+
+    /// <summary>What the file pick can use in this app (decision 876); set by the pipeline from the app's service, null where the app has none: <c>FilePick.Field</c> is then a plain file input.</summary>
+    internal IFilePickView? FilePick { get; set; }
 }
 
 /// <summary>
@@ -72,6 +75,9 @@ public ref struct Html
         if (_uses is { } u && u.Workspace != workspace)
             throw new InvalidOperationException($"This page shows the {workspace} workspace without naming it: [Page(route, permission) {{ Workspace = Workspace.{workspace} }}] (PAGE-01).");
     }
+
+    /// <summary>What the file pick can use in this app, or null (a writer without a collector, an app without the pick).</summary>
+    internal readonly IFilePickView? FilePick => _uses?.FilePick;
 
     /// <summary>The icon file and the pack of the app (KIT-01).</summary>
     public readonly IconSet Icons { get; }

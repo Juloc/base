@@ -4573,6 +4573,57 @@
       "constructors": []
     },
     {
+      "name": "FilePick",
+      "folder": "src/Base.Ui/Components/FilePick",
+      "purpose": "The one \"choose a file\" of every app (decision 876): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the…",
+      "ids": [
+        "file-pick"
+      ],
+      "entries": [
+        {
+          "id": "file-pick",
+          "title": "File pick",
+          "group": "Parts with script",
+          "purpose": "The one \"choose a file\" of every app (decision 876): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "FilePickDialog",
+      "folder": "src/Base.Ui/Components/FilePick",
+      "purpose": "The card behind FilePick.Field (the page /base/pick): the switch of the sources on top (short names on a phone), the pane of the chosen source, and in the foot…",
+      "ids": [
+        "file-pick-dialog",
+        "file-pick"
+      ],
+      "entries": [
+        {
+          "id": "file-pick-dialog",
+          "title": "File pick dialog",
+          "group": "Dialogs",
+          "purpose": "The card behind FilePick.Field (the page /base/pick): the switch of the sources on top (short names on a phone), the pane of the chosen source, and in the foot…"
+        },
+        {
+          "id": "file-pick",
+          "title": "File pick",
+          "group": "Parts with script",
+          "purpose": "The one \"choose a file\" of every app (decision 876): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string fieldId, bool multiple, string accept)"
+      ]
+    },
+    {
       "name": "FileRow",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A file or a folder as a row with a menu of actions at its end , and the same files as tiles in a grid: the thumbnail of an image (Thumb), or the ending of the…",
@@ -5451,6 +5502,11 @@
           "access": "init"
         },
         {
+          "name": "Multipart",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "SwapParts",
           "type": "IReadOnlyList<string>",
           "access": "init"
@@ -5599,6 +5655,11 @@
           "name": "Model",
           "type": "T",
           "access": "get"
+        },
+        {
+          "name": "Multipart",
+          "type": "bool",
+          "access": "init"
         },
         {
           "name": "Over",

@@ -886,6 +886,16 @@ The hub decides the role, also of the last administrator, so an app can end up w
 
 The page does not exist (404) in an app that was not opened this way, and the history shows `emergency.opened` and `emergency.admin`.
 
+## Choose a file: the pick with its sources (decision 876)
+
+An app that lets a person attach a file (a mail, a receipt, a school note) writes no dialog, no upload and no source of its own: it takes the base's `FilePick`. Three steps.
+
+1. **Switch it on.** `BaseAppOptions.FilePick = new FilePickOptions()` maps the dialog page `/base/pick` and registers `PickedFiles`. Without it `FilePick.Field` is a plain file input that works as any (PAGE-01).
+2. **Put the field in the form.** `new Form("/send", FilePick.Field("attachments", "mail.attach", multiple: true, accept: "image/*,.pdf")) { Multipart = true }` (in a `FormDialog<T>`: `Multipart = true` too). Without script the browser's own file input posts the files; with script the button "Datei wählen" opens the dialog, and what was chosen shows as chips with a cross. The dialog's source "Dieses Gerät" is the browser's own chooser (on a phone it offers the camera, the photos and the files) and a drop field on a computer; a file that does not fit `accept` is refused in words.
+3. **Read the files at the post.** The page that takes it needs `[Page(..., MaxBody = ...)]` large enough (as for a `FileDrop`) and the service `PickedFiles` (inject it): `var read = await picked.ReadAsync(c.Request, form, "attachments", c.Caller!, ct);` gives `PickedFile(Name, Type, Size, Stream)` of ALL sources, every one through `FileIntake` (the largest file `files.max_mb`, the type by the first bytes, the name cleaned). A source that fails is an `Error` whose `Fields["attachments"]` is a code with a text (`pick_too_large`, `pick_empty`, `pick_gone`, `pick_unavailable`, `pick_failed`): return it with `PageResult.Again(read.Error!)` and the field says it in words. The bytes lie in the data folder until `await using` (or `DisposeAsync`) ends; copy or store them first (`FileSaver.SaveAsync` takes the stream).
+
+The hidden values `{name}.pick` are `files:{ticket}` or `drive:{id}` of an exact shape; anything else is refused before any source is asked. Never read `Request.Form.Files` of this field yourself: the other sources would be missed and the intake skipped.
+
 ## Connect an outside account: Google and others (decision 367)
 
 An app that works for a person at another service (Google Tasks, a calendar, a bank) lets the person connect their account there. The base does the whole OAuth 2 flow with PKCE `S256` and keeps the tokens; the app names the provider and uses the token. Nothing of this is mapped until the app names a provider.

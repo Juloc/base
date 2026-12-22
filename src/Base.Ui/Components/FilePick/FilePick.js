@@ -1,0 +1,160 @@
+// <b-pick>: the field "choose a file" of a form (FilePick.Field) and <b-pickdlg>: the one dialog behind its button (CODE-06: plain modules, no library). Without script the field is a plain <input type="file"> and
+// this file does nothing. With script the button (a link of the dialog host, DialogHost.js, which fetches the card of the own server and shows it) opens the dialog, the person ticks files from the sources, and "Attach" hands them to the field: files of
+// the device go into the real input (so the form posts them as it always does), a file of Files or Drive becomes a hidden input `{name}.pick` with its ticket or its id, and each is a chip with a cross.
+// The words come from data- attributes the server wrote (I18N-01); nothing here sends a byte of a file anywhere.
+import { h, icon, word } from './dom.js';
+import { pickValue, fits } from './FilePickRules.js';
+
+const sizeText = (el, n) => {
+  const one = (key, v) => word(el, key).replace('{n}', v);
+  if (n < 1024) return one('sizeB', String(n));
+  if (n < 1048576) return one('sizeK', String(Math.round(n / 1024)));
+  return one('sizeM', (n / 1048576).toFixed(1));
+};
+
+const keyOf = (e) => (e.kind === 'dev' ? `dev:${e.file.name}:${e.file.size}:${e.file.lastModified}` : `${e.kind}:${e.id}`);
+
+class BPick extends HTMLElement {
+  #input = null;
+  #list = null;
+  #entries = [];
+
+  connectedCallback() {
+    this.#input = this.querySelector('input[type="file"]');
+    this.#list = this.querySelector('.pick-chips');
+    if (!this.#input || !this.#list) return;
+    // files the plain input already holds (the script came late) start the list
+    this.#entries = [...this.#input.files].map((file) => ({ kind: 'dev', file }));
+    this.#paint();
+  }
+
+  get multiple() { return this.hasAttribute('data-multiple'); }
+
+  /** What the dialog hands over: files of the device ({kind:'dev', file}) and picks ({kind:'files'|'drive', id, name, size}). A field that takes one file keeps the last. */
+  attach(items) {
+    const kept = this.multiple ? this.#entries : [];
+    const known = new Set(kept.map(keyOf));
+    const fresh = items.filter((i) => !known.has(keyOf(i)));
+    this.#entries = this.multiple ? [...kept, ...fresh] : fresh.slice(-1);
+    this.#sync();
+    this.#paint();
+  }
+
+  #sync() {
+    const transfer = new DataTransfer();
+    for (const e of this.#entries) if (e.kind === 'dev') transfer.items.add(e.file);
+    this.#input.files = transfer.files;
+    for (const old of this.querySelectorAll('input.pick-hidden')) old.remove();
+    for (const e of this.#entries) {
+      const value = e.kind === 'dev' ? null : pickValue(e.kind, e.id);
+      if (value) this.append(h('input', { type: 'hidden', class: 'pick-hidden', name: this.dataset.name + '.pick', value }));
+    }
+  }
+
+  #paint() {
+    this.#list.hidden = this.#entries.length === 0;
+    this.#list.replaceChildren(...this.#entries.map((e, i) => {
+      const name = e.kind === 'dev' ? e.file.name : e.name;
+      const label = word(this, 'remove').replace('{name}', name);
+      const x = h('button', { class: 'chip-x', type: 'button', 'aria-label': label, title: label }, icon(this, 'x'));
+      x.addEventListener('click', () => { this.#entries.splice(i, 1); this.#sync(); this.#paint(); this.querySelector('.pick-open')?.focus(); });
+      return h('li', { class: 'chip on list-bar-chip' }, h('span', { text: name }), x);
+    }));
+  }
+}
+
+// the dialog is the one of the dialog host (DialogHost.js, DIALOG-01): this closes the one an element of the card is in
+const closeDialog = (el) => el.closest('dialog')?.close();
+
+class BPickDlg extends HTMLElement {
+  #field = null;
+  #dev = [];          // {file, on}
+  #go = null;
+
+  connectedCallback() {
+    const dialog = this.closest('dialog');
+    this.#field = document.getElementById(this.dataset.field || '');
+    if (!dialog || !this.#field || typeof this.#field.attach !== 'function') return;
+    this.#go = dialog.querySelector('[data-pick-go]');
+    this.#go?.addEventListener('click', () => this.#attach());
+    for (const x of dialog.querySelectorAll('[data-pick-cancel]')) x.addEventListener('click', () => closeDialog(this));      // the cross of the head is closed by the dialog host
+    for (const radio of this.querySelectorAll('input[name="pick-src"]')) radio.addEventListener('change', () => this.#show(radio.value));
+    this.#devPane();
+    this.#show(this.querySelector('input[name="pick-src"]:checked')?.value || 'dev');
+  }
+
+  get #accept() { return this.dataset.accept || ''; }
+  get #multiple() { return this.hasAttribute('data-multiple'); }
+
+  #show(src) {
+    for (const pane of this.querySelectorAll('[data-pane]')) pane.hidden = pane.dataset.pane !== src;
+    this.#count();
+  }
+
+  // ---- this device: a drop field, the chooser of the browser (on a phone: the camera, the photos or the files), and the files as rows with a check box ----
+  #devPane() {
+    const pane = this.querySelector('[data-pane="dev"]');
+    const input = pane?.querySelector('input[type="file"]');
+    if (!pane || !input) return;
+    const drop = pane.querySelector('.pick-drop');
+    pane.querySelector('.pick-choose')?.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => { this.#take([...input.files]); input.value = ''; });
+    let depth = 0;
+    drop.addEventListener('dragenter', (e) => { e.preventDefault(); depth++; drop.classList.add('over'); });
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; });
+    drop.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; drop.classList.remove('over'); } });
+    drop.addEventListener('drop', (e) => { e.preventDefault(); depth = 0; drop.classList.remove('over'); if (e.dataTransfer?.files.length) this.#take([...e.dataTransfer.files]); });
+  }
+
+  #take(files) {
+    const fine = files.filter((f) => fits(f, this.#accept));
+    const note = this.querySelector('.pick-error');
+    const first = files.find((f) => !fits(f, this.#accept));
+    if (note) { note.hidden = !first; const span = note.querySelector('span'); if (span) span.textContent = first ? word(this, 'refused').replace('{name}', first.name) : ''; }
+    if (!this.#multiple && fine.length) this.#dev = [];
+    for (const file of this.#multiple ? fine : fine.slice(-1)) {
+      if (!this.#dev.some((d) => d.file.name === file.name && d.file.size === file.size && d.file.lastModified === file.lastModified)) this.#dev.push({ file, on: true });
+    }
+    this.#paintDev();
+    this.#count();
+  }
+
+  #row(name, meta, on, toggle) {
+    const box = h('input', { class: 't-check', type: 'checkbox', 'aria-label': word(this, 'choose').replace('{name}', name) });
+    box.checked = on;
+    box.addEventListener('change', () => toggle(box.checked));
+    return h('li', null, h('label', { class: 'row wrap' }, h('span', { class: 'dot' }, icon(this, 'file')), h('div', { class: 'g' }, h('span', { class: 'rn', text: name }), h('span', { class: 'rm', text: meta })), box));
+  }
+
+  #paintDev() {
+    const list = this.querySelector('[data-pane="dev"] .pick-list');
+    list.hidden = this.#dev.length === 0;
+    list.replaceChildren(...this.#dev.map((d) => this.#row(d.file.name, sizeText(this, d.file.size), d.on, (on) => {
+      if (on && !this.#multiple) for (const o of this.#dev) o.on = false;
+      d.on = on;
+      this.#paintDev();
+      this.#count();
+    })));
+  }
+
+  // ---- what is ticked, over every source ----
+  #items() { return this.#dev.filter((d) => d.on).map((d) => ({ kind: 'dev', file: d.file })); }
+
+  #count() {
+    if (!this.#go) return;
+    const n = this.#items().length;
+    this.#go.disabled = n === 0;
+    const label = this.#go.querySelector('.pick-go-n');
+    if (label) label.textContent = n > 0 ? ` (${n})` : '';
+  }
+
+  #attach() {
+    const items = this.#items();
+    if (!items.length) return;
+    this.#field.attach(items);
+    closeDialog(this);
+  }
+}
+
+customElements.define('b-pick', BPick);
+customElements.define('b-pickdlg', BPickDlg);

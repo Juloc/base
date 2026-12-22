@@ -130,6 +130,8 @@ public static class BaseApp
         services.AddSingleton<RateLimit>();
         services.AddSingleton(new Base.Web.Files.FileDisk(cfg["BASE_DATA"] ?? "data"));      // where the bytes of the files are (FILE-01): the data folder's own subfolder
         services.AddSingleton<Base.Web.Files.FileUploads>();
+        if (options.FilePick is not null) services.AddSingleton<IFilePickView, FilePickLink>();      // the pick is on: the field shows its button (decision 876)
+        services.AddSingleton(sp => new PickedFiles(sp.GetRequiredService<DataSources>(), sp.GetRequiredService<Base.Web.Files.FileDisk>(), sp.GetRequiredService<Base.Web.Files.FileUploads>(), sp.GetServices<IPickSource>(), sp.GetRequiredService<ILogger<PickedFiles>>()));      // what a person chose in a FilePick.Field, read through the intake of the files (decision 876)
         services.AddSingleton<Base.Web.Files.FileSaver>();      // a save of the server: the app's own bytes become a person's file by the road of an upload (decision 547)
         if (options.Files is not null)
         {
@@ -258,6 +260,7 @@ public static class BaseApp
         if (route == "/desk/search" || route.StartsWith("/desk/search/", StringComparison.Ordinal)) return options.Desk is not null;       // the search of the desk exists only for an app that has a desk (decision 398)
         if (route.StartsWith(AiToolsPage.Address, StringComparison.Ordinal) || route == AiActivityPage.Address) return true;         // the tool door is in every app, and so are the pages of the person about it (TOOL-03)
         if (route == FilePaths.List || route.StartsWith("/files/", StringComparison.Ordinal)) return options.Files is not null && (options.Files.Share || !route.Contains("/share") && !route.Contains("/links/"));       // the pages of the file part exist only for an app that sets Files; the pages of the links only with Share (decision 407)
+        if (route == FilePick.DialogPath || route.StartsWith(FilePick.DialogPath + "/", StringComparison.Ordinal)) return options.FilePick is not null;       // the pages of the file pick exist only for an app that sets FilePick (decision 876)
         if (route == SetupFrame.Address) return options.Setup is not null;           // the guided setup of the app exists only for an app that declares steps (decision 792)
         if (route == "/register") return options.Registration is not null;           // a stranger's registration, only for an app that takes people in by itself (decision 401)
         if (options.Registration is null && (route == "/people/invite" || IsApprovalRoute(route))) return false;      // the member's invitation and the approval are part of it (decision 401)

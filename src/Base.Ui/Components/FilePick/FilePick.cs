@@ -1,0 +1,158 @@
+using System.Text.RegularExpressions;
+
+namespace Base.Ui;
+
+/// <summary>
+/// The one "choose a file" of every app of the family (decision 876): a field in a form, one dialog behind its button with the sources of the person (this device, the Files app, Google Drive), and the files as chips with a cross.
+/// An app writes <see cref="Field"/> in its form and reads what was chosen with the base's <c>PickedFiles.ReadAsync</c> (Base.Web); it builds no dialog, no upload and no source of its own. Without script the field is a plain
+/// <c>&lt;input type="file"&gt;</c> (PAGE-01) and posts the files of the device as any form does; the other sources need script.
+/// </summary>
+public static partial class FilePick
+{
+    /// <summary>The page that is the dialog (a card, fetched by the field's script), only in an app that sets <c>BaseAppOptions.FilePick</c>.</summary>
+    public const string DialogPath = "/base/pick";
+
+    /// <summary>The suffix of the hidden fields that carry a file of another source: <c>{name}.pick</c> holds <c>files:{ticket}</c> or <c>drive:{id}</c>.</summary>
+    public const string PickSuffix = ".pick";
+
+    /// <summary>
+    /// The field of a form. <paramref name="name"/> is the name of the file input and the root of the hidden fields (<c>{name}.pick</c>); <paramref name="labelKey"/> is its label (a text key); <paramref name="accept"/> is a comma list of exact types,
+    /// extensions or <c>image/*</c> as the input's <c>accept</c> (optional). The form must be <c>multipart/form-data</c>, as for any file input.
+    /// </summary>
+    public static IComponent Field(string name, string labelKey, bool multiple = true, string accept = "") => new FilePickField(name, labelKey) { Multiple = multiple, Accept = accept };
+
+    /// <summary>Whether a value may be a field name: a letter, then letters, digits, dash and underscore (at most 40).</summary>
+    public static bool NameOk(string? name) => name is { Length: > 0 and <= 40 } && char.IsAsciiLetter(name[0]) && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+
+    /// <summary>Whether a value may be an accept list: exact types, extensions and <c>type/*</c>, comma between, at most 200 characters, nothing else (it travels in an address).</summary>
+    public static bool AcceptOk(string? accept) => accept is not null && accept.Length <= 200 && AcceptShape().IsMatch(accept);
+
+    [GeneratedRegex(@"^[A-Za-z0-9.*/+\-, ]*$", RegexOptions.None, matchTimeoutMilliseconds: 200)]
+    private static partial Regex AcceptShape();
+}
+
+/// <summary>
+/// What the file pick can use in this app (decision 876), answered from memory so a component can ask while it writes: the base's own service implements it when the app sets <c>BaseAppOptions.FilePick</c>. An app without it
+/// has no view, and <c>FilePick.Field</c> is the plain file input.
+/// </summary>
+public interface IFilePickView
+{
+    /// <summary>The dialog page is mapped: the field may show its button.</summary>
+    bool Enabled { get; }
+}
+
+/// <summary>The field of <see cref="FilePick.Field"/>: the label, the real file input, the button that opens the dialog and the chips of what was chosen.</summary>
+internal sealed class FilePickField(string name, string labelKey) : IComponent
+{
+    public bool Multiple { get; init; } = true;
+    public string Accept { get; init; } = "";
+
+    private static readonly Attr DataName = Attr.Data("name"), DataMultiple = Attr.Data("multiple"), DataAccept = Attr.Data("accept"), DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataRemove = Attr.Data("remove"),
+        DataSizeB = Attr.Data("size-b"), DataSizeK = Attr.Data("size-k"), DataSizeM = Attr.Data("size-m"), AcceptAttr = Attr.Of("accept");
+
+    public void Write(ref Html h)
+    {
+        if (!FilePick.NameOk(name)) throw new ArgumentException("A pick field name is a letter, then letters, digits, dash and underscore (at most 40).", nameof(name));
+        if (!FilePick.AcceptOk(Accept)) throw new ArgumentException("The accept list is exact types, extensions and type/*, comma between (at most 200 characters).", nameof(Accept));
+        var id = "pick-" + name;
+        h.Use("c/FilePick.js");
+        var error = h.Posted?.Error(name);
+        FieldFrame.Begin(ref h, error);
+        var on = h.FilePick is { Enabled: true };          // an app that did not set BaseAppOptions.FilePick has no dialog page: the field stays the plain input
+        h.Open(Tag.BPick); h.Class("pick"u8); h.Set(Attr.Id, id); h.Set(DataName, name); if (Multiple) h.Flag(DataMultiple); if (Accept.Length > 0) h.Set(DataAccept, Accept);
+        h.Set(DataIcons, h.Icons.File); if (h.Icons.Filled) h.Set(DataPack, "filled");
+        h.AttrT(DataRemove, "drop.remove"); h.AttrT(DataSizeB, "drop.size_b"); h.AttrT(DataSizeK, "drop.size_k"); h.AttrT(DataSizeM, "drop.size_m");
+        h.Open(Tag.Label); h.Class("field-label"u8); h.Set(Attr.For, id + "-file"); h.T(labelKey); h.Close(Tag.Label);
+        // the real input: what a browser without script posts, and what holds the files of the device with script (the script hides it and fills it through a DataTransfer)
+        h.Open(Tag.Input); h.Class("pick-input"u8); h.Set(Attr.Id, id + "-file"); h.Set(Attr.Type, "file"); h.Set(Attr.NameOf, name); if (Multiple) h.Flag(Attr.Multiple); if (Accept.Length > 0) h.Set(AcceptAttr, Accept);
+        if (on)
+        {
+            // the button is a link of the dialog host: it fetches the card of the page /base/pick and shows it (without script the plain input above is what there is, and this link is not shown)
+            h.Use("c/DialogHost.js");
+            h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Neutral, false, false); h.Class("pick-open"u8); h.Set(Attr.Href, FilePick.DialogPath + "?field=" + id + (Multiple ? "&multiple=1" : "") + (Accept.Length > 0 ? "&accept=" + Uri.EscapeDataString(Accept) : "")); h.Flag(Attr.DataDialog);
+            Icon.Write(ref h, Ic.Paperclip); h.Open(Tag.Span); h.T("pick.choose"); h.Close(Tag.Span);
+            h.Close(Tag.A);
+        }
+        h.Open(Tag.Ul); h.Class("chips"u8); h.Class("wraps"u8); h.Class("pick-chips"u8); h.Set(Attr.Role, "list"); h.Flag(Attr.Hidden); h.Close(Tag.Ul);
+        h.Close(Tag.BPick);
+        FieldFrame.End(ref h, id, null, error);
+    }
+}
+
+/// <summary>
+/// The body of the dialog (the card the field's script fetches from <see cref="FilePick.DialogPath"/>): the switch of the sources on top, the pane of each, and in the foot "Cancel" and "Attach (n)". The pane of this device is a drop field, the button
+/// of the browser's own chooser (on a phone it offers the camera, the photos and the files) and the chosen files as rows with a check box.
+/// </summary>
+public sealed class FilePickDialog(string fieldId, bool multiple, string accept) : IComponent
+{
+    private static readonly Attr DataField = Attr.Data("field"), DataMultiple = Attr.Data("multiple"), DataAccept = Attr.Data("accept"), DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataRefused = Attr.Data("refused"), DataChoose = Attr.Data("choose"),
+        DataSizeB = Attr.Data("size-b"), DataSizeK = Attr.Data("size-k"), DataSizeM = Attr.Data("size-m"), DataPane = Attr.Data("pane"), AcceptAttr = Attr.Of("accept");
+
+    private static void Source(ref Html h, string value, string icon, string longKey, string shortKey, bool on)
+    {
+        h.Open(Tag.Label);
+        h.Open(Tag.Input); h.Set(Attr.Type, "radio"); h.Set(Attr.NameOf, "pick-src"); h.Set(Attr.Value, value); if (on) h.Flag(Attr.Checked);
+        h.Open(Tag.Span); Icon.Write(ref h, icon);
+        h.Open(Tag.Span); h.Class("pick-long"u8); h.T(longKey); h.Close(Tag.Span);
+        h.Open(Tag.Span); h.Class("pick-short"u8); h.T(shortKey); h.Close(Tag.Span);
+        h.Close(Tag.Span);
+        h.Close(Tag.Label);
+    }
+
+    public void Write(ref Html h)
+    {
+        if (!FilePick.AcceptOk(accept)) throw new ArgumentException("The accept list is exact types, extensions and type/*, comma between (at most 200 characters).", nameof(accept));
+        h.Use("c/FilePick.js");
+        h.Open(Tag.BPickDlg); h.Class("pick-dlg"u8); h.Class("stack"u8); h.Set(DataField, fieldId); if (multiple) h.Flag(DataMultiple); if (accept.Length > 0) h.Set(DataAccept, accept);
+        h.Set(DataIcons, h.Icons.File); if (h.Icons.Filled) h.Set(DataPack, "filled");
+        h.AttrT(DataRefused, "drop.refused"); h.AttrT(DataChoose, "pick.choose_row"); h.AttrT(DataSizeB, "drop.size_b"); h.AttrT(DataSizeK, "drop.size_k"); h.AttrT(DataSizeM, "drop.size_m");
+        h.Open(Tag.Div); h.Class("mini"u8); h.Class("pick-src"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, "pick.source");
+        h.Open(Tag.Span); h.Class("thumb"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Span);
+        Source(ref h, "dev", Ic.Laptop, "pick.src_dev", "pick.src_dev_short", true);
+        h.Close(Tag.Div);
+        // this device
+        h.Open(Tag.Div); h.Class("stack"u8); h.Set(DataPane, "dev");
+        h.Open(Tag.Div); h.Class("drop"u8); h.Class("pick-drop"u8);
+        h.Open(Tag.Span); h.Class("drop-mark"u8); h.Set(Attr.AriaHidden, "true"); Icon.Write(ref h, "upload"); h.Close(Tag.Span);
+        h.Open(Tag.P); h.Class("drop-title"u8); h.T(multiple ? "pick.drop_many" : "pick.drop_one"); h.Close(Tag.P);
+        h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Primary, false, false); h.Class("pick-choose"u8); h.Set(Attr.Type, "button");
+        Icon.Write(ref h, Ic.Folder); h.Open(Tag.Span); h.T(multiple ? "pick.choose_many" : "pick.choose_one"); h.Close(Tag.Span);
+        h.Close(Tag.Button);
+        h.Open(Tag.Input); h.Class("pick-file"u8); h.Set(Attr.Type, "file"); h.Flag(Attr.Hidden); if (multiple) h.Flag(Attr.Multiple); if (accept.Length > 0) h.Set(AcceptAttr, accept);
+        h.Close(Tag.Div);
+        h.Open(Tag.P); h.Class("drop-error"u8); h.Class("line-error"u8); h.Class("pick-error"u8); h.Set(Attr.Role, "alert"); h.Flag(Attr.Hidden); Icon.Write(ref h, Ic.Alert); h.Open(Tag.Span); h.Close(Tag.Span); h.Close(Tag.P);
+        h.Open(Tag.Ul); h.Class("list"u8); h.Class("pick-list"u8); h.Flag(Attr.Hidden); h.Close(Tag.Ul);
+        h.Close(Tag.Div);
+        h.Close(Tag.BPickDlg);
+    }
+
+    /// <summary>The foot's "Cancel": a button the dialog's script closes the dialog with.</summary>
+    internal sealed class Cancel : IComponent
+    {
+        private static readonly Attr CancelMark = Attr.Data("pick-cancel");
+
+        public void Write(ref Html h)
+        {
+            h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Neutral, false, false); h.Set(Attr.Type, "button"); h.Flag(CancelMark);
+            Icon.Write(ref h, Ic.X); h.Open(Tag.Span); h.T("common.cancel"); h.Close(Tag.Span);
+            h.Close(Tag.Button);
+        }
+    }
+
+    /// <summary>The foot's primary button "Attach (n)": it stays off until something is ticked; the script writes the number.</summary>
+    internal sealed class Go : IComponent
+    {
+        private static readonly Attr GoMark = Attr.Data("pick-go");
+
+        public void Write(ref Html h)
+        {
+            h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Primary, false, false); h.Set(Attr.Type, "button"); h.Flag(GoMark); h.Flag(Attr.Disabled);
+            Icon.Write(ref h, Ic.Paperclip); h.Open(Tag.Span); h.T("pick.attach"); h.Open(Tag.Span); h.Class("pick-go-n"u8); h.Close(Tag.Span); h.Close(Tag.Span);
+            h.Close(Tag.Button);
+        }
+    }
+
+    /// <summary>The dialog as a card: the title, the way back (the cross), the body above and the two buttons.</summary>
+    public static DialogCard Card(string fieldId, bool multiple, string accept, string closeHref) =>
+        new DialogCard("pick.title", closeHref, [new FilePickDialog(fieldId, multiple, accept)], [], [new Cancel(), new Go()], 'm');
+}

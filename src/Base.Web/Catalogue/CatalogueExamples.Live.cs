@@ -241,6 +241,22 @@ internal static partial class CatalogueExamples
             new FileDrop("/base/catalog", "photo") { Accept = "image/*", Capture = "environment", Id = "drop-camera", HintKey = "catalog.live.drop.camera_hint" }).Class("stack");
         // end
     }
+
+    [Example("Parts with script", "File pick", "The one \"choose a file\" of every app (decision 876): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the dialog behind /base/pick (an app that sets BaseAppOptions.FilePick) with the sources of the person: this device (a drop field and the browser's own chooser; on a phone the camera, the photos and the files), the Files app and Google Drive when they are set up. What was chosen shows as chips with a cross; the files of the device stay in the real input, a file of another source becomes a hidden value {name}.pick (files:{ticket} or drive:{id}). The page that takes the post reads every source with PickedFiles.ReadAsync, through the intake of the files.", typeof(FilePick), typeof(FilePickDialog))]
+    private static IComponent FilePickExample()
+    {
+        // show
+        return new Form("/base/catalog", FilePick.Field("attach", "catalog.live.pick.label", multiple: true, accept: "image/*,.pdf")) { Multipart = true };
+        // end
+    }
+
+    [Example("Dialogs", "File pick dialog", "The card behind FilePick.Field (the page /base/pick): the switch of the sources on top (short names on a phone), the pane of the chosen source, and in the foot Cancel and Attach (n). Shown here as the card alone; its field is on the page that opens it.", typeof(FilePickDialog))]
+    private static IComponent FilePickDialogExample()
+    {
+        // show
+        return FilePickDialog.Card("pick-attach", true, "image/*,.pdf", "/base/catalog");
+        // end
+    }
 }
 
 /// <summary>The earlier days of the catalogue's day list: a part like any other (its own route and permission, one component), asked for by the list's script and, when somebody opens its address, a small page of its own.</summary>

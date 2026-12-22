@@ -554,7 +554,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             banner = await setup.BannerAsync(scope, caller, ctx.Request.Path.ToString(), RequestChecks.LocalOrNull(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent()) ?? "/", ctx.RequestAborted, stepOnly: InDeskWindow(ctx));
         using var content = new PooledBuffer(16 * 1024);
         using var head = new PooledBuffer(2048);
-        var uses = new PageUses();
+        var uses = new PageUses { FilePick = ctx.RequestServices.GetService<IFilePickView>() };
         foreach (var file in ownFiles) uses.Add(file);
         uses.Workspace = info.Workspace;
         var icons = new IconSet(assets.Url("icons.svg"), shell?.FilledIcons ?? false);

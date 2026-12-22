@@ -66,6 +66,8 @@ explorer-table-that-keeps-its-title
 facts
 field--help-and-button-in-one-line
 file-drop
+file-pick
+file-pick-dialog
 file-rows-and-file-tiles
 filter-bar
 filter-chips-with-counts

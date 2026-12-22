@@ -79,7 +79,7 @@ public sealed class Tag
     public static readonly Tag BSwitch = E("b-switch"), BClock = E("b-clock"), BIcons = E("b-icons");     // decision 500: the clock of the taskbar (Clock.js)
 
     // decision 402: the widget tiles of the desk (Widgets.js orders them by dragging; they work without it) and the frame of another app's widget
-    public static readonly Tag BWidgets = E("b-widgets"), Iframe = E("iframe");
+    public static readonly Tag BWidgets = E("b-widgets"), Iframe = E("iframe"), BPick = E("b-pick"), BPickDlg = E("b-pickdlg"), BPickSave = E("b-picksave"), BPickDone = E("b-pickdone");
 
     // decision 392: the app grid with folders the person arranges by drag and drop (Grid.js); the grid works without it
     public static readonly Tag BGrid = E("b-grid");
