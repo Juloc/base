@@ -221,6 +221,7 @@ twelve-months
 twelve-months-of-a-year
 two-fields--password-eye-and-a-wide-button
 two-forms-on-a-page
+update-head
 update-hero
 update-list
 values-box-and-number-trio

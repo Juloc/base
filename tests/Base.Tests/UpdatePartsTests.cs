@@ -5,7 +5,7 @@ using Base.Web.Catalogue;
 
 namespace Base.Tests;
 
-/// <summary>The three parts of an updates page (UpdateHero, UpdateRow with UpdateList, StepTimeline): the view and its JSON, the states, what stays written in every state, and the poll script that writes class names and text only.</summary>
+/// <summary>The parts of the updates pages (UpdateHead, UpdateHero, UpdateRow with UpdateList, StepTimeline): the view and its JSON, the states, what stays written in every state, and the poll script that writes class names and text only.</summary>
 public class UpdatePartsTests
 {
     private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(typeof(Page).Assembly, typeof(Catalogue).Assembly);
@@ -184,11 +184,43 @@ public class UpdatePartsTests
         Assert.Contains("Alles aktuell", Render(new UpdateHero(UpdateHeroState.Done, 0), "de"));
     }
 
+    private static UpdateHead Head(int? percent = null, string state = "", string? text = "ready") => new("Fin <ance>", "2.3.0") { From = "2.2.0", Where = "Home & server", Security = true, Restart = true, Percent = percent, RingState = state, RingText = text };
+
     [Fact]
-    public void The_catalogue_has_the_three_parts()
+    public void The_head_writes_the_name_the_versions_the_tags_and_encodes_the_words()
+    {
+        var html = Render(Head());
+        Assert.Contains("<div class=\"ud-name\">Fin &lt;ance&gt;</div>", html);
+        Assert.Contains("2.2.0", html); Assert.Contains("<b>2.3.0</b>", html); Assert.Contains("Home &amp; server", html);
+        Assert.Contains("Security", html); Assert.Contains("Restart", html);
+        Assert.DoesNotContain("<h1", html);
+        Assert.DoesNotMatch(@"\sstyle\s*=", html);
+        Assert.Contains("<span class=\"ud-sym\" aria-hidden=\"true\">", html);
+        Assert.Contains("src=\"/img/finance.svg\"", Render(new UpdateHead("x", "1") { ImageHref = "/img/finance.svg" }));
+        Assert.Throws<ArgumentException>(() => new UpdateHead("x", "1") { ImageHref = "https://example.com/a.svg" });
+        Assert.Throws<ArgumentException>(() => Render(new UpdateHead("x", "1") { RingState = "warn" }));
+    }
+
+    [Fact]
+    public void The_head_keeps_the_same_elements_and_classes_in_every_state_but_the_ring_share_and_colour()
+    {
+        var waiting = Render(Head());
+        var running = Render(Head(7, "", "step 2/5"));
+        var done = Render(Head(100, "ok", "done"));
+        var failed = Render(Head(64, "danger", null));
+        Assert.Contains("class=\"ud-ring dial-p-0\"", waiting); Assert.Contains("<b class=\"ud-pct\">\u2013</b>", waiting);
+        Assert.Contains("class=\"ud-ring dial-p-7\"", running); Assert.Contains("7 %", running); Assert.Contains("step 2/5", running);
+        Assert.Contains("class=\"ud-ring ok dial-p-100\"", done);
+        Assert.Contains("class=\"ud-ring danger dial-p-64\"", failed); Assert.Contains("<span class=\"ud-eta muted\"></span>", failed);
+        static string Shape(string html) => System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(html, ">[^<]*<", "><"), "ud-ring[^\"]*dial-p-[0-9]+", "ud-ring");
+        Assert.Equal(Shape(waiting), Shape(running)); Assert.Equal(Shape(waiting), Shape(done)); Assert.Equal(Shape(waiting), Shape(failed));
+    }
+
+    [Fact]
+    public void The_catalogue_has_the_parts()
     {
         var ids = File.ReadAllLines(Repo.Path_("src", "Base.Web", "Catalogue", "catalogue-ids.txt"));
-        Assert.Contains("update-hero", ids); Assert.Contains("update-list", ids); Assert.Contains("step-timeline", ids);
+        Assert.Contains("update-head", ids); Assert.Contains("update-hero", ids); Assert.Contains("update-list", ids); Assert.Contains("step-timeline", ids);
     }
 
     private static int Count(string text, string part) { var n = 0; for (var i = text.IndexOf(part, StringComparison.Ordinal); i >= 0; i = text.IndexOf(part, i + part.Length, StringComparison.Ordinal)) n++; return n; }

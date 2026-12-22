@@ -50,6 +50,7 @@ Styles/legacy-late-6.css
 Components/ItemBar/ItemBar.css
 Components/JobPanel/JobPanel.css
 Components/StepTimeline/StepTimeline.css
+Components/UpdateHead/UpdateHead.css
 Components/UpdateHero/UpdateHero.css
 Components/UpdateRow/UpdateRow.css
 Components/Chips/Chips.css

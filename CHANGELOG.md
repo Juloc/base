@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **New part `UpdateHead(name, to)` (additive, nothing breaks):** the head of the page of one update: picture or symbol tile (72 px, 56 px on a phone), name, "from to" and machine, tags, and a ring (96 px, 76 px) with the percent (a dash before it starts) and one small line; the same size in every state. `Components/UpdateHead/UpdateHead.css` in `kit.parts`, catalogue example "Update head".
 - **New parts for an updates page (additive, nothing breaks):** `UpdateHero(state, count)` (the 3D picture with the count, the state, why, the meter of the whole run only while it runs), `UpdateList`/`UpdateRow` (a 64 px row per update: picture, name as link to the detail, version and size, tags, live five-step marks, state badge, the primary "Update" button on a wide screen as the owner's one exception, the menu with the same action on a phone) and `StepTimeline(view, pollAddress)` with `StepTimelineView` (the five fixed steps as set-in wells with all their lines from the start, the running one a raised key, `ToJson`/`FromJson`; `StepTimeline.js` polls the page's own server and writes classes and text only; refresh without script). Own CSS files in `kit.parts`, `Tag.BStepTimeline`, texts `steptimeline.*`, `updatehero.*`, `updaterow.*`, `updatelist.*` in en and de, catalogue examples "Update hero", "Update list", "Step timeline", `UpdatePartsTests`. The script is added to the list of scripts that fetch in `RuleFileTests`.
 
 ## 2.0.1-dev.69 (tagged 22 Dec)

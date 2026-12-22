@@ -15257,6 +15257,75 @@
       ]
     },
     {
+      "name": "UpdateHead",
+      "folder": "src/Base.Ui/Components/UpdateHead",
+      "purpose": "The head of the page of one update (UpdateHead): picture or symbol tile, the name large, \"from to\" and the machine, the tags (security, restart) and a ring wit…",
+      "ids": [
+        "update-head"
+      ],
+      "entries": [
+        {
+          "id": "update-head",
+          "title": "Update head",
+          "group": "Updates",
+          "purpose": "The head of the page of one update (UpdateHead): picture or symbol tile, the name large, \"from to\" and the machine, the tags (security, restart) and a ring wit…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "From",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ImageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Percent",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Restart",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "RingState",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "RingText",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Security",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Symbol",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Where",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string to)"
+      ]
+    },
+    {
       "name": "UpdateHero",
       "folder": "src/Base.Ui/Components/UpdateHero",
       "purpose": "The head of an updates page: one picture with the count as a badge, the state in words, one line of why and, only while something runs, the meter of the whole…",
