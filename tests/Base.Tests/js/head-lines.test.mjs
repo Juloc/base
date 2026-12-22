@@ -16,21 +16,23 @@ class El {
 }
 
 const events = [];
-const host = new El('div');
-host.dataset.icons = '/a/0123456789abcdef/icons.svg';
-host.hidden = true;
-host.previousElementSibling = new El('a');
 const popover = { closed: 0, hidePopover() { this.closed++; } };
 
 globalThis.location = { href: 'https://example.com/files', origin: 'https://example.com' };
 globalThis.window = globalThis;
+let host = null;
+globalThis.HTMLElement = El;
+globalThis.customElements = { define(name, type) { assert.equal(name, 'b-headlines'); host = new type(name); } };
 globalThis.document = {
   createElement: (t) => new El(t),
   createElementNS: (_n, t) => new El(t),
-  querySelector: (s) => (s === '[data-script-lines]' ? host : null),
+  querySelector: (s) => (s === 'b-headlines' ? host : null),
   dispatchEvent: (e) => { events.push(e); return true; },
 };
 await import('./HeadLines.js');
+host.dataset.icons = '/a/0123456789abcdef/icons.svg';
+host.hidden = true;
+host.previousElementSibling = new El('a');
 
 const find = (el, tag) => el.kids.filter((k) => k.tag === tag);
 
@@ -52,7 +54,7 @@ test('lines are built with textContent only, a separator comes first and a check
 
 test('a line without href fires base-head-line with its index and closes the menu; a bad href is no link', () => {
   events.length = 0;
-  window.baseHeadMenu.set([{ icon: 'list', label: 'A' }, '-', { label: 'B' }, { label: 'C', href: 'javascript:alert(1)' }, { label: 'D', href: '/other' }, { label: 'E', href: 'https://evil.example.net/' }]);
+  window.baseHeadMenu.set([{ icon: 'list', label: 'A' }, '-', { label: 'B' }, { label: 'C', href: 'javascript:alert(1)' }, { label: 'D', href: '/other' }, { label: 'E', href: 'https://other.example.com/' }]);
   const items = host.kids.slice(1);
   items[2].click();                                                      // "B" is the third entry of the array
   assert.equal(events.length, 1);

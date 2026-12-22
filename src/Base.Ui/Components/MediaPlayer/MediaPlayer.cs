@@ -4,7 +4,7 @@ namespace Base.Ui;
 /// A video or a sound of THIS server in the browser's own player (decision 884): <c>&lt;video controls preload="metadata" playsinline&gt;</c> or <c>&lt;audio controls preload="metadata"&gt;</c>, with the browser's own controls (no
 /// controls of our own, no script) and a "Download" link inside as the fallback for a browser that cannot play it. <c>src</c> is an address checked like every address (<see cref="Html.IsSafeUrl"/>); the file's type is the
 /// server's to send (<c>Content-Type</c> with <c>nosniff</c>), and <c>default-src 'self'</c> already lets the page load it from its own origin only. <paramref name="label"/> is plain text (the name of the file) that names the player
-/// for a screen reader. The video is at most as wide as its box, as high as its picture, on a black stage in both themes (<c>MediaPlayer.css</c>).
+/// for a screen reader. The video is at most as wide as its box, as high as its picture, on a dark stage in both themes (<c>MediaPlayer.css</c>).
 /// </summary>
 public sealed class MediaPlayer : IComponent
 {

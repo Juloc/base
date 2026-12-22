@@ -71,9 +71,9 @@ public sealed class Menu(string labelKey, params MenuItem[] items) : IComponent
     internal static void ScriptGroup(ref Html h)
     {
         h.Use("c/HeadLines.js");
-        h.Open(Tag.Div); h.Class("menu-group"u8); h.Flag(DataScriptLines); h.Flag(Attr.Hidden);
+        h.Open(Tag.BHeadLines); h.Class("menu-group"u8); h.Flag(DataScriptLines); h.Flag(Attr.Hidden);
         h.Set(DataIcons, h.Icons.File); if (h.Icons.Filled) h.Set(DataPack, "filled");
-        h.Close(Tag.Div);
+        h.Close(Tag.BHeadLines);
     }
 
     private static readonly Attr DataScriptLines = Attr.Data("script-lines"), DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack");

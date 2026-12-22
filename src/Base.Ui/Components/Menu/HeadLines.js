@@ -1,11 +1,9 @@
 // The lines a page's script puts into the shell's one "⋮" (the head menu of a phone), for state that changes without a reload (a sort or a view of an explorer). The server writes an empty hidden group
-// (<div class="menu-group" data-script-lines hidden>) only when the page asked for it (PageBody.HeadMenuSlot); this file is loaded only then. A page calls
+// (<b-headlines class="menu-group" data-script-lines hidden>) only when the page asked for it (PageBody.HeadMenuSlot); this file is loaded only then. A page calls
 //   window.baseHeadMenu.set([{ icon, label, checked?, danger?, href? }, '-', ...])
 // '-' is a separator; set([]) hides the group. A line without href is a button: it closes the menu and fires `base-head-line` on document with { detail: { index } } (the place in the array). Every text is set with
 // textContent and every icon is a <use href> of the page's own icon file (SEC-05): nothing here is markup. Without script the group stays hidden and the page has its own lines (PAGE-01).
 import { h, icon } from './dom.js';
-
-const group = () => document.querySelector('[data-script-lines]');
 
 // an address only of this origin, plain http(s): never a javascript: or data: address
 const own = (href) => {
@@ -34,17 +32,18 @@ function line(host, spec, index) {
   return button;
 }
 
-window.baseHeadMenu = {
+class BHeadLines extends HTMLElement {
   set(lines) {
-    const host = group();
-    if (!host) return;
     const list = Array.isArray(lines) ? lines : [];
-    if (list.length === 0) { host.replaceChildren(); host.hidden = true; return; }
-    const nodes = list.map((spec, index) => spec === '-' ? h('div', { class: 'menu-sep', role: 'separator' }) : (spec && typeof spec === 'object' ? line(host, spec, index) : null));
+    if (list.length === 0) { this.replaceChildren(); this.hidden = true; return; }
+    const nodes = list.map((spec, index) => spec === '-' ? h('div', { class: 'menu-sep', role: 'separator' }) : (spec && typeof spec === 'object' ? line(this, spec, index) : null));
     // a line between the lines the server wrote and these
-    const prev = host.previousElementSibling;
+    const prev = this.previousElementSibling;
     if (prev && prev.className !== 'menu-sep') nodes.unshift(h('div', { class: 'menu-sep', role: 'separator' }));
-    host.replaceChildren(...nodes.filter(Boolean));
-    host.hidden = false;
-  },
-};
+    this.replaceChildren(...nodes.filter(Boolean));
+    this.hidden = false;
+  }
+}
+customElements.define('b-headlines', BHeadLines);
+
+window.baseHeadMenu = { set(lines) { document.querySelector('b-headlines')?.set(lines); } };

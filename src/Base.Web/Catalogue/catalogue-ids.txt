@@ -161,6 +161,7 @@ side-menu
 side-panel
 small-bars
 sortable-list
+sound
 span-chooser
 spark-and-meter
 speak-button
@@ -206,6 +207,7 @@ two-fields--password-eye-and-a-wide-button
 two-forms-on-a-page
 values-box-and-number-trio
 values-box-and-quiet-line
+video
 wake-a-sleeping-resource
 week-grid-and-weekday-strip
 week-square-year-grid

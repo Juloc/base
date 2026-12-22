@@ -38,7 +38,7 @@ public class HeadMenuSlotTests
 
         var asked = new PageUses();
         var slot = Show((ref Html h) => Menu.ScriptGroup(ref h), asked);
-        Assert.Matches(@"^<div class=""menu-group"" data-script-lines hidden data-icons=""[^""]+""></div>$", slot);
+        Assert.Matches(@"^<b-headlines class=""menu-group"" data-script-lines hidden data-icons=""[^""]+""></b-headlines>$", slot);
         Assert.Contains("c/HeadLines.js", asked.Files);
     }
 
