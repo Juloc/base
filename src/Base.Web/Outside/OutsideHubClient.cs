@@ -38,6 +38,9 @@ public sealed class OutsideClientResolver(OutsideStore store, OutsideHubClient h
     /// <summary>The client of the linked hub, also when the app has its own (the copy is kept, the own one still wins): null when the hub gives none.</summary>
     public Task<OutsideClientRow?> HubClientAsync(string provider, CancellationToken ct) => hub.GetAsync(provider, ct);
 
+    /// <summary>Registers the start of a connect with the hub's client (decision 892): the address Google must send the browser to (the hub's one), or null when the hub cannot be used now. See <see cref="OutsideHubClient.RegisterReturnAsync"/>.</summary>
+    public Task<string?> RegisterReturnAsync(string origin, string stateHash, CancellationToken ct) => hub.RegisterReturnAsync(origin, stateHash, ct);
+
     /// <summary>
     /// Called before a moment that would revoke (decision 892): an app with its OWN client learns the id of the hub's, so that a client that is the same one is not revoked at Google. Does nothing without an own client (what came from the hub is marked on the connection already).
     /// </summary>
@@ -70,6 +73,9 @@ public sealed class OutsideHubClient : IDisposable
     public const string Scope = "google";
 
     public const string Path = "/api/apps/v1/google-client";
+
+    /// <summary>Where the start of a connect is registered, so that the hub passes Google's answer on to this app (decision 892).</summary>
+    public const string ReturnPath = "/api/apps/v1/google-return";
 
     public const int MaxAnswerBytes = 8192;
 
@@ -167,6 +173,46 @@ public sealed class OutsideHubClient : IDisposable
             _log.LogWarning("OutsideHubClient: the hub's client could not be used ({Type})", x.GetType().Name);
             return null;
         }
+    }
+
+    /// <summary>
+    /// <c>POST {hub}/api/apps/v1/google-return</c> with this app's <paramref name="origin"/> and the SHA-256 (hex) of the state (CONTRACT.md, "One return address for the hub's Google client", point 1). Returns the address to send Google, but only when the hub answers
+    /// 200 with exactly its own public address and <c>/outside/google/callback</c>: anything else (no right, an error, a redirect, no answer in time, another address) is null, and the person is not sent to Google (it would show an error page). Never the app's own
+    /// address instead. A log line holds a fixed word only.
+    /// </summary>
+    public async Task<string?> RegisterReturnAsync(string origin, string stateHash, CancellationToken ct)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        try
+        {
+            if (await HeldAsync(ct) is not { Url: { } address } hub) return null;
+            using var req = new HttpRequestMessage(HttpMethod.Post, hub.CallUrl + ReturnPath);
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", hub.Key);
+            req.Headers.Accept.ParseAdd("application/json");
+            req.Content = new StringContent(JsonSerializer.Serialize(new Dictionary<string, string> { ["origin"] = origin, ["state"] = stateHash }), Encoding.UTF8, "application/json");
+            limit.CancelAfter(Timeout);
+            using var res = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, limit.Token);
+            var expected = address.TrimEnd('/') + OutsidePaths.Callback(OutsideProviders.GoogleName);
+            var given = (int)res.StatusCode == 200 ? RedirectOf(await ReadCappedAsync(res, limit.Token)) : null;
+            if (given == expected) return expected;
+            _log.LogWarning("OutsideHubClient: the hub did not register the start of a connect ({Status}{Why})", (int)res.StatusCode, given is null ? "" : ", another return address");
+            return null;
+        }
+        catch (Exception x) when (!ct.IsCancellationRequested)
+        {
+            _log.LogWarning("OutsideHubClient: the start of a connect could not be registered ({Type})", x.GetType().Name);
+            return null;
+        }
+    }
+
+    private static string? RedirectOf(string? body)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(body ?? "");
+            return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("redirectUri", out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+        }
+        catch (JsonException) { return null; }
     }
 
     /// <summary>The connection to ask through: the hub with its key, or null while the app does not hold the right <c>google</c> (<see cref="AskRules.HoldsHubScope"/>).</summary>

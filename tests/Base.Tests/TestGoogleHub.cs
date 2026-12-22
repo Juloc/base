@@ -20,11 +20,21 @@ internal sealed class TestGoogleHub : IAsyncDisposable
     public const string ClientSecret = "HUB-CLIENT-SECRET-NOT-FOR-LOGS";
 
     public sealed record Call(string Method, string Authorization);
+    public sealed record Return(string Authorization, string Body);
 
     private WebApplication? _app;
     public string Url { get; private set; } = "";
     public List<Call> Calls { get; } = [];
     public int Elsewhere { get; private set; }
+
+    /// <summary>The starts an app registered (<c>POST /api/apps/v1/google-return</c>).</summary>
+    public List<Return> Returns { get; } = [];
+    /// <summary>The hub's public address, when it is not the one the app calls it at.</summary>
+    public string? PublicUrl { get; set; }
+    /// <summary>The answer to a registration; null: <c>200</c> with the hub's one return address.</summary>
+    public Func<HttpContext, IResult>? ReturnAnswer { get; set; }
+    /// <summary>How long a registration takes to be answered.</summary>
+    public TimeSpan ReturnDelay { get; set; }
 
     /// <summary>The answer to a call (its number from 1); null: <c>200</c> with the client and <see cref="Version"/>.</summary>
     public Func<HttpContext, int, IResult>? Answer { get; set; }
@@ -56,6 +66,16 @@ internal sealed class TestGoogleHub : IAsyncDisposable
             if (ctx.Request.Headers.Authorization.ToString() != "Bearer " + Key) return Results.Json(new { error = "unauthorized" }, statusCode: 401);
             if (Answer is { } answer) return answer(ctx, n);
             return Results.Json(new { clientId = Id, clientSecret = Secret, version = Version });
+        });
+        app.MapPost("/api/apps/v1/google-return", async (HttpContext ctx) =>
+        {
+            using var reader = new StreamReader(ctx.Request.Body);
+            var body = await reader.ReadToEndAsync();
+            lock (Returns) Returns.Add(new Return(ctx.Request.Headers.Authorization.ToString(), body));
+            if (ReturnDelay > TimeSpan.Zero) await Task.Delay(ReturnDelay, ctx.RequestAborted);
+            ctx.Response.Headers.CacheControl = "no-store";
+            if (ctx.Request.Headers.Authorization.ToString() != "Bearer " + Key) return Results.Json(new { error = "unauthorized" }, statusCode: 401);
+            return ReturnAnswer is { } answer ? answer(ctx) : Results.Json(new { redirectUri = (PublicUrl ?? Url) + "/outside/google/callback", expiresIn = 600 });
         });
         app.MapGet("/elsewhere", () => { Elsewhere++; return Results.Json(new { clientId = "other.example", clientSecret = "elsewhere-secret", version = 9 }); });
     }

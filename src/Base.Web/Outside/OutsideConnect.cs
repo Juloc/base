@@ -20,7 +20,8 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
 {
     /// <summary>
     /// Starts a flow for the signed-in person: a random state (only its hash is stored), a PKCE verifier (S256; sealed), the hash of the person's session (only that session may finish it) and the address the person goes to. The redirect address is this app's own
-    /// callback at <paramref name="origin"/>, which must be https or this machine (the provider sends a code there). Fails with <c>outside.no_client</c> while no client is stored.
+    /// callback at <paramref name="origin"/>, which must be https or this machine (the provider sends a code there); with the hub's client it is the hub's one return address, registered at the hub first (decision 892). Fails with <c>outside.no_client</c> while no client is stored
+    /// and with <c>outside.hub_unreachable</c> when the hub does not register the start.
     /// </summary>
     public async Task<Result<OutsideBegun>> BeginAsync(Caller caller, OutsideProvider provider, string origin, CancellationToken ct)
     {
@@ -30,6 +31,12 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
         var state = ConnectRules.NewState();
         var verifier = ConnectRules.NewVerifier();
         var redirect = own + provider.CallbackPath;
+        // with the hub's client Google knows one address only, the hub's: the start is registered there, and the exchange later sends the same address (decision 892)
+        if (used.Source == OutsideClientSource.Hub)
+        {
+            if (await clients.RegisterReturnAsync(own, OutsideRules.StateHash(state), ct) is not { } hubs) return Error.Conflict("outside.hub_unreachable", "JulOS cannot be reached, so Google was not opened.");
+            redirect = hubs;
+        }
         await store.SaveFlowAsync(provider.Name, OutsideRules.StateHash(state), caller.UserId, OutsideRules.SessionHash(caller.SessionId), verifier, redirect, cl.ClientId, ct);       // the flow remembers the client it began with
         return new OutsideBegun(client.AuthorizeUrl(provider, cl.ClientId, redirect, state, verifier), state);
     }

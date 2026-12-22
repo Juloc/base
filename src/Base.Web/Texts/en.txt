@@ -1051,6 +1051,7 @@ err.outside.person_gone = The person this connection was for is not there any mo
 err.outside.no_refresh = The other service gave no long-lived access. Please connect again.
 err.outside.client_changed = The client of this service changed while you were connecting. Please connect again.
 err.outside.standin_client = While the stand-in is on, only a client of the stand-in is taken.
+err.outside.hub_unreachable = JulOS cannot be reached, so Google was not opened. Please try again later.
 history.outside.connect = Connected an outside account
 history.outside.disconnect = Disconnected an outside account
 err.ai.restore_unavailable = This item cannot be restored (any more).

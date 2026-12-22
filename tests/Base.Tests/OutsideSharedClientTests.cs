@@ -4,6 +4,7 @@ using Base.Core;
 using Base.Data;
 using Base.Service;
 using Base.Web;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Base.Tests;
@@ -52,9 +53,10 @@ public class OutsideSharedClientTests
         /// <summary>This app holds the hub's key as a connect makes it, with the right <c>google</c>.</summary>
         public async Task LinkAsync(params string[] scopes)
         {
-            await Svc<HubKeyStore>().SaveAsync(Hub.Url, null, TestGoogleHub.Key, Ct);
+            var address = Hub.PublicUrl ?? Hub.Url;
+            await Svc<HubKeyStore>().SaveAsync(address, Hub.PublicUrl is null ? null : Hub.Url, TestGoogleHub.Key, Ct);
             await using var tx = await SqlTx.BeginAsync(Svc<DataSources>().Write, Ct);
-            await Svc<AppConnectionStore>().SaveAsync(tx, Hub.Url, "hub", "Test Hub", Hub.Url, null, scopes.Length > 0 ? scopes : ["signin", "google"], "app-1", null, null, null, ConnectRules.Hash(TestGoogleHub.Key), null, null, Ct);
+            await Svc<AppConnectionStore>().SaveAsync(tx, address, "hub", "Test Hub", address, null, scopes.Length > 0 ? scopes : ["signin", "google"], "app-1", null, null, null, ConnectRules.Hash(TestGoogleHub.Key), null, null, Ct);
             await tx.CommitAsync(Ct);
         }
 
@@ -317,6 +319,85 @@ public class OutsideSharedClientTests
         Assert.False(w.Provider.Alive(OwnId, "acc"));
         Assert.Equal(0, await w.A.Count("select count(*) from outside_revoke_queue"));
         Assert.True(await w.B.WorksAsync(w.B.Anna));                                    // another client: another grant
+    }
+
+    // ---- the one return address ----
+
+    [Fact]
+    public async Task The_start_is_registered_at_the_hub_and_Google_and_the_exchange_get_the_hubs_address()
+    {
+        await using var w = await World.CreateAsync();
+        var auth = await w.A.GoAndComeBackAsync(w.A.Anna, "acc");
+        var q = System.Web.HttpUtility.ParseQueryString(auth.Query);
+        Assert.Equal(w.Hub.Url + "/outside/google/callback", q["redirect_uri"]);
+        Assert.Equal("false", q["include_granted_scopes"]);
+        var registered = Assert.Single(w.Hub.Returns);
+        Assert.Equal("Bearer " + TestGoogleHub.Key, registered.Authorization);
+        using var body = System.Text.Json.JsonDocument.Parse(registered.Body);
+        Assert.Equal("http://localhost:8081", body.RootElement.GetProperty("origin").GetString());
+        Assert.Equal(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(q["state"]!))), body.RootElement.GetProperty("state").GetString());
+        Assert.True((await w.A.FinishAsync(w.A.Anna)).Ok);
+        Assert.Equal(w.Hub.Url + "/outside/google/callback", Assert.Single(w.Provider.ExchangedRedirects));
+    }
+
+    [Fact]
+    public async Task An_app_with_its_own_client_registers_nothing_and_keeps_its_own_address()
+    {
+        await using var w = await World.CreateAsync();
+        await w.A.OwnClientAsync();
+        var auth = await w.A.GoAndComeBackAsync(w.A.Anna, "acc");
+        Assert.Equal("http://localhost:8081/outside/google/callback", System.Web.HttpUtility.ParseQueryString(auth.Query)["redirect_uri"]);
+        Assert.True((await w.A.FinishAsync(w.A.Anna)).Ok);
+        Assert.Empty(w.Hub.Returns);
+    }
+
+    [Theory]
+    [InlineData("400")]
+    [InlineData("401")]
+    [InlineData("403")]
+    [InlineData("404")]
+    [InlineData("409")]
+    [InlineData("429")]
+    [InlineData("500")]
+    [InlineData("redirect")]
+    [InlineData("timeout")]
+    [InlineData("down")]
+    [InlineData("shape")]
+    [InlineData("other path")]
+    [InlineData("http")]
+    [InlineData("other host")]
+    public async Task A_start_the_hub_does_not_take_sends_nobody_to_Google(string how)
+    {
+        await using var w = await World.CreateAsync();
+        w.Hub.PublicUrl = "https://hub.example.com";                    // what people know; the app calls the hub inside its own network
+        await w.A.LinkAsync();
+        Assert.NotNull(await w.A.Svc<OutsideClientResolver>().ResolveAsync("google", Ct));          // the app holds the client, so only the start can fail
+        IResult With(string address) => Results.Json(new { redirectUri = address, expiresIn = 600 });
+        w.Hub.ReturnAnswer = how switch
+        {
+            "400" or "401" or "403" or "404" or "409" or "429" or "500" => _ => Results.Json(new { error = "x" }, statusCode: int.Parse(how, System.Globalization.CultureInfo.InvariantCulture)),
+            "redirect" => _ => Results.Redirect("/elsewhere", preserveMethod: true),
+            "shape" => _ => Results.Text("not json"),
+            "other path" => _ => With("https://hub.example.com/other/callback"),
+            "http" => _ => With("http://hub.example.com/outside/google/callback"),
+            "other host" => _ => With("https://evil.example.com/outside/google/callback"),
+            _ => null,
+        };
+        if (how == "timeout") { w.A.Svc<OutsideHubClient>().Timeout = TimeSpan.FromMilliseconds(300); w.Hub.ReturnDelay = TimeSpan.FromSeconds(5); }
+        if (how == "down") await w.Hub.StopAsync();
+
+        var res = await w.A.PostConnectAsync(w.A.Anna);
+        var html = await res.Content.ReadAsStringAsync(Ct);
+        var to = OutsideDoorTests.World.GoneOn(res, html);
+        Assert.Equal("localhost", to.Host);                              // back into the app, never to Google and never with the app's own address
+        Assert.Equal("/settings/google?outside=google&result=failed", to.PathAndQuery);
+        Assert.DoesNotContain("accounts.google.com", html);
+        Assert.Equal("err.outside.hub_unreachable", StartAppKit.SetCookie(res, "startapp_hint").Value);
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_flows"));
+        Assert.Equal(0, w.Hub.Elsewhere);
+        // the next page says it in words
+        var page = await w.A.Kit.Client.SendAsync(w.A.Kit.Get("/settings/outside", w.A.Anna.Token, null, "startapp_hint=err.outside.hub_unreachable"), Ct);
+        Assert.Contains("JulOS cannot be reached", await page.Content.ReadAsStringAsync(Ct));
     }
 
     // ---- the migration ----

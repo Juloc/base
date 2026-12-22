@@ -58,7 +58,13 @@ internal static class OutsideDoors
         if (!RequestChecks.TokenEquals(HubDoors.OneOf(form, RequestChecks.TokenField), caller.FormToken) || !scope.Allows(p.Permission)) { await HubDoors.Refuse(ctx, caller); return Results.Empty; }
 
         var begun = await connect.BeginAsync(caller, p, $"{request.Scheme}://{request.Host}", ctx.RequestAborted);
-        if (!begun.Ok) return new GoOnResult(p.LandingFor(begun.Error!.Code == "outside.no_client" ? "noclient" : "failed"));
+        if (!begun.Ok)
+        {
+            // the hub did not take the start (decision 892): the page the person lands on says so once, in words
+            if (begun.Error!.Code == "outside.hub_unreachable")
+                ctx.Response.Cookies.Append(Cookies.HintName(ctx.RequestServices.GetRequiredService<AppId>(), request.IsHttps), HintCookie.Encode("err." + begun.Error.Code, [], null), Cookies.Options(request, TimeSpan.FromSeconds(30)));
+            return new GoOnResult(p.LandingFor(begun.Error.Code == "outside.no_client" ? "noclient" : "failed"));
+        }
 
         // the person goes to the provider's host and to no other (decision 363); a refusal is a mistake of the app's configuration: a 500 and a line with host and path, never the query
         // the same environment the page pipeline asks (PageHost.RedirectOutAsync)
