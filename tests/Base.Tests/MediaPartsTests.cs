@@ -1074,4 +1074,14 @@ public class MediaPartsTests
         Assert.Contains(".media-cover > .media-cover-key:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }", css);      // the link cover's ring
         Assert.Contains(".media-pic > form.media-cover:has(:focus-visible) ~ :is(.media-play, .media-plus) > span, ", css);      // the key fills on keyboard focus too
     }
+
+    [Fact]
+    public void A_row_and_a_list_can_name_their_inner_list_for_the_pager()
+    {
+        Assert.Contains("<ul class=\"media-list\" id=\"all-films\">", Render(new MediaRow(new MediaCard("A", "/a")) { ListId = "all-films" }));
+        Assert.Contains("<ul class=\"media-items\" id=\"all-films\">", Render(new MediaItemList(new MediaItem("A", "/a")) { ListId = "all-films" }));
+        Assert.Contains("<ul class=\"media-list\">", Render(new MediaRow(new MediaCard("A", "/a"))));
+        Assert.Throws<ArgumentException>(() => Render(new MediaRow() { ListId = "A b" }));
+        Assert.Throws<ArgumentException>(() => Render(new MediaItemList() { ListId = "" }));
+    }
 }

@@ -101,7 +101,7 @@ public sealed class MediaCard(string title, string href) : IComponent
 
     public void Write(ref Html h)
     {
-        if (Id is not null && !(Id.Length is > 0 and <= 80 && Id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'))) throw new ArgumentException("A card id is 1 to 80 characters of a-z, 0-9 and dash.", nameof(Id));
+        CheckId(Id, nameof(Id));
         if (Progress is { } p && (p < 0 || p > 100)) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");
         if (AvailabilityPercent is { } ap && (ap < 0 || ap > 100)) throw new ArgumentOutOfRangeException(nameof(AvailabilityPercent), "An availability is a whole percent from 0 to 100.");
         MediaState.CheckCount(AvailabilityCount, nameof(AvailabilityCount));
@@ -132,6 +132,12 @@ public sealed class MediaCard(string title, string href) : IComponent
         }
         h.Close(Tag.Div);
         h.Close(Tag.Div);
+    }
+
+    /// <summary>The check of an id of a card or of a media list: 1 to 80 characters of a-z, 0-9 and dash, or none.</summary>
+    internal static void CheckId(string? id, string name)
+    {
+        if (id is not null && !(id.Length is > 0 and <= 80 && id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'))) throw new ArgumentException("A card or list id is 1 to 80 characters of a-z, 0-9 and dash.", name);
     }
 
     private void WritePicture(ref Html h)
