@@ -218,7 +218,7 @@ public class ActivityTests
         {
             run.Report(0.4);
             var busy = await Page(member);
-            Assert.Contains("aria-label=\"Notifications and profile: Update Calendar · 40 %\"", busy);
+            Assert.Contains("aria-label=\"Profile and actions: Update Calendar · 40 %\"", busy);
             Assert.Contains("<span class=\"pr-line\">Update Calendar · 40 %</span>", busy);
             Assert.Contains("stroke-dasharray=\"40 100\"", busy);
             run.Report(null);

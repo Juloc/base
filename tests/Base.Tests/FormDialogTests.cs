@@ -7,7 +7,7 @@ namespace Base.Tests;
 /// <summary>The form page patterns (FormDialog, FormPage): the markup they write and what they take from the model; no look is checked, the dialog's own rules and tokens carry it.</summary>
 public class FormDialogTests
 {
-    private static readonly (string, string)[] Words = [("t.title", "Edit <it>"), ("t.field", "Title"), ("common.cancel", "Cancel"), ("common.save", "Save"), ("common.close", "Close"), ("t.add", "Add"), ("common.delete", "Delete")];
+    private static readonly (string, string)[] Words = [("t.title", "Edit <it>"), ("t.field", "Title"), ("common.cancel", "Cancel"), ("common.save", "Save"), ("common.close", "Close"), ("t.add", "Add"), ("common.delete", "Delete"), ("discard.title", "Discard?"), ("discard.text", "Not saved"), ("discard.keep", "Keep"), ("discard.yes", "Discard")];
 
     private static string R(IComponent c)
     {

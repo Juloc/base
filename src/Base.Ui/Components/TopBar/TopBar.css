@@ -95,40 +95,52 @@
   .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head:not(:has(.page-actions)) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 }
 
-/* ---- a phone: as many of the page's actions as fit stand in the bar, the rest behind the "⋮" (decision 877). The server numbers each further action with the keys the bar then holds (fit-N); a rule per number, by the width of the
-   screen, so nothing is measured and nothing moves after load: 108 px for the margins and the page's name (never cut below about six letters), 44 px a key. A page with a search has one key more. ---- */
-.top-x, .head-more-menu > .fit-twin { display: flex; }
-.shell-head .top-acts > .btn.top-x:not(.no-icon) { display: none; }
-.shell-head > .shell-title:not(:empty) { min-width: 6ch; }
+/* ---- a phone: the page's name and the keys share the bar half and half, and what one side does not need the other takes (decision 877). The server says for every key that may leave from which width on it stands in the bar (kw-N, BarFit);
+   below it the same action is a line of the "⋮". By the width alone: nothing is measured, nothing moves after load. ---- */
+.top-x { display: none; }
+.head-more-menu > .fit-twin { display: none; }
 @media (max-width: 899px) {
-  .shell-head .top-acts > .btn.top-x:not(.no-icon) { display: inline-flex; }
-  .head-more-menu > .fit-twin { display: none; }
+  .shell-head .top-acts > .btn.top-key:not(.no-icon), .shell-head > .top-filter.top-key { display: var(--k, inline-flex); }
+  body:has(.list-bar-search) .shell-head > .top-search.top-key { display: var(--k, inline-grid); }
+  .head-more-menu > .fit-twin { display: var(--m, none); }
+  body:not(:has(.list-bar-search)) .head-more-menu > .search-twin { display: none; }
+  .shell-head > .head-more.rest-fit { display: var(--r, none); }
 }
-@media (max-width: 283px) { body:not(:has(.list-bar-search)) .shell-head .top-acts > .btn.top-x.fit-4:not(.no-icon) { display: none; } body:not(:has(.list-bar-search)) .head-more-menu > .fit-twin.fit-4 { display: flex; } }
-@media (max-width: 327px) { body:not(:has(.list-bar-search)) .shell-head .top-acts > .btn.top-x.fit-5:not(.no-icon) { display: none; } body:not(:has(.list-bar-search)) .head-more-menu > .fit-twin.fit-5 { display: flex; } }
-@media (max-width: 327px) { body:has(.list-bar-search) .shell-head .top-acts > .btn.top-x.fit-4:not(.no-icon) { display: none; } body:has(.list-bar-search) .head-more-menu > .fit-twin.fit-4 { display: flex; } }
-@media (max-width: 371px) { body:not(:has(.list-bar-search)) .shell-head .top-acts > .btn.top-x.fit-6:not(.no-icon) { display: none; } body:not(:has(.list-bar-search)) .head-more-menu > .fit-twin.fit-6 { display: flex; } }
-@media (max-width: 371px) { body:has(.list-bar-search) .shell-head .top-acts > .btn.top-x.fit-5:not(.no-icon) { display: none; } body:has(.list-bar-search) .head-more-menu > .fit-twin.fit-5 { display: flex; } }
-@media (max-width: 415px) { body:not(:has(.list-bar-search)) .shell-head .top-acts > .btn.top-x.fit-7:not(.no-icon) { display: none; } body:not(:has(.list-bar-search)) .head-more-menu > .fit-twin.fit-7 { display: flex; } }
-@media (max-width: 415px) { body:has(.list-bar-search) .shell-head .top-acts > .btn.top-x.fit-6:not(.no-icon) { display: none; } body:has(.list-bar-search) .head-more-menu > .fit-twin.fit-6 { display: flex; } }
-@media (max-width: 459px) { body:not(:has(.list-bar-search)) .shell-head .top-acts > .btn.top-x.fit-8:not(.no-icon) { display: none; } body:not(:has(.list-bar-search)) .head-more-menu > .fit-twin.fit-8 { display: flex; } }
-@media (max-width: 459px) { body:has(.list-bar-search) .shell-head .top-acts > .btn.top-x.fit-7:not(.no-icon) { display: none; } body:has(.list-bar-search) .head-more-menu > .fit-twin.fit-7 { display: flex; } }
-@media (max-width: 503px) { body:not(:has(.list-bar-search)) .shell-head .top-acts > .btn.top-x.fit-9:not(.no-icon) { display: none; } body:not(:has(.list-bar-search)) .head-more-menu > .fit-twin.fit-9 { display: flex; } }
-@media (max-width: 503px) { body:has(.list-bar-search) .shell-head .top-acts > .btn.top-x.fit-8:not(.no-icon) { display: none; } body:has(.list-bar-search) .head-more-menu > .fit-twin.fit-8 { display: flex; } }
-@media (max-width: 547px) { body:not(:has(.list-bar-search)) .shell-head .top-acts > .btn.top-x.fit-10:not(.no-icon) { display: none; } body:not(:has(.list-bar-search)) .head-more-menu > .fit-twin.fit-10 { display: flex; } }
-@media (max-width: 547px) { body:has(.list-bar-search) .shell-head .top-acts > .btn.top-x.fit-9:not(.no-icon) { display: none; } body:has(.list-bar-search) .head-more-menu > .fit-twin.fit-9 { display: flex; } }
-@media (max-width: 591px) { body:has(.list-bar-search) .shell-head .top-acts > .btn.top-x.fit-10:not(.no-icon) { display: none; } body:has(.list-bar-search) .head-more-menu > .fit-twin.fit-10 { display: flex; } }
-@media (min-width: 284px) and (max-width: 899px) { body:not(:has(.list-bar-search)) .shell-head > .head-more.rest-fit-4 { display: none; } }
-@media (min-width: 328px) and (max-width: 899px) { body:has(.list-bar-search) .shell-head > .head-more.rest-fit-4 { display: none; } }
-@media (min-width: 328px) and (max-width: 899px) { body:not(:has(.list-bar-search)) .shell-head > .head-more.rest-fit-5 { display: none; } }
-@media (min-width: 372px) and (max-width: 899px) { body:has(.list-bar-search) .shell-head > .head-more.rest-fit-5 { display: none; } }
-@media (min-width: 372px) and (max-width: 899px) { body:not(:has(.list-bar-search)) .shell-head > .head-more.rest-fit-6 { display: none; } }
-@media (min-width: 416px) and (max-width: 899px) { body:has(.list-bar-search) .shell-head > .head-more.rest-fit-6 { display: none; } }
-@media (min-width: 416px) and (max-width: 899px) { body:not(:has(.list-bar-search)) .shell-head > .head-more.rest-fit-7 { display: none; } }
-@media (min-width: 460px) and (max-width: 899px) { body:has(.list-bar-search) .shell-head > .head-more.rest-fit-7 { display: none; } }
-@media (min-width: 460px) and (max-width: 899px) { body:not(:has(.list-bar-search)) .shell-head > .head-more.rest-fit-8 { display: none; } }
-@media (min-width: 504px) and (max-width: 899px) { body:has(.list-bar-search) .shell-head > .head-more.rest-fit-8 { display: none; } }
-@media (min-width: 504px) and (max-width: 899px) { body:not(:has(.list-bar-search)) .shell-head > .head-more.rest-fit-9 { display: none; } }
-@media (min-width: 548px) and (max-width: 899px) { body:has(.list-bar-search) .shell-head > .head-more.rest-fit-9 { display: none; } }
-@media (min-width: 548px) and (max-width: 899px) { body:not(:has(.list-bar-search)) .shell-head > .head-more.rest-fit-10 { display: none; } }
-@media (min-width: 592px) and (max-width: 899px) { body:has(.list-bar-search) .shell-head > .head-more.rest-fit-10 { display: none; } }
+@media (max-width: 263px) { .kw-264 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 271px) { .kw-272 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 279px) { .kw-280 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 287px) { .kw-288 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 295px) { .kw-296 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 303px) { .kw-304 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 311px) { .kw-312 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 319px) { .kw-320 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 327px) { .kw-328 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 335px) { .kw-336 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 343px) { .kw-344 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 351px) { .kw-352 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 359px) { .kw-360 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 367px) { .kw-368 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 375px) { .kw-376 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 383px) { .kw-384 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 391px) { .kw-392 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 399px) { .kw-400 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 407px) { .kw-408 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 415px) { .kw-416 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 423px) { .kw-424 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 431px) { .kw-432 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 439px) { .kw-440 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 447px) { .kw-448 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 479px) { .kw-480 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 511px) { .kw-512 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 543px) { .kw-544 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 575px) { .kw-576 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 607px) { .kw-608 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 639px) { .kw-640 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 671px) { .kw-672 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 703px) { .kw-704 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 735px) { .kw-736 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 767px) { .kw-768 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 799px) { .kw-800 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 831px) { .kw-832 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 863px) { .kw-864 { --k: none; --m: flex; --r: inline-grid; } }
+@media (max-width: 895px) { .kw-896 { --k: none; --m: flex; --r: inline-grid; } }

@@ -118,7 +118,7 @@ internal static class Profile
     /// <summary>The row at the foot of the side list (a computer): the key that opens the popover (picture, name, line) and the bell at its end. <paramref name="current"/>: the page of the notifications is open.</summary>
     public static void Row(ref Html h, string name, ProfileState s, bool current)
     {
-        h.Use("c/Profile.css"); h.Use("c/ActivityRing.css");
+        h.Use("c/Profile.css");
         h.Open(Tag.Div); h.Class("nav-item"u8); h.Class("person-row"u8); h.Set(Attr.Data("profile"), "row");
         h.Open(Tag.Button); h.Class("pr-open"u8); Opens(ref h); h.Set(Attr.AriaLabel, Raw(ref h, "profile.open") + ": " + Line(ref h, s, out _));
         Avatar(ref h, name, s);

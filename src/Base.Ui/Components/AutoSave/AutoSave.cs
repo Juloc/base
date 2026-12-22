@@ -12,7 +12,7 @@ internal static class AutoSave
     /// <summary>The marker on the form. <paramref name="reload"/> names the fields (space separated) whose change needs the page written again (language, density).</summary>
     public static void Mark(ref Html h, string reload)
     {
-        h.Use("c/AutoSave.js"); h.Use("c/AutoSave.css");
+        h.Use("c/AutoSave.js");
         h.Set(Attr.Data("autosave"), reload);
     }
 
@@ -27,9 +27,7 @@ internal static class AutoSave
         ButtonLook.Inside(ref h, "common.save", Ic.Check, small);
         h.Close(Tag.Button);
         h.Close(Tag.Div);
-        h.Open(Tag.Div); h.Class("autosave-failed"u8); h.Set(Attr.Data("autosave-failed"), ""); h.Flag(Attr.Hidden);
-        Notice.Danger(new T("save.failed")).Write(ref h);
-        h.Close(Tag.Div);
+        h.Open(Tag.P); h.Class("autosave-failed"u8); h.Set(Attr.Data("autosave-failed"), ""); h.Set(Attr.Role, "alert"); h.Flag(Attr.Hidden); h.T("save.failed"); h.Close(Tag.P);
         h.Open(Tag.Span); h.Class("sr-only"u8); h.Set(Attr.AriaLive, "polite"); h.Set(Attr.Data("autosave-said"), Raw(ref h, "save.done")); h.Close(Tag.Span);
     }
 }

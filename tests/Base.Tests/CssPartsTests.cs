@@ -78,7 +78,7 @@ public class CssPartsTests
     /// a part that moves out of kit.css makes it smaller, and a page then links only the parts it shows.
     /// </summary>
     private const int CoreBudgetBytes = 537_000;
-    private const int PageBudgetBytes = 559_000;     // 558 000 until decision 876: NavGroup.css (0.9 KB) is one more part file; a page links it only when its menu has a group
+    private const int PageBudgetBytes = 564_000;     // 559 000 until decision 877: the bell, the profile popover, the phone settings list and the keys of the page actions in the phone bar (about 4 KB)
 
     [Fact]
     public void The_css_every_page_links_stays_under_its_budget()

@@ -111,7 +111,7 @@ public partial class ScriptPartsTests
         Assert.Contains("<title>", html);
         Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
         Assert.Equal("calls=3, trips=3, kb=100, ms=100", response.Headers.GetValues("X-Base-Budget").Single());
-        Assert.Equal(4, Regex.Matches(html, "<script").Count);                                  // the notifications (Notify.js),  a part with no scripted element needs none but the registration of the worker (step 6a) and the report of the device's zone
+        Assert.Equal(5, Regex.Matches(html, "<script").Count);                                  // the notifications (Notify.js), the look switch of the popover (AutoSave.js),  a part with no scripted element needs none but the registration of the worker (step 6a) and the report of the device's zone
         Assert.Contains("/pwa.js\"", html);
         Assert.Contains("/c/Zone.js\"", html);
     }
