@@ -25,9 +25,9 @@ public class SwipeNavTests
     public void The_listeners_are_passive()
     {
         var js = Repo.Read("src", "Base.Ui", "Components", "SwipeNav", "SwipeNav.js");
-        var listeners = System.Text.RegularExpressions.Regex.Count(js, "addEventListener\\('touch");
-        Assert.Equal(4, listeners);
-        Assert.Equal(listeners, System.Text.RegularExpressions.Regex.Count(js, "\\{ passive: true \\}"));
+        Assert.Equal(4, System.Text.RegularExpressions.Regex.Count(js, "addEventListener\\('touch[a-z]+', (\\(e\\) => \\{|drop, on\\))"));
+        Assert.Contains("const on = { passive: true, signal };", js);
+        Assert.Equal(4, System.Text.RegularExpressions.Regex.Count(js, "(\\}|drop), on\\);"));
         Assert.DoesNotContain("preventDefault", js);
     }
 

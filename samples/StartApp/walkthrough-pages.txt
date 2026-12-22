@@ -10,6 +10,7 @@
 /items/{{select id from sk_items order by id limit 1}}/edit
 /about
 /base/catalog
+/base/catalog?group=calendar
 # the catalogue's demo desk: a whole desktop shell (SHELL-03), the launcher on a phone
 /base/catalog/desk
 # the notifications of the person (SHELL-05): the page and the two parts the centre and the toast fetch

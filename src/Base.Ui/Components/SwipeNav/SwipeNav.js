@@ -14,23 +14,19 @@ export function mayStart(x, target, area, width, style = (el) => getComputedStyl
   return true;
 }
 
-let start = null;
-const drop = () => { start = null; };
-
-function init() {
-  const nav = document.querySelector('.swipe-nav');
-  const area = nav && (nav.closest('[data-swipe-area]') ?? document.querySelector('main'));
-  if (!area || area.dataset.swiping) return;
-  area.dataset.swiping = '1';
+function listen(area, signal) {
+  let start = null;
+  const drop = () => { start = null; };
+  const on = { passive: true, signal };
   area.addEventListener('touchstart', (e) => {
     const t = e.touches[0];
     start = e.touches.length === 1 && !(window.visualViewport?.scale > 1.05) && mayStart(t.clientX, e.target, area, innerWidth) ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null;
-  }, { passive: true });
+  }, on);
   area.addEventListener('touchmove', (e) => {
     if (!start) return;
     const t = e.touches[0], dx = Math.abs(t.clientX - start.x), dy = Math.abs(t.clientY - start.y);
     if (e.touches.length > 1 || (dy > 10 && dy > dx)) drop();           // it scrolls, or it pinches
-  }, { passive: true });
+  }, on);
   area.addEventListener('touchend', (e) => {
     const from = start;
     drop();
@@ -38,8 +34,22 @@ function init() {
     const t = e.changedTouches[0];
     const step = swipeStep(t.clientX - from.x, t.clientY - from.y, e.timeStamp - from.at);
     if (step) area.querySelector(`[data-swipe="${step < 0 ? 'prev' : 'next'}"]`)?.click();
-  }, { passive: true });
-  area.addEventListener('touchcancel', drop, { passive: true });
+  }, on);
+  area.addEventListener('touchcancel', drop, on);
 }
 
-if (typeof document !== 'undefined') init();
+// <b-swipenav> holds the two links; the listeners stand on the area around it (or the page's main) as long as it does
+if (typeof customElements !== 'undefined') {
+  customElements.define('b-swipenav', class extends HTMLElement {
+    #stop = null;
+
+    connectedCallback() {
+      const area = this.closest('[data-swipe-area]') ?? document.querySelector('main');
+      if (!area) return;
+      this.#stop = new AbortController();
+      listen(area, this.#stop.signal);
+    }
+
+    disconnectedCallback() { this.#stop?.abort(); }
+  });
+}

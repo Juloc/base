@@ -13,10 +13,10 @@ public sealed class SwipeNav(string previousHref, string nextHref, params ICompo
     {
         h.Use("c/SwipeNav.js");
         if (area.Length > 0) { h.Open(Tag.Div); h.Class("swipe-area"u8); h.Flag(Area); }
-        h.Open(Tag.Div); h.Class("swipe-nav"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "swipe.label");
+        h.Open(Tag.BSwipeNav); h.Class("swipe-nav"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "swipe.label");
         Link(ref h, previousHref, "prev", "calbar.previous");
         Link(ref h, nextHref, "next", "calbar.next");
-        h.Close(Tag.Div);
+        h.Close(Tag.BSwipeNav);
         if (area.Length == 0) return;
         foreach (var part in area) part.Write(ref h);
         h.Close(Tag.Div);
