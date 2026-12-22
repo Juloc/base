@@ -27,6 +27,8 @@ const send = async (url, init) => {
   return say ? { say } : {};
 };
 
+const arrival = (el) => new Promise((ready) => { for (const type of ['load', 'error']) el.addEventListener(type, ready, { once: true }); });
+
 // The card may hold parts that need a script or a stylesheet this page never asked for (a dropdown, a date picker): the fetched page names them in its head, so the missing ones are loaded here and waited for
 // before the card is shown (so nothing changes once it is there). Only files of this origin, each once; the page's own stylesheet stays the last word, so a file of a part goes before app.css.
 const load = async (doc) => {
@@ -37,7 +39,7 @@ const load = async (doc) => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;
-    waits.push(new Promise((ready) => { link.onload = link.onerror = ready; }));
+    waits.push(arrival(link));
     const app = document.querySelector('link[rel=stylesheet][href*="/app.css"]');
     if (app && !/\/p\/[^/]+$/.test(href)) app.before(link); else document.head.append(link);
   }
@@ -45,7 +47,7 @@ const load = async (doc) => {
     const script = document.createElement('script');
     script.type = 'module';
     script.src = src;
-    waits.push(new Promise((ready) => { script.onload = script.onerror = ready; }));
+    waits.push(arrival(script));
     document.head.append(script);
   }
   await Promise.all(waits);
