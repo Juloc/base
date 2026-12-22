@@ -33,6 +33,17 @@ public sealed class FsrsTests
     }
 
     [Fact]
+    public void RetrievabilityFallsWithTimeAndIsNineTenthsAtTheStability()
+    {
+        var card = new CardState(Stability: 10, Difficulty: 5, Due: Time, Lapses: 0, Reps: 3, LastReviewed: Time);
+        Assert.Equal(1d, Fsrs.Retrievability(card, Time));
+        Assert.Equal(0.9d, Fsrs.Retrievability(card, Time.AddDays(10)), 12);
+        Assert.Equal(0.81d, Fsrs.Retrievability(card, Time.AddDays(20)), 12);
+        Assert.Equal(1d, Fsrs.Retrievability(card, Time.AddDays(-1)));      // a clock that runs behind
+        Assert.Equal(0d, Fsrs.Retrievability(CardState.New(Time), Time));
+    }
+
+    [Fact]
     public void AgainDueAfterTenMinutesAndCountsLapseOnlyForKnownCards()
     {
         var fresh = Fsrs.Review(CardState.New(Time), Rating.Again, Time);

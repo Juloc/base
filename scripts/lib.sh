@@ -119,6 +119,9 @@ copy_base() {
   done
   if [ -d "$BASE_SRC/ui" ] && { [ "$(layout_of_source)" -eq 0 ] || grep -qsE '\.\.[\\/]\.\.[\\/]ui[\\/]' "$dest"/src/*/*.csproj; }; then cp -r "$BASE_SRC/ui" "$dest/ui"; fi
   [ ! -d "$BASE_SRC/tools" ] || cp -r "$BASE_SRC/tools" "$dest/tools"
+  # a copy from a working tree (--head) brought build leftovers of the tools along; the MANIFEST named them, the repository of the app never had them,
+  # and every later sync said "files were changed in the app" (Caddy, 22 Dec 2026)
+  [ ! -d "$dest/tools" ] || find "$dest/tools" -type d \( -name bin -o -name obj \) -prune -exec rm -rf {} +
   [ ! -d "$BASE_SRC/build" ] || cp -r "$BASE_SRC/build" "$dest/build"   # App.props (build settings) and Packages.props (package versions): imported by an app's root files (2.0.1)
   cp "$BASE_SRC/VERSION" "$dest/VERSION"
   echo "$BASE_COMMIT" > "$dest/COMMIT"

@@ -94,6 +94,7 @@ public sealed class ToolMarksTests
             .SelectMany(ServiceTypes).Select(t => (IService)RuntimeHelpers.GetUninitializedObject(t)).ToList();
         Assert.True(all.Count > 40);
         Assert.Empty(ToolMarks.Unmarked(all));
+        Assert.Empty(ToolMarks.UnsaidOut(all));
         ToolMarks.Verify(all);
         Assert.All(all.Where(s => ToolMarks.IsTool(s.GetType())), s => Assert.Null(ToolMarks.NeverBecause(s.GetType(), s.Info)));
     }
