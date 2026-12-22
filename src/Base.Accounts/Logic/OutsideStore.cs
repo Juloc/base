@@ -150,13 +150,22 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
         SaveFlowAsync(provider, stateHash, userId, sessionHash, verifier, redirectUri, null, ct);
 
     /// <summary>Starts a flow that remembers the id of the client its authorize step used (<paramref name="clientId"/>), so the finish can tell that the client changed meanwhile.</summary>
-    public Task SaveFlowAsync(string provider, string stateHash, Guid userId, string sessionHash, string verifier, string redirectUri, string? clientId, CancellationToken ct = default)
+    public Task SaveFlowAsync(string provider, string stateHash, Guid userId, string sessionHash, string verifier, string redirectUri, string? clientId, CancellationToken ct = default) =>
+        SaveFlowAsync(provider, stateHash, userId, sessionHash, verifier, redirectUri, clientId, null, null, null, ct);
+
+    /// <summary>
+    /// Starts a flow that says what it is for (decision 912): <paramref name="kind"/> (<see cref="OutsideFlowKind"/>, null: the default account's way), the account of a <see cref="OutsideFlowKind.Reconnect"/> (it must be this person's) and the scopes asked
+    /// (null: the provider's own). False, and no flow, when the account is not this person's. One open flow per person and provider: an older one goes.
+    /// </summary>
+    public async Task<bool> SaveFlowAsync(string provider, string stateHash, Guid userId, string sessionHash, string verifier, string redirectUri, string? clientId, string? kind, Guid? accountId, string? scopes, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
-        return db.ExecAsync("""
+        return await db.ExecAsync("""
             with purge as (delete from outside_flows where expires_at < $7 or (user_id = $3 and provider = $2))
-            insert into outside_flows (state_hash, provider, user_id, session_hash, verifier_sealed, redirect_uri, created_at, expires_at, client_id) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-            """, ct, stateHash, provider, userId, sessionHash, Seal(verifier, Owner("verifier", provider, userId)), redirectUri, now, now + OutsideRules.FlowLifetime, clientId);
+            insert into outside_flows (state_hash, provider, user_id, session_hash, verifier_sealed, redirect_uri, created_at, expires_at, client_id, kind, account_id, scopes)
+            select $1, $2, $3, $4, $5, $6, $7::timestamptz, $8::timestamptz, $9::text, $10::text, $11::uuid, $12::text
+             where $11::uuid is null or exists (select 1 from outside_accounts where id = $11::uuid and user_id = $3 and provider = $2)
+            """, ct, stateHash, provider, userId, sessionHash, Seal(verifier, Owner("verifier", provider, userId)), redirectUri, now, now + OutsideRules.FlowLifetime, clientId, kind, accountId, scopes) == 1;
     }
 
     /// <summary>The code that came back waits in the flow until the person's own session finishes it. Only an open flow of this provider without a code takes one; true when it was taken.</summary>
@@ -178,11 +187,11 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
         var rows = await db.QueryAsync("""
             delete from outside_flows where state_hash = (
               select state_hash from outside_flows where user_id = $1 and provider = $2 and session_hash = $3 and code_sealed is not null and expires_at > $4 order by created_at desc limit 1)
-            returning verifier_sealed, redirect_uri, code_sealed, client_id
-            """, r => (Verifier: r.GetString(0), Redirect: r.GetString(1), Code: r.GetString(2), ClientId: r.TextOrNull(3)), ct, userId, provider, sessionHash, clock.GetUtcNow());
+            returning verifier_sealed, redirect_uri, code_sealed, client_id, kind, account_id, scopes
+            """, r => (Verifier: r.GetString(0), Redirect: r.GetString(1), Code: r.GetString(2), ClientId: r.TextOrNull(3), Kind: r.TextOrNull(4), Account: r.IsDBNull(5) ? (Guid?)null : r.GetGuid(5), Scopes: r.TextOrNull(6)), ct, userId, provider, sessionHash, clock.GetUtcNow());
         if (rows.Count == 0) return null;
         var row = rows[0];
-        return Open(row.Verifier, Owner("verifier", provider, userId)) is { } verifier && Open(row.Code, Owner("code", provider, userId)) is { } code ? new OutsideFlowRow(userId, provider, verifier, row.Redirect, code, row.ClientId) : null;
+        return Open(row.Verifier, Owner("verifier", provider, userId)) is { } verifier && Open(row.Code, Owner("code", provider, userId)) is { } code ? new OutsideFlowRow(userId, provider, verifier, row.Redirect, code, row.ClientId) { Kind = row.Kind, AccountId = row.Account, Scopes = row.Scopes } : null;
     }
 
     // ---------- the connection of a person ----------

@@ -10,7 +10,23 @@ public sealed record OutsideClientRow(string ClientId, string ClientSecret)
 }
 
 /// <summary>A flow that is ready to finish: the code came back, the verifier and the code are opened. Only the session that began the flow gets it, once.</summary>
-public sealed record OutsideFlowRow(Guid UserId, string Provider, string Verifier, string RedirectUri, string Code, string? ClientId = null);
+public sealed record OutsideFlowRow(Guid UserId, string Provider, string Verifier, string RedirectUri, string Code, string? ClientId = null)
+{
+    /// <summary>What the start asked for (decision 912): null = the default account's way, <see cref="OutsideFlowKind.Add"/> or <see cref="OutsideFlowKind.Reconnect"/>.</summary>
+    public string? Kind { get; init; }
+
+    /// <summary>The account a <see cref="OutsideFlowKind.Reconnect"/> is for.</summary>
+    public Guid? AccountId { get; init; }
+
+    /// <summary>The scopes asked in this flow, space between; null for a flow that does not say (the provider's own).</summary>
+    public string? Scopes { get; init; }
+}
+
+/// <summary>The kinds of a flow of an app with several accounts.</summary>
+public static class OutsideFlowKind
+{
+    public const string Add = "add", Reconnect = "reconnect";
+}
 
 public static class OutsideState
 {
