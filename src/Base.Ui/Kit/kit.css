@@ -3514,7 +3514,7 @@ body:has(.sheet.as-page) .shell-main { padding-bottom: var(--s6); }
 /* nothing ever makes the page wider than the screen (0.5.1, MOBILE-02): clip, not hidden, so position: sticky keeps working */
 body { overflow-x: clip; margin: 0; min-height: 100%; color: var(--text); font: 400 var(--text-m)/1.5 var(--font); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; line-height: 1.45; }
 .icon { width: 20px; height: 20px; stroke-width: 2; }
-@media (min-width: 1432px) { .cat-demo .split-view.two { height: 480px; } }     /* a SplitView takes the window's height in a page; in the catalogue it gets a box of its own */
+@media (min-width: 1280px) { .cat-demo .split-view.two { height: 480px; } }     /* a SplitView takes the window's height in a page; in the catalogue it gets a box of its own */
 /* ---- part: Styles/legacy-late-2.css ---- */
 
 
@@ -6752,7 +6752,7 @@ body:has(.shell:is(.topbar, .in-desk)) .cw[data-state="full"] .cw-win { left: va
 }
 @media print { .cw { display: none !important; } }
 /* ---- part: Components/SplitView/SplitView.css ---- */
-/* SplitView (decision 929): the list at the left, the opened entry at the right. Below the breakpoint the list is not displayed and the entry is an ordinary page. The breakpoint is 1100 px of content: 1432 px of window = the side list (256 px)
+/* SplitView (decision 929): the list at the left, the opened entry at the right. Below the breakpoint the list is not displayed and the entry is an ordinary page. The breakpoint is 948 px of content: 1280 px of window = the side list (256 px)
    and the two page margins (38 px each) beside them. A media query, not a container query, because the page around it (its height, the title in the head row) changes with it. */
 .split-view { min-width: 0; }
 .split-pane, .split-scroll { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
@@ -6772,7 +6772,7 @@ body:has(.shell:is(.topbar, .in-desk)) .cw[data-state="full"] .cw-win { left: va
 .split-list .rn + .rm { color: var(--text); font-size: var(--text-s); }
 .split-list .rn:has(> .unread) + .rm { font-weight: 600; }
 .split-list a.row[aria-current] { background: var(--accent-soft); box-shadow: var(--raised); }
-@media (min-width: 1432px) {
+@media (min-width: 1280px) {
   .split-view.two { display: grid; grid-template-columns: clamp(360px, 34%, 620px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--s5); }
   .split-view.two > .split-side { display: flex; }
   .split-view.two .split-title { display: block; }

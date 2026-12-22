@@ -5,7 +5,7 @@ namespace Base.Web.Catalogue;
 /// <summary>The example of the list beside its opened entry (<c>SplitView</c>, <c>SplitList</c>). Same rules as <c>CatalogueExamples.cs</c>: the C# shown is the text between <c>// show</c> and <c>// end</c>.</summary>
 internal static partial class CatalogueExamples
 {
-    [Example("Frame", "List and entry side by side", "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1100 px of content; below that only the entry, an ordinary page. A click on a row loads a whole page, so a small classic script sets the list's place again before the first paint and moves between rows with Up and Down; without script the anchor of the row's address brings it into view.", typeof(SplitView), typeof(SplitPane), typeof(SplitList), typeof(SplitRow), typeof(SplitMark), Wide = true)]
+    [Example("Frame", "List and entry side by side", "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 948 px of content; below that only the entry, an ordinary page. A click on a row loads a whole page, so a small classic script sets the list's place again before the first paint and moves between rows with Up and Down; without script the anchor of the row's address brings it into view.", typeof(SplitView), typeof(SplitPane), typeof(SplitList), typeof(SplitRow), typeof(SplitMark), Wide = true)]
     private static IComponent SplitViewExample()
     {
         // show

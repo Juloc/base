@@ -84,7 +84,7 @@ public class SplitViewTests
     public void Only_the_first_script_is_classic_and_kit_css_holds_the_rules()
     {
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
-        foreach (var rule in new[] { ".split-side { display: none; }", "@media (min-width: 1432px)", "grid-template-columns: clamp(360px, 34%, 620px) minmax(0, 1fr)" })
+        foreach (var rule in new[] { ".split-side { display: none; }", "@media (min-width: 1280px)", "grid-template-columns: clamp(360px, 34%, 620px) minmax(0, 1fr)" })
             Assert.Contains(rule, css);
         Assert.Contains("!file.EndsWith(\".first.js\"", File.ReadAllText(Repo.Path_("src", "Base.Ui", "PageDocument.cs")));
     }

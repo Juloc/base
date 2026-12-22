@@ -11,7 +11,7 @@ public sealed class SplitPane(IComponent body)
 }
 
 /// <summary>
-/// A list at the left and the opened entry at the right (<c>new SplitView(new SplitPane(new SplitList(...)) { TitleKey = "mail.inbox" }, new SplitPane(mail) { Title = subject })</c>, decision 929). On a wide screen (1100 px of content) both fill
+/// A list at the left and the opened entry at the right (<c>new SplitView(new SplitPane(new SplitList(...)) { TitleKey = "mail.inbox" }, new SplitPane(mail) { Title = subject })</c>, decision 929). On a wide screen (948 px of content) both fill
 /// the window's height and scroll by themselves; below that only the entry is shown and the page is an ordinary page, and the list is not displayed (no keyboard, no screen reader reaches it). <paramref name="list"/> null writes the entry alone.
 /// The page keeps <see cref="PageBody.Title"/> (the entry's title, for the tab, the phone's bar and the screen reader's <c>h1</c>) and <see cref="PageBody.Back"/>; the entry's visible heading here is a copy of it and is <c>aria-hidden</c>.
 /// </summary>
