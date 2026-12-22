@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
 - **Groups of people and the own-group directory (new, additive; migration `accounts/037_groups` adds tables, changes none; decision 906):** `PersonGroupStore` and the administrator's services `CreatePersonGroup`, `RenamePersonGroup`, `RemovePersonGroup`, `AddGroupMember`, `RemoveGroupMember` (audited by ids), `ReadPersonGroups`, and `ListOwnPeople` (`OwnGroupDirectory`): the active people who share a group with the signed-in person, id and display name only. No pages yet.
+- **One thing shared with one person of an own group (new, additive; decision 907):** `PersonShareStore` (`ShareAsync`, `UnshareAsync`, `UnshareAllAsync`, `ListMineAsync`, `ListWithMeAsync`, `MayReadAsync`, `MayWriteAsync`), the services `ShareThing`, `UnshareThing`, `UnshareAllWith`, `ListMyShares`, `ListSharedWithMe`, and the SQL function `person_shared_with(person, kind)` for an app's own list query. An app checks that the thing is the caller's before it shares it. No app's own sharing changes.
 
 ## 2.0.1-dev.69 (tagged 22 Dec)
 

@@ -877,6 +877,33 @@ An app that keeps a person's data in tables of its own (mail, receipts) asks the
 An app that keeps something per person (a cache, a live connection, a token of its own) registers `services.AddSingleton<IPersonChanged, MyHook>()` with one method, `ChangedAsync(PersonChange change, ct)`. A `PersonChange` has the `PersonId`, the `Kind` and, for `RoleChanged`, `OldRole` and `NewRole`. The kinds: `Blocked`, `Unblocked` (an administrator), `RoleChanged` (an administrator gave another role; the same role again tells nothing), `PasswordChanged` (the person changed their password), `SignedOutEverywhere` (the person ended their other devices). Not told: the silent new hash of an old password at sign-in, the first password of an invitation or a registration (that is the person joining, `IRegistrationHook`), a role the central sign-in sets, and a change that was refused. The hook runs AFTER the change committed, outside the lock that serialises changes of people, once per change and in the order of registration. The hooks run in the web process only: a second process of the app (a worker, `SessionReader`) is not told, so a cache there must be dropped by its own means (it reads the roles and the state from the database at every call). The hook gets a token that is never cancelled (a client that left does not fail the change or skip later hooks). Blocking a blocked person, or unblocking an active one, tells nothing. It cannot undo the change: an exception is logged and neither undoes it nor stops the other hooks nor changes the answer; write the hook so it can run again for the same change. A blocked person's sessions are gone before the hook runs; a password change also signs the other devices out but tells only `PasswordChanged`.
 
 
+## Groups of people and sharing one thing with a person (decisions 906, 907)
+
+A group is a household or the like. The administrator makes and fills it (`CreatePersonGroup`, `AddGroupMember`, `RemoveGroupMember`, `RenamePersonGroup`, `RemovePersonGroup`; the base has no page for it yet). A person sees only the names of their own groups: offer `ListOwnPeople` (id and name, paged) where your page asks "with whom?", never `ListPeople`.
+
+One named thing is shared with one person of an own group, read-only or read-and-write. The base knows a `kind` (your word, `list`) and an `item` (your id as text; write a Guid as `ToString()`, which is what `id::text` gives), never your table. So three things are yours: check that the thing is the caller's before you share it, take the owner from your own row at every check (never from the request), and decide what writing includes (deleting and sharing stay the owner's).
+
+```csharp
+// share: a write service of the app
+var own = await c.Tx.QueryAsync("select 1 from lists where id = $1 and user_id = $2", static r => 1, c.Ct, c.In.List, c.UserId);
+if (own.Count == 0) return Error.NotFound();
+var done = await shares.ShareAsync(c.Tx, c.UserId, c.In.Person, "list", c.In.List.ToString(), c.In.MayWrite, c.Ct);
+
+// read the own and the shared rows in one statement: person_shared_with($1, kind) gives owner_id, item, may_write, created_at
+var rows = await c.Sql.QueryAsync("""
+    select l.id, l.title, l.user_id = $1 or s.may_write as may_write
+    from lists l
+    left join person_shared_with($1, 'list') s on s.owner_id = l.user_id and s.item = l.id::text
+    where l.user_id = $1 or s.owner_id is not null
+    order by l.title limit $2
+    """, ReadList, c.Ct, c.UserId, limit);
+
+// before a change of one row (MayReadAsync for a read); the owner comes from the row
+if (!await shares.MayWriteAsync(c.Tx, c.UserId, ownerOfTheRow, "list", id.ToString(), c.Ct)) return Error.NotFound();
+```
+
+`person` outside the own groups is refused like an unknown id (`people.unknown`). Leaving the last common group, removing it or blocking one of the two ends the access at once: every check asks for it. The row of the share stays and counts again when the two share a group again; `ListMyShares` shows such a row without a name, so the owner can take it back (`UnshareThing`, `UnshareAllWith`). `ListSharedWithMe` gives only what holds now. A deleted person takes their shares along.
+
 ## A second process of the same app (decision 756, SessionReader)
 
 An app that runs a second process beside the web one (a worker, a second container, a tool) and must know whose session a request carries uses `SessionReader`, never `SessionStore.ResolveAsync`: that one rotates cookies and writes `last_seen`, so two processes would fight over the renewal. The second process needs three things from the web process: the same database and schema (`new SessionReader(Database.Create(connection, passwordFile, schema))` with the same `BASE_DB`, password file and `Schema` of the `BaseAppOptions`), the same cookie name (`Cookies.SessionName(new AppId(options.Id), https)`, `__Host-` prefixed over https; the browser sends it to whoever is behind the same host), and nothing else (no secret key: the cookie holds a random value and only its hash is stored). `await reader.ResolveAsync(cookieValue, ct)` returns the `SessionIdentity` (person, roles, session id) or null. It never rotates (`NewToken` is always null) and changes nothing of the session but `last_seen`, which it keeps fresh the way the web process does (at most every 10 minutes), so a person who only uses pages of the second process is not signed out as idle after 30 days (the read itself runs in a read-only transaction; no hash, previous hash or rotation time is ever written). It accepts the current value and the previous one within the grace time after a rotation (10 minutes), and refuses what the web process refuses: a session that ran out, a blocked person, an unfinished sign-in. A cookie the second process receives may be renewed by the web process at any time; the second process never sets one. The second process sees a block or a role change at the next call (the roles are read from the database each time).
