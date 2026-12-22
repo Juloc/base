@@ -99,3 +99,4 @@ Components/Music/ScoreView.css
 Components/Music/PianoKeys.css
 Components/Practice/MeasureKeys.css
 Components/Practice/PracticeStage.css
+Components/FloatWindow/FloatWindow.css
