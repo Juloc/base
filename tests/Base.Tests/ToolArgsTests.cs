@@ -144,4 +144,52 @@ public sealed class ToolArgsTests
         using var ok = JsonDocument.Parse("""{"b":[1,{"y":2,"x":1}],"a":"é"}""");
         Assert.Equal(ToolArgs.Fingerprint("""{"a":"é","b":[1,{"x":1,"y":2}]}"""), ToolArgs.Fingerprint(ok.RootElement));
     }
+
+    // ---- the file of a tool (decision 881) ----
+
+    [Fact]
+    public void The_declared_file_is_fingerprinted_as_its_name_size_and_hash_and_a_hub_gets_the_same_from_the_short_form()
+    {
+        static JsonElement Json(string json) { using var d = JsonDocument.Parse(json); return d.RootElement.Clone(); }
+        // SHA-256 of the three bytes "abc" (FIPS 180-4), in base64url without padding
+        const string sha = "ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0";
+        var full = Json("""{"note":"é","photo":{"name":"../a b.jpg","data":"YWJj"}}""");
+        var shortForm = Json($$"""{"photo":{"sha256":"{{sha}}","size":3,"name":"../a b.jpg"},"note":"é"}""");
+        Assert.Equal(ToolArgs.Canonical(shortForm), ToolArgs.Canonical(ToolArgs.WithShortFile(full, "photo")));
+        Assert.Equal(ToolArgs.Fingerprint(shortForm), ToolArgs.Fingerprint(full, "photo"));
+        Assert.Equal(ToolArgs.Fingerprint(full, "photo"), ToolArgs.Fingerprint(Json("""{"photo":{"data":"\u0059WJj","name":"../a b.jpg"},"note":"\u00e9"}"""), "photo"));      // the same bytes, written another way
+
+        // one byte, the name, or another argument changed: another fingerprint
+        foreach (var other in new[] { """{"note":"é","photo":{"name":"../a b.jpg","data":"YWJk"}}""", """{"note":"é","photo":{"name":"a b.jpg","data":"YWJj"}}""", """{"note":"e","photo":{"name":"../a b.jpg","data":"YWJj"}}""" })
+            Assert.NotEqual(ToolArgs.Fingerprint(full, "photo"), ToolArgs.Fingerprint(Json(other), "photo"));
+
+        // only the declared field is shortened, whatever the others look like; the name is compared as the binder does
+        Assert.Equal(ToolArgs.Fingerprint(full), ToolArgs.Fingerprint(full, null));
+        Assert.Equal(ToolArgs.Fingerprint(full), ToolArgs.Fingerprint(full, "picture"));
+        var nested = Json("""{"o":{"photo":{"name":"a","data":"YWJj"}}}""");
+        Assert.Equal(ToolArgs.Fingerprint(nested), ToolArgs.Fingerprint(nested, "photo"));
+        Assert.Contains(sha, ToolArgs.Canonical(ToolArgs.WithShortFile(Json("""{"Photo":{"name":"a","data":"YWJj"}}"""), "photo")));
+
+        // nothing to shorten
+        foreach (var none in new[] { "{}", "null", """{"photo":null}""" }) Assert.Equal(ToolArgs.Fingerprint(Json(none)), ToolArgs.Fingerprint(Json(none), "photo"));
+        Assert.Equal(ToolArgs.Fingerprint("{}"), ToolArgs.Fingerprint(default, "photo"));
+    }
+
+    [Theory]
+    [InlineData("""{"name":"a","size":3,"sha256":"ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0"}""")]      // the short form is no file
+    [InlineData("""{"name":"a","data":"YWJj","size":3}""")]                                              // a member the approval would not show
+    [InlineData("""{"name":"a","data":"YWJj","Name":"b"}""")]
+    [InlineData("""{"name":"a","Data":"YWJj"}""")]
+    [InlineData("""{"name":"a","name":"b"}""")]
+    [InlineData("""{"name":"a","data":"not base 64"}""")]
+    [InlineData("""{"name":"a","data":[1,2]}""")]
+    [InlineData("""{"name":"\ud800","data":"YWJj"}""")]
+    [InlineData("""{"name":"a"}""")]
+    [InlineData("\"YWJj\"")]
+    [InlineData("[]")]
+    public void A_file_that_is_not_exactly_a_name_and_its_bytes_has_no_fingerprint(string file)
+    {
+        using var d = JsonDocument.Parse($$"""{"photo":{{file}}}""");
+        Assert.Throws<FormatException>(() => ToolArgs.Fingerprint(d.RootElement, "photo"));
+    }
 }

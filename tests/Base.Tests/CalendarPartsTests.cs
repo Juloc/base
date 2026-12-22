@@ -1,0 +1,130 @@
+using System.Buffers;
+using System.Text;
+using System.Text.RegularExpressions;
+using Base.Ui;
+
+namespace Base.Tests;
+
+/// <summary>The logic of the calendar parts (time blocks and their states, one to seven days, the all-day row and its tick, month chips in colour, twelve months, the agenda): what they decide, not how they look.</summary>
+public class CalendarPartsTests
+{
+    private static readonly (string, string)[] Words =
+    [
+        ("l", "L"), ("time.allday", "all day"), ("time.tick", "Tick {title}"), ("time.untick", "Untick {title}"), ("time.done", "done"), ("time.skipped", "skipped"), ("time.busy", "busy"),
+        ("year.busy", "has entries"), ("month.more", "+{n}"), ("month.entries.one", "{n} entry"), ("month.entries.other", "{n} entries"),
+        .. Enumerable.Range(1, 7).Select(i => ("fmt.weekday." + i, "D" + i)), .. Enumerable.Range(1, 7).Select(i => ("year.wd." + i, "w" + i)),
+        .. Enumerable.Range(1, 12).Select(i => ("day.mon." + i, "Month" + i)),
+    ];
+
+    private static string Render(IComponent c, string? token = null)
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(Words), token);
+        c.Write(ref h);
+        return Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    private static int Count(string html, string pattern) => Regex.Matches(html, pattern).Count;
+
+    [Fact]
+    public void A_block_writes_its_state_as_a_class_and_in_words_and_an_old_call_still_means_a_normal_block()
+    {
+        var html = Render(new DayRail("l", [
+            new TimeBlock("Plain", 9 * 60, 30),
+            new TimeBlock("Done", 10 * 60, 30, 1, State: BlockState.Done, Mark: "spark", Sub: "Room 2"),
+            new TimeBlock("Skipped", 11 * 60, 30, 2, State: BlockState.Skipped),
+            new TimeBlock("Busy", 12 * 60, 30, 3, State: BlockState.Busy)]));
+        Assert.Equal(1, Count(html, "is-done")); Assert.Equal(1, Count(html, "is-skipped")); Assert.Equal(1, Count(html, "is-busy"));
+        Assert.Matches("class=\"tg-block cat-0 tg-c-2 [^\"]*\"><b>Plain</b>", html);               // no state: no class, no icon, no word
+        Assert.Contains("10:00–10:30 · Room 2", html);
+        Assert.Contains("(done)", html); Assert.Contains("(skipped)", html); Assert.Contains("(busy)", html);
+        var done = html[html.IndexOf("is-done", StringComparison.Ordinal)..html.IndexOf("Skipped", StringComparison.Ordinal)];
+        Assert.Equal(2, Count(done, "class=\"icon bm\""));                                         // the mark and the check
+    }
+
+    [Theory]
+    [InlineData(1, "tg-cols-1", 1)]
+    [InlineData(3, "tg-cols-3", 3)]
+    [InlineData(7, "tg-cols-7", 7)]
+    public void The_columns_follow_the_number_of_days_and_each_day_has_a_head(int n, string cls, int heads)
+    {
+        var days = Enumerable.Range(0, n).Select(i => new DayHead(i % 7 + 1, 20 + i, i == 1)).ToArray();
+        var html = Render(new WeekGrid("l", days, [(0, new TimeBlock("A", 9 * 60, 60))]));
+        Assert.Contains("class=\"wk calgrid " + cls + "\"", html);
+        Assert.Equal(heads, Count(html, "class=\"gd[ \"]"));
+        Assert.Equal(n, Count(html, "class=\"tg-track"));
+        Assert.Equal(n > 1 ? 1 : 0, Count(html, "class=\"gd today\" aria-current=\"date\""));        // today is the second day when there is one
+        Assert.DoesNotContain("class=\"ad\"", html);                                               // no all-day items: no row
+    }
+
+    [Fact]
+    public void An_all_day_item_with_a_tick_is_a_form_with_the_token_and_the_fields_and_one_without_is_a_link_or_a_plate()
+    {
+        var html = Render(new WeekGrid("l", [new DayHead(1, 21), new DayHead(2, 22)], [])
+        {
+            AllDay = [[new AllDayItem("Holiday", 1, "/day/21"), new AllDayItem("Pay <it>", 0, "/todo/7") { TickAction = "/todo/tick", TickFields = [("id", "7"), ("back", "/cal")] }], [new AllDayItem("Gift", 0) { TickAction = "/todo/tick", Done = true }]],
+        }, "tok123");
+        Assert.Contains("<a class=\"ad-chip cat-1\" href=\"/day/21\"><span class=\"ad-t\">Holiday</span></a>", html);
+        Assert.Equal(2, Count(html, "<form "));
+        Assert.Contains("action=\"/todo/tick\"", html);
+        Assert.Contains("value=\"tok123\"", html);                                                 // the session token
+        Assert.Contains("name=\"id\" value=\"7\"", html); Assert.Contains("name=\"back\" value=\"/cal\"", html);
+        Assert.Contains("name=\"done\" value=\"true\"", html);                                     // open task: asks for done
+        Assert.Contains("name=\"done\" value=\"false\"", html);                                    // done task: asks to open it again
+        Assert.Contains("aria-label=\"Tick Pay &lt;it&gt;\"", html);                               // the title encoded
+        Assert.Contains("<a class=\"ad-t\" href=\"/todo/7\">Pay &lt;it&gt;</a>", html);
+        Assert.Contains("all day", html);
+    }
+
+    [Fact]
+    public void A_month_chip_with_a_category_writes_its_colour_and_a_muted_one_is_past_not_struck()
+    {
+        var month = Period.Of(PeriodKind.Month, new DateOnly(2026, 12, 1));
+        var days = new Dictionary<DateOnly, MonthDay> { [new(2026, 12, 3)] = new(3, [new("A", Cat: 3), new("B", Muted: true, Cat: 14), new("C", Muted: true)], "/d") };
+        var html = Render(new MonthGrid("l", month, new DateOnly(2026, 12, 2), days) { MaxChips = 3 });
+        Assert.Contains("<span class=\"mg-chip cat-3\">A</span>", html);
+        Assert.Contains("<span class=\"mg-chip cat-4 past\">B</span>", html);                      // 14 is taken modulo ten
+        Assert.Contains("<span class=\"mg-chip muted\">C</span>", html);
+        Assert.Contains("<span class=\"mg-count\">3</span>", html);                                // chips shown: the count is not the lone mark
+        var bare = Render(new MonthGrid("l", month, new DateOnly(2026, 12, 2), new Dictionary<DateOnly, MonthDay> { [new(2026, 12, 3)] = new(2, [], "/d") }));
+        Assert.Contains("mg-count solo", bare);
+        Assert.Contains("class=\"mgrid cats\"", html);                                            // chips in colour stay on a phone
+        var plain = Render(new MonthGrid("l", month, new DateOnly(2026, 12, 2), new Dictionary<DateOnly, MonthDay> { [new(2026, 12, 3)] = new(1, [new("A")], "/d") }));
+        Assert.Contains("class=\"mgrid\"", plain);                                                // without a colour the grid of the other apps stays as it was
+    }
+
+    [Fact]
+    public void A_year_has_twelve_months_marks_today_and_links_every_day()
+    {
+        var html = Render(new YearMonths("l", 2026, new DateOnly(2026, 12, 23), new HashSet<DateOnly> { new(2026, 12, 23), new(2026, 12, 24), new(2026, 2, 3) }, d => "/day/" + d.ToString("yyyy-MM-dd"))
+        {
+            FirstDay = DayOfWeek.Monday,
+        });
+        Assert.Equal(12, Count(html, "<section class=\"card ym\">"));
+        Assert.Equal(365, Count(html, "<a class=\"ym-d"));
+        Assert.Equal(1, Count(html, "ym-d today"));
+        Assert.Contains("<a class=\"ym-d today busy\" aria-current=\"date\" href=\"/day/2026-12-23\">23<span class=\"sr-only\"> (has entries)</span></a>", html);
+        Assert.Equal(3, Count(html, "ym-d [a-z ]*busy"));          // today may be busy too
+        Assert.Contains("href=\"/day/2026-02-03\"", html);
+        Assert.Contains("<h2 class=\"ym-t\">Month1</h2>", html);
+        Assert.Equal(12, Count(html, "<span class=\"ym-w\" aria-hidden=\"true\">w1</span>"));         // Monday first
+        Assert.Contains("<span class=\"ym-d out\"></span>", html);                                // the days before the first of a month are empty cells
+    }
+
+    [Fact]
+    public void An_agenda_groups_the_days_by_month_marks_today_and_writes_the_entries()
+    {
+        var html = Render(new Agenda("l", new DateOnly(2026, 12, 24), [
+            new AgendaDay(new DateOnly(2026, 12, 23), [new AgendaEntry("A", "all day", 1)], "/d/23"),
+            new AgendaDay(new DateOnly(2026, 12, 24), [new AgendaEntry("B", "09:00–10:00", 2, "/e/b", "spark", BlockState.Done), new AgendaEntry("C", "11:00", 3, State: BlockState.Busy)]),
+            new AgendaDay(new DateOnly(2027, 1, 1), [new AgendaEntry("D", "all day", 4)])]));
+        Assert.Equal(["Month12 2026", "Month1 2027"], Regex.Matches(html, "<h2 class=\"sm-title\">([^<]*)</h2>").Select(m => m.Groups[1].Value).ToArray());
+        Assert.Equal(3, Count(html, "class=\"srow\""));
+        Assert.Equal(1, Count(html, "class=\"sd today\" aria-current=\"date\""));
+        Assert.Contains("<a class=\"sd\" href=\"/d/23\">", html);
+        Assert.Contains("<a class=\"se cat-2 is-done\" href=\"/e/b\">", html);
+        Assert.Contains("<div class=\"se cat-3 is-busy\">", html);
+        Assert.Contains("<span>09:00–10:00</span>", html);
+        Assert.Equal(1, Count(html, "class=\"icon bm\"") / 2);                                    // the mark and the check of B
+    }
+}
