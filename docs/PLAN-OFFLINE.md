@@ -14,7 +14,7 @@ Offline = [ new OfflineSet("shopping", "/shopping", "shopping.title", typeof(Rea
 ```
 
 - Read service: `Service<None, IReadOnlyList<OfflineRow>>`, Read. Action service: `Service<OfflineInput<T>, OfflineAnswer>`, Write.
-- Start stops for: more than 3 sets; a kind other than list; a bad name or page; larger limits; a service that is not User/Admin, not Read/Write as above, has a step-up, is dangerous or critical, has `Restore` or `NoUndo` (deletes), says `GoesOut` (goes outside), is `Secret` or `Transient` (sensitive), or is named Delete/Purge/Trash/Erase.
+- Start stops for: more than 3 sets; a kind other than list; a bad name or page; larger limits; a service that is not User/Admin, not Read/Write as above, has a step-up, is dangerous or critical, has `Restore` or `NoUndo` (deletes), says `GoesOut` (goes outside), is `Secret` or `Transient` (sensitive), or is named Delete/Purge/Trash/Erase/Remove/Clear/Drop/Empty/Discard. Area Admin is refused, read or action.
 - The page: `LoadAsync`, `PostAsync` (without script) of `OfflineSets`; the markup is `View` with rows, the shell is the same `View` without rows.
 
 ## Two JSON addresses per set (`/api/offline/<set>`, listed in `RawDoors`)
@@ -22,7 +22,7 @@ Offline = [ new OfflineSet("shopping", "/shopping", "shopping.title", typeof(Rea
 Both need the session cookie and `X-Base: 1`; the device's random id travels in `X-Base-Device`.
 
 - `GET`: `{person, token, lang, days, rows:[{id,text,sub,group,done,version,mark,dueFrom,fields}]}`.
-- `POST` (own Origin AND the session's form token): `{token, person, actions:[{id,name,at,row,version,mark,input}]}` (at most 100) answered with `{answers:[{id,state,why}]}`; `state` is `done`, `already` or `dropped`. Each action runs alone through `RequestScope.Run` (permission, input check, transaction, AUTH-12) in the order sent.
+- `POST` (own Origin AND the session's form token): `{token, person, actions:[{id,name,at,row,version,mark,input}]}` (at most 100) answered with `{answers:[{id,state,why}]}`; `state` is `done`, `already` or `dropped`. Each action runs alone through `RequestScope.Run` (permission, input check, transaction, AUTH-12) in the order sent. A person may send 300 actions a minute, refused and repeated ones too (`RateLimit`, in memory); past it `429` with `Retry-After`, or `200` with the answers of what still ran, and the device sends the rest later. The body is at most 512 KB, which holds 100 actions of any size.
 - `410 {"error":"offline.gone","scope":"set"|"all"}`: the person may not read the set any more (403/404 of the read service), or is blocked or deleted (known from the device id). `401`: no session (the device keeps what waits). `409 offline.other_person`. `403 request.refused`: no or wrong token.
 
 ## The action envelope (what the app's service gets)
@@ -41,6 +41,7 @@ Both need the session cookie and `X-Base: 1`; the device's random id travels in 
 ## The device (`c/offline-core.js`, IndexedDB `base-offline`, no token in it)
 
 - `meta` (person, device id, language, send lock), `copies` (one per set: rows, fetched at), `queue` (number, set, name, input, row, version, mark, at, label, tried, sent), `notes` (what was dropped).
+- At most 500 actions wait; then `queue` adds nothing and leaves one note. It adds nothing either when the store belongs to another person by then (checked in the same transaction, as `wipe` does before it deletes).
 - `readCopy(set)`, `queue(set, action)`, `takeBack(id)` (only while never put on the wire). Sending: on open, return, network back, and every 30 s while something waits; one tab at a time (Web Locks, else a lease in `meta`). An answered action leaves the queue together with the next fresh copy.
 - Text is written with `textContent` and attributes only.
 - `b-offline` (frame of every page of an app with sets) sends, checks the person, asks before a sign-out with waiting actions; `b-offlinelist` draws the ready list.
