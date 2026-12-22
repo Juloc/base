@@ -180,3 +180,4 @@ The big interactive parts, each server markup that works without script: `Toast`
 |---|---|
 | documents as whole A4 pages with their facts, a search hit marked | `DocGrid`, `DocTile`, `DocHit` |
 | folders of documents, two pages as a stack | `DocFolders`, `DocFolder` |
+| facts at the left, the document at the right (phone: document first) | `DocBeside` |

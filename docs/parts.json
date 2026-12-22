@@ -4567,6 +4567,29 @@
       ]
     },
     {
+      "name": "DocBeside",
+      "folder": "src/Base.Ui/Components/DocBeside",
+      "purpose": "The page of one document: from 900 px of window the facts at the left (320 px or more, 480 px from 1600 px) and the document at the right, staying in view whil…",
+      "ids": [
+        "document-beside-its-facts"
+      ],
+      "entries": [
+        {
+          "id": "document-beside-its-facts",
+          "title": "Document beside its facts",
+          "group": "Frame",
+          "purpose": "The page of one document: from 900 px of window the facts at the left (320 px or more, 480 px from 1600 px) and the document at the right, staying in view whil…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent facts, IComponent document)"
+      ]
+    },
+    {
       "name": "DocFolder",
       "folder": "src/Base.Ui/Components/DocTile",
       "purpose": "A folder of documents per sender: up to two first pages as a stack (the second turned behind), the name, at most two muted lines and a badge; the whole card is…",

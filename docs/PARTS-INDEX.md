@@ -19,6 +19,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `pill` Pill: Icon — The bar of a phone: one floating box with the places as round icon buttons, the current one in the colour.
 - `side-menu` Side menu: Icon — The menu of a wide screen: a card with the mark and the name of the app, the places as soft rows, the current one tinted, and the foot at the bottom.
 - `search-results-and-sources` Search results and sources: SearchField, SearchResults, SearchSourceForm — The search of the desk (SHELL-03, decision 398): a field (a GET form, so it works without script), the hits grouped by source, and the form that switches the s…
+- `document-beside-its-facts` Document beside its facts: DocBeside — The page of one document: from 900 px of window the facts at the left (320 px or more, 480 px from 1600 px) and the document at the right, staying in view whil…
 - `dialog-in-two-columns` Dialog in two columns: DialogCard, DialogCols — The body of a large dialog (size l, 940 px) in two columns.
 - `dialog-with-a-notice` Dialog with a notice: DialogCard, Notice — A notice in the body of a dialog, above its foot, with buttons of its own, and a foot with a start and an end side.
 - `menu-badge` Menu badge: MenuBadge — A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).

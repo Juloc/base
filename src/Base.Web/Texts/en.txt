@@ -1569,3 +1569,6 @@ catalog.bardemo.open = Open the demo
 # documents as tiles (decision 943)
 catalog.docs.due = Due 15 January
 catalog.docs.paid = Paid
+catalog.docs.from = From
+catalog.docs.date = Date
+catalog.docs.state = State

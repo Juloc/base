@@ -27,4 +27,17 @@ internal static partial class CatalogueExamples
             new DocFolder("/base/catalog", "Versicherungsgemeinschaft Hausratversicherungsbedingungen and household contents of the whole family") { Lines = ["1 document", "no picture yet"] });
         // end
     }
+
+    [Example("Frame", "Document beside its facts", "The page of one document: from 900 px of window the facts at the left (320 px or more, 480 px from 1600 px) and the document at the right, staying in view while the facts scroll, as high as the window lets it above the action pill; a document view scrolls its pages inside that height. On a phone the document first (at most 62 % of the window), then the facts. It holds any two parts. No script.", typeof(DocBeside), Wide = true)]
+    private static IComponent DocBesideExample()
+    {
+        // show
+        return new DocBeside(
+            new Card(null, new Facts(
+                ("catalog.docs.from", new Text("Moebelhaus Eiche (made up)")),
+                ("catalog.docs.date", new Text("3 December")),
+                ("catalog.docs.state", Badge.Wait("catalog.docs.due")))),
+            new DocView("doc-beside", "Invoice (made up)", [new DocPage("/base/catalog/sample/doc-1.svg", 600, 849), new DocPage("/base/catalog/sample/doc-2.svg", 600, 849)]));
+        // end
+    }
 }

@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **New: `DocGrid` and `DocTile` (additive, nothing breaks, decision 943):** documents as whole A4 pages (210:297) with title, at most two lines, page count, one badge and a marked search hit; a quiet card with the file icon when there is no picture. Own part file `c/DocTile.css`, texts `doctile.pages` (en, de), `Tag.Q`, catalogue example "Document tiles", `DocTileTests`.
 - **New: `DocFolders` and `DocFolder` (additive, decision 943):** a card per folder with up to two first pages as a stack, the name, two lines and one badge. Own part file `c/DocFolder.css`, catalogue example "Document folders".
+- **New: `DocBeside(facts, document)` (additive, decision 943):** from 900 px the facts at the left and the document sticky at the right, on a phone the document first (at most 62 % of the window) and the facts under it. Own part file `c/DocBeside.css`.
 
 ## 2.0.1-dev.72 (tagged 22 Dec)
 
