@@ -6,7 +6,7 @@ using Base.Ui;
 namespace Base.Web;
 
 /// <summary>
-/// <c>GET /base/pick/drive?folder={id}&amp;cursor={c}</c> (decision 879), the one door of the Google Drive source (<see cref="RawDoors.FilePickDoors"/>, proof: the session): the script of the dialog asks its own server, the server asks Drive with the person's
+/// <c>GET /base/pick/drive?folder={id}&amp;cursor={c}</c> (decision 889), the one door of the Google Drive source (<see cref="RawDoors.FilePickDoors"/>, proof: the session): the script of the dialog asks its own server, the server asks Drive with the person's
 /// access token (<c>drive.readonly</c>). The answer is JSON: <c>{ folders: [{id, name}], files: [{id, name, size, type, modified}], next }</c>, or <c>{ connect: "/outside/google-drive/connect" }</c> when the person has no usable connection (never connected, the
 /// grant ended, no client set up): the dialog then shows "Connect Google". The own origin (<c>Sec-Fetch-Site</c>) and the header <c>X-Base: 1</c> come first; the folder and the cursor are checked before they go anywhere.
 /// </summary>
@@ -53,7 +53,7 @@ internal static class FileDriveDoor
 }
 
 /// <summary>
-/// Where the person lands after Google (the return path of the outside provider <c>google-drive</c>, decision 879): the connect is finished under their own session (<c>FinishOutsideConnect</c>), and a window that was opened for it closes itself and tells the
+/// Where the person lands after Google (the return path of the outside provider <c>google-drive</c>, decision 889): the connect is finished under their own session (<c>FinishOutsideConnect</c>), and a window that was opened for it closes itself and tells the
 /// dialog that is waiting (script); without script it says what happened and leads back. Only an app that sets <c>FilePickOptions.Drive</c> has it.
 /// </summary>
 [Page(FilePick.DriveDonePath, Permissions.Session)]

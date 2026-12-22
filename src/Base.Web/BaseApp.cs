@@ -33,7 +33,7 @@ public static class BaseApp
     /// password of the minimal Compose file (OPS-02). The database has no port outside the stack (OPS-01), so a fixed password here opens nothing.</summary>
     public const string DefaultConnection = "Host=db;Username=postgres;Password=app;Database=postgres";
 
-    /// <summary>An app that offers Google Drive in the file pick (<c>FilePickOptions.Drive</c>) gets the outside provider <c>google-drive</c> next to the providers it named itself (decision 879); an app that named it already keeps its own.</summary>
+    /// <summary>An app that offers Google Drive in the file pick (<c>FilePickOptions.Drive</c>) gets the outside provider <c>google-drive</c> next to the providers it named itself (decision 889); an app that named it already keeps its own.</summary>
     internal static BaseAppOptions WithDrive(BaseAppOptions options) =>
         options.FilePick is { Drive: true } && options.Outside?.Providers.Any(p => p.Name == OutsideProviders.GoogleDriveName) != true
             ? options with { Outside = new OutsideOptions([.. options.Outside?.Providers ?? [], OutsideProviders.GoogleDrive()]) }
@@ -139,18 +139,18 @@ public static class BaseApp
         services.AddSingleton<Base.Web.Files.FileUploads>();
         if (options.FilePick is not null)
         {
-            services.AddSingleton<FilePickLink>();                                                           // the pick is on: the field shows its button (decision 876); it knows the Files app from the connected apps (decision 877)
+            services.AddSingleton<FilePickLink>();                                                           // the pick is on: the field shows its button (decision 886); it knows the Files app from the connected apps (decision 887)
             services.AddSingleton<IFilePickView>(sp => sp.GetRequiredService<FilePickLink>());
             services.AddHostedService(sp => sp.GetRequiredService<FilePickLink>());
             services.TryAddSingleton<FilesClient>();
             if (options.FilePick.Drive)
             {
-                services.TryAddSingleton<DriveClient>();                       // Google Drive, server side only (decision 879)
+                services.TryAddSingleton<DriveClient>();                       // Google Drive, server side only (decision 889)
                 services.AddSingleton<IPickSource, DrivePickSource>();
             }
             services.AddSingleton<IPickSource, FilesPickSource>();
         }
-        services.AddSingleton(sp => new PickedFiles(sp.GetRequiredService<DataSources>(), sp.GetRequiredService<Base.Web.Files.FileDisk>(), sp.GetRequiredService<Base.Web.Files.FileUploads>(), sp.GetServices<IPickSource>(), sp.GetRequiredService<ILogger<PickedFiles>>()));      // what a person chose in a FilePick.Field, read through the intake of the files (decision 876)
+        services.AddSingleton(sp => new PickedFiles(sp.GetRequiredService<DataSources>(), sp.GetRequiredService<Base.Web.Files.FileDisk>(), sp.GetRequiredService<Base.Web.Files.FileUploads>(), sp.GetServices<IPickSource>(), sp.GetRequiredService<ILogger<PickedFiles>>()));      // what a person chose in a FilePick.Field, read through the intake of the files (decision 886)
         services.AddSingleton<Base.Web.Files.FileSaver>();      // a save of the server: the app's own bytes become a person's file by the road of an upload (decision 547)
         if (options.Files is not null)
         {
@@ -279,8 +279,8 @@ public static class BaseApp
         if (route == "/desk/search" || route.StartsWith("/desk/search/", StringComparison.Ordinal)) return options.Desk is not null;       // the search of the desk exists only for an app that has a desk (decision 398)
         if (route.StartsWith(AiToolsPage.Address, StringComparison.Ordinal) || route == AiActivityPage.Address) return true;         // the tool door is in every app, and so are the pages of the person about it (TOOL-03)
         if (route == FilePaths.List || route.StartsWith("/files/", StringComparison.Ordinal)) return options.Files is not null && (options.Files.Share || !route.Contains("/share") && !route.Contains("/links/"));       // the pages of the file part exist only for an app that sets Files; the pages of the links only with Share (decision 407)
-        if (route == FilePick.DriveDonePath) return options.FilePick is { Drive: true };       // the way back from Google exists only with the Drive source (decision 879)
-        if (route == FilePick.DialogPath || route.StartsWith(FilePick.DialogPath + "/", StringComparison.Ordinal)) return options.FilePick is not null;       // the pages of the file pick exist only for an app that sets FilePick (decision 876)
+        if (route == FilePick.DriveDonePath) return options.FilePick is { Drive: true };       // the way back from Google exists only with the Drive source (decision 889)
+        if (route == FilePick.DialogPath || route.StartsWith(FilePick.DialogPath + "/", StringComparison.Ordinal)) return options.FilePick is not null;       // the pages of the file pick exist only for an app that sets FilePick (decision 886)
         if (route == SetupFrame.Address) return options.Setup is not null;           // the guided setup of the app exists only for an app that declares steps (decision 792)
         if (route == "/register") return options.Registration is not null;           // a stranger's registration, only for an app that takes people in by itself (decision 401)
         if (options.Registration is null && (route == "/people/invite" || IsApprovalRoute(route))) return false;      // the member's invitation and the approval are part of it (decision 401)

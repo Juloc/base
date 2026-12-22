@@ -13,7 +13,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Base.Tests;
 
 /// <summary>
-/// The source "Google Drive" of the file pick (decision 879): the provider and its one read-only scope, the listing door (the session, the own origin, checked ids; a person without a connection is told to connect), the Drive client (one folder
+/// The source "Google Drive" of the file pick (decision 889): the provider and its one read-only scope, the listing door (the session, the own origin, checked ids; a person without a connection is told to connect), the Drive client (one folder
 /// level, the export of a Google document as a PDF, a file over the limit refused) and that the bytes go through the intake like every source. No test asks Google. The security part is first.
 /// </summary>
 public class FilePickDriveTests

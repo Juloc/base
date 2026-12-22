@@ -61,7 +61,7 @@ internal interface IPickSource
 }
 
 /// <summary>
-/// Reads what a person chose in a <see cref="FilePick.Field"/> (decision 876): the files of the device (the multipart file input of the field) and the picks of the other sources (the hidden values <c>{name}.pick</c>: <c>files:{ticket}</c> redeemed at the Files
+/// Reads what a person chose in a <see cref="FilePick.Field"/> (decision 886): the files of the device (the multipart file input of the field) and the picks of the other sources (the hidden values <c>{name}.pick</c>: <c>files:{ticket}</c> redeemed at the Files
 /// app, <c>drive:{id}</c> downloaded from Google Drive), ALL through <see cref="FileIntake"/>: the largest file, the type by the first bytes, the same refusals as an upload. The page that takes the post needs a body limit large enough
 /// (<c>[Page(..., MaxBody = ...)]</c>), as for a <see cref="FileDrop"/>. A source that fails is an error with the field's name in <see cref="Error.Fields"/> and a code with a text (<c>form.error.pick_gone</c> and so on): return it with
 /// <c>PageResult.Again</c> and the field says it in words. A failure disposes what was read already; the caller disposes every file it got.

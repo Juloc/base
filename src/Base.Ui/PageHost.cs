@@ -639,7 +639,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         }
         b.Close(Tag.Body);
         b.Close(Tag.Html);
-        // a page that has a field of the file pick or a save line may frame the Files app the app is connected to, and nothing else (SEC-02, decision 877): server code writes the origin, never a request
+        // a page that has a field of the file pick or a save line may frame the Files app the app is connected to, and nothing else (SEC-02, decision 887): server code writes the origin, never a request
         if (uses.FramesFiles && uses.FilePick is { } picking)
         {
             var frames = new List<string>(ctx.Items.TryGetValue(Base.Service.SecurityHeaders.FrameSrcKey, out var held) && held is IReadOnlyList<string> list ? list : []);

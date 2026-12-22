@@ -242,7 +242,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "File pick", "The one \"choose a file\" of every app (decision 876): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the dialog behind /base/pick (an app that sets BaseAppOptions.FilePick) with the sources of the person: this device (a drop field and the browser's own chooser; on a phone the camera, the photos and the files), the Files app and Google Drive when they are set up. What was chosen shows as chips with a cross; the files of the device stay in the real input, a file of another source becomes a hidden value {name}.pick (files:{ticket} or drive:{id}). The page that takes the post reads every source with PickedFiles.ReadAsync, through the intake of the files.", typeof(FilePick), typeof(FilePickDialog))]
+    [Example("Parts with script", "File pick", "The one \"choose a file\" of every app (decision 886): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the dialog behind /base/pick (an app that sets BaseAppOptions.FilePick) with the sources of the person: this device (a drop field and the browser's own chooser; on a phone the camera, the photos and the files), the Files app and Google Drive when they are set up. What was chosen shows as chips with a cross; the files of the device stay in the real input, a file of another source becomes a hidden value {name}.pick (files:{ticket} or drive:{id}). The page that takes the post reads every source with PickedFiles.ReadAsync, through the intake of the files.", typeof(FilePick), typeof(FilePickDialog))]
     private static IComponent FilePickExample()
     {
         // show
@@ -258,7 +258,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Dialogs", "Save in Files dialog", "The card behind the menu line FilePick.SaveLine (decision 878; the page /base/pick/save): the Files app's own save page in a frame (the file, its name, the folders, \"Save here\", \"Cancel\"). The script waits for the slot the Files app sends, posts it to /base/files/save with the app's id of the file, and says in a toast that the file is saved, with a link that opens it there. The line itself is written only in an app that is connected to the Files app with files.save and has an IFileSaveSource.", typeof(FileSaveDialog))]
+    [Example("Dialogs", "Save in Files dialog", "The card behind the menu line FilePick.SaveLine (decision 888; the page /base/pick/save): the Files app's own save page in a frame (the file, its name, the folders, \"Save here\", \"Cancel\"). The script waits for the slot the Files app sends, posts it to /base/files/save with the app's id of the file, and says in a toast that the file is saved, with a link that opens it there. The line itself is written only in an app that is connected to the Files app with files.save and has an IFileSaveSource.", typeof(FileSaveDialog))]
     private static IComponent FileSaveDialogExample()
     {
         // show

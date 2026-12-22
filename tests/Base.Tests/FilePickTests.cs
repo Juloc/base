@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Base.Tests;
 
 /// <summary>
-/// The file pick (decision 876): what the page script believes (pure, run in node), the shape of the hidden values, the field without script, the dialog page behind a session, and that every source goes through the intake of the files
+/// The file pick (decision 886): what the page script believes (pure, run in node), the shape of the hidden values, the field without script, the dialog page behind a session, and that every source goes through the intake of the files
 /// (the type by the first bytes, the largest file, nothing left on the disk after a failure). The security part is first.
 /// </summary>
 public class FilePickTests

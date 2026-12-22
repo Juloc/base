@@ -117,7 +117,7 @@ public static class OutsideProviders
     public const string DriveReadOnly = "https://www.googleapis.com/auth/drive.readonly";
 
     /// <summary>
-    /// Google Drive for the file pick (decision 879): the same Google as <see cref="Google"/> with the one scope <see cref="DriveReadOnly"/>, and the person lands on <see cref="Base.Ui.FilePick.DriveDonePath"/>, a page of the base that finishes the connect.
+    /// Google Drive for the file pick (decision 889): the same Google as <see cref="Google"/> with the one scope <see cref="DriveReadOnly"/>, and the person lands on <see cref="Base.Ui.FilePick.DriveDonePath"/>, a page of the base that finishes the connect.
     /// The account is told by its Drive permission id (<c>about.get</c>). The client is the app's own, else the Google client of the linked hub (decision 857): the hub's client must hold <c>/outside/google-drive/callback</c> as a return address.
     /// </summary>
     public static OutsideProvider GoogleDrive() => Google([DriveReadOnly], Base.Ui.FilePick.DriveDonePath, ReadDriveAccountAsync) with { Name = GoogleDriveName };

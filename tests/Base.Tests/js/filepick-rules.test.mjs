@@ -1,4 +1,4 @@
-// What the file pick believes (decision 876, SEC-05): a message of the Files window only from its origin AND its own window, and hidden values of the shape of a ticket or a Drive id only.
+// What the file pick believes (decision 886, SEC-05): a message of the Files window only from its origin AND its own window, and hidden values of the shape of a ticket or a Drive id only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { acceptMessage, pickValue, readPickValue, fits } from './FilePickRules.mjs';

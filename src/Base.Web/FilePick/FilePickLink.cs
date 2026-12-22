@@ -8,7 +8,7 @@ using Npgsql;
 namespace Base.Web;
 
 /// <summary>
-/// What the file pick of this app can use, answered from memory (decision 877): registered only for an app that sets <see cref="BaseAppOptions.FilePick"/>. The page pipeline hands it to the components as <see cref="IFilePickView"/>, so a
+/// What the file pick of this app can use, answered from memory (decision 887): registered only for an app that sets <see cref="BaseAppOptions.FilePick"/>. The page pipeline hands it to the components as <see cref="IFilePickView"/>, so a
 /// <c>FilePick.Field</c> and a <c>FilePick.SaveLine</c> know while they write whether this app is connected to the Files app with the right <c>files.pick</c> or <c>files.save</c> (the connected apps, CONTRACT-03) and where that app is.
 /// The connections are read from the database every 30 seconds by a worker of its own and when the dialog page asks, never in a request of a page. Nothing here holds a key: <see cref="ConnectionAsync"/> opens it only for the server call.
 /// </summary>

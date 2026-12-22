@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Base.Ui;
 
 /// <summary>
-/// The one "choose a file" of every app of the family (decision 876): a field in a form, one dialog behind its button with the sources of the person (this device, the Files app, Google Drive), and the files as chips with a cross.
+/// The one "choose a file" of every app of the family (decision 886): a field in a form, one dialog behind its button with the sources of the person (this device, the Files app, Google Drive), and the files as chips with a cross.
 /// An app writes <see cref="Field"/> in its form and reads what was chosen with the base's <c>PickedFiles.ReadAsync</c> (Base.Web); it builds no dialog, no upload and no source of its own. Without script the field is a plain
 /// <c>&lt;input type="file"&gt;</c> (PAGE-01) and posts the files of the device as any form does; the other sources need script.
 /// </summary>
@@ -21,16 +21,16 @@ public static partial class FilePick
     /// </summary>
     public static IComponent Field(string name, string labelKey, bool multiple = true, string accept = "") => new FilePickField(name, labelKey) { Multiple = multiple, Accept = accept };
 
-    /// <summary>The page that is the dialog "Save in Files" (decision 878), and the door the script of that dialog posts to.</summary>
+    /// <summary>The page that is the dialog "Save in Files" (decision 888), and the door the script of that dialog posts to.</summary>
     public const string SaveDialogPath = "/base/pick/save", SavePath = "/base/files/save";
 
-    /// <summary>Google Drive (decision 879): the name of the outside provider, the door the dialog lists a folder at, and the page the person lands on after Google.</summary>
+    /// <summary>Google Drive (decision 889): the name of the outside provider, the door the dialog lists a folder at, and the page the person lands on after Google.</summary>
     public const string DriveProvider = "google-drive", DrivePath = "/base/pick/drive", DriveDonePath = "/base/pick/drive/done";
 
     internal const string SaveNeeds = "files.save";
 
     /// <summary>
-    /// The menu line "Save in Files" of a file the app holds (decision 878): put it in the file's <see cref="Menu"/>. <paramref name="fileRef"/> is the app's own id of the file (what its <c>IFileSaveSource</c> is asked for), <paramref name="name"/> and
+    /// The menu line "Save in Files" of a file the app holds (decision 888): put it in the file's <see cref="Menu"/>. <paramref name="fileRef"/> is the app's own id of the file (what its <c>IFileSaveSource</c> is asked for), <paramref name="name"/> and
     /// <paramref name="size"/> are shown to the Files app as the name and the size of the file. The line is written only in an app that is connected to the Files app with the right <c>files.save</c> and has an <c>IFileSaveSource</c>; elsewhere it is left out
     /// and the page needs no check of its own. With script it opens the save dialog (the dialog host); without script it is a link to that page.
     /// </summary>
@@ -62,7 +62,7 @@ public static partial class FilePick
 }
 
 /// <summary>
-/// What the file pick can use in this app (decision 876), answered from memory so a component can ask while it writes: the base's own service implements it when the app sets <c>BaseAppOptions.FilePick</c>. An app without it
+/// What the file pick can use in this app (decision 886), answered from memory so a component can ask while it writes: the base's own service implements it when the app sets <c>BaseAppOptions.FilePick</c>. An app without it
 /// has no view, and <c>FilePick.Field</c> is the plain file input.
 /// </summary>
 public interface IFilePickView
@@ -123,7 +123,7 @@ internal sealed class FilePickField(string name, string labelKey) : IComponent
 }
 
 /// <summary>
-/// The body of the dialog "Save in Files" (decision 878): the Files app's own save page in a frame (it shows the file, the name, the folders and has its own "Save here" and "Cancel"). With script the page here waits for the slot the Files app sends,
+/// The body of the dialog "Save in Files" (decision 888): the Files app's own save page in a frame (it shows the file, the name, the folders and has its own "Save here" and "Cancel"). With script the page here waits for the slot the Files app sends,
 /// posts it to the base's door with the app's id of the file, and says in a toast that the file is saved, with a link that opens it there. Without script there is no frame: it says that script is needed.
 /// </summary>
 public sealed class FileSaveDialog(string fileRef, string filesUrl, string filesOrigin, string token) : IComponent
@@ -159,12 +159,12 @@ public sealed class FileSaveDialog(string fileRef, string filesUrl, string files
 /// </summary>
 public sealed class FilePickDialog(string fieldId, bool multiple, string accept) : IComponent
 {
-    /// <summary>The address of the pick page of the Files app (<c>{origin}/pick?app=..&amp;multiple=..&amp;accept=..</c>) and its origin: with both the source "Files" is offered (decision 877). The script sets the frame's address from it, after checking that it is on that origin.</summary>
+    /// <summary>The address of the pick page of the Files app (<c>{origin}/pick?app=..&amp;multiple=..&amp;accept=..</c>) and its origin: with both the source "Files" is offered (decision 887). The script sets the frame's address from it, after checking that it is on that origin.</summary>
     public string? FilesUrl { get; init; }
 
     public string? FilesOrigin { get; init; }
 
-    /// <summary>The source "Google Drive" is offered (decision 879): the pane lists folders through the app's own door and shows "Connect Google" when the person has no connection.</summary>
+    /// <summary>The source "Google Drive" is offered (decision 889): the pane lists folders through the app's own door and shows "Connect Google" when the person has no connection.</summary>
     public bool Drive { get; init; }
 
     private static readonly Attr DataField = Attr.Data("field"), DataMultiple = Attr.Data("multiple"), DataAccept = Attr.Data("accept"), DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataRefused = Attr.Data("refused"), DataChoose = Attr.Data("choose"),

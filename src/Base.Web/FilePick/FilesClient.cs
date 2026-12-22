@@ -10,7 +10,7 @@ using Base.Ui;
 namespace Base.Web;
 
 /// <summary>
-/// The calls of this app to the Files app (decision 877, contract <c>dateien-pick-vertrag.md</c>), made like every call to another app of the family: the address and the key of the connection (CONTRACT-03), no redirect, no proxy,
+/// The calls of this app to the Files app (decision 887, contract <c>dateien-pick-vertrag.md</c>), made like every call to another app of the family: the address and the key of the connection (CONTRACT-03), no redirect, no proxy,
 /// never a link-local address (<see cref="HubDirectory.CreateHandler"/>), a time limit for the answer's head. The key goes only to the connection's own base address.
 /// </summary>
 internal sealed class FilesClient : IDisposable

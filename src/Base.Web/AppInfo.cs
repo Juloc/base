@@ -304,7 +304,7 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public FilesOptions? Files { get; init; }
 
     /// <summary>
-    /// The one "choose a file" of the family (decision 876): the field <c>FilePick.Field</c>, its dialog page <c>/base/pick</c> and <see cref="PickedFiles"/> that reads what was chosen. Null (the default): the page and the doors are not there; <c>FilePick.Field</c> then
+    /// The one "choose a file" of the family (decision 886): the field <c>FilePick.Field</c>, its dialog page <c>/base/pick</c> and <see cref="PickedFiles"/> that reads what was chosen. Null (the default): the page and the doors are not there; <c>FilePick.Field</c> then
     /// is a plain file input that still works (PAGE-01). The sources Files and Drive are shown only when they are set up (<see cref="FilePickOptions"/>).
     /// </summary>
     public FilePickOptions? FilePick { get; init; }
@@ -323,7 +323,7 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
 }
 
 /// <summary>What an app that uses the file pick says about it (<see cref="BaseAppOptions.FilePick"/>).</summary>
-/// <param name="Drive">Whether the dialog offers Google Drive as a source (the app also names the outside provider <c>google-drive</c>, decision 879). Default false.</param>
+/// <param name="Drive">Whether the dialog offers Google Drive as a source (the app also names the outside provider <c>google-drive</c>, decision 889). Default false.</param>
 public sealed record FilePickOptions(bool Drive = false);
 
 /// <summary>What an app that uses the file part says about it (<see cref="BaseAppOptions.Files"/>).</summary>

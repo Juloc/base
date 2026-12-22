@@ -20,7 +20,7 @@ internal sealed record DriveFile(string Id, string Name, long Size, string Type,
 internal enum DriveFailure { None, Rejected, Gone, TooLarge, Failed }
 
 /// <summary>
-/// The server side of Google Drive (decision 879, scope <c>drive.readonly</c> only): the listing of a folder and the bytes of a file, with the person's access token (<see cref="OutsideTokens"/>), never any script of Google in the browser. The
+/// The server side of Google Drive (decision 889, scope <c>drive.readonly</c> only): the listing of a folder and the bytes of a file, with the person's access token (<see cref="OutsideTokens"/>), never any script of Google in the browser. The
 /// token goes to <c>www.googleapis.com</c> only; no redirect is followed. Every id that goes into an address or a query is checked first (a Drive id is letters, digits, dash and underscore; <c>root</c> is the person's own top). A Google document, sheet or
 /// slide has no bytes of its own: it is exported as a PDF. Nothing of what Drive answers is kept.
 /// </summary>

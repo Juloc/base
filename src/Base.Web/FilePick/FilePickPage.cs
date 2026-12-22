@@ -4,7 +4,7 @@ using Base.Ui;
 namespace Base.Web;
 
 /// <summary>
-/// The dialog "Choose a file" (decision 876), a page of its own that the script of <c>FilePick.Field</c> fetches as a card and shows over the page the field is on; opened at its own address it is the same card as a page. Any signed-in person.
+/// The dialog "Choose a file" (decision 886), a page of its own that the script of <c>FilePick.Field</c> fetches as a card and shows over the page the field is on; opened at its own address it is the same card as a page. Any signed-in person.
 /// The query names the field it belongs to (<c>field=pick-{name}</c>), whether it takes several files (<c>multiple=1</c>) and the accept list (<c>accept=</c>), each checked here before it is written back into the card. It holds no data of the person.
 /// </summary>
 [Page(FilePick.DialogPath, Permissions.Session)]

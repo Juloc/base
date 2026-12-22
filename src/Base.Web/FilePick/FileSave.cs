@@ -21,7 +21,7 @@ public sealed class FileToSave(Stream content, long length, IDisposable? owner =
 }
 
 /// <summary>
-/// The hook of an app for "Save in Files" (decision 878): the base knows nothing of the app's files, so it asks the app for the bytes of the thing the person pressed the menu line of. <paramref name="fileRef"/> is the app's own id that
+/// The hook of an app for "Save in Files" (decision 888): the base knows nothing of the app's files, so it asks the app for the bytes of the thing the person pressed the menu line of. <paramref name="fileRef"/> is the app's own id that
 /// <c>FilePick.SaveLine</c> carried. The app must check that <paramref name="caller"/> may read it and answer null when there is no such thing or the person may not (the base then says only that it is gone).
 /// </summary>
 public interface IFileSaveSource
@@ -30,7 +30,7 @@ public interface IFileSaveSource
 }
 
 /// <summary>
-/// <c>POST /base/files/save</c> (decision 878), the one door of "Save in Files" (<see cref="RawDoors.FilePickDoors"/>, proof: the session): the script of the save dialog posts <c>ref</c> (the app's id of the file) and <c>slot</c> (what the Files app made when the
+/// <c>POST /base/files/save</c> (decision 888), the one door of "Save in Files" (<see cref="RawDoors.FilePickDoors"/>, proof: the session): the script of the save dialog posts <c>ref</c> (the app's id of the file) and <c>slot</c> (what the Files app made when the
 /// person pressed "Save here"). The own origin, the session and the session's form token come first; nothing is asked of the app or of the Files app before they hold. Then the app's <see cref="IFileSaveSource"/> gives the bytes of that person's
 /// file, and they go in ONE call to the Files app (<c>PUT {files}/api/files/v1/save/{slot}</c>, the connect key as Bearer, the hub subject of the person when there is one). The answer is JSON: <c>{ok, name, link}</c> with a <c>link</c> that is on the
 /// Files origin, or <c>{code}</c> (<c>gone</c>, <c>too_large</c>, <c>unavailable</c>, <c>failed</c>) with the matching status.

@@ -5,7 +5,7 @@ using Base.Web.Files;
 namespace Base.Web;
 
 /// <summary>
-/// The dialog "Save in Files" (decision 878), a page of its own that the script of the menu line fetches as a card: the Files app's save page in a frame, made from what the line carried (the app's id of the file, its name and its size, checked here) and from
+/// The dialog "Save in Files" (decision 888), a page of its own that the script of the menu line fetches as a card: the Files app's save page in a frame, made from what the line carried (the app's id of the file, its name and its size, checked here) and from
 /// what this app is (<c>from</c> is the app's own name, never a query value). Any signed-in person; without a connection with the right <c>files.save</c> it is a 404, as the menu line is not there either. It holds no data of the person.
 /// </summary>
 [Page(FilePick.SaveDialogPath, Permissions.Session)]

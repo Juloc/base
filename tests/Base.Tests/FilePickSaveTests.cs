@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Base.Tests;
 
 /// <summary>
-/// "Save in Files" (decision 878, contract <c>dateien-pick-vertrag.md</c>): the menu line only with a connection that holds <c>files.save</c>, and the door <c>POST /base/files/save</c>: it needs the session, the own origin and the session's token before
+/// "Save in Files" (decision 888, contract <c>dateien-pick-vertrag.md</c>): the menu line only with a connection that holds <c>files.save</c>, and the door <c>POST /base/files/save</c>: it needs the session, the own origin and the session's token before
 /// anybody is asked, it asks the app's hook with the caller, and it puts the bytes into the slot with the connect key. The security part is first.
 /// </summary>
 public class FilePickSaveTests
@@ -237,7 +237,7 @@ public class FilePickSaveTests
         Assert.DoesNotContain("from=evil", html);                                     // the app's own name, never a value of the request
         Assert.Contains("data-token=\"" + w.Ann.Who.FormToken + "\"", html);
         Assert.DoesNotContain("frame-src", string.Join(';', response.Headers.GetValues("Content-Security-Policy")));
-        // the page that HAS the menu line frames the Files origin, and the others do not (decision 877)
+        // the page that HAS the menu line frames the Files origin, and the others do not (decision 887)
         var scriptless = await w.Kit.Client.SendAsync(w.Kit.Get("/base/pick/save?ref=&name=a.pdf&size=1", w.Ann.Token), Ct);
         Assert.Equal(HttpStatusCode.NotFound, scriptless.StatusCode);
     }

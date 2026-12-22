@@ -4575,7 +4575,7 @@
     {
       "name": "FilePick",
       "folder": "src/Base.Ui/Components/FilePick",
-      "purpose": "The one \"choose a file\" of every app (decision 876): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the…",
+      "purpose": "The one \"choose a file\" of every app (decision 886): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the…",
       "ids": [
         "file-pick"
       ],
@@ -4584,7 +4584,7 @@
           "id": "file-pick",
           "title": "File pick",
           "group": "Parts with script",
-          "purpose": "The one \"choose a file\" of every app (decision 876): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the…"
+          "purpose": "The one \"choose a file\" of every app (decision 886): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the…"
         }
       ],
       "variants": [],
@@ -4612,7 +4612,7 @@
           "id": "file-pick",
           "title": "File pick",
           "group": "Parts with script",
-          "purpose": "The one \"choose a file\" of every app (decision 876): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the…"
+          "purpose": "The one \"choose a file\" of every app (decision 886): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the…"
         }
       ],
       "variants": [],
@@ -4676,7 +4676,7 @@
     {
       "name": "FileSaveDialog",
       "folder": "src/Base.Ui/Components/FilePick",
-      "purpose": "The card behind the menu line FilePick.SaveLine (decision 878; the page /base/pick/save): the Files app's own save page in a frame (the file, its name, the fol…",
+      "purpose": "The card behind the menu line FilePick.SaveLine (decision 888; the page /base/pick/save): the Files app's own save page in a frame (the file, its name, the fol…",
       "ids": [
         "save-in-files-dialog"
       ],
@@ -4685,7 +4685,7 @@
           "id": "save-in-files-dialog",
           "title": "Save in Files dialog",
           "group": "Dialogs",
-          "purpose": "The card behind the menu line FilePick.SaveLine (decision 878; the page /base/pick/save): the Files app's own save page in a frame (the file, its name, the fol…"
+          "purpose": "The card behind the menu line FilePick.SaveLine (decision 888; the page /base/pick/save): the Files app's own save page in a frame (the file, its name, the fol…"
         }
       ],
       "variants": [],

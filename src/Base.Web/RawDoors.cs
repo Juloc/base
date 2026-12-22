@@ -116,7 +116,7 @@ public static class RawDoors
         .. (options.Share ? [new RawDoor("GET", FilePaths.PublicPattern, DoorProof.Link)] : Array.Empty<RawDoor>()),
     ];
 
-    /// <summary>The doors of the file pick (decisions 878 and 879), mapped only while the app sets <c>BaseAppOptions.FilePick</c>: the save in Files (the session and the session's form token) and, with <c>FilePickOptions.Drive</c>, the listing of Google Drive (the session).</summary>
+    /// <summary>The doors of the file pick (decisions 888 and 889), mapped only while the app sets <c>BaseAppOptions.FilePick</c>: the save in Files (the session and the session's form token) and, with <c>FilePickOptions.Drive</c>, the listing of Google Drive (the session).</summary>
     public static IReadOnlyList<RawDoor> FilePickDoors(FilePickOptions options) =>
     [
         new("POST", Base.Ui.FilePick.SavePath, DoorProof.Session),
