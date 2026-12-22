@@ -1357,6 +1357,7 @@ var skippedBehaviours = new List<string>();
             });
         }
         // ONE LOOK OF THE OTHER PARTS (the catalogue's "Parts in every place"): the switch, the badge, the field and the select, the segmented choice (capsule, tabs, the mini choice of a form), the chip and the pill look the same in every place,
+        // Two places choose on purpose and are left out or told apart: the second line of a narrow table row (.t-sub-m) writes a badge as plain text, and a search field is rounder than a field of a form (type=search).
         // at rest and hovered, light and dark. The computed colour, background, shadow, border, radius and weight of each part are compared with the first one of its kind in the entry; a place may only place a part (OnePartOneLookTests).
         {
             const string Props = "['backgroundColor', 'boxShadow', 'borderTopColor', 'borderTopWidth', 'borderTopLeftRadius', 'color', 'fontWeight']";
@@ -1368,7 +1369,7 @@ var skippedBehaviours = new List<string>();
                 await Open(address + "/base/catalog?only=parts-in-every-place");
                 await Eval("(() => { const s = new CSSStyleSheet(); s.replaceSync('*, *::before, *::after { transition: none !important; animation: none !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; })()");
                 await Task.Delay(400);
-                var list = await Q("(() => { const seen = new Set(), out = []; for (const [part, sel] of " + parts + ") document.querySelectorAll('[data-place] ' + sel).forEach((e) => { if (e.disabled || e.closest('template, [hidden]')) return; const b = e.getBoundingClientRect(); if (b.width === 0 || b.height === 0) return; const kind = [...e.classList].filter((c) => !/^(ok|warn|danger)$/.test(c) || part === 'chip' || part === 'badge').sort().join('.'), p = e.closest('[data-place]').dataset.place, id = p + '|' + part + '|' + kind; if (seen.has(id)) return; seen.add(id); e.dataset.onePart = out.length; out.push({ i: out.length, place: p, key: part + ' ' + kind }); }); return out; })()");
+                var list = await Q("(() => { const seen = new Set(), out = []; for (const [part, sel] of " + parts + ") document.querySelectorAll('[data-place] ' + sel).forEach((e) => { if (e.disabled || e.closest('template, [hidden], .t-sub-m')) return; const b = e.getBoundingClientRect(); if (b.width === 0 || b.height === 0) return; const kind = [...e.classList].filter((c) => !/^(ok|warn|danger)$/.test(c) || part === 'chip' || part === 'badge').sort().join('.') + (e.type === 'search' ? '.search' : ''), p = e.closest('[data-place]').dataset.place, id = p + '|' + part + '|' + kind; if (seen.has(id)) return; seen.add(id); e.dataset.onePart = out.length; out.push({ i: out.length, place: p, key: part + ' ' + kind }); }); return out; })()");
                 var items = list!.AsArray();
                 var faults = new List<string>();
                 var reference = new Dictionary<string, (string Place, JsonNode Style)>();
