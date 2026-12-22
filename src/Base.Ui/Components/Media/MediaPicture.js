@@ -15,7 +15,7 @@ class BPicture extends HTMLElement {
     const show = (event) => {
       this.#stop?.abort();
       const took = performance.getEntriesByName(img.currentSrc).at(-1)?.duration ?? performance.now() - since;      // the time of the load itself: a lazy picture waited below the window before it
-      if (event.type === 'load' && took > AT_ONCE_MS) {
+      if (event.type === 'load' && took > AT_ONCE_MS && !matchMedia('(prefers-reduced-motion: reduce)').matches) {       // without the animation its end would never come to take the class away
         img.classList.add('fading');
         img.addEventListener('animationend', () => img.classList.remove('fading'), { once: true });
       }

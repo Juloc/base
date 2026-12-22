@@ -24,7 +24,7 @@ public enum MediaAvailability { None, Have, Downloading, Requested, Requestable,
 /// <see cref="Overlay"/> is a line at the foot of the picture (a play icon and "S3 · F1 · 11 min left") and <see cref="Progress"/> (whole percent) a flat 3 px bar at the cover's bottom edge; <see cref="Heart"/> adds the heart toggle (a glass circle; liked: tinted in the favourite colour);
 /// <see cref="SelectName"/> adds a check box at the top left that shows on hover or focus (and always while <see cref="Selecting"/>; it stands in a label that, while selecting, covers the whole plate, so a tap anywhere on the card ticks it and the links do not lead away); <see cref="Rank"/> puts the large number beside the card (a top ten: in a <see cref="MediaRow"/> the pair of the big digit and the full card is the row's item, the digit behind the lower part; 10 and more have a smaller digit).
 /// <see cref="Availability"/> puts a round sign at the top left of the cover that grows and shrinks with the cover: available (a fresh green disc with a tick), partly there (a warm orange-yellow disc with a ring at <see cref="AvailabilityCount"/> or <see cref="AvailabilityPercent"/>), downloading (accent, an arrow that bobs, the ring at the percent), searching (blue, a magnifier, a quarter of the ring that turns) and requested (quiet, a clock, no ring); each named for a screen reader. A requestable title shows a large accent plus in the middle of the cover on hover (always on a phone) and a missing one nothing.
-/// On a card with <see cref="CoverHref"/> a title that is in the library or partly there also has a round play key in the middle of the cover (always on a phone, on hover with a mouse), also when it is started: the cover is its own link (a tap plays or requests) and the lower part has the title, whose link leads to the details; heart and check box stay separate controls. With <see cref="CoverPost"/> instead of <see cref="CoverHref"/> the cover is a submit button of a form (the same look), for a tap that changes data. A card with a tag cannot also have a check box.
+/// On a card with <see cref="CoverHref"/> a title that is in the library or partly there also has a round play key in the lower corner of the cover (always on a phone, on hover with a mouse), also when it is started: the cover is its own link (a tap plays or requests) and the lower part has the title, whose link leads to the details; heart and check box stay separate controls. With <see cref="CoverPost"/> instead of <see cref="CoverHref"/> the cover is a submit button of a form (the same look), for a tap that changes data. A card with a tag cannot also have a check box.
 /// Without <see cref="Image"/> the picture is a quiet tile with the kind's icon. Texts of the data (title, kind, year, genre) are written escaped.
 /// </summary>
 public sealed class MediaCard(string title, string href) : IComponent
@@ -207,7 +207,7 @@ public sealed class MediaCard(string title, string href) : IComponent
     }
 
     /// <summary>The sign of an availability at the top left of the cover: a full green disc with a tick ("available"), a warm disc with a ring that is as full as the title is there, an arrow (downloading), a magnifier (searching), a clock (requested); it grows and shrinks
-    /// with the cover, and on hover it widens into a pill with its words. Named for a screen reader. "Requestable" has no sign here: its large plus stands in the middle of the cover.</summary>
+    /// with the cover, and on hover it widens into a pill with its words. Named for a screen reader. "Requestable" has no sign here: its key with the plus stands in the lower corner of the cover.</summary>
     private void WriteMark(ref Html h)
     {
         var (cls, icon, _) = MediaState.Look(Availability);
@@ -236,7 +236,7 @@ public sealed class MediaCard(string title, string href) : IComponent
         h.Raw(System.Text.Encoding.ASCII.GetBytes(text));
     }
 
-    /// <summary>The large plus in the middle of the cover of a requestable title: decoration over the cover (the cover link, when there is one, is what is tapped), named for a screen reader.</summary>
+    /// <summary>The round key with a plus in the lower corner of the cover of a requestable title, as large as the heart: decoration over the cover (the cover link, when there is one, is what is tapped), named for a screen reader.</summary>
     private static void WritePlus(ref Html h)
     {
         h.Open(Tag.Span); h.Class("media-plus"u8); h.Set(Attr.Role, "img"); h.AttrT(Attr.AriaLabel, "media.avail.requestable");
@@ -244,7 +244,7 @@ public sealed class MediaCard(string title, string href) : IComponent
         h.Close(Tag.Span);
     }
 
-    /// <summary>The round play key in the middle of the cover of a title that is there (decoration: the cover link is what is tapped and has the name). On a phone, where nothing hovers, it always shows; on a wide screen with a mouse it shows while the card is hovered or has focus.</summary>
+    /// <summary>The round play key in the lower corner of the cover of a title that is there, as large as the heart; a started title has the sign in its foot line instead (decoration: the cover link is what is tapped and has the name). On a phone, where nothing hovers, it always shows; on a wide screen with a mouse it shows while the card is hovered or has focus.</summary>
     private void WritePlay(ref Html h)
     {
         h.Open(Tag.Span); h.Class("media-play"u8); h.Set(Attr.AriaHidden, "true");
@@ -256,7 +256,7 @@ public sealed class MediaCard(string title, string href) : IComponent
     private void WriteCornerKey(ref Html h)
     {
         h.Open(Tag.Span); h.Class("media-key"u8); h.Set(Attr.AriaHidden, "true");
-        Icon.Write(ref h, CoverKey == "media.cover.request" ? Ic.Plus : OverlayIcon);
+        h.Open(Tag.Span); Icon.Write(ref h, CoverKey == "media.cover.request" ? Ic.Plus : OverlayIcon); h.Close(Tag.Span);
         h.Close(Tag.Span);
     }
 

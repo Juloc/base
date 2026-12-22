@@ -4,10 +4,14 @@
 //  2. The bar of the calendar (.calbar[data-for] = this id) follows: its date is the stretch in the middle, its arrows and the keys left and right go one stretch, Today goes to today; the address of the page is the stretch on the screen,
 //     and the other links of the bar take its day along.
 //  3. On a phone the strip of days (.endless-strips) marks the day on the screen; a press on a day goes there.
+//  4. The page does not grow without end: at rest the stretches more than KEEP away from the one on the screen leave the page (their pictures and scripts with them) and only their markup is kept; coming near again puts them back
+//     without asking the server.
 // The words come from the server (data-long, data-short).
 import { fragment, styled } from './dom.js';
 
 const LIMIT_MS = 20000;
+const KEEP = 6;               // stretches on each side of the one on the screen that stay in the page
+const REST_MS = 1000;         // no scrolling for so long before stretches are put away
 const TYPING = 'input, textarea, select, [contenteditable], dialog, .menu, [role=listbox]';
 
 class BEndless extends HTMLElement {
@@ -16,10 +20,12 @@ class BEndless extends HTMLElement {
   #strips = null;
   #x = false;
   #run = { before: null, after: null };
+  #away = { before: [], after: [] };      // the stretches put away on each side, the nearest one last: { items, strips } as markup
   #moving = 0;
   #aim = '';
   #frame = 0;
   #timer = 0;
+  #rest = 0;
   #key = '';
   #day = null;
   #onScroll = () => { if (!this.#frame) this.#frame = requestAnimationFrame(() => { this.#frame = 0; this.#look(); }); };
@@ -60,6 +66,7 @@ class BEndless extends HTMLElement {
     document.removeEventListener('base-swapped', this.#onSwap);
     if (this.#frame) cancelAnimationFrame(this.#frame);
     clearTimeout(this.#timer);
+    clearTimeout(this.#rest);
     this.#frame = 0;
   }
 
@@ -109,6 +116,8 @@ class BEndless extends HTMLElement {
     for (const el of all) { if (this.#edge(el) <= middle) now = el; else break; }
     if (this.#x && this.#single && now !== this.#day) this.#markDay(now);
     if (now.dataset.key !== this.#key) this.#name(now.dataset.key);
+    clearTimeout(this.#rest);
+    this.#rest = setTimeout(() => this.#tidy(), REST_MS);
   }
 
   #name(key) {
@@ -168,7 +177,7 @@ class BEndless extends HTMLElement {
     }
     if (!link.closest('.calbar-step')) return;
     const side = link.matches(':first-child') ? 'before' : 'after';
-    if (!this.dataset[side] && !this.#beside(side)) return;
+    if (!this.dataset[side] && !this.#away[side].length && !this.#beside(side)) return;
     e.preventDefault();
     this.#step(side).then((moved) => { if (!moved) location.assign(link.href); });
   }
@@ -198,6 +207,7 @@ class BEndless extends HTMLElement {
   }
 
   #more(side) {
+    if (this.#away[side].length) { this.#bring(side); return Promise.resolve(true); }
     if (!this.dataset[side]) return Promise.resolve(false);
     this.#run[side] ??= this.#fetch(side).finally(() => { this.#run[side] = null; this.#onScroll(); });
     return this.#run[side];
@@ -214,14 +224,53 @@ class BEndless extends HTMLElement {
       if (!box || !this.isConnected) return false;
       const strips = [...box.children].filter((n) => n.matches('.endless-strip'));
       const items = [...box.children].filter((n) => n.matches('[data-key]'));
-      this.#put(this.#items, items, side, this.#view, () => this.#items.querySelector(':scope > [data-key]'));
-      if (this.#strips) this.#put(this.#strips, strips, side, this.#strips, () => this.#strips.firstElementChild);
+      this.#into(side, items, strips);
       if (box.dataset[side]) this.dataset[side] = box.dataset[side]; else delete this.dataset[side];
       return items.length > 0;
     } catch {
       delete this.dataset[side];                // no more asking on this side; the arrows are links
       return false;
     }
+  }
+
+  // what is far from the screen leaves the page. A stretch that holds the focus or something open stays, and so do those before it on that side
+  #tidy() {
+    if (!this.isConnected || this.#running || this.#run.before || this.#run.after) return;
+    const keys = [...new Set(this.#elements().map((el) => el.dataset.key))], at = keys.indexOf(this.#key);
+    if (at < 0) return;
+    const far = { before: keys.slice(0, Math.max(0, at - KEEP)), after: keys.slice(at + KEEP + 1).reverse() };
+    if (!far.before.length && !far.after.length) return;
+    // the first thing of the stretch on the screen that can be seen keeps its place: sideways the hours may fold as well
+    const top = this.#view.getBoundingClientRect().top;
+    const here = this.#elements().filter((el) => el.dataset.key === this.#key);
+    const mark = this.#x && !this.#single ? here.flatMap((el) => [...el.querySelectorAll('.rh.on')]).find((el) => el.getBoundingClientRect().top >= top) ?? here[0] : here[0];
+    const was = mark.getBoundingClientRect(), strip = this.#strips && this.#day ? this.#stripOf([this.#day]) : null, stripWas = strip?.getBoundingClientRect().left;
+    for (const side of ['before', 'after']) for (const key of far[side]) if (!this.#putAway(key, side)) break;
+    const now = mark.getBoundingClientRect();
+    if (Math.abs(now.left - was.left) > 0.5 || Math.abs(now.top - was.top) > 0.5) this.#view.scrollBy({ left: now.left - was.left, top: now.top - was.top, behavior: 'instant' });
+    if (strip) { const by = strip.getBoundingClientRect().left - stripWas; if (Math.abs(by) > 0.5) this.#strips.scrollBy({ left: by, behavior: 'instant' }); }
+  }
+
+  #stripOf(nodes) { return [...this.#strips?.children ?? []].find((s) => nodes.some((n) => n.id && s.querySelector(`a[href="#${CSS.escape(n.id)}"]`))) ?? null; }
+
+  #putAway(key, side) {
+    const items = this.#elements().filter((el) => el.dataset.key === key);
+    if (items.some((el) => el.contains(document.activeElement) || el.querySelector('[open]'))) return false;
+    const strip = this.#stripOf(items), strips = strip ? [strip] : [];
+    for (const n of [...items, ...strips]) n.remove();         // before it is written down: a part that leaves the page tidies its own marks
+    this.#away[side].push({ items: items.map((n) => n.outerHTML).join(''), strips: strips.map((n) => n.outerHTML).join('') });
+    return true;
+  }
+
+  #bring(side) {
+    const { items, strips } = this.#away[side].pop();
+    this.#into(side, [...fragment(items).children], [...fragment(strips).children]);
+    this.#onScroll();
+  }
+
+  #into(side, items, strips) {
+    this.#put(this.#items, items, side, this.#view, () => this.#items.querySelector(':scope > [data-key]'));
+    if (this.#strips) this.#put(this.#strips, strips, side, this.#strips, () => this.#strips.firstElementChild);
   }
 
   // before: the elements come in ahead of the first one and the view moves by the room they took, so nothing on the screen moves

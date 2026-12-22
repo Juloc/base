@@ -239,7 +239,7 @@ public class MediaPartsTests
         Assert.True(pill > nav.IndexOf("href=\"#a-2\"", StringComparison.Ordinal));     // the previous arrow first
         Assert.True(nav.IndexOf("hero-pause", StringComparison.Ordinal) > pill && nav.IndexOf("hero-pause", StringComparison.Ordinal) < nav.IndexOf("hero-dots", StringComparison.Ordinal));
         Assert.True(nav.IndexOf("hero-dots", StringComparison.Ordinal) < nav.LastIndexOf("href=\"#a-2\"", StringComparison.Ordinal));     // the next arrow after the pill; without script it leads to the second slide
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = MediaCss();
         Assert.Contains("@media (min-width: 900px) { .hero-controls > a.btn:not(.top-act) { display: grid;", css);      // arrows wide only
         Assert.Contains("hero-fill var(--hero-interval, 8s)", css);      // the current dot still fills
         Assert.Contains("hero-dot\" href=\"#a-2\"", html);      // the no-script links stay
@@ -378,7 +378,7 @@ public class MediaPartsTests
         Assert.Contains(".media-kind > :is(.media-yr, .media-genre, .media-langs, .media-lang) { flex: none;", css);
         Assert.Matches(@"\.media-kind \{[^}]*flex-wrap: wrap;[^}]*height: 1lh; overflow: hidden;", css);     // a later fact that does not fit wraps out of sight, whole
         Assert.Matches(@"\.media-pill > \.media-title \{[^}]*white-space: nowrap; text-overflow: ellipsis;", css);     // the two-part card's title is one line
-        Assert.Matches(@"\.media-plus > span \{[^}]*background: color-mix\(in oklab, var\(--surface\) 90%, transparent\); color: var\(--accent-ink\)", css);
+        Assert.Matches(@"\.media-key\) > span \{[^}]*background: var\(--own\); color: var\(--accent-ink\)", css);
     }
 
     [Fact]
@@ -412,10 +412,10 @@ public class MediaPartsTests
         var back = html[html.IndexOf("media-hero-back", StringComparison.Ordinal)..html.IndexOf("<h2", StringComparison.Ordinal)];
         Assert.Contains("#left", back);
         Assert.Contains("Back", back);                                              // the word is in the pill
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = MediaCss();
         Assert.Contains(".media-hero.has-image:not(.compact)::before { background: linear-gradient(to right, var(--scrim-cover), var(--scrim-cover) 70%, transparent)", css);
         Assert.Contains(".media-hero:not(.compact) > .media-hero-poster { display: none; }", css);
-        Assert.Matches(@"\.media-hero > \.media-hero-back a\.btn\.ghost \{[^}]*background: var\(--surface\); color: var\(--text\); box-shadow: var\(--raised\);", css);     // stronger than the ghost button's own look: a white 3D pill
+        Assert.Matches(@"\.media-hero > \.media-hero-back a\.btn\.ghost \{ --own: var\(--surface\); --btn-ink: var\(--text\); --btn-edge: var\(--raised\);", css);     // stronger than the ghost button's own look: a white 3D pill
         Assert.Contains(".card.media-hero.has-back { padding-block-start:", css);
     }
 
@@ -483,7 +483,7 @@ public class MediaPartsTests
         Assert.Contains("class=\"media-rank two\"", html);
         Assert.Equal(1, Count(html, "class=\"media-rank\""));
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "class=\"media-rank( two)?\" aria-hidden=\"true\"").Count);     // the digits are decoration
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = MediaCss();
         Assert.Contains(".media-list:has(.ranked) { --cols: 1.7;", css);        // a phone: 1.7 pairs
         Assert.Contains(".media-list .ranked > .media-body { position: relative; z-index: 1; margin-inline-start: 36%; }", css);
         Assert.Matches(@"is\(\.media-rank, \.media-item-rank\) \{[^}]*-webkit-text-stroke: [^;]+; paint-order: stroke fill;", css);       // the outline under the fill: no strokes running into each other (the 4)
@@ -618,7 +618,7 @@ public class MediaPartsTests
         }
         for (var n = 0; n <= 10; n++) Assert.Contains($".pt-{n} {{ --pt: {n}; }}", kit);
         for (var n = 0; n <= 9; n++) Assert.Contains($".po-{n} {{ --po: {n}; }}", kit);
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = MediaCss();
         Assert.Contains(".sized { --size: var(--media-size, calc(var(--pt, 4) * 10 + var(--po, 0))); }", css);      // the slider's one property wins over what the server wrote
         Assert.Contains(".media-row.sized .media-list > li { flex: 0 0 var(--card-w); }", css);
         Assert.DoesNotContain("sized", Render(new MediaRow(new MediaCard("A", "/a"))));
@@ -631,7 +631,7 @@ public class MediaPartsTests
     {
         var html = Render(new MediaCard("T", "/m") { Image = "/p.jpg" });
         Assert.Contains("<div class=\"media-pic\"><img src=\"/p.jpg\" alt=\"\" loading=\"lazy\" decoding=\"async\"><b-picture></b-picture>", html);
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = MediaCss();
         Assert.Matches(@"\.media-pic \{[^}]*aspect-ratio: 2 / 3;[^}]*background: var\(--picture-wait\);", css);
         Assert.Matches(@"\.media-hero-poster \{[^}]*aspect-ratio: 162 / 228;[^}]*background: var\(--picture-wait-dark\);", css);
         Assert.Contains("@media (prefers-reduced-motion: reduce) { :is(.media-pic, .media-bg, .media-hero-poster) > img.fading { animation: none; } }", css);
@@ -668,7 +668,7 @@ public class MediaPartsTests
     [Fact]
     public void The_row_is_one_row_at_every_width_and_every_meter_width_the_parts_write_has_its_rule_in_the_kit()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = MediaCss();
         // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole), a phone's details facts and the head over the episodes wrap too, nothing else
         var plain = System.Text.RegularExpressions.Regex.Replace(css, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var wrapping = System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]+)\{[^}]*flex-wrap: wrap").Select(m => m.Groups[1].Value.Trim()).ToArray();
@@ -818,7 +818,7 @@ public class MediaPartsTests
         Assert.False(EpisodeSeen.Wanted(Posted("false")));
 
         // on a computer the keys come with the pointer and the keyboard focus; on a touch screen the words lead to the sheet
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = MediaCss();
         Assert.Contains(".episode-tile:is(:hover, :focus-within) > .episode-keys", css);
         Assert.Contains("@media (hover: none), (max-width: 599px)", css);
         var touch = Render(new EpisodeGrid(new EpisodeCard("4", "Ice") { SheetHref = "/title/1/episode/4", SeenPost = keys }));
@@ -833,7 +833,7 @@ public class MediaPartsTests
         var html = Render(new EpisodeHead(seasons, new Capsule("t.go", new NavLink("/t", "media.play", true), new NavLink("/t?view=list", "media.more"))) { Blocks = new Chips("t.go", new Chip("/t?from=101", null, false, Text: "101 - 200")) });
         Assert.Matches("^<div class=\"episode-head\"><div class=\"episode-choice\">.*Season 2.*101 - 200.*</div><nav class=\"capsule swipe\"", html);
         Assert.Equal("", Render(new EpisodeHead(null, null)));
-        Assert.Matches(@"\.episode-head \{ position: sticky;", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css")));
+        Assert.Matches(@"\.episode-head \{ position: sticky;", MediaCss());
     }
 
     [Fact]
@@ -846,7 +846,7 @@ public class MediaPartsTests
         Assert.DoesNotContain("<script", html);
         Assert.DoesNotContain("media-more", Render(new MediaHero("T", "short") { ShortOnPhone = true }));      // a short text stays whole
         Assert.DoesNotContain("media-more", Render(new MediaHero("T", text)));                                 // off by default
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = MediaCss();
         Assert.Contains(".media-hero .media-text-cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4;", css);
         Assert.Contains(".media-hero:has(.media-more[open]) .media-text-cut { display: block;", css);
         Assert.Contains(".media-more { display: none; }", css);                                                // wide: no key
@@ -987,7 +987,7 @@ public class MediaPartsTests
         var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "HeroCarousel.js"));
         Assert.Contains("root.classList.toggle('alt');", js);
         Assert.DoesNotContain("void root.offsetWidth", js);                                              // the class is not dropped to restart: no frame of a full bar
-        Assert.Contains("if (!seconds || paused || calm.matches) { root.classList.remove('playing'); return; }", js);
+        Assert.Contains("if (!seconds || paused || calm.matches || !near || document.hidden) { root.classList.remove('playing'); return; }", js);
     }
 
     [Fact]
@@ -1044,7 +1044,7 @@ public class MediaPartsTests
         foreach (var none in new[] { MediaAvailability.Requestable, MediaAvailability.Missing }) Assert.DoesNotContain("media-mark", Render(new MediaCard("T", "/m") { Availability = none }));
         Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Partial, AvailabilityPercent = 101 }));
         Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Downloading, AvailabilityPercent = -1 }));
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = MediaCss();
         foreach (var tone in new[] { "have { --tone: var(--have); --sign: var(--on-have); }", "partial { --tone: var(--partly); --sign: var(--on-partly); }", "busy { --sign: var(--accent-ink); }", "searching { --sign: var(--info); }" }) Assert.Contains(":is(.media-mark, .media-state)." + tone, css);
         Assert.Contains("@keyframes media-bob { 50% { translate: 0 1px; } }", css);                          // the arrow never leaves its circle
         Assert.Contains("@media (prefers-reduced-motion: reduce) { .searching .media-ring, .busy > * > .media-ring + .icon { animation: none; } .media-mark-words { transition: none; } }", css);
@@ -1069,7 +1069,7 @@ public class MediaPartsTests
         Assert.Matches(@"\.hero-pill > \.btn\.hero-pause:not\(\.top-act\) \{ width: 22px; height: 22px;[^}]*background: transparent;", css);          // one class more than the kit's round key rule
         Assert.Contains(".hero-pill > .btn.hero-pause:not(.top-act) .icon { width: 12px; height: 12px; stroke-width: 2.6; }", css);
         Assert.Contains(".hero-pill > .btn.hero-pause:not(.top-act):hover { background: color-mix(in oklab, var(--on-scrim) 14%, transparent); }", css);
-        Assert.Matches(@"\.media-tools \.media-heart > \.btn\.icon-only:not\(\.top-act\) \{ border: 0; background: color-mix\(in oklab, var\(--scrim-cover\) 55%, transparent\); backdrop-filter: blur\(10px\); color: var\(--on-scrim\);", css);
+        Assert.Matches(@"\.media-tools \.media-heart > \.btn\.icon-only:not\(\.top-act\) \{ border: 0; background: color-mix\(in oklab, var\(--scrim-cover\) 62%, transparent\); color: var\(--on-scrim\); box-shadow: var\(--glass-key\);", css);
     }
 
     [Fact]
@@ -1090,7 +1090,7 @@ public class MediaPartsTests
         Assert.Contains(">44 %<", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Partial, AvailabilityPercent = 44 }));     // no count: the percent
         Assert.Contains("<span class=\"media-mark-words\">Downloading \u00b7 40 %</span>", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Downloading, AvailabilityPercent = 40 }));
         Assert.Contains("<span class=\"media-mark-words\">Searching</span>", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Searching }));
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = MediaCss();
         Assert.Contains(".media-mark-words { min-width: 0; max-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; opacity: 0; transition: max-width 0.25s var(--ease)", css);
         Assert.Matches(@"\.media-mark \{[^}]*max-width: calc\(100% - 14cqi - 15px\);", css);     // the widened sign stops before the heart
         Assert.Contains(".media-card:is(:hover, :focus-within) .media-mark-words { max-width: 14rem;", css);
@@ -1104,11 +1104,12 @@ public class MediaPartsTests
         Assert.Contains("<span class=\"media-plus\" role=\"img\"", plus);
         Assert.Contains("<span class=\"media-play\" aria-hidden=\"true\"><span><svg", play);        // the same shape: a wrapper, a round span, the icon
         Assert.Contains("<span><svg", plus[plus.IndexOf("media-plus", StringComparison.Ordinal)..]);
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains(".media-play > span, .media-plus > span { display: grid; place-items: center; width: clamp(28px, 30cqi + 6px, 84px); aspect-ratio: 1; border-radius: 50%; background: color-mix(in oklab, var(--surface) 90%, transparent); color: var(--accent-ink);", css);
+        var css = MediaCss();
+        Assert.Contains(":is(.media-play, .media-plus, .media-key) > span { display: grid; place-items: center; width: var(--tool); aspect-ratio: 1; border-radius: 50%; background: var(--own); color: var(--accent-ink); box-shadow: var(--raised);", css);      // as large as the heart, one white key of the look
+        Assert.Contains(".media-pic > :is(.media-plus, .media-play, .media-key) { position: absolute; inset: auto 0 0;", css);      // in the lower corner: nothing stands in the middle of a picture
         Assert.Contains("transition: scale 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease); }", css);
-        Assert.Contains(".media-pic > .media-cover:is(:hover, :focus-visible) ~ :is(.media-play, .media-plus) > span { scale: 1.08; background: var(--accent); color: var(--on-accent); }", css);
-        Assert.Contains("(.media-play, .media-plus) > span { scale: none; } }", css.Replace(":is", "").Replace("  ", " ").Replace("~ (", "~ ("));    // no scale under reduced motion
+        Assert.Contains(".media-pic > .media-cover:is(:hover, :focus-visible) ~ :is(.media-play, .media-plus, .media-key) > span { scale: 1.08; --own: var(--accent); color: var(--on-accent); }", css);
+        Assert.Contains("(.media-play, .media-plus, .media-key) > span { scale: none; } }", css.Replace(":is", "").Replace("  ", " ").Replace("~ (", "~ ("));    // no scale under reduced motion
     }
 
     [Fact]
@@ -1169,7 +1170,7 @@ public class MediaPartsTests
         Assert.Contains(".media-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }", css);      // the link and the form lie in the same place
         Assert.Contains(".media-cover > .media-cover-key { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; box-shadow: none; }", css);
         Assert.Contains(".media-cover > .media-cover-key:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }", css);      // the link cover's ring
-        Assert.Contains(".media-pic > form.media-cover:has(:focus-visible) ~ :is(.media-play, .media-plus) > span, ", css);      // the key fills on keyboard focus too
+        Assert.Contains(".media-pic > form.media-cover:has(:focus-visible) ~ :is(.media-play, .media-plus, .media-key) > span, ", css);      // the key fills on keyboard focus too
     }
 
     [Fact]
@@ -1196,7 +1197,7 @@ public class MediaPartsTests
     [Fact]
     public void The_rhythm_of_a_media_page_gives_no_margin_to_what_lies_over_the_page()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = MediaCss();
         var rule = System.Text.RegularExpressions.Regex.Match(css, @"> \* \+ :not\(:where\(([^)]*)\)\) \{ margin-top: var\(--s3\); \}");
         Assert.True(rule.Success);
         Assert.All(new[] { "dialog", "[popover]", ".quick-sheet", ".side-panel", ".sheet-scrim", ".dd-scrim", ".full-window", ".dv-full", ".toasts", ".status-lines" }, x => Assert.Contains(x, rule.Groups[1].Value.Split(", ")));
@@ -1206,7 +1207,7 @@ public class MediaPartsTests
     [Fact]
     public void A_sized_grid_fills_its_width_and_a_sized_sideways_row_keeps_the_fixed_card()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = MediaCss();
         Assert.Contains(".media-row.sized .media-wrap > .media-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card-w), 100%), 1fr)); }", css);
         Assert.Contains(".media-row.sized .media-wrap > .media-list:has(.ranked) { grid-template-columns: repeat(auto-fill, minmax(min(var(--pair), 100%), 1fr)); }", css);
         Assert.Contains(".media-row.sized .media-list > li { flex: 0 0 var(--card-w); }", css);

@@ -90,7 +90,7 @@ public class ReleaseCalendarTests
 
     [Fact]
     public void The_media_menu_of_the_top_bar_is_not_cut_off_by_its_slot() =>
-        Assert.Matches(@"\.top-slot:has\(> \.media-switch\) \{[^}]*overflow: visible", Repo.Read("src", "Base.Ui", "Kit", "kit.css"));
+        Assert.Matches(@"\.top-slot:has\(> \.media-switch\) \{[^}]*overflow: visible", Repo.Read("src", "Base.Ui", "Components", "Media", "Media.css"));
 
     [Fact]
     public void A_swap_card_names_itself_as_the_part_its_forms_swap()

@@ -108,6 +108,7 @@ public sealed class MonthGrid(string labelKey, Period month, DateOnly today, IRe
     // the number (its link lies under the covers over the whole cell) and "+n" lead to the day, each cover to its title
     private void WriteCovers(ref Html h, DateOnly day, MonthDay entry, IReadOnlyList<MonthCover> covers)
     {
+        h.Use("c/MonthCovers.css"); MediaStyles.Use(ref h);       // the sign on a cover is the one of the media cards
         h.Open(Tag.Td); h.Class("mg-cell"u8); h.Class("has"u8); if (day == today) h.Class("today"u8); h.Set(DataDay, day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
         h.Open(Tag.Div); h.Class("mg-day"u8);
         h.Open(entry.Href is null ? Tag.Span : Tag.A); h.Class("mg-num"u8); DayLink(ref h, entry.Href); if (day == today) h.Set(Attr.AriaCurrent, "date");
@@ -118,7 +119,7 @@ public sealed class MonthGrid(string labelKey, Period month, DateOnly today, IRe
         {
             h.Open(Tag.A); h.Class("mg-cover"u8); h.Set(Attr.Href, c.Href); h.Set(Attr.Title, c.Title); h.Set(Attr.AriaLabel, c.Title);
             if (c.Image is not null) { h.Open(Tag.Img); h.Set(Attr.Src, c.Image); h.Set(Attr.Alt, ""); h.Set(Attr.Of("loading"), "lazy"); h.Close(Tag.Img); } else Icon.Write(ref h, c.KindIcon);
-            if (c.State is not (MediaAvailability.None or MediaAvailability.Requestable)) { var (cls, icon, _) = MediaState.Look(c.State); h.Open(Tag.Span); h.Class("media-mark"u8); h.Class(cls); Icon.Write(ref h, icon); h.Close(Tag.Span); }
+            if (c.State is not (MediaAvailability.None or MediaAvailability.Requestable)) { var (cls, icon, _) = MediaState.Look(c.State); h.Open(Tag.Span); h.Class("media-mark"u8); h.Class(cls); h.Open(Tag.Span); h.Class("media-mark-ic"u8); MediaCard.WriteSign(ref h, c.State, icon, null, null); h.Close(Tag.Span); h.Close(Tag.Span); }
             h.Close(Tag.A);
         }
         h.Close(Tag.Div);

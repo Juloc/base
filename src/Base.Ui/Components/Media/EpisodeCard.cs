@@ -74,7 +74,7 @@ public sealed record EpisodeSeen(string Action, params (string Name, string Valu
 
     private static void Key(ref Html h, string textKey, string value, string icon)
     {
-        h.Open(Tag.Button); h.Class("btn"u8); h.Class("mini"u8); h.Set(Attr.Type, "submit"); h.Set(Attr.NameOf, Field); h.Set(Attr.Value, value);
+        h.Open(Tag.Button); h.Class("btn"u8); h.Class("cmp"u8); h.Set(Attr.Type, "submit"); h.Set(Attr.NameOf, Field); h.Set(Attr.Value, value);
         Icon.Write(ref h, icon); h.Open(Tag.Span); h.T(textKey); h.Close(Tag.Span);
         h.Close(Tag.Button);
     }

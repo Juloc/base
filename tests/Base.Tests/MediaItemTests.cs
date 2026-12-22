@@ -81,7 +81,7 @@ public class MediaItemTests
         Assert.Contains("<div class=\"media-item-side\"><span class=\"media-item-langs\">", none);
         Assert.Equal(2, none.Split("<span class=\"lang-flag\"").Length - 1 + none.Split("<span class=\"lang-flag subtitles\"").Length - 1);      // at most two flags
         Assert.Contains("<div class=\"media-item-acts\"><span class=\"media-item-gap\"></span><span class=\"media-item-gap\"></span></div>", none);
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = string.Concat(new[] { "Media/Media.css", "Button/MediaKeys.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
         Assert.Contains("grid-template-columns: var(--item-cover) minmax(0, 1fr) 14rem auto;", css);              // a fixed width, not the width of the words
         Assert.Contains(".media-item-acts :is(.btn, summary).icon-only:not(.top-act) { width: var(--key); height: var(--key);", css);      // one size for every key
         Assert.Contains("@media (min-width: 1400px) { .media-item-text { -webkit-line-clamp: 2; } }", css);          // one line of the description, two on a very wide screen
@@ -137,7 +137,7 @@ public class MediaItemTests
     {
         Assert.Contains("class=\"media-row media-item-list stack s sized pt-7 po-3\"", Render(new MediaItemList(new MediaItem("A", "/a")) { Size = 73 }));
         Assert.Contains("sized pt-4 po-0\"", Render(new MediaItemList(new MediaItem("A", "/a"))));       // none given: the size the slider stands at
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = string.Concat(new[] { "Media/Media.css", "Button/MediaKeys.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
         Assert.Contains("--item-cover: calc(36px + var(--size) * 0.9px);", css);
         Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaItemList() { Size = -1 }));
         Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaItemList() { Size = 101 }));
@@ -169,7 +169,7 @@ public class MediaItemTests
     [Fact]
     public void A_long_info_line_ends_in_an_ellipsis_the_rating_stays_whole_and_the_last_facts_drop_out_first()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var css = string.Concat(new[] { "Media/Media.css", "Button/MediaKeys.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
         Assert.Contains(".media-item-info { display: block; grid-column: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }", css);     // text-overflow does nothing on a flex box
         Assert.Matches(@"\.media-item-meta \{ display: grid; grid-template-columns: minmax\(0, max-content\) auto minmax\(0, 1fr\);", css);
         Assert.Matches(@"\.media-item-facts \{[^}]*flex-wrap: wrap;[^}]*height: 1lh; overflow: hidden;", css);

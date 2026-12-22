@@ -5,7 +5,8 @@
 //   and what scrolls it otherwise (a wheel, the focus) ends on the nearest slide;
 // - only the scroller moves, never the page, smooth unless the person prefers less motion, and the dot of the slide in view is marked (aria-current). The arrow keys on the focused scroller go one slide on or back;
 // - with data-seconds the next slide comes after that time, never when the person prefers less motion: a pause button shows, the current dot fills while it waits (the class "playing", which the server already wrote, and the property
-//   --hero-interval on the carousel; the script takes the class away to stop it and changes the class "alt" to restart it), and a key on the scroller or the pause button stops it until "resume" is pressed.
+//   --hero-interval on the carousel; the script takes the class away to stop it and changes the class "alt" to restart it), and a key on the scroller or the pause button stops it until "resume" is pressed;
+// - it turns only while it can be seen: scrolled out of the window or in a hidden tab the clock and the filling stand still, so a page left open lays out and paints nothing, and the time starts anew when it is seen again.
 const NEAR = 0.02;            // of a slide: the scroller stands on it
 const STILL_MS = 'onscrollend' in window ? 1000 : 140;         // no scrolling for so long: it has come to rest; a browser that says so itself ("scrollend") needs this only as a net
 const LATE_MS = 1200;         // a movement of ours that has not moved for so long and has not arrived is put at its end
@@ -35,6 +36,7 @@ class BHero extends HTMLElement {
 
     let order = items.map((_, i) => i);        // which slide stands at which place, from the start side on
     let current = 0;                           // the slide shown, or the one a movement goes to
+    let near = true;                           // the carousel is in the window
     let moving = false, paused = false, heading = 0, waiting = 0;
     let finger = null;                         // { id, x, dragging, at, last } while one is down
 
@@ -51,7 +53,7 @@ class BHero extends HTMLElement {
 
     const arm = () => {
       clearTimeout(this.#timer);
-      if (!seconds || paused || calm.matches) { root.classList.remove('playing'); return; }       // stopped: the current dot is a full bar
+      if (!seconds || paused || calm.matches || !near || document.hidden) { root.classList.remove('playing'); return; }       // stopped: the current dot is a full bar
       root.style.setProperty('--hero-interval', seconds + 's');
       root.classList.add('playing');
       root.classList.toggle('alt');        // restart the filling by another animation name (never a frame without the fill, as dropping the class was)
@@ -122,6 +124,12 @@ class BHero extends HTMLElement {
     on(slides, 'scrollend', () => settle(false));
     const size = new ResizeObserver(() => resized());
     size.observe(slides);
+    const seen = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting === near) return;
+      near = entry.isIntersecting;
+      arm();
+    });
+    if (seconds) { seen.observe(root); on(document, 'visibilitychange', arm); }
 
     // a finger or a pen: sideways it drags the slides, up and down it scrolls the page (the browser then takes it back with "pointercancel")
     on(slides, 'pointerdown', (e) => { if (e.pointerType !== 'mouse' && e.isPrimary) finger = { id: e.pointerId, x: e.clientX, dragging: false, at: 0, last: [] }; });
@@ -188,7 +196,7 @@ class BHero extends HTMLElement {
 
     slides.style.scrollSnapType = 'none';
     slides.style.touchAction = 'pan-y pinch-zoom';
-    signal.addEventListener('abort', () => { size.disconnect(); slides.style.scrollSnapType = slides.style.touchAction = ''; });
+    signal.addEventListener('abort', () => { size.disconnect(); seen.disconnect(); slides.style.scrollSnapType = slides.style.touchAction = ''; });
     mark(nearest());        // the first, or the one the address names (#id-2)
     settle(false);
   }

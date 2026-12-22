@@ -33,6 +33,7 @@ public partial class MotionTests
         ["hero-fill-b"] = "the same fill under a second name, so the script can restart it",
         ["media-spin"] = "the loading mark of a media availability tag: it turns while the title is searched (a loading state)",
         ["media-bob"] = "the loading mark of a media availability tag: the arrow of a download bobs (a loading state)",
+        ["media-fade"] = "a picture that came late fades in over its calm ground (a loading state; one that is there already does not)",
         ["t-pin-left"] = "scroll-driven: a table with pinned columns gets its left edge as the person scrolls it sideways (nothing runs by itself)",
         ["t-pin-right"] = "scroll-driven: the right edge of that table goes when the person has scrolled to the end",
         ["list-bar-stuck"] = "scroll-driven: the bar gets its edge as the person scrolls",

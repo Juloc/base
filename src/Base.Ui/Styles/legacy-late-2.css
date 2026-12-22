@@ -60,8 +60,8 @@ a.row:hover > .chev { transform: translateX(3px); }
 .field.invalid .textarea { border-color: var(--danger); background: var(--field-error-fill); box-shadow: var(--field-error); }
 .field.invalid .textarea:focus-visible { box-shadow: var(--field-error-focus); }
 
-/* ---- the slider (class "rng"): a groove (SET-IN) filled in the accent up to a white raised knob, the look of a range (FormRange). The part that is filled (--p) comes from the server as two classes (pt-5 po-7: 57 %), so it is right in the first picture;
- * kit.js keeps it while the knob moves. The whole height of the knob can be pressed; the focus shows as a soft ring round the knob ---- */
+/* ---- the slider (class "rng"): a groove (SET-IN) filled in the accent up to a white raised knob, as a range (FormRange). The filled part (--p) comes from the server as two classes (pt-5 po-7: 57 %);
+ * kit.js keeps it while the knob moves ---- */
 .pt-0 { --pt: 0; } .pt-1 { --pt: 1; } .pt-2 { --pt: 2; } .pt-3 { --pt: 3; } .pt-4 { --pt: 4; } .pt-5 { --pt: 5; } .pt-6 { --pt: 6; } .pt-7 { --pt: 7; } .pt-8 { --pt: 8; } .pt-9 { --pt: 9; } .pt-10 { --pt: 10; }     /* a whole percent as its tens and its ones (PercentClass) */
 .po-0 { --po: 0; } .po-1 { --po: 1; } .po-2 { --po: 2; } .po-3 { --po: 3; } .po-4 { --po: 4; } .po-5 { --po: 5; } .po-6 { --po: 6; } .po-7 { --po: 7; } .po-8 { --po: 8; } .po-9 { --po: 9; }
 .rng {

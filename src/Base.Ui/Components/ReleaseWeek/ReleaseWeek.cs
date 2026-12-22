@@ -38,6 +38,7 @@ public sealed class ReleaseWeek(Stretch stretch, DateOnly today, IReadOnlyList<R
 
     public void Write(ref Html h)
     {
+        h.Use("c/ReleaseWeek.css");
         for (var i = 0; i < days.Count; i++)
         {
             var d = days[i];
@@ -127,6 +128,7 @@ public sealed class ReleaseDays(params MediaRow[] days) : IComponent
 {
     public void Write(ref Html h)
     {
+        h.Use("c/ReleaseWeek.css");
         h.Open(Tag.Div); h.Class("release-days"u8);
         foreach (var d in days) d.Write(ref h);
         h.Close(Tag.Div);
