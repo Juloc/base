@@ -2020,10 +2020,10 @@ b-drop { position: relative; }
 /* ---- part: Components/FilePick/FilePick.css ---- */
 /* The file pick (FilePick.cs, FilePick.js): the field and its dialog. Only what the parts do not already say: without script the real file input shows as the browser draws it; with script it is only visually
  * hidden (it still holds the files the form posts) and a button opens the dialog. The source switch is the base's own segment (.mini); on a phone it uses the short names. */
-b-pick { display: block; position: relative; }
+b-pick { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); position: relative; }
+.pick-chips { align-self: stretch; }
 .pick-input { max-width: 100%; }
 .pick-open { display: none; }
-.pick-chips { margin-top: var(--s2); }
 .pick-chips[hidden], .pick-error[hidden], .pick-list[hidden] { display: none; }
 @media (scripting: enabled) {
   .pick-open { display: inline-flex; }

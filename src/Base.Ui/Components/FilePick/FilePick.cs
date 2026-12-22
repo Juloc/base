@@ -188,13 +188,17 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
         h.Open(Tag.BPickDlg); h.Class("pick-dlg"u8); h.Class("stack"u8); h.Set(DataField, fieldId); if (multiple) h.Flag(DataMultiple); if (accept.Length > 0) h.Set(DataAccept, accept);
         h.Set(DataIcons, h.Icons.File); if (h.Icons.Filled) h.Set(DataPack, "filled");
         h.AttrT(DataRefused, "drop.refused"); h.AttrT(DataChoose, "pick.choose_row"); h.AttrT(DataSizeB, "drop.size_b"); h.AttrT(DataSizeK, "drop.size_k"); h.AttrT(DataSizeM, "drop.size_m");
-        h.Open(Tag.Div); h.Class("mini"u8); h.Class("pick-src"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, "pick.source");
-        h.Open(Tag.Span); h.Class("thumb"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Span);
-        Source(ref h, "dev", Ic.Laptop, "pick.src_dev", "pick.src_dev_short", true);
         var files = FilesUrl is not null && FilesOrigin is not null;
-        if (files) Source(ref h, "files", Ic.Folder, "pick.src_files", "pick.src_files", false);
-        if (Drive) Source(ref h, "drive", "cloud", "pick.src_drive", "pick.src_drive_short", false);
-        h.Close(Tag.Div);
+        // the switch of the sources is there only when there is something to switch between: with the device alone the dialog is its pane
+        if (files || Drive)
+        {
+            h.Open(Tag.Div); h.Class("mini"u8); h.Class("pick-src"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, "pick.source");
+            h.Open(Tag.Span); h.Class("thumb"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Span);
+            Source(ref h, "dev", Ic.Laptop, "pick.src_dev", "pick.src_dev_short", true);
+            if (files) Source(ref h, "files", Ic.Folder, "pick.src_files", "pick.src_files", false);
+            if (Drive) Source(ref h, "drive", "cloud", "pick.src_drive", "pick.src_drive_short", false);
+            h.Close(Tag.Div);
+        }
         // this device
         h.Open(Tag.Div); h.Class("stack"u8); h.Set(DataPane, "dev");
         h.Open(Tag.Div); h.Class("drop"u8); h.Class("pick-drop"u8);

@@ -164,7 +164,7 @@ public class FilePickTests
         Assert.Contains("<b-pickdlg", html);
         Assert.Contains("data-field=\"pick-files\"", html);
         Assert.Contains("data-accept=\"image/*,.pdf\"", html);
-        Assert.Contains("name=\"pick-src\"", html);
+        Assert.DoesNotContain("name=\"pick-src\"", html);          // the device alone: no switch of sources
         Assert.Contains("c/FilePick.js", html);
         // a hostile query is not written back: the field falls back to its own name, the accept list to none
         var hostile = await w.Kit.Client.SendAsync(w.Kit.Get("/base/pick?field=%22%3E%3Cscript%3E&accept=%22%3E%3Cscript%3Ealert(1)", w.Ann.Token), Ct);

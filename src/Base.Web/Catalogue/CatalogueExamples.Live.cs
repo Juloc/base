@@ -246,7 +246,7 @@ internal static partial class CatalogueExamples
     private static IComponent FilePickExample()
     {
         // show
-        return new Form("/base/catalog", FilePick.Field("attach", "catalog.live.pick.label", multiple: true, accept: "image/*,.pdf")) { Multipart = true };
+        return new Form("/base/catalog", FilePick.Field("attach", "catalog.live.pick.label", multiple: true, accept: "image/*,.pdf"), Button.Primary("common.save")) { Multipart = true };
         // end
     }
 
@@ -254,7 +254,7 @@ internal static partial class CatalogueExamples
     private static IComponent FilePickDialogExample()
     {
         // show
-        return FilePickDialog.Card("pick-attach", true, "image/*,.pdf", "/base/catalog");
+        return FilePickDialog.Card("pick-attach", true, "image/*,.pdf", "/base/catalog", drive: true);          // with Drive (and the Files app, when connected) the switch of the sources shows
         // end
     }
 
@@ -262,7 +262,8 @@ internal static partial class CatalogueExamples
     private static IComponent FileSaveDialogExample()
     {
         // show
-        return FileSaveDialog.Card("doc-7", "https://files.example.com/save?app=mail&name=Invoice.pdf&size=312000&from=Mail", "https://files.example.com", "token", "/base/catalog");
+        // the address and origin of the Files app's save page come from the connection; none here, so the catalogue makes no frame
+        return FileSaveDialog.Card("doc-7", "", "", "token", "/base/catalog");
         // end
     }
 }
