@@ -36,6 +36,14 @@ internal sealed class TestAiHub : IAsyncDisposable
     private WebApplication? _app;
     public string Url { get; private set; } = "";
     public List<Call> Chats { get; } = [];
+    public List<Call> Pictures { get; } = [];
+    /// <summary>The lists of purposes the app told (<c>PUT /api/ai/v1/purposes</c>).</summary>
+    public List<Call> Purposes { get; } = [];
+    /// <summary>The status of <c>PUT /purposes</c> (204 unless a test says otherwise).</summary>
+    public int PurposesStatus { get; set; } = 204;
+    /// <summary>The answer to a picture order; null: a small png.</summary>
+    public Func<HttpContext, Task<IResult>>? PictureAnswer { get; set; }
+    public static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
     public int ModelCalls { get; private set; }
 
     /// <summary>The answer to a chat; null: the normal answer with <see cref="Text"/>.</summary>
@@ -86,6 +94,25 @@ internal sealed class TestAiHub : IAsyncDisposable
             if (!AllowFiles && body.Contains("\"type\":\"image\"", StringComparison.Ordinal)) return Error(403, "files_not_allowed");
             if (Answer is { } answer) return await answer(ctx);
             return Results.Json(new { id = "c1", model = "example/fast", text = Text, usage = new { input = 10, output = 5 }, budget = new { left = 100 } });
+        });
+        async Task<Call> Keep(HttpContext ctx, List<Call> list)
+        {
+            using var reader = new StreamReader(ctx.Request.Body);
+            var call = new Call(ctx.Request.Headers.ToDictionary(h => h.Key, h => h.Value.ToString(), StringComparer.OrdinalIgnoreCase), await reader.ReadToEndAsync());
+            lock (list) list.Add(call);
+            return call;
+        }
+        app.MapPost("/api/ai/v1/images", async (HttpContext ctx) =>
+        {
+            await Keep(ctx, Pictures);
+            if (!KeyOk(ctx)) return Error(401, "invalid_key");
+            return PictureAnswer is { } answer ? await answer(ctx) : Results.Bytes(Png, "image/png");
+        });
+        app.MapPut("/api/ai/v1/purposes", async (HttpContext ctx) =>
+        {
+            await Keep(ctx, Purposes);
+            if (!KeyOk(ctx)) return Error(401, "invalid_key");
+            return PurposesStatus == 204 ? Results.NoContent() : Error(PurposesStatus, PurposesStatus == 404 ? "not_found" : "provider_unavailable");
         });
         app.MapGet("/api/ai/v1/models", (HttpContext ctx) =>
         {
