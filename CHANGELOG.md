@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.70 (tagged 22 Dec)
 
 - **Media parts, third round (look change, decision 924):**
   - **Availability:** "Verfügbar"/"Available" on a fresh green, "6 / 12" on a warm orange-yellow (no word "da"/"here"), the rest quiet; the sign on a cover is a disc with a tick or a ring and grows with the cover. New tokens `--have`, `--on-have`, `--partly`, `--on-partly`. Texts `media.state.*` and `media.avail.*` changed; new `media.avail.partial_count`.
