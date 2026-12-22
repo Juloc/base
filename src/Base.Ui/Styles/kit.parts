@@ -52,6 +52,7 @@ Components/Money/Money.css
 Components/Money/DayEndAmount.css
 Components/Tabs/Tabs.css
 Components/Gallery/Gallery.css
+Components/DocView/DocView.css
 Components/KitParts/StateChip.css
 Components/KitParts/CheckChips.css
 Components/Notice/Notice.css

@@ -76,7 +76,7 @@ public sealed class DocView : IComponent
     {
         if (Full && _closeHref is null) throw new InvalidOperationException("The full form of a document needs the address its close link goes to.");
         if (Current < 1 || Current > _pages.Length) throw new ArgumentException("The current page is one of the pages of the document.", nameof(Current));
-        h.Use("c/DocView.css"); h.Use("c/DocView.js");
+        h.Use("c/DocView.js");
         h.Open(Tag.BDoc); h.AttrT(DataOf, "docview.of"); h.AttrT(DataFit, "docview.fit"); h.AttrT(DataPercent, "docview.percent");
         if (Full) WriteFull(ref h); else WriteInline(ref h);
         h.Close(Tag.BDoc);
