@@ -14,12 +14,12 @@
 .practice-say .badge { padding-block: var(--s1); font-size: 16px; font-weight: 650; }
 .practice-say .badge .icon { width: 18px; height: 18px; }
 .practice-say .rm { margin: 0; font-size: 15px; white-space: normal; }
-.practice-sheet > .score { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.practice-sheet > .score { position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
 .practice-sheet > .score.score-band { --score-h: clamp(140px, calc(100dvh - 430px), 300px); margin: 0 calc(-1 * var(--s4)); overflow: hidden; }
 .practice-sheet > .score.score-band.two { --score-h: clamp(200px, calc(100dvh - 340px), 430px); }
 .practice-sheet .score-line .score-svg { max-width: none; max-height: max(120px, calc((100dvh - 400px) * 0.62 + 48px)); }
 .practice-sheet .two .score-line .score-svg { max-height: max(160px, calc(100dvh - 320px)); }
-.practice-side { display: flex; flex-direction: column; grid-area: side; gap: var(--s3); min-height: 0; margin: 0 var(--s3) var(--s3); padding: var(--s4); overflow: auto; border-radius: calc(28px * var(--r-k)); background: var(--surface); box-shadow: var(--plate); scrollbar-width: none; }
+.practice-side { position: relative; display: flex; flex-direction: column; grid-area: side; gap: var(--s3); min-height: 0; margin: 0 var(--s3) var(--s3); padding: var(--s4); overflow: auto; border-radius: calc(28px * var(--r-k)); background: var(--surface); box-shadow: var(--plate); scrollbar-width: none; }
 .practice-side > .ct { margin: 0; color: var(--text); font-size: 17px; }
 .practice-keys { grid-area: keys; min-width: 0; padding: 0 var(--s3) calc(var(--s3) + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) and (min-height: 520px) {
@@ -64,6 +64,8 @@
   .practice-say .badge { font-size: 18px; }
   .practice-say .rm { font-size: 17px; }
   .practice-side > .ct { font-size: 19px; }
+  .practice-sheet > .score:not(.score-band) { display: flex; flex-direction: column; justify-content: safe center; }
+  .practice-keys .pk { height: clamp(250px, 24dvh, 340px); }
   .practice-sheet > .score.score-band, .practice-sheet > .score.score-band.two { --score-h: min(40dvh, 560px); }
   .practice-sheet .score-line .score-svg, .practice-sheet .two .score-line .score-svg { max-height: max(200px, calc((100dvh - 460px) / 2)); }
 }
