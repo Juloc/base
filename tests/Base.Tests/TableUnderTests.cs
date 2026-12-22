@@ -14,7 +14,7 @@ public class TableUnderTests
 
     private static readonly Column<R>[] Columns = [new("c.name", static (ref Html h, R r) => h.Text(r.Name))];
 
-    private static TextSet Texts => HtmlWriterTests.Texts(("c.name", "Name"), ("t.empty", "Nothing"), ("table.actions", "Actions"), ("table.details", "Show the details"), ("table.active", "Active"));
+    private static TextSet Texts => HtmlWriterTests.Texts(("c.name", "Name"), ("t.empty", "Nothing"), ("table.actions", "Actions"), ("table.details", "Show the details"), ("table.active", "Active"), ("table.columns", "Columns"));
 
     private static string Render(IComponent c)
     {
@@ -65,6 +65,17 @@ public class TableUnderTests
         Assert.Contains("href=\"/words?q=a&amp;panel=" + A.Id + "\" aria-expanded=\"false\"", html);                          // the other keeps the page's query
         Assert.Contains("</a></td></tr><tr class=\"t-under\" id=\"u-" + B.Id + "\"><td colspan=\"2\"><div class=\"t-under-body\">about beta &lt;&amp;&gt;</div></td></tr><tr class=\"t-under-gap\" hidden></tr></tbody>", html);
         Assert.Equal(1, Count(html, "class=\"t-under\""));
+    }
+
+    [Fact]
+    public void The_details_span_every_column_the_person_has_not_hidden_also_beyond_nine()
+    {
+        Column<R>[] many = [.. Enumerable.Range(0, 12).Select(i => new Column<R>("c.name", static (ref Html h, R r) => h.Text(r.Name)) { From = i % 2 == 0 ? ColumnFrom.L : ColumnFrom.Always })];
+        var html = Render(new Table<R>(new TableGroups<R>([new TableGroup<R>("g", [A])]), many, "t.empty") { Panel = Panel(A.Id.ToString()) });
+        Assert.Contains("<td colspan=\"13\"><div class=\"t-under-body\">", html);
+        Assert.Contains("class=\"c-gname\" colspan=\"7\"", html);       // the group head: 13 less the chevron and the 5 folding columns after the title
+        many[1] = many[1] with { Hidden = true };
+        Assert.Contains("<td colspan=\"12\"><div class=\"t-under-body\">", Render(new Table<R>([A], many, "t.empty") { Panel = Panel(A.Id.ToString()) }));
     }
 
     [Fact]

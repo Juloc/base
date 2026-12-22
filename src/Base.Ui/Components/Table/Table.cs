@@ -425,7 +425,8 @@ public sealed class Table<TRow> : IComponent
         if (_groups is not null) foreach (var g in _groups) { _acts |= g.Actions is not null; _switch |= g.Active is not null; }
         var hasActs = _acts;
         var cells = (Selection is not null ? 1 : 0) + columns.Length + (hasActs ? 1 : 0) + (_switch ? 1 : 0) + (_under is null ? 0 : 1);
-        _cells = cells;
+        _underCells = cells;
+        for (var c = 1; c < columns.Length; c++) if (columns[c].Hidden) _underCells--;
         if (Key is not null && !Html.IsRowKey(Key)) throw new ArgumentException("The key of a table is 1 to 60 letters, digits and dashes.", nameof(Key));
         if (Selection is { } choose)
         {
@@ -616,7 +617,8 @@ public sealed class Table<TRow> : IComponent
     private bool _acts, _switch;      // the end columns of this write: set by Write, read by the heads and the rows
     private TableUnder<TRow>? _under;     // set by Write, as the end columns are
     private string _underStart = "";
-    private int _cells;
+    private int _underCells;     // the columns the person has not hidden: what the details under a row span
+    private static string Span(int n) => n < Levels.Length ? Levels[n] : n.ToString(System.Globalization.CultureInfo.InvariantCulture);
     private static readonly Attr AriaExpanded = Attr.Of("aria-expanded"), AriaControls = Attr.Of("aria-controls");
     private const string UnderId = "u-";
 
@@ -640,7 +642,7 @@ public sealed class Table<TRow> : IComponent
         var lead = cells - tail - FromColumns();
         // a column hidden at first (Column.Hidden) that the name spans makes the span one shorter; one that shows only from a width has an empty cell of its own, hidden with it (the script does the same when the person hides or shows one)
         for (var c = 1; c < columns.Length; c++) if (columns[c].Hidden && !Folds(columns[c])) lead--;
-        h.Open(Tag.Td); h.Class("c-gname"u8); h.Set(Attr.Colspan, lead < Levels.Length ? Levels[lead] : "9");
+        h.Open(Tag.Td); h.Class("c-gname"u8); h.Set(Attr.Colspan, _under is not null ? Span(lead) : lead < Levels.Length ? Levels[lead] : "9");
         h.Open(Tag.Div); h.Class("t-ghead"u8);
         FoldButton(ref h, group.Open, group.Title);
         h.Open(Tag.Span); h.Class("t-gname"u8); if (group.Head is { } head) head.Write(ref h); else h.Text(group.Title); h.Close(Tag.Span);
@@ -731,7 +733,7 @@ public sealed class Table<TRow> : IComponent
     private void WriteUnder(ref Html h, TableUnder<TRow> under, TRow row)
     {
         h.Open(Tag.Tr); h.Class("t-under"u8); h.Set(Attr.Id, UnderId + Panel!.Value.Id(row));
-        h.Open(Tag.Td); h.Set(Attr.Colspan, _cells < Levels.Length ? Levels[_cells] : "9");
+        h.Open(Tag.Td); h.Set(Attr.Colspan, Span(_underCells));
         h.Open(Tag.Div); h.Class("t-under-body"u8);
         under.Details(ref h, row);
         h.Close(Tag.Div); h.Close(Tag.Td); h.Close(Tag.Tr);

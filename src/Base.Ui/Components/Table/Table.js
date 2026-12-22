@@ -298,7 +298,7 @@ class BTable extends HTMLElement {
     if (markup === null) return;
     this.#closeUnder();
     const id = 'u-' + row.dataset.id;
-    const columns = [...this.querySelectorAll('thead th')].filter((th) => getComputedStyle(th).display !== 'none').length;
+    const columns = this.querySelectorAll('thead th:not(.t-hid)').length;     // as the server writes it; Table.css keeps a folded column in that count
     const body = h('div', { class: 't-under-body' }, fragment(markup));
     row.after(h('tr', { class: 't-under', id }, h('td', { colspan: columns }, body)), h('tr', { class: 't-under-gap', hidden: true }));
     row.classList.add('opened');
@@ -534,6 +534,7 @@ class BTable extends HTMLElement {
     th.classList.toggle('t-hid', hide);
     for (const tr of this.querySelectorAll('tbody tr')) {
       if (tr.classList.contains('t-row')) { tr.children[at]?.classList.toggle('t-hid', hide); continue; }
+      if (tr.classList.contains('t-under')) { tr.cells[0].colSpan += hide ? -1 : 1; continue; }
       if (!tr.classList.contains('t-group')) continue;
       // a group's head: the empty cell of a column that shows from a width, else the name's span
       const own = [...tr.children].find((td) => td.dataset.col === col);
