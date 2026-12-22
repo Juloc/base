@@ -174,6 +174,7 @@ state-loading
 state-tag
 state-tiles-and-a-row-of-panels
 step-card
+step-timeline
 table
 table-as-a-tree
 table-with-a-line-of-its-own-on-a-phone
@@ -204,6 +205,8 @@ top-ten-row
 twelve-months
 two-fields--password-eye-and-a-wide-button
 two-forms-on-a-page
+update-hero
+update-list
 values-box-and-number-trio
 values-box-and-quiet-line
 wake-a-sleeping-resource
