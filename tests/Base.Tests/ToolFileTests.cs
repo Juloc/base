@@ -81,11 +81,18 @@ public class ToolFileTests
     [Tool(Main = true)]
     private sealed class AddPhoto : Service<TakeIn, Seen>
     {
-        public override ServiceInfo Info => new(Op.Write, "items.write");
+        public override ServiceInfo Info => new(Op.Write, "items.write") { Preview = typeof(PreviewPhoto) };
         protected override ValueTask<Result<Seen>> Run(Call<TakeIn> c) { Interlocked.Increment(ref _added); _receivedName = c.In.Photo.Name; return ValueTask.FromResult<Result<Seen>>(new Seen(c.In.Photo.Data.Length)); }
     }
 
     private static int _added;
+
+    [NoTool("the preview of add_photo")]
+    private sealed class PreviewPhoto : Service<TakeIn, Seen>
+    {
+        public override ServiceInfo Info => new(Op.Read, "items.read");
+        protected override ValueTask<Result<Seen>> Run(Call<TakeIn> c) => ValueTask.FromResult<Result<Seen>>(new Seen(c.In.Photo.Data.Length));
+    }
 
     // a ReadsOnly service that tells a write, one that writes, and one that writes only its own history line inside the audit scope
     [Tool(Main = true)]
@@ -123,7 +130,7 @@ public class ToolFileTests
     /// <summary>The tools of these tests, all of them (each has a line in Texts/tools.en.txt), and the texts of the one that writes: the page "AI tools" needs them (TOOL-03), so they go in after the app registered its own catalog.</summary>
     private static void WithFileTools(Microsoft.AspNetCore.Builder.WebApplicationBuilder b)
     {
-        foreach (var service in new IService[] { new TakeFile(), new NoteOnly(), new GiveFile(), new RemoteCheck(), new RemoteFile(), new RemoteTells(), new RemoteWrites(), new AddPhoto() }) b.Services.AddSingleton(service);
+        foreach (var service in new IService[] { new TakeFile(), new NoteOnly(), new GiveFile(), new RemoteCheck(), new RemoteFile(), new RemoteTells(), new RemoteWrites(), new AddPhoto(), new PreviewPhoto() }) b.Services.AddSingleton(service);
         b.Host.ConfigureContainer<IServiceCollection>((_, services) => services.AddSingleton(new Base.Ui.TextCatalog(Base.Ui.Texts.Load(["de", "en"], TextAssemblies))));
     }
 
@@ -558,8 +565,11 @@ public class ToolFileTests
         }
         // the hub signed the bytes themselves (the form before this one): refused as well, there is one form
         Assert.Equal(HttpStatusCode.Unauthorized, (await w.CallAsync("add_photo", Full(bytes, "a.jpg"), mode: "approved")).Status);
-        // not approved: refused by the gate, whatever the file
-        Assert.True(ToolStatementTests.World.Result(await w.CallAsync("add_photo", approved, mode: "freed", sentArguments: Full(bytes, "../recei\u0301pt.jpg"))).IsError);
+        // not approved: refused by the gate, and the refusal carries the preview, made from the real bytes although the hub signed only the short form
+        var (refused, said) = ToolStatementTests.World.Result(await w.CallAsync("add_photo", approved, mode: "freed", sentArguments: Full(bytes, "../recei\u0301pt.jpg")));
+        Assert.True(refused);
+        Assert.Equal("approval_needed", ToolDoorTests.Parse(said)["error"]!.GetValue<string>());
+        Assert.Equal(bytes.Length, ToolDoorTests.Parse(said)["preview"]!["size"]!.GetValue<int>());
         Assert.Equal(before + 1, _added);
     }
 

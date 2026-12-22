@@ -170,6 +170,12 @@ period.m9 = Sept.
 period.m10 = Okt.
 period.m11 = Nov.
 period.m12 = Dez.
+calbar.label = Kalender-Navigation
+calbar.today = Heute
+calbar.previous = Zurück
+calbar.next = Weiter
+calbar.date = Datum wählen
+calbar.view = Ansicht wechseln
 
 # step 7d: the formats of the server (numbers, sizes, dates, relative times) and the words of a day
 fmt.decimal = ,
