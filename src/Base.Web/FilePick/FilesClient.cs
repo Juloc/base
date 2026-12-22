@@ -117,9 +117,9 @@ internal sealed class FilesClient : IDisposable
             // never buffered first, and never more than the limit whatever Content-Length says: reading stops at the first byte more
             var answer = new byte[MaxSaveAnswer + 1];
             await using var body = await response.Content.ReadAsStreamAsync(limit.Token);
-            var length = await body.ReadAtLeastAsync(answer, answer.Length, throwOnEndOfStream: false, limit.Token);
-            if (length > MaxSaveAnswer) return Error.Invalid("pick_failed", "The answer is too large.");
-            using var doc = JsonDocument.Parse(answer.AsMemory(0, length));
+            var got = await body.ReadAtLeastAsync(answer, answer.Length, throwOnEndOfStream: false, limit.Token);
+            if (got > MaxSaveAnswer) return Error.Invalid("pick_failed", "The answer is too large.");
+            using var doc = JsonDocument.Parse(answer.AsMemory(0, got));
             string? Text(string name) => doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
             return new FilesSaved(Text("name") is { Length: <= 300 } n ? n : null, Text("link"));
         }
