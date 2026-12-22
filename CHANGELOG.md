@@ -92,6 +92,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`Base.Ocr` reads one page per call (additive, decision 919; breaking only for an own implementer of `IOcr`, which needs the new method):** `IOcr.ReadPageAsync(path, mediaType, page, maxPages, ct)` gives `OcrPage(Lines, Engine, Page, Pages, Width, Height)`, width and height in the units of the line boxes. Its own timeout per page, the caller's page cap (1 to 500), `ocr_no_page` for a page outside the file. A PDF page with fewer than 40 letters and no picture gives its text in both reads (before: nothing).
 
+- **Fixed: rows with a `SpeakButton` moved while the page loaded.** The server wrote the button hidden and the script showed it after the first paint, so on a phone each row grew. Now it is written as it stays; without script the style leaves it out, and a browser that cannot speak loses it. Apps change nothing.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.
