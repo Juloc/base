@@ -2264,8 +2264,9 @@ b-headlines:not([hidden]) { display: contents; }          /* the lines of a page
 .media-tools :is(.menu-wrap > summary, .media-heart > .btn) .icon { width: 52%; height: 52%; }
 .media-card:is(:hover, :focus-within, .selecting) .media-pick > input, .media-pick > input:checked { opacity: 1; }
 
-/* the rank: the large number beside the picture */
-.media-rank { align-self: flex-end; flex: none; color: color-mix(in oklab, var(--accent) 55%, var(--surface)); text-shadow: 0 1px 0 color-mix(in oklab, var(--accent) 85%, var(--text)), 0 3px 0 color-mix(in oklab, var(--accent) 78%, var(--text)), 0 5px 0 color-mix(in oklab, var(--accent) 68%, var(--text)), 1px 9px 13px color-mix(in oklab, var(--accent) 28%, transparent); -webkit-text-stroke: 1px color-mix(in oklab, var(--accent) 40%, var(--surface)); font: 800 var(--text-xl)/1 var(--font-head); font-variant-numeric: tabular-nums; }
+/* the number of a top ten: a full digit in the accent with a light outline and one soft shadow. The outline is painted UNDER the fill (paint-order): the glyphs of the font are drawn from overlapping pieces, and an outline over them showed the strokes running into each other (the 4) */
+:is(.media-rank, .media-item-rank) { flex: none; color: var(--accent-fill); -webkit-text-stroke: 0.07em var(--rank-line); paint-order: stroke fill; stroke-linejoin: round; filter: drop-shadow(0 0.02em 0.03em var(--rank-shade)); font-family: var(--font-head); font-weight: 850; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.media-rank { align-self: flex-end; font-size: var(--text-xl); }
 
 /* the rhythm of a media page (the draft, 1280): a stack that holds media rows or a banner has no gap of its own and the parts set their spacing: 15 px between parts, 22 px from the banner to the title of a row (the head is 32 px high, the title 26), 27 px from a row to the next one (the card's shadow room is 10 px under the cards) */
 :is(.stack, .stack.s, .stack.l):has(> :is(.media-row, .hero-carousel)) { gap: 0; }
@@ -2301,7 +2302,7 @@ b-headlines:not([hidden]) { display: contents; }          /* the lines of a page
 .media-rank-list > .media-card { align-items: center; }
 .media-rank-list .media-pic { flex: 0 0 calc(var(--media-w) / 2); border-radius: var(--r-m); }
 .media-rank-list .media-pic::after { border-radius: var(--r-m); }
-.media-rank-list .media-rank { align-self: center; min-width: 2ch; text-align: end; }
+.media-rank-list .media-rank { align-self: center; min-width: 1.25em; text-align: center; font-size: 2.5rem; }
 @media (min-width: 900px) { .media-ranks > .media-rank-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* the banner: the kit's card; with a picture it is the background behind the words, darkened by the kit's cover scrim, the words white on it in both schemes */
@@ -2519,16 +2520,19 @@ b-headlines:not([hidden]) { display: contents; }          /* the lines of a page
 .media-arrow[hidden] { display: none; }
 @media (max-width: 779px) { .media-row-tools > .btn.media-arrow { display: none; } }
 
-/* the top ten in a row: the pair of a big digit (the accent's tint) and a full card; the digit stands at the start behind the card's lower part, the card takes 70 % of the pair; a pair is wider than a card, so fewer fit (a phone: 1.7 pairs) */
-.media-list:has(.ranked) { --cols: 1.7; }
+/* the top ten in a row: the pair of a very large digit and a full card. The digit is about three quarters as high as the cover and goes partly behind the card; its size follows the width of the pair (--pair), so it grows with the cards. A 10 gets a wider pair in a sideways row */
+.media-list:has(.ranked) { --cols: 1.7; --pair: calc((100cqw - var(--s3) * (var(--cols) - 1)) / var(--cols)); }
 @container (min-width: 481px) { .media-list:has(.ranked), .media-wrap > .media-list:has(.ranked) { --cols: 2.5; } }
 @container (min-width: 721px) { .media-list:has(.ranked), .media-wrap > .media-list:has(.ranked) { --cols: 3.5; } }
 @container (min-width: 941px) { .media-list:has(.ranked), .media-wrap > .media-list:has(.ranked) { --cols: 4.5; } }
 @container (min-width: 1151px) { .media-list:has(.ranked), .media-wrap > .media-list:has(.ranked) { --cols: 5; } }
 .media-list .media-card.ranked { display: block; }
-.media-list .ranked > .media-body { position: relative; z-index: 1; margin-inline-start: 30%; }
-.media-list .ranked > .media-rank { position: absolute; z-index: 0; inset-inline-start: 0; bottom: 0; font: 830 calc(var(--media-w) * 0.7)/0.8 var(--font-head); letter-spacing: -0.04em; }
-.media-list .ranked > .media-rank.two { font-size: calc(var(--media-w) * 0.5); }
+.media-list .ranked > .media-body { position: relative; z-index: 1; margin-inline-start: 36%; }
+.media-list .ranked > .media-rank { position: absolute; z-index: 0; inset-inline-start: 0; bottom: calc(var(--s2) * 2 + var(--s1) * 2 + 2.3rem + 0.045em); font-size: calc(var(--pair) * 1.04); line-height: 0.74; }     /* its foot stands on the foot of the cover, above the lower part of the card */
+.media-list .ranked > .media-rank.two { font-size: calc(var(--pair) * 0.62); letter-spacing: -0.09em; }     /* a grid has no wider place for a 10: smaller digits */
+.media-scroll > .media-list > li:has(.media-rank.two) { flex-basis: calc(var(--pair) * 1.3); }
+.media-scroll > .media-list .ranked:has(> .two) > .media-body { margin-inline-start: calc(var(--pair) * 0.66); }
+.media-scroll > .media-list .ranked > .media-rank.two { font-size: calc(var(--pair) * 0.9); }
 
 /* the list bar: one row on a wide bar (search pill, the tabs as one track, then the buttons); a narrow bar has two rows at most: the tabs (the track scrolls sideways), then the buttons, and no search field */
 .media-bar { container-type: inline-size; margin: 0; }
@@ -2581,9 +2585,11 @@ b-viewsize { display: contents; }
   .media-row.sized .media-wrap > .media-list { --card-w: calc(100cqw * max(0.21, 0.152 + var(--size) * 0.00435)); }
 }
 .media-row.sized .media-list > li { flex: 0 0 var(--card-w); }
-.media-row.sized .media-list:has(.ranked) > li { flex-basis: calc(var(--card-w) * 1.36); }
-.media-row.sized .media-wrap > .media-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card-w), 100%), 1fr)); }     /* the grid ends at the right edge: the step's width is the least, the cards of a row share the rest (the sideways rows keep the fixed width) */
-.media-row.sized .media-wrap > .media-list:has(.ranked) { grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--card-w) * 1.36), 100%), 1fr)); }
+.media-row.sized .media-wrap > .media-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card-w), 100%), 1fr)); }
+.media-row.sized .media-list:has(.ranked) { --pair: calc(var(--card-w) * 1.56); }     /* a pair of a top ten: the same card and the room of its digit */
+.media-row.sized .media-list:has(.ranked) > li { flex-basis: var(--pair); }
+.media-row.sized .media-scroll > .media-list > li:has(.media-rank.two) { flex-basis: calc(var(--pair) * 1.3); }
+.media-row.sized .media-wrap > .media-list:has(.ranked) { grid-template-columns: repeat(auto-fill, minmax(min(var(--pair), 100%), 1fr)); }
 
 /* a phone (the bar's own width under 600 px, as in the draft): slimmer controls of 36 px with the hit area kept at 44 px by a pseudo element, and the rows of the bar close together */
 @container (max-width: 599px) {
