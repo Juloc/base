@@ -468,7 +468,7 @@ public class HubMessagesTests
         Assert.Contains("Last problem: provider_down", text);
         Assert.DoesNotContain(TestNotifyHub.HubMessage, text);
         Assert.DoesNotContain(Title, text);
-        Assert.Equal(5, Regex.Matches(html, "<script").Count);          // the page's own script modules only: the card needs none
+        Assert.Equal(6, Regex.Matches(html, "<script").Count);          // the page's own script modules only: the card needs none
 
         await using var off = await World.CreateAsync(sends: false);
         var (_, plain) = await off.Kit.VisitAsync("/settings/connections", off.Admin.Who);

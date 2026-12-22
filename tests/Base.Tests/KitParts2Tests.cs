@@ -188,10 +188,10 @@ public class KitParts2Tests
     {
         (string, string)[] texts = [("t.text", "Moved."), ("t.undo", "Undo")];
         var link = Render(new Toast(new T("t.text"), new HintAction("/undo", "t.undo")), texts);
-        Assert.Contains("<a class=\"btn sm toast-action\" href=\"/undo\">", link);
+        Assert.Contains("<a class=\"btn link toast-action\" href=\"/undo\">", link);
         var post = Render(new Toast(new T("t.text"), new HintAction("/undo", "t.undo", Post: true)), texts);
         Assert.Contains("<form class=\"toast-form\" method=\"post\" action=\"/undo\">", post);
-        Assert.Contains("<button class=\"btn sm toast-action\" type=\"submit\">Undo</button>", post);
+        Assert.Contains("<button class=\"btn link toast-action\" type=\"submit\">Undo</button>", post);
         Assert.DoesNotContain("<form", Render(new Toast(new T("t.text")), texts));
     }
 }

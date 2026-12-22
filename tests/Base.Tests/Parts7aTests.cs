@@ -122,7 +122,7 @@ public partial class Parts7aTests
         var html = R(new PeriodStepper("/report", Period.Of(PeriodKind.Month, D(2026, 11, 15))) { Max = D(2026, 11, 30), Keep = [("q", "a b&c")] });
         Assert.Contains("class=\"step\" role=\"group\" aria-label=\"Period\"", html);
         Assert.Contains("href=\"/report?q=a%20b%26c&amp;kind=month&amp;day=2026-10-01\"", html);        // the arrow back
-        Assert.Matches(@"<button class=""btn ghost icon-only"" type=""button"" disabled aria-label=""Next period""", html);   // past max: not a link
+        Assert.Matches(@"<button class=""btn icon-only"" type=""button"" disabled aria-label=""Next period""", html);   // past max: not a link
         Assert.Contains("<span class=\"period-text\">Nov 2026</span>", html);
         Assert.Contains("kind=year&amp;day=2026-01-01", html);
         Assert.Contains("<a class=\"menu-item\" href=\"/report?q=a%20b%26c&amp;kind=month&amp;day=2026-11-01\" aria-current=\"true\">", html);
@@ -855,7 +855,7 @@ public partial class Parts7aTests
             new SplitChoice("t.a", Name: "do", Value: "apply", IconName: Ic.Check),
             new SplitChoice("t.b", Name: "do", Value: "save"),
             new SplitChoice("t.label", Href: "/discard", Danger: true)) { FormId = "f1" });
-        Assert.StartsWith("<b-menu><div class=\"btn-split\"><button class=\"btn go\" type=\"submit\" form=\"f1\" name=\"do\" value=\"apply\"><svg", html);
+        Assert.StartsWith("<b-menu><div class=\"btn-split\"><button class=\"btn go split-main\" type=\"submit\" form=\"f1\" name=\"do\" value=\"apply\"><svg", html);
         Assert.Contains("<details class=\"split-wrap\"><summary class=\"btn go split-more\" aria-label=\"More choices\" title=\"More choices\"><svg", html);
         Assert.Contains("<div class=\"split-pop\" role=\"group\" aria-label=\"More choices\">", html);
         Assert.Contains("<button class=\"btn go\" type=\"submit\" form=\"f1\" name=\"do\" value=\"save\"><span>Beta</span></button>", html);
@@ -863,7 +863,7 @@ public partial class Parts7aTests
         Assert.DoesNotContain("below", html);
         Assert.Contains("btn-split below", R(new SplitButton(new SplitChoice("t.a"), new SplitChoice("t.b")) { Below = true }));
         // a link as the main action
-        Assert.Contains("<div class=\"btn-split\"><a class=\"btn go\" href=\"/go\">", R(new SplitButton(new SplitChoice("t.a", Href: "/go"), new SplitChoice("t.b"))));
+        Assert.Contains("<div class=\"btn-split\"><a class=\"btn go split-main\" href=\"/go\">", R(new SplitButton(new SplitChoice("t.a", Href: "/go"), new SplitChoice("t.b"))));
         NoScriptHooks(html);
     }
 
@@ -924,8 +924,8 @@ public partial class Parts7aTests
     [Fact]
     public void The_files_of_the_ring_and_the_meter_have_a_class_for_every_whole_percent_and_the_parts_name_their_files()
     {
-        var ring = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
-        var meter = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        var ring = Repo.KitCss();
+        var meter = Repo.Read("src", "Base.Ui", "Components", "Meter", "Meter.css");
         for (var i = 0; i <= 100; i++)
         {
             Assert.Contains($".dial-p-{i} {{ --ring-p: {i}; }}", ring);
@@ -938,6 +938,6 @@ public partial class Parts7aTests
         new Meter(1, 2).Write(ref h);
         new Menu("t.label", MenuItem.Link("t.a", "/x")).Write(ref h);
         new FoldCard("t.a").Write(ref h);
-        Assert.Equal(["c/Menu.js"], uses.Files);
+        Assert.Equal(["c/Meter.css", "c/Menu.js"], uses.Files);       // the meter names its bar; the ring is the kit's
     }
 }
