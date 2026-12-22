@@ -400,7 +400,7 @@ public class MediaPartsTests
         Assert.Contains("#left", back);
         Assert.Contains("Back", back);                                              // the word is in the pill
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains(".media-hero.has-image:not(.compact)::before { background: linear-gradient(to right, var(--scrim-cover), var(--scrim-cover) 50%, transparent)", css);
+        Assert.Contains(".media-hero.has-image:not(.compact)::before { background: linear-gradient(to right, var(--scrim-cover), var(--scrim-cover) 70%, transparent)", css);
         Assert.Contains(".media-hero:not(.compact) > .media-hero-poster { display: none; }", css);
         Assert.Matches(@"\.media-hero > \.media-hero-back a\.btn\.ghost \{[^}]*background: var\(--surface\); color: var\(--text\); box-shadow: var\(--raised\);", css);     // stronger than the ghost button's own look: a white 3D pill
         Assert.Contains(".card.media-hero.has-back { padding-block-start:", css);
@@ -673,7 +673,7 @@ public class MediaPartsTests
         Assert.DoesNotContain(".media-actions > .btn:not(.go) { background: var(--glass-fill);", css);                                 // no glass: the Look's own 3D keys (owner, 22 Dec)
         Assert.Matches(@"\.media-tag \{[^}]*background: var\(--surface\); color: var\(--text\);", css);                                   // white tags
         Assert.Contains(".media-hero:not(.compact) .media-actions { display: grid; grid-template-columns: 1fr 1fr; }", css);        // a phone: two to a row
-        Assert.Contains(".media-hero:not(.compact) .media-actions > .btn.go { grid-column: 1 / -1; }", css);                        // and the main one over the full width
+        Assert.Contains(".media-hero:not(.compact) .media-actions > :is(.btn.go, .btn.go ~ .btn:last-child:nth-child(even), .btn:not(.go):first-child:last-child) { grid-column: 1 / -1; }", css);                        // and the main one over the full width
     }
 
     [Fact]

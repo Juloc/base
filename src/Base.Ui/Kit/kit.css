@@ -2307,8 +2307,8 @@ b-menu { display: contents; }
   .media-hero.has-image > .stack { max-width: 50%; }
   .media-hero.has-image::before { background: linear-gradient(to right, var(--scrim-cover), var(--scrim-cover) 40%, transparent 85%), linear-gradient(to right, var(--scrim-cover), transparent 70%); }     /* wide: two layers of the scrim darken the text side (almost black at the edge, as in the draft) and fade out, so the picture stays to be seen on the other side */
   .media-hero.has-image:dir(rtl)::before { background: linear-gradient(to left, var(--scrim-cover), var(--scrim-cover) 40%, transparent 85%), linear-gradient(to left, var(--scrim-cover), transparent 70%); }
-  .media-hero.has-image:not(.compact)::before { background: linear-gradient(to right, var(--scrim-cover), var(--scrim-cover) 50%, transparent), linear-gradient(to right, var(--scrim-cover), transparent 75%); }     /* a details head: two layers of the scrim under the text column (white words read on a bright picture), fading out to the picture side */
-  .media-hero.has-image:not(.compact):dir(rtl)::before { background: linear-gradient(to left, var(--scrim-cover), var(--scrim-cover) 50%, transparent), linear-gradient(to left, var(--scrim-cover), transparent 75%); }
+  .media-hero.has-image:not(.compact)::before { background: linear-gradient(to right, var(--scrim-cover), var(--scrim-cover) 70%, transparent), linear-gradient(to right, var(--scrim-cover), transparent 90%); }     /* a details head: two layers of the scrim under the text column (white words read on a bright picture), fading out to the picture side */
+  .media-hero.has-image:not(.compact):dir(rtl)::before { background: linear-gradient(to left, var(--scrim-cover), var(--scrim-cover) 70%, transparent), linear-gradient(to left, var(--scrim-cover), transparent 90%); }
 }
 
 /* a row with a picture (EpisodeCard, ContinueReading): the kit's list row, its lead the plate of the poster or the still, small */
@@ -2604,6 +2604,7 @@ b-back { display: contents; }
 @media (min-width: 600px) {
   .media-hero:not(.compact):has(> .media-hero-poster) { display: grid; grid-template-columns: clamp(10.5rem, 18vw, 15rem) minmax(0, 1fr); align-items: end; column-gap: clamp(var(--s4), 3vw, var(--s7)); }
   .media-hero:not(.compact).has-image > .stack { max-width: none; }
+  .media-hero:not(.compact).has-image > .stack > p { max-width: 38rem; }     /* the words end before the bright side of the picture, and a line stays short enough to read */
   .media-hero:not(.compact) > .media-hero-poster { position: static; z-index: 1; width: auto; aspect-ratio: 2 / 2.95; transform: none; border-radius: var(--r-m); }
 }
 .media-tags { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s1); margin: 0; }
@@ -2624,7 +2625,8 @@ a.media-tag:hover { background: var(--accent-soft); color: var(--accent-ink); }
   .media-hero:not(.compact) h2 { font-size: var(--text-l); line-height: 1.1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .media-hero:not(.compact) > .media-hero-poster { display: none; }
   .media-hero:not(.compact) .media-actions { display: grid; grid-template-columns: 1fr 1fr; }     /* the main button over the full width, the others two to a row */
-  .media-hero:not(.compact) .media-actions > .btn.go { grid-column: 1 / -1; }
+  .media-hero:not(.compact) .media-actions > :is(.btn.go, .btn.go ~ .btn:last-child:nth-child(even), .btn:not(.go):first-child:last-child) { grid-column: 1 / -1; }     /* and a last one that stands alone in its row: its words never run out of the key */
+  .media-hero:not(.compact) .media-actions > .btn { min-width: 0; padding-inline: var(--s2); white-space: normal; line-height: 1.15; }
   .media-hero:not(.compact) .media-facts { flex-wrap: wrap; white-space: normal; }     /* every fact stays to be read: the line wraps instead of being cut */
   .media-hero .media-text-cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }     /* ShortOnPhone: four lines, "More" opens the rest */
   .media-hero:has(.media-more[open]) .media-text-cut { display: block; -webkit-line-clamp: none; }
