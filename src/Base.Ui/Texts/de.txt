@@ -419,6 +419,7 @@ drop.upload = Hochladen
 drop.size_b = {n} B
 drop.size_k = {n} KB
 drop.size_m = {n} MB
+drop.zip_hint = Oder eine ZIP-Datei: Sie wird entpackt, mit ihren Ordnern.
 
 # the words for a failure that belongs to no field (a notice at the top of a form, FORM-02)
 err.too_many = Zu viele Versuche. Bitte in {seconds} Sekunden erneut versuchen.
@@ -844,3 +845,10 @@ discard.title = Änderungen verwerfen?
 discard.text = Deine Änderungen sind noch nicht gespeichert.
 discard.keep = Weiter bearbeiten
 discard.yes = Verwerfen
+window.shrink = Verkleinern
+window.full = Vollbild
+window.restore = Kleines Fenster
+window.close = Schließen, der Entwurf bleibt
+window.more = Mehr
+window.saved = Gespeichert
+window.unsaved = Nicht gespeichert

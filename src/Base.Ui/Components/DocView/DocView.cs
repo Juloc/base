@@ -116,7 +116,7 @@ public sealed class DocView : IComponent
         h.Open(Tag.Div); h.Class("dv-thumbs"u8);
         for (var i = 0; i < _pages.Length; i++)
         {
-            h.Open(Tag.A); if (i + 1 == Current) h.Class("on"u8); h.Set(Attr.Href, "#" + _id + "-p" + (i + 1)); h.Set(DataPage, (i + 1).ToString()); if (i + 1 == Current) h.Set(Attr.AriaCurrent, "page");
+            h.Open(Tag.A); h.Set(Attr.Href, "#" + _id + "-p" + (i + 1)); h.Set(DataPage, (i + 1).ToString()); if (i + 1 == Current) { h.Class("on"u8); h.Set(Attr.AriaCurrent, "page"); }
             h.AttrT(Attr.AriaLabel, "docview.of", [("n", i + 1), ("m", _pages.Length)]);
             h.Open(Tag.Img); h.Class("dv-thumb"u8); h.Set(Attr.Src, _pages[i].Src); h.Set(Attr.Alt, ""); h.Set(Attr.Width, _pages[i].Width.ToString()); h.Set(Attr.Height, _pages[i].Height.ToString()); h.Set(Loading, "lazy"); h.Set(Decoding, "async"); h.Close(Tag.Img);
             h.Number(i + 1);
@@ -200,7 +200,7 @@ public sealed class DocView : IComponent
 
     private void PageLabel(ref Html h) { h.Open(Tag.Span); h.Class("dv-page"u8); h.T("docview.of", ("n", Current), ("m", _pages.Length)); h.Close(Tag.Span); }
 
-    // a button only the script can use: written hidden by the stylesheet until the element says it is ready
+    // a button only the script can use: the stylesheet leaves it out where no script runs
     private static void ActButton(ref Html h, string act, string labelKey, string icon, bool small)
     {
         h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Quiet, true, false); if (small) h.Class("sm"u8); h.Class("dv-js"u8);

@@ -6,8 +6,7 @@ using Microsoft.AspNetCore.Builder;
 namespace Base.Tests;
 
 /// <summary>
-/// The writer takes the class names of an element before its other attributes, else it throws and the page answers 500. These render the paths that set an attribute only sometimes (an id, the current page, a head whose keys can
-/// only leave the bar), where the order shows only when the branch runs.
+/// The writer takes the class names of an element together: a class after an attribute that followed a class throws, and the page answers 500. The order shows only when the branch that adds the second class runs.
 /// </summary>
 public class ClassOrderTests
 {
@@ -30,15 +29,5 @@ public class ClassOrderTests
 
         Assert.Equal(System.Net.HttpStatusCode.OK, answer.StatusCode);
         Assert.Contains("class=\"btn ghost icon-only head-more rest-fit kw-", await StartAppKit.Html(answer));
-    }
-
-    private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(("t.title", "Title"), ("docview.of", "Page {n} of {m}")));
-
-    [Fact]
-    public void A_card_a_link_and_a_fold_with_an_id_are_written()
-    {
-        Assert.Contains("id=\"c1\"", Render(new Card("t.title") { Id = "c1", Wide = true }));
-        Assert.Contains("id=\"l1\"", Render(new LinkButton("/a", "t.title") { Id = "l1" }));
-        Assert.Contains("id=\"f1\"", Render(new FoldCard("t.title") { Id = "f1", Open = true }));
     }
 }

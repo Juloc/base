@@ -344,6 +344,15 @@ public partial class ComponentTests
     }
 
     [Fact]
+    public void A_select_with_a_plain_label_writes_it_encoded_and_looks_up_no_text()
+    {
+        var html = Render(new FormSelect("p", "", FormState.Empty, [new("a", "t.a")]) { PlainLabel = "<b>\"Task\"</b>", Dropdown = true, LabelInside = true }, ("dropdown.search", "Search"), ("dropdown.nothing", "Nothing"));
+        Assert.Contains("for=\"f-p\">&lt;b&gt;&quot;Task&quot;&lt;/b&gt;</label>", html);
+        Assert.Contains("data-prefix=\"&lt;b&gt;&quot;Task&quot;&lt;/b&gt;\"", html);
+        Assert.DoesNotContain("<b>", html);
+    }
+
+    [Fact]
     public void A_select_a_check_box_a_switch_and_a_segmented_choice_are_real_controls_in_the_markup_of_0x()
     {
         var select = Render(new FormSelect("lang", "t.label", FormState.Empty, [new("de", "t.a"), new("en", "t.b")], "en"));
