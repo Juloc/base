@@ -16,7 +16,7 @@ public static class QuickEntry
 
     public static readonly SentenceRules Rules = new()
     {
-        TodayCounts = true, LengthNeedsWhen = true, MaxMinutes = 24 * 60 - 1, MaxText = MaxLine, Priority = false,
+        TodayCounts = true, BareHour = true, DateWithoutLastDot = true, LengthNeedsWhen = true, MaxMinutes = 24 * 60 - 1, MaxText = MaxLine, Priority = false,
         DayLeads = ["am", "on", "den", "bis", "next"], TimeLeads = ["um", "at", "ab", "von", "from", "@"], LengthLeads = ["für", "fuer", "for", "dauer"],
     };
 

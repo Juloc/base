@@ -63,6 +63,12 @@ public sealed record SentenceRules
     /// <summary>A time without a day and without a repeat gives today as the day.</summary>
     public bool TimeMeansToday { get; init; }
 
+    /// <summary>A bare hour after one of the <see cref="TimeLeads"/> is a time ("um 9"), when nothing else in the sentence says one. Off: "um 3 am Bahnhof" stays a title.</summary>
+    public bool BareHour { get; init; }
+
+    /// <summary>"24.12" without the last dot is a date, unless a unit follows or a time lead stands before it. Off: "Kapitel 3.4", "Version 2.10".</summary>
+    public bool DateWithoutLastDot { get; init; }
+
     /// <summary>A length counts only beside a day, a time or a repeat ("Plan 1.5 hours of reading" stays a title).</summary>
     public bool LengthNeedsWhen { get; init; }
 

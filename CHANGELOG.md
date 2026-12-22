@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
 
+- **The sentence reader takes more of what people write (decision 932; nobody uses it yet):** "Do 15 Uhr", "So 10 Uhr" (capital letter, right before a time) are days; a date beside a weekday counts ("Mi 24.12."); new options `BareHour` ("um 9") and `DateWithoutLastDot` ("24.12").
 - **One reader of a typed sentence, and its field (decision 932; new, additive, nothing breaks).** `Base.Core` has `SentenceReader` (lifted from To-Do's quick capture, with what Calendar's quick entry read: ranges, month names, "in zwei Wochen", "nächsten Freitag", all day, yearly, a place after "Ort:"; every kind can be switched off) with `Sentence`, `SentenceRules`, `SentenceList`. `Base.Ui` has `SentenceField` (one line with its add key, below it `SentencePlate` with what was understood and "Change"; the server reads while typing), `MarkedField.Autofocus`, and `DialogHost.js` also opens a dialog for a submit key marked `data-dialog`, posting to its `formaction`. New texts `sentencefield.*`, catalogue entry "Sentence field". See the guide section on forms.
 
 ## 2.0.1-dev.70 (tagged 22 Dec)

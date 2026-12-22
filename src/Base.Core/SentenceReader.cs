@@ -8,8 +8,9 @@ namespace Base.Core;
 /// It reads word by word; what it does not understand, what a switch turned off and what matches nothing stays in the title. The order: lists, priority, all day, repeat (its weekday names are not a day),
 /// range and time, day, length, place; the first of each kind counts.
 /// <para>
-/// Day: today/heute, tomorrow/morgen, übermorgen / day after tomorrow (also with früh/morning, after which a bare hour is a time), weekday names full or short ("do", "so", "sun" only with a dot), also after
-/// nächsten/kommenden/next; <c>d.m.</c>, <c>d.m.yy</c>, <c>yyyy-mm-dd</c>, "24. Dezember", "Dec 31"; "in 3 Tagen", "in zwei Wochen". A date without a year is the next one not past.
+/// Day: today/heute, tomorrow/morgen, übermorgen / day after tomorrow (also with früh/morning, after which a bare hour is a time), weekday names full or short ("Do", "So", "Sun" only with a dot, or right before a time or a date), also after
+/// nächsten/kommenden/next; <c>d.m.</c>, <c>d.m.yy</c>, <c>yyyy-mm-dd</c>, "24. Dezember", "Dec 31"; "in 3 Tagen", "in zwei Wochen". A date without a year is the next one not past; a weekday beside a date
+/// goes with it ("Mi 24.12.").
 /// Time: <c>18:00</c>, <c>18 Uhr</c>, <c>6pm</c>, "um 10.05", morgens/mittags/abends, "in the morning/evening", "at noon"; a range "14-15 Uhr", "10 bis 11:30", "7-9pm".
 /// Repeat: täglich/daily ..., jährlich/yearly, "jeden Tag", "alle drei Wochen", "jede zweite Woche", "jeden Mo und Do", werktags, "jeden Monat am 1.", "jeden 2. Montag"
 /// ("am 2. Montag im Monat" is no rule and no day).
@@ -110,7 +111,7 @@ public static partial class SentenceReader
         if (rules.Day)
             for (var i = 0; i < s.Count && day is null; i++)
             {
-                if (!s.Free(i) || AfterOrdinal(s, i) || OfTheMonth(s, i) || DayAt(s, i, today, rules.TodayCounts) is not { } d) continue;
+                if (!s.Free(i) || AfterOrdinal(s, i) || OfTheMonth(s, i) || DayAt(s, i, today, rules) is not { } d) continue;
                 day = d.Day;
                 var from = s.Lead(i, rules.DayLeads);
                 s.Take(SentenceKind.Day, from, i - from + d.Words);
@@ -388,6 +389,14 @@ public static partial class SentenceReader
                 s.Take(SentenceKind.Time, from, i - from + t.Words);
                 return (t.Time, null);
             }
+        // only when nothing says a time clearly: the "9" of "um 9"
+        if (rules.BareHour)
+            for (var i = 1; i < s.Count; i++)
+                if (s.Free(i) && s.Lead(i, rules.TimeLeads) is var from && from < i && s.Bare(i) is { Length: <= 2 } h && !IsUnit(s.Bare(i + 1)) && Clock(h, "", "") is { } hour)
+                {
+                    s.Take(SentenceKind.Time, from, i - from + 1);
+                    return (hour, null);
+                }
         return (null, null);
     }
 
@@ -480,6 +489,18 @@ public static partial class SentenceReader
         return null;
     }
 
+    /// <summary>
+    /// The weekday word <paramref name="i"/> names. "Do", "So" and "Sun" are words too: without a dot they are a day only with a capital letter and right before a time ("Do 15 Uhr")
+    /// or, for <paramref name="beforeDate"/>, before a date the caller has found; "Do the taxes" and "so um 10 Uhr" are none.
+    /// </summary>
+    private static int? DayName(State s, int i, bool beforeDate = false)
+    {
+        var w = s.Bare(i);
+        if (Weekday(w) is { } day) return day;
+        if (w is not ("do" or "so" or "sun") || !char.IsUpper(s.At(i)[0])) return null;
+        return beforeDate || i + 1 < s.Count && s.Finds.Exists(f => f.Kind == SentenceKind.Time && f.From == s.Words[i + 1].From) ? Weekday(w + ".") : null;
+    }
+
     private static int? MonthOf(string w)
     {
         var at = Array.FindIndex(Months, m => m.Contains(w));
@@ -490,10 +511,12 @@ public static partial class SentenceReader
 
     private static bool IsUnit(string w) => w.TrimEnd('.') is "min" or "mins" or "minute" or "minuten" or "minutes" or "h" or "std" or "stunde" or "stunden" or "hour" or "hours" or "hr" or "hrs" or "uhr" or "pm";
 
+    private static bool IsMeasure(string w) => IsUnit(w) || w.TrimEnd('.') is "am" or "€" or "euro" or "eur" or "$" or "%" or "prozent" or "percent" or "kg" or "g" or "km" or "m" or "l" or "liter";
+
     private readonly record struct Found(DateOnly Day, int Words, bool DayPart = false);
 
     /// <summary>The day the words from <paramref name="at"/> on say.</summary>
-    private static Found? DayAt(State s, int at, DateOnly today, bool todayCounts)
+    private static Found? DayAt(State s, int at, DateOnly today, SentenceRules rules)
     {
         var w = s.Bare(at);
         var next = s.Free(at + 1) ? s.Bare(at + 1) : "";
@@ -505,8 +528,14 @@ public static partial class SentenceReader
         if (w == "day" && next == "after" && s.Free(at + 2) && s.Bare(at + 2) == "tomorrow") return new(today.AddDays(2), 3);
         if (w == "the" && next == "day" && s.Free(at + 2) && s.Bare(at + 2) == "after" && s.Free(at + 3) && s.Bare(at + 3) == "tomorrow") return new(today.AddDays(2), 4);
         if (w is "next" or "nächste" or "nächsten" or "nächstes" or "naechste" or "naechsten" or "kommende" or "kommenden")
-            return Weekday(next.TrimEnd('.')) is { } after ? new(Next(today, after, false), 2) : null;
-        if (Weekday(w) is { } day) return new(Next(today, day, todayCounts), 1);
+            return next.Length > 0 && DayName(s, at + 1) is { } after ? new(Next(today, after, false), 2) : null;
+        // "Mi 24.12.", "Freitag, den 24. Dezember": the date counts, the weekday beside it goes with it
+        if (DayName(s, at, true) is not null)
+        {
+            var k = next is "den" or "the" ? at + 2 : at + 1;
+            if (s.Free(k) && DateAt(s, k, today, rules) is { } date) return new(date.Day, k - at + date.Words);
+        }
+        if (DayName(s, at) is { } day) return new(Next(today, day, rules.TodayCounts), 1);
         if (w == "in" && Number(next) is { } n and >= 1 && s.Free(at + 2))
             return UnitOf(s.Low(at + 2).TrimEnd('.')) switch
             {
@@ -514,7 +543,16 @@ public static partial class SentenceReader
                 SentenceUnit.Week => new(today.AddDays(7 * n), 3),
                 _ => null,
             };
+        return DateAt(s, at, today, rules);
+    }
+
+    /// <summary>The date the words from <paramref name="at"/> on write out: <c>yyyy-MM-dd</c>, <c>d.m.</c>, "24. Dezember".</summary>
+    private static Found? DateAt(State s, int at, DateOnly today, SentenceRules rules)
+    {
+        var w = s.Bare(at);
         if (w.Length == 10 && w[4] == '-' && w[7] == '-' && DateOnly.TryParseExact(w, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var iso)) return new(iso, 1);
+        // "24.12" is a date only by option, and never a number with a unit ("1.5 hours") nor what stands after "um"
+        if (rules.DateWithoutLastDot && w.Count(c => c == '.') == 1 && w[^1] != '.' && !rules.TimeLeads.Contains(s.Low(at - 1), StringComparer.OrdinalIgnoreCase) && !IsMeasure(s.Bare(at + 1))) w += ".";
         return Dotted(w, today) is { } dotted ? new(dotted, 1) : Named(s, at, today);
     }
 

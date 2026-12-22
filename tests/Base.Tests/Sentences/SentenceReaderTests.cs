@@ -71,6 +71,63 @@ public class SentenceReaderTests
         Assert.Equal(("Abgabe", day), (s.Title, s.Day?.ToString("yyyy-MM-dd")));
     }
 
+    // Calendar's rules, and the plain ones where a point is no option. Today is Monday 7 December 2026.
+    private static readonly SentenceRules Loose = new() { TodayCounts = true, BareHour = true, DateWithoutLastDot = true, LengthNeedsWhen = true, Priority = false, DayLeads = ["am", "on", "den", "bis"], TimeLeads = ["um", "at", "ab", "von", "from", "@"] };
+
+    [Theory]
+    [InlineData("Zahnarzt Do 15 Uhr", "Zahnarzt", "2026-12-10", "15:00")]
+    [InlineData("Zahnarzt Do, 15 Uhr", "Zahnarzt", "2026-12-10", "15:00")]
+    [InlineData("So 10 Uhr Brunch", "Brunch", "2026-12-13", "10:00")]
+    [InlineData("Brunch Sun 10am", "Brunch", "2026-12-13", "10:00")]
+    [InlineData("Do um 14:30 Arzt", "Arzt", "2026-12-10", "14:30")]
+    [InlineData("Arzt nächsten Do 15 Uhr", "Arzt", "2026-12-10", "15:00")]
+    [InlineData("Do the taxes", "Do the taxes", null, null)]
+    [InlineData("Do 3 loads of laundry", "Do 3 loads of laundry", null, null)]
+    [InlineData("Treffen so um 10 Uhr", "Treffen so", null, "10:00")]
+    [InlineData("so spät", "so spät", null, null)]
+    public void Do_So_and_Sun_are_days_with_a_capital_right_before_a_time(string text, string title, string? day, string? time)
+    {
+        foreach (var rules in new[] { new SentenceRules(), Loose })
+        {
+            var s = Read(text, rules);
+            Assert.Equal((title, day, time), (s.Title, s.Day?.ToString("yyyy-MM-dd"), s.Start?.ToString("HH:mm")));
+        }
+    }
+
+    [Theory]
+    [InlineData("Mi 24.12. Arzt", "Arzt", "2026-12-24")]
+    [InlineData("Arzt Do 24.12. 15 Uhr", "Arzt", "2026-12-24")]
+    [InlineData("Arzt Freitag, den 18. Dezember", "Arzt", "2026-12-18")]
+    [InlineData("Arzt am Mittwoch 16.12.", "Arzt", "2026-12-16")]
+    [InlineData("Arzt Montag 30min", "Arzt", "2026-12-14")]
+    public void A_date_beside_a_weekday_counts(string text, string title, string day)
+    {
+        var s = Read(text, new());
+        Assert.Equal((title, day), (s.Title, s.Day?.ToString("yyyy-MM-dd")));
+    }
+
+    [Theory]
+    [InlineData("Party 24.12", "Party", "2026-12-24", null)]
+    [InlineData("Party 24.12 19 Uhr", "Party", "2026-12-24", "19:00")]
+    [InlineData("Party Do 24.12", "Party", "2026-12-24", null)]
+    [InlineData("um 10.05 Zug", "Zug", null, "10:05")]
+    [InlineData("Plan 1.5 hours of reading", "Plan 1.5 hours of reading", null, null)]
+    [InlineData("Miete 10.12 €", "Miete 10.12 €", null, null)]
+    [InlineData("Zug 14.30 Uhr", "Zug 14.30 Uhr", null, null)]
+    [InlineData("Do um 9 Arzt", "Arzt", "2026-12-10", "09:00")]
+    [InlineData("Arzt um 9, Karte mitnehmen", "Arzt Karte mitnehmen", null, "09:00")]
+    [InlineData("ab 5 Personen Essen 18 Uhr", "ab 5 Personen Essen", null, "18:00")]
+    public void A_date_without_its_last_dot_and_a_bare_hour_are_options(string text, string title, string? day, string? time)
+    {
+        var s = Read(text, Loose);
+        Assert.Equal((title, day, time), (s.Title, s.Day?.ToString("yyyy-MM-dd"), s.Start?.ToString("HH:mm")));
+    }
+
+    [Theory]
+    [InlineData("Kapitel 3.4 lesen")]
+    [InlineData("Treffen um 9")]
+    public void Both_are_off_without_the_option(string text) => Assert.True(Read(text, new()).OnlyTitle);
+
     [Fact]
     public void A_weekday_on_that_weekday_is_an_option()
     {
