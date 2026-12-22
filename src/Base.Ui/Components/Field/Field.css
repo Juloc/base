@@ -204,3 +204,6 @@ form.line > .field { flex: 1 1 auto; min-width: 0; }
 
 /* from Components/FormRange/FormRange.css */
 .rr-n > .input { width: 100%; min-width: 0; }
+
+/* from Components/MarkedField/MarkedField.css: the marked field is a field too, so its box stays a block here and not the grid or flex of .field above */
+b-marked.marked-field { display: block; min-width: 0; }
