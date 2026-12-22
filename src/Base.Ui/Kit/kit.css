@@ -3715,10 +3715,14 @@ a.row:hover > .chev { transform: translateX(3px); }
 .mini:has(> label:nth-of-type(3)) .thumb { width: calc((100% - 6px) / 3); }
 .mini:has(> label:nth-of-type(4)) .thumb { width: calc((100% - 6px) / 4); }
 .mini:has(> label:nth-of-type(5)) .thumb { width: calc((100% - 6px) / 5); }
+.mini:has(> label:nth-of-type(6)) .thumb { width: calc((100% - 6px) / 6); }
+.mini:has(> label:nth-of-type(7)) .thumb { width: calc((100% - 6px) / 7); }
 .mini:has(> label:nth-of-type(2) input:checked) .thumb { transform: translateX(100%); }
 .mini:has(> label:nth-of-type(3) input:checked) .thumb { transform: translateX(200%); }
 .mini:has(> label:nth-of-type(4) input:checked) .thumb { transform: translateX(300%); }
 .mini:has(> label:nth-of-type(5) input:checked) .thumb { transform: translateX(400%); }
+.mini:has(> label:nth-of-type(6) input:checked) .thumb { transform: translateX(500%); }
+.mini:has(> label:nth-of-type(7) input:checked) .thumb { transform: translateX(600%); }
 .mini:has(input:focus-visible) { box-shadow: var(--field-focus); }
 .capsule-item[aria-current="page"] { background: var(--key-fill); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
 .tabbar-item[aria-selected="true"] { background: var(--key-fill); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }

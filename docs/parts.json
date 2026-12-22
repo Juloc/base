@@ -6357,7 +6357,8 @@
       "folder": "src/Base.Ui",
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
       "ids": [
-        "choices"
+        "choices",
+        "segmented-choice-with-seven"
       ],
       "entries": [
         {
@@ -6365,6 +6366,12 @@
           "title": "Choices",
           "group": "Forms",
           "purpose": "A native choice, a check box, a switch, a segmented choice and a slider."
+        },
+        {
+          "id": "segmented-choice-with-seven",
+          "title": "Segmented choice with seven",
+          "group": "Forms",
+          "purpose": "A segmented choice takes up to 7 options (the days of a week, say) and marks the chosen one; more than 7 is refused when the page is written."
         }
       ],
       "variants": [],

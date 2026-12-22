@@ -491,11 +491,12 @@ public sealed class FormSlider(string name, string labelKey, FormState state, in
     }
 }
 
-/// <summary>A choice of a few options side by side (<c>segmented()</c> of 0.x), as radio buttons: the arrow keys and a form work without script.</summary>
+/// <summary>A choice of a few options side by side (<c>segmented()</c> of 0.x), as radio buttons: the arrow keys and a form work without script. At most 7 options: the thumb that marks the chosen one knows no more.</summary>
 public sealed class FormSegmented(string name, string labelKey, FormState state, Choice[] choices, string start = "") : IComponent
 {
     public void Write(ref Html h)
     {
+        if (choices.Length > 7) throw new InvalidOperationException($"The segmented choice '{name}' has {choices.Length} options: at most 7 fit (the thumb would mark the wrong one); use FormSelect or ChoiceTiles.");
         var chosen = state.ValueIn(h.FormId, name, start);
         h.Open(Tag.Div); h.Class("field"u8);
         h.Open(Tag.Span); h.Class("field-label"u8); h.T(labelKey); h.Close(Tag.Span);

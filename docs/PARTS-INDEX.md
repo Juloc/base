@@ -75,6 +75,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `date--month-and-time-fields--and-a-choice-of-three` Date, month and time fields, and a choice of three: FormControl, ControlKind, TriState — A date, a month and a time of day (ControlKind.Date, Month, Time).
 - `country-list` Country list: CountryList, Country — Countries to choose from, a row each with its flag, name and code and a check box.
 - `stars` Stars: Stars, FormStars — A rating of 1 to 5 as five stars in one row.
+- `segmented-choice-with-seven` Segmented choice with seven: FormSegmented — A segmented choice takes up to 7 options (the days of a week, say) and marks the chosen one; more than 7 is refused when the page is written.
 - `check-list` Check list: CheckList, CheckRow — Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…
 - `range-with-two-ends` Range with two ends: FormRange — A range from and to: a set-in track with the chosen span in the accent colour and two knobs, and under it two number fields (From, To) that post under their ow…
 - `choice-tiles-in-error` Choice tiles in error: ChoiceTiles — The same tiles after a failed post: the error stands under them in words with a mark, like every other control's (FORM-02).

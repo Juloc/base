@@ -94,6 +94,15 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Forms", "Segmented choice with seven", "A segmented choice takes up to 7 options (the days of a week, say) and marks the chosen one; more than 7 is refused when the page is written.", typeof(FormSegmented))]
+    private static IComponent SegmentedSevenExample()
+    {
+        // show
+        Choice[] days = [new("1", "catalog.segmented.d1"), new("2", "catalog.segmented.d2"), new("3", "catalog.segmented.d3"), new("4", "catalog.segmented.d4"), new("5", "catalog.segmented.d5"), new("6", "catalog.segmented.d6"), new("7", "catalog.segmented.d7")];
+        return new FormSegmented("day", "catalog.segmented.day", FormState.Empty, days, "6");
+        // end
+    }
+
     [Example("Lists", "Filter bar", "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dropdown with check boxes. It is a form with method get, so every filter lives in the address and works without script; the x of an active filter and Reset filters (written only while something is filtered) are links that keep the other parts of the address. Where the row does not fit (a phone, a narrow column) it is behind one Filter (n) button that opens a sheet. Every label stands above its control; when the controls do not fit the width of the bar, it becomes the phone mode.", typeof(FilterBar), typeof(FilterItem), typeof(FilterKind), typeof(DateRange))]
     private static IComponent FilterBarExample()
     {
