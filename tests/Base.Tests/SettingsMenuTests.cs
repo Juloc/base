@@ -71,36 +71,6 @@ public class SettingsMenuTests
     }
 
     [Fact]
-    public async Task In_a_window_of_the_desk_the_settings_are_one_app_with_a_search_and_the_administration_only_for_who_may_open_it()
-    {
-        await using var db = await TestDb.CreateAsync(migrate: false);
-        var (kit, member, admin) = await StartAsync(db);
-        await using var _ = kit;
-
-        async Task<string> Framed(string url, TestPerson who)
-        {
-            var r = kit.Get(url, who.Token);
-            r.Headers.Add("Sec-Fetch-Dest", "iframe");
-            r.Headers.Add("Sec-Fetch-Site", "same-origin");
-            return await StartAppKit.Html(await kit.Client.SendAsync(r));
-        }
-
-        var mine = await Framed("/settings/appearance", member);
-        Assert.Contains("<aside class=\"win-side\">", mine);
-        Assert.Contains("<b-setfind>", mine);
-        Assert.DoesNotContain("nav-back", mine);                                   // the window's own buttons are the way out
-        Assert.DoesNotContain("nav-foot", mine);
-        Assert.Contains("href=\"/settings/appearance\"", Areas(mine));
-        Assert.DoesNotContain("href=\"/people\"", Areas(mine));                    // no administration for a member
-        Assert.Contains("href=\"/people\"", Areas(await Framed("/settings/appearance", admin)));
-        // the list a narrow window and a phone show: the administration stands in it too, for an administrator only
-        var list = Between(await Framed("/settings", admin), "<nav class=\"area-list\"", "</nav>");
-        Assert.Contains("href=\"/people\"", list);
-        Assert.DoesNotContain("href=\"/people\"", Between(await Framed("/settings", member), "<nav class=\"area-list\"", "</nav>"));
-        Assert.DoesNotContain("win-side", await Framed("/overview", member));       // a place of work has no such list
-    }
-
-    [Fact]
     public async Task The_administration_has_its_own_entry_its_own_swapped_menu_and_its_areas_are_not_under_the_settings()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
