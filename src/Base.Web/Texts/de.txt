@@ -519,6 +519,7 @@ err.ai_used_up = Die KI ist vorerst aufgebraucht. Sie geht wieder, wenn das Budg
 err.ai_failed = Die KI hat keine brauchbare Antwort gegeben. Es wurde nichts geändert.
 err.ai_files_not_allowed = Die KI darf für diese App keine Bilder annehmen. Der Besitzer muss zuerst Dateien für die App in der KI-Zentrale erlauben.
 err.ai_unsupported_input = Die KI kann dieses Bild nicht annehmen. Nimm ein Bild als PNG, JPEG, WebP oder GIF (bis zu vier), das sich öffnen lässt.
+err.ai_pictures_not_allowed = Die KI darf für diese App keine Bilder erzeugen. Der Besitzer erlaubt das in der KI-Zentrale auf der Seite dieser App mit einem Monatslimit für Bilder.
 hub.secret_mask = ••••••••
 conn.cap_placeholder = 60
 conn.removed = Verbindung entfernt.

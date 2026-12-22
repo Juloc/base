@@ -519,6 +519,7 @@ err.ai_used_up = The AI is used up for now. It works again when the budget of th
 err.ai_failed = The AI did not give a usable answer. Nothing was changed.
 err.ai_files_not_allowed = The AI is not allowed to take pictures for this app. The owner has to allow files for the app at the AI hub first.
 err.ai_unsupported_input = The AI cannot take this picture. Use a PNG, JPEG, WebP or GIF picture (up to four) that can be opened.
+err.ai_pictures_not_allowed = The AI is not allowed to draw pictures for this app. The owner allows it at the AI app, on the page of this app, with a month limit for pictures.
 hub.secret_mask = ••••••••
 conn.cap_placeholder = 60
 conn.removed = Connection removed.

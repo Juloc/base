@@ -729,6 +729,94 @@ public class HubAiTests
         finally { File.Delete(path); }
     }
 
+    private const string Prompt = "PROMPT-OF-THE-PICTURE";
+
+    [Fact]
+    public async Task A_picture_order_is_off_or_limited_without_a_request_and_a_good_one_comes_back_typed_by_its_bytes()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var w = await World.CreateAsync(enable: false);
+        Assert.Equal(AiCodes.Off, (await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, ct: ct)).Error!.Code);
+        await w.SetAsync("ai.enabled", true);
+        await w.SetAsync("ai.daily_calls", 3);
+        foreach (var bad in new[] { "  ", new string('p', HubAi.MaxPromptChars + 1) })
+            Assert.Equal(AiCodes.Failed, (await w.Ai.DrawAsync(w.AdminId, "test.draw", bad, ct: ct)).Error!.Code);
+        Assert.Empty(w.Hub.Pictures);
+        Assert.Equal(0L, await w.CountedAsync());
+        Assert.Equal(TimeSpan.FromMinutes(5), w.Ai.DrawTimeout);
+
+        // the type is what the bytes say, not the header
+        w.Hub.PictureAnswer = _ => Task.FromResult(Results.Bytes(TestAiHub.Png, "image/webp"));
+        var png = await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, ct: ct);
+        Assert.True(png.Ok, png.Error?.Code);
+        Assert.Equal("image/png", png.Value.MediaType);
+        Assert.Equal(TestAiHub.Png, png.Value.Data);
+        var call = Assert.Single(w.Hub.Pictures);
+        Assert.Equal("Bearer " + TestAiHub.Key, call.Headers["Authorization"]);
+        Assert.True(call.Headers.ContainsKey(HubAi.PersonHeader));
+        Assert.Equal(["purpose", "prompt"], call.Json.EnumerateObject().Select(p => p.Name));
+        Assert.Equal("test.draw", call.Json.GetProperty("purpose").GetString());
+        Assert.Equal(1L, await w.CountedAsync());
+
+        var reference = Flat(8, 8, ".jpg");
+        w.Hub.PictureAnswer = _ => Task.FromResult(Results.Bytes(Flat(8, 8, ".webp"), "application/octet-stream"));
+        Assert.Equal("image/webp", (await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, [new AiImage("image/png", reference)], ct)).Value.MediaType);
+        var sent = w.Hub.Pictures[1].Json.GetProperty("references")[0];
+        Assert.Equal("image/jpeg", sent.GetProperty("mediaType").GetString());
+        Assert.Equal(Convert.ToBase64String(reference), sent.GetProperty("data").GetString());
+
+        w.Hub.PictureAnswer = _ => Task.FromResult(Results.Bytes(Flat(8, 8, ".jpg"), "image/png"));
+        Assert.Equal("image/jpeg", (await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, ct: ct)).Value.MediaType);
+        Assert.Equal(AiCodes.Limit, (await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, ct: ct)).Error!.Code);
+        Assert.Equal(3, w.Hub.Pictures.Count);
+        Assert.Contains("AI test.draw: ok", w.Logs.All);
+        foreach (var secret in new[] { Prompt, TestAiHub.Key, Convert.ToBase64String(reference) }) Assert.DoesNotContain(secret, w.Logs.All);
+    }
+
+    [Fact]
+    public async Task A_picture_answer_that_is_no_picture_or_too_large_is_ai_failed_and_a_refusal_has_its_code()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var w = await World.CreateAsync();
+        var huge = new byte[HubAi.MaxPictureBytes + 1];
+        TestAiHub.Png.CopyTo(huge, 0);
+        (IResult Answer, string Code)[] cases =
+        [
+            (Results.Text("<html></html>", "image/png"), AiCodes.Failed),
+            (Results.Bytes(huge, "image/png"), AiCodes.Failed),
+            (TestAiHub.Error(403, "image_not_allowed"), AiCodes.PicturesNotAllowed),
+            (TestAiHub.Error(429, "plan_limit", "2026-12-01T00:00:00Z"), AiCodes.UsedUp),
+        ];
+        foreach (var (answer, code) in cases)
+        {
+            w.Hub.PictureAnswer = _ => Task.FromResult(answer);
+            Assert.Equal(code, (await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, ct: ct)).Error!.Code);
+        }
+        Assert.DoesNotContain(TestAiHub.HubMessage, w.Logs.All);
+        foreach (var lang in new[] { "de", "en" })
+            Assert.Matches("(?m)^err\\." + AiCodes.PicturesNotAllowed + " = .+$", Repo.Read("src", "Base.Web", "Texts", lang + ".txt"));
+    }
+
+    [Fact]
+    public async Task A_bad_reference_is_refused_before_the_count()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var w = await World.CreateAsync();
+        var ok = new AiImage("image/png", Flat(8, 8, ".png"));
+        var gif = Flat(8, 8, ".gif");
+        AiImage[][] refused =
+        [
+            [new AiImage("image/gif", gif)],
+            [new AiImage("image/png", gif)],                                   // a gif said to be a png stays a gif
+            [new AiImage("image/png", "this is not a picture"u8.ToArray())],
+            [ok, ok, ok, ok, ok],
+        ];
+        foreach (var images in refused)
+            Assert.Equal(AiCodes.UnsupportedInput, (await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, images, ct)).Error!.Code);
+        Assert.Empty(w.Hub.Pictures);
+        Assert.Equal(0L, await w.CountedAsync());
+    }
+
     [Fact]
     public async Task Pictures_go_as_image_parts_after_the_text_in_their_order_with_their_media_type_and_base64()
     {
