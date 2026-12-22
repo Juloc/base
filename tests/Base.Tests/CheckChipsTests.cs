@@ -69,7 +69,7 @@ public class CheckChipsTests
     [Fact]
     public void The_kit_css_holds_the_check_chips_and_they_share_the_weekday_chips_look_without_a_copy()
     {
-        var css = Repo.KitCss();
+        var css = Repo.AllCss();
         Assert.Contains(".chips.cchips:not(.start-chips) > .chip:has(input:checked)", css);
         Assert.Contains(".chips:is(.wdays, .cchips):not(.start-chips) > .chip:not(:has(input:checked))", css);
         Assert.Contains("min-height: var(--touch)", System.Text.RegularExpressions.Regex.Match(css, @"@media \(pointer: coarse\), \(max-width: 899px\) \{ \.chips\.cchips[^\n]*").Value);
