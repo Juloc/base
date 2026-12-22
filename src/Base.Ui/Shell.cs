@@ -39,6 +39,13 @@ public sealed record Place(string Path, string TextKey, string Icon, string Perm
     public string? NavGroup { get; init; }
 
     /// <summary>
+    /// The path of the place that is the HEAD of the foldable group this place stands in (decision 876), or null for a place of its own. A head is a place that others name here; it is the group's name and icon in the side menu
+    /// (it opens its group, and without script it leads to the group's first place), its places stand under it without icons. One level only: the head has no <see cref="Under"/> itself. A phone's bottom bar
+    /// shows the head and no sub-place; the sub-places are in the menu of the "⋮". Null for every place of an app that has no groups: nothing changes.
+    /// </summary>
+    public string? Under { get; init; }
+
+    /// <summary>
     /// The address of the settings area this one stands under (decision 488): the area is listed on that page, not in the list of the settings, and its way back leads there. "Connections" holds the pages of linking to the hub, of the apps that may use this one and of outside accounts.
     /// </summary>
     public string? Parent { get; init; }
@@ -94,6 +101,7 @@ public sealed class ShellInfo
 
     public ShellInfo(string appName, Glyph mark, IReadOnlyList<Place> places, bool filledIcons, bool installable = false)
     {
+        NavGroups.Check(places);
         foreach (var p in places)
         {
             if (!RequestChecks.IsLocalPath(p.Path)) throw new ArgumentException($"The place '{p.Path}' is not a path of this server.", nameof(places));
@@ -408,6 +416,10 @@ internal static class ShellFrame
         h.Close(Tag.A);
     }
 
+    /// <summary>The places of a group the person may open (decision 876), in the order of the list.</summary>
+    private static List<Place> GroupPlaces(ShellInfo info, RequestScope scope, Place head) =>
+        NavGroups.Under(info.Places, head).Where(p => Visible(scope, p) && !p.MenuOnly && !p.IsArea && !p.Foot).ToList();
+
     private static void NavItem(ref Html h, Place p, bool current, MenuBadge badge)
     {
         h.Open(Tag.A); h.Class("nav-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); if (current) h.Set(Attr.AriaCurrent, "page");
@@ -451,9 +463,12 @@ internal static class ShellFrame
                 for (var i = 0; i < info.Places.Count; i++)
                 {
                     var p = info.Places[i];
-                    if (!Visible(scope, p) || p.MenuOnly || p.IsArea || p.Foot) continue;
+                    if (!Visible(scope, p) || p.MenuOnly || p.IsArea || p.Foot || p.Under is not null) continue;      // a place under a head is written with its group (decision 876)
+                    var subs = NavGroups.IsHead(info.Places, p) ? GroupPlaces(info, scope, p) : null;
+                    if (subs is { Count: 0 }) continue;       // a head with no place the person may open is not shown
                     if (p.NavGroup is not null && p.NavGroup != navGroup) { h.Open(Tag.Div); h.Class("nav-label"u8); h.T(p.NavGroup); h.Close(Tag.Div); }
                     navGroup = p.NavGroup;
+                    if (subs is not null) { new NavGroupView(p, subs, current >= 0 ? info.Places[current] : null, "ng-" + i.ToString(CultureInfo.InvariantCulture), sp => BadgeOf(badges, sp, info, caller)).Write(ref h); continue; }
                     NavItem(ref h, p, i == current, BadgeOf(badges, p, info, caller));
                 }
                 h.Close(Tag.Nav);
@@ -470,7 +485,7 @@ internal static class ShellFrame
 
         // the body: the head (phone), then the page
         h.Open(Tag.Div); h.Class("shell-body"u8);
-        if (!top) Head(ref h, info, scope, caller, path, back, titleKey, titleText, home, slot, headMenu, acts, toolbar);
+        if (!top) Head(ref h, info, scope, caller, path, back, titleKey, titleText, home, slot, headMenu, acts, toolbar, place);
         h.Open(Tag.Main); h.Class("shell-main"u8); h.Set(Attr.Id, "main"); h.Set(Attr.Tabindex, "-1");
     }
 
@@ -478,7 +493,7 @@ internal static class ShellFrame
     /// The top bar of the menu frame (look 3D, Part 12): the way back or the brand, the title, the page's search (an icon on a phone, a set-in field "In app" on a wide screen, drawn where the page has a search), the filters and
     /// the page's icon actions, the spark when the app has AI on (wide), the "⋮" with the page's other actions (phone) and the person: the avatar opens the person menu, which holds the notifications, and carries their count.
     /// </summary>
-    private static void Head(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, string home, IComponent? slot, MenuItem[]? headMenu = null, PageActions? acts = null, Toolbar? toolbar = null)
+    private static void Head(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, string home, IComponent? slot, MenuItem[]? headMenu = null, PageActions? acts = null, Toolbar? toolbar = null, string? place = null)
     {
         h.Use("c/TopBar.css");
         h.Open(Tag.Header); h.Class("shell-head"u8); if (back is not null) h.Class("has-back"u8);
@@ -490,7 +505,11 @@ internal static class ShellFrame
         SearchLink(ref h);
         FilterLinks(ref h, toolbar);
         acts?.WriteButtons(ref h, PageMoreHead, "top-acts", round: true);
-        HeadMore(ref h, info, headMenu, acts);
+        List<(Place Head, List<Place> Places)>? groups = null;
+        if (NavGroups.Any(info.Places))
+            foreach (var p in info.Places)
+                if (p.Under is null && !p.MenuOnly && !p.IsArea && !p.Foot && Visible(scope, p) && NavGroups.IsHead(info.Places, p) && GroupPlaces(info, scope, p) is { Count: > 0 } g) (groups ??= []).Add((p, g));
+        HeadMore(ref h, info, headMenu, acts, groups, groups is null ? -1 : Current(info, scope, path, place));
         Profile.PhoneAvatar(ref h, caller.Name, ProfileState.Of(info, caller), Fits(path, Bell.Address));
         acts?.WriteSelection(ref h, SelMoreHead);
         h.Close(Tag.Header);
@@ -525,9 +544,9 @@ internal static class ShellFrame
     /// The "⋮" of the bar: the page's other actions (and the app's AI), drawn only when there are some. The person is not here: the profile is ONE link (the avatar, <see cref="Profile"/>), the settings and the administration are places
     /// of the bottom bar and the side list, and the sign-out and the look are in the settings (owner, 21 Dec).
     /// </summary>
-    private static void HeadMore(ref Html h, ShellInfo info, MenuItem[]? pageItems = null, PageActions? acts = null)
+    private static void HeadMore(ref Html h, ShellInfo info, MenuItem[]? pageItems = null, PageActions? acts = null, List<(Place Head, List<Place> Places)>? groups = null, int current = -1)
     {
-        if (acts is not { HasRest: true } && pageItems is null && info.AiPath is null) return;
+        if (acts is not { HasRest: true } && pageItems is null && info.AiPath is null && groups is null) return;
         h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("head-more"u8); h.Set(Attr.Type, "button");
         h.Set(Attr.PopoverTarget, HeadMoreId); h.Set(Attr.AriaHasPopup, "menu");
         h.AttrT(Attr.AriaLabel, "shell.head_more"); h.AttrT(Attr.Title, "shell.head_more");
@@ -537,6 +556,18 @@ internal static class ShellFrame
         // the page's other actions come first, then its own lines (decision 523)
         if (acts is { HasRest: true }) acts.WriteRest(ref h);
         if (pageItems is not null) Menu.Lines(ref h, pageItems);
+        // the places of the groups (decision 876): the bottom bar has the head only, so here stand the places as a plain list under the head's name
+        if (groups is not null)
+            foreach (var (head, places) in groups)
+            {
+                h.Open(Tag.Div); h.Class("menu-label"u8); h.T(head.TextKey); h.Close(Tag.Div);
+                foreach (var p in places)
+                {
+                    h.Open(Tag.A); h.Class("menu-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.Role, "menuitem"); if (current >= 0 && ReferenceEquals(info.Places[current], p)) h.Set(Attr.AriaCurrent, "page");
+                    h.Open(Tag.Span); h.Class("grow"u8); h.T(p.TextKey); h.Close(Tag.Span);
+                    h.Close(Tag.A);
+                }
+            }
         // the AI of the app is a line of this menu, not a button of the bar (owner, 18 Dec)
         if (info.AiPath is { } ai)
         {
@@ -619,7 +650,18 @@ internal static class ShellFrame
         foreach (var i in tabs)
         {
             var p = info.Places[i];
-            h.Open(Tag.A); h.Class("tab"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); if (i == current) h.Set(Attr.AriaCurrent, "page");
+            // groups (decision 876): the bar has the head only, leading to its first place and marked while one of its places is open; the places are in the menu of the "⋮"
+            var href = p.Path;
+            var held = i == current;
+            if (p.Under is not null) continue;
+            if (NavGroups.IsHead(info.Places, p))
+            {
+                var subs = GroupPlaces(info, scope, p);
+                if (subs.Count == 0) continue;
+                href = subs[0].Path;
+                held = current >= 0 && info.Places[current].Under == p.Path;
+            }
+            h.Open(Tag.A); h.Class("tab"u8); h.Set(Attr.Href, href); h.Set(Attr.DataNav, href); if (held) h.Set(Attr.AriaCurrent, "page");
             h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, p.Icon); BadgeOf(badges, p, info, caller).Write(ref h); h.Close(Tag.Span);
             h.Open(Tag.Span); h.T(p.TextKey); h.Close(Tag.Span);
             h.Close(Tag.A);
