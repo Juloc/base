@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **New optional module `Base.Paperless` (additive, nothing breaks, decision 916): a read-only Paperless reader.** One address per installation (admin), one sealed token per person, searches by document type and text for the kinds the app declares, a preview, import by the job queue through `IPaperlessConsumer`, services (tools: read state, fetch now, retry one) and, in `Base.Ui`, `PaperlessCard`, `PaperlessConnectForm`, `PaperlessSearchForm` with texts `paperless.*`. `IPaperlessSource` also works alone (list, document, file info, download with SHA-256, names). An app without it builds none of it; see the guide section "Reading documents from Paperless".
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.
