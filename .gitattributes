@@ -3,3 +3,7 @@
 *.png binary
 *.woff2 binary
 *.ico binary
+# Lists that nearly every branch adds a line to: when two branches added at the same place, git keeps both lines instead of a conflict
+# (22 Dec 2026). docs/MAP.md is not one of them: its rows are changed in place. Prose and code are never in this list: there both halves could contradict each other.
+CHANGELOG.md merge=union
+docs/DECISIONS.md merge=union
