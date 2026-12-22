@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.69 (on dev; the release will be 2.0.1)
 
+- **`ListRow` with buttons at its end wraps again (fix):** since dev.68 a row with a `row-end` stayed in one line, also when buttons stand there, so on a phone its text shrank to one letter a line. An end that holds a button goes to a line of its own when the text would have less than 10rem; an end with an amount alone stays in the line.
+
 ## 2.0.1-dev.68 (tagged 22 Dec)
 
 - **`LanguageFlags` names (fix, additive):** the 13 listed languages that had a flag but no name now have `langname.*` texts in en and de (ro, bg, sk, hr, sr, sl, et, lv, lt, is, ms, nb, nn); a tag with a region ("pt-BR", "pt_br") is looked up by its language for the name as it already was for the flag (`LanguageFlags.Primary`).
