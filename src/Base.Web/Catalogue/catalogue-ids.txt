@@ -79,6 +79,7 @@ filter-dialog
 filter-sheet
 flag
 flash
+floating-window
 folding-card
 foot-bar-of-a-step-flow
 form-dialog
