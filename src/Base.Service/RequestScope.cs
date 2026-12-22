@@ -203,16 +203,20 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
     }
 
     /// <summary>
-    /// A service marked <see cref="ServiceInfo.ReadsOnly"/>: it never tells a write (<c>c.Wrote()</c> throws) and its statements are watched (<see cref="RequestDb.EnterReadsOnly"/>); when one looked like a write outside <see cref="RequestDb.Audit"/>,
-    /// the answer is the error <c>reads_only_wrote</c> and <see cref="ReadsOnlyWrote"/> says so (the door logs it). What was done stays done: this is a net that shows a mistake of the code, not a wall.
+    /// A service marked <see cref="ServiceInfo.ReadsOnly"/>: it never tells a write (<c>c.Wrote()</c> throws) and its statements are watched (<see cref="RequestDb.EnterReadsOnly"/>); one that looks like a write outside <see cref="RequestDb.Audit"/> is stopped before it is sent,
+    /// the answer is the error <c>reads_only_wrote</c> (also when the service swallowed the exception) and <see cref="ReadsOnlyWrote"/> says so (the door logs it).
     /// </summary>
     private async ValueTask<Result<TOut>> RunReadsOnly<TIn, TOut>(Service<TIn, TOut> service, TIn input, Caller? caller, CancellationToken ct)
     {
         var watch = RequestDb.EnterReadsOnly();
-        var result = await service.Execute(new Call<TIn>(input, caller, ct, Client).WithWrote(() => throw new InvalidOperationException("A ReadsOnly service never writes, so it never tells a write.")));
-        if (watch.WriteCount == 0) return result;
+        try
+        {
+            var result = await service.Execute(new Call<TIn>(input, caller, ct, Client).WithWrote(() => throw new InvalidOperationException("A ReadsOnly service never writes, so it never tells a write.")));
+            if (watch.WriteCount == 0) return result;
+        }
+        catch (Exception) when (watch.WriteCount > 0) { }          // the stopped statement, however the service wrapped it: the answer below says it
         ReadsOnlyWrote++;
-        return new Error(ErrorKind.Failed, ReadsOnlyWroteCode, "A service that only reads ran a statement that looks like a write.");
+        return new Error(ErrorKind.Failed, ReadsOnlyWroteCode, "A service that only reads wanted to run a statement that looks like a write; it was stopped.");
     }
 
     /// <summary>The code of the answer of a ReadsOnly service that wrote.</summary>

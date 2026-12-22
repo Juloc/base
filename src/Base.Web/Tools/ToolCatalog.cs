@@ -229,11 +229,12 @@ internal sealed class ToolCatalog
                 ["inputSchema"] = schema,
                 ["annotations"] = new JsonObject { ["readOnlyHint"] = info.IsRead, ["destructiveHint"] = info.Danger >= Danger.Dangerous, ["openWorldHint"] = false },
             };
-            if (info.Transient || info.NoUndo)
+            if (info.Transient || info.NoUndo || shape.FileField is not null)
             {
                 var meta = new JsonObject();
                 if (info.Transient) meta["transient"] = true;          // the answer is for the moment: a client keeps the name, the state and a short line (TOOL-01)
                 if (info.NoUndo) meta["noUndo"] = true;                // the change cannot be taken back: say so before it is asked for (decision 556)
+                if (shape.FileField is { } fileField) meta["file"] = fileField;          // which argument is the file: an approval signs its name, size and hash in its place (ToolArgs.WithShortFile, decision 881)
                 entry["_meta"] = meta;
             }
             var binder = (ToolBinder)Activator.CreateInstance(typeof(ToolBinder<,>).MakeGenericType(tin, tout), service, shape, maxFileBytes)!;

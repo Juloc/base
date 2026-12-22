@@ -7,3 +7,4 @@ remote_check = Calls another server and says how long the text was; changes noth
 remote_file = Calls another server and answers with a picture; changes nothing.
 remote_tells = Says it wrote although it only reads (a test of ReadsOnly).
 remote_writes = Writes although it only reads, or writes its history line (a test of ReadsOnly).
+add_photo = Adds a photo (a test tool).

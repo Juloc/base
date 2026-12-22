@@ -167,7 +167,9 @@ internal static class ToolDoor
         // 5: this call and no other
         if (!string.Equals(subject, st.Tool, StringComparison.Ordinal)) return (null, null, "tool", false);
         string actual;
-        try { actual = ToolArgs.Fingerprint(arguments); }
+        // the file of a tool that takes one is fingerprinted as its name, size and hash, computed from the bytes that came in (decision 881): the hub approved those, and never saw the bytes
+        var fileField = method == "tools/call" && subject is not null && sp.GetRequiredService<ToolCatalog>().ByName.TryGetValue(subject, out var tool) ? tool.FileField : null;
+        try { actual = ToolArgs.Fingerprint(arguments, fileField); }
         catch (FormatException) { return (null, null, "args", false); }                       // arguments that cannot be fingerprinted can never be what was approved
         if (!string.Equals(actual, st.Args, StringComparison.Ordinal)) return (null, null, "args", false);
         // 6: once
@@ -192,8 +194,8 @@ internal static class ToolDoor
         string? actual = null;
         if (mode == ToolMode.Approved && !tool.IsRead)
         {
-            try { actual = ToolArgs.Fingerprint(arguments); }
-            catch (FormatException) { return (default, new ToolRun("invalid_arguments", null, null, null, "The arguments cannot be fingerprinted (a name twice in one object, or a text that is not valid Unicode).")); }
+            try { actual = ToolArgs.Fingerprint(arguments, tool.FileField); }
+            catch (FormatException) { return (default, new ToolRun("invalid_arguments", null, null, null, "The arguments cannot be fingerprinted (a name twice in one object, a text that is not valid Unicode, or a file that is not just a name and its bytes).")); }
         }
         FreedMode? freed = null;
         if (!tool.IsRead && tool.Danger == Danger.Routine && !caller.ReadOnly && mode == ToolMode.Freed)
@@ -507,7 +509,7 @@ internal static class ToolDoor
             }
         }
 
-        if (run.Code == RequestScope.ReadsOnlyWroteCode) log.LogError("The tool {Tool} is marked ReadsOnly but ran a statement that looks like a write.", tool.Name);          // a mistake of the code, never a value
+        if (run.Code == RequestScope.ReadsOnlyWroteCode) log.LogError("The tool {Tool} is marked ReadsOnly but wanted to run a statement that looks like a write; it was stopped.", tool.Name);          // a mistake of the code, never a value
         // a write that ran says how it came to run and which thing it made or changed (an id, never a value, TOOL-05)
         var ran = gate.Run && !tool.IsRead && run.Ok;
         var how = statement is null ? (ran ? gate.Mode : null) : gate.Run && run.Code != ToolGate.ApprovalNeeded ? gate.Mode : Claimed();         // a refusal inside the write (the tool was taken back meanwhile) did not run

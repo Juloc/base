@@ -77,6 +77,16 @@ public class ToolFileTests
         protected override ValueTask<Result<ToolFileAnswer>> Run(Call<Want> c) => ValueTask.FromResult<Result<ToolFileAnswer>>(new ToolFileAnswer("remote.png", Png));
     }
 
+    // a change that takes a file (Belege's add_receipt_photo): through the hub it runs only when the person approved exactly this file
+    [Tool(Main = true)]
+    private sealed class AddPhoto : Service<TakeIn, Seen>
+    {
+        public override ServiceInfo Info => new(Op.Write, "items.write");
+        protected override ValueTask<Result<Seen>> Run(Call<TakeIn> c) { Interlocked.Increment(ref _added); _receivedName = c.In.Photo.Name; return ValueTask.FromResult<Result<Seen>>(new Seen(c.In.Photo.Data.Length)); }
+    }
+
+    private static int _added;
+
     // a ReadsOnly service that tells a write, one that writes, and one that writes only its own history line inside the audit scope
     [Tool(Main = true)]
     private sealed class RemoteTells : Service<NoteIn, Seen>
@@ -91,7 +101,9 @@ public class ToolFileTests
         public override ServiceInfo Info => new(Op.Execute, "items.read") { ReadsOnly = true };
         protected override async ValueTask<Result<Seen>> Run(Call<NoteIn> c)
         {
-            if (c.In.Text == "audit") { using (RequestDb.Audit()) await _sources!.Write.ExecAsync("delete from sk_items where false", c.Ct); }
+            if (c.In.Text == "row") await _sources!.Write.ExecAsync("insert into sk_items (id, user_id, title) values (gen_random_uuid(), $1, 'x')", c.Ct, c.UserId);
+            else if (c.In.Text == "swallow") { try { await _sources!.Write.ExecAsync("delete from sk_items", c.Ct); } catch (ReadsOnlyWriteException) { } }
+            else if (c.In.Text == "audit") { using (RequestDb.Audit()) await _sources!.Write.ExecAsync("delete from sk_items where false", c.Ct); }
             else await _sources!.Write.ExecAsync("delete from sk_items where false", c.Ct);
             return new Seen(1);
         }
@@ -106,10 +118,16 @@ public class ToolFileTests
     [Tool] private sealed class WriteGivesFile : Service<Want, ToolFileAnswer> { public override ServiceInfo Info => new(Op.Write, "items.write"); protected override ValueTask<Result<ToolFileAnswer>> Run(Call<Want> c) => ValueTask.FromResult<Result<ToolFileAnswer>>(Error.NotFound()); }
 
     private static Task<StartAppKit> StartWithFileToolsAsync(TestDb db, Func<BaseAppOptions, BaseAppOptions>? options = null) =>
-        StartAppKit.StartAsync(db, options: options, configure: b =>
-        {
-            foreach (var service in new IService[] { new TakeFile(), new NoteOnly(), new GiveFile(), new RemoteCheck(), new RemoteFile(), new RemoteTells(), new RemoteWrites() }) b.Services.AddSingleton(service);
-        });
+        StartAppKit.StartAsync(db, options: options, configure: WithFileTools);
+
+    /// <summary>The tools of these tests, all of them (each has a line in Texts/tools.en.txt), and the texts of the one that writes: the page "AI tools" needs them (TOOL-03), so they go in after the app registered its own catalog.</summary>
+    private static void WithFileTools(Microsoft.AspNetCore.Builder.WebApplicationBuilder b)
+    {
+        foreach (var service in new IService[] { new TakeFile(), new NoteOnly(), new GiveFile(), new RemoteCheck(), new RemoteFile(), new RemoteTells(), new RemoteWrites(), new AddPhoto() }) b.Services.AddSingleton(service);
+        b.Host.ConfigureContainer<IServiceCollection>((_, services) => services.AddSingleton(new Base.Ui.TextCatalog(Base.Ui.Texts.Load(["de", "en"], TextAssemblies))));
+    }
+
+    private static readonly System.Reflection.Assembly[] TextAssemblies = [typeof(Base.Ui.Page).Assembly, typeof(BaseApp).Assembly, typeof(StartApp.StartAppHost).Assembly, typeof(ToolFileTests).Assembly];
 
     private static async Task<(StartAppKit Kit, string Token, TestPerson Person)> SignedAsync(TestDb db, Func<BaseAppOptions, BaseAppOptions>? options = null, bool fileTools = true)
     {
@@ -485,6 +503,15 @@ public class ToolFileTests
         Assert.Equal("reads_only_wrote", ToolDoorTests.Parse(wroteContent[0].GetProperty("text").GetString()!)["error"]!.GetValue<string>());
         Assert.Contains(kit.Logs.Lines, e => e.Contains("remote_writes") && e.Contains("ReadsOnly"));
 
+        // stopped before it was sent: a real row is not there; and a service that swallows the exception does not get away with it
+        foreach (var text in new[] { "row", "swallow" })
+        {
+            var (_, failed, failedContent) = await CallAsync(kit, token, "remote_writes", new { text });
+            Assert.True(failed);
+            Assert.Equal("reads_only_wrote", ToolDoorTests.Parse(failedContent[0].GetProperty("text").GetString()!)["error"]!.GetValue<string>());
+        }
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from sk_items"));
+
         var (_, audited, auditedContent) = await CallAsync(kit, token, "remote_writes", new { text = "audit" });
         Assert.False(audited);
         Assert.Equal(1, ToolDoorTests.Parse(auditedContent[0].GetProperty("text").GetString()!)["size"]!.GetValue<int>());
@@ -497,5 +524,53 @@ public class ToolFileTests
             Assert.True(ReadsOnlyWatch.LooksLikeWrite(write), write);
         foreach (var read in new[] { "select * from t where a = 'delete from x' and b = $1", "select \"update\" from t", "select updated_at, created_at, comment, lock_count from t -- insert", "select $$drop$$, 1 /* update */", "show server_version", "select * from t where c = 'it''s an update'" })
             Assert.False(ReadsOnlyWatch.LooksLikeWrite(read), read);
+    }
+
+    // ---- the approval of a file (decision 881): the hub signs its name, size and hash, never the bytes ----
+
+    [Fact]
+    public async Task An_approved_file_runs_only_as_the_very_file_the_hub_signed_the_short_form_of()
+    {
+        await using var w = await ToolStatementTests.World.CreateAsync(configure: WithFileTools);
+        var bytes = Random(200_000);                                            // larger than MaxBodyBytes: the way of a real picture
+        var changed = (byte[])bytes.Clone(); changed[123_456] ^= 1;
+        static object Short(byte[] data, string name) => new { name, size = data.Length, sha256 = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(data)).TrimEnd('=').Replace('+', '-').Replace('/', '_') };
+        var approved = new { photo = Short(bytes, "../recei\u0301pt.jpg"), note = "lunch" };
+        static object Full(byte[] data, string name, string note = "lunch") => new { photo = new { name, data = Convert.ToBase64String(data) }, note };
+        var before = _added;
+
+        var (error, _) = ToolStatementTests.World.Result(await w.CallAsync("add_photo", approved, mode: "approved", sentArguments: Full(bytes, "../recei\u0301pt.jpg")));
+        Assert.False(error);
+        Assert.Equal(before + 1, _added);
+        Assert.DoesNotContain("/", _receivedName);                             // the name is signed as sent, the service gets the cleaned one
+
+        foreach (var (what, sent) in new (string, object)[]
+        {
+            ("one changed byte", Full(changed, "../recei\u0301pt.jpg")),
+            ("another name", Full(bytes, "receipt.jpg")),
+            ("another note", Full(bytes, "../recei\u0301pt.jpg", "dinner")),
+            ("the short form in the place of the file", approved),
+            ("the short form beside the bytes", new { photo = new { name = "../recei\u0301pt.jpg", size = bytes.Length, sha256 = "x", data = Convert.ToBase64String(bytes) }, note = "lunch" }),
+        })
+        {
+            var reply = await w.CallAsync("add_photo", approved, mode: "approved", sentArguments: sent);
+            Assert.True(reply.Status == HttpStatusCode.Unauthorized && reply.Error.GetProperty("data").GetProperty("reason").GetString() == "args", what);
+        }
+        // the hub signed the bytes themselves (the form before this one): refused as well, there is one form
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.CallAsync("add_photo", Full(bytes, "a.jpg"), mode: "approved")).Status);
+        // not approved: refused by the gate, whatever the file
+        Assert.True(ToolStatementTests.World.Result(await w.CallAsync("add_photo", approved, mode: "freed", sentArguments: Full(bytes, "../recei\u0301pt.jpg"))).IsError);
+        Assert.Equal(before + 1, _added);
+    }
+
+    [Fact]
+    public async Task The_list_names_the_argument_that_is_the_file()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, token, _) = await SignedAsync(db);
+        await using var disposeKit = kit;
+        var tools = (await ToolDoorTests.AsAsync(kit, token, "tools/list", new { all = true })).Result.GetProperty("tools").EnumerateArray().ToDictionary(t => t.GetProperty("name").GetString()!);
+        Assert.Equal("photo", tools["take_file"].GetProperty("_meta").GetProperty("file").GetString());
+        Assert.False(tools["note_only"].TryGetProperty("_meta", out _));
     }
 }
