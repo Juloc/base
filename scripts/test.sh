@@ -9,7 +9,7 @@ if [ -z "${BASE_TEST_DB:-}" ]; then
   name="base-test-pg-$$"
   . tools/probe-db.sh; probe_sweep; probe="$(probe_args postgres:18 test)"
   # shellcheck disable=SC2086 # the probe arguments are words on purpose
-  docker run -d --rm --name "$name" $probe -e POSTGRES_DB=base -e POSTGRES_USER=base -e POSTGRES_PASSWORD=test-throwaway \
+  MSYS_NO_PATHCONV=1 docker run -d --rm --name "$name" $probe -e POSTGRES_DB=base -e POSTGRES_USER=base -e POSTGRES_PASSWORD=test-throwaway \
     -p 127.0.0.1::5432 postgres:18 >/dev/null
   trap 'docker rm -fv "$name" >/dev/null 2>&1 || true' EXIT
   port="$(docker port "$name" 5432/tcp | head -n1 | sed 's/.*://')"

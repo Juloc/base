@@ -78,4 +78,32 @@ public class LanguageFlagsTests
         Assert.DoesNotMatch("#[0-9a-fA-F]{3,8}\\b", css);
         Assert.Contains(".lang-cc { position: absolute;", css);
     }
+
+    [Fact]
+    public void Every_language_that_has_a_flag_has_a_name_in_both_languages()
+    {
+        string[] listed = ["de", "en", "ja", "ko", "zh", "fr", "es", "it", "pt", "ru", "nl", "pl", "tr", "sv", "da", "no", "nb", "nn", "fi", "cs", "sk", "hu", "ro", "bg", "el", "uk", "he", "ar", "hi", "th", "vi", "id", "ms", "hr", "sr", "sl", "et", "lv", "lt", "is"];
+        foreach (var file in new[] { "en.txt", "de.txt" })
+        {
+            var text = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Texts", file));
+            foreach (var code in listed) Assert.Matches("(?m)^langname\\." + code + " = .+$", text);
+        }
+    }
+
+    [Theory]
+    [InlineData("pt-BR", "pt")]
+    [InlineData("pt_br", "pt")]
+    [InlineData("zh-Hant-TW", "zh")]
+    [InlineData(" EN ", "en")]
+    [InlineData("de", "de")]
+    public void A_tag_is_looked_up_by_its_language(string tag, string language) => Assert.Equal(language, LanguageFlags.Primary(tag));
+
+    [Fact]
+    public void A_tag_with_a_region_finds_its_name_as_well_as_its_flag()
+    {
+        var html = Render(new LanguageFlags(new LanguageFlag("pt-BR")));
+        Assert.Contains("aria-label=\"Portuguese (audio)\"", html);              // the name of "pt", not the code "PT-BR"
+        Assert.Contains("/flags/pt.svg", html);
+        Assert.DoesNotContain("PT-BR", html);
+    }
 }
