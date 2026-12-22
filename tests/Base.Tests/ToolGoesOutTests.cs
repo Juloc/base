@@ -90,6 +90,12 @@ public sealed class ToolGoesOutTests
     public sealed record Target(string Name, string CallbackUrl);
     public sealed record ToSomebody(string Text, string To);
     public sealed record NearMiss(string Photo, string Ghost, string Subject, int Total);
+    public sealed record ByHost(string HostName);
+    public sealed record ByImage(string ImageRef);
+    public sealed record ByCompose(string ComposeYaml);
+    public sealed record ByPlaces(string? Endpoint = null, string? Domain = null, string? Repo = null, string? RemotePath = null);
+    public sealed record ByEmail(string Email);
+    public sealed record NoAddressInIt(Guid ServerId, string RepoId, bool ShareWithTeam, int HostCount, string ToFolder);
     public sealed record Said(string Text);
 
     private abstract class Fake<TIn, TOut>(ServiceInfo info) : Service<TIn, TOut>
@@ -116,6 +122,20 @@ public sealed class ToolGoesOutTests
     [Tool] private sealed class SavePhoto() : Fake<NearMiss, None>(new(Op.Write, "a.write"));
     [Tool] private sealed class ShareBook() : Fake<Words, Said>(new(Op.Read, "a.read"));
     private sealed class SendReminder() : Fake<Addressed, None>(new(Op.Write, "a.write"));
+    [Tool] private sealed class FetchPage() : Fake<Words, Said>(new(Op.Read, "a.read"));
+    [Tool] private sealed class CheckFeedState() : Fake<Addressed, Said>(new(Op.Execute, "a.read") { ReadsOnly = true });
+    [Tool] private sealed class OpenPage() : Fake<Words, Said>(new(Op.Read, "a.read"));
+    [Tool] private sealed class LookAt() : Fake<Uri, Said>(new(Op.Read, "a.read"));
+    [Tool] private sealed class ReadOpenPages() : Fake<Words, Said>(new(Op.Read, "a.read"));
+    [Tool] private sealed class SearchLetters() : Fake<ByEmail, Said>(new(Op.Read, "a.read"));
+    [Tool] private sealed class FetchStored() : Fake<Words, Said>(new(Op.Read, "a.read") { GoesOut = false });
+    [Tool] private sealed class CheckMachine() : Fake<ByHost, None>(new(Op.Write, "a.write"));
+    [Tool] private sealed class RunContainer() : Fake<ByImage, None>(new(Op.Write, "a.write"));
+    [Tool] private sealed class SaveStack() : Fake<ByCompose, None>(new(Op.Write, "a.write"));
+    [Tool] private sealed class AddMirror() : Fake<ByPlaces, None>(new(Op.Write, "a.write"));
+    [Tool] private sealed class AddContact() : Fake<ByEmail, None>(new(Op.Write, "a.write"));
+    [Tool] private sealed class MoveThing() : Fake<NoAddressInIt, None>(new(Op.Write, "a.write"));
+    [Tool] private sealed class DeployThing() : Fake<Words, None>(new(Op.Write, "a.write"));
 
     private sealed class LookUpOutside() : Fake<Words, Said>(new(Op.Execute, "a.read") { ReadsOnly = true });
     private sealed class LookUpStored() : Fake<Words, Said>(new(Op.Read, "a.read"));
@@ -155,6 +175,17 @@ public sealed class ToolGoesOutTests
         Assert.Contains("add_bookmark, add_note, add_watch, publish_page", Assert.Single(logs.Lines));
         BaseApp.WarnUnsaidOut([new SaveWords()], log);
         Assert.Single(logs.Lines);
+    }
+
+    [Fact]
+    public void A_read_that_says_nothing_is_named_when_it_fetches_or_takes_an_address_and_a_write_by_any_word_of_an_input()
+    {
+        // reads: a verb that fetches, "open" as the verb, a url input, an input that is a Uri; not: "open" as a word, a person to search for, a read that says false
+        Assert.Equal(["check_feed_state", "fetch_page", "look_at", "open_page"],
+            ToolMarks.UnsaidOut([new FetchPage(), new CheckFeedState(), new OpenPage(), new LookAt(), new ReadOpenPages(), new SearchLetters(), new FetchStored(), new ShareBook()]));
+        // writes: any word of an input's name, the new words of a name; not: ids, a switch, a number, "to" inside a name
+        Assert.Equal(["add_contact", "add_mirror", "check_machine", "deploy_thing", "run_container", "save_stack"],
+            ToolMarks.UnsaidOut([new CheckMachine(), new RunContainer(), new SaveStack(), new AddMirror(), new AddContact(), new MoveThing(), new DeployThing()]));
     }
 
     [Fact]

@@ -164,8 +164,9 @@ public static class ToolMarks
     }
 
     /// <summary>
-    /// The write tools that say nothing about <see cref="ServiceInfo.GoesOut"/> although their name or their input says they may give something to the outside (decision 904): the names of the tools, by name. The start warns once with them (it does not stop);
-    /// an app's test asserts that the list is empty, as for <see cref="Unmarked"/>. The answer is <c>GoesOut = true</c> or, after looking, <c>GoesOut = false</c>.
+    /// The tools that say nothing about <see cref="ServiceInfo.GoesOut"/> although their name or their input says they may give something to the outside (decision 904): their names, sorted. Reads too: a forgotten mark is the most dangerous there, because a read runs
+    /// without any yes and an address the caller chooses carries data out. The start warns once with them (it does not stop); an app's test asserts that the list is empty, as for <see cref="Unmarked"/>. The answer is <c>GoesOut = true</c> (a read then becomes a write)
+    /// or, after looking, <c>GoesOut = false</c> (the address is not the caller's choice, or nothing leaves). A reminder, not a proof: a tool it does not name may still go out.
     /// </summary>
     public static IReadOnlyList<string> UnsaidOut(IEnumerable<IService> services)
     {
@@ -174,35 +175,56 @@ public static class ToolMarks
         {
             var t = s.GetType();
             var info = s.Info;
-            if (!IsTool(t) || info.IsRead || info.GoesOut is not null) continue;
+            if (!IsTool(t) || info.GoesOut is not null) continue;
             var name = Name(t);
-            if (name.Split('_').Any(OutWords.Contains) || NamesAnOutside(Types(t).In, [])) list.Add(name);
+            var words = name.Split('_');
+            // of a read only the verbs that fetch; "open" only as the verb, so that "read_open_items" is no hit
+            var named = info.IsRead ? words.Any(ReadOutWords.Contains) || words[0] == "open" : words.Any(OutWords.Contains);
+            if (named || NamesAnOutside(Types(t).In, info.IsRead, [])) list.Add(name);
         }
         list.Sort(StringComparer.Ordinal);
         return list;
     }
 
-    /// <summary>The words of a tool's name that say it may go out.</summary>
-    private static readonly HashSet<string> OutWords = ["publish", "share", "send", "invite", "install", "reinstall", "pull", "upload", "export", "import", "webhook", "source", "image", "reach", "address", "connect", "open", "fetch", "link", "feed"];
+    /// <summary>The words of a write's name that say it may go out.</summary>
+    private static readonly HashSet<string> OutWords = ["publish", "share", "send", "invite", "install", "reinstall", "pull", "upload", "export", "import", "webhook", "source", "image", "reach", "address", "connect", "open", "fetch", "link", "feed",
+        "download", "post", "subscribe", "deploy", "expose"];
 
-    /// <summary>The last word of an input's name that says it names somewhere outside or somebody (a list of them too).</summary>
-    private static readonly HashSet<string> OutFields = ["url", "urls", "uri", "uris", "address", "addresses", "host", "hosts", "image", "images", "webhook", "webhooks", "recipient", "recipients", "to", "compose"];
+    /// <summary>The words of a read's name that say it may fetch from an address.</summary>
+    private static readonly HashSet<string> ReadOutWords = ["fetch", "download", "pull"];
 
-    /// <summary>Whether a property of the input, or of a record inside it (also the items of a list or the values of a dictionary), is named or ends in one of <see cref="OutFields"/>.</summary>
-    private static bool NamesAnOutside(Type type, HashSet<Type> seen)
+    /// <summary>A word of an input's name that says it names somewhere outside (of a read and of a write).</summary>
+    private static readonly HashSet<string> PlaceWords = ["url", "urls", "uri", "uris", "address", "addresses", "host", "hosts", "endpoint", "endpoints", "domain", "domains", "server", "servers", "repo", "repos", "repository", "repositories",
+        "remote", "remotes", "image", "images", "webhook", "webhooks"];
+
+    /// <summary>A word of a write's input that says it names somebody (a read only searches by them). <c>to</c> counts as the last word only (<c>SendTo</c>, not <c>ToFolder</c>).</summary>
+    private static readonly HashSet<string> SomebodyWords = ["recipient", "recipients", "email", "emails", "compose"];
+
+    /// <summary>Whether the input, or anything inside it (also the items of a list or the values of a dictionary), is a <see cref="Uri"/> or has a property that holds text or a record and is named for somewhere outside or somebody.</summary>
+    private static bool NamesAnOutside(Type type, bool read, HashSet<Type> seen)
     {
         type = Nullable.GetUnderlyingType(type) ?? type;
-        if (type.IsArray) return NamesAnOutside(type.GetElementType()!, seen);
-        if (type.IsGenericType && type.GetGenericArguments().Any(a => NamesAnOutside(a, seen))) return true;
+        if (type == typeof(Uri)) return true;
+        if (type.IsArray) return NamesAnOutside(type.GetElementType()!, read, seen);
+        if (type.IsGenericType && type.GetGenericArguments().Any(a => NamesAnOutside(a, read, seen))) return true;
         if (type.IsPrimitive || type.IsEnum || type.Namespace is { } ns && (ns == "System" || ns.StartsWith("System.", StringComparison.Ordinal)) || !seen.Add(type)) return false;
         foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
             if (property.GetIndexParameters().Length > 0 || property.GetCustomAttribute<JsonIgnoreAttribute>() is { Condition: JsonIgnoreCondition.Always }) continue;
             string[] written = [property.Name, property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? property.Name];
-            if (written.Any(n => OutFields.Contains(Snake(n.Replace("URL", "Url", StringComparison.Ordinal).Replace("URI", "Uri", StringComparison.Ordinal)).Split('_')[^1]))) return true;
-            if (NamesAnOutside(property.PropertyType, seen)) return true;
+            // a number, a yes or no, an id or a date holds no address, whatever it is called
+            var holdsText = !(Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType).IsValueType;
+            if (holdsText && written.Any(n => IsOutField(n, read))) return true;
+            if (NamesAnOutside(property.PropertyType, read, seen)) return true;
         }
         return false;
+    }
+
+    private static bool IsOutField(string name, bool read)
+    {
+        var words = Snake(name.Replace("URL", "Url", StringComparison.Ordinal).Replace("URI", "Uri", StringComparison.Ordinal)).Split('_', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0 || words[^1] is "id" or "ids") return false;          // an id names a stored thing, not an address
+        return words.Any(PlaceWords.Contains) || !read && (words.Any(SomebodyWords.Contains) || words[^1] == "to");
     }
 
     /// <summary>The names of <see cref="ServiceInfo.Undo"/> and <see cref="ServiceInfo.Preview"/> are checked at start (F4, TOOL-03): the named service exists, and it fits the contract each of them documents.</summary>

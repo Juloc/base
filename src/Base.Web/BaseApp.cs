@@ -407,11 +407,11 @@ public static class BaseApp
         return missing;
     }
 
-    /// <summary>One warning at start with the write tools that may go out and say nothing about it (<see cref="ToolMarks.UnsaidOut"/>, decision 904). It never stops the start.</summary>
+    /// <summary>One warning at start with the tools, reads too, that may go out and say nothing about it (<see cref="ToolMarks.UnsaidOut"/>, decision 904). It never stops the start.</summary>
     internal static void WarnUnsaidOut(IEnumerable<IService> services, ILogger log)
     {
         var unsaid = ToolMarks.UnsaidOut(services);
-        if (unsaid.Count > 0) log.LogWarning("Tools that may give something to the outside but do not say so (set GoesOut = true or, after looking, false): {Tools}.", string.Join(", ", unsaid));
+        if (unsaid.Count > 0) log.LogWarning("Tools that may give something to the outside but do not say so (set GoesOut = true, which makes a read a write, or, after looking, false): {Tools}.", string.Join(", ", unsaid));
     }
 
     /// <summary>
