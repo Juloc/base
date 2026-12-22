@@ -7,6 +7,12 @@ namespace Base.Web;
 /// <summary>The provider a service is about: its name in the app's configuration (<see cref="OutsideProvider.Name"/>).</summary>
 public sealed record OutsideProviderInput(string Provider);
 
+/// <summary>One connected account of the person: the provider and the account's number (<see cref="OutsideAccountView.Id"/>).</summary>
+public sealed record OutsideAccountInput(string Provider, Guid Account);
+
+/// <summary>The person's accounts at a provider (never a token) and how many the app lets one person connect.</summary>
+public sealed record OutsideAccountsView(IReadOnlyList<OutsideAccountView> Accounts, int MaxAccounts);
+
 /// <summary>The client an administrator enters for a provider: the id and the secret the provider's console gave. An empty secret keeps the stored one (decision 381); there is none to keep on a first save, which is refused.</summary>
 public sealed record OutsideClientInput(string Provider, string ClientId, string ClientSecret);
 
@@ -210,4 +216,29 @@ public sealed class ReadOutsideAccount(OutsideRegistry registry) : Service<Outsi
 
     protected override async ValueTask<Result<OutsideAccountView>> Run(Call<OutsideProviderInput> c) =>
         (await c.Sql.QueryAsync(OutsideStore.ViewSql, OutsideStore.ReadView, c.Ct, c.UserId, c.In.Provider)).FirstOrDefault() ?? OutsideStore.NoView(c.In.Provider);
+}
+
+/// <summary>Every account the person connected at a provider (decision 912): number, label, state, reason, since when, scopes, which one is the default, whether it is on the hub's client. Never a token, never another person's account.</summary>
+[NoTool("The labels of the accounts are the person's own and personal; a tool is not needed to read them.")]
+public sealed class ReadOutsideAccounts(OutsideRegistry registry) : Service<OutsideProviderInput, OutsideAccountsView>
+{
+    public override ServiceInfo Info => new(Op.Read, Permissions.Session);
+
+    protected override Error? Validate(OutsideProviderInput input) => OutsideInputs.Unknown(registry, input.Provider);
+
+    protected override async ValueTask<Result<OutsideAccountsView>> Run(Call<OutsideProviderInput> c) =>
+        new OutsideAccountsView(await c.Sql.QueryAsync(OutsideStore.ListSql, OutsideStore.ReadView, c.Ct, c.UserId, c.In.Provider), registry.Find(c.In.Provider)!.MaxAccounts);
+}
+
+/// <summary>Disconnects ONE account of the person (<see cref="OutsideConnect.DisconnectAsync(Caller, OutsideProvider, Guid, ClientInfo, CancellationToken)"/>); the others stay, and when it was the default the next one becomes it. An account that is not the person's is <c>outside.account_gone</c>.</summary>
+[NoTool("Disconnecting is the person's own decision.")]
+public sealed class DisconnectOutsideAccount(OutsideRegistry registry, OutsideConnect connect) : Service<OutsideAccountInput, None>
+{
+    // Execute: a call to the provider must not sit inside an open transaction
+    public override ServiceInfo Info => new(Op.Execute, Permissions.Session) { Danger = Danger.Dangerous };
+
+    protected override Error? Validate(OutsideAccountInput input) => OutsideInputs.Unknown(registry, input.Provider);
+
+    protected override async ValueTask<Result<None>> Run(Call<OutsideAccountInput> c) =>
+        await connect.DisconnectAsync(c.Caller, registry.Find(c.In.Provider)!, c.In.Account, c.Client, c.Ct) ? new None() : Error.NotFound("outside.account_gone", "This account is not connected any more.");
 }

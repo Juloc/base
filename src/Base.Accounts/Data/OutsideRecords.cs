@@ -21,13 +21,31 @@ public static class OutsideState
 public sealed record OutsideAccountRow(Guid UserId, string Provider, string Label, string? RefreshToken, string? AccessToken, DateTimeOffset? AccessExpiresAt, string Scopes, string State, string? StateReason, DateTimeOffset ConnectedAt, DateTimeOffset? RejectedAt, long Generation, string? ClientId = null)
 {
     public bool Usable => State == OutsideState.Connected && RefreshToken is { Length: > 0 };
+
+    /// <summary>The number of this connection (decision 912): it stays through every new connect of the same account and ends with the disconnect.</summary>
+    public Guid Id { get; init; }
+
+    /// <summary>The account that every call without an id means.</summary>
+    public bool IsDefault { get; init; }
 }
+
+/// <summary>What adding one more account did.</summary>
+public enum OutsideAddResult { Added, Already, Full, NoClient }
+
+/// <summary>The outcome of adding one more account; <paramref name="Id"/> is the new account, or the one that is there already.</summary>
+public sealed record OutsideAdded(OutsideAddResult Result, Guid? Id);
 
 /// <summary>What a person may be shown of a connection: never a token.</summary>
 public sealed record OutsideAccountView(string Provider, bool Connected, string? Label, string[] Scopes, string State, string? StateReason, DateTimeOffset? ConnectedAt)
 {
     /// <summary>The connection is on the hub's client (decision 892): a disconnect here only forgets it, so the page says <c>outside.disconnect_hub</c> before it.</summary>
     public bool HubClient { get; init; }
+
+    /// <summary>The number of this connection (decision 912); null when there is none.</summary>
+    public Guid? Id { get; init; }
+
+    /// <summary>The account that every call without an id means.</summary>
+    public bool IsDefault { get; init; }
 }
 
 /// <summary>A token waiting to be revoked at its provider, opened for the worker.</summary>

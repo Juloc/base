@@ -61,4 +61,136 @@ public class OutsideAccountsManyTests
         Assert.Null(p.AskedScopes([], "https://scope.example/w"));
         Assert.Null(p.AskedScopes([], "unknown"));
     }
+
+    // ---- the store by account id ----
+
+    private sealed class Rig : IAsyncDisposable
+    {
+        public required TestDb Db;
+        public required ManualTime Clock;
+        public required OutsideStore Store;
+        public required Guid Anna, Ben;
+
+        public static async Task<Rig> CreateAsync()
+        {
+            var db = await TestDb.CreateAsync();
+            var clock = new ManualTime(DateTimeOffset.UtcNow);
+            var box = new SecretBox(TestKeys.Key);
+            var users = new UserStore(db.Data, box);
+            var anna = await users.CreateAsync("anna", "!no-password-matches-this", "made-up-secret", confirmed: true, [], ["admin"], replacePending: false, Ct);
+            var ben = await users.CreateAsync("ben", "!no-password-matches-this", "made-up-secret", confirmed: true, [], ["member"], replacePending: false, Ct);
+            var store = new OutsideStore(db.Data, box, clock);
+            await store.SetClientAsync("google", "client-id.example", "client-secret-value", Ct);
+            return new Rig { Db = db, Clock = clock, Store = store, Anna = anna.Id, Ben = ben.Id };
+        }
+
+        /// <summary>One more account, a minute after the one before.</summary>
+        public async Task<OutsideAdded> AddAsync(Guid who, string label, int max = 5)
+        {
+            Clock.Advance(TimeSpan.FromMinutes(1));
+            await using var tx = await SqlTx.BeginAsync(Db.Data, Ct);
+            var added = await Store.AddAsync(tx, who, "google", label, "refresh-" + label, "access-" + label, Clock.GetUtcNow().AddHours(1), "s", null, false, max, Ct);
+            await tx.CommitAsync(Ct);
+            return added;
+        }
+
+        public async Task<string[]> LabelsAsync(Guid who) => [.. (await Store.ListAsync(who, "google", Ct)).Select(a => (a.IsDefault ? "*" : "") + a.Label)];
+
+        public async ValueTask DisposeAsync() => await Db.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task Another_persons_account_id_reads_changes_and_removes_nothing()
+    {
+        await using var r = await Rig.CreateAsync();
+        var bens = (await r.AddAsync(r.Ben, "ben@example.com")).Id!.Value;
+        await r.AddAsync(r.Anna, "anna@example.com");
+        var before = (await r.Store.GetAsync(r.Ben, "google", bens, Ct))!;
+        var until = r.Clock.GetUtcNow().AddHours(2);
+
+        Assert.Null(await r.Store.GetAsync(r.Anna, "google", bens, Ct));
+        Assert.False((await r.Store.ViewAsync(r.Anna, "google", bens, Ct)).Connected);
+        Assert.False(await r.Store.IsOnHubClientAsync(r.Anna, "google", bens, Ct));
+        Assert.False(await r.Store.SaveAccessAsync(r.Anna, "google", bens, before.Generation, "stolen", until, "stolen-refresh", null, false, Ct));
+        await r.Store.RejectAccessAsync(r.Anna, "google", bens, before.Generation, Ct);
+        Assert.False(await r.Store.SetStateAsync(r.Anna, "google", bens, before.Generation, OutsideState.NeedsReconnect, "invalid_grant", Ct));
+        await using (var tx = await SqlTx.BeginAsync(r.Db.Data, Ct))
+        {
+            Assert.False(await r.Store.SaveAsync(tx, r.Anna, "google", bens, "ben@example.com", "stolen-refresh", "stolen", until, "s", null, false, Ct));
+            await tx.CommitAsync(Ct);
+        }
+        Assert.False(await r.Store.ForgetAsync(r.Anna, "google", bens, Ct));
+        Assert.False((await r.Store.ForgetForHubAsync(r.Anna, "google", bens, Ct)).Forgot);
+
+        var now = (await r.Store.GetAsync(r.Ben, "google", bens, Ct))!;
+        Assert.Equal((before.RefreshToken, before.AccessToken, before.Generation, before.State, before.RejectedAt), (now.RefreshToken, now.AccessToken, now.Generation, now.State, now.RejectedAt));
+        Assert.Equal(["*anna@example.com"], await r.LabelsAsync(r.Anna));
+    }
+
+    [Fact]
+    public async Task The_same_account_twice_is_one_row_a_sixth_is_refused_and_one_person_per_account_stays()
+    {
+        await using var r = await Rig.CreateAsync();
+        var first = await r.AddAsync(r.Anna, "one@example.com");
+        Assert.Equal(OutsideAddResult.Added, first.Result);
+        Assert.Equal((OutsideAddResult.Already, first.Id), await r.AddAsync(r.Anna, "ONE@example.com") is var again ? (again.Result, again.Id) : default);
+        foreach (var label in new[] { "two", "three", "four", "five" }) Assert.Equal(OutsideAddResult.Added, (await r.AddAsync(r.Anna, label)).Result);
+        Assert.Equal(OutsideAddResult.Full, (await r.AddAsync(r.Anna, "six")).Result);
+        Assert.Equal(["*one@example.com", "two", "three", "four", "five"], await r.LabelsAsync(r.Anna));
+        var taken = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => r.AddAsync(r.Ben, "TWO"));
+        Assert.Equal("23505", taken.SqlState);
+    }
+
+    [Fact]
+    public async Task Two_connects_at_the_same_moment_cannot_pass_the_limit_and_make_one_default()
+    {
+        await using var r = await Rig.CreateAsync();
+        for (var round = 0; round < 3; round++)
+        {
+            var both = await Task.WhenAll(r.AddAsync(r.Anna, "a" + round, max: 1), r.AddAsync(r.Anna, "b" + round, max: 1));
+            Assert.Equal([OutsideAddResult.Added, OutsideAddResult.Full], both.Select(x => x.Result).Order());
+            Assert.Single(await r.Store.ListAsync(r.Anna, "google", Ct));
+            Assert.True(await r.Store.ForgetAsync(r.Anna, "google", Ct));
+        }
+        var two = await Task.WhenAll(r.AddAsync(r.Anna, "x"), r.AddAsync(r.Anna, "y"));
+        Assert.All(two, x => Assert.Equal(OutsideAddResult.Added, x.Result));
+        Assert.Single(await r.Store.ListAsync(r.Anna, "google", Ct), a => a.IsDefault);
+    }
+
+    [Fact]
+    public async Task Disconnecting_one_account_leaves_the_others_and_the_default_moves_to_the_longest_connected_one_that_works()
+    {
+        await using var r = await Rig.CreateAsync();
+        var one = (await r.AddAsync(r.Anna, "one")).Id!.Value;
+        var two = (await r.AddAsync(r.Anna, "two")).Id!.Value;
+        var three = (await r.AddAsync(r.Anna, "three")).Id!.Value;
+        var four = (await r.AddAsync(r.Anna, "four")).Id!.Value;
+        var broken = (await r.Store.GetAsync(r.Anna, "google", two, Ct))!;
+        Assert.True(await r.Store.SetStateAsync(r.Anna, "google", two, broken.Generation, OutsideState.NeedsReconnect, "invalid_grant", Ct));
+
+        Assert.True(await r.Store.ForgetAsync(r.Anna, "google", three, Ct));                                  // not the default: nothing moves
+        Assert.Equal(["*one", "two", "four"], await r.LabelsAsync(r.Anna));
+        Assert.True(await r.Store.ForgetAsync(r.Anna, "google", Ct));                                          // the default: "two" is older but broken
+        Assert.Equal(["two", "*four"], await r.LabelsAsync(r.Anna));
+        Assert.True(await r.Store.ForgetAsync(r.Anna, "google", four, Ct));                                    // only a broken one is left: it is the default
+        Assert.Equal(["*two"], await r.LabelsAsync(r.Anna));
+        Assert.Equal("refresh-two", (await r.Store.GetAsync(r.Anna, "google", Ct))!.RefreshToken);
+
+        // each token that went is queued, none of the one that stayed
+        r.Clock.Advance(TimeSpan.FromSeconds(5));
+        Assert.Equal(["refresh-four", "refresh-one", "refresh-three"], (await r.Store.DueRevokesAsync(10, Ct)).Select(d => d.Token).Order());
+        Assert.False(await r.Store.ForgetAsync(r.Anna, "google", one, Ct));
+    }
+
+    [Fact]
+    public async Task A_deleted_person_queues_the_token_of_every_account()
+    {
+        await using var r = await Rig.CreateAsync();
+        await r.AddAsync(r.Ben, "one");
+        await r.AddAsync(r.Ben, "two");
+        Assert.Equal(1, await new UserStore(r.Db.Data, new SecretBox(TestKeys.Key)).DeleteAsync(r.Ben, Ct));
+        r.Clock.Advance(TimeSpan.FromMinutes(5));
+        Assert.Equal(["refresh-one", "refresh-two"], (await r.Store.DueRevokesAsync(10, Ct)).Select(d => d.Token).Order());
+        Assert.Equal(0, await r.Db.ScalarAsync<long>("select count(*) from outside_accounts"));
+    }
 }
