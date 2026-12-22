@@ -55,6 +55,8 @@ dialog-in-two-columns
 dialog-page
 dialog-with-a-notice
 difference-of-two-texts
+document-view-full
+document-view-inline
 dropdown-with-search
 el--text--t--say-and-sayat
 empty-state

@@ -459,6 +459,27 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Icons and marks", "Document view inline", "A document of pages as a card: a bar (zoom out, the zoom in %, zoom in; \"Page n of m\" with up and down; a link to full screen) over the pages stacked in a scroll box. Here a made-up long receipt of two pages. Every page is a path of THIS server (the check of Gallery); a URL, \"//host\" or \"..\" is an exception. The part draws nothing: the app gives page pictures (a PDF becomes pictures with Base.Ocr's PdfRender.RenderPageAsync). Without script the pages are stacked pictures with ids and the zoom and page keys are not shown; with script the zoom (fit width, 50 to 400 %, ctrl+wheel, pinch, the keys + - 0) and the current page that follows the scroll work.", typeof(DocView), typeof(DocPage), typeof(DocOutline))]
+    private static IComponent DocViewInlineExample()
+    {
+        // show
+        return new DocView("doc-inline", "Market receipt (made up)",
+            [new DocPage("/base/catalog/sample/receipt-1.svg", 360, 900), new DocPage("/base/catalog/sample/receipt-2.svg", 360, 700)])
+        { FullHref = "/base/catalog?only=document-view-full" };
+        // end
+    }
+
+    [Example("Icons and marks", "Document view full", "The same document over the whole window (here held in a box): a head with a close link, the title, the zoom (\"Fit width\" is 100 %) and the download link; wide, a side column with the outline (level 2 indented, the current line a raised key) and the page thumbnails (the current one ringed in the accent); on a phone no column, a foot bar with an \"Outline\" button that opens the outline as a sheet by its address, \"Page n of m\", previous and next. Here three made-up pages with an outline.", typeof(DocView), typeof(DocPage), typeof(DocOutline), Wide = true)]
+    private static IComponent DocViewFullExample()
+    {
+        // show
+        return new DocView("doc-full", "Invoice, furniture shop (made up)",
+            [new DocPage("/base/catalog/sample/doc-1.svg", 600, 849), new DocPage("/base/catalog/sample/doc-2.svg", 600, 849), new DocPage("/base/catalog/sample/doc-3.svg", 600, 849)],
+            new DocOutline("1 Invoice", 1), new DocOutline("Items", 1, 2), new DocOutline("Total and payment", 1, 2), new DocOutline("2 Delivery note", 2), new DocOutline("3 Terms", 3))
+        { Full = true, Held = true, CloseHref = "/base/catalog", DownloadHref = "/base/catalog/sample/doc-1.svg" };
+        // end
+    }
+
     [Example("Icons and marks", "Avatar", "A round mark for who or what a row is about: a symbol on the soft colour of a category, or the first letter of a name. A picture is shown as it is; the shape is round or square (one list never mixes them), the size small, row or head.", typeof(Avatar), typeof(AvatarSize))]
     private static IComponent AvatarExample()
     {
