@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.73 (on dev; the release will be 2.0.1)
 
+- **Fixed: an avatar and a `Lead` with a category show its colour** (look change wherever `Avatar.Cat` or a lead with `cat-N cat-soft` is used; they were grey).
+- **New: `StripDay.Done` (additive, opt-in, decision 945).** A done day in `WeekStrip` shows a check with the words "Done" for a screen reader in place of the dots; text `strip.done` (en, de).
+
 ## 2.0.1-dev.72 (tagged 22 Dec)
 
 ## 2.0.1-dev.71 (tagged 22 Dec)
