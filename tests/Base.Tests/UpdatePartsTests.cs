@@ -110,7 +110,7 @@ public class UpdatePartsTests
         foreach (var lang in new[] { "en", "de" })
             foreach (var key in new[] { "steptimeline.step.backup", "steptimeline.step.download", "steptimeline.step.install", "steptimeline.step.restart", "steptimeline.step.check", "steptimeline.steps", "steptimeline.progress", "steptimeline.part",
                 "updatehero.ready", "updatehero.ready_one", "updatehero.running", "updatehero.running_one", "updatehero.done", "updatehero.failed", "updatehero.progress",
-                "updaterow.go", "updaterow.more", "updaterow.details", "updaterow.tag_security", "updaterow.tag_restart", "updaterow.state_done", "updaterow.state_failed", "updaterow.runs", "updatelist.count", "updatelist.count_one" })
+                "updaterow.go", "updaterow.more", "updaterow.details", "updaterow.tag_security", "updaterow.tag_restart", "updaterow.state_done", "updaterow.state_failed", "updaterow.runs", "updatelist.count", "updatelist.count_one", "updatehistory.title", "updatehistory.updated" })
                 Assert.True(Real[lang].Has(key), $"{lang}: {key}");
     }
 
@@ -172,6 +172,41 @@ public class UpdatePartsTests
         var failed = Render(new UpdateList([Row(UpdateRowState.Failed)]));
         Assert.Contains("put back", failed); Assert.Contains("<i class=\"ok\"></i><i class=\"fail\"></i><i></i><i></i><i></i>", failed);
         Assert.Contains("is-fail", failed);
+    }
+
+    [Fact]
+    public void A_current_list_is_the_head_alone_with_the_ok_tag()
+    {
+        var html = Render(new UpdateList([]) { Title = "Lap <top>", Subtitle = "Windows 11", Current = true }, "de");
+        Assert.Contains("ur-group ur-current", html); Assert.Contains("Lap &lt;top&gt;", html);
+        Assert.Contains("<span class=\"badge ok\">", html); Assert.Contains("aktuell", html);
+        Assert.DoesNotContain("<ul", html); Assert.DoesNotContain("ur-gn", html);
+    }
+
+    [Fact]
+    public void The_history_encodes_every_word_and_tags_the_result()
+    {
+        var html = Render(new UpdateHistory([
+            new UpdatePast("Cal <endar>", "1.4<0", "yesterday & 03:12", false) { ImageHref = "/img/calendar.svg" },
+            new UpdatePast("Mail", null, "20.12.", true),
+        ]), "de");
+        Assert.Contains("Zuletzt", html);
+        Assert.Contains("Cal &lt;endar&gt; <span class=\"ur-v\">1.4&lt;0</span>", html);
+        Assert.Contains("yesterday &amp; 03:12", html);
+        Assert.Contains("src=\"/img/calendar.svg\"", html); Assert.Contains("ur-pic sym", html);
+        var ok = Between(html, "<span class=\"badge ok\">", "</span>"); Assert.Contains("aktualisiert", ok); Assert.Contains("#check-circle", ok);
+        var back = Between(html, "<span class=\"badge warn\">", "</span>"); Assert.Contains("zurückgesetzt", back); Assert.Contains("#refund", back);
+        Assert.Equal(1, Count(html, "class=\"ur-v\""));
+        Assert.Equal("", Render(new UpdateHistory([])));
+        Assert.Throws<ArgumentException>(() => new UpdatePast("x", null, "now", false) { ImageHref = "https://example.com/a.svg" });
+    }
+
+    [Fact]
+    public void The_note_is_a_shield_and_an_encoded_sentence()
+    {
+        var html = Render(new UpdateNote("Saved <first> & then"));
+        Assert.StartsWith("<p class=\"muted ur-foot\">", html);
+        Assert.Contains("#shield", html); Assert.Contains("<span>Saved &lt;first&gt; &amp; then</span>", html);
     }
 
     [Fact]

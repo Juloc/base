@@ -6,6 +6,24 @@ namespace Base.Ui;
 /// <summary>Where one update is: <c>Ready</c> (the button is there), <c>Running</c> (the live area), <c>Done</c> (current, with a badge) or <c>Failed</c> (put back, with the step that failed).</summary>
 public enum UpdateRowState { Ready, Running, Done, Failed }
 
+/// <summary>The picture of an update in a row: the family picture, or the symbol in a tile.</summary>
+internal static class UpdatePicture
+{
+    public static void Write(ref Html h, string? image, string symbol)
+    {
+        h.Open(Tag.Span); h.Class("ur-pic"u8);
+        if (image is not null)
+        {
+            h.Open(Tag.Img); h.Class("ur-img"u8); h.Set(Attr.Src, image); h.Set(Attr.Alt, ""); h.Set(Attr.Width, "128"); h.Set(Attr.Height, "128"); h.Close(Tag.Img);
+        }
+        else
+        {
+            h.Class("sym"u8); h.Set(Attr.AriaHidden, "true"); Icon.Write(ref h, IconSprite.Has(symbol) ? symbol : "upload");
+        }
+        h.Close(Tag.Span);
+    }
+}
+
 /// <summary>The two tags of an update, in <see cref="UpdateRow"/> and <see cref="UpdateHead"/>: security (warn tone, shield), restart (info tone, power).</summary>
 internal static class UpdateTags
 {
@@ -86,14 +104,7 @@ public sealed class UpdateRow(string name, string detailHref) : IComponent
         h.Set(DataState, State.ToString().ToLowerInvariant());
         h.Open(Tag.Div); h.Class("row"u8);
         // the picture
-        if (_image is not null)
-        {
-            h.Open(Tag.Span); h.Class("ur-pic"u8); h.Open(Tag.Img); h.Class("ur-img"u8); h.Set(Attr.Src, _image); h.Set(Attr.Alt, ""); h.Set(Attr.Width, "128"); h.Set(Attr.Height, "128"); h.Close(Tag.Img); h.Close(Tag.Span);
-        }
-        else
-        {
-            h.Open(Tag.Span); h.Class("ur-pic"u8); h.Class("sym"u8); h.Set(Attr.AriaHidden, "true"); Icon.Write(ref h, IconSprite.Has(Symbol) ? Symbol : "upload"); h.Close(Tag.Span);
-        }
+        UpdatePicture.Write(ref h, _image, Symbol);
         // name, version line, live area
         h.Open(Tag.Div); h.Class("g"u8);
         h.Open(Tag.A); h.Class("rn"u8); h.Class("ur-name"u8); h.Set(Attr.Href, _detail); h.Text(name); h.Close(Tag.A);
@@ -196,9 +207,12 @@ public sealed class UpdateList(IReadOnlyList<UpdateRow> rows) : IComponent
     public string? Subtitle { get; init; }
     public string Symbol { get; init; } = "monitor";
 
+    /// <summary>Nothing waits here: only the head, with the tag "up to date" in place of the count; rows are not written. Needs a <see cref="Title"/>.</summary>
+    public bool Current { get; init; }
+
     public void Write(ref Html h)
     {
-        h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("stack"u8); h.Class("ur-group"u8);
+        h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("stack"u8); h.Class("ur-group"u8); if (Current) h.Class("ur-current"u8);
         if (Title is not null)
         {
             h.Open(Tag.Div); h.Class("ur-gh"u8);
@@ -207,12 +221,17 @@ public sealed class UpdateList(IReadOnlyList<UpdateRow> rows) : IComponent
             h.Open(Tag.H2); h.Class("ct"u8); h.Text(Title); h.Close(Tag.H2);
             if (Subtitle is not null) { h.Open(Tag.Span); h.Class("muted"u8); h.Text(Subtitle); h.Close(Tag.Span); }
             h.Close(Tag.Div);
-            h.Open(Tag.Span); h.Class("ur-gn"u8);
-            var waiting = rows.Count(r => r.State != UpdateRowState.Done);     // a row that is up to date is no update any more
-            if (waiting == 0) h.T("updaterow.state_done"); else if (waiting == 1) h.T("updatelist.count_one"); else h.T("updatelist.count", ("n", waiting));
-            h.Close(Tag.Span);
+            if (Current) Badge.Ok("updaterow.state_done").Write(ref h);
+            else
+            {
+                h.Open(Tag.Span); h.Class("ur-gn"u8);
+                var waiting = rows.Count(r => r.State != UpdateRowState.Done);     // a row that is up to date is no update any more
+                if (waiting == 0) h.T("updaterow.state_done"); else if (waiting == 1) h.T("updatelist.count_one"); else h.T("updatelist.count", ("n", waiting));
+                h.Close(Tag.Span);
+            }
             h.Close(Tag.Div);
         }
+        if (Current) { h.Close(Tag.Section); return; }
         h.Open(Tag.Ul); h.Class("list"u8); h.Class("ur-list"u8);
         foreach (var row in rows) row.Write(ref h);
         h.Close(Tag.Ul);
