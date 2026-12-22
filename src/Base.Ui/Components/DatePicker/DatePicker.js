@@ -3,7 +3,7 @@
 // on a wide screen, a sheet from below on a phone). Keyboard in the calendar: arrows move by a day or a week, Page keys by a month, Home and End to the ends of the week, Enter or Space chooses, Escape closes and
 // the focus goes back to the button. With data-range (two inputs, the ISO names of a from and a to) ONE field and ONE calendar choose a range: the first press is the start, the second the end (an end before the
 // start swaps), the days between show as a set-in band, a hover previews it, and the two values are written when the end is picked or Clear is pressed. The words (previous, next, clear, empty) come from data- attributes written by the server; names of months and days come from Intl in the page's language.
-import { h, icon, nextId, word } from './dom.js';
+import { float, h, icon, nextId, word } from './dom.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const isWide = () => matchMedia('(min-width: 600px)').matches;
@@ -246,7 +246,7 @@ class BDate extends HTMLElement {
     addEventListener('resize', reposition); addEventListener('scroll', reposition, true);
     const off = () => { document.removeEventListener('pointerdown', outside, true); removeEventListener('resize', reposition); removeEventListener('scroll', reposition, true); };
     this.#ui = { pop, scrim, title, body, off };
-    document.body.append(...(scrim ? [scrim] : []), pop);
+    float(this, ...(scrim ? [scrim] : []), pop);
     this.classList.add('open');
     this.#button.setAttribute('aria-expanded', 'true');
     this.#render();

@@ -1018,10 +1018,18 @@ var skippedBehaviours = new List<string>();
 
     async Task Press(string key)
     {
-        var code = key switch { "Tab" => 9, "Enter" => 13, "Escape" => 27, "ArrowDown" => 40, "ArrowUp" => 38, _ => 0 };
+        var code = key switch { "Tab" => 9, "Enter" => 13, "Escape" => 27, "ArrowDown" => 40, "ArrowUp" => 38, "ArrowLeft" => 37, "ArrowRight" => 39, _ => 0 };
         await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "rawKeyDown", ["key"] = key, ["code"] = key, ["windowsVirtualKeyCode"] = code });
         await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyUp", ["key"] = key, ["code"] = key, ["windowsVirtualKeyCode"] = code });
         await Task.Delay(100);
+    }
+
+    // Enter as a person's keyboard sends it (with its character), so a focused button is pressed by the browser itself; Press() sends the key alone, for a part that reads the key
+    async Task Enter()
+    {
+        await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyDown", ["key"] = "Enter", ["code"] = "Enter", ["windowsVirtualKeyCode"] = 13, ["text"] = "\r", ["unmodifiedText"] = "\r" });
+        await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyUp", ["key"] = "Enter", ["code"] = "Enter", ["windowsVirtualKeyCode"] = 13 });
+        await Task.Delay(150);
     }
 
     async Task Type(string text)
@@ -1491,6 +1499,49 @@ var skippedBehaviours = new List<string>();
             await Press("Escape");
             expect(await Until("document.querySelector('dialog.sheet.blocking') === null", 3000), "Escape did not close the dialog");
             expect(await Eval("location.pathname") == "/", "closing the dialog left the list");
+        });
+
+        // a dropdown and a date picker inside a dialog over a page (decision 935): their lists are above the dialog (once they lay behind it and could not be used), by mouse and by keys, on a phone and wide
+        await BehaveOwn("a dropdown and a date picker in a dialog over a page: the list lies above the dialog and a value is picked by mouse and by keys (phone and wide)", async expect =>
+        {
+            foreach (var (w, h) in new[] { (375, 812), (1100, 800) })
+            {
+                await SetView(w, h);
+                await Open(address + "/base/catalog?only=choices-in-a-dialog");
+                await Click("a[href='/base/catalog/dialog']", 0);
+                expect(await Until("document.querySelector('dialog.sheet.blocking[open] b-dropdown .dd-button') !== null && document.querySelector('dialog.blocking b-date .bd-button') !== null", 5000), $"{w}: the dialog did not open with its scripted choices");
+                // what is under the middle of an element is the element itself: nothing lies over the list
+                const string onTop = "(s) => { const e = document.querySelector(s); if (!e) return false; const b = e.getBoundingClientRect(); const at = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !!at && e.contains(at); }";
+                await Click("dialog.blocking .dd-button", 0);
+                expect(await Until("document.querySelector('.dd-list') !== null", 2000), $"{w}: the dropdown did not open");
+                await Task.Delay(500);
+                expect(await Eval($"({onTop})('.dd-list .dd-option:nth-child(3)')") == "true", $"{w}: the list of the dropdown lies behind the dialog");
+                await Shot($"dialog-dropdown-{w}");
+                await Click(".dd-list .dd-option", 2);
+                expect(await Eval("document.querySelector('dialog.blocking select[name=subject]').value") == "art", $"{w}: the mouse did not pick the third subject");
+                await Press("ArrowDown");
+                expect(await Until("document.querySelector('.dd-list') !== null", 2000), $"{w}: the arrow key did not open the dropdown");
+                await Press("ArrowDown");
+                await Press("Enter");
+                expect(await Eval("document.querySelector('dialog.blocking select[name=subject]').value") == "music", $"{w}: the keys did not pick the next subject");
+                await Press("ArrowDown");
+                await Press("Escape");
+                expect(await Eval("document.querySelector('.dd-list') === null && !!document.querySelector('dialog.blocking[open]')") == "true", $"{w}: Escape in the list did not close the list alone");
+                await Click("dialog.blocking .bd-button", 0);
+                expect(await Until("document.querySelector('.bd-pop') !== null", 2000), $"{w}: the date picker did not open");
+                await Task.Delay(500);
+                expect(await Eval($"({onTop})('.bd-pop [data-iso=\"2027-01-20\"]')") == "true", $"{w}: the calendar lies behind the dialog");
+                await Shot($"dialog-date-{w}");
+                await Click(".bd-pop [data-iso='2027-01-20']", 0);
+                expect(await Eval("document.querySelector('dialog.blocking input[name=due]').value") == "2027-01-20", $"{w}: the mouse did not pick the day");
+                await Press("ArrowDown");
+                expect(await Until("document.querySelector('.bd-pop') !== null", 2000), $"{w}: the arrow key did not open the calendar");
+                await Press("ArrowRight");
+                await Enter();
+                expect(await Eval("document.querySelector('dialog.blocking input[name=due]').value") == "2027-01-21", $"{w}: the keys did not pick the next day: " + await Eval("document.querySelector('dialog.blocking input[name=due]')?.value"));
+                await Press("Escape");
+                expect(await Until("document.querySelector('dialog.blocking') === null", 3000), $"{w}: Escape did not close the dialog after the lists");
+            }
         });
 
         // a dialog written as a page (DIALOG-01): Escape follows its cancel link like a click (1.4.1, the owner's kit point 6), and the foot never covers the last field (phone and wide)

@@ -1525,3 +1525,7 @@ catalog.range.rating = Rating
 catalog.range.hint = Both ends are included.
 catalog.learn.front = Which 4 stages does Piaget describe?
 catalog.learn.back = Sensorimotor, preoperational, concrete operational, formal operational.
+catalog.dialog.title = Choices in a dialog
+catalog.dialog.open = Open the dialog
+catalog.dialog.subject = Subject
+catalog.dialog.due = Due

@@ -292,6 +292,19 @@ internal sealed class CataloguePage : Page
 }
 
 /// <summary>
+/// The dialog of the catalogue's example "Choices in a dialog" (decision 935): a card with a dropdown and a date picker, opened over the catalogue by a link marked <c>Dialog</c>, so the lists can be tried (and walked) where they
+/// once lay behind the dialog. Nothing is saved; without script the address is a page of the shell (PAGE-01).
+/// </summary>
+[Page("/base/catalog/dialog", Permissions.Session)]
+[Budget(Kb = 60)]
+internal sealed class CatalogueDialogPage : Page
+{
+    public override ValueTask Load(PageContext c) => ValueTask.CompletedTask;
+
+    public override void Define(PageBody page) => page.Title("catalog.dialog.title").AddDialog(CatalogueExamples.ChoicesDialog());
+}
+
+/// <summary>
 /// The demo desk of the catalogue at <c>/base/catalog/desk</c> (SHELL-03, decision 389): a whole desktop shell with two example apps (their addresses are under <c>example.com</c>; the host of the demo lists four of them as programs a window may show, the fifth opens in a tab), the widgets, two windows and the launcher of a phone.
 /// It keeps no desk: the side of the dock is a form that comes back with the side in the address, and the other changes (a pin, a favourite) come back unchanged; a real desktop page hands the posted fields to
 /// <c>ChangeDesk</c>. English only, like the catalogue.

@@ -66,7 +66,7 @@ public class DialogHostTests
         Assert.DoesNotContain("insertAdjacentHTML", host);
         Assert.DoesNotContain("outerHTML", host);
         Assert.DoesNotContain("document.write", host);
-        Assert.Contains("import { dialogUrl } from './DialogUrl.js'", host);
+        Assert.Contains("import { dialogAssets, dialogUrl } from './DialogUrl.js'", host);
         Assert.Contains("dialogUrl(href, location.href)", host);       // open(): no address of another origin is fetched
         Assert.Contains("querySelectorAll('dialog.sheet.as-page')", host);  // only the card is taken from an answer
         Assert.Contains("querySelector('dialog.sheet:has(form#really-form)')", host);  // and the Really card of decision 762 first, not the page's own card again
@@ -79,5 +79,20 @@ public class DialogHostTests
         Assert.Contains("if (own === host) { posted = true; show(got.card); }", host);   // a card answered a post of the dialog over the page
         Assert.Contains("if (again) { done(to || location.href); return; }", host);      // closing then reloads the page, or goes where the closing link points
         Assert.Contains("leaveTo = a.href; close();", host);
+    }
+
+    /// <summary>A dropdown or a date picker in a card over a page: the fetched page's files are loaded before the card shows, and their lists open inside the modal dialog (in the top layer), not behind it at the end of the body.</summary>
+    [Fact]
+    public void Lists_of_a_dialog_open_inside_it_and_the_cards_files_are_loaded()
+    {
+        Assert.Contains("if (card) { await load(doc); return { card }; }", Host);
+        var dom = Repo.Read("src", "Base.Ui", "Components", "Script", "dom.js");
+        Assert.Contains("closest('dialog:modal, [popover]:popover-open')", dom);
+        foreach (var part in new[] { "Dropdown", "DatePicker" })
+        {
+            var script = Repo.Read("src", "Base.Ui", "Components", part, part + ".js");
+            Assert.Contains("float(this, ", script);
+            Assert.DoesNotContain("document.body.append", script);
+        }
     }
 }

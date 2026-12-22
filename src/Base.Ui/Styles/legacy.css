@@ -289,6 +289,8 @@ body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main 
   position: fixed; z-index: 80; display: flex; flex-direction: column; padding: var(--hl-inset); border-radius: var(--r-l); background: var(--surface); color: var(--text);
   box-shadow: var(--shadow-float); animation: window-in var(--dur) var(--ease); user-select: none; -webkit-user-select: none;
 }
+:where(.dd-list[popover], .dd-scrim[popover]) { margin: 0; border: 0; width: auto; height: auto; overflow: visible; }     /* inside a dialog the list is a manual popover (dom.js float): the browser's own popover box is taken off */
+:where(.dd-list[popover]) { inset: auto; }
 .dd-title { display: none; padding: var(--s1) var(--s3) var(--s2); font: 700 var(--text-m)/1.3 var(--font); }
 .dd-search { display: flex; align-items: center; gap: var(--s2); min-height: 40px; padding: 0 var(--s2); margin-bottom: 6px; border-radius: var(--r-s); user-select: text; -webkit-user-select: text; box-shadow: var(--shadow-field); background: var(--field); }
 .dd-search:focus-within { box-shadow: var(--field-focus); }

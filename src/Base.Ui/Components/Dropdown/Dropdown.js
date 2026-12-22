@@ -3,7 +3,7 @@
 // Enter, Escape, type-ahead; the list has the roles listbox, group and option. An option may carry data-sub (a second line) and data-badge (a quiet tag); an optgroup becomes a group with a header
 // that is no entry (the keys skip it, search hides it when nothing of the group is left). A select with the attribute multiple is the multi-choice: every entry has a check box, a choice toggles it and the list
 // stays open (Escape or a press outside closes it); the field says "any", the chosen names, or "n chosen". The words (search, nothing found, any, chosen) come from data- attributes written by the server.
-import { h, icon, nextId, word } from './dom.js';
+import { float, h, icon, nextId, word } from './dom.js';
 
 const fold = (text) => String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const isWide = () => matchMedia('(min-width: 600px)').matches;
@@ -235,7 +235,7 @@ class BDropdown extends HTMLElement {
     };
     this.#ui = { list, scrim, search: searchEl, none, groups, off };
     if (searchEl) { searchEl.addEventListener('keydown', (e) => this.#onKey(e)); searchEl.addEventListener('input', () => this.#filter()); }
-    document.body.append(...(scrim ? [scrim] : []), list);
+    float(this, ...(scrim ? [scrim] : []), list);
     this.classList.add('open');
     this.#button.setAttribute('aria-expanded', 'true');
     this.#place();

@@ -3,7 +3,7 @@
 // session's token it carries); on success the page underneath loads again in place (or, when it is gone because the thing it showed was deleted, the person goes where the server's redirect says) and the toast of the redirect
 // shows there; a card that comes back (a mistake in a field, the next step) replaces the content of the dialog, and closing it after that loads the page again. Without this script the address is a page of the shell (PAGE-01). A card that is already a page (the address typed or reloaded)
 // posts the same way and replaces its history entry, so Back never returns to a form that was saved (A32). Focus goes into the dialog and back to what opened it.
-import { dialogUrl } from './DialogUrl.js';
+import { dialogAssets, dialogUrl } from './DialogUrl.js';
 
 const ASK = { 'X-Base': '1', 'X-Base-Dialog': '1' };
 let host = null;
@@ -21,10 +21,28 @@ const send = async (url, init) => {
   const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
   const cards = doc.querySelectorAll('dialog.sheet.as-page');
   const card = doc.querySelector('dialog.sheet:has(form#really-form)') || cards[cards.length - 1];
-  if (card) return { card };
+  if (card) { await load(doc); return { card }; }
   // a 4xx page without a card (a refusal, an expired form): its own words, not only "something went wrong" (2.0.1)
   const say = r.status >= 400 && r.status < 500 ? alertText(doc) : '';
   return say ? { say } : {};
+};
+
+// The card may hold parts that need a script or a stylesheet this page never asked for (a dropdown, a date picker): the fetched page names them in its head, so the missing ones are loaded here and waited for
+// before the card is shown (so nothing changes once it is there). Only files of this origin, each once; the page's own stylesheet stays the last word, so a file of a part goes before app.css.
+const load = async (doc) => {
+  const named = (sel, attr) => [...doc.querySelectorAll(sel)].map((e) => e.getAttribute(attr));
+  const has = (sel, attr) => [...document.querySelectorAll(sel)].map((e) => e.getAttribute(attr));
+  const waits = [];
+  for (const href of dialogAssets(named('link[rel=stylesheet][href]', 'href'), has('link[rel=stylesheet][href]', 'href'), location.href)) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    waits.push(new Promise((ready) => { link.onload = link.onerror = ready; }));
+    const app = document.querySelector('link[rel=stylesheet][href*="/app.css"]');
+    if (app && !/\/p\/[^/]+$/.test(href)) app.before(link); else document.head.append(link);
+  }
+  for (const src of dialogAssets(named('script[type=module][src]', 'src'), has('script[type=module][src]', 'src'), location.href)) waits.push(import(src).catch(() => {}));
+  await Promise.all(waits);
 };
 
 // the words of an error page: its [role=alert] (title and line), else its hint text; plain text only

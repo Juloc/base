@@ -59,3 +59,17 @@ export function clockFormat(el) {
   const make = (l, z) => { try { return new Intl.DateTimeFormat(l, z ? { ...opts, timeZone: z } : opts); } catch { return null; } };
   return make(lang, zone) ?? make(lang, undefined) ?? make(undefined, zone) ?? new Intl.DateTimeFormat(undefined, opts);
 }
+
+/**
+ * Puts a floating list (a dropdown's, a date picker's) on top of what it belongs to. Usually the end of the body. Inside a modal dialog (or an open popover) that place lies BEHIND the dialog and is inert, so the
+ * list goes into the dialog itself and opens there as a manual popover: in the top layer, above the dialog, not cut by its scrolling body and measured from the window like before.
+ */
+export function float(anchor, ...nodes) {
+  const host = anchor.closest('dialog:modal, [popover]:popover-open');
+  if (!host) { document.body.append(...nodes); return; }
+  for (const node of nodes) {
+    node.setAttribute('popover', 'manual');
+    host.append(node);
+    node.showPopover();
+  }
+}

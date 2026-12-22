@@ -1525,3 +1525,7 @@ catalog.range.rating = Bewertung
 catalog.range.hint = Beide Enden zählen mit.
 catalog.learn.front = Welche 4 Stufen beschreibt Piaget?
 catalog.learn.back = Sensomotorisch, präoperational, konkret-operational, formal-operational.
+catalog.dialog.title = Auswahl im Dialog
+catalog.dialog.open = Dialog öffnen
+catalog.dialog.subject = Fach
+catalog.dialog.due = Bis

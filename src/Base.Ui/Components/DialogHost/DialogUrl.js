@@ -10,3 +10,14 @@ export function dialogUrl(href, base) {
     return url.pathname + url.search;
   } catch { return null; }
 }
+
+// Which files of the fetched card page are still missing here: the addresses (path and query) of this origin that no element of this page names yet, each once. Another origin is never loaded. Pure, run in node.
+export function dialogAssets(wanted, have, base) {
+  const got = new Set(have.map((a) => dialogUrl(a, base)).filter(Boolean));
+  const missing = [];
+  for (const a of wanted) {
+    const url = dialogUrl(a, base);
+    if (url && !got.has(url)) { got.add(url); missing.push(url); }
+  }
+  return missing;
+}

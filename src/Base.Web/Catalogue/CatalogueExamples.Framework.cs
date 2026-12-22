@@ -227,6 +227,26 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Frame", "Choices in a dialog", "A dropdown and a date picker inside a dialog over a page: their lists open in the top layer, above the dialog, and close before it does (Escape). The link is marked Dialog; its address is a page with a DialogCard. Without script it is a page of the shell.", typeof(DialogCard), typeof(FormSelect), typeof(LinkButton))]
+    private static IComponent DialogChoicesExample()
+    {
+        // show
+        return new LinkButton("/base/catalog/dialog", "catalog.dialog.open", ButtonKind.Primary) { Dialog = true, IconName = Ic.Plus };
+        // end
+    }
+
+    /// <summary>The card of <c>/base/catalog/dialog</c>.</summary>
+    internal static DialogCard ChoicesDialog()
+    {
+        var state = FormState.Empty;
+        Choice[] subjects = [new("math", "", Text: "Mathematics"), new("german", "", Text: "German"), new("art", "", Text: "Art"), new("music", "", Text: "Music")];
+        return new DialogCard("catalog.dialog.title", "/base/catalog",
+            [new FormSelect("subject", "catalog.dialog.subject", state, subjects, "math") { Dropdown = true },
+             new FormControl("due", "catalog.dialog.due", state, ControlKind.Date, start: "2027-01-13")],
+            [],
+            [new LinkButton("/base/catalog", "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }]);
+    }
+
     [Example("Frame", "Dialog with a notice", "A notice in the body of a dialog, above its foot, with buttons of its own, and a foot with a start and an end side. The foot keeps its own place and padding: the buttons stand at the same edges as without the notice, on a phone and wide.", typeof(DialogCard), typeof(Notice))]
     private static IComponent DialogNoticeExample()
     {

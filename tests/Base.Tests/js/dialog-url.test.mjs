@@ -1,7 +1,7 @@
 // The address a dialog may be fetched from (decision 483): this origin only, over http or https.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dialogUrl } from './DialogUrl.mjs';
+import { dialogAssets, dialogUrl } from './DialogUrl.mjs';
 
 const BASE = 'https://app.example/list?x=1';
 
@@ -19,4 +19,10 @@ test('another origin, another scheme or another port is refused', () => {
 
 test('a very long address is refused', () => {
   assert.equal(dialogUrl('/x?' + 'a'.repeat(3000), BASE), null);
+});
+
+test('the files of a card page that this page lacks are named once, and only files of this origin', () => {
+  const base = 'https://app.example.com/items';
+  assert.deepEqual(dialogAssets(['/a/1/c/Dropdown.js', '/a/1/c/Dropdown.js', '/a/1/kit.js', 'https://cdn.example.com/x.js', 'data:text/javascript,1'], ['/a/1/kit.js'], base), ['/a/1/c/Dropdown.js']);
+  assert.deepEqual(dialogAssets([], [], base), []);
 });
