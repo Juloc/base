@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **New parts `CoverThumb` and `CountTile`, and `ListRow.State` (additive, nothing breaks; decision 923):** `new CoverThumb("/c/1.jpg") { Label = "Heft" }` is a small 3:4 picture of this server with a notebook's spine corners (36x48 px, `Large = true` 48x64), with up to three pictures an overlapping stack, as the lead or the end of a `ListRow`; `new CountTile(17, "unit.days")` or `CountTile.OfText(17, "Tage")` is the filled accent tile with a big number and its unit; `ListRow { State = RowState.Now | Past | Off }` marks the running, a finished and a cancelled row (the default `None` writes the same HTML as before). CSS in `Components/CoverThumb`, `Components/CountTile` and `Components/KitParts/RowState.css` (in `kit.parts`), catalogue example "Lessons of a day".
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.

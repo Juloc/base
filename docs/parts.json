@@ -3362,6 +3362,31 @@
       ]
     },
     {
+      "name": "CountTile",
+      "folder": "src/Base.Ui/Components/CountTile",
+      "purpose": "A day of lessons: the time as the lead, ListRow.State for the running lesson (Now, soft accent ground), a finished one (Past) and a cancelled one (Off, title s…",
+      "ids": [
+        "lessons-of-a-day"
+      ],
+      "entries": [
+        {
+          "id": "lessons-of-a-day",
+          "title": "Lessons of a day",
+          "group": "Building blocks",
+          "purpose": "A day of lessons: the time as the lead, ListRow.State for the running lesson (Now, soft accent ground), a finished one (Past) and a cancelled one (Off, title s…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "OfText"
+      ],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(int number, string unitKey)"
+      ]
+    },
+    {
       "name": "CountdownTag",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…",
@@ -3473,6 +3498,40 @@
       "members": [],
       "constructors": [
         "(string name, string labelKey, IReadOnlyList<Country> countries)"
+      ]
+    },
+    {
+      "name": "CoverThumb",
+      "folder": "src/Base.Ui/Components/CoverThumb",
+      "purpose": "A day of lessons: the time as the lead, ListRow.State for the running lesson (Now, soft accent ground), a finished one (Past) and a cancelled one (Off, title s…",
+      "ids": [
+        "lessons-of-a-day"
+      ],
+      "entries": [
+        {
+          "id": "lessons-of-a-day",
+          "title": "Lessons of a day",
+          "group": "Building blocks",
+          "purpose": "A day of lessons: the time as the lead, ListRow.State for the running lesson (Now, soft accent ground), a finished one (Past) and a cancelled one (Off, title s…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Label",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Large",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string src, string[] more)"
       ]
     },
     {
@@ -8115,7 +8174,12 @@
       "factories": [
         "Of"
       ],
-      "states": [],
+      "states": [
+        "None",
+        "Now",
+        "Past",
+        "Off"
+      ],
       "members": [
         {
           "name": "Danger",
@@ -8130,6 +8194,11 @@
         {
           "name": "Href",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "RowState",
           "access": "init"
         }
       ],
@@ -11973,6 +12042,32 @@
         "(IComponent[] rows)",
         "(IEnumerable<IComponent> rows)"
       ]
+    },
+    {
+      "name": "RowState",
+      "folder": "src/Base.Ui/Components/KitParts",
+      "purpose": "A day of lessons: the time as the lead, ListRow.State for the running lesson (Now, soft accent ground), a finished one (Past) and a cancelled one (Off, title s…",
+      "ids": [
+        "lessons-of-a-day"
+      ],
+      "entries": [
+        {
+          "id": "lessons-of-a-day",
+          "title": "Lessons of a day",
+          "group": "Building blocks",
+          "purpose": "A day of lessons: the time as the lead, ListRow.State for the running lesson (Now, soft accent ground), a finished one (Past) and a cancelled one (Off, title s…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "None",
+        "Now",
+        "Past",
+        "Off"
+      ],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "Say",

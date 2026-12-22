@@ -173,3 +173,6 @@ The big interactive parts, each server markup that works without script: `Toast`
 | Part | State | Component |
 |---|---|---|
 | a notebook cover in the media card (3:4 picture, title, a quiet second line, the "..." menu): an option of the one card, not a second card | built | `MediaCard { Shape = MediaShape.Notebook }` |
+| a small cover picture (3:4, spine corners), alone or a stack of up to three, as the lead or end of a row | built | `CoverThumb(src, more)` (`Large`, `Label`), `.cover-thumb` |
+| the filled accent tile with a big number and its unit ("17 / Tage") | built | `CountTile(number, unitKey)`, `CountTile.OfText` |
+| a row that is running, over or cancelled | built | `ListRow { State = RowState.Now \| Past \| Off }` |

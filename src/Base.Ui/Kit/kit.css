@@ -6657,3 +6657,26 @@ b-lines.armed .line-tick { display: none; }
   .calbar-date > .calbar-short { display: inline; }
   .calbar-extra { display: none; }
 }
+/* ---- part: Components/CoverThumb/CoverThumb.css ---- */
+/* CoverThumb: a small 3:4 picture with a notebook's spine corners, up to three as an overlapping stack (the last one on top); a row with one keeps it at the end of the line, the text column shrinks */
+.cover-thumb { display: inline-flex; flex: none; }
+.cover-img { display: block; flex: none; width: 36px; height: 48px; object-fit: cover; border-radius: calc(3px * var(--r-k)) calc(7px * var(--r-k)) calc(7px * var(--r-k)) calc(3px * var(--r-k)); background: var(--set-in-fill); box-shadow: var(--raised-small); }
+.cover-img + .cover-img { margin-inline-start: -22px; }
+.cover-lg > .cover-img { width: 48px; height: 64px; }
+.cover-lg > .cover-img + .cover-img { margin-inline-start: -28px; }
+.row.wrap:has(> .cover-thumb) { flex-wrap: nowrap; }
+.row.wrap:has(> .cover-thumb) > .g { flex: 1 1 0; min-width: 0; }
+.row > .g ~ .cover-thumb { margin-inline-start: auto; }
+/* ---- part: Components/CountTile/CountTile.css ---- */
+/* CountTile: a filled accent tile, the number big and the unit under it */
+.count-tile { display: inline-flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 76px; padding: 10px 12px; border-radius: var(--r-l); background: var(--accent-fill); color: var(--on-accent); font-size: var(--text-s); line-height: 1.2; box-shadow: var(--raised-accent); }
+.count-tile > b { font: 700 34px/1 var(--font-head); font-variant-numeric: tabular-nums; }
+.row.wrap:has(> .count-tile) { flex-wrap: nowrap; }
+.row.wrap:has(> .count-tile) > .g { flex: 1 1 0; min-width: 0; }
+/* ---- part: Components/KitParts/RowState.css ---- */
+/* ListRow.State: now (the soft accent ground), past (quieter text and pictures; the text stays --text-2, 4.5:1 and more), off (title struck through). The row's own tag or words say it too, never the colour alone.
+   :is(..., #_) gives the ground the weight of an id, so no list look (every second row tinted, tiles) paints over the running row. */
+.row:is(.is-now, #_) { background: var(--accent-soft); }
+.row.is-past .rn, .row.is-past > b { color: var(--text-2); font-weight: 400; }
+.row.is-past > :is(.dot, .app-lead, .cover-thumb) { opacity: 0.6; }
+.row.is-off .rn { color: var(--text-2); text-decoration: line-through; }

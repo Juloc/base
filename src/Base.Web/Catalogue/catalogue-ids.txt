@@ -99,6 +99,7 @@ job-panel
 job-with-steps
 language-flags
 learning-card
+lessons-of-a-day
 line-editor
 list-as-tiles
 list-of-settings-areas
