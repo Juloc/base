@@ -50,7 +50,7 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
   .mgrid.cats .mg-chips { display: flex; gap: 2px; }
   .mgrid.cats .mg-chip { position: relative; padding: 1px 2px; font-size: 9px; border-radius: 4px; text-overflow: clip; }
   /* a cut title fades into its own plate before the edge (a short one has plain plate there anyway) */
-  .mgrid.cats .mg-chip[class*="cat-"]::after { content: ""; position: absolute; top: 1px; bottom: 1px; right: 0; width: 7px; border-radius: 0 4px 4px 0; background: linear-gradient(to right, transparent, var(--chip-fill) 75%); }
+  .mgrid.cats .mg-chip[class*="cat-"]::after { content: ""; position: absolute; top: 1px; bottom: 1px; right: 0; width: 9px; border-radius: 0 4px 4px 0; background: linear-gradient(to right, transparent, var(--chip-fill) 85%); }
   .mgrid.cats .mg-more { padding: 0; font-size: 9px; text-align: center; }
   .mgrid.cats .mg-count:not(.solo) { display: none; }
   .mgrid.cats .mg-count.solo { display: inline-grid; place-items: center; align-self: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: var(--r-full); background: var(--accent-soft); color: var(--on-accent-soft); font: 700 var(--text-label)/1 var(--font); font-variant-numeric: tabular-nums; }

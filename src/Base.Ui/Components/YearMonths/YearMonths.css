@@ -12,4 +12,5 @@ a.ym-d:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
 .ym-d.busy::after { content: ""; position: absolute; bottom: 1px; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
 .ym-d.today { color: var(--on-accent); }
 .ym-d.today::before, a.ym-d.today:hover::before { --own: var(--accent); background: var(--accent); box-shadow: var(--raised-small); }
-@media (max-width: 899px) { .ygrid12 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } .ym { padding: var(--s2); } .ym-d { --yd: 18px; font-size: 11px; } .ym-w { font-size: 9px; line-height: 18px; } }
+@media (max-width: 899px) { .ygrid12 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } .ym { padding: var(--s2); } .ym-d { font-size: 11px; } .ym-w { font-size: 9px; line-height: 18px; } }
+@media (max-width: 599px) { .ym-d { --yd: 18px; } }
