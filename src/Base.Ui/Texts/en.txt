@@ -70,6 +70,7 @@ common.close = Close
 common.cancel = Cancel
 common.next = Next
 common.save = Save
+common.download = Download
 common.delete = Delete
 common.undo = Undo
 common.delete_for_good = Delete for good

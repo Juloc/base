@@ -480,6 +480,22 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Icons and marks", "Video", "A video of THIS server in the browser's own player (decision 884): <video controls preload=\"metadata\" playsinline>, at most as wide as its box, as high as its picture, on a dark stage in both themes, with a Download link inside for a browser that cannot play it. The controls are the browser's; the address is checked like every address and the page's CSP lets it load from its own origin only. The example's file does not exist, so the player stays empty.", typeof(MediaPlayer))]
+    private static IComponent VideoExample()
+    {
+        // show
+        return MediaPlayer.Video("/media/example.mp4", "Example video");
+        // end
+    }
+
+    [Example("Icons and marks", "Sound", "A sound of THIS server in the browser's own player (decision 884): <audio controls preload=\"metadata\"> at the width of its box, with a Download link inside. The example's file does not exist, so the player stays empty.", typeof(MediaPlayer))]
+    private static IComponent SoundExample()
+    {
+        // show
+        return MediaPlayer.Audio("/media/example.mp3", "Example sound");
+        // end
+    }
+
     [Example("Icons and marks", "Avatar", "A round mark for who or what a row is about: a symbol on the soft colour of a category, or the first letter of a name. A picture is shown as it is; the shape is round or square (one list never mixes them), the size small, row or head.", typeof(Avatar), typeof(AvatarSize))]
     private static IComponent AvatarExample()
     {

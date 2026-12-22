@@ -9267,6 +9267,37 @@
       ]
     },
     {
+      "name": "MediaPlayer",
+      "folder": "src/Base.Ui/Components/MediaPlayer",
+      "purpose": "A video of THIS server in the browser's own player (decision 884): <video controls preload=\"metadata\" playsinline>, at most as wide as its box, as high as its…",
+      "ids": [
+        "video",
+        "sound"
+      ],
+      "entries": [
+        {
+          "id": "video",
+          "title": "Video",
+          "group": "Icons and marks",
+          "purpose": "A video of THIS server in the browser's own player (decision 884): <video controls preload=\"metadata\" playsinline>, at most as wide as its box, as high as its…"
+        },
+        {
+          "id": "sound",
+          "title": "Sound",
+          "group": "Icons and marks",
+          "purpose": "A sound of THIS server in the browser's own player (decision 884): <audio controls preload=\"metadata\"> at the width of its box, with a Download link inside."
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "Audio",
+        "Video"
+      ],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "MediaPreview",
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "The preview of a work: backdrop, title, facts in one line, a short text, the trailer on another site (https only, new tab) and the page's actions.",
