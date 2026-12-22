@@ -1027,4 +1027,40 @@ public class MediaPartsTests
     [Fact]
     public void Every_icon_the_media_parts_use_is_in_the_sprite() =>
         Assert.All(new[] { "play", "heart", "book", "video", "gamepad", "headphones", "star", "right", "left", "external", "x", "pause", "manga", "novel" }, i => Assert.True(IconSprite.Has(i), i));
+
+    [Fact]
+    public void A_cover_post_is_one_form_with_its_fields_and_one_named_button_and_no_link_cover()
+    {
+        var html = Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Requestable, CoverPost = new MediaPost("/request", ("id", "7"), ("kind", "film")), CoverKey = "media.cover.play" });
+        Assert.Contains("class=\"media-card media-split\"", html);
+        Assert.Equal(1, Count(html, "<form"));
+        Assert.Contains("<form class=\"media-cover\" method=\"post\" action=\"/request\">", html);
+        Assert.Contains("<input type=\"hidden\" name=\"id\" value=\"7\"><input type=\"hidden\" name=\"kind\" value=\"film\">", html);
+        Assert.Equal(1, Count(html, "<button"));
+        Assert.Contains("<button class=\"media-cover-key\" type=\"submit\" aria-label=\"Play T\"></button></form><span class=\"media-plus\"", html);      // the plus is the sibling after the cover, as with a link
+        Assert.DoesNotContain("<a class=\"media-cover\"", html);
+        Assert.Contains("media-play", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have, CoverPost = new MediaPost("/play") }));
+        Assert.Throws<InvalidOperationException>(() => Render(new MediaCard("T", "/m") { CoverHref = "/p", CoverPost = new MediaPost("/r") }));
+    }
+
+    [Fact]
+    public void A_cover_post_escapes_the_title_and_the_field_values()
+    {
+        var html = Render(new MediaCard("A <b> \"c\"", "/m") { CoverPost = new MediaPost("/r?x=1&y=2", ("title", "<script>\"")) });
+        Assert.DoesNotContain("<b>", html);
+        Assert.DoesNotContain("<script>", html);
+        Assert.Contains("value=\"&lt;script&gt;&quot;\"", html);
+        Assert.Contains("aria-label=\"Play A &lt;b&gt; &quot;c&quot;\"", html);
+        Assert.Contains("action=\"/r?x=1&amp;y=2\"", html);
+    }
+
+    [Fact]
+    public void The_button_cover_has_the_link_covers_box_and_no_button_chrome()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".media-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }", css);      // the link and the form lie in the same place
+        Assert.Contains(".media-cover > .media-cover-key { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; box-shadow: none; }", css);
+        Assert.Contains(".media-cover > .media-cover-key:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }", css);      // the link cover's ring
+        Assert.Contains(".media-pic > form.media-cover:has(:focus-visible) ~ :is(.media-play, .media-plus) > span, ", css);      // the key fills on keyboard focus too
+    }
 }

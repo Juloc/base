@@ -2444,13 +2444,15 @@ b-headlines:not([hidden]) { display: contents; }          /* the lines of a page
 .media-play > span, .media-plus > span { display: grid; place-items: center; width: var(--s7); height: var(--s7); border-radius: 50%; background: color-mix(in oklab, var(--surface) 90%, transparent); color: var(--accent-ink); box-shadow: var(--raised); transition: scale 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease); }
 .media-play .icon { width: var(--s5); height: var(--s5); margin-inline-start: 2px; --icon-area: currentColor; }
 .media-plus .icon { width: var(--s5); height: var(--s5); }
-.media-pic > .media-cover:is(:hover, :focus-visible) ~ :is(.media-play, .media-plus) > span { scale: 1.08; background: var(--accent); color: var(--on-accent); }     /* over the cover: the key grows and fills with the accent */
-@media (prefers-reduced-motion: reduce) { .media-play > span, .media-plus > span { transition: none; } .media-pic > .media-cover:is(:hover, :focus-visible) ~ :is(.media-play, .media-plus) > span { scale: none; } }
+.media-pic > form.media-cover:has(:focus-visible) ~ :is(.media-play, .media-plus) > span, .media-pic > .media-cover:is(:hover, :focus-visible) ~ :is(.media-play, .media-plus) > span { scale: 1.08; background: var(--accent); color: var(--on-accent); }     /* over the cover: the key grows and fills with the accent */
+@media (prefers-reduced-motion: reduce) { .media-play > span, .media-plus > span { transition: none; } .media-pic > form.media-cover:has(:focus-visible) ~ :is(.media-play, .media-plus) > span, .media-pic > .media-cover:is(:hover, :focus-visible) ~ :is(.media-play, .media-plus) > span { scale: none; } }
 .media-kind > :is(.media-yr, .media-genre, .media-langs, .media-lang) { flex: none; overflow: visible; }
 .media-kind > .media-genre { max-width: 56px; overflow: hidden; }     /* no wider than the steps above count on (an ellipsis for a long genre) */
 .media-kind > span:first-of-type { flex: 0 1 auto; min-width: 0; }     /* only a kind too long for the line alone ends in an ellipsis */
 .media-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .media-cover:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.media-cover > .media-cover-key { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; box-shadow: none; }     /* CoverPost: the form lies where the link would, its button fills it without button chrome */
+.media-cover > .media-cover-key:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 
 /* the start page's banner (Compact, Poster, Rating, Facts): about two poster widths high, the title at its size in two lines, one facts line with the star first, the poster at the right turned a little and raised (at the top right on a phone, the words beside it) */
 .media-hero.compact.has-image { min-height: calc(var(--media-w) * 1.75); }

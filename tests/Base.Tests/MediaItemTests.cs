@@ -105,4 +105,17 @@ public class MediaItemTests
         Assert.Equal(2, html.Split("<li>").Length - 1);
         Assert.DoesNotContain("<h2", Render(new MediaItemList(new MediaItem("A", "/a"))));
     }
+
+    [Fact]
+    public void A_primary_post_is_the_primary_key_as_a_submit_button_of_one_form()
+    {
+        var html = Render(new MediaItem("T", "/m") { PrimaryPost = new MediaPost("/request", ("id", "<7>")), PrimaryPostKey = "t.go", PrimaryPostIcon = "play" });
+        var acts = html[html.IndexOf("class=\"media-item-acts\"", StringComparison.Ordinal)..];
+        Assert.Equal(1, html.Split("<form").Length - 1);
+        Assert.Contains("<form method=\"post\" action=\"/request\"><input type=\"hidden\" name=\"id\" value=\"&lt;7&gt;\"><button class=\"btn go\" type=\"submit\"><svg", acts);
+        Assert.Contains("Play</button></form>", acts);
+        Assert.Equal(1, html.Split("<button").Length - 1);
+        Assert.Throws<InvalidOperationException>(() => Render(new MediaItem("T", "/m") { Primary = new LinkButton("/p", "t.go"), PrimaryPost = new MediaPost("/r"), PrimaryPostKey = "t.go" }));
+        Assert.Throws<InvalidOperationException>(() => Render(new MediaItem("T", "/m") { PrimaryPost = new MediaPost("/r") }));
+    }
 }

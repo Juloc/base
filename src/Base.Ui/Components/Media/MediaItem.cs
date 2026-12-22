@@ -5,7 +5,7 @@ namespace Base.Ui;
 /// The main column has the title, the info line (<see cref="Kind"/> as a word or, with <see cref="KindAsIcon"/>, as a small icon, <see cref="Year"/>, <see cref="Genre"/> and at its end the star with <see cref="Rating"/>), the description <see cref="Text"/> (two lines with an ellipsis; none on a phone),
 /// the tags (the availability as a tinted tag with its ring and its WORD: "In the library", "Partly there - 40 %", "Downloading - 40 %", "Searching", "Requested", "Requestable"; the <see cref="Languages"/> as flags in a quiet tag; each of <see cref="Facts"/> as a quiet grey tag) and,
 /// in a line of its own under them, the progress (<see cref="ProgressText"/> and a flat 4 px bar of at most 280 px, so the tags never move it). <see cref="Rank"/> puts a big digit in front (a top ten). At the right (on a phone under the main column in one row, the primary key as an icon only):
-/// <see cref="Primary"/> (a <see cref="LinkButton"/>), <see cref="Heart"/> (the kit's quiet round key) and the "..." <see cref="MenuItems"/>. <see cref="Id"/> is the plate's id (a-z, 0-9, dash) so a page can return by <c>#id</c>. Words of the data are written escaped; equal heights do not matter here.
+/// <see cref="Primary"/> (a <see cref="LinkButton"/>) or <see cref="PrimaryPost"/> (the same key as a post), <see cref="Heart"/> (the kit's quiet round key) and the "..." <see cref="MenuItems"/>. <see cref="Id"/> is the plate's id (a-z, 0-9, dash) so a page can return by <c>#id</c>. Words of the data are written escaped; equal heights do not matter here.
 /// </summary>
 public sealed class MediaItem(string title, string href) : IComponent
 {
@@ -53,6 +53,15 @@ public sealed class MediaItem(string title, string href) : IComponent
     public int? Rank { get; init; }
 
     public LinkButton? Primary { get; init; }
+
+    /// <summary>Instead of <see cref="Primary"/> (both throw): the main key as a submit button of a small post form, for a tap that changes data (a request). It looks like the primary <see cref="LinkButton"/> with <see cref="PrimaryPostKey"/> as its words and <see cref="PrimaryPostIcon"/>.</summary>
+    public MediaPost? PrimaryPost { get; init; }
+
+    /// <summary>The text key of the words of <see cref="PrimaryPost"/>; needed with it.</summary>
+    public string? PrimaryPostKey { get; init; }
+
+    /// <summary>The icon of <see cref="PrimaryPost"/>; null for none. A phone shows the key as a round icon, so give one.</summary>
+    public string? PrimaryPostIcon { get; init; }
     public MediaHeart? Heart { get; init; }
     public MenuItem[]? MenuItems { get; init; }
 
@@ -66,6 +75,8 @@ public sealed class MediaItem(string title, string href) : IComponent
         MediaState.CheckCount(AvailabilityCount, nameof(AvailabilityCount));
         if (Rank is { } r && (r < 1 || r > 99)) throw new ArgumentOutOfRangeException(nameof(Rank), "A rank is 1 to 99.");
         if (Id is not null && !(Id.Length is > 0 and <= 80 && Id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'))) throw new ArgumentException("An item id is 1 to 80 characters of a-z, 0-9 and dash.", nameof(Id));
+        if (Primary is not null && PrimaryPost is not null) throw new InvalidOperationException("An item's main key is a link (Primary) or a post (PrimaryPost), not both.");
+        if (PrimaryPost is not null && PrimaryPostKey is null) throw new InvalidOperationException("A PrimaryPost needs the text key of its words (PrimaryPostKey).");
         h.Open(Tag.Div); h.Class("media-item"u8); if (Rank is not null) h.Class("ranked"u8); if (Id is not null) h.Set(Attr.Id, Id);
         if (Rank is { } rank) { h.Open(Tag.Span); h.Class("media-item-rank"u8); h.Set(Attr.AriaHidden, "true"); h.Text(rank.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.Span); }
         h.Open(Tag.Div); h.Class("media-item-cover"u8); new MediaStill(Image, false, KindIcon).Write(ref h); h.Close(Tag.Div);
@@ -82,10 +93,11 @@ public sealed class MediaItem(string title, string href) : IComponent
             h.Close(Tag.Div);
         }
         h.Close(Tag.Div);
-        if (Primary is not null || Heart is not null || MenuItems is { Length: > 0 })
+        if (Primary is not null || PrimaryPost is not null || Heart is not null || MenuItems is { Length: > 0 })
         {
             h.Open(Tag.Div); h.Class("media-item-acts"u8);
             Primary?.Write(ref h);
+            if (PrimaryPost is { } post) new PostButton(post.Action, PrimaryPostKey!) { Kind = ButtonKind.Primary, Mini = false, IconName = PrimaryPostIcon, Fields = post.Fields }.Write(ref h);
             if (Heart is { } heart) MediaCard.WriteHeartForm(ref h, heart, title);
             if (MenuItems is { Length: > 0 } items) new Menu("media.menu", items) { AlignStart = false }.Write(ref h);
             h.Close(Tag.Div);
