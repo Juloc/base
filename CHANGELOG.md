@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased
 
-- **`Column.Beside`, `NumberBox.Tone`, a wider Timeline (additive; Caddy parts, no version bump yet).** `Column<TRow>.Beside` (a `Cell<TRow>?`) is written right after the cell's link, outside it, in `<div class="t-beside">` (a small icon link behind a name); null writes nothing as before (`Table.css`). `NumberBox.Tone` ("" the default, `ok`, `warn`, `danger`, `info`, `accent`; any other value throws) writes the classes `tone <x>` and the icon in `span.number-icon`; with `NumberStrip.Many` the tile is tinted with the tone's colour token (`NumberBox.css`); the icon size is not changed. The timeline takes the width of its page (was 760 px) and a card is one line from 700 px of its own width (`Timeline.css`).
+- **`Column.Beside`, a wider Timeline (additive; Caddy parts, no version bump yet).** `Column<TRow>.Beside` (a `Cell<TRow>?`) is written right after the cell's link, outside it, in `<div class="t-beside">` (a small icon link behind a name); null writes nothing as before (`Table.css`). The timeline takes the width of its page (was 760 px) and a card is one line from 700 px of its own width (`Timeline.css`).
 
 ## 2.0.1-dev.69 (on dev; the release will be 2.0.1)
 

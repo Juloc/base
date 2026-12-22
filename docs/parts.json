@@ -10655,11 +10655,6 @@
           "name": "Sub",
           "type": "string",
           "access": "init"
-        },
-        {
-          "name": "Tone",
-          "type": "string",
-          "access": "init"
         }
       ],
       "constructors": [
