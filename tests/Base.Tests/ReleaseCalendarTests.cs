@@ -45,7 +45,8 @@ public class ReleaseCalendarTests
         var html = Days([.. Enumerable.Range(1, 5).Select(i => (2, new Release(Card("T" + i, "c-" + i))))]);
         Assert.Contains("for=\"rw-all-open\">+3</label>", html); Assert.Contains("T5", html);
         Assert.DoesNotContain("rw-plus", Days((2, new Release(Card("A", "c-1"))), (2, new Release(Card("B", "c-2")))));
-        Assert.Contains("type=\"checkbox\" id=\"rw-all-open\"", Render(ReleaseWeek.Hours));
+        Assert.DoesNotContain("<input", Render(ReleaseWeek.Hours));                                       // the box is outside the view: its focus must not scroll it
+        Assert.Matches("type=\"checkbox\" id=\"rw-all-open\"[^>]*><div class=\"endless-view\"", Render(new Endless("cal", "l") { Lead = ReleaseWeek.OpenAll }));
     }
 
     [Fact]
@@ -86,6 +87,10 @@ public class ReleaseCalendarTests
         var old = Render(new MediaCard("Old", "/t/4") { Availability = MediaAvailability.Missing, CoverHref = "/play/4" });
         Assert.DoesNotContain("media-key", old); Assert.DoesNotContain("media-mark", old);
     }
+
+    [Fact]
+    public void The_media_menu_of_the_top_bar_is_not_cut_off_by_its_slot() =>
+        Assert.Matches(@"\.top-slot:has\(> \.media-switch\) \{[^}]*overflow: visible", Repo.Read("src", "Base.Ui", "Kit", "kit.css"));
 
     [Fact]
     public void A_swap_card_names_itself_as_the_part_its_forms_swap()
