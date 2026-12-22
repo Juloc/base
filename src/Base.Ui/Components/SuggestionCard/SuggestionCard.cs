@@ -50,7 +50,6 @@ public sealed class SuggestionCard(string questionKey, string postAction) : ICom
 
     public void Write(ref Html h)
     {
-        h.Use("c/SuggestionCard.css");
         h.Open(Tag.Div); h.Class("sugg"u8);
         if (!Connected)
         {

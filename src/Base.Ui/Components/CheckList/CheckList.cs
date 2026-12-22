@@ -63,7 +63,6 @@ public sealed class CheckList(string name, string labelKey, FormState state, Che
             var on = r.On;
             if (owns) { on = false; var entered = state.ValuesIn(h.FormId, name, null); for (var k = 0; k < entered.Count; k++) if (entered[k] == r.Value) { on = true; break; } }
             var rich = r.Sub is not null || r.End is not null || r.Icon is not null;
-            if (Single || rich) h.Use("c/CheckList.css");
             h.Open(Tag.Label); h.Class("check"u8); if (Single) h.Class("single"u8); if (rich) h.Class("pick"u8);
             h.Open(Tag.Input); h.Set(Attr.Type, Single ? "radio" : "checkbox"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, r.Value); if (on) h.Flag(Attr.Checked);
             if (i == 0 && error is not null && state.ClaimFocus()) h.Flag(Attr.Autofocus);

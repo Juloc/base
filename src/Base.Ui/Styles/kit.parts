@@ -81,3 +81,6 @@ Components/MainSide/MainSide.css
 Components/Flag/Flag.css
 Components/LanguageFlags/LanguageFlags.css
 Components/InlineChange/InlineChange.css
+Components/LineEditor/LineEditor.css
+Components/SuggestionCard/SuggestionCard.css
+Components/CheckList/CheckList.css

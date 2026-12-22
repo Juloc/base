@@ -98,15 +98,15 @@ public class LinePartsTests
     {
         var uses = new PageUses();
         var html = R(new LineEditor("l", "t.label", FormState.Empty, Columns, [["Milk", "1", "1,09"]], max: 300) { SumColumn = "amount", SumText = "1,09" }, uses: uses);
-        Assert.Equal(["c/LineEditor.css", "c/LineEditor.js"], uses.Files);
+        Assert.Equal(["c/LineEditor.js"], uses.Files);
         Assert.Contains("name=\"l0_name\" value=\"Milk\"", html);
         Assert.Contains("name=\"l1_qty\" value=\"1\"", html);                   // a spare shows the start of its column
         Assert.Contains("type=\"checkbox\" name=\"l0_x\" value=\"1\"", html);   // the tick "remove" is there without script
         Assert.Contains("name=\"l0_o\"", html);
         // the first spare (row 1) is in view, rows 2 and 3 are hidden (the script shows them)
-        Assert.DoesNotMatch("<div class=\"line spare\" hidden>\\s*<input[^>]*name=\"l1_o\"", html);
-        Assert.Matches("<div class=\"line spare\" hidden><input[^>]*name=\"l2_o\"", html);
-        Assert.Matches("<div class=\"line spare\" hidden><input[^>]*name=\"l3_o\"", html);
+        Assert.DoesNotMatch("<div class=\"ln-row spare\" hidden>\\s*<input[^>]*name=\"l1_o\"", html);
+        Assert.Matches("<div class=\"ln-row spare\" hidden><input[^>]*name=\"l2_o\"", html);
+        Assert.Matches("<div class=\"ln-row spare\" hidden><input[^>]*name=\"l3_o\"", html);
         Assert.DoesNotContain("name=\"l4_", html);                              // 1 row + 3 spares
         Assert.Contains("lines-foot-sum", html);
         Assert.DoesNotMatch(@"\sstyle=", html);
@@ -180,7 +180,7 @@ public class LinePartsTests
         Assert.Equal("b", CheckList.ReadOne(Post(("pick", "zzz"), ("pick", "b")), "pick", rows));      // a forged value is dropped
         Assert.Null(CheckList.ReadOne(Post(("pick", "zzz")), "pick", rows));
         Assert.Null(CheckList.ReadOne(Post(), "pick", rows));
-        // the plain list is as it was: check boxes, no extra file
+        // the plain list is as it was: check boxes
         var uses = new PageUses();
         var plain = R(new CheckList("days", "t.label", FormState.Empty, [new("mon", null, true, "Mon")]), uses: uses);
         Assert.Contains("type=\"checkbox\"", plain);

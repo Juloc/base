@@ -7,7 +7,7 @@ class BLines extends HTMLElement {
   #onClick = (e) => {
     const button = e.target.closest('button[data-add], button[data-remove], button[data-move]');
     if (!button || !this.contains(button)) return;
-    const row = button.closest('.line');
+    const row = button.closest('.ln-row');
     if (button.hasAttribute('data-add')) {
       const next = this.#spares()[0];
       if (next) { next.hidden = false; next.querySelector('input:not([type=hidden]), select')?.focus(); }
@@ -38,9 +38,9 @@ class BLines extends HTMLElement {
     this.addEventListener('input', this.#onInput);
     this.addEventListener('change', this.#onInput);
     for (const el of this.querySelectorAll('.line-x[hidden], .line-move[hidden]')) el.hidden = false;
-    for (const tick of this.querySelectorAll('.line-tick input:checked')) tick.closest('.line')?.classList.add('removed');
+    for (const tick of this.querySelectorAll('.line-tick input:checked')) tick.closest('.ln-row')?.classList.add('removed');
     // a row that came back ticked from a refused save stays out of view, but the tick is still in the form
-    for (const row of this.querySelectorAll('.line.removed')) row.hidden = true;
+    for (const row of this.querySelectorAll('.ln-row.removed')) row.hidden = true;
     this.#renew(null);
   }
 
@@ -50,11 +50,11 @@ class BLines extends HTMLElement {
     this.removeEventListener('change', this.#onInput);
   }
 
-  #spares() { return [...this.querySelectorAll('.line.spare[hidden]')]; }
-  #rows(all) { return [...this.querySelectorAll('.line')].filter((r) => all || !r.hidden); }
+  #spares() { return [...this.querySelectorAll('.ln-row.spare[hidden]')]; }
+  #rows(all) { return [...this.querySelectorAll('.ln-row')].filter((r) => all || !r.hidden); }
 
   #renew(moved) {
-    [...this.querySelectorAll('.line')].forEach((r, i) => {
+    [...this.querySelectorAll('.ln-row')].forEach((r, i) => {
       const o = r.querySelector('input[data-order]');
       if (o) o.value = String(i + 1);
     });
@@ -90,7 +90,7 @@ class BLines extends HTMLElement {
     }
     const { dec, group, suffix } = this.#style;
     let total = 0;
-    for (const input of this.querySelectorAll('.line:not([hidden]) input[data-sum]')) total += BLines.parse(input.value, lang);
+    for (const input of this.querySelectorAll('.ln-row:not([hidden]) input[data-sum]')) total += BLines.parse(input.value, lang);
     let [whole, frac] = (Math.round(total * 100) / 100).toFixed(2).split('.');
     if (group) whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, group);
     out.textContent = whole + dec + frac + (suffix ? ` ${suffix}` : '');

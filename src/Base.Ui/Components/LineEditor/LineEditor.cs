@@ -89,7 +89,7 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
 
     public void Write(ref Html h)
     {
-        h.Use("c/LineEditor.css"); h.Use("c/LineEditor.js");
+        h.Use("c/LineEditor.js");
         // the rows: the saved ones (or what a failed post kept), then spares; one spare in view, the others wait for the script
         var owns = state.Owns(h.FormId);
         var filled = rows.Count;
@@ -149,7 +149,7 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
 
     private void WriteRow(ref Html h, int i, string[]? saved, bool hidden, bool owns)
     {
-        h.Open(Tag.Div); h.Class("line"u8);
+        h.Open(Tag.Div); h.Class("ln-row"u8);
         var removedName = FieldName(prefix, i, "x");
         var removed = owns && state.Value(removedName, "") == "1";
         if (removed) h.Class("removed"u8);
@@ -214,7 +214,7 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
                 if (state.Error(name) is not { } code) continue;
                 var key = "form.error." + code;
                 if (!h.Texts.Has(key)) key = "form.error.invalid";
-                h.Open(Tag.P); h.Class("field-error"u8); h.Class("line-error"u8); h.Set(Attr.Id, name + "-error"); Icon.Write(ref h, Ic.Alert);
+                h.Open(Tag.P); h.Class("field-error"u8); h.Class("ln-error"u8); h.Set(Attr.Id, name + "-error"); Icon.Write(ref h, Ic.Alert);
                 h.Open(Tag.Span); h.T(columns[c].LabelKey); h.Text(": "); h.T(key); h.Close(Tag.Span);
                 h.Close(Tag.P);
             }
