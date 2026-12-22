@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **New parts `PictureTiles`, `SongSheet`, `StepStage` and `KeepAwake` (additive, nothing breaks, decision 931):** tiles with a picture, title and line; a song with chords above the syllables (copy and screen reader get the words); steps one at a time over the whole screen with a link per step without script; and a tag that says the screen stays on while the Wake Lock is held. New texts `stepstage.*` and `keepawake.on`.
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.

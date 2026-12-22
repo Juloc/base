@@ -7586,6 +7586,29 @@
       ]
     },
     {
+      "name": "KeepAwake",
+      "folder": "src/Base.Ui/Components/KeepAwake",
+      "purpose": "Keeps the screen on while the page is open (decision 931), for a cooking page or a stage.",
+      "ids": [
+        "keep-awake"
+      ],
+      "entries": [
+        {
+          "id": "keep-awake",
+          "title": "Keep awake",
+          "group": "Parts with script",
+          "purpose": "Keeps the screen on while the page is open (decision 931), for a cooking page or a stage."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
       "name": "LanguageFlag",
       "folder": "src/Base.Ui/Components/LanguageFlags",
       "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…",
@@ -11272,6 +11295,73 @@
       ]
     },
     {
+      "name": "PictureTile",
+      "folder": "src/Base.Ui/Components/PictureTiles",
+      "purpose": "Tiles with a picture, a title and a quiet line on it (decision 931), each one link: two in a row on a phone, four from 1800 px, else as many as fit from 230 px.",
+      "ids": [
+        "picture-tiles"
+      ],
+      "entries": [
+        {
+          "id": "picture-tiles",
+          "title": "Picture tiles",
+          "group": "Media",
+          "purpose": "Tiles with a picture, a title and a quiet line on it (decision 931), each one link: two in a row on a phone, four from 1800 px, else as many as fit from 230 px."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Src",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Href, string Src, string Title, string Line)"
+      ]
+    },
+    {
+      "name": "PictureTiles",
+      "folder": "src/Base.Ui/Components/PictureTiles",
+      "purpose": "Tiles with a picture, a title and a quiet line on it (decision 931), each one link: two in a row on a phone, four from 1800 px, else as many as fit from 230 px.",
+      "ids": [
+        "picture-tiles"
+      ],
+      "entries": [
+        {
+          "id": "picture-tiles",
+          "title": "Picture tiles",
+          "group": "Media",
+          "purpose": "Tiles with a picture, a title and a quiet line on it (decision 931), each one link: two in a row on a phone, four from 1800 px, else as many as fit from 230 px."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(PictureTile[] tiles)"
+      ]
+    },
+    {
       "name": "PlainTextBody",
       "folder": "src/Base.Ui/Components/LockedFrame",
       "purpose": "Outside HTML (an HTML mail) in a frame that can do nothing: no script, no form, no origin of its own, and a content policy that the endpoint sends with it.",
@@ -12525,6 +12615,108 @@
       ]
     },
     {
+      "name": "SongPart",
+      "folder": "src/Base.Ui/Components/SongSheet",
+      "purpose": "A song with the chords above their syllables (decision 931).",
+      "ids": [
+        "song-sheet"
+      ],
+      "entries": [
+        {
+          "id": "song-sheet",
+          "title": "Song sheet",
+          "group": "Media",
+          "purpose": "A song with the chords above their syllables (decision 931)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Chord",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Chord, string Text)"
+      ]
+    },
+    {
+      "name": "SongSection",
+      "folder": "src/Base.Ui/Components/SongSheet",
+      "purpose": "A song with the chords above their syllables (decision 931).",
+      "ids": [
+        "song-sheet"
+      ],
+      "entries": [
+        {
+          "id": "song-sheet",
+          "title": "Song sheet",
+          "group": "Media",
+          "purpose": "A song with the chords above their syllables (decision 931)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Lines",
+          "type": "IReadOnlyList<IReadOnlyList<SongPart>>",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, IReadOnlyList<IReadOnlyList<SongPart>> Lines)"
+      ]
+    },
+    {
+      "name": "SongSheet",
+      "folder": "src/Base.Ui/Components/SongSheet",
+      "purpose": "A song with the chords above their syllables (decision 931).",
+      "ids": [
+        "song-sheet"
+      ],
+      "entries": [
+        {
+          "id": "song-sheet",
+          "title": "Song sheet",
+          "group": "Media",
+          "purpose": "A song with the chords above their syllables (decision 931)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ShowChords",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Stage",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<SongSection> sections)"
+      ]
+    },
+    {
       "name": "SortItem",
       "folder": "src/Base.Ui/Components/SortableList",
       "purpose": "A list the person puts in order and switches on and off, inside the page's own form.",
@@ -12849,6 +13041,40 @@
       ]
     },
     {
+      "name": "StageStep",
+      "folder": "src/Base.Ui/Components/StepStage",
+      "purpose": "Steps one at a time on a page that fills the screen (decision 931): close, \"1 of 3 · Song\", the content, Back and Next.",
+      "ids": [
+        "step-stage"
+      ],
+      "entries": [
+        {
+          "id": "step-stage",
+          "title": "Step stage",
+          "group": "Parts with script",
+          "purpose": "Steps one at a time on a page that fills the screen (decision 931): close, \"1 of 3 · Song\", the content, Back and Next."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Content",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, IComponent Content)"
+      ]
+    },
+    {
       "name": "StartedText",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…",
@@ -13080,6 +13306,29 @@
       ],
       "constructors": [
         "(IEnumerable<JobStepDef> steps)"
+      ]
+    },
+    {
+      "name": "StepStage",
+      "folder": "src/Base.Ui/Components/StepStage",
+      "purpose": "Steps one at a time on a page that fills the screen (decision 931): close, \"1 of 3 · Song\", the content, Back and Next.",
+      "ids": [
+        "step-stage"
+      ],
+      "entries": [
+        {
+          "id": "step-stage",
+          "title": "Step stage",
+          "group": "Parts with script",
+          "purpose": "Steps one at a time on a page that fills the screen (decision 931): close, \"1 of 3 · Song\", the content, Back and Next."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string address, string closeHref, string step, StageStep[] steps)"
       ]
     },
     {
