@@ -180,7 +180,7 @@ public sealed class IcsRule
 
 public enum IcsStatus { None, Tentative, Confirmed, Cancelled }
 
-/// <summary>CLASS. A value nobody knows is read as <see cref="Private"/> (RFC 5545 3.8.1.3).</summary>
+/// <summary>CLASS. A value nobody knows is read as <see cref="Private"/>, as RFC 5545 asks.</summary>
 public enum IcsClass { None, Public, Private, Confidential }
 
 /// <summary>

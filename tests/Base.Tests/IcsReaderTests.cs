@@ -284,7 +284,7 @@ public class IcsReaderTests
             DTEND;TZID=Europe/Berlin:20261201T180000
             RRULE:FREQ=WEEKLY;WKST=MO;BYDAY=TU
             DTSTAMP:20261101T100000Z
-            UID:abc123def456@google.com
+            UID:abc123def456@google.example.com
             CREATED:20261001T100000Z
             DESCRIPTION:Bring shoes
             LAST-MODIFIED:20261002T100000Z
