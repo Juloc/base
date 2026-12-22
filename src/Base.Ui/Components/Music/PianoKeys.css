@@ -1,10 +1,10 @@
 /* ---------- PianoKeys.css: a keyboard as raised keys in a tray (decision 914; mockup plan-klavier). The colours and depths of the keys are tokens (--piano-*): a piano is ivory and black in light and dark. ---------- */
 .pk { --pk-gap: 3px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--pk-gap); height: clamp(150px, 27dvh, 250px); padding: var(--s1) var(--s1) var(--s2); border-radius: 10px 10px 22px 22px; background: var(--piano-bed); box-shadow: var(--piano-bed-shadow); touch-action: manipulation; }
 .pk-slot { position: relative; display: grid; min-width: 0; min-height: 0; }
-.pk-w, .pk-b { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; border: 0; padding: 0; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.pk-key { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; border: 0; padding: 0; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .pk-w { position: relative; padding-bottom: var(--s3); border-radius: 3px 3px 10px 10px; background: var(--piano-white-fill); box-shadow: var(--piano-white-shadow); }
 .pk-b { position: absolute; z-index: 1; top: 0; left: calc(100% + var(--pk-gap) / 2); width: 58%; height: 60%; transform: translateX(-50%); border-radius: 2px 2px 7px 7px; background: var(--piano-black-fill); box-shadow: var(--piano-black-shadow); }
-.pk-w:focus-visible, .pk-b:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.pk-key:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 .pk-name { color: var(--piano-name); font: 600 14px/1 var(--font); }
 .pk-w.down { background: var(--piano-white-down); box-shadow: var(--piano-white-down-shadow); }
 .pk-w.down .pk-name { transform: translateY(4px); }
@@ -18,7 +18,9 @@
 .pk-finger { position: absolute; bottom: 38px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); box-shadow: var(--raised-accent); color: var(--on-accent); font: 700 17px/1 var(--font); pointer-events: none; }
 .pk-b .pk-finger { bottom: var(--s2); width: 24px; height: 24px; font-size: 13px; }
 .left > .pk-finger { background: var(--chart-4); color: var(--piano-ivory); }
-@media (max-width: 699px) { .pk { --pk-gap: 2px; } }
+@media (min-width: 700px) and (max-width: 1799px) { .pk .pk-not-m { display: none; } }
+@media (max-width: 699px) { .pk { --pk-gap: 2px; } .pk .pk-not-s { display: none; } }
+@media (min-width: 1800px) { .pk .pk-not-l { display: none; } }
 @media (max-height: 519px) {
   .pk { height: 40dvh; min-height: 130px; }
   .pk-w { padding-bottom: var(--s2); }

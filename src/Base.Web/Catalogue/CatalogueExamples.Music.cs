@@ -86,7 +86,7 @@ internal static partial class CatalogueExamples
             Status = new El(Tag.Span, Badge.Wait("catalog.practice.play"), new El(Tag.Span, new T("catalog.practice.hint")).Class("rm")).Class("cluster"),
             Sheet = new ScoreView(sheet),
             Side = new El(Tag.P, new T("catalog.practice.side")).Class("muted"),
-            Keys = new PianoKeys("C3", 15) { NextRight = [64], Fingers = new Dictionary<int, int> { [64] = 3 } },
+            Keys = new PianoKeys("C3", 15) { Phone = ("C4", 8), Wide = ("C3", 22), NextRight = [64], Fingers = new Dictionary<int, int> { [64] = 3 } },
         };
         // end
     }
