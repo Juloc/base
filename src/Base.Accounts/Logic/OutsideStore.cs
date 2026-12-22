@@ -84,12 +84,22 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     /// Nothing is audited here: <see cref="SetClientAsync"/> writes no history line either (the service that calls it decides).
     /// </summary>
     public async Task<bool> RemoveClientAsync(string provider, CancellationToken ct = default) =>
-        await db.ExecAsync($"""
-            with q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $2, $2, {ClientOf("client_id", "$1")} from outside_accounts where provider = $1 and {HasHeldToken} and not {OnHubClient}),
-                 f as (delete from outside_flows where provider = $1),
-                 a as (delete from outside_accounts where provider = $1)
-            delete from outside_clients where provider = $1
-            """, ct, provider, clock.GetUtcNow()) > 0;
+        (await db.QueryAsync(RemoveClientSql, r => r.GetBoolean(0), ct, provider, clock.GetUtcNow()))[0];
+
+    /// <summary>The same inside a transaction of the caller, and it says whose connection went (the person and the account's id), so an app's own rows can go in the same transaction.</summary>
+    public async Task<(bool Had, List<(Guid UserId, Guid Account)> Forgot)> RemoveClientAsync(SqlTx tx, string provider, CancellationToken ct = default)
+    {
+        var rows = await tx.QueryAsync(RemoveClientSql, r => (Had: r.GetBoolean(0), User: r.IsDBNull(1) ? (Guid?)null : r.GetGuid(1), Account: r.IsDBNull(2) ? (Guid?)null : r.GetGuid(2)), ct, provider, clock.GetUtcNow());
+        return (rows[0].Had, [.. rows.Where(x => x.Account is not null).Select(x => (x.User!.Value, x.Account!.Value))]);
+    }
+
+    private static readonly string RemoveClientSql = $"""
+        with q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $2, $2, {ClientOf("client_id", "$1")} from outside_accounts where provider = $1 and {HasHeldToken} and not {OnHubClient}),
+             f as (delete from outside_flows where provider = $1),
+             a as (delete from outside_accounts where provider = $1 returning user_id, id),
+             c as (delete from outside_clients where provider = $1 returning 1)
+        select exists (select 1 from c), a.user_id, a.id from (select 1) one left join a on true
+        """;
 
     /// <summary>Whether a client that is not a stand-in's (its id does not start with <c>standin-</c>) is stored: the stand-in refuses to start then. The copy of the hub's client (<see cref="HubRow"/>) does not count: it is never used while the stand-in is on.</summary>
     public async Task<bool> HasRealClientAsync(CancellationToken ct = default) =>

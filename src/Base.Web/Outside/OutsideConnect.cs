@@ -205,6 +205,8 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
             {
                 kept = await store.SaveAsync(tx, user, name, g.Label, t.RefreshToken, t.AccessToken, until, scopes, g.ClientId, g.Shared, ct);
                 if (kept) id = (await store.ListAsync(tx, user, name, ct)).Single(a => a.IsDefault).Id!.Value;
+                // another account took the place of the one that was there: that one ended with this statement
+                if (kept && mine.FirstOrDefault(a => a.IsDefault) is { Id: { } ended } && ended != id) await provider.ForgottenAsync(tx, user, ended, ct);
             }
             if (!kept)
             {
@@ -234,7 +236,7 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
 
     /// <summary>
     /// Disconnects the person's default account: the token is queued for revoking (never one on the hub's client, decision 892: then only this app forgets) and its rows go, in ONE statement; the queue is worked at once and again by the worker until the provider answers. What an app kept for the account is the app's to remove
-    /// (its own tables reference <c>users</c>; <see cref="OutsideStore.ForgetAsync(SqlTx, Guid, string, CancellationToken)"/> does the same inside the app's own transaction). True when there was a connection.
+    /// for one account is told in the same transaction (<see cref="OutsideProvider.OnDisconnect"/>); an app may also do it itself (<see cref="OutsideStore.ForgetAsync(SqlTx, Guid, string, CancellationToken)"/> inside its own transaction, the hook not called). True when there was a connection.
     /// </summary>
     public Task<bool> DisconnectAsync(Caller caller, OutsideProvider provider, ClientInfo from, CancellationToken ct) => DisconnectOneAsync(caller, provider, null, from, ct);
 
@@ -244,7 +246,14 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
     private async Task<bool> DisconnectOneAsync(Caller caller, OutsideProvider provider, Guid? accountId, ClientInfo from, CancellationToken ct)
     {
         await clients.LearnHubClientAsync(provider.Name, ct);
-        var had = accountId is { } one ? await store.ForgetAsync(caller.UserId, provider.Name, one, ct) : await store.ForgetAsync(caller.UserId, provider.Name, ct);
+        bool had;
+        await using (var tx = await SqlTx.BeginAsync(data.Write, ct))
+        {
+            var ended = await store.ForgetAccountAsync(tx, caller.UserId, provider.Name, accountId, ct);
+            if (ended is { } id) await provider.ForgottenAsync(tx, caller.UserId, id, ct);
+            await tx.CommitAsync(ct);
+            had = ended is not null;
+        }
         if (had) await audit.AddAsync(caller.Name, "outside.disconnect", from.Address, $"provider={provider.Name}", ct);
         await revoker.TryRunDueAsync(caller.UserId, ct);
         return had;

@@ -1,6 +1,8 @@
 using System.Text.RegularExpressions;
 using Base.Accounts;
+using Base.Data;
 using Base.Service;
+using Npgsql;
 
 namespace Base.Web;
 
@@ -26,6 +28,11 @@ public static class OutsidePaths
 /// and never shows it in a log. It is the label of the account, not a secret, but it may be personal: it never enters an address or a history line.
 /// </summary>
 public sealed record OutsideIdentity(string Label);
+
+/// <summary>
+/// What the app's hook gets when a connection of a person ends (<see cref="OutsideProvider.OnDisconnect"/>): the transaction the connection is deleted in, the person and the number of the account (<see cref="OutsideAccountView.Id"/>).
+/// </summary>
+public sealed record OutsideDisconnected(SqlTx Tx, Guid UserId, string Provider, Guid Account);
 
 /// <summary>What the app's hook gets to tell which account a fresh grant is for: the access token, once, and the base's own client of the network (no redirect, a time limit). The hook must not keep or log the token.</summary>
 public sealed record OutsideAccountRequest(string Provider, string AccessToken, HttpClient Http);
@@ -77,6 +84,21 @@ public sealed partial record OutsideProvider(string Name, string AuthorizeUrl, s
     /// cannot be checked otherwise). Required.
     /// </summary>
     public Func<OutsideAccountRequest, CancellationToken, Task<OutsideIdentity?>>? ReadAccount { get; init; }
+
+    /// <summary>
+    /// Where the app forgets what it keeps for one account (decision 912): called once for every connection the base ends, INSIDE the transaction that deletes it (<see cref="OutsideDisconnected.Tx"/>), so both happen or neither: a disconnect, another account that
+    /// replaced the one of an app with one account, the removal of the client, the hub's order to end its grant. Not for a person who is deleted (the app's rows reference <c>users</c> with <c>on delete cascade</c>). Only statements on the given transaction, no call
+    /// over the network; a hook that throws keeps the connection.
+    /// </summary>
+    public Func<OutsideDisconnected, CancellationToken, Task>? OnDisconnect { get; init; }
+
+    /// <summary>Tells the app's hook inside <paramref name="tx"/>. A failing statement of the hook is not taken for one of the base (a unique value there is not "account in use").</summary>
+    internal async Task ForgottenAsync(SqlTx tx, Guid userId, Guid account, CancellationToken ct)
+    {
+        if (OnDisconnect is null) return;
+        try { await OnDisconnect(new OutsideDisconnected(tx, userId, Name, account), ct); }
+        catch (PostgresException e) { throw new InvalidOperationException($"The disconnect hook of the outside provider '{Name}' failed.", e); }
+    }
 
     /// <summary>
     /// The APIs the guide page tells the administrator to turn on in the provider's console (their host names, <c>tasks.googleapis.com</c>), one link each. <see cref="OutsideProviders.Google"/> fills it from the scopes; an app that asks for scopes

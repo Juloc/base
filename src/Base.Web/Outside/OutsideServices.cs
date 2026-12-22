@@ -1,5 +1,6 @@
 using Base.Accounts;
 using Base.Core;
+using Base.Data;
 using Base.Service;
 
 namespace Base.Web;
@@ -66,9 +67,9 @@ public sealed class SaveOutsideClient(OutsideRegistry registry, OutsideStore sto
 /// Not a tool: a client is the administrator's setting, never an AI's.
 /// </summary>
 [NoTool("A client of the installation is the administrator's setting; a step-up guards it.")]
-public sealed class RemoveOutsideClient(OutsideRegistry registry, OutsideStore store, OutsideClientResolver clients, AuditStore audit) : Service<OutsideProviderInput, None>
+public sealed class RemoveOutsideClient(OutsideRegistry registry, OutsideStore store, OutsideClientResolver clients, AuditStore audit, DataSources data) : Service<OutsideProviderInput, None>
 {
-    // Execute: the store owns its connection (one statement of its own)
+    // Execute: a transaction of its own, in which the app's hook forgets its rows of the connections that go
     public override ServiceInfo Info => new(Op.Execute, BasePermissions.Settings, Area.Admin) { StepUp = "outside.client" };         // a step-up makes a service critical (as the one that sets the client)
 
     protected override Error? Validate(OutsideProviderInput input) => OutsideInputs.Unknown(registry, input.Provider);
@@ -76,8 +77,13 @@ public sealed class RemoveOutsideClient(OutsideRegistry registry, OutsideStore s
     protected override async ValueTask<Result<None>> Run(Call<OutsideProviderInput> c)
     {
         await clients.LearnHubClientAsync(c.In.Provider, c.Ct);          // a client that is the hub's is forgotten, not revoked (decision 892)
-        var had = await store.RemoveClientAsync(c.In.Provider, c.Ct);
-        if (had) await audit.AddAsync(c.Caller.Name, "outside.client_removed", c.Client.Address, $"provider={c.In.Provider}", c.Ct);        // the history names the provider only, never a client or a person's account
+        await using (var tx = await SqlTx.BeginAsync(data.Write, c.Ct))
+        {
+            var (had, ended) = await store.RemoveClientAsync(tx, c.In.Provider, c.Ct);
+            foreach (var (user, account) in ended) await registry.Find(c.In.Provider)!.ForgottenAsync(tx, user, account, c.Ct);
+            if (had) await audit.AddAsync(tx, c.Caller.Name, "outside.client_removed", c.Client.Address, $"provider={c.In.Provider}", c.Ct);        // the history names the provider only, never a client or a person's account
+            await tx.CommitAsync(c.Ct);
+        }
         return new None();     // the worker of the revoke queue tells the provider within half a minute (the tokens are other people's, not this request's)
     }
 }
