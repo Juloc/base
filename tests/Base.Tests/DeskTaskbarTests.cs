@@ -55,12 +55,35 @@ public class DeskTaskbarTests
     public void The_window_list_closes_by_the_model_and_never_activates_first()
     {
         var desk = Read("Desk.js");
-        var rowAct = desk[desk.IndexOf("#rowAct(act, row)", StringComparison.Ordinal)..];
-        rowAct = rowAct[..rowAct.IndexOf("// hovering the key", StringComparison.Ordinal)];
+        var rowAct = desk[desk.IndexOf("#popClick = (e)", StringComparison.Ordinal)..];
+        rowAct = rowAct[..rowAct.IndexOf("// a key of the taskbar was pressed", StringComparison.Ordinal)];
         Assert.Contains("closeTarget(entries, ref)", rowAct);
-        var closeBranch = rowAct[..rowAct.IndexOf("this.#closeList();", StringComparison.Ordinal)];
+        var closeBranch = rowAct[rowAct.IndexOf("const target = act === 'close'", StringComparison.Ordinal)..];
+        closeBranch = closeBranch[..closeBranch.IndexOf("this.#closePop();", StringComparison.Ordinal)];
         Assert.DoesNotContain("#focus(", closeBranch);                          // the X closes without switching to the window
-        Assert.Contains("this.#askRemote('close', e)", rowAct);
+        Assert.Contains("this.#askRemote('close', w)", rowAct);
         Assert.DoesNotContain("postMessage", desk);
+    }
+
+    [Fact]
+    public void Nothing_on_the_taskbar_opens_by_hovering_and_the_key_menu_has_no_window_lines()
+    {
+        var desk = Read("Desk.js");
+        var over = desk[desk.IndexOf("#over = (e)", StringComparison.Ordinal)..];
+        over = over[..over.IndexOf("#out = (e)", StringComparison.Ordinal)];
+        Assert.DoesNotContain("d-keys", over);                                  // hovering a key opens no list
+        Assert.DoesNotContain("#pointerover", desk);
+        var menus = Read("DeskMenus.cs");
+        foreach (var gone in new[] { "#layouts", "#max", "#min", "#full" }) Assert.DoesNotContain($"\"{gone}\"", menus[menus.IndexOf("DockItem(", StringComparison.Ordinal)..menus.IndexOf("The desktop's own menu", StringComparison.Ordinal)]);
+    }
+
+    [Fact]
+    public void A_stale_row_or_line_does_nothing_because_every_action_is_found_again_by_session_and_window_id()
+    {
+        var desk = Read("Desk.js");
+        Assert.Contains("this.#remote.has(session)", desk[desk.IndexOf("#launch(session, app)", StringComparison.Ordinal)..]);      // a program is started only while its session is there
+        Assert.Contains("if (this.#remote.has(sid)) this.#askRemote('end'", desk);
+        Assert.Contains("const target = act === 'close' ? closeTarget(entries, ref) : resolve(entries, ref);", desk);
+        Assert.Contains("if (!target) { this.#dock(); return; }", desk);
     }
 }

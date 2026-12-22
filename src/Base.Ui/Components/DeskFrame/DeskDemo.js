@@ -1,5 +1,5 @@
 // <b-deskdemo>: a pretend remote host for the catalogue's demo desk, only for a look at the taskbar with a remote app. While a window of the app "remote" is open it tells the desk two remote sessions with windows
-// (desk.setSession) and answers the asks the desk sends (the "desk-remote" event: activate, minimise, close) the way a real host would: it changes its own list and tells the desk again. When the Remote window closes it
+// (desk.setSession, with the programs each machine has pinned and can start) and answers the asks the desk sends (the "desk-remote" event: activate, minimise, close, launch, pin, order, end) the way a real host would: it changes its own list and tells the desk again. When the Remote window closes it
 // forgets the sessions (setSession with no windows). The window's own parts (.rm-win with data-session and data-rid) are drawn by the server; this only shows, hides and fronts them. Nothing here is used by an app.
 // <b-deskupdates>: the Updates mock window. It only PLAYS the steps of an update (SEC-05: createElement and textContent only, no markup). A real host gets the progress by polling its OWN server's status endpoint
 // (the page asks its own server, the server asks the update agent); the browser never talks to the update agent.
@@ -10,6 +10,7 @@ class BDeskDemo extends HTMLElement {
   #cur = 'office';
   #front = null;
   #watch = null;
+  #serial = 0;                // the id of the next window a program is started in
 
   connectedCallback() {
     this.#desk = this.closest('b-desk');
@@ -44,7 +45,7 @@ class BDeskDemo extends HTMLElement {
     }
   };
 
-  #tell() { for (const [id, s] of Object.entries(this.#sessions)) this.#desk.setSession?.(id, s.name, s.windows); }
+  #tell() { for (const [id, s] of Object.entries(this.#sessions)) this.#desk.setSession?.(id, s.name, s.windows, { pins: s.pins, programs: s.programs }); }
 
   // the pill, the count and which .rm-win shows: those of the current session that are not minimised
   #show() {
@@ -64,9 +65,45 @@ class BDeskDemo extends HTMLElement {
   }
 
   // what the desk asks, and what a press inside the window asks, are the same: the host answers
-  #act(action, session, id) {
+  #act(action, session, id, more = {}) {
     const s = this.#sessions[session];
-    const w = s?.windows.find((x) => x.id === id);
+    if (!s) return;      // a stale ask (the session is gone): the host answers nothing
+    if (action === 'end') {
+      delete this.#sessions[session];
+      if (this.#front?.session === session) this.#front = null;
+      if (this.#cur === session) this.#cur = Object.keys(this.#sessions)[0] ?? this.#cur;
+      this.#desk.setSession?.(session, s.name, []);
+      this.#tell();
+      this.#show();
+      return;
+    }
+    if (action === 'pin') {      // the machine keeps its own pins
+      if (typeof more.app !== 'string') return;
+      s.pins = more.on ? [...s.pins.filter((a) => a !== more.app), more.app] : s.pins.filter((a) => a !== more.app);
+      this.#tell();
+      return;
+    }
+    if (action === 'order') {      // the machine keeps the order of its pins
+      if (!Array.isArray(more.apps)) return;
+      s.pins = more.apps.filter((a) => s.pins.includes(a));
+      this.#tell();
+      return;
+    }
+    if (action === 'launch') {      // a new window of a program the machine has; it comes to the front
+      const p = s.programs.find((x) => x.app === more.app);
+      if (!p) return;
+      const made = { id: 'n' + (++this.#serial), app: p.app, title: '' };
+      s.windows.push(made);
+      this.#cur = session;
+      this.#tell();
+      this.#front = { session, id: made.id };
+      this.#show();
+      const win = this.#win;
+      if (win) this.#desk.raise?.(win);
+      this.#desk.activateRemote?.(session, made.id);
+      return;
+    }
+    const w = s.windows.find((x) => x.id === id);
     if (!w) return;      // a stale ask: the host answers nothing
     if (action === 'close') { s.windows = s.windows.filter((x) => x !== w); if (this.#front?.session === session && this.#front.id === id) this.#front = null; }
     else if (action === 'minimise') { w.min = true; if (this.#front?.session === session && this.#front.id === id) this.#front = null; }
@@ -85,7 +122,7 @@ class BDeskDemo extends HTMLElement {
     this.#show();
   }
 
-  #ask = (e) => { const { action, session, id } = e.detail; this.#act(action, session, id); };
+  #ask = (e) => { const { action, session, id, ...more } = e.detail; this.#act(action, session, id, more); };
 
   #click = (e) => {
     const win = this.#win;
