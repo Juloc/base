@@ -228,7 +228,12 @@ public sealed class ToolGoesOutTests
     private sealed class ShareEntry : Service<Words, Said>
     {
         public override ServiceInfo Info => new(Op.Execute, "items.write") { GoesOut = true };
-        protected override ValueTask<Result<Said>> Run(Call<Words> c) { Interlocked.Increment(ref _shared); return ValueTask.FromResult<Result<Said>>(new Said(c.In.Text)); }
+        protected override ValueTask<Result<Said>> Run(Call<Words> c)
+        {
+            Interlocked.Increment(ref _shared);
+            if (c.In.Text == "boom") throw new InvalidOperationException("the other side went away after the text left");
+            return ValueTask.FromResult<Result<Said>>(new Said(c.In.Text));
+        }
     }
 
     private const string Lines = "share_entry = Sends a text to somebody outside (a test tool).\n";
@@ -297,6 +302,19 @@ public sealed class ToolGoesOutTests
         var approved = World.Result(await w.CallAsync("share_entry", new { text = "hello" }, mode: "approved"));
         Assert.False(approved.IsError);
         Assert.Equal(1, _shared);
+
+        // a restart empties the memory of used statements: the approved call still never runs again, also when the first run failed half way
+        foreach (var (text, runs) in new[] { ("once", 2), ("boom", 3) })
+        {
+            var statement = w.Hub.Statement("sub-mia", "share_entry", JsonSerializer.Serialize(new { text }), "approved");
+            var body = Rpc("tools/call", new { name = "share_entry", arguments = new { text } });
+            Assert.Equal(text == "boom", World.Result(await w.SendAsync(body, statement)).IsError);
+            w.Kit.App.Services.GetRequiredService<StatementReplays>().Forget();
+            var again = await w.SendAsync(body, statement);
+            Assert.Equal(System.Net.HttpStatusCode.Unauthorized, again.Status);
+            Assert.Equal("replay", again.Error.GetProperty("data").GetProperty("reason").GetString());
+            Assert.Equal(runs, _shared);
+        }
 
         // and the list the hub reads says so
         var list = await w.SendAsync(Rpc("tools/list"), w.Hub.Statement("sub-mia", "tools/list"));
