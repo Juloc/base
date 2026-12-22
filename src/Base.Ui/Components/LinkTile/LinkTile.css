@@ -1,0 +1,3 @@
+/* TileGrid: as many tiles as fit (the measures of the raised number tiles), one column on a phone */
+.tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: var(--s3); align-items: start; }
+.tile-grid > * { min-width: 0; }

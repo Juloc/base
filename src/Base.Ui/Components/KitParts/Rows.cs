@@ -32,11 +32,18 @@ public sealed class AppLead(string name, string? symbol = null) : IComponent
 /// <summary>
 /// One row of a list in a card (<c>row</c>): a round lead (a <see cref="Lead"/> or an <see cref="Avatar"/>), the name, a second line, what stands under them in the text column (<see cref="Extra"/>: meters) and the tags at the right. It is a list item;
 /// <see cref="Href"/> makes the whole row one link, <see cref="Danger"/> tints it red. The tag stays at the right at every width.
+/// In a list of <see cref="ListVariant.Tiles"/> a row is a small tile; a tile with a heading, a second link and more content is a <see cref="LinkTile"/>.
 /// </summary>
 public sealed class ListRow(IComponent? lead, IComponent title, IComponent? sub, params IComponent[] end) : IComponent
 {
     public string? Href { get; init; }
     public bool Danger { get; init; }
+
+    /// <summary>
+    /// The end holds buttons (a <see cref="PostButton"/>): they stand together at the right, also when they go under the text because the row is narrow (a phone). The parts of the end are wrapped in <c>row-end</c>.
+    /// Not for a row with <see cref="Href"/>: a button cannot stand inside a link.
+    /// </summary>
+    public bool EndButtons { get; init; }
 
     /// <summary>
     /// What stands under the second line, inside the text column (a meter, a line of small numbers). This is the place for a <see cref="Meter"/> (progress): the column shrinks with the row, so the bar keeps the width
@@ -57,6 +64,7 @@ public sealed class ListRow(IComponent? lead, IComponent title, IComponent? sub,
 
     public void Write(ref Html h)
     {
+        if (EndButtons && Href is not null) throw new InvalidOperationException("A row that is a link holds no buttons: leave Href out and link the title.");
         h.Open(Tag.Li);
         h.Open(Href is null ? Tag.Div : Tag.A); h.Class("row"u8); h.Class("wrap"u8); if (Danger) h.Class("danger"u8); if (Href is not null) h.Set(Attr.Href, Href);
         // the link is named by the title alone (the same at every width), not by the whole row: the lead, the columns that show on a wide screen, the tags (the id is unique per row and per address, so a part written apart does not clash)
@@ -68,7 +76,10 @@ public sealed class ListRow(IComponent? lead, IComponent title, IComponent? sub,
         if (sub is not null) { h.Open(Tag.Span); h.Class("rm"u8); sub.Write(ref h); h.Close(Tag.Span); }
         if (Extra is not null) foreach (var e in Extra) e.Write(ref h);
         h.Close(Tag.Div);
+        var box = EndButtons && end.Length > 0;
+        if (box) { h.Open(Tag.Span); h.Class("row-end"u8); }
         foreach (var e in end) e.Write(ref h);
+        if (box) h.Close(Tag.Span);
         h.Close(Href is null ? Tag.Div : Tag.A);
         h.Close(Tag.Li);
     }

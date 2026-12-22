@@ -67,6 +67,7 @@ Components/TopBar/TopBar.css
 Components/SettingsLayout/SettingsLayout.css
 Components/HeadField/HeadField.css
 Components/WidgetGrid/WidgetGrid.css
+Components/LinkTile/LinkTile.css
 Components/MoreLink/MoreLink.css
 Components/DayList/DayLead.css
 Components/FormRange/FormRange.css
