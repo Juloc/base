@@ -32,6 +32,15 @@ public class FilePickSaveTests
             Asked.Add((caller.UserId, fileRef));
             return Task.FromResult<FileToSave?>(Bytes is null ? null : new FileToSave(new MemoryStream(Bytes), Bytes.Length));
         }
+
+        public readonly List<(Guid Person, string Ref)> Described = [];
+        public FileSaveName? Name = new("../../a b.pdf", 312);
+
+        public Task<FileSaveName?> DescribeAsync(Caller caller, string fileRef, CancellationToken ct)
+        {
+            Described.Add((caller.UserId, fileRef));
+            return Task.FromResult(Name);
+        }
     }
 
     private sealed class Files(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
@@ -255,7 +264,7 @@ public class FilePickSaveTests
         var texts = HtmlWriterTests.Texts(("m", "Actions"), ("x", "Open"), ("pick.save_line", "Save in Files"));
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();
         var h = new Html(buffer, texts, uses: new PageUses { FilePick = view });
-        new Menu("m", MenuItem.Link("x", "/open"), FilePick.SaveLine("doc-7", "a b.pdf", 312), MenuItem.Link("x", "/open2")).Write(ref h);
+        new Menu("m", MenuItem.Link("x", "/open"), FilePick.SaveLine("doc-7"), MenuItem.Link("x", "/open2")).Write(ref h);
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
 
@@ -264,7 +273,7 @@ public class FilePickSaveTests
     {
         var with = Menu(new Offering(Origin));
         Assert.Contains("data-dialog", with);          // the dialog host opens it
-        Assert.Contains("href=\"/base/pick/save?ref=doc-7&amp;name=a%20b.pdf&amp;size=312\"", with);
+        Assert.Contains("href=\"/base/pick/save?ref=doc-7\"", with);
         Assert.Contains("Save in Files", with);
         foreach (var without in new[] { Menu(null), Menu(new Offering(null)) })
         {
@@ -272,27 +281,32 @@ public class FilePickSaveTests
             Assert.DoesNotContain("Save in Files", without);
             Assert.Contains("/open2", without);          // the other lines stay
         }
-        Assert.Throws<ArgumentException>(() => FilePick.SaveLine("", "a.pdf", 1));
-        Assert.Throws<ArgumentException>(() => FilePick.SaveLine("a\nb", "a.pdf", 1));
+        Assert.Throws<ArgumentException>(() => FilePick.SaveLine(""));
+        Assert.Throws<ArgumentException>(() => FilePick.SaveLine("a\nb"));
     }
 
     [Fact]
-    public async Task The_save_dialog_frames_the_files_save_page_with_the_name_of_the_app_and_a_checked_name_and_size()
+    public async Task The_save_dialog_asks_the_hook_for_the_name_and_writes_it_into_no_address()
     {
         await using var w = await World.CreateAsync();
         await w.ConnectAsync("files.pick", "files.save");
-        var response = await w.Kit.Client.SendAsync(w.Kit.Get("/base/pick/save?ref=doc-7&name=..%2F..%2Fa%20b.pdf&size=312&from=evil", w.Ann.Token), Ct);
+        var response = await w.Kit.Client.SendAsync(w.Kit.Get("/base/pick/save?ref=doc-7&name=evil.pdf&size=9&from=evil", w.Ann.Token), Ct);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await response.Content.ReadAsStringAsync(Ct);
         Assert.Contains("<b-picksave", html);
         Assert.Matches("<iframe[^>]* sandbox=\"allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox\"", html);
         Assert.Contains("data-src=\"" + Origin + "/save?app=", html);
-        Assert.Contains("&amp;name=a%20b.pdf&amp;size=312&amp;from=", html);          // the name is cleaned, the size is a number
-        Assert.DoesNotContain("from=evil", html);                                     // the app's own name, never a value of the request
+        Assert.Equal((w.Ann.Id, "doc-7"), Assert.Single(w.Hook.Described));
+        Assert.Contains("data-name=\"a b.pdf\"", html);                              // the hook's name, cleaned, as data of the element
+        Assert.Contains("&amp;size=312&amp;from=", html);                              // the hook's size
+        foreach (var no in new[] { "name=a", "a%20b", "evil" }) Assert.DoesNotContain(no, html);          // no name in an address, and no value of the request
         Assert.Contains("data-token=\"" + w.Ann.Who.FormToken + "\"", html);
         Assert.DoesNotContain("frame-src", string.Join(';', response.Headers.GetValues("Content-Security-Policy")));
         // the page that HAS the menu line frames the Files origin, and the others do not (decision 887)
         var scriptless = await w.Kit.Client.SendAsync(w.Kit.Get("/base/pick/save?ref=&name=a.pdf&size=1", w.Ann.Token), Ct);
         Assert.Equal(HttpStatusCode.NotFound, scriptless.StatusCode);
+        // a file the hook does not give this person is not there
+        w.Hook.Name = null;
+        Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.Client.SendAsync(w.Kit.Get("/base/pick/save?ref=doc-9", w.Ann.Token), Ct)).StatusCode);
     }
 }

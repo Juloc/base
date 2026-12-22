@@ -30,14 +30,14 @@ public static partial class FilePick
     internal const string SaveNeeds = "files.save";
 
     /// <summary>
-    /// The menu line "Save in Files" of a file the app holds (decision 888): put it in the file's <see cref="Menu"/>. <paramref name="fileRef"/> is the app's own id of the file (what its <c>IFileSaveSource</c> is asked for), <paramref name="name"/> and
-    /// <paramref name="size"/> are shown to the Files app as the name and the size of the file. The line is written only in an app that is connected to the Files app with the right <c>files.save</c> and has an <c>IFileSaveSource</c>; elsewhere it is left out
+    /// The menu line "Save in Files" of a file the app holds (decision 888): put it in the file's <see cref="Menu"/>. <paramref name="fileRef"/> is the app's own id of the file, the only thing the line carries (no file name goes into an address): the dialog asks
+    /// the app's <c>IFileSaveSource</c> for the name and the size. The line is written only in an app that is connected to the Files app with the right <c>files.save</c> and has an <c>IFileSaveSource</c>; elsewhere it is left out
     /// and the page needs no check of its own. With script it opens the save dialog (the dialog host); without script it is a link to that page.
     /// </summary>
-    public static MenuItem SaveLine(string fileRef, string name, long size)
+    public static MenuItem SaveLine(string fileRef)
     {
         if (fileRef.Length is 0 or > 200 || fileRef.Any(char.IsControl)) throw new ArgumentException("The reference of a file is 1 to 200 characters, none a control character.", nameof(fileRef));
-        return MenuItem.Link("pick.save_line", SaveDialogPath + "?ref=" + Uri.EscapeDataString(fileRef) + "&name=" + Uri.EscapeDataString(name.Length > 150 ? name[..150] : name) + "&size=" + Math.Max(0, size).ToString(System.Globalization.CultureInfo.InvariantCulture), Ic.Folder, dialog: true) with { Needs = SaveNeeds };
+        return MenuItem.Link("pick.save_line", SaveDialogPath + "?ref=" + Uri.EscapeDataString(fileRef), Ic.Folder, dialog: true) with { Needs = SaveNeeds };
     }
 
     /// <summary>Whether the app offers what a menu line needs; writes what the page needs for it (the script, the frame of the Files app).</summary>
@@ -120,19 +120,19 @@ internal sealed class FilePickField(string name, string labelKey) : IComponent
 }
 
 /// <summary>
-/// The body of the dialog "Save in Files" (decision 888): the Files app's own save page in a frame (it shows the file, the name, the folders and has its own "Save here" and "Cancel"). With script the page here waits for the slot the Files app sends,
+/// The body of the dialog "Save in Files" (decision 888): the Files app's own save page in a frame (it shows the file, the name, the folders and has its own "Save here" and "Cancel"). The file's name is not in the frame's address: the script gives it to the Files page when that page says it is ready. With script the page here waits for the slot the Files app sends,
 /// posts it to the base's door with the app's id of the file, and says in a toast that the file is saved, with a link that opens it there. Without script there is no frame: it says that script is needed.
 /// </summary>
-public sealed class FileSaveDialog(string fileRef, string filesUrl, string filesOrigin, string token) : IComponent
+public sealed class FileSaveDialog(string fileRef, string name, string filesUrl, string filesOrigin, string token) : IComponent
 {
     private static readonly Attr DataRef = Attr.Data("ref"), DataToken = Attr.Data("token"), DataPost = Attr.Data("post"), DataOrigin = Attr.Data("origin"), DataSrc = Attr.Data("src"), DataSaved = Attr.Data("saved"), DataOpen = Attr.Data("open"),
-        DataGone = Attr.Data("gone"), DataTooLarge = Attr.Data("too-large"), DataFailed = Attr.Data("failed"), DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), Sandboxed = Attr.Of("sandbox");
+        DataGone = Attr.Data("gone"), DataTooLarge = Attr.Data("too-large"), DataFailed = Attr.Data("failed"), DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataName = Attr.Data("name"), Sandboxed = Attr.Of("sandbox");
 
     public void Write(ref Html h)
     {
         h.Use("c/FilePick.js");
         h.Open(Tag.BPickSave); h.Class("pick-dlg"u8); h.Class("stack"u8);
-        h.Set(DataRef, fileRef); h.Set(DataToken, token); h.Set(DataPost, FilePick.SavePath); h.Set(DataOrigin, filesOrigin); h.Set(DataSrc, filesUrl);
+        h.Set(DataRef, fileRef); h.Set(DataName, name); h.Set(DataToken, token); h.Set(DataPost, FilePick.SavePath); h.Set(DataOrigin, filesOrigin); h.Set(DataSrc, filesUrl);
         h.Set(DataIcons, h.Icons.File); if (h.Icons.Filled) h.Set(DataPack, "filled");
         h.AttrT(DataSaved, "pick.saved"); h.AttrT(DataOpen, "pick.saved_open"); h.AttrT(DataGone, "pick.save_gone"); h.AttrT(DataTooLarge, "pick.save_too_large"); h.AttrT(DataFailed, "pick.save_failed");
         h.Open(Tag.Iframe); h.Class("pick-frame"u8); h.Set(Sandboxed, FilePick.FrameSandbox); h.AttrT(Attr.Title, "pick.save_title"); h.Close(Tag.Iframe);
@@ -141,8 +141,8 @@ public sealed class FileSaveDialog(string fileRef, string filesUrl, string files
     }
 
     /// <summary>The dialog as a card: the title, the way back, the frame; the foot is the Files app's.</summary>
-    public static DialogCard Card(string fileRef, string filesUrl, string filesOrigin, string token, string closeHref) =>
-        new("pick.save_title", closeHref, [new FileSaveDialog(fileRef, filesUrl, filesOrigin, token)], [], [], 'm');
+    public static DialogCard Card(string fileRef, string name, string filesUrl, string filesOrigin, string token, string closeHref) =>
+        new("pick.save_title", closeHref, [new FileSaveDialog(fileRef, name, filesUrl, filesOrigin, token)], [], [], 'm');
 
     /// <summary>The card for a person who is not connected with the hub: the Files app would take nothing from them, so it is one sentence and no frame.</summary>
     public static DialogCard NotLinked(string closeHref) => new("pick.save_title", closeHref, [new NoAccount()], [], [], 'm');

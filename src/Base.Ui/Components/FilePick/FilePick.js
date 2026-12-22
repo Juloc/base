@@ -244,6 +244,8 @@ class BPickSave extends HTMLElement {
   #onMessage = async (event) => {
     const message = acceptMessage(event, this.dataset.origin || '', this.#frame?.contentWindow);
     if (!message) return;
+    // the Files page asks for the file's name (it is in no address): only its own frame hears it, and only on the Files origin
+    if (message.type === 'ready') { this.#frame.contentWindow.postMessage({ type: 'base.files.name', v: 1, name: this.dataset.name || '' }, this.dataset.origin); return; }
     if (message.type === 'cancel') { closeDialog(this); return; }
     if (message.type !== 'save' || this.#busy) return;
     this.#busy = true;

@@ -20,6 +20,9 @@ public sealed class FileToSave(Stream content, long length, IDisposable? owner =
     }
 }
 
+/// <summary>What the save dialog shows of a file: its name (cleaned by the base, at most 150 characters) and its size in bytes.</summary>
+public sealed record FileSaveName(string Name, long Size);
+
 /// <summary>
 /// The hook of an app for "Save in Files" (decision 888): the base knows nothing of the app's files, so it asks the app for the bytes of the thing the person pressed the menu line of. <paramref name="fileRef"/> is the app's own id that
 /// <c>FilePick.SaveLine</c> carried. The app must check that <paramref name="caller"/> may read it and answer null when there is no such thing or the person may not (the base then says only that it is gone).
@@ -27,6 +30,12 @@ public sealed class FileToSave(Stream content, long length, IDisposable? owner =
 public interface IFileSaveSource
 {
     Task<FileToSave?> OpenAsync(Caller caller, string fileRef, CancellationToken ct);
+
+    /// <summary>
+    /// The name and the size of that file for the save dialog, or null when there is no such thing or <paramref name="caller"/> may not read it. The same duty to check the right as <see cref="OpenAsync"/>: the name of a thing is
+    /// data of the person who may read it.
+    /// </summary>
+    Task<FileSaveName?> DescribeAsync(Caller caller, string fileRef, CancellationToken ct);
 }
 
 /// <summary>

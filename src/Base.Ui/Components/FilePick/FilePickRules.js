@@ -23,7 +23,7 @@ const text = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= ma
 /**
  * The message of the Files window, or null when it is not to be believed: it must come from the origin of Files AND from the window this dialog opened (its frame, never another window of that
  * origin, never a window of another origin), and have the shape of the contract (version 1, a known type, tickets of the right shape). The answer is a plain value: `{ type: 'pick', files }`,
- * `{ type: 'save', slot }` or `{ type: 'cancel' }`.
+ * `{ type: 'save', slot }`, `{ type: 'ready' }` or `{ type: 'cancel' }`.
  */
 export function acceptMessage(event, filesOrigin, ...windows) {
   if (!event || typeof filesOrigin !== 'string' || filesOrigin.length === 0 || event.origin !== filesOrigin) return null;
@@ -31,6 +31,7 @@ export function acceptMessage(event, filesOrigin, ...windows) {
   const d = event.data;
   if (!d || typeof d !== 'object' || d.v !== 1) return null;
   if (d.type === 'base.files.cancel') return { type: 'cancel' };
+  if (d.type === 'base.files.ready') return { type: 'ready' };
   if (d.type === 'base.files.save') return typeof d.slot === 'string' && TICKET.test(d.slot) ? { type: 'save', slot: d.slot } : null;
   if (d.type !== 'base.files.pick' || !Array.isArray(d.files) || d.files.length === 0 || d.files.length > MAX_FILES) return null;
   const files = [];

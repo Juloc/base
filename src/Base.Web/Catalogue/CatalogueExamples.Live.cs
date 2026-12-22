@@ -263,7 +263,7 @@ internal static partial class CatalogueExamples
     {
         // show
         // the address and origin of the Files app's save page come from the connection; none here, so the catalogue makes no frame
-        return FileSaveDialog.Card("doc-7", "", "", "token", "/base/catalog");
+        return FileSaveDialog.Card("doc-7", "", "", "", "token", "/base/catalog");
         // end
     }
 }

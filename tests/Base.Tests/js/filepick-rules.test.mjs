@@ -36,6 +36,14 @@ test('the dialog makes two frames (Files and Google Drive): both are believed, a
   assert.equal(acceptMessage({ origin: 'https://drive.example.com', source: DRIVE, data: pick }, ORIGIN, FRAME, DRIVE), null);
 });
 
+test('ready is taken from the own frame on the Files origin only', () => {
+  const ready = { type: 'base.files.ready', v: 1 };
+  assert.deepEqual(acceptMessage(good(ready), ORIGIN, FRAME), { type: 'ready' });
+  assert.equal(acceptMessage({ origin: ORIGIN, source: OTHER, data: ready }, ORIGIN, FRAME), null, 'wrong window');
+  assert.equal(acceptMessage({ origin: 'https://evil.example', source: FRAME, data: ready }, ORIGIN, FRAME), null, 'wrong origin');
+  assert.equal(acceptMessage(good({ ...ready, v: 2 }), ORIGIN, FRAME), null);
+});
+
 test('a message of the wrong shape is ignored', () => {
   for (const bad of [null, 'x', 5, {}, { ...pick, v: 2 }, { ...pick, type: 'other' }, { ...pick, files: [] }, { ...pick, files: 'x' },
     { ...pick, files: [{ ticket: 'short', name: 'a', size: 1, type: '' }] }, { ...pick, files: [{ ticket: T1 + 'x', name: 'a', size: 1, type: '' }] },
