@@ -50,6 +50,20 @@ public class NavGroupTests
     }
 
     [Fact]
+    public void A_head_that_keeps_the_place_is_a_link_to_the_same_place_of_its_group()
+    {
+        var d = P("/d"); var dp = new[] { P("/d/a", "/d"), P("/d/m", "/d"), P("/d/x", "/d") };
+        var l = P("/l") with { KeepsPlace = true }; var lp = new[] { P("/l/a", "/l"), P("/l/m", "/l") };
+        Assert.Equal("/l/m", NavGroups.Lead(l, lp, dp[1]).Path);
+        Assert.Equal("/l/a", NavGroups.Lead(l, lp, dp[2]).Path);              // no such place under this head: its first
+        Assert.Equal("/l/a", NavGroups.Lead(l, lp, d).Path);                  // the page is no place of a group
+        Assert.Equal("/l/a", NavGroups.Lead(l, lp, null).Path);
+        Assert.Equal("/d/a", NavGroups.Lead(d, dp, lp[1]).Path);              // without the opt-in always the first
+        Assert.Matches(@"<a class=""nav-item ng-head ng-link"" href=""/l/m"">", Render(new NavGroupView(l, lp, dp[1], "ng-l")));
+        Assert.Contains("<button class=\"nav-item ng-head\" type=\"button\" aria-expanded=\"true\"", Render(new NavGroupView(l, lp, lp[0], "ng-l")));      // open: as any group
+    }
+
+    [Fact]
     public async Task The_side_menu_writes_the_group_of_the_page_open_the_phone_bar_has_the_head_only_and_the_menu_of_the_dots_lists_the_places()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

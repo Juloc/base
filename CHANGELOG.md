@@ -30,6 +30,7 @@ what apps rely on; such changes are marked **Breaking**.
   - The catalogue has a whole media page at `/base/catalog/media` (`?view=list`), with made-up covers.
 - **Fixed: the menu of `MediaSwitch` in a phone's top bar opened but was not seen** (the slot of the bar cut it off).
 - **A calendar of releases (new parts `Endless`, `ReleaseWeek`; additive, nothing breaks; decision 937).** `new Endless(id, labelKey, items) { Sideways, Before, After, Rail, Strip, Lead }` is a view that goes on in both directions (`Endless.js`; the parts answer `EndlessMore`), `EndlessItem` and `Stretch` are what it holds, `ReleaseWeek` is a week of days with an hour axis whose empty hours are folded, `ReleaseCards`, `ReleaseDays` and `SwapCard` place media cards. New options, all off by default: `CalendarBar.For` and `.Segments` (its `dateHref` may be null), `MonthDay.Covers` with `MonthCover` and `MonthGrid.DayDialog`, `AgendaDay.Cards` and `.NoneKey`, `Agenda.Title` and `.NoneKey`, `WeekStrip.DueKey`, `MediaCard.Corners`, `.Slim` and `.When`, `MediaAvailability.Upcoming`, `MediaRow.SwapCards`, `MediaSwitch.Everywhere`.
+- **New: the head of a menu group may keep the place (additive, opt-in, decision 942):** `Place.KeepsPlace` on the head makes the closed head a link to the place with the same name in its group (`/discover/films` to `/library/films`), on a phone's bar too.
 
 ## 2.0.1-dev.71 (tagged 22 Dec)
 
