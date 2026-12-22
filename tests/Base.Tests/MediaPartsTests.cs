@@ -1105,4 +1105,14 @@ public class MediaPartsTests
         Assert.All(new[] { "dialog", "[popover]", ".quick-sheet", ".side-panel", ".sheet-scrim", ".dd-scrim", ".full-window", ".dv-full", ".toasts", ".status-lines" }, x => Assert.Contains(x, rule.Groups[1].Value.Split(", ")));
         Assert.DoesNotContain("> * + * { margin-top", css);
     }
+
+    [Fact]
+    public void A_sized_grid_fills_its_width_and_a_sized_sideways_row_keeps_the_fixed_card()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".media-row.sized .media-wrap > .media-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card-w), 100%), 1fr)); }", css);
+        Assert.Contains(".media-row.sized .media-wrap > .media-list:has(.ranked) { grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--card-w) * 1.36), 100%), 1fr)); }", css);
+        Assert.Contains(".media-row.sized .media-list > li { flex: 0 0 var(--card-w); }", css);
+        Assert.DoesNotContain(".media-row.sized .media-scroll", css);
+    }
 }

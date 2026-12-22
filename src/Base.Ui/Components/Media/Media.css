@@ -362,6 +362,8 @@ b-viewsize { display: contents; }
 .media-size-7 { --card-w: calc(var(--media-w) * 2.1); }
 .media-row.sized .media-list > li { flex: 0 0 var(--card-w); }
 .media-row.sized .media-list:has(.ranked) > li { flex-basis: calc(var(--card-w) * 1.36); }
+.media-row.sized .media-wrap > .media-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card-w), 100%), 1fr)); }     /* the grid ends at the right edge: the step's width is the least, the cards of a row share the rest (the sideways rows keep the fixed width) */
+.media-row.sized .media-wrap > .media-list:has(.ranked) { grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--card-w) * 1.36), 100%), 1fr)); }
 
 /* a phone (the bar's own width under 600 px, as in the draft): slimmer controls of 36 px with the hit area kept at 44 px by a pseudo element, and the rows of the bar close together */
 @container (max-width: 599px) {
