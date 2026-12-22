@@ -8,21 +8,21 @@ public class LearnCardTests
 {
     private static string Render(IComponent c) =>
         HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
-            ("learn.again", "Again"), ("learn.hard", "Hard"), ("learn.good", "Good"), ("learn.easy", "Easy"), ("learn.reveal", "Show answer"),
-            ("learn.in_soon", "soon"), ("learn.in_minutes_one", "in 1 minute"), ("learn.in_days", "in {n} days"), ("t.front", "Front"), ("t.back", "Back")));
+            ("learncard.again", "Again"), ("learncard.hard", "Hard"), ("learncard.good", "Good"), ("learncard.easy", "Easy"), ("learncard.reveal", "Show answer"),
+            ("learncard.in_soon", "soon"), ("learncard.in_minutes_one", "in 1 minute"), ("learncard.in_days", "in {n} days"), ("t.front", "Front"), ("t.back", "Back")));
 
     [Theory]
-    [InlineData(0, "learn.in_soon", 0)]
-    [InlineData(10, "learn.in_minutes", 10)]
-    [InlineData(1, "learn.in_minutes_one", 1)]
-    [InlineData(180, "learn.in_hours", 3)]
-    [InlineData(60, "learn.in_hours_one", 1)]
-    [InlineData(1440, "learn.in_days_one", 1)]
-    [InlineData(2880, "learn.in_days", 2)]
-    [InlineData(43200, "learn.in_months_one", 1)]
-    [InlineData(43200 * 3, "learn.in_months", 3)]
-    [InlineData(525600, "learn.in_years_one", 1)]
-    [InlineData(525600 * 2, "learn.in_years", 2)]
+    [InlineData(0, "learncard.in_soon", 0)]
+    [InlineData(10, "learncard.in_minutes", 10)]
+    [InlineData(1, "learncard.in_minutes_one", 1)]
+    [InlineData(180, "learncard.in_hours", 3)]
+    [InlineData(60, "learncard.in_hours_one", 1)]
+    [InlineData(1440, "learncard.in_days_one", 1)]
+    [InlineData(2880, "learncard.in_days", 2)]
+    [InlineData(43200, "learncard.in_months_one", 1)]
+    [InlineData(43200 * 3, "learncard.in_months", 3)]
+    [InlineData(525600, "learncard.in_years_one", 1)]
+    [InlineData(525600 * 2, "learncard.in_years", 2)]
     public void Words_fit_the_span(int minutes, string key, int n) =>
         Assert.Equal((key, n), IntervalText.Of(TimeSpan.FromMinutes(minutes)));
 

@@ -1575,6 +1575,40 @@
       "constructors": []
     },
     {
+      "name": "CalendarBar",
+      "folder": "src/Base.Ui/Components/CalendarBar",
+      "purpose": "The one-line bar of a calendar: Today, back, forward, the date (which opens a date choice, here as a dialog) and a menu of views.",
+      "ids": [
+        "calendar-bar"
+      ],
+      "entries": [
+        {
+          "id": "calendar-bar",
+          "title": "Calendar bar",
+          "group": "Calendar",
+          "purpose": "The one-line bar of a calendar: Today, back, forward, the date (which opens a date choice, here as a dialog) and a menu of views."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "DateDialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Trailing",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string todayHref, string previousHref, string nextHref, string dateLong, string dateShort, string dateHref, string viewKey, MenuItem[] views)"
+      ]
+    },
+    {
       "name": "Candidate",
       "folder": "src/Base.Ui/Components/SuggestionCard",
       "purpose": "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line…",
@@ -3729,6 +3763,11 @@
           "access": "init"
         },
         {
+          "name": "SubWraps",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Today",
           "type": "DateOnly",
           "access": "init"
@@ -4543,6 +4582,45 @@
       ]
     },
     {
+      "name": "EmbeddedPage",
+      "folder": "src/Base.Ui/Components/EmbeddedPage",
+      "purpose": "The frame of a page that another app shows inside a dialog: the body scrolls, the foot stays at the bottom with its buttons at the right, and no shell or paddi…",
+      "ids": [
+        "page-inside-another-app-s-dialog"
+      ],
+      "entries": [
+        {
+          "id": "page-inside-another-app-s-dialog",
+          "title": "Page inside another app's dialog",
+          "group": "Frame",
+          "purpose": "The frame of a page that another app shows inside a dialog: the body scrolls, the foot stays at the bottom with its buttons at the right, and no shell or paddi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Data",
+          "type": "IReadOnlyDictionary<string, string>",
+          "access": "init"
+        },
+        {
+          "name": "Post",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Script",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<IComponent> body, IComponent[] foot)"
+      ]
+    },
+    {
       "name": "EmptyState",
       "folder": "src/Base.Ui",
       "purpose": "What a list shows when there is nothing yet: what belongs here and the first step as a link (LIST-02).",
@@ -5036,6 +5114,75 @@
       "constructors": [
         "(string labelKey, FileTile[] tiles)",
         "(string labelKey, IReadOnlyList<FileTile> tiles)"
+      ]
+    },
+    {
+      "name": "FileLine",
+      "folder": "src/Base.Ui/Components/FileLines",
+      "purpose": "Files and folders as the lines of one list, for a window that opens or saves: a picture (folder, thumbnail, the ending of the name on its kind's colour, or an…",
+      "ids": [
+        "file-lines"
+      ],
+      "entries": [
+        {
+          "id": "file-lines",
+          "title": "File lines",
+          "group": "Lists",
+          "purpose": "Files and folders as the lines of one list, for a window that opens or saves: a picture (folder, thumbnail, the ending of the name on its kind's colour, or an…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "At",
+          "type": "DateTimeOffset?",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "long?",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(LinePicture picture, IComponent name, LineEnd end)"
+      ]
+    },
+    {
+      "name": "FileLines",
+      "folder": "src/Base.Ui/Components/FileLines",
+      "purpose": "Files and folders as the lines of one list, for a window that opens or saves: a picture (folder, thumbnail, the ending of the name on its kind's colour, or an…",
+      "ids": [
+        "file-lines"
+      ],
+      "entries": [
+        {
+          "id": "file-lines",
+          "title": "File lines",
+          "group": "Lists",
+          "purpose": "Files and folders as the lines of one list, for a window that opens or saves: a picture (folder, thumbnail, the ending of the name on its kind's colour, or an…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(FileLine[] lines)",
+        "(IReadOnlyList<FileLine> lines)"
       ]
     },
     {
