@@ -1,3 +1,7 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -20,11 +24,21 @@ internal sealed class TestGoogleHub : IAsyncDisposable
     public const string ClientSecret = "HUB-CLIENT-SECRET-NOT-FOR-LOGS";
 
     public sealed record Call(string Method, string Authorization);
+    public sealed record Return(string Authorization, string Body);
 
     private WebApplication? _app;
     public string Url { get; private set; } = "";
     public List<Call> Calls { get; } = [];
     public int Elsewhere { get; private set; }
+
+    /// <summary>The starts an app registered (<c>POST /api/apps/v1/google-return</c>).</summary>
+    public List<Return> Returns { get; } = [];
+    /// <summary>The hub's public address, when it is not the one the app calls it at.</summary>
+    public string? PublicUrl { get; set; }
+    /// <summary>The answer to a registration; null: <c>200</c> with the hub's one return address.</summary>
+    public Func<HttpContext, IResult>? ReturnAnswer { get; set; }
+    /// <summary>How long a registration takes to be answered.</summary>
+    public TimeSpan ReturnDelay { get; set; }
 
     /// <summary>The answer to a call (its number from 1); null: <c>200</c> with the client and <see cref="Version"/>.</summary>
     public Func<HttpContext, int, IResult>? Answer { get; set; }
@@ -46,8 +60,35 @@ internal sealed class TestGoogleHub : IAsyncDisposable
         return hub;
     }
 
+    public const string SignInClient = "app-signin-client";
+    private const string Kid = "google-test-key";
+    private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+    public ECDsa OtherKey { get; } = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+
+    /// <summary>The hub's order about its grant, signed as the hub signs a logout token. Everything can be made wrong on purpose.</summary>
+    public string GrantToken(string action, string sub, DateTimeOffset now, Action<Dictionary<string, object>>? tamper = null, string typ = "google-grant+jwt", ECDsa? signWith = null)
+    {
+        var claims = new Dictionary<string, object>
+        {
+            ["iss"] = Url, ["aud"] = SignInClient, ["sub"] = sub, ["action"] = action,
+            ["iat"] = now.ToUnixTimeSeconds(), ["exp"] = now.ToUnixTimeSeconds() + 120, ["jti"] = Rnd.Hex(),
+        };
+        tamper?.Invoke(claims);
+        var credentials = new SigningCredentials(new ECDsaSecurityKey(signWith ?? _key) { KeyId = Kid }, SecurityAlgorithms.EcdsaSha256);
+        return new JsonWebTokenHandler().CreateToken(JsonSerializer.Serialize(claims), credentials, new Dictionary<string, object> { ["typ"] = typ });
+    }
+
     private void Map(IEndpointRouteBuilder app)
     {
+        app.MapGet("/.well-known/openid-configuration", () => Results.Json(new Dictionary<string, object>
+        {
+            ["issuer"] = Url, ["authorization_endpoint"] = Url + "/oidc/authorize", ["token_endpoint"] = Url + "/oidc/token", ["jwks_uri"] = Url + "/oidc/jwks",
+        }));
+        app.MapGet("/oidc/jwks", () =>
+        {
+            var p = _key.ExportParameters(false);
+            return Results.Json(new { keys = new[] { new { kty = "EC", crv = "P-256", x = Base64UrlEncoder.Encode(p.Q.X!), y = Base64UrlEncoder.Encode(p.Q.Y!), kid = Kid, use = "sig", alg = "ES256" } } });
+        });
         app.MapGet("/api/apps/v1/google-client", (HttpContext ctx) =>
         {
             int n;
@@ -56,6 +97,16 @@ internal sealed class TestGoogleHub : IAsyncDisposable
             if (ctx.Request.Headers.Authorization.ToString() != "Bearer " + Key) return Results.Json(new { error = "unauthorized" }, statusCode: 401);
             if (Answer is { } answer) return answer(ctx, n);
             return Results.Json(new { clientId = Id, clientSecret = Secret, version = Version });
+        });
+        app.MapPost("/api/apps/v1/google-return", async (HttpContext ctx) =>
+        {
+            using var reader = new StreamReader(ctx.Request.Body);
+            var body = await reader.ReadToEndAsync();
+            lock (Returns) Returns.Add(new Return(ctx.Request.Headers.Authorization.ToString(), body));
+            if (ReturnDelay > TimeSpan.Zero) await Task.Delay(ReturnDelay, ctx.RequestAborted);
+            ctx.Response.Headers.CacheControl = "no-store";
+            if (ctx.Request.Headers.Authorization.ToString() != "Bearer " + Key) return Results.Json(new { error = "unauthorized" }, statusCode: 401);
+            return ReturnAnswer is { } answer ? answer(ctx) : Results.Json(new { redirectUri = (PublicUrl ?? Url) + "/outside/google/callback", expiresIn = 600 });
         });
         app.MapGet("/elsewhere", () => { Elsewhere++; return Results.Json(new { clientId = "other.example", clientSecret = "elsewhere-secret", version = 9 }); });
     }

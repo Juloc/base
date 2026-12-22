@@ -1,0 +1,10 @@
+# The profile popover opens by the person's picture (a phone: the key in the top bar, a wide screen: the row at the foot of the side list) and shows its entries; "All actions" leads to their page (decision 877).
+open /
+press Profile and actions*
+expect text All actions
+expect text Account
+expect text Appearance
+expect text Sign out
+press All actions
+expect url /activities
+expect text Nothing running and nothing finished

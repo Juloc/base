@@ -40,7 +40,7 @@ public partial class DoorFieldsTests
         // the account step: the password has the eye, a real button, and the password manager still knows the field
         var step1 = await (await kit.Client.SendAsync(Post(kit, "/setup", ("step", "welcome"), ("code", TestKeys.SetupCode)), TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.Contains("<div class=\"input-group pw\">", step1);
-        Assert.Matches("""<button class="btn ghost icon-only pw-eye" type="button" aria-pressed="false" aria-controls="f-password" aria-label="[^"]+" title="[^"]+">""", step1);
+        Assert.Matches("""<button class="btn ghost field-h icon-only pw-eye" type="button" aria-pressed="false" aria-controls="f-password" aria-label="[^"]+" title="[^"]+">""", step1);
         Assert.Contains("autocomplete=\"new-password\"", step1);
         Assert.DoesNotContain("download=", step1);                                // the codes do not exist yet
 
@@ -92,7 +92,7 @@ public partial class DoorFieldsTests
 
         async Task<string> Page(string url) => await (await kit.Client.SendAsync(new HttpRequestMessage(HttpMethod.Get, url), TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         var first = await Page("/sign-in");
-        Assert.Matches("""<button class="btn ghost icon-only pw-eye" type="button" aria-pressed="false" aria-controls="f-password"[^>]*>""", first);
+        Assert.Matches("""<button class="btn ghost field-h icon-only pw-eye" type="button" aria-pressed="false" aria-controls="f-password"[^>]*>""", first);
         Assert.Contains("autocomplete=\"current-password\"", first);
         Assert.DoesNotContain("name=\"code\"", first);                                    // the code is asked in the second step (decision 417)
 
