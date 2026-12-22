@@ -245,7 +245,7 @@ public class ContractPwaTests
         var html = (await kit.VisitAsync("/items/new", member)).Html;
         Assert.DoesNotContain("manifest", html);
         Assert.DoesNotContain("pwa.js", html);
-        Assert.Equal(["c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/Notify.js", "c/Zone.js", "kit.js"], Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/([^\"]+)\"").Select(m => m.Groups[1].Value).Order(StringComparer.Ordinal).ToArray());          // only the report of the device's zone
+        Assert.Equal(["c/AutoSave.js", "c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/LeaveGuard.js", "c/Notify.js", "c/Zone.js", "kit.js"], Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/([^\"]+)\"").Select(m => m.Groups[1].Value).Order(StringComparer.Ordinal).ToArray());          // only the report of the device's zone
         Assert.Equal(6, Regex.Matches(html, "<script").Count);
     }
 }

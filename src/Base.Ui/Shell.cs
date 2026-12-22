@@ -276,7 +276,6 @@ internal static class ShellFrame
     {
         h.Open(Tag.Nav); h.Class("area-list"u8); h.AttrT(Attr.AriaLabel, admin ? "shell.admin_nav" : "shell.settings_nav");
         if (parent is null && info.Frame == AppFrame.Menu && FirstArea(info, scope, admin) is { } first) { h.Set(Attr.Data("first"), first); h.Use("c/SettingsLayout.js"); }
-        h.Use("c/SettingsLayout.css");
         string? group = null;
         var open = false;
         foreach (var p in info.Places)

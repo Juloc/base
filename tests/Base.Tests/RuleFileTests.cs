@@ -374,8 +374,8 @@ public partial class RuleFileTests
     public void No_browser_dialogs_and_only_the_dialog_host_opens_a_modal()
     {
         None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(", "a dialog of the browser (DIALOG-01)");
-        // a dialog is a page first (the confirm page); the one script that opens a modal is DialogHost.js (decision 483), which fetches the page's card from the same origin; the blocking kind has its darker scrim in the look
-        None(Scripts(), @"\.showModal\(", "a modal dialog opened by script other than the dialog host (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal));
+        // a dialog is a page first (the confirm page); the scripts that open a modal are LeaveGuard.js (decision 877, the server wrote its card) and DialogHost.js (decision 483), which fetches the page's card from the same origin; the blocking kind has its darker scrim in the look
+        None(Scripts(), @"\.showModal\(", "a modal dialog opened by script other than the dialog host or the question before an edit is left (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal));
         Assert.Matches(@"\.sheet\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.KitCss());
     }
 
