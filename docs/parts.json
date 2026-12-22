@@ -9003,6 +9003,11 @@
           "access": "init"
         },
         {
+          "name": "Genres",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
           "name": "Heart",
           "type": "MediaHeart",
           "access": "init"
@@ -9088,7 +9093,27 @@
           "access": "init"
         },
         {
+          "name": "SelectName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Selected",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Selecting",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
           "type": "string",
           "access": "init"
         },
@@ -9129,6 +9154,16 @@
         {
           "name": "AllKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ListId",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "int?",
           "access": "init"
         },
         {
@@ -9440,6 +9475,11 @@
         },
         {
           "name": "AllKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ListId",
           "type": "string",
           "access": "init"
         },
@@ -10426,6 +10466,11 @@
         },
         {
           "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
           "type": "string",
           "access": "init"
         },
