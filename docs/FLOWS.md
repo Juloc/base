@@ -16,6 +16,14 @@ One step per line, `# ` starts a comment. The five examples in `samples/StartApp
 | `expect text Entry added.` | the visible text of the page holds this (case does not matter; the text of a read-only field counts) |
 | `expect no text Milk` | the visible text of the page does not hold this (waits up to 10 seconds for it to go) |
 | `expect url /items/*` | the path is this; `*` stands for one segment; with `?` the query counts too |
+| `expect once Milk` | the visible text holds this exactly once |
+| `expect button Tick off: Milk` | there is a button or link of this name (nothing is pressed) |
+| `network off` / `network on` / `network slow` | the app is cut off (and the browser says it is offline), comes back, or answers only after many seconds; the flow then goes through a relay of the runner |
+| `tab 2` / `tab 1` / `close tab` | another tab of the same browser (made when new) / the tab is closed and an empty one takes its place |
+| `device 2` / `device 1` | a browser context of its own: other cookies and storage |
+| `forget cookies` | the session is gone without a sign-out |
+| `expect kept nothing` / `no token` / `text Milk` / `no text Milk` | what the offline lists keep on the device (IndexedDB `base-offline`); `no token` looks for the form token of the page |
+| `expect shell` / `expect no shell` | the page is (not) the shell of an offline list |
 
 Names are the whole label or button text, as the person's language shows them (the test account is English unless the
 app decides otherwise); classes and ids play no part. When the page has several, the one in an open dialog wins, else the first.
@@ -30,6 +38,8 @@ On a desk that shows the app's own places as windows (`DeskOptions.OwnPlaces`, d
 A tick box or radio button that submits when it changes (a single choice of the category picker) takes the page away under the step: a gone element counts as done and the next step waits for the new page.
 
 A field or list the app draws itself (not a native `input`, `textarea` or `select`) cannot be filled.
+
+`tools/offline-flow.sh` runs the flows of `samples/StartApp/flows-offline` (the device side of the offline sets, decision 908) against the start app with `--offline-demo`. `FLOW_SEED` names a file of rows the runner adds after the account is made.
 
 ## Running
 

@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **Offline sets (new, opt-in; nothing changes for an app that declares none; decision 908, migration `web/012_offline`):** `BaseAppOptions.Offline` declares up to 3 lists a person can open, tick and add to without a network: `OfflineSet`, `OfflineAction`, `OfflineSets.LoadAsync`/`PostAsync` for the page, `OfflineRow`, `OfflineInput<T>`, `OfflineCall`, `OfflineAnswer`, `OfflineTick` for the services, the ready part `OfflineList` (and `OfflineView`, `OfflineMount`), the module `c/offline-core.js` (`readCopy`, `queue`, `takeBack`), `GET`/`POST /api/offline/<set>`, a shell per set and language under the build id and one rule in the worker. SEC-08 has this one narrow exception. New texts `offline.*`, tags `b-offline` and `b-offlinelist`, `Components/Offline/Offline.css`. See the guide section "Offline sets".
+- **Flow tests have new steps (additive):** `network off|on|slow`, `tab N`, `close tab`, `device N`, `forget cookies`, `expect once`, `expect button`, `expect kept ...`, `expect shell`; `FLOW_SEED` adds rows. `tools/offline-flow.sh` runs the offline flows.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.
