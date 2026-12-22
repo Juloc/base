@@ -19,6 +19,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **One ZIP file in `FileDrop` (additive, opt-in, nothing breaks; decision 927):** `FileDrop.Zip = true` takes one `.zip` besides files and says so in a hint; `ZipFiles.In` and `ZipFiles.OpenAsync` (Base.Ui) give its files with their paths, checked and counted on the bytes that come out, without writing to disk; new texts `err.zip.*`. Without `Zip` the markup is unchanged.
 
+- **The walkthrough looks at every page at 2560 x 1440 px too (tool only, nothing breaks).** One more light view, `big`, in the walk and in `--pictures`: the size of a large desktop screen, where a page shows whether it uses the room or stands lost in the middle.
+- **`tools/test-count.sh`: a branch that is only behind dev is no longer red (tool only, nothing breaks).** When dev has more tests, the count is compared with the point where the branch left dev; tests that were really dropped stay red.
+- **`sync-base.sh --head` leaves build leftovers (`bin/`, `obj/`) of the tools out of an app's copy (tool only, nothing breaks).** They stood in the MANIFEST but never in the app's repository, so the next sync refused with "files were changed in the app".
+- **`tools/check-gh.sh` waits with one conditional call a minute (tool only, nothing breaks).** `gh run watch` asked GitHub several times every 20 seconds; with many checks at once the hour's 5000 calls ran out, every check stopped, and a lost connection was reported as "red". An unchanged answer costs nothing now, a failed call is no result, and no result after two hours is "could not run" (exit 2). `lift-apps.sh` looks at pull request checks every 90 seconds.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **Fixed: raised number tiles fill the row (`NumberStrip.Raised`, look of the opt-in tiles only):** on a very wide screen four tiles left empty places at the right (`auto-fill`); they now share the whole width (`auto-fit`).
