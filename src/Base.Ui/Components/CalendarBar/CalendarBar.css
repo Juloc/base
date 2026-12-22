@@ -1,4 +1,5 @@
-/* The one-line bar of a calendar (CalendarBar, decision 893; mockup plan-kalender): Today, back and forward, the date, the menu of views. Everything on one line at 360 px: the date alone shrinks and is cut. Tap
+/* The one-line bar of a calendar (CalendarBar, decision 893; mockup plan-kalender): Today, back and forward, the date, the menu of views. Everything on one line at 360 px: the date alone shrinks and is cut (below 900 px the arrows are 32 px wide and nothing stands between the parts,
+   so the longest short wording of the mockup stands whole). Tap
    areas are 40 px high. Long wording from 900 px, short below. */
 .calbar { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 .calbar > .calbar-today, .calbar summary.btn { flex: none; height: 40px; min-height: 40px; }
@@ -15,9 +16,9 @@
 .calbar summary.btn { gap: 4px; }
 .calbar summary.btn .icon { width: 14px; height: 14px; }
 @media (max-width: 899px) {
-  .calbar { gap: 4px; }
+  .calbar { gap: 0; }
   .calbar > .calbar-today, .calbar summary.btn { padding: 0 8px; }
-  .calbar-step .btn.icon-only { width: 36px; }
+  .calbar-step .btn.icon-only { width: 32px; }
   .calbar-date { font-size: var(--text-m); padding-inline: 4px; }
   .calbar-date > .calbar-long { display: none; }
   .calbar-date > .calbar-short { display: inline; }
