@@ -14,7 +14,7 @@ Offline = [ new OfflineSet("shopping", "/shopping", "shopping.title", typeof(Rea
 ```
 
 - Read service: `Service<None, IReadOnlyList<OfflineRow>>`, Read. Action service: `Service<OfflineInput<T>, OfflineAnswer>`, Write.
-- Start stops for: more than 3 sets; a kind other than list; a bad name or page; larger limits; a service that is not User/Admin, not Read/Write as above, has a step-up, is dangerous or critical, has `Restore` or `NoUndo` (deletes, goes outside), is `Secret` or `Transient` (sensitive), or is named Delete/Purge/Trash/Erase.
+- Start stops for: more than 3 sets; a kind other than list; a bad name or page; larger limits; a service that is not User/Admin, not Read/Write as above, has a step-up, is dangerous or critical, has `Restore` or `NoUndo` (deletes), says `GoesOut` (goes outside), is `Secret` or `Transient` (sensitive), or is named Delete/Purge/Trash/Erase.
 - The page: `LoadAsync`, `PostAsync` (without script) of `OfflineSets`; the markup is `View` with rows, the shell is the same `View` without rows.
 
 ## Two JSON addresses per set (`/api/offline/<set>`, listed in `RawDoors`)

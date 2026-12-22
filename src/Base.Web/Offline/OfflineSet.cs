@@ -88,6 +88,7 @@ internal static class OfflineRules
         if (info.Danger >= Danger.Dangerous) return $"its danger is {info.Danger}";
         if (info.Restore is not null) return "it names a restore: it deletes";
         if (info.NoUndo) return "it says NoUndo: it cannot be taken back";
+        if (info.GoesOut == true) return "it says GoesOut: what goes outside is never done later from a device";
         if (service.Name.StartsWith("Delete", StringComparison.Ordinal) || service.Name.StartsWith("Purge", StringComparison.Ordinal) || service.Name.StartsWith("Trash", StringComparison.Ordinal) || service.Name.StartsWith("Erase", StringComparison.Ordinal))
             return "it deletes (its name says so)";
         return null;

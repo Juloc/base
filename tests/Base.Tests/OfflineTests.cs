@@ -373,7 +373,7 @@ public class OfflineTests
             b.Configuration["BASE_SECRET_KEY"] = TestKeys.Key;
             b.WebHost.UseTestServer();
             b.Services.AddSingleton(new OfflineProbe());
-            foreach (var t in new[] { typeof(ProbeRows), typeof(ProbeAct), typeof(DeleteProbe), typeof(DangerousProbe), typeof(SecretProbe), typeof(TransientProbe), typeof(OutsideProbe), typeof(NoUndoProbe), typeof(SecretRows), typeof(StepUpProbe) })
+            foreach (var t in new[] { typeof(ProbeRows), typeof(ProbeAct), typeof(DeleteProbe), typeof(DangerousProbe), typeof(SecretProbe), typeof(TransientProbe), typeof(OutsideProbe), typeof(NoUndoProbe), typeof(SecretRows), typeof(StepUpProbe), typeof(GoesOutProbe) })
                 b.Services.AddSingleton(t);
         }, change)).Message;
 
@@ -389,6 +389,7 @@ public class OfflineTests
         Assert.Contains("Op.Write", Refused(o => o with { Offline = [Probe(act: typeof(OutsideProbe))] }));
         Assert.Contains("danger is Dangerous", Refused(o => o with { Offline = [Probe(act: typeof(NoUndoProbe))] }));
         Assert.Contains("step-up", Refused(o => o with { Offline = [Probe(act: typeof(StepUpProbe))] }));
+        Assert.Contains("GoesOut", Refused(o => o with { Offline = [Probe(act: typeof(GoesOutProbe))] }));
         Assert.Contains("Secret", Refused(o => o with { Offline = [Probe(read: typeof(SecretRows))] }));
         Assert.Contains("Op.Read", Refused(o => o with { Offline = [Probe(read: typeof(ProbeAct))] }));
         Assert.Contains("not a registered service", Refused(o => o with { Offline = [Probe(act: typeof(OfflineTests))] }));
@@ -561,6 +562,11 @@ internal sealed class OutsideProbe(OfflineProbe probe) : ProbeAct(probe)
 internal sealed class StepUpProbe(OfflineProbe probe) : ProbeAct(probe)
 {
     public override ServiceInfo Info => new(Op.Write, "items.write") { StepUp = "probe.act" };
+}
+
+internal sealed class GoesOutProbe(OfflineProbe probe) : ProbeAct(probe)
+{
+    public override ServiceInfo Info => new(Op.Write, "items.write") { GoesOut = true };
 }
 
 internal sealed class SecretRows(OfflineProbe probe) : Service<None, IReadOnlyList<OfflineRow>>

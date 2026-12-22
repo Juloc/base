@@ -8,6 +8,7 @@ using Base.Web.Net;
 using Base.Web.Settings;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Base.Tests;
 
@@ -22,7 +23,7 @@ public class HubAiTests
     private const string System = "SYSTEM-PROMPT-OF-THE-APP";
     private const string Text = "TEXT-OF-THE-PERSON";
 
-    private sealed class World : IAsyncDisposable
+    internal sealed class World : IAsyncDisposable
     {
         public required TestDb Db;
         public required StartAppKit Kit;
@@ -33,10 +34,10 @@ public class HubAiTests
         public ManualTime Clock => Kit.Accounts.Clock;
         public HubAi Ai => Kit.App.Services.GetRequiredService<HubAi>();
 
-        public static async Task<World> CreateAsync(bool connect = true, bool enable = true)
+        public static async Task<World> CreateAsync(bool connect = true, bool enable = true, AiPurpose[]? purposes = null)
         {
             var db = await TestDb.CreateAsync(migrate: false);
-            var kit = await StartAppKit.StartAsync(db);
+            var kit = await StartAppKit.StartAsync(db, configure: purposes is null ? null : b => b.Services.AddAiPurposes(purposes));
             var hub = await TestAiHub.StartAsync();
             var w = new World { Db = db, Kit = kit, Hub = hub, Admin = await kit.AddPersonAsync("jul", "admin") };
             if (connect) await w.ConnectAsync(hub.Url, null, TestAiHub.Key);
@@ -727,6 +728,166 @@ public class HubAiTests
         var path = Path.Combine(Path.GetTempPath(), "hubai-test-" + Guid.NewGuid().ToString("N"));
         try { File.WriteAllBytes(path, data); using var image = NetVips.Image.NewFromFile(path); return (image.Width, image.Height); }
         finally { File.Delete(path); }
+    }
+
+    private const string Prompt = "PROMPT-OF-THE-PICTURE";
+
+    [Fact]
+    public async Task A_picture_order_is_off_or_limited_without_a_request_and_a_good_one_comes_back_typed_by_its_bytes()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var w = await World.CreateAsync(enable: false);
+        Assert.Equal(AiCodes.Off, (await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, ct: ct)).Error!.Code);
+        await w.SetAsync("ai.enabled", true);
+        await w.SetAsync("ai.daily_calls", 3);
+        foreach (var bad in new[] { "  ", new string('p', HubAi.MaxPromptChars + 1) })
+            Assert.Equal(AiCodes.Failed, (await w.Ai.DrawAsync(w.AdminId, "test.draw", bad, ct: ct)).Error!.Code);
+        Assert.Empty(w.Hub.Pictures);
+        Assert.Equal(0L, await w.CountedAsync());
+        Assert.Equal(TimeSpan.FromMinutes(5), w.Ai.DrawTimeout);
+
+        // the type is what the bytes say, not the header
+        w.Hub.PictureAnswer = _ => Task.FromResult(Results.Bytes(TestAiHub.Png, "image/webp"));
+        var png = await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, ct: ct);
+        Assert.True(png.Ok, png.Error?.Code);
+        Assert.Equal("image/png", png.Value.MediaType);
+        Assert.Equal(TestAiHub.Png, png.Value.Data);
+        var call = Assert.Single(w.Hub.Pictures);
+        Assert.Equal("Bearer " + TestAiHub.Key, call.Headers["Authorization"]);
+        Assert.True(call.Headers.ContainsKey(HubAi.PersonHeader));
+        Assert.Equal(["purpose", "prompt"], call.Json.EnumerateObject().Select(p => p.Name));
+        Assert.Equal("test.draw", call.Json.GetProperty("purpose").GetString());
+        Assert.Equal(1L, await w.CountedAsync());
+
+        var reference = Flat(8, 8, ".jpg");
+        w.Hub.PictureAnswer = _ => Task.FromResult(Results.Bytes(Flat(8, 8, ".webp"), "application/octet-stream"));
+        Assert.Equal("image/webp", (await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, [new AiImage("image/png", reference)], ct)).Value.MediaType);
+        var sent = w.Hub.Pictures[1].Json.GetProperty("references")[0];
+        Assert.Equal("image/jpeg", sent.GetProperty("mediaType").GetString());
+        Assert.Equal(Convert.ToBase64String(reference), sent.GetProperty("data").GetString());
+
+        w.Hub.PictureAnswer = _ => Task.FromResult(Results.Bytes(Flat(8, 8, ".jpg"), "image/png"));
+        Assert.Equal("image/jpeg", (await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, ct: ct)).Value.MediaType);
+        Assert.Equal(AiCodes.Limit, (await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, ct: ct)).Error!.Code);
+        Assert.Equal(3, w.Hub.Pictures.Count);
+        Assert.Contains("AI test.draw: ok", w.Logs.All);
+        foreach (var secret in new[] { Prompt, TestAiHub.Key, Convert.ToBase64String(reference) }) Assert.DoesNotContain(secret, w.Logs.All);
+    }
+
+    [Fact]
+    public async Task A_picture_answer_that_is_no_picture_or_too_large_is_ai_failed_and_a_refusal_has_its_code()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var w = await World.CreateAsync();
+        var huge = new byte[HubAi.MaxPictureBytes + 1];
+        TestAiHub.Png.CopyTo(huge, 0);
+        (IResult Answer, string Code)[] cases =
+        [
+            (Results.Text("<html></html>", "image/png"), AiCodes.Failed),
+            (Results.Bytes(huge, "image/png"), AiCodes.Failed),
+            (TestAiHub.Error(403, "image_not_allowed"), AiCodes.PicturesNotAllowed),
+            (TestAiHub.Error(429, "plan_limit", "2026-12-01T00:00:00Z"), AiCodes.UsedUp),
+        ];
+        foreach (var (answer, code) in cases)
+        {
+            w.Hub.PictureAnswer = _ => Task.FromResult(answer);
+            Assert.Equal(code, (await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, ct: ct)).Error!.Code);
+        }
+        Assert.DoesNotContain(TestAiHub.HubMessage, w.Logs.All);
+        foreach (var lang in new[] { "de", "en" })
+            Assert.Matches("(?m)^err\\." + AiCodes.PicturesNotAllowed + " = .+$", Repo.Read("src", "Base.Web", "Texts", lang + ".txt"));
+    }
+
+    [Fact]
+    public async Task A_bad_reference_is_refused_before_the_count()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var w = await World.CreateAsync();
+        var ok = new AiImage("image/png", Flat(8, 8, ".png"));
+        var gif = Flat(8, 8, ".gif");
+        AiImage[][] refused =
+        [
+            [new AiImage("image/gif", gif)],
+            [new AiImage("image/png", gif)],                                   // a gif said to be a png stays a gif
+            [new AiImage("image/png", "this is not a picture"u8.ToArray())],
+            [ok, ok, ok, ok, ok],
+        ];
+        foreach (var images in refused)
+            Assert.Equal(AiCodes.UnsupportedInput, (await w.Ai.DrawAsync(w.AdminId, "test.draw", Prompt, images, ct)).Error!.Code);
+        Assert.Empty(w.Hub.Pictures);
+        Assert.Equal(0L, await w.CountedAsync());
+    }
+
+    private static readonly AiPurpose[] TwoPurposes =
+    [
+        new("test.ask", AiPurposeKind.Text, "Fragen", "Ask"),
+        new("test.draw", AiPurposeKind.Image, "Zeichnen", "Draw"),
+    ];
+
+    [Fact]
+    public async Task The_chat_body_names_the_purpose_only_when_the_app_registered_it()
+    {
+        await using (var w = await World.CreateAsync())
+        {
+            Assert.True((await w.AskAsync()).Ok);
+            Assert.Equal($$"""{"model":"default","maxTokens":1024,"stream":false,"messages":[{"role":"system","content":"{{System}}"},{"role":"user","content":"{{Text}}"}]}""", Assert.Single(w.Hub.Chats).Body);
+            Assert.DoesNotContain(w.Kit.App.Services.GetServices<IHostedService>(), s => s.GetType().Name == "AiPurposesReporter");
+        }
+        await using (var w = await World.CreateAsync(purposes: TwoPurposes))
+        {
+            Assert.True((await w.AskAsync()).Ok);
+            Assert.True((await w.Ai.AskAsync(w.AdminId, "test.other", System, Text, TestContext.Current.CancellationToken)).Ok);
+            Assert.Equal("test.ask", w.Hub.Chats[0].Json.GetProperty("purpose").GetString());
+            Assert.False(w.Hub.Chats[1].Json.TryGetProperty("purpose", out _));
+        }
+    }
+
+    [Fact]
+    public void A_wrong_registration_of_purposes_throws_at_the_start()
+    {
+        static AiPurpose P(string key, string de = "Name", string en = "Name") => new(key, AiPurposeKind.Speech, de, en);
+        AiPurpose[][] wrong =
+        [
+            [P("Upper")], [P("a b")], [P(new string('a', 41))], [P("a", de: " ")], [P("a", en: new string('n', 61))], [P("a"), P("a")],
+            [new AiPurpose("a", (AiPurposeKind)7, "n", "n")], [.. Enumerable.Range(0, 21).Select(i => P("p" + i))],
+        ];
+        foreach (var list in wrong) Assert.Throws<ArgumentException>(() => new ServiceCollection().AddAiPurposes(list));
+        var services = new ServiceCollection().AddAiPurposes([.. Enumerable.Range(0, 20).Select(i => P("p" + i, new string('n', 60)))]);
+        Assert.Throws<InvalidOperationException>(() => services.AddAiPurposes(P("a")));
+    }
+
+    [Fact]
+    public async Task The_purposes_are_told_once_again_after_a_change_and_an_old_or_away_gateway_is_survived()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var w = await World.CreateAsync(connect: false, purposes: TwoPurposes);
+        var worker = w.Get<AiPurposesReporter>();
+        await worker.TickAsync(ct);                                                // no hub yet: nothing
+        Assert.Empty(w.Hub.Purposes);
+        w.Hub.PurposesStatus = 503;
+        await w.ConnectAsync(w.Hub.Url, null, TestAiHub.Key);
+        await worker.TickAsync(ct);
+        await worker.TickAsync(ct);                                                // not before the pause is over
+        Assert.Single(w.Hub.Purposes);
+        w.Hub.PurposesStatus = 404;
+        w.Clock.Advance(TimeSpan.FromMinutes(1));
+        await worker.TickAsync(ct);
+        w.Clock.Advance(TimeSpan.FromHours(23));
+        await worker.TickAsync(ct);
+        Assert.Equal(2, w.Hub.Purposes.Count);
+        w.Hub.PurposesStatus = 204;
+        w.Clock.Advance(TimeSpan.FromHours(2));
+        await worker.TickAsync(ct);
+        await worker.TickAsync(ct);                                                // told: not again
+        Assert.Equal(3, w.Hub.Purposes.Count);
+        var call = w.Hub.Purposes[2];
+        Assert.Equal("Bearer " + TestAiHub.Key, call.Headers["Authorization"]);
+        Assert.Equal("""[{"key":"test.ask","kind":"text","name":{"de":"Fragen","en":"Ask"}},{"key":"test.draw","kind":"image","name":{"de":"Zeichnen","en":"Draw"}}]""", call.Body);
+        await using var other = await TestAiHub.StartAsync("test-app-key-0000-bbbb");
+        await w.ConnectAsync(other.Url, null, "test-app-key-0000-bbbb");           // another address and key: told again
+        await worker.TickAsync(ct);
+        Assert.Single(other.Purposes);
+        Assert.Equal(3, w.Hub.Purposes.Count);
     }
 
     [Fact]
