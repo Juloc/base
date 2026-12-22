@@ -268,7 +268,7 @@ public class OcrTests
     [Fact]
     public async Task The_timer_releases_an_idle_engine_by_itself_and_zero_keeps_it()
     {
-        using var reader = Reader(o => o.IdleRelease = TimeSpan.FromMilliseconds(200));
+        using var reader = Reader(o => o.IdleRelease = TimeSpan.FromSeconds(3));
         Assert.True((await Read(reader, "a.png", BlankPicture(), "image/png")).Ok);
         Assert.True(reader.EngineLoaded);
         var until = DateTime.UtcNow.AddSeconds(30);
