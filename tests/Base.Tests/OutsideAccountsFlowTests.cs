@@ -284,7 +284,7 @@ public class OutsideAccountsFlowTests
         var two = await w.AddedAsync(w.Anna, "two@example.com");
         var held = (await w.Store.GetAsync(w.Anna.Id, "google", one, Ct))!.RefreshToken!;
         using (var google = new HttpClient(w.Provider, disposeHandler: false))          // the person takes the access back at Google
-            await google.PostAsync("https://oauth2.googleapis.com/revoke", new FormUrlEncodedContent([new("token", held)]), Ct);
+            await google.PostAsync(w.Svc<OutsideRegistry>().Find("google")!.RevokeUrl, new FormUrlEncodedContent([new("token", held)]), Ct);
         w.Clock.Advance(TimeSpan.FromHours(2));
 
         Assert.Null(await w.Tokens.AccessTokenAsync(w.Anna.Id, "google", one, Ct));

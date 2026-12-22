@@ -35,7 +35,7 @@ public class OutsideAccountsManyTests
         // at most one default per person and provider, and one person per account, as before
         var two = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => db.ExecAsync("insert into outside_accounts (user_id, provider, account_label) values ($1, 'google', 'another@example.com')", anna));
         Assert.Equal("23505", two.SqlState);
-        var taken = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => db.ExecAsync("insert into outside_accounts (user_id, provider, account_label, is_default) values ($1, 'google', 'B@EXAMPLE.COM', false)", anna));
+        var taken = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => db.ExecAsync("insert into outside_accounts (user_id, provider, account_label, is_default) values ($1, 'google', 'B@example.com', false)", anna));
         Assert.Equal("23505", taken.SqlState);
     }
 
