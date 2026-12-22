@@ -5725,6 +5725,133 @@
       ]
     },
     {
+      "name": "FloatWindow",
+      "folder": "src/Base.Ui/Components/FloatWindow",
+      "purpose": "A window that floats over the pages of an app without blocking them (decision 893): not modal, no scrim.",
+      "ids": [
+        "floating-window"
+      ],
+      "entries": [
+        {
+          "id": "floating-window",
+          "title": "Floating window",
+          "group": "Dialogs",
+          "purpose": "A window that floats over the pages of an app without blocking them (decision 893): not modal, no scrim."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Actions",
+          "type": "IReadOnlyList<WindowAction>",
+          "access": "init"
+        },
+        {
+          "name": "BarTitle",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Body",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "CloseHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "FormId",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "PageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SaveHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Subtitle",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleText",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "FloatWindowView",
+      "folder": "src/Base.Ui/Components/FloatWindow",
+      "purpose": "A window that floats over the pages of an app without blocking them (decision 893): not modal, no scrim.",
+      "ids": [
+        "floating-window"
+      ],
+      "entries": [
+        {
+          "id": "floating-window",
+          "title": "Floating window",
+          "group": "Dialogs",
+          "purpose": "A window that floats over the pages of an app without blocking them (decision 893): not modal, no scrim."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "Open",
+        "Full",
+        "Small"
+      ],
+      "members": [
+        {
+          "name": "Focus",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Inline",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Next",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(FloatWindow window, FloatState state)"
+      ]
+    },
+    {
       "name": "FlowStep",
       "folder": "src/Base.Ui/Components/Steps",
       "purpose": "Text steps number the sentences of an instruction.",
@@ -15408,6 +15535,74 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "WindowAction",
+      "folder": "src/Base.Ui/Components/FloatWindow",
+      "purpose": "A window that floats over the pages of an app without blocking them (decision 893): not modal, no scrim.",
+      "ids": [
+        "floating-window"
+      ],
+      "entries": [
+        {
+          "id": "floating-window",
+          "title": "Floating window",
+          "group": "Dialogs",
+          "purpose": "A window that floats over the pages of an app without blocking them (decision 893): not modal, no scrim."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "WindowActionKind",
+          "values": [
+            "Main",
+            "Plain",
+            "Quiet"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "WindowActionKind",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string LabelKey, string Icon, WindowActionKind Kind)"
+      ]
     },
     {
       "name": "Workspace",

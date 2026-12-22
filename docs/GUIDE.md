@@ -256,6 +256,24 @@ page.Add(new Deferred("/items/counts", 40, 40));      // 40 px for one row of nu
 
 The part is asked after the page, counted as its own request, and has 100 ms. Without script its place is a plain link to the part's address (PAGE-01). The page never jumps when it arrives (SHELL-02).
 
+## The window that floats over a page (decision 893)
+
+For something a person writes while going on through the app (Mail's compose). The app registers one provider; while it answers a window, the server writes it, finished, on every page of a signed-in person in the shell (not on the window's own page, `PageHref`). No window: the page is the same byte for byte, and no script is loaded. Its CSS rules are part of `kit.css`.
+
+```csharp
+services.AddScoped<IFloatWindow, OpenDraft>();                       // asked once per page: answer from ONE service call, null when none is open
+new FloatWindow { Key = draft.Id.ToString(), TitleKey = "mail.reply", Subtitle = draft.Subject, Body = new ComposeForm(draft),
+    FormId = "compose", SaveHref = "/compose", PageHref = "/compose", CloseHref = "/compose/close",
+    Actions = [new("mail.send", Ic.Send, WindowActionKind.Main) { Action = "/compose/send" }, new("mail.discard", Ic.Trash, WindowActionKind.Quiet) { Action = "/compose/discard" }] };
+c.ShowWindow(); return PageResult.Redirect(back);                    // in the post that opens a draft: open, with the cursor in the first field
+```
+
+- **The body is the app's form** with the id `FormId`. No `autofocus` in it on other pages than its own (a page load must not take the focus); mark the field to start in with `data-first`, else it is the first one. A field with `grow-field` takes the room that is left.
+- **Saving** is the form's ordinary `Post` at `SaveHref`: the script posts its fields (with the session's token, without files) some seconds after typing stops, when the page is left, and before a link or another form of the page is followed; the post answers as always with a redirect, which the base turns into a 204 for the script. The head says "Saved". Without script the app's own save button does it.
+- **Close** posts the form to `CloseHref` with the field `next`: keep the draft, stop answering the window, redirect to `next`. Discarding is an action of its own.
+- **States** (open, full, small) are posted to `/window` and kept in a cookie per window key; Escape shrinks and never discards. Without script a button is a plain post and the page loads again; the app's "open" link may then lead to its own page with the same body.
+- The bar never covers the page's action pill; it stands above it on every width. A phone shows the open window over the whole screen.
+
 ## Post and swap, the bottom sheet and the add bar (decisions 731, 732)
 
 **A form that posts in the background (decision 731).** Name the parts of the page the answer changes, mark them, and say it on the form; without script it is the plain post that leads back (PAGE-01):

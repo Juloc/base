@@ -1365,6 +1365,12 @@ catalog.swap.written = {count} Mal geschrieben seit dem Start der App
 catalog.sheet.open = Das Blatt öffnen
 catalog.sheet.title = Ein Blatt über der Seite
 catalog.sheet.send = Senden
+catalog.window.title = Antworten
+catalog.window.to = An
+catalog.window.subject = Betreff
+catalog.window.text = Text
+catalog.window.file = Datei
+catalog.window.discard = Verwerfen
 catalog.addbar.label = Etwas hinzufügen
 
 catalog.wake.title = Dateiserver aufwecken?
