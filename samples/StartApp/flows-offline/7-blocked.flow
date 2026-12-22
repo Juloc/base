@@ -5,7 +5,7 @@ open /sign-in
 fill User name = ${user}
 fill Password = ${password}
 press Next
-open /settings
+open /account
 press Sign out
 expect url /sign-in
 fill User name = second

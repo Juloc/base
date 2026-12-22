@@ -9,7 +9,7 @@ open /quick-list
 fill Write it down = Mine ${run}
 press Add
 expect kept text Mine ${run}
-open /settings
+open /account
 press Sign out
 expect url /sign-in
 expect kept nothing

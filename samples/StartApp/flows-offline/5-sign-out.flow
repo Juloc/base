@@ -1,4 +1,4 @@
-# A sign-out asks while something waits, and leaves nothing on the device (decision 908). The settings, with the way to sign out, are open in a second tab.
+# A sign-out asks while something waits, and leaves nothing on the device (decision 908). The account page, with its way to sign out, is open in a second tab.
 # each flow signs the administrator in anew, so a failed run before it does not matter
 forget cookies
 open /sign-in
@@ -8,7 +8,7 @@ press Next
 open /quick-list
 expect no shell
 tab 2
-open /settings
+open /account
 tab 1
 network off
 fill Write it down = Left ${run}
