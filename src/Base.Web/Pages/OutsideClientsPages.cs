@@ -86,7 +86,8 @@ internal sealed class OutsideClientsPage(OutsideRegistry registry, ReadOutsideCl
             var mine = Form.Value("do") == "save:" + p.Name || Form.Value("do") == "hub:" + p.Name;
             var offer = p.ClientId is not null && p.HubClientId is not null;       // the app has its own and the hub has one: moving is the administrator's press, never by itself
             var secret = new FormControl(p.Name + "_secret", "outside.secret", Form, ControlKind.Password, maxLength: 500).Hint(p.SecretSet ? "outside.secret_kept" : "outside.secret_hint").Hints("off").NoEcho();
-            page.Add(new Card(null,
+            // the parts are spaced by the kit's stack inside the card (a card that is a stack itself has no gap)
+            page.Add(new Card(null, new El(Tag.Div,
                 new El(Tag.H2, new Say("outside.card", ("name", p.Display))).Class("ct"),
                 new Muted("outside.enter"),
                 // where the client comes from (decision 857): the own one always wins; with none, the linked hub's
@@ -102,7 +103,7 @@ internal sealed class OutsideClientsPage(OutsideRegistry registry, ReadOutsideCl
                     new El(Tag.Div, new Button("common.save", ButtonKind.Primary) { Name = "do", Value = "save:" + p.Name, IconName = Ic.Check }).Class("form-actions").Class("reverse")) { Confirms = "outside.client" },
                 // said before the press: how many people would have to connect again
                 offer ? Notice.Info(p.Reconnect == 0 ? new Say("outside.hub_keep") : new Counted("outside.hub_reconnect", p.Reconnect)) : (IComponent)new Nothing(),
-                offer ? new Form(Address, new El(Tag.Div, new Button("outside.use_hub", ButtonKind.Tonal) { Name = "do", Value = "hub:" + p.Name }).Class("form-actions").Class("reverse")) { Confirms = "outside.client" } : (IComponent)new Nothing()));
+                offer ? new Form(Address, new El(Tag.Div, new Button("outside.use_hub", ButtonKind.Tonal) { Name = "do", Value = "hub:" + p.Name, IconName = Ic.Link }).Class("form-actions").Class("reverse")) { Confirms = "outside.client" } : (IComponent)new Nothing()).Class("stack")));
         }
     }
 

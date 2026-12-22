@@ -53,12 +53,19 @@ public sealed class OutsideClientResolver(OutsideStore store, OutsideHubClient h
     }
 
     /// <summary>
-    /// The one question before a queued token goes to the provider (decision 892): is the client it was made with (<paramref name="clientId"/>, null: the own one) the hub's? The hub's client is learned here (when a call is due). An app without the right
-    /// <c>google</c> at a hub shares no client and sends as ever; one that holds it but does not know the hub's client now (no copy, the hub unreachable) does not send.
+    /// The one question before a queued token goes to the provider (decision 892): is the client it was made with (<paramref name="clientId"/>, null: the own one) the hub's? The hub's client is learned here (when a call is due). A row without a client where
+    /// no own client is stored can only have been made with the hub's. An app without the right <c>google</c> at a hub shares no client and sends as ever, and so does one whose hub answered that it has no Google client; one that holds the right but does not know
+    /// the hub's client now (no copy, a refusal, a fault, no answer) does not send.
     /// </summary>
     internal async Task<OutsideRevokeVerdict> RevokeVerdictAsync(string provider, string? clientId, CancellationToken ct)
     {
-        if (await hub.GetAsync(provider, ct) is not null) return await store.IsHubClientAsync(provider, clientId, ct) ? OutsideRevokeVerdict.Drop : OutsideRevokeVerdict.Send;
+        if (await hub.GetAsync(provider, ct) is { } theirs)
+        {
+            // compared with the copy that was just given, never read a second time: it may be gone in between
+            var made = clientId ?? await store.OwnClientIdAsync(provider, ct);
+            return made is null || made == theirs.ClientId ? OutsideRevokeVerdict.Drop : OutsideRevokeVerdict.Send;
+        }
+        if (hub.HasNone) return OutsideRevokeVerdict.Send;
         return await hub.HoldsRightAsync(provider, ct) ? OutsideRevokeVerdict.Wait : OutsideRevokeVerdict.Send;
     }
 
@@ -123,6 +130,10 @@ public sealed class OutsideHubClient : IDisposable
     private int _failures;
     private int _suspected;                 // set by Suspect from any thread, applied under the lock
     private bool _noCopy;                   // the copy is known to be absent: no delete per use
+    private volatile bool _none;            // the hub's last answer on this link was 404: it has no Google client
+
+    /// <summary>Whether the hub's last answer was that it has no Google client (404): a known answer, unlike a refusal, a fault or silence.</summary>
+    internal bool HasNone => _none;
 
     public OutsideHubClient(OutsideStore store, AppConnectionStore connections, HubKeyStore keys, OutsideRegistry registry, OutsideStandInGuard standIn, TimeProvider clock, ILogger<OutsideHubClient> log)
     {
@@ -170,7 +181,7 @@ public sealed class OutsideHubClient : IDisposable
                 var now = _clock.GetUtcNow();
                 if (link != _link)
                 {
-                    _link = link; _nextCall = DateTimeOffset.MinValue; _failures = 0; _version = null;       // another link (or the first look since the start): ask at once
+                    _link = link; _nextCall = DateTimeOffset.MinValue; _failures = 0; _version = null; _none = false;       // another link (or the first look since the start): ask at once
                     if (await _store.RemoveHubClientOfOtherLinkAsync(provider, link, ct)) _log.LogInformation("OutsideHubClient: a copy of another link was dropped");
                 }
                 if (Interlocked.Exchange(ref _suspected, 0) == 1 && _nextCall > _lastCall + Floor) _nextCall = _lastCall + Floor;
@@ -256,6 +267,7 @@ public sealed class OutsideHubClient : IDisposable
                 var body = await ReadCappedAsync(res, limit.Token);
                 if (Parse(body) is not { } fresh) { Failed(now, "shape"); return; }
                 _failures = 0;
+                _none = false;
                 _nextCall = now + RefreshEvery;
                 var held = await _store.GetHubClientAsync(provider, link, ct);
                 // the version tells that nothing changed: the copy is then not touched; a new version (or no copy) replaces it, sealed
@@ -271,6 +283,7 @@ public sealed class OutsideHubClient : IDisposable
             }
             if (status is 401 or 403 or 404)
             {
+                _none = status == 404;
                 _failures = 0;
                 _nextCall = now + AfterRefusal;
                 _version = null;
@@ -289,6 +302,7 @@ public sealed class OutsideHubClient : IDisposable
     /// <summary>The call did not bring a client but nothing to drop either: the last good copy stays and the next call waits (a log line holds a fixed word only).</summary>
     private void Failed(DateTimeOffset now, string code, TimeSpan? retryAfter = null)
     {
+        _none = false;
         _failures = Math.Min(_failures + 1, 6);
         var wait = TimeSpan.FromSeconds(Math.Min(LongestWait.TotalSeconds, BackoffStart.TotalSeconds * Math.Pow(2, _failures - 1)));
         if (retryAfter is { } r && r > wait) wait = r > LongestWait ? LongestWait : r;

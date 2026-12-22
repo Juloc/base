@@ -63,6 +63,10 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
         return rows.Count == 1 && Open(rows[0].Sealed, Owner("client", provider, null)) is { } secret ? new OutsideClientRow(rows[0].Id, secret) : null;
     }
 
+    /// <summary>The id of the installation's own client of this provider, also when its secret cannot be opened; null when none is stored.</summary>
+    public Task<string?> OwnClientIdAsync(string provider, CancellationToken ct = default) =>
+        db.ScalarAsync<string?>("select client_id from outside_clients where provider = $1", ct, provider);
+
     /// <summary>Sets the client as entered by hand: the return addresses are unknown (null) then.</summary>
     public Task SetClientAsync(string provider, string clientId, string clientSecret, CancellationToken ct = default) =>
         SetClientAsync(provider, clientId, clientSecret, null, ct);
@@ -318,7 +322,7 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     public async Task<bool> ForgetAsync(SqlTx tx, Guid userId, string provider, CancellationToken ct = default) => await tx.ExecAsync(ForgetSql, ct, userId, provider, clock.GetUtcNow()) > 0;
 
     /// <summary>Whether this client id is the hub's (the copy of it is kept here): a grant made with it is shared with other apps and is not revoked from here.</summary>
-    public Task<bool> IsHubClientAsync(string provider, string? clientId, CancellationToken ct = default) =>
+    public Task<bool> IsHubClientAsync(string provider, string clientId, CancellationToken ct = default) =>
         db.ScalarAsync<bool>("select outside_is_hub_client($1, $2)", ct, provider, clientId);
 
     // ---------- the hub's order about its own grant (decision 892) ----------

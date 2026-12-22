@@ -570,6 +570,42 @@ public class OutsideSharedClientTests
     }
 
     [Fact]
+    public async Task A_row_without_a_client_where_no_own_client_is_stored_is_dropped_unsent()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.NotNull(await w.A.Svc<OutsideClientResolver>().HubClientAsync("google", Ct));
+        await w.A.Store.QueueRevokeAsync(w.A.Ben.Id, "google", "a-token-queued-without-a-client", ct: Ct);
+        await WorkQueueAsync(w.A);
+        Assert.Empty(w.Provider.RevokeCalls);
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_revoke_queue"));
+    }
+
+    [Fact]
+    public async Task The_row_is_compared_with_the_copy_just_given_and_not_read_a_second_time()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.NotNull(await w.A.Svc<OutsideClientResolver>().HubClientAsync("google", Ct));
+        // stands for a copy that goes between the two reads: a second look in the database finds nothing
+        await w.A.Db.ExecAsync("create or replace function outside_is_hub_client(p_provider text, p_client text) returns boolean language sql stable as 'select false'");
+        await w.A.Store.QueueRevokeAsync(w.A.Ben.Id, "google", "a-token-of-the-hubs-client", null, HubId, Ct);
+        await WorkQueueAsync(w.A);
+        Assert.Empty(w.Provider.RevokeCalls);
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_revoke_queue"));
+    }
+
+    [Fact]
+    public async Task A_hub_that_says_it_has_no_Google_client_keeps_nothing_waiting()
+    {
+        await using var w = await ConnectedBeforeTheLinkAsync(OwnId);
+        await w.A.LinkAsync();
+        w.Hub.Answer = (_, _) => Results.Json(new { error = "not_set" }, statusCode: 404);
+        await DeleteBenAsync(w.A);
+        await WorkQueueAsync(w.A);
+        Assert.Single(w.Provider.RevokeCalls);
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_revoke_queue"));
+    }
+
+    [Fact]
     public async Task Without_the_right_at_a_hub_a_queued_token_is_sent_as_before()
     {
         await using var w = await ConnectedBeforeTheLinkAsync(HubId);
@@ -697,6 +733,7 @@ public class OutsideSharedClientTests
         await new Migrator(db.Data, [accounts]).RunAsync(Ct);
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from outside_accounts where hub_client"));
         Assert.Equal("cal,mail", await db.ScalarAsync<string>("select string_agg(provider, ',' order by provider) from outside_revoke_queue"));
+        Assert.Equal("cal=own-id,mail=own-id", await db.ScalarAsync<string>("select string_agg(provider || '=' || coalesce(client_id, ''), ',' order by provider) from outside_revoke_queue"));
         // the trigger: an own client's token is queued, one with the hub's client id is not
         await db.ExecAsync("delete from outside_revoke_queue");
         await db.ExecAsync("delete from users");
