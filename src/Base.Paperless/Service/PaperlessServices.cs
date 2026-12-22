@@ -25,7 +25,8 @@ public sealed record PaperlessState(bool AddressSet, bool Connected, bool TokenN
 [ServiceEndpoint("GET", "/api/paperless")]
 public sealed class ReadPaperlessState(PaperlessOptions options) : Service<None, PaperlessState>
 {
-    public override ServiceInfo Info => new(Op.Read, options.Permission);
+    // the titles of the failed documents are text of the Paperless, so of strangers (decision 905)
+    public override ServiceInfo Info => new(Op.Read, options.Permission) { ForeignText = true };
 
     protected override async ValueTask<Result<PaperlessState>> Run(Call<None> c)
     {
@@ -236,7 +237,8 @@ public sealed record FetchPaperlessAnswer(int Queued);
 [ServiceEndpoint("POST", "/api/paperless/fetch")]
 public sealed class FetchPaperlessNow(PaperlessOptions options, Jobs jobs) : Service<FetchPaperlessInput, FetchPaperlessAnswer>
 {
-    public override ServiceInfo Info => new(Op.Write, options.Permission);
+    // it only reads the one Paperless the administrator named; nothing goes out (decision 904)
+    public override ServiceInfo Info => new(Op.Write, options.Permission) { GoesOut = false };
 
     protected override Error? Validate(FetchPaperlessInput input) => input.Kind is null or "" || options.Find(input.Kind) is not null ? null : new Error(ErrorKind.Invalid, "invalid", "Some fields are not valid.", new Dictionary<string, string> { ["kind"] = Validator.NotValid });
 
@@ -259,7 +261,8 @@ public sealed record RetryPaperlessInput(string? Kind, long DocumentId);
 [ServiceEndpoint("POST", "/api/paperless/retry")]
 public sealed class RetryPaperlessDocument(PaperlessOptions options, Jobs jobs) : Service<RetryPaperlessInput, None>
 {
-    public override ServiceInfo Info => new(Op.Write, options.Permission);
+    // it only reads the one Paperless the administrator named; nothing goes out (decision 904)
+    public override ServiceInfo Info => new(Op.Write, options.Permission) { GoesOut = false };
 
     protected override Error? Validate(RetryPaperlessInput input) => options.Find(input.Kind) is not null ? null : new Error(ErrorKind.Invalid, "invalid", "Some fields are not valid.", new Dictionary<string, string> { ["kind"] = Validator.NotValid });
 
