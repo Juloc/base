@@ -4,7 +4,7 @@ using System.Text;
 namespace Base.Web.Catalogue;
 
 /// <summary>
-/// Made-up page pictures for the catalogue's document examples (<c>DocView</c>): two pages of a long narrow receipt and three pages of a letter-like document, drawn as small SVG pictures served from this server's own origin
+/// Made-up page pictures for the catalogue's document examples (<c>DocView</c>): two pages of a long narrow receipt and three pages of a letter-like document, and three drawn pictures for the photo parts, all as small SVG pictures served from this server's own origin
 /// (<c>/base/catalog/sample/&lt;name&gt;.svg</c>). Nothing in them is real: the shop, the lines and the amounts are invented. Not part of an app; an app serves the pages of its own documents.
 /// </summary>
 internal static class CatalogueSamplePages
@@ -12,7 +12,7 @@ internal static class CatalogueSamplePages
     public const string Prefix = "/base/catalog/sample/";
 
     /// <summary>The names served and their pixel sizes.</summary>
-    public static readonly (string Name, int Width, int Height)[] All = [("receipt-1", 360, 900), ("receipt-2", 360, 700), ("doc-1", 600, 849), ("doc-2", 600, 849), ("doc-3", 600, 849)];
+    public static readonly (string Name, int Width, int Height)[] All = [("receipt-1", 360, 900), ("receipt-2", 360, 700), ("doc-1", 600, 849), ("doc-2", 600, 849), ("doc-3", 600, 849), ("photo-1", 640, 480), ("photo-2", 800, 450), ("photo-3", 480, 640)];
 
     public static string Path(string name) => Prefix + name + ".svg";
 
@@ -20,6 +20,14 @@ internal static class CatalogueSamplePages
     {
         var size = Array.Find(All, a => a.Name == name);
         if (size.Name is null) return null;
+        if (name.StartsWith("photo-", StringComparison.Ordinal))
+        {
+            // the drawn pictures of the photo parts are files (samples/*.svg), nothing in them is a real photo
+            using var drawn = typeof(CatalogueSamplePages).Assembly.GetManifestResourceStream("samples/" + name + ".svg")!;
+            var bytes = new byte[drawn.Length];
+            drawn.ReadExactly(bytes);
+            return bytes;
+        }
         var svg = new StringBuilder();
         svg.Append(CultureInfo.InvariantCulture, $"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {size.Width} {size.Height}\" width=\"{size.Width}\" height=\"{size.Height}\"><rect width=\"100%\" height=\"100%\" fill=\"#fffdf7\"/>");
         var lines = Lines(name);
