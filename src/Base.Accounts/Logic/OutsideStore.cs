@@ -15,6 +15,9 @@ public static class OutsideRules
     /// <summary>A token that the provider never answered for is dropped after a week (a provider expires unused tokens too).</summary>
     public static readonly TimeSpan RevokeKeep = TimeSpan.FromDays(7);
 
+    /// <summary>How long a queued token waits while it cannot be told whether it is on the hub's client (decision 892).</summary>
+    public static readonly TimeSpan HubWait = TimeSpan.FromMinutes(5);
+
     /// <summary>A second 401 within this time of the first, on the token made after it, ends the connection (<c>needs_reconnect</c>).</summary>
     public static readonly TimeSpan SecondRejection = TimeSpan.FromMinutes(10);
 
@@ -78,7 +81,7 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     /// </summary>
     public async Task<bool> RemoveClientAsync(string provider, CancellationToken ct = default) =>
         await db.ExecAsync($"""
-            with q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $2, $2 from outside_accounts where provider = $1 and {HasHeldToken} and not {OnHubClient}),
+            with q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $2, $2, {ClientOf("client_id", "$1")} from outside_accounts where provider = $1 and {HasHeldToken} and not {OnHubClient}),
                  f as (delete from outside_flows where provider = $1),
                  a as (delete from outside_accounts where provider = $1)
             delete from outside_clients where provider = $1
@@ -210,7 +213,8 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
         db.ScalarAsync<Guid?>("select user_id from outside_accounts where provider = $1 and lower(account_label) = lower($2)", ct, provider, label);
 
     /// <summary>The revoke queue's insert and the token a connection holds, written once for every statement that queues one (the save, a refresh, the forgetting of a connection, the removal of a client).</summary>
-    private const string QueueInsert = "insert into outside_revoke_queue (user_id, provider, token_sealed, purpose, account_label, next_at, created_at)";
+    private const string QueueColumns = "user_id, provider, token_sealed, purpose, account_label, next_at, created_at, client_id";
+    private const string QueueInsert = $"insert into outside_revoke_queue ({QueueColumns})";
 
     /// <summary>The token to revoke of an <c>outside_accounts</c> row and the purpose it was sealed for: the refresh token, else the access token.</summary>
     private const string HeldToken = "coalesce(refresh_sealed, access_sealed), case when refresh_sealed is not null then 'refresh' else 'access' end";
@@ -219,6 +223,9 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
 
     /// <summary>A connection on the hub's client (migration 036): nothing done in this app queues its token, since a revoke at Google would end the grant of every app on that client (decision 892).</summary>
     private const string OnHubClient = "(hub_client or outside_is_hub_client(provider, client_id))";
+
+    /// <summary>The client a queued token was made with: <paramref name="clientId"/>, else the own client's id of this moment. The worker asks before it sends (<see cref="OutsideRevokeRow.ClientId"/>).</summary>
+    private static string ClientOf(string clientId, string provider) => $"coalesce({clientId}, (select o.client_id from outside_clients o where o.provider = {provider}))";
 
     /// <summary>The same for a token that has no row yet (a fresh grant that is not kept): the refresh token, else the access token, as the parameters hold them sealed.</summary>
     private static string NewToken(string refresh, string access) => $"coalesce({refresh}::text, {access}::text), case when {refresh}::text is not null then 'refresh' else 'access' end";
@@ -229,10 +236,10 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     // the client must still exist (it is read in the same statement): an administrator who removed it while a connect was between its flow and this save leaves nothing behind but the new grant in the revoke queue
     private static readonly string SaveSql = $"""
         with has as ({ClientThere("$9")}),
-             q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $8, $8
+             q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $8, $8, {ClientOf("client_id", "$2")}
                       from outside_accounts, has where user_id = $1 and provider = $2 and lower(account_label) <> lower($3) and {HasHeldToken} and has.yes and not {OnHubClient}),
              d as (delete from outside_revoke_queue where provider = $2 and lower(account_label) = lower($3) and (select yes from has)),
-             n as ({QueueInsert} select $1, $2, {NewToken("$4", "$5")}, $3::text, $8, $8 from has where not yes and not ($10::boolean or outside_is_hub_client($2, $9::text)))
+             n as ({QueueInsert} select $1, $2, {NewToken("$4", "$5")}, $3::text, $8, $8, {ClientOf("$9::text", "$2")} from has where not yes and not ($10::boolean or outside_is_hub_client($2, $9::text)))
         insert into outside_accounts (user_id, provider, account_label, refresh_sealed, access_sealed, access_expires_at, scopes, state, connected_at, client_id, hub_client)
         select $1, $2, $3, $4, $5, $6, $7, 'connected', $8, $9, $10::boolean or outside_is_hub_client($2, $9::text) from has where yes
         on conflict (user_id, provider) do update set
@@ -271,7 +278,7 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
 
     private static readonly string SaveAccessSql = $"""
         with has as ({ClientThere("$8")}),
-             n as ({QueueInsert} select $1, $2, {NewToken("$6", "$4")}, null::text, $7, $7 from has where not yes and not ($9::boolean or outside_is_hub_client($2, $8::text))),
+             n as ({QueueInsert} select $1, $2, {NewToken("$6", "$4")}, null::text, $7, $7, {ClientOf("$8::text", "$2")} from has where not yes and not ($9::boolean or outside_is_hub_client($2, $8::text))),
              u as (update outside_accounts set access_sealed = $4, access_expires_at = $5, refresh_sealed = coalesce($6, refresh_sealed)
                     where user_id = $1 and provider = $2 and generation = $3 and state = 'connected' and refresh_sealed is not null and (select yes from has) returning 1)
         select count(*) from u
@@ -299,7 +306,7 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
 
     /// <summary>The SQL that forgets a connection: its token goes into the revoke queue FIRST (never one on the hub's client, decision 892), the person's open flow and the connection go, all in one statement.</summary>
     public const string ForgetSql = $"""
-        with q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $3, $3 from outside_accounts where user_id = $1 and provider = $2 and {HasHeldToken} and not {OnHubClient}),
+        with q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $3, $3, coalesce(client_id, (select o.client_id from outside_clients o where o.provider = $2)) from outside_accounts where user_id = $1 and provider = $2 and {HasHeldToken} and not {OnHubClient}),
              f as (delete from outside_flows where user_id = $1 and provider = $2)
         delete from outside_accounts where user_id = $1 and provider = $2
         """;
@@ -311,7 +318,7 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     public async Task<bool> ForgetAsync(SqlTx tx, Guid userId, string provider, CancellationToken ct = default) => await tx.ExecAsync(ForgetSql, ct, userId, provider, clock.GetUtcNow()) > 0;
 
     /// <summary>Whether this client id is the hub's (the copy of it is kept here): a grant made with it is shared with other apps and is not revoked from here.</summary>
-    public Task<bool> IsHubClientAsync(string provider, string clientId, CancellationToken ct = default) =>
+    public Task<bool> IsHubClientAsync(string provider, string? clientId, CancellationToken ct = default) =>
         db.ScalarAsync<bool>("select outside_is_hub_client($1, $2)", ct, provider, clientId);
 
     // ---------- the hub's order about its own grant (decision 892) ----------
@@ -328,15 +335,15 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     {
         var now = clock.GetUtcNow();
         var rows = await db.QueryAsync($"""
-            with a as (delete from outside_accounts where user_id = $1 and provider = $2 and {OnHubClient} returning user_id, provider, refresh_sealed, access_sealed, account_label),
+            with a as (delete from outside_accounts where user_id = $1 and provider = $2 and {OnHubClient} returning user_id, provider, refresh_sealed, access_sealed, account_label, client_id),
                  f as (delete from outside_flows where user_id = $1 and provider = $2 and exists (select 1 from a)),
-                 q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $3, $4 from a where {HasHeldToken} returning id, token_sealed, purpose)
+                 q as (insert into outside_revoke_queue ({QueueColumns}, by_hub) select user_id, provider, {HeldToken}, account_label, $3, $4, {ClientOf("client_id", "$2")}, true from a where {HasHeldToken} returning id, token_sealed, purpose)
             select q.id, q.token_sealed, q.purpose from a left join q on true
             """, r => (Id: r.IsDBNull(0) ? (long?)null : r.GetInt64(0), Token: r.TextOrNull(1), Purpose: r.TextOrNull(2)), ct, userId, provider, now + OutsideRules.Backoff(1), now);
         if (rows.Count == 0) return (false, null);
         var (id, sealedToken, purpose) = rows[0];
         if (id is not { } queued) return (true, null);
-        if (Open(sealedToken, Owner(purpose!, provider, userId)) is { Length: > 0 } token) return (true, new OutsideRevokeRow(queued, userId, provider, token, 0));
+        if (Open(sealedToken, Owner(purpose!, provider, userId)) is { Length: > 0 } token) return (true, new OutsideRevokeRow(queued, userId, provider, token, 0) { ByHub = true });
         await RevokeDoneAsync(queued, ct);          // sealed under another key: there is nothing to revoke with
         return (true, null);
     }
@@ -348,7 +355,11 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     /// is dropped when a live connection of that account exists by then.
     /// </summary>
     public Task QueueRevokeAsync(Guid userId, string provider, string token, string? label = null, CancellationToken ct = default) =>
-        db.ExecAsync("insert into outside_revoke_queue (user_id, provider, token_sealed, purpose, account_label, next_at, created_at) values ($1, $2, $3, 'revoke', $5, $4, $4)", ct, userId, provider, Seal(token, Owner("revoke", provider, userId)), clock.GetUtcNow(), label);
+        QueueRevokeAsync(userId, provider, token, label, null, ct);
+
+    /// <summary>The same, naming the client the token was made with (<paramref name="clientId"/>; null: the own client of this moment).</summary>
+    public Task QueueRevokeAsync(Guid userId, string provider, string token, string? label, string? clientId, CancellationToken ct) =>
+        db.ExecAsync($"{QueueInsert} values ($1, $2, $3, 'revoke', $5, $4, $4, {ClientOf("$6::text", "$2")})", ct, userId, provider, Seal(token, Owner("revoke", provider, userId)), clock.GetUtcNow(), label, clientId);
 
     /// <summary>
     /// The rows whose time has come, tokens opened (of one person when <paramref name="forUser"/> is given). A row that cannot be opened (another key) is dropped: there is nothing to revoke with. A row that a live connection has overtaken is dropped too:
@@ -356,11 +367,11 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     /// </summary>
     public async Task<List<OutsideRevokeRow>> DueRevokesAsync(int max, CancellationToken ct = default, Guid? forUser = null)
     {
-        var rows = await db.QueryAsync("select id, user_id, provider, token_sealed, purpose, account_label, attempts from outside_revoke_queue where next_at <= $1 and ($3::uuid is null or user_id = $3) order by id limit $2",
-            r => (Id: r.GetInt64(0), User: r.GetGuid(1), Provider: r.GetString(2), Token: r.GetString(3), Purpose: r.GetString(4), Label: r.TextOrNull(5), Attempts: r.GetInt32(6)), ct, clock.GetUtcNow(), max, forUser);
+        var rows = await db.QueryAsync("select id, user_id, provider, token_sealed, purpose, account_label, attempts, client_id, by_hub from outside_revoke_queue where next_at <= $1 and ($3::uuid is null or user_id = $3) order by id limit $2",
+            r => (Id: r.GetInt64(0), User: r.GetGuid(1), Provider: r.GetString(2), Token: r.GetString(3), Purpose: r.GetString(4), Label: r.TextOrNull(5), Attempts: r.GetInt32(6), ClientId: r.TextOrNull(7), ByHub: r.GetBoolean(8)), ct, clock.GetUtcNow(), max, forUser);
         var open = new List<OutsideRevokeRow>();
         foreach (var r in rows)
-            if (Open(r.Token, Owner(r.Purpose, r.Provider, r.User)) is { Length: > 0 } token && !await IsLiveAsync(r.User, r.Provider, r.Label, token, ct)) open.Add(new(r.Id, r.User, r.Provider, token, r.Attempts));
+            if (Open(r.Token, Owner(r.Purpose, r.Provider, r.User)) is { Length: > 0 } token && !await IsLiveAsync(r.User, r.Provider, r.Label, token, ct)) open.Add(new(r.Id, r.User, r.Provider, token, r.Attempts) { ClientId = r.ClientId, ByHub = r.ByHub });
             else await RevokeDoneAsync(r.Id, ct);
         return open;
     }
@@ -383,6 +394,16 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     /// <summary>The provider did not answer: the next try is later, doubling from a minute up to an hour (<see cref="OutsideRules.Backoff"/>).</summary>
     public Task RevokeFailedAsync(long id, int attempts, CancellationToken ct = default) =>
         db.ExecAsync("update outside_revoke_queue set attempts = $2, next_at = $3 where id = $1", ct, id, attempts + 1, clock.GetUtcNow() + OutsideRules.Backoff(attempts + 1));
+
+    /// <summary>The row waits without having been sent (the hub's client is not known now, decision 892): the next look is later and no try is counted. The week still ends it.</summary>
+    public Task PostponeRevokeAsync(long id, CancellationToken ct = default) =>
+        db.ExecAsync("update outside_revoke_queue set next_at = $2 where id = $1", ct, id, clock.GetUtcNow() + OutsideRules.HubWait);
+
+    /// <summary>
+    /// The hub's client was learned: every connection made with that very id (a connection without one counts as the own client's) is marked as on the hub's client, so it stays protected when the copy is dropped later (decision 892).
+    /// </summary>
+    public Task MarkHubConnectionsAsync(string provider, string hubClientId, CancellationToken ct = default) =>
+        db.ExecAsync($"update outside_accounts set hub_client = true where provider = $1 and not hub_client and {ClientOf("client_id", "$1")} = $2", ct, provider, hubClientId);
 
     /// <summary>The last resort: a row the provider never answered for in a week is dropped.</summary>
     public Task PurgeRevokeQueueAsync(CancellationToken ct = default) =>

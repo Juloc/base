@@ -8,7 +8,13 @@
 -- own client that IS the hub's is answered by the function at the moment it matters, not by the column.
 --
 -- The queue may still hold what that same fault put there: the grant of a refused save, waiting because Google did not answer. It is dropped where the app has no own client and holds the hub's, since sending it would end the access of every app.
+-- Old queue rows carry no client, so this clean-up is a judgement by what is stored now.
+--
+--   outside_revoke_queue.client_id  the client the token was made with (the connection's, else the own client's id at that moment). The worker asks BEFORE it sends: a row on the hub's client is dropped unsent, also when no copy of the hub's client was
+--                                   stored at the moment the row was queued (a deleted person, a hub that could not be reached). A row without one counts as the own client's.
+--   outside_revoke_queue.by_hub     true for the hub's own order alone: that token IS sent.
 alter table outside_accounts add column hub_client boolean not null default false;
+alter table outside_revoke_queue add column client_id text, add column by_hub boolean not null default false;
 
 delete from outside_revoke_queue q
   where exists (select 1 from outside_clients h where h.provider = q.provider || '-hub') and not exists (select 1 from outside_clients o where o.provider = q.provider);
@@ -19,8 +25,9 @@ $$;
 
 create or replace function outside_person_deleted() returns trigger language plpgsql as $$
 begin
-  insert into outside_revoke_queue (user_id, provider, token_sealed, purpose, account_label)
-  select user_id, provider, coalesce(refresh_sealed, access_sealed), case when refresh_sealed is not null then 'refresh' else 'access' end, account_label
-    from outside_accounts where user_id = old.id and coalesce(refresh_sealed, access_sealed) is not null and not (hub_client or outside_is_hub_client(provider, client_id));
+  insert into outside_revoke_queue (user_id, provider, token_sealed, purpose, account_label, client_id)
+  select user_id, provider, coalesce(refresh_sealed, access_sealed), case when refresh_sealed is not null then 'refresh' else 'access' end, account_label,
+         coalesce(client_id, (select o.client_id from outside_clients o where o.provider = a.provider))
+    from outside_accounts a where user_id = old.id and coalesce(refresh_sealed, access_sealed) is not null and not (hub_client or outside_is_hub_client(provider, client_id));
   return old;
 end $$;

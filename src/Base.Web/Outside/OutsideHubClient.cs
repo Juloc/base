@@ -9,6 +9,9 @@ namespace Base.Web;
 /// <summary>Where the client of an outside provider comes from: the installation's <see cref="Own"/> (stored here, always first) or the <see cref="Hub"/> the app is linked to (decision 857).</summary>
 public enum OutsideClientSource { Own, Hub }
 
+/// <summary>What the worker does with a queued token (decision 892): send it, drop it unsent (it is on the hub's client), or leave it and look again later (the hub's client is not known now).</summary>
+internal enum OutsideRevokeVerdict { Send, Drop, Wait }
+
 /// <summary>A client of a provider and where it came from. The secret is in <see cref="Client"/>: it goes to the provider's token door and nowhere else.</summary>
 public sealed record ResolvedOutsideClient(OutsideClientRow Client, OutsideClientSource Source)
 {
@@ -47,6 +50,16 @@ public sealed class OutsideClientResolver(OutsideStore store, OutsideHubClient h
     public async Task LearnHubClientAsync(string provider, CancellationToken ct)
     {
         if (await store.HasClientAsync(provider, ct)) await hub.GetAsync(provider, ct);
+    }
+
+    /// <summary>
+    /// The one question before a queued token goes to the provider (decision 892): is the client it was made with (<paramref name="clientId"/>, null: the own one) the hub's? The hub's client is learned here (when a call is due). An app without the right
+    /// <c>google</c> at a hub shares no client and sends as ever; one that holds it but does not know the hub's client now (no copy, the hub unreachable) does not send.
+    /// </summary>
+    internal async Task<OutsideRevokeVerdict> RevokeVerdictAsync(string provider, string? clientId, CancellationToken ct)
+    {
+        if (await hub.GetAsync(provider, ct) is not null) return await store.IsHubClientAsync(provider, clientId, ct) ? OutsideRevokeVerdict.Drop : OutsideRevokeVerdict.Send;
+        return await hub.HoldsRightAsync(provider, ct) ? OutsideRevokeVerdict.Wait : OutsideRevokeVerdict.Send;
     }
 
     /// <summary>Tells the hub's copy that the provider does not know its client (<see cref="OutsideFailure.Rejected"/>: invalid_client or a 401 of the token door): it is fetched again as soon as the floor between two calls allows. Anything else (a grant that is refused, a fault) says nothing about the client. Does nothing for an own client.</summary>
@@ -215,6 +228,9 @@ public sealed class OutsideHubClient : IDisposable
         catch (JsonException) { return null; }
     }
 
+    /// <summary>Whether this app holds the right <c>google</c> at a hub for this provider, so that the hub may give it a client (whether or not it does now).</summary>
+    public async Task<bool> HoldsRightAsync(string provider, CancellationToken ct) => Applies(provider) && await HeldAsync(ct) is not null;
+
     /// <summary>The connection to ask through: the hub with its key, or null while the app does not hold the right <c>google</c> (<see cref="AskRules.HoldsHubScope"/>).</summary>
     private async Task<HubConnection?> HeldAsync(CancellationToken ct)
     {
@@ -250,6 +266,7 @@ public sealed class OutsideHubClient : IDisposable
                     _log.LogInformation("OutsideHubClient: the client of the hub was kept (version {Version})", fresh.Version);
                 }
                 _version = fresh.Version;
+                await _store.MarkHubConnectionsAsync(provider, fresh.ClientId, ct);          // what was connected with this very client id stays protected also when the copy goes (decision 892)
                 return;
             }
             if (status is 401 or 403 or 404)

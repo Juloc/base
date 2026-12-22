@@ -78,7 +78,7 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
         {
             if (!shared && !sameAccount && !otherHolds && (existing is null || label is not null))
             {
-                await store.QueueRevokeAsync(user, provider.Name, t.RefreshToken ?? t.AccessToken, label, ct);
+                await store.QueueRevokeAsync(user, provider.Name, t.RefreshToken ?? t.AccessToken, label, cl.ClientId, ct);
                 await revoker.TryRunDueAsync(user, ct);
             }
         }

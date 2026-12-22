@@ -126,12 +126,13 @@ public class OutsideSharedClientTests
         public required App A, B;
 
         /// <param name="publicUrl">The hub's address as people know it, when the apps call it at another one.</param>
-        public static async Task<World> CreateAsync(string? publicUrl = null)
+        /// <param name="linkA">false: app A is not linked to the hub yet, so it holds no copy of the hub's client.</param>
+        public static async Task<World> CreateAsync(string? publicUrl = null, bool linkA = true)
         {
             var provider = new TestGoogle();
             var hub = await TestGoogleHub.StartAsync();
             hub.PublicUrl = publicUrl;
-            return new World { Provider = provider, Hub = hub, A = await App.CreateAsync(provider, hub, "http://localhost:8081"), B = await App.CreateAsync(provider, hub, "http://localhost:8082") };
+            return new World { Provider = provider, Hub = hub, A = await App.CreateAsync(provider, hub, "http://localhost:8081", linkA), B = await App.CreateAsync(provider, hub, "http://localhost:8082") };
         }
 
         /// <summary>The same person, the same Google account, connected in both apps: at Google that is ONE grant.</summary>
@@ -453,7 +454,10 @@ public class OutsideSharedClientTests
         w.Provider.FailRevoke = 503;
         Assert.Equal("{\"revoked\":false}", await OrderAsync(w, w.A, "revoke"));
         Assert.Equal(0, await w.A.Count("select count(*) from outside_accounts"));
-        Assert.Equal(1, await w.A.Count("select count(*) from outside_revoke_queue"));
+        Assert.Equal(1, await w.A.Count("select count(*) from outside_revoke_queue where by_hub"));
+        // the hub's own order is sent without asking whose client it is, also when the hub cannot be asked
+        await w.A.Store.RemoveHubClientAsync("google", Ct);
+        w.Hub.Answer = (_, _) => Results.Json(new { error = "x" }, statusCode: 500);
         w.Provider.FailRevoke = null;
         w.A.Clock.Advance(TimeSpan.FromMinutes(2));
         await w.A.Svc<OutsideRevoker>().RunDueAsync(Ct);
@@ -512,6 +516,84 @@ public class OutsideSharedClientTests
         var withEvent = T(c => c["events"] = new Dictionary<string, object> { [HubTokens.LogoutEvent] = new Dictionary<string, object>() });
         Assert.Equal(HttpStatusCode.BadRequest, (await PostGrantAsync(w.A, withEvent, HubPaths.BackChannelLogout, "logout_token")).Status);
         Assert.Equal(1, await w.A.Count("select count(*) from sessions where user_id = $1", w.A.Anna.Id));
+    }
+
+    // ---- the queue asks before it sends ----
+
+    /// <summary>App A has a connection on an own client, made before it was linked to the hub: no copy of the hub's client was stored when it was made.</summary>
+    private static async Task<World> ConnectedBeforeTheLinkAsync(string ownId)
+    {
+        var w = await World.CreateAsync(linkA: false);
+        await w.A.OwnClientAsync(ownId);
+        Assert.True((await w.A.ConnectAsync(w.A.Ben, "acc")).Ok);
+        return w;
+    }
+
+    private static async Task WorkQueueAsync(App app)
+    {
+        app.Clock.Advance(TimeSpan.FromHours(2));
+        await app.Svc<OutsideRevoker>().RunDueAsync(Ct);
+    }
+
+    private static async Task DeleteBenAsync(App app) => Assert.Equal(1, await app.Kit.Accounts.Users.DeleteAsync(app.Ben.Id, Ct));
+
+    [Fact]
+    public async Task A_token_on_the_hubs_client_that_was_queued_without_a_copy_is_dropped_unsent()
+    {
+        await using var w = await ConnectedBeforeTheLinkAsync(HubId);
+        Assert.True((await w.B.ConnectAsync(w.B.Anna, "acc")).Ok);
+        await w.A.LinkAsync();
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_clients where provider = 'google-hub'"));
+        await DeleteBenAsync(w.A);
+        Assert.Equal(1, await w.A.Count("select count(*) from outside_revoke_queue where client_id = $1 and not by_hub", HubId));
+        await w.NothingEndedAsync();                                                    // the worker learns the hub's client and drops the row
+    }
+
+    [Theory]
+    [InlineData(HubId)]
+    [InlineData(OwnId)]
+    public async Task While_the_hubs_client_is_not_known_nothing_is_sent_and_no_try_is_counted(string ownId)
+    {
+        await using var w = await ConnectedBeforeTheLinkAsync(ownId);
+        await w.A.LinkAsync();
+        w.Hub.Answer = (_, _) => Results.Json(new { error = "x" }, statusCode: 500);
+        await DeleteBenAsync(w.A);
+        for (var i = 0; i < 3; i++) await WorkQueueAsync(w.A);
+        Assert.Empty(w.Provider.RevokeCalls);
+        Assert.Equal(1, await w.A.Count("select count(*) from outside_revoke_queue where attempts = 0"));
+
+        w.Hub.Answer = null;
+        await WorkQueueAsync(w.A);
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_revoke_queue"));
+        if (ownId == HubId) { Assert.Empty(w.Provider.RevokeCalls); Assert.True(w.Provider.Alive(HubId, "acc")); }
+        else { Assert.Single(w.Provider.RevokeCalls); Assert.False(w.Provider.Alive(OwnId, "acc")); }
+    }
+
+    [Fact]
+    public async Task Without_the_right_at_a_hub_a_queued_token_is_sent_as_before()
+    {
+        await using var w = await ConnectedBeforeTheLinkAsync(HubId);
+        await w.A.LinkAsync("signin");
+        await DeleteBenAsync(w.A);
+        await WorkQueueAsync(w.A);
+        Assert.Single(w.Provider.RevokeCalls);
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_revoke_queue"));
+    }
+
+    [Fact]
+    public async Task Once_the_hubs_client_is_learned_the_connection_stays_protected_when_the_copy_goes()
+    {
+        await using var w = await ConnectedBeforeTheLinkAsync(HubId);
+        Assert.True((await w.B.ConnectAsync(w.B.Anna, "acc")).Ok);
+        await w.A.LinkAsync();
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_accounts where hub_client"));
+        Assert.NotNull(await w.A.Svc<OutsideClientResolver>().HubClientAsync("google", Ct));
+        Assert.Equal(1, await w.A.Count("select count(*) from outside_accounts where hub_client"));
+        await w.A.LinkAsync("signin");                                                  // the right is taken back, the copy goes
+        Assert.Null(await w.A.Svc<OutsideClientResolver>().HubClientAsync("google", Ct));
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_clients where provider = 'google-hub'"));
+        Assert.True(await w.A.DisconnectAsync(w.A.Ben));
+        await w.NothingEndedAsync();
     }
 
     // ---- moving an app from its own client to the hub's ----
