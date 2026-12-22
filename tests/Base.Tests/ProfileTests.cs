@@ -38,7 +38,7 @@ public class ProfileTests
         foreach (var entry in new[] { "href=\"/account\"", "href=\"/activities\"", "action=\"/preferences\"", "action=\"/sign-out\"" }) Assert.Contains(entry, pop);
         Assert.Contains("All actions", pop);
         Assert.Equal(3, Regex.Matches(pop, "type=\"radio\" name=\"scheme\"").Count);
-        Assert.Contains("data-autosave", pop);
+        Assert.Matches("<form [^>]*data-autosave=", pop);
         Assert.Contains("autosave-save", pop);                                                     // the save key of a page without script
         Assert.DoesNotContain("class=\"pop-act\"", pop);                                           // nothing runs
         Assert.DoesNotContain("area-item nav-signout", await Page(kit, "/settings", ann));         // the sign-out stands in the popover only
@@ -130,12 +130,12 @@ public class ProfileTests
         {
             var page = await Page(kit, url, ann);
             var main = Regex.Match(page, "<main.*?</main>", RegexOptions.Singleline).Value;
-            Assert.Contains("data-autosave", main);
+            Assert.Matches("<form [^>]*data-autosave=", main);                                    // on the form itself, not on a field of it
             Assert.Contains("data-autosave-failed", main);
             Assert.DoesNotContain("class=\"form-actions\"", main);                                  // the only save button is the no-script one
         }
         var edit = await Page(kit, "/items/new", ann);
-        Assert.Contains("data-guard=\"\"", edit);
+        Assert.Matches("<form [^>]*data-guard=\"\"", edit);
         Assert.Contains("<template data-discard=\"\">", edit);
         Assert.Contains("Discard changes?", edit);
     }

@@ -38,9 +38,7 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
     public void Write(ref Html h)
     {
         var swap = !Get && Swap.Open(ref h, SwapParts);
-        Begin(ref h, action, Layout, Id, Get);
-        if (Autosave) AutoSave.Mark(ref h, Reload);
-        if (Guard) { h.Use("c/LeaveGuard.js"); h.Set(Attr.Data("guard"), h.Posted is null ? "" : "changed"); }
+        Begin(ref h, action, Layout, Id, Get, autosave: Autosave ? Reload : null, guard: Guard);
         if (!Get && Confirms is { } purpose) WriteConfirms(ref h, purpose);
         // a form with an id says which form it is in its post, so a page of several forms knows which one was sent and the others keep their own values (FormState)
         if (!Get && Id is not null) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, FormState.FormField); h.Set(Attr.Value, Id); }
@@ -86,13 +84,16 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
     }
 
     /// <summary>Opens a form and writes its hidden token. For a component that writes its own markup (a button of a row): it closes the form itself.</summary>
-    internal static void Begin(ref Html h, string action, string layout, string? id = null, bool get = false, bool dialog = false, bool newTab = false)
+    internal static void Begin(ref Html h, string action, string layout, string? id = null, bool get = false, bool dialog = false, bool newTab = false, string? autosave = null, bool guard = false)
     {
         h.Open(Tag.Form); if (layout.Length > 0) h.Class(layout);
         if (id is not null) h.Set(Attr.Id, id);
         h.Set(Attr.Method, get ? "get" : "post"); h.Set(Attr.Action, action);
         if (dialog) { h.Use("c/DialogHost.js"); h.Flag(Attr.DataDialog); }
         if (newTab) h.NewTab();
+        // the attributes of the form itself, before the first field is written
+        if (autosave is not null) AutoSave.Mark(ref h, autosave);
+        if (guard) { h.Use("c/LeaveGuard.js"); h.Set(Attr.Data("guard"), h.Posted is null ? "" : "changed"); }
         if (!get && h.FormToken is { } token) Token(ref h, token);
     }
 
