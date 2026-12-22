@@ -151,7 +151,7 @@ public sealed class DayBoard(IReadOnlyList<BoardDay> days) : IComponent
 
     private static void WriteAdd(ref Html h, DateOnly date, BoardGroup group, string href)
     {
-        h.Open(Tag.A); h.Class("db-add"u8); if (group.Items.Count == 0) h.Class("empty"u8); h.Set(Attr.Href, href);
+        h.Open(Tag.A); h.Class("db-add"u8); if (group.Items.Count == 0) h.Class("db-add-empty"u8); h.Set(Attr.Href, href);
         Icon.Write(ref h, Ic.Plus);
         h.Open(Tag.Span); h.Class("sr-only"u8);
         if (group.AddLabel is { } label) h.Text(label);

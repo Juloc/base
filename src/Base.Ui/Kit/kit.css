@@ -2774,6 +2774,7 @@ a.media-tag:hover { background: color-mix(in oklab, var(--on-scrim) 22%, transpa
 .step:has(.period-long) { flex-wrap: wrap; max-width: 100%; }
 .period-text > .period-long { white-space: nowrap; }
 .period-short { display: none; }
+.step > .btn.period-now { display: inline-flex; align-items: center; width: auto; min-width: 0; padding: 0 12px; font-size: var(--text-s); font-weight: 600; white-space: nowrap; }
 @media (max-width: 359px) { .period-long { display: none; } .period-short { display: inline; } .period-text > .period-long { display: none; } }
 /* ---- part: Components/Ring/Ring.css ---- */
 
@@ -6769,15 +6770,15 @@ summary.db-head:focus-visible, a.db-open:focus-visible, a.db-add:focus-visible, 
 .db-date b { font-size: 1.3em; font-variant-numeric: tabular-nums; }
 .db-day.past > .db-head > .db-date { color: var(--text-2); }
 .db-open { display: grid; place-items: center; width: var(--touch); height: var(--touch); margin: 0 -8px 0 auto; border-radius: var(--r-l); color: var(--text-2); }
-.db-fold { width: 18px; height: 18px; margin-left: auto; color: var(--text-2); transform: rotate(-90deg); }
+.db-fold { width: 18px; height: 18px; margin-left: auto; color: var(--text-2); }
 .db-open ~ .db-fold { margin-left: var(--s2); }
-.db-day[open] > summary > .db-fold { transform: none; }
+.db-day[open] > summary > .db-fold { transform: rotate(180deg); }
 .db-body { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
 .db-group { margin: 8px 8px 0; color: var(--text-2); font: 600 var(--text-s)/1.35 var(--font); hyphens: auto; overflow-wrap: break-word; }
 .db-none { margin: 0; padding: 4px 8px; color: var(--text-2); font-size: var(--text-s); }
 .db-add { display: flex; align-items: center; justify-content: center; min-height: var(--touch); border-radius: var(--r-l); color: var(--text-2); text-decoration: none; }
 .db-add .icon { width: 16px; height: 16px; }
-.db-add.empty { background: color-mix(in oklab, var(--text-2) 6%, transparent); }
+.db-add.db-add-empty { background: color-mix(in oklab, var(--text-2) 6%, transparent); }
 .db-add:hover, .db-open:hover { background: color-mix(in oklab, var(--accent-ink) 10%, transparent); }
 /* the entries: the rows of a list as raised tiles; the title at most two lines, the line under it one */
 .dboard .db-body > .list { display: flex; flex-direction: column; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
@@ -6837,7 +6838,7 @@ a.db-row:hover { background: color-mix(in oklab, var(--accent-ink) 6%, var(--sur
   .db-day.today { background: var(--accent-soft); }
   .db-head { padding: 0 4px; gap: 4px; }
   .db-body { flex: 1; }
-  .db-add:not(.empty) { min-height: 32px; }
+  .db-add:not(.db-add-empty) { min-height: 32px; }
   .dboard.db-focus { grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: var(--s4); align-items: start; }
   .dboard.db-alone { grid-template-columns: minmax(0, 1fr); }
   .dboard > .db-large { padding: var(--s3) var(--s4) var(--s4); }
@@ -6850,6 +6851,15 @@ a.db-row:hover { background: color-mix(in oklab, var(--accent-ink) 6%, var(--sur
     summary.db-head > .db-open { pointer-events: auto; }
     summary.db-head > .db-open::after { content: ""; position: absolute; inset: 0; }
     .db-fold { display: none; }
+    /* a narrow tray: the whole head opens the day, so the arrow gives its room to the date and the tag */
+    @container db-day (max-width: 210px) {
+      summary.db-head > .db-open { width: 0; height: 0; margin: 0; overflow: hidden; }
+      summary.db-head > .db-open:focus-visible { box-shadow: none; }
+      summary.db-head > .db-open:focus-visible::after { box-shadow: var(--ring); border-radius: var(--r-l); }
+    }
+    @container db-day (max-width: 140px) {
+      summary.db-head > .badge { font-size: 0; }
+    }
   }
 }
 @media (min-width: 900px) and (min-height: 900px) {

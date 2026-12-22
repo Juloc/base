@@ -135,7 +135,7 @@ public class DayBoardTests
             new BoardGroup("Lunch", []) { AddHref = "/add/lunch" },
             new BoardGroup("Dinner", [Item()]) { AddHref = "/add/dinner", AddLabel = "Add a dinner" },
             new BoardGroup("Snack", []))]));
-        Assert.Matches("<a class=\"db-add empty\" href=\"/add/lunch\">.*?Add Lunch Mon 16 Nov</span></a>", html);
+        Assert.Matches("<a class=\"db-add db-add-empty\" href=\"/add/lunch\">.*?Add Lunch Mon 16 Nov</span></a>", html);
         Assert.Matches("<a class=\"db-add\" href=\"/add/dinner\">.*?>Add a dinner</span></a>", html);
         Assert.DoesNotContain("Snack", html);
         Assert.DoesNotContain("Nothing planned", html);
