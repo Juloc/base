@@ -2,7 +2,7 @@ namespace Base.Ui;
 
 /// <summary>
 /// Several <see cref="MediaHero"/> slides side by side in a scroller that snaps to a slide (CSS scroll snap): a swipe or the arrow keys on the focused scroller move it, and the arrows and the dots are plain links to <c>#id-n</c>,
-/// so every slide is reachable WITHOUT script (PAGE-01). With script (<c>HeroCarousel.js</c>) the arrows go ONE slide on from the current one and round in a circle: the movement always goes the way the arrow points, also from the last slide to the first; a swipe goes round too (from three slides).
+/// so every slide is reachable WITHOUT script (PAGE-01). With script (<c>HeroCarousel.js</c>) the arrows go ONE slide on from the current one and round in a circle: the movement always goes the way the arrow points, also from the last slide to the first; a swipe goes round too.
 /// The links then scroll the scroller only (the page keeps its place) and the current dot is marked. The movement is smooth only unless the person
 /// asked for less motion (<c>prefers-reduced-motion</c>); nothing advances by itself unless <see cref="Seconds"/> is set. One slide has no controls. The controls lie inside the banner: round glass arrows at its sides (from 900 px; a phone swipes and has the dots), the pause button (only with <see cref="Seconds"/>) and the dots in one glass pill at the bottom centre; the current dot is a longer bar that fills while it waits.
 /// </summary>
