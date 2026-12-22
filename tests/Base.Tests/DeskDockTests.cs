@@ -49,6 +49,7 @@ public class DeskDockTests
         Assert.Contains("f.contentWindow === e.source", desk);
         Assert.Single(Regex.Matches(desk, @"postMessage\("));                                  // the desk answers only through #tell (decision 873): to the window's own frame, at that window's origin, never '*'
         Assert.Contains("frame.contentWindow.postMessage(message, origin)", desk);
+        Assert.DoesNotMatch(@"'d-wtool'[^;]*' (pill|text)'", desk);                             // the bar's classes are the desk's own: '.pill' is the floating pill of the actions and took the session pill out of the title bar
         Assert.DoesNotContain("base.dock", desk);                                              // the pills are gone: base.dock messages are never read
         Assert.Contains("textContent", desk);
     }
