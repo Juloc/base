@@ -2039,7 +2039,6 @@ b-pick { display: flex; flex-direction: column; align-items: flex-start; gap: va
 .pick-frame { display: block; width: 100%; height: min(60vh, 34rem); min-height: 20rem; border: 0; border-radius: var(--r-m); background: var(--surface-1); }
 .pick-crumbs { margin: 0; }
 .pick-connect[hidden], .pick-crumbs[hidden], .pick-drive-list[hidden], .pick-drive-empty[hidden], .pick-more[hidden], .pick-drive-error[hidden] { display: none; }
-.pick-popup-line { margin: 0; }
 .pick-drop.over { border-color: var(--accent); background: var(--accent-soft); }
 .pick-go-n:not(:empty) { margin-inline-start: 0.25em; }
 /* ---- part: Components/FoldCard/FoldCard.css ---- */

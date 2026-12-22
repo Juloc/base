@@ -386,7 +386,6 @@ pick.source = Quelle
 pick.src_dev = Dieses Gerät
 pick.src_dev_short = Gerät
 pick.src_files = Dateien
-pick.popup = In neuem Fenster öffnen
 pick.save_line = In Dateien speichern
 pick.save_title = In Dateien speichern
 pick.saved = In Dateien gespeichert

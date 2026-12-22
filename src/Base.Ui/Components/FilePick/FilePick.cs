@@ -139,11 +139,6 @@ public sealed class FileSaveDialog(string fileRef, string filesUrl, string files
         h.Set(DataIcons, h.Icons.File); if (h.Icons.Filled) h.Set(DataPack, "filled");
         h.AttrT(DataSaved, "pick.saved"); h.AttrT(DataOpen, "pick.saved_open"); h.AttrT(DataGone, "pick.save_gone"); h.AttrT(DataTooLarge, "pick.save_too_large"); h.AttrT(DataFailed, "pick.save_failed");
         h.Open(Tag.Iframe); h.Class("pick-frame"u8); h.AttrT(Attr.Title, "pick.save_title"); h.Close(Tag.Iframe);
-        h.Open(Tag.P); h.Class("pick-popup-line"u8);
-        h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Quiet, false, false); h.Class("pick-popup"u8); h.Set(Attr.Type, "button");
-        Icon.Write(ref h, Ic.External); h.Open(Tag.Span); h.T("pick.popup"); h.Close(Tag.Span);
-        h.Close(Tag.Button);
-        h.Close(Tag.P);
         h.Open(Tag.P); h.Class("drop-error"u8); h.Class("line-error"u8); h.Class("pick-error"u8); h.Set(Attr.Role, "alert"); h.Flag(Attr.Hidden); Icon.Write(ref h, Ic.Alert); h.Open(Tag.Span); h.Close(Tag.Span); h.Close(Tag.P);
         h.Close(Tag.BPickSave);
     }
@@ -210,18 +205,13 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
         h.Open(Tag.Input); h.Class("pick-file"u8); h.Set(Attr.Type, "file"); h.Flag(Attr.Hidden); if (multiple) h.Flag(Attr.Multiple); if (accept.Length > 0) h.Set(AcceptAttr, accept);
         h.Close(Tag.Div);
         h.Open(Tag.P); h.Class("drop-error"u8); h.Class("line-error"u8); h.Class("pick-error"u8); h.Set(Attr.Role, "alert"); h.Flag(Attr.Hidden); Icon.Write(ref h, Ic.Alert); h.Open(Tag.Span); h.Close(Tag.Span); h.Close(Tag.P);
-        h.Open(Tag.Ul); h.Class("list"u8); h.Class("pick-list"u8); h.Flag(Attr.Hidden); h.Close(Tag.Ul);
+        h.Open(Tag.Ul); h.Class("list"u8); h.Class("v-rows"u8); h.Class("pick-list"u8); h.Flag(Attr.Hidden); h.Close(Tag.Ul);
         h.Close(Tag.Div);
         // the Files app: its own page in a frame (it knows the folders and has its own "Attach" and "Cancel"); the address is set by the script when the person opens this source
         if (files)
         {
             h.Open(Tag.Div); h.Class("stack"u8); h.Set(DataPane, "files"); h.Flag(Attr.Hidden); h.Set(DataOrigin, FilesOrigin!); h.Set(DataSrc, FilesUrl!);
             h.Open(Tag.Iframe); h.Class("pick-frame"u8); h.AttrT(Attr.Title, "pick.src_files"); h.Close(Tag.Iframe);
-            h.Open(Tag.P); h.Class("pick-popup-line"u8);
-            h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Quiet, false, false); h.Class("pick-popup"u8); h.Set(Attr.Type, "button");
-            Icon.Write(ref h, Ic.External); h.Open(Tag.Span); h.T("pick.popup"); h.Close(Tag.Span);
-            h.Close(Tag.Button);
-            h.Close(Tag.P);
             h.Close(Tag.Div);
         }
         // Google Drive: the folders and files come as JSON from the app's own door; without a connection the pane asks to connect (a form that posts to the base's connect door in a window of its own)
@@ -237,7 +227,7 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
             h.Close(Tag.Button);
             h.Close(Tag.Div);
             h.Open(Tag.Nav); h.Class("chips"u8); h.Class("wraps"u8); h.Class("pick-crumbs"u8); h.AttrT(Attr.AriaLabel, "pick.src_drive"); h.Flag(Attr.Hidden); h.Close(Tag.Nav);
-            h.Open(Tag.Ul); h.Class("list"u8); h.Class("pick-drive-list"u8); h.Flag(Attr.Hidden); h.Close(Tag.Ul);
+            h.Open(Tag.Ul); h.Class("list"u8); h.Class("v-rows"u8); h.Class("pick-drive-list"u8); h.Flag(Attr.Hidden); h.Close(Tag.Ul);
             h.Open(Tag.P); h.Class("muted"u8); h.Class("pick-drive-empty"u8); h.Flag(Attr.Hidden); h.T("pick.drive_empty"); h.Close(Tag.P);
             h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Quiet, false, false); h.Class("pick-more"u8); h.Set(Attr.Type, "button"); h.Flag(Attr.Hidden); h.T("pick.drive_more"); h.Close(Tag.Button);
             h.Open(Tag.P); h.Class("drop-error"u8); h.Class("line-error"u8); h.Class("pick-drive-error"u8); h.Set(Attr.Role, "alert"); h.Flag(Attr.Hidden); Icon.Write(ref h, Ic.Alert); h.Open(Tag.Span); h.Close(Tag.Span); h.Close(Tag.P);

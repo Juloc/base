@@ -23,7 +23,7 @@ export function readPickValue(value) {
 const text = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max;
 
 /**
- * The message of the Files window, or null when it is not to be believed: it must come from the origin of Files AND from the window this dialog opened (its frame or its popup, never another window of that
+ * The message of the Files window, or null when it is not to be believed: it must come from the origin of Files AND from the window this dialog opened (its frame, never another window of that
  * origin, never a window of another origin), and have the shape of the contract (version 1, a known type, tickets of the right shape). The answer is a plain value: `{ type: 'pick', files }`,
  * `{ type: 'save', slot }` or `{ type: 'cancel' }`.
  */

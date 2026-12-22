@@ -73,7 +73,6 @@ class BPickDlg extends HTMLElement {
   #foot = null;
   #frame = null;
   #origin = '';
-  #popup = null;
   #drive = new Map();         // id -> {id, name, size}: ticked in Google Drive, over every folder
   #path = [];                 // the folders stepped into: [{id, name}], the top is {id: 'root'}
   #more = '';                 // the cursor of the next page of the folder
@@ -99,7 +98,6 @@ class BPickDlg extends HTMLElement {
     window.removeEventListener('message', this.#onMessage);
     window.removeEventListener('focus', this.#onFocus);
     this.#channel?.close();
-    if (this.#popup && !this.#popup.closed) this.#popup.close();
   }
 
   get #accept() { return this.dataset.accept || ''; }
@@ -121,10 +119,6 @@ class BPickDlg extends HTMLElement {
     if (!pane || !this.#frame) return;
     this.#origin = pane.dataset.origin || '';
     window.addEventListener('message', this.#onMessage);
-    pane.querySelector('.pick-popup')?.addEventListener('click', () => {
-      const url = this.#filesUrl();
-      if (url) this.#popup = window.open(url, 'base-files-pick', 'popup=yes,width=980,height=720');
-    });
   }
 
   /** The address of the Files page, only when it is on the origin the server named. */
@@ -143,12 +137,11 @@ class BPickDlg extends HTMLElement {
   }
 
   #onMessage = (event) => {
-    const message = acceptMessage(event, this.#origin, this.#frame?.contentWindow, this.#popup);
+    const message = acceptMessage(event, this.#origin, this.#frame?.contentWindow);
     if (!message) return;
     if (message.type === 'pick') this.#field.attach(message.files.map((f) => ({ kind: 'files', id: f.ticket, name: f.name, size: f.size })));
     if (message.type === 'pick' || message.type === 'cancel') {
-      if (this.#popup && !this.#popup.closed) this.#popup.close();
-      closeDialog(this);
+        closeDialog(this);
     }
   };
 
@@ -325,7 +318,6 @@ function toast(words, link) {
 
 class BPickSave extends HTMLElement {
   #frame = null;
-  #popup = null;
   #busy = false;
 
   connectedCallback() {
@@ -336,12 +328,10 @@ class BPickSave extends HTMLElement {
     const url = this.#url();
     if (url) this.#frame.setAttribute('src', url);
     window.addEventListener('message', this.#onMessage);
-    this.querySelector('.pick-popup')?.addEventListener('click', () => { if (url) this.#popup = window.open(url, 'base-files-save', 'popup=yes,width=980,height=720'); });
   }
 
   disconnectedCallback() {
     window.removeEventListener('message', this.#onMessage);
-    if (this.#popup && !this.#popup.closed) this.#popup.close();
   }
 
   #url() {
@@ -360,7 +350,7 @@ class BPickSave extends HTMLElement {
   }
 
   #onMessage = async (event) => {
-    const message = acceptMessage(event, this.dataset.origin || '', this.#frame?.contentWindow, this.#popup);
+    const message = acceptMessage(event, this.dataset.origin || '', this.#frame?.contentWindow);
     if (!message) return;
     if (message.type === 'cancel') { closeDialog(this); return; }
     if (message.type !== 'save' || this.#busy) return;
