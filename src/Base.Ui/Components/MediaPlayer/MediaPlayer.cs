@@ -27,7 +27,6 @@ public sealed class MediaPlayer : IComponent
 
     public void Write(ref Html h)
     {
-        h.Use("c/MediaPlayer.css");
         h.Open(_video ? Tag.Video : Tag.Audio); h.Class(_video ? "media-video"u8 : "media-audio"u8);
         h.Flag(Attr.Controls); h.Set(Attr.Preload, "metadata"); if (_video) h.Flag(Attr.Playsinline);
         h.Set(Attr.Src, _src); h.Set(Attr.AriaLabel, _label);

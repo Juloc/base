@@ -25,7 +25,6 @@ public class MediaPlayerTests
         Assert.StartsWith("<video class=\"media-video\" controls preload=\"metadata\" playsinline src=\"/files/a?x=1&amp;y=&quot;2&quot;\"", video);
         Assert.Contains("aria-label=\"Clip &lt;b&gt;1&lt;/b&gt;\"", video);
         Assert.Contains("<a href=\"/files/a?x=1&amp;y=&quot;2&quot;\" download>Download</a></video>", video);
-        Assert.Contains("c/MediaPlayer.css", uses.Files);
 
         var audio = Render(MediaPlayer.Audio("/files/b.mp3", "Song"), new PageUses());
         Assert.StartsWith("<audio class=\"media-audio\" controls preload=\"metadata\" src=\"/files/b.mp3\"", audio);
