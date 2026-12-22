@@ -10664,6 +10664,14 @@
           ]
         },
         {
+          "enum": "MenuBadgeTone",
+          "values": [
+            "Alert",
+            "Accent",
+            "Amber"
+          ]
+        },
+        {
           "enum": "MenuKind",
           "values": [
             "Link",
@@ -10716,7 +10724,16 @@
           "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge)."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "MenuBadgeTone",
+          "values": [
+            "Alert",
+            "Accent",
+            "Amber"
+          ]
+        }
+      ],
       "factories": [
         "Of"
       ],
@@ -10741,8 +10758,43 @@
           "name": "IsNone",
           "type": "bool",
           "access": "get"
+        },
+        {
+          "name": "Tone",
+          "type": "MenuBadgeTone",
+          "access": "get"
         }
       ],
+      "constructors": []
+    },
+    {
+      "name": "MenuBadgeTone",
+      "folder": "src/Base.Ui/Components/MenuBadge",
+      "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).",
+      "ids": [
+        "menu-badge"
+      ],
+      "entries": [
+        {
+          "id": "menu-badge",
+          "title": "Menu badge",
+          "group": "Frame",
+          "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge)."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MenuBadgeTone",
+          "values": [
+            "Alert",
+            "Accent",
+            "Amber"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
       "constructors": []
     },
     {
@@ -16680,6 +16732,55 @@
       ]
     },
     {
+      "name": "UpdateFacts",
+      "folder": "src/Base.Ui/Components/UpdateFacts",
+      "purpose": "The facts of an updates page under its title (UpdateFacts): large tags for security (amber), restart (blue) and put back (amber), one green tag when nothing wa…",
+      "ids": [
+        "update-facts"
+      ],
+      "entries": [
+        {
+          "id": "update-facts",
+          "title": "Update facts",
+          "group": "Updates",
+          "purpose": "The facts of an updates page under its title (UpdateFacts): large tags for security (amber), restart (blue) and put back (amber), one green tag when nothing wa…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Checked",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Done",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "PutBack",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Restart",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Security",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
       "name": "UpdateHead",
       "folder": "src/Base.Ui/Components/UpdateHead",
       "purpose": "The head of the page of one update (UpdateHead): picture or symbol tile, the name large, \"from to\" and the machine, the tags (security, restart) and a ring wit…",
@@ -16831,7 +16932,7 @@
     {
       "name": "UpdateHistory",
       "folder": "src/Base.Ui/Components/UpdateHistory",
-      "purpose": "The card \"Recently\" under the lists of an updates page (UpdateHistory with UpdatePast rows): picture or symbol tile, name and version, when, and a tag \"updated…",
+      "purpose": "The card \"Recently\" under the lists of an updates page (UpdateHistory with UpdatePast rows): picture or symbol tile, name and version, when, in the same set-in…",
       "ids": [
         "update-history"
       ],
@@ -16840,7 +16941,7 @@
           "id": "update-history",
           "title": "Update history",
           "group": "Updates",
-          "purpose": "The card \"Recently\" under the lists of an updates page (UpdateHistory with UpdatePast rows): picture or symbol tile, name and version, when, and a tag \"updated…"
+          "purpose": "The card \"Recently\" under the lists of an updates page (UpdateHistory with UpdatePast rows): picture or symbol tile, name and version, when, in the same set-in…"
         }
       ],
       "variants": [],
@@ -16854,7 +16955,7 @@
     {
       "name": "UpdateList",
       "folder": "src/Base.Ui/Components/UpdateRow",
-      "purpose": "The updates of one place (a machine or the apps) as rows (UpdateList with UpdateRow): picture, name as a link to the detail page, \"from to\" and size, tags (sec…",
+      "purpose": "The updates of one place (a machine or the apps) in a set-in well with raised rows (UpdateList with UpdateRow; on a phone only the rows are raised): picture, n…",
       "ids": [
         "update-list"
       ],
@@ -16863,7 +16964,7 @@
           "id": "update-list",
           "title": "Update list",
           "group": "Updates",
-          "purpose": "The updates of one place (a machine or the apps) as rows (UpdateList with UpdateRow): picture, name as a link to the detail page, \"from to\" and size, tags (sec…"
+          "purpose": "The updates of one place (a machine or the apps) in a set-in well with raised rows (UpdateList with UpdateRow; on a phone only the rows are raised): picture, n…"
         }
       ],
       "variants": [],
@@ -16910,7 +17011,18 @@
           "purpose": "The quiet line under the lists of an updates page (UpdateNote): a shield and one sentence of the app about what happens before and after an update."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "UpdateNoteKind",
+          "values": [
+            "Plain",
+            "New",
+            "Better",
+            "Fixed",
+            "Security"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [],
@@ -16919,9 +17031,130 @@
       ]
     },
     {
+      "name": "UpdateNoteKind",
+      "folder": "src/Base.Ui/Components/UpdateNotes",
+      "purpose": "What is new in a version (UpdateNotes with UpdateNoteLine): a coloured tile per kind (new, better, fixed, security; a line without kind has a small dot), a hea…",
+      "ids": [
+        "update-notes"
+      ],
+      "entries": [
+        {
+          "id": "update-notes",
+          "title": "Update notes",
+          "group": "Updates",
+          "purpose": "What is new in a version (UpdateNotes with UpdateNoteLine): a coloured tile per kind (new, better, fixed, security; a line without kind has a small dot), a hea…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "UpdateNoteKind",
+          "values": [
+            "Plain",
+            "New",
+            "Better",
+            "Fixed",
+            "Security"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "UpdateNoteLine",
+      "folder": "src/Base.Ui/Components/UpdateNotes",
+      "purpose": "What is new in a version (UpdateNotes with UpdateNoteLine): a coloured tile per kind (new, better, fixed, security; a line without kind has a small dot), a hea…",
+      "ids": [
+        "update-notes"
+      ],
+      "entries": [
+        {
+          "id": "update-notes",
+          "title": "Update notes",
+          "group": "Updates",
+          "purpose": "What is new in a version (UpdateNotes with UpdateNoteLine): a coloured tile per kind (new, better, fixed, security; a line without kind has a small dot), a hea…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "UpdateNoteKind",
+          "values": [
+            "Plain",
+            "New",
+            "Better",
+            "Fixed",
+            "Security"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Head",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "UpdateNoteKind",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(UpdateNoteKind Kind, string Head, string Text)"
+      ]
+    },
+    {
+      "name": "UpdateNotes",
+      "folder": "src/Base.Ui/Components/UpdateNotes",
+      "purpose": "What is new in a version (UpdateNotes with UpdateNoteLine): a coloured tile per kind (new, better, fixed, security; a line without kind has a small dot), a hea…",
+      "ids": [
+        "update-notes"
+      ],
+      "entries": [
+        {
+          "id": "update-notes",
+          "title": "Update notes",
+          "group": "Updates",
+          "purpose": "What is new in a version (UpdateNotes with UpdateNoteLine): a coloured tile per kind (new, better, fixed, security; a line without kind has a small dot), a hea…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Date",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ImageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Symbol",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, IReadOnlyList<UpdateNoteLine> lines)"
+      ]
+    },
+    {
       "name": "UpdatePast",
       "folder": "src/Base.Ui/Components/UpdateHistory",
-      "purpose": "The card \"Recently\" under the lists of an updates page (UpdateHistory with UpdatePast rows): picture or symbol tile, name and version, when, and a tag \"updated…",
+      "purpose": "The card \"Recently\" under the lists of an updates page (UpdateHistory with UpdatePast rows): picture or symbol tile, name and version, when, in the same set-in…",
       "ids": [
         "update-history"
       ],
@@ -16930,7 +17163,7 @@
           "id": "update-history",
           "title": "Update history",
           "group": "Updates",
-          "purpose": "The card \"Recently\" under the lists of an updates page (UpdateHistory with UpdatePast rows): picture or symbol tile, name and version, when, and a tag \"updated…"
+          "purpose": "The card \"Recently\" under the lists of an updates page (UpdateHistory with UpdatePast rows): picture or symbol tile, name and version, when, in the same set-in…"
         }
       ],
       "variants": [],
@@ -16975,7 +17208,7 @@
     {
       "name": "UpdateRow",
       "folder": "src/Base.Ui/Components/UpdateRow",
-      "purpose": "The updates of one place (a machine or the apps) as rows (UpdateList with UpdateRow): picture, name as a link to the detail page, \"from to\" and size, tags (sec…",
+      "purpose": "The updates of one place (a machine or the apps) in a set-in well with raised rows (UpdateList with UpdateRow; on a phone only the rows are raised): picture, n…",
       "ids": [
         "update-list"
       ],
@@ -16984,7 +17217,7 @@
           "id": "update-list",
           "title": "Update list",
           "group": "Updates",
-          "purpose": "The updates of one place (a machine or the apps) as rows (UpdateList with UpdateRow): picture, name as a link to the detail page, \"from to\" and size, tags (sec…"
+          "purpose": "The updates of one place (a machine or the apps) in a set-in well with raised rows (UpdateList with UpdateRow; on a phone only the rows are raised): picture, n…"
         }
       ],
       "variants": [],
@@ -17022,13 +17255,13 @@
           "access": "init"
         },
         {
-          "name": "MoreItems",
-          "type": "MenuItem[]",
+          "name": "Note",
+          "type": "string",
           "access": "init"
         },
         {
-          "name": "Note",
-          "type": "string",
+          "name": "Notes",
+          "type": "UpdateNotes",
           "access": "init"
         },
         {
@@ -17057,6 +17290,16 @@
           "access": "init"
         },
         {
+          "name": "SkipAddress",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SkipFields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
           "name": "State",
           "type": "UpdateRowState",
           "access": "init"
@@ -17080,6 +17323,11 @@
           "name": "To",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Undo",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -17089,7 +17337,7 @@
     {
       "name": "UpdateRowState",
       "folder": "src/Base.Ui/Components/UpdateRow",
-      "purpose": "The updates of one place (a machine or the apps) as rows (UpdateList with UpdateRow): picture, name as a link to the detail page, \"from to\" and size, tags (sec…",
+      "purpose": "The updates of one place (a machine or the apps) in a set-in well with raised rows (UpdateList with UpdateRow; on a phone only the rows are raised): picture, n…",
       "ids": [
         "update-list"
       ],
@@ -17098,7 +17346,7 @@
           "id": "update-list",
           "title": "Update list",
           "group": "Updates",
-          "purpose": "The updates of one place (a machine or the apps) as rows (UpdateList with UpdateRow): picture, name as a link to the detail page, \"from to\" and size, tags (sec…"
+          "purpose": "The updates of one place (a machine or the apps) in a set-in well with raised rows (UpdateList with UpdateRow; on a phone only the rows are raised): picture, n…"
         }
       ],
       "variants": [],

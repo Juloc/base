@@ -4,7 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.73 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.74 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.73 (tagged 23 Dec)
+
+- **The update parts draw the second approved round (**Breaking** for `UpdateRow`):** `UpdateRow` has no menu and no details key any more (`MoreItems` and the texts `updaterow.more` and `updaterow.details` are gone); it has two keys, "Update" and "Skip" (`SkipAddress`, `SkipFields`, `Undo` for a skipped one), and `Notes`. `UpdateList` is a set-in well with raised rows (rows are 68 px, on a phone no well), `UpdateHistory` the same material. New: `UpdateFacts`, `UpdateNotes` with `UpdateNoteLine` and `UpdateNoteKind` (card and popover), the symbols `bug`, `trend-up`, `skip-next`, the tag size `.badge.lg`, the tokens `--text-ml` and `--tile-sec`.
+- **A count in the menu can have a tone (additive, opt-in, nothing changes for other apps):** `MenuBadge.Of(n, MenuBadgeTone.Accent | MenuBadgeTone.Amber)`.
 
 - **A calendar in the frame: `PageBody.SideSlot(part)` and `CalendarBar { InTopBar = true, Month, MenuExtra }` (additive, nothing changes for a page that does not ask; decision 910).** The part stands in the side menu below the places and above the foot; places and part scroll together. It is not drawn under the settings or on a phone. With `InTopBar` the bar is not drawn in the page below 900 px: the phone's top bar shows the date and the view menu (a sheet from below, with `MenuExtra` under the views), the date opens a sheet with `Month` and "Today" (`CalendarTop.js`; without script the date page), and a swipe goes back and on. It takes the page's `TopBarSlot`. Sample page `/base/catalog/calendar`.
 - **New parts `MiniMonth`, `CalendarList` and `SwipeNav` (additive, nothing breaks, decision 910).** `new MiniMonth(month, today, dayHref, previousHref, nextHref) { Shown, Dots, FirstDay }` is a small month with round days, every day and arrow a link. `new CalendarList(id, groups) { AddHref, AddKey, SwapParts }` lists calendars in foldable groups (`CalendarGroup`, `CalendarRow`, `CalendarColour.Category(0..9)` or `.Free("#rrggbb")`); a row is a form (`CalendarList.Wanted`) or a link, with an optional mark and settings link. `new SwipeNav(previousHref, nextHref, area)` turns a sideways swipe into the previous or next page (`SwipeNav.js`) and keeps the two links for a keyboard and a screen reader. Texts `minimonth.*`, `callist.*`, `swipe.label`.
