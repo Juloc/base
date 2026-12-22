@@ -303,6 +303,16 @@ public class UpdatePartsTests
         Assert.DoesNotContain("nt-key", Render(new UpdateRow("x", "/x") { Notes = new UpdateNotes("x", []) }.AsList()));
     }
 
+    [Fact]
+    public void A_menu_count_has_a_tone_only_when_an_app_asks_for_one()
+    {
+        static string Write(MenuBadge b) { var buffer = new ArrayBufferWriter<byte>(); var h = new Html(buffer, Real["en"], "tok", null, null); b.Write(ref h); return Encoding.UTF8.GetString(buffer.WrittenSpan); }
+        Assert.StartsWith("<span class=\"nav-badge count\">", Write(MenuBadge.Of(8)));
+        Assert.StartsWith("<span class=\"nav-badge count nv-accent\">", Write(MenuBadge.Of(8, MenuBadgeTone.Accent)));
+        Assert.StartsWith("<span class=\"nav-badge count nv-amber\">", Write(MenuBadge.Of(8, MenuBadgeTone.Amber)));
+        Assert.True(MenuBadge.Of(0, MenuBadgeTone.Amber).IsNone);
+    }
+
     private static UpdateHead Head(int? percent = null, string state = "", string? text = "ready") => new("Fin <ance>", "2.3.0") { From = "2.2.0", Where = "Home & server", Security = true, Restart = true, Percent = percent, RingState = state, RingText = text };
 
     [Fact]
