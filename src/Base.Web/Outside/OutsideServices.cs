@@ -76,21 +76,28 @@ public sealed class RemoveOutsideClient(OutsideRegistry registry, OutsideStore s
     }
 }
 
+/// <summary>The provider to move to the hub's client, and the address this app is reached at (the page's own, never a field of a form): the hub is asked for the return of exactly that app first.</summary>
+public sealed record OutsideMoveInput(string Provider, string Origin);
+
 /// <summary>
 /// An administrator moves the app from its own client of a provider to the hub's (decision 892): only by this press, never by itself. Same permission and same fresh proof as setting a client (AUTH-15). Nothing is revoked; what was connected with the same client id goes on,
 /// the rest connects again (<see cref="OutsideStore.MoveToHubClientAsync"/>).
+/// Before the working own client is removed a throwaway start is registered at the hub, checked as a connect checks it: a hub that does not take this app's return yet (an older JulOS, another registered address) changes nothing.
 /// </summary>
 [NoTool("A client of the installation is the administrator's setting; a step-up guards it.")]
-public sealed class UseHubOutsideClient(OutsideRegistry registry, OutsideStore store, OutsideClientResolver clients, AuditStore audit) : Service<OutsideProviderInput, None>
+public sealed class UseHubOutsideClient(OutsideRegistry registry, OutsideStore store, OutsideClientResolver clients, AuditStore audit) : Service<OutsideMoveInput, None>
 {
     // Execute: the hub is asked, and the store owns its connection
     public override ServiceInfo Info => new(Op.Execute, BasePermissions.Settings, Area.Admin) { StepUp = "outside.client" };
 
-    protected override Error? Validate(OutsideProviderInput input) => OutsideInputs.Unknown(registry, input.Provider);
+    protected override Error? Validate(OutsideMoveInput input) => OutsideInputs.Unknown(registry, input.Provider);
 
-    protected override async ValueTask<Result<None>> Run(Call<OutsideProviderInput> c)
+    protected override async ValueTask<Result<None>> Run(Call<OutsideMoveInput> c)
     {
+        if (ConnectRules.OriginOf(c.In.Origin) is not { } own || ConnectRules.IssProblem(own) is not null) return Error.Invalid("outside.insecure", "Connecting an outside account needs this app to be reached over https.");
         if (await clients.HubClientAsync(c.In.Provider, c.Ct) is not { } theirs) return Error.Conflict("outside.no_hub_client", "JulOS gives no client for this service now.");
+        if (await clients.RegisterReturnAsync(own, OutsideRules.StateHash(ConnectRules.NewState()), c.Ct) is null)
+            return Error.Conflict("outside.hub_not_ready", "JulOS does not accept the return from Google for this app yet. Nothing was changed.");
         if (await store.MoveToHubClientAsync(c.In.Provider, theirs.ClientId, c.Ct)) await audit.AddAsync(c.Caller.Name, "outside.client_moved", c.Client.Address, $"provider={c.In.Provider}", c.Ct);
         return new None();
     }

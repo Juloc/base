@@ -66,7 +66,7 @@ internal sealed class OutsideClientsPage(OutsideRegistry registry, ReadOutsideCl
         if (_view.Providers.All(p => p.Name != name)) return PageResult.Fail(Error.Invalid("invalid", "This page takes no such step."));
         if (move)
         {
-            var moved = await c.Run(useHub, new OutsideProviderInput(name));
+            var moved = await c.Run(useHub, new OutsideMoveInput(name, c.Origin));
             return moved.Ok ? PageResult.Redirect(Address, "settings.saved") : PageResult.Again(moved.Error!);
         }
         var saved = await c.Run(save, new OutsideClientInput(name, form.Get(name + "_client_id"), form.Get(name + "_secret")));

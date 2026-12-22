@@ -619,6 +619,7 @@ public class OutsideSharedClientTests
         Assert.Equal(HttpStatusCode.Forbidden, (await PressUseHubAsync(w.A, w.A.Ben)).StatusCode);                   // a member may not
         Assert.Equal(HttpStatusCode.SeeOther, (await PressUseHubAsync(w.A, w.A.Anna)).StatusCode);
         Assert.Equal(0, await w.A.Count("select count(*) from outside_clients where provider = 'google'"));
+        Assert.Contains("http://localhost:8081", Assert.Single(w.Hub.Returns, r => r.Body.Contains("8081", StringComparison.Ordinal)).Body);          // the hub was asked for this app's return first
         Assert.True(await w.A.WorksAsync(w.A.Ben));
         Assert.DoesNotContain("Use the JulOS client", await ClientsPageAsync(w.A));
         await w.NothingEndedAsync();
@@ -638,8 +639,29 @@ public class OutsideSharedClientTests
         await w.NothingEndedAsync();
         // connecting again goes through the hub
         Assert.True((await w.A.ConnectAsync(w.A.Anna, "acc")).Ok);
-        Assert.Single(w.Hub.Returns, r => r.Body.Contains("localhost:8081", StringComparison.Ordinal));          // app A's one; B registered its own
+        Assert.Equal(2, w.Hub.Returns.Count(r => r.Body.Contains("localhost:8081", StringComparison.Ordinal)));          // app A's two: the button's throwaway one and this connect
         Assert.True(await w.A.WorksAsync(w.A.Anna));
+    }
+
+    [Theory]
+    [InlineData(404, "not_set")]                                                        // an older JulOS
+    [InlineData(409, "origin")]                                                         // the hub refuses this app's address
+    public async Task The_own_client_stays_when_the_hub_does_not_take_the_return_for_this_app(int status, string error)
+    {
+        await using var w = await World.CreateAsync();
+        await w.A.OwnClientAsync();
+        Assert.True((await w.A.ConnectAsync(w.A.Anna, "acc")).Ok);
+        w.Hub.ReturnAnswer = _ => Results.Json(new { error }, statusCode: status);
+        var res = await PressUseHubAsync(w.A, w.A.Anna);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, res.StatusCode);
+        Assert.Contains("JulOS does not accept the return from Google for this app yet. Nothing was changed.", await res.Content.ReadAsStringAsync(Ct));
+        Assert.Equal(1, await w.A.Count("select count(*) from outside_clients where provider = 'google'"));
+        Assert.Equal(1, await w.A.Count("select count(*) from outside_accounts where state = 'connected'"));
+        Assert.Equal(0, await w.A.Count("select count(*) from account_audit where event = 'outside.client_moved'"));
+        var auth = await w.A.GoAndComeBackAsync(w.A.Anna, "acc");                        // and a connect still uses the own client and its own address
+        var q = System.Web.HttpUtility.ParseQueryString(auth.Query);
+        Assert.Equal((OwnId, "http://localhost:8081/outside/google/callback"), (q["client_id"], q["redirect_uri"]));
+        Assert.True((await w.A.FinishAsync(w.A.Anna)).Ok);
     }
 
     [Fact]

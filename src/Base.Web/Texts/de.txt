@@ -1053,6 +1053,7 @@ err.outside.client_changed = Der Client dieses Dienstes hat sich geändert, wäh
 err.outside.standin_client = Solange der Stellvertreter an ist, wird nur ein Client des Stellvertreters genommen.
 err.outside.hub_unreachable = JulOS ist nicht erreichbar, darum wurde Google nicht geöffnet. Versuch es später noch einmal.
 err.outside.no_hub_client = JulOS gibt gerade keinen Client für diesen Dienst. Nichts wurde geändert.
+err.outside.hub_not_ready = JulOS nimmt die Rückkehr von Google für diese App noch nicht an. Nichts wurde geändert.
 history.outside.connect = Ein fremdes Konto verbunden
 history.outside.disconnect = Ein fremdes Konto getrennt
 history.outside.client_moved = Auf den Client von JulOS gewechselt
