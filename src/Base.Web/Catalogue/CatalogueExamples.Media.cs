@@ -60,6 +60,17 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Media", "Media card with a landscape photo", "The same card with Shape = MediaShape.Landscape: the picture is 4:3, a photo of a dish for example, instead of the poster's 2:3; heart, corner tag, overlay, menu and select mode work as on every card. The picture is the one the app sends as Image (here none, so the quiet tile shows).", typeof(MediaCard), typeof(MediaShape))]
+    private static IComponent MediaLandscapeExample()
+    {
+        // show
+        return new MediaRow(
+            new MediaCard("Lentil soup with lemon", "/base/catalog") { Shape = MediaShape.Landscape, Kind = "Soup", KindIcon = Ic.Book, Heart = new MediaHeart("/base/catalog", true), Overlay = "30 min", OverlayIcon = "book" },
+            new MediaCard("Potato gratin", "/base/catalog") { Shape = MediaShape.Landscape, Kind = "Oven", KindIcon = Ic.Book, Heart = new MediaHeart("/base/catalog", false), Availability = MediaAvailability.Have },
+            new MediaCard("Apple crumble", "/base/catalog") { Shape = MediaShape.Landscape, Kind = "Dessert", KindIcon = Ic.Book, SelectName = "pick", Value = "3", Selecting = true, Selected = true }) { Title = "Recipes" };
+        // end
+    }
+
     [Example("Media", "Media card with a notebook cover", "The same card with Shape = MediaShape.Notebook: the picture is 3:4 (a notebook's cover) instead of the poster's 2:3; everything else is the card's (plate, menu, heart, rank, availability). The picture is the cover the app sends as Image (here none, so the quiet tile shows); the title is one line, the Kind line under it is a quiet second line (a subject), the \"...\" menu stands at the top right of the cover.", typeof(MediaCard), typeof(MediaShape))]
     private static IComponent MediaNotebookExample()
     {

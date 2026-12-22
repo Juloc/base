@@ -8707,6 +8707,7 @@
       "ids": [
         "media-card",
         "media-card-with-availability",
+        "media-card-with-a-landscape-photo",
         "media-card-with-a-notebook-cover",
         "top-ten-row"
       ],
@@ -8722,6 +8723,12 @@
           "title": "Media card with availability",
           "group": "Media",
           "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…"
+        },
+        {
+          "id": "media-card-with-a-landscape-photo",
+          "title": "Media card with a landscape photo",
+          "group": "Media",
+          "purpose": "The same card with Shape = MediaShape.Landscape: the picture is 4:3, a photo of a dish for example, instead of the poster's 2:3; heart, corner tag, overlay, me…"
         },
         {
           "id": "media-card-with-a-notebook-cover",
@@ -8754,7 +8761,8 @@
           "enum": "MediaShape",
           "values": [
             "Poster",
-            "Notebook"
+            "Notebook",
+            "Landscape"
           ]
         }
       ],
@@ -9557,11 +9565,18 @@
     {
       "name": "MediaShape",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "The same card with Shape = MediaShape.Notebook: the picture is 3:4 (a notebook's cover) instead of the poster's 2:3; everything else is the card's (plate, menu…",
+      "purpose": "The same card with Shape = MediaShape.Landscape: the picture is 4:3, a photo of a dish for example, instead of the poster's 2:3; heart, corner tag, overlay, me…",
       "ids": [
+        "media-card-with-a-landscape-photo",
         "media-card-with-a-notebook-cover"
       ],
       "entries": [
+        {
+          "id": "media-card-with-a-landscape-photo",
+          "title": "Media card with a landscape photo",
+          "group": "Media",
+          "purpose": "The same card with Shape = MediaShape.Landscape: the picture is 4:3, a photo of a dish for example, instead of the poster's 2:3; heart, corner tag, overlay, me…"
+        },
         {
           "id": "media-card-with-a-notebook-cover",
           "title": "Media card with a notebook cover",
@@ -9574,7 +9589,8 @@
           "enum": "MediaShape",
           "values": [
             "Poster",
-            "Notebook"
+            "Notebook",
+            "Landscape"
           ]
         }
       ],
