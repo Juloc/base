@@ -912,23 +912,33 @@ A job of hundreds of AI calls that a person starts on purpose does not fit the d
 
 ```csharp
 // the write service of the person's button (AiOrders and Jobs are injected)
-var order = await orders.StartAsync(c.Tx, c.UserId, "novel.figure", pages.Count, c.Ct);
+var calls = pages.Count + Math.Max(2, pages.Count / 10);      // a margin: a call cut off or answered without use counts, and the piece is asked again
+var order = await orders.StartAsync(c.Tx, c.UserId, "novel.figure", calls, c.Ct);
 if (!order.Ok) return order.Error;          // ai_off, ai_orders_off, ai_order_too_large (field max), ai_order_running
-foreach (var page in pages)
-    await jobs.QueueAsync(c.Tx, "figure", $"{order.Value}:{page}", new FigureJob(order.Value, page, pages.Count), ct: c.Ct);
+var now = clock.GetUtcNow();                                   // TimeProvider
+foreach (var (page, i) in pages.Select((p, i) => (p, i)))      // one a minute: see below
+    await jobs.QueueAsync(c.Tx, "figure", $"{order.Value}:{page}", new FigureJob(order.Value, page, pages.Count), now.AddMinutes(i), c.Ct);
 
 // the handler of the kind "figure"
 public async Task RunAsync(JobContext job, CancellationToken ct)
 {
     var work = job.PayloadAs<FigureJob>()!;
-    if (await figures.HasAsync(work.Order, work.Page, ct)) return;            // stored under its key: never made twice on purpose
-    var picture = await ai.InOrder(work.Order).DrawAsync("novel.figure", "A fox on page " + work.Page, ct: ct);   // may throw JobLaterException: let it through
-    if (!picture.Ok)
+    if (!await figures.HasAsync(work.Order, work.Page, ct))                   // stored under its key: never made twice on purpose
     {
-        if (picture.Error!.Code is "ai_order_stopped" or "ai_order_spent") return;     // stopped: the other jobs end here too
-        throw new InvalidOperationException(picture.Error.Code);                       // the queue tries again with its back-off
+        var picture = await ai.InOrder(work.Order).DrawAsync("novel.figure", "A fox on page " + work.Page, ct: ct);   // may throw JobLaterException: let it through
+        if (!picture.Ok)
+        {
+            if (picture.Error!.Code == "ai_order_stopped") return;                  // stopped: the other jobs end here too
+            if (picture.Error.Code == "ai_order_spent")
+            {
+                await orders.FinishAsync(work.Order, ct);                           // else the person waits 7 days for the next order
+                return;
+            }
+            throw new InvalidOperationException(picture.Error.Code);                // the queue tries again with its back-off
+        }
+        await figures.SaveAsync(work.Order, work.Page, picture.Value, ct);
     }
-    await figures.SaveAsync(work.Order, work.Page, picture.Value, ct);
+    // also for a run again after the piece was stored
     if (await figures.CountAsync(work.Order, ct) == work.Total) await orders.FinishAsync(work.Order, ct);
 }
 
@@ -939,6 +949,8 @@ var state = o?.State switch { AiOrderState.Running => "running", AiOrderState.Do
 new JobPanel(new JobProgress(state, "draw", o?.Used ?? 0, o?.Calls ?? 0, null), "/books", "/books");   // texts job.step.draw and job.step.draw.n
 ```
 
+- **Stagger the jobs:** one worker runs one job at a time, the oldest `run_after` first, so 500 jobs due at once would hold up every other kind of job for hours; queue them with a `runAfter` of their own (a minute apart for pictures). Jobs that were put off while the order waited are due together again.
+- The margin counts against the largest order too (`ai_order_too_large`).
 - `ai.InOrder(order)` has `AskAsync(purpose, system, text, images, maxTokens)` and `DrawAsync(purpose, prompt, references)`, for job handlers only, with 5 minutes each. The person's switch, the hub and the input checks hold as in the normal call; neither the person's daily calls nor the cap for everybody is touched (the AI's own budgets still count every call).
 - A call takes one of the order's calls **before** it is made. A budget that is used up (`ai_used_up`) gives the call back and throws `JobLaterException` until the hub's `resetsAt` (else an hour). A hub that surely made nothing (no connection, or a refusal: 401, 403, 502 to 504 without a code, a code for not ready other than `timeout` and `provider_error`) gives the call back too and puts the order off for 10 minutes, so a night without the hub fails no job. While an order waits, every further call of it throws at once without asking. Every other answer counts, `ai_failed` and an `ai_unavailable` of a call the hub may have taken (our time limit, a broken connection) too.
 - **A call cut off by a crash counts and may be made twice:** the job is taken again after its lease, and the handler skips what it already stored under its key. So an order may need a few calls more than pieces, or ends one short (`ai_order_spent`).
