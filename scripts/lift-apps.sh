@@ -77,7 +77,7 @@ pr_check() {
   [ -n "$pr" ] || { check_rc=2; return; }
   run_url="$(gh pr view "$pr" -R "$full" --json url --jq .url 2>/dev/null)"
   sleep 30      # the runs of the push register first
-  out="$(gh pr checks "$pr" -R "$full" --watch --fail-fast --interval 30 2>&1)"; check_rc=$?
+  out="$(gh pr checks "$pr" -R "$full" --watch --fail-fast --interval 90 2>&1)"; check_rc=$?
   printf '%s\n' "$out" >> "$dir.check.log"
   if grep -q "no checks reported" <<< "$out"; then check_rc=2; elif [ "$check_rc" -ne 0 ]; then check_rc=1; fi
 }
@@ -111,7 +111,7 @@ lift_one() {
   msg="Base $tag"
   [ "$notrailer" -eq 1 ] || msg="$msg
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
   git add -A
   if ! git "${ident[@]}" commit -q -m "$msg"; then status=red; reason="commit failed (nothing changed?)"; finish; return; fi
   run_check; run="$run_url"

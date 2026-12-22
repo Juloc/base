@@ -104,5 +104,12 @@ check "...and sets no tag" test -z "$(g tag -l 'v3*')"
 out="$("$S" "$app" 2>&1)"; rc=$?
 check "sync-base still refuses to take an untagged tree by itself (exit 1)" test "$rc" -eq 1
 
+echo "build leftovers of the tools stay out of the copy and of its MANIFEST"
+seed="$tmp/leftover"; mkdir -p "$seed"; git -C "$repo" archive HEAD | tar -x -C "$seed"
+mkdir -p "$seed/tools/Some/bin/Debug" "$seed/tools/Some/obj"; echo x > "$seed/tools/Some/bin/Debug/a.dll"; echo x > "$seed/tools/Some/obj/b.json"; echo "// t" > "$seed/tools/Some/Program.cs"
+rm -rf "$app"; mkdir -p "$app"; (source "$repo/scripts/lib.sh"; BASE_SRC="$seed"; BASE_COMMIT=test; copy_base "$app") >/dev/null 2>&1
+check "the tool's source is in the copy" grep -q "tools/Some/Program.cs" "$app/base/MANIFEST"
+check "no bin/ and no obj/ in the copy or the MANIFEST" bash -c '[ ! -e "$1/tools/Some/bin" ] && [ ! -e "$1/tools/Some/obj" ] && ! grep -qE "/(bin|obj)/" "$1/MANIFEST"' _ "$app/base"
+
 if [ "${#failed[@]}" -eq 0 ]; then echo "sync guard: green"; exit 0; fi
 echo "sync guard: red ($(IFS=';'; echo "${failed[*]}"))"; exit 1
