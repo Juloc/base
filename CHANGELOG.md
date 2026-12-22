@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **Calendar files: one reader and one writer, `Base.Core.Ics` (additive, nothing breaks, decision 926).** `IcsReader.Read`/`ReadAsync` (events with rules, exceptions, changed dates, alarms, time zones of IANA, Outlook and the file, bounded and never throwing on bad input) and `IcsWriter.Write` (for Google, Apple and Outlook). Guide section "Calendar files". Kalender and School Notes can drop their own readers.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.
