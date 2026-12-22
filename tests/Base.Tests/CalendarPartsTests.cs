@@ -127,4 +127,16 @@ public class CalendarPartsTests
         Assert.Contains("<span>09:00–10:00</span>", html);
         Assert.Equal(1, Count(html, "class=\"icon bm\"") / 2);                                    // the mark and the check of B
     }
+
+    [Fact]
+    public void Circles_have_their_own_size_and_a_coloured_month_has_level_tiles()
+    {
+        var year = Repo.Read("src", "Base.Ui", "Components", "YearMonths", "YearMonths.css");
+        Assert.Contains("width: var(--yd); height: var(--yd); border-radius: 50%;", year);       // the circle follows its own size, not the column
+        Assert.Contains("height: calc(var(--yd) + 7px); padding-bottom: 7px;", year);           // the band of the dot, below the circle
+        var month = Repo.Read("src", "Base.Ui", "Components", "MonthGrid", "MonthGrid.css");
+        Assert.Contains(".mgrid.cats .mg-day { height: 100%; }", month);
+        Assert.Contains(".mgrid.cats .mg-num { height: 22px; line-height: 22px; }", month);
+        Assert.DoesNotContain("\n.mg-day { height: 100%", month);                                   // a grid without colours stays as it was
+    }
 }

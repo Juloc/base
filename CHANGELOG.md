@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **The calendar parts and list tiles are drawn cleanly at every size (look change, decision 909; no markup or API change, apps change nothing).** `YearMonths`: today's circle has one size (24 px, 18 px on a phone) at every width and the dot of a busy day stands below it, not on its edge; a month is lower on a phone and tablet. `MonthGrid` with colours: today is a true circle that takes no more height than the other numbers, all day tiles of a week are equally high and a cut title fades before the chip's edge (a grid without colours is unchanged). `ListVariant.Tiles`: a tag that does not fit beside the lead goes below it, the tiles of a line are equally high and a meter has room above it (JulOS's store and the Calendar's routines use tiles).
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.
