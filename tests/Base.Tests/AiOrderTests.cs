@@ -149,6 +149,45 @@ public sealed class AiOrderTests
     }
 
     [Fact]
+    public async Task An_admin_who_switches_large_jobs_off_or_a_blocked_person_stops_the_order_at_its_next_call()
+    {
+        await using var w = await CreateAsync();
+        var order = (await StartAsync(w, 3)).Value;
+        await w.SetInstanceAsync("ai.order_calls", 1);                                          // smaller than the order: it goes on
+        Assert.True((await AskAsync(w, order)).Ok);
+        await w.SetInstanceAsync("ai.order_calls", 0);
+        Assert.Equal(AiCodes.OrderStopped, (await AskAsync(w, order)).Error!.Code);
+        Assert.Equal(AiOrderState.Stopped, (await ReadAsync(w, order, w.AdminId))!.State);
+
+        await w.SetInstanceAsync("ai.order_calls", 10);
+        var ben = await w.PersonAsync("ben");
+        var his = (await StartAsync(w, 3, ben)).Value;
+        await w.Db.ExecAsync("update users set state = 'blocked' where name = 'ben'");
+        Assert.Equal(AiCodes.OrderStopped, (await AskAsync(w, his)).Error!.Code);
+        Assert.Equal(AiOrderState.Stopped, (await ReadAsync(w, his, ben))!.State);
+        Assert.Single(w.Hub.Chats);
+    }
+
+    [Fact]
+    public async Task A_stop_while_a_call_is_in_flight_lets_it_finish_and_refuses_the_next()
+    {
+        await using var w = await CreateAsync();
+        var order = (await StartAsync(w, 3)).Value;
+        var reached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        w.Hub.Answer = async _ => { reached.TrySetResult(); await release.Task; return Results.Json(new { text = "late" }); };
+        var call = AskAsync(w, order);
+        await reached.Task.WaitAsync(TimeSpan.FromSeconds(30), Ct);
+        Assert.True(await Orders(w).StopAsync(order, w.AdminId, Ct));
+        release.SetResult();
+        Assert.Equal("late", (await call).Value);
+        w.Hub.Answer = null;
+        Assert.Equal(AiCodes.OrderStopped, (await AskAsync(w, order)).Error!.Code);
+        Assert.Equal(1, await UsedAsync(w, order));
+        Assert.Single(w.Hub.Chats);
+    }
+
+    [Fact]
     public async Task A_used_up_budget_gives_the_call_back_and_puts_the_job_off_until_the_time_of_the_hub()
     {
         await using var w = await CreateAsync();

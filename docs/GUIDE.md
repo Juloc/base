@@ -908,7 +908,7 @@ Three parts of the base that an app with many pictures (a photo library) shares 
 
 ## Large AI jobs: an order (AI-01)
 
-A job of hundreds of AI calls that a person starts on purpose does not fit the daily limit (100 calls at most). An **order** gives it a number of calls of its own, ends after 7 days, and a person has one running order at a time. It is off until the administrator's setting `ai.order_calls` (the largest order, 0 to 5000) is above 0; **no page has a field for it yet, so nothing can switch it on by hand**. The app needs `UsesJobs = true`. One job per call, queued in the write that starts the order:
+A job of hundreds of AI calls that a person starts on purpose does not fit the daily limit (100 calls at most). An **order** gives it a number of calls of its own, ends after 7 days, and a person has one running order at a time. It is off until the administrator's setting `ai.order_calls` (the largest order, 0 to 5000) is above 0; set back to 0 it stops running orders at their next call, as does blocking the person (a smaller value above 0 leaves a running order as it is). **No page has a field for it yet, so nothing can switch it on by hand**. The app needs `UsesJobs = true`. One job per call, queued in the write that starts the order:
 
 ```csharp
 // the write service of the person's button (AiOrders and Jobs are injected)

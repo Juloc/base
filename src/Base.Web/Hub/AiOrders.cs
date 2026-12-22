@@ -14,7 +14,7 @@ public sealed record AiOrder(Guid Id, string Purpose, int Calls, int Used, AiOrd
 /// <summary>
 /// Large AI jobs (AI-01): a person starts an ORDER of many calls on purpose; its calls count against the order, not against the daily limit of the person or the cap for everybody (the AI's own budgets still count every call).
 /// The app starts it in the write that queues its jobs (<see cref="StartAsync"/>), a job makes the calls with <see cref="HubAi.InOrder"/>, the app ends it with <see cref="FinishAsync"/>, the person with <see cref="StopAsync"/>.
-/// Off until an administrator allows a largest order (<see cref="HubAi.OrderCallsKey"/>, 0 by default). One running order per person, seven days at most, no content in the table.
+/// Off until an administrator allows a largest order (<see cref="HubAi.OrderCallsKey"/>, 0 by default); back at 0, or for a person who is not active, the next call stops the order. One running order per person, seven days at most, no content in the table.
 /// </summary>
 public sealed class AiOrders(NpgsqlDataSource db, HubKeyStore keys, TimeProvider clock)
 {
@@ -79,7 +79,12 @@ internal static class AiOrderStore
 
     public const string ReadSql = "select purpose, calls, used, state, resume_at, expires_at from ai_orders where id = $1 and user_id = $2";
 
-    public const string FindSql = "select user_id, state, resume_at, expires_at from ai_orders where id = $1";
+    // the order, and whether it may still call: its person is active and an admin still allows large jobs (the setting above 0; how large it is does not touch a running order)
+    public const string FindSql = """
+        select o.user_id, o.state, o.resume_at, o.expires_at,
+          u.state = 'active' and coalesce((select (s.value #>> '{}')::int from instance_settings s where s.key = 'ai.order_calls'), 0) > 0
+        from ai_orders o join users u on u.id = o.user_id where o.id = $1
+        """;
 
     // checks and counts in one statement: two calls at once can never both pass the last one
     public const string TakeSql = """
@@ -91,6 +96,8 @@ internal static class AiOrderStore
     public const string PostponeSql = "update ai_orders set used = used - 1, resume_at = $2 where id = $1 and used > 0";
 
     public const string StopSql = "update ai_orders set state = 'stopped' where id = $1 and user_id = $2 and state = 'running'";
+
+    public const string ForbidSql = "update ai_orders set state = 'stopped' where id = $1 and state = 'running'";
 
     public const string FinishSql = "update ai_orders set state = 'done' where id = $1 and state = 'running'";
 

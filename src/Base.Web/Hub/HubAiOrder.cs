@@ -54,7 +54,7 @@ public sealed partial class HubAi
     private async Task<Result<T>> InOrderAsync<T>(Guid orderId, string purpose, Func<Guid, Count, Task<(Result<T> Result, string? HubCode)>> call, CancellationToken ct)
     {
         var order = await FindOrderAsync(orderId, ct);
-        if (OrderRefusal(order) is { } refused)
+        if (await OrderRefusalAsync(orderId, order, ct) is { } refused)
         {
             LogCall(purpose, refused, null);
             return refused;
@@ -64,7 +64,7 @@ public sealed partial class HubAi
         {
             taken = (await _db.ScalarAsync<int?>(AiOrderStore.TakeSql, token, orderId, _clock.GetUtcNow())) is not null;
             // not taken: stopped or put off meanwhile (another call), else all calls are used
-            return taken ? null : OrderRefusal(await FindOrderAsync(orderId, token)) ?? AiCodes.OrderSpentError();
+            return taken ? null : await OrderRefusalAsync(orderId, await FindOrderAsync(orderId, token), token) ?? AiCodes.OrderSpentError();
         });
         var (result, hubCode) = await call(order!.UserId, count);
         LogCall(purpose, result.Error, hubCode);
@@ -79,16 +79,21 @@ public sealed partial class HubAi
         throw new JobLaterException(until);
     }
 
-    private sealed record OrderRow(Guid UserId, string State, DateTimeOffset? ResumeAt, DateTimeOffset ExpiresAt);
+    private sealed record OrderRow(Guid UserId, string State, DateTimeOffset? ResumeAt, DateTimeOffset ExpiresAt, bool Allowed);
 
     private async Task<OrderRow?> FindOrderAsync(Guid orderId, CancellationToken ct) =>
-        await _db.FirstAsync(AiOrderStore.FindSql, static r => new OrderRow(r.GetGuid(0), r.GetString(1), r.IsDBNull(2) ? null : r.Time(2), r.Time(3)), ct, orderId);
+        await _db.FirstAsync(AiOrderStore.FindSql, static r => new OrderRow(r.GetGuid(0), r.GetString(1), r.IsDBNull(2) ? null : r.Time(2), r.Time(3), r.GetBoolean(4)), ct, orderId);
 
-    /// <summary>Why the order takes no call now: null when it does (as far as the state and the times say), an error when it is over, and the job is put off while its budget is used up.</summary>
-    private Error? OrderRefusal(OrderRow? order)
+    /// <summary>Why the order takes no call now: null when it does, an error when it is over (an order that may not call any more is stopped here), and the job is put off while the order waits.</summary>
+    private async Task<Error?> OrderRefusalAsync(Guid orderId, OrderRow? order, CancellationToken ct)
     {
         var now = _clock.GetUtcNow();
         if (order is null || order.State != "running" || order.ExpiresAt <= now) return AiCodes.OrderStoppedError();
+        if (!order.Allowed)
+        {
+            await _db.ExecAsync(AiOrderStore.ForbidSql, ct, orderId);
+            return AiCodes.OrderStoppedError();
+        }
         if (order.ResumeAt is { } later && later > now) throw new JobLaterException(later);
         return null;
     }
