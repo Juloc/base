@@ -5920,9 +5920,8 @@ b-steptimeline { display: block; }
 /* ---- part: Components/UpdateHead/UpdateHead.css ---- */
 /* ---------- Update head (UpdateHead.cs): the head of one update's page: picture, name and versions, tags, a raised ring with a set-in centre; fixed boxes, so no state changes its size ---------- */
 .ud-head { display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s5); }
-.ud-img, .ud-sym { flex: none; width: 72px; height: 72px; }
-.ud-img { display: block; }
-.ud-sym { border-radius: 22px; display: grid; place-items: center; background: color-mix(in oklab, var(--accent) 12%, var(--surface)); color: var(--accent-ink); box-shadow: var(--raised); }
+.ud-img { flex: none; width: 72px; height: 72px; display: block; }
+.ud-sym { flex: none; width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; background: color-mix(in oklab, var(--accent) 12%, var(--surface)); color: var(--accent-ink); box-shadow: var(--raised); }
 .ud-sym .icon { width: 34px; height: 34px; }
 .ud-hl { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; overflow-wrap: anywhere; }
 .ud-name { font: 650 var(--text-xl)/1.15 var(--font-head, var(--font)); letter-spacing: -0.02em; }
