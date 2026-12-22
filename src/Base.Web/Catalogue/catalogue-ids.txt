@@ -96,6 +96,7 @@ job-panel
 job-with-steps
 language-flags
 learning-card
+line-editor
 list-as-tiles
 list-of-settings-areas
 list-page
@@ -165,6 +166,7 @@ short-date
 shown-when
 side-menu
 side-panel
+single-choice-list
 small-bars
 sortable-list
 span-chooser
@@ -180,6 +182,7 @@ state-loading
 state-tag
 state-tiles-and-a-row-of-panels
 step-card
+suggestion-card
 table
 table-as-a-tree
 table-with-a-line-of-its-own-on-a-phone
