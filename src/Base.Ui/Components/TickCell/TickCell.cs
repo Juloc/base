@@ -43,29 +43,48 @@ public sealed class TickCell(string title, string href, string tickAction, strin
     /// <summary>The dense one-line row of a mouse on a wide table (the meta line is hidden there).</summary>
     public bool Compact { get; init; }
 
+    /// <summary>What stands before the ring, the lead of the row (a <see cref="DateTile"/>).</summary>
+    public IComponent? Lead { get; init; }
+
+    /// <summary>A small picture between the ring and the title (a <c>cover</c> of the app); left out on a phone.</summary>
+    public IComponent? Picture { get; init; }
+
+    /// <summary>Progress under the meta line, in the text column with a modest width (a bare <see cref="Base.Ui.Meter"/>).</summary>
+    public Meter? Meter { get; init; }
+
+    /// <summary>A tag of the row (a badge): at the right of the title; where the column is too narrow for both it stands under the title, never under the ring.</summary>
+    public IComponent? Tag { get; init; }
+
     public void Write(ref Html h)
     {
-        h.Open(Tag.Span); h.Class("tick-cell"u8);
+        var rich = Lead is not null || Picture is not null || Meter is not null || Tag is not null;     // a block inside: the cell is a div then
+        var cell = rich ? Ui.Tag.Div : Ui.Tag.Span;
+        h.Open(cell); h.Class("tick-cell"u8);
         if (Tone == TickTone.Danger) h.Class("tone-danger"u8); else if (Tone == TickTone.Accent) h.Class("tone-accent"u8);
         if (Done) h.Class("is-done"u8);
         if (Compact) h.Class("compact"u8);
         if (!string.IsNullOrEmpty(AnchorId)) h.Set(Attr.Id, AnchorId);
+        if (Lead is { } lead) { h.Open(Ui.Tag.Span); h.Class("tick-lead"u8); lead.Write(ref h); h.Close(Ui.Tag.Span); }
         TickButton.Write(ref h, Done ? "" : tickAction, Done, Done && DoneLabelKey is not null ? DoneLabelKey : tickLabelKey, Done ? DoneAction : null, [("title", title)], Fields, SwapParts, AnchorId);
-        h.Open(Tag.A); h.Class("tick-main"u8); h.Set(Attr.Href, href);
-        h.Open(Tag.Span); h.Class("tick-title"u8); if (Done) h.Class("done"u8); h.Text(title); h.Close(Tag.Span);
+        if (Picture is { } picture) { h.Open(Ui.Tag.Span); h.Class("tick-picture"u8); picture.Write(ref h); h.Close(Ui.Tag.Span); }
+        if (Tag is not null) { h.Open(Ui.Tag.Div); h.Class("tick-body"u8); }
+        h.Open(Ui.Tag.A); h.Class("tick-main"u8); h.Set(Attr.Href, href);
+        h.Open(Ui.Tag.Span); h.Class("tick-title"u8); if (Done) h.Class("done"u8); h.Text(title); h.Close(Ui.Tag.Span);
         if (Meta.Length > 0)
         {
-            h.Open(Tag.Span); h.Class("tick-sub"u8);
+            h.Open(Ui.Tag.Span); h.Class("tick-sub"u8);
             foreach (var p in Meta) Part(ref h, p);
-            h.Close(Tag.Span);
+            h.Close(Ui.Tag.Span);
         }
-        h.Close(Tag.A);
-        h.Close(Tag.Span);
+        if (Meter is { } meter) { h.Open(Ui.Tag.Div); h.Class("tick-meter"u8); meter.Write(ref h); h.Close(Ui.Tag.Div); }
+        h.Close(Ui.Tag.A);
+        if (Tag is { } tag) { h.Open(Ui.Tag.Span); h.Class("tick-tag"u8); tag.Write(ref h); h.Close(Ui.Tag.Span); h.Close(Ui.Tag.Div); }
+        h.Close(cell);
     }
 
     private static void Part(ref Html h, TickPart p)
     {
-        h.Open(Tag.Span);
+        h.Open(Ui.Tag.Span);
         switch (p.Kind)
         {
             case TickPartKind.Late: h.Class("late-text"u8); break;
@@ -74,6 +93,6 @@ public sealed class TickCell(string title, string href, string tickAction, strin
         }
         if (p.Icon is { } icon) Icon.Write(ref h, icon);
         h.Text(p.Text);
-        h.Close(Tag.Span);
+        h.Close(Ui.Tag.Span);
     }
 }

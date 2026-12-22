@@ -14,8 +14,20 @@
 .tick-sub .tm { color: var(--accent-ink); }
 .tick-cell.tone-danger .tick-button:not(.done)::before { box-shadow: inset 0 0 0 2px var(--danger); background: color-mix(in oklch, var(--danger) 10%, transparent); }
 .tick-cell.tone-accent .tick-button:not(.done)::before { box-shadow: inset 0 0 0 2px var(--accent-ink); background: color-mix(in oklch, var(--accent-ink) 10%, transparent); }
-.tick-cell:not(:has(.tick-sub)) { align-items: center; }
-.tick-cell:not(:has(.tick-sub)) .tick-main { padding-top: 0; }
+.tick-cell:not(:has(.tick-sub, .tick-meter)) { align-items: center; }
+.tick-cell:not(:has(.tick-sub, .tick-meter)) .tick-main { padding-top: 0; }
+/* the options of a task row (decision 935): a lead before the ring, a picture after it, progress inside the text column, a tag beside the title that moves under the TITLE (never under the ring) where the column is narrow */
+.tick-lead, .tick-picture { flex: none; display: inline-flex; align-self: center; }
+.tick-lead + form .tick-button, .tick-lead + .tick-button { margin-left: 0; }
+.tick-picture { margin-right: var(--s2); }
+.tick-picture img { width: 24px; height: 32px; object-fit: cover; border-radius: 3px; }
+.tick-meter { width: 100%; max-width: 220px; margin-top: 6px; }
+.tick-body { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: var(--s2); }
+.tick-body > .tick-main { flex: 1 1 9rem; }
+.tick-tag { flex: none; display: inline-flex; margin-top: 10px; }
+.tick-cell:not(:has(.tick-sub, .tick-meter)) .tick-body { align-items: center; }
+.tick-cell:not(:has(.tick-sub, .tick-meter)) .tick-tag { margin-top: 0; }
+@media (max-width: 599px) { .tick-picture { display: none; } }
 /* a mouse on a wide table: one dense line, the table's other columns say what the meta line says */
 @media not (pointer: coarse) {
   @container t-table (min-width: 640px) {
