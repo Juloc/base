@@ -1331,6 +1331,192 @@
       ]
     },
     {
+      "name": "BoardDay",
+      "folder": "src/Base.Ui/Components/DayBoard",
+      "purpose": "The days of a week side by side with their entries.",
+      "ids": [
+        "day-board"
+      ],
+      "entries": [
+        {
+          "id": "day-board",
+          "title": "Day board",
+          "group": "Calendar",
+          "purpose": "The days of a week side by side with their entries."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Date",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "Groups",
+          "type": "IReadOnlyList<BoardGroup>",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Today",
+          "type": "bool?",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly Date, IReadOnlyList<BoardGroup> Groups)"
+      ]
+    },
+    {
+      "name": "BoardGroup",
+      "folder": "src/Base.Ui/Components/DayBoard",
+      "purpose": "The days of a week side by side with their entries.",
+      "ids": [
+        "day-board"
+      ],
+      "entries": [
+        {
+          "id": "day-board",
+          "title": "Day board",
+          "group": "Calendar",
+          "purpose": "The days of a week side by side with their entries."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AddHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "AddLabel",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Items",
+          "type": "IReadOnlyList<BoardItem>",
+          "access": "init"
+        },
+        {
+          "name": "Numbered",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, IReadOnlyList<BoardItem> Items)"
+      ]
+    },
+    {
+      "name": "BoardItem",
+      "folder": "src/Base.Ui/Components/DayBoard",
+      "purpose": "The days of a week side by side with their entries.",
+      "ids": [
+        "day-board"
+      ],
+      "entries": [
+        {
+          "id": "day-board",
+          "title": "Day board",
+          "group": "Calendar",
+          "purpose": "The days of a week side by side with their entries."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Part",
+          "type": "BoardPart?",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tone",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Icon, string Tone, string Title, string Line, string Href)"
+      ]
+    },
+    {
+      "name": "BoardPart",
+      "folder": "src/Base.Ui/Components/DayBoard",
+      "purpose": "Seven days with two slots under the period stepper for weeks (the board has no head of its own).",
+      "ids": [
+        "day-board-for-the-meals-of-a-week"
+      ],
+      "entries": [
+        {
+          "id": "day-board-for-the-meals-of-a-week",
+          "title": "Day board for the meals of a week",
+          "group": "Calendar",
+          "purpose": "Seven days with two slots under the period stepper for weeks (the board has no head of its own)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Number",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Of",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(int Number, int Of)"
+      ]
+    },
+    {
       "name": "BottomSheet",
       "folder": "src/Base.Ui/Components/BottomSheet",
       "purpose": "A sheet over its page that a link opens by the address (decision 732).",
@@ -3546,6 +3732,49 @@
       ],
       "constructors": [
         "(string fromName, string toName, string labelKey, string from, string to)"
+      ]
+    },
+    {
+      "name": "DayBoard",
+      "folder": "src/Base.Ui/Components/DayBoard",
+      "purpose": "The days of a week side by side with their entries.",
+      "ids": [
+        "day-board",
+        "day-board-with-one-day-large",
+        "day-board-for-the-meals-of-a-week"
+      ],
+      "entries": [
+        {
+          "id": "day-board",
+          "title": "Day board",
+          "group": "Calendar",
+          "purpose": "The days of a week side by side with their entries."
+        },
+        {
+          "id": "day-board-with-one-day-large",
+          "title": "Day board with one day large",
+          "group": "Calendar",
+          "purpose": "The same days with one day large (Focus): its entries are big and, in a numbered group, numbered."
+        },
+        {
+          "id": "day-board-for-the-meals-of-a-week",
+          "title": "Day board for the meals of a week",
+          "group": "Calendar",
+          "purpose": "Seven days with two slots under the period stepper for weeks (the board has no head of its own)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Focus",
+          "type": "DateOnly?",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<BoardDay> days)"
       ]
     },
     {
@@ -6164,7 +6393,7 @@
     },
     {
       "name": "Form",
-      "folder": "src/Base.Ui",
+      "folder": "src/Base.Ui/Components/DayBoard",
       "purpose": "A form the browser sends itself: post, and a hidden field with the session's token (SEC-04).",
       "ids": [
         "form-with-fields",
@@ -11342,7 +11571,8 @@
           "values": [
             "Month",
             "Quarter",
-            "Year"
+            "Year",
+            "Week"
           ]
         }
       ],
@@ -11398,7 +11628,8 @@
           "values": [
             "Month",
             "Quarter",
-            "Year"
+            "Year",
+            "Week"
           ]
         }
       ],
@@ -11412,7 +11643,8 @@
       "folder": "src/Base.Ui/Components/PeriodStepper",
       "purpose": "A period you step through, with the kind (month, quarter, year) chosen in a small menu on its name.",
       "ids": [
-        "period-stepper"
+        "period-stepper",
+        "day-board-for-the-meals-of-a-week"
       ],
       "entries": [
         {
@@ -11420,6 +11652,12 @@
           "title": "Period stepper",
           "group": "Actions",
           "purpose": "A period you step through, with the kind (month, quarter, year) chosen in a small menu on its name."
+        },
+        {
+          "id": "day-board-for-the-meals-of-a-week",
+          "title": "Day board for the meals of a week",
+          "group": "Calendar",
+          "purpose": "Seven days with two slots under the period stepper for weeks (the board has no head of its own)."
         }
       ],
       "variants": [
@@ -11428,7 +11666,8 @@
           "values": [
             "Month",
             "Quarter",
-            "Year"
+            "Year",
+            "Week"
           ]
         }
       ],
@@ -11463,6 +11702,11 @@
         {
           "name": "Max",
           "type": "DateOnly?",
+          "access": "init"
+        },
+        {
+          "name": "WeekDays",
+          "type": "int",
           "access": "init"
         }
       ],

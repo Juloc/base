@@ -2770,6 +2770,11 @@ a.media-tag:hover { background: color-mix(in oklab, var(--on-scrim) 22%, transpa
 .period-name { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 7.5em; height: 22px; padding: 0 8px; border: 0; background: none; color: var(--text); font-size: inherit; font-weight: 600; line-height: 22px; cursor: pointer; }
 .period-name .icon { width: 14px; height: 14px; color: var(--text-2); }
 .period-name:disabled { cursor: default; }
+/* a week (PeriodKind.Week): the long name, on a very narrow phone only its number; the link to this week goes to a line of its own where there is no room */
+.step:has(.period-long) { flex-wrap: wrap; max-width: 100%; }
+.period-text > .period-long { white-space: nowrap; }
+.period-short { display: none; }
+@media (max-width: 359px) { .period-long { display: none; } .period-short { display: inline; } .period-text > .period-long { display: none; } }
 /* ---- part: Components/Ring/Ring.css ---- */
 
 
@@ -6750,3 +6755,122 @@ body:has(.shell:is(.topbar, .in-desk)) .cw[data-state="full"] .cw-win { left: va
   html:has(.cw:not(.cw-inline, [data-state="small"])) { overflow: hidden; }
 }
 @media print { .cw { display: none !important; } }
+/* ---- part: Components/DayBoard/DayBoard.css ---- */
+/* ---------- the days of a week side by side (decision 934, DayBoard). Phone: the days under each other, folding, flat heads and raised entries (one 3D level). From 900 px: set-in trays with raised entries, as many columns as days.
+   A day large (.db-focus): the others as rows, from 1800 px as trays, two side by side ---------- */
+.dboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); align-items: stretch; }
+.db-day { display: block; min-width: 0; container: db-day / inline-size; }
+.db-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-height: var(--touch); padding: 0 8px; list-style: none; }
+summary.db-head { cursor: pointer; }
+.db-head::-webkit-details-marker { display: none; }
+.db-head::marker { content: ""; }
+summary.db-head:focus-visible, a.db-open:focus-visible, a.db-add:focus-visible, a.db-row:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--r-l); }
+.db-date { margin: 0; font: 650 var(--text-m)/1.3 var(--font); }
+.db-date b { font-size: 1.3em; font-variant-numeric: tabular-nums; }
+.db-day.past > .db-head > .db-date { color: var(--text-2); }
+.db-open { display: grid; place-items: center; width: var(--touch); height: var(--touch); margin: 0 -8px 0 auto; border-radius: var(--r-l); color: var(--text-2); }
+.db-fold { width: 18px; height: 18px; margin-left: auto; color: var(--text-2); transform: rotate(-90deg); }
+.db-open ~ .db-fold { margin-left: var(--s2); }
+.db-day[open] > summary > .db-fold { transform: none; }
+.db-body { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.db-group { margin: 8px 8px 0; color: var(--text-2); font: 600 var(--text-s)/1.35 var(--font); hyphens: auto; overflow-wrap: break-word; }
+.db-none { margin: 0; padding: 4px 8px; color: var(--text-2); font-size: var(--text-s); }
+.db-add { display: flex; align-items: center; justify-content: center; min-height: var(--touch); border-radius: var(--r-l); color: var(--text-2); text-decoration: none; }
+.db-add .icon { width: 16px; height: 16px; }
+.db-add.empty { background: color-mix(in oklab, var(--text-2) 6%, transparent); }
+.db-add:hover, .db-open:hover { background: color-mix(in oklab, var(--accent-ink) 10%, transparent); }
+/* the entries: the rows of a list as raised tiles; the title at most two lines, the line under it one */
+.dboard .db-body > .list { display: flex; flex-direction: column; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.dboard .db-body > .list > li > .row { flex-wrap: nowrap; gap: var(--s2); min-height: var(--touch); margin: 0; padding: 8px; background: var(--surface); box-shadow: var(--raised-small); }
+.dboard .db-body > .list > li > a.row:hover { background: color-mix(in oklab, var(--accent-ink) 6%, var(--surface)); }
+.dboard .db-body > .list > li > a.row:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
+.dboard .db-body > .list > li > .row > .g { flex: 1 1 0; }
+.dboard .db-body .rn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: normal; line-height: 1.3; hyphens: auto; overflow-wrap: break-word; }
+.dboard .db-body .rm { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dboard .db-body .dot[class*="cat-"] { color: color-mix(in oklab, var(--cat) 70%, var(--text)); background: color-mix(in oklab, var(--cat) 18%, var(--surface)); }
+.dboard .db-body .avatar { width: 36px; height: 36px; }
+.db-part { display: block; color: var(--text-2); font-size: var(--text-s); }
+.dboard .db-body > .list > li > .row:has(.db-part) { background: color-mix(in oklab, var(--surface) 55%, transparent); box-shadow: none; }
+.dboard .db-body > .list > li > .row:has(.db-part) .rn { color: var(--text-2); font-weight: 500; }
+.db-n { flex: none; min-width: 16px; text-align: center; color: var(--text-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* the large day: bigger entries */
+.dboard .db-large .db-date { font-size: var(--text-l); }
+.dboard .db-large .db-body > .list > li > .row { gap: var(--s3); padding: 12px; }
+.dboard .db-large .dot:not(.nav-badge), .dboard .db-large .avatar { width: 48px; height: 48px; }
+.dboard .db-large .dot:not(.nav-badge) .icon { width: 24px; height: 24px; }
+.dboard .db-large .rn { font-size: 18px; }
+/* the other days as rows */
+.db-rows { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.db-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s3); align-items: center; min-height: var(--touch); padding: 12px 16px; border-radius: var(--r-l); background: var(--surface); box-shadow: var(--raised); color: inherit; text-decoration: none; }
+a.db-row:hover { background: color-mix(in oklab, var(--accent-ink) 6%, var(--surface)); }
+.db-d { text-align: center; }
+.db-d > span { display: block; color: var(--text-2); font-size: var(--text-s); }
+.db-d > b { display: block; font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.db-d > .sr-only { position: absolute; }
+.db-titles { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; font-size: var(--text-s); line-height: 1.45; hyphens: auto; overflow-wrap: break-word; }
+.db-titles > .db-line { max-width: 100%; }
+.db-titles > .db-line ~ .db-line { color: var(--text-2); }
+.db-titles > .db-none { padding: 0; }
+.db-trays { display: none; }
+
+/* a narrow tray (seven days, a small window): the tile stands over the words */
+@container db-day (max-width: 210px) {
+  .dboard .db-body > .list > li > .row { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .dboard .db-body > .list > li > .row > .g { flex: none; width: 100%; }
+  .dboard .db-body .rn { font-size: 14px; }
+}
+@container db-day (max-width: 120px) {
+  .dboard .db-body > .list > li > .row { padding: 4px; }
+  .dboard .db-body .rn { font-size: 13px; }
+  .dboard .db-body .rm, .db-part { font-size: 12px; }
+}
+
+@media (min-width: 900px) {
+  .dboard { gap: var(--s2); }
+  .dboard.db-n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dboard.db-n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dboard.db-n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dboard.db-n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .dboard.db-n6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dboard.db-n7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .db-day { display: flex; flex-direction: column; gap: var(--s2); padding: 8px; border-radius: var(--r-xl); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+  .db-day.today { background: var(--accent-soft); }
+  .db-head { padding: 0 4px; gap: 4px; }
+  .db-body { flex: 1; }
+  .db-add:not(.empty) { min-height: 32px; }
+  .dboard.db-focus { grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: var(--s4); align-items: start; }
+  .dboard.db-alone { grid-template-columns: minmax(0, 1fr); }
+  .dboard > .db-large { padding: var(--s3) var(--s4) var(--s4); }
+}
+/* a wide week: every day is shown, whether its details are open or not (a browser without ::details-content keeps them folding) */
+@supports selector(::details-content) {
+  @media (min-width: 900px) {
+    details.db-day::details-content { content-visibility: visible; display: flex; flex-direction: column; flex: 1; }
+    summary.db-head { position: relative; cursor: default; pointer-events: none; }
+    summary.db-head > .db-open { pointer-events: auto; }
+    summary.db-head > .db-open::after { content: ""; position: absolute; inset: 0; }
+    .db-fold { display: none; }
+  }
+}
+@media (min-width: 900px) and (min-height: 900px) {
+  .dboard:not(.db-focus) > .db-day { min-height: calc(100dvh - 300px); }
+}
+@media (min-width: 1800px) {
+  .dboard { gap: var(--s4); }
+  .dboard > .db-day { padding: var(--s3); }
+  .dboard > .db-day .rn { font-size: 17px; }
+  .dboard > .db-day .rm { font-size: 14.5px; }
+  .dboard > .db-day .db-body > .list > li > .row { padding: 12px; }
+  .dboard > .db-day .dot:not(.nav-badge), .dboard > .db-day .avatar { width: 44px; height: 44px; }
+  .dboard.db-focus { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: stretch; }
+  .dboard.db-alone { grid-template-columns: minmax(0, 1fr); }
+  .dboard > .db-large { padding: var(--s4) var(--s5); }
+  .dboard > .db-large .db-date { font-size: 28px; }
+  .dboard > .db-large .db-body > .list > li > .row { padding: 16px; }
+  .dboard > .db-large .dot:not(.nav-badge), .dboard > .db-large .avatar { width: 60px; height: 60px; }
+  .dboard > .db-large .dot:not(.nav-badge) .icon { width: 30px; height: 30px; }
+  .dboard > .db-large .rn { font-size: 23px; }
+  .dboard > .db-large .rm { font-size: 17px; }
+  .db-rows { display: none; }
+  .db-trays { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+}
