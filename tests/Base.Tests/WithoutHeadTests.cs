@@ -58,7 +58,9 @@ public class WithoutHeadTests
         Assert.Contains("class=\"shell-title bar-only\"", html);
         Assert.DoesNotContain("page-head", html.Split("<body", 2)[1]);
         Assert.DoesNotContain("bar-only", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/probe-headed", person.Token), ct)));
-        Assert.Contains(".shell-title.shell-title.bar-only { display: none; }", Repo.Read("src", "Base.Ui", "Components", "TopBar", "TopBar.css"));
+        var topBar = Repo.Read("src", "Base.Ui", "Components", "TopBar", "TopBar.css");
+        Assert.Contains(".shell-title.shell-title.bar-only { display: none; }", topBar);
+        Assert.Contains("> .shell-main > .page { padding-top: var(--s6); }", topBar);     // the room above the first card, never in a desk window
     }
 
     private static int Headings(string html) => html.Split("<h1").Length - 1;
