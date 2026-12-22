@@ -139,6 +139,3 @@ items.f.created = Erstellt
 items.f.created.week = Diese Woche
 items.f.created.month = Dieser Monat
 items.f.created.older = Älter
-
-# the offline list (decision 908)
-quick.title = Schnellliste

@@ -22,7 +22,7 @@ public sealed class QuickListPage(OfflineSets offline) : Page
 
     public override void Define(PageBody page)
     {
-        page.Title("quick.title").Layout("narrow stack");
+        page.Title("nav.items").Layout("narrow stack");
         if (_list is not null) page.Add(_list.Component());
     }
 }

@@ -335,7 +335,7 @@ public class OfflineTests
         probe.Rows.Add(new OfflineRow("r2", new string('x', 3000)));
         probe.Rows.Add(new OfflineRow("r1", "the same id again"));
         for (var i = 0; i < 600; i++) probe.Rows.Add(new OfflineRow("n" + i, "n"));
-        var set = new OfflineSet("probe", "/probe", "quick.title", typeof(ProbeRows)) { Actions = [new("say", typeof(ProbeAct))], Fields = ["de"] };
+        var set = new OfflineSet("probe", "/probe", "nav.items", typeof(ProbeRows)) { Actions = [new("say", typeof(ProbeAct))], Fields = ["de"] };
         await using var kit = await StartAsync(db, o => o with { Offline = [set] }, b => { b.Services.AddSingleton(probe); b.Services.AddSingleton<ProbeRows>(); b.Services.AddSingleton<ProbeAct>(); });
         var who = await kit.AddPersonAsync("Ann", "member", "en");
 
@@ -377,7 +377,7 @@ public class OfflineTests
                 b.Services.AddSingleton(t);
         }, change)).Message;
 
-    private static OfflineSet Probe(Type? read = null, Type? act = null) => new("probe", "/probe", "quick.title", read ?? typeof(ProbeRows)) { Actions = [new("say", act ?? typeof(ProbeAct))] };
+    private static OfflineSet Probe(Type? read = null, Type? act = null) => new("probe", "/probe", "nav.items", read ?? typeof(ProbeRows)) { Actions = [new("say", act ?? typeof(ProbeAct))] };
 
     [Fact]
     public void The_start_fails_for_a_service_that_deletes_is_dangerous_goes_outside_or_is_sensitive()
@@ -397,7 +397,7 @@ public class OfflineTests
     [Fact]
     public void The_start_fails_for_too_many_sets_and_for_larger_limits()
     {
-        OfflineSet Named(int i) => new("set" + i, "/set" + i, "quick.title", typeof(ProbeRows));
+        OfflineSet Named(int i) => new("set" + i, "/set" + i, "nav.items", typeof(ProbeRows));
         Assert.Contains("at most 3", Refused(o => o with { Offline = [Named(1), Named(2), Named(3), Named(4)] }));
         Assert.Contains("Days", Refused(o => o with { Offline = [Probe() with { Days = 8 }] }));
         Assert.Contains("MaxRows", Refused(o => o with { Offline = [Probe() with { MaxRows = 501 }] }));
@@ -429,6 +429,8 @@ public class OfflineTests
         var tick = await kit.SendFormAsync("/quick-list", who, ("act", "tick"), ("row", item.ToString("D")), ("version", await VersionAsync(db, item)), ("mark", ""), ("done", "true"));
         Assert.Equal(HttpStatusCode.SeeOther, tick.Response.StatusCode);
         Assert.True(await DoneAsync(db, item));
+        // a ticked row is shown (the kit hides every div of the class "done")
+        Assert.Contains("<div class=\"row wrap ticked\">", (await kit.VisitAsync("/quick-list", who)).Html);
         var add = await kit.SendFormAsync("/quick-list", who, ("act", "add"), ("text", "true"));
         Assert.Equal(HttpStatusCode.SeeOther, add.Response.StatusCode);
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from sk_items where title = 'true'"));
@@ -483,7 +485,7 @@ public class OfflineTests
         Assert.Contains("immutable", anonymous.Headers.CacheControl!.ToString());
         Assert.NotEmpty(anonymous.Headers.GetValues("Content-Security-Policy"));
         Assert.Contains("data-shell", html);
-        Assert.Contains("Quick list", html);
+        Assert.Contains("<h1 class=\"page-title\">", html);
         foreach (var nothing in new[] { "Only for Ann", who.FormToken, who.Id.ToString("D"), "name=\"_token\"", "data-person", "Ann" })
             Assert.DoesNotContain(nothing, html);
     }
