@@ -6,7 +6,7 @@ namespace Base.Tests;
 public class MediaPartsTests
 {
     /// <summary>The media part's CSS: Media.css and the looks of its keys and search field, which stand in the folder of the button and of the field.</summary>
-    private static string MediaCss() => string.Concat(new[] { "Media/Media.css", "Button/MediaKeys.css", "Field/MediaSearch.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
+    private static string MediaCss() => string.Concat(new[] { "Media/Media.css", "Media/Episodes.css", "Media/MediaItems.css", "Button/MediaKeys.css", "Field/MediaSearch.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
 
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
         ("media.all", "See all"), ("media.state.have", "Available"), ("media.state.partial", "{percent} %"), ("media.state.partial_count", "{have} / {of}"), ("media.avail.partial_count", "{have} of {of} available"), ("media.state.downloading", "Downloading"), ("media.state.downloading_percent", "Downloading \u00b7 {percent} %"), ("media.state.searching", "Searching"), ("media.state.requested", "Requested"), ("media.state.requestable", "Requestable"), ("media.state.missing", "Not there"), ("media.avail.partial", "Partly available ({percent} %)"), ("media.avail.searching", "Searching"), ("langflags.audio", "{language} (audio)"), ("langflags.subtitles", "{language} (subtitles)"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
