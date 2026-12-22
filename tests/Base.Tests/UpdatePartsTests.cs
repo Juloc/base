@@ -126,31 +126,45 @@ public class UpdatePartsTests
         foreach (var lang in new[] { "en", "de" })
             foreach (var key in new[] { "steptimeline.step.backup", "steptimeline.step.download", "steptimeline.step.install", "steptimeline.step.restart", "steptimeline.step.check", "steptimeline.steps", "steptimeline.progress", "steptimeline.part",
                 "updatehero.ready", "updatehero.ready_one", "updatehero.running", "updatehero.running_one", "updatehero.done", "updatehero.failed", "updatehero.progress",
-                "updaterow.go", "updaterow.more", "updaterow.details", "updaterow.tag_security", "updaterow.tag_restart", "updaterow.state_done", "updaterow.state_failed", "updaterow.runs", "updatelist.count", "updatelist.count_one", "updatehistory.title", "updatehistory.updated", "updatehistory.put_back" })
+                "updatenotes.open", "updatenotes.whats_new", "updatenotes.kind_new", "updatenotes.kind_better", "updatenotes.kind_fixed", "updatenotes.kind_security", "updaterow.go", "updaterow.skip", "updaterow.skip_title", "updaterow.undo", "updaterow.version", "updatefacts.security", "updatefacts.restart", "updatefacts.put_back", "updatefacts.done", "updaterow.tag_security", "updaterow.tag_restart", "updaterow.state_done", "updaterow.state_failed", "updaterow.runs", "updatelist.count", "updatelist.count_one", "updatehistory.title", "updatehistory.updated", "updatehistory.put_back" })
                 Assert.True(Real[lang].Has(key), $"{lang}: {key}");
     }
 
     private static UpdateRow Row(UpdateRowState state = UpdateRowState.Ready, bool security = false) => new("Fin <ance>", "/updates/finance")
     {
         Id = "finance", From = "2.2.0", To = "2.3.0", SizeBytes = 72_000_000, State = state, Security = security, Restart = security, Step = 1, StepPercent = 40, Percent = 28, Now = "Download · 24 of 72 MB",
-        ActionAddress = "/updates/finance/go", ActionFields = [("update", "finance")],
+        ActionAddress = "/updates/finance/go", ActionFields = [("update", "finance")], SkipAddress = "/updates/finance/skip",
     };
 
     [Fact]
-    public void A_ready_row_has_the_button_the_phone_line_the_tags_and_its_live_area_hidden()
+    public void A_ready_row_has_two_keys_no_menu_the_tags_and_its_live_area_hidden()
     {
-        var html = Render(new UpdateList([Row(security: true)]) { Title = "Home server" });
+        var html = Render(new UpdateList([new UpdateRow("Fin <ance>", "/updates/finance") { From = "2.2.0", To = "2.3.0", SizeBytes = 72_000_000, Security = true, Restart = true, ActionAddress = "/updates/finance/go", ActionFields = [("update", "finance")], SkipAddress = "/updates/finance/skip", SkipFields = [("version", "2.3<0")] }]) { Title = "Home server" });
         Assert.Contains("<a class=\"rn ur-name\" href=\"/updates/finance\">Fin &lt;ance&gt;</a>", html);
         Assert.Contains("2.2.0", html); Assert.Contains("<b>2.3.0</b>", html); Assert.Contains("72", html);
         Assert.Contains("<span class=\"ur-live\" hidden>", html);
-        Assert.Contains("<span class=\"ur-one\">", html);                                   // the button of a wide screen
-        Assert.Contains("class=\"btn outline sm\"", html); Assert.DoesNotContain("btn go", html);   // the white raised key, not the accent one
-        Assert.Contains("<div class=\"ur-menu-go\">", html);                                // the same action in the ⋮ menu
-        Assert.Equal(2, Count(html, "action=\"/updates/finance/go\""));
+        Assert.Contains("<span class=\"ur-one\">", html); Assert.Contains("<span class=\"ur-skip\">", html);
+        Assert.DoesNotContain("btn go", html); Assert.DoesNotContain("<details", html); Assert.DoesNotContain("menu", html);     // white keys, no menu, no details key
+        Assert.Equal(2, Count(html, "class=\"btn outline sm phone-round\""));
+        Assert.Contains("action=\"/updates/finance/go\"", html); Assert.Contains("action=\"/updates/finance/skip\"", html);
+        Assert.Contains("name=\"version\" value=\"2.3&lt;0\"", html); Assert.Contains("name=\"update\" value=\"finance\"", html);
+        Assert.Contains("aria-label=\"Skip this version\" title=\"Skip this version\"", html);
         Assert.Contains("Security", html); Assert.Contains("Restart", html);
         Assert.Equal(5, Count(html, "<i></i>"));                                            // five marks, none lit
         Assert.Contains("1 update", html);
         Assert.DoesNotMatch(@"\sstyle\s*=", html);
+    }
+
+    [Fact]
+    public void A_skipped_row_has_only_the_way_back_and_does_not_count()
+    {
+        var row = new UpdateRow("Photos", "/updates/photos") { To = "1.4.0", Undo = true, Security = true, ActionAddress = "/go", SkipAddress = "/updates/photos/skip", SkipFields = [("update", "photos")] };
+        var html = Render(new UpdateList([row]) { Title = "Skipped", Symbol = "skip-next" });
+        Assert.Contains("Show it again", html); Assert.Contains("action=\"/updates/photos/skip\"", html);
+        Assert.Contains("is-skip", html); Assert.Contains("Version 1.4.0", html); Assert.Contains("Security", html);
+        Assert.DoesNotContain("ur-one", html); Assert.DoesNotContain("action=\"/go\"", html); Assert.DoesNotContain("ur-gn", html);
+        var mixed = Render(new UpdateList([row, Row()]) { Title = "Apps" });
+        Assert.Contains("1 update<", mixed);
     }
 
     [Theory]
@@ -171,7 +185,7 @@ public class UpdatePartsTests
         var html = Render(new UpdateList([Row(UpdateRowState.Running)]));
         Assert.DoesNotContain("<span class=\"ur-live\" hidden>", html);
         Assert.Contains("<span class=\"rm ur-sub\" hidden>", html);
-        Assert.DoesNotContain("ur-one", html); Assert.DoesNotContain("ur-menu-go", html);
+        Assert.Contains("ur-one", html); Assert.Contains("is-run", html);       // the key is written, hidden by the style, so its room stays
         Assert.Contains("<i class=\"ok\"></i><i class=\"run ur-sp-40\"></i><i></i><i></i><i></i>", html);
         Assert.Contains("Download · 24 of 72 MB", html); Assert.Contains("28 %", html);
         Assert.DoesNotContain("<span class=\"ur-pct\" hidden>", html);
@@ -182,7 +196,7 @@ public class UpdatePartsTests
     public void A_done_and_a_failed_row_say_so_with_a_badge()
     {
         var done = Render(new UpdateList([Row(UpdateRowState.Done)]));
-        Assert.Contains("up to date", done); Assert.Contains("2.3.0 runs · just now", done); Assert.Contains("is-ok", done); Assert.DoesNotContain("ur-one", done);
+        Assert.Contains("up to date", done); Assert.Contains("2.3.0 runs · just now", done); Assert.Contains("is-ok", done);
         var mixed = Render(new UpdateList([Row(UpdateRowState.Done), Row(), Row()]) { Title = "Apps" });       // the head counts what still waits, not what is up to date
         Assert.Contains("2 updates", mixed); Assert.DoesNotContain("3 updates", mixed);
         var failed = Render(new UpdateList([Row(UpdateRowState.Failed)]));
@@ -239,6 +253,7 @@ public class UpdatePartsTests
         Assert.Throws<ArgumentException>(() => new UpdateRow("x", "https://example.com/x"));
         Assert.Throws<ArgumentException>(() => new UpdateRow("x", "/x") { ImageHref = "https://example.com/a.svg" });
         Assert.Throws<ArgumentException>(() => new UpdateRow("x", "/x") { ActionAddress = "//example.com/go" });
+        Assert.Throws<ArgumentException>(() => new UpdateRow("x", "/x") { SkipAddress = "https://example.com/skip" });
         Assert.Throws<ArgumentException>(() => new UpdateHero(UpdateHeroState.Ready, 1) { ImageHref = "https://example.com/a.svg" });
         Assert.Contains("src=\"/img/hosts.svg\"", Render(new UpdateRow("x", "/x") { ImageHref = "/img/hosts.svg" }.AsList()));
         Assert.Contains("ur-pic sym", Render(new UpdateRow("x", "/x").AsList()));
@@ -256,6 +271,46 @@ public class UpdatePartsTests
         Assert.Contains("ur-hero done", done); Assert.Contains("Everything is up to date", done); Assert.Contains("ur-hero-why", done);
         Assert.Contains("Done · 2 put back", Render(new UpdateHero(UpdateHeroState.Failed, 2)));
         Assert.Contains("Alles aktuell", Render(new UpdateHero(UpdateHeroState.Done, 0), "de"));
+    }
+
+    [Fact]
+    public void The_facts_are_tags_for_what_is_there_and_one_green_tag_when_done()
+    {
+        var html = Render(new UpdateFacts { Security = 3, Restart = 1, Checked = "Looked <today>" }, "de");
+        Assert.Contains("badge lg warn", html); Assert.Contains("3 Sicherheit", html); Assert.Contains("1 Neustart", html); Assert.Contains("Looked &lt;today&gt;", html);
+        Assert.DoesNotContain("zurückgesetzt", html); Assert.DoesNotContain("badge lg ok", html);
+        var done = Render(new UpdateFacts { Done = true }, "de"); Assert.Contains("badge lg ok", done); Assert.Contains("Alles aktuell", done);
+        Assert.Contains("1 zurückgesetzt", Render(new UpdateFacts { PutBack = 1 }, "de"));
+        Assert.Equal("", Render(new UpdateFacts()));
+    }
+
+    [Fact]
+    public void Notes_are_a_card_or_a_popover_behind_a_key_and_every_word_is_encoded()
+    {
+        var lines = new List<UpdateNoteLine> { new(UpdateNoteKind.New, "Re<ceipts>", "a & b"), new(UpdateNoteKind.Security, "Sign-in", null), new(UpdateNoteKind.Plain, "just <a line>", null) };
+        lines.AddRange(Enumerable.Range(0, 20).Select(i => new UpdateNoteLine(UpdateNoteKind.Fixed, new string('x', 400), "tail")));
+        var card = Render(new UpdateNotes("New in <2.3.0>", lines) { Date = "21 Dec" }, "de");
+        Assert.Contains("id=\"notes\"", card); Assert.Contains("New in &lt;2.3.0&gt;", card);
+        Assert.Contains("<b>Re&lt;ceipts&gt;</b><span>a &amp; b</span>", card); Assert.Contains("just &lt;a line&gt;", card);
+        Assert.Contains("#plus", card); Assert.Contains("#bug", card); Assert.Contains("#shield", card); Assert.Contains("Neu<", card); Assert.Contains("Behoben<", card);
+        Assert.Equal(12, Count(card, "<li class=\"nt-"));
+        Assert.DoesNotContain(new string('x', 301), card);
+        var row = Render(new UpdateList([new UpdateRow("Finance", "/updates/finance") { Notes = new UpdateNotes("Finance 2.3.0", lines) }]));
+        Assert.Contains("popovertarget=\"nt-updates-finance\"", row); Assert.Contains("id=\"nt-updates-finance\" popover=\"\"", row);
+        Assert.Contains("popovertargetaction=\"hide\"", row); Assert.Contains("href=\"/updates/finance#notes\"", row);
+        Assert.DoesNotContain("id=\"notes\"", row);
+        Assert.Equal("", Render(new UpdateNotes("x", [])));
+        Assert.DoesNotContain("nt-key", Render(new UpdateRow("x", "/x") { Notes = new UpdateNotes("x", []) }.AsList()));
+    }
+
+    [Fact]
+    public void A_menu_count_has_a_tone_only_when_an_app_asks_for_one()
+    {
+        static string Write(MenuBadge b) { var buffer = new ArrayBufferWriter<byte>(); var h = new Html(buffer, Real["en"], "tok", null, null); b.Write(ref h); return Encoding.UTF8.GetString(buffer.WrittenSpan); }
+        Assert.StartsWith("<span class=\"nav-badge count\">", Write(MenuBadge.Of(8)));
+        Assert.StartsWith("<span class=\"nav-badge count nv-accent\">", Write(MenuBadge.Of(8, MenuBadgeTone.Accent)));
+        Assert.StartsWith("<span class=\"nav-badge count nv-amber\">", Write(MenuBadge.Of(8, MenuBadgeTone.Amber)));
+        Assert.True(MenuBadge.Of(0, MenuBadgeTone.Amber).IsNone);
     }
 
     private static UpdateHead Head(int? percent = null, string state = "", string? text = "ready") => new("Fin <ance>", "2.3.0") { From = "2.2.0", Where = "Home & server", Security = true, Restart = true, Percent = percent, RingState = state, RingText = text };
