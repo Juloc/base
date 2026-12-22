@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
 
+- **`Table.ShowActionsOnPhone` works again (fix):** the class stands on the panel, the rules asked for it on the table, so on a phone the quiet row buttons stayed hidden; also for a table whose row link opens a new tab. Apps change nothing.
 ## 2.0.1-dev.70 (tagged 22 Dec)
 
 - **New part: a window that floats over the pages (additive, adds rules to kit.css; apps change nothing; decision 930).** Register one `IFloatWindow`; while it answers a `FloatWindow`, the server writes it on every page: open (bottom right), full (the content area) or small (a bar above the action pill), a phone the whole screen. State by `POST /window` (works without script), Escape shrinks, the app's form is saved by script while typing and when the page is left, `c.ShowWindow()` opens it with the cursor in the first field. New: `Components/FloatWindow`, tag `b-window`, texts `window.*`, catalogue entry "Floating window". See the guide section "The window that floats over a page".
@@ -33,7 +34,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **AI purposes: an app tells the AI gateway its tasks (opt-in; an app that does not register any sends the same bytes as before).** `services.AddAiPurposes(new AiPurpose(key, AiPurposeKind.Text|Speech|Image, de, en), ...)`, once, at most 20; the list is told in the background and `AskAsync` names a registered purpose, so the owner of the AI can choose a model per task.
 - **Fixed: `walkthrough.sh --pictures` in Git Bash on Windows.** The addresses of the pictures were turned into Windows paths ("Cannot navigate to invalid URL").
 
-- **`Table.ShowActionsOnPhone` works again (fix):** the class stands on the panel, the rules asked for it on the table, so on a phone the quiet row buttons stayed hidden; also for a table whose row link opens a new tab. Apps change nothing.
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.
