@@ -348,7 +348,7 @@
 .media-view-size { display: flex; align-items: center; gap: var(--s2); color: var(--text-2); }
 .media-view-size > input { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
 b-viewsize { display: contents; }
-.media-view-panel [hidden] { display: none; }     /* with script the "Apply" button is hidden: the slider sends the form */
+.media-view-panel [hidden] { display: none; }     /* with script the "Apply" button is hidden: the slider acts at once */
 .media-view-size > .media-view-small { width: 0.9rem; height: 0.9rem; }
 .media-view-size > .media-view-large { width: 1.5rem; height: 1.5rem; }
 

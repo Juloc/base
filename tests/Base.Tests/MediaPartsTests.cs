@@ -735,7 +735,7 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void The_size_slider_sends_the_form_with_script_and_the_apply_button_stays_without_it()
+    public void The_size_slider_acts_at_once_with_script_and_the_apply_button_stays_without_it()
     {
         var html = Render(new MediaListBar("/m", "t.tabs") { View = new MediaView(MediaViewMode.Tiles, 3, "/a", "/b") });
         Assert.Contains("<b-viewsize>", html);
@@ -743,7 +743,18 @@ public class MediaPartsTests
         Assert.True(html.IndexOf("type=\"submit\"", StringComparison.Ordinal) < html.IndexOf("</b-viewsize>", StringComparison.Ordinal));      // the button is inside, the script hides it
         Assert.DoesNotContain(" hidden", html[html.IndexOf("<b-viewsize>", StringComparison.Ordinal)..]);                                 // and it is not hidden by the server
         var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "MediaView.js"));
-        Assert.Contains("form.requestSubmit()", js);
+        Assert.DoesNotContain("requestSubmit", js);                                                  // no reload
+        Assert.DoesNotContain("location.assign", js);
+        Assert.Contains("const LISTS = '.media-row, .media-item-list';", js);                        // every list of the page, rows and list view
+        Assert.Contains("list.classList.remove(...steps);", js);
+        Assert.Contains("list.classList.add('sized', 'media-size-' + input.value);", js);
+        Assert.Contains("input.addEventListener('input', resize);", js);                              // while it moves
+        Assert.Contains("input.addEventListener('change', release);", js);
+        Assert.Contains("history.replaceState(", js);
+        Assert.Contains("url.pathname !== location.pathname", js);                                    // only the page's own links
+        Assert.Contains("link.dataset.part = withSize(", js);
+        Assert.Contains("input[type=\"hidden\"]", js);
+        Assert.Contains("scroller(el).scrollBy({ top: moved, behavior: 'instant' });", js);           // the titles do not jump away
         Assert.Contains("customElements.define('b-viewsize'", js);
         Assert.DoesNotContain("<script", html);
     }
