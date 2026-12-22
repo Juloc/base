@@ -4167,7 +4167,7 @@
     {
       "name": "EpisodeGrid",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "The tile form of the episodes in a grid: 3 to a row on a wide screen, 2 from 600 px, 1 on a phone.",
+      "purpose": "The tile form of the episodes in a grid.",
       "ids": [
         "episode-grid"
       ],
@@ -4176,13 +4176,32 @@
           "id": "episode-grid",
           "title": "Episode grid",
           "group": "Media",
-          "purpose": "The tile form of the episodes in a grid: 3 to a row on a wide screen, 2 from 600 px, 1 on a phone."
+          "purpose": "The tile form of the episodes in a grid."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "EpisodeLayout",
+          "values": [
+            "Tiles",
+            "List"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Layout",
+          "type": "EpisodeLayout",
+          "access": "init"
+        },
+        {
+          "name": "Poster",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(EpisodeCard[] cards)"
       ]
@@ -4190,7 +4209,7 @@
     {
       "name": "EpisodeSeen",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "The tile form of the episodes in a grid: 3 to a row on a wide screen, 2 from 600 px, 1 on a phone.",
+      "purpose": "The tile form of the episodes in a grid.",
       "ids": [
         "episode-grid"
       ],
@@ -4199,7 +4218,7 @@
           "id": "episode-grid",
           "title": "Episode grid",
           "group": "Media",
-          "purpose": "The tile form of the episodes in a grid: 3 to a row on a wide screen, 2 from 600 px, 1 on a phone."
+          "purpose": "The tile form of the episodes in a grid."
         }
       ],
       "variants": [],
@@ -8121,6 +8140,11 @@
         {
           "name": "Secondary",
           "type": "LinkButton",
+          "access": "init"
+        },
+        {
+          "name": "ShortOnPhone",
+          "type": "bool",
           "access": "init"
         },
         {

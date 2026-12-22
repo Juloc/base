@@ -147,6 +147,12 @@ public sealed class MediaHero(string title, string text) : IComponent
     /// <summary>More buttons after the second (a banner with more than two): the first is the main one, every other is a secondary.</summary>
     public LinkButton[] More { get; init; } = [];
 
+    /// <summary>The details form on a phone: a long text shows four lines and a "More" key opens the rest (a details element, no script); wide the whole text stands. Off: the whole text everywhere.</summary>
+    public bool ShortOnPhone { get; init; }
+
+    /// <summary>From this many characters a text is long enough to be cut on a phone (four lines of about 40).</summary>
+    internal const int ShortFrom = 160;
+
     public void Write(ref Html h)
     {
         h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("media-hero"u8); if (Image is not null) h.Class("has-image"u8); if (Compact) h.Class("compact"u8); if (Back is not null) h.Class("has-back"u8);
@@ -181,7 +187,20 @@ public sealed class MediaHero(string title, string text) : IComponent
             if (Facts.Length > 0) { h.Open(Tag.Span); h.Text((Rating is not null ? " \u00b7 " : "") + string.Join(" \u00b7 ", Facts)); h.Close(Tag.Span); }
             h.Close(Tag.P);
         }
-        if (text.Length > 0) { h.Open(Tag.P); h.Text(text); h.Close(Tag.P); }
+        if (text.Length > 0)
+        {
+            var cut = ShortOnPhone && text.Length >= ShortFrom;
+            h.Open(Tag.P); if (cut) h.Class("media-text-cut"u8); h.Text(text); h.Close(Tag.P);
+            if (cut)
+            {
+                h.Open(Tag.Details); h.Class("media-more"u8);
+                h.Open(Tag.Summary);
+                h.Open(Tag.Span); h.Class("more"u8); h.T("media.more"); h.Close(Tag.Span);
+                h.Open(Tag.Span); h.Class("less"u8); h.T("media.less"); h.Close(Tag.Span);
+                h.Close(Tag.Summary);
+                h.Close(Tag.Details);
+            }
+        }
         if (Progress is { } pr)
         {
             if (pr.Percent < 0 || pr.Percent > 100) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");

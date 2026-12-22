@@ -9,7 +9,7 @@ public class MediaPartsTests
         ("media.all", "See all"), ("media.state.have", "In the library"), ("media.state.partial", "Partly there \u00b7 {percent} %"), ("media.state.partial_count", "Partly here \u00b7 {have} of {of}"), ("media.state.downloading", "Downloading"), ("media.state.downloading_percent", "Downloading \u00b7 {percent} %"), ("media.state.searching", "Searching"), ("media.state.requested", "Requested"), ("media.state.requestable", "Requestable"), ("media.state.missing", "Not there"), ("media.avail.partial", "Partly there ({percent} %)"), ("media.avail.searching", "Searching"), ("langflags.audio", "{language} (audio)"), ("langflags.subtitles", "{language} (subtitles)"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
         ("media.kind.label", "Kinds"), ("media.kind.watch", "Watch"), ("media.kind.anime", "Anime"), ("media.kind.read", "Read"), ("media.kind.listen", "Listen"), ("media.kind.play", "Play"), ("t.go", "Go"),
         ("media.play", "Play"), ("media.resume", "Resume {at}"), ("media.continue", "Continue"), ("media.episode.seen", "Seen"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.preview.title", "Preview"),
-        ("media.preview.trailer", "Trailer"), ("media.bar.sort", "Sort"), ("media.episode.mark", "Mark {title} as seen"), ("media.episode.unmark", "Mark {title} as not seen"), ("media.bar.sort_by", "Sort by"), ("media.view.tiles", "Tiles"), ("media.view.list", "List"), ("media.view.size", "Size"), ("media.view.apply", "Apply"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "In library"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.row.previous", "Previous cards"), ("media.bar.label", "Lists"), ("media.bar.search", "Search everything"), ("media.bar.filter", "Filter"), ("media.bar.direction", "Reverse"), ("media.bar.view", "View"), ("t.tabs", "Tabs"), ("common.more_choices", "More"), ("t.a", "For you"), ("t.b", "Trending"), ("t.sort", "Rating"), ("t.sort2", "Year"), ("t.sort3", "Title"), ("media.row.next", "Next cards"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back")));
+        ("media.preview.trailer", "Trailer"), ("media.bar.sort", "Sort"), ("media.episode.mark", "Mark {title} as seen"), ("media.episode.unmark", "Mark {title} as not seen"), ("media.bar.sort_by", "Sort by"), ("media.view.tiles", "Tiles"), ("media.view.list", "List"), ("media.view.size", "Size"), ("media.view.apply", "Apply"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "In library"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.row.previous", "Previous cards"), ("media.bar.label", "Lists"), ("media.bar.search", "Search everything"), ("media.bar.filter", "Filter"), ("media.bar.direction", "Reverse"), ("media.bar.view", "View"), ("t.tabs", "Tabs"), ("common.more_choices", "More"), ("t.a", "For you"), ("t.b", "Trending"), ("t.sort", "Rating"), ("t.sort2", "Year"), ("t.sort3", "Title"), ("media.row.next", "Next cards"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back"), ("media.more", "More"), ("media.less", "Less")));
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
 
@@ -610,10 +610,10 @@ public class MediaPartsTests
     public void The_row_is_one_row_at_every_width_and_every_meter_width_the_parts_write_has_its_rule_in_the_kit()
     {
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole) and a phone's details facts wrap too, nothing else
+        // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole), a phone's details facts and an episode tile with the picture on top wrap too, nothing else
         var plain = System.Text.RegularExpressions.Regex.Replace(css, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var wrapping = System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]+)\{[^}]*flex-wrap: wrap").Select(m => m.Groups[1].Value.Trim()).ToArray();
-        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-tags", ".media-hero:not(.compact) .media-facts", ".media-item-tags"], wrapping);
+        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-grid:is(.pic-top, .posters) .episode-tile", ".media-item-tags"], wrapping);      // an episode tile with the picture on top wraps it over the words
         Assert.Contains(".media-wrap > .media-list { display: flex; flex-wrap: wrap;", css);
         Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
         var kit = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
@@ -673,13 +673,13 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void The_episode_grid_writes_tiles_with_the_title_on_one_line_a_tick_key_and_an_outlined_current_one()
+    public void The_episode_grid_writes_tiles_with_the_title_in_two_lines_a_tick_key_and_an_outlined_current_one()
     {
         var html = Render(new EpisodeGrid(
             new EpisodeCard("S1 \u00b7 F4", "Ice <b>") { Image = "/s.jpg", Facts = "24 min", State = EpisodeState.Seen, PlayHref = "/play/4", SeenPost = new EpisodeSeen("/seen", ("id", "4")) },
             new EpisodeCard("S1 \u00b7 F5", "Thaw") { Facts = "24 min", HereText = "You were here", Progress = 38, PlayHref = "/play/5", SeenPost = new EpisodeSeen("/seen", ("id", "5")) },
             new EpisodeCard("S1 \u00b7 F6", "Gone") { State = EpisodeState.Missing }));
-        Assert.Contains("<ul class=\"episode-grid\">", html);
+        Assert.Contains("<ul class=\"episode-grid pic-top\">", html);
         Assert.Equal(3, Count(html, "<li>"));
         Assert.Equal(3, Count(html, "class=\"episode-tile"));
         Assert.Contains("<strong><a class=\"episode-link\" href=\"/play/4\">S1 \u00b7 F4 \u00b7 Ice &lt;b&gt;</a></strong>", html);
@@ -701,13 +701,50 @@ public class MediaPartsTests
         Assert.Contains("class=\"row wrap\"", list);
         Assert.DoesNotContain("episode-tile", list);
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains("@container (min-width: 840px) { .episode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }", css);      // 3 to a row where the grid has the room (its own width, not the window)
+        Assert.Contains("@container (min-width: 560px) { .episode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }", css);      // 3 to a row where the grid has the room (its own width, not the window)
         Assert.Contains("class=\"episode-wrap\"", html);
-        Assert.Contains(".episode-grid { display: grid; grid-template-columns: minmax(0, 1fr);", css);                                 // a phone: one
-        Assert.Matches(@"\.episode-text > strong \{[^}]*white-space: nowrap;", css);
+        Assert.Contains(".episode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));", css);                     // a phone: two tiles
+        Assert.Contains(".episode-grid:is(.pic-top, .posters) .episode-tile > .media-pic { flex: 1 0 100%; }", css);                     // the picture on top
+        Assert.Matches(@"\.episode-text > strong \{[^}]*-webkit-line-clamp: 2;", css);                                               // the title in up to two lines
+        Assert.Matches(@"\.episode-tick\[aria-pressed=""false""\] \{ box-shadow: var\(--set-in\), inset 0 0 0 2px", css);          // the empty key has a ring
+        Assert.Contains(".episode-tile .episode-seen > .btn.episode-tick { width: var(--s6); height: var(--s6); min-width: 0; min-height: 0;", css);    // round, over the kit's later button sizes
         Assert.Contains(".episode-tile.current { box-shadow: inset 0 0 0 2px var(--accent)", css);
         Assert.Matches(@"\.episode-tick\[aria-pressed=""true""\][^{]*\{[^}]*background: var\(--accent-fill\)", css);
         Assert.True(EpisodeSeen.Wanted(new FormData(new Microsoft.AspNetCore.Http.FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues> { ["seen"] = "true" }))));
+    }
+
+    [Fact]
+    public void The_episode_grid_has_a_list_layout_and_upright_covers_with_the_tick_on_the_corner()
+    {
+        var card = new EpisodeCard("Band 7", "") { Image = "/c.jpg", HereText = "Hier", PlayHref = "/r/7", SeenPost = new EpisodeSeen("/seen", ("id", "7")) };
+        var list = Render(new EpisodeGrid(card) { Layout = EpisodeLayout.List });
+        Assert.Contains("<ul class=\"episode-grid pic-side\">", list);
+        Assert.Contains("class=\"media-pic backdrop\"", list);                    // the still, 16:9
+        var covers = Render(new EpisodeGrid(card) { Poster = true });
+        Assert.Contains("<ul class=\"episode-grid posters\">", covers);
+        Assert.Contains("class=\"media-pic\"", covers);                           // upright, 2:3
+        Assert.DoesNotContain("backdrop", covers);
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".episode-grid.pic-side { grid-template-columns: minmax(0, 1fr); }", css);
+        Assert.Contains(".episode-grid.posters { grid-template-columns: repeat(3, minmax(0, 1fr)); }", css);                           // 3 covers on a phone
+        Assert.Contains("@container (min-width: 840px) { .episode-grid.posters { grid-template-columns: repeat(6, minmax(0, 1fr)); } }", css);
+        Assert.Contains(".episode-grid.posters .episode-tile > :is(.episode-seen, .episode-tick.mark) { position: absolute;", css);
+    }
+
+    [Fact]
+    public void The_details_banner_cuts_a_long_text_to_four_lines_on_a_phone_with_a_more_key_and_no_script()
+    {
+        var text = new string('a', MediaHero.ShortFrom);
+        var html = Render(new MediaHero("T", text) { ShortOnPhone = true });
+        Assert.Contains("<p class=\"media-text-cut\">", html);
+        Assert.Contains("<details class=\"media-more\"><summary><span class=\"more\">", html);
+        Assert.DoesNotContain("<script", html);
+        Assert.DoesNotContain("media-more", Render(new MediaHero("T", "short") { ShortOnPhone = true }));      // a short text stays whole
+        Assert.DoesNotContain("media-more", Render(new MediaHero("T", text)));                                 // off by default
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".media-hero .media-text-cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4;", css);
+        Assert.Contains(".media-hero:has(.media-more[open]) .media-text-cut { display: block;", css);
+        Assert.Contains(".media-more { display: none; }", css);                                                // wide: no key
     }
 
     [Fact]

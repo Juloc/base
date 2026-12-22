@@ -2626,24 +2626,44 @@ a.media-tag:hover { background: color-mix(in oklab, var(--on-scrim) 22%, transpa
   .media-hero:not(.compact) .media-actions { display: grid; grid-template-columns: 1fr 1fr; }     /* the main button over the full width, the others two to a row */
   .media-hero:not(.compact) .media-actions > .btn.go { grid-column: 1 / -1; }
   .media-hero:not(.compact) .media-facts { flex-wrap: wrap; white-space: normal; }     /* every fact stays to be read: the line wraps instead of being cut */
+  .media-hero .media-text-cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }     /* ShortOnPhone: four lines, "More" opens the rest */
+  .media-hero:has(.media-more[open]) .media-text-cut { display: block; -webkit-line-clamp: none; }
+  .media-hero .media-more { display: block; margin-block-start: calc(var(--s2) * -1); }
 }
+.media-more { display: none; }     /* wide: the whole text stands, no key */
+.media-more > summary { width: fit-content; min-height: var(--s6); display: flex; align-items: center; list-style: none; cursor: pointer; font: 650 var(--text-s)/1.3 var(--font); text-decoration: underline; text-underline-offset: 3px; }
+.media-more > summary::-webkit-details-marker { display: none; }
+.media-more[open] .more, .media-more:not([open]) .less { display: none; }
+.media-hero.has-image .media-more > summary { color: var(--on-scrim); }
 
 /* the episode tile (EpisodeGrid): 3 to a row wide, 2 from 600 px, 1 on a phone; the still at the left, the title on one line, the facts under it, the round tick key at the right; the current one has an accent outline, its words in the accent and a thin bar on the still */
-.episode-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.episode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin: 0; padding: 0; list-style: none; }     /* Tiles: the picture on top, 2 to a row on a phone */
 .episode-wrap { container-type: inline-size; }
-@container (min-width: 560px) { .episode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@container (min-width: 840px) { .episode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 560px) { .episode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.episode-grid.pic-side { grid-template-columns: minmax(0, 1fr); }     /* List: the picture at the left, 1 to a row, 2 where there is room */
+@container (min-width: 840px) { .episode-grid.pic-side { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.episode-grid.posters { grid-template-columns: repeat(3, minmax(0, 1fr)); }     /* covers: 3 on a phone, 4, then 6 wide */
+@container (min-width: 560px) { .episode-grid.posters { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (min-width: 840px) { .episode-grid.posters { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .episode-tile { position: relative; display: flex; align-items: center; gap: var(--s2); min-width: 0; padding: var(--s1); border-radius: var(--r-l); background: var(--surface); box-shadow: var(--raised); }
 .episode-tile.current { box-shadow: inset 0 0 0 2px var(--accent), var(--raised); }
 .episode-tile.missing { opacity: 0.75; }
 .episode-tile > .media-pic { flex: 0 0 7rem; border-radius: var(--r-s); }
 .episode-tile > .media-pic::after { border-radius: var(--r-s); }
+.episode-grid:is(.pic-top, .posters) .episode-tile { flex-wrap: wrap; align-items: flex-start; padding-block-end: var(--s2); }
+.episode-grid:is(.pic-top, .posters) .episode-tile > .media-pic { flex: 1 0 100%; }
+.episode-grid:is(.pic-top, .posters) .episode-text { padding-inline-start: var(--s1); }
+.episode-grid.pic-top .episode-tile > :is(.episode-seen, .episode-tick.mark) { margin-inline-end: var(--s1); }
+.episode-grid.posters .episode-tile > :is(.episode-seen, .episode-tick.mark) { position: absolute; z-index: 2; top: calc(var(--s1) * 2); inset-inline-end: calc(var(--s1) * 2); }     /* a cover: the tick on its corner, the words get the whole width */
+.episode-tile .episode-seen > .btn.episode-tick { width: var(--s6); height: var(--s6); min-width: 0; min-height: 0; padding: 0; }     /* the kit's button rules stand after this file in kit.css and made the key an egg (52 x 40) */
+.episode-grid.posters .episode-tile .episode-seen > .btn.episode-tick, .episode-grid.posters .episode-tick.mark { width: var(--s5); height: var(--s5); }
+.episode-grid.posters .episode-tick[aria-pressed="false"] { background: var(--surface); }
 .episode-bar { position: absolute; inset-inline: var(--s1); bottom: var(--s1); z-index: 1; overflow: hidden; border-radius: var(--r-full); }
 .episode-bar .meter-row { gap: 0; }
 .episode-bar .meter { height: var(--s1); margin: 0; border-radius: var(--r-full); background: color-mix(in oklab, var(--on-scrim) 30%, transparent); box-shadow: none; }
 .episode-bar .mfill { border-radius: var(--r-full); }
 .episode-text { display: grid; flex: 1 1 0; gap: 2px; min-width: 0; font-size: var(--text-xs); color: var(--text-2); }
-.episode-text > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font: 600 var(--text-s)/1.3 var(--font); }
+.episode-text > strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; color: var(--text); font: 600 var(--text-s)/1.3 var(--font); }     /* the title in up to two lines (it was cut after a few words) */
 .episode-link { color: inherit; text-decoration: none; }
 .episode-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-l); }
 .episode-link:focus-visible { outline: none; }
@@ -2654,6 +2674,7 @@ a.media-tag:hover { background: color-mix(in oklab, var(--on-scrim) 22%, transpa
 .episode-tick[aria-pressed="true"], .episode-tick.mark { background: var(--accent-fill); box-shadow: var(--raised-accent); color: var(--on-accent); }
 .episode-tick .icon { width: 1.1rem; height: 1.1rem; stroke-width: 2.4; }
 .episode-tick[aria-pressed="false"] .icon { opacity: 0; }     /* an unseen tile has the empty round key, no faint tick */
+.episode-tick[aria-pressed="false"] { box-shadow: var(--set-in), inset 0 0 0 2px color-mix(in oklab, var(--text-3) 55%, transparent); }     /* with a ring: the empty key alone was hardly seen */
 
 /* the list view (MediaItem, MediaItemList): every title its own plate; the cover (72 px, 56 on a phone), the main column and the actions; the title link is stretched over the plate, the controls stand above it */
 .media-items { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
