@@ -17,6 +17,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`FormSelect.PlainLabel` (additive, nothing breaks):** a label that is plain text (a name from data, not a text key), written escaped, as `FormCheck` has it; `LabelInside` shows it too.
 
+- **One ZIP file in `FileDrop` (additive, opt-in, nothing breaks; decision 927):** `FileDrop.Zip = true` takes one `.zip` besides files and says so in a hint; `ZipFiles.In` and `ZipFiles.OpenAsync` (Base.Ui) give its files with their paths, checked and counted on the bytes that come out, without writing to disk; new texts `err.zip.*`. Without `Zip` the markup is unchanged.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **Fixed: raised number tiles fill the row (`NumberStrip.Raised`, look of the opt-in tiles only):** on a very wide screen four tiles left empty places at the right (`auto-fill`); they now share the whole width (`auto-fit`).
