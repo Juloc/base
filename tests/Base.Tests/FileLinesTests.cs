@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using Base.Ui;
 
 namespace Base.Tests;
@@ -6,7 +7,7 @@ namespace Base.Tests;
 public class FileLinesTests
 {
     private static string Render(IComponent c) =>
-        HtmlWriterTests.Render((ref Html h) => c.Write(ref h), new TextSet("en", System.Collections.Frozen.FrozenDictionary<string, byte[]>.Empty));
+        HtmlWriterTests.Render((ref Html h) => c.Write(ref h), new TextSet("en", new Dictionary<string, byte[]> { ["x.field"] = "Name"u8.ToArray() }.ToFrozenDictionary()));
 
     [Fact]
     public void A_name_with_markup_stays_text_and_addresses_are_encoded()
@@ -25,7 +26,7 @@ public class FileLinesTests
             new FileLine(LinePicture.Folder, new Text("Photos"), LineEnd.Link("/pick?path=a")),
             new FileLine(LinePicture.File("report.pdf"), new Text("report.pdf"), LineEnd.Check("p", "/report.pdf", true)) { Size = 2048, At = new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero) },
             new FileLine(LinePicture.Of(Ic.Folder), new Text("Here"), LineEnd.Radio("dest", "here")),
-            new FileLine(LinePicture.Of(Ic.Plus), new Text("New folder"), LineEnd.Radio("dest", "new", false, new LineField("newdir", "files.name", "x"))),
+            new FileLine(LinePicture.Of(Ic.Plus), new Text("New folder"), LineEnd.Radio("dest", "new", false, new LineField("newdir", "x.field", "x"))),
             new FileLine(LinePicture.File("noending"), new Text("noending"))));
         Assert.Contains("class=\"list v-rows file-lines\"", html);
         Assert.Contains("<a class=\"row wrap\" href=\"/pick?path=a\">", html);
