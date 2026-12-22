@@ -117,7 +117,21 @@ public sealed class ToolGoesOutTests
     [Tool] private sealed class ShareBook() : Fake<Words, Said>(new(Op.Read, "a.read"));
     private sealed class SendReminder() : Fake<Addressed, None>(new(Op.Write, "a.write"));
 
+    private sealed class LookUpOutside() : Fake<Words, Said>(new(Op.Execute, "a.read") { ReadsOnly = true });
+    private sealed class LookUpStored() : Fake<Words, Said>(new(Op.Read, "a.read"));
+    [Tool] private sealed class PostAfterOutsideLook() : Fake<Words, None>(new(Op.Write, "a.write") { GoesOut = true, Preview = typeof(LookUpOutside) });
+    [Tool] private sealed class PostAfterStoredLook() : Fake<Words, None>(new(Op.Write, "a.write") { GoesOut = true, Preview = typeof(LookUpStored) });
+    [Tool] private sealed class KeepAfterOutsideLook() : Fake<Words, None>(new(Op.Write, "a.write") { Preview = typeof(LookUpOutside) });
+
     private static void Verify(params IService[] s) => ToolMarks.Verify(s);
+
+    [Fact]
+    public void The_start_stops_when_a_tool_that_goes_out_has_a_preview_that_could_open_the_address_before_any_yes()
+    {
+        Assert.Contains("runs before any yes", Assert.Throws<InvalidOperationException>(() => Verify(new PostAfterOutsideLook(), new LookUpOutside())).Message);
+        Verify(new PostAfterStoredLook(), new LookUpStored());          // an Op.Read preview reads the database only
+        Verify(new KeepAfterOutsideLook(), new LookUpOutside());        // and a tool that stays inside keeps its ReadsOnly preview
+    }
 
     [Fact]
     public void The_start_stops_for_a_read_that_goes_out_and_for_foreign_text_of_an_answer_that_is_nothing()
