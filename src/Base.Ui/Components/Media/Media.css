@@ -411,7 +411,7 @@ b-back { display: contents; }
 /* a details banner (not compact): wide, the poster stands at the LEFT, upright and large, the text column at the right; the facts are small white tags, the progress block and the buttons stand inside the banner (the buttons the keys of the look, the main one the accent) */
 .media-hero:not(.compact) > .media-hero-poster ~ .stack > :is(h2, .media-facts) { max-width: none; }
 @media (min-width: 600px) {
-  .media-hero:not(.compact):has(> .media-hero-poster) { display: grid; grid-template-columns: clamp(10.5rem, 18vw, 15rem) minmax(0, 1fr); align-items: end; column-gap: clamp(var(--s4), 3vw, var(--s7)); }
+  .media-hero:not(.compact):has(> .media-hero-poster) { display: grid; grid-template-columns: min(clamp(10.5rem, 18vw, 15rem), 38%) minmax(0, 1fr); align-items: end; column-gap: clamp(var(--s4), 3vw, var(--s7)); }
   .media-hero:not(.compact).has-image > .stack { max-width: none; }
   .media-hero:not(.compact).has-image > .stack > p { max-width: 38rem; }     /* the words end before the bright side of the picture, and a line stays short enough to read */
   .media-hero:not(.compact) > .media-hero-poster { position: relative; inset: auto; z-index: 1; width: auto; aspect-ratio: 2 / 2.95; transform: none; border-radius: var(--r-m); }

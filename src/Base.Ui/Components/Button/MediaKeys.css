@@ -30,6 +30,7 @@
 @media (max-width: 599px) {
   .hero-pill > .btn.hero-pause:not(.top-act) { width: 26px; height: 26px; }
 }
+.media-hero.has-image .media-actions .btn.ghost:not(:hover) { --btn-ink: var(--on-scrim); }     /* a quiet key is words on the picture: white as the others */
 .media-hero > .media-hero-back a.btn.ghost { --own: var(--surface); --btn-ink: var(--text); --btn-edge: var(--raised); gap: var(--s1); height: calc(var(--s5) + var(--s1)); min-height: 0; padding-inline: var(--s2) var(--s3); border-radius: var(--r-full); font-size: var(--text-s); font-weight: 500; }     /* the white 3D key of the look, no glass (owner, 22 Dec) */
 @media (max-width: 599px) {
   .media-hero:not(.compact) .media-actions .btn { width: 100%; min-width: 0; padding-inline: var(--s2); white-space: normal; line-height: 1.15; }
