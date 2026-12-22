@@ -178,6 +178,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `filter-sheet` Filter sheet: FilterSheet, FilterGroup, FilterOption — The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id).
 - `filter-dialog` Filter dialog: FilterSection, FilterRow, FilterRange — The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, "Filter · Anime").
 - `bottom-sheet` Bottom sheet: BottomSheet — A sheet over its page that a link opens by the address (decision 732).
+- `floating-window` Floating window: FloatWindowView, FloatWindow, WindowAction — A window that floats over the pages of an app without blocking them (decision 930): not modal, no scrim.
 
 ## Icons and marks
 
@@ -224,7 +225,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `day-list-without-a-date` Day list without a date: DaySelectButton — Rows that have no day (Undated) form a last group 'No date' at the end of the list, after the oldest day.
 - `category-picker` Category picker: CategoryPicker, PickerItem — A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last a…
 - `side-panel` Side panel: SidePanel — A page first: the address opens the panel and its close link is the address without it.
-- `file-drop` File drop: FileDrop, UploadPaths — A real file input in a real form (multipart, the session's token first), so it works without script.
+- `file-drop` File drop: FileDrop, UploadPaths, ZipFiles — A real file input in a real form (multipart, the session's token first), so it works without script.
 - `post-and-swap` Post and swap: Swap, SwapPart — A form that posts in the background and swaps named parts of the page in place (decision 731).
 - `table-with-details-under-the-row` Table with details under the row: TableUnder<>, TablePanel<>, SpeakButton — Opt-in in place of the side panel (TablePanel.Under = new TableUnder(page, details), decision 882): a click or Enter on a row, or on the chevron at its end, fo…
 - `live-table--list-changed` Live table: list changed: TableLive<> — A live table (Live) also says when its rows changed: the server sends the mark of the whole list (LiveHub.PublishRows, never an id; TableLive.AllIds names the…
