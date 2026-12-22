@@ -77,7 +77,7 @@ for _ in $(seq 1 18); do
   sleep 10
 done
 [ -n "$id" ] || die "no run for $branch within 3 minutes"
-url="https://github.com/$repo/actions/runs/$id"; echo "walk: $url"
+url="$(gh run view "$id" -R "$repo" --json url --jq .url 2>/dev/null)"; echo "walk: ${url:=run $id}"
 
 # asked again and again, not 'gh run watch': one lost connection must not end the wait; once a minute, because all work of the account shares one limit of calls
 until [ "$(gh run view "$id" -R "$repo" --json status --jq .status 2>/dev/null)" = completed ]; do sleep 60; done
