@@ -239,6 +239,18 @@ public sealed class AiOrderTests
     }
 
     [Fact]
+    public async Task A_missing_right_is_told_to_the_app_and_does_not_make_the_order_wait()
+    {
+        await using var w = await CreateAsync();
+        var order = (await StartAsync(w, 3)).Value;
+        w.Hub.Answer = _ => Task.FromResult(TestAiHub.Error(403, "files_not_allowed"));
+        Assert.Equal(AiCodes.FilesNotAllowed, (await AskAsync(w, order)).Error!.Code);
+        w.Hub.Answer = null;
+        Assert.True((await AskAsync(w, order)).Ok);
+        Assert.Equal(2, await UsedAsync(w, order));
+    }
+
+    [Fact]
     public async Task Our_own_time_limit_counts_the_call()
     {
         await using var w = await CreateAsync();

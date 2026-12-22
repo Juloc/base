@@ -73,7 +73,8 @@ public sealed partial class HubAi
         DateTimeOffset until;
         if (result.Error?.Code == AiCodes.UsedUp)
             until = result.Error.Fields?.TryGetValue("resetsAt", out var at) == true && DateTimeOffset.TryParse(at, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var t) && t > now ? t : now + TimeSpan.FromHours(1);
-        else if (count.NothingMade) until = now + AwayPause;
+        // what only an administrator changes (no files, no pictures for this app) is told to the app instead: waiting would hide it for days
+        else if (count.NothingMade && result.Error?.Code == AiCodes.Unavailable) until = now + AwayPause;
         else return result;
         await _db.ExecAsync(AiOrderStore.PostponeSql, CancellationToken.None, orderId, until);      // the call is given back, the order waits
         throw new JobLaterException(until);
