@@ -16,7 +16,7 @@ public sealed record UpdatePast(string Name, string? Version, string When, bool 
 
 /// <summary>
 /// The card "Recently" under the lists of an updates page: the last updates with their result, newest first in the order the app gives them: picture, name and version, when, and a tag "updated" (ok) or "put back" (warn).
-/// Without rows it writes nothing. Texts: <c>updatehistory.*</c>, <c>updaterow.state_failed</c>.
+/// Without rows it writes nothing. Texts: <c>updatehistory.*</c>.
 /// </summary>
 public sealed class UpdateHistory(IReadOnlyList<UpdatePast> rows) : IComponent
 {
@@ -40,7 +40,7 @@ public sealed class UpdateHistory(IReadOnlyList<UpdatePast> rows) : IComponent
             h.Open(Tag.Span); h.Class("rm"u8); h.Text(row.When); h.Close(Tag.Span);
             h.Close(Tag.Div);
             h.Open(Tag.Span); h.Class("row-end"u8);
-            if (row.PutBack) Badge.WarnTone(ref h, "updaterow.state_failed", "refund");
+            if (row.PutBack) Badge.WarnTone(ref h, "updatehistory.put_back", "refund");
             else Badge.Ok("updatehistory.updated").Write(ref h);
             h.Close(Tag.Span);
             h.Close(Tag.Div);

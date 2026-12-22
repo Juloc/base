@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
 
+- **`PageBody.HeadInBar()` and `BackLink { WideOnly = true }` (additive, default unchanged):** a page whose title stands in the phone's bar only (no page head, no wide-screen title, an unseen `h1`), and a way back in the page that only wide screens show. `UpdateHistory` has its own text `updatehistory.put_back`.
 - **`TimelineStep.Untimed` (additive, default unchanged):** a step without a measured time writes a dash instead of `0:00`, on the server and in `StepTimeline.js`.
 - **The update parts draw the approved updates page (changes the look of `UpdateRow` and `UpdateHead`, the parts are new in this version; nothing breaks):** the row button is the white raised key; security is the warn tone with a shield, restart the info tone with the power sign. New and additive: `UpdateList.Current`, `UpdateHistory` with `UpdatePast`, `UpdateNote`, the icon set `hosts`, and `BaseAppOptions.AppPictures` with `AppPictures.Href(id)` (the pictures of the embedded sets at `/base/app-pictures/{id}.svg`, off by default).
 - **New part `UpdateHead(name, to)` (additive, nothing breaks):** the head of the page of one update: picture or symbol tile (72 px, 56 px on a phone), name, "from to" and machine, tags, and a ring (96 px, 76 px) with the percent (a dash before it starts) and one small line; the same size in every state. `Components/UpdateHead/UpdateHead.css` is a part file, catalogue example "Update head".

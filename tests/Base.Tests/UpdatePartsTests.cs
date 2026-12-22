@@ -126,7 +126,7 @@ public class UpdatePartsTests
         foreach (var lang in new[] { "en", "de" })
             foreach (var key in new[] { "steptimeline.step.backup", "steptimeline.step.download", "steptimeline.step.install", "steptimeline.step.restart", "steptimeline.step.check", "steptimeline.steps", "steptimeline.progress", "steptimeline.part",
                 "updatehero.ready", "updatehero.ready_one", "updatehero.running", "updatehero.running_one", "updatehero.done", "updatehero.failed", "updatehero.progress",
-                "updaterow.go", "updaterow.more", "updaterow.details", "updaterow.tag_security", "updaterow.tag_restart", "updaterow.state_done", "updaterow.state_failed", "updaterow.runs", "updatelist.count", "updatelist.count_one", "updatehistory.title", "updatehistory.updated" })
+                "updaterow.go", "updaterow.more", "updaterow.details", "updaterow.tag_security", "updaterow.tag_restart", "updaterow.state_done", "updaterow.state_failed", "updaterow.runs", "updatelist.count", "updatelist.count_one", "updatehistory.title", "updatehistory.updated", "updatehistory.put_back" })
                 Assert.True(Real[lang].Has(key), $"{lang}: {key}");
     }
 
@@ -215,6 +215,14 @@ public class UpdatePartsTests
         Assert.Equal(1, Count(html, "class=\"ur-v\""));
         Assert.Equal("", Render(new UpdateHistory([])));
         Assert.Throws<ArgumentException>(() => new UpdatePast("x", null, "now", false) { ImageHref = "https://example.com/a.svg" });
+    }
+
+    [Fact]
+    public void A_back_link_is_for_every_width_unless_it_says_wide_only()
+    {
+        Assert.Contains("<a class=\"back-link\" href=\"/updates\">", Render(new BackLink("/updates", "updatehistory.title")));
+        Assert.Contains("<a class=\"back-link wide-only\" href=\"/updates\">", Render(new BackLink("/updates", "updatehistory.title") { WideOnly = true }));
+        Assert.Contains(".back-link.wide-only { display: none; }", Repo.KitCss());
     }
 
     [Fact]

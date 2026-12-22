@@ -854,6 +854,7 @@ updaterow.state_done = aktuell
 updaterow.state_failed = zurückgesetzt
 updaterow.runs = {to} läuft · gerade eben
 updatelist.count = {n} Updates
+updatehistory.put_back = zurückgesetzt
 updatehistory.title = Zuletzt
 updatehistory.updated = aktualisiert
 updatelist.count_one = 1 Update

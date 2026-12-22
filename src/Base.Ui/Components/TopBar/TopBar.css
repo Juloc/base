@@ -162,3 +162,8 @@
 @media (max-width: 831px) { .kw-832 { --k: none; --m: flex; --r: inline-grid; } }
 @media (max-width: 863px) { .kw-864 { --k: none; --m: flex; --r: inline-grid; } }
 @media (max-width: 895px) { .kw-896 { --k: none; --m: flex; --r: inline-grid; } }
+/* PageBody.HeadInBar: the title is the phone bar's; a wide screen shows none, and keeps no empty first row for it */
+@media (min-width: 900px) {
+  .shell:not(.in-desk) .shell-head > .shell-title.shell-title.bar-only { display: none; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:has(> .shell-title.bar-only):not(:has(> .top-slot > :not(.slot-phone), > .top-acts)), .shell:not(.topbar, .in-desk):has(.actions-dock) > .shell-body > .shell-head:has(> .shell-title.bar-only):not(:has(> .top-slot > :not(.slot-phone))) { display: none; }
+}

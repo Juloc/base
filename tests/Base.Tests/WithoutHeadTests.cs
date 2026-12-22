@@ -37,6 +37,30 @@ public class WithoutHeadTests
         public override void Define(PageBody page) => page.TitleOf("A <named> thing").Add(new Text("after")).HeadUnseen();
     }
 
+    [Page("/probe-inbar", Permissions.Session)]
+    public sealed class InBarProbePage : Page
+    {
+        public override ValueTask Load(PageContext c) => ValueTask.CompletedTask;
+        public override void Define(PageBody page) => page.Title("settings.title").HeadInBar();
+    }
+
+    [Fact]
+    public async Task A_title_in_the_bar_is_written_for_the_phone_only_with_one_unseen_heading_and_no_page_head()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, map: app => app.MapPages(t => t == typeof(InBarProbePage) || t == typeof(HeadedProbePage), typeof(WithoutHeadTests).Assembly));
+        var person = await kit.AddPersonAsync("Test Person", "member", "en");
+        var ct = TestContext.Current.CancellationToken;
+
+        var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/probe-inbar", person.Token), ct));
+        Assert.Equal(1, Headings(html));
+        Assert.Contains("<h1 class=\"sr-only\">", html);
+        Assert.Contains("class=\"shell-title bar-only\"", html);
+        Assert.DoesNotContain("page-head", html.Split("<body", 2)[1]);
+        Assert.DoesNotContain("bar-only", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/probe-headed", person.Token), ct)));
+        Assert.Contains(".shell-title.shell-title.bar-only { display: none; }", Repo.Read("src", "Base.Ui", "Components", "TopBar", "TopBar.css"));
+    }
+
     private static int Headings(string html) => html.Split("<h1").Length - 1;
 
     [Fact]
