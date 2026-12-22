@@ -24,7 +24,7 @@ public sealed class PushSwitch : IComponent
         h.Set(DataKey, PushPaths.Key); h.Set(DataSubscribe, PushPaths.Subscribe); h.Set(DataUnsubscribe, PushPaths.Unsubscribe);
         h.AttrT(DataFailed, "push.failed"); h.AttrT(DataBusy, "push.busy"); h.AttrT(DataDenied, "push.denied"); h.AttrT(DataLimit, "push.limit"); h.AttrT(DataTaken, "push.taken"); h.AttrT(DataUnavailable, "push.unavailable"); h.AttrT(DataWait, "push.wait");
         h.Open(Tag.Label); h.Class("switch"u8); h.Class("reverse"u8); h.Flag(Attr.Hidden);
-        h.Open(Tag.Input); h.Set(Attr.Type, "checkbox"); h.Set(Attr.Role, "switch"); h.Set(Attr.NameOf, "push"); h.Class("push-go"u8);
+        h.Open(Tag.Input); h.Class("push-go"u8); h.Set(Attr.Type, "checkbox"); h.Set(Attr.Role, "switch"); h.Set(Attr.NameOf, "push");
         h.Open(Tag.Span); h.Class("sw"u8); h.Close(Tag.Span);
         h.Open(Tag.Span); h.Class("switch-text"u8);
         h.Open(Tag.Span); h.T("push.switch"); h.Close(Tag.Span);

@@ -300,10 +300,11 @@ public sealed class Card(string? titleKey, params IComponent[] children) : IComp
 
     public void Write(ref Html h)
     {
-        h.Open(Tag.Section); if (Id is { } id) h.Set(Attr.Id, id); h.Class("card"u8); if (!Flush) h.Class("pad"u8); h.Class(Flush ? "flush"u8 : "stack"u8);
+        h.Open(Tag.Section); h.Class("card"u8); if (!Flush) h.Class("pad"u8); h.Class(Flush ? "flush"u8 : "stack"u8);
         if (Wide) h.Class("wide"u8);
         if (Tall) h.Class("tall"u8);
         if (Variant is { } v) h.Class(Look.CardClasses[(int)v]);
+        if (Id is { } id) h.Set(Attr.Id, id);
         PartWords.Data(ref h, Data);
         if (titleKey is not null)
         {
@@ -527,8 +528,8 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
     /// <summary>The link as the top bar writes it (<see cref="PageActions"/>); see <see cref="Button.WriteSlot"/>.</summary>
     internal void WriteSlot(ref Html h, bool iconOnly, string? extra, bool slot = false, bool menu = false, ButtonKind? as_ = null)
     {
-        h.Open(Tag.A); if (Id is not null) h.Set(Attr.Id, Id);
-        if (menu) { ButtonLook.MenuClasses(ref h, kind); if (extra is not null) h.Class(extra); } else { ButtonLook.Classes(ref h, as_ ?? kind, iconOnly, Wide); if (!Wide) ButtonLook.SizeClass(ref h, Size); if (extra is not null) h.Class(extra); if (Mini) h.Class("sm"u8); } if (NativeApp) h.SetHandBack(Attr.Href, href); else h.Set(Attr.Href, href); if (NewTab) h.NewTab();
+        h.Open(Tag.A);
+        if (menu) { ButtonLook.MenuClasses(ref h, kind); if (extra is not null) h.Class(extra); } else { ButtonLook.Classes(ref h, as_ ?? kind, iconOnly, Wide); if (!Wide) ButtonLook.SizeClass(ref h, Size); if (extra is not null) h.Class(extra); if (Mini) h.Class("sm"u8); } if (Id is not null) h.Set(Attr.Id, Id); if (NativeApp) h.SetHandBack(Attr.Href, href); else h.Set(Attr.Href, href); if (NewTab) h.NewTab();
         if (Rel is { } rel && !NewTab) h.Set(Attr.Rel, rel);
         PartWords.Data(ref h, Data);
         if (Dialog) { h.Use("c/DialogHost.js"); h.Flag(Attr.DataDialog); }

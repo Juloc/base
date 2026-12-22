@@ -580,8 +580,9 @@ internal static class ShellFrame
     {
         if (headSlot) plan = plan with { Menu = true };       // a script fills lines of its own: the dots stand whatever the width
         if (!plan.Menu && !plan.Leaves) return;
-        h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("head-more"u8); h.Set(Attr.Type, "button");
+        h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("head-more"u8);
         if (!plan.Menu) { h.Class("rest-fit"u8); h.Class(plan.Search); }       // only for what left the bar: hidden from the width on where all of it stands there
+        h.Set(Attr.Type, "button");
         h.Set(Attr.PopoverTarget, HeadMoreId); h.Set(Attr.AriaHasPopup, "menu");
         h.AttrT(Attr.AriaLabel, "shell.head_more"); h.AttrT(Attr.Title, "shell.head_more");
         Icon.Write(ref h, Ic.More);

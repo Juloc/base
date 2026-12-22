@@ -116,7 +116,7 @@ public sealed class DocView : IComponent
         h.Open(Tag.Div); h.Class("dv-thumbs"u8);
         for (var i = 0; i < _pages.Length; i++)
         {
-            h.Open(Tag.A); h.Set(Attr.Href, "#" + _id + "-p" + (i + 1)); h.Set(DataPage, (i + 1).ToString()); if (i + 1 == Current) { h.Class("on"u8); h.Set(Attr.AriaCurrent, "page"); }
+            h.Open(Tag.A); if (i + 1 == Current) h.Class("on"u8); h.Set(Attr.Href, "#" + _id + "-p" + (i + 1)); h.Set(DataPage, (i + 1).ToString()); if (i + 1 == Current) h.Set(Attr.AriaCurrent, "page");
             h.AttrT(Attr.AriaLabel, "docview.of", [("n", i + 1), ("m", _pages.Length)]);
             h.Open(Tag.Img); h.Class("dv-thumb"u8); h.Set(Attr.Src, _pages[i].Src); h.Set(Attr.Alt, ""); h.Set(Attr.Width, _pages[i].Width.ToString()); h.Set(Attr.Height, _pages[i].Height.ToString()); h.Set(Loading, "lazy"); h.Set(Decoding, "async"); h.Close(Tag.Img);
             h.Number(i + 1);
