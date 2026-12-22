@@ -45,7 +45,7 @@ class BEndless extends HTMLElement {
     addEventListener('resize', this.#onScroll);
     document.addEventListener('keydown', this.#onKey);
     document.addEventListener('click', this.#onBar);
-    this.addEventListener('base-swapped', this.#onSwap);
+    document.addEventListener('base-swapped', this.#onSwap);      // the card may have left the page with its form
     const named = location.hash.length > 1 ? this.#items.querySelector(`#${CSS.escape(location.hash.slice(1))}`) : null;
     const spot = named ? (this.#x ? named.closest('[data-key]') : named) : this.#spot(this.#items.querySelector('[data-key]')?.dataset.key);
     if (spot) this.#go(spot, false);
@@ -56,6 +56,7 @@ class BEndless extends HTMLElement {
     removeEventListener('resize', this.#onScroll);
     document.removeEventListener('keydown', this.#onKey);
     document.removeEventListener('click', this.#onBar);
+    document.removeEventListener('base-swapped', this.#onSwap);
     if (this.#frame) cancelAnimationFrame(this.#frame);
     clearTimeout(this.#timer);
     this.#frame = 0;

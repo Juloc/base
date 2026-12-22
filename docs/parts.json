@@ -171,7 +171,18 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string labelKey, DateOnly today, IReadOnlyList<AgendaDay> days)"
       ]
@@ -196,6 +207,11 @@
       "states": [],
       "members": [
         {
+          "name": "Cards",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
           "name": "Day",
           "type": "DateOnly",
           "access": "init"
@@ -207,6 +223,11 @@
         },
         {
           "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NoneKey",
           "type": "string",
           "access": "init"
         }
@@ -1596,6 +1617,16 @@
         {
           "name": "DateDialog",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "For",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Segments",
+          "type": "NavLink[]",
           "access": "init"
         },
         {
@@ -4659,6 +4690,122 @@
       ],
       "constructors": [
         "(string icon, string titleKey, string textKey, string actionHref, string actionKey, string actionIcon)"
+      ]
+    },
+    {
+      "name": "Endless",
+      "folder": "src/Base.Ui/Components/Endless",
+      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "ids": [
+        "week-of-releases"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases",
+          "title": "Week of releases",
+          "group": "Calendar",
+          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "After",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Before",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Rail",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Sideways",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Strip",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, string labelKey, IComponent[] items)"
+      ]
+    },
+    {
+      "name": "EndlessItem",
+      "folder": "src/Base.Ui/Components/Endless",
+      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "ids": [
+        "week-of-releases"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases",
+          "title": "Week of releases",
+          "group": "Calendar",
+          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(Stretch stretch, IComponent[] children)"
+      ]
+    },
+    {
+      "name": "EndlessMore",
+      "folder": "src/Base.Ui/Components/Endless",
+      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "ids": [
+        "week-of-releases"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases",
+          "title": "Week of releases",
+          "group": "Calendar",
+          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "After",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Before",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Strip",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IComponent[] items)"
       ]
     },
     {
@@ -8833,7 +8980,8 @@
             "Requestable",
             "Missing",
             "Partial",
-            "Searching"
+            "Searching",
+            "Upcoming"
           ]
         }
       ],
@@ -8889,7 +9037,8 @@
             "Requestable",
             "Missing",
             "Partial",
-            "Searching"
+            "Searching",
+            "Upcoming"
           ]
         },
         {
@@ -8916,6 +9065,11 @@
         {
           "name": "AvailabilityPercent",
           "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Corners",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -9029,7 +9183,17 @@
           "access": "init"
         },
         {
+          "name": "Slim",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Value",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "When",
           "type": "string",
           "access": "init"
         },
@@ -9259,7 +9423,8 @@
             "Requestable",
             "Missing",
             "Partial",
-            "Searching"
+            "Searching",
+            "Upcoming"
           ]
         }
       ],
@@ -9778,6 +9943,11 @@
           "access": "init"
         },
         {
+          "name": "SwapCards",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Title",
           "type": "string",
           "access": "init"
@@ -9883,7 +10053,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Everywhere",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string text, MenuItem[] items)"
       ]
@@ -10527,6 +10703,11 @@
           "access": "init"
         },
         {
+          "name": "Covers",
+          "type": "IReadOnlyList<MonthCover>",
+          "access": "init"
+        },
+        {
           "name": "Href",
           "type": "string",
           "access": "init"
@@ -10563,6 +10744,11 @@
         {
           "name": "Add",
           "type": "Func<DateOnly, string>",
+          "access": "init"
+        },
+        {
+          "name": "DayDialog",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -11970,6 +12156,154 @@
       ]
     },
     {
+      "name": "Release",
+      "folder": "src/Base.Ui/Components/ReleaseWeek",
+      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "ids": [
+        "week-of-releases"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases",
+          "title": "Week of releases",
+          "group": "Calendar",
+          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Card",
+          "type": "MediaCard",
+          "access": "init"
+        },
+        {
+          "name": "Minute",
+          "type": "int?",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(MediaCard Card, int? Minute)"
+      ]
+    },
+    {
+      "name": "ReleaseCards",
+      "folder": "src/Base.Ui/Components/ReleaseWeek",
+      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "ids": [
+        "week-of-releases"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases",
+          "title": "Week of releases",
+          "group": "Calendar",
+          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(MediaCard[] cards)"
+      ]
+    },
+    {
+      "name": "ReleaseDay",
+      "folder": "src/Base.Ui/Components/ReleaseWeek",
+      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "ids": [
+        "week-of-releases"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases",
+          "title": "Week of releases",
+          "group": "Calendar",
+          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Day",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "Releases",
+          "type": "IReadOnlyList<Release>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly Day, IReadOnlyList<Release> Releases)"
+      ]
+    },
+    {
+      "name": "ReleaseDays",
+      "folder": "src/Base.Ui/Components/ReleaseWeek",
+      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "ids": [
+        "week-of-releases"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases",
+          "title": "Week of releases",
+          "group": "Calendar",
+          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(MediaRow[] days)"
+      ]
+    },
+    {
+      "name": "ReleaseWeek",
+      "folder": "src/Base.Ui/Components/ReleaseWeek",
+      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "ids": [
+        "week-of-releases"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases",
+          "title": "Week of releases",
+          "group": "Calendar",
+          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Now",
+          "type": "int?",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(Stretch stretch, DateOnly today, IReadOnlyList<ReleaseDay> days)"
+      ]
+    },
+    {
       "name": "RemoteScreen",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "The frame of a terminal and of a remote desktop: a title bar with the state of the connection in words (a pulsing amber dot while it connects, green, red when…",
@@ -13354,6 +13688,55 @@
       ]
     },
     {
+      "name": "Stretch",
+      "folder": "src/Base.Ui/Components/Endless",
+      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "ids": [
+        "week-of-releases"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases",
+          "title": "Week of releases",
+          "group": "Calendar",
+          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Long",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Short",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Today",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Key, string Long, string Short, string Href)"
+      ]
+    },
+    {
       "name": "StripDay",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…",
@@ -13540,6 +13923,29 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "SwapCard",
+      "folder": "src/Base.Ui/Components/ReleaseWeek",
+      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "ids": [
+        "week-of-releases"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases",
+          "title": "Week of releases",
+          "group": "Calendar",
+          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(MediaCard card)"
+      ]
     },
     {
       "name": "SwapPart",
@@ -15578,7 +15984,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "DueKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string labelKey, IReadOnlyList<StripDay> days)"
       ]
