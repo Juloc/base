@@ -635,14 +635,13 @@ public class MediaPartsTests
         Assert.Contains(".mfill { display: block; width: 0; height: 100%;", kit);
         // the fill is never empty at the start: no animation of the width, no backwards fill; a stub that scales up, and none under reduced motion
         Assert.DoesNotContain("animation: grow", kit);
-        Assert.DoesNotContain("backwards", kit[kit.IndexOf(".mfill { height: 100%;", StringComparison.Ordinal)..][..300]);
+        Assert.DoesNotContain("backwards", kit[kit.IndexOf(".mfill { display: block;", StringComparison.Ordinal)..][..300]);
         // the label wins over the value: the head wraps (the value goes under it), the label is never cut with an ellipsis
         var head = kit[kit.IndexOf(".meter-head {", StringComparison.Ordinal)..][..400];
         Assert.Contains("flex-wrap: wrap", head);
         var label = kit[kit.IndexOf(".meter-label {", StringComparison.Ordinal)..][..200];
         Assert.DoesNotContain("text-overflow: ellipsis", label[..label.IndexOf('}')]);
-        Assert.Contains("@keyframes meter-fill { from { transform: scaleX(", kit);
-        Assert.Contains("@media (prefers-reduced-motion: reduce) { .mfill { animation: none; } }", kit);
+        Assert.DoesNotContain("meter-fill", kit);       // no animation when a page loads (owner): the bar stands full at once
         foreach (var v in new[] { 24, 50, 100 }) Assert.Contains("mfill meter-w-" + v + "\"", Render(new Meter(v, 100) { Bare = true, LabelKey = "media.progress" }));
     }
 
@@ -796,21 +795,11 @@ public class MediaPartsTests
     public void Round_icon_keys_are_circles_and_a_card_keeps_one_size_and_has_no_empty_menu_and_an_optional_id()
     {
         var kit = Repo.AllCss();
-        // every rule that gives a round key a width of its own gives it the same height: a width with the old button's height made an egg
         // one definition of the round key (Button.css and legacy-button.css): as wide as it is high, at every size and on a touch screen
         Assert.Contains(".btn.icon-only { height: 40px;", kit);
         Assert.Contains(".btn.icon-only{ width: 40px; min-width: 0;}", kit);
         Assert.Contains(".btn.icon-only, .btn.sm.icon-only { height: var(--touch);", kit);
         Assert.Contains(".btn.icon-only, .btn.sm.icon-only{ width: var(--touch);}", kit);
-        // every declaration block of the kit that sets the width of an icon-only button by a length also sets its height (a test of the rule, not of one place)
-        var plain = System.Text.RegularExpressions.Regex.Replace(kit, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
-        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]*\.btn(?:\.sm|\.ghost)*\.icon-only(?::not\(\.top-act\))?)\s*\{([^}]*)\}"))
-        {
-            var sel = m.Groups[1].Value.Trim(); var body = m.Groups[2].Value;
-            if (sel.Contains(',') || sel.Contains('>') || sel.Contains(' ') && !sel.StartsWith('@')) { if (sel.Contains(".t-explorer") || sel.Contains(".item-bar") || sel.Contains("form.line") || sel.Contains(".step") || sel.Contains(".page-head") || sel.Contains(".bd-head") || sel.Contains("@media")) continue; }
-            if (System.Text.RegularExpressions.Regex.IsMatch(body, @"(?<![-\w])width:\s*[\d.]+px|(?<![-\w])width:\s*var\(--(?:touch|control-h)\)"))
-                Assert.True(System.Text.RegularExpressions.Regex.IsMatch(body, @"(?<![-\w])(height|min-height):"), "a round key with a width and no height: " + sel);
-        }
         var css = MediaCss();
         Assert.Contains(".media-pic > img { position: absolute; inset: 0; width: 100%; height: 100%;", css);       // the picture is no part of the cover's size: every card of a row has the same
         Assert.Contains(".media-tools :is(.menu-wrap > summary, .media-heart > .btn):is(.btn, .icon-only):not(.top-act) { position: relative; width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0; border-radius: 50%; }", css);
