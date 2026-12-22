@@ -32,6 +32,26 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 .mgrid.cats .mg-day { height: 100%; }
 .mgrid.cats .mg-num { height: 22px; line-height: 22px; }
 .mgrid.cats .mg-cell.today .mg-num { display: block; width: 22px; min-width: 0; padding: 0; margin: 0 0 0 -4px; text-align: center; border-radius: 50%; }
+/* a coloured grid on a computer (decision 909): the weeks share what the window leaves below the head (--mg-free is what stands above and below them), never lower than their own content */
+.mgrid .mg-chip.mg-x, .mgrid .mg-more ~ .mg-more { display: none; }
+@media (min-width: 900px) {
+  .mgrid.cats { --mg-weeks: 5; }
+  .mgrid.cats:has(tbody tr:nth-child(6)) { --mg-weeks: 6; }
+  .mgrid.cats:not(:has(tbody tr:nth-child(5))) { --mg-weeks: 4; }
+  .mgrid.cats .mg-cell { height: calc((100dvh - var(--mg-free, 280px)) / var(--mg-weeks)); }
+}
+/* on a tall one a day shows as many chips as fit whole: the grid writes up to ten and a "+n" for each count, the height of the day picks (no script) */
+@media (min-width: 900px) and (min-height: 960px) {
+  .mgrid.cats .mg-day { container: mgday / size; overflow: hidden; }
+  @container mgday (min-height: 103px) { .mgrid.cats .mg-chip.mg-x3 { display: block; } .mgrid.cats .mg-more.mg-m2 { display: none; } .mgrid.cats .mg-more.mg-m3 { display: block; } }
+  @container mgday (min-height: 123px) { .mgrid.cats .mg-chip.mg-x4 { display: block; } .mgrid.cats .mg-more.mg-m3 { display: none; } .mgrid.cats .mg-more.mg-m4 { display: block; } }
+  @container mgday (min-height: 144px) { .mgrid.cats .mg-chip.mg-x5 { display: block; } .mgrid.cats .mg-more.mg-m4 { display: none; } .mgrid.cats .mg-more.mg-m5 { display: block; } }
+  @container mgday (min-height: 164px) { .mgrid.cats .mg-chip.mg-x6 { display: block; } .mgrid.cats .mg-more.mg-m5 { display: none; } .mgrid.cats .mg-more.mg-m6 { display: block; } }
+  @container mgday (min-height: 184px) { .mgrid.cats .mg-chip.mg-x7 { display: block; } .mgrid.cats .mg-more.mg-m6 { display: none; } .mgrid.cats .mg-more.mg-m7 { display: block; } }
+  @container mgday (min-height: 205px) { .mgrid.cats .mg-chip.mg-x8 { display: block; } .mgrid.cats .mg-more.mg-m7 { display: none; } .mgrid.cats .mg-more.mg-m8 { display: block; } }
+  @container mgday (min-height: 225px) { .mgrid.cats .mg-chip.mg-x9 { display: block; } .mgrid.cats .mg-more.mg-m8 { display: none; } .mgrid.cats .mg-more.mg-m9 { display: block; } }
+  @container mgday (min-height: 246px) { .mgrid.cats .mg-chip.mg-x10 { display: block; } .mgrid.cats .mg-more.mg-m9 { display: none; } .mgrid.cats .mg-more.mg-m10 { display: block; } }
+}
 /* a phone: seven narrow columns cannot hold a title, so a day is its number and a dot with the count of its entries; the list under the grid has the words */
 @media (max-width: 599px) {
   .mgrid { border-spacing: 2px; }

@@ -139,4 +139,17 @@ public class CalendarPartsTests
         Assert.Contains(".mgrid.cats .mg-num { height: 22px; line-height: 22px; }", month);
         Assert.DoesNotContain("\n.mg-day { height: 100%", month);                                   // a grid without colours stays as it was
     }
+
+    [Fact]
+    public void A_coloured_month_writes_the_extra_chips_of_a_tall_day_with_the_true_rest_of_each_count()
+    {
+        var day = new DateOnly(2026, 12, 3);
+        var chips = Enumerable.Range(1, 5).Select(i => new MonthChip("c" + i, Cat: i)).ToArray();
+        var html = Render(new MonthGrid("l", Period.Of(PeriodKind.Month, day), day, new Dictionary<DateOnly, MonthDay> { [day] = new(8, chips, "/d") }) { MaxChips = 3 });
+        Assert.Equal(2, Count(html, "mg-chip mg-x "));
+        Assert.Contains("<span class=\"mg-more mg-m3\">+5</span><span class=\"mg-more mg-m4\">+4</span><span class=\"mg-more mg-m5\">+3</span><span class=\"mg-more mg-m6\">+3</span>", html);
+        var plain = Render(new MonthGrid("l", Period.Of(PeriodKind.Month, day), day, new Dictionary<DateOnly, MonthDay> { [day] = new(3, [new("A"), new("B"), new("C")], "/d") }));
+        Assert.DoesNotContain("mg-x", plain);                                                        // a grid without colours writes what it always wrote
+        Assert.Contains("<span class=\"mg-more\">+1</span>", plain);
+    }
 }
