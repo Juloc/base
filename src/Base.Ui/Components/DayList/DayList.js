@@ -94,7 +94,7 @@ class BDays extends HTMLElement {
       this.#more(more, true);
       return;
     }
-    const row = e.target.closest('.day-row');
+    const row = e.target.closest('.day-row, .ph-link');     // a tile of the PhotoGrid is chosen the same way
     if (!row || !this.classList.contains('selecting')) return;
     const box = row.closest('li')?.querySelector('input.t-check');
     if (!box) return;                                                             // a row that cannot be chosen is only a link

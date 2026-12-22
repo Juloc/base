@@ -118,8 +118,7 @@ public sealed class DayList<TRow>(IReadOnlyList<TRow> rows, Func<TRow, DateOnly>
     /// <summary>The start of the ids of the day heads (two lists on one page need two).</summary>
     public string Id { get; init; } = "day";
 
-    private static readonly Attr DataDay = Attr.Data("day"), DataPart = Attr.UrlOf("data-part"), DataSelected = Attr.Data("selected"), DataDone = Attr.Data("done"), DataClear = Attr.Data("clear"),
-        DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataSelect = Attr.Data("select");
+    private static readonly Attr DataDay = Attr.Data("day"), DataPart = Attr.UrlOf("data-part");
 
     public void Write(ref Html h)
     {
@@ -145,15 +144,9 @@ public sealed class DayList<TRow>(IReadOnlyList<TRow> rows, Func<TRow, DateOnly>
             if (scripted)
             {
                 h.Set(Attr.Role, "region");
-                if (Selection is not null) { h.AttrT(DataSelected, "table.selected"); h.AttrT(DataDone, "table.done"); h.AttrT(DataClear, "table.clear"); h.Set(DataIcons, h.Icons.File); if (h.Icons.Filled) h.Set(DataPack, "filled"); }
+                if (Selection is not null) DayChoosing.Words(ref h);
             }
-            if (Selection is not null && !SelectInBar)
-            {
-                // the button that starts choosing exists only with script (DayList.css shows it only then) and holds its room from the first paint
-                h.Open(Tag.Div); h.Class("day-tools"u8);
-                h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "false"); h.Flag(DataSelect); h.T("table.select"); h.Close(Tag.Button);
-                h.Close(Tag.Div);
-            }
+            if (Selection is not null && !SelectInBar) DayChoosing.SelectButton(ref h);
         }
         if (Later is { } later) WriteMore(ref h, later, "day-later"u8, "day.later", "prev");
         h.Open(Tag.Div); h.Class("day-days"u8);
@@ -172,15 +165,7 @@ public sealed class DayList<TRow>(IReadOnlyList<TRow> rows, Func<TRow, DateOnly>
         if (Earlier is { } earlier) WriteMore(ref h, earlier, "day-earlier"u8, "day.earlier", "next");
         if (Selection is { } bulk && !Fragment)
         {
-            // without script these buttons are how the chosen rows are acted on; with script the bar of the page holds copies of them and the stylesheet hides this row
-            h.Open(Tag.Div); h.Class("day-bulk"u8);
-            foreach (var action in bulk.Actions)
-            {
-                h.Open(Tag.Button); ButtonLook.Classes(ref h, action.Kind, false, false); h.Set(Attr.Type, "submit"); h.Set(Attr.FormId, formId!); h.Set(Attr.NameOf, TableSelection<TRow>.ActionField); h.Set(Attr.Value, action.Value);
-                ButtonLook.Inside(ref h, action.LabelKey, action.Icon, false);
-                h.Close(Tag.Button);
-            }
-            h.Close(Tag.Div);
+            DayChoosing.BulkButtons(ref h, bulk.Actions, formId!);
         }
         h.Close(root);
     }
@@ -279,5 +264,37 @@ public sealed class DaySelectButton(string listId = "day") : IComponent
     {
         
         h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "false"); h.Set(DataSelectFor, listId); h.T("table.select"); h.Close(Tag.Button);
+    }
+}
+
+/// <summary>What <c>DayList.js</c> (<c>&lt;b-days&gt;</c>) needs to choose several rows: its words, the "Select" button and the bulk buttons of the form. One mechanism for the day list and the <see cref="PhotoGrid"/>.</summary>
+internal static class DayChoosing
+{
+    private static readonly Attr DataSelected = Attr.Data("selected"), DataDone = Attr.Data("done"), DataClear = Attr.Data("clear"), DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataSelect = Attr.Data("select");
+
+    public static void Words(ref Html h)
+    {
+        h.AttrT(DataSelected, "table.selected"); h.AttrT(DataDone, "table.done"); h.AttrT(DataClear, "table.clear"); h.Set(DataIcons, h.Icons.File); if (h.Icons.Filled) h.Set(DataPack, "filled");
+    }
+
+    /// <summary>The button that starts choosing exists only with script (DayList.css shows it only then) and holds its room from the first paint.</summary>
+    public static void SelectButton(ref Html h)
+    {
+        h.Open(Tag.Div); h.Class("day-tools"u8);
+        h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "false"); h.Flag(DataSelect); h.T("table.select"); h.Close(Tag.Button);
+        h.Close(Tag.Div);
+    }
+
+    /// <summary>Without script these buttons are how the chosen rows are acted on; with script the bar of the page holds copies of them and the stylesheet hides this row.</summary>
+    public static void BulkButtons(ref Html h, IReadOnlyList<BulkAction> actions, string formId)
+    {
+        h.Open(Tag.Div); h.Class("day-bulk"u8);
+        foreach (var action in actions)
+        {
+            h.Open(Tag.Button); ButtonLook.Classes(ref h, action.Kind, false, false); h.Set(Attr.Type, "submit"); h.Set(Attr.FormId, formId); h.Set(Attr.NameOf, TableSelection<object>.ActionField); h.Set(Attr.Value, action.Value);
+            ButtonLook.Inside(ref h, action.LabelKey, action.Icon, false);
+            h.Close(Tag.Button);
+        }
+        h.Close(Tag.Div);
     }
 }
