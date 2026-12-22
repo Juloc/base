@@ -243,20 +243,4 @@ public class DeskFoldersTests
         var rule = Repo.Read("tests", "Base.Tests", "RuleFileTests.cs");
         Assert.Contains("Components/AppGrid/Grid.js", rule);                   // the list of scripts that fetch names it, with its reason
     }
-
-    [Fact]
-    public async Task A_pages_change_stores_the_apps_that_start_a_page_and_refuses_a_bad_id_or_more_than_twenty()
-    {
-        await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAsync(db);
-        var person = await kit.AddPersonAsync("Test Person", "member", "en");
-
-        Assert.Equal(HttpStatusCode.NoContent, await Json(kit, person, "{\"kind\":\"pages\",\"apps\":[\"notes\",\"files\"]}"));
-        Assert.Equal(Canon("[\"notes\",\"files\"]"), await Stored(kit, person, "desk.pages"));
-        Assert.Equal(HttpStatusCode.BadRequest, await Json(kit, person, "{\"kind\":\"pages\",\"apps\":[\"notes\",\"no way\"]}"));
-        Assert.Equal(HttpStatusCode.BadRequest, await Json(kit, person, "{\"kind\":\"pages\",\"apps\":[" + string.Join(",", Enumerable.Range(0, 21).Select(n => "\"a" + n + "\"")) + "]}"));
-        Assert.Equal(HttpStatusCode.BadRequest, await Json(kit, person, "{\"kind\":\"pages\"}"));
-        Assert.Equal(Canon("[\"notes\",\"files\"]"), await Stored(kit, person, "desk.pages"));          // nothing was written by the refused ones
-        Assert.Equal(HttpStatusCode.NoContent, await Json(kit, person, "{\"kind\":\"pages\",\"apps\":[]}"));
-    }
 }

@@ -91,7 +91,7 @@ public sealed class AppTile(AppEntry app) : IComponent
     public void Write(ref Html h)
     {
         h.Open(Tag.A); h.Class("tl"u8);
-        if (Cell is { } cell) { h.Class("ic-c" + cell.Col.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Class("ic-r" + cell.Row.ToString(System.Globalization.CultureInfo.InvariantCulture)); }
+        Cell?.Write(ref h);
         h.Set(Attr.Href, app.Href);
         if (!Base.Service.RequestChecks.IsLocalPath(app.Href)) h.NewTab();
         if (Arrange) h.Set(DataApp, app.Id);
@@ -113,6 +113,12 @@ public sealed class AppFolder(string id, string name, IReadOnlyList<AppEntry> ap
 
     internal string Action { get; init; } = "";
 
+    /// <summary>The cells the person gave this folder in the free grid (decision 870); none: the script places it.</summary>
+    internal DeskIcon? Cell { get; init; }
+
+    /// <summary>The id of the folder in the free grid (<c>folder-N</c>), told to the script as <c>data-key</c>.</summary>
+    internal string? Key { get; init; }
+
     public void Write(ref Html h)
     {
         WriteButton(ref h);
@@ -125,7 +131,7 @@ public sealed class AppFolder(string id, string name, IReadOnlyList<AppEntry> ap
     internal void WriteButton(ref Html h)
     {
         var panel = Panel;
-        h.Open(Tag.Button); h.Class("tl"u8); h.Class("folder"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, panel);
+        h.Open(Tag.Button); h.Class("tl"u8); h.Class("folder"u8); Cell?.Write(ref h); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, panel); if (Key is not null) h.Set(Attr.Data("key"), Key);
         h.Open(Tag.Span); h.Class("ico"u8); h.Class("fold"u8);
         for (var i = 0; i < apps.Count && i < 4; i++) new AppIcon(apps[i]).Write(ref h);
         h.Close(Tag.Span);

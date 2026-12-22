@@ -97,15 +97,9 @@ public class DeskWidgetsTests
         // a new size of a widget that is there keeps its place (it used to go to the end)
         Assert.Equal(HttpStatusCode.NoContent, await Json(kit, p, "{\"kind\":\"widget\",\"value\":\"probe\",\"widget\":\"own\",\"size\":\"2x1\"}"));
         Assert.Equal("probe/own:2x1,calendar/dates:2x1,notes/recent:2x2", await Stored(kit, p));
-        // later and earlier: one step, at the ends nothing happens
-        Assert.Equal(HttpStatusCode.NoContent, await Json(kit, p, "{\"kind\":\"widget_move\",\"value\":\"probe\",\"widget\":\"own\",\"name\":\"later\"}"));
-        Assert.Equal("calendar/dates:2x1,probe/own:2x1,notes/recent:2x2", await Stored(kit, p));
-        Assert.Equal(HttpStatusCode.NoContent, await Json(kit, p, "{\"kind\":\"widget_move\",\"value\":\"calendar\",\"widget\":\"dates\",\"name\":\"earlier\"}"));
-        Assert.Equal("calendar/dates:2x1,probe/own:2x1,notes/recent:2x2", await Stored(kit, p));
-        Assert.Equal(HttpStatusCode.BadRequest, await Json(kit, p, "{\"kind\":\"widget_move\",\"value\":\"calendar\",\"widget\":\"dates\",\"name\":\"sideways\"}"));
-        // the script sends the order of all of them: an unknown one is ignored, one left out stays at the end
-        Assert.Equal(HttpStatusCode.NoContent, await Json(kit, p, "{\"kind\":\"widgets\",\"apps\":[\"notes/recent\",\"ghost/none\",\"probe/own\"]}"));
-        Assert.Equal("notes/recent:2x2,probe/own:2x1,calendar/dates:2x1", await Stored(kit, p));
+        // the order of the list and its steps are gone (decision 870): a widget's place is its cells
+        Assert.Equal(HttpStatusCode.BadRequest, await Json(kit, p, "{\"kind\":\"widget_move\",\"value\":\"probe\",\"widget\":\"own\",\"name\":\"later\"}"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Json(kit, p, "{\"kind\":\"widgets\",\"apps\":[\"notes/recent\"]}"));
         // the form without script is the same service
         Assert.Equal(HttpStatusCode.SeeOther, await Form(kit, p, ("kind", "widget"), ("value", "notes"), ("widget", "recent"), ("on", "0")));
         Assert.Equal("probe/own:2x1,calendar/dates:2x1", await Stored(kit, p));
@@ -132,11 +126,11 @@ public class DeskWidgetsTests
         var r = await Get(kit, p, "/probe-widgets");
         var html = await StartAppKit.Html(r);
         var desk = Desk(html);
-        var tiles = Regex.Matches(desk, "class=\"wg wg-(\\d)x(\\d)\"[^>]*data-widget=\"([^\"]+)\"").Select(m => m.Groups[3].Value + ":" + m.Groups[1].Value + "x" + m.Groups[2].Value).ToArray();
-        Assert.Equal(["probe/own:1x1", "calendar/dates:2x1", "notes/recent:2x2"], tiles);
+        var tiles = Regex.Matches(desk, "class=\"wg ic-w(\\d) ic-h(\\d)\"[^>]*data-widget=\"([^\"]+)\"").Select(m => m.Groups[3].Value + ":" + m.Groups[1].Value + "x" + m.Groups[2].Value).ToArray();
+        Assert.Equal(["probe/own:2x2", "calendar/dates:4x2", "notes/recent:4x4"], tiles);          // the presets small, medium, large are 2x2, 4x2 and 4x4 cells (decision 870)
         // the frame of the own widget is of this server (its page answers 'self'), the one of a listed origin has the exact size in its address, the origin not listed is a link
-        Assert.Contains("src=\"/widgets/probe?size=1x1\"", desk);
-        Assert.Contains("src=\"https://calendar.example.com/widgets/dates?size=2x1\"", desk);
+        Assert.Contains("src=\"/widgets/probe?size=2x2\"", desk);
+        Assert.Contains("src=\"https://calendar.example.com/widgets/dates?size=4x2\"", desk);
         Assert.Equal(2, Regex.Matches(desk, "<iframe ").Count);
         Assert.Contains("href=\"https://notes.example.com/", desk);
         Assert.All(Regex.Matches(desk, "<iframe [^>]*>").Select(m => m.Value), f =>
@@ -160,7 +154,7 @@ public class DeskWidgetsTests
         Assert.Contains("name=\"_token\"", calendar);
         // the phone's home shows the same tiles
         var home = html[html.IndexOf("class=\"launcher", StringComparison.Ordinal)..];
-        Assert.Equal(3, Regex.Matches(home[..home.IndexOf("class=\"tiles l-fav", StringComparison.Ordinal)], "class=\"wg wg-").Count);
+        Assert.Equal(3, Regex.Matches(home, "class=\"wg ic-w").Count);          // the widgets are items of the home grid
     }
 
     [Fact]
@@ -193,11 +187,14 @@ public class DeskWidgetsTests
         await using var kit = await StartAsync(db);
         var p = await kit.AddPersonAsync("Test Person", "member", "en");
 
-        var r = await Get(kit, p, "/widgets/probe?size=2x1");
+        var r = await Get(kit, p, "/widgets/probe?size=4x2");          // the frame asks for the true cells (decision 870): 4 x 2 is what a medium widget draws
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
         var html = await StartAppKit.Html(r);
         Assert.Contains("class=\"wg-page wg-s-2x1\"", html);
         Assert.Contains("size 2x1", html);
+        // any cells reach a preset (up to four cells small, two rows medium, else large); the old words still work
+        Assert.Contains("class=\"wg-page wg-s-2x2\"", await StartAppKit.Html(await Get(kit, p, "/widgets/probe?size=6x5")));
+        Assert.Contains("class=\"wg-page wg-s-1x1\"", await StartAppKit.Html(await Get(kit, p, "/widgets/probe?size=3x1")));
         Assert.DoesNotContain("class=\"d-bar\"", html);
         Assert.DoesNotContain("<nav", html);                                                         // no shell, no pill, no menu
         Assert.DoesNotMatch("<script(?![^>]*\\ssrc=)", html);                                         // no inline script
@@ -205,7 +202,7 @@ public class DeskWidgetsTests
         Assert.Equal("SAMEORIGIN", r.Headers.GetValues("X-Frame-Options").Single());
 
         // a size that does not exist is the smallest; a size the widget does not offer is too
-        Assert.Contains("class=\"wg-page wg-s-1x1\"", await StartAppKit.Html(await Get(kit, p, "/widgets/probe?size=9x9")));
+        Assert.Contains("class=\"wg-page wg-s-1x1\"", await StartAppKit.Html(await Get(kit, p, "/widgets/probe?size=40x9")));
         Assert.Contains("class=\"wg-page wg-s-1x1\"", await StartAppKit.Html(await Get(kit, p, "/widgets/probe")));
         // an ordinary page is still never framed
         var other = await Get(kit, p, "/probe-widgets");
