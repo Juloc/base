@@ -133,7 +133,8 @@ public class OutsideAccountsManyTests
         await using var r = await Rig.CreateAsync();
         var first = await r.AddAsync(r.Anna, "one@example.com");
         Assert.Equal(OutsideAddResult.Added, first.Result);
-        Assert.Equal((OutsideAddResult.Already, first.Id), await r.AddAsync(r.Anna, "ONE@example.com") is var again ? (again.Result, again.Id) : default);
+        var again = await r.AddAsync(r.Anna, "ONE@example.com");
+        Assert.Equal((OutsideAddResult.Already, first.Id), (again.Result, again.Id));
         foreach (var label in new[] { "two", "three", "four", "five" }) Assert.Equal(OutsideAddResult.Added, (await r.AddAsync(r.Anna, label)).Result);
         Assert.Equal(OutsideAddResult.Full, (await r.AddAsync(r.Anna, "six")).Result);
         Assert.Equal(["*one@example.com", "two", "three", "four", "five"], await r.LabelsAsync(r.Anna));
