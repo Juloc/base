@@ -13269,7 +13269,7 @@
     {
       "name": "Widget",
       "folder": "src/Base.Ui/Components/Widget",
-      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 870): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
+      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
       "ids": [
         "widget-tiles"
       ],
@@ -13278,7 +13278,7 @@
           "id": "widget-tiles",
           "title": "Widget tiles",
           "group": "Frame",
-          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 870): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
+          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
         }
       ],
       "variants": [],
@@ -13296,7 +13296,7 @@
     {
       "name": "WidgetEntry",
       "folder": "src/Base.Ui/Components/Widget",
-      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 870): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
+      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
       "ids": [
         "widget-tiles"
       ],
@@ -13305,7 +13305,7 @@
           "id": "widget-tiles",
           "title": "Widget tiles",
           "group": "Frame",
-          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 870): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
+          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
         }
       ],
       "variants": [],
@@ -13360,7 +13360,7 @@
     {
       "name": "WidgetFrame",
       "folder": "src/Base.Ui/Components/Widget",
-      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 870): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
+      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
       "ids": [
         "widget-tiles"
       ],
@@ -13369,7 +13369,7 @@
           "id": "widget-tiles",
           "title": "Widget tiles",
           "group": "Frame",
-          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 870): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
+          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
         }
       ],
       "variants": [],
@@ -13406,7 +13406,7 @@
     {
       "name": "WidgetNumber",
       "folder": "src/Base.Ui/Components/Widget",
-      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 870): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
+      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
       "ids": [
         "widget-tiles"
       ],
@@ -13415,7 +13415,7 @@
           "id": "widget-tiles",
           "title": "Widget tiles",
           "group": "Frame",
-          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 870): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
+          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
         }
       ],
       "variants": [],
@@ -13430,7 +13430,7 @@
     {
       "name": "WidgetSize",
       "folder": "src/Base.Ui/Components/Widget",
-      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 870): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
+      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
       "ids": [
         "widget-tiles"
       ],
@@ -13439,7 +13439,7 @@
           "id": "widget-tiles",
           "title": "Widget tiles",
           "group": "Frame",
-          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 870): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
+          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
         }
       ],
       "variants": [],

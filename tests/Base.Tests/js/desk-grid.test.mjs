@@ -1,4 +1,4 @@
-// The rules of the free grid (decision 870): place() pushes what a drop covers to the nearest free cells of its size, same page first, then the next; settle() is the default arrangement. Run by DeskGridTests in node on a copy of DeskGrid.js.
+// The rules of the free grid (decision 900): place() pushes what a drop covers to the nearest free cells of its size, same page first, then the next; settle() is the default arrangement. Run by DeskGridTests in node on a copy of DeskGrid.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { place, settle, overlaps, clamp } from './DeskGrid.js';

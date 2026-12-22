@@ -107,7 +107,7 @@ public class DeskTests
         Assert.Equal(2, after.GetArrayLength());
         Assert.Equal(3, after[0].GetProperty("col").GetInt32());
 
-        // the free grid (decision 870): a widget of 4 x 2 cells and a folder with an app, written back with size and page; a widget over an app, a bad folder or widget id and a page out of range are refused
+        // the free grid (decision 900): a widget of 4 x 2 cells and a folder with an app, written back with size and page; a widget over an app, a bad folder or widget id and a page out of range are refused
         Assert.Equal(HttpStatusCode.NoContent, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"calendar\",\"widget\":\"today\",\"col\":0,\"row\":0,\"w\":4,\"h\":2},{\"app\":\"folder-0\",\"col\":4,\"row\":0},{\"app\":\"todo\",\"col\":0,\"row\":0,\"page\":3}]}"));
         var grid = (await StateOf(kit, ann)).GetProperty("icons");
         Assert.Equal(3, grid.GetArrayLength());

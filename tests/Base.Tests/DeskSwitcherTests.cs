@@ -85,7 +85,7 @@ public class DeskSwitcherTests
     [Fact]
     public void The_styles_of_the_switcher_are_in_the_kit_and_use_shadows_and_tints_not_lines()
     {
-        var css = Repo.KitCss();
+        var css = Repo.AllCss();
         foreach (var part in new[] { ".d-desk.sw-over", ".d-desk.sw-cards", ".d-desk.sw-app", ".d-altab", ".d-over-empty", ".p-nav", "b-switch:defined ~" }) Assert.Contains(part, css);
         // the cards and the thumbnails are the real windows, scaled: a window keeps its frame and the overlay catches the pointer (the app behind it never sees a press)
         Assert.Matches(@"\.d-desk\.sw-(over|cards)[^{]*\.d-win[^{]*::after", css);

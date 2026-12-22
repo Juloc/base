@@ -47,7 +47,7 @@ public class DeskDockTests
         Assert.Single(Regex.Matches(desk, @"addEventListener\('message'"));                    // ONE listener
         Assert.Contains("acceptOpen(e, ", desk);
         Assert.Contains("f.contentWindow === e.source", desk);
-        Assert.Single(Regex.Matches(desk, @"postMessage\("));                                  // the desk answers only through #tell (decision 873): to the window's own frame, at that window's origin, never '*'
+        Assert.Single(Regex.Matches(desk, @"postMessage\("));                                  // the desk answers only through #tell (decision 902): to the window's own frame, at that window's origin, never '*'
         Assert.Contains("frame.contentWindow.postMessage(message, origin)", desk);
         Assert.DoesNotMatch(@"'d-wtool'[^;]*' (pill|text)'", desk);                             // the bar's classes are the desk's own: '.pill' is the floating pill of the actions and took the session pill out of the title bar
         Assert.DoesNotContain("base.dock", desk);                                              // the pills are gone: base.dock messages are never read
@@ -66,7 +66,7 @@ public class DeskDockTests
         Assert.Contains("base.desk.open", helper);
         Assert.Contains("base.desk.title", helper);
         Assert.Contains("window.baseDock = baseDock", helper);                                 // kept, harmless
-        Assert.Single(Regex.Matches(helper, @"addEventListener\('message'"));                 // the helper hears ONLY the desk that frames it (decision 873)
+        Assert.Single(Regex.Matches(helper, @"addEventListener\('message'"));                 // the helper hears ONLY the desk that frames it (decision 902)
         Assert.Contains("e.source !== window.parent || e.origin !== desk", helper);
     }
 

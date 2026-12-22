@@ -80,7 +80,7 @@ public class TaskPartsTests
     public void The_drag_helper_is_the_only_place_that_listens_to_the_pointer_for_a_drag_and_the_desk_uses_it()
     {
         Assert.Contains("import { dragGesture } from './Drag.js'", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "Desk.js"));
-        Assert.Contains("import { dragGesture } from './Drag.js'", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "GridMove.js"));         // the wall's icons and the widgets move through the grid helper (decision 870), which uses the one drag helper
+        Assert.Contains("import { dragGesture } from './Drag.js'", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "GridMove.js"));         // the wall's icons and the widgets move through the grid helper (decision 900), which uses the one drag helper
         Assert.Contains("moveOnGrid", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "DeskIcons.js"));
         Assert.DoesNotContain("dragstart", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "DeskIcons.js"));         // the icons use the helper, not the browser's own drag and drop (which has no finger)
         Assert.DoesNotContain("innerHTML", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "Drag.js"));

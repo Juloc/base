@@ -97,7 +97,7 @@ public class DeskWidgetsTests
         // a new size of a widget that is there keeps its place (it used to go to the end)
         Assert.Equal(HttpStatusCode.NoContent, await Json(kit, p, "{\"kind\":\"widget\",\"value\":\"probe\",\"widget\":\"own\",\"size\":\"2x1\"}"));
         Assert.Equal("probe/own:2x1,calendar/dates:2x1,notes/recent:2x2", await Stored(kit, p));
-        // the order of the list and its steps are gone (decision 870): a widget's place is its cells
+        // the order of the list and its steps are gone (decision 900): a widget's place is its cells
         Assert.Equal(HttpStatusCode.BadRequest, await Json(kit, p, "{\"kind\":\"widget_move\",\"value\":\"probe\",\"widget\":\"own\",\"name\":\"later\"}"));
         Assert.Equal(HttpStatusCode.BadRequest, await Json(kit, p, "{\"kind\":\"widgets\",\"apps\":[\"notes/recent\"]}"));
         // the form without script is the same service
@@ -127,7 +127,7 @@ public class DeskWidgetsTests
         var html = await StartAppKit.Html(r);
         var desk = Desk(html);
         var tiles = Regex.Matches(desk, "class=\"wg ic-w(\\d) ic-h(\\d)\"[^>]*data-widget=\"([^\"]+)\"").Select(m => m.Groups[3].Value + ":" + m.Groups[1].Value + "x" + m.Groups[2].Value).ToArray();
-        Assert.Equal(["probe/own:2x2", "calendar/dates:4x2", "notes/recent:4x4"], tiles);          // the presets small, medium, large are 2x2, 4x2 and 4x4 cells (decision 870)
+        Assert.Equal(["probe/own:2x2", "calendar/dates:4x2", "notes/recent:4x4"], tiles);          // the presets small, medium, large are 2x2, 4x2 and 4x4 cells (decision 900)
         // the frame of the own widget is of this server (its page answers 'self'), the one of a listed origin has the exact size in its address, the origin not listed is a link
         Assert.Contains("src=\"/widgets/probe?size=2x2\"", desk);
         Assert.Contains("src=\"https://calendar.example.com/widgets/dates?size=4x2\"", desk);
@@ -187,7 +187,7 @@ public class DeskWidgetsTests
         await using var kit = await StartAsync(db);
         var p = await kit.AddPersonAsync("Test Person", "member", "en");
 
-        var r = await Get(kit, p, "/widgets/probe?size=4x2");          // the frame asks for the true cells (decision 870): 4 x 2 is what a medium widget draws
+        var r = await Get(kit, p, "/widgets/probe?size=4x2");          // the frame asks for the true cells (decision 900): 4 x 2 is what a medium widget draws
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
         var html = await StartAppKit.Html(r);
         Assert.Contains("class=\"wg-page wg-s-2x1\"", html);
