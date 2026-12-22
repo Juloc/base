@@ -8943,7 +8943,7 @@
     {
       "name": "MediaAvailability",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…",
+      "purpose": "The availability on the cover: a round sign at the top left that grows and shrinks with the cover: a fresh green disc with a tick for \"available\" (Have), a war…",
       "ids": [
         "media-card-with-availability"
       ],
@@ -8952,7 +8952,7 @@
           "id": "media-card-with-availability",
           "title": "Media card with availability",
           "group": "Media",
-          "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…"
+          "purpose": "The availability on the cover: a round sign at the top left that grows and shrinks with the cover: a fresh green disc with a tick for \"available\" (Have), a war…"
         }
       ],
       "variants": [
@@ -8996,7 +8996,7 @@
           "id": "media-card-with-availability",
           "title": "Media card with availability",
           "group": "Media",
-          "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…"
+          "purpose": "The availability on the cover: a round sign at the top left that grows and shrinks with the cover: a fresh green disc with a tick for \"available\" (Have), a war…"
         },
         {
           "id": "media-card-with-a-notebook-cover",
@@ -9008,7 +9008,7 @@
           "id": "top-ten-row",
           "title": "Top ten row",
           "group": "Media",
-          "purpose": "A MediaRow of cards with Rank: each item is a pair, a big digit in the accent's tint at the start and a full card (cover, title, kind line, menu) beside it wit…"
+          "purpose": "A MediaRow of cards with Rank: each item is a pair, a very large digit in the accent (about two thirds as high as the cover, with a light outline) at the start…"
         }
       ],
       "variants": [
@@ -9083,6 +9083,11 @@
         },
         {
           "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ImageColor",
           "type": "string",
           "access": "init"
         },
@@ -9317,6 +9322,11 @@
           "access": "init"
         },
         {
+          "name": "ImageColor",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "More",
           "type": "LinkButton[]",
           "access": "init"
@@ -9413,7 +9423,7 @@
     {
       "name": "MediaItem",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "The list view of media: every title its own plate (the kit's raised surface, \"--s2\" between them) with the cover at the left (72 px, 56 on a phone), the main c…",
+      "purpose": "The list view of media, calm: every title its own plate (the kit's raised surface) with the cover, the title (the one link, stretched over the plate), ONE line…",
       "ids": [
         "media-item"
       ],
@@ -9422,7 +9432,7 @@
           "id": "media-item",
           "title": "Media item",
           "group": "Media",
-          "purpose": "The list view of media: every title its own plate (the kit's raised surface, \"--s2\" between them) with the cover at the left (72 px, 56 on a phone), the main c…"
+          "purpose": "The list view of media, calm: every title its own plate (the kit's raised surface) with the cover, the title (the one link, stretched over the plate), ONE line…"
         }
       ],
       "variants": [
@@ -9485,6 +9495,11 @@
         },
         {
           "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ImageColor",
           "type": "string",
           "access": "init"
         },
@@ -9596,7 +9611,7 @@
     {
       "name": "MediaItemList",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "The list view of media: every title its own plate (the kit's raised surface, \"--s2\" between them) with the cover at the left (72 px, 56 on a phone), the main c…",
+      "purpose": "The list view of media, calm: every title its own plate (the kit's raised surface) with the cover, the title (the one link, stretched over the plate), ONE line…",
       "ids": [
         "media-item"
       ],
@@ -9605,7 +9620,7 @@
           "id": "media-item",
           "title": "Media item",
           "group": "Media",
-          "purpose": "The list view of media: every title its own plate (the kit's raised surface, \"--s2\" between them) with the cover at the left (72 px, 56 on a phone), the main c…"
+          "purpose": "The list view of media, calm: every title its own plate (the kit's raised surface) with the cover, the title (the one link, stretched over the plate), ONE line…"
         }
       ],
       "variants": [],
@@ -9821,7 +9836,7 @@
     {
       "name": "MediaPost",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…",
+      "purpose": "The availability on the cover: a round sign at the top left that grows and shrinks with the cover: a fresh green disc with a tick for \"available\" (Have), a war…",
       "ids": [
         "media-card-with-availability",
         "media-item"
@@ -9831,13 +9846,13 @@
           "id": "media-card-with-availability",
           "title": "Media card with availability",
           "group": "Media",
-          "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…"
+          "purpose": "The availability on the cover: a round sign at the top left that grows and shrinks with the cover: a fresh green disc with a tick for \"available\" (Have), a war…"
         },
         {
           "id": "media-item",
           "title": "Media item",
           "group": "Media",
-          "purpose": "The list view of media: every title its own plate (the kit's raised surface, \"--s2\" between them) with the cover at the left (72 px, 56 on a phone), the main c…"
+          "purpose": "The list view of media, calm: every title its own plate (the kit's raised surface) with the cover, the title (the one link, stretched over the plate), ONE line…"
         }
       ],
       "variants": [],
@@ -9927,7 +9942,7 @@
           "id": "top-ten-row",
           "title": "Top ten row",
           "group": "Media",
-          "purpose": "A MediaRow of cards with Rank: each item is a pair, a big digit in the accent's tint at the start and a full card (cover, title, kind line, menu) beside it wit…"
+          "purpose": "A MediaRow of cards with Rank: each item is a pair, a very large digit in the accent (about two thirds as high as the cover, with a light outline) at the start…"
         }
       ],
       "variants": [],
@@ -10161,6 +10176,11 @@
         {
           "name": "Mode",
           "type": "MediaViewMode",
+          "access": "init"
+        },
+        {
+          "name": "SaveTo",
+          "type": "string",
           "access": "init"
         },
         {

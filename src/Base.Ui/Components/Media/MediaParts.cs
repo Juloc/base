@@ -14,7 +14,8 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
     /// <summary>The cards wrap into a grid instead of one sideways row (a full list page): the same cards and gaps. The default is the one row that scrolls sideways at every width.</summary>
     public bool Wrap { get; init; }
 
-    /// <summary>The size of the cards as a step from 1 (small) to <see cref="MediaView.Steps"/> (large), from the page's <c>?size=N</c> (<see cref="MediaView.ReadSize"/>): the row gets the class <c>media-size-N</c>, which sets the card width (no style attribute). Null: the cards take the row's own columns.</summary>
+    /// <summary>The size of the cards from 0 (small) to 100 (large), the one <see cref="MediaView.SizeOf"/> gives (the slider of the "View" panel). It is written into the page (no style attribute) and the card width follows it, so nothing moves after loading;
+    /// a phone has its own range (from four covers in a row to one). Null: the cards take the row's own columns until the slider moves.</summary>
     public int? Size { get; init; }
 
     /// <summary>The id of the inner list (1 to 80 characters of a-z, 0-9, dash, like <see cref="MediaCard.Id"/>), so a page can add rows with a <see cref="Pager"/> whose <see cref="Pager.Into"/> names it (which takes at most 40); null for none.</summary>
@@ -23,10 +24,10 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
     public void Write(ref Html h)
     {
         MediaCard.CheckId(ListId, nameof(ListId));
-        if (Size is { } size && (size < 1 || size > MediaView.Steps)) throw new ArgumentOutOfRangeException(nameof(Size), "A size is a step from 1 to " + MediaView.Steps + ".");
+        MediaView.CheckSize(Size, nameof(Size));
         h.Use("c/MediaBack.js");        // the page notes where the person is, so a details page can go back to it
         h.Open(Tag.Section); h.Class("media-row"u8); h.Class("stack"u8); h.Class("s"u8);
-        if (Size is { } step) { h.Class("sized"u8); h.Class(SizeClass[step - 1]); }
+        if (Size is { } size) { h.Class("sized"u8); PercentClass.Write(ref h, size); }
         if (Title is not null || TitleKey is not null || AllHref is not null)
         {
             h.Open(Tag.Div); h.Class("cluster"u8); h.Class("between"u8);
@@ -47,8 +48,6 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
         if (!Wrap) { h.Open(Tag.BRowScroll); h.Close(Tag.BRowScroll); }
         h.Close(Tag.Section);
     }
-
-    internal static readonly string[] SizeClass = ["media-size-1", "media-size-2", "media-size-3", "media-size-4", "media-size-5", "media-size-6", "media-size-7"];
 
     // a round button that scrolls the row by a page; hidden until the script is there (without script the row scrolls by hand)
     private static void WriteArrow(ref Html h, string key, string icon, string step)
@@ -83,7 +82,7 @@ public sealed class RankList(string? titleKey, params RankItem[] items) : ICompo
             h.Open(Tag.Li); h.Class("media-card"u8); h.Class("ranked"u8);
             h.Open(Tag.Span); h.Class("media-rank"u8); h.Set(Attr.AriaHidden, "true"); h.Text(n.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.Span);
             h.Open(Tag.Div); h.Class("media-pic"u8);
-            if (it.Image is not null) { h.Open(Tag.Img); h.Set(Attr.Src, it.Image); h.Set(Attr.Alt, ""); h.Set(Attr.Of("loading"), "lazy"); h.Close(Tag.Img); }
+            if (it.Image is not null) MediaPicture.Write(ref h, it.Image, null);
             else Icon.Write(ref h, it.KindIcon);
             h.Close(Tag.Div);
             h.Open(Tag.Div); h.Class("media-body"u8);
@@ -119,11 +118,14 @@ public sealed record MediaHeroProgress(string Title, string? Detail, int Percent
 /// white on it in both schemes, stay legible); without a picture the banner is the plain card. Words of the data (title, text) are written escaped.
 /// The start page's look: <see cref="Compact"/> (a lower banner, the title at most two lines), <see cref="Rating"/> and <see cref="Facts"/> (one line under the title, the star first), <see cref="Poster"/> (the cover at the right, turned a little and raised;
 /// at the top right on a phone). The text may be empty: then there is no paragraph. A banner that is not compact is a details page's head: with a picture its scrim is strong under the text column (white words read on a bright picture) and fades out to the picture side;
-/// <see cref="Back"/> puts a white 3D pill with the arrow and the word "Back" inside the banner at the top left; on a phone (under 600 px) the poster is not drawn and the banner is lower, the text keeps all its lines.
+/// In a compact banner the text is a description of at most three lines (two on a phone; the rest ends in "..."). <see cref="Back"/> puts a white 3D pill with the arrow and the word "Back" inside the banner at the top left; on a phone (under 600 px) the poster is not drawn and the banner is lower, the text keeps all its lines.
 /// </summary>
 public sealed class MediaHero(string title, string text) : IComponent
 {
     public string? Image { get; init; }
+
+    /// <summary>The main colour of the picture (<c>#rrggbb</c>), as <see cref="MediaCard.ImageColor"/>: it fills the banner until the picture is there. Null: a dark calm surface, so the white words can be read at once.</summary>
+    public string? ImageColor { get; init; }
     public LinkButton? Primary { get; init; }
     public LinkButton? Secondary { get; init; }
 
@@ -178,7 +180,7 @@ public sealed class MediaHero(string title, string text) : IComponent
         if (Image is not null)
         {
             h.Open(Tag.Div); h.Class("media-bg"u8); h.Set(Attr.AriaHidden, "true");
-            h.Open(Tag.Img); h.Set(Attr.Src, Image); h.Set(Attr.Alt, ""); h.Close(Tag.Img);
+            MediaPicture.Write(ref h, Image, ImageColor, lazy: false);
             h.Close(Tag.Div);
         }
         if (Back is not null)
@@ -193,7 +195,7 @@ public sealed class MediaHero(string title, string text) : IComponent
         if (Poster is not null)
         {
             h.Open(Tag.Div); h.Class("media-hero-poster"u8); h.Set(Attr.AriaHidden, "true");
-            h.Open(Tag.Img); h.Set(Attr.Src, Poster); h.Set(Attr.Alt, ""); h.Set(Attr.Of("loading"), "lazy"); h.Close(Tag.Img);
+            MediaPicture.Write(ref h, Poster, ImageColor);
             h.Close(Tag.Div);
         }
         h.Open(Tag.Div); h.Class("stack"u8);
