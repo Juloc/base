@@ -147,6 +147,8 @@ export WALK_SQL="docker exec -i $pg psql -U postgres -At -q -v ON_ERROR_STOP=1"
 [ ! -f "$extras/walkthrough-pages.txt" ] || export WALK_PAGES="$extras/walkthrough-pages.txt"
 export WALK_IN_BASE="$in_base"          # the behaviours of the start app's own pages run in the base repository, or where the pages file says @behaviours
 [ ! -f "$extras/walkthrough-seed.sql" ] || export WALK_AFTER_SETUP="docker exec -i $pg psql -U postgres -q -v ON_ERROR_STOP=1 < '$extras/walkthrough-seed.sql' >/dev/null"
+# FLOW_SEED: more rows for the flows (a second person, say), after the walkthrough's seed
+[ -z "${FLOW_SEED:-}" ] || export WALK_AFTER_SETUP="${WALK_AFTER_SETUP:+$WALK_AFTER_SETUP && }docker exec -i $pg psql -U postgres -q -v ON_ERROR_STOP=1 < '$FLOW_SEED' >/dev/null"
 [ -z "$pictures_dir" ] || { out="$pictures_dir"; export WALK_PICTURES="$pictures"; }
 [ -z "$styles_dir" ] || { out="$styles_dir"; export WALK_STYLES="$(native "$styles_dir")"; }
 if [ "${#flows[@]}" -gt 0 ]; then

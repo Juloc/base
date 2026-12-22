@@ -75,6 +75,9 @@ if (flowMode)
 }
 if (args.Length < 2) { Console.Error.WriteLine("usage: walkthrough.cs <address> <output folder> [setup code]"); return 2; }
 var address = args[0].TrimEnd('/');
+// a flow that cuts the network reaches the app through a relay of this process, so "off" is really off for the worker of the app too
+using var relay = flows.Any(f => f.Steps.Any(s => s.Verb == "network")) ? new Relay(new Uri(address)) : null;
+if (relay is not null) address = relay.Address;
 var output = args[1];
 var setupCode = args.Length > 2 ? args[2] : null;
 var chrome = Environment.GetEnvironmentVariable("WALK_CHROME") is { Length: > 0 } c ? c : "chromium";
@@ -143,6 +146,11 @@ var failParts = false;        // while true, a request the Fetch domain has paus
 // it, the walk's own top-level visits carry ?nodesk=1 on the way to the server only (Fetch: the page never sees it); the desk page and the windows' frames are left as they are.
 var keepPages = !flowMode && Environment.GetEnvironmentVariable("WALK_NODESK") == "1";
 TaskCompletionSource loaded = new();
+var places = new Dictionary<(int Device, int Tab), (string Target, string Session)>();
+var contexts = new Dictionary<int, string>();
+var place = (Device: 1, Tab: 1);
+var offline = false;
+var flowSize = (Width: 375, Height: 812);
 
 var profile = Path.Combine(Path.GetTempPath(), "base-walk-" + Guid.NewGuid().ToString("N"));
 Process? browser = null;
@@ -180,6 +188,7 @@ try
     await cdp.ConnectAsync(endpoint);
     var target = (string)(await cdp.Send("Target.createTarget", new JsonObject { ["url"] = "about:blank" }))!["targetId"]!;
     cdp.Session = (string)(await cdp.Send("Target.attachToTarget", new JsonObject { ["targetId"] = target, ["flatten"] = true }))!["sessionId"]!;
+    places[place] = (target, cdp.Session!);          // the flows add tabs and devices to this first one
 
     cdp.Event += (method, p) =>
     {
@@ -2266,6 +2275,10 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
         foreach (var flow in flows)
             foreach (var (width, height) in new[] { (375, 812), (1440, 900) })
             {
+                // every flow starts on the first tab of the first device, with the network on
+                flowSize = (width, height);
+                if (relay is not null) await NetworkAsync("on");
+                await SwitchAsync(1, 1);
                 await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = width, ["height"] = height, ["deviceScaleFactor"] = 1, ["mobile"] = false });
                 await cdp.Send("Page.navigate", new JsonObject { ["url"] = "about:blank" });
                 values["run"] = run + "-" + width;
@@ -2318,6 +2331,41 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             case "open":
                 await Open(address + name);
                 break;
+            case "network":
+                await NetworkAsync(name);
+                break;
+            case "tab":
+                await SwitchAsync(place.Device, int.Parse(name));
+                break;
+            case "device":
+                await SwitchAsync(int.Parse(name), 1);
+                break;
+            case "close":
+                // the app is closed and opened again: the tab goes, a new and empty one takes its place (the same cookies and storage)
+                var old = places[place];
+                places.Remove(place);
+                await SwitchAsync(place.Device, place.Tab);
+                await BrowserSend("Target.closeTarget", new JsonObject { ["targetId"] = old.Target });
+                break;
+            case "forget":
+                await cdp.Send("Network.clearBrowserCookies");          // a session that is gone without a sign-out
+                break;
+            case "expect button":
+                await Find("button", name);
+                break;
+            case "expect once":
+                var times = $"(({Fd}.body?.innerText ?? '').replace(/\\s+/g, ' ').toLowerCase().split({JsonSerializer.Serialize(name.ToLowerInvariant())}).length - 1)";
+                if (!await Wait($"{times} === 1")) throw new InvalidOperationException($"the text is there {await Eval("String(" + times + ")")} times, not once");
+                break;
+            case "expect shell":
+                if (!await Wait($"!!{Fd}.querySelector('b-offlinelist[data-shell]')")) throw new InvalidOperationException("this is not the shell of an offline list");
+                break;
+            case "expect no shell":
+                if (!await Wait($"!!{Fd}.querySelector('main') && !{Fd}.querySelector('b-offlinelist[data-shell]')")) throw new InvalidOperationException("this is the shell of an offline list");
+                break;
+            case "expect kept":
+                await ExpectKept(name);
+                break;
             case "fill":
                 await Fill1(name, value);
                 break;
@@ -2351,6 +2399,90 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
                     throw new InvalidOperationException($"the address is {await Eval(where)}");
                 break;
         }
+    }
+
+    // what the offline lists keep on this device (IndexedDB "base-offline"), as one text; "nothing" when there is no copy, no waiting action and no note
+    async Task ExpectKept(string what)
+    {
+        const string dump = """
+            (async () => {
+              if (!(await indexedDB.databases()).some((d) => d.name === 'base-offline')) return 'nothing';
+              const got = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+              const db = await got(indexedDB.open('base-offline'));
+              try {
+                if (!db.objectStoreNames.contains('copies')) return 'nothing';
+                const t = db.transaction(['meta', 'copies', 'queue', 'notes']), out = {};
+                for (const n of ['meta', 'copies', 'queue', 'notes']) out[n] = await got(t.objectStore(n).getAll());
+                return out.copies.length + out.queue.length + out.notes.length ? JSON.stringify(out) : 'nothing';
+              } finally { db.close(); }
+            })()
+            """;
+        var token = what == "no token" ? await Eval("document.querySelector('input[name=_token]')?.value ?? ''") : "";
+        if (what == "no token" && token.Length == 0) throw new InvalidOperationException("this page holds no form token to look for");
+        var began = Stopwatch.GetTimestamp();
+        string kept;
+        bool holds;
+        do
+        {
+            kept = await Eval(dump);
+            holds = what == "nothing" ? kept == "nothing"
+                : what == "no token" ? !kept.Contains(token, StringComparison.Ordinal)
+                : what.StartsWith("text ", StringComparison.Ordinal) ? kept.Contains(what[5..], StringComparison.Ordinal)
+                : !kept.Contains(what[8..], StringComparison.Ordinal);
+            if (holds) return;
+            await Task.Delay(100);
+        }
+        while (Stopwatch.GetElapsedTime(began) < TimeSpan.FromSeconds(10));
+        throw new InvalidOperationException(what == "nothing" ? "the device still keeps: " + kept : "the device store does not fit: " + what);
+    }
+
+    // "network off": every connection to the app is cut and none is taken (as with no network), and the browser says it is offline; "slow": the app answers, but late
+    async Task NetworkAsync(string what)
+    {
+        if (relay is null) throw new InvalidOperationException("no relay");
+        offline = what == "off";
+        relay.Set(off: offline, slowMs: what == "slow" ? 8000 : 0);
+        var here = cdp.Session;
+        foreach (var p in places.Values)
+        {
+            cdp.Session = p.Session;
+            await Emulate();
+        }
+        cdp.Session = here;
+    }
+
+    Task Emulate() => cdp.Send("Network.emulateNetworkConditions", new JsonObject { ["offline"] = offline, ["latency"] = 0, ["downloadThroughput"] = -1, ["uploadThroughput"] = -1 });
+
+    async Task<JsonNode?> BrowserSend(string method, JsonObject parameters)
+    {
+        var here = cdp.Session;
+        cdp.Session = null;
+        try { return await cdp.Send(method, parameters); }
+        finally { cdp.Session = here; }
+    }
+
+    // a tab of a device (a device is a browser context of its own: other cookies and storage); made when it is not there yet
+    async Task SwitchAsync(int device, int tab)
+    {
+        place = (device, tab);
+        if (!places.TryGetValue(place, out var there))
+        {
+            var parameters = new JsonObject { ["url"] = "about:blank" };
+            if (device != 1)
+            {
+                if (!contexts.TryGetValue(device, out var context)) contexts[device] = context = (string)(await BrowserSend("Target.createBrowserContext", []))!["browserContextId"]!;
+                parameters["browserContextId"] = context;
+            }
+            var made = (string)(await BrowserSend("Target.createTarget", parameters))!["targetId"]!;
+            there = (made, (string)(await BrowserSend("Target.attachToTarget", new JsonObject { ["targetId"] = made, ["flatten"] = true }))!["sessionId"]!);
+            places[place] = there;
+            cdp.Session = there.Session;
+            foreach (var domain in new[] { "Page", "Runtime", "Network", "Log" }) await cdp.Send(domain + ".enable");
+            await Emulate();
+            await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = flowSize.Width, ["height"] = flowSize.Height, ["deviceScaleFactor"] = 1, ["mobile"] = false });
+        }
+        cdp.Session = there.Session;
+        await BrowserSend("Target.activateTarget", new JsonObject { ["targetId"] = there.Target });
     }
 
     // fills the field named by its label or accessible name, as a person types (a date, a list and a tick box are set as the browser's own controls do it)
@@ -2514,10 +2646,13 @@ static Flow ReadFlow(string name, IEnumerable<string> lines)
         number++;
         var line = raw.Trim();
         if (line.Length == 0 || line == "#" || line.StartsWith("# ", StringComparison.Ordinal)) continue;
-        var verb = new[] { "open", "fill", "press key", "press", "expect text", "expect no text", "expect url" }.FirstOrDefault(v => line.StartsWith(v + " ", StringComparison.Ordinal))
-            ?? throw new FormatException($"line {number} is no step (open, fill, press, press key, expect text, expect no text, expect url): {line}");
-        var rest = line[(verb.Length + 1)..].Trim();
+        var verb = new[] { "open", "fill", "press key", "press", "expect text", "expect once", "expect no text", "expect url", "expect button", "expect kept", "expect shell", "expect no shell", "network", "tab", "device", "close", "forget" }.FirstOrDefault(v => line.StartsWith(v + " ", StringComparison.Ordinal) || (v.EndsWith(" shell", StringComparison.Ordinal) && line == v))
+            ?? throw new FormatException($"line {number} is no step (open, fill, press, press key, expect text, expect once, expect no text, expect url, expect button, expect kept, expect shell, expect no shell, network, tab, device, close tab, forget cookies): {line}");
+        var rest = line == verb ? "" : line[(verb.Length + 1)..].Trim();
         var value = "";
+        if ((verb == "network" && rest is not ("off" or "on" or "slow")) || (verb is "tab" or "device" && !int.TryParse(rest, out _)) || (verb == "close" && rest != "tab") || (verb == "forget" && rest != "cookies")
+            || (verb == "expect kept" && rest != "nothing" && rest != "no token" && !rest.StartsWith("text ", StringComparison.Ordinal) && !rest.StartsWith("no text ", StringComparison.Ordinal)))
+            throw new FormatException($"line {number}: network off|on|slow, tab N, device N, close tab, forget cookies, expect kept nothing|no token|text X|no text X: {line}");
         if (verb == "fill")
         {
             var equals = rest.IndexOf('=');
@@ -2539,6 +2674,67 @@ static string PageName(string path)
 {
     var name = new string([.. path.Trim('#', '/').Select(ch => char.IsAsciiLetterOrDigit(ch) ? char.ToLowerInvariant(ch) : '-')]).Trim('-');
     return name.Length == 0 ? "home" : name;
+}
+
+// the app behind a relay of this machine: cut (nothing gets through) or slow (the answers wait)
+sealed class Relay : IDisposable
+{
+    private readonly System.Net.Sockets.TcpListener _listener = new(System.Net.IPAddress.Loopback, 0);
+    private readonly ConcurrentDictionary<System.Net.Sockets.TcpClient, bool> _open = new();
+    private volatile bool _off;
+    private volatile int _slowMs;
+
+    public Relay(Uri app)
+    {
+        _listener.Start();
+        Address = $"http://127.0.0.1:{((System.Net.IPEndPoint)_listener.LocalEndpoint).Port}";
+        _ = Task.Run(async () =>
+        {
+            while (true)
+            {
+                System.Net.Sockets.TcpClient client;
+                try { client = await _listener.AcceptTcpClientAsync(); }
+                catch (Exception e) when (e is ObjectDisposedException or System.Net.Sockets.SocketException or InvalidOperationException) { return; }
+                if (_off) { client.Dispose(); continue; }
+                _ = Pass(client, app);
+            }
+        });
+    }
+
+    public string Address { get; }
+
+    public void Set(bool off, int slowMs)
+    {
+        (_off, _slowMs) = (off, slowMs);
+        if (off || slowMs > 0) foreach (var c in _open.Keys) c.Dispose();
+        if (off || slowMs > 0) _open.Clear();
+    }
+
+    private async Task Pass(System.Net.Sockets.TcpClient client, Uri app)
+    {
+        var server = new System.Net.Sockets.TcpClient();
+        try
+        {
+            await server.ConnectAsync(app.Host, app.Port);
+            _open[client] = true; _open[server] = true;
+            await Task.WhenAny(Copy(client, server, back: false), Copy(server, client, back: true));
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException or System.Net.Sockets.SocketException or InvalidOperationException) { }
+        finally { client.Dispose(); server.Dispose(); }
+    }
+
+    private async Task Copy(System.Net.Sockets.TcpClient from, System.Net.Sockets.TcpClient to, bool back)
+    {
+        var buffer = new byte[16384];
+        int n;
+        while ((n = await from.GetStream().ReadAsync(buffer)) > 0 && !_off)
+        {
+            if (back && _slowMs > 0) await Task.Delay(_slowMs);
+            await to.GetStream().WriteAsync(buffer.AsMemory(0, n));
+        }
+    }
+
+    public void Dispose() { _listener.Stop(); foreach (var c in _open.Keys) c.Dispose(); }
 }
 
 sealed record Flow(string Name, List<FlowStep> Steps);
