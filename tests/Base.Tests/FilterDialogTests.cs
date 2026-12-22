@@ -156,7 +156,7 @@ public class FilterDialogTests
         var css = Css("src", "Base.Ui", "Components", "TopBar", "TopBar.css");
         Assert.Contains(":root[data-side=\"narrow\"] { --side-w: 197px; }", css);
         Assert.Contains(":root[data-side=\"narrow\"] .shell-main { padding-inline: 22px 32px; }", css);
-        Assert.Contains(":root[data-side=\"narrow\"] .side .nav-item { height: 37px; }", css);
+        Assert.Contains(":root[data-side=\"narrow\"] .side .nav-item:not(.nav-area) { height: 37px; }", css);
         Assert.Contains(":root[data-side=\"narrow\"] .side .nav-item .icon { width: 18px; height: 18px; }", css);
     }
 }

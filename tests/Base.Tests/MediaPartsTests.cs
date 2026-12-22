@@ -877,7 +877,8 @@ public class MediaPartsTests
         var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "MediaView.js"));
         Assert.DoesNotContain("requestSubmit", js);                                                  // no reload
         Assert.DoesNotContain("location.assign", js);
-        Assert.Contains("document.documentElement.style.setProperty('--media-size', input.value);", js);      // one property, every card and row
+        Assert.Contains("this.#parent.style.setProperty('--media-size', input.value);", js);      // one property on the element that holds the rows ...
+        Assert.Contains("if (!this.#frame) this.#frame = requestAnimationFrame(resize);", js);        // ... at most once per frame
         Assert.Contains("SameSite=Lax", js);
         Assert.Contains("url.pathname !== location.pathname", js);                                    // only the page's own links
         Assert.Contains("scroller(el).scrollBy({ top: moved, behavior: 'instant' });", js);           // the titles do not jump away

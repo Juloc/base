@@ -368,6 +368,11 @@ b-viewsize { display: contents; }
   .media-row.sized .media-wrap > .media-list { --card-w: calc(100cqw * max(0.21, 0.152 + var(--size) * 0.00435)); }
 }
 .media-row.sized .media-list > li { flex: 0 0 var(--card-w); }
+.media-row.sized .media-list > li > :not(.ranked) { --media-size: initial; --size: initial; --card-w: initial; }     /* the size ends at the card: nothing in it reads it, so a move of the slider does not work out the style of every node again */
+/* what is not near the window is not laid out or drawn: a sideways row as a whole (it clips anyway), a grid card by card (its shadow has room; an open menu ends it) */
+.media-row > .media-scroll { content-visibility: auto; contain-intrinsic-block-size: auto 320px; }
+@supports (overflow-clip-margin: 24px) { .media-wrap > .media-list > li { content-visibility: auto; contain-intrinsic-block-size: auto 300px; overflow-clip-margin: 24px; } }
+.media-wrap > .media-list > li:has([open], [aria-expanded="true"]) { content-visibility: visible; }
 .media-row.sized .media-wrap > .media-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card-w), 100%), 1fr)); }
 .media-row.sized .media-list:has(.ranked) { --pair: calc(var(--card-w) * 1.56); }     /* a pair of a top ten: the same card and the room of its digit */
 .media-row.sized .media-list:has(.ranked) > li { flex-basis: var(--pair); }
@@ -405,7 +410,7 @@ b-back { display: contents; }
   .media-hero:not(.compact):has(> .media-hero-poster) { display: grid; grid-template-columns: clamp(10.5rem, 18vw, 15rem) minmax(0, 1fr); align-items: end; column-gap: clamp(var(--s4), 3vw, var(--s7)); }
   .media-hero:not(.compact).has-image > .stack { max-width: none; }
   .media-hero:not(.compact).has-image > .stack > p { max-width: 38rem; }     /* the words end before the bright side of the picture, and a line stays short enough to read */
-  .media-hero:not(.compact) > .media-hero-poster { position: static; z-index: 1; width: auto; aspect-ratio: 2 / 2.95; transform: none; border-radius: var(--r-m); }
+  .media-hero:not(.compact) > .media-hero-poster { position: relative; inset: auto; z-index: 1; width: auto; aspect-ratio: 2 / 2.95; transform: none; border-radius: var(--r-m); }
 }
 .media-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) 0; margin: 0; font: 550 var(--text-s)/1.35 var(--font); }     /* the facts of a details head: plain words in one line that wraps, a middle dot between them, no pills (owner, 22 Dec) */
 .media-hero.has-image .media-tags { color: var(--on-scrim); }
@@ -467,6 +472,13 @@ a.media-tag:hover { text-decoration: underline; text-underline-offset: 3px; }
 .media-card.slim .media-kind > .media-yr { flex: 0 1 auto; white-space: normal; }     /* a long unit ("Kapitel 143") goes on on a second line beside a small cover */
 .media-card.slim .media-when { font-size: 13px; }
 .media-card.slim .media-mark { --mark: 20px; max-width: none; }
+@container (max-width: 119.9px) {     /* a very narrow column: cover, time, title and facts one below the other, no words beside the cover */
+  :root .media-card.slim .media-plate.card { display: flex; flex-direction: column; align-items: stretch; }
+  .media-card.slim .media-pic { width: min(100%, 72px); }
+  .media-card.slim .media-meta { display: contents; }
+  .media-card.slim .media-pill > .media-title { order: 1; -webkit-line-clamp: 4; font-size: 12px; }
+  .media-card.slim .media-kind { order: 2; font-size: 12px; }
+}
 @container (min-width: 200px) {
   :root .media-card.slim .media-plate.card { grid-template-rows: auto 1fr; }
   .media-card.slim .media-plate.card > .media-pic { grid-area: 1 / 1 / 3 / 2; align-self: start; }

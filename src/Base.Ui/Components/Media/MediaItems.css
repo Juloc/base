@@ -4,6 +4,8 @@
 .media-items { container: media-items / inline-size; display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
 .media-item { --size: var(--media-size, 40); --key: 36px; --item-cover: calc(34px + var(--size) * 0.55px); position: relative; display: grid; grid-template-columns: var(--item-cover) minmax(0, 1fr) auto; grid-template-areas: "cover main acts" "cover side acts"; grid-template-rows: auto 1fr; gap: var(--s1) var(--s3); align-items: start; padding: var(--s2); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--raised); }
 .sized .media-item { --size: inherit; }
+@supports (overflow-clip-margin: 24px) { .media-items > li { content-visibility: auto; contain-intrinsic-block-size: auto 96px; overflow-clip-margin: 24px; } }     /* as the cards of a grid (Media.css) */
+.media-items > li:has([open], [aria-expanded="true"]) { content-visibility: visible; }
 .media-item.ranked { grid-template-columns: auto var(--item-cover) minmax(0, 1fr) auto; grid-template-areas: "rank cover main acts" "rank cover side acts"; }
 .media-item-rank { grid-area: rank; align-self: center; min-width: 1.25em; font-size: 2.5rem; text-align: center; }
 .media-item-cover { grid-area: cover; }
