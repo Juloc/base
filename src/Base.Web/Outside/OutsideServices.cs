@@ -76,6 +76,26 @@ public sealed class RemoveOutsideClient(OutsideRegistry registry, OutsideStore s
     }
 }
 
+/// <summary>
+/// An administrator moves the app from its own client of a provider to the hub's (decision 892): only by this press, never by itself. Same permission and same fresh proof as setting a client (AUTH-15). Nothing is revoked; what was connected with the same client id goes on,
+/// the rest connects again (<see cref="OutsideStore.MoveToHubClientAsync"/>).
+/// </summary>
+[NoTool("A client of the installation is the administrator's setting; a step-up guards it.")]
+public sealed class UseHubOutsideClient(OutsideRegistry registry, OutsideStore store, OutsideClientResolver clients, AuditStore audit) : Service<OutsideProviderInput, None>
+{
+    // Execute: the hub is asked, and the store owns its connection
+    public override ServiceInfo Info => new(Op.Execute, BasePermissions.Settings, Area.Admin) { StepUp = "outside.client" };
+
+    protected override Error? Validate(OutsideProviderInput input) => OutsideInputs.Unknown(registry, input.Provider);
+
+    protected override async ValueTask<Result<None>> Run(Call<OutsideProviderInput> c)
+    {
+        if (await clients.HubClientAsync(c.In.Provider, c.Ct) is not { } theirs) return Error.Conflict("outside.no_hub_client", "JulOS gives no client for this service now.");
+        if (await store.MoveToHubClientAsync(c.In.Provider, theirs.ClientId, c.Ct)) await audit.AddAsync(c.Caller.Name, "outside.client_moved", c.Client.Address, $"provider={c.In.Provider}", c.Ct);
+        return new None();
+    }
+}
+
 /// <summary>The client file an administrator dropped for a provider (<see cref="OutsideClientFile"/>): its name and its text, read as strict UTF-8 by the page. The text holds the secret: it is never logged nor sent back.</summary>
 public sealed record OutsideClientFileInput(string Provider, string FileName, string Content);
 
@@ -112,6 +132,12 @@ public sealed class SaveOutsideClientFile(OutsideRegistry registry, OutsideStore
 /// </summary>
 public sealed record OutsideClientView(string Name, string Display, string? ClientId, bool SecretSet, string CallbackPath, IReadOnlyList<string>? RedirectUris = null)
 {
+    /// <summary>The id of the hub's client, when the app holds a copy of it (never a secret); null when the hub gives none.</summary>
+    public string? HubClientId { get; init; }
+
+    /// <summary>How many people would have to connect again if the app moved from its own client to the hub's: their connection was made with another client id.</summary>
+    public int Reconnect { get; init; }
+
     /// <summary>Whether the file's return addresses hold this app's callback at <paramref name="origin"/>; null when they are unknown (no file) or there is no client.</summary>
     public bool? HoldsCallback(string origin) => ClientId is null || RedirectUris is null ? null : OutsideClientFile.HoldsCallback(RedirectUris, origin + CallbackPath);
 }
@@ -126,9 +152,13 @@ public sealed class ReadOutsideClients(OutsideRegistry registry) : Service<None,
 
     protected override async ValueTask<Result<OutsideClientsView>> Run(Call<None> c)
     {
-        var rows = (await c.Sql.QueryAsync("select provider, client_id, secret_sealed <> '', redirect_uris from outside_clients", static r => (Provider: r.GetString(0), Id: r.GetString(1), Set: r.GetBoolean(2), Uris: r.IsDBNull(3) ? null : r.GetFieldValue<string[]>(3)), c.Ct)).ToDictionary(r => r.Provider);
+        var rows = (await c.Sql.QueryAsync("""
+            select o.provider, o.client_id, o.secret_sealed <> '', o.redirect_uris, h.client_id,
+                   (select count(*) from outside_accounts a where a.provider = o.provider and coalesce(a.client_id, o.client_id) <> h.client_id)::int
+            from outside_clients o left join outside_clients h on h.provider = o.provider || '-hub'
+            """, static r => (Provider: r.GetString(0), Id: r.GetString(1), Set: r.GetBoolean(2), Uris: r.IsDBNull(3) ? null : r.GetFieldValue<string[]>(3), HubId: r.IsDBNull(4) ? null : r.GetString(4), Again: r.GetInt32(5)), c.Ct)).ToDictionary(r => r.Provider);
         return new OutsideClientsView([.. registry.All.Select(p => rows.TryGetValue(p.Name, out var r)
-            ? new OutsideClientView(p.Name, Title(p.Name), r.Id, r.Set, p.CallbackPath, r.Uris)
+            ? new OutsideClientView(p.Name, Title(p.Name), r.Id, r.Set, p.CallbackPath, r.Uris) { HubClientId = r.HubId, Reconnect = r.Again }
             : new OutsideClientView(p.Name, Title(p.Name), null, false, p.CallbackPath))]);
     }
 

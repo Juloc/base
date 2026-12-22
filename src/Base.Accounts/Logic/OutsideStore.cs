@@ -119,6 +119,23 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     public async Task<bool> RemoveHubClientOfOtherLinkAsync(string provider, string link, CancellationToken ct = default) =>
         await db.ExecAsync("delete from outside_clients where provider = $1 and link is distinct from $2", ct, HubRow(provider), link) > 0;
 
+    /// <summary>
+    /// Moves an app from its OWN client to the hub's (decision 892, only on the administrator's press): the own client and the open flows go, nothing is revoked. A connection made with the very same client id goes on (and counts as one on the hub's client from now);
+    /// one made with another is kept and marked <c>needs_reconnect</c>. False, and nothing changed, when there is no own client or the copy of the hub's client does not have <paramref name="hubClientId"/> any more.
+    /// </summary>
+    public async Task<bool> MoveToHubClientAsync(string provider, string hubClientId, CancellationToken ct = default) =>
+        await db.ExecAsync("""
+            with own as (select client_id from outside_clients where provider = $1),
+                 go as (select exists (select 1 from own) and exists (select 1 from outside_clients where provider = $1 || '-hub' and client_id = $2) as yes),
+                 a as (update outside_accounts x set client_id = coalesce(x.client_id, (select client_id from own)),
+                         hub_client = x.hub_client or coalesce(x.client_id, (select client_id from own)) = $2,
+                         state = case when coalesce(x.client_id, (select client_id from own)) = $2 then x.state else 'needs_reconnect' end,
+                         state_reason = case when coalesce(x.client_id, (select client_id from own)) = $2 then x.state_reason else 'client_changed' end
+                       where x.provider = $1 and (select yes from go)),
+                 f as (delete from outside_flows where provider = $1 and (select yes from go))
+            delete from outside_clients where provider = $1 and (select yes from go)
+            """, ct, provider, hubClientId) > 0;
+
     // ---------- the flows ----------
 
     /// <summary>Starts a flow; a person's older flow of this provider and every flow that ran out go. The verifier is sealed for the person.</summary>
@@ -177,10 +194,10 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
         db.FirstAsync($"select {AccountColumns} from outside_accounts where user_id = $1 and provider = $2", ReadAccount, ct, userId, provider);
 
     /// <summary>What a person may see, for a read service on the request's read connection: no token is read.</summary>
-    public const string ViewSql = "select provider, account_label, scopes, state, state_reason, connected_at from outside_accounts where user_id = $1 and provider = $2";
+    public const string ViewSql = $"select provider, account_label, scopes, state, state_reason, connected_at, {OnHubClient} from outside_accounts where user_id = $1 and provider = $2";
 
     public static OutsideAccountView ReadView(NpgsqlDataReader r) =>
-        new(r.GetString(0), true, r.GetString(1), r.GetString(2).Split(' ', StringSplitOptions.RemoveEmptyEntries), r.GetString(3), r.TextOrNull(4), r.Time(5));
+        new(r.GetString(0), true, r.GetString(1), r.GetString(2).Split(' ', StringSplitOptions.RemoveEmptyEntries), r.GetString(3), r.TextOrNull(4), r.Time(5)) { HubClient = r.GetBoolean(6) };
 
     /// <summary>What there is to see when the person has no connection.</summary>
     public static OutsideAccountView NoView(string provider) => new(provider, false, null, [], "none", null, null);

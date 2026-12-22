@@ -45,7 +45,7 @@ public class OutsideSharedClientTests
                 options: o => o with { Outside = new OutsideOptions([OutsideProviders.Google([ScopeA, ScopeB], "/settings/google", Who, "items.write")]) },
                 configure: b => b.Services.AddSingleton(new OutsideHttp(new HttpClient(provider, disposeHandler: false))));
             kit.UseOrigin(origin);
-            var app = new App { Db = db, Kit = kit, Provider = provider, Hub = hub, Asked = asked, Anna = await kit.AddPersonAsync("anna", "admin"), Ben = await kit.AddPersonAsync("ben", "member") };
+            var app = new App { Db = db, Kit = kit, Provider = provider, Hub = hub, Asked = asked, Anna = await kit.AddPersonAsync("anna", "admin", "en"), Ben = await kit.AddPersonAsync("ben", "member", "en") };
             if (linked) await app.LinkAsync();
             return app;
         }
@@ -512,6 +512,65 @@ public class OutsideSharedClientTests
         var withEvent = T(c => c["events"] = new Dictionary<string, object> { [HubTokens.LogoutEvent] = new Dictionary<string, object>() });
         Assert.Equal(HttpStatusCode.BadRequest, (await PostGrantAsync(w.A, withEvent, HubPaths.BackChannelLogout, "logout_token")).Status);
         Assert.Equal(1, await w.A.Count("select count(*) from sessions where user_id = $1", w.A.Anna.Id));
+    }
+
+    // ---- moving an app from its own client to the hub's ----
+
+    private const string ClientsPage = "/settings/outside";
+
+    private static async Task<string> ClientsPageAsync(App app) => await (await app.Kit.Client.SendAsync(app.Kit.Get(ClientsPage, app.Anna.Token), Ct)).Content.ReadAsStringAsync(Ct);
+
+    private static Task<HttpResponseMessage> PressUseHubAsync(App app, TestPerson who) =>
+        app.Kit.Client.SendAsync(app.Kit.Post(ClientsPage, who, who.FormToken, [new("do", "hub:google"), new("_confirms", "outside.client")]), Ct);
+
+    [Fact]
+    public async Task With_the_same_client_id_the_press_moves_and_every_connection_goes_on()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.B.ConnectAsync(w.B.Anna, "acc")).Ok);
+        await w.A.OwnClientAsync(HubId);
+        Assert.True((await w.A.ConnectAsync(w.A.Ben, "acc")).Ok);
+        var page = await ClientsPageAsync(w.A);
+        Assert.Contains("nobody has to connect again", page);
+        Assert.Contains("Use the JulOS client", page);
+        Assert.Equal(1, await w.A.Count("select count(*) from outside_clients where provider = 'google'"));          // looking moves nothing
+        Assert.Equal(HttpStatusCode.Forbidden, (await PressUseHubAsync(w.A, w.A.Ben)).StatusCode);                   // a member may not
+        Assert.Equal(HttpStatusCode.SeeOther, (await PressUseHubAsync(w.A, w.A.Anna)).StatusCode);
+        Assert.Equal(0, await w.A.Count("select count(*) from outside_clients where provider = 'google'"));
+        Assert.True(await w.A.WorksAsync(w.A.Ben));
+        Assert.DoesNotContain("Use the JulOS client", await ClientsPageAsync(w.A));
+        await w.NothingEndedAsync();
+    }
+
+    [Fact]
+    public async Task With_another_client_id_the_page_says_how_many_connect_again_and_the_press_revokes_nothing()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.B.ConnectAsync(w.B.Anna, "acc")).Ok);
+        await w.A.OwnClientAsync();
+        Assert.True((await w.A.ConnectAsync(w.A.Anna, "acc")).Ok);
+        Assert.True((await w.A.ConnectAsync(w.A.Ben, "acc-ben")).Ok);
+        Assert.Contains("2 people have to connect again", await ClientsPageAsync(w.A));
+        Assert.Equal(HttpStatusCode.SeeOther, (await PressUseHubAsync(w.A, w.A.Anna)).StatusCode);
+        Assert.Equal(2, await w.A.Count("select count(*) from outside_accounts where state = 'needs_reconnect' and state_reason = 'client_changed'"));
+        await w.NothingEndedAsync();
+        // connecting again goes through the hub
+        Assert.True((await w.A.ConnectAsync(w.A.Anna, "acc")).Ok);
+        Assert.Single(w.Hub.Returns, r => r.Body.Contains("localhost:8081", StringComparison.Ordinal));          // app A's one; B registered its own
+        Assert.True(await w.A.WorksAsync(w.A.Anna));
+    }
+
+    [Fact]
+    public async Task A_connection_says_whether_it_is_on_the_hubs_client_and_no_button_is_offered_without_a_hub()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.A.ConnectAsync(w.A.Anna, "acc")).Ok);
+        Assert.True((await w.A.RunAsync(w.A.Anna, w.A.Svc<ReadOutsideAccount>(), Google)).Value.HubClient);
+        await w.B.OwnClientAsync();
+        Assert.True((await w.B.ConnectAsync(w.B.Anna, "acc")).Ok);
+        Assert.False((await w.B.RunAsync(w.B.Anna, w.B.Svc<ReadOutsideAccount>(), Google)).Value.HubClient);
+        await w.B.LinkAsync("signin");                                              // the right is taken back
+        Assert.DoesNotContain("Use the JulOS client", await ClientsPageAsync(w.B));
     }
 
     // ---- the migration ----
