@@ -188,6 +188,16 @@ public sealed class ToolGoesOutTests
             ToolMarks.UnsaidOut([new CheckMachine(), new RunContainer(), new SaveStack(), new AddMirror(), new AddContact(), new MoveThing(), new DeployThing()]));
     }
 
+    private sealed class ShowLetter() : Fake<Words, Said>(new(Op.Read, "a.read") { ForeignText = true });
+    [Tool] private sealed class DropLetter() : Fake<Words, None>(new(Op.Write, "a.write") { Preview = typeof(ShowLetter) });
+
+    [Fact]
+    public void A_tool_whose_preview_holds_foreign_text_says_so_too()
+    {
+        var catalog = ToolCatalog.Build([new DropLetter(), new ShowLetter()], _ => new StringReader("drop_letter = Drops.\n"));
+        Assert.True(JsonDocument.Parse(catalog.ByName["drop_letter"].ListJson).RootElement.GetProperty("_meta").GetProperty("foreignText").GetBoolean());
+    }
+
     [Fact]
     public void The_list_marks_a_tool_that_goes_out_and_one_whose_answer_holds_foreign_text_and_no_other()
     {
