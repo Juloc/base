@@ -276,3 +276,8 @@ b-table { display: block; }
 /* ---------- the explorer's look: the tray (owner, 19 Dec the one look, 20 Dec "2") ----------
  * ONE set-in TRAY (--tray-fill, round at the outside) holds the filter strip, the header, the rows and the foot; every row is a white RAISED card in the small size of the 3D effect (--raised-small), 4 px apart so the tray shows between them;
  * the header is a raised row of the same shape in the side menu's background (--side-fill). A phone (600 px and less) keeps the card list. Only tokens. */
+
+/* a cell with a small icon link beside its link (Column.Beside): one line, the icon right after the name */
+.t-beside { display: flex; align-items: center; gap: var(--s1); min-width: 0; }
+.t-beside > :first-child { flex: 0 1 auto; min-width: 0; }
+.t-beside > .btn.sm.icon-only { flex: none; width: 28px; height: 28px; min-height: 28px; padding: 0; }

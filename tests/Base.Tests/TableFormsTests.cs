@@ -308,6 +308,15 @@ public class TableFormsTests
     }
 
     [Fact]
+    public void A_column_beside_is_written_after_the_link_inside_a_t_beside_wrapper_and_only_when_set()
+    {
+        Column<R>[] columns = [new("c.name", static (ref Html h, R r) => h.Text(r.Name)) { Link = static (ref Html h, R r) => h.SetUrl(Attr.Href, "/r/", r.Id), Beside = static (ref Html h, R r) => h.Text("[b]") }];
+        var html = Render(new Table<R>([A], columns, "t.empty"));
+        Assert.Contains("<div class=\"t-beside\"><a href=\"/r/00000000-0000-7000-8000-000000000001\">alpha</a>[b]</div>", html);
+        Assert.DoesNotContain("t-beside", Render(new Table<R>([A], Columns, "t.empty")));
+    }
+
+    [Fact]
     public void Escape_clears_a_chosen_row_outside_select_mode_unless_a_menu_a_dropdown_or_a_dialog_is_open()
     {
         // the script itself is looked at in the walkthrough; here the two things that must stay: the listener follows the choice (not only the mode or the bar), and the guard
