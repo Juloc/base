@@ -46,7 +46,7 @@ nice -n 10 dotnet build samples/StartApp -c Release --nologo -v q >/dev/null
 
 . tools/probe-db.sh; probe_sweep; probe="$(probe_args postgres:18 measure)"
 # shellcheck disable=SC2086 # the probe arguments are words on purpose
-docker run -d --rm --name "$name" $probe -e POSTGRES_DB=base -e POSTGRES_USER=base -e POSTGRES_PASSWORD=test-throwaway \
+MSYS_NO_PATHCONV=1 docker run -d --rm --name "$name" $probe -e POSTGRES_DB=base -e POSTGRES_USER=base -e POSTGRES_PASSWORD=test-throwaway \
   -p 127.0.0.1::5432 postgres:18 -c log_statement=all >/dev/null
 dbport="$(docker port "$name" 5432/tcp | head -n1 | sed 's/.*://')"
 for _ in $(seq 1 60); do

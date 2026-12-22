@@ -1140,7 +1140,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "TitleText",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string id, string titleKey, IComponent[] content)"
       ]
@@ -2574,6 +2580,11 @@
           "access": "init"
         },
         {
+          "name": "PhoneOrder",
+          "type": "int?",
+          "access": "init"
+        },
+        {
           "name": "PhoneText",
           "type": "Func<TRow, string>",
           "access": "init"
@@ -2829,6 +2840,55 @@
       ],
       "constructors": [
         "(string kind, Menu menu, IComponent host)"
+      ]
+    },
+    {
+      "name": "ContinueReading",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The way back to what a person was in the middle of, as a line of the kit's list row: the poster as the lead, the title, the unit (\"Volume 16\", \"S3 · F1\"), the…",
+      "ids": [
+        "continue-reading"
+      ],
+      "entries": [
+        {
+          "id": "continue-reading",
+          "title": "Continue reading",
+          "group": "Media",
+          "purpose": "The way back to what a person was in the middle of, as a line of the kit's list row: the poster as the lead, the title, the unit (\"Volume 16\", \"S3 · F1\"), the…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "KindIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "MenuItems",
+          "type": "MenuItem[]",
+          "access": "init"
+        },
+        {
+          "name": "Progress",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Unit",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, string href)"
       ]
     },
     {
@@ -4042,6 +4102,156 @@
       ]
     },
     {
+      "name": "EpisodeCard",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge…",
+      "ids": [
+        "episode-card"
+      ],
+      "entries": [
+        {
+          "id": "episode-card",
+          "title": "Episode card",
+          "group": "Media",
+          "purpose": "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "New",
+        "Seen",
+        "Missing"
+      ],
+      "members": [
+        {
+          "name": "Facts",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "HereText",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "PlayHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Progress",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "ResumeAt",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SeenPost",
+          "type": "EpisodeSeen",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "EpisodeState",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string label, string title)"
+      ]
+    },
+    {
+      "name": "EpisodeGrid",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The tile form of the episodes in a grid: 3 to a row on a wide screen, 2 from 600 px, 1 on a phone.",
+      "ids": [
+        "episode-grid"
+      ],
+      "entries": [
+        {
+          "id": "episode-grid",
+          "title": "Episode grid",
+          "group": "Media",
+          "purpose": "The tile form of the episodes in a grid: 3 to a row on a wide screen, 2 from 600 px, 1 on a phone."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(EpisodeCard[] cards)"
+      ]
+    },
+    {
+      "name": "EpisodeSeen",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The tile form of the episodes in a grid: 3 to a row on a wide screen, 2 from 600 px, 1 on a phone.",
+      "ids": [
+        "episode-grid"
+      ],
+      "entries": [
+        {
+          "id": "episode-grid",
+          "title": "Episode grid",
+          "group": "Media",
+          "purpose": "The tile form of the episodes in a grid: 3 to a row on a wide screen, 2 from 600 px, 1 on a phone."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Action, ValueTuple<string, string>[] Fields)"
+      ]
+    },
+    {
+      "name": "EpisodeState",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge…",
+      "ids": [
+        "episode-card"
+      ],
+      "entries": [
+        {
+          "id": "episode-card",
+          "title": "Episode card",
+          "group": "Media",
+          "purpose": "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "New",
+        "Seen",
+        "Missing"
+      ],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "ErrorCard",
       "folder": "src/Base.Ui",
       "purpose": "The card of an error page, here for 404, 429 and 500.",
@@ -4585,10 +4795,15 @@
           "name": "Own",
           "type": "int",
           "access": "init"
+        },
+        {
+          "name": "Tri",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
-        "(string Name, string LabelKey, FilterOption[] Options, bool Multi, string AnyKey, int Own, bool Exclude)"
+        "(string Name, string LabelKey, FilterOption[] Options, bool Multi, string AnyKey, int Own, bool Exclude, bool Tri)"
       ]
     },
     {
@@ -4771,6 +4986,142 @@
       ]
     },
     {
+      "name": "FilterRange",
+      "folder": "src/Base.Ui/Components/FilterSheet",
+      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\").",
+      "ids": [
+        "filter-dialog"
+      ],
+      "entries": [
+        {
+          "id": "filter-dialog",
+          "title": "Filter dialog",
+          "group": "Dialogs",
+          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\")."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "From",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "FromName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Max",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Min",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "To",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "ToName",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string FromName, string ToName, string LabelKey, int Min, int Max, int? From, int? To)"
+      ]
+    },
+    {
+      "name": "FilterRow",
+      "folder": "src/Base.Ui/Components/FilterSheet",
+      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\").",
+      "ids": [
+        "filter-dialog"
+      ],
+      "entries": [
+        {
+          "id": "filter-dialog",
+          "title": "Filter dialog",
+          "group": "Dialogs",
+          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\")."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] controls)"
+      ]
+    },
+    {
+      "name": "FilterSection",
+      "folder": "src/Base.Ui/Components/FilterSheet",
+      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\").",
+      "ids": [
+        "filter-dialog"
+      ],
+      "entries": [
+        {
+          "id": "filter-dialog",
+          "title": "Filter dialog",
+          "group": "Dialogs",
+          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\")."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Controls",
+          "type": "IComponent[]",
+          "access": "get"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Quick",
+          "type": "Chip[]",
+          "access": "init"
+        },
+        {
+          "name": "QuickLabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, string labelKey, IComponent[] controls)"
+      ]
+    },
+    {
       "name": "FilterSheet",
       "folder": "src/Base.Ui/Components/FilterSheet",
       "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id).",
@@ -4816,6 +5167,16 @@
         },
         {
           "name": "ResetHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sections",
+          "type": "FilterSection[]",
+          "access": "init"
+        },
+        {
+          "name": "TitleText",
           "type": "string",
           "access": "init"
         }
@@ -5802,6 +6163,35 @@
       ],
       "constructors": [
         "(IComponent head, IComponent strip)"
+      ]
+    },
+    {
+      "name": "HeroCarousel",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are p…",
+      "ids": [
+        "hero-carousel"
+      ],
+      "entries": [
+        {
+          "id": "hero-carousel",
+          "title": "Hero carousel",
+          "group": "Media",
+          "purpose": "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are p…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Seconds",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, MediaHero[] slides)"
       ]
     },
     {
@@ -7384,6 +7774,1049 @@
       "constructors": [
         "(WriteTo write)"
       ]
+    },
+    {
+      "name": "MediaAvailability",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…",
+      "ids": [
+        "media-card-with-availability"
+      ],
+      "entries": [
+        {
+          "id": "media-card-with-availability",
+          "title": "Media card with availability",
+          "group": "Media",
+          "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaAvailability",
+          "values": [
+            "None",
+            "Have",
+            "Downloading",
+            "Requested",
+            "Requestable",
+            "Missing",
+            "Partial",
+            "Searching"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "MediaCard",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "A poster card as ONE plate: the cover on it as a plate of its own with all four corners round (a little taller than 2:3), an optional foot (one text line with…",
+      "ids": [
+        "media-card",
+        "media-card-with-availability",
+        "top-ten-row"
+      ],
+      "entries": [
+        {
+          "id": "media-card",
+          "title": "Media card",
+          "group": "Media",
+          "purpose": "A poster card as ONE plate: the cover on it as a plate of its own with all four corners round (a little taller than 2:3), an optional foot (one text line with…"
+        },
+        {
+          "id": "media-card-with-availability",
+          "title": "Media card with availability",
+          "group": "Media",
+          "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…"
+        },
+        {
+          "id": "top-ten-row",
+          "title": "Top ten row",
+          "group": "Media",
+          "purpose": "A MediaRow of cards with Rank: each item is a pair, a big digit in the accent's tint at the start and a full card (cover, title, kind line, menu) beside it wit…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaAvailability",
+          "values": [
+            "None",
+            "Have",
+            "Downloading",
+            "Requested",
+            "Requestable",
+            "Missing",
+            "Partial",
+            "Searching"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Availability",
+          "type": "MediaAvailability",
+          "access": "init"
+        },
+        {
+          "name": "AvailabilityCount",
+          "type": "ValueTuple<int, int>?",
+          "access": "init"
+        },
+        {
+          "name": "AvailabilityPercent",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "CoverHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "CoverKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Genre",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Heart",
+          "type": "MediaHeart",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "KindAsIcon",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "KindIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Language",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LanguageRegion",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Languages",
+          "type": "LanguageFlag[]",
+          "access": "init"
+        },
+        {
+          "name": "MenuItems",
+          "type": "MenuItem[]",
+          "access": "init"
+        },
+        {
+          "name": "Overlay",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "OverlayIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Progress",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Rank",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "SelectName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Selected",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Selecting",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Year",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, string href)"
+      ]
+    },
+    {
+      "name": "MediaDot",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary).",
+      "ids": [
+        "media-hero"
+      ],
+      "entries": [
+        {
+          "id": "media-hero",
+          "title": "Media hero",
+          "group": "Media",
+          "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary)."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaDot",
+          "values": [
+            "None",
+            "Ok",
+            "Accent",
+            "Warn",
+            "Info",
+            "Quiet"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "MediaHeart",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "A poster card as ONE plate: the cover on it as a plate of its own with all four corners round (a little taller than 2:3), an optional foot (one text line with…",
+      "ids": [
+        "media-card"
+      ],
+      "entries": [
+        {
+          "id": "media-card",
+          "title": "Media card",
+          "group": "Media",
+          "purpose": "A poster card as ONE plate: the cover on it as a plate of its own with all four corners round (a little taller than 2:3), an optional foot (one text line with…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "On",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Action, bool On, ValueTuple<string, string>[] Fields)"
+      ]
+    },
+    {
+      "name": "MediaHero",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary).",
+      "ids": [
+        "media-hero"
+      ],
+      "entries": [
+        {
+          "id": "media-hero",
+          "title": "Media hero",
+          "group": "Media",
+          "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Back",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Compact",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Facts",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "More",
+          "type": "LinkButton[]",
+          "access": "init"
+        },
+        {
+          "name": "Poster",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Primary",
+          "type": "LinkButton",
+          "access": "init"
+        },
+        {
+          "name": "Progress",
+          "type": "MediaHeroProgress",
+          "access": "init"
+        },
+        {
+          "name": "Rating",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Secondary",
+          "type": "LinkButton",
+          "access": "init"
+        },
+        {
+          "name": "Tags",
+          "type": "MediaTag[]",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, string text)"
+      ]
+    },
+    {
+      "name": "MediaHeroProgress",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary).",
+      "ids": [
+        "media-hero"
+      ],
+      "entries": [
+        {
+          "id": "media-hero",
+          "title": "Media hero",
+          "group": "Media",
+          "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Detail",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Percent",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, string Detail, int Percent)"
+      ]
+    },
+    {
+      "name": "MediaItem",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The list view of media: every title its own plate (the kit's raised surface, \"--s2\" between them) with the cover at the left (72 px, 56 on a phone), the main c…",
+      "ids": [
+        "media-item"
+      ],
+      "entries": [
+        {
+          "id": "media-item",
+          "title": "Media item",
+          "group": "Media",
+          "purpose": "The list view of media: every title its own plate (the kit's raised surface, \"--s2\" between them) with the cover at the left (72 px, 56 on a phone), the main c…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaAvailability",
+          "values": [
+            "None",
+            "Have",
+            "Downloading",
+            "Requested",
+            "Requestable",
+            "Missing",
+            "Partial",
+            "Searching"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Availability",
+          "type": "MediaAvailability",
+          "access": "init"
+        },
+        {
+          "name": "AvailabilityCount",
+          "type": "ValueTuple<int, int>?",
+          "access": "init"
+        },
+        {
+          "name": "AvailabilityPercent",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Facts",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
+          "name": "Genre",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Heart",
+          "type": "MediaHeart",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "KindAsIcon",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "KindIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LanguageRegion",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Languages",
+          "type": "LanguageFlag[]",
+          "access": "init"
+        },
+        {
+          "name": "MenuItems",
+          "type": "MenuItem[]",
+          "access": "init"
+        },
+        {
+          "name": "Primary",
+          "type": "LinkButton",
+          "access": "init"
+        },
+        {
+          "name": "Progress",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "ProgressText",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Rank",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Rating",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Year",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, string href)"
+      ]
+    },
+    {
+      "name": "MediaItemList",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The list view of media: every title its own plate (the kit's raised surface, \"--s2\" between them) with the cover at the left (72 px, 56 on a phone), the main c…",
+      "ids": [
+        "media-item"
+      ],
+      "entries": [
+        {
+          "id": "media-item",
+          "title": "Media item",
+          "group": "Media",
+          "purpose": "The list view of media: every title its own plate (the kit's raised surface, \"--s2\" between them) with the cover at the left (72 px, 56 on a phone), the main c…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AllHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "AllKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(MediaItem[] items)"
+      ]
+    },
+    {
+      "name": "MediaKind",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The five kinds of media with icons as the kit's capsule: the current one is the white key on the set-in track, on a phone the bar scrolls sideways.",
+      "ids": [
+        "media-kind-bar"
+      ],
+      "entries": [
+        {
+          "id": "media-kind-bar",
+          "title": "Media kind bar",
+          "group": "Media",
+          "purpose": "The five kinds of media with icons as the kit's capsule: the current one is the white key on the set-in track, on a phone the bar scrolls sideways."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaKind",
+          "values": [
+            "Watch",
+            "AnimeManga",
+            "Read",
+            "Listen",
+            "Play"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "MediaKindBar",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The five kinds of media with icons as the kit's capsule: the current one is the white key on the set-in track, on a phone the bar scrolls sideways.",
+      "ids": [
+        "media-kind-bar"
+      ],
+      "entries": [
+        {
+          "id": "media-kind-bar",
+          "title": "Media kind bar",
+          "group": "Media",
+          "purpose": "The five kinds of media with icons as the kit's capsule: the current one is the white key on the set-in track, on a phone the bar scrolls sideways."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaKind",
+          "values": [
+            "Watch",
+            "AnimeManga",
+            "Read",
+            "Listen",
+            "Play"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(MediaKind current, string[] hrefs)"
+      ]
+    },
+    {
+      "name": "MediaListBar",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The bar of a media list page: ONE row on a wide bar (from 720 px): a wide search pill with its icon in the middle of its height, the list tabs as one segmented…",
+      "ids": [
+        "media-list-bar"
+      ],
+      "entries": [
+        {
+          "id": "media-list-bar",
+          "title": "Media list bar",
+          "group": "Media",
+          "purpose": "The bar of a media list page: ONE row on a wide bar (from 720 px): a wide search pill with its icon in the middle of its height, the list tabs as one segmented…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Descending",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "DirectionHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "FilterCount",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "FilterHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Keep",
+          "type": "IReadOnlyList<ValueTuple<string, string>>",
+          "access": "init"
+        },
+        {
+          "name": "Query",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SearchName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SortFields",
+          "type": "MediaSortField[]",
+          "access": "init"
+        },
+        {
+          "name": "TopBarSearch",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "View",
+          "type": "MediaView",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string action, string tabsLabelKey, NavLink[] tabs)"
+      ]
+    },
+    {
+      "name": "MediaPreview",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The preview of a work: backdrop, title, facts in one line, a short text, the trailer on another site (https only, new tab) and the page's actions.",
+      "ids": [
+        "media-preview"
+      ],
+      "entries": [
+        {
+          "id": "media-preview",
+          "title": "Media preview",
+          "group": "Media",
+          "purpose": "The preview of a work: backdrop, title, facts in one line, a short text, the trailer on another site (https only, new tab) and the page's actions."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Actions",
+          "type": "LinkButton[]",
+          "access": "init"
+        },
+        {
+          "name": "Facts",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "KindIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TrailerHref",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, string text)"
+      ]
+    },
+    {
+      "name": "MediaRow",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and…",
+      "ids": [
+        "media-row",
+        "top-ten-row"
+      ],
+      "entries": [
+        {
+          "id": "media-row",
+          "title": "Media row",
+          "group": "Media",
+          "purpose": "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and…"
+        },
+        {
+          "id": "top-ten-row",
+          "title": "Top ten row",
+          "group": "Media",
+          "purpose": "A MediaRow of cards with Rank: each item is a pair, a big digit in the accent's tint at the start and a full card (cover, title, kind line, menu) beside it wit…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AllHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "AllKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Wrap",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(MediaCard[] cards)"
+      ]
+    },
+    {
+      "name": "MediaSortField",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The bar of a media list page: ONE row on a wide bar (from 720 px): a wide search pill with its icon in the middle of its height, the list tabs as one segmented…",
+      "ids": [
+        "media-list-bar"
+      ],
+      "entries": [
+        {
+          "id": "media-list-bar",
+          "title": "Media list bar",
+          "group": "Media",
+          "purpose": "The bar of a media list page: ONE row on a wide bar (from 720 px): a wide search pill with its icon in the middle of its height, the list tabs as one segmented…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string TextKey, string Href, bool Current)"
+      ]
+    },
+    {
+      "name": "MediaSwitch",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "A small dropdown for the phone's top bar: a page puts it into the bar's slot (PageBody.TopBarSlot(new MediaSwitch(...))) and the bar reads \"icon, All v\"; the m…",
+      "ids": [
+        "phone-top-bar-switch"
+      ],
+      "entries": [
+        {
+          "id": "phone-top-bar-switch",
+          "title": "Phone top bar switch",
+          "group": "Media",
+          "purpose": "A small dropdown for the phone's top bar: a page puts it into the bar's slot (PageBody.TopBarSlot(new MediaSwitch(...))) and the bar reads \"icon, All v\"; the m…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string text, MenuItem[] items)"
+      ]
+    },
+    {
+      "name": "MediaTag",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary).",
+      "ids": [
+        "media-hero"
+      ],
+      "entries": [
+        {
+          "id": "media-hero",
+          "title": "Media hero",
+          "group": "Media",
+          "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary)."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaDot",
+          "values": [
+            "None",
+            "Ok",
+            "Accent",
+            "Warn",
+            "Info",
+            "Quiet"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Dot",
+          "type": "MediaDot",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Lead",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Text, string Lead, string IconName, MediaDot Dot, string Href)"
+      ]
+    },
+    {
+      "name": "MediaView",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The bar of a media list page: ONE row on a wide bar (from 720 px): a wide search pill with its icon in the middle of its height, the list tabs as one segmented…",
+      "ids": [
+        "media-list-bar"
+      ],
+      "entries": [
+        {
+          "id": "media-list-bar",
+          "title": "Media list bar",
+          "group": "Media",
+          "purpose": "The bar of a media list page: ONE row on a wide bar (from 720 px): a wide search pill with its icon in the middle of its height, the list tabs as one segmented…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaViewMode",
+          "values": [
+            "Tiles",
+            "List"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ListHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mode",
+          "type": "MediaViewMode",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "TilesHref",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(MediaViewMode Mode, int? Size, string TilesHref, string ListHref)"
+      ]
+    },
+    {
+      "name": "MediaViewMode",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The bar of a media list page: ONE row on a wide bar (from 720 px): a wide search pill with its icon in the middle of its height, the list tabs as one segmented…",
+      "ids": [
+        "media-list-bar"
+      ],
+      "entries": [
+        {
+          "id": "media-list-bar",
+          "title": "Media list bar",
+          "group": "Media",
+          "purpose": "The bar of a media list page: ONE row on a wide bar (from 720 px): a wide search pill with its icon in the middle of its height, the list tabs as one segmented…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaViewMode",
+          "values": [
+            "Tiles",
+            "List"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "Menu",
@@ -9138,6 +10571,89 @@
       "members": [],
       "constructors": [
         "(string text)"
+      ]
+    },
+    {
+      "name": "RankItem",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "Numbered lines: the large rank number, a small poster, the title (the line's one link) and kind with year.",
+      "ids": [
+        "top-ten-list"
+      ],
+      "entries": [
+        {
+          "id": "top-ten-list",
+          "title": "Top ten list",
+          "group": "Media",
+          "purpose": "Numbered lines: the large rank number, a small poster, the title (the line's one link) and kind with year."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "KindIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Year",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, string Href, string Image, string Kind, string Year, string KindIcon)"
+      ]
+    },
+    {
+      "name": "RankList",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "Numbered lines: the large rank number, a small poster, the title (the line's one link) and kind with year.",
+      "ids": [
+        "top-ten-list"
+      ],
+      "entries": [
+        {
+          "id": "top-ten-list",
+          "title": "Top ten list",
+          "group": "Media",
+          "purpose": "Numbered lines: the large rank number, a small poster, the title (the line's one link) and kind with year."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string titleKey, RankItem[] items)"
       ]
     },
     {
