@@ -38,6 +38,17 @@ public readonly record struct ChartPoint(string Label, double[] Values, string? 
 
     /// <summary>The day this place stands for (decision 522): the chart writes its label as the axis form of the language (<c>19 Oct</c>, German <c>19. Okt.</c>) and, when <see cref="TitleKey"/> has no <see cref="TitleValues"/>, the tip's <c>{date}</c> as the short date. <see cref="Label"/> is then only a fallback.</summary>
     public DateOnly? Day { get; init; }
+
+    /// <summary>
+    /// The values of this place are worked out or estimated, not measured (decision 936): their bars are hatched, the legend gets one key and the tip and the table say the word. Only for <see cref="ChartKind.Bars"/> and
+    /// <see cref="ChartKind.BarsStacked"/> (another kind throws when written). With <see cref="ComputedSeries"/> only some series are marked.
+    /// </summary>
+    public bool Computed { get; init; }
+
+    /// <summary>The series (by their index) whose value at this place is computed, when not all of them are; setting it marks only these, <see cref="Computed"/> is then not needed.</summary>
+    public IReadOnlyList<int>? ComputedSeries { get; init; }
+
+    internal bool IsComputed(int series) => ComputedSeries is { } some ? some.Contains(series) : Computed;
 }
 
 /// <summary>
@@ -301,6 +312,9 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
     /// <summary>The height of the plot in px: a multiple of 10 from 100 to 400 (a class of the stylesheet, since a page may not write a style).</summary>
     public int Height { get; init; } = DefaultHeight;
 
+    /// <summary>The word for a computed value (<see cref="ChartPoint.Computed"/>), a text key; the page may say something else (an "estimated" of its own).</summary>
+    public string ComputedKey { get; init; } = "chart.computed";
+
     public static bool IsHeight(int px) => px is >= MinHeight and <= MaxHeight && px % HeightStep == 0;
 
     public void Write(ref Html h)
@@ -322,7 +336,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
                 var shortDate = new string(b[..Base.Ui.Format.ShortDate(b, day, today, spec)]);
                 made[i] = p with { Label = label, TitleValues = p.TitleValues ?? (p.TitleKey is not null ? [("date", shortDate)] : null), Day = null };
             }
-            new Chart(id, series, made) { TitleKey = TitleKey, Actions = Actions, Format = Format, Kind = Kind, Height = Height, Select = Select, Empty = Empty, Scale = Scale, Targets = Targets }.Write(ref h);
+            new Chart(id, series, made) { TitleKey = TitleKey, Actions = Actions, Format = Format, Kind = Kind, Height = Height, Select = Select, Empty = Empty, Scale = Scale, Targets = Targets, ComputedKey = ComputedKey }.Write(ref h);
             return;
         }
         if (series.Count == 0) throw new ArgumentException("A chart has at least one series.", nameof(series));
@@ -338,6 +352,15 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
             if (!double.IsFinite(t.Value) || (Scale is null && t.Value < 0)) throw new ArgumentException("A target is a number; one below zero needs a chart of lines with a Scale.", nameof(Targets));
         for (var s = 0; s < series.Count; s++)
             if (series[s].Cat is < 0 or > 9) throw new ArgumentOutOfRangeException(nameof(series), "A category colour is 0 to 9.");
+
+        var marked = false;
+        for (var i = 0; i < points.Count; i++)
+        {
+            var p = points[i];
+            if (p.ComputedSeries is { } some && some.Any(s => s < 0 || s >= series.Count)) throw new ArgumentOutOfRangeException(nameof(points), "A computed series is the index of a series of this chart.");
+            marked |= p.ComputedSeries is { Count: > 0 } || (p.ComputedSeries is null && p.Computed);
+        }
+        if (marked && Kind is not (ChartKind.Bars or ChartKind.BarsStacked)) throw new ArgumentException($"Only vertical bars can mark computed values: a chart of kind {Kind} cannot.", nameof(points));
 
         var lang = h.Texts.Language;
         var format = Format ?? (v => ChartMath.Format(v, lang));
@@ -386,14 +409,22 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
 
         // the legend: what each colour is (plain text; with script the keys become buttons that hide a layer, data-k ties a key to its layer)
         // (a selector whose chips pick the series is the legend: the keys are then not written twice)
-        if (Select is not ChartSelect { PicksSeries: true })
+        var seriesKeys = Select is not ChartSelect { PicksSeries: true };
+        if (seriesKeys || marked)
         {
             h.Open(Tag.Div); h.Class("ch-legend"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "chart.legend");
-            for (var s = 0; s < series.Count; s++)
+            for (var s = 0; seriesKeys && s < series.Count; s++)
             {
                 h.Open(Tag.Span); h.Class("ch-key"u8); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
                 h.Open(Tag.I); h.Class("ch-swatch"u8); h.Class(SeriesClass(s)); h.Close(Tag.I);
                 series[s].WriteName(ref h);
+                h.Close(Tag.Span);
+            }
+            if (marked)          // no data-k: it says what the hatching means and switches nothing
+            {
+                h.Open(Tag.Span); h.Class("ch-key"u8);
+                h.Open(Tag.I); h.Class("ch-swatch"u8); h.Class("ch-computed"u8); h.Close(Tag.I);
+                h.T(ComputedKey);
                 h.Close(Tag.Span);
             }
             h.Close(Tag.Div);
@@ -420,6 +451,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         for (var g = 25; g <= 75; g += 25) { h.Open(Tag.Path); h.Class("ch-guide"u8); h.Set(Attr.D, horizontal ? "M" + g + " 0V100" : "M0 " + (100 - g) + "H100"); h.Close(Tag.Path); }
         if (bars) WriteBars(ref h, top, n, horizontal, stacked); else if (lines) WriteLines(ref h, from, top, n); else WriteLayers(ref h, top, n);
         h.Close(Tag.Svg);
+        if (marked) WriteComputed(ref h, top, n, stacked);
         if (targets.Count > 0) WriteTargets(ref h, format, targets, from, top, n, horizontal);
         h.Close(Tag.Div);
 
@@ -463,7 +495,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         }
         h.Close(Tag.Div);
 
-        WriteData(ref h, format, targets);
+        WriteData(ref h, format, targets, marked);
         h.Close(Tag.BChart);
         Select?.Write(ref h);
         h.Close(Tag.Figure);
@@ -620,6 +652,39 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         }
     }
 
+    /// <summary>
+    /// The hatching of the computed bars, over the plot: an svg without a viewBox, so the stripes keep their width at every size (the plot's own svg is stretched). A rect stands exactly on its bar, in a group with the series' key, so hiding the series hides it too.
+    /// </summary>
+    private void WriteComputed(ref Html h, double top, int n, bool stacked)
+    {
+        var pattern = id + "-hatch";
+        h.Open(Tag.Svg); h.Class("ch-svg"u8); h.Class("ch-computed"u8); h.Set(Attr.AriaHidden, "true"); h.Set(Attr.Focusable, "false");
+        h.Open(Tag.Pattern); h.Set(Attr.Id, pattern); h.Set(Attr.Width, "8"); h.Set(Attr.Height, "8"); h.Set(PatternUnits, "userSpaceOnUse"); h.Set(PatternTransform, "rotate(45)");
+        h.Open(Tag.Rect); h.Set(Attr.Width, "4"); h.Set(Attr.Height, "8"); h.Close(Tag.Rect);
+        h.Close(Tag.Pattern);
+        var fill = "url(#" + pattern + ")";
+        for (var i = 0; i < n; i++)
+        {
+            var from = 0.0;
+            for (var s = 0; s < series.Count; s++)
+            {
+                var length = ChartMath.BarLength(points[i].Values[s], top);
+                if (length <= 0) continue;
+                var (start, size) = stacked ? ChartMath.BarSlot(i, n, 0, 1) : ChartMath.BarSlot(i, n, s, series.Count);
+                var at = from;
+                if (stacked) { length = Math.Min(length, 100 - from); from += length; }
+                if (!points[i].IsComputed(s)) continue;
+                h.Open(Tag.G); h.Class("ch-layer"u8); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
+                h.Open(Tag.Rect); h.Set(Attr.X, ChartMath.Num(start) + "%"); h.Set(Attr.Y, ChartMath.Num(100 - at - length) + "%"); h.Set(Attr.Width, ChartMath.Num(size) + "%"); h.Set(Attr.Height, ChartMath.Num(length) + "%");
+                h.Set(Attr.Fill, fill); h.Set(Stroke, "none"); h.Set(FillOpacity, "1"); h.Close(Tag.Rect);
+                h.Close(Tag.G);
+            }
+        }
+        h.Close(Tag.Svg);
+    }
+
+    private static readonly Attr PatternUnits = Attr.Of("patternunits"), PatternTransform = Attr.Of("patterntransform"), Stroke = Attr.Of("stroke"), FillOpacity = Attr.Of("fill-opacity");
+
     /// <summary>One smooth line per series (from zero to the highest single value, or on the chart's <see cref="Scale"/>), with a dot on every point when there are at most 16 places.</summary>
     private void WriteLines(ref Html h, double from, double top, int n)
     {
@@ -683,7 +748,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
     private static readonly Attr CircleX = Attr.Of("cx"), CircleY = Attr.Of("cy"), CircleR = Attr.Of("r"), PathLength = Attr.Of("pathlength"), DashArray = Attr.Of("stroke-dasharray"), DashOffset = Attr.Of("stroke-dashoffset");
 
     // every value in a table that a screen reader can read and the script of the tip reads too: already formatted, in the language of the request
-    private void WriteData(ref Html h, Func<double, string> format, IReadOnlyList<ChartTarget> targets)
+    private void WriteData(ref Html h, Func<double, string> format, IReadOnlyList<ChartTarget> targets, bool marked)
     {
         h.Open(Tag.Table); h.Class("sr-only"u8); h.Class("ch-data"u8);
         h.Open(Tag.Thead); h.Open(Tag.Tr); h.Open(Tag.Th); h.Close(Tag.Th);
@@ -699,11 +764,27 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
             h.Open(Tag.Th); h.Set(Attr.Scope, "row"); if (p.TitleKey is not null) { if (p.TitleValues is { Length: > 0 } values) h.AttrT(DataTitle, p.TitleKey, values); else h.AttrT(DataTitle, p.TitleKey); }
             else if (p.Title is not null) h.Set(DataTitle, p.Title); h.Text(p.Label); h.Close(Tag.Th);
             double sum = 0;
-            foreach (var v in p.Values) { sum += v; h.Open(Tag.Td); h.Text(format(v)); h.Close(Tag.Td); }
-            if (series.Count > 1 && Kind is ChartKind.Area or ChartKind.BarsStacked or ChartKind.BarsHorizontalStacked) { h.Open(Tag.Td); h.Text(format(sum)); h.Close(Tag.Td); }
+            var any = false;
+            for (var s = 0; s < p.Values.Length; s++)
+            {
+                var v = p.Values[s];
+                sum += v;
+                var computed = marked && p.IsComputed(s);
+                any |= computed;
+                Cell(ref h, format(v), computed);
+            }
+            if (series.Count > 1 && Kind is ChartKind.Area or ChartKind.BarsStacked or ChartKind.BarsHorizontalStacked) Cell(ref h, format(sum), any);
             foreach (var t in targets) { h.Open(Tag.Td); h.Text(format(t.Value)); h.Close(Tag.Td); }
             h.Close(Tag.Tr);
         }
         h.Close(Tag.Tbody); h.Close(Tag.Table);
+    }
+
+    // a computed value says so in words, so the tip (which reads the cell) and a screen reader both do
+    private void Cell(ref Html h, string value, bool computed)
+    {
+        h.Open(Tag.Td); h.Text(value);
+        if (computed) { h.Text(" ("); h.T(ComputedKey); h.Text(")"); }
+        h.Close(Tag.Td);
     }
 }

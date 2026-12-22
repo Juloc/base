@@ -22,6 +22,7 @@ card-variants
 category-picker
 chart-area-stacked
 chart-bars
+chart-bars-computed
 chart-bars-horizontal
 chart-bars-horizontal-stacked
 chart-bars-stacked

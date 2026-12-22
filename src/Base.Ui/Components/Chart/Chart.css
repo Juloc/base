@@ -28,6 +28,10 @@ b-chart { display: block; }
 /* a series with a category colour (ChartSeries.Cat) */
 .ch-scat0 { --ch-c: var(--cat-0); } .ch-scat1 { --ch-c: var(--cat-1); } .ch-scat2 { --ch-c: var(--cat-2); } .ch-scat3 { --ch-c: var(--cat-3); } .ch-scat4 { --ch-c: var(--cat-4); }
 .ch-scat5 { --ch-c: var(--cat-5); } .ch-scat6 { --ch-c: var(--cat-6); } .ch-scat7 { --ch-c: var(--cat-7); } .ch-scat8 { --ch-c: var(--cat-8); } .ch-scat9 { --ch-c: var(--cat-9); }
+/* computed or estimated values (ChartPoint.Computed): stripes of the surface over the bar, so the series keeps its own colour; the key of the legend shows the same stripes in grey */
+.ch-swatch.ch-computed { --ch-c: var(--text-2); background: repeating-linear-gradient(135deg, var(--ch-c) 0 2px, color-mix(in oklab, var(--ch-c) 30%, var(--surface)) 2px 4px); }
+svg.ch-computed { pointer-events: none; }
+svg.ch-computed pattern rect { fill: var(--surface); fill-opacity: 0.55; }
 /* the target lines over the plot (Chart.Targets) */
 .ch-target { pointer-events: none; }
 .ch-target line { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 6 4; }

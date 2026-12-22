@@ -1913,6 +1913,7 @@
         "chart-area-stacked",
         "chart-bars",
         "chart-bars-stacked",
+        "chart-bars-computed",
         "chart-bars-horizontal",
         "chart-bars-horizontal-stacked",
         "chart-lines",
@@ -1944,6 +1945,12 @@
           "title": "Chart bars stacked",
           "group": "Charts",
           "purpose": "Stacked vertical bars (Kind = ChartKind.BarsStacked): one bar per place, the series on top of each other, the scale the highest sum."
+        },
+        {
+          "id": "chart-bars-computed",
+          "title": "Chart bars computed",
+          "group": "Charts",
+          "purpose": "Values that are worked out or estimated (ChartPoint.Computed, or ComputedSeries for some series only): their bars are hatched in the series' own colour, the le…"
         },
         {
           "id": "chart-bars-horizontal",
@@ -2002,6 +2009,11 @@
         {
           "name": "Actions",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "ComputedKey",
+          "type": "string",
           "access": "init"
         },
         {
@@ -2239,7 +2251,8 @@
       "folder": "src/Base.Ui/Components/Chart",
       "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
       "ids": [
-        "chart-area-stacked"
+        "chart-area-stacked",
+        "chart-bars-computed"
       ],
       "entries": [
         {
@@ -2247,12 +2260,28 @@
           "title": "Chart area stacked",
           "group": "Charts",
           "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
+        },
+        {
+          "id": "chart-bars-computed",
+          "title": "Chart bars computed",
+          "group": "Charts",
+          "purpose": "Values that are worked out or estimated (ChartPoint.Computed, or ComputedSeries for some series only): their bars are hatched in the series' own colour, the le…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Computed",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "ComputedSeries",
+          "type": "IReadOnlyList<int>",
+          "access": "init"
+        },
         {
           "name": "Day",
           "type": "DateOnly?",

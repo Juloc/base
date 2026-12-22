@@ -44,6 +44,25 @@ internal static partial class CatalogueExamples
         Demo("catalog-stacked", "catalog.chart.stacked", ChartKind.BarsStacked, 220);
         // end
 
+    [Example("Charts", "Chart bars computed", "Values that are worked out or estimated (ChartPoint.Computed, or ComputedSeries for some series only): their bars are hatched in the series' own colour, the legend gets one key and the tip and the table say the word; ComputedKey names it (\"estimated\"). Vertical bars only.", typeof(Chart), typeof(ChartPoint))]
+    private static IComponent ChartComputedExample()
+    {
+        // show
+        ChartPoint[] years =
+        [
+            new("2022", [28_000, 2_000]), new("2023", [30_000, 2_500]), new("2024", [31_500, 2_500]),
+            new("2025", [33_000, 3_000]) { ComputedSeries = [1] },          // only the second series is worked out
+            new("2026", [34_500, 3_000]) { Computed = true },
+        ];
+        return new Chart("catalog-computed", [new ChartSeries("Base", 0), new ChartSeries("Bonus", 1)], years)
+        {
+            TitleKey = "catalog.chart.stacked",
+            Kind = ChartKind.BarsStacked,
+            Height = 220,
+        };
+        // end
+    }
+
     [Example("Charts", "Chart bars horizontal", "Horizontal bars (Kind = ChartKind.BarsHorizontal) for a ranking: one row per channel with this period against the one before, raised bars on the set-in plot. Stacked rows are ChartKind.BarsHorizontalStacked (below).", typeof(Chart), typeof(ChartKind))]
     private static IComponent ChartBarsHorizontalExample()
     {
