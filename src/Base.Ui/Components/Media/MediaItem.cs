@@ -66,10 +66,10 @@ public sealed class MediaItem(string title, string href) : IComponent
     public bool Selecting { get; init; }
     public bool Selected { get; init; }
 
+    /// <summary>The main action, shown as a round key with its <see cref="LinkButton.IconName"/> (a chevron when it has none); its words are the name for a screen reader and the tooltip.</summary>
     public LinkButton? Primary { get; init; }
 
     /// <summary>Instead of <see cref="Primary"/> (both throw): the main key as a submit button of a small post form, for a tap that changes data (a request). It looks like <see cref="Primary"/>, with <see cref="PrimaryPostKey"/> as its name and <see cref="PrimaryPostIcon"/>.</summary>
-    /// <summary>The main action, shown as a round key with its <see cref="LinkButton.IconName"/> (a chevron when it has none); its words are the name for a screen reader and the tooltip.</summary>
     public MediaPost? PrimaryPost { get; init; }
 
     /// <summary>The text key of the words of <see cref="PrimaryPost"/>; needed with it.</summary>
@@ -103,10 +103,10 @@ public sealed class MediaItem(string title, string href) : IComponent
         {
             h.Open(Tag.Div); h.Class("media-item-prog"u8);
             new Meter(pr, 100) { Bare = true, LabelKey = "media.progress" }.Write(ref h);
+            if (ProgressText is not null) { h.Open(Tag.Span); h.Text(ProgressText); h.Close(Tag.Span); }
             h.Close(Tag.Div);
         }
         h.Close(Tag.Div);
-            if (ProgressText is not null) { h.Open(Tag.Span); h.Text(ProgressText); h.Close(Tag.Span); }
         WriteSide(ref h);
         WriteKeys(ref h);
         // as on a card: the label is the last child, so while selecting it covers the whole row
@@ -114,10 +114,10 @@ public sealed class MediaItem(string title, string href) : IComponent
         h.Close(Tag.Div);
     }
 
+    /// <summary>One line of plain facts: the kind, the year and the genre as one text that may end in an ellipsis, the rating, then the other facts, each whole or not at all.</summary>
     private void WriteMeta(ref Html h)
     {
         var genre = Genres.Length > 0 ? string.Join(", ", Genres) : Genre;
-    /// <summary>One line of plain facts: the kind, the year and the genre as one text that may end in an ellipsis, the rating, then the other facts, each whole or not at all.</summary>
         if (Kind is null && Year is null && genre is null && Rating is null && Facts.Length == 0) return;
         h.Open(Tag.P); h.Class("media-item-meta"u8);
         var before = false;
@@ -219,19 +219,6 @@ internal static class MediaState
         else if (a == MediaAvailability.Downloading && percent is { } p) h.T("media.state.downloading_percent", ("percent", Number(p)));
         else h.T(Look(a).Key);
     }
-}
-
-/// <summary>
-/// The list view of media: a column of <see cref="MediaItem"/>s, each its own plate with <c>--s2</c> between them. The head is the one of <see cref="MediaRow"/> without the arrows: an optional <see cref="Title"/> or <see cref="TitleKey"/> and the link <see cref="AllHref"/> ("See all", the chevron after the words),
-/// so a page in list view can show every shelf as its first four items with "See all".
-/// </summary>
-public sealed class MediaItemList(params MediaItem[] items) : IComponent
-{
-    public string? Title { get; init; }
-    public string? TitleKey { get; init; }
-    public string? AllHref { get; init; }
-    public string AllKey { get; init; } = "media.all";
-
 
     /// <summary>The name of a state on the open element, for a screen reader and as a tooltip: "6 / 12" says too little when it is only heard, so it is "6 of 12 available" there.</summary>
     public static void Name(ref Html h, MediaAvailability a, int? percent, (int Have, int Of)? count)
@@ -253,6 +240,19 @@ public sealed class MediaItemList(params MediaItem[] items) : IComponent
     private static void Say(ref Html h, string key, params (string Name, string Value)[] words) { h.AttrT(Attr.AriaLabel, key, words); h.AttrT(Attr.Title, key, words); }
 
     private static string Number(int n) => n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}
+
+/// <summary>
+/// The list view of media: a column of <see cref="MediaItem"/>s, each its own plate with <c>--s2</c> between them. The head is the one of <see cref="MediaRow"/> without the arrows: an optional <see cref="Title"/> or <see cref="TitleKey"/> and the link <see cref="AllHref"/> ("See all", the chevron after the words),
+/// so a page in list view can show every shelf as its first four items with "See all".
+/// </summary>
+public sealed class MediaItemList(params MediaItem[] items) : IComponent
+{
+    public string? Title { get; init; }
+    public string? TitleKey { get; init; }
+    public string? AllHref { get; init; }
+    public string AllKey { get; init; } = "media.all";
+
     /// <summary>The size of the rows from 0 to 100, the one <see cref="MediaView.SizeOf"/> gives (the slider of the "View" panel), like <see cref="MediaRow.Size"/>: it sets the cover's width and the text sizes. Null: <see cref="MediaView.Default"/>.</summary>
     public int? Size { get; init; }
 
