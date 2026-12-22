@@ -852,7 +852,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .fold-body { padding: var(--s3) var(--s4) var(--s4); background: var(--surface-1); border-top: 1px solid var(--hair); }
 
 /* timeline */
-.timeline { display: flex; flex-direction: column; max-width: 760px; }
+.timeline { display: flex; flex-direction: column; max-width: none; container: timeline / inline-size; }
 .timeline-heading { margin: var(--s5) 0 var(--s3) 52px; font: 700 var(--text-s)/1 var(--font); color: var(--text-2); }
 .timeline-day:first-child .timeline-heading { margin-top: 0; }
 .timeline-items { list-style: none; margin: 0; padding: 0; }
@@ -3178,6 +3178,12 @@ b-table { display: block; }
 /* ---------- the explorer's look: the tray (owner, 19 Dec the one look, 20 Dec "2") ----------
  * ONE set-in TRAY (--tray-fill, round at the outside) holds the filter strip, the header, the rows and the foot; every row is a white RAISED card in the small size of the 3D effect (--raised-small), 4 px apart so the tray shows between them;
  * the header is a raised row of the same shape in the side menu's background (--side-fill). A phone (600 px and less) keeps the card list. Only tokens. */
+
+/* a cell with a small icon link beside its link (Column.Beside): one line, the icon right after the name */
+.t-beside { display: flex; align-items: center; gap: var(--s1); min-width: 0; }
+.t-beside > :first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-beside > .btn.sm.icon-only { flex: none; width: 28px; height: 28px; min-height: 28px; padding: 0; }
+@container t-table (max-width: 639px) { .t-beside > .btn.sm.icon-only { width: 24px; height: 24px; min-height: 24px; } }
 /* ---- part: Components/Timeline/Timeline.css ---- */
 
 
@@ -3189,6 +3195,7 @@ b-table { display: block; }
 .timeline-top strong a:hover { text-decoration: underline; }
 /* link buttons under the text: they wrap, so a narrow card never scrolls sideways */
 .timeline-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+/* the fold body has no box of its own: the detail brings its own box, never a box in a box */
 /* the folding part is the browser's own details: the summary is a quiet line, the chevron points right while closed */
 .timeline-fold { margin-top: var(--s3); }
 .timeline-fold > summary { display: flex; align-items: center; gap: var(--s2); min-height: 34px; list-style: none; cursor: pointer; font-size: var(--text-s); color: var(--text-2); }
@@ -3196,7 +3203,18 @@ b-table { display: block; }
 .timeline-fold > summary::marker { content: ""; }
 .timeline-fold > summary .fold-chevron { flex: none; width: 18px; height: 18px; transform: rotate(-90deg); transition: transform var(--dur) var(--ease); }
 .timeline-fold[open] > summary .fold-chevron { transform: none; }
-.timeline-fold-body { margin-top: var(--s2); padding: 8px 12px; border-radius: var(--r-s); background: var(--surface-1); font-size: var(--text-s); overflow-wrap: anywhere; }
+.timeline-fold-body { margin-top: var(--s2); padding: 0; background: none; font-size: var(--text-s); overflow-wrap: anywhere; }
+
+/* the timeline takes the width of its page; with room, a card is one line: what happened at the left, its action and the time at the right */
+@container timeline (min-width: 700px) {
+  .timeline-card { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--s4); padding: var(--s3) var(--s4); }
+  .timeline-top { display: contents; }
+  .timeline-top > strong { grid-area: 1 / 1; }
+  .timeline-top > .timeline-time { grid-area: 1 / 3 / span 2; min-width: 3rem; text-align: right; font-size: var(--text-s); }
+  .timeline-meta { grid-area: 2 / 1; }
+  .timeline-actions { grid-area: 1 / 2 / span 2; margin-top: 0; }
+  .timeline-body, .timeline-fold { grid-column: 1 / -1; margin-top: var(--s1); }
+}
 /* ---- part: Styles/legacy-late.css ---- */
 
 
@@ -6225,6 +6243,19 @@ b-sortable { display: block; }
   .panel-row-item.w5 { flex-grow: 5; }
   .panel-row-item.w6 { flex-grow: 6; }
 }
+/* tiles with a tone (NumberBox.Tone): the colour says at a glance whether a number is good (ok), worth a look (warn) or bad (danger); info and accent only tell tiles apart. The icon stands in a round badge of the same colour. */
+.trio.many > .tone { position: relative; display: grid; grid-template-columns: 1fr auto; align-content: start; column-gap: var(--s2); padding: var(--s3); border-radius: var(--r-l); --tile-tone: var(--cat-6); background: color-mix(in oklab, var(--tile-tone) 13%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tile-tone) 22%, transparent); }
+.trio.many > .tone > :not(.number-icon) { grid-column: 1; }
+.trio.many > .tone > .number-icon { grid-column: 2; grid-row: 1 / span 3; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-full); background: var(--tile-tone); color: var(--surface); }
+.trio.many > .tone > .number-icon .icon { width: 18px; height: 18px; }
+.trio.many > .tone > b { color: color-mix(in oklab, var(--tile-tone) 70%, var(--text)); }
+.trio.many > .tone > .number-sub { color: color-mix(in oklab, var(--tile-tone) 55%, var(--text-2)); font-weight: 500; }
+.trio.many > .tone.ok { --tile-tone: var(--ok); }
+.trio.many > .tone.warn { --tile-tone: var(--amber); }
+.trio.many > .tone.danger { --tile-tone: var(--danger); }
+.trio.many > .tone.info { --tile-tone: var(--info); }
+.trio.many > .tone.accent { --tile-tone: var(--cat-6); }
+@media (min-width: 900px) { .trio.many:has(> .tone) { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--s3); } }
 /* ---- part: Components/MarkedField/MarkedField.css ---- */
 /* MarkedField: a text field with a quiet highlight under the words an app's script marks, and an empty chip row for that script. Tokens only; light and dark follow the tokens.
    The box carries the field's look (as .input does), the field inside is see-through, so the mirror behind it can show the marks and the typed text stays on top. */

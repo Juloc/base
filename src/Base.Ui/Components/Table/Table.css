@@ -279,5 +279,6 @@ b-table { display: block; }
 
 /* a cell with a small icon link beside its link (Column.Beside): one line, the icon right after the name */
 .t-beside { display: flex; align-items: center; gap: var(--s1); min-width: 0; }
-.t-beside > :first-child { flex: 0 1 auto; min-width: 0; }
+.t-beside > :first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .t-beside > .btn.sm.icon-only { flex: none; width: 28px; height: 28px; min-height: 28px; padding: 0; }
+@container t-table (max-width: 639px) { .t-beside > .btn.sm.icon-only { width: 24px; height: 24px; min-height: 24px; } }

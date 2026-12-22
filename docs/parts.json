@@ -2525,6 +2525,11 @@
       "states": [],
       "members": [
         {
+          "name": "Beside",
+          "type": "Cell<TRow>",
+          "access": "init"
+        },
+        {
           "name": "End",
           "type": "bool",
           "access": "init"
@@ -9794,6 +9799,11 @@
         },
         {
           "name": "Sub",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tone",
           "type": "string",
           "access": "init"
         }

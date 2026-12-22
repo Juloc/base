@@ -8,6 +8,7 @@
 .timeline-top strong a:hover { text-decoration: underline; }
 /* link buttons under the text: they wrap, so a narrow card never scrolls sideways */
 .timeline-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+/* the fold body has no box of its own: the detail brings its own box, never a box in a box */
 /* the folding part is the browser's own details: the summary is a quiet line, the chevron points right while closed */
 .timeline-fold { margin-top: var(--s3); }
 .timeline-fold > summary { display: flex; align-items: center; gap: var(--s2); min-height: 34px; list-style: none; cursor: pointer; font-size: var(--text-s); color: var(--text-2); }
@@ -15,10 +16,9 @@
 .timeline-fold > summary::marker { content: ""; }
 .timeline-fold > summary .fold-chevron { flex: none; width: 18px; height: 18px; transform: rotate(-90deg); transition: transform var(--dur) var(--ease); }
 .timeline-fold[open] > summary .fold-chevron { transform: none; }
-.timeline-fold-body { margin-top: var(--s2); padding: 8px 12px; border-radius: var(--r-s); background: var(--surface-1); font-size: var(--text-s); overflow-wrap: anywhere; }
+.timeline-fold-body { margin-top: var(--s2); padding: 0; background: none; font-size: var(--text-s); overflow-wrap: anywhere; }
 
 /* the timeline takes the width of its page; with room, a card is one line: what happened at the left, its action and the time at the right */
-.timeline { max-width: none; container: timeline / inline-size; }
 @container timeline (min-width: 700px) {
   .timeline-card { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--s4); padding: var(--s3) var(--s4); }
   .timeline-top { display: contents; }
@@ -28,4 +28,3 @@
   .timeline-actions { grid-area: 1 / 2 / span 2; margin-top: 0; }
   .timeline-body, .timeline-fold { grid-column: 1 / -1; margin-top: var(--s1); }
 }
-.timeline-fold-body { padding: 0; background: none; }     /* the detail brings its own box: never a box in a box */
