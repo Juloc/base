@@ -9788,6 +9788,73 @@
       "constructors": []
     },
     {
+      "name": "MemoryCard",
+      "folder": "src/Base.Ui/Components/PhotoGrid",
+      "purpose": "The big picture card with up to two smaller ones above the pictures: picture, title, a line and one link each.",
+      "ids": [
+        "memory-row"
+      ],
+      "entries": [
+        {
+          "id": "memory-row",
+          "title": "Memory row",
+          "group": "Media",
+          "purpose": "The big picture card with up to two smaller ones above the pictures: picture, title, a line and one link each."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Src",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Href, string Src, string Title, string Line)"
+      ]
+    },
+    {
+      "name": "MemoryRow",
+      "folder": "src/Base.Ui/Components/PhotoGrid",
+      "purpose": "The big picture card with up to two smaller ones above the pictures: picture, title, a line and one link each.",
+      "ids": [
+        "memory-row"
+      ],
+      "entries": [
+        {
+          "id": "memory-row",
+          "title": "Memory row",
+          "group": "Media",
+          "purpose": "The big picture card with up to two smaller ones above the pictures: picture, title, a line and one link each."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(MemoryCard[] cards)"
+      ]
+    },
+    {
       "name": "Menu",
       "folder": "src/Base.Ui/Components/Menu",
       "purpose": "A small menu at a button.",
@@ -11220,6 +11287,153 @@
       ],
       "constructors": [
         "(string path, Period current)"
+      ]
+    },
+    {
+      "name": "PhotoDay",
+      "folder": "src/Base.Ui/Components/PhotoGrid",
+      "purpose": "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a s…",
+      "ids": [
+        "photo-grid"
+      ],
+      "entries": [
+        {
+          "id": "photo-grid",
+          "title": "Photo grid",
+          "group": "Media",
+          "purpose": "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a s…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Sub",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tiles",
+          "type": "IReadOnlyList<PhotoTile>",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, string Sub, IReadOnlyList<PhotoTile> Tiles)"
+      ]
+    },
+    {
+      "name": "PhotoGrid",
+      "folder": "src/Base.Ui/Components/PhotoGrid",
+      "purpose": "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a s…",
+      "ids": [
+        "photo-grid"
+      ],
+      "entries": [
+        {
+          "id": "photo-grid",
+          "title": "Photo grid",
+          "group": "Media",
+          "purpose": "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a s…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SelectInBar",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Selection",
+          "type": "TableSelection<PhotoTile>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<PhotoDay> days)"
+      ]
+    },
+    {
+      "name": "PhotoTile",
+      "folder": "src/Base.Ui/Components/PhotoGrid",
+      "purpose": "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a s…",
+      "ids": [
+        "photo-grid"
+      ],
+      "entries": [
+        {
+          "id": "photo-grid",
+          "title": "Photo grid",
+          "group": "Media",
+          "purpose": "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a s…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Alt",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Favourite",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Height",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Length",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Ready",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Src",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Width",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Href, string Src, string Alt, int Width, int Height)"
       ]
     },
     {
@@ -15744,6 +15958,29 @@
       ],
       "constructors": [
         "(string labelKey, int year, DateOnly today, IReadOnlySet<DateOnly> busy, Func<DateOnly, string> hrefFor)"
+      ]
+    },
+    {
+      "name": "YearRail",
+      "folder": "src/Base.Ui/Components/PhotoGrid",
+      "purpose": "The jump rail of the years beside a photo grid: plain links, set in at the right from 900 px and not shown below it; the page keeps room for it, so it never co…",
+      "ids": [
+        "year-rail"
+      ],
+      "entries": [
+        {
+          "id": "year-rail",
+          "title": "Year rail",
+          "group": "Media",
+          "purpose": "The jump rail of the years beside a photo grid: plain links, set in at the right from 900 px and not shown below it; the page keeps room for it, so it never co…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<ValueTuple<string, string>> years, string current)"
       ]
     },
     {
