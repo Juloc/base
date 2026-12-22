@@ -95,13 +95,14 @@ public static class RawDoors
     ];
 
     /// <summary>
-    /// The two doors of the connect of an outside account (decision 367), mapped only while the app names a provider (<c>BaseAppOptions.Outside</c>); without one they are not there. They lie OUTSIDE <c>/api</c>: the callback is a navigation from the provider,
+    /// The two doors of the connect of an outside account (decision 367) and the hub's door about its Google grant (decision 892), mapped only while the app names a provider (<c>BaseAppOptions.Outside</c>); without one they are not there. The first two lie OUTSIDE <c>/api</c>: the callback is a navigation from the provider,
     /// and the session cookie is <c>SameSite=Strict</c>. The path holds the provider's name as a route value; an unknown name is a 404.
     /// </summary>
     public static readonly IReadOnlyList<RawDoor> Outside =
     [
         new("POST", OutsidePaths.ConnectPattern, DoorProof.Session),
         new("GET", OutsidePaths.CallbackPattern, DoorProof.State),
+        new("POST", HubPaths.GoogleGrant, DoorProof.Signature),        // the hub asks about its Google grant or ends it (decision 892)
     ];
 
     /// <summary>
@@ -134,7 +135,7 @@ public static class RawDoors
         [.. All, .. (options.Platform is { Configure.Count: > 0 } ? PlatformSettings : []), .. (options.Connect is { Enabled: true } ? Connect : []), .. (options.Outside is { Enabled: true } ? Outside : []), .. (options.Files is { } files ? Files(files) : []), .. (options.FilePick is { } pick ? FilePickDoors(pick) : []), .. (options.Desk is { } desk ? Desk(desk) : []), .. options.RawDoors];
 
     /// <summary>Every path the base may serve below /api: what no own door and no declared endpoint may lie on, whether the app offers connect or not.</summary>
-    public static IEnumerable<string> Reserved => All.Concat(Connect).Concat(PlatformSettings).Select(d => d.Path);
+    public static IEnumerable<string> Reserved => All.Concat(Connect).Concat(PlatformSettings).Select(d => d.Path).Append(HubPaths.GoogleGrant);
 
     /// <summary>The same and the paths of the app's own raw doors: an own door of SEC-07 skips the session, so it must not cover one of them (the start is refused).</summary>
     public static IEnumerable<string> ReservedFor(BaseAppOptions options) => Reserved.Concat(options.RawDoors.Select(d => d.Path)).Distinct(StringComparer.OrdinalIgnoreCase);
