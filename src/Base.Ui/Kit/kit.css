@@ -4304,99 +4304,99 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap 
 .tg-r-94 { grid-row-start: 94; } .tg-s-94 { grid-row-end: span 94; }
 .tg-r-95 { grid-row-start: 95; } .tg-s-95 { grid-row-end: span 95; }
 .tg-r-96 { grid-row-start: 96; } .tg-s-96 { grid-row-end: span 96; }
-.tg-rows-4 { grid-template-rows: repeat(4, 12px); }
-.tg-rows-5 { grid-template-rows: repeat(5, 12px); }
-.tg-rows-6 { grid-template-rows: repeat(6, 12px); }
-.tg-rows-7 { grid-template-rows: repeat(7, 12px); }
-.tg-rows-8 { grid-template-rows: repeat(8, 12px); }
-.tg-rows-9 { grid-template-rows: repeat(9, 12px); }
-.tg-rows-10 { grid-template-rows: repeat(10, 12px); }
-.tg-rows-11 { grid-template-rows: repeat(11, 12px); }
-.tg-rows-12 { grid-template-rows: repeat(12, 12px); }
-.tg-rows-13 { grid-template-rows: repeat(13, 12px); }
-.tg-rows-14 { grid-template-rows: repeat(14, 12px); }
-.tg-rows-15 { grid-template-rows: repeat(15, 12px); }
-.tg-rows-16 { grid-template-rows: repeat(16, 12px); }
-.tg-rows-17 { grid-template-rows: repeat(17, 12px); }
-.tg-rows-18 { grid-template-rows: repeat(18, 12px); }
-.tg-rows-19 { grid-template-rows: repeat(19, 12px); }
-.tg-rows-20 { grid-template-rows: repeat(20, 12px); }
-.tg-rows-21 { grid-template-rows: repeat(21, 12px); }
-.tg-rows-22 { grid-template-rows: repeat(22, 12px); }
-.tg-rows-23 { grid-template-rows: repeat(23, 12px); }
-.tg-rows-24 { grid-template-rows: repeat(24, 12px); }
-.tg-rows-25 { grid-template-rows: repeat(25, 12px); }
-.tg-rows-26 { grid-template-rows: repeat(26, 12px); }
-.tg-rows-27 { grid-template-rows: repeat(27, 12px); }
-.tg-rows-28 { grid-template-rows: repeat(28, 12px); }
-.tg-rows-29 { grid-template-rows: repeat(29, 12px); }
-.tg-rows-30 { grid-template-rows: repeat(30, 12px); }
-.tg-rows-31 { grid-template-rows: repeat(31, 12px); }
-.tg-rows-32 { grid-template-rows: repeat(32, 12px); }
-.tg-rows-33 { grid-template-rows: repeat(33, 12px); }
-.tg-rows-34 { grid-template-rows: repeat(34, 12px); }
-.tg-rows-35 { grid-template-rows: repeat(35, 12px); }
-.tg-rows-36 { grid-template-rows: repeat(36, 12px); }
-.tg-rows-37 { grid-template-rows: repeat(37, 12px); }
-.tg-rows-38 { grid-template-rows: repeat(38, 12px); }
-.tg-rows-39 { grid-template-rows: repeat(39, 12px); }
-.tg-rows-40 { grid-template-rows: repeat(40, 12px); }
-.tg-rows-41 { grid-template-rows: repeat(41, 12px); }
-.tg-rows-42 { grid-template-rows: repeat(42, 12px); }
-.tg-rows-43 { grid-template-rows: repeat(43, 12px); }
-.tg-rows-44 { grid-template-rows: repeat(44, 12px); }
-.tg-rows-45 { grid-template-rows: repeat(45, 12px); }
-.tg-rows-46 { grid-template-rows: repeat(46, 12px); }
-.tg-rows-47 { grid-template-rows: repeat(47, 12px); }
-.tg-rows-48 { grid-template-rows: repeat(48, 12px); }
-.tg-rows-49 { grid-template-rows: repeat(49, 12px); }
-.tg-rows-50 { grid-template-rows: repeat(50, 12px); }
-.tg-rows-51 { grid-template-rows: repeat(51, 12px); }
-.tg-rows-52 { grid-template-rows: repeat(52, 12px); }
-.tg-rows-53 { grid-template-rows: repeat(53, 12px); }
-.tg-rows-54 { grid-template-rows: repeat(54, 12px); }
-.tg-rows-55 { grid-template-rows: repeat(55, 12px); }
-.tg-rows-56 { grid-template-rows: repeat(56, 12px); }
-.tg-rows-57 { grid-template-rows: repeat(57, 12px); }
-.tg-rows-58 { grid-template-rows: repeat(58, 12px); }
-.tg-rows-59 { grid-template-rows: repeat(59, 12px); }
-.tg-rows-60 { grid-template-rows: repeat(60, 12px); }
-.tg-rows-61 { grid-template-rows: repeat(61, 12px); }
-.tg-rows-62 { grid-template-rows: repeat(62, 12px); }
-.tg-rows-63 { grid-template-rows: repeat(63, 12px); }
-.tg-rows-64 { grid-template-rows: repeat(64, 12px); }
-.tg-rows-65 { grid-template-rows: repeat(65, 12px); }
-.tg-rows-66 { grid-template-rows: repeat(66, 12px); }
-.tg-rows-67 { grid-template-rows: repeat(67, 12px); }
-.tg-rows-68 { grid-template-rows: repeat(68, 12px); }
-.tg-rows-69 { grid-template-rows: repeat(69, 12px); }
-.tg-rows-70 { grid-template-rows: repeat(70, 12px); }
-.tg-rows-71 { grid-template-rows: repeat(71, 12px); }
-.tg-rows-72 { grid-template-rows: repeat(72, 12px); }
-.tg-rows-73 { grid-template-rows: repeat(73, 12px); }
-.tg-rows-74 { grid-template-rows: repeat(74, 12px); }
-.tg-rows-75 { grid-template-rows: repeat(75, 12px); }
-.tg-rows-76 { grid-template-rows: repeat(76, 12px); }
-.tg-rows-77 { grid-template-rows: repeat(77, 12px); }
-.tg-rows-78 { grid-template-rows: repeat(78, 12px); }
-.tg-rows-79 { grid-template-rows: repeat(79, 12px); }
-.tg-rows-80 { grid-template-rows: repeat(80, 12px); }
-.tg-rows-81 { grid-template-rows: repeat(81, 12px); }
-.tg-rows-82 { grid-template-rows: repeat(82, 12px); }
-.tg-rows-83 { grid-template-rows: repeat(83, 12px); }
-.tg-rows-84 { grid-template-rows: repeat(84, 12px); }
-.tg-rows-85 { grid-template-rows: repeat(85, 12px); }
-.tg-rows-86 { grid-template-rows: repeat(86, 12px); }
-.tg-rows-87 { grid-template-rows: repeat(87, 12px); }
-.tg-rows-88 { grid-template-rows: repeat(88, 12px); }
-.tg-rows-89 { grid-template-rows: repeat(89, 12px); }
-.tg-rows-90 { grid-template-rows: repeat(90, 12px); }
-.tg-rows-91 { grid-template-rows: repeat(91, 12px); }
-.tg-rows-92 { grid-template-rows: repeat(92, 12px); }
-.tg-rows-93 { grid-template-rows: repeat(93, 12px); }
-.tg-rows-94 { grid-template-rows: repeat(94, 12px); }
-.tg-rows-95 { grid-template-rows: repeat(95, 12px); }
-.tg-rows-96 { grid-template-rows: repeat(96, 12px); }
+.tg-rows-4 { --tg-n: 4; grid-template-rows: repeat(4, var(--tg-q, 12px)); }
+.tg-rows-5 { --tg-n: 5; grid-template-rows: repeat(5, var(--tg-q, 12px)); }
+.tg-rows-6 { --tg-n: 6; grid-template-rows: repeat(6, var(--tg-q, 12px)); }
+.tg-rows-7 { --tg-n: 7; grid-template-rows: repeat(7, var(--tg-q, 12px)); }
+.tg-rows-8 { --tg-n: 8; grid-template-rows: repeat(8, var(--tg-q, 12px)); }
+.tg-rows-9 { --tg-n: 9; grid-template-rows: repeat(9, var(--tg-q, 12px)); }
+.tg-rows-10 { --tg-n: 10; grid-template-rows: repeat(10, var(--tg-q, 12px)); }
+.tg-rows-11 { --tg-n: 11; grid-template-rows: repeat(11, var(--tg-q, 12px)); }
+.tg-rows-12 { --tg-n: 12; grid-template-rows: repeat(12, var(--tg-q, 12px)); }
+.tg-rows-13 { --tg-n: 13; grid-template-rows: repeat(13, var(--tg-q, 12px)); }
+.tg-rows-14 { --tg-n: 14; grid-template-rows: repeat(14, var(--tg-q, 12px)); }
+.tg-rows-15 { --tg-n: 15; grid-template-rows: repeat(15, var(--tg-q, 12px)); }
+.tg-rows-16 { --tg-n: 16; grid-template-rows: repeat(16, var(--tg-q, 12px)); }
+.tg-rows-17 { --tg-n: 17; grid-template-rows: repeat(17, var(--tg-q, 12px)); }
+.tg-rows-18 { --tg-n: 18; grid-template-rows: repeat(18, var(--tg-q, 12px)); }
+.tg-rows-19 { --tg-n: 19; grid-template-rows: repeat(19, var(--tg-q, 12px)); }
+.tg-rows-20 { --tg-n: 20; grid-template-rows: repeat(20, var(--tg-q, 12px)); }
+.tg-rows-21 { --tg-n: 21; grid-template-rows: repeat(21, var(--tg-q, 12px)); }
+.tg-rows-22 { --tg-n: 22; grid-template-rows: repeat(22, var(--tg-q, 12px)); }
+.tg-rows-23 { --tg-n: 23; grid-template-rows: repeat(23, var(--tg-q, 12px)); }
+.tg-rows-24 { --tg-n: 24; grid-template-rows: repeat(24, var(--tg-q, 12px)); }
+.tg-rows-25 { --tg-n: 25; grid-template-rows: repeat(25, var(--tg-q, 12px)); }
+.tg-rows-26 { --tg-n: 26; grid-template-rows: repeat(26, var(--tg-q, 12px)); }
+.tg-rows-27 { --tg-n: 27; grid-template-rows: repeat(27, var(--tg-q, 12px)); }
+.tg-rows-28 { --tg-n: 28; grid-template-rows: repeat(28, var(--tg-q, 12px)); }
+.tg-rows-29 { --tg-n: 29; grid-template-rows: repeat(29, var(--tg-q, 12px)); }
+.tg-rows-30 { --tg-n: 30; grid-template-rows: repeat(30, var(--tg-q, 12px)); }
+.tg-rows-31 { --tg-n: 31; grid-template-rows: repeat(31, var(--tg-q, 12px)); }
+.tg-rows-32 { --tg-n: 32; grid-template-rows: repeat(32, var(--tg-q, 12px)); }
+.tg-rows-33 { --tg-n: 33; grid-template-rows: repeat(33, var(--tg-q, 12px)); }
+.tg-rows-34 { --tg-n: 34; grid-template-rows: repeat(34, var(--tg-q, 12px)); }
+.tg-rows-35 { --tg-n: 35; grid-template-rows: repeat(35, var(--tg-q, 12px)); }
+.tg-rows-36 { --tg-n: 36; grid-template-rows: repeat(36, var(--tg-q, 12px)); }
+.tg-rows-37 { --tg-n: 37; grid-template-rows: repeat(37, var(--tg-q, 12px)); }
+.tg-rows-38 { --tg-n: 38; grid-template-rows: repeat(38, var(--tg-q, 12px)); }
+.tg-rows-39 { --tg-n: 39; grid-template-rows: repeat(39, var(--tg-q, 12px)); }
+.tg-rows-40 { --tg-n: 40; grid-template-rows: repeat(40, var(--tg-q, 12px)); }
+.tg-rows-41 { --tg-n: 41; grid-template-rows: repeat(41, var(--tg-q, 12px)); }
+.tg-rows-42 { --tg-n: 42; grid-template-rows: repeat(42, var(--tg-q, 12px)); }
+.tg-rows-43 { --tg-n: 43; grid-template-rows: repeat(43, var(--tg-q, 12px)); }
+.tg-rows-44 { --tg-n: 44; grid-template-rows: repeat(44, var(--tg-q, 12px)); }
+.tg-rows-45 { --tg-n: 45; grid-template-rows: repeat(45, var(--tg-q, 12px)); }
+.tg-rows-46 { --tg-n: 46; grid-template-rows: repeat(46, var(--tg-q, 12px)); }
+.tg-rows-47 { --tg-n: 47; grid-template-rows: repeat(47, var(--tg-q, 12px)); }
+.tg-rows-48 { --tg-n: 48; grid-template-rows: repeat(48, var(--tg-q, 12px)); }
+.tg-rows-49 { --tg-n: 49; grid-template-rows: repeat(49, var(--tg-q, 12px)); }
+.tg-rows-50 { --tg-n: 50; grid-template-rows: repeat(50, var(--tg-q, 12px)); }
+.tg-rows-51 { --tg-n: 51; grid-template-rows: repeat(51, var(--tg-q, 12px)); }
+.tg-rows-52 { --tg-n: 52; grid-template-rows: repeat(52, var(--tg-q, 12px)); }
+.tg-rows-53 { --tg-n: 53; grid-template-rows: repeat(53, var(--tg-q, 12px)); }
+.tg-rows-54 { --tg-n: 54; grid-template-rows: repeat(54, var(--tg-q, 12px)); }
+.tg-rows-55 { --tg-n: 55; grid-template-rows: repeat(55, var(--tg-q, 12px)); }
+.tg-rows-56 { --tg-n: 56; grid-template-rows: repeat(56, var(--tg-q, 12px)); }
+.tg-rows-57 { --tg-n: 57; grid-template-rows: repeat(57, var(--tg-q, 12px)); }
+.tg-rows-58 { --tg-n: 58; grid-template-rows: repeat(58, var(--tg-q, 12px)); }
+.tg-rows-59 { --tg-n: 59; grid-template-rows: repeat(59, var(--tg-q, 12px)); }
+.tg-rows-60 { --tg-n: 60; grid-template-rows: repeat(60, var(--tg-q, 12px)); }
+.tg-rows-61 { --tg-n: 61; grid-template-rows: repeat(61, var(--tg-q, 12px)); }
+.tg-rows-62 { --tg-n: 62; grid-template-rows: repeat(62, var(--tg-q, 12px)); }
+.tg-rows-63 { --tg-n: 63; grid-template-rows: repeat(63, var(--tg-q, 12px)); }
+.tg-rows-64 { --tg-n: 64; grid-template-rows: repeat(64, var(--tg-q, 12px)); }
+.tg-rows-65 { --tg-n: 65; grid-template-rows: repeat(65, var(--tg-q, 12px)); }
+.tg-rows-66 { --tg-n: 66; grid-template-rows: repeat(66, var(--tg-q, 12px)); }
+.tg-rows-67 { --tg-n: 67; grid-template-rows: repeat(67, var(--tg-q, 12px)); }
+.tg-rows-68 { --tg-n: 68; grid-template-rows: repeat(68, var(--tg-q, 12px)); }
+.tg-rows-69 { --tg-n: 69; grid-template-rows: repeat(69, var(--tg-q, 12px)); }
+.tg-rows-70 { --tg-n: 70; grid-template-rows: repeat(70, var(--tg-q, 12px)); }
+.tg-rows-71 { --tg-n: 71; grid-template-rows: repeat(71, var(--tg-q, 12px)); }
+.tg-rows-72 { --tg-n: 72; grid-template-rows: repeat(72, var(--tg-q, 12px)); }
+.tg-rows-73 { --tg-n: 73; grid-template-rows: repeat(73, var(--tg-q, 12px)); }
+.tg-rows-74 { --tg-n: 74; grid-template-rows: repeat(74, var(--tg-q, 12px)); }
+.tg-rows-75 { --tg-n: 75; grid-template-rows: repeat(75, var(--tg-q, 12px)); }
+.tg-rows-76 { --tg-n: 76; grid-template-rows: repeat(76, var(--tg-q, 12px)); }
+.tg-rows-77 { --tg-n: 77; grid-template-rows: repeat(77, var(--tg-q, 12px)); }
+.tg-rows-78 { --tg-n: 78; grid-template-rows: repeat(78, var(--tg-q, 12px)); }
+.tg-rows-79 { --tg-n: 79; grid-template-rows: repeat(79, var(--tg-q, 12px)); }
+.tg-rows-80 { --tg-n: 80; grid-template-rows: repeat(80, var(--tg-q, 12px)); }
+.tg-rows-81 { --tg-n: 81; grid-template-rows: repeat(81, var(--tg-q, 12px)); }
+.tg-rows-82 { --tg-n: 82; grid-template-rows: repeat(82, var(--tg-q, 12px)); }
+.tg-rows-83 { --tg-n: 83; grid-template-rows: repeat(83, var(--tg-q, 12px)); }
+.tg-rows-84 { --tg-n: 84; grid-template-rows: repeat(84, var(--tg-q, 12px)); }
+.tg-rows-85 { --tg-n: 85; grid-template-rows: repeat(85, var(--tg-q, 12px)); }
+.tg-rows-86 { --tg-n: 86; grid-template-rows: repeat(86, var(--tg-q, 12px)); }
+.tg-rows-87 { --tg-n: 87; grid-template-rows: repeat(87, var(--tg-q, 12px)); }
+.tg-rows-88 { --tg-n: 88; grid-template-rows: repeat(88, var(--tg-q, 12px)); }
+.tg-rows-89 { --tg-n: 89; grid-template-rows: repeat(89, var(--tg-q, 12px)); }
+.tg-rows-90 { --tg-n: 90; grid-template-rows: repeat(90, var(--tg-q, 12px)); }
+.tg-rows-91 { --tg-n: 91; grid-template-rows: repeat(91, var(--tg-q, 12px)); }
+.tg-rows-92 { --tg-n: 92; grid-template-rows: repeat(92, var(--tg-q, 12px)); }
+.tg-rows-93 { --tg-n: 93; grid-template-rows: repeat(93, var(--tg-q, 12px)); }
+.tg-rows-94 { --tg-n: 94; grid-template-rows: repeat(94, var(--tg-q, 12px)); }
+.tg-rows-95 { --tg-n: 95; grid-template-rows: repeat(95, var(--tg-q, 12px)); }
+.tg-rows-96 { --tg-n: 96; grid-template-rows: repeat(96, var(--tg-q, 12px)); }
 /* the strip of a week with due dots */
 .wstrip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .ws-day { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 6px; border-radius: calc(18px * var(--r-k)); color: var(--text-2); font-size: 12px; font-weight: 600; text-decoration: none; transition: background 0.25s; }
@@ -4984,6 +4984,26 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 .mgrid.cats .mg-day { height: 100%; }
 .mgrid.cats .mg-num { height: 22px; line-height: 22px; }
 .mgrid.cats .mg-cell.today .mg-num { display: block; width: 22px; min-width: 0; padding: 0; margin: 0 0 0 -4px; text-align: center; border-radius: 50%; }
+/* a coloured grid on a computer (decision 909): the weeks share what the window leaves below the head (--mg-free is what stands above and below them), never lower than their own content */
+.mgrid .mg-chip.mg-x, .mgrid .mg-more ~ .mg-more { display: none; }
+@media (min-width: 900px) {
+  .mgrid.cats { --mg-weeks: 5; }
+  .mgrid.cats:has(tbody tr:nth-child(6)) { --mg-weeks: 6; }
+  .mgrid.cats:not(:has(tbody tr:nth-child(5))) { --mg-weeks: 4; }
+  .mgrid.cats .mg-cell { height: calc((100dvh - var(--mg-free, 280px)) / var(--mg-weeks)); }
+}
+/* on a tall one a day shows as many chips as fit whole: the grid writes up to ten and a "+n" for each count, the height of the day picks (no script) */
+@media (min-width: 900px) and (min-height: 960px) {
+  .mgrid.cats .mg-day { container: mgday / size; overflow: hidden; }
+  @container mgday (min-height: 103px) { .mgrid.cats .mg-chip.mg-x3 { display: block; } .mgrid.cats .mg-more.mg-m2 { display: none; } .mgrid.cats .mg-more.mg-m3 { display: block; } }
+  @container mgday (min-height: 123px) { .mgrid.cats .mg-chip.mg-x4 { display: block; } .mgrid.cats .mg-more.mg-m3 { display: none; } .mgrid.cats .mg-more.mg-m4 { display: block; } }
+  @container mgday (min-height: 144px) { .mgrid.cats .mg-chip.mg-x5 { display: block; } .mgrid.cats .mg-more.mg-m4 { display: none; } .mgrid.cats .mg-more.mg-m5 { display: block; } }
+  @container mgday (min-height: 164px) { .mgrid.cats .mg-chip.mg-x6 { display: block; } .mgrid.cats .mg-more.mg-m5 { display: none; } .mgrid.cats .mg-more.mg-m6 { display: block; } }
+  @container mgday (min-height: 184px) { .mgrid.cats .mg-chip.mg-x7 { display: block; } .mgrid.cats .mg-more.mg-m6 { display: none; } .mgrid.cats .mg-more.mg-m7 { display: block; } }
+  @container mgday (min-height: 205px) { .mgrid.cats .mg-chip.mg-x8 { display: block; } .mgrid.cats .mg-more.mg-m7 { display: none; } .mgrid.cats .mg-more.mg-m8 { display: block; } }
+  @container mgday (min-height: 225px) { .mgrid.cats .mg-chip.mg-x9 { display: block; } .mgrid.cats .mg-more.mg-m8 { display: none; } .mgrid.cats .mg-more.mg-m9 { display: block; } }
+  @container mgday (min-height: 246px) { .mgrid.cats .mg-chip.mg-x10 { display: block; } .mgrid.cats .mg-more.mg-m9 { display: none; } .mgrid.cats .mg-more.mg-m10 { display: block; } }
+}
 /* a phone: seven narrow columns cannot hold a title, so a day is its number and a dot with the count of its entries; the list under the grid has the words */
 @media (max-width: 599px) {
   .mgrid { border-spacing: 2px; }
@@ -5122,6 +5142,27 @@ a.tg-block.is-done:hover, a.tg-block.is-skipped:hover { --fill: color-mix(in okl
   .calgrid .ad-label { font-size: 9px; padding-right: var(--s1); }
   .calgrid.tg-cols-3 .ad-chip { font-size: 11px; padding: 2px var(--s1); }
 }
+/* a computer's screen (decision 909): the hours grow with the window (the rows count as 12 px each until the free height is known: size containment). The grid is at least as high as the window less what stands above and below it (--tg-free, the head of the page and the action pill); the rows share what the
+   head of the days and the all-day row leave, a quarter of an hour from 12 px to at most 24 px. A low window keeps 12 px, and so does everything narrower than 900 px */
+@media (min-width: 900px) {
+  .calgrid { display: flex; flex-direction: column; min-height: calc(100dvh - var(--tg-free, 240px)); }
+  .calgrid .tg { flex: 1 0 auto; contain: size; contain-intrinsic-height: calc(var(--tg-n, 40) * 12px); grid-template-rows: repeat(var(--tg-n, 40), minmax(12px, 24px)); grid-auto-rows: minmax(12px, 24px); }
+  .calgrid .tg-track { background: linear-gradient(var(--hair-2) 0 1px, transparent 1px) 0 0 / 100% calc(400% / var(--tg-n, 40)); }
+  .calgrid .tg-track.today { background: linear-gradient(var(--hair-2) 0 1px, transparent 1px) 0 0 / 100% calc(400% / var(--tg-n, 40)), color-mix(in oklab, var(--accent) 5%, transparent); }
+}
+/* and on a tall one half an hour has room for two lines: the time goes below the title, or out of sight when the block is too low for it */
+@media (min-width: 900px) and (min-height: 1200px) {
+  .tg-block.tg-s-2 { flex-flow: column wrap; align-content: flex-start; align-items: flex-start; justify-content: flex-start; row-gap: 0; column-gap: 100%; padding-top: 2px; }
+  .tg-block.tg-s-2 > b, .tg-block.tg-s-2 > span { flex: none; max-width: 100%; }
+}
+@media (min-width: 1900px) {
+  .calgrid .tg-hour { font-size: 12px; }
+  .calgrid .tg-block { font-size: 13.5px; }
+  .calgrid .tg-block > span { font-size: 12.5px; }
+  .calgrid.tg-cols-7 .tg-block > b, .calgrid.tg-cols-6 .tg-block > b { font-size: 13px; }
+  .calgrid .ad-chip { font-size: 13px; }
+  .calgrid .tg-block.tg-s-1 { font-size: 12.5px; line-height: 16px; }
+}
 /* ---- part: Components/YearMonths/YearMonths.css ---- */
 /* YearMonths: twelve small months of a year, at most four across, fewer when the room is narrower (a month is never under 200 px), two on a phone; a dot below a day with entries, today a filled circle in the accent above where the dot stands. */
 .ygrid12 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(200px, 22%)), 1fr)); gap: var(--s3); }
@@ -5139,6 +5180,8 @@ a.ym-d:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
 .ym-d.today::before, a.ym-d.today:hover::before { --own: var(--accent); background: var(--accent); box-shadow: var(--raised-small); }
 @media (max-width: 899px) { .ygrid12 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } .ym { padding: var(--s2); } .ym-d { font-size: 11px; } .ym-w { font-size: 9px; line-height: 18px; } }
 @media (max-width: 599px) { .ym-d { --yd: 18px; } }
+/* a very wide screen (decision 909): six months side by side, bigger days */
+@media (min-width: 1900px) { .ygrid12 { grid-template-columns: repeat(6, minmax(0, 1fr)); } .ym-d { --yd: 34px; font-size: 15px; } .ym-w { font-size: 12px; line-height: 26px; } .ym-t { font-size: 18px; } }
 /* ---- part: Components/Agenda/Agenda.css ---- */
 /* Agenda: Google's schedule view. A day a row (weekday over a round date at the left), its entries at the right: coloured plates on a phone, dot, time and title on a wide screen. */
 .sched { padding: var(--s2) var(--s3) var(--s3); }
@@ -5174,6 +5217,8 @@ a.se:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .se.is-done > b, .se.is-skipped > b { color: var(--text-2); }
   .se-list { gap: 0; }
 }
+/* a very wide screen (decision 909): the days run in two columns, read down and then across */
+@media (min-width: 1900px) { .sched { columns: 2; column-gap: var(--s6, 40px); column-rule: 1px solid var(--hair-2); } .srow { break-inside: avoid; border-bottom: 1px solid var(--hair-2); } .srow + .srow { border-top: 0; } .sm-title { break-after: avoid; } .sched > .sm-title:first-child { margin-top: 0; } }
 /* ---- part: Components/Files/Files.css ---- */
 
 
