@@ -900,21 +900,21 @@ class BDesk extends HTMLElement {
     title?.classList.add('sr-only');
     grow?.setAttribute('hidden', '');
     const parts = tools.map((t) => this.#tool(t));
-    const pills = parts.filter((b) => b.classList.contains('pill'));
+    const pills = parts.filter((b) => b.classList.contains('d-wses'));
     const space = document.createElement('span');
     space.className = 'd-grow';
-    box.replaceChildren(...pills, space, ...parts.filter((b) => !b.classList.contains('pill')));
+    box.replaceChildren(...pills, space, ...parts.filter((b) => !b.classList.contains('d-wses')));
   }
 
   // one tool: text and numbers by property, icons only from the server's template (SEC-05)
   #tool(t) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'd-wtool' + (t.pill ? ' pill' : t.text ? ' text' : '');
+    b.className = 'd-wtool' + (t.pill ? ' d-wses' : t.text ? ' d-wtext' : '');      // names of the desk's own: a plain 'pill' is the floating pill of the actions (Dock.css) and brings its rules
     b.dataset.tool = t.id;
     b.setAttribute('aria-label', t.label);
     b.title = t.label;
-    if (t.dot) { const d = document.createElement('span'); d.className = 'd-wdot ' + t.dot; b.append(d); }
+    if (t.dot) { const d = document.createElement('span'); d.className = 'd-wdot d-wdot-' + t.dot; b.append(d); }
     if (t.icon) b.append(this.#toolIcon(t.icon));
     if (t.text) { const x = document.createElement(t.pill ? 'b' : 'span'); x.textContent = t.text; b.append(x); }
     if (t.count !== undefined) { const c = document.createElement('b'); c.className = 'd-wcount'; c.textContent = String(t.count); b.append(c); }
