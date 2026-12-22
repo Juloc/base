@@ -38,6 +38,7 @@ Rules of a part: markup from server C#, written for a page that works without sc
 | password reveal | K1 | `FormControl.Reveal()`: a plain button, turned on by `kit.js`; without script the field is the plain password field |
 | progress-state chip | K1 | `StateChip` (wait, ok, fail, paused; `StateChip.OfText` for a ready text) |
 | tone chip, wrapping chips, badge with a ready text | K1 | `Chip.Tone` (ok, warn, danger), `Chips.Wrap`, `Badge.OfText` |
+| learning card with rating buttons (lifted from Kata) | exists | `LearnCard`, `RateButtons`, `RateChoice`, `IntervalText`; the scheduler is `Fsrs` in `Base.Core` |
 | meter at a row's end | exists | `ListRow.Extra` with a `Meter` (under the second line, inside the text column; stays usable at 375 px) |
 | countdown tag | K1 | `CountdownTag` (calm, amber within the hour, red when passed) |
 | late text | K1 | `LateText` |
@@ -68,7 +69,8 @@ Rules of a part: markup from server C#, written for a page that works without sc
 | time picker | K2 (built) | `FormControl` with `ControlKind.Time` |
 | cpu, memory, disk icons | K1 | see above |
 | timeline (time rail, blocks by duration, now marker) | K2 (built) | `DayRail`, `TimeBlock` (`Timeline` stays the list of day entries) |
-| week grid | K2 (built) | `WeekGrid`, `DayHead` |
+| week grid (1 to 7 days, all-day row) | K2 (built) | `WeekGrid`, `DayHead`, `AllDayItem` |
+| year of twelve months, schedule view | calendar parts (built) | `YearMonths`, `Agenda` |
 | month and date picker | K2 (built) | `ControlKind.Month`, `ControlKind.Date` |
 | per-calendar tint dot | K1 | `TintDot` |
 | tri-state select | K2 (built) | `TriState` |
@@ -153,6 +155,7 @@ The big interactive parts, each server markup that works without script: `Toast`
 |---|---|---|
 | the balance at the end of a day: the amount, quiet when expected, a warning icon with its words when something is wrong | built | `DayEndAmount`, `.day-end-amount` |
 | day list as dense columns on a wide screen (one line per row, extra cells, one card from 1100 px) | exists | `DayList<T>` with `Dense`, `Columns` (`ColumnCell<T>`, `DayColumnWidth`), `SubHiddenInColumns` |
+| day list whose second line is a sentence and wraps | built | `DayList<T>` with `SubWraps` |
 ## Form range
 
 | Part | State | Component |
@@ -164,3 +167,9 @@ The big interactive parts, each server markup that works without script: `Toast`
 | Part | State | Component |
 |---|---|---|
 | the new text with only the part that changed marked (a rename shows " [1080p]" marked); `ShowOld` writes the old text with what was taken out marked | built | `InlineChange(oldText, newText)`, `.inline-change mark` |
+
+## Notebook cover
+
+| Part | State | Component |
+|---|---|---|
+| a notebook cover in the media card (3:4 picture, title, a quiet second line, the "..." menu): an option of the one card, not a second card | built | `MediaCard { Shape = MediaShape.Notebook }` |
