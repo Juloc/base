@@ -107,8 +107,8 @@ public class LockedFrameTests
     public async Task Only_our_meta_is_a_meta_of_the_document()
     {
         var (_, body) = await SendAsync("<head><meta http-equiv=\"refresh\" content=\"0;url=https://example.com/\"><meta name=\"referrer\" content=\"unsafe-url\"><link rel=\"dns-prefetch\" href=\"//example.com\"><title>t</title></head><p>a</p>", images: false);
-        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(body, "(?i)<meta[\\s/>]").Count);
-        Assert.Equal(0, System.Text.RegularExpressions.Regex.Matches(body, "(?i)<link[\\s/>]").Count);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(body, "(?i)<meta[\\s/>]"));
+        Assert.Empty(System.Text.RegularExpressions.Regex.Matches(body, "(?i)<link[\\s/>]"));
         Assert.DoesNotContain("unsafe-url", body);
         Assert.DoesNotContain("http-equiv", body);
         Assert.DoesNotContain("dns-prefetch", body);
@@ -236,7 +236,7 @@ public class LockedFrameTests
         var html = Render(new PlainTextBody("see https://example.com/\u202Egpj.exe and https://example.com/a\u200Bb and https://example.com/ok"));
         Assert.DoesNotContain("href=\"https://example.com/\u202E", html);
         Assert.DoesNotContain("\u200B\"", html.Replace("a\u200Bb", ""));
-        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(html, "<a ").Count);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<a "));
         Assert.Contains("href=\"https://example.com/ok\"", html);
         Assert.Contains("https://example.com/\u202Egpj.exe", html);                                   // as text
     }
