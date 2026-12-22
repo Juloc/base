@@ -130,7 +130,10 @@ internal static partial class CatalogueExamples
         Column<Route>[] columns =
         [
             new("catalog.p7d.table.name", static (ref Html h, Route r) => h.Text(r.Name)),
-            new("catalog.p7d.table.state", static (ref Html h, Route r) => StateTag.Write(ref h, StateOf(r), r.On ? "catalog.p7d.table.online" : "catalog.p7d.table.off")) { State = true },
+            // the next three fold away on a narrower table; opening a row moves none of the columns that stay
+            new("catalog.p7d.table.target", static (ref Html h, Route r) => h.Text(r.Target)) { From = ColumnFrom.M },
+            new("catalog.p7d.table.port", static (ref Html h, Route r) => h.Text(r.Target[(r.Target.LastIndexOf(':') + 1)..])) { From = ColumnFrom.L, PhoneHide = true },
+            new("catalog.p7d.table.state", static (ref Html h, Route r) => StateTag.Write(ref h, StateOf(r), r.On ? "catalog.p7d.table.online" : "catalog.p7d.table.off")) { State = true, Priority = ColumnPriority.Medium },
             new("speak.label", static (ref Html h, Route r) => new SpeakButton(r.Name, "en").Write(ref h)) { End = true, PhoneHide = true },
         ];
         return new Table<Route>(Plain, columns, "catalog.empty.title")

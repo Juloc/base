@@ -1081,9 +1081,9 @@ var skippedBehaviours = new List<string>();
         await BehaveOwn("a table row folds its details open under itself: a click and Enter open and close it, one at a time, the speaker does not, a reload keeps it", async expect =>
         {
             const string Rows = "[...document.querySelector('b-table.has-under').querySelectorAll('tbody tr.t-row')]";
-            const string State = "(() => { const t = document.querySelector('b-table.has-under'), o = t.querySelector('tr.t-under'), b = t.querySelectorAll('.t-under-btn'); return { n: t.querySelectorAll('tr.t-under').length, open: [...b].filter(x => x.getAttribute('aria-expanded') === 'true').length, controls: !!o && [...b].some(x => x.getAttribute('aria-controls') === o.id), url: new URL(location.href).searchParams.get('panel') || '', own: !!o && o.previousElementSibling.classList.contains('opened') && o.previousElementSibling.dataset.id === new URL(location.href).searchParams.get('panel'), wide: document.documentElement.scrollWidth - innerWidth, cols: [...t.querySelectorAll('thead th')].map(x => Math.round(x.getBoundingClientRect().width)).join(','), room: o ? Math.round(o.querySelector('.t-under-body').getBoundingClientRect().width / o.parentElement.getBoundingClientRect().width * 100) : 0 }; })()";
+            const string State = "(() => { const t = document.querySelector('b-table.has-under'), o = t.querySelector('tr.t-under'), b = t.querySelectorAll('.t-under-btn'); return { n: t.querySelectorAll('tr.t-under').length, open: [...b].filter(x => x.getAttribute('aria-expanded') === 'true').length, controls: !!o && [...b].some(x => x.getAttribute('aria-controls') === o.id), url: new URL(location.href).searchParams.get('panel') || '', own: !!o && o.previousElementSibling.classList.contains('opened') && o.previousElementSibling.dataset.id === new URL(location.href).searchParams.get('panel'), wide: document.documentElement.scrollWidth - innerWidth, cols: [...t.querySelectorAll('thead th')].filter(x => { const c = getComputedStyle(x); return c.display !== 'none' && c.visibility !== 'hidden'; }).map(x => { const r = x.getBoundingClientRect(); return Math.round(r.left) + '+' + Math.round(r.width); }).join(' '), room: o ? Math.round(o.querySelector('.t-under-body').getBoundingClientRect().width / o.parentElement.getBoundingClientRect().width * 100) : 0 }; })()";
             async Task Click(string what) { await Eval($"void {what}.click()"); await Task.Delay(500); }
-            foreach (var (width, height, dark) in new[] { (375, 812, false), (375, 812, true), (1440, 900, false), (1440, 900, true), (800, 900, false) })
+            foreach (var (width, height, dark) in new[] { (375, 812, false), (375, 812, true), (700, 900, false), (900, 900, false), (1100, 900, false), (1440, 900, false), (1440, 900, true) })
             {
                 var at = width + (dark ? "-dark" : "");
                 await SetView(width, height, dark);
@@ -1104,6 +1104,7 @@ var skippedBehaviours = new List<string>();
                 await Open(address + "/base/catalog?only=table-with-details-under-the-row&panel=" + (string)other["url"]!);
                 var again = (await Q(State))!;
                 expect((int)again["n"]! == 1 && (bool)again["controls"]! && (bool)again["own"]!, $"{at}: a reload did not keep the open row: {again.ToJsonString()}");
+                expect((string)again["cols"]! == (string)closed["cols"]!, $"{at}: a row written open by the server moved the columns ({closed["cols"]} to {again["cols"]})");
                 await Shot($"under-{at}-reload");
                 await Click(Rows + "[1].querySelector('.t-text')");
                 var shut = (await Q(State))!;
@@ -1114,6 +1115,22 @@ var skippedBehaviours = new List<string>();
                 await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyUp", ["key"] = "Enter", ["code"] = "Enter", ["windowsVirtualKeyCode"] = 13 });
                 await Task.Delay(500);
                 expect((int)(await Q(State))!["n"]! == 1, $"{at}: Enter on the chevron did not open the row");
+            }
+            // columns fold away and come back under an open row: the width changes while it is open
+            foreach (var (from, to) in new[] { (1440, 900), (900, 1440), (1440, 1100), (1100, 1440) })
+            {
+                await SetView(to, 900);
+                await Open(address + "/base/catalog?only=table-with-details-under-the-row");
+                var closed = (await Q(State))!;
+                await SetView(from, 900);
+                await Open(address + "/base/catalog?only=table-with-details-under-the-row");
+                await Click(Rows + "[0].querySelector('.t-text')");
+                await SetView(to, 900);
+                await Task.Delay(300);
+                var resized = (await Q(State))!;
+                expect((string)resized["cols"]! == (string)closed["cols"]!, $"{from} to {to} with a row open: the columns moved ({closed["cols"]} to {resized["cols"]})");
+                expect((int)resized["room"]! >= 90, $"{from} to {to}: the details take only {resized["room"]} % of the table's width");
+                await Shot($"under-{from}-to-{to}");
             }
             await SetView(375, 812);
         });
