@@ -68,7 +68,8 @@ Rules of a part: markup from server C#, written for a page that works without sc
 | time picker | K2 (built) | `FormControl` with `ControlKind.Time` |
 | cpu, memory, disk icons | K1 | see above |
 | timeline (time rail, blocks by duration, now marker) | K2 (built) | `DayRail`, `TimeBlock` (`Timeline` stays the list of day entries) |
-| week grid | K2 (built) | `WeekGrid`, `DayHead` |
+| week grid (1 to 7 days, all-day row) | K2 (built) | `WeekGrid`, `DayHead`, `AllDayItem` |
+| year of twelve months, schedule view | calendar parts (built) | `YearMonths`, `Agenda` |
 | month and date picker | K2 (built) | `ControlKind.Month`, `ControlKind.Date` |
 | per-calendar tint dot | K1 | `TintDot` |
 | tri-state select | K2 (built) | `TriState` |
