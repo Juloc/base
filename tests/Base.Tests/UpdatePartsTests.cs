@@ -154,6 +154,8 @@ public class UpdatePartsTests
     {
         var done = Render(new UpdateList([Row(UpdateRowState.Done)]));
         Assert.Contains("up to date", done); Assert.Contains("2.3.0 runs · just now", done); Assert.Contains("is-ok", done); Assert.DoesNotContain("ur-one", done);
+        var mixed = Render(new UpdateList([Row(UpdateRowState.Done), Row(), Row()]) { Title = "Apps" });       // the head counts what still waits, not what is up to date
+        Assert.Contains("2 updates", mixed); Assert.DoesNotContain("3 updates", mixed);
         var failed = Render(new UpdateList([Row(UpdateRowState.Failed)]));
         Assert.Contains("put back", failed); Assert.Contains("<i class=\"ok\"></i><i class=\"fail\"></i><i></i><i></i><i></i>", failed);
         Assert.Contains("is-fail", failed);
