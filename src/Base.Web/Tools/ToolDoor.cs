@@ -507,7 +507,7 @@ internal static class ToolDoor
             }
         }
 
-        if (run.Code == RequestScope.ReadsOnlyWroteCode) log.LogError("The tool {Tool} is marked ReadsOnly but ran a statement that looks like a write.", tool.Name);          // a mistake of the code, never a value
+        if (run.Code == RequestScope.ReadsOnlyWroteCode) log.LogError("The tool {Tool} is marked ReadsOnly but wanted to run a statement that looks like a write; it was stopped.", tool.Name);          // a mistake of the code, never a value
         // a write that ran says how it came to run and which thing it made or changed (an id, never a value, TOOL-05)
         var ran = gate.Run && !tool.IsRead && run.Ok;
         var how = statement is null ? (ran ? gate.Mode : null) : gate.Run && run.Code != ToolGate.ApprovalNeeded ? gate.Mode : Claimed();         // a refusal inside the write (the tool was taken back meanwhile) did not run

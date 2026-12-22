@@ -68,8 +68,8 @@ public static class RequestDb
     }
 
     /// <summary>
-    /// From here on, in this flow and the ones it starts, a statement that looks like a write (<see cref="ReadsOnlyWatch.LooksLikeWrite"/>) on a connection of the base's data sources is noted on the returned watch: the service marked <c>ReadsOnly</c> must not write.
-    /// A net, not a wall (the driver gives no read-only mode for one flow of a pooled connection, and a connection of a data source the app made itself is not seen): <c>RequestScope</c> answers <c>reads_only_wrote</c> when the watch noted a write.
+    /// From here on, in this flow and the ones it starts, a statement that looks like a write (<see cref="ReadsOnlyWatch.LooksLikeWrite"/>) on a connection of the base's data sources is stopped before it is sent (<see cref="ReadsOnlyWriteException"/>) and noted on the
+    /// returned watch: the service marked <c>ReadsOnly</c> must not write. <c>RequestScope</c> answers <c>reads_only_wrote</c>, also when the service swallowed the exception. Not seen: a write inside a database function, the driver's COPY calls, and a data source the app made itself.
     /// </summary>
     public static ReadsOnlyWatch EnterReadsOnly()
     {
@@ -79,7 +79,7 @@ public static class RequestDb
     }
 
     /// <summary>
-    /// The one place a <c>ReadsOnly</c> service may write: its own history line (the Files app notes a failed listing). Wrap exactly that insert in <c>using (RequestDb.Audit()) { ... }</c>; statements inside are not noted. Outside a ReadsOnly service it does nothing.
+    /// The one place a <c>ReadsOnly</c> service may write: its own history line (the Files app notes a failed listing). Wrap exactly that insert in <c>using (RequestDb.Audit()) { ... }</c>; statements inside are let through. Outside a ReadsOnly service it does nothing.
     /// </summary>
     public static IDisposable Audit()
     {
@@ -98,7 +98,9 @@ public static class RequestDb
 
     private static void Watch(string? sql)
     {
-        if (CurrentWatch.Value is { } watch && Volatile.Read(ref watch.AuditDepth) == 0 && sql is not null && ReadsOnlyWatch.LooksLikeWrite(sql)) Interlocked.Increment(ref watch.Writes);
+        if (CurrentWatch.Value is not { } watch || Volatile.Read(ref watch.AuditDepth) != 0 || sql is null || !ReadsOnlyWatch.LooksLikeWrite(sql)) return;
+        Interlocked.Increment(ref watch.Writes);
+        throw new ReadsOnlyWriteException();          // the driver asks the filter before it sends anything: the statement never reaches the server (ReadsOnlyWriteTests)
     }
 
     internal static void MarkOwn(NpgsqlConnection connection) => Own.TryAdd(connection, Mark);
@@ -126,8 +128,11 @@ public static class RequestDb
     }
 }
 
+/// <summary>A service marked <c>ReadsOnly</c> wanted to run a statement that looks like a write: it was not sent (<see cref="RequestDb.EnterReadsOnly"/>). The message never holds the statement.</summary>
+public sealed class ReadsOnlyWriteException() : InvalidOperationException("A service that only reads (ReadsOnly) wanted to run a statement that looks like a write; it was not sent.");
+
 /// <summary>
-/// What a <c>ReadsOnly</c> service did that looked like a write (see <see cref="RequestDb.EnterReadsOnly"/>): the number of such statements, outside <see cref="RequestDb.Audit"/>.
+/// What a <c>ReadsOnly</c> service wanted to do that looked like a write (see <see cref="RequestDb.EnterReadsOnly"/>): the number of such statements, outside <see cref="RequestDb.Audit"/>.
 /// The look is the words of the statement with literals, quoted names and comments taken out: insert, update, delete, merge, truncate, create, alter, drop, grant, revoke, copy, vacuum, reindex, cluster, refresh, notify anywhere, and call, do, lock, comment,
 /// import, reassign, security as the first word. So <c>select ... for update</c> counts. A write that hides in a function (<c>select do_it()</c>) is not seen.
 /// </summary>

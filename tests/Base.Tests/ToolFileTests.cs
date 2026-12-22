@@ -91,7 +91,9 @@ public class ToolFileTests
         public override ServiceInfo Info => new(Op.Execute, "items.read") { ReadsOnly = true };
         protected override async ValueTask<Result<Seen>> Run(Call<NoteIn> c)
         {
-            if (c.In.Text == "audit") { using (RequestDb.Audit()) await _sources!.Write.ExecAsync("delete from sk_items where false", c.Ct); }
+            if (c.In.Text == "row") await _sources!.Write.ExecAsync("insert into sk_items (id, user_id, title) values (gen_random_uuid(), $1, 'x')", c.Ct, c.UserId);
+            else if (c.In.Text == "swallow") { try { await _sources!.Write.ExecAsync("delete from sk_items", c.Ct); } catch (ReadsOnlyWriteException) { } }
+            else if (c.In.Text == "audit") { using (RequestDb.Audit()) await _sources!.Write.ExecAsync("delete from sk_items where false", c.Ct); }
             else await _sources!.Write.ExecAsync("delete from sk_items where false", c.Ct);
             return new Seen(1);
         }
@@ -484,6 +486,15 @@ public class ToolFileTests
         Assert.True(wrote);
         Assert.Equal("reads_only_wrote", ToolDoorTests.Parse(wroteContent[0].GetProperty("text").GetString()!)["error"]!.GetValue<string>());
         Assert.Contains(kit.Logs.Lines, e => e.Contains("remote_writes") && e.Contains("ReadsOnly"));
+
+        // stopped before it was sent: a real row is not there; and a service that swallows the exception does not get away with it
+        foreach (var text in new[] { "row", "swallow" })
+        {
+            var (_, failed, failedContent) = await CallAsync(kit, token, "remote_writes", new { text });
+            Assert.True(failed);
+            Assert.Equal("reads_only_wrote", ToolDoorTests.Parse(failedContent[0].GetProperty("text").GetString()!)["error"]!.GetValue<string>());
+        }
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from sk_items"));
 
         var (_, audited, auditedContent) = await CallAsync(kit, token, "remote_writes", new { text = "audit" });
         Assert.False(audited);
