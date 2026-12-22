@@ -68,7 +68,7 @@ public static partial class IconSprite
     private static readonly HashSet<string> Yielding = new(StringComparer.Ordinal)
     {
         Ic.ArrowLeft, Ic.ArrowRight, Ic.Ban, Ic.Barcode, Ic.Bed, Ic.Branch, Ic.Bulb, Ic.Calculator, Ic.Camera, Ic.Cards, Ic.Cast, Ic.Chat, Ic.ChefHat, Ic.Code, Ic.Container, Ic.Contrast, Ic.Crop, Ic.Cursor, Ic.Eraser,
-        Ic.FastForward, Ic.FilePlus, Ic.Film, Ic.Flag, Ic.FolderOpen, Ic.FolderPlus, Ic.Fullscreen, Ic.FullscreenExit, Ic.Gauge, Ic.Grip, Ic.History, Ic.Layers, Ic.Library, Ic.MailOpen, Ic.MapPin, Ic.Metronome, Ic.Mic, Ic.MicOff,
+        Ic.FastForward, Ic.FilePlus, Ic.Film, Ic.Flag, Ic.FolderOpen, Ic.FolderPlus, Ic.Fullscreen, Ic.FullscreenExit, Ic.Gauge, Ic.Grip, Ic.HeartLine, Ic.History, Ic.Layers, Ic.Library, Ic.MailOpen, Ic.MapPin, Ic.Metronome, Ic.Mic, Ic.MicOff,
         Ic.MoreVertical, Ic.Network, Ic.Package, Ic.Palette, Ic.Percent, Ic.Pin, Ic.Print, Ic.Qr, Ic.Redo, Ic.Repeat, Ic.Rewind, Ic.Rotate, Ic.Save, Ic.Scale, Ic.Scan, Ic.Server, Ic.Settings, Ic.Shuffle, Ic.SkipBack, Ic.SkipNext,
         Ic.Snowflake, Ic.Steps, Ic.Stop, Ic.Table, Ic.Target, Ic.Thermometer, Ic.Timer, Ic.TrendDown, Ic.TrendUp, Ic.Trophy, Ic.Tv, Ic.Undo, Ic.Update, Ic.UserPlus, Ic.Users, Ic.VolumeOff, Ic.WifiOff, Ic.Window,
     };
@@ -301,7 +301,7 @@ public static class Ic
     public const string ArrowLeft = "arrow-left", ArrowRight = "arrow-right", Ban = "ban", Barcode = "barcode", Bed = "bed", Branch = "branch", Bulb = "bulb", Calculator = "calculator", Camera = "camera", Cards =
         "cards", Cast = "cast", Chat = "chat", ChefHat = "chef-hat", Code = "code", Container = "container", Contrast = "contrast", Crop = "crop", Cursor = "cursor", Eraser = "eraser", FastForward =
         "fast-forward", FilePlus = "file-plus", Film = "film", Flag = "flag", FolderOpen = "folder-open", FolderPlus = "folder-plus", Fullscreen = "fullscreen", FullscreenExit = "fullscreen-exit",
-        Gauge = "gauge", Grip = "grip", History = "history", Layers = "layers", Library = "library", MailOpen = "mail-open", MapPin = "map-pin", Metronome = "metronome", Mic = "mic", MicOff =
+        Gauge = "gauge", Grip = "grip", HeartLine = "heart-line", History = "history", Layers = "layers", Library = "library", MailOpen = "mail-open", MapPin = "map-pin", Metronome = "metronome", Mic = "mic", MicOff =
         "mic-off", MoreVertical = "more-vertical", Network = "network", Package = "package", Palette = "palette", Percent = "percent", Pin = "pin", Print = "print", Qr = "qr", Redo = "redo", Repeat
         = "repeat", Rewind = "rewind", Rotate = "rotate", Save = "save", Scale = "scale", Scan = "scan", Server = "server", Settings = "settings", Shuffle = "shuffle", SkipBack = "skip-back",
         SkipNext = "skip-next", Snowflake = "snowflake", Steps = "steps", Stop = "stop", Table = "table", Target = "target", Thermometer = "thermometer", Timer = "timer", TrendDown = "trend-down",
