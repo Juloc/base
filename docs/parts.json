@@ -8124,6 +8124,29 @@
       ]
     },
     {
+      "name": "NavGroupView",
+      "folder": "src/Base.Ui/Components/NavGroup",
+      "purpose": "A place of the side menu can be the head of a group (Place.Under names it): the head has an icon, a name and a chevron, its places stand under it without icons…",
+      "ids": [
+        "side-menu-with-groups"
+      ],
+      "entries": [
+        {
+          "id": "side-menu-with-groups",
+          "title": "Side menu with groups",
+          "group": "Frame",
+          "purpose": "A place of the side menu can be the head of a group (Place.Under names it): the head has an icon, a name and a chevron, its places stand under it without icons…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(Place head, IReadOnlyList<Place> places, Place current, string id, Func<Place, MenuBadge> badge)"
+      ]
+    },
+    {
       "name": "NavLink",
       "folder": "src/Base.Ui",
       "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping).",
@@ -8923,6 +8946,120 @@
       ],
       "constructors": [
         "(string Id, string Name, string ParentId, int Colour, string Icon)"
+      ]
+    },
+    {
+      "name": "Place",
+      "folder": "src/Base.Ui",
+      "purpose": "A place of the side menu can be the head of a group (Place.Under names it): the head has an icon, a name and a chevron, its places stand under it without icons…",
+      "ids": [
+        "side-menu-with-groups"
+      ],
+      "entries": [
+        {
+          "id": "side-menu-with-groups",
+          "title": "Side menu with groups",
+          "group": "Frame",
+          "purpose": "A place of the side menu can be the head of a group (Place.Under names it): the head has an icon, a name and a chevron, its places stand under it without icons…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Admin",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Also",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
+          "name": "Check",
+          "type": "Func<Caller, bool>",
+          "access": "init"
+        },
+        {
+          "name": "Foot",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "IsAdminArea",
+          "type": "bool",
+          "access": "get"
+        },
+        {
+          "name": "IsArea",
+          "type": "bool",
+          "access": "get"
+        },
+        {
+          "name": "MenuOnly",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "NavGroup",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NotInSettingsMenu",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Parent",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Path",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Permission",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SettingsGroup",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SubKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TagKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Under",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Path, string TextKey, string Icon, string Permission, IReadOnlyList<string> Also, bool Foot, bool MenuOnly, Func<Caller, bool> Check, string SettingsGroup, string SubKey)"
       ]
     },
     {
