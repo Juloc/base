@@ -4960,7 +4960,7 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 .calgrid.tg-cols-1 { --cols: 1; } .calgrid.tg-cols-2 { --cols: 2; } .calgrid.tg-cols-3 { --cols: 3; } .calgrid.tg-cols-4 { --cols: 4; }
 .calgrid.tg-cols-5 { --cols: 5; } .calgrid.tg-cols-6 { --cols: 6; } .calgrid.tg-cols-7 { --cols: 7; }
 .tg { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 6px; grid-auto-rows: 12px; position: relative; }
-.calgrid .gh, .calgrid .ad, .calgrid .tg { display: grid; grid-template-columns: var(--gut) repeat(var(--cols), minmax(0, 1fr)); column-gap: 4px; }
+.calgrid :is(.gh, .ad, .tg) { display: grid; grid-template-columns: var(--gut) repeat(var(--cols), minmax(0, 1fr)); column-gap: 4px; }
 /* the head of the days: the weekday in small capitals over a round date, today filled in the accent */
 .calgrid .gh { margin-bottom: 6px; }
 .gd { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border-radius: var(--r-m); color: var(--text-2); text-decoration: none; }
@@ -4987,10 +4987,7 @@ a.ad-t:hover { text-decoration: underline; }
 .ad-tick .icon { width: 10px; height: 10px; }
 .ad-task.is-done .ad-tick { --own: var(--accent); background: var(--accent); box-shadow: var(--raised-small); }
 .ad-tick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ad-chip[class*="cat-"], .tg-block {
-  --own: var(--cat);
-  background: var(--cat); color: var(--on-cat); box-shadow: var(--raised-small);
-}
+.ad-chip[class*="cat-"] { --own: var(--cat); background: var(--cat); color: var(--on-cat); box-shadow: var(--raised-small); }
 a.ad-chip[class*="cat-"]:hover { background: color-mix(in oklab, var(--cat) 86%, black); }
 /* hours, lines and tracks: a line at each full hour (every 4 rows), today's track a faint tint of the accent */
 .calgrid .tg-hour { align-self: start; margin-top: -7px; padding-right: 6px; color: var(--text-3); font: 500 10.5px/1 var(--font); font-variant-numeric: tabular-nums; text-align: right; }
@@ -4998,7 +4995,7 @@ a.ad-chip[class*="cat-"]:hover { background: color-mix(in oklab, var(--cat) 86%,
 .tg-track { border-radius: 0; box-shadow: none; background: repeating-linear-gradient(to bottom, var(--hair-2) 0 1px, transparent 1px 48px); }
 .tg-track.today { background: repeating-linear-gradient(to bottom, var(--hair-2) 0 1px, transparent 1px 48px), color-mix(in oklab, var(--accent) 5%, transparent); }
 /* blocks */
-.tg-block { z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 1px; min-width: 0; margin: 1px 2px 2px; padding: 3px 7px; overflow: hidden; border-radius: 9px; font-size: 12px; line-height: 1.25; text-decoration: none; }
+.tg-block { --own: var(--cat); background: var(--cat); color: var(--on-cat); box-shadow: var(--raised-small); z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 1px; min-width: 0; margin: 1px 2px 2px; padding: 3px 7px; overflow: hidden; border-radius: 9px; font-size: 12px; line-height: 1.25; text-decoration: none; }
 .tg-block > b { display: flex; align-items: center; gap: 4px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tg-block > span { color: color-mix(in oklab, currentColor 72%, transparent); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 a.tg-block:hover { background: color-mix(in oklab, var(--cat) 86%, black); }

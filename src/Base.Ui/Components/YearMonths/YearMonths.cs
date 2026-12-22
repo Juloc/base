@@ -41,7 +41,8 @@ public sealed class YearMonths(string labelKey, int year, DateOnly today, IReadO
         {
             var day = new DateOnly(y, m, d);
             var isToday = day == today;
-            h.Open(Tag.A); h.Class("ym-d"u8); if (isToday) { h.Class("today"u8); h.Set(Attr.AriaCurrent, "date"); } if (busy.Contains(day)) h.Class("busy"u8);
+            h.Open(Tag.A); h.Class("ym-d"u8); if (isToday) h.Class("today"u8); if (busy.Contains(day)) h.Class("busy"u8);
+            if (isToday) h.Set(Attr.AriaCurrent, "date");
             h.Set(Attr.Href, hrefFor(day));
             h.Number(d);
             if (busy.Contains(day)) { h.Open(Tag.Span); h.Class("sr-only"u8); h.Text(" ("); h.T("year.busy"); h.Text(")"); h.Close(Tag.Span); }

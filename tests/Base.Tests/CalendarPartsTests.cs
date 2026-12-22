@@ -93,15 +93,15 @@ public class CalendarPartsTests
     [Fact]
     public void A_year_has_twelve_months_marks_today_and_links_every_day()
     {
-        var html = Render(new YearMonths("l", 2026, new DateOnly(2026, 12, 23), new HashSet<DateOnly> { new(2026, 12, 24), new(2026, 2, 3) }, d => "/day/" + d.ToString("yyyy-MM-dd"))
+        var html = Render(new YearMonths("l", 2026, new DateOnly(2026, 12, 23), new HashSet<DateOnly> { new(2026, 12, 23), new(2026, 12, 24), new(2026, 2, 3) }, d => "/day/" + d.ToString("yyyy-MM-dd"))
         {
             FirstDay = DayOfWeek.Monday,
         });
         Assert.Equal(12, Count(html, "<section class=\"card ym\">"));
         Assert.Equal(365, Count(html, "<a class=\"ym-d"));
         Assert.Equal(1, Count(html, "ym-d today"));
-        Assert.Contains("<a class=\"ym-d today\" aria-current=\"date\" href=\"/day/2026-12-23\">23</a>", html);
-        Assert.Equal(2, Count(html, "ym-d busy"));
+        Assert.Contains("<a class=\"ym-d today busy\" aria-current=\"date\" href=\"/day/2026-12-23\">23<span class=\"sr-only\"> (has entries)</span></a>", html);
+        Assert.Equal(3, Count(html, "ym-d [a-z ]*busy"));          // today may be busy too
         Assert.Contains("href=\"/day/2026-02-03\"", html);
         Assert.Contains("<h2 class=\"ym-t\">Month1</h2>", html);
         Assert.Equal(12, Count(html, "<span class=\"ym-w\" aria-hidden=\"true\">w1</span>"));         // Monday first
