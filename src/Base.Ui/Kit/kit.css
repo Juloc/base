@@ -5998,7 +5998,7 @@ b-steptimeline { display: block; }
 /* ---- part: Components/UpdateNote/UpdateNote.css ---- */
 /* ---------- Update note (UpdateNote.cs): the quiet shield line under the lists of an updates page ---------- */
 .ur-foot { display: flex; align-items: flex-start; gap: var(--s2); font-size: var(--text-s); margin: 0 var(--s2); }
-.ur-foot .icon { flex: none; color: var(--ok); margin-top: 4px; }
+.ur-foot .icon { flex: none; color: var(--ok); margin-top: 0; }
 /* ---- part: Components/UpdateRow/UpdateRow.css ---- */
 /* ---------- Update list and row (UpdateRow.cs): picture, name and version, tags, live area, state, the button, the menu; a fixed height of 64 px, nothing moves when it runs ---------- */
 .ur-arrow { color: var(--text-3); padding: 0 4px; }
