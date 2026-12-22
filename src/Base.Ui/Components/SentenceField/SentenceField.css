@@ -5,6 +5,8 @@ b-sentence.sentence { display: block; min-width: 0; container-type: inline-size;
 .sf-line:focus-within { box-shadow: var(--sh), 0 0 0 2px var(--accent-ink); }
 .sf-line > .marked-field { flex: 1; }
 .sf-line .mf-box, .sf-line .mf-box:focus-within, .sf-line .invalid .mf-box { background: transparent; box-shadow: none; }
+/* the mirror clips where the text does: no inner space at the end, the add key stands apart anyway */
+.sf-line .mf-input { padding-inline-end: 0; }
 .sf-line > .btn { flex: none; }
 .sf-plate { display: flex; align-items: center; gap: var(--s3); min-width: 0; padding: var(--s2) var(--s3); border-radius: var(--r-xl); background: var(--accent-soft); }
 /* nothing typed: nothing was understood. Without the script the plate holds only "Change"; with it, it waits for the first reading */
