@@ -13,6 +13,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`DocView` and `LineEditor` look the same before and after their script runs (nothing breaks):** the zoom and page keys, the x and the moves of a line and "+ line" are written by the server and left out by the stylesheet only where no script runs (`scripting: none`); a page of a document has its room (`width` and `height`) before its picture is there.
 
+- **`Fsrs.Retrievability(state, at)` (additive, nothing breaks):** the estimated chance that a card is still known, the number the scheduler already used inside; an app shows "how much is remembered" with it instead of a formula of its own. The intervals of `Review` are unchanged.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **Fixed: raised number tiles fill the row (`NumberStrip.Raised`, look of the opt-in tiles only):** on a very wide screen four tiles left empty places at the right (`auto-fill`); they now share the whole width (`auto-fit`).
