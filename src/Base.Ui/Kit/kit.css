@@ -2265,7 +2265,7 @@ b-headlines:not([hidden]) { display: contents; }          /* the lines of a page
 
 /* the rhythm of a media page (the draft, 1280): a stack that holds media rows or a banner has no gap of its own and the parts set their spacing: 15 px between parts, 22 px from the banner to the title of a row (the head is 32 px high, the title 26), 27 px from a row to the next one (the card's shadow room is 10 px under the cards) */
 :is(.stack, .stack.s, .stack.l):has(> :is(.media-row, .hero-carousel)) { gap: 0; }
-:is(.stack, .stack.s, .stack.l):has(> :is(.media-row, .hero-carousel)) > * + * { margin-top: var(--s3); }
+:is(.stack, .stack.s, .stack.l):has(> :is(.media-row, .hero-carousel)) > * + :not(:where(dialog, [popover], .quick-sheet, .side-panel, .sheet-scrim, .dd-scrim, .full-window, .dv-full, .toasts, .status-lines)) { margin-top: var(--s3); }     /* not what lies over the page (fixed): a margin moved an open sheet down and left a light strip above its veil */
 :is(.stack, .stack.s, .stack.l):has(> :is(.media-row, .hero-carousel)) > :is(.hero-carousel, .media-row) + .media-row { margin-top: calc(var(--s4) + 2px); }
 :is(.stack, .stack.s, .stack.l):has(> :is(.media-row, .hero-carousel)) > .media-row + .media-row { margin-top: calc(var(--s5) - 2px); }
 
@@ -2571,6 +2571,8 @@ b-viewsize { display: contents; }
 .media-size-7 { --card-w: calc(var(--media-w) * 2.1); }
 .media-row.sized .media-list > li { flex: 0 0 var(--card-w); }
 .media-row.sized .media-list:has(.ranked) > li { flex-basis: calc(var(--card-w) * 1.36); }
+.media-row.sized .media-wrap > .media-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card-w), 100%), 1fr)); }     /* the grid ends at the right edge: the step's width is the least, the cards of a row share the rest (the sideways rows keep the fixed width) */
+.media-row.sized .media-wrap > .media-list:has(.ranked) { grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--card-w) * 1.36), 100%), 1fr)); }
 
 /* a phone (the bar's own width under 600 px, as in the draft): slimmer controls of 36 px with the hit area kept at 44 px by a pseudo element, and the rows of the bar close together */
 @container (max-width: 599px) {
@@ -2675,7 +2677,8 @@ a.media-tag:hover { background: color-mix(in oklab, var(--on-scrim) 22%, transpa
 .media-item-main { grid-area: main; display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
 .media-item-title { margin: 0; font: 600 var(--text-m)/1.3 var(--font); }
 .media-item-meta { display: flex; align-items: center; gap: var(--s2); margin: 0; min-width: 0; color: var(--text-2); font-size: var(--text-s); }
-.media-item-info { display: inline-flex; align-items: center; gap: var(--s1); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.media-item-info { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }     /* a block, not a flex box: only so a long genre ends in "…" (the rating beside it keeps its width) */
+.media-item-info > .media-kindic { vertical-align: text-bottom; }
 .media-item-rating { display: inline-flex; align-items: center; gap: var(--s1); flex: none; }
 .media-item-rating .icon { width: 1em; height: 1em; color: var(--warn); --icon-area: currentColor; }
 .media-item-text { margin: 0; color: var(--text-2); font-size: var(--text-s); line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
