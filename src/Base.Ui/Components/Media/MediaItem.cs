@@ -12,6 +12,9 @@ public sealed class MediaItem(string title, string href) : IComponent
     /// <summary>The address of the poster; null for the quiet tile with the kind's icon.</summary>
     public string? Image { get; init; }
 
+    /// <summary>The main colour of the picture (<c>#rrggbb</c>), as <see cref="MediaCard.ImageColor"/>.</summary>
+    public string? ImageColor { get; init; }
+
     public string? Kind { get; init; }
     public string KindIcon { get; init; } = Ic.Video;
 
@@ -91,7 +94,7 @@ public sealed class MediaItem(string title, string href) : IComponent
         if (PrimaryPost is not null && PrimaryPostKey is null) throw new InvalidOperationException("A PrimaryPost needs the text key of its words (PrimaryPostKey).");
         h.Open(Tag.Div); h.Class("media-item"u8); if (Rank is not null) h.Class("ranked"u8); if (Selecting) h.Class("selecting"u8); if (Id is not null) h.Set(Attr.Id, Id);
         if (Rank is { } rank) { h.Open(Tag.Span); h.Class("media-item-rank"u8); h.Set(Attr.AriaHidden, "true"); h.Text(rank.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.Span); }
-        h.Open(Tag.Div); h.Class("media-item-cover"u8); new MediaStill(Image, false, KindIcon).Write(ref h); h.Close(Tag.Div);
+        h.Open(Tag.Div); h.Class("media-item-cover"u8); new MediaStill(Image, false, KindIcon, color: ImageColor).Write(ref h); h.Close(Tag.Div);
         h.Open(Tag.Div); h.Class("media-item-main"u8);
         h.Open(Tag.H3); h.Class("media-item-title"u8); h.Open(Tag.A); h.Class("media-link"u8); h.Set(Attr.Href, href); h.Set(Attr.Title, title); h.Text(title); h.Close(Tag.A); h.Close(Tag.H3);
         WriteMeta(ref h);

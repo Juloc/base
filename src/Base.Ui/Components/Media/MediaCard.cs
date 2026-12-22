@@ -29,10 +29,11 @@ public enum MediaAvailability { None, Have, Downloading, Requested, Requestable,
 /// </summary>
 public sealed class MediaCard(string title, string href) : IComponent
 {
-    private static readonly Attr Loading = Attr.Of("loading"), Decoding = Attr.Of("decoding");
-
     /// <summary>The address of the poster; null for the quiet tile with the kind's icon.</summary>
     public string? Image { get; init; }
+
+    /// <summary>The main colour of the picture as <c>#rrggbb</c> (the app reads it once when it keeps the picture): it fills the cover until the picture is there. Null: a calm surface in the card's own colour. Never white either way.</summary>
+    public string? ImageColor { get; init; }
 
     /// <summary>The shape of the picture: <see cref="MediaShape.Poster"/> (2:3, as always) or <see cref="MediaShape.Notebook"/> (3:4, a notebook's cover); it adds the class <c>notebook</c> to the picture and changes nothing else.</summary>
     public MediaShape Shape { get; init; }
@@ -146,7 +147,7 @@ public sealed class MediaCard(string title, string href) : IComponent
     private void WritePicture(ref Html h)
     {
         h.Open(Tag.Div); h.Class("media-pic"u8); if (Shape == MediaShape.Notebook) h.Class("notebook"u8);
-        if (Image is not null) { h.Open(Tag.Img); h.Set(Attr.Src, Image); h.Set(Attr.Alt, ""); h.Set(Loading, "lazy"); h.Set(Decoding, "async"); h.Close(Tag.Img); }
+        if (Image is not null) MediaPicture.Write(ref h, Image, ImageColor);
         else Icon.Write(ref h, KindIcon, "l");
         if (Overlay is not null || Progress is not null)
         {

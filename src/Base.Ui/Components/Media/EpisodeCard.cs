@@ -4,12 +4,12 @@ namespace Base.Ui;
 public enum EpisodeState { New, Seen, Missing }
 
 /// <summary>The picture at the start of a media row: the still (16:9) or the poster (2:3) as a raised plate of <see cref="MediaCard"/> (class <c>media-pic</c>), or the quiet tile with the kind's icon. Decoration: the title stands next to it.</summary>
-internal sealed class MediaStill(string? image, bool backdrop, string icon, int? progress = null) : IComponent
+internal sealed class MediaStill(string? image, bool backdrop, string icon, int? progress = null, string? color = null) : IComponent
 {
     public void Write(ref Html h)
     {
         h.Open(Tag.Div); h.Class("media-pic"u8); if (backdrop) h.Class("backdrop"u8); h.Set(Attr.AriaHidden, "true");
-        if (image is not null) { h.Open(Tag.Img); h.Set(Attr.Src, image); h.Set(Attr.Alt, ""); h.Set(Attr.Of("loading"), "lazy"); h.Set(Attr.Of("decoding"), "async"); h.Close(Tag.Img); }
+        if (image is not null) MediaPicture.Write(ref h, image, color);
         else Icon.Write(ref h, icon, "l");
         if (progress is { } p) { h.Open(Tag.Span); h.Class("episode-bar"u8); new Meter(p, 100) { Bare = true, LabelKey = "media.progress" }.Write(ref h); h.Close(Tag.Span); }
         h.Close(Tag.Div);

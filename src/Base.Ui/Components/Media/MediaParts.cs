@@ -82,7 +82,7 @@ public sealed class RankList(string? titleKey, params RankItem[] items) : ICompo
             h.Open(Tag.Li); h.Class("media-card"u8); h.Class("ranked"u8);
             h.Open(Tag.Span); h.Class("media-rank"u8); h.Set(Attr.AriaHidden, "true"); h.Text(n.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.Span);
             h.Open(Tag.Div); h.Class("media-pic"u8);
-            if (it.Image is not null) { h.Open(Tag.Img); h.Set(Attr.Src, it.Image); h.Set(Attr.Alt, ""); h.Set(Attr.Of("loading"), "lazy"); h.Close(Tag.Img); }
+            if (it.Image is not null) MediaPicture.Write(ref h, it.Image, null);
             else Icon.Write(ref h, it.KindIcon);
             h.Close(Tag.Div);
             h.Open(Tag.Div); h.Class("media-body"u8);
@@ -123,6 +123,9 @@ public sealed record MediaHeroProgress(string Title, string? Detail, int Percent
 public sealed class MediaHero(string title, string text) : IComponent
 {
     public string? Image { get; init; }
+
+    /// <summary>The main colour of the picture (<c>#rrggbb</c>), as <see cref="MediaCard.ImageColor"/>: it fills the banner until the picture is there. Null: a dark calm surface, so the white words can be read at once.</summary>
+    public string? ImageColor { get; init; }
     public LinkButton? Primary { get; init; }
     public LinkButton? Secondary { get; init; }
 
@@ -156,7 +159,7 @@ public sealed class MediaHero(string title, string text) : IComponent
         if (Image is not null)
         {
             h.Open(Tag.Div); h.Class("media-bg"u8); h.Set(Attr.AriaHidden, "true");
-            h.Open(Tag.Img); h.Set(Attr.Src, Image); h.Set(Attr.Alt, ""); h.Close(Tag.Img);
+            MediaPicture.Write(ref h, Image, ImageColor, lazy: false);
             h.Close(Tag.Div);
         }
         if (Back is not null)
@@ -171,7 +174,7 @@ public sealed class MediaHero(string title, string text) : IComponent
         if (Poster is not null)
         {
             h.Open(Tag.Div); h.Class("media-hero-poster"u8); h.Set(Attr.AriaHidden, "true");
-            h.Open(Tag.Img); h.Set(Attr.Src, Poster); h.Set(Attr.Alt, ""); h.Set(Attr.Of("loading"), "lazy"); h.Close(Tag.Img);
+            MediaPicture.Write(ref h, Poster, ImageColor);
             h.Close(Tag.Div);
         }
         h.Open(Tag.Div); h.Class("stack"u8);
