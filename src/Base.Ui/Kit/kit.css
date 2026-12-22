@@ -6663,7 +6663,7 @@ b-lines.armed .line-tick { display: none; }
 .offline-signin { align-self: start; }
 .offline-notes { list-style: none; margin: 0; padding: 0; color: var(--text-3); font-size: 0.875rem; }
 .offline-notes li { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
-.offline-list .row.done .rn { text-decoration: line-through; color: var(--text-3); }
+.offline-list .row.ticked .rn { text-decoration: line-through; color: var(--text-3); }
 .offline-empty { margin: 0; padding: var(--s2) 0; }
 .offline-add { display: flex; gap: var(--s2); }
 .offline-add .input { flex: 1 1 auto; min-width: 0; }

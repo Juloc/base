@@ -154,7 +154,7 @@ class OfflineList extends HTMLElement {
     const node = this.querySelector('template[data-tpl="row"]').content.firstElementChild.cloneNode(true);
     node.dataset.row = row.id;
     node.dataset.version = row.version ?? '';
-    node.querySelector('.row').classList.toggle('done', !!row.done);
+    node.querySelector('.row').classList.toggle('ticked', !!row.done);
     node.querySelector('[data-title]').textContent = row.text;
     const sub = node.querySelector('.rm');
     sub.textContent = row.sub ?? '';

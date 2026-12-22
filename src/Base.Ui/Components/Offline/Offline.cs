@@ -141,7 +141,7 @@ public sealed class OfflineList(OfflineView view) : IComponent
         h.Open(Tag.Li);
         h.Set(DataRow, row.Id); h.Set(DataVersion, row.Version);
         if (row.Mark is not null) h.Set(DataMark, row.Mark);
-        h.Open(Tag.Div); h.Class("row"u8); h.Class("wrap"u8); if (row.Done) h.Class("done"u8);
+        h.Open(Tag.Div); h.Class("row"u8); h.Class("wrap"u8); if (row.Done) h.Class("ticked"u8);          // not "done": the kit hides a div of that class
         if (Tick is not null)
             TickButton.Write(ref h, view.Page, row.Done, row.Done ? UntickKey : TickKey,
                 labelValues: [("title", row.Text)],
