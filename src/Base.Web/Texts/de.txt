@@ -1472,3 +1472,5 @@ catalog.money.sub = 410,00 € Zinsen, 230,00 € Tilgung
 catalog.range.year = Jahr
 catalog.range.rating = Bewertung
 catalog.range.hint = Beide Enden zählen mit.
+catalog.learn.front = Welche 4 Stufen beschreibt Piaget?
+catalog.learn.back = Sensomotorisch, präoperational, konkret-operational, formal-operational.

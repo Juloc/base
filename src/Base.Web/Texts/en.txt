@@ -1472,3 +1472,5 @@ catalog.money.sub = 410,00 € interest, 230,00 € repayment
 catalog.range.year = Year
 catalog.range.rating = Rating
 catalog.range.hint = Both ends are included.
+catalog.learn.front = Which 4 stages does Piaget describe?
+catalog.learn.back = Sensorimotor, preoperational, concrete operational, formal operational.

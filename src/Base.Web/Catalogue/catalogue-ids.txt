@@ -93,6 +93,7 @@ item-page
 job-panel
 job-with-steps
 language-flags
+learning-card
 list-as-tiles
 list-of-settings-areas
 list-page
