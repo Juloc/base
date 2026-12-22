@@ -14,5 +14,12 @@ a.ym-d:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
 .ym-d.today::before, a.ym-d.today:hover::before { --own: var(--accent); background: var(--accent); box-shadow: var(--raised-small); }
 @media (max-width: 899px) { .ygrid12 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } .ym { padding: var(--s2); } .ym-d { font-size: 11px; } .ym-w { font-size: 9px; line-height: 18px; } }
 @media (max-width: 599px) { .ym-d { --yd: 18px; } }
-/* a very wide screen (decision 909): six months side by side, bigger days */
-@media (min-width: 1900px) { .ygrid12 { grid-template-columns: repeat(6, minmax(0, 1fr)); } .ym-d { --yd: 34px; font-size: 15px; } .ym-w { font-size: 12px; line-height: 26px; } .ym-t { font-size: 18px; } }
+/* a very wide screen (decision 909): four months across and three down share the height of the window (--ym-free is what stands above and below the grid), every month with six equal weeks; the days and their circles grow with it */
+@media (min-width: 1900px) and (min-height: 900px) {
+  .ygrid12 { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); min-height: calc(100dvh - var(--ym-free, 240px)); }
+  .ym { display: flex; flex-direction: column; }
+  .ym-g { flex: 1; grid-template-rows: auto repeat(6, minmax(0, 1fr)); align-items: center; }
+  .ym-d { --yd: clamp(24px, calc((100dvh - 240px) / 18 - 24px), 40px); align-self: center; font-size: clamp(14px, 1.2dvh, 18px); }
+  .ym-w { font-size: 12px; }
+  .ym-t { font-size: 18px; }
+}
