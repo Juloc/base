@@ -788,6 +788,37 @@ app.MapGet("/covers/{id:guid}", (HttpContext ctx, Guid id) => FileAnswer.Guarded
 - **A page can answer a file too.** A page such as `[Page("/sites/{id:guid}/download", "sites.read")]` calls `c.File(FileAnswer.Stream(stream, "application/zip", "site.zip"))` in its `Load` (the session and the permission of the page were checked before `Load`; check yourself that the person may have THIS file, as for any page, and answer `c.Fail(Error.NotFound())` for a file that is missing as for one they may not read), and a page's `Post` answers `PageResult.File(FileAnswer.Bytes(csv, "text/csv", "export.csv"))` (the origin and the form token were checked). Same headers, same streaming; the page's connection is released before the first byte, and a stream is closed on every road, also when your page then fails or redirects. No `GuardedAsync` there: the page is the guard.
 - Map a handler that takes only the `HttpContext` as a `Func<HttpContext, Task<IResult>>` (a cast), or the compiler takes it for a plain request delegate and drops the answer.
 
+## HTML that is not yours: the locked frame (decision 869, SEC-02, `LockedFrame`, `LockedHtml`, `PlainTextBody`)
+
+An HTML mail (or any HTML from outside) is never written into a page and never cleaned up by a package: it is shown in a frame that can do nothing, and the answer that holds it carries a policy that says so, whatever the HTML contains.
+
+```csharp
+// the page of the mail: the frame, the way to the pictures, the plain-text variant
+page.Add(mail.HasHtml
+    ? new LockedFrame($"/mail/{id}/body") { OutsideImages = images, LoadImagesHref = $"/mail/{id}?images=1" }
+    : new PlainTextBody(mail.Text));
+
+// the endpoint of the frame: a page whose Load answers the HTML (the session and the permission were checked before Load runs, SEC-03)
+[Page("/mail/{id:guid}/body", "mail.read")]
+public sealed class MailBody(MailReader reader) : Page
+{
+    public override async ValueTask Load(PageContext c)
+    {
+        if (c.RouteGuid("id") is not { } id || await reader.GetAsync(id, c.Ct) is not { } mail) { c.Fail(Error.NotFound()); return; }      // your own rule: may this person read this mail?
+        c.File(LockedHtml.Answer(mail.Html, LockedHtml.ImagesRequested(c.Request)));
+    }
+    public override void Define(PageBody page) { }
+}
+```
+
+- **`LockedHtml`** (Base.Web, `Files/LockedHtml.cs`) sends the HTML with `Content-Security-Policy: sandbox allow-popups allow-popups-to-escape-sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data: cid: [https:]; font-src data:; form-action 'none'; frame-ancestors 'self'; base-uri 'none'` (`https:` in `img-src` only with the images flag), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: private, no-store` and `X-Frame-Options: SAMEORIGIN`; they are written on EVERY answer of it, over the middleware's. `LockedHtml.Answer(html, images)` is the answer of a page (`c.File(...)`); `LockedHtml.WriteAsync(ctx, html, images)` writes to the `HttpContext` of a raw door you map yourself (guard it as in the section on files). Nothing is sanitised except `<meta>` and `<link>` tags, which no policy can stop: every one of them is taken out of the mail first (a `<meta http-equiv="refresh">` would navigate the frame without a press, a later `<meta name="referrer">` would replace ours, a `<link rel="dns-prefetch|preconnect|prefetch">` reaches the sender without a click); one quote-aware, case-insensitive pass without backtracking (also `<META/http-equiv=...>` and a `>` inside a quoted value), then any `<meta`/`<link` start that is left is made text. A `<script>`, a form, a frame and an `onerror` stay in the mail and are inert in the sandbox. Two things are added: `<base target="_blank">` and `<meta name="referrer" content="no-referrer">` as the first of the document (after a doctype), and a small stylesheet at the end that shows the real address of a link at the foot of the frame while it is hovered or has the focus. That stylesheet is a convenience, not a protection: a mail with an unclosed `<style>`, `<textarea>` or `<!--` swallows it.
+- **`LockedFrame(src)`** writes the `iframe` with `sandbox="allow-popups allow-popups-to-escape-sandbox"` (never `allow-scripts`, `allow-same-origin` or `allow-forms`), `referrerpolicy="no-referrer"`, `loading="lazy"` and a title (`TitleKey`, default `locked.title`). `src` must be a path of your own app (one `/`; another origin, `//` and `srcdoc` are not possible, it throws). While pictures are blocked and `LoadImagesHref` is given, a notice with "Bilder laden" stands above the frame: a plain link to the page itself with `images=1` (no script). With `OutsideImages = true` the frame address gets `images=1` too and the notice is gone. Pictures from outside can tell the sender that the mail was opened, so the person decides; the base keeps nothing.
+- **The height is fixed**, `clamp(24rem, 75dvh, 64rem)`, and the mail scrolls inside the frame: a frame can grow to its content only with script (in the frame, or in the page, which cannot reach a frame without its own origin), and neither is allowed here. Chosen on purpose.
+- **A mail with only text is no frame at all:** `PlainTextBody(text)` writes the text as text (encoded, line breaks kept by the stylesheet, SEC-05) and turns only `http://` and `https://` addresses into links (never one with a control or format character such as U+202E, which stays text) that open in a new tab with `rel="noopener noreferrer"`; the link text is its own address. `javascript:`, `data:` and the like stay text.
+- **Pictures inside the mail:** the policy allows `data:` pictures and, with the flag, `https:`. A `cid:` address is in the policy but a browser cannot fetch it: the app that has the mail's parts rewrites each `cid:` to a `data:` picture before it hands the HTML over (a path of the app is not in `img-src`). A stylesheet file, a font or a script from outside is blocked.
+- **What it cannot do:** show a link's address on a touch screen before the tap (there is no hover; the new tab shows its address), and grow with its content. The frame's request carries the person's cookie like any request of the app, so the endpoint is a guarded page, never a public one.
+- The catalogue entry "Locked frame" (`/base/catalog`, group Messages) shows a made-up mail with a script, a form, a frame and an `onerror`, all inert.
+
 ## An app whose people already exist: the import with their old password (decision 757, AUTH-01, AUTH-06)
 
 For an app that moves onto the base with people of its own, whose passwords are ASP.NET Core Identity hashes. The import is done once, from the app's own code (a start step, a tool): nobody gets a setup link, the person moves over by signing in.

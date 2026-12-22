@@ -154,6 +154,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `problem-notice` Problem notice: ProblemNotice — What went wrong, in words, at the top of a form or a dialog: the text err.<code> of the error, else a general one; a lockout says how long to wait.
 - `state-chip--countdown--late-text-and-tint-dot` State chip, countdown, late text and tint dot: StateChip, CountdownTag, LateText, TintDot — Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…
 - `toast-with-undo` Toast with Undo: Toast, HintAction — A toast in place, with one action at its end.
+- `locked-frame` Locked frame: LockedFrame, PlainTextBody — Outside HTML (an HTML mail) in a frame that can do nothing: no script, no form, no origin of its own, and a content policy that the endpoint sends with it.
 - `flash` Flash: Flash — An event in place: the content lights up briefly when the page is shown, then fades.
 - `state-loading` State loading: Deferred — Whatever waits looks the same: a button shows its spinner, a place that waits for content is a skeleton (never a pulsing line of text or a bare spinner), and a…
 - `state-empty` State empty: EmptyState, Table<>, LiveFeed, Chart, Spark — Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.
