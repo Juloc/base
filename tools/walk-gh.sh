@@ -12,7 +12,7 @@ set -uo pipefail
 die() { echo "walk: could not run ($*)" >&2; exit 2; }
 
 command -v gh >/dev/null 2>&1 || die "gh is not installed"
-gh auth status >/dev/null 2>&1 || die "gh is not signed in: run gh auth login"
+gh auth status >/dev/null 2>&1 || die "gh is not signed in (gh auth login), or GitHub answers nobody for now (the shared limit of calls)"
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || die "not inside a git repository"
 cd "$root" || exit 2
 read -r repo visibility < <(gh repo view --json nameWithOwner,visibility --jq '"\(.nameWithOwner) \(.visibility)"' 2>/dev/null)
