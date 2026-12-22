@@ -494,6 +494,39 @@ public partial class ComponentTests
         Assert.Contains("<div class=\"t-sub-m\"><span>before</span><span>after</span></div>", System.Text.Encoding.UTF8.GetString(plain.WrittenSpan));
     }
 
+    private static string PhoneLine(Column<Row>[] columns)
+    {
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, T(), "TOK");
+        new Table<Row>([new Row(Guid.NewGuid(), "Alpha", 1, false)], columns, "t.empty") { LabelKey = "t.label" }.Write(ref h);
+        var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+        var from = html.IndexOf("<div class=\"t-sub-m", StringComparison.Ordinal);
+        return from < 0 ? "" : html[from..html.IndexOf("</td>", from, StringComparison.Ordinal)];
+    }
+
+    private static Column<Row> Col(string key, string text) => new(key, (ref Html h, Row r) => h.Text(text));
+
+    [Fact]
+    public void PhoneOrder_sorts_the_second_line_and_the_own_line_block_follows_its_place()
+    {
+        Column<Row>[] columns =
+        [
+            Col("t.a", "A"),
+            Col("t.b", "B"),
+            Col("t.label", "C") with { OwnLine = true, PhoneOrder = 9 },
+            Col("t.hint", "D") with { PhoneOrder = 1 },
+        ];
+        Assert.Equal("<div class=\"t-sub-m\"><span>D</span><span>B</span></div><div class=\"t-sub-m t-own\"><span>C</span></div>", PhoneLine(columns));
+    }
+
+    [Fact]
+    public void PhoneHide_wins_over_PhoneOrder_and_without_any_PhoneOrder_the_wide_order_stays()
+    {
+        Column<Row>[] columns = [Col("t.a", "A"), Col("t.b", "B"), Col("t.label", "C") with { PhoneHide = true, PhoneOrder = 1 }, Col("t.hint", "D")];
+        Assert.Equal("<div class=\"t-sub-m\"><span>B</span><span>D</span></div>", PhoneLine(columns));
+        Assert.Equal("<div class=\"t-sub-m\"><span>B</span><span>C</span><span>D</span></div>", PhoneLine([columns[0], columns[1], columns[2] with { PhoneHide = false, PhoneOrder = null }, columns[3]]));
+    }
+
     [Fact]
     public void A_table_without_rows_is_its_empty_state_and_the_pager_is_a_link_only_when_there_is_more()
     {
