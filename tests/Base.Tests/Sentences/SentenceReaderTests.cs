@@ -124,6 +124,37 @@ public class SentenceReaderTests
     }
 
     [Theory]
+    [InlineData("Laufen morgen früh 8", "Laufen", 1, "08:00")]
+    [InlineData("Laufen übermorgen früh 8", "Laufen", 2, "08:00")]
+    [InlineData("übermorgen früh laufen", "laufen", 2, null)]
+    [InlineData("morgen früh 8 !1", "", 1, "08:00")]
+    [InlineData("morgen früh 6 Brote kaufen", "6 Brote kaufen", 1, null)]
+    [InlineData("heute morgen 2", "2", 0, null)]
+    public void A_number_after_the_morning_is_an_hour_only_when_nothing_unread_follows(string text, string title, int days, string? time)
+    {
+        var s = Read(text, new());
+        Assert.Equal((title, (DateOnly?)Today.AddDays(days), time), (s.Title, s.Day, s.Start?.ToString("HH:mm")));
+    }
+
+    [Theory]
+    [InlineData("Dec 3 min", "Dec", 3)]
+    [InlineData("Mai 3 Stunden lernen", "Mai lernen", 180)]
+    public void A_month_name_does_not_take_the_number_of_a_length(string text, string title, int minutes)
+    {
+        var s = Read(text, new());
+        Assert.Equal((title, (DateOnly?)null, (int?)minutes), (s.Title, s.Day, s.Minutes));
+    }
+
+    [Theory]
+    [InlineData("Blumen every other day")]
+    [InlineData("Blumen jeden zweiten Tag")]
+    public void Every_second_day_is_a_repeat(string text)
+    {
+        var s = Read(text, new());
+        Assert.Equal(("Blumen", new SentenceRepeat(SentenceUnit.Day, 2)), (s.Title, s.Repeat));
+    }
+
+    [Theory]
     [InlineData("Kapitel 3.4 lesen")]
     [InlineData("Treffen um 9")]
     public void Both_are_off_without_the_option(string text) => Assert.True(Read(text, new()).OnlyTitle);

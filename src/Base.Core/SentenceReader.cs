@@ -115,10 +115,10 @@ public static partial class SentenceReader
                 day = d.Day;
                 var from = s.Lead(i, rules.DayLeads);
                 s.Take(SentenceKind.Day, from, i - from + d.Words);
-                // "morgen früh 8": a bare hour right after a part of the day
+                // "morgen früh 8": a bare hour of the morning, when nothing unread follows it ("morgen früh 6 Brote kaufen" is a count)
                 var next = i + d.Words;
                 if (d.DayPart && rules.Time && start is null && s.Free(next) && s.Bare(next) is { Length: > 0 and <= 2 } h
-                    && int.TryParse(h, NumberStyles.None, CultureInfo.InvariantCulture, out var hour) && hour <= 23 && !IsUnit(s.Bare(next + 1)))
+                    && int.TryParse(h, NumberStyles.None, CultureInfo.InvariantCulture, out var hour) && hour is >= 4 and <= 12 && !s.Free(next + 1))
                 {
                     start = new TimeOnly(hour, 0);
                     s.Take(SentenceKind.Time, next, 1);
@@ -524,7 +524,7 @@ public static partial class SentenceReader
             return IsPartOfDay(next) || next == "morgen" ? new(today, 2, true) : new(today, 1);          // "heute Morgen" is today, in the morning
         if (w is "tomorrow" or "tmrw" or "morgen")
             return IsPartOfDay(next) ? new(today.AddDays(1), 2, true) : new(today.AddDays(1), 1);
-        if (w is "übermorgen" or "uebermorgen") return new(today.AddDays(2), 1);
+        if (w is "übermorgen" or "uebermorgen") return IsPartOfDay(next) ? new(today.AddDays(2), 2, true) : new(today.AddDays(2), 1);
         if (w == "day" && next == "after" && s.Free(at + 2) && s.Bare(at + 2) == "tomorrow") return new(today.AddDays(2), 3);
         if (w == "the" && next == "day" && s.Free(at + 2) && s.Bare(at + 2) == "after" && s.Free(at + 3) && s.Bare(at + 3) == "tomorrow") return new(today.AddDays(2), 4);
         if (w is "next" or "nächste" or "nächsten" or "nächstes" or "naechste" or "naechsten" or "kommende" or "kommenden")
@@ -589,7 +589,7 @@ public static partial class SentenceReader
         }
         else
         {
-            if (MonthOf(Month(at)) is not { } month || !s.Free(at + 1) || DayNumber(s.Bare(at + 1)) is not { } number || s.Bare(at + 2) is "am" or "pm" or "uhr") return null;
+            if (MonthOf(Month(at)) is not { } month || !s.Free(at + 1) || DayNumber(s.Bare(at + 1)) is not { } number || s.Bare(at + 2) == "am" || IsUnit(s.Bare(at + 2))) return null;
             (d, m, words) = (number, month, 2);
         }
         var year = 0;
