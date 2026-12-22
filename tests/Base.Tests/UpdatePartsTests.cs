@@ -52,6 +52,20 @@ public class UpdatePartsTests
     }
 
     [Fact]
+    public void A_step_without_a_measured_time_shows_a_dash_in_the_page_and_in_the_poll_answer()
+    {
+        var steps = StepTimelineView.Keys.Select((k, i) => Step(k, "done", i) with { Untimed = i == 0 }).ToArray();
+        var view = new StepTimelineView("done", steps, "ok");
+        var html = Render(new StepTimeline(view, "/u/state"));
+        Assert.Equal(1, Count(html, "class=\"ud-time muted\">\u2013<"));
+        Assert.DoesNotContain(">0:00<", html); Assert.Contains(">0:01<", html);
+        Assert.Equal(1, Count(view.ToJson(), "\"untimed\":true"));
+        Assert.True(StepTimelineView.FromJson(view.ToJson()).Steps[0].Untimed);
+        Assert.False(StepTimelineView.FromJson(view.ToJson()).Steps[1].Untimed);
+        Assert.Contains("s.untimed === true", Repo.Read("src", "Base.Ui", "Components", "StepTimeline", "StepTimeline.js"));
+    }
+
+    [Fact]
     public void A_timeline_has_exactly_the_five_steps_in_order_and_known_states()
     {
         var ok = StepTimelineView.Keys.Select(k => Step(k, "wait")).ToArray();

@@ -15592,6 +15592,11 @@
           "access": "init"
         },
         {
+          "name": "Untimed",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "What",
           "type": "string",
           "access": "init"
