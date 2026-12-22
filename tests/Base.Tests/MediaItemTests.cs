@@ -164,4 +164,12 @@ public class MediaItemTests
         Assert.Contains(".media-item:is(:hover, :focus-within, .selecting) .media-pick > input { opacity: 1; }", css);
         Assert.Contains(".media-item:has(.media-pick > input:checked) { box-shadow: var(--raised), 0 0 0 3px var(--accent); }", css);
     }
+
+    [Fact]
+    public void A_long_info_line_ends_in_an_ellipsis_and_the_rating_stays_whole()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".media-item-info { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }", css);     // text-overflow does nothing on a flex box
+        Assert.Contains(".media-item-rating { display: inline-flex; align-items: center; gap: var(--s1); flex: none; }", css);
+    }
 }

@@ -466,7 +466,8 @@ a.media-tag:hover { background: color-mix(in oklab, var(--on-scrim) 22%, transpa
 .media-item-main { grid-area: main; display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
 .media-item-title { margin: 0; font: 600 var(--text-m)/1.3 var(--font); }
 .media-item-meta { display: flex; align-items: center; gap: var(--s2); margin: 0; min-width: 0; color: var(--text-2); font-size: var(--text-s); }
-.media-item-info { display: inline-flex; align-items: center; gap: var(--s1); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.media-item-info { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }     /* a block, not a flex box: only so a long genre ends in "…" (the rating beside it keeps its width) */
+.media-item-info > .media-kindic { vertical-align: text-bottom; }
 .media-item-rating { display: inline-flex; align-items: center; gap: var(--s1); flex: none; }
 .media-item-rating .icon { width: 1em; height: 1em; color: var(--warn); --icon-area: currentColor; }
 .media-item-text { margin: 0; color: var(--text-2); font-size: var(--text-s); line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
