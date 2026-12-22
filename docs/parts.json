@@ -6427,6 +6427,11 @@
           "access": "init"
         },
         {
+          "name": "PlainLabel",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Search",
           "type": "bool",
           "access": "init"
