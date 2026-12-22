@@ -142,6 +142,9 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Calendar
 
+- `small-month` Small month: MiniMonth — A small month beside a calendar: back and forward, seven columns of round days, today filled, the shown week marked softly, a dot where something is.
+- `calendar-list` Calendar list: CalendarList, CalendarGroup, CalendarRow, CalendarColour — Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…
+- `swipe-to-the-next-page` Swipe to the next page: SwipeNav — On a touch screen a swipe to the left opens the next page, to the right the previous one.
 - `time-rail` Time rail: DayRail, TimeBlock, BlockState, AllDayItem, TimeGrid — A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…
 - `week-grid-and-weekday-strip` Week grid and weekday strip: WeekGrid, DayHead, AllDayItem, WeekStrip, StripDay — One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…
 - `calendar-bar` Calendar bar: CalendarBar — The one-line bar of a calendar: Today, back, forward, the date (which opens a date choice, here as a dialog) and a menu of views.

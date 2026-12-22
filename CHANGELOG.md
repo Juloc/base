@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **New parts `MiniMonth`, `CalendarList` and `SwipeNav` (additive, nothing breaks, decision 910).** `new MiniMonth(month, today, dayHref, previousHref, nextHref) { Shown, Dots, FirstDay }` is a small month with round days, every day and arrow a link. `new CalendarList(id, groups) { AddHref, AddKey, SwapParts }` lists calendars in foldable groups (`CalendarGroup`, `CalendarRow`, `CalendarColour.Category(0..9)` or `.Free("#rrggbb")`); a row is a form (`CalendarList.Wanted`) or a link, with an optional mark and settings link. `new SwipeNav(previousHref, nextHref, area)` turns a sideways swipe into the previous or next page (`SwipeNav.js`) and keeps the two links for a keyboard and a screen reader. Texts `minimonth.*`, `callist.*`, `swipe.label`.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.

@@ -16,6 +16,7 @@ bar-chart--donut-and-line-chart
 bottom-sheet
 buttons
 calendar-bar
+calendar-list
 capsule-and-tabs
 card
 card-variants
@@ -172,6 +173,7 @@ side-menu
 side-panel
 single-choice-list
 small-bars
+small-month
 sortable-list
 sound
 span-chooser
@@ -188,6 +190,7 @@ state-tag
 state-tiles-and-a-row-of-panels
 step-card
 suggestion-card
+swipe-to-the-next-page
 table
 table-as-a-tree
 table-with-a-line-of-its-own-on-a-phone
