@@ -1,5 +1,4 @@
-/* The file pick (FilePick.cs, FilePick.js): the field and its dialog. Only what the parts do not already say: without script the real file input shows as the browser draws it; with script it is only visually
- * hidden (it still holds the files the form posts) and a button opens the dialog. The source switch is the base's own segment (.mini); on a phone it uses the short names. */
+/* The file pick: what the parts do not say already (see FilePick.cs) */
 b-pick { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); position: relative; }
 .pick-chips { align-self: stretch; }
 .pick-input { max-width: 100%; }
