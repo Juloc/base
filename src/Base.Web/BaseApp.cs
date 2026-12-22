@@ -130,7 +130,14 @@ public static class BaseApp
         services.AddSingleton<RateLimit>();
         services.AddSingleton(new Base.Web.Files.FileDisk(cfg["BASE_DATA"] ?? "data"));      // where the bytes of the files are (FILE-01): the data folder's own subfolder
         services.AddSingleton<Base.Web.Files.FileUploads>();
-        if (options.FilePick is not null) services.AddSingleton<IFilePickView, FilePickLink>();      // the pick is on: the field shows its button (decision 876)
+        if (options.FilePick is not null)
+        {
+            services.AddSingleton<FilePickLink>();                                                           // the pick is on: the field shows its button (decision 876); it knows the Files app from the connected apps (decision 877)
+            services.AddSingleton<IFilePickView>(sp => sp.GetRequiredService<FilePickLink>());
+            services.AddHostedService(sp => sp.GetRequiredService<FilePickLink>());
+            services.AddSingleton<FilesClient>();
+            services.AddSingleton<IPickSource, FilesPickSource>();
+        }
         services.AddSingleton(sp => new PickedFiles(sp.GetRequiredService<DataSources>(), sp.GetRequiredService<Base.Web.Files.FileDisk>(), sp.GetRequiredService<Base.Web.Files.FileUploads>(), sp.GetServices<IPickSource>(), sp.GetRequiredService<ILogger<PickedFiles>>()));      // what a person chose in a FilePick.Field, read through the intake of the files (decision 876)
         services.AddSingleton<Base.Web.Files.FileSaver>();      // a save of the server: the app's own bytes become a person's file by the road of an upload (decision 547)
         if (options.Files is not null)

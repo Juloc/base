@@ -39,6 +39,15 @@ public interface IFilePickView
 {
     /// <summary>The dialog page is mapped: the field may show its button.</summary>
     bool Enabled { get; }
+
+    /// <summary>The origin of the Files app this app is connected to with the right <c>files.pick</c> (the one the dialog frames), or null: the source "Files" is not offered.</summary>
+    string? PickOrigin { get; }
+
+    /// <summary>The origin of the Files app this app is connected to with the right <c>files.save</c>, or null: the line "Save in Files" is not shown.</summary>
+    string? SaveOrigin { get; }
+
+    /// <summary>The id this app has among the apps of the family (<c>AppInfo.Id</c>): the Files app knows the app by it and frames only for its origin.</summary>
+    string AppId { get; }
 }
 
 /// <summary>The field of <see cref="FilePick.Field"/>: the label, the real file input, the button that opens the dialog and the chips of what was chosen.</summary>
@@ -65,6 +74,7 @@ internal sealed class FilePickField(string name, string labelKey) : IComponent
         h.Open(Tag.Label); h.Class("field-label"u8); h.Set(Attr.For, id + "-file"); h.T(labelKey); h.Close(Tag.Label);
         // the real input: what a browser without script posts, and what holds the files of the device with script (the script hides it and fills it through a DataTransfer)
         h.Open(Tag.Input); h.Class("pick-input"u8); h.Set(Attr.Id, id + "-file"); h.Set(Attr.Type, "file"); h.Set(Attr.NameOf, name); if (Multiple) h.Flag(Attr.Multiple); if (Accept.Length > 0) h.Set(AcceptAttr, Accept);
+        if (on && h.FilePick is { PickOrigin: not null }) h.UseFilesFrame();
         if (on)
         {
             // the button is a link of the dialog host: it fetches the card of the page /base/pick and shows it (without script the plain input above is what there is, and this link is not shown)
@@ -85,8 +95,13 @@ internal sealed class FilePickField(string name, string labelKey) : IComponent
 /// </summary>
 public sealed class FilePickDialog(string fieldId, bool multiple, string accept) : IComponent
 {
+    /// <summary>The address of the pick page of the Files app (<c>{origin}/pick?app=..&amp;multiple=..&amp;accept=..</c>) and its origin: with both the source "Files" is offered (decision 877). The script sets the frame's address from it, after checking that it is on that origin.</summary>
+    public string? FilesUrl { get; init; }
+
+    public string? FilesOrigin { get; init; }
+
     private static readonly Attr DataField = Attr.Data("field"), DataMultiple = Attr.Data("multiple"), DataAccept = Attr.Data("accept"), DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataRefused = Attr.Data("refused"), DataChoose = Attr.Data("choose"),
-        DataSizeB = Attr.Data("size-b"), DataSizeK = Attr.Data("size-k"), DataSizeM = Attr.Data("size-m"), DataPane = Attr.Data("pane"), AcceptAttr = Attr.Of("accept");
+        DataSizeB = Attr.Data("size-b"), DataSizeK = Attr.Data("size-k"), DataSizeM = Attr.Data("size-m"), DataPane = Attr.Data("pane"), DataSrc = Attr.Data("src"), DataOrigin = Attr.Data("origin"), AcceptAttr = Attr.Of("accept");
 
     private static void Source(ref Html h, string value, string icon, string longKey, string shortKey, bool on)
     {
@@ -109,6 +124,8 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
         h.Open(Tag.Div); h.Class("mini"u8); h.Class("pick-src"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, "pick.source");
         h.Open(Tag.Span); h.Class("thumb"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Span);
         Source(ref h, "dev", Ic.Laptop, "pick.src_dev", "pick.src_dev_short", true);
+        var files = FilesUrl is not null && FilesOrigin is not null;
+        if (files) Source(ref h, "files", Ic.Folder, "pick.src_files", "pick.src_files", false);
         h.Close(Tag.Div);
         // this device
         h.Open(Tag.Div); h.Class("stack"u8); h.Set(DataPane, "dev");
@@ -123,6 +140,18 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
         h.Open(Tag.P); h.Class("drop-error"u8); h.Class("line-error"u8); h.Class("pick-error"u8); h.Set(Attr.Role, "alert"); h.Flag(Attr.Hidden); Icon.Write(ref h, Ic.Alert); h.Open(Tag.Span); h.Close(Tag.Span); h.Close(Tag.P);
         h.Open(Tag.Ul); h.Class("list"u8); h.Class("pick-list"u8); h.Flag(Attr.Hidden); h.Close(Tag.Ul);
         h.Close(Tag.Div);
+        // the Files app: its own page in a frame (it knows the folders and has its own "Attach" and "Cancel"); the address is set by the script when the person opens this source
+        if (files)
+        {
+            h.Open(Tag.Div); h.Class("stack"u8); h.Set(DataPane, "files"); h.Flag(Attr.Hidden); h.Set(DataOrigin, FilesOrigin!); h.Set(DataSrc, FilesUrl!);
+            h.Open(Tag.Iframe); h.Class("pick-frame"u8); h.AttrT(Attr.Title, "pick.src_files"); h.Close(Tag.Iframe);
+            h.Open(Tag.P); h.Class("pick-popup-line"u8);
+            h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Quiet, false, false); h.Class("pick-popup"u8); h.Set(Attr.Type, "button");
+            Icon.Write(ref h, Ic.External); h.Open(Tag.Span); h.T("pick.popup"); h.Close(Tag.Span);
+            h.Close(Tag.Button);
+            h.Close(Tag.P);
+            h.Close(Tag.Div);
+        }
         h.Close(Tag.BPickDlg);
     }
 
@@ -153,6 +182,6 @@ public sealed class FilePickDialog(string fieldId, bool multiple, string accept)
     }
 
     /// <summary>The dialog as a card: the title, the way back (the cross), the body above and the two buttons.</summary>
-    public static DialogCard Card(string fieldId, bool multiple, string accept, string closeHref) =>
-        new DialogCard("pick.title", closeHref, [new FilePickDialog(fieldId, multiple, accept)], [], [new Cancel(), new Go()], 'm');
+    public static DialogCard Card(string fieldId, bool multiple, string accept, string closeHref, string? filesUrl = null, string? filesOrigin = null) =>
+        new DialogCard("pick.title", closeHref, [new FilePickDialog(fieldId, multiple, accept) { FilesUrl = filesUrl, FilesOrigin = filesOrigin }], [], [new Cancel(), new Go()], 'm');
 }

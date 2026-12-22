@@ -87,7 +87,13 @@ public class FilePickTests
             Assert.Throws<ArgumentException>(() => HtmlWriterTests.Render((ref Html h) => FilePick.Field("files", "l", accept: bad).Write(ref h), texts));
     }
 
-    private sealed class On : IFilePickView { public bool Enabled => true; }
+    private sealed class On : IFilePickView
+    {
+        public bool Enabled => true;
+        public string? PickOrigin => null;
+        public string? SaveOrigin => null;
+        public string AppId => "mail";
+    }
 
     /// <summary>A field as the page pipeline writes it in an app that has the pick: the view is in the collector.</summary>
     private static string Render(TextSet texts, HtmlWriterTests.Write write)

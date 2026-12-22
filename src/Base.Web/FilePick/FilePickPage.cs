@@ -8,7 +8,7 @@ namespace Base.Web;
 /// The query names the field it belongs to (<c>field=pick-{name}</c>), whether it takes several files (<c>multiple=1</c>) and the accept list (<c>accept=</c>), each checked here before it is written back into the card. It holds no data of the person.
 /// </summary>
 [Page(FilePick.DialogPath, Permissions.Session)]
-internal sealed class FilePickPage : Page
+internal sealed class FilePickPage(IFilePickView view) : Page
 {
     private string _field = "pick-file";
     private bool _multiple;
@@ -23,5 +23,10 @@ internal sealed class FilePickPage : Page
         return ValueTask.CompletedTask;
     }
 
-    public override void Define(PageBody page) => page.Title("pick.title").AddDialog(FilePickDialog.Card(_field, _multiple, _accept, "/"));
+    /// <summary>The pick page of the Files app for this app: its id, whether several files may be chosen and the accept list (the contract's <c>GET {files}/pick?app=&amp;multiple=&amp;accept=</c>).</summary>
+    private string? FilesUrl() => view.PickOrigin is { } origin
+        ? origin + "/pick?app=" + Uri.EscapeDataString(view.AppId) + "&multiple=" + (_multiple ? "1" : "0") + (_accept.Length > 0 ? "&accept=" + Uri.EscapeDataString(_accept) : "")
+        : null;
+
+    public override void Define(PageBody page) => page.Title("pick.title").AddDialog(FilePickDialog.Card(_field, _multiple, _accept, "/", FilesUrl(), view.PickOrigin));
 }

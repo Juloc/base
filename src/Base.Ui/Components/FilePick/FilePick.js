@@ -3,7 +3,7 @@
 // the device go into the real input (so the form posts them as it always does), a file of Files or Drive becomes a hidden input `{name}.pick` with its ticket or its id, and each is a chip with a cross.
 // The words come from data- attributes the server wrote (I18N-01); nothing here sends a byte of a file anywhere.
 import { h, icon, word } from './dom.js';
-import { pickValue, fits } from './FilePickRules.js';
+import { pickValue, fits, acceptMessage } from './FilePickRules.js';
 
 const sizeText = (el, n) => {
   const one = (key, v) => word(el, key).replace('{n}', v);
@@ -70,17 +70,28 @@ class BPickDlg extends HTMLElement {
   #field = null;
   #dev = [];          // {file, on}
   #go = null;
+  #foot = null;
+  #frame = null;
+  #origin = '';
+  #popup = null;
 
   connectedCallback() {
     const dialog = this.closest('dialog');
     this.#field = document.getElementById(this.dataset.field || '');
     if (!dialog || !this.#field || typeof this.#field.attach !== 'function') return;
     this.#go = dialog.querySelector('[data-pick-go]');
+    this.#foot = dialog.querySelector('.sheet-foot');
     this.#go?.addEventListener('click', () => this.#attach());
     for (const x of dialog.querySelectorAll('[data-pick-cancel]')) x.addEventListener('click', () => closeDialog(this));      // the cross of the head is closed by the dialog host
     for (const radio of this.querySelectorAll('input[name="pick-src"]')) radio.addEventListener('change', () => this.#show(radio.value));
     this.#devPane();
+    this.#filesPane();
     this.#show(this.querySelector('input[name="pick-src"]:checked')?.value || 'dev');
+  }
+
+  disconnectedCallback() {
+    window.removeEventListener('message', this.#onMessage);
+    if (this.#popup && !this.#popup.closed) this.#popup.close();
   }
 
   get #accept() { return this.dataset.accept || ''; }
@@ -88,8 +99,49 @@ class BPickDlg extends HTMLElement {
 
   #show(src) {
     for (const pane of this.querySelectorAll('[data-pane]')) pane.hidden = pane.dataset.pane !== src;
+    // the Files app has its own "Attach" and "Cancel" inside its page: the foot of this dialog is not shown over it
+    if (this.#foot) this.#foot.hidden = src === 'files';
+    if (src === 'files') this.#openFrame();
     this.#count();
   }
+
+  // ---- the Files app: its page in a frame, and the messages it sends back (SEC-05: only from its origin AND from the window this dialog opened) ----
+  #filesPane() {
+    const pane = this.querySelector('[data-pane="files"]');
+    this.#frame = pane?.querySelector('iframe') || null;
+    if (!pane || !this.#frame) return;
+    this.#origin = pane.dataset.origin || '';
+    window.addEventListener('message', this.#onMessage);
+    pane.querySelector('.pick-popup')?.addEventListener('click', () => {
+      const url = this.#filesUrl();
+      if (url) this.#popup = window.open(url, 'base-files-pick', 'popup=yes,width=980,height=720');
+    });
+  }
+
+  /** The address of the Files page, only when it is on the origin the server named. */
+  #filesUrl() {
+    const pane = this.querySelector('[data-pane="files"]');
+    try {
+      const url = new URL(pane?.dataset.src || '');
+      return url.origin === this.#origin && (url.protocol === 'https:' || url.protocol === 'http:') ? url.href : '';
+    } catch { return ''; }
+  }
+
+  #openFrame() {
+    if (!this.#frame || this.#frame.getAttribute('src')) return;
+    const url = this.#filesUrl();
+    if (url) this.#frame.setAttribute('src', url);
+  }
+
+  #onMessage = (event) => {
+    const message = acceptMessage(event, this.#origin, this.#frame?.contentWindow, this.#popup);
+    if (!message) return;
+    if (message.type === 'pick') this.#field.attach(message.files.map((f) => ({ kind: 'files', id: f.ticket, name: f.name, size: f.size })));
+    if (message.type === 'pick' || message.type === 'cancel') {
+      if (this.#popup && !this.#popup.closed) this.#popup.close();
+      closeDialog(this);
+    }
+  };
 
   // ---- this device: a drop field, the chooser of the browser (on a phone: the camera, the photos or the files), and the files as rows with a check box ----
   #devPane() {

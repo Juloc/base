@@ -4618,7 +4618,18 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "FilesOrigin",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "FilesUrl",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string fieldId, bool multiple, string accept)"
       ]
