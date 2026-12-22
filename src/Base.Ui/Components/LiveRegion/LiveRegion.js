@@ -175,9 +175,8 @@ class BRegion extends HTMLElement {
       }, 0);
     };
     for (const type of ENDS) document.addEventListener(type, look, { capture: true, signal: control.signal });
-    addEventListener('hashchange', look, { signal: control.signal });
     const watch = new MutationObserver(look);
-    watch.observe(this, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'open'] });
+    watch.observe(this, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'open', 'aria-modal'] });      // aria-modal: a sheet closed (BottomSheet.js)
     control.signal.addEventListener('abort', () => watch.disconnect());
     this.#waiting = control;
   }
