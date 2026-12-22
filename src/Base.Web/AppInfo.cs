@@ -215,6 +215,13 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public bool ActionsDock { get; init; } = true;
 
     /// <summary>
+    /// The app's own bar at the bottom of the frame, made for each page: on a phone one plate with the places, on a wide screen a floating plate over the content. The frame writes it <c>hidden</c> inside
+    /// <c>&lt;div class="frame-bar" data-keep="frame"&gt;</c>; the app's script shows it (takes <c>hidden</c> away) and, while the bar must live on over a page change (sound), sets <c>data-keep-on</c> on that element:
+    /// then links, back and forward change the page softly (GUIDE "A bar that stays"). Null (default): nothing is written and no file is linked.
+    /// </summary>
+    public Func<Base.Ui.IComponent>? FrameBar { get; init; }
+
+    /// <summary>
     /// The app's own tab of the person's AI area (decision 439, from the To-Do app): it stands first in the tab bar over the base's AI pages, and the area's entry ("AI") leads to it, so the app's AI
     /// switches and the base's pages are ONE area. The app's page writes the same bar with <see cref="AiTabs.Bar"/> and is no place of its own. Null (default): the base's pages alone.
     /// </summary>

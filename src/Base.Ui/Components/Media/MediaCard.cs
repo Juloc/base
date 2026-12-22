@@ -95,6 +95,7 @@ public sealed class MediaCard(string title, string href) : IComponent
 
     public void Write(ref Html h)
     {
+        MediaStyles.Use(ref h);
         if (Id is not null && !(Id.Length is > 0 and <= 80 && Id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'))) throw new ArgumentException("A card id is 1 to 80 characters of a-z, 0-9 and dash.", nameof(Id));
         if (Progress is { } p && (p < 0 || p > 100)) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");
         if (AvailabilityPercent is { } ap && (ap < 0 || ap > 100)) throw new ArgumentOutOfRangeException(nameof(AvailabilityPercent), "An availability is a whole percent from 0 to 100.");

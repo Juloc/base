@@ -68,6 +68,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Frame", "Bar at the bottom of the frame", "BaseAppOptions.FrameBar: a bar of the app at the bottom of every page of its frame (a player). On a phone it is one plate with the places, on a wide screen a plate of its own over the content. The app's script shows it (takes hidden away) and, while it must live on, sets data-keep-on: links, back and forward then change the page softly and the bar keeps running. The demo at /base/catalog/bar has a number that goes on counting over a page change.", typeof(PageBody))]
+    private static IComponent FrameBarExample()
+    {
+        // show
+        return new LinkButton("/base/catalog/bar", "catalog.bardemo.open", ButtonKind.Quiet);
+        // end
+    }
+
     [Example("Frame", "Foot bar of a step flow", "The bar at the foot of a step flow (decision 768): the first action on the left (the way back), an optional text in the middle, the step's main action on the right. On a phone it is fixed above the tab pill, on a computer at the foot of the content, so the main button is never below long content; the frame leaves it where the page wrote it (it is no ActionBar, which the frame moves into the top bar), and a spacer lets the page's last line scroll clear of it. Here the bar is held in its box.", typeof(FootBar))]
     private static IComponent FootBarExample()
     {

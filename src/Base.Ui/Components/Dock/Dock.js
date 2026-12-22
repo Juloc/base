@@ -1,3 +1,6 @@
+import { onPage } from './dom.js';
+
+onPage(() => {
 /* Decision 806: the current place is centred in the swiping row (its own scrollLeft; the page stays). */
 const row = document.querySelector('.shell-tabs .tabs-scroll'), cur = row?.querySelector('[aria-current="page"]');
 const center = () => { if (cur && getComputedStyle(row).direction === 'ltr') row.scrollLeft = cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2; };
@@ -8,4 +11,5 @@ center();
 if (row) document.fonts.ready.then(() => {
   for (const a of row.children) a.style.minWidth = `${Math.max(46, Math.ceil((a.querySelector(':scope > span:last-child')?.scrollWidth ?? 0) + 28))}px`;
   center();
+});
 });

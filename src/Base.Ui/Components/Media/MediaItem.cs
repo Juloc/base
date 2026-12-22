@@ -61,6 +61,7 @@ public sealed class MediaItem(string title, string href) : IComponent
 
     public void Write(ref Html h)
     {
+        MediaStyles.Use(ref h);
         if (Progress is { } p && (p < 0 || p > 100)) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");
         if (AvailabilityPercent is { } ap && (ap < 0 || ap > 100)) throw new ArgumentOutOfRangeException(nameof(AvailabilityPercent), "An availability is a whole percent from 0 to 100.");
         MediaState.CheckCount(AvailabilityCount, nameof(AvailabilityCount));
@@ -196,6 +197,7 @@ public sealed class MediaItemList(params MediaItem[] items) : IComponent
 
     public void Write(ref Html h)
     {
+        MediaStyles.Use(ref h);
         h.Open(Tag.Section); h.Class("media-row"u8); h.Class("media-item-list"u8); h.Class("stack"u8); h.Class("s"u8);
         if (Title is not null || TitleKey is not null || AllHref is not null)
         {

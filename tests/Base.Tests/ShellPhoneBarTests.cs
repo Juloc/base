@@ -80,6 +80,6 @@ public partial class ShellTests
         // an icon file in the app's wwwroot counts as its own icon too, and the tile drops its plate under an image
         var app = File.ReadAllText(Repo.Path_("src", "Base.Web", "BaseApp.cs"));
         Assert.Contains("OwnLogo = sp.GetService<IWebHostEnvironment>()?.WebRootFileProvider.GetFileInfo(\"icon.svg\").Exists == true", app);
-        Assert.Contains(".btile:has(> img) { background: none; overflow: hidden; }", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css")));
+        Assert.Contains(".btile:has(> img) { background: none; overflow: hidden; }", Repo.KitCss());
     }
 }
