@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.69 (on dev; the release will be 2.0.1)
 
+- **`DayList.SubWraps` (additive, default off, nothing changes without it):** the second line of a day row may wrap instead of ending in dots, for a line that is a sentence (why something was refused) and must be read whole on a phone. A dense row on a wide screen stays one line.
+
 ## 2.0.1-dev.68 (tagged 22 Dec)
 
 - **`LanguageFlags` names (fix, additive):** the 13 listed languages that had a flag but no name now have `langname.*` texts in en and de (ro, bg, sk, hr, sr, sl, et, lv, lt, is, ms, nb, nn); a tag with a region ("pt-BR", "pt_br") is looked up by its language for the name as it already was for the flag (`LanguageFlags.Primary`).
