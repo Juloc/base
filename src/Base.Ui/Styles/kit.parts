@@ -38,6 +38,8 @@ Components/MonthGrid/MonthGrid.css
 Components/TimeGrid/TimeGrid.css
 Components/YearMonths/YearMonths.css
 Components/Agenda/Agenda.css
+Components/Endless/Endless.css
+Components/ReleaseWeek/ReleaseWeek.css
 Components/Files/Files.css
 Styles/legacy-late-3.css
 Components/MonthSquares/MonthSquares.css

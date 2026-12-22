@@ -228,10 +228,13 @@ public sealed class MediaListBar(string action, string tabsLabelKey, params NavL
 /// <param name="items">The choices, links; the current one with <c>current: true</c>.</param>
 public sealed class MediaSwitch(string text, params MenuItem[] items) : IComponent
 {
+    /// <summary>At every width, not on a phone only: the media as a menu in a page's own bar.</summary>
+    public bool Everywhere { get; init; }
+
     public void Write(ref Html h)
     {
         MediaStyles.Use(ref h);
-        h.Open(Tag.Div); h.Class("slot-phone"u8); h.Class("media-switch"u8);
+        h.Open(Tag.Div); if (!Everywhere) h.Class("slot-phone"u8); h.Class("media-switch"u8);
         h.Use("c/Menu.js");
         h.Open(Tag.BMenu);
         Menu.Begin(ref h, alignStart: true);

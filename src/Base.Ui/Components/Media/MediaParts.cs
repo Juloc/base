@@ -11,6 +11,9 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
     public string? AllHref { get; init; }
     public string AllKey { get; init; } = "media.all";
 
+    /// <summary>The forms of a card (the heart, a request) post in the background and swap this card alone (<see cref="SwapCard"/>).</summary>
+    public bool SwapCards { get; init; }
+
     /// <summary>The cards wrap into a grid instead of one sideways row (a full list page): the same cards and gaps. The default is the one row that scrolls sideways at every width.</summary>
     public bool Wrap { get; init; }
 
@@ -46,7 +49,7 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
         h.Open(Tag.Div); if (Wrap) h.Class("media-wrap"u8); else { h.Class("swipe"u8); h.Class("media-scroll"u8); }
         h.Open(Tag.Ul); h.Class("media-list"u8); if (ListId is not null) h.Set(Attr.Id, ListId);
         var room = MediaPicture.CardRoom(Size, Wrap);
-        for (var i = 0; i < cards.Length; i++) { h.Open(Tag.Li); cards[i].WriteIn(ref h, i < EagerFirst ? MediaLoad.Eager : MediaLoad.Lazy, room); h.Close(Tag.Li); }
+        for (var i = 0; i < cards.Length; i++) { h.Open(Tag.Li); var load = i < EagerFirst ? MediaLoad.Eager : MediaLoad.Lazy; if (SwapCards) new SwapCard(cards[i]).WriteIn(ref h, load, room); else cards[i].WriteIn(ref h, load, room); h.Close(Tag.Li); }
         h.Close(Tag.Ul);
         if (!Wrap) { h.Open(Tag.BSwipe); h.Close(Tag.BSwipe); }
         h.Close(Tag.Div);
