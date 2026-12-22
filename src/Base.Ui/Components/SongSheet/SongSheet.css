@@ -10,5 +10,5 @@
 .song-gap::after { content: "\a0"; }
 .song-stage { font-size: 34px; text-align: center; }
 .song-stage .song-title { font-size: .55em; }
-@media (min-width: 1800px) { .song-sheet { font-size: 24px; } .song-stage { font-size: 50px; } }
+@media (min-width: 1800px) { .song-sheet { font-size: 28px; } .song-title { font-size: 18px; } .song-stage { font-size: 50px; } .song-stage .song-title { font-size: .55em; } }
 @media (max-width: 600px) { .song-sheet { font-size: 17px; } .song-stage { font-size: 23px; } }

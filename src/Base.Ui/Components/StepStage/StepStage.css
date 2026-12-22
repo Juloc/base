@@ -9,6 +9,8 @@
 .stage-nav { display: flex; justify-content: center; gap: var(--s3); padding: var(--s3) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom, 0px)); }
 .stage-nav > .btn { flex: 0 1 220px; justify-content: center; min-height: 48px; }
 .stage-nav > .btn[aria-disabled] { opacity: .4; pointer-events: none; }
+/* a phone: the awake tag takes its own line under the bar, so the step's name keeps its room (empty while hidden) */
+@media (max-width: 600px) { .stage-bar { row-gap: 0; } .stage-bar > .keep-awake { grid-column: 1 / -1; justify-self: center; } }
 @media (min-width: 1800px) { .stage-content { width: min(1500px, 100%); font-size: 30px; } .stage-bar > :first-child { justify-self: start; }
 .stage-bar > :last-child { justify-self: end; }
-.stage-count { font-size: 20px; } }
+.stage-count { font-size: 20px; } .stage-nav > .btn { flex-basis: 300px; min-height: 64px; font-size: 20px; } }
