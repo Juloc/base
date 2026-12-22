@@ -170,6 +170,12 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public string? AppIcon { get; init; }
 
     /// <summary>
+    /// Opt-in: serve the pictures of the family's apps at <c>/base/app-pictures/{id}.svg</c> for a page that lists other apps (<see cref="Base.Web.AppPictures.Href"/>). Only the sets embedded by the MSBuild property
+    /// <c>BaseAppIcon</c> answer (name several: <c>&lt;BaseAppIcon&gt;hosts;finance;mail&lt;/BaseAppIcon&gt;</c>). Anonymous like the app's own icons. Default false.
+    /// </summary>
+    public bool AppPictures { get; init; }
+
+    /// <summary>
     /// The places of the app's menu (SHELL-01): path, text key, icon, permission. A place the signed-in person may not open is not shown; the place with <c>Foot</c> is the
     /// settings (in the person menu and at the bottom of the side list). Empty means a shell without places.
     /// </summary>

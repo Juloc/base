@@ -1,6 +1,8 @@
 using System.Buffers;
+using System.Net;
 using System.Text;
 using Base.Ui;
+using Base.Web;
 using Base.Web.Catalogue;
 
 namespace Base.Tests;
@@ -264,6 +266,45 @@ public class UpdatePartsTests
         Assert.Contains("class=\"ud-ring danger dial-p-64\"", failed); Assert.Contains("<span class=\"ud-eta muted\"></span>", failed);
         static string Shape(string html) => System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(html, ">[^<]*<", "><"), "ud-ring[^\"]*dial-p-[0-9]+", "ud-ring");
         Assert.Equal(Shape(waiting), Shape(running)); Assert.Equal(Shape(waiting), Shape(done)); Assert.Equal(Shape(waiting), Shape(failed));
+    }
+
+    [Fact]
+    public async Task An_app_that_asks_for_them_serves_the_pictures_of_the_embedded_sets_only()
+    {
+        var token = TestContext.Current.CancellationToken;
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { AppPictures = true });
+        foreach (var id in new[] { "finance", "hosts" })
+        {
+            var r = await kit.Client.GetAsync(AppPictures.Href(id), token);
+            Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+            Assert.Equal("image/svg+xml", r.Content.Headers.ContentType!.MediaType);
+            Assert.Equal("nosniff", r.Headers.GetValues("X-Content-Type-Options").Single());
+            Assert.Equal("no-cache", r.Headers.CacheControl!.ToString());
+            Assert.NotNull(r.Headers.ETag);
+            using var own = typeof(AppPictures).Assembly.GetManifestResourceStream($"appicons/{id}/icon.svg")!;
+            using var copy = new MemoryStream();
+            await own.CopyToAsync(copy, token);
+            Assert.Equal(copy.ToArray(), await r.Content.ReadAsByteArrayAsync(token));
+        }
+        foreach (var path in new[] { "/base/app-pictures/nope.svg", "/base/app-pictures/mail.svg", "/base/app-pictures/..%2Ffinance%2Ficon.svg", "/base/app-pictures/..%5Cfinance.svg", "/base/app-pictures/finance" })
+            Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.GetAsync(path, token)).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_app_pictures_are_off_by_default()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.GetAsync("/base/app-pictures/finance.svg", TestContext.Current.CancellationToken)).StatusCode);
+    }
+
+    [Fact]
+    public void The_address_of_a_picture_is_a_path_of_this_server_and_null_for_an_unknown_id()
+    {
+        Assert.Equal("/base/app-pictures/finance.svg", AppPictures.Href("finance"));
+        Assert.True(Base.Service.RequestChecks.IsOwnImagePath(AppPictures.Href("hosts")));
+        foreach (var id in new[] { "nope", "", "../finance", "finance/../paper", "Finance" }) Assert.Null(AppPictures.Href(id));
     }
 
     [Fact]
