@@ -203,9 +203,12 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     /// <summary>The same for a token that has no row yet (a fresh grant that is not kept): the refresh token, else the access token, as the parameters hold them sealed.</summary>
     private static string NewToken(string refresh, string access) => $"coalesce({refresh}::text, {access}::text), case when {refresh}::text is not null then 'refresh' else 'access' end";
 
+    /// <summary>Whether the client a token was made with is still there: the installation's own row of the provider, or the copy of the hub's client (<see cref="HubRow"/>) when it has that very id.</summary>
+    private static string ClientThere(string clientId) => $"select exists (select 1 from outside_clients where provider = $2 or (provider = $2 || '-hub' and client_id = {clientId}::text)) as yes";
+
     // the client must still exist (it is read in the same statement): an administrator who removed it while a connect was between its flow and this save leaves nothing behind but the new grant in the revoke queue
     private static readonly string SaveSql = $"""
-        with has as (select exists (select 1 from outside_clients where provider = $2) as yes),
+        with has as ({ClientThere("$9")}),
              q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $8, $8
                       from outside_accounts, has where user_id = $1 and provider = $2 and lower(account_label) <> lower($3) and {HasHeldToken} and has.yes),
              d as (delete from outside_revoke_queue where provider = $2 and lower(account_label) = lower($3) and (select yes from has)),
@@ -242,7 +245,7 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
         await tx.ExecAsync(SaveSql, ct, SaveArgs(userId, provider, label, refreshToken, accessToken, accessExpiresAt, scopes, clientId)) > 0;
 
     private static readonly string SaveAccessSql = $"""
-        with has as (select exists (select 1 from outside_clients where provider = $2) as yes),
+        with has as ({ClientThere("$8")}),
              n as ({QueueInsert} select $1, $2, {NewToken("$6", "$4")}, null::text, $7, $7 from has where not yes),
              u as (update outside_accounts set access_sealed = $4, access_expires_at = $5, refresh_sealed = coalesce($6, refresh_sealed)
                     where user_id = $1 and provider = $2 and generation = $3 and state = 'connected' and refresh_sealed is not null and (select yes from has) returning 1)
@@ -253,9 +256,13 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     /// Keeps a refreshed access token (and the refresh token the provider rotated, when it sent one) ONLY while the row is still the connect the refresh began under (<paramref name="generation"/>) and still connected: a stale refresh never overwrites a
     /// fresh reconnect. True when it was kept. When the provider's client was removed meanwhile (decision 581) nothing is kept and what the provider just made (the rotated refresh token, else the access token) goes into the revoke queue in the same statement.
     /// </summary>
-    public async Task<bool> SaveAccessAsync(Guid userId, string provider, long generation, string accessToken, DateTimeOffset expiresAt, string? rotatedRefreshToken, CancellationToken ct = default) =>
+    public Task<bool> SaveAccessAsync(Guid userId, string provider, long generation, string accessToken, DateTimeOffset expiresAt, string? rotatedRefreshToken, CancellationToken ct = default) =>
+        SaveAccessAsync(userId, provider, generation, accessToken, expiresAt, rotatedRefreshToken, null, ct);
+
+    /// <summary>The same, naming the client the refresh was made with (<paramref name="clientId"/>): the copy of the hub's client counts as that client being there.</summary>
+    public async Task<bool> SaveAccessAsync(Guid userId, string provider, long generation, string accessToken, DateTimeOffset expiresAt, string? rotatedRefreshToken, string? clientId, CancellationToken ct) =>
         await db.ScalarAsync<long>(SaveAccessSql, ct,
-            userId, provider, generation, Seal(accessToken, Owner("access", provider, userId)), expiresAt, rotatedRefreshToken is null ? null : Seal(rotatedRefreshToken, Owner("refresh", provider, userId)), clock.GetUtcNow()) == 1;
+            userId, provider, generation, Seal(accessToken, Owner("access", provider, userId)), expiresAt, rotatedRefreshToken is null ? null : Seal(rotatedRefreshToken, Owner("refresh", provider, userId)), clock.GetUtcNow(), clientId) == 1;
 
     /// <summary>The saved access token counts as run out: the next call for an access token refreshes it. Notes when, so a second 401 soon after can end the connection. Only for the connect it was read under.</summary>
     public Task RejectAccessAsync(Guid userId, string provider, long generation, CancellationToken ct = default) =>
