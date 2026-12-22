@@ -180,6 +180,7 @@ callist.label = Calendars
 callist.add = Add calendar
 callist.settings = Settings
 callist.settings_of = Settings of {name}
+swipe.label = Earlier and later
 minimonth.label = Small month
 minimonth.previous = Previous month
 minimonth.next = Next month
