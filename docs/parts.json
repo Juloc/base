@@ -4709,6 +4709,60 @@
       ]
     },
     {
+      "name": "DocMark",
+      "folder": "src/Base.Ui/Components/DocView",
+      "purpose": "The same document view with marked places (a soft tint of the accent that moves with the zoom) and two whole pages side by side where the box is wide enough (B…",
+      "ids": [
+        "document-view-with-marks"
+      ],
+      "entries": [
+        {
+          "id": "document-view-with-marks",
+          "title": "Document view with marks",
+          "group": "Icons and marks",
+          "purpose": "The same document view with marked places (a soft tint of the accent that moves with the zoom) and two whole pages side by side where the box is wide enough (B…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "H",
+          "type": "Single",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Page",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "W",
+          "type": "Single",
+          "access": "init"
+        },
+        {
+          "name": "X",
+          "type": "Single",
+          "access": "init"
+        },
+        {
+          "name": "Y",
+          "type": "Single",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(int Page, Single X, Single Y, Single W, Single H, string Key)"
+      ]
+    },
+    {
       "name": "DocOutline",
       "folder": "src/Base.Ui/Components/DocView",
       "purpose": "A document of pages as a card: a bar (zoom out, the zoom in %, zoom in; \"Page n of m\" with up and down; a link to full screen) over the pages stacked in a scro…",
@@ -4852,12 +4906,19 @@
     {
       "name": "DocView",
       "folder": "src/Base.Ui/Components/DocView",
-      "purpose": "A document of pages as a card: a bar (zoom out, the zoom in %, zoom in; \"Page n of m\" with up and down; a link to full screen) over the pages stacked in a scro…",
+      "purpose": "The same document view with marked places (a soft tint of the accent that moves with the zoom) and two whole pages side by side where the box is wide enough (B…",
       "ids": [
+        "document-view-with-marks",
         "document-view-inline",
         "document-view-full"
       ],
       "entries": [
+        {
+          "id": "document-view-with-marks",
+          "title": "Document view with marks",
+          "group": "Icons and marks",
+          "purpose": "The same document view with marked places (a soft tint of the accent that moves with the zoom) and two whole pages side by side where the box is wide enough (B…"
+        },
         {
           "id": "document-view-inline",
           "title": "Document view inline",
@@ -4875,6 +4936,11 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Beside",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "CloseHref",
           "type": "string",
@@ -4903,6 +4969,11 @@
         {
           "name": "Held",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Marks",
+          "type": "DocMark[]",
           "access": "init"
         }
       ],

@@ -40,4 +40,20 @@ internal static partial class CatalogueExamples
             new DocView("doc-beside", "Invoice (made up)", [new DocPage("/base/catalog/sample/doc-1.svg", 600, 849), new DocPage("/base/catalog/sample/doc-2.svg", 600, 849)]));
         // end
     }
+
+    [Example("Icons and marks", "Document view with marks", "The same document view with marked places (a soft tint of the accent that moves with the zoom) and two whole pages side by side where the box is wide enough (Beside). A control anywhere on the page with data-doc-mark=\"key\" makes its mark stronger while it has the pointer or the focus; without script the marks are simply shown.", typeof(DocView), typeof(DocMark), Wide = true)]
+    private static IComponent DocViewMarksExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new El(Tag.Div,
+                new El(Tag.Button, new Text("Total 385,00")).Class("btn").Set(Attr.Type, "button").Set(Attr.Data("doc-mark"), "total"),
+                new El(Tag.Button, new Text("Number 0001")).Class("btn").Set(Attr.Type, "button").Set(Attr.Data("doc-mark"), "number")).Class("cluster"),
+            new DocView("doc-marks", "Invoice (made up)", [new DocPage("/base/catalog/sample/doc-1.svg", 600, 849), new DocPage("/base/catalog/sample/doc-2.svg", 600, 849)])
+            {
+                Marks = [new DocMark(1, 0.08f, 0.05f, 0.5f, 0.045f, "number"), new DocMark(1, 0.08f, 0.355f, 0.62f, 0.045f, "total")],
+                Beside = true,
+            }).Class("stack");
+        // end
+    }
 }

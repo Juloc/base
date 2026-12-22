@@ -65,6 +65,7 @@ document-folders
 document-tiles
 document-view-full
 document-view-inline
+document-view-with-marks
 dropdown-with-search
 el--text--t--say-and-sayat
 empty-state
