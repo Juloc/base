@@ -900,9 +900,15 @@ var rows = await c.Sql.QueryAsync("""
 
 // before a change of one row (MayReadAsync for a read); the owner comes from the row
 if (!await shares.MayWriteAsync(c.Tx, c.UserId, ownerOfTheRow, "list", id.ToString(), c.Ct)) return Error.NotFound();
+
+// delete the thing: its shares end in the same transaction, so nobody has it, not even if the item comes again
+if (await c.Tx.ExecAsync("delete from lists where id = $1 and user_id = $2", c.Ct, id, c.UserId) == 0) return Error.NotFound();
+await shares.UnshareThingAsync(c.Tx, c.UserId, "list", id.ToString(), c.Ct);
 ```
 
-`person` outside the own groups is refused like an unknown id (`people.unknown`). Leaving the last common group, removing it or blocking one of the two ends the access at once: every check asks for it. The row of the share stays and counts again when the two share a group again; `ListMyShares` shows such a row without a name, so the owner can take it back (`UnshareThing`, `UnshareAllWith`). `ListSharedWithMe` gives only what holds now. A deleted person takes their shares along.
+The `item` is always an id, never a name or a title: it stands in the log of the shares.
+
+`person` outside the own groups is refused like an unknown id (`people.unknown`). Leaving the last common group, removing it or blocking one of the two ends the access at once: every check asks for it. When two people lose their last common group, their shares are deleted as well and do not come back when they meet in a later group. A blocked person keeps their groups, so their shares sleep and count again after unblocking; `ListMyShares` shows such a share without a name, and the owner can take it back (`UnshareThing`, `UnshareAllWith`) or lower it from write to read. `ListSharedWithMe` gives only what holds now. A deleted person takes their shares along.
 
 ## A second process of the same app (decision 756, SessionReader)
 

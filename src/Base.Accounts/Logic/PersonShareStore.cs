@@ -20,10 +20,14 @@ public sealed class PersonShareStore(TimeProvider clock)
 
     /// <summary>
     /// Shares the thing, or changes what the person may do with it. A change is written to the log; a share that is already so writes nothing.
+    /// An owner may always lower a share that is there to reading, also while the other person is blocked; a new share and writing ask for the own group and two active people.
     /// </summary>
     public async Task<Result> ShareAsync(SqlTx tx, Guid owner, Guid person, string? kind, string? item, bool mayWrite, CancellationToken ct = default)
     {
         if (Check(kind, item) is { } wrong) return wrong;
+        if (!mayWrite && await LowerAsync(tx, owner, person, kind!, item!, ct)) return Result.Success;
+        // a change of the memberships that runs now is waited for, so the statement below sees what it left (PersonGroupStore)
+        await tx.ExecAsync("select pg_advisory_xact_lock_shared($1)", ct, PersonGroupStore.MembershipLock);
         // one statement: the rule of the own group, the share and its line are kept together or not at all
         var found = await tx.QueryAsync("""
             with ok as (select 1 where exists (select 1 from person_peers p where p.person_id = $1 and p.peer_id = $2)),
@@ -42,22 +46,52 @@ public sealed class PersonShareStore(TimeProvider clock)
         return Result.Success;
     }
 
+    /// <summary>Lowers a share that is there to reading; false when there is none. It asks nothing about the other person, so it tells nothing about them.</summary>
+    private async Task<bool> LowerAsync(SqlTx tx, Guid owner, Guid person, string kind, string item, CancellationToken ct) =>
+        (await tx.QueryAsync("""
+            with lowered as (
+              update person_shares set may_write = false, updated_at = $5, updated_by = $1
+              where owner_id = $1 and person_id = $2 and kind = $3 and item = $4 and may_write
+              returning may_write),
+            logged as (
+              insert into person_share_log (owner_id, person_id, kind, item, action, may_write, created_at, updated_at, created_by, updated_by)
+              select $1, $2, $3, $4, 'on', may_write, $5, $5, $1, $1 from lowered)
+            select 1 from person_shares where owner_id = $1 and person_id = $2 and kind = $3 and item = $4
+            """, static r => 1, ct, owner, person, kind, item, clock.GetUtcNow())).Count > 0;
+
     /// <summary>Takes one share back; true when there was one. Works whether or not the two still have a group in common.</summary>
     public async Task<bool> UnshareAsync(SqlTx tx, Guid owner, Guid person, string? kind, string? item, CancellationToken ct = default) =>
-        Check(kind, item) is null && await OffAsync(tx, "owner_id = $1 and person_id = $2 and kind = $4 and item = $5", ct, owner, person, clock.GetUtcNow(), kind, item) > 0;
+        Check(kind, item) is null && await OffAsync(tx, "owner_id = $1 and person_id = $3 and kind = $4 and item = $5", owner, clock.GetUtcNow(), ct, person, kind, item) > 0;
 
     /// <summary>Takes back everything the owner shares with this person; the number of shares that ended.</summary>
     public async Task<int> UnshareAllAsync(SqlTx tx, Guid owner, Guid person, CancellationToken ct = default) =>
-        await OffAsync(tx, "owner_id = $1 and person_id = $2", ct, owner, person, clock.GetUtcNow());
+        await OffAsync(tx, "owner_id = $1 and person_id = $3", owner, clock.GetUtcNow(), ct, person);
 
-    private static async Task<int> OffAsync(SqlTx tx, string where, CancellationToken ct, params object?[] args) =>
+    /// <summary>
+    /// Takes back every share of one thing, whoever has it: for an app that deletes the thing, in the same transaction, so that the same item never gives anybody anything again. The number of shares that ended.
+    /// </summary>
+    public async Task<int> UnshareThingAsync(SqlTx tx, Guid owner, string? kind, string? item, CancellationToken ct = default) =>
+        Check(kind, item) is null ? await OffAsync(tx, "owner_id = $1 and kind = $3 and item = $4", owner, clock.GetUtcNow(), ct, kind, item) : 0;
+
+    /// <summary>
+    /// Ends the shares, in both directions, between these people and whoever they have no group in common with any more (decision 907). Memberships alone count, not the state: a blocked person keeps their groups and so their shares.
+    /// For <see cref="PersonGroupStore"/> after it took memberships away, under its lock.
+    /// </summary>
+    internal static Task<int> EndWithoutCommonGroupAsync(SqlTx tx, Guid[] people, Guid by, DateTimeOffset now, CancellationToken ct) =>
+        OffAsync(tx, """
+            (s.owner_id = any($3) or s.person_id = any($3))
+            and not exists (select 1 from person_group_members a join person_group_members b on b.group_id = a.group_id where a.user_id = s.owner_id and b.user_id = s.person_id)
+            """, by, now, ct, people);
+
+    // $1 who takes it back, $2 when; the condition names its own values from $3 on
+    private static async Task<int> OffAsync(SqlTx tx, string where, Guid by, DateTimeOffset now, CancellationToken ct, params object?[] args) =>
         (int)(await tx.QueryAsync($"""
-            with gone as (delete from person_shares where {where} returning owner_id, person_id, kind, item, may_write),
+            with gone as (delete from person_shares s where {where} returning s.owner_id, s.person_id, s.kind, s.item, s.may_write),
             logged as (
               insert into person_share_log (owner_id, person_id, kind, item, action, may_write, created_at, updated_at, created_by, updated_by)
-              select owner_id, person_id, kind, item, 'off', may_write, $3, $3, $1, $1 from gone)
+              select owner_id, person_id, kind, item, 'off', may_write, $2, $2, $1, $1 from gone)
             select count(*) from gone
-            """, static r => r.GetInt64(0), ct, args))[0];
+            """, static r => r.GetInt64(0), ct, [by, now, .. args]))[0];
 
     /// <summary>What the owner shares, by kind, item and person; narrowed to a kind, or a kind and an item. One bounded page by cursor.</summary>
     public async Task<Page<MyShare>> ListMineAsync(ISqlRead sql, Guid owner, string? kind, string? item, string? after, int limit, CancellationToken ct = default)

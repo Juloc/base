@@ -138,16 +138,14 @@ public class PersonShareTests
         await w.W.OkAsync(w.Anna, new UnshareThing(w.Shares), new UnshareThingInput(w.Ben.UserId, "list", "x"));
         await w.NothingForBenAsync();
 
-        // a second common group keeps the access; leaving the last one ends it, although the row of the share stays (nothing is cleaned up)
+        // a second common group keeps the access; leaving the last one ends it
         await SharedAsync();
         var club = await w.W.GroupAsync("Club", w.Anna, w.Ben);
         await w.W.OkAsync(w.W.Admin, new RemoveGroupMember(groups), new GroupMemberInput(w.Home, w.Ben.UserId));
         Assert.Equal((true, true), await w.MayAsync(w.Ben, w.Anna));
         await w.W.OkAsync(w.W.Admin, new RemoveGroupMember(groups), new GroupMemberInput(club, w.Ben.UserId));
         await w.NothingForBenAsync();
-        Assert.Equal(1, await w.W.Db.ScalarAsync<long>("select count(*) from person_shares"));
-        var dormant = Assert.Single((await w.W.OkAsync(w.Anna, new ListMyShares(w.Shares), new MySharesQuery())).Items);
-        Assert.Null(dormant.PersonName);
+        Assert.Equal(0, await w.W.Db.ScalarAsync<long>("select count(*) from person_shares"));
 
         await w.W.OkAsync(w.W.Admin, new AddGroupMember(groups), new GroupMemberInput(w.Home, w.Ben.UserId));
         await SharedAsync();
@@ -161,9 +159,145 @@ public class PersonShareTests
         {
             Assert.True((await w.W.Accounts.People.SetBlockedAsync(w.W.AdminIdentity, blocked.UserId, true, TestAccounts.Ip, Ct)).Ok);
             await w.NothingForBenAsync();
+            // the share only sleeps: the memberships are kept; the owner sees it without a name while it gives nothing
+            var asleep = Assert.Single((await w.W.OkAsync(w.Anna, new ListMyShares(w.Shares), new MySharesQuery())).Items);
+            Assert.Null(asleep.PersonName);
             Assert.True((await w.W.Accounts.People.SetBlockedAsync(w.W.AdminIdentity, blocked.UserId, false, TestAccounts.Ip, Ct)).Ok);
             Assert.Equal((true, true), await w.MayAsync(w.Ben, w.Anna));
         }
+    }
+
+    [Fact]
+    public async Task The_check_itself_asks_for_a_common_group_whatever_rows_are_there()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.ShareAsync(w.Anna, w.Ben.UserId, write: true)).Ok);
+        await w.W.Db.ExecAsync("delete from person_group_members where user_id = $1", w.Ben.UserId);       // past the store: no share is deleted
+        Assert.Equal(1, await w.W.Db.ScalarAsync<long>("select count(*) from person_shares"));
+        await w.NothingForBenAsync();
+    }
+
+    [Fact]
+    public async Task A_share_of_two_who_lose_their_last_common_group_is_gone_for_good_in_both_directions()
+    {
+        await using var w = await World.CreateAsync();
+        var groups = w.W.Groups;
+        await w.W.Db.ExecAsync("insert into things values ('list', 'z', $1)", w.Ben.UserId);
+        async Task BothShareAsync()
+        {
+            Assert.True((await w.ShareAsync(w.Anna, w.Ben.UserId, write: true)).Ok);
+            Assert.True((await w.ShareAsync(w.Ben, w.Anna.UserId, "z")).Ok);
+        }
+        async Task NothingAfterMeetingAgainAsync(string name)
+        {
+            await w.W.GroupAsync(name, w.Anna, w.Ben);
+            Assert.Equal((false, false), await w.MayAsync(w.Ben, w.Anna));
+            Assert.Equal((false, false), await w.MayAsync(w.Anna, w.Ben, "z"));
+            Assert.Equal(["z"], await w.ListOfAsync(w.Ben));                 // only each one's own things
+            Assert.Equal(["x", "y"], await w.ListOfAsync(w.Anna));
+            Assert.Empty(await w.WithAsync(w.Ben));
+            Assert.Empty(await w.WithAsync(w.Anna));
+            Assert.Empty((await w.W.OkAsync(w.Anna, new ListMyShares(w.Shares), new MySharesQuery())).Items);
+        }
+
+        await BothShareAsync();
+        await w.W.OkAsync(w.W.Admin, new RemoveGroupMember(groups), new GroupMemberInput(w.Home, w.Ben.UserId));
+        Assert.Equal(0, await w.W.Db.ScalarAsync<long>("select count(*) from person_shares"));
+        var off = await w.W.Db.Data.QueryAsync("select owner_id, person_id, created_by from person_share_log where action = 'off'", r => (r.GetGuid(0), r.GetGuid(1), r.GetGuid(2)), Ct);
+        Assert.Equal(2, off.Count);
+        Assert.Contains((w.Anna.UserId, w.Ben.UserId, w.W.Admin.UserId), off);
+        Assert.Contains((w.Ben.UserId, w.Anna.UserId, w.W.Admin.UserId), off);
+        await NothingAfterMeetingAgainAsync("Club");
+
+        // the removal of a group does the same; a blocked person loses the share too, because their membership goes
+        await BothShareAsync();
+        Assert.True((await w.W.Accounts.People.SetBlockedAsync(w.W.AdminIdentity, w.Ben.UserId, true, TestAccounts.Ip, Ct)).Ok);
+        var club = await w.W.Db.ScalarAsync<Guid>("select id from person_groups where name = 'Club'");
+        await w.W.OkAsync(w.W.Admin, new RemovePersonGroup(groups), club);
+        Assert.Equal(0, await w.W.Db.ScalarAsync<long>("select count(*) from person_shares"));
+        Assert.True((await w.W.Accounts.People.SetBlockedAsync(w.W.AdminIdentity, w.Ben.UserId, false, TestAccounts.Ip, Ct)).Ok);
+        await NothingAfterMeetingAgainAsync("Later");
+        Assert.Equal(4, await w.W.Db.ScalarAsync<long>("select count(*) from person_share_log where action = 'off'"));
+    }
+
+    [Fact]
+    public async Task Memberships_that_change_at_the_same_moment_leave_no_share_behind()
+    {
+        await using var w = await World.CreateAsync();
+        var groups = w.W.Groups;
+        var club = await w.W.GroupAsync("Club", w.Anna, w.Ben);
+        Assert.True((await w.ShareAsync(w.Anna, w.Ben.UserId)).Ok);
+
+        // two removals at once: the second waits, then sees that the first took the other common group away
+        await using (var first = await SqlTx.BeginAsync(w.W.Db.Data, Ct))
+        {
+            Assert.True((await groups.RemoveMemberAsync(first, w.W.Admin, w.Home, w.Ben.UserId, null, Ct)).Ok);
+            var second = w.W.RunAsync(w.W.Admin, new RemoveGroupMember(groups), new GroupMemberInput(club, w.Ben.UserId));
+            await Task.Delay(500, Ct);
+            Assert.False(second.IsCompleted);
+            await first.CommitAsync(Ct);
+            Assert.True((await second).Ok);
+        }
+        Assert.Equal(0, await w.W.Db.ScalarAsync<long>("select count(*) from person_shares"));
+
+        // a share made while the removal is not committed yet waits for it and is refused
+        await w.W.OkAsync(w.W.Admin, new AddGroupMember(groups), new GroupMemberInput(w.Home, w.Ben.UserId));
+        await using (var removal = await SqlTx.BeginAsync(w.W.Db.Data, Ct))
+        {
+            Assert.True((await groups.RemoveMemberAsync(removal, w.W.Admin, w.Home, w.Ben.UserId, null, Ct)).Ok);
+            var share = w.ShareAsync(w.Anna, w.Ben.UserId);
+            await Task.Delay(500, Ct);
+            Assert.False(share.IsCompleted);
+            await removal.CommitAsync(Ct);
+            Assert.Equal("people.unknown", (await share).Error!.Code);
+        }
+        Assert.Equal(0, await w.W.Db.ScalarAsync<long>("select count(*) from person_shares"));
+    }
+
+    [Fact]
+    public async Task Ending_the_shares_of_a_deleted_thing_leaves_nobody_with_it_not_even_under_the_same_item_again()
+    {
+        await using var w = await World.CreateAsync();
+        var emil = await w.W.PersonAsync("emil");
+        await w.W.OkAsync(w.W.Admin, new AddGroupMember(w.W.Groups), new GroupMemberInput(w.Home, emil.UserId));
+        foreach (var to in new[] { w.Ben, emil })
+        {
+            Assert.True((await w.ShareAsync(w.Anna, to.UserId, write: true)).Ok);
+            Assert.True((await w.ShareAsync(w.Anna, to.UserId, "y")).Ok);
+            Assert.True((await w.ShareAsync(w.Anna, to.UserId, kind: "note")).Ok);
+        }
+        // another person's call on the same words ends nothing of anna's
+        Assert.Equal(0, await w.W.OkAsync(w.Ben, new UnshareThingForAll(w.Shares), new SharedThingInput("list", "x")));
+
+        Assert.Equal(2, await w.W.OkAsync(w.Anna, new UnshareThingForAll(w.Shares), new SharedThingInput("list", "x")));
+        await w.W.Db.ExecAsync("delete from things where kind = 'list' and id = 'x'");
+        await w.W.Db.ExecAsync("insert into things values ('list', 'x', $1)", w.Anna.UserId);
+        foreach (var who in new[] { w.Ben, emil })
+        {
+            Assert.Equal((false, false), await w.MayAsync(who, w.Anna));
+            Assert.Equal(["y"], await w.ListOfAsync(who));
+            Assert.Equal(["x"], await w.ListOfAsync(who, "note"));
+        }
+        Assert.Equal(2, await w.W.Db.ScalarAsync<long>("select count(*) from person_share_log where action = 'off' and kind = 'list' and item = 'x'"));
+    }
+
+    [Fact]
+    public async Task An_owner_may_lower_a_share_to_read_while_the_other_person_is_blocked_and_nothing_else()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.ShareAsync(w.Anna, w.Ben.UserId, write: true)).Ok);
+        Assert.True((await w.W.Accounts.People.SetBlockedAsync(w.W.AdminIdentity, w.Ben.UserId, true, TestAccounts.Ip, Ct)).Ok);
+        var unknown = (await w.ShareAsync(w.Anna, Guid.NewGuid())).Error!;
+
+        Assert.Equal(unknown, (await w.ShareAsync(w.Anna, w.Ben.UserId, "y")).Error);          // a new share stays refused
+        Assert.True((await w.ShareAsync(w.Anna, w.Ben.UserId, write: false)).Ok);
+        Assert.True((await w.ShareAsync(w.Anna, w.Ben.UserId, write: false)).Ok);              // already so: no line
+        Assert.Equal(unknown, (await w.ShareAsync(w.Anna, w.Ben.UserId, write: true)).Error);  // and writing is not given back
+        Assert.Equal(1, await w.W.Db.ScalarAsync<long>("select count(*) from person_shares where not may_write"));
+        Assert.Equal(2, await w.W.Db.ScalarAsync<long>("select count(*) from person_share_log"));
+
+        Assert.True((await w.W.Accounts.People.SetBlockedAsync(w.W.AdminIdentity, w.Ben.UserId, false, TestAccounts.Ip, Ct)).Ok);
+        Assert.Equal((true, false), await w.MayAsync(w.Ben, w.Anna));
     }
 
     [Fact]

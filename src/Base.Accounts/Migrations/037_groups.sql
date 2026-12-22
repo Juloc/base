@@ -66,7 +66,8 @@ create index person_share_log_person on person_share_log (person_id);
 
 -- The ONE set-based answer to "what may this person reach of this kind": every check of the base asks it, and an app joins it in its own list query on the
 -- TRUE owner of its row (join person_shared_with($1, 'list') s on s.owner_id = l.user_id and s.item = l.id::text). A share counts only while the two have a
--- group in common and both are active; nothing has to be cleaned up for it to stop.
+-- group in common and both are active; nothing has to be cleaned up for it to stop (a share of two who lose their last common group is deleted as well,
+-- so that it never comes back).
 create function person_shared_with(p_person uuid, p_kind text) returns table (owner_id uuid, item text, may_write boolean, created_at timestamptz)
 language sql stable as $$
   select s.owner_id, s.item, s.may_write, s.created_at from person_shares s

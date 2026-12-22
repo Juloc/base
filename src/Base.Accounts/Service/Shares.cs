@@ -49,6 +49,19 @@ public sealed class UnshareAllWith(PersonShareStore shares) : Service<Guid, int>
     protected override async ValueTask<Result<int>> Run(Call<Guid> c) => await shares.UnshareAllAsync(c.Tx, c.UserId, c.In, c.Ct);
 }
 
+public sealed record SharedThingInput(string Kind, string Item);
+
+/// <summary>Takes back every share of one thing of the caller; the number of shares that ended. For an app that deletes the thing (<see cref="PersonShareStore.UnshareThingAsync"/>).</summary>
+[NoTool("a service of the accounts is never a tool (TOOL-04)")]
+public sealed class UnshareThingForAll(PersonShareStore shares) : Service<SharedThingInput, int>
+{
+    public override ServiceInfo Info => new(Op.Write, Permissions.Session);
+
+    protected override Error? Validate(SharedThingInput input) => PersonShareStore.Check(input.Kind, input.Item);
+
+    protected override async ValueTask<Result<int>> Run(Call<SharedThingInput> c) => await shares.UnshareThingAsync(c.Tx, c.UserId, c.In.Kind, c.In.Item, c.Ct);
+}
+
 public sealed record MySharesQuery(string? Kind = null, string? Item = null, string? After = null, int Limit = PageRequest.DefaultLimit);
 
 [NoTool("a service of the accounts is never a tool (TOOL-04)")]
