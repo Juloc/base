@@ -1,0 +1,98 @@
+/* PhotoGrid, YearRail and MemoryRow (decision 920). Every row of the grid is filled by the pictures' own shapes: a tile grows in proportion to --r (width to height) from the basis --r * --rh, so the tiles of a row are equally high
+ * without a fixed height and without cropping; the filler after the last tile keeps the last row from stretching. --r is one of the classes below (steps of 0.05 from 0.40 to 3.00; written out, no style attribute, CSP). */
+.photo-grid { display: flex; flex-direction: column; gap: var(--s4); --rh: 210px; --day-top: calc(var(--head-h) + env(safe-area-inset-top, 0px)); }
+@media (min-width: 900px) { .photo-grid { --day-top: 0px; } }
+.ph-head { position: sticky; top: var(--day-top); z-index: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); margin: 0; padding: var(--s2) 0; background: var(--page-bg); font: 650 17px/1.3 var(--font); }
+.ph-sub { font-size: var(--text-s); font-weight: 500; color: var(--text-2); }
+.ph-rows { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s2); list-style: none; margin: 0; padding: 0; }
+.ph-rows::after { content: ""; flex: 1000 1 0; }
+.ph-item { position: relative; flex: var(--r) 1 calc(var(--r) * var(--rh)); aspect-ratio: var(--r); min-width: 0; min-height: 0; margin: 0; border-radius: 10px; }
+.ph-link { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: inherit; background: var(--surface-3); color: #fff; text-decoration: none; }
+.ph-link:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+.ph-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ph-wait { display: block; width: 100%; height: 100%; }
+.ph-mark { position: absolute; right: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 0 var(--s2); line-height: 20px; border-radius: 99px; background: rgb(0 0 0 / .55); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ph-mark .icon { width: 12px; height: 12px; }
+.ph-fav { position: absolute; left: 8px; bottom: 8px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
+.ph-fav .icon { display: block; width: 18px; height: 18px; }
+/* choosing: the check box of the kit at the top left of its tile; a chosen picture steps back in its accent frame */
+.ph-item > .day-check { position: absolute; left: 8px; top: 8px; z-index: 1; padding: 0; }
+.ph-item .t-check:not(:checked)::before { background: rgb(255 255 255 / .4); box-shadow: inset 0 0 0 2px #fff; }
+.ph-item:has(.t-check:checked) > .ph-link { background: var(--accent-soft); }
+.ph-item:has(.t-check:checked) .ph-img, .ph-item:has(.t-check:checked) .ph-wait { transform: scale(.9); border-radius: 12px; }
+@media (max-width: 600px) { .photo-grid { --rh: 124px; } .ph-rows { gap: 4px; } .ph-item { border-radius: 6px; } }
+/* the shapes */
+.ph-r40 { --r: 0.40; }
+.ph-r45 { --r: 0.45; }
+.ph-r50 { --r: 0.50; }
+.ph-r55 { --r: 0.55; }
+.ph-r60 { --r: 0.60; }
+.ph-r65 { --r: 0.65; }
+.ph-r70 { --r: 0.70; }
+.ph-r75 { --r: 0.75; }
+.ph-r80 { --r: 0.80; }
+.ph-r85 { --r: 0.85; }
+.ph-r90 { --r: 0.90; }
+.ph-r95 { --r: 0.95; }
+.ph-r100 { --r: 1.00; }
+.ph-r105 { --r: 1.05; }
+.ph-r110 { --r: 1.10; }
+.ph-r115 { --r: 1.15; }
+.ph-r120 { --r: 1.20; }
+.ph-r125 { --r: 1.25; }
+.ph-r130 { --r: 1.30; }
+.ph-r135 { --r: 1.35; }
+.ph-r140 { --r: 1.40; }
+.ph-r145 { --r: 1.45; }
+.ph-r150 { --r: 1.50; }
+.ph-r155 { --r: 1.55; }
+.ph-r160 { --r: 1.60; }
+.ph-r165 { --r: 1.65; }
+.ph-r170 { --r: 1.70; }
+.ph-r175 { --r: 1.75; }
+.ph-r180 { --r: 1.80; }
+.ph-r185 { --r: 1.85; }
+.ph-r190 { --r: 1.90; }
+.ph-r195 { --r: 1.95; }
+.ph-r200 { --r: 2.00; }
+.ph-r205 { --r: 2.05; }
+.ph-r210 { --r: 2.10; }
+.ph-r215 { --r: 2.15; }
+.ph-r220 { --r: 2.20; }
+.ph-r225 { --r: 2.25; }
+.ph-r230 { --r: 2.30; }
+.ph-r235 { --r: 2.35; }
+.ph-r240 { --r: 2.40; }
+.ph-r245 { --r: 2.45; }
+.ph-r250 { --r: 2.50; }
+.ph-r255 { --r: 2.55; }
+.ph-r260 { --r: 2.60; }
+.ph-r265 { --r: 2.65; }
+.ph-r270 { --r: 2.70; }
+.ph-r275 { --r: 2.75; }
+.ph-r280 { --r: 2.80; }
+.ph-r285 { --r: 2.85; }
+.ph-r290 { --r: 2.90; }
+.ph-r295 { --r: 2.95; }
+.ph-r300 { --r: 3.00; }
+
+/* the rail of the years: only on a wide screen; the page that holds it keeps room, so it never lies on a picture */
+.year-rail { display: none; }
+@media (min-width: 900px) {
+  .year-rail { position: fixed; right: var(--s3); top: 50%; transform: translateY(-50%); z-index: 4; display: flex; flex-direction: column; max-height: calc(100vh - 160px); overflow-y: auto; padding: var(--s1); border-radius: 16px; background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+  .page:has(.year-rail) { padding-right: 80px; }
+}
+.year-rail a { flex: none; padding: var(--s1) var(--s2); border-radius: 12px; font-size: 13px; font-weight: 600; text-align: center; color: var(--text-2); text-decoration: none; }
+.year-rail a[aria-current] { background: var(--surface); color: var(--text); box-shadow: var(--raised-small); }
+
+/* the memories: the first card big, up to two smaller beside it; on a phone only the first */
+.memory-row { display: grid; gap: var(--s3); grid-template-columns: 2fr; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); list-style: none; margin: 0 0 var(--s4); padding: 0; }
+.memory-row > li { min-width: 0; margin: 0; }
+.memory { position: relative; display: block; height: 340px; overflow: hidden; border-radius: 22px; background: var(--surface-3); color: #fff; text-decoration: none; box-shadow: var(--raised); }
+.memory:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+.memory-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.memory-text { position: absolute; inset: auto 0 0; display: grid; padding: var(--s7) var(--s4) var(--s3); background: linear-gradient(transparent, rgb(0 0 0 / .68)); }
+.memory-text b { font-size: 17px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.memory-line { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+li:first-child > .memory .memory-text b { font-size: 24px; }
+@media (max-width: 600px) { .memory-row { grid-template-columns: minmax(0, 1fr); } .memory-row > li + li { display: none; } .memory { height: 232px; border-radius: 18px; } }

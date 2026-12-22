@@ -770,3 +770,7 @@ docview.full = Full screen
 docview.download = Download
 docview.outline = Outline
 docview.pages = Pages
+photo.grid = Pictures
+photo.favourite = Favourite
+photo.video = Video
+photo.years = Years

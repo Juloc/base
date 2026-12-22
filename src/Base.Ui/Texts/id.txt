@@ -70,3 +70,7 @@ learncard.in_months_one = dalam 1 bulan
 learncard.in_months = dalam {n} bulan
 learncard.in_years_one = dalam 1 tahun
 learncard.in_years = dalam {n} tahun
+photo.grid = Foto
+photo.favourite = Favorit
+photo.video = Video
+photo.years = Tahun
