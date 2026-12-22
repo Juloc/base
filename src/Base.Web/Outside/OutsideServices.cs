@@ -161,7 +161,7 @@ public sealed class ReadOutsideClients(OutsideRegistry registry) : Service<None,
     {
         var rows = (await c.Sql.QueryAsync("""
             select o.provider, o.client_id, o.secret_sealed <> '', o.redirect_uris, h.client_id,
-                   (select count(*) from outside_accounts a where a.provider = o.provider and coalesce(a.client_id, o.client_id) <> h.client_id)::int
+                   (select count(distinct a.user_id) from outside_accounts a where a.provider = o.provider and coalesce(a.client_id, o.client_id) <> h.client_id)::int
             from outside_clients o left join outside_clients h on h.provider = o.provider || '-hub'
             """, static r => (Provider: r.GetString(0), Id: r.GetString(1), Set: r.GetBoolean(2), Uris: r.IsDBNull(3) ? null : r.GetFieldValue<string[]>(3), HubId: r.IsDBNull(4) ? null : r.GetString(4), Again: r.GetInt32(5)), c.Ct)).ToDictionary(r => r.Provider);
         return new OutsideClientsView([.. registry.All.Select(p => rows.TryGetValue(p.Name, out var r)

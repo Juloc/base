@@ -37,7 +37,7 @@ public static class OutsideRules
 }
 
 /// <summary>
-/// The tables of the outside accounts (migration 013, decision 367): the installation's clients, the flows under way, the connections of the people and the queue of tokens to revoke. Every token, code, verifier and client secret enters the database only
+/// The tables of the outside accounts (migration 013, decision 367; several accounts per person: migration 038, decision 912. Every method that names a person and a provider and no account id means the person's DEFAULT account): the installation's clients, the flows under way, the connections of the people and the queue of tokens to revoke. Every token, code, verifier and client secret enters the database only
 /// sealed by the <see cref="SecretBox"/> (the key is not in the database), bound to the person's id (the client secret to its provider), so a copy of the tables opens nothing and a value moved to another person's row does not open there. A state enters
 /// only as a hash. Nothing here makes a network call.
 /// </summary>
@@ -198,10 +198,10 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
 
     /// <summary>The connection with its tokens opened. Server code only.</summary>
     public Task<OutsideAccountRow?> GetAsync(Guid userId, string provider, CancellationToken ct = default) =>
-        db.FirstAsync($"select {AccountColumns} from outside_accounts where user_id = $1 and provider = $2", ReadAccount, ct, userId, provider);
+        db.FirstAsync($"select {AccountColumns} from outside_accounts where user_id = $1 and provider = $2 and is_default", ReadAccount, ct, userId, provider);
 
     /// <summary>What a person may see, for a read service on the request's read connection: no token is read.</summary>
-    public const string ViewSql = $"select provider, account_label, scopes, state, state_reason, connected_at, {OnHubClient} from outside_accounts where user_id = $1 and provider = $2";
+    public const string ViewSql = $"select provider, account_label, scopes, state, state_reason, connected_at, {OnHubClient} from outside_accounts where user_id = $1 and provider = $2 and is_default";
 
     public static OutsideAccountView ReadView(NpgsqlDataReader r) =>
         new(r.GetString(0), true, r.GetString(1), r.GetString(2).Split(' ', StringSplitOptions.RemoveEmptyEntries), r.GetString(3), r.TextOrNull(4), r.Time(5)) { HubClient = r.GetBoolean(6) };
@@ -241,12 +241,13 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     private static readonly string SaveSql = $"""
         with has as ({ClientThere("$9")}),
              q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $8, $8, {ClientOf("client_id", "$2")}
-                      from outside_accounts, has where user_id = $1 and provider = $2 and lower(account_label) <> lower($3) and {HasHeldToken} and has.yes and not {OnHubClient}),
+                      from outside_accounts, has where user_id = $1 and provider = $2 and is_default and lower(account_label) <> lower($3) and {HasHeldToken} and has.yes and not {OnHubClient}),
+             x as (delete from outside_accounts where user_id = $1 and provider = $2 and is_default and lower(account_label) <> lower($3) and (select yes from has) returning 1),
              d as (delete from outside_revoke_queue where provider = $2 and lower(account_label) = lower($3) and (select yes from has)),
              n as ({QueueInsert} select $1, $2, {NewToken("$4", "$5")}, $3::text, $8, $8, {ClientOf("$9::text", "$2")} from has where not yes and not ($10::boolean or outside_is_hub_client($2, $9::text)))
         insert into outside_accounts (user_id, provider, account_label, refresh_sealed, access_sealed, access_expires_at, scopes, state, connected_at, client_id, hub_client)
-        select $1, $2, $3, $4, $5, $6, $7, 'connected', $8, $9, $10::boolean or outside_is_hub_client($2, $9::text) from has where yes
-        on conflict (user_id, provider) do update set
+        select $1, $2, $3, $4, $5, $6, $7, 'connected', $8, $9, $10::boolean or outside_is_hub_client($2, $9::text) from has, (select count(*) from x) gone where yes
+        on conflict (user_id, provider) where is_default do update set
           refresh_sealed = case when lower(outside_accounts.account_label) = lower($3) then coalesce($4, outside_accounts.refresh_sealed) else $4 end,
           connected_at = case when lower(outside_accounts.account_label) = lower($3) then outside_accounts.connected_at else $8 end,
           account_label = $3, access_sealed = $5, access_expires_at = $6, scopes = $7, state = 'connected', state_reason = null, rejected_at = null,
@@ -259,7 +260,7 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
 
     /// <summary>
     /// Saves a finished connect, when the provider's client still exists (decision 581): false and NOTHING saved when an administrator removed it meanwhile, and then the new token goes into the revoke queue in the same statement, so the grant does not outlive the client.
-    /// When the person had ANOTHER account at this provider, its token goes into the revoke queue in the same statement (the old grant is revoked, not just overwritten) and the new account starts fresh;
+    /// When the person's default account was ANOTHER one at this provider, its token goes into the revoke queue in the same statement (the old grant is revoked, not just overwritten), its row goes and the new account starts fresh with a number of its own;
     /// for the same account the refresh token stays when the answer brought none. A revoke still waiting for THIS account (an earlier disconnect the provider did not answer, a deleted person who held it) is dropped in the same statement: a provider
     /// revokes by grant, so the late revoke would end the grant that was just made. The generation is the next number of a database sequence (never a per-row counter: a deleted and re-made row would repeat one), so a refresh that began before this connect changes nothing after it. The unique label per provider refuses an account another person holds
     /// (23505); a person who is gone is refused by the foreign key (23503).
@@ -284,7 +285,7 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
         with has as ({ClientThere("$8")}),
              n as ({QueueInsert} select $1, $2, {NewToken("$6", "$4")}, null::text, $7, $7, {ClientOf("$8::text", "$2")} from has where not yes and not ($9::boolean or outside_is_hub_client($2, $8::text))),
              u as (update outside_accounts set access_sealed = $4, access_expires_at = $5, refresh_sealed = coalesce($6, refresh_sealed)
-                    where user_id = $1 and provider = $2 and generation = $3 and state = 'connected' and refresh_sealed is not null and (select yes from has) returning 1)
+                    where user_id = $1 and provider = $2 and is_default and generation = $3 and state = 'connected' and refresh_sealed is not null and (select yes from has) returning 1)
         select count(*) from u
         """;
 
@@ -302,17 +303,17 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
 
     /// <summary>The saved access token counts as run out: the next call for an access token refreshes it. Notes when, so a second 401 soon after can end the connection. Only for the connect it was read under.</summary>
     public Task RejectAccessAsync(Guid userId, string provider, long generation, CancellationToken ct = default) =>
-        db.ExecAsync("update outside_accounts set access_expires_at = null, rejected_at = $4 where user_id = $1 and provider = $2 and generation = $3", ct, userId, provider, generation, clock.GetUtcNow());
+        db.ExecAsync("update outside_accounts set access_expires_at = null, rejected_at = $4 where user_id = $1 and provider = $2 and is_default and generation = $3", ct, userId, provider, generation, clock.GetUtcNow());
 
     /// <summary>Sets the state of the connect the caller read (<paramref name="generation"/>): a stale answer never flips a fresh reconnect to <c>needs_reconnect</c>. True when it was set.</summary>
     public async Task<bool> SetStateAsync(Guid userId, string provider, long generation, string state, string? reason, CancellationToken ct = default) =>
-        await db.ExecAsync("update outside_accounts set state = $4, state_reason = $5 where user_id = $1 and provider = $2 and generation = $3", ct, userId, provider, generation, state, reason) == 1;
+        await db.ExecAsync("update outside_accounts set state = $4, state_reason = $5 where user_id = $1 and provider = $2 and is_default and generation = $3", ct, userId, provider, generation, state, reason) == 1;
 
     /// <summary>The SQL that forgets a connection: its token goes into the revoke queue FIRST (never one on the hub's client, decision 892), the person's open flow and the connection go, all in one statement.</summary>
     public const string ForgetSql = $"""
-        with q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $3, $3, coalesce(client_id, (select o.client_id from outside_clients o where o.provider = $2)) from outside_accounts where user_id = $1 and provider = $2 and {HasHeldToken} and not {OnHubClient}),
+        with q as ({QueueInsert} select user_id, provider, {HeldToken}, account_label, $3, $3, coalesce(client_id, (select o.client_id from outside_clients o where o.provider = $2)) from outside_accounts where user_id = $1 and provider = $2 and is_default and {HasHeldToken} and not {OnHubClient}),
              f as (delete from outside_flows where user_id = $1 and provider = $2)
-        delete from outside_accounts where user_id = $1 and provider = $2
+        delete from outside_accounts where user_id = $1 and provider = $2 and is_default
         """;
 
     /// <summary>Forgets the connection (the token is queued for revoking, the rows go). True when there was one.</summary>
