@@ -2,15 +2,13 @@ using System.Buffers;
 using System.Text;
 using System.Text.RegularExpressions;
 using Base.Ui;
-using Base.Web;
-using Base.Web.Catalogue;
 
 namespace Base.Tests;
 
 /// <summary>The days of a week (DayBoard, decision 934): what it writes, not how it looks.</summary>
 public class DayBoardTests
 {
-    private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(["de", "en", "id"], typeof(Page).Assembly, typeof(Catalogue).Assembly);
+    private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(["de", "en", "id"], typeof(Page).Assembly);
     private static readonly TimeZoneInfo Berlin = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
     private static readonly DateOnly Monday = new(2026, 11, 16);
 

@@ -1,15 +1,13 @@
 using System.Buffers;
 using System.Text;
 using Base.Ui;
-using Base.Web;
-using Base.Web.Catalogue;
 
 namespace Base.Tests;
 
 /// <summary>The week of PeriodStepper (PeriodKind.Week, decision 934).</summary>
 public class PeriodWeekTests
 {
-    private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(["de", "en", "id"], typeof(Page).Assembly, typeof(Catalogue).Assembly);
+    private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(["de", "en", "id"], typeof(Page).Assembly);
 
     private static string Stepper(PeriodStepper stepper, string language = "de", DateTimeOffset? now = null)
     {
