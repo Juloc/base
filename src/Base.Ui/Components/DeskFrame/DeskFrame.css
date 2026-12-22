@@ -57,7 +57,7 @@ button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, v
 .d-widgets { display: contents; }
 .d-widgets > .wg { pointer-events: auto; margin: 2px; }
 /* the wall (decisions 506, 737, 870): ONE grid of cells of 96 px over the whole work area, under the windows (z 5) and above the taskbar (the work area ends there); icons, folders and widgets are its items, each at the cells the person gave it (ic-c and ic-r, a size ic-w and ic-h) */
-.d-icons { pointer-events: none; position: absolute; z-index: 1; inset: 0; display: grid; grid-template-columns: repeat(auto-fill, 96px); grid-auto-rows: 96px; grid-auto-columns: 96px; justify-content: start; align-content: start; overflow: hidden; }
+.d-icons { pointer-events: none; position: absolute; z-index: 1; inset: 14px 14px 0; display: grid; grid-template-columns: repeat(auto-fill, 96px); grid-auto-rows: 96px; grid-auto-columns: 96px; justify-content: center; align-content: start; overflow: hidden; }
 .d-icons:has(.d-widgets.editing) { z-index: 19; }      /* the widgets being edited stand over the windows, under the taskbar */
 /* the place of an item: its column and row, 32 by 24 cells; the size is ic-w and ic-h (below, for every surface) */
 .d-icons .ic-c0 { grid-column-start: 1; } .d-icons .ic-c1 { grid-column-start: 2; } .d-icons .ic-c2 { grid-column-start: 3; } .d-icons .ic-c3 { grid-column-start: 4; } .d-icons .ic-c4 { grid-column-start: 5; } .d-icons .ic-c5 { grid-column-start: 6; } .d-icons .ic-c6 { grid-column-start: 7; } .d-icons .ic-c7 { grid-column-start: 8; } .d-icons .ic-c8 { grid-column-start: 9; } .d-icons .ic-c9 { grid-column-start: 10; } .d-icons .ic-c10 { grid-column-start: 11; } .d-icons .ic-c11 { grid-column-start: 12; } .d-icons .ic-c12 { grid-column-start: 13; } .d-icons .ic-c13 { grid-column-start: 14; } .d-icons .ic-c14 { grid-column-start: 15; } .d-icons .ic-c15 { grid-column-start: 16; } .d-icons .ic-c16 { grid-column-start: 17; } .d-icons .ic-c17 { grid-column-start: 18; } .d-icons .ic-c18 { grid-column-start: 19; } .d-icons .ic-c19 { grid-column-start: 20; } .d-icons .ic-c20 { grid-column-start: 21; } .d-icons .ic-c21 { grid-column-start: 22; } .d-icons .ic-c22 { grid-column-start: 23; } .d-icons .ic-c23 { grid-column-start: 24; } .d-icons .ic-c24 { grid-column-start: 25; } .d-icons .ic-c25 { grid-column-start: 26; } .d-icons .ic-c26 { grid-column-start: 27; } .d-icons .ic-c27 { grid-column-start: 28; } .d-icons .ic-c28 { grid-column-start: 29; } .d-icons .ic-c29 { grid-column-start: 30; } .d-icons .ic-c30 { grid-column-start: 31; } .d-icons .ic-c31 { grid-column-start: 32; }
@@ -108,7 +108,7 @@ b-widgets.editing .wg-grip { display: none; }
 .wg-rm::after { content: ""; position: absolute; left: 8px; top: 13px; width: 12px; height: 2px; border-radius: 1px; background: currentColor; rotate: -45deg; }
 .wg-size { position: absolute; z-index: 4; right: -10px; bottom: -10px; width: 28px; height: 28px; border-radius: 50%; --own: var(--surface); background: var(--own); box-shadow: var(--plate); color: var(--text); cursor: nwse-resize; touch-action: none; }
 .wg-size::before { content: ""; position: absolute; right: 9px; bottom: 9px; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 3px 0; }
-.wg-done { position: fixed; top: 14px; left: 50%; translate: -50% 0; z-index: 21; pointer-events: auto; }      /* "Done" of the wall's widget editing: over the grid, not one of its items */
+.d-icons > .btn.wg-done { position: fixed; bottom: calc(var(--bar-room, 72px) + 14px); left: 50%; translate: -50% 0; z-index: 21; margin: 0; pointer-events: auto; }      /* "Done" of the wall's widget editing: over the taskbar, not one of the grid's items */
 @media (hover: none) { b-widgets:defined .wg-grip { display: none; } }      /* a finger holds the widget instead of a pencil */
 .wg:has(.menu-wrap[open]) { z-index: 6; }                 /* the open menu reaches over the tiles beside it (each tile is a stacking context of its own) */
 .wg.dragging .wg-frame { pointer-events: none; }
@@ -366,7 +366,7 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:focus-visible { po
 .l-fav .wg { margin-inline: 6px; border-radius: 28px; background: var(--glass); box-shadow: var(--plate); }       /* the cards are white glass (the kit's card material); the dock keeps the plate fill */
 .l-fav .wg:has(.wg-inline) .wg-skel { display: none; }       /* the host's own content is there with the page: the skeleton's tint would only grey the plate (decision 852) */
 .l-fav { flex: 1 1 auto; min-height: calc(32px + 4 * 92px); grid-template-columns: repeat(4, 1fr); gap: 12px 0; padding: var(--s4) 12px 0; align-content: start; overflow-y: hidden; overscroll-behavior: contain; padding-bottom: 12px; }       /* the home grid takes what the glance and the dock leave: as many rows as fit, at least four (Home.js) */
-.l-fav.l-paged { position: relative; padding-inline: 0; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }       /* the script lays the icons out in pages of four columns that scroll sideways and snap (decision 869); without it the grid is the plain one above */
+.l-fav.l-paged { position: relative; margin-inline: 9px; padding-inline: 0; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }       /* the script lays the icons out in pages of four columns that scroll sideways and snap (decision 869); without it the grid is the plain one above */
 .l-fav.l-paged::-webkit-scrollbar { display: none; }
 .l-snap { pointer-events: none; scroll-snap-align: start; }      /* one per page, so the pager snaps to a page even when no item stands at its left edge */
 .l-dots { display: flex; flex-shrink: 0; justify-content: center; gap: var(--s2); height: 14px; align-items: center; }
@@ -546,7 +546,7 @@ b-search { display: block; }
 .d-app { display: grid; grid-template-columns: 196px minmax(0, 1fr); height: 100%; min-height: 0; }
 .d-app.single { grid-template-columns: minmax(0, 1fr); }
 .d-app-side { display: flex; flex-direction: column; margin: 0 0 var(--s3) var(--s3); padding: var(--s3) var(--s2); border-radius: var(--r-l); background: var(--set-in-fill); box-shadow: var(--set-in); overflow: hidden; }
-.d-app-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: var(--s2) var(--s4) var(--s3); overflow: hidden; }
+.d-app-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; container: files / inline-size; padding: var(--s2) var(--s4) var(--s3); overflow: hidden; }
 .d-app-main > .list { flex: 1; min-height: 0; overflow: hidden; }
 .d-app-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin: var(--s2) 0 var(--s3); }
 .d-app-head h2 { margin: 0; font: 600 var(--text-l)/1.2 var(--font-head); letter-spacing: -0.015em; }
@@ -566,6 +566,7 @@ b-search { display: block; }
 .d-c.when { width: 84px; }
 .d-c.size { width: 56px; text-align: right; }
 .d-app-main .row.wrap:has(> .d-c) { flex-wrap: nowrap; }
+@container files (max-width: 460px) { .d-cols .when, .row > .d-c.when { display: none; } }      /* a narrow window keeps the names whole and leaves out the date */
 .d-app-main .row.wrap:has(> .d-c) > .g, .d-app-main .row.wrap:has(> .d-star) > .g { flex: 1 1 0; min-width: 0; }
 .d-week { display: flex; align-items: center; gap: var(--s1); margin: var(--s1) 0 var(--s2); }
 .d-week .wstrip { flex: 1; min-width: 0; }

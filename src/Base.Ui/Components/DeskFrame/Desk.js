@@ -181,8 +181,8 @@ class BDesk extends HTMLElement {
   /** a link of a program the host lists: its window comes to the front or is made; false: nothing was done */
   openLink(link) { return this.#open(link); }
 
-  /** an icon of the wall was dropped on the taskbar at <x> (px of the window): its app is pinned there, between the keys it was dropped between (the order is kept and the pins are saved in that order); false when it is pinned already or there is no bar. The caller then writes the page again. */
-  pinAt(app, x) {
+  /** an icon of the wall was dropped on the taskbar at <x> (px of the window): its app is pinned there, between the keys it was dropped between (the order is kept and the pins are saved in that order), its key made from the icon <link>; false when it is pinned already or there is no bar. */
+  pinAt(app, x, link) {
     const bar = this.querySelector('.d-keys');
     if (!bar || typeof app !== 'string' || !app || app.length > 64 || this.#pinnedApps().includes(app)) return false;
     const items = [...bar.querySelectorAll(':scope > b-context.d-item:not([hidden]), :scope > .d-rgroup')];
@@ -194,7 +194,12 @@ class BDesk extends HTMLElement {
     names.splice(at, 0, app);
     this.#order = names;
     this.#saveOrder();
+    // the key: the one of an open, unpinned app stays and is pinned now, else a new one from the icon that was dropped; the page is not written again, so no window loses what it shows
+    let key = [...bar.querySelectorAll('.d-item > a.d-dk[data-app]')].find((a) => a.dataset.app === app && !a.dataset.session);
+    if (!key && link) { key = this.#extraKey({ app, session: '', link }); if (key) bar.prepend(key.closest('b-context.d-item') ?? key); }
+    key?.removeAttribute('data-extra');
     this.#savePins([...pins.slice(0, slot), app, ...pins.slice(slot)]);
+    this.#dock();
     return true;
   }
 
@@ -537,8 +542,8 @@ class BDesk extends HTMLElement {
     const a = holder.querySelector('a.d-dk');
     if (!a) return null;
     const remote = !!first.session;
-    const name = remote ? this.#appName(first.session, first.app) : (first.win?.getAttribute('aria-label') ?? '');
-    a.href = remote ? '#' : (first.win?.dataset.href ?? '');
+    const name = remote ? this.#appName(first.session, first.app) : (first.win?.getAttribute('aria-label') ?? (first.link?.getAttribute('aria-label') || first.link?.textContent.trim()) ?? '');
+    a.href = remote ? '#' : (first.win?.dataset.href ?? first.link?.getAttribute('href') ?? '');
     if (!remote) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } else { a.removeAttribute('target'); a.removeAttribute('rel'); }
     a.setAttribute('aria-label', name);
     a.title = name;
@@ -546,9 +551,9 @@ class BDesk extends HTMLElement {
     a.dataset.app = first.app;
     a.setAttribute('draggable', 'false');
     if (remote) a.dataset.session = first.session;
-    a.setAttribute('data-frame', '');
+    if (!first.link || first.link.hasAttribute('data-frame')) a.setAttribute('data-frame', '');
     a.setAttribute('data-extra', '');
-    const icon = remote ? this.#appIcon(first.app) : first.win?.querySelector('.d-wbar .ico');
+    const icon = remote ? this.#appIcon(first.app) : (first.win?.querySelector('.d-wbar .ico') ?? first.link?.querySelector('.ico'));
     const own = a.querySelector('.ico');
     if (icon) (own ? own.replaceWith(icon.cloneNode(true)) : a.prepend(icon.cloneNode(true)));
     else if (own) own.remove();

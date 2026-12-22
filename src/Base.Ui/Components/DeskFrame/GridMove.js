@@ -98,9 +98,11 @@ export async function saveGrid(url, list) {
   } catch { location.reload(); }
 }
 
-/** The wall's cells: 96 px from the top left of the grid container, as many as fit (at most 32 by 24). */
+/** The wall's cells: 96 px, as many as fit (at most 32 by 24); the stylesheet centres the columns in the container, so the first one starts half the rest in from its left edge. */
 export function wallArea(container) {
-  const r = container.getBoundingClientRect();
+  const box = container.getBoundingClientRect();
+  const fit = Math.max(1, Math.floor(box.width / CELL));
+  const r = { left: box.left + Math.max(0, (box.width - fit * CELL) / 2), top: box.top, width: box.width, height: box.height };
   const cols = Math.max(1, Math.min(COLS, Math.floor(r.width / CELL))), rows = Math.max(1, Math.min(ROWS, Math.floor(r.height / CELL)));
   return {
     cols, rows, pages: 1, stride: 0, cw: CELL, ch: CELL,

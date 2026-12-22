@@ -91,15 +91,8 @@ if (icons && box && desk) {
     return other && icons.contains(other) && other !== tile ? { kind: 'folder', tile: other } : null;
   };
 
-  // an icon dropped on the taskbar is pinned: the same change as the menu's "Pin to the taskbar" (kind pin), then the page is written again with the key in its place
-  const pin = async (id) => {
-    const url = desk.dataset.save;
-    if (!url || !id || pinned(id)) return;
-    try {
-      const r = await fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Base': '1' }, body: JSON.stringify({ kind: 'pin', value: id, on: true }) });
-      if (r.ok) location.reload();
-    } catch { /* nothing changed */ }
-  };
+  // an icon dropped on the taskbar is pinned where it was let go (Desk.js pinAt)
+  const pin = (tile, x) => { desk.pinAt?.(tile.dataset.app, x, tile); };
 
   icons.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -108,9 +101,9 @@ if (icons && box && desk) {
     if (e.pointerType === 'touch') e.stopPropagation(); else e.preventDefault();      // a finger: the wall's own context menu would start a press of its own; a mouse: no text selection, no ghost picture of the link
     moveOnGrid(e, {
       els, area, el: tile, phone: false,
-      special: (p) => { clearHover(); const t = specialAt(p, tile); if (t?.kind === 'folder') { hover = t.tile; hover.classList.add('drop-on'); } else if (t?.kind === 'dock' && desk.dataset.save && !pinned(tile.dataset.app)) dock()?.classList.add('drop-pin'); return t; },
+      special: (p) => { clearHover(); const t = specialAt(p, tile); if (t?.kind === 'folder') { hover = t.tile; hover.classList.add('drop-on'); } else if (t?.kind === 'dock' && !pinned(tile.dataset.app)) dock()?.classList.add('drop-pin'); return t; },
       onDrop: (list) => save(list),
-      onSpecial: (p, t) => { if (!tile.dataset.app) return; if (t.kind === 'folder') combine(tile.dataset.app, t.tile); else if (t.kind === 'dock') pin(tile.dataset.app); },      // a folder is moved like an icon, it joins and pins nothing
+      onSpecial: (p, t) => { if (!tile.dataset.app) return; if (t.kind === 'folder') combine(tile.dataset.app, t.tile); else if (t.kind === 'dock') pin(tile, p.x); },      // a folder is moved like an icon, it joins and pins nothing
       onEnd: clearHover,
       onTap: (p) => openFor(tile, p.x, p.y),      // a finger held and let go without moving: the icon's menu, as a long press does everywhere
     });
