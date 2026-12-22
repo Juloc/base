@@ -113,8 +113,8 @@ public partial class ShellTests
         o => o with { Places = [.. o.Places, .. Enumerable.Range(1, extra).Select(n => new Place("/more" + n, "nav.items", Ic.Plus, "items.read"))] };
 
     [Theory]
-    [InlineData(1)]   // six places
-    [InlineData(4)]   // nine places
+    [InlineData(1)]   // six slots
+    [InlineData(4)]   // nine slots
     public async Task The_pill_of_a_phone_writes_every_place_as_a_slot_and_has_no_More_slot_and_no_popover(int extra)
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
@@ -124,7 +124,7 @@ public partial class ShellTests
         var pill = html[html.IndexOf("<nav class=\"shell-tabs", StringComparison.Ordinal)..];
         pill = pill[..pill.IndexOf("</nav>", StringComparison.Ordinal)];
         var slots = Regex.Matches(pill, "<a class=\"tab\" href=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToArray();
-        Assert.Equal(6 + extra, slots.Length);                                  // the five places of the start app, the added ones and the settings as the last slot (a member has no administration)
+        Assert.Equal(5 + extra, slots.Length);                                  // the four places of the start app, the added ones and the settings as the last slot (a member has no administration)
         Assert.Equal("/settings", slots[^1]);
         for (var n = 1; n <= extra; n++) Assert.Contains("/more" + n, slots);
         Assert.Equal(slots.Length, Regex.Matches(pill, "class=\"tab\"").Count);   // nothing else is a slot
