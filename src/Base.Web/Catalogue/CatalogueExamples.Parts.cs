@@ -120,6 +120,20 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "Filter bar with a view switch", "FilterBar with Views: small icon buttons at the end of the row (beside the Filter button on a phone) switch between forms of the same list, cards or a table. They are links that keep the search, the filters and the kept parts of the address; the current one is marked; the page reads ViewSwitch.Current. The choice lives in the address.", typeof(FilterBar), typeof(ViewSwitch), typeof(ViewChoice))]
+    private static IComponent ViewSwitchExample()
+    {
+        // show
+        return new FilterBar("catalog.p7a.toolbar.label", "/base/catalog", [
+            FilterItem.Select("state", "catalog.filterbar.state", [new("all", "catalog.filterbar.all"), new("open", "catalog.filterbar.open")], "all", "all"),
+        ])
+        {
+            SearchPlaceholderKey = "catalog.p7a.toolbar.search",
+            Views = new ViewSwitch("view", "cards", new ViewChoice("cards", "catalog.views.cards", Ic.Grid), new ViewChoice("table", "catalog.views.table", Ic.List)),
+        };
+        // end
+    }
+
     [Example("Lists", "Folding card", "A card whose head opens its body. It is the browser's own details element: it opens by mouse, touch and keyboard with no script, and a screen reader hears it as expanded or collapsed. Actions in the head work without opening it, and Values (figures of the whole card, such as a sum per currency) stay in the head when it is folded.", typeof(FoldCard))]
     private static IComponent FoldCardExample()
     {

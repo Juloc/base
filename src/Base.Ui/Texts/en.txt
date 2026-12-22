@@ -772,3 +772,4 @@ docview.outline = Outline
 docview.pages = Pages
 stars.of_five = {n} of 5 stars
 stars.none = No rating
+viewswitch.label = View

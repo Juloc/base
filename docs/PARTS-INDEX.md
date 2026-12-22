@@ -129,6 +129,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `timeline` Timeline: Timeline, TimelineEntry, TimelineAction — Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader).
 - `toolbar` Toolbar: Toolbar, ToolbarFilter, ToolbarChip — The bar above a list: a search field, filter buttons, a menu and the active filters as chips that can be taken off (a chip says plain data, or a text of the pa…
 - `filter-bar` Filter bar: FilterBar, FilterItem, FilterKind, DateRange — The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…
+- `filter-bar-with-a-view-switch` Filter bar with a view switch: FilterBar, ViewSwitch, ViewChoice — FilterBar with Views: small icon buttons at the end of the row (beside the Filter button on a phone) switch between forms of the same list, cards or a table.
 - `folding-card` Folding card: FoldCard — A card whose head opens its body.
 - `text-steps-and-flow-steps` Text steps and flow steps: TextSteps, FlowSteps, FlowStep — Text steps number the sentences of an instruction.
 - `span-chooser` Span chooser: SpanChooser, BackSpans — A span counted back from now (24 h, 7 d, 30 d, 90 d, 1 y, all) as links in the address, beside the period stepper which steps through calendar periods.

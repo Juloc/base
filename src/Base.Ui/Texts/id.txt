@@ -72,3 +72,4 @@ learncard.in_years_one = dalam 1 tahun
 learncard.in_years = dalam {n} tahun
 stars.of_five = {n} dari 5 bintang
 stars.none = Tanpa penilaian
+viewswitch.label = Tampilan

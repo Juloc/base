@@ -87,26 +87,36 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     /// <summary>The other parts of the address (a sort, the look) that every link and the form keep.</summary>
     public IReadOnlyList<(string Name, string Value)> Keep { get; init; } = [];
 
+    /// <summary>The switch between forms of this list, at the end of the row (opt-in). The bar keeps its value in every link and in the form, so it is not in <see cref="Keep"/>.</summary>
+    public ViewSwitch? Views { get; init; }
+
     private int ActiveCount() { var n = 0; foreach (var f in filters) if (f.Active) n++; return n; }
 
     /// <summary>The address of this list: the kept parts, the search and the filters; with <paramref name="without"/> left out (a filter taken off), or without the search (<paramref name="noSearch"/>).</summary>
-    private string Address(FilterItem? without = null, bool noSearch = false, string? more = null)
+    private string Address(FilterItem? without = null, bool noSearch = false, string? view = null)
     {
         var parts = new List<string>(8);
         foreach (var (n, v) in Keep) parts.Add(Esc(n, v));
+        if (Views is not null) parts.Add(Esc(Uri.EscapeDataString(Views.Name), view ?? Views.Current));
         if (!noSearch && SearchValue.Length > 0) parts.Add(Esc(SearchName, SearchValue));
         foreach (var f in filters)
         {
             if (f == without) { if (f.Kind == FilterKind.Select && f.Neutral.Length > 0) parts.Add(Esc(f.Name, f.Neutral)); continue; }
             foreach (var (n, v) in f.Pairs()) parts.Add(Esc(n, v));
         }
-        if (more is not null) parts.Add(more);
         return parts.Count == 0 ? path : path + "?" + string.Join('&', parts);
     }
 
     private static string Esc(string name, string value) => name + "=" + Uri.EscapeDataString(value);
 
     private static void Hidden(ref Html h, string name, string value) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, value); }
+
+    /// <summary>What both forms carry along unseen: the kept parts and the chosen view.</summary>
+    private void Carried(ref Html h)
+    {
+        foreach (var (n, v) in Keep) Hidden(ref h, n, v);
+        if (Views is not null) Hidden(ref h, Views.Name, Views.Current);
+    }
 
     /// <summary>The words of an active filter ("State: Open", "Due: From 2026-12-01", "Created: This week, Older"), plain; the writer encodes them.</summary>
     private static string Words(ref Html h, FilterItem f)
@@ -138,11 +148,12 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
 
     public void Write(ref Html h)
     {
+        if (Views is not null) foreach (var (n, _) in Keep) if (n == Views.Name) throw new InvalidOperationException($"'{n}' is the name of the view switch: the bar keeps it itself, leave it out of Keep.");
         h.Use("c/FilterBar.js");
         h.Open(Tag.Div); h.Class("fbar"u8);
         Form.Begin(ref h, path, "fb-form", get: true);
         h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, labelKey);
-        foreach (var (n, v) in Keep) Hidden(ref h, n, v);
+        Carried(ref h);
         OpenRow(ref h);
         h.Open(Tag.Div); h.Class("fb-chips"u8); Toolbar.WriteChips(ref h, ActiveChips(ref h)); h.Close(Tag.Div);
         h.Close(Tag.Form);
@@ -176,6 +187,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         Button.Primary("filterbar.apply").Write(ref h);
         h.Close(Tag.Div);
         h.Close(Tag.Div);
+        Views?.Write(ref h, value => Address(view: value));
         h.Close(Tag.Div);
     }
 
@@ -222,7 +234,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         public void Write(ref Html h)
         {
             Form.Begin(ref h, bar.Path, "fb-stack", get: true);
-            foreach (var (n, v) in bar.Keep) Hidden(ref h, n, v);
+            bar.Carried(ref h);
             if (bar.SearchValue.Length > 0) Hidden(ref h, bar.SearchName, bar.SearchValue);
             foreach (var f in bar.Filters) bar.Control(ref h, f, prefix);
             h.Open(Tag.Div); h.Class("fb-actions"u8);

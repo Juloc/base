@@ -73,6 +73,7 @@ file-drop
 file-lines
 file-rows-and-file-tiles
 filter-bar
+filter-bar-with-a-view-switch
 filter-chips-with-counts
 filter-dialog
 filter-sheet

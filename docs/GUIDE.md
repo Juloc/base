@@ -1013,6 +1013,7 @@ Move the existing rows by a migration of the app: `google_connection` to `outsid
 - **A card with a photo (decision 917):** `new MediaCard(title, href) { Shape = MediaShape.Landscape, Image = src }` shows the picture in 4:3; everything else is the card's own.
 - **A rating of five stars (decision 917):** `new Stars(recipe.Stars)` shows it (nothing for 0); in a form `new FormStars("stars", "recipe.stars", Form, recipe.Stars)`, and `FormStars.Parse(post.Get("stars"))` reads 0 (none) to 5.
 - **A segmented choice takes at most 7 options (decision 918):** `FormSegmented` throws for more; use `FormSelect` or `ChoiceTiles`.
+- **Cards or a table (decision 917):** `FilterBar { Views = new ViewSwitch("view", c.Query["view"], new ViewChoice("cards", "key", Ic.Grid), new ViewChoice("table", "key", Ic.List)) }`; the page writes `Views.Current`, the address keeps the choice.
 
 ## What the third pilot round added
 

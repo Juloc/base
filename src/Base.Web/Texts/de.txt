@@ -1516,3 +1516,5 @@ catalog.segmented.d4 = Do
 catalog.segmented.d5 = Fr
 catalog.segmented.d6 = Sa
 catalog.segmented.d7 = So
+catalog.views.cards = Karten
+catalog.views.table = Tabelle

@@ -5304,7 +5304,8 @@
       "folder": "src/Base.Ui/Components/FilterBar",
       "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
       "ids": [
-        "filter-bar"
+        "filter-bar",
+        "filter-bar-with-a-view-switch"
       ],
       "entries": [
         {
@@ -5312,6 +5313,12 @@
           "title": "Filter bar",
           "group": "Lists",
           "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
+        },
+        {
+          "id": "filter-bar-with-a-view-switch",
+          "title": "Filter bar with a view switch",
+          "group": "Lists",
+          "purpose": "FilterBar with Views: small icon buttons at the end of the row (beside the Filter button on a phone) switch between forms of the same list, cards or a table."
         }
       ],
       "variants": [],
@@ -5341,6 +5348,11 @@
         {
           "name": "SearchValue",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Views",
+          "type": "ViewSwitch",
           "access": "init"
         }
       ],
@@ -15199,6 +15211,84 @@
       ],
       "constructors": [
         "(ValueLine[] lines)"
+      ]
+    },
+    {
+      "name": "ViewChoice",
+      "folder": "src/Base.Ui/Components/FilterBar",
+      "purpose": "FilterBar with Views: small icon buttons at the end of the row (beside the Filter button on a phone) switch between forms of the same list, cards or a table.",
+      "ids": [
+        "filter-bar-with-a-view-switch"
+      ],
+      "entries": [
+        {
+          "id": "filter-bar-with-a-view-switch",
+          "title": "Filter bar with a view switch",
+          "group": "Lists",
+          "purpose": "FilterBar with Views: small icon buttons at the end of the row (beside the Filter button on a phone) switch between forms of the same list, cards or a table."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Value, string TextKey, string IconName)"
+      ]
+    },
+    {
+      "name": "ViewSwitch",
+      "folder": "src/Base.Ui/Components/FilterBar",
+      "purpose": "FilterBar with Views: small icon buttons at the end of the row (beside the Filter button on a phone) switch between forms of the same list, cards or a table.",
+      "ids": [
+        "filter-bar-with-a-view-switch"
+      ],
+      "entries": [
+        {
+          "id": "filter-bar-with-a-view-switch",
+          "title": "Filter bar with a view switch",
+          "group": "Lists",
+          "purpose": "FilterBar with Views: small icon buttons at the end of the row (beside the Filter button on a phone) switch between forms of the same list, cards or a table."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Choices",
+          "type": "IReadOnlyList<ViewChoice>",
+          "access": "get"
+        },
+        {
+          "name": "Current",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "get"
+        }
+      ],
+      "constructors": [
+        "(string name, string current, ViewChoice[] choices)"
       ]
     },
     {
