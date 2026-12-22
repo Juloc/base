@@ -6,10 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.73 (on dev; the release will be 2.0.1)
 
-## 2.0.1-dev.72 (tagged 22 Dec)
-
 - **The update parts draw the second approved round (**Breaking** for `UpdateRow`):** `UpdateRow` has no menu and no details key any more (`MoreItems` and the texts `updaterow.more` and `updaterow.details` are gone); it has two keys, "Update" and "Skip" (`SkipAddress`, `SkipFields`, `Undo` for a skipped one), and `Notes`. `UpdateList` is a set-in well with raised rows (rows are 68 px, on a phone no well), `UpdateHistory` the same material. New: `UpdateFacts`, `UpdateNotes` with `UpdateNoteLine` and `UpdateNoteKind` (card and popover), the symbols `bug`, `trend-up`, `skip-next`, the tag size `.badge.lg`, the tokens `--text-ml` and `--tile-sec`.
 - **A count in the menu can have a tone (additive, opt-in, nothing changes for other apps):** `MenuBadge.Of(n, MenuBadgeTone.Accent | MenuBadgeTone.Amber)`.
+
+## 2.0.1-dev.72 (tagged 22 Dec)
 
 ## 2.0.1-dev.71 (tagged 22 Dec)
 
