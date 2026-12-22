@@ -140,6 +140,14 @@ public sealed class FileSaveDialog(string fileRef, string filesUrl, string files
     /// <summary>The dialog as a card: the title, the way back, the frame; the foot is the Files app's.</summary>
     public static DialogCard Card(string fileRef, string filesUrl, string filesOrigin, string token, string closeHref) =>
         new("pick.save_title", closeHref, [new FileSaveDialog(fileRef, filesUrl, filesOrigin, token)], [], [], 'm');
+
+    /// <summary>The card for a person who is not connected with the hub: the Files app would take nothing from them, so it is one sentence and no frame.</summary>
+    public static DialogCard NotLinked(string closeHref) => new("pick.save_title", closeHref, [new NoAccount()], [], [], 'm');
+
+    private sealed class NoAccount : IComponent
+    {
+        public void Write(ref Html h) { h.Open(Tag.P); h.T("pick.save_no_account"); h.Close(Tag.P); }
+    }
 }
 
 /// <summary>

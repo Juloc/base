@@ -82,11 +82,6 @@ public class FilePickFilesTests
         Assert.Equal("Bearer KEY-of-the-files-app", request.Headers.Authorization!.ToString());
         Assert.Equal("1048576", request.Headers.GetValues("X-Max-Bytes").Single());
         Assert.Equal($$"""{"ticket":"{{Ticket}}","sub":"sub-1"}""", body);          // the ticket and the sub, nothing else
-        // a person without a link to the hub has no sub
-        var second = await client.RedeemAsync(Files, Ticket, null, 10, Ct);
-        Assert.True(second.Ok);
-        second.Value.Dispose();
-        Assert.Equal($$"""{"ticket":"{{Ticket}}","sub":null}""", stub.Seen[1].Body);
     }
 
     [Theory]
@@ -100,18 +95,18 @@ public class FilePickFilesTests
     public async Task Every_answer_of_the_files_app_has_its_own_code(int status, string code)
     {
         using var client = new FilesClient(new Stub((_, _) => new HttpResponseMessage((HttpStatusCode)status)));
-        var opened = await client.RedeemAsync(Files, Ticket, null, 100, Ct);
+        var opened = await client.RedeemAsync(Files, Ticket, "sub-1", 100, Ct);
         Assert.False(opened.Ok);
         Assert.Equal(code, opened.Error!.Code);
         using var down = new FilesClient(new Stub((_, _) => throw new HttpRequestException("no route")));
-        Assert.Equal("pick_unavailable", (await down.RedeemAsync(Files, Ticket, null, 100, Ct)).Error!.Code);
+        Assert.Equal("pick_unavailable", (await down.RedeemAsync(Files, Ticket, "sub-1", 100, Ct)).Error!.Code);
     }
 
     [Fact]
     public async Task A_body_that_says_it_is_over_the_limit_is_refused_before_a_byte_is_read()
     {
         using var client = new FilesClient(new Stub((_, _) => Ok(new byte[101])));
-        Assert.Equal("pick_too_large", (await client.RedeemAsync(Files, Ticket, null, 100, Ct)).Error!.Code);
+        Assert.Equal("pick_too_large", (await client.RedeemAsync(Files, Ticket, "sub-1", 100, Ct)).Error!.Code);
     }
 
     /// <summary>A stream that does not know its length, so the answer is chunked and says no Content-Length.</summary>
@@ -152,13 +147,14 @@ public class FilePickFilesTests
         public RealPerson Ann = null!;
         public string Data = "";
 
-        public static async Task<World> CreateAsync(int? maxMb = null)
+        public static async Task<World> CreateAsync(int? maxMb = null, bool linked = true)
         {
             var w = new World { Data = Path.Combine(Path.GetTempPath(), "base-pickfiles-" + Guid.NewGuid().ToString("N")) };
             Directory.CreateDirectory(w.Data);
             w.Db = await TestDb.CreateAsync(migrate: false);
             w.Kit = await StartAppKit.StartAsync(w.Db, options: o => o with { FilePick = new FilePickOptions() }, configure: b => b.Configuration["BASE_DATA"] = w.Data);
             w.Ann = await w.Kit.AddRealPersonAsync("ann", "member");
+            if (linked) await w.Db.ExecAsync("update users set hub_sub = 'sub-of-ann' where id = $1", w.Ann.Id);
             if (maxMb is { } m) await w.Db.ExecAsync("insert into instance_settings (key, value) values ('files.max_mb', $1::jsonb)", m.ToString());
             return w;
         }
@@ -274,6 +270,21 @@ public class FilePickFilesTests
         Assert.False(read.Ok);
         Assert.Equal("pick_unavailable", read.Error!.Fields!["files"]);
         Assert.Empty(w.Stored());
+    }
+
+    [Fact]
+    public async Task A_person_without_a_hub_subject_is_offered_this_device_only_and_a_ticket_is_never_sent()
+    {
+        await using var w = await World.CreateAsync(linked: false);
+        await w.ConnectFilesAsync();
+        var dialog = await (await w.Kit.Client.SendAsync(w.Kit.Get("/base/pick?field=pick-attach", w.Ann.Token), Ct)).Content.ReadAsStringAsync(Ct);
+        Assert.Contains("<b-pickdlg", dialog);
+        Assert.DoesNotContain("name=\"pick-src\"", dialog);
+        Assert.DoesNotContain("<iframe", dialog);
+        // a ticket posted anyway: the real source stops before the Files app is called
+        var (request, form) = Post("files:" + Ticket);
+        var read = await w.Kit.App.Services.GetRequiredService<PickedFiles>().ReadAsync(request, form, "files", w.CallerOf(), Ct);
+        Assert.Equal("pick_unavailable", read.Error!.Fields!["files"]);
     }
 
     [Fact]

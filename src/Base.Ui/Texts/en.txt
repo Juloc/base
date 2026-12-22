@@ -411,6 +411,7 @@ pick.save_line = Save in Files
 pick.save_title = Save in Files
 pick.saved = Saved in Files
 pick.saved_open = Open
+pick.save_no_account = Connect your account with JulOS first.
 pick.save_gone = This file could not be found any more. Nothing was saved.
 pick.save_too_large = The file is larger than the Files app was told. Nothing was saved.
 pick.save_failed = The file could not be saved in Files. Please try again.

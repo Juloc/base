@@ -46,7 +46,7 @@ internal sealed class FilesClient : IDisposable
     /// A body larger than <paramref name="maxBytes"/> is refused by its length when it says one and is cut by the intake when it does not. A body that stalls (<see cref="IdleLimit"/>) or takes too long (<see cref="BodyLimit"/>) ends with a
     /// <see cref="TimeoutException"/> from the stream, which <see cref="PickedFiles"/> makes a field error.
     /// </summary>
-    public async Task<Result<PickOpened>> RedeemAsync(AppConnection files, string ticket, string? sub, long maxBytes, CancellationToken ct)
+    public async Task<Result<PickOpened>> RedeemAsync(AppConnection files, string ticket, string sub, long maxBytes, CancellationToken ct)
     {
         if (!Uri.TryCreate(files.Base.TrimEnd('/') + RedeemPath, UriKind.Absolute, out var url)) return Wrong("pick_unavailable");
         using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = new StringContent(JsonSerializer.Serialize(new { ticket, sub }), Encoding.UTF8, "application/json") };
@@ -80,23 +80,27 @@ internal sealed class FilesClient : IDisposable
         finally { response?.Dispose(); }
     }
 
+    /// <summary>A hub subject as it can be told to the Files app: there, at most 200 printable ASCII characters.</summary>
+    internal static bool SubOk(string? sub) => sub is { Length: > 0 and <= 200 } && sub.All(c => c > ' ' && c < 127);
+
     public const string SavePath = "/api/files/v1/save/";
 
     /// <summary>The longest the bytes of a save may take to go (the answer's head and the body together).</summary>
     public TimeSpan SaveLimit { get; set; } = TimeSpan.FromMinutes(10);
 
     /// <summary>
-    /// Puts the bytes into the slot the Files app made: <c>PUT {files}/api/files/v1/save/{slot}</c>, the connect key as Bearer, <c>X-Hub-Subject</c> of the person (none for a person without a link to the hub), the bytes as the body with their length.
+    /// Puts the bytes into the slot the Files app made: <c>PUT {files}/api/files/v1/save/{slot}</c>, the connect key as Bearer, <c>X-Hub-Subject</c> of the person, the bytes as the body with their length.
     /// 200 is <c>{ place, path, name, link }</c> (<see cref="FilesSaved"/>); 404 and 409 are a slot that is gone (<c>gone</c>), 413 bytes larger than the slot (<c>too_large</c>), 401 and 403 a connection without the right (<c>unavailable</c>), else <c>failed</c>.
     /// </summary>
-    public async Task<Result<FilesSaved>> SaveAsync(AppConnection files, string slot, string? sub, Stream content, long length, CancellationToken ct)
+    public async Task<Result<FilesSaved>> SaveAsync(AppConnection files, string slot, string sub, Stream content, long length, CancellationToken ct)
     {
+        if (!SubOk(sub)) return Error.Forbidden("pick_unavailable", "The person is not connected with the hub.");
         if (!FilePick.TicketOk(slot) || !Uri.TryCreate(files.Base.TrimEnd('/') + SavePath + slot, UriKind.Absolute, out var url)) return Error.Invalid("pick_failed", "The slot is not valid.");
         using var request = new HttpRequestMessage(HttpMethod.Put, url) { Content = new StreamContent(content) };
         request.Content.Headers.ContentLength = length;
         request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", files.Key);
-        if (sub is { Length: > 0 and <= 200 } && sub.All(c => c > ' ' && c < 127)) request.Headers.TryAddWithoutValidation("X-Hub-Subject", sub);
+        request.Headers.TryAddWithoutValidation("X-Hub-Subject", sub);
         try
         {
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -185,7 +189,7 @@ internal sealed class FilesPickSource(FilePickLink link, Base.Accounts.HubPeople
     public async Task<Result<PickOpened>> OpenAsync(string ticket, Caller caller, long maxBytes, CancellationToken ct)
     {
         if (await link.ConnectionAsync(FilePickLink.PickScope, ct) is not { } files) return Error.Invalid("pick_unavailable", "This app is not connected to the Files app.");
-        var sub = await people.SubOfAsync(caller.UserId, ct);
+        if (await people.SubOfAsync(caller.UserId, ct) is not { } sub) return Error.Invalid("pick_unavailable", "The person is not connected with the hub.");
         return await client.RedeemAsync(files, ticket, sub, maxBytes, ct);
     }
 }

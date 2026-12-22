@@ -32,7 +32,7 @@ public interface IFileSaveSource
 /// <summary>
 /// <c>POST /base/files/save</c> (decision 888), the one door of "Save in Files" (<see cref="RawDoors.FilePickDoors"/>, proof: the session): the script of the save dialog posts <c>ref</c> (the app's id of the file) and <c>slot</c> (what the Files app made when the
 /// person pressed "Save here"). The own origin, the session and the session's form token come first; nothing is asked of the app or of the Files app before they hold. Then the app's <see cref="IFileSaveSource"/> gives the bytes of that person's
-/// file, and they go in ONE call to the Files app (<c>PUT {files}/api/files/v1/save/{slot}</c>, the connect key as Bearer, the hub subject of the person when there is one). The answer is JSON: <c>{ok, name, link}</c> with a <c>link</c> that is on the
+/// file, and they go in ONE call to the Files app (<c>PUT {files}/api/files/v1/save/{slot}</c>, the connect key as Bearer, the hub subject of the person, without which nothing is asked or sent). The answer is JSON: <c>{ok, name, link}</c> with a <c>link</c> that is on the
 /// Files origin, or <c>{code}</c> (<c>gone</c>, <c>too_large</c>, <c>unavailable</c>, <c>failed</c>) with the matching status.
 /// </summary>
 internal static class FileSaveDoor
@@ -59,9 +59,11 @@ internal static class FileSaveDoor
         var link = sp.GetService<FilePickLink>();
         if (hook is null || link is null || await link.ConnectionAsync(FilePickLink.SaveScope, ctx.RequestAborted) is not { } files) return Said(StatusCodes.Status404NotFound, "unavailable");
 
+        // without the person's hub subject the Files app takes nothing: stop before the app is asked for the bytes and before anything is sent
+        if (await sp.GetRequiredService<HubPeople>().SubOfAsync(caller.UserId, ctx.RequestAborted) is not { } sub) return Said(StatusCodes.Status403Forbidden, "unavailable");
+
         await using var file = await hook.OpenAsync(caller, fileRef, ctx.RequestAborted);
         if (file is null) return Said(StatusCodes.Status404NotFound, "gone");
-        var sub = await sp.GetRequiredService<HubPeople>().SubOfAsync(caller.UserId, ctx.RequestAborted);
         var saved = await client.SaveAsync(files, slot, sub, file.Content, file.Length, ctx.RequestAborted);
         if (!saved.Ok) return saved.Error!.Code switch
         {

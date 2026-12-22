@@ -56,7 +56,7 @@ public class FilePickSaveTests
         public readonly Hook Hook = new();
         public Files Stub = null!;
 
-        public static async Task<World> CreateAsync(Func<HttpRequestMessage, HttpResponseMessage>? answer = null, bool hook = true)
+        public static async Task<World> CreateAsync(Func<HttpRequestMessage, HttpResponseMessage>? answer = null, bool hook = true, bool linked = true)
         {
             var w = new World { Data = Path.Combine(Path.GetTempPath(), "base-picksave-" + Guid.NewGuid().ToString("N")) };
             w.Stub = new Files(answer ?? (_ => Json(HttpStatusCode.OK, $$"""{"place":"mine","path":"/From the app/a.pdf","name":"a (2).pdf","link":"{{Origin}}/f/abc"}""")));
@@ -69,6 +69,7 @@ public class FilePickSaveTests
                 if (hook) b.Services.AddSingleton<IFileSaveSource>(w.Hook);
             });
             w.Ann = await w.Kit.AddRealPersonAsync("ann", "member");
+            if (linked) await w.Db.ExecAsync("update users set hub_sub = 'sub-of-ann' where id = $1", w.Ann.Id);
             return w;
         }
 
@@ -126,16 +127,12 @@ public class FilePickSaveTests
         Assert.Equal(HttpMethod.Put, put.Method);
         Assert.Equal($"{Origin}/api/files/v1/save/{Slot}", put.RequestUri!.ToString());
         Assert.Equal("Bearer KEY-of-the-files-app", put.Headers.Authorization!.ToString());
-        Assert.False(put.Headers.Contains("X-Hub-Subject"));          // a person without a link to the hub has none
+        Assert.Equal("sub-of-ann", put.Headers.GetValues("X-Hub-Subject").Single());
         Assert.Equal(w.Hook.Bytes, body);
         using var answer = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
         Assert.True(answer.RootElement.GetProperty("ok").GetBoolean());
         Assert.Equal("a (2).pdf", answer.RootElement.GetProperty("name").GetString());
         Assert.Equal(Origin + "/f/abc", answer.RootElement.GetProperty("link").GetString());
-        // the hub subject of a person who signs in through the hub goes along
-        await w.Db.ExecAsync("update users set hub_sub = 'sub-of-ann' where id = $1", w.Ann.Id);
-        Assert.Equal(HttpStatusCode.OK, (await w.PostAsync(w.Ann.Who, w.Ann.Who.FormToken, Slot, "doc-8")).StatusCode);
-        Assert.Equal("sub-of-ann", w.Stub.Seen[1].Request.Headers.GetValues("X-Hub-Subject").Single());
     }
 
     [Fact]
@@ -228,6 +225,21 @@ public class FilePickSaveTests
         await noHook.ConnectAsync("files.save");
         Assert.Equal(HttpStatusCode.NotFound, (await noHook.PostAsync(noHook.Ann.Who, noHook.Ann.Who.FormToken, Slot)).StatusCode);
         Assert.Null(noHook.Kit.App.Services.GetRequiredService<IFilePickView>().SaveOrigin);
+    }
+
+    [Fact]
+    public async Task A_person_without_a_hub_subject_is_stopped_before_the_hook_and_the_dialog_has_no_frame()
+    {
+        await using var w = await World.CreateAsync(linked: false);
+        await w.ConnectAsync("files.pick", "files.save");
+        var response = await w.PostAsync(w.Ann.Who, w.Ann.Who.FormToken, Slot);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Empty(w.Hook.Asked);
+        Assert.Empty(w.Stub.Seen);
+        var html = await (await w.Kit.Client.SendAsync(w.Kit.Get("/base/pick/save?ref=doc-7&name=a.pdf&size=1", w.Ann.Token), Ct)).Content.ReadAsStringAsync(Ct);
+        Assert.Contains("JulOS", html);
+        Assert.DoesNotContain("<iframe", html);
+        Assert.DoesNotContain("<b-picksave", html);
     }
 
     private sealed class Offering(string? origin) : IFilePickView
