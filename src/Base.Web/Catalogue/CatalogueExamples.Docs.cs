@@ -16,4 +16,15 @@ internal static partial class CatalogueExamples
             new DocTile("/base/catalog", "Annual statement of the household contents insurance with all changes to the tariff and Hausratversicherungsbedingungen") { Lines = ["No picture yet", "20 November"] });
         // end
     }
+
+    [Example("Icons and marks", "Document folders", "A folder of documents per sender: up to two first pages as a stack (the second turned behind), the name, at most two muted lines and a badge; the whole card is one link. At least 290 px wide (360 px from 1600 px), one column on a phone. A missing picture is a quiet page with the file icon. No script.", typeof(DocFolders), typeof(DocFolder), Wide = true)]
+    private static IComponent DocFoldersExample()
+    {
+        // show
+        return new DocFolders(
+            new DocFolder("/base/catalog", "Moebelhaus Eiche") { Pictures = ["/base/catalog/sample/doc-1.svg", "/base/catalog/sample/doc-2.svg"], Lines = ["12 documents", "last on 3 December"], Tag = Badge.Wait("catalog.docs.due") },
+            new DocFolder("/base/catalog", "Markt Sonnenhof") { Pictures = ["/base/catalog/sample/receipt-1.svg"], Lines = ["4 documents", "last on 1 December"] },
+            new DocFolder("/base/catalog", "Versicherungsgemeinschaft Hausratversicherungsbedingungen and household contents of the whole family") { Lines = ["1 document", "no picture yet"] });
+        // end
+    }
 }
