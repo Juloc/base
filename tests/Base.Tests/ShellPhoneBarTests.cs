@@ -63,11 +63,21 @@ public partial class ShellTests
     }
 
     [Fact]
-    public void An_app_with_its_own_icon_file_shows_it_in_the_brand_tile_and_other_apps_keep_the_glyph()
+    public async Task An_app_with_its_own_icon_shows_it_in_the_brand_tile_and_other_apps_keep_the_glyph()
     {
-        var shell = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Shell.cs"));
-        Assert.Contains("if (info.OwnLogo) { h.Open(Tag.Img); h.Set(Attr.Src, \"/icon.svg\"); h.Set(Attr.Alt, \"\"); }", shell);     // an image of this origin (img-src 'self')
-        Assert.Contains("else info.Mark.Write(ref h);", shell);
+        // the designed set (AppIcon): the rendered brand tile is the image of this origin (img-src 'self')
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with { AppIcon = "finance" });
+        await using var _ = kit;
+        Assert.Contains("<span class=\"btile\"><img src=\"/icon.svg\" alt=\"\"></span>", await Page(kit, "/", member));
+        // an app without its own icon keeps the drawn glyph
+        await using var db2 = await TestDb.CreateAsync(migrate: false);
+        var (kit2, member2, _) = await StartAsync(db2);
+        await using var _2 = kit2;
+        var plain = await Page(kit2, "/", member2);
+        Assert.Contains("<span class=\"btile\">", plain);
+        Assert.DoesNotContain("<span class=\"btile\"><img", plain);
+        // an icon file in the app's wwwroot counts as its own icon too, and the tile drops its plate under an image
         var app = File.ReadAllText(Repo.Path_("src", "Base.Web", "BaseApp.cs"));
         Assert.Contains("OwnLogo = sp.GetService<IWebHostEnvironment>()?.WebRootFileProvider.GetFileInfo(\"icon.svg\").Exists == true", app);
         Assert.Contains(".btile:has(> img) { background: none; overflow: hidden; }", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css")));
