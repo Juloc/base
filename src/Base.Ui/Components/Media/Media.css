@@ -530,3 +530,43 @@ a.media-tag:hover { background: color-mix(in oklab, var(--on-scrim) 22%, transpa
   .media-item-acts { flex-direction: column; gap: var(--s1); }
   .media-item-acts .btn.go:not(.top-act) { width: 36px; height: 36px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; font-size: 0; gap: 0; }     /* the main key is a circle with its icon (its word stays for a screen reader) */
 }
+
+/* the same places on every card (MediaCard.Corners, a calendar of releases): the key of the cover (play, request) small and round in its lower corner at the start, the heart in the other one, both always there, by mouse and by touch; nothing covers the middle of the picture and nothing appears on hover */
+.media-key { position: absolute; z-index: 2; bottom: var(--s2); inset-inline-start: var(--s2); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); color: var(--accent-ink); box-shadow: var(--raised); pointer-events: none; }
+.media-key .icon { width: 16px; height: 16px; --icon-area: currentColor; }
+.media-cover:is(:hover, :focus-visible, :focus-within) ~ .media-key { background: var(--accent); color: var(--on-accent); }
+.media-card.corners .media-tools { top: auto; bottom: var(--s2); }
+.media-card.corners .media-tools > .media-heart { opacity: 1; }
+.media-card.corners .media-tools .media-heart > .btn.icon-only:not(.top-act) { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
+.media-card.corners .media-mark-words { display: none; }
+.media-card.corners .media-mark { background: color-mix(in oklab, var(--tone) 16%, var(--surface)); backdrop-filter: none; }     /* readable on every picture */
+.media-mark.gone { --tone: var(--danger); } .media-mark.soon { --tone: var(--info); }
+.media-when { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* the compact card (MediaCard.Slim) of a narrow column: a small cover, the time and the info line beside it, the title below over the whole width; from 200 px the title stands beside the cover too */
+.media-card.slim { container-type: inline-size; }
+:root .media-card.slim .media-plate.card { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: auto auto; gap: var(--s1) var(--s2); padding: var(--s1); border-radius: var(--r-m); background: var(--surface); box-shadow: var(--raised-small); }
+.media-card.slim .media-pic { grid-area: 1 / 1; border-radius: var(--r-s); box-shadow: none; translate: none; }
+.media-card.slim .media-pic::after { box-shadow: none; }
+.media-card.slim .media-pic > img { scale: none; clip-path: none; }
+.media-card.slim .media-pill { display: contents; container-type: normal; }     /* the widths below are the card's, not the pill's */
+.media-card.slim .media-pill > .media-title { grid-area: 2 / 1 / 3 / 3; display: -webkit-box; -webkit-line-clamp: 3; white-space: normal; overflow-wrap: anywhere; hyphens: auto; font-size: 12.5px; line-height: 1.25; }
+.media-card.slim .media-meta { grid-area: 1 / 2; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; font-size: 12px; line-height: 1.35; }
+.media-card.slim .media-kind { flex: none; height: auto; }
+.media-card.slim .media-when { font-size: 13px; }
+.media-card.slim .media-corner { top: 2px; inset-inline: 2px auto; }
+.media-card.slim .media-mark, .media-card.slim .media-mark-ic { width: 20px; min-width: 20px; height: 20px; }
+.media-card.slim .media-mark-ic > .icon { width: 11px; height: 11px; }
+.media-card.slim .media-key { width: 24px; height: 24px; bottom: 2px; inset-inline-start: 2px; }
+.media-card.slim .media-key .icon, .media-card.slim .media-heart .icon { width: 13px; height: 13px; }
+.media-card.slim .media-tools { bottom: 2px; inset-inline-end: 2px; }
+.media-card.slim .media-tools .media-heart > .btn.icon-only:not(.top-act) { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
+@container (min-width: 200px) {
+  .media-card.slim .media-plate.card > .media-pic { grid-area: 1 / 1 / 3 / 2; align-self: start; }
+  .media-card.slim .media-pill > .media-title { grid-area: 1 / 2; font-size: 14px; line-height: 1.3; }
+  .media-card.slim .media-meta { grid-area: 2 / 2; flex-direction: row; align-items: flex-start; gap: var(--s2); font-size: 13px; }
+}
+@container (min-width: 270px) {
+  :root .media-card.slim .media-plate.card { grid-template-columns: 76px minmax(0, 1fr); }
+  .media-card.slim .media-key, .media-card.slim .media-tools .media-heart > .btn.icon-only:not(.top-act) { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
+  .media-card.slim .media-key .icon, .media-card.slim .media-heart .icon { width: 16px; height: 16px; }
+}

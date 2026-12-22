@@ -11,6 +11,9 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
     public string? AllHref { get; init; }
     public string AllKey { get; init; } = "media.all";
 
+    /// <summary>The forms of a card (the heart, a request) post in the background and swap this card alone (<see cref="SwapCard"/>).</summary>
+    public bool SwapCards { get; init; }
+
     /// <summary>The cards wrap into a grid instead of one sideways row (a full list page): the same cards and gaps. The default is the one row that scrolls sideways at every width.</summary>
     public bool Wrap { get; init; }
 
@@ -40,7 +43,7 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
         if (!Wrap) h.Use("c/Swipe.js");
         h.Open(Tag.Div); if (Wrap) h.Class("media-wrap"u8); else { h.Class("swipe"u8); h.Class("media-scroll"u8); }
         h.Open(Tag.Ul); h.Class("media-list"u8); if (ListId is not null) h.Set(Attr.Id, ListId);
-        foreach (var c in cards) { h.Open(Tag.Li); c.Write(ref h); h.Close(Tag.Li); }
+        foreach (var c in cards) { h.Open(Tag.Li); if (SwapCards) new SwapCard(c).Write(ref h); else c.Write(ref h); h.Close(Tag.Li); }
         h.Close(Tag.Ul);
         if (!Wrap) { h.Open(Tag.BSwipe); h.Close(Tag.BSwipe); }
         h.Close(Tag.Div);

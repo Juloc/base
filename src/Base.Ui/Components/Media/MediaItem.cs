@@ -181,6 +181,7 @@ internal static class MediaState
         MediaAvailability.Searching => ("searching", Ic.Search, "media.state.searching"),
         MediaAvailability.Requested => ("asked", Ic.Clock, "media.state.requested"),
         MediaAvailability.Requestable => ("askable", Ic.Plus, "media.state.requestable"),
+        MediaAvailability.Upcoming => ("soon", Ic.Calendar, "media.state.upcoming"),
         _ => ("gone", Ic.X, "media.state.missing"),
     };
 

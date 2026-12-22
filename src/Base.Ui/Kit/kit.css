@@ -2743,6 +2743,46 @@ a.media-tag:hover { background: color-mix(in oklab, var(--on-scrim) 22%, transpa
   .media-item-acts { flex-direction: column; gap: var(--s1); }
   .media-item-acts .btn.go:not(.top-act) { width: 36px; height: 36px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; font-size: 0; gap: 0; }     /* the main key is a circle with its icon (its word stays for a screen reader) */
 }
+
+/* the same places on every card (MediaCard.Corners, a calendar of releases): the key of the cover (play, request) small and round in its lower corner at the start, the heart in the other one, both always there, by mouse and by touch; nothing covers the middle of the picture and nothing appears on hover */
+.media-key { position: absolute; z-index: 2; bottom: var(--s2); inset-inline-start: var(--s2); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); color: var(--accent-ink); box-shadow: var(--raised); pointer-events: none; }
+.media-key .icon { width: 16px; height: 16px; --icon-area: currentColor; }
+.media-cover:is(:hover, :focus-visible, :focus-within) ~ .media-key { background: var(--accent); color: var(--on-accent); }
+.media-card.corners .media-tools { top: auto; bottom: var(--s2); }
+.media-card.corners .media-tools > .media-heart { opacity: 1; }
+.media-card.corners .media-tools .media-heart > .btn.icon-only:not(.top-act) { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
+.media-card.corners .media-mark-words { display: none; }
+.media-card.corners .media-mark { background: color-mix(in oklab, var(--tone) 16%, var(--surface)); backdrop-filter: none; }     /* readable on every picture */
+.media-mark.gone { --tone: var(--danger); } .media-mark.soon { --tone: var(--info); }
+.media-when { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* the compact card (MediaCard.Slim) of a narrow column: a small cover, the time and the info line beside it, the title below over the whole width; from 200 px the title stands beside the cover too */
+.media-card.slim { container-type: inline-size; }
+:root .media-card.slim .media-plate.card { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: auto auto; gap: var(--s1) var(--s2); padding: var(--s1); border-radius: var(--r-m); background: var(--surface); box-shadow: var(--raised-small); }
+.media-card.slim .media-pic { grid-area: 1 / 1; border-radius: var(--r-s); box-shadow: none; translate: none; }
+.media-card.slim .media-pic::after { box-shadow: none; }
+.media-card.slim .media-pic > img { scale: none; clip-path: none; }
+.media-card.slim .media-pill { display: contents; container-type: normal; }     /* the widths below are the card's, not the pill's */
+.media-card.slim .media-pill > .media-title { grid-area: 2 / 1 / 3 / 3; display: -webkit-box; -webkit-line-clamp: 3; white-space: normal; overflow-wrap: anywhere; hyphens: auto; font-size: 12.5px; line-height: 1.25; }
+.media-card.slim .media-meta { grid-area: 1 / 2; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; font-size: 12px; line-height: 1.35; }
+.media-card.slim .media-kind { flex: none; height: auto; }
+.media-card.slim .media-when { font-size: 13px; }
+.media-card.slim .media-corner { top: 2px; inset-inline: 2px auto; }
+.media-card.slim .media-mark, .media-card.slim .media-mark-ic { width: 20px; min-width: 20px; height: 20px; }
+.media-card.slim .media-mark-ic > .icon { width: 11px; height: 11px; }
+.media-card.slim .media-key { width: 24px; height: 24px; bottom: 2px; inset-inline-start: 2px; }
+.media-card.slim .media-key .icon, .media-card.slim .media-heart .icon { width: 13px; height: 13px; }
+.media-card.slim .media-tools { bottom: 2px; inset-inline-end: 2px; }
+.media-card.slim .media-tools .media-heart > .btn.icon-only:not(.top-act) { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
+@container (min-width: 200px) {
+  .media-card.slim .media-plate.card > .media-pic { grid-area: 1 / 1 / 3 / 2; align-self: start; }
+  .media-card.slim .media-pill > .media-title { grid-area: 1 / 2; font-size: 14px; line-height: 1.3; }
+  .media-card.slim .media-meta { grid-area: 2 / 2; flex-direction: row; align-items: flex-start; gap: var(--s2); font-size: 13px; }
+}
+@container (min-width: 270px) {
+  :root .media-card.slim .media-plate.card { grid-template-columns: 76px minmax(0, 1fr); }
+  .media-card.slim .media-key, .media-card.slim .media-tools .media-heart > .btn.icon-only:not(.top-act) { width: 32px; height: 32px; min-width: 32px; min-height: 32px; }
+  .media-card.slim .media-key .icon, .media-card.slim .media-heart .icon { width: 16px; height: 16px; }
+}
 /* ---- part: Components/Learn/Learn.css ---- */
 /* ---------- Learn.css: the learning card and its rating buttons (lifted from Kata's LearnPage.css): sizes and layout only, colours come from the tokens (COLOR-01) ---------- */
 .learn { max-width: 640px; width: 100%; margin-inline: auto; }
@@ -5035,6 +5075,28 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
   .mgrid.cats .mg-cell.today .mg-num { margin: 0; align-self: center; }
 }
 
+/* small covers on a day (MonthDay.Covers): three in a line, as large as the cell allows, each with the small mark of its state; the number and "+n" lead to the day. All days of a month are equally high: what the window leaves for six weeks. A phone shows the number and the count (the base form above) */
+.mgrid.with-covers .mg-day { position: relative; height: 100%; min-height: max(96px, calc((100dvh - 300px) / 6)); }
+.mgrid.with-covers .mg-cell { height: 1px; }
+.mgrid.with-covers a.mg-num { color: inherit; text-decoration: none; }
+.mgrid.with-covers .mg-cell.today .mg-num { color: var(--on-accent); width: 24px; min-width: 0; height: 24px; padding: 0; border-radius: 50%; }
+.mgrid.with-covers a.mg-num::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.mgrid.with-covers .mg-cell.has .mg-day:hover { background: var(--surface-3); }
+.mg-covers { display: grid; grid-template-columns: repeat(3, minmax(0, 72px)); gap: var(--s1); margin-top: auto; }
+.mg-cover { position: relative; z-index: 1; display: grid; place-items: center; aspect-ratio: 2 / 3; border-radius: var(--r-xs); background: var(--set-in-fill); color: var(--text-2); box-shadow: var(--raised-small); }
+.mg-cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.mg-cover:is(:hover, :focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mg-cover > .media-mark { position: absolute; top: 2px; inset-inline-start: 2px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: color-mix(in oklab, var(--tone) 16%, var(--surface)); color: color-mix(in oklab, var(--tone) 78%, var(--text)); }
+.mg-cover > .media-mark > .icon { width: 10px; height: 10px; stroke-width: 2.6; }
+.mgrid.with-covers a.mg-more { position: absolute; z-index: 1; top: 2px; right: 2px; padding: 4px 8px; border-radius: var(--r-full); color: var(--text-2); font-weight: 700; text-decoration: none; }
+.mgrid.with-covers a.mg-more:hover { background: var(--surface); color: var(--accent-ink); }
+/* the list of the month under a grid with covers is the phone's: there the grid has only numbers */
+@media (min-width: 600px) { .mgrid.with-covers + .sched { display: none; } }
+@media (max-width: 599px) {
+  .mgrid.with-covers .mg-day { min-height: 46px; }
+  .mgrid.with-covers :is(.mg-covers, .mg-more) { display: none; }
+}
+
 /* the month grid as a PICKER (DatePicker.js builds it on the page with these classes): small round keys, no chips; today is a soft tile, the chosen day the accent key */
 .mgrid.pick { border-spacing: 0 var(--hl-gap); --band-end: calc(50% - min(var(--touch), 100% - var(--hl-gap)) / 2 - var(--hl-gap) / 2); }     /* the start of the band: --hl-gap/2 before the edge of a key */
 .mgrid.pick .mg-cell { position: relative; padding: calc(var(--hl-gap) / 2); }     /* the room around a day: two neighbouring highlights are --hl-gap apart, and an end key of the range lies inside its band with room on every side */
@@ -5194,6 +5256,92 @@ a.se:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .se.is-done > b, .se.is-skipped > b { color: var(--text-2); }
   .se-list { gap: 0; }
 }
+/* cards in the place of entries (AgendaDay.Cards): as many columns as fit, over the whole width; the days then stay in one column at every width */
+.se-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: var(--s2); }
+.se-none { margin: 0; padding: var(--s2) 0; color: var(--text-2); }
+.sched.has-cards { columns: auto; }
+/* ---- part: Components/Endless/Endless.css ---- */
+/* Endless: a view that goes on in both directions. It scrolls inside a box as high as the window leaves below the head and the bar (--endless-free is what stands above and below it), so the bar stays and earlier days can come in above. */
+.endless { display: block; min-width: 0; --endless-free: 168px; }
+.endless-view { position: relative; overflow: auto; overscroll-behavior: contain; overflow-anchor: none; height: max(360px, calc(100dvh - var(--endless-free))); scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--text-3) 45%, transparent) transparent; }
+.endless.sideways > .endless-view { border-radius: var(--r-card); background: var(--surface); box-shadow: var(--raised); }
+.endless-view:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.endless.down .endless-items { display: flex; flex-direction: column; gap: var(--s4); padding: var(--s1) var(--s1) var(--s6); }
+.endless-item { min-width: 0; }
+.endless-item > h2:first-child { margin: 0 0 var(--s2); font: 600 var(--text-l)/1.3 var(--font-head); }
+.endless-strips { display: none; }
+@media (max-width: 899px) { .endless { --endless-free: 210px; } }
+@media (max-width: 599px) {
+  .endless { --endless-free: 190px; }
+  .endless.sideways { --endless-free: 270px; }
+  .endless.sideways > .endless-view { border-radius: 0; background: none; box-shadow: none; }
+  .endless-strips { position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-bottom: var(--s2); }
+  .endless-strip { flex: 0 0 100%; scroll-snap-align: start; }
+}
+/* ---- part: Components/ReleaseWeek/ReleaseWeek.css ---- */
+/* ReleaseWeek: days side by side with an hour axis, for releases (a moment, no length). One grid: a column for the hours, one for each day, and rows that all days share (subgrid): the head, the all-day line, 24 hours. An hour is as high as its fullest day; one without
+   a release on any day that is loaded is folded (--o stays 0): a thin line, so the page is never empty. Seven days from 900 px, three from 600 px; on a phone one day fills the view and scrolls by itself. */
+.rw { --rail: 54px; --days: 7; }
+.rw .endless-items { position: relative; display: grid; grid-auto-flow: column; grid-template-columns: var(--rail); grid-auto-columns: calc((100cqw - var(--rail)) / var(--days)); width: max-content; min-width: 100%; grid-template-rows: auto auto repeat(24, auto); align-content: start; min-height: 100%; }
+.rw > .endless-view { container-type: inline-size; scroll-snap-type: x proximity; scroll-padding-inline-start: var(--rail); }     /* the days are measured by the view: the grid itself is as wide as all of them, so the hours stay at the left however far it scrolls */
+.rw .endless-items > * { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; min-width: 0; }
+.rw-hours { position: sticky; left: 0; z-index: 4; background: var(--surface); }
+.rw-day { border-left: 1px solid var(--hair-2); scroll-snap-align: start; }
+.rw-day.today { background: color-mix(in oklab, var(--accent) 5%, transparent); }
+.rw-day > .gd, .rw-hours > :first-child { position: sticky; top: 0; z-index: 3; margin: 0; background: var(--surface); border-radius: 0; }
+.rw-day.today > .gd { background: color-mix(in oklab, var(--accent) 5%, var(--surface)); }
+.rw-all { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; padding: var(--s1); }
+.rw-hours > .ad-label { position: relative; align-self: start; display: flex; flex-direction: column; align-items: center; gap: var(--s1); padding: var(--s2) 0; cursor: pointer; }
+.rw-hours > .ad-label .icon { width: 14px; height: 14px; transition: rotate 0.2s var(--ease); }
+.rw-hours > .ad-label:has(:checked) .icon { rotate: 180deg; }
+.rw-hours > .ad-label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-s); }
+.rw .endless-items:not(:has(.rw-plus)) .ad-label .icon { display: none; }
+.rw-plus { align-self: start; padding: 0 var(--s2); border-radius: var(--r-full); color: var(--accent-ink); font: 600 var(--text-s)/1.4 var(--font); cursor: pointer; }
+.rw-plus:hover { background: var(--accent-soft); }
+.rw .endless-items:has(.ad-label :checked) .rw-plus { display: none; }
+@media (min-width: 600px) { .rw .endless-items:not(:has(.ad-label :checked)) .rw-all > .swap-part:nth-child(n + 3) { display: none; } }
+.rw-none { display: none; }
+.rw .rh { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; min-height: calc(3px + var(--o, 0) * 33px); padding: calc(var(--o, 0) * var(--s1)); border-top: calc(var(--o, 0) * 1px) solid var(--hair-2); }
+.rw-hours > .rh { display: block; padding: 0 var(--s1) 0 0; color: var(--text-3); font: 500 calc(var(--o, 0) * 10.5px)/1.6 var(--font); font-variant-numeric: tabular-nums; text-align: right; overflow: hidden; opacity: var(--o, 0); }
+.rw .tg-now { flex: none; align-self: stretch; margin-top: 0; }
+.rw .endless-items:has(.rh-0.on) .rh-0 { --o: 1; }
+.rw .endless-items:has(.rh-1.on) .rh-1 { --o: 1; }
+.rw .endless-items:has(.rh-2.on) .rh-2 { --o: 1; }
+.rw .endless-items:has(.rh-3.on) .rh-3 { --o: 1; }
+.rw .endless-items:has(.rh-4.on) .rh-4 { --o: 1; }
+.rw .endless-items:has(.rh-5.on) .rh-5 { --o: 1; }
+.rw .endless-items:has(.rh-6.on) .rh-6 { --o: 1; }
+.rw .endless-items:has(.rh-7.on) .rh-7 { --o: 1; }
+.rw .endless-items:has(.rh-8.on) .rh-8 { --o: 1; }
+.rw .endless-items:has(.rh-9.on) .rh-9 { --o: 1; }
+.rw .endless-items:has(.rh-10.on) .rh-10 { --o: 1; }
+.rw .endless-items:has(.rh-11.on) .rh-11 { --o: 1; }
+.rw .endless-items:has(.rh-12.on) .rh-12 { --o: 1; }
+.rw .endless-items:has(.rh-13.on) .rh-13 { --o: 1; }
+.rw .endless-items:has(.rh-14.on) .rh-14 { --o: 1; }
+.rw .endless-items:has(.rh-15.on) .rh-15 { --o: 1; }
+.rw .endless-items:has(.rh-16.on) .rh-16 { --o: 1; }
+.rw .endless-items:has(.rh-17.on) .rh-17 { --o: 1; }
+.rw .endless-items:has(.rh-18.on) .rh-18 { --o: 1; }
+.rw .endless-items:has(.rh-19.on) .rh-19 { --o: 1; }
+.rw .endless-items:has(.rh-20.on) .rh-20 { --o: 1; }
+.rw .endless-items:has(.rh-21.on) .rh-21 { --o: 1; }
+.rw .endless-items:has(.rh-22.on) .rh-22 { --o: 1; }
+.rw .endless-items:has(.rh-23.on) .rh-23 { --o: 1; }
+@media (min-width: 600px) and (max-width: 899px) { .rw { --days: 3; } }
+@media (max-width: 599px) {
+  .rw > .endless-view { scroll-snap-type: x mandatory; scroll-padding: 0; scrollbar-width: none; overflow-y: hidden; }
+  .rw .endless-items { display: flex; width: auto; min-height: 0; height: 100%; }
+  .rw-hours, .rw-plus, .rw .rh:not(.on) { display: none; }
+  .rw-day { flex: 0 0 100%; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s1) var(--s1) var(--s7); border: 0; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; }
+  .rw-day.today { background: none; }
+  .rw-day > .gd { display: none; }
+  .rw-all, .rw .rh { padding: 0; border: 0; min-height: 0; gap: var(--s2); flex: none; }
+  .rw-all:empty { display: none; }
+  .rw-none { display: block; margin: var(--s6) 0; color: var(--text-2); text-align: center; }
+}
+/* the days of a season (ReleaseDays) */
+.release-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: var(--s5) var(--s6); align-items: start; }
 /* ---- part: Components/Files/Files.css ---- */
 
 
@@ -6693,6 +6841,11 @@ b-lines [hidden] { display: none !important; }
   .calbar-date > .calbar-short { display: inline; }
   .calbar-extra { display: none; }
 }
+/* the views as a track of words (CalendarBar.Segments) from 900 px, the menu below */
+.calbar.segs .calbar-extra { gap: var(--s2); }
+.calbar-segs { display: none; }
+span.calbar-date:hover { background: none; }
+@media (min-width: 900px) { .calbar.segs .calbar-segs { display: inline-flex; } .calbar-segs > .capsule { min-width: 0; width: auto; } .calbar.segs .calbar-end > b-menu { display: none; } }
 /* ---- part: Components/FloatWindow/FloatWindow.css ---- */
 /* The window that floats over a page (FloatWindow, decision 930), as the owner approved it for Mail: a plate at the bottom right, not modal; full: the content area beside the side menu; small: a bar above the
    page's action pill (without one it stands at the edge). A phone: the whole screen, shrink at the left and the actions in the head; the bar stands over the pill of the places. Nothing moves on a page load. */
