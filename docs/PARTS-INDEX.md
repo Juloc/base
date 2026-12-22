@@ -144,6 +144,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `table-with-card-rows` Table with card rows: Table<> — The rows of an explorer are small raised cards with an even gap, their check box and actions inside the card, also at 375 px.
 - `table-with-tinted-rows` Table with tinted rows: ListVariant — Every second row is tinted with the quiet fill instead of a line between rows; Variant = ListVariant.Table (or Dense) on the table, or the app's default Look.L…
 - `explorer-table-that-keeps-its-title` Explorer table that keeps its title: ColumnPriority — Opt-in per column, nothing changes for a table that does not set it: KeepWide on the first column keeps the title at 14rem or more however many fixed-width col…
+- `table-with-pinned-columns` Table with pinned columns: Table<> — For a list with many columns that must all stay (decision 941): Pinned = true on an explorer.
 
 ## Calendar
 

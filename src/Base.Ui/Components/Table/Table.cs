@@ -464,6 +464,7 @@ public sealed class Table<TRow> : IComponent
         var root = scripted ? Tag.BTable : Tag.Div;
         if (scripted) h.Use("c/Table.js");
         if (Panel is not null && _under is null) h.Use("c/SidePanel.js");
+        if (Explorer && Pinned) h.Use("c/TablePinned.css");
         h.Open(root); h.Class("panel"u8); h.Class("table-panel"u8);
         if (Variant is { } v) h.Class(Look.ListClasses[(int)v]);
         if (Explorer) { h.Class("t-explorer"u8); }

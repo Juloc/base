@@ -79,7 +79,9 @@ public class CssPartsTests
     /// Raised once for the bar at the bottom of the frame (decision 880, FrameBar.css and its rule in Dock.css, 2.5 KB; only an app that asks for the bar links FrameBar.css).
     /// </summary>
     private const int CoreBudgetBytes = 537_000;
-    private const int PageBudgetBytes = 686_000;     // 567 000 until the merge of dev.70: the media, calendar, document view, line editor and file parts (about 107 KB), each linked only by a page that shows it
+    private const int PageBudgetBytes = 605_000;     // what every page of the shell links: tokens.css, kit.css, the core parts and the frame's own files (600 KB on 22 Dec); before, the files of single pages were counted too, so every new part broke it
+    private const int PartBudgetBytes = 60_000;      // one file that only the pages showing the part link (the biggest is Media.css with 56 KB)
+    private static readonly string[] FrameParts = ["Dock.css", "TopBar.css", "Profile.css"];
 
     [Fact]
     public void The_css_every_page_links_stays_under_its_budget()
@@ -88,9 +90,13 @@ public class CssPartsTests
         Assert.True(core <= CoreBudgetBytes, $"tokens.css and kit.css are {core} bytes, the budget is {CoreBudgetBytes}: move a part out of kit.css instead of adding to it");
         var listed = KitCss.ReadParts(Repo.Read("src", "Base.Ui", "Styles", "kit.parts"));
         var ui = Repo.Path_("src", "Base.Ui");
-        var parts = Directory.EnumerateFiles(Path.Combine(ui, "Components"), "*.css", SearchOption.AllDirectories)
-            .Where(f => !listed.Contains(Path.GetRelativePath(ui, f).Replace('\\', '/'))).Sum(f => File.ReadAllText(f).Length);        // every part file served on its own, the moved ones and the others
-        Assert.True(core + parts <= PageBudgetBytes, $"a page with every moved part links {core + parts} bytes of CSS, the budget is {PageBudgetBytes}");
+        var own = Directory.EnumerateFiles(Path.Combine(ui, "Components"), "*.css", SearchOption.AllDirectories)
+            .Where(f => !listed.Contains(Path.GetRelativePath(ui, f).Replace('\\', '/'))).ToDictionary(f => Path.GetFileName(f), f => File.ReadAllText(f).Length);        // every part file served on its own
+        var always = KitCss.CoreParts.Select(c => c.File["c/".Length..]).Concat(FrameParts).ToHashSet();
+        Assert.Subset(own.Keys.ToHashSet(), always);
+        var page = core + own.Where(p => always.Contains(p.Key)).Sum(p => p.Value);
+        Assert.True(page <= PageBudgetBytes, $"every page links {page} bytes of CSS, the budget is {PageBudgetBytes}");
+        foreach (var (file, bytes) in own.Where(p => !always.Contains(p.Key))) Assert.True(bytes <= PartBudgetBytes, $"{file} has {bytes} bytes, the budget of a part's own file is {PartBudgetBytes}");
     }
 
     [Fact]
