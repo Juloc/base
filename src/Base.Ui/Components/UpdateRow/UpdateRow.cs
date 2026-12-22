@@ -98,6 +98,9 @@ public sealed class UpdateRow(string name, string detailHref) : IComponent
     /// <summary>The row of an update the person skipped: no key "Update", and the skip form says "Show it again". It does not count in the head of its list. Its line is <see cref="Note"/>, else the versions.</summary>
     public bool Undo { get; init; }
 
+    /// <summary>What is new in this version: the small key behind the name, which opens them on the spot; null (or no lines) writes no key.</summary>
+    public UpdateNotes? Notes { get; init; }
+
     private static string? Posted(string? value, string name) => value is null || RequestChecks.IsLocalPath(value) ? value : throw new ArgumentException("The action is a path of this server.", name);
 
     private static readonly Attr DataId = Attr.Data("id"), DataState = Attr.Data("state");
@@ -117,7 +120,12 @@ public sealed class UpdateRow(string name, string detailHref) : IComponent
         UpdatePicture.Write(ref h, _image, Symbol);
         // name, version line, live area
         h.Open(Tag.Div); h.Class("g"u8);
+        var notes = Notes is { Any: true } ? Notes : null;
+        var noteId = notes is null ? null : "nt-" + string.Concat(_detail.Select(c => char.IsAsciiLetterOrDigit(c) ? char.ToLowerInvariant(c) : '-')).Trim('-');
+        h.Open(Tag.Span); h.Class("ur-nl"u8);
         h.Open(Tag.A); h.Class("rn"u8); h.Class("ur-name"u8); h.Set(Attr.Href, _detail); h.Text(name); h.Close(Tag.A);
+        notes?.WriteKey(ref h, noteId!, _detail);
+        h.Close(Tag.Span);
         h.Open(Tag.Span); h.Class("rm"u8); h.Class("ur-sub"u8); if (live) h.Flag(Attr.Hidden);
         WriteSub(ref h);
         h.Close(Tag.Span);
@@ -165,6 +173,7 @@ public sealed class UpdateRow(string name, string detailHref) : IComponent
         }
         h.Close(Tag.Span);
         h.Close(Tag.Div);
+        notes?.WritePopover(ref h, noteId!);
         h.Close(Tag.Li);
     }
 

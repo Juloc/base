@@ -302,6 +302,7 @@
   --tile-warn: oklch(0.62 0.16 75);
   --tile-bad: oklch(0.6 0.2 27);
   --tile-info: oklch(0.62 0.16 250);
+  --tile-sec: oklch(0.56 0.14 60);      /* amber for "this closes a security hole", deep enough for white words on it (4.5:1) */
   --sh: var(--plate);     /* the old name of the card's shadow: every part that said --sh is a plate */
 }
 

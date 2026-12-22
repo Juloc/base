@@ -126,7 +126,7 @@ public class UpdatePartsTests
         foreach (var lang in new[] { "en", "de" })
             foreach (var key in new[] { "steptimeline.step.backup", "steptimeline.step.download", "steptimeline.step.install", "steptimeline.step.restart", "steptimeline.step.check", "steptimeline.steps", "steptimeline.progress", "steptimeline.part",
                 "updatehero.ready", "updatehero.ready_one", "updatehero.running", "updatehero.running_one", "updatehero.done", "updatehero.failed", "updatehero.progress",
-                "updaterow.go", "updaterow.skip", "updaterow.skip_title", "updaterow.undo", "updaterow.version", "updatefacts.security", "updatefacts.restart", "updatefacts.put_back", "updatefacts.done", "updaterow.tag_security", "updaterow.tag_restart", "updaterow.state_done", "updaterow.state_failed", "updaterow.runs", "updatelist.count", "updatelist.count_one", "updatehistory.title", "updatehistory.updated", "updatehistory.put_back" })
+                "updatenotes.open", "updatenotes.whats_new", "updatenotes.kind_new", "updatenotes.kind_better", "updatenotes.kind_fixed", "updatenotes.kind_security", "updaterow.go", "updaterow.skip", "updaterow.skip_title", "updaterow.undo", "updaterow.version", "updatefacts.security", "updatefacts.restart", "updatefacts.put_back", "updatefacts.done", "updaterow.tag_security", "updaterow.tag_restart", "updaterow.state_done", "updaterow.state_failed", "updaterow.runs", "updatelist.count", "updatelist.count_one", "updatehistory.title", "updatehistory.updated", "updatehistory.put_back" })
                 Assert.True(Real[lang].Has(key), $"{lang}: {key}");
     }
 
@@ -282,6 +282,25 @@ public class UpdatePartsTests
         var done = Render(new UpdateFacts { Done = true }, "de"); Assert.Contains("badge lg ok", done); Assert.Contains("Alles aktuell", done);
         Assert.Contains("1 zurückgesetzt", Render(new UpdateFacts { PutBack = 1 }, "de"));
         Assert.Equal("", Render(new UpdateFacts()));
+    }
+
+    [Fact]
+    public void Notes_are_a_card_or_a_popover_behind_a_key_and_every_word_is_encoded()
+    {
+        var lines = new List<UpdateNoteLine> { new(UpdateNoteKind.New, "Re<ceipts>", "a & b"), new(UpdateNoteKind.Security, "Sign-in", null), new(UpdateNoteKind.Plain, "just <a line>", null) };
+        lines.AddRange(Enumerable.Range(0, 20).Select(i => new UpdateNoteLine(UpdateNoteKind.Fixed, new string('x', 400), "tail")));
+        var card = Render(new UpdateNotes("New in <2.3.0>", lines) { Date = "21 Dec" }, "de");
+        Assert.Contains("id=\"notes\"", card); Assert.Contains("New in &lt;2.3.0&gt;", card);
+        Assert.Contains("<b>Re&lt;ceipts&gt;</b><span>a &amp; b</span>", card); Assert.Contains("just &lt;a line&gt;", card);
+        Assert.Contains("#plus", card); Assert.Contains("#bug", card); Assert.Contains("#shield", card); Assert.Contains("Neu<", card); Assert.Contains("Behoben<", card);
+        Assert.Equal(12, Count(card, "<li class=\"nt-"));
+        Assert.DoesNotContain(new string('x', 301), card);
+        var row = Render(new UpdateList([new UpdateRow("Finance", "/updates/finance") { Notes = new UpdateNotes("Finance 2.3.0", lines) }]));
+        Assert.Contains("popovertarget=\"nt-updates-finance\"", row); Assert.Contains("id=\"nt-updates-finance\" popover=\"\"", row);
+        Assert.Contains("popovertargetaction=\"hide\"", row); Assert.Contains("href=\"/updates/finance#notes\"", row);
+        Assert.DoesNotContain("id=\"notes\"", row);
+        Assert.Equal("", Render(new UpdateNotes("x", [])));
+        Assert.DoesNotContain("nt-key", Render(new UpdateRow("x", "/x") { Notes = new UpdateNotes("x", []) }.AsList()));
     }
 
     private static UpdateHead Head(int? percent = null, string state = "", string? text = "ready") => new("Fin <ance>", "2.3.0") { From = "2.2.0", Where = "Home & server", Security = true, Restart = true, Percent = percent, RingState = state, RingText = text };
