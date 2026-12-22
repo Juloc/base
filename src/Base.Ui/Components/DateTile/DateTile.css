@@ -1,0 +1,9 @@
+/* DateTile: a day as a small inset tile at the start of a row (decision 935). The tone fills the whole tile; the words for a reader are in the markup. */
+.datetile { flex: none; display: inline-grid; justify-items: center; width: 52px; padding: 6px 0; border-radius: var(--r-m); background: var(--set-in-fill-deep); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.datetile > span:first-child { display: grid; justify-items: center; }
+.datetile small { color: var(--text-2); font: 500 var(--text-label)/1.25 var(--font); }
+.datetile b { font: 700 20px/1.15 var(--font-head); color: var(--text); }
+.datetile.due { background: var(--danger); }
+.datetile.due :is(small, b) { color: var(--on-danger); }
+.datetile.soon { background: var(--warn); }
+.datetile.soon :is(small, b) { color: var(--on-cat); }

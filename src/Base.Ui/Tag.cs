@@ -52,7 +52,7 @@ public sealed class Tag
     public static readonly Tag Html = E("html"), Head = E("head"), Body = E("body"), Title = E("title"), Main = E("main"), Header = E("header"), Footer = E("footer"),
         Nav = E("nav"), Section = E("section"), Div = E("div"), Span = E("span"), P = E("p"), H1 = E("h1"), H2 = E("h2"), H3 = E("h3"), A = E("a"),
         Ul = E("ul"), Ol = E("ol"), Li = E("li"), Table = E("table"), Thead = E("thead"), Tbody = E("tbody"), Tr = E("tr"), Th = E("th"), Td = E("td"),
-        Strong = E("strong"), B = E("b"), Em = E("em"), Button = E("button"), Form = E("form"), Label = E("label"), Textarea = E("textarea"),
+        Strong = E("strong"), B = E("b"), Small = E("small"), Em = E("em"), Button = E("button"), Form = E("form"), Label = E("label"), Textarea = E("textarea"),
         I = E("i"), Code = E("code"), Aside = E("aside"), Dialog = E("dialog"), Select = E("select"), Option = E("option"), Optgroup = E("optgroup"), Datalist = E("datalist"), Dl = E("dl"), Dt = E("dt"), Dd = E("dd"), Pre = E("pre");
 
     // the SVG elements a page may write (a drawn icon, a QR code). They close like the others: in HTML a foreign element needs no self-closing tag.
@@ -71,7 +71,7 @@ public sealed class Tag
     public static readonly Tag Time = E("time"), BCopy = E("b-copy"), BMarked = E("b-marked"), BZone = E("b-zone"), BZonePick = E("b-zonepick"), BPasskey = E("b-passkey"), BPush = E("b-push"), BPillSel = E("b-pillsel"), BChanged = E("b-changed"), BSwipe = E("b-swipe"), BPager = E("b-pager"), BSortable = E("b-sortable"), BLines = E("b-lines"), BFilter = E("b-filter"), BSpeak = E("b-speak"), BAutoStart = E("b-autostart"), BSwap = E("b-swap"), BSheet = E("b-sheet"), BJob = E("b-job"), BWake = E("b-wake"), BHubWindow = E("b-hubwindow"), BHubDone = E("b-hubdone"), BHubFrame = E("b-hubframe"), BWindow = E("b-window"), BRowScroll = E("b-rowscroll"), BViewSize = E("b-viewsize"), BBack = E("b-back"), BHero = E("b-hero");
 
     // decision 389 part 5: the element that opens the Menu of an app, a dock item, a window or the desktop at the pointer (the Menu inside it works without script)
-    public static readonly Tag BContext = E("b-context");
+    public static readonly Tag BContext = E("b-context"), BPicks = E("b-picks");
 
     // decision 390: the element of the desktop (windows: move, resize, snap, minimise, close) and the template its script copies a new window from
     public static readonly Tag BDesk = E("b-desk"), Template = E("template");
