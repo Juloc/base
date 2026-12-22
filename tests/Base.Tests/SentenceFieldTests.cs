@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using Base.Core;
 using Base.Ui;
 
@@ -6,8 +7,11 @@ namespace Base.Tests;
 /// <summary>The sentence field's markup (decision 932): one form, the add key first (Enter adds), "Change" posting the same text elsewhere, and a plate that carries the places of the understood words.</summary>
 public class SentenceFieldTests
 {
-    private static string Render(IComponent c) =>
-        HtmlWriterTests.Render((ref Html h) => c.Write(ref h), new TextSet("en", System.Collections.Frozen.FrozenDictionary<string, byte[]>.Empty));
+    // every text is its key
+    private static readonly TextSet Keys = new("en", new[] { "x.label", "sentencefield.add", "sentencefield.change", "sentencefield.placeholder" }
+        .ToFrozenDictionary(k => k, System.Text.Encoding.UTF8.GetBytes));
+
+    private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), Keys);
 
     [Fact]
     public void Enter_adds_and_change_posts_the_same_form_to_the_dialog()
