@@ -16,6 +16,7 @@ bar-chart--donut-and-line-chart
 bottom-sheet
 buttons
 calendar-bar
+calendar-written-open
 capsule-and-tabs
 card
 card-variants
@@ -35,7 +36,9 @@ chips
 chips-with-a-label-and-numbers
 choice-tiles
 choice-tiles-in-error
+choice-with-pictures
 choices
+choices-in-a-dialog
 choosing-rows
 code-field
 code-view
@@ -47,7 +50,9 @@ continue-reading
 copy-text
 country-list
 date--month-and-time-fields--and-a-choice-of-three
+date-tile
 day-balance
+day-columns
 day-lead
 day-list
 day-list-without-a-date
@@ -84,6 +89,7 @@ foot-bar-of-a-step-flow
 form-dialog
 form-with-fields
 gallery
+group-columns
 grouped-list
 head-field
 hero-card-with-a-number-trio
@@ -201,6 +207,7 @@ table-with-groups
 table-with-row-keys
 table-with-tinted-rows
 task-row-with-a-tick-ring
+task-row-with-date--progress-and-tag
 taskbar--windows-of-an-app
 terminal-and-remote-desktop-screens
 text-cut-after-some-lines
@@ -232,12 +239,5 @@ widget-grid
 widget-tiles
 words-of-time
 workspace--first-state
-choices-in-a-dialog
-choice-with-pictures
-calendar-written-open
-day-columns
-group-columns
-date-tile
-task-row-with-date--progress-and-tag
 # removed: chart - now "Chart area stacked" in the group Charts
 # removed: chart-horizontal-bars - now "Chart bars horizontal" in the group Charts
