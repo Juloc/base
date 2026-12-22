@@ -1014,6 +1014,7 @@ Move the existing rows by a migration of the app: `google_connection` to `outsid
 - **A rating of five stars (decision 917):** `new Stars(recipe.Stars)` shows it (nothing for 0); in a form `new FormStars("stars", "recipe.stars", Form, recipe.Stars)`, and `FormStars.Parse(post.Get("stars"))` reads 0 (none) to 5.
 - **A segmented choice takes at most 7 options (decision 918):** `FormSegmented` throws for more; use `FormSelect` or `ChoiceTiles`.
 - **Cards or a table (decision 917):** `FilterBar { Views = new ViewSwitch("view", c.Query["view"], new ViewChoice("cards", "key", Ic.Grid), new ViewChoice("table", "key", Ic.List)) }`; the page writes `Views.Current`, the address keeps the choice.
+- **A group named by data (decision 917):** `RowGroup.Named(aisle.Name, rows).Counted(rows.Length)` for a list grouped by names a person gave.
 
 ## What the third pilot round added
 

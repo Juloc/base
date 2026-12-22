@@ -99,10 +99,29 @@ public sealed class RowList : IComponent
 /// <summary>A group of rows for a <see cref="RowList"/> in the <see cref="ListVariant.Group"/> look: a small title and its rows in one block; the groups are parted by space only (no line).</summary>
 public sealed class RowGroup(string titleKey, params IComponent[] rows) : IComponent
 {
+    private string? _title;
+
+    /// <summary>A group whose title is data (a name a person gave, an aisle of a shop): written encoded, never looked up as a text key.</summary>
+    public static RowGroup Named(string title, params IComponent[] rows) => new("", rows) { _title = title };
+
+    /// <summary>How many the group holds, written beside the title ("Title · 3"; a screen reader hears "Title, Entries: 3"); null for none.</summary>
+    public int? Count { get; private set; }
+
+    /// <summary>The same group with a count beside its title.</summary>
+    public RowGroup Counted(int count) { Count = count; return this; }
+
     public void Write(ref Html h)
     {
         h.Open(Tag.Li); h.Class("grp"u8);
-        h.Open(Tag.H3); h.Class("grp-title"u8); h.T(titleKey); h.Close(Tag.H3);
+        h.Open(Tag.H3); h.Class("grp-title"u8);
+        if (_title is null) h.T(titleKey); else h.Text(_title);
+        if (Count is { } n)
+        {
+            var number = n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            h.Open(Tag.Span); h.Set(Attr.AriaHidden, "true"); h.Text(" · " + number); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.Class("sr-only"u8); h.Text(", "); h.T("rowgroup.count", ("n", number)); h.Close(Tag.Span);
+        }
+        h.Close(Tag.H3);
         h.Open(Tag.Ul); h.Class("grp-rows"u8);
         foreach (var r in rows) r.Write(ref h);
         h.Close(Tag.Ul);

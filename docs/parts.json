@@ -11939,9 +11939,17 @@
         }
       ],
       "variants": [],
-      "factories": [],
+      "factories": [
+        "Named"
+      ],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Count",
+          "type": "int?",
+          "access": "get"
+        }
+      ],
       "constructors": [
         "(string titleKey, IComponent[] rows)"
       ]

@@ -38,7 +38,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Grouped list", "Rows in groups: a small title and its rows in one block, the groups parted by space only. A RowGroup holds the rows; the RowList says Variant = ListVariant.Group. In a card the block is the quiet fill, on its own it is card-like.", typeof(RowGroup))]
+    [Example("Lists", "Grouped list", "Rows in groups: a small title and its rows in one block, the groups parted by space only. A RowGroup holds the rows; the RowList says Variant = ListVariant.Group. In a card the block is the quiet fill, on its own it is card-like. RowGroup.Named takes a title that is data (a name a person gave), Counted(n) writes how many beside it.", typeof(RowGroup))]
     private static IComponent GroupedListExample()
     {
         // show
@@ -48,7 +48,10 @@ internal static partial class CatalogueExamples
                 new ListRow(new Lead(Ic.Memory, "c"), new Text("database"), new T("catalog.var.sub.up"), Badge.Ok("catalog.badge.done"))),
             new RowGroup("catalog.var.group.attention",
                 new ListRow(new Lead(Ic.Disk, "d"), new Text("backups"), new T("catalog.var.sub.late"), Badge.Danger("catalog.badge.failed")) { Danger = true },
-                new ListRow(new Lead(Ic.Inbox), new Text("queue"), new T("catalog.var.sub.idle"), Badge.Wait("catalog.badge.new")))
+                new ListRow(new Lead(Ic.Inbox), new Text("queue"), new T("catalog.var.sub.idle"), Badge.Wait("catalog.badge.new"))),
+            RowGroup.Named("Chilled shelf",
+                new ListRow(new Lead(Ic.Inbox), new Text("yoghurt"), null),
+                new ListRow(new Lead(Ic.Inbox), new Text("butter"), null)).Counted(2)
         ) { Variant = ListVariant.Group };
         // end
     }
