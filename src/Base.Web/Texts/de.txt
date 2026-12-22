@@ -1077,6 +1077,7 @@ err.outside.account_gone = Dieses Konto ist nicht mehr verbunden.
 err.outside.too_many = Mehr Konten dieses Dienstes kannst du hier nicht verbinden. Trenne zuerst eines.
 err.outside.other_account = Der Dienst kam mit einem anderen Konto zurück als dem, das du neu verbinden wolltest, darum wurde nichts geändert. Bitte wähle dasselbe Konto.
 err.outside.already_connected = Dieses Konto ist schon verbunden.
+err.outside.reconnect_needed = Dieses Konto muss neu verbunden werden. Drücke dort auf „Neu verbinden“.
 err.outside.ask = Diese Verbindung kann nicht begonnen werden.
 err.outside.person_gone = Die Person, für die diese Verbindung war, gibt es nicht mehr, darum wurde nichts gespeichert.
 err.outside.no_refresh = Der andere Dienst hat keinen dauerhaften Zugang gegeben. Bitte verbinde noch einmal.

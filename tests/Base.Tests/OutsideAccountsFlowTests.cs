@@ -194,6 +194,26 @@ public class OutsideAccountsFlowTests
         Assert.Equal(0, await w.Count("select count(*) from outside_flows"));
     }
 
+    [Fact]
+    public async Task Adding_an_account_that_needs_to_be_connected_again_connects_it_unless_that_would_lose_rights()
+    {
+        await using var w = await World.CreateAsync();
+        var one = await w.AddedAsync(w.Anna, "one@example.com");
+        var two = await w.AddedAsync(w.Anna, "two@example.com");
+        Assert.True((await w.ConnectAsync(w.Anna, "two@example.com", Account(two), ("more", "write"))).Ok);
+        await w.Db.ExecAsync("update outside_accounts set state = 'needs_reconnect'");
+
+        var again = await w.ConnectAsync(w.Anna, "one@example.com", ("add", "1"));
+        Assert.Equal(one, again.Value.Account);
+        Assert.Equal("connected", (await w.Store.GetAsync(w.Anna.Id, "google", one, Ct))!.State);
+
+        var before = await w.RowsAsync();                                           // "two" holds more than a plain add asks
+        Assert.Equal("outside.reconnect_needed", (await w.ConnectAsync(w.Anna, "two@example.com", ("add", "1"))).Error!.Code);
+        Assert.Equal(before, await w.RowsAsync());
+        Assert.Empty(w.Provider.RevokeCalls);
+        Assert.Equal(2, (await w.AccountsAsync(w.Anna)).Length);
+    }
+
     // ---- connect again and more rights ----
 
     [Fact]

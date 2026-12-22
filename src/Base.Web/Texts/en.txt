@@ -1077,6 +1077,7 @@ err.outside.account_gone = That account is not connected any more.
 err.outside.too_many = You cannot connect more accounts of this service here. Disconnect one first.
 err.outside.other_account = The service came back with another account than the one you wanted to connect again, so nothing was changed. Please choose the same account.
 err.outside.already_connected = This account is connected already.
+err.outside.reconnect_needed = This account has to be connected again. Press “Connect again” there.
 err.outside.ask = This connection cannot be started.
 err.outside.person_gone = The person this connection was for is not there any more, so nothing was kept.
 err.outside.no_refresh = The other service gave no long-lived access. Please connect again.

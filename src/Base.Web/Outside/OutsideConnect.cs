@@ -87,7 +87,7 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
     /// Finishes a connect under the person's own session: takes THEIR flow for THIS session that already holds a code (once), exchanges it (the PKCE verifier and the client secret), asks the app's hook which account it is, checks that the granted scopes are exactly the
     /// ones asked for, and keeps the tokens sealed. A grant that is refused (wrong scope, unknown account) is queued to be revoked and revoked at once, but only when nothing depends on it (and never on the hub's client, which other apps share, decision 892): not the same account that is connected already, not an account another person
     /// holds (a provider revokes by grant, so that would end the other grant too). Another account for the same person queues the old grant.
-    /// What the flow was started for decides (decision 912): one more account (<c>outside.already_connected</c> when it is there, <c>outside.too_many</c> past the limit), exactly one account again (<c>outside.other_account</c> when another comes back,
+    /// What the flow was started for decides (decision 912): one more account (<c>outside.already_connected</c> when it is there; one that is <c>needs_reconnect</c> is connected again, or <c>outside.reconnect_needed</c> when the flow asked less than it holds; <c>outside.too_many</c> past the limit), exactly one account again (<c>outside.other_account</c> when another comes back,
     /// <c>outside.account_gone</c> when it went meanwhile), or, in an app with one account, the way of before. The scopes must be the ones this flow asked.
     /// </summary>
     public async Task<Result<OutsideConnected>> FinishAsync(Caller caller, OutsideProvider provider, ClientInfo from, CancellationToken ct)
@@ -146,8 +146,14 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClientResolver cli
         }
         else if (kind == OutsideFlowKind.Add)
         {
-            if (match is not null) return AlreadyConnected;          // no second row, and nothing of the one that is there changes
-            if (mine.Count >= provider.MaxAccounts) { await RefuseAsync(); return TooMany; }
+            if (match is { State: OutsideState.NeedsReconnect })
+            {
+                // the person adds the broken one: this is its new connect, when the flow asked all it holds; else nothing changes (it would lose permissions)
+                if (match.Scopes.Except(asked, StringComparer.Ordinal).Any()) return Error.Conflict("outside.reconnect_needed", "This account has to be connected again.");
+                (kind, target) = (OutsideFlowKind.Reconnect, match.Id);
+            }
+            else if (match is not null) return AlreadyConnected;          // no second row, and nothing of the one that is there changes
+            else if (mine.Count >= provider.MaxAccounts) { await RefuseAsync(); return TooMany; }
         }
         else if (match is { IsDefault: false }) (kind, target) = (OutsideFlowKind.Reconnect, match.Id);          // an app that had opted in and does not any more
         var standard = mine.FirstOrDefault(a => a.IsDefault);
