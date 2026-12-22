@@ -10,7 +10,7 @@ namespace Base.Tests;
 /// <summary>The days of a week (DayBoard, decision 934): what it writes, not how it looks.</summary>
 public class DayBoardTests
 {
-    private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(typeof(Page).Assembly, typeof(Catalogue).Assembly);
+    private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(["de", "en", "id"], typeof(Page).Assembly, typeof(Catalogue).Assembly);
     private static readonly TimeZoneInfo Berlin = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
     private static readonly DateOnly Monday = new(2026, 11, 16);
 
@@ -68,7 +68,7 @@ public class DayBoardTests
     }
 
     [Theory]
-    [InlineData("de", "Mo", "Nichts geplant", "Heute", "Tag 2 von 3")]
+    [InlineData("de", "Mo.", "Nichts geplant", "Heute", "Tag 2 von 3")]
     [InlineData("en", "Mon", "Nothing planned", "Today", "Day 2 of 3")]
     [InlineData("id", "Sen", "Belum ada rencana", "Hari ini", "Hari 2 dari 3")]
     public void Day_names_and_words_are_in_the_persons_language(string language, string monday, string empty, string today, string part)

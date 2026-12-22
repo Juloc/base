@@ -83,5 +83,7 @@ dayboard.open = Buka hari:
 dayboard.part = Hari {n} dari {m}
 fmt.week = Mg {week}
 fmt.week_year = Mg {week}/{year}
-fmt.daymonth = {day} {name}
+fmt.daymonth = {day} {month}
+# the month of fmt.daymonth: its number or its short name
+fmt.daymonth_month = name
 fmt.this_week = Minggu ini

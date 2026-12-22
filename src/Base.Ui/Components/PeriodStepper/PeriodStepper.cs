@@ -108,7 +108,8 @@ public sealed class PeriodStepper(string path, Period current) : IComponent
     }
 
     private static void DayMonth(ref Html h, DateOnly day) =>
-        h.T("fmt.daymonth", ("day", day.Day.ToString(CultureInfo.InvariantCulture)), ("month", day.Month.ToString(CultureInfo.InvariantCulture)), ("name", h.Texts.Format.Months[day.Month - 1]));
+        h.T("fmt.daymonth", ("day", day.Day.ToString(CultureInfo.InvariantCulture)),
+            ("month", h.Texts.Get("fmt.daymonth_month").AsSpan().SequenceEqual("name"u8) ? h.Texts.Format.Months[day.Month - 1] : day.Month.ToString(CultureInfo.InvariantCulture)));
 
     private static void WriteWeekNumber(ref Html h, Period p)
     {
