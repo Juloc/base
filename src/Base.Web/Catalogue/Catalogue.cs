@@ -301,7 +301,7 @@ internal sealed class CatalogueDialogPage : Page
 {
     public override ValueTask Load(PageContext c) => ValueTask.CompletedTask;
 
-    public override void Define(PageBody page) => page.Title("catalog.dialog.title").AddDialog(CatalogueExamples.ChoicesDialog());
+    public override void Define(PageBody page) => page.Title("catalog.choicesdialog.title").AddDialog(CatalogueExamples.ChoicesDialog());
 }
 
 /// <summary>

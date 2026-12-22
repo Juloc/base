@@ -1,6 +1,6 @@
 /* PictureChoice: small pictures with a name as radios. Wide they wrap; on a phone one row that swipes. The radio itself is only hidden while script runs, so without it the group is plain radios. */
-.picks { position: relative; display: flex; flex-wrap: wrap; gap: var(--s2); padding: 3px; }
-.pick { position: relative; flex: 0 0 76px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border-radius: var(--r-m); cursor: pointer; text-align: center; font: 500 var(--text-s)/1.3 var(--font); }
+.picks { position: relative; display: flex; flex-wrap: wrap; gap: var(--s2); padding: 4px; }
+.pick { position: relative; flex: 0 0 76px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: var(--r-m); cursor: pointer; text-align: center; font: 500 var(--text-s)/1.3 var(--font); }
 .pick img { width: 48px; height: 64px; object-fit: cover; border-radius: var(--r-xs); }
 .pick span { max-width: 100%; overflow-wrap: anywhere; }
 .pick input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }

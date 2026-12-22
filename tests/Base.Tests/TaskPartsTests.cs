@@ -58,7 +58,7 @@ public class TaskPartsTests
     public void An_open_calendar_sends_the_days_of_every_choice_and_keeps_the_native_field()
     {
         var html = Write(new FormControl("due", "common.save", FormState.Empty, ControlKind.Date)
-            .OpenCalendar().MarksFollow("subject", "form.placeholder_value", new MarkSet("a", "A", [Today, Today.AddDays(7)])));
+            .OpenCalendar().MarksFollow("subject", "common.save", new MarkSet("a", "A", [Today, Today.AddDays(7)])));
         Assert.Contains("type=\"date\"", html);
         Assert.Contains("data-follow=\"subject\"", html);
         Assert.Contains("data-marked=\"2027-01-15 2027-01-22\"", html);

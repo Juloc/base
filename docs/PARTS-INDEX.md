@@ -19,6 +19,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `side-menu` Side menu: Icon — The menu of a wide screen: a card with the mark and the name of the app, the places as soft rows, the current one tinted, and the foot at the bottom.
 - `search-results-and-sources` Search results and sources: SearchField, SearchResults, SearchSourceForm — The search of the desk (SHELL-03, decision 398): a field (a GET form, so it works without script), the hits grouped by source, and the form that switches the s…
 - `dialog-in-two-columns` Dialog in two columns: DialogCard, DialogCols — The body of a large dialog (size l, 940 px) in two columns.
+- `choices-in-a-dialog` Choices in a dialog: DialogCard, FormSelect, LinkButton — A dropdown and a date picker inside a dialog over a page: their lists open in the top layer, above the dialog, and close before it does (Escape).
 - `dialog-with-a-notice` Dialog with a notice: DialogCard, Notice — A notice in the body of a dialog, above its foot, with buttons of its own, and a foot with a start and an end side.
 - `menu-badge` Menu badge: MenuBadge — A dot, a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).
 - `workspace--first-state` Workspace, first state: WorkspaceStart, WorkspaceLinks, WorkspaceLink, Workspace — The four things that are script by nature (PAGE-01): an app's desktop, a remote picture, a terminal and a file explorer.
@@ -82,6 +83,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `marked-field` Marked field: MarkedField — A text field whose recognised words an app's script can mark (a quiet highlight under the typed text), with an empty chip row under it for the same script (Chi…
 - `choice-tiles` Choice tiles: ChoiceTiles, Tile — Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence.
 - `shown-when` Shown when: ShownWhen — A block of fields that shows only while a chosen radio, segmented, tile or select option (or a ticked box) is picked, with no script: the controls mark their o…
+- `choice-with-pictures` Choice with pictures: PictureChoice, PictureOption — A radio group of small pictures with a name, up to about a dozen (a subject, a notebook).
+- `calendar-written-open` Calendar written open: FormControl, TimePick, MarkSet — A date field with its month open under it: days the app names (a timetable, following the chosen subject: MarksFollow) stand on a soft ground and a line says w…
 
 ## Lists
 
@@ -131,6 +134,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `text-steps-and-flow-steps` Text steps and flow steps: TextSteps, FlowSteps, FlowStep — Text steps number the sentences of an instruction.
 - `span-chooser` Span chooser: SpanChooser, BackSpans — A span counted back from now (24 h, 7 d, 30 d, 90 d, 1 y, all) as links in the address, beside the period stepper which steps through calendar periods.
 - `list-page` List page: ListBody<>, ListSpec<>, ListPage<> — The body of a ListPage (decision 812): the page derives from ListPage<T> and gives a ListSpec: title, ONE main action, the bar, filter chips with counts, rows…
+- `day-columns` Day columns: DayColumns, DayColumn — A row of days of equal width and height on the inset ground, with the app's own cards: today has the accent line and says so, past days are quieter, days witho…
+- `group-columns` Group columns: GroupColumns, ColumnGroup — Columns for any groups (subjects): as many as fit the width, each with a head of picture, name and count and the app's own cards.
 - `dense-list` Dense list: ListVariant — Low rows (--row-h of the look), the tile is a small status dot in the tone of the row, every second row tinted with the quiet fill instead of a line between th…
 - `grouped-list` Grouped list: RowGroup — Rows in groups: a small title and its rows in one block, the groups parted by space only.
 - `list-as-tiles` List as tiles: ListVariant — One tile per row in a grid, two columns on a phone: the tile holds the lead and the tag on its first line, the name and the lines under them.
@@ -252,6 +257,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `arrow-link` Arrow link: ArrowLink — An inline underlined link with an arrow inside a sentence.
 - `day-lead` Day lead: DayLead — A short day label at the start of a row with a fixed least width, so the texts after it line up.
 - `learning-card` Learning card: LearnCard, RateButtons, RateChoice, IntervalText — A card to learn from (lifted from Kata): the front, a dashed cut and the back once the page says it is revealed (without script a link to the same page with a…
+- `date-tile` Date tile: DateTile — A day as a small inset tile, the lead of a row: weekday, day, month.
+- `task-row-with-date--progress-and-tag` Task row with date, progress and tag: TickCell, Meter, DateTile — The tick cell's options: a date tile as the lead, a picture, a bar of the steps inside the text column and a tag beside the title that moves under the title (n…
 - `task-row-with-a-tick-ring` Task row with a tick ring: TickCell, TickPart, TickTone, Table<>, Column<> — The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…
 
 ## Media

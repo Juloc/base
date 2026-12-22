@@ -231,7 +231,7 @@ internal static partial class CatalogueExamples
     private static IComponent DialogChoicesExample()
     {
         // show
-        return new LinkButton("/base/catalog/dialog", "catalog.dialog.open", ButtonKind.Primary) { Dialog = true, IconName = Ic.Plus };
+        return new LinkButton("/base/catalog/dialog", "catalog.choicesdialog.open", ButtonKind.Primary) { Dialog = true, IconName = Ic.Plus };
         // end
     }
 
@@ -240,10 +240,10 @@ internal static partial class CatalogueExamples
     {
         var state = FormState.Empty;
         Choice[] subjects = [new("math", "", Text: "Mathematics"), new("german", "", Text: "German"), new("art", "", Text: "Art"), new("music", "", Text: "Music")];
-        return new DialogCard("catalog.dialog.title", "/base/catalog",
-            [new FormSelect("subject", "catalog.dialog.subject", state, subjects, "math") { Dropdown = true },
-             new FormControl("due", "catalog.dialog.due", state, ControlKind.Date, start: "2027-01-13"),
-             new FormControl("when", "catalog.dialog.when", state, ControlKind.Date, start: "2027-01-13")
+        return new DialogCard("catalog.choicesdialog.title", "/base/catalog",
+            [new FormSelect("subject", "catalog.choicesdialog.subject", state, subjects, "math") { Dropdown = true },
+             new FormControl("due", "catalog.choicesdialog.due", state, ControlKind.Date, start: "2027-01-13"),
+             new FormControl("when", "catalog.choicesdialog.when", state, ControlKind.Date, start: "2027-01-13")
                  .OpenCalendar().MarksFollow("subject", "catalog.task.lessons",
                      new("math", "Mathematics", [new(2027, 1, 11)]), new("art", "Art", [new(2027, 1, 14), new(2027, 1, 21)]), new("music", "Music", [new(2027, 1, 15)]))],
             [],

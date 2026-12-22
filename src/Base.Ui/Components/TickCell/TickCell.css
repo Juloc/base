@@ -17,14 +17,14 @@
 .tick-cell:not(:has(.tick-sub, .tick-meter)) { align-items: center; }
 .tick-cell:not(:has(.tick-sub, .tick-meter)) .tick-main { padding-top: 0; }
 /* the options of a task row (decision 935): a lead before the ring, a picture after it, progress inside the text column, a tag beside the title that moves under the TITLE (never under the ring) where the column is narrow */
-.tick-lead, .tick-picture { flex: none; display: inline-flex; align-self: center; }
+.tick-lead { flex: none; display: inline-flex; align-self: center; }
 .tick-lead + form .tick-button, .tick-lead + .tick-button { margin-left: 0; }
-.tick-picture { margin-right: var(--s2); }
+.tick-picture { flex: none; display: inline-flex; align-self: center; margin-right: var(--s2); }
 .tick-picture img { width: 24px; height: 32px; object-fit: cover; border-radius: 3px; }
-.tick-meter { width: 100%; max-width: 220px; margin-top: 6px; }
+.tick-meter { width: 100%; max-width: 220px; margin-top: 8px; }
 .tick-body { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: var(--s2); }
 .tick-body > .tick-main { flex: 1 1 9rem; }
-.tick-tag { flex: none; display: inline-flex; margin-top: 10px; }
+.tick-tag { flex: none; display: inline-flex; margin-top: 12px; }
 .tick-cell:not(:has(.tick-sub, .tick-meter)) .tick-body { align-items: center; }
 .tick-cell:not(:has(.tick-sub, .tick-meter)) .tick-tag { margin-top: 0; }
 @media (max-width: 599px) { .tick-picture { display: none; } }

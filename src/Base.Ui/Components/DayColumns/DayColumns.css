@@ -1,8 +1,7 @@
 /* DayColumns and GroupColumns: columns on the inset ground with the app's cards in them. The box measures the room (a container), so a narrow pane stacks like a phone. */
 .daycols-box { container: daycols / inline-size; }
-.daycols, .groupcols { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
-.daycols { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-.groupcols { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); align-items: start; }
+.daycols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.groupcols { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); align-items: start; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
 .daycol { min-width: 0; padding: 12px; border-radius: var(--r-l); background: var(--set-in-fill-deep); }
 .daycols > .daycol { min-height: 130px; }
 .daycol.today { box-shadow: 0 0 0 2px var(--accent); }
@@ -20,9 +19,9 @@
 .daycols .empty-day > .col-head b, .groupcols .empty-day .col-head b { color: var(--text-2); }
 .col-items { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
 .col-items > li { min-width: 0; }
-.col-items .card { margin: 0; padding: 8px 10px; }
+.col-items .card { margin: 0; padding: 8px 12px; }
 @container daycols (max-width: 699px) {
   .daycols { grid-auto-flow: row; }
-  .daycols > .daycol { min-height: 0; padding: 10px 12px; }
+  .daycols > .daycol { min-height: 0; padding: 8px 12px; }
   .daycol.empty-day { display: none; }
 }

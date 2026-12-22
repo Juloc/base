@@ -3009,6 +3009,50 @@
       "constructors": []
     },
     {
+      "name": "ColumnGroup",
+      "folder": "src/Base.Ui/Components/DayColumns",
+      "purpose": "Columns for any groups (subjects): as many as fit the width, each with a head of picture, name and count and the app's own cards.",
+      "ids": [
+        "group-columns"
+      ],
+      "entries": [
+        {
+          "id": "group-columns",
+          "title": "Group columns",
+          "group": "Lists",
+          "purpose": "Columns for any groups (subjects): as many as fit the width, each with a head of picture, name and count and the app's own cards."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Count",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Items",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Name, IReadOnlyList<IComponent> Items)"
+      ]
+    },
+    {
       "name": "ColumnPriority",
       "folder": "src/Base.Ui/Components/Table",
       "purpose": "Opt-in per column, nothing changes for a table that does not set it: KeepWide on the first column keeps the title at 14rem or more however many fixed-width col…",
@@ -3546,6 +3590,118 @@
       ],
       "constructors": [
         "(string fromName, string toName, string labelKey, string from, string to)"
+      ]
+    },
+    {
+      "name": "DateTile",
+      "folder": "src/Base.Ui/Components/DateTile",
+      "purpose": "A day as a small inset tile, the lead of a row: weekday, day, month.",
+      "ids": [
+        "date-tile",
+        "task-row-with-date--progress-and-tag"
+      ],
+      "entries": [
+        {
+          "id": "date-tile",
+          "title": "Date tile",
+          "group": "Building blocks",
+          "purpose": "A day as a small inset tile, the lead of a row: weekday, day, month."
+        },
+        {
+          "id": "task-row-with-date--progress-and-tag",
+          "title": "Task row with date, progress and tag",
+          "group": "Building blocks",
+          "purpose": "The tick cell's options: a date tile as the lead, a picture, a bar of the steps inside the text column and a tag beside the title that moves under the title (n…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Quiet",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "SoonDays",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly day, DateOnly today)"
+      ]
+    },
+    {
+      "name": "DayColumn",
+      "folder": "src/Base.Ui/Components/DayColumns",
+      "purpose": "A row of days of equal width and height on the inset ground, with the app's own cards: today has the accent line and says so, past days are quieter, days witho…",
+      "ids": [
+        "day-columns"
+      ],
+      "entries": [
+        {
+          "id": "day-columns",
+          "title": "Day columns",
+          "group": "Lists",
+          "purpose": "A row of days of equal width and height on the inset ground, with the app's own cards: today has the accent line and says so, past days are quieter, days witho…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "DayColumnWidth",
+          "values": [
+            "Narrow",
+            "Medium",
+            "Wide"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Day",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "Items",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly Day, IReadOnlyList<IComponent> Items, string Note)"
+      ]
+    },
+    {
+      "name": "DayColumns",
+      "folder": "src/Base.Ui/Components/DayColumns",
+      "purpose": "A row of days of equal width and height on the inset ground, with the app's own cards: today has the accent line and says so, past days are quieter, days witho…",
+      "ids": [
+        "day-columns"
+      ],
+      "entries": [
+        {
+          "id": "day-columns",
+          "title": "Day columns",
+          "group": "Lists",
+          "purpose": "A row of days of equal width and height on the inset ground, with the app's own cards: today has the accent line and says so, past days are quieter, days witho…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<DayColumn> days, DateOnly today)"
       ]
     },
     {
@@ -4284,6 +4440,7 @@
       "purpose": "The body of a large dialog (size l, 940 px) in two columns.",
       "ids": [
         "dialog-in-two-columns",
+        "choices-in-a-dialog",
         "dialog-with-a-notice",
         "dialog-page"
       ],
@@ -4293,6 +4450,12 @@
           "title": "Dialog in two columns",
           "group": "Frame",
           "purpose": "The body of a large dialog (size l, 940 px) in two columns."
+        },
+        {
+          "id": "choices-in-a-dialog",
+          "title": "Choices in a dialog",
+          "group": "Frame",
+          "purpose": "A dropdown and a date picker inside a dialog over a page: their lists open in the top layer, above the dialog, and close before it does (Escape)."
         },
         {
           "id": "dialog-with-a-notice",
@@ -6268,7 +6431,8 @@
         "form-with-fields",
         "text-suggestions",
         "two-fields--password-eye-and-a-wide-button",
-        "date--month-and-time-fields--and-a-choice-of-three"
+        "date--month-and-time-fields--and-a-choice-of-three",
+        "calendar-written-open"
       ],
       "entries": [
         {
@@ -6294,6 +6458,12 @@
           "title": "Date, month and time fields, and a choice of three",
           "group": "Forms",
           "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time)."
+        },
+        {
+          "id": "calendar-written-open",
+          "title": "Calendar written open",
+          "group": "Forms",
+          "purpose": "A date field with its month open under it: days the app names (a timetable, following the chosen subject: MarksFollow) stand on a soft ground and a line says w…"
         }
       ],
       "variants": [
@@ -6510,12 +6680,19 @@
     {
       "name": "FormSelect",
       "folder": "src/Base.Ui",
-      "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
+      "purpose": "A dropdown and a date picker inside a dialog over a page: their lists open in the top layer, above the dialog, and close before it does (Escape).",
       "ids": [
+        "choices-in-a-dialog",
         "choices",
         "dropdown-with-search"
       ],
       "entries": [
+        {
+          "id": "choices-in-a-dialog",
+          "title": "Choices in a dialog",
+          "group": "Frame",
+          "purpose": "A dropdown and a date picker inside a dialog over a page: their lists open in the top layer, above the dialog, and close before it does (Escape)."
+        },
         {
           "id": "choices",
           "title": "Choices",
@@ -6821,6 +6998,29 @@
       "members": [],
       "constructors": [
         "(Object object, IntPtr method)"
+      ]
+    },
+    {
+      "name": "GroupColumns",
+      "folder": "src/Base.Ui/Components/DayColumns",
+      "purpose": "Columns for any groups (subjects): as many as fit the width, each with a head of picture, name and count and the app's own cards.",
+      "ids": [
+        "group-columns"
+      ],
+      "entries": [
+        {
+          "id": "group-columns",
+          "title": "Group columns",
+          "group": "Lists",
+          "purpose": "Columns for any groups (subjects): as many as fit the width, each with a head of picture, name and count and the app's own cards."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<ColumnGroup> groups)"
       ]
     },
     {
@@ -8099,11 +8299,18 @@
     {
       "name": "LinkButton",
       "folder": "src/Base.Ui",
-      "purpose": "A button sends its form; a link button leads somewhere.",
+      "purpose": "A dropdown and a date picker inside a dialog over a page: their lists open in the top layer, above the dialog, and close before it does (Escape).",
       "ids": [
+        "choices-in-a-dialog",
         "buttons"
       ],
       "entries": [
+        {
+          "id": "choices-in-a-dialog",
+          "title": "Choices in a dialog",
+          "group": "Frame",
+          "purpose": "A dropdown and a date picker inside a dialog over a page: their lists open in the top layer, above the dialog, and close before it does (Escape)."
+        },
         {
           "id": "buttons",
           "title": "Buttons",
@@ -8728,6 +8935,45 @@
       "members": [],
       "constructors": [
         "(FormState state, IReadOnlyList<string> symbols, string color, string icon)"
+      ]
+    },
+    {
+      "name": "MarkSet",
+      "folder": "src/Base.Ui",
+      "purpose": "A date field with its month open under it: days the app names (a timetable, following the chosen subject: MarksFollow) stand on a soft ground and a line says w…",
+      "ids": [
+        "calendar-written-open"
+      ],
+      "entries": [
+        {
+          "id": "calendar-written-open",
+          "title": "Calendar written open",
+          "group": "Forms",
+          "purpose": "A date field with its month open under it: days the app names (a timetable, following the chosen subject: MarksFollow) stand on a soft ground and a line says w…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Days",
+          "type": "IReadOnlyCollection<DateOnly>",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Value, string Name, IReadOnlyCollection<DateOnly> Days)"
       ]
     },
     {
@@ -10269,7 +10515,8 @@
       "ids": [
         "meter-with-a-threshold-mark",
         "ring--meter-and-spark",
-        "spark-and-meter"
+        "spark-and-meter",
+        "task-row-with-date--progress-and-tag"
       ],
       "entries": [
         {
@@ -10289,6 +10536,12 @@
           "title": "Spark and meter",
           "group": "Charts",
           "purpose": "The small ones in the same look: a sparkline (a line with a soft area, in a colour) and a meter (a raised fill on a set-in track), in a card with a number."
+        },
+        {
+          "id": "task-row-with-date--progress-and-tag",
+          "title": "Task row with date, progress and tag",
+          "group": "Building blocks",
+          "purpose": "The tick cell's options: a date tile as the lead, a picture, a bar of the steps inside the text column and a tag beside the title that moves under the title (n…"
         }
       ],
       "variants": [],
@@ -11517,6 +11770,68 @@
       ],
       "constructors": [
         "(string Id, string Name, string ParentId, int Colour, string Icon)"
+      ]
+    },
+    {
+      "name": "PictureChoice",
+      "folder": "src/Base.Ui/Components/PictureChoice",
+      "purpose": "A radio group of small pictures with a name, up to about a dozen (a subject, a notebook).",
+      "ids": [
+        "choice-with-pictures"
+      ],
+      "entries": [
+        {
+          "id": "choice-with-pictures",
+          "title": "Choice with pictures",
+          "group": "Forms",
+          "purpose": "A radio group of small pictures with a name, up to about a dozen (a subject, a notebook)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string name, string labelKey, FormState state, PictureOption[] options, string start)"
+      ]
+    },
+    {
+      "name": "PictureOption",
+      "folder": "src/Base.Ui/Components/PictureChoice",
+      "purpose": "A radio group of small pictures with a name, up to about a dozen (a subject, a notebook).",
+      "ids": [
+        "choice-with-pictures"
+      ],
+      "entries": [
+        {
+          "id": "choice-with-pictures",
+          "title": "Choice with pictures",
+          "group": "Forms",
+          "purpose": "A radio group of small pictures with a name, up to about a dozen (a subject, a notebook)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Value, string Name, string Picture)"
       ]
     },
     {
@@ -14492,11 +14807,18 @@
     {
       "name": "TickCell",
       "folder": "src/Base.Ui/Components/TickCell",
-      "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…",
+      "purpose": "The tick cell's options: a date tile as the lead, a picture, a bar of the steps inside the text column and a tag beside the title that moves under the title (n…",
       "ids": [
+        "task-row-with-date--progress-and-tag",
         "task-row-with-a-tick-ring"
       ],
       "entries": [
+        {
+          "id": "task-row-with-date--progress-and-tag",
+          "title": "Task row with date, progress and tag",
+          "group": "Building blocks",
+          "purpose": "The tick cell's options: a date tile as the lead, a picture, a bar of the steps inside the text column and a tag beside the title that moves under the title (n…"
+        },
         {
           "id": "task-row-with-a-tick-ring",
           "title": "Task row with a tick ring",
@@ -14548,13 +14870,33 @@
           "access": "init"
         },
         {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Meta",
           "type": "TickPart[]",
           "access": "init"
         },
         {
+          "name": "Meter",
+          "type": "Meter",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "SwapParts",
           "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
+          "name": "Tag",
+          "type": "IComponent",
           "access": "init"
         },
         {
@@ -14779,6 +15121,35 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "TimePick",
+      "folder": "src/Base.Ui/Components/TimePick",
+      "purpose": "A date field with its month open under it: days the app names (a timetable, following the chosen subject: MarksFollow) stand on a soft ground and a line says w…",
+      "ids": [
+        "calendar-written-open"
+      ],
+      "entries": [
+        {
+          "id": "calendar-written-open",
+          "title": "Calendar written open",
+          "group": "Forms",
+          "purpose": "A date field with its month open under it: days the app names (a timetable, following the chosen subject: MarksFollow) stand on a soft ground and a line says w…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, FormState state, IReadOnlyList<TimeOnly> times, string start)"
+      ]
     },
     {
       "name": "Timeline",

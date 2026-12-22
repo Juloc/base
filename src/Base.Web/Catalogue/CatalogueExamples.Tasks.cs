@@ -36,7 +36,7 @@ internal static partial class CatalogueExamples
         // show
         var state = FormState.Empty;
         DateOnly[] Days(params int[] days) => [.. days.Select(d => new DateOnly(2027, 1, d))];
-        var until = new FormControl("until", "catalog.dialog.due", state, ControlKind.Date, start: "2027-01-20")
+        var until = new FormControl("until", "catalog.choicesdialog.due", state, ControlKind.Date, start: "2027-01-20")
             .Range("2027-01-11", null)
             .OpenCalendar(beside: new TimePick("at", "catalog.task.time", state, [new(7, 50), new(9, 40), new(11, 20), new(13, 50)], "09:40"))
             .MarksFollow("lesson", "catalog.task.lessons",
