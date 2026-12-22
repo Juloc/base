@@ -170,7 +170,7 @@ internal static partial class CatalogueExamples
         var seen = new EpisodeSeen("/base/catalog");
         return new EpisodeGrid(
             new EpisodeCard("S1 \u00b7 F4", "The Ice Road") { Facts = "24 min", State = EpisodeState.Seen, PlayHref = "/base/catalog", SeenPost = seen },
-            new EpisodeCard("S1 \u00b7 F5", "A Very Long Title for the Fifth Evening on the Northern Coast") { Facts = "24 min", HereText = "You were here \u00b7 15 min left", Progress = 38, PlayHref = "/base/catalog", SeenPost = seen },
+            new EpisodeCard("S1 \u00b7 F5", "A Very Long Title for the Fifth Evening on the Northern Coast") { Facts = "24 min", HereText = "15 min left", Progress = 38, PlayHref = "/base/catalog", SeenPost = seen },
             new EpisodeCard("S1 \u00b7 F6", "Thaw") { Facts = "24 min", PlayHref = "/base/catalog", SeenPost = seen },
             new EpisodeCard("S1 \u00b7 F7", "Open Water") { Facts = "24 min", State = EpisodeState.Missing, SeenPost = seen });
         // end

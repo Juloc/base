@@ -59,8 +59,14 @@ public sealed class EpisodeCard(string label, string title) : IComponent
     /// <summary>The tile form (in an <see cref="EpisodeGrid"/>): the tick key at the right; null for none (a seen episode then shows a plain tick mark).</summary>
     public EpisodeSeen? SeenPost { get; init; }
 
-    /// <summary>The tile form: the episode the person was at. The words of the page ("You were here - 15 min left"), written in the accent under the title; the tile gets an accent outline.</summary>
+    /// <summary>The tile form: the episode the person was at. The words of the page ("15 min left"), written in the accent in the place of <see cref="Facts"/>, so the tile is no higher than the others; the tile gets an accent outline.</summary>
     public string? HereText { get; init; }
+
+    /// <summary>What the episode is about, in a few sentences: only the list form (<see cref="EpisodeLayout.List"/>) shows it, in the middle of a wide row, in at most two lines.</summary>
+    public string? Summary { get; init; }
+
+    /// <summary>The air date as the page writes it ("12 Dec 2026"): only the list form shows it, before the tick key of a wide row.</summary>
+    public string? Aired { get; init; }
 
     public void Write(ref Html h)
     {
@@ -74,7 +80,7 @@ public sealed class EpisodeCard(string label, string title) : IComponent
     }
 
     /// <summary>The tile form for a grid: the still (16:9; the cover, upright, when <paramref name="poster"/>), "S1 · F7 · title" in at most two lines (the one link when there is a <see cref="PlayHref"/>, stretched over the tile), the facts under it, <see cref="HereText"/> in the accent for the current episode, and the round tick key (beside the words; on the cover's corner for a cover). A bar (<see cref="Progress"/>) lies thin on the picture's bottom edge. Where the picture stands is the grid's <see cref="EpisodeLayout"/>.</summary>
-    internal void WriteTile(ref Html h, bool poster = false)
+    internal void WriteTile(ref Html h, bool poster = false, bool side = false)
     {
         if (Progress is { } p && (p < 0 || p > 100)) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");
         var seen = State == EpisodeState.Seen;
@@ -85,9 +91,11 @@ public sealed class EpisodeCard(string label, string title) : IComponent
         if (PlayHref is not null) { h.Open(Tag.A); h.Class("episode-link"u8); h.Set(Attr.Href, PlayHref); h.Text(Name); h.Close(Tag.A); }
         else h.Text(Name);
         h.Close(Tag.Strong);
-        if (Facts is not null) { h.Open(Tag.Span); h.Text(Facts); h.Close(Tag.Span); }
+        if (Facts is not null && HereText is null) { h.Open(Tag.Span); h.Text(Facts); h.Close(Tag.Span); }
         if (HereText is not null) { h.Open(Tag.Span); h.Class("episode-here"u8); h.Text(HereText); h.Close(Tag.Span); }
         h.Close(Tag.Div);
+        if (side && Summary is not null) { h.Open(Tag.P); h.Class("episode-about"u8); h.Text(Summary); h.Close(Tag.P); }
+        if (side && Aired is not null) { h.Open(Tag.Span); h.Class("episode-date"u8); h.Text(Aired); h.Close(Tag.Span); }
         if (SeenPost is { } post)
         {
             Form.Begin(ref h, post.Action, "episode-seen");
@@ -107,7 +115,7 @@ public sealed class EpisodeCard(string label, string title) : IComponent
 
 /// <summary>
 /// A grid of <see cref="EpisodeCard"/> tiles. <see cref="EpisodeLayout.Tiles"/>: small tiles with the picture on top, as many as fit (2 on a phone); <see cref="EpisodeLayout.List"/>: the picture at the left,
-/// 1 to a row at every width; the title takes up to two lines in both. With <see cref="Poster"/> (volumes, books, albums) the tiles are upright covers, 3 to a row on a phone up to 6 wide, the tick key on the cover's corner.
+/// 1 to a row at every width, on a wide screen with <see cref="EpisodeCard.Summary"/> and <see cref="EpisodeCard.Aired"/> in the free middle; the title takes up to two lines in both. All tiles of a grid are equally high. With <see cref="Poster"/> (volumes, books, albums) the tiles are upright covers, 3 to a row on a phone up to 6 wide, the tick key on the cover's corner.
 /// The same cards as in a <see cref="RowList"/> (the list form stays for other pages); here each is the tile form with its tick key, and the current one (<see cref="EpisodeCard.HereText"/>) has an accent outline.
 /// </summary>
 public sealed class EpisodeGrid(params EpisodeCard[] cards) : IComponent
@@ -122,7 +130,7 @@ public sealed class EpisodeGrid(params EpisodeCard[] cards) : IComponent
     {
         h.Open(Tag.Div); h.Class("episode-wrap"u8);      // the columns follow the room the grid has (a container), not the window
         h.Open(Tag.Ul); h.Class("episode-grid"u8); h.Class(Poster ? "posters"u8 : Layout == EpisodeLayout.List ? "pic-side"u8 : "pic-top"u8);     // own words: the kit has .tiles and .list
-        foreach (var c in cards) { h.Open(Tag.Li); c.WriteTile(ref h, Poster); h.Close(Tag.Li); }
+        foreach (var c in cards) { h.Open(Tag.Li); c.WriteTile(ref h, Poster, !Poster && Layout == EpisodeLayout.List); h.Close(Tag.Li); }
         h.Close(Tag.Ul);
         h.Close(Tag.Div);
     }

@@ -730,6 +730,18 @@ public class MediaPartsTests
         Assert.DoesNotContain("backdrop", covers);
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains(".episode-grid.pic-side { grid-template-columns: minmax(0, 1fr); }", css);
+        // a wide list fills its middle with what the episode is about and the air date; the tiles never write them
+        var told = new EpisodeCard("F1", "Thaw") { Facts = "24 min", Summary = "A <made-up> story", Aired = "12 Dec" };
+        var wide = Render(new EpisodeGrid(told) { Layout = EpisodeLayout.List });
+        Assert.Contains("<p class=\"episode-about\">A &lt;made-up&gt; story</p>", wide);
+        Assert.Contains("<span class=\"episode-date\">12 Dec</span>", wide);
+        Assert.DoesNotContain("episode-about", Render(new EpisodeGrid(told)));
+        Assert.DoesNotContain("episode-date", Render(new EpisodeGrid(told) { Layout = EpisodeLayout.List, Poster = true }));
+        // equal height: where the person was stands in the place of the facts
+        var here = Render(new EpisodeGrid(new EpisodeCard("F2", "Ice") { Facts = "24 min", HereText = "15 min left" }));
+        Assert.Contains("15 min left", here);
+        Assert.DoesNotContain("24 min", here);
+        Assert.Contains(".episode-grid:is(.pic-top, .posters) { grid-auto-rows: 1fr; }", css);
         Assert.DoesNotContain(".episode-grid.pic-side { grid-template-columns: repeat(", css);                                          // one list, never two columns
         Assert.Contains(".episode-grid.pic-top { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }", css);                  // small tiles
         Assert.Contains(".episode-grid.posters { grid-template-columns: repeat(3, minmax(0, 1fr)); }", css);                           // 3 covers on a phone

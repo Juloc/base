@@ -437,6 +437,8 @@ a.media-tag:hover { background: var(--accent-soft); color: var(--accent-ink); }
 .episode-grid.pic-top { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }     /* Tiles: small, as many as fit (2 on a phone, 6 wide; owner, 22 Dec) */
 .episode-grid.pic-side { grid-template-columns: minmax(0, 1fr); }     /* List: ONE column at every width, the picture at the left */
 .episode-grid.posters { grid-template-columns: repeat(3, minmax(0, 1fr)); }     /* covers: 3 on a phone, 4, then 6 wide */
+.episode-grid:is(.pic-top, .posters) { grid-auto-rows: 1fr; }     /* every tile as high as the highest: no gap under a short one */
+.episode-grid > li { display: grid; min-width: 0; }
 @container (min-width: 560px) { .episode-grid.posters { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @container (min-width: 840px) { .episode-grid.posters { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .episode-tile { position: relative; display: flex; align-items: center; gap: var(--s2); min-width: 0; padding: var(--s1); border-radius: var(--r-l); background: var(--surface); box-shadow: var(--raised); }
@@ -444,7 +446,7 @@ a.media-tag:hover { background: var(--accent-soft); color: var(--accent-ink); }
 .episode-tile.missing { opacity: 0.75; }
 .episode-tile > .media-pic { flex: 0 0 7rem; border-radius: var(--r-s); }
 .episode-tile > .media-pic::after { border-radius: var(--r-s); }
-.episode-grid:is(.pic-top, .posters) .episode-tile { flex-wrap: wrap; align-items: flex-start; padding-block-end: var(--s2); }
+.episode-grid:is(.pic-top, .posters) .episode-tile { flex-wrap: wrap; align-items: flex-start; align-content: flex-start; padding-block-end: var(--s2); }
 .episode-grid:is(.pic-top, .posters) .episode-tile > .media-pic { flex: 1 0 100%; }
 .episode-grid:is(.pic-top, .posters) .episode-text { padding-inline-start: var(--s1); }
 .episode-grid.pic-top .episode-tile > :is(.episode-seen, .episode-tick.mark) { margin-inline-end: var(--s1); }
@@ -463,6 +465,12 @@ a.media-tag:hover { background: var(--accent-soft); color: var(--accent-ink); }
 .episode-link:focus-visible { outline: none; }
 .episode-link:focus-visible::after { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .episode-here { color: var(--accent-ink); font-weight: 600; }
+.episode-about, .episode-date { display: none; margin: 0; color: var(--text-2); font-size: var(--text-s); }     /* only a wide list has the room */
+@container (min-width: 840px) {
+  .episode-tile:has(> .episode-about) > .episode-text { flex: 0 0 17rem; }
+  .episode-tile > .episode-about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: 1 1 0; min-width: 0; margin-inline: var(--s4); line-height: 1.4; }
+  .episode-tile > .episode-date { display: block; flex: 0 0 7rem; margin-inline-end: var(--s3); text-align: end; white-space: nowrap; }
+}
 .episode-seen { position: relative; z-index: 2; margin: 0; flex: none; }
 .episode-tick { display: grid; place-items: center; flex: none; width: var(--s6); height: var(--s6); min-width: 0; min-height: 0; padding: 0; border-radius: 50%; background: var(--set-in-fill); box-shadow: var(--set-in); color: transparent; }
 .episode-tick[aria-pressed="true"], .episode-tick.mark { background: var(--accent-fill); box-shadow: var(--raised-accent); color: var(--on-accent); }

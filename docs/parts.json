@@ -4125,6 +4125,11 @@
       ],
       "members": [
         {
+          "name": "Aired",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Facts",
           "type": "string",
           "access": "init"
@@ -4162,6 +4167,11 @@
         {
           "name": "State",
           "type": "EpisodeState",
+          "access": "init"
+        },
+        {
+          "name": "Summary",
+          "type": "string",
           "access": "init"
         }
       ],
@@ -4341,7 +4351,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "TwoColumns",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(ValueTuple<string, IComponent>[] facts)"
       ]
