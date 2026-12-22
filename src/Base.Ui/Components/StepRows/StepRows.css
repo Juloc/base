@@ -6,7 +6,7 @@
 .step-row.is-done .step-no { background: var(--ok-soft); box-shadow: none; color: var(--ok); }
 .step-row.is-now .step-no { background: var(--accent); box-shadow: var(--raised-accent); color: var(--on-accent); }
 .step-row.is-now .rn { font-weight: 650; }
-.step-end { flex: none; }
+.step-tail { flex: none; }
 .step-fold { margin-bottom: var(--s2); }
 .step-fold > summary { display: flex; align-items: center; gap: var(--s3); min-height: 48px; padding: 0 var(--s3) 0 var(--s2); border-radius: var(--r-m); background: var(--set-in-fill-deep); box-shadow: var(--set-in); cursor: pointer; list-style: none; font-weight: 600; }
 .step-fold > summary::-webkit-details-marker { display: none; }

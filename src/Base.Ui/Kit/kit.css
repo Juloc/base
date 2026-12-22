@@ -6666,7 +6666,7 @@ b-lines.armed .line-tick { display: none; }
 .step-row.is-done .step-no { background: var(--ok-soft); box-shadow: none; color: var(--ok); }
 .step-row.is-now .step-no { background: var(--accent); box-shadow: var(--raised-accent); color: var(--on-accent); }
 .step-row.is-now .rn { font-weight: 650; }
-.step-end { flex: none; }
+.step-tail { flex: none; }
 .step-fold { margin-bottom: var(--s2); }
 .step-fold > summary { display: flex; align-items: center; gap: var(--s3); min-height: 48px; padding: 0 var(--s3) 0 var(--s2); border-radius: var(--r-m); background: var(--set-in-fill-deep); box-shadow: var(--set-in); cursor: pointer; list-style: none; font-weight: 600; }
 .step-fold > summary::-webkit-details-marker { display: none; }
@@ -6682,7 +6682,7 @@ b-lines.armed .line-tick { display: none; }
 .score-lines:has(> .score-line.here) > .score-line:not(.here) { opacity: 0.38; }
 .score-svg { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; }
 @container (min-width: 720px) { .score.two .score-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-height: 519px) { .score .score-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-height: 519px), (min-width: 1800px) { .score .score-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .score-band { --score-h: 220px; position: relative; display: flex; align-items: center; overflow: hidden; mask-image: linear-gradient(to right, transparent, black 7%, black 88%, transparent); }
 .score-run { position: relative; left: 30%; flex: none; transform-origin: 0 50%; transition: transform 0.28s ease-out; }
 .score-run.flow { transition: none; }
@@ -6712,15 +6712,16 @@ b-lines.armed .line-tick { display: none; }
 .sc-n.late { --sc-ink: var(--on-warn-soft); }
 .sc-n.miss { --sc-ink: var(--danger); }
 .sc-n.off { opacity: 0.25; }
+@media (min-width: 1800px) { .score-band { --score-h: min(40dvh, 560px); } }
 @media (prefers-reduced-motion: reduce) { .score-line, .score-run { transition: none; } }
 /* ---- part: Components/Music/PianoKeys.css ---- */
 /* ---------- PianoKeys.css: a keyboard as raised keys in a tray (decision 914; mockup plan-klavier). The colours and depths of the keys are tokens (--piano-*): a piano is ivory and black in light and dark. ---------- */
 .pk { --pk-gap: 3px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--pk-gap); height: clamp(150px, 27dvh, 250px); padding: var(--s1) var(--s1) var(--s2); border-radius: 10px 10px 22px 22px; background: var(--piano-bed); box-shadow: var(--piano-bed-shadow); touch-action: manipulation; }
 .pk-slot { position: relative; display: grid; min-width: 0; min-height: 0; }
-.pk-w, .pk-b { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; border: 0; padding: 0; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.pk-key { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; border: 0; padding: 0; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .pk-w { position: relative; padding-bottom: var(--s3); border-radius: 3px 3px 10px 10px; background: var(--piano-white-fill); box-shadow: var(--piano-white-shadow); }
 .pk-b { position: absolute; z-index: 1; top: 0; left: calc(100% + var(--pk-gap) / 2); width: 58%; height: 60%; transform: translateX(-50%); border-radius: 2px 2px 7px 7px; background: var(--piano-black-fill); box-shadow: var(--piano-black-shadow); }
-.pk-w:focus-visible, .pk-b:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.pk-key:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 .pk-name { color: var(--piano-name); font: 600 14px/1 var(--font); }
 .pk-w.down { background: var(--piano-white-down); box-shadow: var(--piano-white-down-shadow); }
 .pk-w.down .pk-name { transform: translateY(4px); }
@@ -6734,7 +6735,9 @@ b-lines.armed .line-tick { display: none; }
 .pk-finger { position: absolute; bottom: 38px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); box-shadow: var(--raised-accent); color: var(--on-accent); font: 700 17px/1 var(--font); pointer-events: none; }
 .pk-b .pk-finger { bottom: var(--s2); width: 24px; height: 24px; font-size: 13px; }
 .left > .pk-finger { background: var(--chart-4); color: var(--piano-ivory); }
-@media (max-width: 699px) { .pk { --pk-gap: 2px; } }
+@media (min-width: 700px) and (max-width: 1799px) { .pk .pk-not-m { display: none; } }
+@media (max-width: 699px) { .pk { --pk-gap: 2px; } .pk .pk-not-s { display: none; } }
+@media (min-width: 1800px) { .pk .pk-not-l { display: none; } }
 @media (max-height: 519px) {
   .pk { height: 40dvh; min-height: 130px; }
   .pk-w { padding-bottom: var(--s2); }
@@ -6742,7 +6745,7 @@ b-lines.armed .line-tick { display: none; }
 }
 /* ---- part: Components/Practice/MeasureKeys.css ---- */
 /* ---------- MeasureKeys.css: the measure numbers of a piece as keys (decision 915; mockup plan-klavier). ---------- */
-.mkeys { display: flex; gap: var(--s1); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 3px; }
+.mkeys { position: relative; display: flex; gap: var(--s1); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: var(--s1); }
 .mk { display: grid; place-items: center; flex: 1 0 28px; height: 32px; border-radius: calc(10px * var(--r-k)); background: var(--set-in-fill-deep); box-shadow: var(--set-in); color: var(--text-2); font: 600 12px/1 var(--font); text-decoration: none; opacity: 0.45; }
 .mk.in { opacity: 1; }
 .mk.ok { background: var(--ok-soft); color: var(--ok); }
@@ -6809,4 +6812,13 @@ b-lines.armed .line-tick { display: none; }
   .practice-sheet .score-line .score-svg, .practice-sheet .two .score-line .score-svg { max-height: max(100px, calc(60dvh - 66px)); }
   .practice-sheet > .score.score-band, .practice-sheet > .score.score-band.two { --score-h: max(100px, calc(60dvh - 76px)); margin: 0; }
   .practice-keys { padding-bottom: var(--s1); }
+}
+@media (min-width: 1800px) {
+  .practice { grid-template-columns: minmax(0, 1fr) 380px; }
+  .practice-say, .practice-side { --text-s: 0.9375rem; --text-m: 1.125rem; font-size: var(--text-m); }
+  .practice-say .badge { font-size: 18px; }
+  .practice-say .rm { font-size: 17px; }
+  .practice-side > .ct { font-size: 19px; }
+  .practice-sheet > .score.score-band, .practice-sheet > .score.score-band.two { --score-h: min(40dvh, 560px); }
+  .practice-sheet .score-line .score-svg, .practice-sheet .two .score-line .score-svg { max-height: max(200px, calc((100dvh - 460px) / 2)); }
 }

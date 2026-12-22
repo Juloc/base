@@ -11374,8 +11374,18 @@
           "access": "init"
         },
         {
+          "name": "Phone",
+          "type": "ValueTuple<string, int>?",
+          "access": "init"
+        },
+        {
           "name": "Pressed",
           "type": "IReadOnlyCollection<int>",
+          "access": "init"
+        },
+        {
+          "name": "Wide",
+          "type": "ValueTuple<string, int>?",
           "access": "init"
         },
         {

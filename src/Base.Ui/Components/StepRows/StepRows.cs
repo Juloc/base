@@ -81,7 +81,7 @@ public sealed class StepRows(params StepRow[] rows) : IComponent
             if (r.Sub is not null) { h.Open(Tag.Span); h.Class("rm"u8); h.Text(r.Sub); h.Close(Tag.Span); }
             h.Close(Tag.Span);
             if (r.State == StepState.Done) { h.Open(Tag.Span); h.Class("sr-only"u8); h.T("steps.done"); h.Close(Tag.Span); }
-            if (r.EndText is not null) { h.Open(Tag.Span); h.Class("rm"u8); h.Class("step-end"u8); h.Text(r.EndText); h.Close(Tag.Span); }
+            if (r.EndText is not null) { h.Open(Tag.Span); h.Class("rm"u8); h.Class("step-tail"u8); h.Text(r.EndText); h.Close(Tag.Span); }
             r.End?.Write(ref h);
             r.Action?.Write(ref h);
             h.Close(tag);
