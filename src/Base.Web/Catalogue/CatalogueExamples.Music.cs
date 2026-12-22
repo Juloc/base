@@ -26,4 +26,22 @@ internal static partial class CatalogueExamples
             { FoldDone = true, StartAt = 8 })).Class("stack");
         // end
     }
+
+    [Example("Music", "Score", "A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accidentals, stems, flags, dots, rests, finger numbers and note names (German says H). Lines holds two measures in each svg; with both hands in a wide box, or in a low window, two systems stand side by side. Band is one long line a script moves. A script sets ok, late, miss and now on a note and on on a beat's cursor.", typeof(ScoreView), typeof(ScoreSheet), typeof(ScoreMeasure), typeof(ScoreNote), typeof(ScoreHands), typeof(ScoreLayout), Wide = true)]
+    private static IComponent ScoreExample()
+    {
+        // show
+        var sheet = new ScoreSheet(4, 4, 1, [
+            new([new("r1", "E4", 1, 3), new("r2", "E4", 1, 3), new("r3", "F#4", 1, 4), new("r4", "G4", 1, 5)], [new("l1", "C3", 4, 5)]),
+            new([new("r5", "G4", 1, 5), new("r6", "F4", 1, 4), new("r7", "E4", 1, 3), new("r8", "D4", 1, 2)], [new("l2", "G3", 4, 1)]),
+            new([new("r9", "C4", 1.5, 1), new("r10", "D4", 0.5, 2), new("r11", "Bb4", 0.5, 4), new("r12", "B4", 0.5, 5), ScoreNote.Rest("r13", 1)], [new("l3", "C3", 2, 5), new("l4", "E3", 2, 3)]),
+            new([new("r14", "D4", 2, 2) { Tie = true }, new("r15", "D4", 2, 2)], [ScoreNote.Rest("l5", 4)]),
+        ]);
+        return new El(Tag.Div,
+            new ScoreView(sheet),
+            new ScoreView(sheet) { Hands = ScoreHands.Both, Names = true, LastMeasure = 2 },
+            new ScoreView(sheet) { Hands = ScoreHands.Left, Fingers = false },
+            new ScoreView(sheet) { Hands = ScoreHands.Both, Layout = ScoreLayout.Band }).Class("stack");
+        // end
+    }
 }

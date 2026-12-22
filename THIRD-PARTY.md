@@ -13,7 +13,7 @@ What runs in an app besides our own code and Microsoft's .NET and ASP.NET Core (
 | SkiaSharp and SkiaSharp.NativeAssets.Linux.NoDependencies | decodes, turns and scales the pictures to read (OCR-01), only with `Base.Ocr` | MIT |
 | PdfPig | reads the text and the pictures of PDF files (OCR-01), only with `Base.Ocr` | Apache-2.0 |
 
-In the browser there is no third-party code at all: no framework, no library, nothing from another server. The third-party files are the font and the flags below; the app serves it itself.
+In the browser there is no third-party code at all: no framework, no library, nothing from another server. The third-party files are the font, the music signs and the flags below; the app serves them itself.
 
 ## Font
 
@@ -24,6 +24,10 @@ A variable font in the woff2 format, licensed under the SIL Open Font License 1.
 | Inter Tight (variable, upright, weights 100 to 900) | text and headings | `Kit/fonts/InterTightVariable.woff2` (229 KB) | `ofl/intertight/InterTight[wght].ttf` of github.com/google/fonts (built from github.com/rsms/inter-gf-tight), packed to woff2 without any change to the glyphs or the axis (fontTools, brotli) | Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight); licence `Kit/fonts/InterTight-OFL.txt` |
 | Manrope (variable, upright, Latin, weights 200 to 800) | text and headings, when an app chooses it (`Look.Font`) | `Kit/fonts/ManropeVariable.woff2` (24 KB) | the npm package `@fontsource-variable/manrope` 5.3.2 (github.com/fontsource/font-files), built from `ofl/manrope` of github.com/google/fonts (github.com/googlefonts/manrope); used as downloaded | Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope); SIL OFL 1.1, `Kit/fonts/Manrope-OFL.txt` |
 | IBM Plex Sans (variable, upright, Latin, weights 100 to 700) | text and headings, when an app chooses it (`Look.Font`) | `Kit/fonts/IBMPlexSansVariable.woff2` (46 KB) | the npm package `@fontsource-variable/ibm-plex-sans` (github.com/fontsource/font-files), built from `ofl/ibmplexsans` of github.com/google/fonts (github.com/IBM/plex); used as downloaded | Copyright 2019 IBM Corp.; SIL OFL 1.1, `Kit/fonts/IBMPlexSans-OFL.txt` |
+
+## Music signs
+
+The outlines of the clefs, rests and accidentals of `ScoreView` (decision 914) are path data from the font Noto Music (SIL Open Font License 1.1, github.com/notofonts/music), written into `src/Base.Ui/Components/Music/ScoreGlyphs.cs`; no font file is served.
 
 ## Flags
 

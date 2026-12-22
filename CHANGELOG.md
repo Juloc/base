@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
 - **New part `StepRows` (additive, nothing breaks, decision 913):** numbered steps with a state each, a link or an action, and done steps at the start folded into one line.
+- **New part `ScoreView` (additive, nothing breaks, decision 914):** a score as svg from `ScoreSheet`, `ScoreMeasure` and `ScoreNote`; `Tag.G` and `Tag.SvgText` are new.
 
 ## 2.0.1-dev.69 (tagged 22 Dec)
 

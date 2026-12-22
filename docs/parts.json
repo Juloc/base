@@ -12021,6 +12021,274 @@
       ]
     },
     {
+      "name": "ScoreHands",
+      "folder": "src/Base.Ui/Components/Music",
+      "purpose": "A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accid…",
+      "ids": [
+        "score"
+      ],
+      "entries": [
+        {
+          "id": "score",
+          "title": "Score",
+          "group": "Music",
+          "purpose": "A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accid…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ScoreHands",
+          "values": [
+            "Right",
+            "Left",
+            "Both"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "ScoreLayout",
+      "folder": "src/Base.Ui/Components/Music",
+      "purpose": "A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accid…",
+      "ids": [
+        "score"
+      ],
+      "entries": [
+        {
+          "id": "score",
+          "title": "Score",
+          "group": "Music",
+          "purpose": "A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accid…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ScoreLayout",
+          "values": [
+            "Lines",
+            "Band"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "ScoreMeasure",
+      "folder": "src/Base.Ui/Components/Music",
+      "purpose": "A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accid…",
+      "ids": [
+        "score"
+      ],
+      "entries": [
+        {
+          "id": "score",
+          "title": "Score",
+          "group": "Music",
+          "purpose": "A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accid…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Left",
+          "type": "IReadOnlyList<ScoreNote>",
+          "access": "init"
+        },
+        {
+          "name": "Right",
+          "type": "IReadOnlyList<ScoreNote>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<ScoreNote> Right, IReadOnlyList<ScoreNote> Left)"
+      ]
+    },
+    {
+      "name": "ScoreNote",
+      "folder": "src/Base.Ui/Components/Music",
+      "purpose": "A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accid…",
+      "ids": [
+        "score"
+      ],
+      "entries": [
+        {
+          "id": "score",
+          "title": "Score",
+          "group": "Music",
+          "purpose": "A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accid…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "Rest"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "Beats",
+          "type": "double",
+          "access": "init"
+        },
+        {
+          "name": "Finger",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "IsRest",
+          "type": "bool",
+          "access": "get"
+        },
+        {
+          "name": "Pitch",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tie",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Id, string Pitch, double Beats, int? Finger)"
+      ]
+    },
+    {
+      "name": "ScoreSheet",
+      "folder": "src/Base.Ui/Components/Music",
+      "purpose": "A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accid…",
+      "ids": [
+        "score"
+      ],
+      "entries": [
+        {
+          "id": "score",
+          "title": "Score",
+          "group": "Music",
+          "purpose": "A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accid…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "BeatUnit",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Beats",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Fifths",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Measures",
+          "type": "IReadOnlyList<ScoreMeasure>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(int Beats, int BeatUnit, int Fifths, IReadOnlyList<ScoreMeasure> Measures)"
+      ]
+    },
+    {
+      "name": "ScoreView",
+      "folder": "src/Base.Ui/Components/Music",
+      "purpose": "A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accid…",
+      "ids": [
+        "score"
+      ],
+      "entries": [
+        {
+          "id": "score",
+          "title": "Score",
+          "group": "Music",
+          "purpose": "A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accid…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ScoreHands",
+          "values": [
+            "Right",
+            "Left",
+            "Both"
+          ]
+        },
+        {
+          "enum": "ScoreLayout",
+          "values": [
+            "Lines",
+            "Band"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Fingers",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "FirstMeasure",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Hands",
+          "type": "ScoreHands",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LastMeasure",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Layout",
+          "type": "ScoreLayout",
+          "access": "init"
+        },
+        {
+          "name": "Names",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(ScoreSheet sheet)"
+      ]
+    },
+    {
       "name": "SearchField",
       "folder": "src/Base.Ui/Components/DeskSearch",
       "purpose": "The search of the desk (SHELL-03, decision 398): a field (a GET form, so it works without script), the hits grouped by source, and the form that switches the s…",

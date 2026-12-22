@@ -158,6 +158,7 @@ result-box
 result-card
 ring--meter-and-spark
 rows-with-meters--links-and-tags
+score
 search-results-and-sources
 secret-shown-once
 settings-group

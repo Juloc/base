@@ -275,3 +275,4 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Music
 
+- `score` Score: ScoreView, ScoreSheet, ScoreMeasure, ScoreNote, ScoreHands, ScoreLayout — A score the server writes as svg from a small model (ScoreSheet): one staff for one hand or a grand staff for both, key and time signature, ledger lines, accid…

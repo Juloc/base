@@ -95,3 +95,4 @@ Components/FileLines/FileLines.css
 Components/EmbeddedPage/EmbeddedPage.css
 Components/CalendarBar/CalendarBar.css
 Components/StepRows/StepRows.css
+Components/Music/ScoreView.css
