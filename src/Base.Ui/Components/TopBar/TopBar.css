@@ -88,8 +88,8 @@
 @media (max-width: 899px) {
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.top-search, .head-more) { width: 40px; height: 40px; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.mb-av, .mb-bell) { display: grid; }
-  /* the page's name leads the bar on every page (owner, 21 Dec, variant A; decision 860): the name at the left on one line, ending with "..." and never pushing the buttons out, then the page's main action, the "⋮" and the avatar; no logo and no app name; a deep page has the way back before its name. The page writes no heading of its own under the bar; a page without a head (WithoutHead) writes no name in the bar and keeps its own heading, so the name stands once. */
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .head-brand { display: none; }
+  /* the page's name leads the bar on every page (owner, 21 Dec, variant A; decision 860): the name at the left on one line, ending with "..." and never pushing the buttons out, then the page's main action, the "⋮" and the avatar; no logo and no app name; a deep page has the way back before its name. The page writes no heading of its own under the bar; a page without a head (WithoutHead) writes no page name in the bar and keeps its own heading, so the name stands once; then the app stands there, never an empty bar. */
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:is(.has-back, :has(> .shell-title:not(:empty))) > .head-brand { display: none; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title:not(:empty) { display: block; flex: 1 1 0; min-width: 0; padding-inline: var(--s2); font: 600 17px/1.2 var(--font-head); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .grow { flex: 1 1 0; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:has(> .shell-title:not(:empty)) > .grow { flex: 0 0 0; }

@@ -554,7 +554,7 @@ internal static class ShellFrame
 
     private static BarPlan Plan(TextSet texts, ShellInfo info, PageActions? acts, Toolbar? toolbar, MenuItem[]? headMenu, List<(Place Head, List<Place> Places)>? groups, string? titleKey, string? titleText, string? back, int fixedKeys)
     {
-        var name = titleKey is not null ? WebUtility.HtmlDecode(Encoding.UTF8.GetString(texts.Get(titleKey))) : titleText ?? "";
+        var name = titleKey is not null ? WebUtility.HtmlDecode(Encoding.UTF8.GetString(texts.Get(titleKey))) : titleText ?? (back is null ? "    " + info.AppName : "");      // no page name: the app stands there, its tile as wide as four letters
         var fit = new BarFit(fixedKeys, name, back is not null);
         var filterCount = toolbar?.Filters.Length ?? 0;
         var movable = acts?.Movable(filterCount) ?? filterCount;

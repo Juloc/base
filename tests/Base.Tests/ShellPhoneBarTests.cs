@@ -50,6 +50,15 @@ public partial class ShellTests
     }
 
     [Fact]
+    public void A_page_without_a_name_in_the_bar_shows_the_app_there_and_never_an_empty_bar()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "TopBar", "TopBar.css"));
+        var phone = css[css.IndexOf("the page's name leads the bar", StringComparison.Ordinal)..];
+        Assert.Contains(".shell-head:is(.has-back, :has(> .shell-title:not(:empty))) > .head-brand { display: none; }", phone);
+        Assert.DoesNotContain(".shell-body > .shell-head > .head-brand { display: none; }", phone);
+    }
+
+    [Fact]
     public async Task Only_an_app_that_names_the_narrow_side_list_gets_the_attribute()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

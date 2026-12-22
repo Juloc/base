@@ -2,8 +2,8 @@
    The entries are the side menu's own keys (.nav-item): the open area is the white raised key, from there. Only tokens. A phone has no side menu; its list of areas is .area-list. */
 @media (min-width: 900px) {
   .side:has(> .nav-settings) { overflow: hidden; }
-  .side > .nav-top { flex: none; }
-  .side > .nav-settings { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .side > .nav.nav-top { flex: none; }     /* as strong as the side list's own rule for its .nav, else "Back" grows and pushes the areas to the middle */
+  .side > .nav.nav-settings { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .nav-settings .nav-label { padding-top: var(--s3); padding-bottom: 0; }
   .nav-settings .nav-label:first-child { padding-top: var(--s1); }
   /* an entry: icon, name, the line under it (two lines at most), arrow at the right */
