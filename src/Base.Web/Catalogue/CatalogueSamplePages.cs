@@ -12,7 +12,8 @@ internal static class CatalogueSamplePages
     public const string Prefix = "/base/catalog/sample/";
 
     /// <summary>The names served and their pixel sizes.</summary>
-    public static readonly (string Name, int Width, int Height)[] All = [("receipt-1", 360, 900), ("receipt-2", 360, 700), ("doc-1", 600, 849), ("doc-2", 600, 849), ("doc-3", 600, 849)];
+    public static readonly (string Name, int Width, int Height)[] All = [("receipt-1", 360, 900), ("receipt-2", 360, 700), ("doc-1", 600, 849), ("doc-2", 600, 849), ("doc-3", 600, 849),
+        ("cover-1", 48, 64), ("cover-2", 48, 64), ("cover-3", 48, 64), ("cover-4", 48, 64), ("cover-5", 48, 64), ("cover-6", 48, 64), ("cover-7", 48, 64)];
 
     public static string Path(string name) => Prefix + name + ".svg";
 
@@ -20,6 +21,12 @@ internal static class CatalogueSamplePages
     {
         var size = Array.Find(All, a => a.Name == name);
         if (size.Name is null) return null;
+        if (name.StartsWith("cover-", StringComparison.Ordinal))
+        {
+            // a made-up notebook cover: one colour, a darker spine and two lines
+            var colour = (name[^1] - '1') switch { 0 => "#4f7cff", 1 => "#e0554f", 2 => "#2fa56a", 3 => "#d99a1b", 4 => "#8a5cf0", 5 => "#1f9fb4", _ => "#c2528b" };
+            return Encoding.UTF8.GetBytes($"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 64\" width=\"48\" height=\"64\"><rect width=\"48\" height=\"64\" rx=\"5\" fill=\"{colour}\"/><rect width=\"9\" height=\"64\" fill=\"#000\" fill-opacity=\".18\"/><rect x=\"16\" y=\"14\" width=\"24\" height=\"6\" rx=\"2\" fill=\"#fff\" fill-opacity=\".85\"/><rect x=\"16\" y=\"24\" width=\"16\" height=\"4\" rx=\"2\" fill=\"#fff\" fill-opacity=\".55\"/></svg>");
+        }
         var svg = new StringBuilder();
         svg.Append(CultureInfo.InvariantCulture, $"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {size.Width} {size.Height}\" width=\"{size.Width}\" height=\"{size.Height}\"><rect width=\"100%\" height=\"100%\" fill=\"#fffdf7\"/>");
         var lines = Lines(name);
