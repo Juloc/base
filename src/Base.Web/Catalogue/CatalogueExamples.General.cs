@@ -81,6 +81,12 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    /// <summary>Writes what a function makes of the language of the page: an example whose sample values depend on it.</summary>
+    private sealed class ByLanguage(Func<string, IComponent> make) : IComponent
+    {
+        public void Write(ref Html h) => make(h.Texts.Language).Write(ref h);
+    }
+
     [Example("Forms", "Line editor", "The lines of a receipt or an invoice inside the page's own form: a row of fields per line (a wide name, a choice, a number, an amount), spare rows to type into, a tick \"remove\" and a sum under the amount column. One spare row is in view; without script the next save brings the next one. With script the next spare appears at \"+ line\", the tick becomes an x, a row moves up and down (its position field is renewed) and the sum follows the amounts. The page reads it with LineEditor.Read (blank and removed rows skipped, the order the person left, a cap); a wrong field shows its error at the field. On a phone the name has the first line, the other fields and the x the second.", typeof(LineEditor), typeof(LineColumn), typeof(LineEntry))]
     private static IComponent LineEditorExample()
     {
@@ -93,16 +99,21 @@ internal static partial class CatalogueExamples
             new("qty", "catalog.lines.qty", LineKind.Number, 12, Start: "1"),
             new("amount", "catalog.lines.amount", LineKind.Money, 16),
         ];
-        string[][] rows =
-        [
-            ["Whole milk 1 l", "item", "1", "1,09"],
-            ["Wholemeal bread", "item", "2", "3,98"],
-            ["Bottle deposit", "deposit", "1", "0,25"],
-            ["Coupon", "discount", "1", "-0,50"],
-        ];
-        return new Form(Here,
-            new LineEditor("l", "catalog.lines.label", FormState.Empty, columns, rows, max: 300) { SumColumn = "amount", SumText = "4,82", SumSuffix = "EUR" },
-            new Button("common.save", ButtonKind.Primary)) { Layout = "" };
+        // the amounts and the sum are written the way the page language writes them (the sum keeps the mark of its first text)
+        return new ByLanguage(language =>
+        {
+            var de = language == "de";
+            string[][] rows =
+            [
+                ["Whole milk 1 l", "item", "1", de ? "1,09" : "1.09"],
+                ["Wholemeal bread", "item", "2", de ? "3,98" : "3.98"],
+                ["Bottle deposit", "deposit", "1", de ? "0,25" : "0.25"],
+                ["Coupon", "discount", "1", de ? "-0,50" : "-0.50"],
+            ];
+            return new Form(Here,
+                new LineEditor("l", "catalog.lines.label", FormState.Empty, columns, rows, max: 300) { SumColumn = "amount", SumText = de ? "4,82" : "4.82", SumSuffix = "EUR" },
+                new Button("common.save", ButtonKind.Primary)) { Layout = "" };
+        });
         // end
     }
 
