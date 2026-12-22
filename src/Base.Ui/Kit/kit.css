@@ -6292,3 +6292,7 @@ textarea.mf-input { padding: 12px var(--s4); resize: none; }
 /* ---- part: Components/InlineChange/InlineChange.css ---- */
 /* InlineChange: the part of a text that changed, in a mark. Tokens only; the colour stays the text's, the tint is the soft accent. */
 .inline-change mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 1px; }
+/* ---- part: Components/MediaPlayer/MediaPlayer.css ---- */
+/* MediaPlayer (decision 884): the browser's own video and sound player. The video sits on a black stage like a picture viewer, in both themes; the sound is the browser's bar at the width of its box. */
+.media-video { display: block; max-width: 100%; height: auto; background: #000; border-radius: var(--r-s); }
+.media-audio { display: block; width: 100%; max-width: 100%; }

@@ -4,7 +4,7 @@ using Base.Ui;
 
 namespace Base.Tests;
 
-/// <summary>The browser's own video and sound players (<c>MediaPlayer</c>, decision 869). No database.</summary>
+/// <summary>The browser's own video and sound players (<c>MediaPlayer</c>, decision 884). No database.</summary>
 public class MediaPlayerTests
 {
     private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(typeof(Page).Assembly);
