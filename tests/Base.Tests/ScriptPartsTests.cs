@@ -190,6 +190,7 @@ public partial class ScriptPartsTests
 
         // the list: a deferred part, an explorer table whose rows are links, open a menu (Menu.js) and a dialog over the page (DialogHost.js) and can be chosen; its own file beside it (ItemsPage.css)
         var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
+        Assert.Equal("c/LiveRegion.js", Scripts(list).First());     // a live region copies the server's markup before any other script changes it
         Assert.Equal(["c/ActionPill.js", "c/AutoSave.js", "c/BottomSheet.js", "c/DatePicker.js", "c/Deferred.js", "c/DialogHost.js", "c/Dock.js", "c/Dropdown.js", "c/FilterBar.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
         Assert.Equal(["tokens.css", "kit.css", .. KitCss.CoreParts.Select(c => c.File), "c/Profile.css", "c/TopBar.css", "c/Dock.css", "app.css", "p/ItemsPage.css"], Styles(list));       // base, the parts the page shows (the top bar, the dock: the layer parts wins whatever the order), the app, the page itself
         // the settings: the dropdown and the colour choice (swatches.css and Color.css are styles)

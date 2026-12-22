@@ -103,6 +103,7 @@ job-with-steps
 language-flags
 learning-card
 line-editor
+list-and-entry-side-by-side
 list-as-tiles
 list-of-settings-areas
 list-page

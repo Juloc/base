@@ -2936,7 +2936,8 @@
           "values": [
             "Auto",
             "Narrow",
-            "Medium"
+            "Medium",
+            "Small"
           ]
         }
       ],
@@ -2985,6 +2986,11 @@
         },
         {
           "name": "NewTab",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "OneLine",
           "type": "bool",
           "access": "init"
         },
@@ -8403,6 +8409,11 @@
       "states": [],
       "members": [
         {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Danger",
           "type": "bool",
           "access": "init"
@@ -8414,6 +8425,11 @@
         },
         {
           "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
           "type": "string",
           "access": "init"
         }
@@ -8736,7 +8752,16 @@
           "purpose": "Outside HTML (an HTML mail) in a frame that can do nothing: no script, no form, no origin of its own, and a content policy that the endpoint sends with it."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "LockedSize",
+          "values": [
+            "Long",
+            "Medium",
+            "Short"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
@@ -8753,6 +8778,11 @@
         {
           "name": "OutsideImages",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "LockedSize",
           "access": "init"
         },
         {
@@ -13515,6 +13545,205 @@
       ],
       "constructors": [
         "(string TextKey, string Href, string Name, string Value, string IconName, bool Danger)"
+      ]
+    },
+    {
+      "name": "SplitList",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
+      "ids": [
+        "list-and-entry-side-by-side"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry-side-by-side",
+          "title": "List and entry side by side",
+          "group": "Frame",
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "MoreHref",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string address, string labelKey, IEnumerable<SplitRow> rows)"
+      ]
+    },
+    {
+      "name": "SplitMark",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
+      "ids": [
+        "list-and-entry-side-by-side"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry-side-by-side",
+          "title": "List and entry side by side",
+          "group": "Frame",
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Icon, string LabelKey)"
+      ]
+    },
+    {
+      "name": "SplitPane",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
+      "ids": [
+        "list-and-entry-side-by-side"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry-side-by-side",
+          "title": "List and entry side by side",
+          "group": "Frame",
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Bar",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IComponent body)"
+      ]
+    },
+    {
+      "name": "SplitRow",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
+      "ids": [
+        "list-and-entry-side-by-side"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry-side-by-side",
+          "title": "List and entry side by side",
+          "group": "Frame",
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Marks",
+          "type": "IReadOnlyList<SplitMark>",
+          "access": "init"
+        },
+        {
+          "name": "Third",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Unread",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "When",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Id, string Href, string Title, string When)"
+      ]
+    },
+    {
+      "name": "SplitView",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
+      "ids": [
+        "list-and-entry-side-by-side"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry-side-by-side",
+          "title": "List and entry side by side",
+          "group": "Frame",
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(SplitPane list, SplitPane entry)"
       ]
     },
     {
