@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **Sound, video and HEIC in the file part, and derived pictures the browser may keep (additive, nothing changes for an app that asks for neither; decision 921).** `FilesOptions(Media: FileMedia.Sound | Video | Heic)` keeps such files as what their first bytes say; sound and video are inline with ranges (also in `FileAnswer`), HEIC is only downloaded. `FileAnswer.Keep(version, keep)` answers a derived picture with `private, max-age`, a strong ETag and 304. New: `FileMedia`, `FileKinds.IsAudio/IsVideo/IsHeic/Kept`. `FileKinds.Sniff` now names these types (an app that calls it itself sees them; before they were `application/octet-stream`); `FileSaver`'s constructor has a new optional parameter.
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.

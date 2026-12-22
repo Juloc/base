@@ -15,9 +15,9 @@ internal static class FileIntake
 {
     /// <summary>
     /// Reads <paramref name="source"/> to its end. A file that fits is in place on the disk (the caller writes its row, and removes the bytes with <see cref="FileDisk.Delete"/> when that fails); one that does not leaves nothing (no temporary file, no bytes).
-    /// <paramref name="declared"/> is the type the sender claimed (kept apart, never served); the stored type is what the first bytes say (<see cref="FileKinds.Sniff"/>, never SVG or HTML).
+    /// <paramref name="declared"/> is the type the sender claimed (kept apart, never served); the stored type is what the first bytes say (<see cref="FileKinds.Kept"/>, never SVG or HTML; sound, video and HEIC only as <paramref name="media"/> allows).
     /// </summary>
-    public static async Task<FileTaken> TakeAsync(Stream source, FileDisk disk, string shownName, string declared, string ownerKey, FileUse limits, CancellationToken ct)
+    public static async Task<FileTaken> TakeAsync(Stream source, FileDisk disk, string shownName, string declared, string ownerKey, FileUse limits, FileMedia media, CancellationToken ct)
     {
         string? tempPath = null;
         try
@@ -51,7 +51,7 @@ internal static class FileIntake
             var id = Guid.NewGuid();
             disk.Place(tempPath!, id);
             tempPath = null;
-            return new FileTaken(null, new FileDraft(id, ownerKey, shownName, FileKinds.Served(FileKinds.Sniff(head.AsSpan(0, headLength))), declared, total, sha.GetHashAndReset()));
+            return new FileTaken(null, new FileDraft(id, ownerKey, shownName, FileKinds.Kept(head.AsSpan(0, headLength), media), declared, total, sha.GetHashAndReset()));
         }
         finally
         {

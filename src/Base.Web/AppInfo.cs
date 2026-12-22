@@ -318,7 +318,21 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
 
 /// <summary>What an app that uses the file part says about it (<see cref="BaseAppOptions.Files"/>).</summary>
 /// <param name="Share">Whether a person may share a file by link (the public door <c>/f/&lt;token&gt;</c>). Default true; false leaves that door and its pages out, the app's files are only for signed-in owners.</param>
-public sealed record FilesOptions(bool Share = true);
+/// <param name="Media">Which sound, video and HEIC files the app takes as what they are (FILE-02). Default none: such a file is stored as <c>application/octet-stream</c> and only ever downloaded.</param>
+public sealed record FilesOptions(bool Share = true, FileMedia Media = FileMedia.None);
+
+/// <summary>The kinds of files an app may take beyond the ones every app has (<see cref="FilesOptions.Media"/>).</summary>
+[Flags]
+public enum FileMedia
+{
+    None = 0,
+    /// <summary>MP3, M4A, Ogg (Opus, Vorbis), WAV, WebM with sound only; played inline.</summary>
+    Sound = 1,
+    /// <summary>MP4, QuickTime, WebM, Matroska; played inline. A video has no thumbnail.</summary>
+    Video = 2,
+    /// <summary>HEIC and HEIF pictures; only ever downloaded, no thumbnail.</summary>
+    Heic = 4,
+}
 
 /// <summary>
 /// A path prefix under /api with its own protection (SEC-07). For a request under it the guard asks for no <c>X-Base</c> header and no Origin, never reads the

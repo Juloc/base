@@ -14,16 +14,30 @@ public static class FileKinds
     /// <summary>How many bytes the upload reads before it decides (a signature is in the first twelve; text is judged on this much).</summary>
     public const int HeadBytes = 512;
 
-    /// <summary>The types a response may carry INLINE (FILE-03): pictures a browser draws without running anything, and PDF (drawn by the browser's own viewer, answered with <c>nosniff</c>). Everything else, whatever its type, is an attachment.</summary>
-    public static readonly IReadOnlySet<string> Inline = new HashSet<string> { "image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf" };
+    /// <summary>The types a response may carry INLINE (FILE-03): pictures a browser draws without running anything, PDF (drawn by the browser's own viewer), and sound and video (played by the browser's own player). All are answered with <c>nosniff</c>. Everything else, whatever its type (HEIC too), is an attachment.</summary>
+    public static readonly IReadOnlySet<string> Inline = new HashSet<string>
+    {
+        "image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf",
+        "audio/mpeg", "audio/mp4", "audio/ogg", "audio/wav", "audio/webm",
+        "video/mp4", "video/quicktime", "video/webm", "video/x-matroska",
+    };
 
     /// <summary>Pictures (a thumbnail is made of these later, F3).</summary>
     public static bool IsImage(string type) => type is "image/png" or "image/jpeg" or "image/gif" or "image/webp";
 
+    /// <summary>Sound (MP3, M4A, Ogg, WAV, WebM with sound only).</summary>
+    public static bool IsAudio(string type) => type is "audio/mpeg" or "audio/mp4" or "audio/ogg" or "audio/wav" or "audio/webm";
+
+    /// <summary>Video (MP4, QuickTime, WebM, Matroska).</summary>
+    public static bool IsVideo(string type) => type is "video/mp4" or "video/quicktime" or "video/webm" or "video/x-matroska";
+
+    /// <summary>HEIC and HEIF pictures: recognised, never decoded and never inline (the HEIF loader of libvips stays blocked, FILE-06).</summary>
+    public static bool IsHeic(string type) => type is "image/heic" or "image/heif";
+
     // the first byte is 0x89: a text literal would encode it as two bytes (U+0089 in UTF-8), so the signature is bytes
     private static ReadOnlySpan<byte> PngSignature => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
-    /// <summary>The type the first bytes say, from the allow-list: a picture (png, jpeg, gif, webp), a pdf, a zip, plain text (valid UTF-8 without control characters but tab, line breaks and form feed), else <see cref="Binary"/>. Never SVG or HTML: they have no signature here, and a text file that holds them is text/plain, served as an attachment.</summary>
+    /// <summary>The type the first bytes say, from the allow-list: a picture (png, jpeg, gif, webp), a pdf, a zip, sound, video or HEIC (<see cref="MediaSignatures"/>), plain text (valid UTF-8 without control characters but tab, line breaks and form feed), else <see cref="Binary"/>. Never SVG or HTML: they have no signature here, and a text file that holds them is text/plain, served as an attachment; a head that is text is never sound, video or HEIC, whatever it starts with.</summary>
     public static string Sniff(ReadOnlySpan<byte> head)
     {
         if (head.StartsWith(PngSignature)) return "image/png";
@@ -32,7 +46,16 @@ public static class FileKinds
         if (head.Length >= 12 && head[..4].SequenceEqual("RIFF"u8) && head.Slice(8, 4).SequenceEqual("WEBP"u8)) return "image/webp";
         if (head.StartsWith("%PDF-"u8)) return "application/pdf";
         if (head.StartsWith("PK\x03\x04"u8) || head.StartsWith("PK\x05\x06"u8)) return "application/zip";
-        return IsText(head) ? Text : Binary;
+        if (IsText(head)) return Text;
+        return MediaSignatures.Sniff(head) ?? Binary;
+    }
+
+    /// <summary>The type a file is KEPT as in an app that takes <paramref name="media"/>: the sniffed one, but sound, video and HEIC the app did not declare are <see cref="Binary"/>, as they always were.</summary>
+    public static string Kept(ReadOnlySpan<byte> head, FileMedia media)
+    {
+        var type = Sniff(head);
+        var needs = IsAudio(type) ? FileMedia.Sound : IsVideo(type) ? FileMedia.Video : IsHeic(type) ? FileMedia.Heic : FileMedia.None;
+        return (media & needs) == needs ? Served(type) : Binary;
     }
 
     private static bool IsText(ReadOnlySpan<byte> head)
@@ -59,7 +82,7 @@ public static class FileKinds
     }
 
     /// <summary>The type a response is served as: the sniffed one, which is on the list by construction (a value that is not, as an old row might be, is the binary type).</summary>
-    public static string Served(string sniffed) => sniffed is Text or "application/zip" || Inline.Contains(sniffed) ? sniffed : Binary;
+    public static string Served(string sniffed) => sniffed is Text or "application/zip" || IsHeic(sniffed) || Inline.Contains(sniffed) ? sniffed : Binary;
 }
 
 /// <summary>The name of a file as it is kept and shown (FILE-01): never a path and never the base of one, free of control and direction characters, at most 150 characters (the ending stays).</summary>
