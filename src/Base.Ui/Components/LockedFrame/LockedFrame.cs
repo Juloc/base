@@ -78,13 +78,20 @@ public sealed partial class PlainTextBody(string text) : IComponent
         foreach (Match m in Address().Matches(text))
         {
             var url = Trim(m.Value);
-            if (url.Length <= "https://".Length) continue;
+            if (url.Length <= "https://".Length || HasHiddenCharacter(url)) continue;     // an address with a control or format character (U+202E turns the text around) stays text
             h.Text(text[at..m.Index]);
             h.Open(Tag.A); h.Set(Attr.Href, url); h.NewTab(); h.Text(url); h.Close(Tag.A);
             at = m.Index + url.Length;
         }
         h.Text(text[at..]);
         h.Close(Tag.Div);
+    }
+
+    private static bool HasHiddenCharacter(string url)
+    {
+        foreach (var c in url)
+            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) is System.Globalization.UnicodeCategory.Control or System.Globalization.UnicodeCategory.Format) return true;
+        return false;
     }
 
     /// <summary>Takes the marks of a sentence off the end of an address (a full stop, a comma, a closing bracket without its opening one).</summary>

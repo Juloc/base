@@ -7,9 +7,9 @@ namespace Base.Web.Files;
 /// <summary>
 /// Sends HTML that is not ours (an HTML mail) so that it can do nothing (decision 869, SEC-02): the answer carries a content policy that puts it in a sandbox without scripts, forms and its own origin, and allows no connection, no frame, no
 /// script, no stylesheet file and no font or picture from outside (pictures from https only when the person asked, <paramref name="allowOutsideImages"/>); <c>nosniff</c>, no referrer, never cached. There is no sanitiser: the sandbox
-/// and the policy are the safety, and they are written on EVERY answer of this class, whatever the HTML holds (a <c>&lt;script&gt;</c>, a form, an <c>iframe</c>, an <c>onerror</c> are inert, not removed).
+/// and the policy are the safety, and they are written on EVERY answer of this class, whatever the HTML holds (a <c>&lt;script&gt;</c>, a form, an <c>iframe</c>, an <c>onerror</c> are inert, not removed; only meta and link tags go).
 /// <para>
-/// The HTML is changed in two places only: a <c>&lt;base target="_blank"&gt;</c> and <c>&lt;meta name="referrer" content="no-referrer"&gt;</c> stand first (so every link opens a new tab and sends no referrer), and a small
+/// The HTML is changed in three places only: every <c>&lt;meta&gt;</c> and <c>&lt;link&gt;</c> tag is taken out (a refresh, a referrer policy of the mail and a DNS prefetch work without a click and no policy stops them); a <c>&lt;base target="_blank"&gt;</c> and <c>&lt;meta name="referrer" content="no-referrer"&gt;</c> stand first (so every link opens a new tab and sends no referrer), and a small
 /// stylesheet at the end shows the real target of a link at the foot of the frame while it is hovered or focused. In the page the HTML is shown by <see cref="LockedFrame"/>.
 /// </para>
 /// The endpoint that calls this decides WHO may read the HTML (a page's <c>Load</c> with <c>c.File(LockedHtml.Answer(html, images))</c> has the session and the permission checked first, SEC-03) and whether pictures are allowed
@@ -32,13 +32,26 @@ public static partial class LockedHtml
     [GeneratedRegex(@"\A\s*<!doctype[^>]*>", RegexOptions.IgnoreCase)]
     private static partial Regex Doctype();
 
+    // The tags no policy can stop: a meta refresh navigates the frame without a press, a later meta referrer replaces ours, a link rel dns-prefetch/preconnect/prefetch reaches the sender's DNS or server without a click.
+    // Quote-aware (a '>' inside a quoted value does not end the tag), case-insensitive, a slash may separate (<meta/http-equiv=...>). NonBacktracking: the time is linear in the size of the mail (no ReDoS).
+    [GeneratedRegex(@"<(?:meta|link)(?:[\s/](?:[^>""']|""[^""]*""|'[^']*')*)?>", RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
+    private static partial Regex MetaOrLinkTag();
+
+    // What is left after that pass (a tag that the removal itself put together from the pieces around it, one never closed): its "<" becomes text, so no start tag of meta or link can stay.
+    [GeneratedRegex(@"<((?:meta|link)[\s/>])", RegexOptions.IgnoreCase | RegexOptions.NonBacktracking)]
+    private static partial Regex MetaOrLinkStart();
+
+    /// <summary>The mail without any <c>&lt;meta&gt;</c> and <c>&lt;link&gt;</c> tag (the only things taken out of it): one pass over the tags, one over what could be left. Ours come after, in <see cref="Head"/>.</summary>
+    internal static string WithoutMetaAndLink(string html) =>
+        MetaOrLinkStart().Replace(MetaOrLinkTag().Replace(html, ""), "&lt;$1");
+
     /// <summary>
     /// The HTML as it is sent: <see cref="Head"/> after a doctype at the very start (else first of all; the parser then makes the document and its head around it and the mail's own <c>&lt;head&gt;</c> joins it), <see cref="Tail"/> at the end.
-    /// Nothing is looked for inside the HTML, so a comment or a script that mimics a <c>&lt;head&gt;</c> cannot move the base elsewhere.
+    /// Every <c>&lt;meta&gt;</c> and <c>&lt;link&gt;</c> of the mail is taken out first (<see cref="WithoutMetaAndLink"/>); nothing else is looked for, so a comment or a script that mimics a <c>&lt;head&gt;</c> cannot move the base elsewhere.
     /// </summary>
     public static string Prepare(string? html)
     {
-        html ??= "";
+        html = WithoutMetaAndLink(html ?? "");
         var at = Doctype().Match(html) is { Success: true } d ? d.Length : 0;
         return string.Concat(html.AsSpan(0, at), Head, html.AsSpan(at), Tail);
     }

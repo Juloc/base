@@ -77,6 +77,53 @@ public class LockedFrameTests
         Assert.EndsWith(LockedHtml.Tail, body);
     }
 
+    [Theory]
+    [InlineData("<meta http-equiv=\"refresh\" content=\"0;url=https://example.com/t\">")]
+    [InlineData("<META HTTP-EQUIV=refresh CONTENT='0; URL=https://example.com/t'>")]
+    [InlineData("<META/http-equiv=refresh content=0;url=https://example.com/t>")]
+    [InlineData("<meta\nhttp-equiv=\"refresh\"\ncontent=\"0;url=https://example.com/?a>b\">")]
+    [InlineData("<meta http-equiv=refresh content='0;url=https://example.com/?a>b'/>")]
+    [InlineData("<meta name=\"referrer\" content=\"unsafe-url\">")]
+    [InlineData("<link rel=\"dns-prefetch\" href=\"//example.com\">")]
+    [InlineData("<LINK/rel=preconnect href=\"https://example.com\">")]
+    [InlineData("<link rel='prefetch' href='https://example.com/?x=>'>")]
+    [InlineData("<meta charset=utf-8>")]
+    [InlineData("<meta>")]
+    [InlineData("<me<meta x>ta http-equiv=refresh content=\"0;url=https://example.com/t\">")]       // the removal must not put a new one together
+    [InlineData("<meta<meta x>http-equiv=refresh content=\"0;url=https://example.com/t\">")]
+    [InlineData("<meta http-equiv=refresh content=\"0;url=https://example.com/t")]                  // never closed
+    public async Task A_meta_or_link_tag_of_the_mail_is_gone_and_our_own_meta_stays_first(string tag)
+    {
+        var (_, body) = await SendAsync("<!doctype html><html><head><title>x</title>" + tag + "</head><body>text<p>after</p></body></html>", images: true);
+        var ours = "<base target=\"_blank\"><meta name=\"referrer\" content=\"no-referrer\">";
+        Assert.StartsWith("<!doctype html>" + ours, body);
+        var rest = body[("<!doctype html>" + ours).Length..];
+        Assert.DoesNotMatch(@"(?i)<(meta|link)[\s/>]", rest);                       // no start tag of either is left anywhere
+        Assert.Contains("<title>x</title>", rest);
+        Assert.Contains("<p>after</p>", rest);                                         // the rest of the mail is untouched
+    }
+
+    [Fact]
+    public async Task Only_our_meta_is_a_meta_of_the_document()
+    {
+        var (_, body) = await SendAsync("<head><meta http-equiv=\"refresh\" content=\"0;url=https://example.com/\"><meta name=\"referrer\" content=\"unsafe-url\"><link rel=\"dns-prefetch\" href=\"//example.com\"><title>t</title></head><p>a</p>", images: false);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(body, "(?i)<meta[\\s/>]").Count);
+        Assert.Equal(0, System.Text.RegularExpressions.Regex.Matches(body, "(?i)<link[\\s/>]").Count);
+        Assert.DoesNotContain("unsafe-url", body);
+        Assert.DoesNotContain("http-equiv", body);
+        Assert.DoesNotContain("dns-prefetch", body);
+    }
+
+    [Fact]
+    public void Taking_out_the_tags_is_linear_in_the_size_of_the_mail()
+    {
+        var hostile = string.Concat(Enumerable.Repeat("<meta ", 200_000)) + string.Concat(Enumerable.Repeat("<a title=\"", 100_000));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var result = LockedHtml.Prepare(hostile);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), "took " + watch.Elapsed);
+        Assert.DoesNotMatch(@"(?i)<(meta|link)[\s/>]", result[LockedHtml.Head.Length..]);
+    }
+
     [Fact]
     public async Task Nothing_is_taken_out_of_a_mail_the_sandbox_is_the_safety()
     {
@@ -181,6 +228,17 @@ public class LockedFrameTests
         Assert.Contains("javascript:alert(1) data:text/html,x ftp://example.com/f", html);                  // stays text
         Assert.Contains("b\nsee ", html);                                                                    // the line break is kept (the stylesheet shows it)
         Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(html, "<a ").Count);                    // three links
+    }
+
+    [Fact]
+    public void An_address_with_a_control_or_format_character_stays_text()
+    {
+        var html = Render(new PlainTextBody("see https://example.com/\u202Egpj.exe and https://example.com/a\u200Bb and https://example.com/ok"));
+        Assert.DoesNotContain("href=\"https://example.com/\u202E", html);
+        Assert.DoesNotContain("\u200B\"", html.Replace("a\u200Bb", ""));
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(html, "<a ").Count);
+        Assert.Contains("href=\"https://example.com/ok\"", html);
+        Assert.Contains("https://example.com/\u202Egpj.exe", html);                                   // as text
     }
 
     [Fact]
