@@ -185,6 +185,9 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     /// <summary>A small status at the right of the taskbar, before the clock (decision 817): a connection, a battery, a session; none by default.</summary>
     public IComponent? Status { get; init; }
 
+    /// <summary>The updates (decision 903): the key left of the clock with the number of waiting ones, and the sheet over the screen while the desk's own server is updated; none: the host has none.</summary>
+    public DeskUpdates? Updates { get; init; }
+
     /// <summary>The 3D picture of the start button (a path of this server, e.g. the family's <c>julos</c> picture); none, or a picture that is not a path of this server: the kit's grid symbol (decision 850).</summary>
     public string? StartImage { get; init; }
 
@@ -271,6 +274,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         if (SearchAt is { } searchAt) SearchPanel.Write(ref h, searchAt);
         // the centre of the notifications (SHELL-05): the popover of the taskbar's clock and of the phone's status bar, so also outside the desk element
         WriteNotices(ref h, unread, caller, ShellFrame.SettingsHref(info, scope));
+        if (Updates is { } updates) new DeskUpdatesSheet(updates).Write(ref h);
         if (WidgetCatalog.Count > 0) WidgetTiles.WritePicker(ref h, state, WidgetCatalog, action, WidgetsOpen);
         NotifyHost.Write(ref h);
         ZoneReporter.Write(ref h, caller);
@@ -385,6 +389,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Open(Tag.Button); h.Class("d-sw-btn"u8); h.Class("d-tray-btn"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "overview"); h.AttrT(Attr.AriaLabel, "desk.overview"); h.AttrT(Attr.Title, "desk.overview");
         Icon.Write(ref h, Ic.Monitor);
         h.Close(Tag.Button);
+        if (Updates is { } updates) new DeskUpdatesKey(updates).Write(ref h);
         new Tray(new TrayData { Notices = unread, Status = Status, Zone = caller.Zone, DeviceZone = caller.DeviceZone }, NoticesId).Write(ref h);
         h.Close(Tag.Span);
     }

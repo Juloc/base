@@ -168,9 +168,14 @@ class BDeskUpdates extends HTMLElement {
     row.classList.remove('busy');
     row.querySelector('.up-prog').hidden = true;
     row.querySelector('.up-go').disabled = false;
-    const over = this.querySelector('.up-over');
-    if (over) over.hidden = true;
+    this.#sheet(row, null);
     this.#lock();
+  }
+
+  // the desk's own key and sheet (DeskUpdates.js) show what runs: the ring for every update, the sheet over the screen for JulOS itself; a real host's server says this, here the demo does
+  #sheet(row, self) {
+    const left = this.querySelectorAll('.up-row:not(.done)').length;
+    document.querySelector('b-updates')?.show?.({ count: left, running: self ? self.fraction : null, self: row.dataset.id === 'julos' ? self : null });
   }
 
   // the buttons for all wait while one runs or when nothing is left
@@ -191,22 +196,21 @@ class BDeskUpdates extends HTMLElement {
       row.querySelector('.up-go').disabled = true;
       const prog = row.querySelector('.up-prog');
       prog.hidden = false;
-      const over = row.dataset.id === 'julos' ? this.querySelector('.up-over') : null;
-      if (over) over.hidden = false;
-      const bars = [prog.querySelector('.up-bar'), over?.querySelector('.up-bar')].filter(Boolean);
-      const labels = [prog.querySelector('.up-step'), over?.querySelector('.up-step')].filter(Boolean);
+      const bar = prog.querySelector('.up-bar'), label = prog.querySelector('.up-step');
       this.#lock();
       let p = 0;
       const timer = setInterval(() => {
         p += 2;
-        const step = this.#steps[Math.min(this.#steps.length - 1, Math.floor(p / (100 / this.#steps.length)))] ?? '';
-        for (const bar of bars) bar.value = p;
-        for (const l of labels) l.textContent = step;
+        const at = Math.min(this.#steps.length - 1, Math.floor(p / (100 / this.#steps.length)));
+        bar.value = p;
+        label.textContent = this.#steps[at] ?? '';
+        this.#sheet(row, { from: '1.0.1', to: '1.0.2', step: at, fraction: p, done: p >= 100 });
         if (p < 100) return;
         clearInterval(timer);
         this.#timers.delete(timer);
         this.#idle(row);
         row.classList.add('done');
+        this.#sheet(row, null);
         row.querySelector('.up-ver').textContent = '1.0.2';
         row.querySelector('.up-ok').hidden = false;
         row.querySelector('.up-go').hidden = true;

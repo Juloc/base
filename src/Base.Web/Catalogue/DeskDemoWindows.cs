@@ -210,20 +210,9 @@ internal static class DeskDemoWindows
         var finance = new AppEntry("finance", "Finanzen", "/icon.svg", "/", Symbol: "coin", ImageHref: AppIcons.FamilyPath("finance"));
         return new UpdatesRoot(
             new El(Tag.Div, new El(Tag.H2, new Say(K("upd.head"), ("n", "3"))), new El(Tag.Button, W("upd.all")).Class("btn go up-all").Set(Attr.Type, "button")).Class("up-top"),
-            new El(Tag.Div, UpdateRow("julos", julos), UpdateRow("docker", docker), UpdateRow("finance", finance)).Class("up-list"),
-            new El(Tag.Div, new AppIcon(julos), new El(Tag.H2, W("upd.over")), Progress(), new El(Tag.Span).Class("up-step")).Class("up-over").Flag(Attr.Hidden));
+            new El(Tag.Div, UpdateRow("julos", julos), UpdateRow("docker", docker), UpdateRow("finance", finance)).Class("up-list"));
     }
 
-    /// <summary>The Updates button of the taskbar's tray: a link that opens the Updates window, with the count of what is available.</summary>
-    public sealed class UpdatesKey : IComponent
-    {
-        public const string Origin = "https://updates.example.com/";
-
-        public void Write(ref Html h)
-        {
-            h.Open(Tag.A); h.Class("d-mb"u8); h.Class("up-tray"u8); h.Set(Attr.Href, Origin); h.Flag(Attr.Data("frame")); h.Set(Attr.Data("app"), "updates"); h.AttrT(Attr.AriaLabel, K("upd.tray")); h.AttrT(Attr.Title, K("upd.tray"));
-            h.Open(Tag.Span); h.Class("d-rel"u8); Icon.Write(ref h, Ic.Refresh); h.Open(Tag.Span); h.Class("d-cnt"u8); h.Text("3"); h.Close(Tag.Span); h.Close(Tag.Span);
-            h.Close(Tag.A);
-        }
-    }
+    /// <summary>The made-up address of the Updates app; its window is one of the desk's own programs, so nothing is asked there.</summary>
+    public const string UpdatesOrigin = "https://updates.example.com/";
 }

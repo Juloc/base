@@ -324,7 +324,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog text
             new("nas", "NAS", "/icon.svg", "https://nas.example.com/", Symbol: "disk", ImageHref: AppIcons.FamilyPath("nas")), new("docker", "Docker", "/icon.svg", "https://docker.example.com/", Symbol: "cpu", ImageHref: AppIcons.FamilyPath("docker")),
             new("catalog", N("catalog"), "/icon.svg", "/base/catalog", Symbol: "folder", ImageHref: AppIcons.FamilyPath("pages")),
             new("remote", N("remote"), "/icon.svg", "https://remote.example.com/", "remote desktop session", Frame: true, Symbol: "monitor", ImageHref: AppIcons.FamilyPath("remote")),
-            new("updates", N("updates"), "/icon.svg", DeskDemoWindows.UpdatesKey.Origin, "update upgrade", Frame: true, Symbol: "refresh"),       // no picture of the family exists yet
+            new("updates", N("updates"), "/icon.svg", DeskDemoWindows.UpdatesOrigin, "update upgrade", Frame: true, Symbol: "refresh"),       // no picture of the family exists yet
         ];
     }
 
@@ -390,10 +390,11 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog text
             Frames = _local is null ? Framed : [.. Framed, _local],       // ?frame=http://localhost:PORT: a program of this machine, for a look at windows of another origin (only this machine is taken)
             Places = All[8],       // decision 502: with DeskOptions.OwnPlaces its own pages open as windows
             Open = _open,
-            OwnApps = [new DeskWin(Apps[8], new DeskWindow("remote", "https://remote.example.com/", 0.1, 0.1, 0.7, 0.75, "normal"), DeskDemoWindows.Remote()) { Own = true, Bar = DeskDemoWindows.RemoteBar() }, new DeskWin(Apps[9], new DeskWindow("updates", DeskDemoWindows.UpdatesKey.Origin, 0.2, 0.12, 0.45, 0.7, "normal"), DeskDemoWindows.Updates()) { Own = true }],
+            OwnApps = [new DeskWin(Apps[8], new DeskWindow("remote", "https://remote.example.com/", 0.1, 0.1, 0.7, 0.75, "normal"), DeskDemoWindows.Remote()) { Own = true, Bar = DeskDemoWindows.RemoteBar() }, new DeskWin(Apps[9], new DeskWindow("updates", DeskDemoWindows.UpdatesOrigin, 0.2, 0.12, 0.45, 0.7, "normal"), DeskDemoWindows.Updates()) { Own = true }],
             Windows = [new DeskWin(Apps[2], state.Windows[0], DeskDemoWindows.Files()) { Live = _live, Own = !_live }, new DeskWin(Apps[0], state.Windows[1], DeskDemoWindows.Todo()) { Own = true, Focus = true, Title = _many ? "Todo \u00b7 shopping" : null }, .. ManyMore(state.Windows[1])],
             WidgetCatalog = _empty ? [] : WidgetsDemo.All, WidgetsOpen = _widgets,
-            Status = new DeskDemoStatus(),       // the Updates button and the pretend remote host (no made-up battery or load, the owner, 21 Dec: a real host shows what it has)
+            Status = new DeskDemoRemote(),       // the pretend remote host (no made-up battery or load: a real host shows what it has)
+            Updates = new DeskUpdates("updates", DeskDemoWindows.UpdatesOrigin, 3) { Image = AppIcons.FamilyPath("julos") },
             StartImage = AppIcons.FamilyPath("julos"),       // the start button is the JulOS picture
             RemoteImage = AppIcons.FamilyPath("remote"),
             RemoteApp = "remote",       // the Remote window is the remote group's first key, no key of its own       // the first key of the remote group
@@ -458,12 +459,6 @@ internal sealed class DeskDemoRemote : IComponent
         h.Set(Attr.Data("sessions"), "{\"office\":{\"name\":\"Office PC\",\"pins\":[\"files\",\"mail\"],\"programs\":[{\"app\":\"files\"},{\"app\":\"mail\"},{\"app\":\"calendar\"},{\"app\":\"todo\"},{\"app\":\"docker\"}],\"windows\":[{\"id\":\"1\",\"app\":\"mail\",\"title\":\"Inbox\"},{\"id\":\"2\",\"app\":\"mail\",\"title\":\"Draft: trip plan\"},{\"id\":\"3\",\"app\":\"files\",\"title\":\"Projects\"}]},\"laptop\":{\"name\":\"Laptop\",\"pins\":[\"mail\"],\"programs\":[{\"app\":\"files\"},{\"app\":\"mail\"},{\"app\":\"calendar\"}],\"windows\":[{\"id\":\"1\",\"app\":\"mail\",\"title\":\"Inbox (laptop)\"}]}}");
         h.Close(Tag.BDeskDemo);
     }
-}
-
-/// <summary>The tray's status of the demo desk: the Updates button and the pretend remote host (always there; it tells the desk its sessions only while a Remote window is open).</summary>
-internal sealed class DeskDemoStatus : IComponent
-{
-    public void Write(ref Html h) { new DeskDemoWindows.UpdatesKey().Write(ref h); new DeskDemoRemote().Write(ref h); }
 }
 
 /// <summary>A part of the demo whose made-up data follows the page's language (the demo desk shows German words for a German person).</summary>

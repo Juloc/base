@@ -1560,6 +1560,4 @@ deskdemo.upd.head = {n} Updates verfügbar
 deskdemo.upd.go = Aktualisieren
 deskdemo.upd.all = Alle aktualisieren
 deskdemo.upd.done = Aktuell
-deskdemo.upd.tray = Updates
-deskdemo.upd.over = JulOS wird aktualisiert
 deskdemo.upd.steps = Sichern|Herunterladen|Installieren|Neu starten|Prüfen
