@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.70 (tagged 22 Dec)
 
 - **Parts of a task page (additive, opt-in, adds rules to kit.css; apps change nothing; decision 935):** `DateTile(day, today)` as the lead of a row; `PictureChoice` (radios with pictures of this server); `FormControl(..., ControlKind.Date).OpenCalendar(marked, markKey, beside)` writes the month under the field with marked days, and `TimePick` (`TimePick.Read`) is a list of times with "Other time"; `DayColumns` (`DayColumn`) and `GroupColumns` (`ColumnGroup`) are columns of the app's cards; `TickCell` takes `Lead`, `Picture`, `Meter` and `Tag`. New texts `datetile.*`, `timepick.*`, `daycols.date`.
 - **Fixed: on a phone a `LineEditor` with one field per line keeps the x on the line of its field** (it stood on a line of its own).
