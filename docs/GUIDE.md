@@ -632,6 +632,10 @@ await using var tls = new SslStream(raw); await tls.AuthenticateAsClientAsync(ho
 
 An app asks the AI of the hub in one line and gets the text or a fixed code (AI-01): `await ai.AskAsync(person, "tasks.sort", system, text)` (`HubAi`, registered by the base; the start app's question page shows it in a service and a page). The administrator pastes the hub's address and the app key on the connections page of the base (`/settings/connections`); when the AI lives in the system app `ai` at an address of its own (1.0.3), the card "AI at its own address" there takes that address and key instead, and while it is off the AI uses the hub's connection; each person switches the AI on in the account. With pictures (2.0.1): `await ai.AskAsync(person, "meter.read", system, text, [new AiImage("image/jpeg", bytes)], ct)`: up to four png, jpeg, webp or gif pictures go as image parts after the text; a large photo is shrunk first (over 4 MB or 2048 px), and an unreadable or other picture is `ai_unsupported_input` before anything is counted. The hub must allow files for the app (else `ai_files_not_allowed`: the owner ticks "Files" for the app at the hub) and the model must read pictures (else `ai_unsupported_input`). The base brings no upload page: the app uses its own FileDrop or Capture. Without a hub every AI feature says "not available" and everything else works. The prompts and reading the answer stay in the app. The plan and the hub's answers: [docs/AI-CLIENT.md](AI-CLIENT.md).
 
+Pictures the AI draws (2.0.1): `var picture = await ai.DrawAsync(person, "novel.figure", "A fox in the snow", ct: ct);` gives `Result<AiPicture>` (`MediaType` png, jpeg or webp, read from the first bytes, and `Data`). Up to four `AiImage` references to follow (png, jpeg, webp). It takes 45 to 60 seconds (5 minutes at most): call it from a job, never while a page waits. It counts as one call of the person. The owner of the AI allows pictures on the app's page there with a month limit, else `ai_pictures_not_allowed`; the platform's own AI cannot draw (`ai_unavailable`).
+
+Tasks of the app (2.0.1, opt-in): `services.AddAiPurposes(new AiPurpose("novel.figure", AiPurposeKind.Image, "Figur zeichnen", "Draw a figure"));` once, with up to 20 (kinds `Text`, `Speech`, `Image`; a wrong key or name, a double key or more stop the start). The base tells the list to the AI gateway in the background and puts the purpose into the calls of `AskAsync` that name a registered key, so the owner of the AI can choose a model for each task. An app that registers none changes nothing.
+
 ## Let other apps connect (CONTRACT-03, 1.1)
 
 An app that other apps of the family may ask for a key (to call its own door, `BaseAppOptions.Doors`) offers *connect* instead of pasting keys: the person signs in once at this app, ticks what the other app may do, and the other app's server fetches its key with a one-time code. The base builds the whole granting half; the app declares its scopes and checks the key at its door.
@@ -927,7 +931,58 @@ Three parts of the base that an app with many pictures (a photo library) shares 
 
 1. **Smaller copies.** `await ImageDerivatives.WebpAsync(path, 256, edit, options, ct)` returns a WebP of at most that many pixels on its longest side (`MinSide` 16 to `MaxSide` 4096; never enlarged) from a file PATH, turned upright by its EXIF orientation, with no metadata at all (no place, no camera). Several sizes of one picture: `WebpAsync(path, [256, 1600], ...)` gives a dictionary by size. `ImageEdit(Rotate: 0|90|180|270, Mirror, Crop: new ImageCrop(left, top, width, height))` is a simple edit in pixels of the UPRIGHT source picture, applied in this order: crop, mirror (left to right), turn (clockwise); keep the edit as JSON beside the photo and the original is never touched. It is the locked-down libvips of FILE-06 and the file thumbnails use the very same call: only the four loaders of FILE-02 (png, jpeg, gif, webp) run, a picture above the pixel cap (`PictureLimits`: 200 megapixels JPEG, 40 the rest) is refused from its header, one derivative at a time per process on one thread, 20 seconds at most. Everything wrong is an `ImageRefusedException` whose `Reason` says `TooLarge`, `Unreadable` (also SVG, PDF, TIFF and garbage: blocked), `NotAllowed`, `BadEdit`, `TooSlow` or `Unavailable`; the caller's own cancellation stays a cancellation. Another loader (HEIF) only on request: `new ImageOptions([ImageLoader.Heif])` for that call; it works only when the native libvips carries it, and the default list never changes. Run it in a job (below), not in a page.
 2. **Facts of a picture.** `ImageFacts.Read(path)` reads the header only, no pixel is decoded, and never throws: `Width`, `Height` (as stored), `Orientation` (1 to 8, null when there is none), `TakenLocal` (EXIF DateTimeOriginal, the camera's clock time) with `Offset` (OffsetTimeOriginal, `+02:00`) and the helpers `Day`, `TakenAt` (an instant, only when the offset is known) and `Upright`; `Latitude` and `Longitude` in decimal degrees (south and west negative; no hemisphere letter or 0 and 0 gives null); `Make`, `Model`, `Lens`. A missing or wrong field is null and the others stay. A file that is no picture of the four types gives `ImageFacts.Empty`.
-3. **Jobs.** For work that must happen once, later and also after a crash or a restart (the derivatives of every new photo, an import of 200 GB, a nightly job): `BaseAppOptions.UsesJobs = true` (off: no worker, the table stays empty), register one handler per kind, `services.AddSingleton<IJobHandler, DeriveHandler>()` with `Kind`, `RunAsync(JobContext job, CancellationToken ct)` and optionally `Lease` (how long one run may take, default 15 minutes) and `MaxTries` (default 5), and queue INSIDE the write that causes the work: `await jobs.QueueAsync(tx, "derive", fileId.ToString(), new { size = 256 }, runAfter: null, ct)` (`Jobs` is injected). A job is queued once per kind and key (false when it already waits or runs; a job that is done or failed is queued again by the next call), `job.PayloadAs<T>()` reads the payload. One worker per process takes the oldest due job (`FOR UPDATE SKIP LOCKED`: several processes never run one job twice) and runs it; a handler that throws is tried again after 30 seconds, 2 minutes, 8, 32, then an hour, and the job is `failed` after `MaxTries` runs with the error kept in the table; a run cut off by a restart is taken again when its lease ran out (a handler must be safe to run twice, and should watch the token). A job queue must not hold what cannot be repeated: write the handler so that a second run finds the work done. `Jobs.CountsAsync(read, kind)` gives waiting, running, done and failed for a progress page; done jobs are deleted after a week, failed ones after a month. Migration `web/006_jobs`.
+3. **Jobs.** For work that must happen once, later and also after a crash or a restart (the derivatives of every new photo, an import of 200 GB, a nightly job): `BaseAppOptions.UsesJobs = true` (off: no worker, the table stays empty), register one handler per kind, `services.AddSingleton<IJobHandler, DeriveHandler>()` with `Kind`, `RunAsync(JobContext job, CancellationToken ct)` and optionally `Lease` (how long one run may take, default 15 minutes) and `MaxTries` (default 5), and queue INSIDE the write that causes the work: `await jobs.QueueAsync(tx, "derive", fileId.ToString(), new { size = 256 }, runAfter: null, ct)` (`Jobs` is injected). A job is queued once per kind and key (false when it already waits or runs; a job that is done or failed is queued again by the next call), `job.PayloadAs<T>()` reads the payload. One worker per process takes the oldest due job (`FOR UPDATE SKIP LOCKED`: several processes never run one job twice) and runs it; a handler that throws is tried again after 30 seconds, 2 minutes, 8, 32, then an hour, and the job is `failed` after `MaxTries` runs with the error kept in the table; a handler that throws `new JobLaterException(until)` instead puts its job off to that time (5 seconds to 24 hours from now) without counting the run as a try and without an error (it must not swallow it in a `catch (Exception)`); a run cut off by a restart is taken again when its lease ran out (a handler must be safe to run twice, and should watch the token). A job queue must not hold what cannot be repeated: write the handler so that a second run finds the work done. `Jobs.CountsAsync(read, kind)` gives waiting, running, done and failed for a progress page; done jobs are deleted after a week, failed ones after a month. Migration `web/006_jobs`.
+
+## Large AI jobs: an order (AI-01)
+
+A job of hundreds of AI calls that a person starts on purpose does not fit the daily limit (100 calls at most). An **order** gives it a number of calls of its own, ends after 7 days, and a person has one running order at a time. It is off until the administrator's setting `ai.order_calls` (the largest order, 0 to 5000) is above 0; set back to 0 it stops running orders at their next call, as does blocking the person (a smaller value above 0 leaves a running order as it is). **No page has a field for it yet, so nothing can switch it on by hand**. The app needs `UsesJobs = true`. One job per call, queued in the write that starts the order:
+
+```csharp
+// the write service of the person's button (AiOrders and Jobs are injected)
+var calls = pages.Count + Math.Max(2, pages.Count / 10);      // a margin: a call cut off or answered without use counts, and the piece is asked again
+var order = await orders.StartAsync(c.Tx, c.UserId, "novel.figure", calls, c.Ct);
+if (!order.Ok) return order.Error;          // ai_off, ai_orders_off, ai_order_too_large (field max), ai_order_running
+var now = clock.GetUtcNow();                                   // TimeProvider
+foreach (var (page, i) in pages.Select((p, i) => (p, i)))      // one a minute: see below
+    await jobs.QueueAsync(c.Tx, "figure", $"{order.Value}:{page}", new FigureJob(order.Value, page, pages.Count), now.AddMinutes(i), c.Ct);
+
+// the handler of the kind "figure"
+public async Task RunAsync(JobContext job, CancellationToken ct)
+{
+    var work = job.PayloadAs<FigureJob>()!;
+    if (!await figures.HasAsync(work.Order, work.Page, ct))                   // stored under its key: never made twice on purpose
+    {
+        var picture = await ai.InOrder(work.Order).DrawAsync("novel.figure", "A fox on page " + work.Page, ct: ct);   // may throw JobLaterException: let it through
+        if (!picture.Ok)
+        {
+            if (picture.Error!.Code == "ai_order_stopped") return;                  // stopped: the other jobs end here too
+            if (picture.Error.Code == "ai_order_spent")
+            {
+                await orders.FinishAsync(work.Order, ct);                           // else the person waits 7 days for the next order
+                return;
+            }
+            throw new InvalidOperationException(picture.Error.Code);                // the queue tries again with its back-off
+        }
+        await figures.SaveAsync(work.Order, work.Page, picture.Value, ct);
+    }
+    // also for a run again after the piece was stored
+    if (await figures.CountAsync(work.Order, ct) == work.Total) await orders.FinishAsync(work.Order, ct);
+}
+
+// the "stop" button, and the progress of the page (a read service and its part)
+await orders.StopAsync(orderId, c.UserId, c.Ct);
+var o = await orders.ReadAsync(c.Sql, orderId, c.UserId, c.Ct);      // null: not this person's
+var state = o?.State switch { AiOrderState.Running => "running", AiOrderState.Done => "done", _ => "gone" };
+new JobPanel(new JobProgress(state, "draw", o?.Used ?? 0, o?.Calls ?? 0, null), "/books", "/books");   // texts job.step.draw and job.step.draw.n
+```
+
+- **Stagger the jobs:** one worker runs one job at a time, the oldest `run_after` first, so 500 jobs due at once would hold up every other kind of job for hours; queue them with a `runAfter` of their own (a minute apart for pictures). Jobs that were put off while the order waited are due together again.
+- The margin counts against the largest order too (`ai_order_too_large`).
+- `ai.InOrder(order)` has `AskAsync(purpose, system, text, images, maxTokens)` and `DrawAsync(purpose, prompt, references)`, for job handlers only, with 5 minutes each. The person's switch, the hub and the input checks hold as in the normal call; neither the person's daily calls nor the cap for everybody is touched (the AI's own budgets still count every call).
+- A call takes one of the order's calls **before** it is made. A budget that is used up (`ai_used_up`) gives the call back and throws `JobLaterException` until the hub's `resetsAt` (else an hour). A hub that surely made nothing (no connection, or a refusal: 401, 403, 502 to 504 without a code, a code for not ready other than `timeout` and `provider_error`) gives the call back too and puts the order off for 10 minutes, so a night without the hub fails no job. While an order waits, every further call of it throws at once without asking. Every other answer counts, `ai_failed` and an `ai_unavailable` of a call the hub may have taken (our time limit, a broken connection) too, and so do `ai_files_not_allowed` and `ai_pictures_not_allowed`, which the app should show: only an administrator changes them.
+- **A call cut off by a crash counts and may be made twice:** the job is taken again after its lease, and the handler skips what it already stored under its key. So an order may need a few calls more than pieces, or ends one short (`ai_order_spent`).
+- `FinishAsync` when the app has all it wanted, also after jobs that failed for good; else the person waits until the order expires. `ReadAsync` shows `ResumeAt` while the budget is used up.
+- The progress is read from the order itself, not from `JobRuns`: `MarkInterruptedAsync` at a start would end a run although the order goes on.
 
 ## Reading text from pictures and PDFs (decisions 564 to 566, OCR-01)
 
