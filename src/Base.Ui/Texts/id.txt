@@ -1,5 +1,5 @@
 # Indonesian (id-ID) formats of numbers, dates and relative times: the data a culture would give, written as text because the family runs without globalization data (decision 562).
-# Only the fmt.* keys: every other text of the base reads as English in Indonesian (decision 561); an app adds its own texts/id.txt.
+# Only the fmt.* keys and the words of DayBoard (decision 934; the week's are fmt.*): every other text of the base reads as English in Indonesian (decision 561); an app adds its own texts/id.txt.
 fmt.decimal = ,
 fmt.group = .
 fmt.percent = {n}%
@@ -77,13 +77,10 @@ window.close = Tutup, draf tetap ada
 window.more = Lainnya
 window.saved = Tersimpan
 window.unsaved = Belum tersimpan
-fmt.weekday.1 = Sen
-fmt.weekday.2 = Sel
-fmt.weekday.3 = Rab
-fmt.weekday.4 = Kam
-fmt.weekday.5 = Jum
-fmt.weekday.6 = Sab
-fmt.weekday.7 = Min
+dayboard.empty = Belum ada rencana
+dayboard.add = Tambah
+dayboard.open = Buka hari:
+dayboard.part = Hari {n} dari {m}
 fmt.week = Mg {week}
 fmt.week_year = Mg {week}/{year}
 fmt.daymonth = {day} {name}

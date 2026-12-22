@@ -1123,6 +1123,32 @@ Move the existing rows by a migration of the app: `google_connection` to `outsid
 - **A row with a text key:** `RowAction.Link/Post(ref h, start, "rule-name", end, ...)` and `TableActive<T>.ByKey(...)` take a key of letters, digits and dashes (encoded) besides a `Guid`.
 - **When `Load` runs after a post:** `PageResult.Again`, `ShowAgain` and `From(error)` run `Load` once, after `Post`; `Render` runs none; `Redirect` leaves for a request that loads as a visit.
 
+## The days of a week side by side: `DayBoard` (decision 934)
+
+`new DayBoard(days)` with `BoardDay(date, groups)`, `BoardGroup(title, items)` and `BoardItem(icon, tone, title, line, href)`. From 900 px every day is a set-in tray and all trays are equally wide (5 or 7 days; more than 7 wrap); on a phone the days stand under each other and fold, today open, every other day one low row, and no script is used.
+
+```csharp
+new DayBoard(
+[
+    new BoardDay(monday, [new BoardGroup("Dinner", [new BoardItem("book", "cat-2", "Potato soup", "35 minutes", "/dish/7") { Picture = "/pictures/7" }]) { AddHref = "/plan/new?day=2026-11-16", AddLabel = "Add a dinner on Monday" }]) { Href = "/day/2026-11-16" },
+]) { Focus = day }        // optional: this day stands large
+```
+
+- `BoardDay.Href` opens the day. `Today` is compared with today in the person's zone; set it only for a fixed picture.
+- `BoardGroup.Title` may be null. `AddHref` gives a plus: quiet and alone in an empty group, small at the end of a filled one; `AddLabel` names it for a screen reader. An empty group without it is left out, and a day without anything says "Nothing planned".
+- `BoardItem.Picture` (a path of this server) stands instead of the icon. `Part = new BoardPart(2, 3)` says "day 2 of 3" and draws the entry quieter; there is no bar across days, the app gives the entry to each of its days.
+- A title takes at most two lines, the line under it one.
+- `Focus`: that day is large and the entries of its `Numbered` groups are numbered; the others stand beside it (from 1800 px as trays, two side by side, below as one row each, on a phone under it).
+- The board has no head. The week is chosen by the part above it, `PeriodStepper` for weeks:
+
+```csharp
+var week = Period.FromQuery(c.Query("kind"), c.Query("day"), today, PeriodKind.Week, kinds: [PeriodKind.Week]);
+var head = new PeriodStepper("/plan", week) { Kinds = [PeriodKind.Week], WeekDays = 5 };   // 5: the label names Monday to Friday
+```
+
+A week is an ISO week (`week.From` Monday, `week.To` Sunday); the label is "KW 52 · 21.12. – 25.12." (below 360 px "KW 52", the year added when it is not this one), and another week than this one has a link "this week".
+- A browser without `::details-content` shows the days of a wide screen folded, as on a phone.
+
 ## The month grid and the files view (decision 413, templates `/timeline` and `/files`)
 
 - **`MonthGrid(labelKey, period, today, days)`** is the month as a table: `days` is a `Dictionary<DateOnly, MonthDay>` the page makes from ONE read of the month (`new MonthDay(total, chips, href)`, chips are `MonthChip(text, muted, cat)`: a `cat` colours the chip, and the chips stay on a phone), `Add = day => "/items/new?due=" + ...` makes an empty day a link, `FirstDay` and `MaxChips` change the week and the chips. Put it in a `Card` beside a `DayList` inside a `.mg-split` div (the grid in a `.mg-sticky` child) and choose the month with `new PeriodStepper(path, period) { Kinds = [PeriodKind.Month] }`; clamp a year the person cannot mean (`Period.FromQuery`, then a year range). Copy `samples/StartApp/Pages/Items/TimelinePage.cs` and `Service/Items/ReadMonthItems.cs` for an app whose things have a day.
