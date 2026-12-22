@@ -4,7 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.72 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.73 (on dev; the release will be 2.0.1)
+
+- **The update parts draw the second approved round (**Breaking** for `UpdateRow`):** `UpdateRow` has no menu and no details key any more (`MoreItems` and the texts `updaterow.more` and `updaterow.details` are gone); it has two keys, "Update" and "Skip" (`SkipAddress`, `SkipFields`, `Undo` for a skipped one), and `Notes`. `UpdateList` is a set-in well with raised rows (rows are 68 px, on a phone no well), `UpdateHistory` the same material. New: `UpdateFacts`, `UpdateNotes` with `UpdateNoteLine` and `UpdateNoteKind` (card and popover), the symbols `bug`, `trend-up`, `skip-next`, the tag size `.badge.lg`, the tokens `--text-ml` and `--tile-sec`.
+- **A count in the menu can have a tone (additive, opt-in, nothing changes for other apps):** `MenuBadge.Of(n, MenuBadgeTone.Accent | MenuBadgeTone.Amber)`.
+
+## 2.0.1-dev.72 (tagged 22 Dec)
 
 - **`Place.AreaLast` (additive):** a settings area of the app that is rarely needed stands last in its group, after the base's own.
 - **Three faults of the desk with real apps (22 Dec, look and behaviour):** an own place (settings, store, people) has its own key in the taskbar, with its tile's name, and is pinned by its own id; a tile list whose tiles have buttons (`ListVariant.Tiles`) keeps 280 px a tile, its buttons stand in one line and two tags beside each other; the phone's lower row shows no plate while nothing is pinned.
