@@ -23,6 +23,8 @@
     <EmbeddedResource Include="..\..\VERSION" LogicalName="base/VERSION" />
     <!-- the catalogue shows the C# of its examples, read from the very file that runs them (KIT-02) -->
     <EmbeddedResource Include="Catalogue\CatalogueExamples*.cs" LogicalName="catalogue/%(Filename)%(Extension)" />
+    <!-- made-up drawn pictures for the catalogue's photo parts -->
+    <EmbeddedResource Include="Catalogue\samples\*.svg" LogicalName="samples/%(Filename)%(Extension)" />
   </ItemGroup>
   <!-- the designed icons of the app's own id (BaseAppOptions.AppIcon): only the folder(s) named by the property BaseAppIcon (";" separates ids) are embedded, so no app carries the other sets.
        A target, because a glob made from an item's name cannot be written in a plain item group. -->

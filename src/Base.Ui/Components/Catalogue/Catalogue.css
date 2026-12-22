@@ -126,3 +126,5 @@
 /* nothing ever makes the page wider than the screen (0.5.1, MOBILE-02): clip, not hidden, so position: sticky keeps working */
 body { overflow-x: clip; margin: 0; min-height: 100%; color: var(--text); font: 400 var(--text-m)/1.5 var(--font); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; line-height: 1.45; }
 .icon { width: 20px; height: 20px; stroke-width: 2; }
+/* the rail of years stands in its demo box, not fixed over the whole catalogue */
+@media (min-width: 900px) { .cat-demo .year-rail { position: static; transform: none; width: max-content; margin-left: auto; } .page:has(.cat-demo .year-rail) { padding-right: 0; } }
