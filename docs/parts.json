@@ -8451,7 +8451,16 @@
           "purpose": "Outside HTML (an HTML mail) in a frame that can do nothing: no script, no form, no origin of its own, and a content policy that the endpoint sends with it."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "LockedSize",
+          "values": [
+            "Long",
+            "Medium",
+            "Short"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
@@ -8468,6 +8477,11 @@
         {
           "name": "OutsideImages",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "LockedSize",
           "access": "init"
         },
         {

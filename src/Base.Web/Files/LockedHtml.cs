@@ -83,7 +83,7 @@ public static partial class LockedHtml
             if (end < 0) break;
             var tag = s[(i + 1)..(i + end)];
             i += end;
-            if (Is(tag, "style") || Is(tag, "script") || Is(tag, "title") || tag.StartsWith("!--"))
+            if (tag is not ['/', ..] && (Is(tag, "style") || Is(tag, "script") || Is(tag, "title")) || tag.StartsWith("!--"))
             {
                 // what is inside is no text of the mail; a comment ends at its own mark
                 var close = tag.StartsWith("!--") ? (tag.EndsWith("--") ? 0 : s[i..].IndexOf("-->")) : s[i..].IndexOf("</");
