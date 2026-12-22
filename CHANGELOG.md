@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **`SplitView` and `SplitList`: a list at the left, the opened entry at the right (new, additive, nothing breaks, decision 929).** From 1100 px of content both fill the window and scroll by themselves; below that only the entry is shown, on an ordinary page. `ListRow` has new `Id` and `Current`; a script file named `*.first.js` is linked as a classic script (before the first paint). No existing look changes.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.
