@@ -4669,6 +4669,29 @@
       ]
     },
     {
+      "name": "FileSaveDialog",
+      "folder": "src/Base.Ui/Components/FilePick",
+      "purpose": "The card behind the menu line FilePick.SaveLine (decision 878; the page /base/pick/save): the Files app's own save page in a frame (the file, its name, the fol…",
+      "ids": [
+        "save-in-files-dialog"
+      ],
+      "entries": [
+        {
+          "id": "save-in-files-dialog",
+          "title": "Save in Files dialog",
+          "group": "Dialogs",
+          "purpose": "The card behind the menu line FilePick.SaveLine (decision 878; the page /base/pick/save): the Files app's own save page in a frame (the file, its name, the fol…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string fileRef, string filesUrl, string filesOrigin, string token)"
+      ]
+    },
+    {
       "name": "FileTile",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A file or a folder as a row with a menu of actions at its end , and the same files as tiles in a grid: the thumbnail of an image (Thumb), or the ending of the…",
@@ -9067,6 +9090,11 @@
           "access": "init"
         },
         {
+          "name": "Needs",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Target",
           "type": "string",
           "access": "init"
@@ -9083,7 +9111,7 @@
         }
       ],
       "constructors": [
-        "(MenuKind Kind, string TextKey, string Target, string IconName, bool Danger, bool Current, string Text, ValueTuple<string, string>[] Fields, bool Dialog, bool Disabled)"
+        "(MenuKind Kind, string TextKey, string Target, string IconName, bool Danger, bool Current, string Text, ValueTuple<string, string>[] Fields, bool Dialog, bool Disabled, string Needs)"
       ]
     },
     {

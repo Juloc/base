@@ -208,5 +208,81 @@ class BPickDlg extends HTMLElement {
   }
 }
 
+// ---- "Save in Files": the dialog holds the Files app's save page; its message brings the slot, the own server puts the bytes there ----
+const TOAST_MS = 8000;
+
+/** The toast of the base (the .toast of Toast.cs): a line on a dark card with one link, in the region the page may already have. */
+function toast(words, link) {
+  let region = document.querySelector('.toasts');
+  if (!region) { region = h('div', { class: 'toasts', 'aria-live': 'polite' }); document.body.append(region); }
+  const t = h('div', { class: 'toast ok has-action', role: 'status' }, h('span', { class: 'toast-text', text: words.saved }),
+    link ? h('a', { class: 'btn link toast-action', href: link, text: words.open }) : null);
+  region.append(t);
+  setTimeout(() => t.remove(), TOAST_MS);
+}
+
+class BPickSave extends HTMLElement {
+  #frame = null;
+  #popup = null;
+  #busy = false;
+
+  connectedCallback() {
+    const dialog = this.closest('dialog');
+    this.#frame = this.querySelector('iframe');
+    if (!dialog || !this.#frame) return;
+    dialog.querySelector('.sheet-foot')?.setAttribute('hidden', '');      // the Files app has its own "Save here" and "Cancel"
+    const url = this.#url();
+    if (url) this.#frame.setAttribute('src', url);
+    window.addEventListener('message', this.#onMessage);
+    this.querySelector('.pick-popup')?.addEventListener('click', () => { if (url) this.#popup = window.open(url, 'base-files-save', 'popup=yes,width=980,height=720'); });
+  }
+
+  disconnectedCallback() {
+    window.removeEventListener('message', this.#onMessage);
+    if (this.#popup && !this.#popup.closed) this.#popup.close();
+  }
+
+  #url() {
+    try {
+      const url = new URL(this.dataset.src || '');
+      return url.origin === this.dataset.origin && (url.protocol === 'https:' || url.protocol === 'http:') ? url.href : '';
+    } catch { return ''; }
+  }
+
+  #say(text) {
+    const note = this.querySelector('.pick-error');
+    if (!note) return;
+    note.hidden = !text;
+    const span = note.querySelector('span');
+    if (span) span.textContent = text;
+  }
+
+  #onMessage = async (event) => {
+    const message = acceptMessage(event, this.dataset.origin || '', this.#frame?.contentWindow, this.#popup);
+    if (!message) return;
+    if (message.type === 'cancel') { closeDialog(this); return; }
+    if (message.type !== 'save' || this.#busy) return;
+    this.#busy = true;
+    const words = { saved: word(this, 'saved'), open: word(this, 'open') };
+    const origin = this.dataset.origin;
+    try {
+      const body = new URLSearchParams({ _token: this.dataset.token || '', ref: this.dataset.ref || '', slot: message.slot });
+      const r = await fetch(this.dataset.post, { method: 'POST', credentials: 'same-origin', headers: { 'X-Base': '1', Accept: 'application/json' }, body });
+      const answer = await r.json().catch(() => ({}));
+      if (r.ok && answer.ok) {
+        // the link only when it is an address on the origin of the Files app
+        let link = '';
+        try { const u = new URL(answer.link || ''); if (u.origin === origin) link = u.href; } catch { /* none */ }
+        closeDialog(this);
+        toast(words, link);
+        return;
+      }
+      this.#say(answer.code === 'gone' ? word(this, 'gone') : answer.code === 'too_large' ? word(this, 'tooLarge') : word(this, 'failed'));
+    } catch { this.#say(word(this, 'failed')); }
+    this.#busy = false;
+  };
+}
+
 customElements.define('b-pick', BPick);
+customElements.define('b-picksave', BPickSave);
 customElements.define('b-pickdlg', BPickDlg);

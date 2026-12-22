@@ -149,6 +149,7 @@ result-box
 result-card
 ring--meter-and-spark
 rows-with-meters--links-and-tags
+save-in-files-dialog
 search-results-and-sources
 secret-shown-once
 settings-group

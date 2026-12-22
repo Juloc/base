@@ -257,6 +257,14 @@ internal static partial class CatalogueExamples
         return FilePickDialog.Card("pick-attach", true, "image/*,.pdf", "/base/catalog");
         // end
     }
+
+    [Example("Dialogs", "Save in Files dialog", "The card behind the menu line FilePick.SaveLine (decision 878; the page /base/pick/save): the Files app's own save page in a frame (the file, its name, the folders, \"Save here\", \"Cancel\"). The script waits for the slot the Files app sends, posts it to /base/files/save with the app's id of the file, and says in a toast that the file is saved, with a link that opens it there. The line itself is written only in an app that is connected to the Files app with files.save and has an IFileSaveSource.", typeof(FileSaveDialog))]
+    private static IComponent FileSaveDialogExample()
+    {
+        // show
+        return FileSaveDialog.Card("doc-7", "https://files.example.com/save?app=mail&name=Invoice.pdf&size=312000&from=Mail", "https://files.example.com", "token", "/base/catalog");
+        // end
+    }
 }
 
 /// <summary>The earlier days of the catalogue's day list: a part like any other (its own route and permission, one component), asked for by the list's script and, when somebody opens its address, a small page of its own.</summary>

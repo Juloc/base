@@ -5,6 +5,7 @@ using System.Text.Json;
 using Base.Accounts;
 using Base.Core;
 using Base.Service;
+using Base.Ui;
 
 namespace Base.Web;
 
@@ -69,6 +70,47 @@ internal sealed class FilesClient : IDisposable
         finally { response?.Dispose(); }
     }
 
+    public const string SavePath = "/api/files/v1/save/";
+
+    /// <summary>The longest the bytes of a save may take to go (the answer's head and the body together).</summary>
+    public TimeSpan SaveLimit { get; set; } = TimeSpan.FromMinutes(10);
+
+    /// <summary>
+    /// Puts the bytes into the slot the Files app made: <c>PUT {files}/api/files/v1/save/{slot}</c>, the connect key as Bearer, <c>X-Hub-Subject</c> of the person (none for a person without a link to the hub), the bytes as the body with their length.
+    /// 200 is <c>{ place, path, name, link }</c> (<see cref="FilesSaved"/>); 404 and 409 are a slot that is gone (<c>gone</c>), 413 bytes larger than the slot (<c>too_large</c>), 401 and 403 a connection without the right (<c>unavailable</c>), else <c>failed</c>.
+    /// </summary>
+    public async Task<Result<FilesSaved>> SaveAsync(AppConnection files, string slot, string? sub, Stream content, long length, CancellationToken ct)
+    {
+        if (!FilePick.TicketOk(slot) || !Uri.TryCreate(files.Base.TrimEnd('/') + SavePath + slot, UriKind.Absolute, out var url)) return Error.Invalid("pick_failed", "The slot is not valid.");
+        using var request = new HttpRequestMessage(HttpMethod.Put, url) { Content = new StreamContent(content) };
+        request.Content.Headers.ContentLength = length;
+        request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", files.Key);
+        if (sub is { Length: > 0 and <= 200 } && sub.All(c => c > ' ' && c < 127)) request.Headers.TryAddWithoutValidation("X-Hub-Subject", sub);
+        try
+        {
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            limit.CancelAfter(SaveLimit);
+            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseContentRead, limit.Token);
+            switch (response.StatusCode)
+            {
+                case HttpStatusCode.OK: break;
+                case HttpStatusCode.NotFound or HttpStatusCode.Conflict or HttpStatusCode.Gone: return Error.Conflict("pick_gone", "The slot is gone.");
+                case HttpStatusCode.RequestEntityTooLarge: return new Error(ErrorKind.TooLarge, "pick_too_large", "The file is larger than the slot.");
+                case HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden: return Error.Forbidden("pick_unavailable", "The Files app refused the connection.");
+                default: return Error.Invalid("pick_failed", "The file could not be saved.");
+            }
+            if (response.Content.Headers.ContentLength > 8192) return Error.Invalid("pick_failed", "The answer is too large.");
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(limit.Token));
+            string? Text(string name) => doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+            return new FilesSaved(Text("name") is { Length: <= 300 } n ? n : null, Text("link"));
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or IOException or JsonException && !ct.IsCancellationRequested)
+        {
+            return Error.Forbidden("pick_unavailable", "The Files app could not be reached.");
+        }
+    }
+
     /// <summary>The name in <c>X-File-Name</c> (RFC 5987: <c>UTF-8''</c> and percent-encoding; a plain value is taken as it is); the intake cleans it again. Empty when there is none.</summary>
     internal static string NameOf(HttpResponseMessage response)
     {
@@ -79,6 +121,9 @@ internal sealed class FilesClient : IDisposable
         catch (UriFormatException) { return ""; }
     }
 }
+
+/// <summary>What the Files app answered to a save: the name it gave the file (a name that existed gets " (2)") and the address that opens it there (null when it sent none).</summary>
+internal sealed record FilesSaved(string? Name, string? Link);
 
 /// <summary>The source "Files" of the dialog (<c>files:{ticket}</c>): the ticket is redeemed at the Files app as the person who posts the form, by the connection that holds <c>files.pick</c>.</summary>
 internal sealed class FilesPickSource(FilePickLink link, Base.Accounts.HubPeople people, FilesClient client) : IPickSource

@@ -21,6 +21,33 @@ public static partial class FilePick
     /// </summary>
     public static IComponent Field(string name, string labelKey, bool multiple = true, string accept = "") => new FilePickField(name, labelKey) { Multiple = multiple, Accept = accept };
 
+    /// <summary>The page that is the dialog "Save in Files" (decision 878), and the door the script of that dialog posts to.</summary>
+    public const string SaveDialogPath = "/base/pick/save", SavePath = "/base/files/save";
+
+    internal const string SaveNeeds = "files.save";
+
+    /// <summary>
+    /// The menu line "Save in Files" of a file the app holds (decision 878): put it in the file's <see cref="Menu"/>. <paramref name="fileRef"/> is the app's own id of the file (what its <c>IFileSaveSource</c> is asked for), <paramref name="name"/> and
+    /// <paramref name="size"/> are shown to the Files app as the name and the size of the file. The line is written only in an app that is connected to the Files app with the right <c>files.save</c> and has an <c>IFileSaveSource</c>; elsewhere it is left out
+    /// and the page needs no check of its own. With script it opens the save dialog (the dialog host); without script it is a link to that page.
+    /// </summary>
+    public static MenuItem SaveLine(string fileRef, string name, long size)
+    {
+        if (fileRef.Length is 0 or > 200 || fileRef.Any(char.IsControl)) throw new ArgumentException("The reference of a file is 1 to 200 characters, none a control character.", nameof(fileRef));
+        return MenuItem.Link("pick.save_line", SaveDialogPath + "?ref=" + Uri.EscapeDataString(fileRef) + "&name=" + Uri.EscapeDataString(name.Length > 150 ? name[..150] : name) + "&size=" + Math.Max(0, size).ToString(System.Globalization.CultureInfo.InvariantCulture), Ic.Folder, dialog: true) with { Needs = SaveNeeds };
+    }
+
+    /// <summary>Whether the app offers what a menu line needs; writes what the page needs for it (the script, the frame of the Files app).</summary>
+    internal static bool Offers(ref Html h, string needs)
+    {
+        if (needs != SaveNeeds || h.FilePick?.SaveOrigin is null) return false;
+        h.Use("c/FilePick.js"); h.UseFilesFrame();
+        return true;
+    }
+
+    /// <summary>Whether a value has the shape of a ticket or a slot of the Files app: 256 random bits as 43 characters of base64url.</summary>
+    public static bool TicketOk(string? value) => value is { Length: 43 } && value.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+
     /// <summary>Whether a value may be a field name: a letter, then letters, digits, dash and underscore (at most 40).</summary>
     public static bool NameOk(string? name) => name is { Length: > 0 and <= 40 } && char.IsAsciiLetter(name[0]) && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
 
@@ -87,6 +114,37 @@ internal sealed class FilePickField(string name, string labelKey) : IComponent
         h.Close(Tag.BPick);
         FieldFrame.End(ref h, id, null, error);
     }
+}
+
+/// <summary>
+/// The body of the dialog "Save in Files" (decision 878): the Files app's own save page in a frame (it shows the file, the name, the folders and has its own "Save here" and "Cancel"). With script the page here waits for the slot the Files app sends,
+/// posts it to the base's door with the app's id of the file, and says in a toast that the file is saved, with a link that opens it there. Without script there is no frame: it says that script is needed.
+/// </summary>
+public sealed class FileSaveDialog(string fileRef, string filesUrl, string filesOrigin, string token) : IComponent
+{
+    private static readonly Attr DataRef = Attr.Data("ref"), DataToken = Attr.Data("token"), DataPost = Attr.Data("post"), DataOrigin = Attr.Data("origin"), DataSrc = Attr.Data("src"), DataSaved = Attr.Data("saved"), DataOpen = Attr.Data("open"),
+        DataGone = Attr.Data("gone"), DataTooLarge = Attr.Data("too-large"), DataFailed = Attr.Data("failed"), DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack");
+
+    public void Write(ref Html h)
+    {
+        h.Use("c/FilePick.js");
+        h.Open(Tag.BPickSave); h.Class("pick-dlg"u8); h.Class("stack"u8);
+        h.Set(DataRef, fileRef); h.Set(DataToken, token); h.Set(DataPost, FilePick.SavePath); h.Set(DataOrigin, filesOrigin); h.Set(DataSrc, filesUrl);
+        h.Set(DataIcons, h.Icons.File); if (h.Icons.Filled) h.Set(DataPack, "filled");
+        h.AttrT(DataSaved, "pick.saved"); h.AttrT(DataOpen, "pick.saved_open"); h.AttrT(DataGone, "pick.save_gone"); h.AttrT(DataTooLarge, "pick.save_too_large"); h.AttrT(DataFailed, "pick.save_failed");
+        h.Open(Tag.Iframe); h.Class("pick-frame"u8); h.AttrT(Attr.Title, "pick.save_title"); h.Close(Tag.Iframe);
+        h.Open(Tag.P); h.Class("pick-popup-line"u8);
+        h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Quiet, false, false); h.Class("pick-popup"u8); h.Set(Attr.Type, "button");
+        Icon.Write(ref h, Ic.External); h.Open(Tag.Span); h.T("pick.popup"); h.Close(Tag.Span);
+        h.Close(Tag.Button);
+        h.Close(Tag.P);
+        h.Open(Tag.P); h.Class("drop-error"u8); h.Class("line-error"u8); h.Class("pick-error"u8); h.Set(Attr.Role, "alert"); h.Flag(Attr.Hidden); Icon.Write(ref h, Ic.Alert); h.Open(Tag.Span); h.Close(Tag.Span); h.Close(Tag.P);
+        h.Close(Tag.BPickSave);
+    }
+
+    /// <summary>The dialog as a card: the title, the way back, the frame; the foot is the Files app's.</summary>
+    public static DialogCard Card(string fileRef, string filesUrl, string filesOrigin, string token, string closeHref) =>
+        new("pick.save_title", closeHref, [new FileSaveDialog(fileRef, filesUrl, filesOrigin, token)], [], [], 'm');
 }
 
 /// <summary>

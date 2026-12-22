@@ -135,7 +135,7 @@ public static class BaseApp
             services.AddSingleton<FilePickLink>();                                                           // the pick is on: the field shows its button (decision 876); it knows the Files app from the connected apps (decision 877)
             services.AddSingleton<IFilePickView>(sp => sp.GetRequiredService<FilePickLink>());
             services.AddHostedService(sp => sp.GetRequiredService<FilePickLink>());
-            services.AddSingleton<FilesClient>();
+            services.TryAddSingleton<FilesClient>();
             services.AddSingleton<IPickSource, FilesPickSource>();
         }
         services.AddSingleton(sp => new PickedFiles(sp.GetRequiredService<DataSources>(), sp.GetRequiredService<Base.Web.Files.FileDisk>(), sp.GetRequiredService<Base.Web.Files.FileUploads>(), sp.GetServices<IPickSource>(), sp.GetRequiredService<ILogger<PickedFiles>>()));      // what a person chose in a FilePick.Field, read through the intake of the files (decision 876)
@@ -447,6 +447,7 @@ public static class BaseApp
             app.MapOutsideDoors();
             if (app.Services.GetRequiredService<OutsideStandInGuard>().On) app.MapOutsideStandIn();       // /standin/outside/..., 404 under any host but this machine
         }
+        if (options.FilePick is not null) app.MapFileSaveDoor();       // POST /base/files/save, only for an app that sets FilePick (RawDoors.FilePick)
         if (options.Files is { } files) app.MapFileDoors(files);       // POST /files/upload, GET /files/{id} and, with Share, GET /f/{token}; only for an app that sets Files (RawDoors.Files)
         if (options.Desk?.AppIcons is not null) Base.Web.Desk.DeskIconDoor.MapDeskIconDoor(app);       // GET /desk/icons/{id}.png, only for a host that sets DeskOptions.AppIcons (RawDoors.Desk)
         app.MapLiveStream(Base.Ui.NotifyHost.Stream, Permissions.Session, caller => Base.Web.Notifications.Notifier.Topic(caller.UserId));      // the bell and the toast (decision 399): the person's own topic
