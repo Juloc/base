@@ -108,6 +108,7 @@ mark-choice
 mark-of-an-app
 marked-field
 media-card
+media-card-with-a-notebook-cover
 media-card-with-availability
 media-hero
 media-item
