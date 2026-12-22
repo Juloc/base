@@ -80,6 +80,9 @@ public sealed class ShellInfo
     /// <summary>The app opted in to show sub-items in the dock of the hub's desk (<c>BaseAppOptions.Dock</c>, decision 475): its pages, when the hub may frame them, name the desk's origin in a meta element and load <c>dock.js</c>.</summary>
     public bool Dock { get; init; }
 
+    /// <summary>The app's bar at the bottom of the frame (<c>BaseAppOptions.FrameBar</c>), made for each page; null: nothing is written and no file of it is linked.</summary>
+    public Func<IComponent>? FrameBar { get; init; }
+
     /// <summary>The app serves designed icons (<c>BaseAppOptions.AppIcon</c>): its pages also link <c>/favicon.svg</c>, <c>/favicon-32.png</c> and <c>/favicon.ico</c>.</summary>
     public bool DesignedIcons { get; init; }
 
@@ -592,7 +595,7 @@ internal static class ShellFrame
     }
 
     /// <summary>Everything after the content: the end of <c>main</c>, the bar of the phone with every place, and the person menu.</summary>
-    public static void End(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string next, List<(string Path, MenuBadge Badge)>? badges = null, IReadOnlyList<ActionBar>? bars = null, bool inDesk = false, string? place = null)
+    public static void End(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string next, List<(string Path, MenuBadge Badge)>? badges = null, IReadOnlyList<ActionBar>? bars = null, bool inDesk = false, string? place = null, IComponent? frameBar = null)
     {
         var current = Current(info, scope, path, place);
         h.Close(Tag.Main);
@@ -604,6 +607,7 @@ internal static class ShellFrame
         {
             // the top bar (decision 438) holds the page's actions itself; a window of the desk (decision 507) has no bar of the page's: its bars are written in place, floating as an action bar does
             if (inDesk && bars is not null) foreach (var bar in bars) bar.Write(ref h);
+            WriteFrameBar(ref h, frameBar);
             NotifyHost.Write(ref h);
             ZoneReporter.Write(ref h, caller);
             h.Close(Tag.Div);
@@ -611,6 +615,7 @@ internal static class ShellFrame
         }
         h.Use("c/Dock.js"); h.Use("c/Dock.css");
         h.Open(Tag.Div); h.Class("pill"u8);
+        WriteFrameBar(ref h, frameBar);       // on a phone one plate with the places, on a wide screen a plate of its own (FrameBar.css)
         // every place is a slot and the row swipes sideways (decision 477 undone by 806: no "More"); the soft edge at a cut is the row's own (CSS, only where more follows); the dock script scrolls the current one into view
         var tabs = new List<int>();
         for (var i = 0; i < info.Places.Count; i++) if (Visible(scope, info.Places[i]) && !info.Places[i].MenuOnly && !info.Places[i].IsArea && !info.Places[i].Foot) tabs.Add(i);   // the places of work; the administration and the settings (the foot) follow as the last two slots
@@ -645,6 +650,19 @@ internal static class ShellFrame
 
         NotifyHost.Write(ref h);
         ZoneReporter.Write(ref h, caller);
+        h.Close(Tag.Div);
+    }
+
+    private static readonly Attr DataKeep = Attr.Data("keep");
+
+    /// <summary>The app's bar, hidden until its own script shows it: the one element a soft page change keeps alive (data-keep), with the scripts that measure it and change the page.</summary>
+    private static void WriteFrameBar(ref Html h, IComponent? bar)
+    {
+        if (bar is null) return;
+        h.Use("c/FrameBar.css"); h.Use("c/FrameBar.js"); h.Use("c/SoftNav.js");
+        h.Open(Tag.Div); h.Class("frame-bar"u8); h.Set(DataKeep, "frame"); h.Set(Attr.Hidden, "");
+        h.Open(Tag.BFrameBar); bar.Write(ref h); h.Close(Tag.BFrameBar);
+        h.Open(Tag.BSoftNav); h.Set(Attr.Hidden, ""); h.Close(Tag.BSoftNav);
         h.Close(Tag.Div);
     }
 

@@ -623,7 +623,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
                 else c.Write(ref b);
             }
             b.Close(Tag.Div);
-            ShellFrame.End(ref b, shell, scope, caller, path, here, body.Badges, bars, inDesk: inDesk, place: body.NamedPlace);
+            ShellFrame.End(ref b, shell, scope, caller, path, here, body.Badges, bars, inDesk: inDesk, place: body.NamedPlace, frameBar: body.OwnBar ?? shell.FrameBar?.Invoke());
         }
         else
         {
