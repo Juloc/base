@@ -146,6 +146,7 @@ settings-with-a-placeholder
 short-date
 shown-when
 side-menu
+side-menu-with-groups
 side-panel
 small-bars
 sortable-list
