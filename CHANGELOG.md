@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
 
+- **The app icons of the family are the approved ones of 21 Dec (decision 843).** They stood only on the JulOS branch; base still gave every app the set of 15 Dec.
 - **`PageBody.HeadInBar()` and `BackLink { WideOnly = true }` (additive, default unchanged):** a page whose title stands in the phone's bar only (no page head, no wide-screen title, an unseen `h1`), and a way back in the page that only wide screens show. `UpdateHistory` has its own text `updatehistory.put_back`.
 - **`TimelineStep.Untimed` (additive, default unchanged):** a step without a measured time writes a dash instead of `0:00`, on the server and in `StepTimeline.js`.
 - **The update parts draw the approved updates page (changes the look of `UpdateRow` and `UpdateHead`, the parts are new in this version; nothing breaks):** the row button is the white raised key; security is the warn tone with a shield, restart the info tone with the power sign. New and additive: `UpdateList.Current`, `UpdateHistory` with `UpdatePast`, `UpdateNote`, the icon set `hosts`, and `BaseAppOptions.AppPictures` with `AppPictures.Href(id)` (the pictures of the embedded sets at `/base/app-pictures/{id}.svg`, off by default).
