@@ -91,7 +91,8 @@ public class MediaItemTests
         Assert.Contains(".media-item { grid-template-columns: 56px minmax(0, 1fr) auto;", phone);           // the keys stay at the right on a phone
         Assert.Contains(".media-item-text { display: none; }", phone);
         Assert.Contains(".media-item-acts { flex-direction: column;", phone);
-        Assert.Contains(".media-item-acts .btn.go:not(.top-act) { width: 36px; height: 36px;", phone);      // the primary as a round icon key
+        // the primary as a round icon key: the key's look stands with the button (MediaKeys.css)
+        Assert.Contains(".media-item-acts .btn.go:not(.top-act) { width: 36px; height: 36px;", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Button", "MediaKeys.css")));
     }
 
     [Fact]
