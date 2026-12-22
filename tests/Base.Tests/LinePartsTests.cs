@@ -12,7 +12,7 @@ public class LinePartsTests
     private static readonly (string, string)[] Words =
     [
         ("t.label", "Items"), ("t.name", "Item"), ("t.qty", "Qty"), ("t.amount", "Amount"), ("t.kind", "Kind"), ("t.item", "Item"), ("t.disc", "Discount"), ("t.q", "Is it this one?"),
-        ("lines.add", "Add line"), ("lines.up", "Up"), ("lines.down", "Down"), ("lines.remove", "Remove line"), ("lines.remove_tick", "Remove"), ("lines.moved", "Moved to {n}"), ("lines.sum", "Sum"),
+        ("lineeditor.add", "Add line"), ("lineeditor.up", "Up"), ("lineeditor.down", "Down"), ("lineeditor.remove", "Remove line"), ("lineeditor.remove_tick", "Remove"), ("lineeditor.moved", "Moved to {n}"), ("lineeditor.sum", "Sum"),
         ("suggest.yes", "Yes"), ("suggest.search", "Find another"), ("suggest.pick", "This one"), ("suggest.none", "Nothing found."), ("suggest.not_connected", "Not connected."),
         ("suggest.fit_good", "Good match"), ("suggest.fit_maybe", "Maybe"), ("t.cash", "Paid in cash"), ("form.error.invalid", "Invalid"),
     ];
