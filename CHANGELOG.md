@@ -72,6 +72,11 @@ what apps rely on; such changes are marked **Breaking**.
 - **AI purposes: an app tells the AI gateway its tasks (opt-in; an app that does not register any sends the same bytes as before).** `services.AddAiPurposes(new AiPurpose(key, AiPurposeKind.Text|Speech|Image, de, en), ...)`, once, at most 20; the list is told in the background and `AskAsync` names a registered purpose, so the owner of the AI can choose a model per task.
 - **Fixed: `walkthrough.sh --pictures` in Git Bash on Windows.** The addresses of the pictures were turned into Windows paths ("Cannot navigate to invalid URL").
 
+- **`LockedFrame.Size` (additive, nothing changes without it):** the frame for outside HTML has three heights (`LockedSize.Short`, `Medium`, `Long`); `LockedHtml.SizeOf(html)` guesses the step on the server, so a short HTML mail no longer stands in an empty box. No script; a longer mail scrolls inside as before.
+- **`LockedHtml` in a window of the hub (fix):** the answer names the hub in `frame-ancestors` when the app may be shown there; a browser compares every window above a frame, so the locked frame stayed empty in the desk.
+- **The button of a plain file input has the kit's look (fix):** the rule was there but stood inside `:where()`, where a browser drops pseudo-elements; the placeholder of a class-less field and the calendar mark of a date field the same.
+- **Table: `Column.OneLine` (additive):** a column with a line of its own on a phone (`OwnLine`) keeps to one line and ends in dots; marks (icons) written straight into a cell of the second line stand in the line.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.

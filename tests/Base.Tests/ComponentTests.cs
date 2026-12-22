@@ -529,6 +529,13 @@ public partial class ComponentTests
     }
 
     [Fact]
+    public void OneLine_keeps_an_own_line_to_one_line()
+    {
+        Column<Row>[] columns = [Col("t.a", "A"), Col("t.b", "B") with { OwnLine = true, OneLine = true }, Col("t.hint", "D")];
+        Assert.Equal("<div class=\"t-sub-m t-own t-one\"><span>B</span></div><div class=\"t-sub-m\"><span>D</span></div>", PhoneLine(columns));
+    }
+
+    [Fact]
     public void PhoneHide_wins_over_PhoneOrder_and_without_any_PhoneOrder_the_wide_order_stays()
     {
         Column<Row>[] columns = [Col("t.a", "A"), Col("t.b", "B"), Col("t.label", "C") with { PhoneHide = true, PhoneOrder = 1 }, Col("t.hint", "D")];
