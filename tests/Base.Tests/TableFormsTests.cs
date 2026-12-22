@@ -43,6 +43,17 @@ public class TableFormsTests
     }
 
     [Fact]
+    public void Pinned_adds_a_class_to_an_explorer_only_and_changes_nothing_else()
+    {
+        var plain = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true });
+        var pinned = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, Pinned = true });
+        Assert.DoesNotContain("t-pinned", plain);
+        Assert.Contains("t-explorer t-pinned", pinned);
+        Assert.Equal(plain, pinned.Replace(" t-pinned", ""));
+        Assert.Equal(Render(new Table<R>([A], Columns, "t.empty")), Render(new Table<R>([A], Columns, "t.empty") { Pinned = true }));
+    }
+
+    [Fact]
     public void The_filter_strip_is_the_top_of_the_tables_own_surface_before_the_header()
     {
         var html = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, Head = new Text("STRIP") });

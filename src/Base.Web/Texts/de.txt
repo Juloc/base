@@ -625,6 +625,14 @@ catalog.p7a.flash.text = Dieser Eintrag wurde gerade hinzugefügt.
 catalog.p7a.meter.storage = Speicher
 
 # step 7d: the examples of the framework parts
+catalog.p7d.pin.image = Image
+catalog.p7d.pin.uptime = Laufzeit
+catalog.p7d.pin.restarts = Neustarts
+catalog.p7d.pin.cpu = CPU
+catalog.p7d.pin.memory = Speicher
+catalog.p7d.pin.network = Netzwerk
+catalog.p7d.pin.disk = Datenträger
+catalog.p7d.pin.created = Erstellt
 catalog.p7d.table.label = Beispiel-Routen
 catalog.p7d.table.name = Name
 catalog.p7d.table.target = Ziel

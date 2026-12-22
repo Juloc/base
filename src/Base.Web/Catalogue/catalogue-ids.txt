@@ -204,6 +204,7 @@ table-with-card-rows
 table-with-detail
 table-with-details-under-the-row
 table-with-groups
+table-with-pinned-columns
 table-with-row-keys
 table-with-tinted-rows
 task-row-with-a-tick-ring

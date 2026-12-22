@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
 
 - **Fixed: a table with a row menu no longer changes its row height once after loading.** The "⋯" that script puts into each row has its room and its dots from the first paint.
+- **New: `Table.Pinned` (additive, decision 941).** An explorer table with more columns than fit can keep its first column and its row actions in place while the columns between scroll sideways inside the card, with one quiet edge at each side; the app sets the least width with `--t-min`.
 - **Fixed: "Back" in the menu of the settings no longer grows and pushes the areas to the middle of the side list.**
 - **Fixed: a phone page without a name in its bar (`WithoutHead`) shows the app there again, not an empty bar.**
 - **Fixed: a text with a copy button no longer gets narrower while the page loads.** The room of the button was meant to be held from the first paint, but the global `[hidden]` rule won; a long address wrapped once more and pushed the page down.
