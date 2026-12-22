@@ -19,7 +19,7 @@
 .cl-box { flex: none; box-sizing: border-box; width: 18px; height: 18px; }
 span.cl-box { display: grid; place-items: center; border: 2px solid var(--cat); border-radius: 6px; }
 .cl-row.on > span.cl-box { background: var(--cat); }
-.cl-box > .icon { width: 12px; height: 12px; color: light-dark(var(--text), var(--surface)); stroke-width: 3; }
+.cl-box > .icon { width: 14px; height: 14px; color: light-dark(var(--text), var(--surface)); stroke-width: 3.6; }
 .cl-mark { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; color: var(--danger); }
 .cl-mark > .icon { width: 14px; height: 14px; }
 .cl-set { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--text-2); }

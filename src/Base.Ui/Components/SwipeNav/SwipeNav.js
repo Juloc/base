@@ -14,7 +14,8 @@ export function mayStart(x, target, area, width, style = (el) => getComputedStyl
   return true;
 }
 
-function listen(area, signal) {
+// the links are the element's own: in a phone's top bar they stand outside the area
+function listen(area, links, signal) {
   let start = null;
   const drop = () => { start = null; };
   const on = { passive: true, signal };
@@ -33,7 +34,7 @@ function listen(area, signal) {
     if (!from || e.touches.length || getSelection()?.isCollapsed === false) return;
     const t = e.changedTouches[0];
     const step = swipeStep(t.clientX - from.x, t.clientY - from.y, e.timeStamp - from.at);
-    if (step) area.querySelector(`[data-swipe="${step < 0 ? 'prev' : 'next'}"]`)?.click();
+    if (step) links.querySelector(`[data-swipe="${step < 0 ? 'prev' : 'next'}"]`)?.click();
   }, on);
   area.addEventListener('touchcancel', drop, on);
 }
@@ -47,7 +48,7 @@ if (typeof customElements !== 'undefined') {
       const area = this.closest('[data-swipe-area]') ?? document.querySelector('main');
       if (!area) return;
       this.#stop = new AbortController();
-      listen(area, this.#stop.signal);
+      listen(area, this, this.#stop.signal);
     }
 
     disconnectedCallback() { this.#stop?.abort(); }
