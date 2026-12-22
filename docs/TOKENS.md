@@ -83,6 +83,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--cat-7`: light-dark(oklch(0.84 0.19 128), oklch(0.89 0.18 128))
 - `--cat-8`: light-dark(oklch(0.68 0.19 25), oklch(0.76 0.17 25))
 - `--cat-9`: light-dark(oklch(0.70 0.11 62), oklch(0.78 0.10 65))
+- `--on-cat`: oklch(0.22 0.03 260)
 
 ## Chart colours
 

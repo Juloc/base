@@ -1,0 +1,2 @@
+aitool.add_photo.title = Foto hinzufügen
+aitool.add_photo.text = Ein Werkzeug der Tests.
