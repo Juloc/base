@@ -5,7 +5,7 @@ using Base.Ui;
 namespace Base.Tests;
 
 /// <summary>
-/// The slot of the head's "⋮" that a page's script fills (<c>PageBody.HeadMenuSlot</c>, <c>HeadLines.js</c>, decision 870) No database.
+/// The slot of the head's "⋮" that a page's script fills (<c>PageBody.HeadMenuSlot</c>, <c>HeadLines.js</c>, decision 868). No database.
 /// </summary>
 public class HeadMenuSlotTests
 {
