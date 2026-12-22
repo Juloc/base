@@ -34,7 +34,7 @@ b-lines [hidden] { display: none !important; }
   .line-f.n-wide, .line-f.n-text { flex: 1 1 100%; }
   .ln-row:has([data-sum]) > .line-f.n-wide { flex: 1 1 calc(100% - 5.75rem - 6px); order: -2; }
   .ln-row > .line-f.n-money:has([data-sum]) { flex: 0 0 5.75rem; order: -1; }     /* the amount belongs beside the name, not alone on a third line */
-  .line-f .input.num { padding-inline: 10px; }
+  .line-f .input.num { padding-inline: var(--s2); }
   .line-f.n-num { flex: 0 0 3.5rem; width: auto; }
   .line-f.n-money { flex: 0 0 4.75rem; width: auto; }
   .line-f.n-choice { flex: 1 1 6rem; min-width: 6rem; width: auto; }
