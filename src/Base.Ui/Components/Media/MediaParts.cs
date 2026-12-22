@@ -98,13 +98,12 @@ public sealed class RankList(string? titleKey, params RankItem[] items) : ICompo
     }
 }
 
-/// <summary>The colour of the dot in front of a <see cref="MediaTag"/>: none, or one of the family's tones (in the library, accent, waiting, busy, quiet).</summary>
 /// <summary>The state sign of a <see cref="MediaTag"/>: a small round sign in the state's colour with an icon (Ok a tick, Warn a minus for partly, Info a plus, Accent an arrow down, Quiet an x).</summary>
 public enum MediaDot { None, Ok, Accent, Warn, Info, Quiet }
 
 /// <summary>
-/// One small glass pill of a details banner (<see cref="MediaHero.Tags"/>): <paramref name="Text"/>, optionally behind <paramref name="Lead"/> and an icon ("AniList" star "7,9"), optionally with a coloured <paramref name="Dot"/> in front ("Available 16 of 24"),
-/// optionally a link (<paramref name="Href"/>). Words of the data; they are written escaped.
+/// One fact in the line of a details banner (<see cref="MediaHero.Tags"/>), plain words with a middle dot between them: <paramref name="Text"/>, optionally behind <paramref name="Lead"/> and an icon ("AniList" star "7,9"), optionally with a state sign (<paramref name="Dot"/>) in front,
+/// optionally a link (<paramref name="Href"/>). Words of the data; they are written escaped. What is there of the title is <see cref="MediaHero.Availability"/>, not a tag.
 /// </summary>
 public sealed record MediaTag(string Text, string? Lead = null, string? IconName = null, MediaDot Dot = MediaDot.None, string? Href = null);
 
@@ -136,8 +135,17 @@ public sealed class MediaHero(string title, string text) : IComponent
     /// <summary>The rating shown first in the facts line behind a star ("7,9"); null for none.</summary>
     public string? Rating { get; init; }
 
-    /// <summary>The details form: the facts as small white tags (<see cref="MediaTag"/>) instead of the facts line (it then replaces <see cref="Rating"/> and <see cref="Facts"/>).</summary>
+    /// <summary>The details form: the facts (<see cref="MediaTag"/>) in one line that wraps, each may be a link (it then replaces <see cref="Rating"/> and <see cref="Facts"/>).</summary>
     public MediaTag[] Tags { get; init; } = [];
+
+    /// <summary>What is there of the title, at the end of <see cref="Tags"/>, in the same form as on a <see cref="MediaItem"/> ("Available", "16 / 25"); None for nothing.</summary>
+    public MediaAvailability Availability { get; init; }
+
+    /// <summary>Whole percent of <see cref="Availability"/>, as <see cref="MediaCard.AvailabilityPercent"/>.</summary>
+    public int? AvailabilityPercent { get; init; }
+
+    /// <summary>How many of how many are there, as <see cref="MediaCard.AvailabilityCount"/>.</summary>
+    public (int Have, int Of)? AvailabilityCount { get; init; }
 
     /// <summary>The details form: the progress block inside the banner above the buttons; null for none.</summary>
     public MediaHeroProgress? Progress { get; init; }
@@ -147,6 +155,12 @@ public sealed class MediaHero(string title, string text) : IComponent
 
     /// <summary>More buttons after the second (a banner with more than two): the first is the main one, every other is a secondary.</summary>
     public LinkButton[] More { get; init; } = [];
+
+    /// <summary>The main button as a post (ask for a title that is not there); it stands in the place of <see cref="Primary"/>.</summary>
+    public PostButton? PrimaryPost { get; init; }
+
+    /// <summary>Buttons that post (put on the list, mark as seen), after <see cref="More"/>, in the full size.</summary>
+    public PostButton[] Posts { get; init; } = [];
 
     /// <summary>The details form on a phone: a long text shows four lines and a "More" key opens the rest (a details element, no script); wide the whole text stands. Off: the whole text everywhere.</summary>
     public bool ShortOnPhone { get; init; }
@@ -180,7 +194,7 @@ public sealed class MediaHero(string title, string text) : IComponent
         }
         h.Open(Tag.Div); h.Class("stack"u8);
         h.Open(Tag.H2); h.Class("h1"u8); h.Text(title); h.Close(Tag.H2);
-        if (Tags.Length > 0) WriteTags(ref h);
+        if (Tags.Length > 0 || Availability != MediaAvailability.None) WriteTags(ref h);
         else if (Rating is not null || Facts.Length > 0)
         {
             h.Open(Tag.P); h.Class("media-facts"u8);
@@ -210,12 +224,14 @@ public sealed class MediaHero(string title, string text) : IComponent
             new Meter(pr.Percent, 100) { Bare = true, LabelKey = "media.progress" }.Write(ref h);
             h.Close(Tag.Div);
         }
-        if (Primary is not null || Secondary is not null || More.Length > 0)
+        if (Primary is not null || PrimaryPost is not null || Secondary is not null || More.Length > 0 || Posts.Length > 0)
         {
             h.Open(Tag.Div); h.Class("cluster"u8); h.Class("media-actions"u8);
             Primary?.Write(ref h);
+            PrimaryPost?.Write(ref h);
             Secondary?.Write(ref h);
             foreach (var b in More) b.Write(ref h);
+            foreach (var b in Posts) b.Write(ref h);
             h.Close(Tag.Div);
         }
         h.Close(Tag.Div);
@@ -240,6 +256,7 @@ public sealed class MediaHero(string title, string text) : IComponent
             h.Text(t.Text);
             h.Close(link ? Tag.A : Tag.Span);
         }
+        if (Availability != MediaAvailability.None) MediaState.Write(ref h, Availability, AvailabilityPercent, AvailabilityCount);
         h.Close(Tag.Div);
     }
 }

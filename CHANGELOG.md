@@ -6,6 +6,14 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **Details page parts, second round (look change; `EpisodeGrid`, `MediaHero`, decision 932):**
+  - **Episodes on a computer:** tiles have a large picture (about 250 to 330 px, four to six to a row), under it number and title in full, length and air date (`Aired`) and two lines of `Summary`; a row (`EpisodeLayout.List`) has a picture of 220 px and three lines. A phone keeps two small tiles to a row, or the small row.
+  - **The bar of a started episode** stands over the whole width under the picture, in a row in the column of the words, never on the picture.
+  - **Watched is quiet:** a dimmed picture with a small tick, nothing for one not watched. `EpisodeSeen` writes labelled keys ("Seen" and with the new `UpTo` "Up to here", or "Not seen") that appear with the pointer or the keyboard focus; new `Word` (seen, read, heard), `SwapParts`, `WantedUpTo(form)`, `TextKey(word, undo)`.
+    **Breaking for an app that reads the post itself:** the field `seen` may now be `upto`, which `EpisodeSeen.Wanted` answers with true; the round tick key and the texts `media.episode.mark` and `media.episode.unmark` are gone.
+  - **On a touch screen** the picture plays and the words lead to `EpisodeCard.SheetHref`, a page about the episode in a sheet, where the actions stand. New `EpisodeCard.Id` and `FullName`.
+  - **New part `EpisodeHead(choice, view) { Blocks }`:** the season and the view (tiles or list) above a long list, in view while it scrolls.
+  - **`MediaHero`:** `Tags` are plain words in one line with a middle dot, no pills; new `Availability`, `AvailabilityPercent`, `AvailabilityCount` write what is there in the form of `MediaItem`; new `PrimaryPost` and `Posts` for buttons that post.
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.

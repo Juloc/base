@@ -126,15 +126,7 @@ public sealed class MediaItem(string title, string href) : IComponent
     /// <summary>The availability as a tinted tag: the small ring with its icon and the word.</summary>
     private void WriteState(ref Html h)
     {
-        var (cls, icon, _) = MediaState.Look(Availability);
-        var arc = MediaState.Arc(Availability, AvailabilityPercent, AvailabilityCount);
-        h.Open(Tag.Span); h.Class("media-state"u8); h.Class(cls);
-        h.Open(Tag.Span); h.Class("media-state-ic"u8); h.Set(Attr.AriaHidden, "true");
-        if (arc >= 0) MediaCard.WriteRing(ref h, arc);
-        Icon.Write(ref h, icon);
-        h.Close(Tag.Span);
-        h.Open(Tag.Span); MediaState.Words(ref h, Availability, AvailabilityPercent, AvailabilityCount); h.Close(Tag.Span);
-        h.Close(Tag.Span);
+        MediaState.Write(ref h, Availability, AvailabilityPercent, AvailabilityCount);
     }
 }
 
@@ -171,6 +163,20 @@ internal static class MediaState
         MediaAvailability.Requested or MediaAvailability.Requestable or MediaAvailability.Missing => -1,
         _ => -1,
     };
+
+    /// <summary>The state in words with its sign (<c>media-state</c>): in a row of the list view and in the facts line of a details banner.</summary>
+    public static void Write(ref Html h, MediaAvailability a, int? percent, (int Have, int Of)? count)
+    {
+        var (cls, icon, _) = Look(a);
+        var arc = Arc(a, percent, count);
+        h.Open(Tag.Span); h.Class("media-state"u8); h.Class(cls);
+        h.Open(Tag.Span); h.Class("media-state-ic"u8); h.Set(Attr.AriaHidden, "true");
+        if (arc >= 0) MediaCard.WriteRing(ref h, arc);
+        Icon.Write(ref h, icon);
+        h.Close(Tag.Span);
+        h.Open(Tag.Span); Words(ref h, a, percent, count); h.Close(Tag.Span);
+        h.Close(Tag.Span);
+    }
 
     /// <summary>The words of a state: "In the library", "Partly there - 8 of 12" (or the percent), "Downloading - 40 %", "Searching" ...</summary>
     public static void Words(ref Html h, MediaAvailability a, int? percent, (int Have, int Of)? count)

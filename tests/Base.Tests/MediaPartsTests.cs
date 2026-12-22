@@ -8,7 +8,7 @@ public class MediaPartsTests
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
         ("media.all", "See all"), ("media.state.have", "In the library"), ("media.state.partial", "Partly there \u00b7 {percent} %"), ("media.state.partial_count", "Partly here \u00b7 {have} of {of}"), ("media.state.downloading", "Downloading"), ("media.state.downloading_percent", "Downloading \u00b7 {percent} %"), ("media.state.searching", "Searching"), ("media.state.requested", "Requested"), ("media.state.requestable", "Requestable"), ("media.state.missing", "Not there"), ("media.avail.partial", "Partly there ({percent} %)"), ("media.avail.searching", "Searching"), ("langflags.audio", "{language} (audio)"), ("langflags.subtitles", "{language} (subtitles)"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
         ("media.kind.label", "Kinds"), ("media.kind.watch", "Watch"), ("media.kind.anime", "Anime"), ("media.kind.read", "Read"), ("media.kind.listen", "Listen"), ("media.kind.play", "Play"), ("t.go", "Go"),
-        ("media.play", "Play"), ("media.resume", "Resume {at}"), ("media.continue", "Continue"), ("media.episode.seen", "Seen"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.preview.title", "Preview"),
+        ("media.play", "Play"), ("media.resume", "Resume {at}"), ("media.continue", "Continue"), ("media.episode.seen", "Seen"), ("media.episode.read", "Read"), ("media.episode.unseen", "Not seen"), ("media.episode.up_to", "Up to here"), ("media.episode.about", "More about {title}"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.preview.title", "Preview"),
         ("media.preview.trailer", "Trailer"), ("media.bar.sort", "Sort"), ("media.episode.mark", "Mark {title} as seen"), ("media.episode.unmark", "Mark {title} as not seen"), ("media.bar.sort_by", "Sort by"), ("media.view.tiles", "Tiles"), ("media.view.list", "List"), ("media.view.size", "Size"), ("media.view.apply", "Apply"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "In library"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.row.previous", "Previous cards"), ("media.bar.label", "Lists"), ("media.bar.search", "Search everything"), ("media.bar.filter", "Filter"), ("media.bar.direction", "Reverse"), ("media.bar.view", "View"), ("t.tabs", "Tabs"), ("common.more_choices", "More"), ("t.a", "For you"), ("t.b", "Trending"), ("t.sort", "Rating"), ("t.sort2", "Year"), ("t.sort3", "Title"), ("media.row.next", "Next cards"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back"), ("media.more", "More"), ("media.less", "Less")));
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
@@ -136,7 +136,7 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void An_episode_name_has_the_dot_only_between_two_words_in_the_list_and_the_tile_form_and_an_unseen_tick_is_empty()
+    public void An_episode_name_has_the_dot_only_between_two_words_in_the_list_and_the_tile_form()
     {
         string Name(string label, string title) => Render(new EpisodeCard(label, title) { PlayHref = "/p" });
         Assert.Contains("S1 \u00b7 F7 \u00b7 Ice", Name("S1 \u00b7 F7", "Ice"));
@@ -149,8 +149,7 @@ public class MediaPartsTests
         Assert.Contains("href=\"/p\">Thaw</a>", tiles);
         Assert.Contains("href=\"/p\">S1 \u00b7 Ice</a>", tiles);
         Assert.DoesNotContain("1 \u00b7<", tiles);
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains(".episode-tick[aria-pressed=\"false\"] .icon { opacity: 0; }", css);
+        Assert.DoesNotContain("episode-tick", tiles);         // nothing stands on one that was not seen
     }
 
     [Fact]
@@ -621,10 +620,10 @@ public class MediaPartsTests
     public void The_row_is_one_row_at_every_width_and_every_meter_width_the_parts_write_has_its_rule_in_the_kit()
     {
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole), a phone's details facts and an episode tile with the picture on top wrap too, nothing else
+        // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole), a phone's details facts and the head over the episodes wrap too, nothing else
         var plain = System.Text.RegularExpressions.Regex.Replace(css, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var wrapping = System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]+)\{[^}]*flex-wrap: wrap").Select(m => m.Groups[1].Value.Trim()).ToArray();
-        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-grid:is(.pic-top, .posters) .episode-tile", ".media-item-tags"], wrapping);      // an episode tile with the picture on top wraps it over the words
+        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-head", ".media-item-tags"], wrapping);      // the head over the episodes: on a phone the view stands under the seasons
         Assert.Contains(".media-wrap > .media-list { display: flex; flex-wrap: wrap;", css);
         Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
         var kit = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
@@ -682,82 +681,111 @@ public class MediaPartsTests
         Assert.Contains(".media-hero:not(.compact):has(> .media-hero-poster) { display: grid; grid-template-columns:", css);       // wide: poster column, text column
         Assert.Contains(".media-hero:not(.compact) > .media-hero-poster { position: static;", css);                                  // upright, not turned
         Assert.DoesNotContain(".media-actions > .btn:not(.go) { background: var(--glass-fill);", css);                                 // no glass: the Look's own 3D keys (owner, 22 Dec)
-        Assert.Matches(@"\.media-tag \{[^}]*background: var\(--surface\); color: var\(--text\);", css);                                   // white tags
+        Assert.Matches(@"\.media-tag \{[^}]*color: inherit; white-space: nowrap;", css);                                               // plain words, no pills (owner, 22 Dec)
+        Assert.DoesNotMatch(@"\.media-tag \{[^}]*(background|box-shadow):", css);
         Assert.Contains(".media-hero:not(.compact) .media-actions { display: grid; grid-template-columns: 1fr 1fr; }", css);        // a phone: two to a row
-        Assert.Contains(".media-hero:not(.compact) .media-actions > :is(.btn.go, .btn.go ~ .btn:last-child:nth-child(even), .btn:not(.go):first-child:last-child) { grid-column: 1 / -1; }", css);                        // and the main one over the full width
+        Assert.Contains(".media-actions > :is(:is(.btn.go, form:has(.btn.go)):first-child,", css);                                     // and the main one over the full width, a link or a post
     }
 
     [Fact]
-    public void The_episode_grid_writes_tiles_with_the_title_in_two_lines_a_tick_key_and_an_outlined_current_one()
+    public void The_details_banner_has_what_is_there_in_its_facts_and_buttons_that_post()
+    {
+        var html = Render(new MediaHero("T", "x")
+        {
+            Tags = [new MediaTag("Anime"), new MediaTag("2026")], Availability = MediaAvailability.Partial, AvailabilityCount = (16, 25),
+            PrimaryPost = new PostButton("/ask", "media.play") { Kind = ButtonKind.Primary, Mini = false },
+            Posts = [new PostButton("/list", "media.more") { Kind = ButtonKind.Neutral, Mini = false, Fields = [("liked", "true")] }],
+        });
+        Assert.Contains("<span class=\"media-tag\">2026</span><span class=\"media-state partial\">", html);                       // the same form as in the list view
+        Assert.Contains("16 of 25", html);
+        Assert.True(html.IndexOf("action=\"/ask\"", StringComparison.Ordinal) < html.IndexOf("action=\"/list\"", StringComparison.Ordinal));
+        Assert.Contains("name=\"liked\" value=\"true\"", html);
+        Assert.DoesNotContain("media-state", Render(new MediaHero("T", "x") { Tags = [new MediaTag("Anime")] }));
+    }
+
+    private static EpisodeCard Told(string label = "S1 \u00b7 F5") => new(label, "Thaw") { Facts = "24 min", Summary = "A <made-up> story", Aired = "12 Dec" };
+
+    [Fact]
+    public void An_episode_tile_has_its_words_under_the_picture_and_the_bar_between_them()
     {
         var html = Render(new EpisodeGrid(
-            new EpisodeCard("S1 \u00b7 F4", "Ice <b>") { Image = "/s.jpg", Facts = "24 min", State = EpisodeState.Seen, PlayHref = "/play/4", SeenPost = new EpisodeSeen("/seen", ("id", "4")) },
-            new EpisodeCard("S1 \u00b7 F5", "Thaw") { Facts = "24 min", HereText = "You were here", Progress = 38, PlayHref = "/play/5", SeenPost = new EpisodeSeen("/seen", ("id", "5")) },
+            Told("S1 \u00b7 F4"),
+            new EpisodeCard("S1 \u00b7 F5", "Ice <b>") { Image = "/s.jpg", Facts = "24 min", HereText = "15 min left", Aired = "19 Dec", Progress = 38, PlayHref = "/play/5", Id = "e5" },
             new EpisodeCard("S1 \u00b7 F6", "Gone") { State = EpisodeState.Missing }));
         Assert.Contains("<ul class=\"episode-grid pic-top\">", html);
-        Assert.Equal(3, Count(html, "<li>"));
         Assert.Equal(3, Count(html, "class=\"episode-tile"));
-        Assert.Contains("<strong><a class=\"episode-link\" href=\"/play/4\">S1 \u00b7 F4 \u00b7 Ice &lt;b&gt;</a></strong>", html);
-        Assert.Equal(2, Count(html, "class=\"episode-link\""));                      // a missing episode leads nowhere
-        Assert.Contains("<span>24 min</span>", html);
-        Assert.Contains("episode-tile current", html);
-        Assert.Equal(1, Count(html, "class=\"episode-here\">You were here<"));
-        Assert.Equal(1, Count(html, "class=\"episode-bar\""));                      // a thin bar only on the started one
+        Assert.Contains("<strong><a class=\"episode-link\" href=\"/play/5\">S1 \u00b7 F5 \u00b7 Ice &lt;b&gt;</a></strong>", html);
+        Assert.Equal(1, Count(html, "class=\"episode-link\""));                                                   // only what can be played leads on
+        Assert.Contains("<span class=\"episode-facts\"><span>24 min</span><span class=\"episode-date\">12 Dec</span></span>", html);
+        Assert.Contains("<p class=\"episode-about\">A &lt;made-up&gt; story</p>", html);
+        Assert.Contains("class=\"episode-tile current\" id=\"e5\"", html);
+        Assert.Contains("<b class=\"episode-here\">15 min left</b><span class=\"episode-date\">19 Dec</span>", html);
+        Assert.Equal(1, Count(html, "class=\"episode-bar\""));                                                    // only a started one, and never on the picture
+        Assert.True(html.IndexOf("episode-bar", StringComparison.Ordinal) > html.IndexOf("/s.jpg", StringComparison.Ordinal) && html.IndexOf("episode-bar", StringComparison.Ordinal) < html.IndexOf("Ice &lt;b", StringComparison.Ordinal));
         Assert.Contains("meter-w-38", html);
-        Assert.Equal(2, Count(html, "class=\"btn episode-tick\""));
-        Assert.Contains("aria-pressed=\"true\"", html);                              // the seen one is filled
-        Assert.Contains("aria-pressed=\"false\"", html);
-        Assert.Contains("<input type=\"hidden\" name=\"seen\" value=\"false\">", html);      // it asks to take the mark away
-        Assert.Contains("<input type=\"hidden\" name=\"seen\" value=\"true\">", html);
         Assert.Contains("episode-tile missing", html);
         Assert.DoesNotContain("style=", html);
+
+        // a row: the bar stands in the column of the words, after what the episode is about
+        var row = Render(new EpisodeGrid(new EpisodeCard("5", "Ice") { Summary = "About", Progress = 38, HereText = "15 min left" }) { Layout = EpisodeLayout.List });
+        Assert.Contains("<ul class=\"episode-grid pic-side\">", row);
+        Assert.Contains("class=\"media-pic backdrop\"", row);
+        Assert.Matches("About</p><div class=\"episode-bar\">.*</div></div></div></li>", row);
         // the list form is as it was
         var list = Render(new EpisodeCard("a", "b") { PlayHref = "/p" });
         Assert.Contains("class=\"row wrap\"", list);
         Assert.DoesNotContain("episode-tile", list);
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains("@container (min-width: 560px) { .episode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }", css);      // 3 to a row where the grid has the room (its own width, not the window)
-        Assert.Contains("class=\"episode-wrap\"", html);
-        Assert.Contains(".episode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));", css);                     // a phone: two tiles
-        Assert.Contains(".episode-grid:is(.pic-top, .posters) .episode-tile > .media-pic { flex: 1 0 100%; }", css);                     // the picture on top
-        Assert.Matches(@"\.episode-text > strong \{[^}]*-webkit-line-clamp: 2;", css);                                               // the title in up to two lines
-        Assert.Matches(@"\.episode-tick\[aria-pressed=""false""\] \{ box-shadow: var\(--set-in\), inset 0 0 0 2px", css);          // the empty key has a ring
-        Assert.Contains(".episode-tile .episode-seen > .btn.episode-tick { width: var(--s6); height: var(--s6); min-width: 0; min-height: 0;", css);    // round, over the kit's later button sizes
-        Assert.Contains(".episode-tile.current { box-shadow: inset 0 0 0 2px var(--accent)", css);
-        Assert.Matches(@"\.episode-tick\[aria-pressed=""true""\][^{]*\{[^}]*background: var\(--accent-fill\)", css);
-        Assert.True(EpisodeSeen.Wanted(new FormData(new Microsoft.AspNetCore.Http.FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues> { ["seen"] = "true" }))));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new EpisodeGrid(new EpisodeCard("a", "b") { Progress = 101 })));
     }
 
     [Fact]
-    public void The_episode_grid_has_a_list_layout_and_upright_covers_with_the_tick_on_the_corner()
+    public void A_seen_episode_is_quiet_and_its_keys_have_words()
     {
-        var card = new EpisodeCard("Band 7", "") { Image = "/c.jpg", HereText = "Hier", PlayHref = "/r/7", SeenPost = new EpisodeSeen("/seen", ("id", "7")) };
-        var list = Render(new EpisodeGrid(card) { Layout = EpisodeLayout.List });
-        Assert.Contains("<ul class=\"episode-grid pic-side\">", list);
-        Assert.Contains("class=\"media-pic backdrop\"", list);                    // the still, 16:9
-        var covers = Render(new EpisodeGrid(card) { Poster = true });
-        Assert.Contains("<ul class=\"episode-grid posters\">", covers);
-        Assert.Contains("class=\"media-pic\"", covers);                           // upright, 2:3
-        Assert.DoesNotContain("backdrop", covers);
+        var keys = new EpisodeSeen("/seen", ("id", "4")) { UpTo = true };
+        var open = Render(new EpisodeGrid(new EpisodeCard("4", "Ice") { SeenPost = keys }));
+        Assert.DoesNotContain("episode-tick", open);                                                             // nothing empty for one not seen
+        Assert.Contains("role=\"group\" aria-label=\"4 \u00b7 Ice\"", open);
+        Assert.Contains("name=\"id\" value=\"4\"", open);
+        Assert.Matches("name=\"seen\" value=\"true\">.*<span>Seen</span>", open);
+        Assert.Matches("name=\"seen\" value=\"upto\">.*<span>Up to here</span>", open);
+        var seen = Render(new EpisodeGrid(new EpisodeCard("4", "Ice") { SeenPost = keys, State = EpisodeState.Seen }));
+        Assert.Contains("class=\"episode-tile seen\"", seen);
+        Assert.Contains("<span class=\"episode-tick\" role=\"img\" aria-label=\"Seen\">", seen);
+        Assert.Contains("<span>Not seen</span>", seen);
+        Assert.DoesNotContain("value=\"upto\"", seen);
+        // a volume is read, a track heard; without "up to here" there is one key; the post may swap parts of the page
+        var read = Render(new EpisodeGrid(new EpisodeCard("Band 1", "") { SeenPost = new EpisodeSeen("/seen") { Word = EpisodeWord.Read, SwapParts = ["episodes", "head"] } }) { Poster = true });
+        Assert.Contains("<ul class=\"episode-grid posters\">", read);
+        Assert.DoesNotContain("backdrop", read);
+        Assert.Contains("<span>Read</span>", read);
+        Assert.DoesNotContain("upto", read);
+        Assert.Contains("<b-swap data-parts=\"episodes head\">", read);
+        Assert.Equal("media.episode.unheard", EpisodeSeen.TextKey(EpisodeWord.Heard, undo: true));
+
+        FormData Posted(string value) => new(new Microsoft.AspNetCore.Http.FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues> { ["seen"] = value }));
+        Assert.True(EpisodeSeen.Wanted(Posted("true")));
+        Assert.False(EpisodeSeen.WantedUpTo(Posted("true")));
+        Assert.True(EpisodeSeen.Wanted(Posted("upto")));
+        Assert.True(EpisodeSeen.WantedUpTo(Posted("upto")));
+        Assert.False(EpisodeSeen.Wanted(Posted("false")));
+
+        // on a computer the keys come with the pointer and the keyboard focus; on a touch screen the words lead to the sheet
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains(".episode-grid.pic-side { grid-template-columns: minmax(0, 1fr); }", css);
-        // a wide list fills its middle with what the episode is about and the air date; the tiles never write them
-        var told = new EpisodeCard("F1", "Thaw") { Facts = "24 min", Summary = "A <made-up> story", Aired = "12 Dec" };
-        var wide = Render(new EpisodeGrid(told) { Layout = EpisodeLayout.List });
-        Assert.Contains("<p class=\"episode-about\">A &lt;made-up&gt; story</p>", wide);
-        Assert.Contains("<span class=\"episode-date\">12 Dec</span>", wide);
-        Assert.DoesNotContain("episode-about", Render(new EpisodeGrid(told)));
-        Assert.DoesNotContain("episode-date", Render(new EpisodeGrid(told) { Layout = EpisodeLayout.List, Poster = true }));
-        // equal height: where the person was stands in the place of the facts
-        var here = Render(new EpisodeGrid(new EpisodeCard("F2", "Ice") { Facts = "24 min", HereText = "15 min left" }));
-        Assert.Contains("15 min left", here);
-        Assert.DoesNotContain("24 min", here);
-        Assert.Contains(".episode-grid:is(.pic-top, .posters) { grid-auto-rows: 1fr; }", css);
-        Assert.DoesNotContain(".episode-grid.pic-side { grid-template-columns: repeat(", css);                                          // one list, never two columns
-        Assert.Contains(".episode-grid.pic-top { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }", css);                  // small tiles
-        Assert.Contains(".episode-grid.posters { grid-template-columns: repeat(3, minmax(0, 1fr)); }", css);                           // 3 covers on a phone
-        Assert.Contains("@container (min-width: 840px) { .episode-grid.posters { grid-template-columns: repeat(6, minmax(0, 1fr)); } }", css);
-        Assert.Contains(".episode-grid.posters .episode-tile > :is(.episode-seen, .episode-tick.mark) { position: absolute;", css);
+        Assert.Contains(".episode-tile:is(:hover, :focus-within) > .episode-keys", css);
+        Assert.Contains("@media (hover: none), (max-width: 599px)", css);
+        var touch = Render(new EpisodeGrid(new EpisodeCard("4", "Ice") { SheetHref = "/title/1/episode/4", SeenPost = keys }));
+        Assert.Contains("<a class=\"episode-more\" href=\"/title/1/episode/4\" data-dialog aria-label=\"More about 4 \u00b7 Ice\">", touch);
+        Assert.DoesNotContain("episode-more", open);
+    }
+
+    [Fact]
+    public void The_head_over_the_episodes_holds_the_season_and_the_view_and_stays_in_view()
+    {
+        var seasons = new Chips("t.go", new Chip("/t?season=1", null, true, Text: "Season 1"), new Chip("/t?season=2", null, false, Text: "Season 2"));
+        var html = Render(new EpisodeHead(seasons, new Capsule("t.go", new NavLink("/t", "media.play", true), new NavLink("/t?view=list", "media.more"))) { Blocks = new Chips("t.go", new Chip("/t?from=101", null, false, Text: "101 - 200")) });
+        Assert.Matches("^<div class=\"episode-head\"><div class=\"episode-choice\">.*Season 2.*101 - 200.*</div><nav class=\"capsule swipe\"", html);
+        Assert.Equal("", Render(new EpisodeHead(null, null)));
+        Assert.Matches(@"\.episode-head \{ position: sticky;", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css")));
     }
 
     [Fact]

@@ -115,7 +115,7 @@ internal static partial class CatalogueExamples
             new MediaHero("The Long Harbour", "A ferry line, one winter and the people who keep it running. The captain counts the days to spring, the cook counts the passengers, and the boy at the rail counts the lights of the coast. New episodes every Friday.")
         {
             Image = "/icon.svg", Back = "/base/catalog", Poster = "/icon.svg", ShortOnPhone = true,
-            Tags = [new MediaTag("Anime"), new MediaTag("2026"), new MediaTag("24 episodes"), new MediaTag("7.9", Lead: "AniList", IconName: Ic.Star, Href: "/base/catalog"), new MediaTag("Available 16 of 24", Dot: MediaDot.Ok)],
+            Tags = [new MediaTag("Anime"), new MediaTag("2026"), new MediaTag("24 episodes"), new MediaTag("7.9", Lead: "AniList", IconName: Ic.Star, Href: "/base/catalog"), new MediaTag("English")], Availability = MediaAvailability.Partial, AvailabilityCount = (16, 24),
             Progress = new MediaHeroProgress("4 of 24 episodes seen", "Next: S1 E5 \"Thaw\" \u00b7 15 min left", 17),
             Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" },
             Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral),
@@ -174,16 +174,19 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Episode grid", "The tile form of the episodes in a grid. Layout Tiles (the default): small tiles with the still (16:9) on top, as many as fit (2 on a phone); Layout List: the still at the left, 1 to a row at every width; Poster: upright covers (volumes, books), 3 to 6 to a row, the tick on the cover's corner. Each tile has \"S1 \u00b7 F7 \u00b7 title\" in up to two lines (the one link when there is a PlayHref), the length under it and at the right a round tick key (SeenPost, a post button, aria-pressed; filled in the accent while seen). The current episode (HereText) has an accent outline, its words in the accent and a thin bar on the still. The list form (EpisodeCard in a RowList) stays for other pages.", typeof(EpisodeGrid), typeof(EpisodeSeen))]
+    [Example("Media", "Episode grid", "The tile form of the episodes in a grid. Layout Tiles (the default): a large still (16:9) on top, four to six to a row on a computer, 2 on a phone; under it number and title, length and air date (Aired) and two lines of what it is about (Summary). Layout List: the still (220 px) at the left, three lines of it, 1 to a row at every width. Poster: upright covers (volumes, books). A started episode has its bar over the whole width under the picture, in a row in the column of the words; the current one (HereText) also an accent outline. A seen one is quiet: a dimmed picture with a small tick. SeenPost gives the labelled keys Seen and Up to here, drawn while the pointer or the focus is in the tile; on a touch screen the words lead to SheetHref instead, a page with the same actions. EpisodeHead holds the season and the view above a long list. The list form (EpisodeCard in a RowList) stays for other pages.", typeof(EpisodeGrid), typeof(EpisodeSeen), typeof(EpisodeHead), typeof(EpisodeWord))]
     private static IComponent EpisodeGridExample()
     {
         // show
-        var seen = new EpisodeSeen("/base/catalog");
-        return new EpisodeGrid(
-            new EpisodeCard("S1 \u00b7 F4", "The Ice Road") { Facts = "24 min", State = EpisodeState.Seen, PlayHref = "/base/catalog", SeenPost = seen },
-            new EpisodeCard("S1 \u00b7 F5", "A Very Long Title for the Fifth Evening on the Northern Coast") { Facts = "24 min", HereText = "15 min left", Progress = 38, PlayHref = "/base/catalog", SeenPost = seen },
-            new EpisodeCard("S1 \u00b7 F6", "Thaw") { Facts = "24 min", PlayHref = "/base/catalog", SeenPost = seen },
-            new EpisodeCard("S1 \u00b7 F7", "Open Water") { Facts = "24 min", State = EpisodeState.Missing, SeenPost = seen });
+        var seen = new EpisodeSeen("/base/catalog") { UpTo = true };
+        const string about = "The ferry stays in the harbour for a night, and somebody on board knows more about the lights than he says.";
+        var grid = new EpisodeGrid(
+            new EpisodeCard("4", "The Ice Road") { Facts = "24 min", Aired = "5 Jan 2024", Summary = about, State = EpisodeState.Seen, PlayHref = "/base/catalog", SeenPost = seen },
+            new EpisodeCard("5", "A Very Long Title for the Fifth Evening on the Northern Coast") { HereText = "15 min left", Aired = "12 Jan 2024", Summary = about, Progress = 38, PlayHref = "/base/catalog", SeenPost = seen },
+            new EpisodeCard("6", "Thaw") { Facts = "24 min", Aired = "19 Jan 2024", Summary = about, PlayHref = "/base/catalog", SeenPost = seen },
+            new EpisodeCard("7", "Open Water") { Facts = "24 min", Aired = "26 Jan 2024", State = EpisodeState.Missing });
+        return new El(Tag.Div,
+            new EpisodeHead(new Chips("catalog.title", new Chip("/base/catalog", null, true, Text: "Season 1"), new Chip("/base/catalog", null, false, Text: "Season 2")), null), grid).Class("stack");
         // end
     }
 
