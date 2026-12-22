@@ -165,8 +165,8 @@ public sealed class MediaHero(string title, string text) : IComponent
     /// <summary>The main button as a post (ask for a title that is not there); it stands in the place of <see cref="Primary"/>.</summary>
     public PostButton? PrimaryPost { get; init; }
 
-    /// <summary>Buttons that post (put on the list, mark as seen), after <see cref="More"/>, in the full size.</summary>
-    public PostButton[] Posts { get; init; } = [];
+    /// <summary>More keys after <see cref="More"/> in the order given, links and buttons that post mixed (from the start, trailer, put on the list, mark as seen): <see cref="LinkButton"/> and <see cref="PostButton"/> in the full size.</summary>
+    public IComponent[] Actions { get; init; } = [];
 
     /// <summary>The details form on a phone: a long text shows four lines and a "More" key opens the rest (a details element, no script); wide the whole text stands. Off: the whole text everywhere.</summary>
     public bool ShortOnPhone { get; init; }
@@ -230,14 +230,14 @@ public sealed class MediaHero(string title, string text) : IComponent
             new Meter(pr.Percent, 100) { Bare = true, LabelKey = "media.progress" }.Write(ref h);
             h.Close(Tag.Div);
         }
-        if (Primary is not null || PrimaryPost is not null || Secondary is not null || More.Length > 0 || Posts.Length > 0)
+        if (Primary is not null || PrimaryPost is not null || Secondary is not null || More.Length > 0 || Actions.Length > 0)
         {
             h.Open(Tag.Div); h.Class("cluster"u8); h.Class("media-actions"u8);
             Primary?.Write(ref h);
             PrimaryPost?.Write(ref h);
             Secondary?.Write(ref h);
             foreach (var b in More) b.Write(ref h);
-            foreach (var b in Posts) b.Write(ref h);
+            foreach (var b in Actions) b.Write(ref h);
             h.Close(Tag.Div);
         }
         h.Close(Tag.Div);

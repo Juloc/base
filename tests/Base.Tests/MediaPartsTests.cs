@@ -717,11 +717,11 @@ public class MediaPartsTests
         {
             Tags = [new MediaTag("Anime"), new MediaTag("2026")], Availability = MediaAvailability.Partial, AvailabilityCount = (16, 25),
             PrimaryPost = new PostButton("/ask", "media.play") { Kind = ButtonKind.Primary, Mini = false },
-            Posts = [new PostButton("/list", "media.more") { Kind = ButtonKind.Neutral, Mini = false, Fields = [("liked", "true")] }],
+            Actions = [new LinkButton("/trailer", "media.play", ButtonKind.Neutral), new PostButton("/list", "media.more") { Kind = ButtonKind.Neutral, Mini = false, Fields = [("liked", "true")] }],
         });
         Assert.Contains("<span class=\"media-tag\">2026</span><span class=\"media-state partial\" role=\"img\" aria-label=\"16 of 25 available\"", html);                       // the same form as in the list view
         Assert.Contains("<span>16 / 25</span>", html);
-        Assert.True(html.IndexOf("action=\"/ask\"", StringComparison.Ordinal) < html.IndexOf("action=\"/list\"", StringComparison.Ordinal));
+        Assert.Matches("action=\"/ask\".*href=\"/trailer\".*action=\"/list\"", html);                                          // the order given
         Assert.Contains("name=\"liked\" value=\"true\"", html);
         Assert.DoesNotContain("media-state", Render(new MediaHero("T", "x") { Tags = [new MediaTag("Anime")] }));
     }
@@ -767,7 +767,7 @@ public class MediaPartsTests
         var keys = new EpisodeSeen("/seen", ("id", "4")) { UpTo = true };
         var open = Render(new EpisodeGrid(new EpisodeCard("4", "Ice") { SeenPost = keys }));
         Assert.DoesNotContain("episode-tick", open);                                                             // nothing empty for one not seen
-        Assert.Contains("role=\"group\" aria-label=\"4 \u00b7 Ice\"", open);
+        Assert.Contains("<div class=\"episode-keys\" role=\"group\" aria-label=\"4 \u00b7 Ice\"><form method=\"post\" action=\"/seen\">", open);
         Assert.Contains("name=\"id\" value=\"4\"", open);
         Assert.Matches("name=\"seen\" value=\"true\">.*<span>Seen</span>", open);
         Assert.Matches("name=\"seen\" value=\"upto\">.*<span>Up to here</span>", open);

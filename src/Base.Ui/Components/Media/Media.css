@@ -497,7 +497,8 @@ a.media-tag:hover { text-decoration: underline; text-underline-offset: 3px; }
 .episode-here { color: var(--accent-ink); font-weight: 650; }
 .episode-about { margin: 0; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .episode-more { display: none; }
-.episode-keys { position: absolute; z-index: 2; top: calc(var(--s1) * 2); inset-inline-end: calc(var(--s1) * 2); display: flex; flex-direction: column; align-items: flex-end; gap: var(--s1); margin: 0; }
+.episode-keys { position: absolute; z-index: 2; top: calc(var(--s1) * 2); inset-inline-end: calc(var(--s1) * 2); display: flex; flex-direction: column; align-items: flex-end; gap: var(--s1); }
+.episode-keys > form { display: contents; }
 @media (hover: hover) and (min-width: 600px) {
   .episode-keys { opacity: 0; transition: opacity 0.15s; }     /* a computer: the labelled keys come with the pointer or the keyboard, nothing empty stands there otherwise */
   .episode-tile:is(:hover, :focus-within) > .episode-keys, .episode-tile:is(:hover, :focus-within) > b-swap > .episode-keys { opacity: 1; }

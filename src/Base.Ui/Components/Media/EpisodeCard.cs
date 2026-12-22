@@ -52,8 +52,9 @@ public sealed record EpisodeSeen(string Action, params (string Name, string Valu
     internal void Write(ref Html h, string name, bool seen)
     {
         var swap = Swap.Open(ref h, SwapParts);
-        Form.Begin(ref h, Action, "episode-keys");
-        h.Set(Attr.Role, "group"); h.Set(Attr.AriaLabel, name);
+        // the name stands on a box of its own: a form's first child is its hidden token, so nothing can be added to the form after it is begun
+        h.Open(Tag.Div); h.Class("episode-keys"u8); h.Set(Attr.Role, "group"); h.Set(Attr.AriaLabel, name);
+        Form.Begin(ref h, Action, "");
         foreach (var f in Fields) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, f.Name); h.Set(Attr.Value, f.Value); }
         if (seen) Key(ref h, TextKey(Word, undo: true), "false", Ic.X);
         else
@@ -62,6 +63,7 @@ public sealed record EpisodeSeen(string Action, params (string Name, string Valu
             if (UpTo) Key(ref h, "media.episode.up_to", "upto", Ic.CheckCircle);
         }
         h.Close(Tag.Form);
+        h.Close(Tag.Div);
         if (swap) h.Close(Tag.BSwap);
     }
 
