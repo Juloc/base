@@ -54,8 +54,8 @@ public partial class ShellTests
         var (response, html) = await kit.VisitAsync("/probe-desk", member);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("desktop", response.Headers.GetValues("X-Base-Workspace").Single());
-        // the desktop shell: the taskbar (start, the apps, then the tray: search, bell, clock with the date, the person menu), the wall, the window and the launcher of a phone
-        foreach (var part in new[] { "class=\"d-desk\"", "class=\"d-tray\"", "<b-clock", "class=\"d-wall\"", "class=\"d-work\"", "class=\"d-win focus", "class=\"d-dock ", "class=\"launcher", "id=\"d-start\"", "id=\"person-menu\"", "Todo content" })
+        // the desktop shell: the taskbar (start, the apps, then the tray: search, bell, clock with the date), the wall, the window and the launcher of a phone
+        foreach (var part in new[] { "class=\"d-desk\"", "class=\"d-tray\"", "<b-clock", "class=\"d-wall\"", "class=\"d-work\"", "class=\"d-win focus", "class=\"d-dock ", "class=\"launcher", "id=\"d-start\"", "Todo content" })
             Assert.Contains(part, html);
         Assert.Contains("popovertarget=\"d-start\"", html);       // the start button opens the browser's own popover: no script
         Assert.Contains("<time", html);                            // date and time
@@ -63,7 +63,7 @@ public partial class ShellTests
         Assert.True(html.IndexOf("class=\"d-icons\"", StringComparison.Ordinal) < html.IndexOf("class=\"d-win focus", StringComparison.Ordinal));     // under the windows
         Assert.Contains("id=\"fo-dw-0\"", html);                    // the folder's panel, not the phone's id
         // the SHELL-01 frame is not there
-        foreach (var gone in new[] { "class=\"shell\"", "class=\"side\"", "class=\"pill\"", "shell-tabs", "class=\"shell-head\"" })
+        foreach (var gone in new[] { "id=\"person-menu\"", "class=\"shell\"", "class=\"side\"", "class=\"pill\"", "shell-tabs", "class=\"shell-head\"" })
             Assert.DoesNotContain(gone, html);
         Assert.DoesNotMatch(@"\sstyle\s*=", html);
         // any other page of the same app keeps the SHELL-01 frame

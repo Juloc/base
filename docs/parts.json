@@ -3882,6 +3882,11 @@
           "access": "init"
         },
         {
+          "name": "Updates",
+          "type": "DeskUpdates",
+          "access": "init"
+        },
+        {
           "name": "WidgetCatalog",
           "type": "IReadOnlyList<WidgetEntry>",
           "access": "init"

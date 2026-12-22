@@ -374,6 +374,8 @@ b-home .l-remove.drop { background: color-mix(in oklab, var(--danger, var(--acce
 .l-pill .icon { width: 18px; height: 18px; rotate: 180deg; }
 .l-editbar { display: none; gap: var(--s2); }
 b-home.editing .l-pill { display: none; }
+b-home:not(.editing, .dragging) .l-dock:empty { visibility: hidden; }      /* nothing is pinned: no empty plate; it shows while an icon is carried or the screen is edited, to drop one in */
+b-home:not(.editing, .dragging):has(.l-dock:empty) .l-bar { bottom: calc(var(--l-nav) + 16px); }
 b-home.editing .l-editbar { display: flex; }
 b-home.editing .l-fav { background-color: color-mix(in oklab, var(--text) 6%, transparent); border-radius: 28px; }
 b-home.editing .l-fav > :not(.l-snap, .l-widgets), b-home.editing .l-dock > * { position: relative; scale: 0.94; }
