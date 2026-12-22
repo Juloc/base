@@ -1095,4 +1095,14 @@ public class MediaPartsTests
             Assert.DoesNotContain("<b>", html);
         }
     }
+
+    [Fact]
+    public void The_rhythm_of_a_media_page_gives_no_margin_to_what_lies_over_the_page()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var rule = System.Text.RegularExpressions.Regex.Match(css, @"> \* \+ :not\(:where\(([^)]*)\)\) \{ margin-top: var\(--s3\); \}");
+        Assert.True(rule.Success);
+        Assert.All(new[] { "dialog", "[popover]", ".quick-sheet", ".side-panel", ".sheet-scrim", ".dd-scrim", ".full-window", ".dv-full", ".toasts", ".status-lines" }, x => Assert.Contains(x, rule.Groups[1].Value.Split(", ")));
+        Assert.DoesNotContain("> * + * { margin-top", css);
+    }
 }
