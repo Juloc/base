@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.70 (tagged 22 Dec)
 
 - **Offline sets (new, opt-in; nothing changes for an app that declares none; decision 908, migration `web/012_offline`):** `BaseAppOptions.Offline` declares up to 3 lists a person can open, tick and add to without a network: `OfflineSet`, `OfflineAction`, `OfflineSets.LoadAsync`/`PostAsync` for the page, `OfflineRow`, `OfflineInput<T>`, `OfflineCall`, `OfflineAnswer`, `OfflineTick` for the services, the ready part `OfflineList` (and `OfflineView`, `OfflineMount`), the module `c/offline-core.js` (`readCopy`, `queue`, `takeBack`), `GET`/`POST /api/offline/<set>`, a shell per set and language under the build id and one rule in the worker. SEC-08 has this one narrow exception. New texts `offline.*`, tags `b-offline` and `b-offlinelist`, `Components/Offline/Offline.css`. See the guide section "Offline sets".
 - **Flow tests have new steps (additive):** `network off|on|slow`, `tab N`, `close tab`, `device N`, `forget cookies`, `expect once`, `expect button`, `expect kept ...`, `expect shell`; `FLOW_SEED` adds rows. `tools/offline-flow.sh` runs the offline flows.
