@@ -12,8 +12,6 @@ items.state.open = Offen
 items.empty = Noch nichts auf der Liste.
 items.empty.text = Hier steht, was du nicht vergessen willst. Lege den ersten Eintrag an.
 items.empty.read_only = Es wurde noch nichts angelegt.
-items.none.title = Nichts gefunden
-items.none.text = Kein Eintrag passt zur Suche oder zum Filter.
 items.new = Neuer Eintrag
 items.add = Hinzufügen
 items.open_page = Seite öffnen
@@ -51,7 +49,6 @@ items.bulk_title = Einträge löschen
 hint.deleted_many = Einträge gelöscht.
 
 # die KI-Frage (1.0 Schritt 6b; die Worte der 0.x-Startapp)
-nav.ask = KI fragen
 nav.files = Dateien
 items.files = Dateien dieses Eintrags
 ask.title = KI fragen
@@ -130,7 +127,6 @@ overview.chart_visits = Besuche je Monat und Kanal
 overview.chart_share = Anteil der Besuche je Kanal
 overview.chart_trend = Verlauf je Kanal
 items.f.state = Status
-items.f.state.all = Alle
 items.f.state.open = Offen
 items.f.state.done = Erledigt
 items.f.due = Fällig

@@ -209,6 +209,41 @@ public class FormatTests
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
 
+    [Fact]
+    public void A_notice_time_is_short_today_yesterday_weekday_date_and_date_with_year_in_both_languages()
+    {
+        var now = new DateTimeOffset(2026, 12, 21, 12, 0, 0, TimeSpan.Zero);           // a Monday
+        string N(DateTimeOffset at, FormatSpec s, DateTimeOffset? n = null) => Run(b => Format.Notice(b, at, n ?? now, TimeZoneInfo.Utc, s));
+        Assert.Equal("Vor 2 Std.", N(now.AddHours(-2).AddMinutes(-10), De));
+        Assert.Equal("Vor 5 Min.", N(now.AddMinutes(-5), De));
+        Assert.Equal("Gerade eben", N(now.AddSeconds(-10), De));
+        Assert.Equal("2 h ago", N(now.AddHours(-2), En));
+        Assert.Equal("5 min ago", N(now.AddMinutes(-5), En));
+        Assert.Equal("Gestern, 18:30", N(new DateTimeOffset(2026, 12, 20, 18, 30, 0, TimeSpan.Zero), De));
+        Assert.Equal("Yesterday, 18:30", N(new DateTimeOffset(2026, 12, 20, 18, 30, 0, TimeSpan.Zero), En));
+        Assert.Equal("Samstag, 14:05", N(new DateTimeOffset(2026, 12, 19, 14, 5, 0, TimeSpan.Zero), De));
+        Assert.Equal("Tuesday, 14:05", N(new DateTimeOffset(2026, 12, 15, 14, 5, 0, TimeSpan.Zero), En));
+        Assert.Equal("14. Dez.", N(new DateTimeOffset(2026, 12, 14, 14, 5, 0, TimeSpan.Zero), De));        // the 7th day back is a date
+        Assert.Equal("3 Mar", N(new DateTimeOffset(2026, 3, 3, 9, 0, 0, TimeSpan.Zero), En));
+        Assert.Equal("5. Dez. 2025", N(new DateTimeOffset(2025, 12, 5, 9, 0, 0, TimeSpan.Zero), De));
+        Assert.Equal("5 Dec 2025", N(new DateTimeOffset(2025, 12, 5, 9, 0, 0, TimeSpan.Zero), En));
+        // the year changes: on 2 Jan the 30 Dec is a weekday, the 20 Dec of last year a date with its year
+        var january = new DateTimeOffset(2027, 1, 2, 12, 0, 0, TimeSpan.Zero);
+        Assert.Equal("Mittwoch, 10:00", N(new DateTimeOffset(2026, 12, 30, 10, 0, 0, TimeSpan.Zero), De, january));
+        Assert.Equal("20. Dez. 2026", N(new DateTimeOffset(2026, 12, 20, 10, 0, 0, TimeSpan.Zero), De, january));
+        Assert.Equal("1. Jan.", N(new DateTimeOffset(2027, 1, 1, 10, 0, 0, TimeSpan.Zero), De, new DateTimeOffset(2027, 1, 20, 12, 0, 0, TimeSpan.Zero)));
+    }
+
+    [Fact]
+    public void The_notice_tray_puts_the_newest_first_inside_a_day()
+    {
+        var now = new DateTimeOffset(2026, 12, 21, 12, 0, 0, TimeSpan.Zero);
+        NoticeEntry E(long id, string title, int daysBack) => new(id, "App", title, "", null, "info", now.AddDays(-daysBack), true);
+        var html = Show("en", (ref Html h) => new NoticeTray([], [], [E(1, "N17", 4), E(2, "N18", 3), E(3, "N19", 2)]).Write(ref h), new FormatContext(TimeZoneInfo.Utc, now));
+        Assert.True(html.IndexOf("N19", StringComparison.Ordinal) < html.IndexOf("N18", StringComparison.Ordinal));
+        Assert.True(html.IndexOf("N18", StringComparison.Ordinal) < html.IndexOf("N17", StringComparison.Ordinal));
+    }
+
     private delegate void Wr(ref Html h);
 
     [Fact]

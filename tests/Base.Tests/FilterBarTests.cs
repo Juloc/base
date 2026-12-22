@@ -7,7 +7,7 @@ public class FilterBarTests
 {
     private static TextSet Texts => HtmlWriterTests.Texts(("s", "Search"), ("datepicker.any", "any"), ("f.state", "State"), ("f.open", "Open"), ("f.all", "All"), ("f.due", "Due"), ("f.only", "Only due"), ("f.cr", "Created"), ("f.wk", "This week"),
         ("filterbar.title", "Filter"), ("filterbar.apply", "Apply"), ("filterbar.clear", "Clear {name}"), ("filterbar.from", "From {v}"), ("filterbar.until", "Until {v}"), ("filterbar.range_from", "From"), ("filterbar.range_to", "To"),
-        ("toolbar.active", "Active"), ("toolbar.remove", "Remove {name}"), ("common.search", "Search"), ("common.close", "Close"), ("common.back", "Back"), ("dropdown.search", "Search"), ("dropdown.nothing", "Nothing"), ("dropdown.any", "any"), ("dropdown.chosen", "{n} chosen"), ("datepicker.prev", "Previous month"), ("datepicker.next", "Next month"), ("datepicker.clear", "Clear"), ("datepicker.empty", "Choose a date"));
+        ("toolbar.active", "Active"), ("toolbar.remove", "Remove {name}"), ("common.search", "Search"), ("common.close", "Close"), ("common.back", "Back"), ("dropdown.search", "Search"), ("dropdown.nothing", "Nothing"), ("dropdown.any", "any"), ("dropdown.chosen", "{n} chosen"), ("datepicker.prev", "Previous month"), ("datepicker.next", "Next month"), ("datepicker.clear", "Clear"), ("datepicker.empty", "Choose a date"), ("c.name", "Name"), ("t.empty", "Nothing yet"), ("table.resize", "Resize"), ("table.no_matches", "No matches"), ("table.reset_filters", "Reset filters"));
 
     private static string Render(IComponent c)
     {
@@ -27,6 +27,35 @@ public class FilterBarTests
 
     private static FilterBar Bar(FilterItem[] filters, string q = "") =>
         new("s", "/", filters) { SearchValue = q, Keep = [("sort", "title"), ("dir", "asc")] };
+
+    private sealed record Row(string Name);
+
+    private static readonly Column<Row>[] NameColumn = [new("c.name", static (ref Html h, Row r) => h.Text(r.Name))];
+
+    [Fact]
+    public void A_filter_that_finds_nothing_keeps_the_strip_and_the_header_and_offers_the_way_back_in_the_body()
+    {
+        var html = Render(new Table<Row>([], NameColumn, "t.empty") { Explorer = true, Head = Bar(Filters(state: "open"), q: "zz") });
+        Assert.Contains("class=\"fbar\"", html);                         // the strip stays
+        Assert.Contains("<th", html);                                    // the header stays
+        Assert.Contains("No matches", html);
+        Assert.Contains("class=\"btn go\" href=\"/?sort=title&amp;dir=asc\"", html);      // the address without search and filters, the sort kept
+        Assert.Contains("Reset filters", html);
+        Assert.DoesNotContain("Nothing yet", html);
+        Assert.True(html.IndexOf("fbar", StringComparison.Ordinal) < html.IndexOf("<th", StringComparison.Ordinal) && html.IndexOf("<th", StringComparison.Ordinal) < html.IndexOf("No matches", StringComparison.Ordinal));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "Reset filters"));   // the words and the button only in the body; the strip has no reset
+        var strip = html[..html.IndexOf("<table", StringComparison.Ordinal)];
+        Assert.DoesNotContain("Reset filters", strip);
+    }
+
+    [Fact]
+    public void A_list_that_is_empty_with_no_filter_keeps_its_empty_state()
+    {
+        var html = Render(new Table<Row>([], NameColumn, "t.empty") { Explorer = true, Head = Bar(Filters()) });
+        Assert.Contains("Nothing yet", html);
+        Assert.DoesNotContain("No matches", html);
+        Assert.DoesNotContain("<th", html);
+    }
 
     [Fact]
     public void There_is_one_look_and_the_search_is_written_inside_the_row_before_the_filters()
@@ -121,6 +150,39 @@ public class FilterBarTests
         Assert.True(two.Active);
     }
 
+    private static Choice[] Many(int n) => [.. Enumerable.Range(1, n).Select(i => new Choice("v" + i, "f.wk", Text: "Option " + i))];
+
+    [Fact]
+    public void A_select_filter_can_be_several_choices_chosen_ones_first_and_works_as_a_plain_multiple_select_without_script()
+    {
+        var item = FilterItem.Multi("state", "f.state", [new("open", "f.open"), new("done", "f.all"), new("late", "f.wk")], ["done", "late"]);
+        Assert.True(item.Active);
+        var html = Render(Bar([item]));
+        var select = html[html.IndexOf("<select", StringComparison.Ordinal)..html.IndexOf("</select>", StringComparison.Ordinal)];
+        Assert.Contains("name=\"state\" multiple", select);                       // the native select multiple is the value of the form: one pair per chosen value in the address
+        Assert.True(select.IndexOf("value=\"done\" selected", StringComparison.Ordinal) < select.IndexOf("value=\"late\" selected", StringComparison.Ordinal));
+        Assert.True(select.IndexOf("value=\"late\" selected", StringComparison.Ordinal) < select.IndexOf("value=\"open\"", StringComparison.Ordinal), "the chosen options stand first");
+        Assert.Contains("State: All, This week", html);                              // the strip says what is chosen
+        Assert.Contains("href=\"/?sort=title&amp;dir=asc\"", html);                  // its x is the address without it
+        Assert.Contains("href=\"/?state=done&amp;state=late\"", Render(new FilterBar("s", "/", [item, FilterItem.Range("due_from", "due_to", "f.due", "2026-12-01", "")])));   // the other filters' links repeat the parameter
+    }
+
+    [Fact]
+    public void A_list_of_several_choices_has_a_search_field_from_eight_options_on()
+    {
+        Assert.DoesNotContain("data-search ", Render(Bar([FilterItem.Multi("s", "f.state", Many(7), [])])));
+        Assert.Contains("data-search ", Render(Bar([FilterItem.Multi("s", "f.state", Many(8), [])])));
+    }
+
+    [Fact]
+    public void The_opened_list_is_a_popover_written_inside_the_dialog_the_field_stands_in()
+    {
+        var script = File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", "Dropdown", "Dropdown.js"]));
+        Assert.Contains("this.closest('dialog') || document.body", script);       // a modal dialog makes the rest of the page inert and covers it: the list must stand in it
+        Assert.Contains("showPopover", script);                                    // the top layer: nothing cuts it
+        Assert.Contains("class: 'dd-input'", script);                              // the search field is no bare input, so the page's field look does not draw a second ring in it
+    }
+
     [Fact]
     public void The_row_has_the_phone_modes_button_with_the_count_and_a_sheet_and_no_pills_or_panel()
     {
@@ -166,6 +228,8 @@ public class FilterBarTests
         Assert.True(Has(await List("/?state=all"), "Alpha", "Beta", "Gamma"));
         Assert.True(Has(await List("/?state=open"), "Alpha", "Gamma"));
         Assert.True(Has(await List("/?state=done"), "Beta"));
+        Assert.True(Has(await List("/?state=open&state=done"), "Alpha", "Beta", "Gamma"));          // several choices of one filter: both values
+        Assert.True(Has(await List("/?state=done&state=open&due=1"), "Alpha", "Gamma"));
         Assert.True(Has(await List("/?state=all&due=1"), "Alpha", "Gamma"));
         Assert.True(Has(await List("/?state=all&due_from=2026-12-15"), "Gamma"));
         Assert.True(Has(await List("/?state=all&due_to=2026-12-15"), "Alpha"));

@@ -16,50 +16,52 @@ public partial class UiRuleTests
     public async Task The_settings_are_one_page_with_the_menu_staying_and_every_sub_page_goes_back_to_it()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { SettingsBeside = false });
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o);
         var admin = await kit.AddPersonAsync("Test Admin", "admin", "en");
         var member = await kit.AddPersonAsync("Test Member", "member", "en");
 
         var settings = await BodyAsync(kit, "/settings", admin);
         Assert.Contains("<h1 class=\"page-title\">Settings</h1>", settings);
-        Assert.Contains("<nav class=\"nav nav-settings\"", settings);         // a wide screen's side menu swaps to the areas (decision 745)
+        Assert.Contains("<nav class=\"nav nav-settings\"", settings);         // a wide screen's side menu swaps to the areas (decisions 745 and 859)
         Assert.DoesNotContain("settings-mode", settings);                      // the phone's frame stays
         Assert.Contains("<a class=\"nav-item nav-back\" href=\"/overview\">", settings);       // the way back to the app
         Assert.Contains("class=\"area-list\"", settings);
-        var personal = settings.IndexOf("Personal", StringComparison.Ordinal);
-        var administration = settings.IndexOf("Administration", StringComparison.Ordinal);
-        Assert.True(personal > 0 && administration > personal, "the personal areas come first, then the group Administration");
-        Assert.DoesNotContain("Administration", await BodyAsync(kit, "/settings", member));      // only administrators see it
+        Assert.Contains("Personal", settings);
+        Assert.DoesNotContain("/settings/installation", settings);                  // the administration is its own list (decision 859)
+        Assert.Contains("href=\"/settings/installation\"", await BodyAsync(kit, "/administration", admin));
+        Assert.DoesNotContain("href=\"/administration\"", await BodyAsync(kit, "/settings", member));      // only for whoever may open an area of it
 
         foreach (var sub in new[] { "/account", "/settings/appearance", "/settings/installation", "/settings/connections" })
         {
             var html = await BodyAsync(kit, sub, admin);
-            var back = html.IndexOf("class=\"page-back\"", StringComparison.Ordinal);
-            Assert.True(back > 0 && html.Substring(back, 200).Contains("href=\"/settings\"", StringComparison.Ordinal), sub + ": the way back leads to the settings");
+            var back = html.IndexOf("class=\"page-back page-back-list\"", StringComparison.Ordinal);
+            var list = sub is "/settings/installation" or "/settings/connections" ? "/administration" : "/settings";
+            Assert.True(back > 0 && html.Substring(back, 200).Contains($"href=\"{list}\"", StringComparison.Ordinal), sub + ": the way back leads to its list");
             Assert.Contains("<nav class=\"nav nav-settings\"", html);
         }
-        // Save and Cancel appear only once something has changed (script): the bar carries the element that hides it until then
-        Assert.Contains("<b-changed", await BodyAsync(kit, "/settings/list", member));      // the list setting is the app's own area of the settings
+        // a setting saves at once (decision 877): no Save and Cancel, the form posts each change itself
+        Assert.Contains("data-autosave", await BodyAsync(kit, "/settings/list", member));      // the list setting is the app's own area of the settings
         var shell = Repo.Read("src", "Base.Ui", "Shell.cs");
         Assert.Contains("SettingsNav(", shell);
     }
 
     [Fact]
-    public async Task The_person_in_the_top_bar_opens_a_small_menu_with_account_look_and_sign_out()
+    public async Task The_profile_is_one_link_and_what_the_person_menu_held_is_in_the_settings()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db);
         var member = await kit.AddPersonAsync("Test Member", "member", "en");
         var html = await BodyAsync(kit, "/", member);
-        Assert.Contains("popovertarget=\"foot-menu\"", html);
-        var start = html.IndexOf("id=\"foot-menu\"", StringComparison.Ordinal);
-        Assert.True(start > 0, "the small menu of the person is written");
-        var menu = html[start..html.IndexOf("</form></div>", start, StringComparison.Ordinal)];
-        Assert.Contains("href=\"/account\"", menu);
-        foreach (var word in new[] { "Account", "Look", "Light", "Dark", "System", "Sign out" }) Assert.Contains(word, menu);
-        Assert.DoesNotContain("<a class=\"person\"", html);                      // no longer a link to the settings
-        Assert.DoesNotContain("<button class=\"person\"", html);                 // and no longer at the foot of the side list (look 3D, Part 12)
-        Assert.Contains("notif-line", menu);                                     // the notifications are a line of this menu
+        Assert.DoesNotContain("foot-menu", html);                                // no menu, no popover
+        Assert.DoesNotContain("notif-line", html);
+        Assert.DoesNotContain("<a class=\"person\"", html);
+        Assert.DoesNotContain("<button class=\"person\"", html);
+        Assert.Contains("href=\"/notifications\"", html);
+        // nothing is lost: the account, the look and the sign-out are in the settings (the list of a phone ends with the sign-out, the side list of a computer too)
+        var settings = await BodyAsync(kit, "/settings", member);
+        Assert.Contains("href=\"/account\"", settings);
+        Assert.Contains("href=\"/settings/appearance\"", settings);
+        Assert.Contains("action=\"/sign-out\"", settings);
     }
 
     [Fact]
