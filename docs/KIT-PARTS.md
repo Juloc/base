@@ -164,3 +164,9 @@ The big interactive parts, each server markup that works without script: `Toast`
 | Part | State | Component |
 |---|---|---|
 | the new text with only the part that changed marked (a rename shows " [1080p]" marked); `ShowOld` writes the old text with what was taken out marked | built | `InlineChange(oldText, newText)`, `.inline-change mark` |
+
+## Notebook cover
+
+| Part | State | Component |
+|---|---|---|
+| a notebook cover in the media card (3:4 picture, title, a quiet second line, the "..." menu): an option of the one card, not a second card | built | `MediaCard { Shape = MediaShape.Notebook }` |

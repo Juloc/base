@@ -10,6 +10,9 @@ public sealed record MediaHeart(string Action, bool On, params (string Name, str
     public static bool Wanted(FormData form) => form.Get(Field) == "true";
 }
 
+/// <summary>The shape of a <see cref="MediaCard"/>'s picture: <c>Poster</c> (2:3, the default) or <c>Notebook</c> (3:4, a notebook's cover).</summary>
+public enum MediaShape { Poster, Notebook }
+
 /// <summary>Whether a title is in the library: shows as a small mark on the cover (<see cref="MediaCard.Availability"/>).</summary>
 public enum MediaAvailability { None, Have, Downloading, Requested, Requestable, Missing, Partial, Searching }
 
@@ -27,6 +30,9 @@ public sealed class MediaCard(string title, string href) : IComponent
 
     /// <summary>The address of the poster; null for the quiet tile with the kind's icon.</summary>
     public string? Image { get; init; }
+
+    /// <summary>The shape of the picture: <see cref="MediaShape.Poster"/> (2:3, as always) or <see cref="MediaShape.Notebook"/> (3:4, a notebook's cover); it adds the class <c>notebook</c> to the picture and changes nothing else.</summary>
+    public MediaShape Shape { get; init; }
 
     /// <summary>The kind in words from the data ("Film", "Series", "Book"). <see cref="KindIcon"/> is the icon of the quiet tile a card without a picture shows (the meta line has no kind icon).</summary>
     public string? Kind { get; init; }
@@ -123,7 +129,7 @@ public sealed class MediaCard(string title, string href) : IComponent
 
     private void WritePicture(ref Html h)
     {
-        h.Open(Tag.Div); h.Class("media-pic"u8);
+        h.Open(Tag.Div); h.Class("media-pic"u8); if (Shape == MediaShape.Notebook) h.Class("notebook"u8);
         if (Image is not null) { h.Open(Tag.Img); h.Set(Attr.Src, Image); h.Set(Attr.Alt, ""); h.Set(Loading, "lazy"); h.Set(Decoding, "async"); h.Close(Tag.Img); }
         else Icon.Write(ref h, KindIcon, "l");
         if (Overlay is not null || Progress is not null)
