@@ -52,7 +52,7 @@ button.person { cursor: pointer; color: inherit; font: inherit; }
 
 /* ---- decision 488 (UI-12, A23): the Save and Cancel of a settings form appear only once something has changed ---- */
 .action-bar.unchanged { display: none; }
-@media (min-width: 900px) { .area-list { display: flex; } .area-list form:has(.nav-signout) { display: none; } }
+@media (min-width: 900px) { .area-list { display: flex; } }
 
 /* ---- decision 489 (P1, P6): the page's own actions stand in the page head on a computer; the bar floats only while rows are chosen ---- */
 .page-actions-wide { display: none; }

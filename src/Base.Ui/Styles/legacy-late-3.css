@@ -9,11 +9,8 @@
 @media (max-width: 899px) {
   .settings-mode .action-pill { bottom: calc(var(--s3) + env(safe-area-inset-bottom)); }
 }
-.area-list > .nav-label:first-child { padding-top: var(--s2); }
 .nav-item > .nav-tag { margin-left: auto; flex: none; }
 .area-text > b > .nav-tag { margin-left: var(--s2); vertical-align: middle; font-weight: 600; }
-.area-item:hover { background: var(--surface-2); }
-.area-item > .icon { margin-left: auto; color: var(--text-2); }
 .cat-demo .area-list { display: flex; }
 
 /* the action pill (ActionBar.Pill): a round soft box at the bottom centre of the content, every action in it; the folded pill of a wide screen stands there too */

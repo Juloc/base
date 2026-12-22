@@ -1,5 +1,10 @@
-# The person menu opens by its button (a phone: the avatar in the top bar, a wide screen: the row at the foot of the side list) and shows an entry (it was hidden by the wide head until dev.67).
+# The profile popover opens by the person's picture (a phone: the key in the top bar, a wide screen: the row at the foot of the side list) and shows its entries; "All actions" leads to their page (decision 877).
 open /
-press Account
+press Profile and actions*
+expect text All actions
+expect text Account
+expect text Appearance
 expect text Sign out
-expect text Notifications
+press All actions
+expect url /activities
+expect text Nothing running and nothing finished

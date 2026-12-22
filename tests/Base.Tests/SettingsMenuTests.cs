@@ -146,7 +146,8 @@ public class SettingsMenuTests
         var list = Between(settings, "<nav class=\"area-list\"", "</nav>");
         Assert.Contains("href=\"/settings/appearance\"", list);
         Assert.Contains("Hell oder dunkel, Farbe, Sprache", list);                                  // the same line as the side menu's
-        Assert.Contains("nav-signout", list);
+        Assert.DoesNotContain("nav-signout", list);       // the sign-out stands in the profile popover (decision 877)
+        Assert.Contains("class=\"grp-title\"", list);
         Assert.Matches(""""data-first="/[a-z/-]+"""", list);                                         // a wide screen goes to the first area (decision 859), the script decides by the width
         Assert.Contains("SettingsLayout.js", settings);
         var first = Regex.Match(list, """"data-first="([^"]+)"""").Groups[1].Value;

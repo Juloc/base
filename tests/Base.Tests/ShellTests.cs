@@ -211,27 +211,26 @@ public partial class ShellTests
     }
 
     [Fact]
-    public async Task The_profile_is_one_link_to_the_notifications_and_the_settings_list_ends_with_sign_out()
+    public async Task The_profile_opens_a_popover_and_the_bell_is_the_link_to_the_notifications()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db);
         await using var _ = kit;
 
-        // the profile is ONE link to the notifications page (decision 868): no button, no menu, no popover, no bell; settings, administration and sign-out are places and areas, not lines of a person menu
+        // decision 877: no person menu; the picture opens the popover, the bell leads to the notifications
         var html = await Page(kit, "/", member);
         Assert.DoesNotContain("<button class=\"person\"", html);
         Assert.DoesNotContain("person-button", html);
         Assert.DoesNotContain("foot-menu", html);
-        Assert.DoesNotContain("popovertarget=\"foot-menu\"", html);
         Assert.DoesNotContain("head-bell", html);
         Assert.DoesNotContain("notif-line", html);
-        Assert.Matches("""<a class="nav-item person-row" href="/notifications" data-profile="row">""", html);
-        Assert.Matches("""<a class="btn icon-only mb-av" href="/notifications" data-profile="avatar" aria-label="[^"]+" title="[^"]+">""", html);
-        Assert.Equal(2, Regex.Matches(html, "href=\"/notifications\"").Count);        // the row (a computer) and the avatar (a phone); nothing else leads there
-        // the phone's list of areas ends with the same sign out; the shell head has the way back at the left with the title beside it
+        Assert.Matches("""<div class="nav-item person-row" data-profile="row"><button class="pr-open" type="button" popovertarget="prof-pop" aria-haspopup="dialog" aria-label="[^"]+">""", html);
+        Assert.Matches("""<a class="btn ghost icon-only mb-bell" href="/notifications" data-profile="bell" aria-label="[^"]+" title="[^"]+">""", html);
+        Assert.Matches("""<button class="btn icon-only mb-av" type="button" popovertarget="prof-pop" aria-haspopup="dialog" data-profile="avatar" aria-label="[^"]+" title="[^"]+">""", html);
+        // the phone's list of areas has no sign-out of its own; the shell head has the way back at the left with the title beside it
         var settings = await Page(kit, "/account", member);
         Assert.Contains("class=\"shell-head has-back\"", settings);
-        Assert.Matches("""<nav class="area-list".*?<button class="area-item nav-signout" type="submit">""", await Page(kit, "/settings", member));
+        Assert.DoesNotContain("nav-signout", await Page(kit, "/settings", member));
     }
 
     [Fact]
@@ -452,7 +451,8 @@ public partial class ShellTests
         Assert.Contains("class=\"top-slot\"", html);
         Assert.Contains("top-gear phone-only\" href=\"/settings\"", html);       // decision 440: a phone's gear opens the list of areas, a wide screen's the first area
         Assert.Matches("top-gear wide-only\" href=\"/[a-z/-]*\"", html);
-        Assert.Contains("mb-av", html);        // the profile avatar, a link
+        Assert.Contains("mb-av", html);        // the picture, which opens the popover
+        Assert.Contains("mb-bell", html);
         Assert.DoesNotContain("person-button", html);
         Assert.DoesNotContain("<aside class=\"side\">", html);
         Assert.DoesNotContain("<nav class=\"shell-tabs", html);
@@ -467,9 +467,9 @@ public partial class ShellTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task The_phone_bar_has_no_person_menu_and_no_bell_only_the_profile_link(bool topBar)
+    public async Task The_phone_bar_has_the_bell_and_the_picture_and_no_person_menu(bool topBar)
     {
-        // owner, 21 Dec: the profile is ONE link; the bar's "⋮" holds only the page's own actions (and the app's AI), never the bell, the settings, the account or the sign-out
+        // decision 877: the bell and the picture; the bar's "⋮" holds only the page's own actions (and the app's AI), never the bell, the settings, the account or the sign-out
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db, o => topBar ? o with { Frame = AppFrame.TopBar } : o);
         await using var _ = kit;

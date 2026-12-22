@@ -105,12 +105,12 @@ public class PeoplePageTests
         Assert.Contains("href=\"/people\"", settingsMenu);
         var home = (await kit.VisitAsync("/", ad2)).Html;
         Assert.DoesNotContain("href=\"/people\"", home);
-        Assert.Contains("<a class=\"nav-item person-row\" href=\"/notifications\"", home);
+        Assert.Contains("<div class=\"nav-item person-row\"", home);
         Assert.DoesNotContain("data-nav=\"/account\"", home);
         var memberMenu = (await kit.VisitAsync("/", await kit.AddPersonAsync("mo", "member"))).Html;
         Assert.DoesNotContain("href=\"/people\"", memberMenu);
         Assert.DoesNotContain("href=\"/settings/installation\"", memberMenu);
-        Assert.Contains("<a class=\"nav-item person-row\" href=\"/notifications\"", memberMenu);
+        Assert.Contains("<div class=\"nav-item person-row\"", memberMenu);
     }
 
     [Fact]

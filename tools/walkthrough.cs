@@ -820,9 +820,9 @@ var skippedBehaviours = new List<string>();
         await Cases(cases);
 
         // part 3, signed out again: the sign-in and an address nobody answers
-        await SetView(375, 900, false);                              // the list of the settings' areas ends with the sign-out on a phone (the wide frame has the profile row instead)
+        await SetView(375, 900, false);                              // the sign-out stands in the profile popover (decision 877)
         await Open(address + "/settings");
-        await Navigate("document.querySelector('form[action=\"/sign-out\"] button').click()");
+        await Navigate("document.querySelector('#prof-pop form[action=\"/sign-out\"] button').click()");
         await Cases([("door-sign-in", Page("/sign-in")), ("door-unknown-address", Page("/this-address-is-not-a-page"))]);
         return null;
     }
@@ -893,10 +893,10 @@ var skippedBehaviours = new List<string>();
             recovery.AddRange(JsonNode.Parse(await Eval("JSON.stringify([...document.querySelectorAll('.codes span')].map((e) => e.textContent.trim()))"))!.AsArray().Select(n => (string)n!));
             if (!await AfterSetup()) return "The step after the setup failed (WALK_AFTER_SETUP).";
 
-            // the door with an account: sign out through the form that ends the settings menu (decision 423), walk it, and sign in again through its two forms (decision 417): name and password, then a recovery code (the second factor was set on the account page above)
+            // the door with an account: sign out through the form in the profile popover (decisions 423 and 877), walk it, and sign in again through its two forms (decision 417): name and password, then a recovery code (the second factor was set on the account page above)
             await SetView(375, 900, false);
             await Open(address + "/settings");
-            await Navigate("document.querySelector('form[action=\"/sign-out\"] button').click()");
+            await Navigate("document.querySelector('#prof-pop form[action=\"/sign-out\"] button').click()");
             if (pictures.Count == 0 && recovery.Count > 0) await WalkAsync("sign-in", "/sign-in");
             await Open(address + "/sign-in");
             await Behave("the sign-in, step 1: the password has an eye and there is no code input", expect => DoorFields(expect, "the sign-in", password: true, code: false, codes: false));
@@ -1558,8 +1558,8 @@ var skippedBehaviours = new List<string>();
 
         // the bell stands at the top right of the page on a wide screen; the guided-setup banner above the page head keeps room for it (fixed: the bell lay over the banner's right end)
         var noBanner = new List<int>();
-        // the bell is gone from the head of a wide screen (look 3D, no top bar there): the count of the notifications stands on the person's button (the row at the foot of the side list); that button is what is checked now
-        await Behave("the person's button with the notification count on a wide screen does not touch the setup banner or anything in it, nor the ⋮ of the page head (900 and 1440 px)", async expect =>
+        // the bell and the picture of a wide screen stand in the row at the foot of the side list (decision 877): that row is what is checked
+        await Behave("the profile row (picture and bell) on a wide screen does not touch the setup banner or anything in it, nor the ⋮ of the page head (900 and 1440 px)", async expect =>
         {
             foreach (var w in new[] { 900, 1440 })
             {
@@ -1567,7 +1567,7 @@ var skippedBehaviours = new List<string>();
                 await Open(address + startPath);
                 var r = await Q("""
                     (() => {
-                      const bell = [...document.querySelectorAll('.person-button, .shell-head .head-bell')].find(e => e.getBoundingClientRect().width > 0), banner = document.querySelector('.shell-main > .setup-banner');
+                      const bell = [...document.querySelectorAll('.side .person-row, .shell-head .mb-av')].find(e => e.getBoundingClientRect().width > 0), banner = document.querySelector('.shell-main > .setup-banner');
                       if (!bell) return { bell: false, banner: !!banner };
                       const box = e => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
                       const hit = (x, y) => x.l < y.r && y.l < x.r && x.t < y.b && y.t < x.b;
@@ -1576,16 +1576,16 @@ var skippedBehaviours = new List<string>();
                       return { bell: true, banner: !!banner, inside, more };
                     })()
                     """);
-                expect(r?["bell"]?.GetValue<bool>() == true, $"{w} px: the page has no person button or bell on show");
+                expect(r?["bell"]?.GetValue<bool>() == true, $"{w} px: the page has no profile row or picture on show");
                 // an app without guided steps shows no setup banner: then only the ⋮ of the page head is checked
                 if (r?["banner"]?.GetValue<bool>() != true) noBanner.Add(w);
                 if (r?["inside"] is not JsonArray inside) continue;
-                expect(inside.Count == 0, $"{w} px: the person's button (bell) lies over the setup banner ({string.Join(", ", inside.Select(x => x?.ToString()))})");
-                expect(r["more"]!.GetValue<int>() == 0, $"{w} px: the person's button (bell) lies over a button of the page head (the ⋮)");
+                expect(inside.Count == 0, $"{w} px: the profile row lies over the setup banner ({string.Join(", ", inside.Select(x => x?.ToString()))})");
+                expect(r["more"]!.GetValue<int>() == 0, $"{w} px: the profile row lies over a button of the page head (the ⋮)");
             }
             await SetView(1440, 900);
         });
-        if (noBanner.Count > 0) skippedBehaviours.Add($"Skipped in part: the person's button against the setup banner at {string.Join(" and ", noBanner)} px (the instance shows no setup banner); the ⋮ of the page head was checked.");
+        if (noBanner.Count > 0) skippedBehaviours.Add($"Skipped in part: the profile row against the setup banner at {string.Join(" and ", noBanner)} px (the instance shows no setup banner); the ⋮ of the page head was checked.");
 
         await BehaveOwn("a click anywhere on a row opens the entry's own page (wide)", async expect =>
         {
@@ -2124,7 +2124,8 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             expect(await Eval(Accent()) == "#aa11bb" && await Eval("document.querySelectorAll('input[name=accent]:checked').length") == "0", "the free colour did not show at once or left a swatch chosen");
             await Click("input[name=accent][value='#1e6fd9']");
             expect(await Eval(Accent()) == "#1e6fd9" && await Eval("document.querySelector('input[name=accent_custom]').value") == await Eval("document.querySelector('input[name=accent_custom_was]').value"), "a swatch chosen after the free colour did not put the free colour back");
-            expect(await Eval("location.pathname") == appearance.Split('?')[0], "choosing a colour left the page (nothing is sent by script)");
+            expect(await Eval("location.pathname") == appearance.Split('?')[0], "choosing a colour left the page");
+            await Click("input[name=accent][value='']");        // the test account keeps the app's colour for the pictures that follow
         });
 
         // ---- step 7b: the chart, the day list, the category picker and the file drop of the catalogue (the live feed needs a stream of an app; its markup is tested, not walked) ----

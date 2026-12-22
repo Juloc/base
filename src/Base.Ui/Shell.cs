@@ -81,6 +81,9 @@ public sealed class ShellInfo
     /// </summary>
     public IMenuBadges? Badges { get; init; }
 
+    /// <summary>A role's name in a language, for the profile popover (decision 877); null (tests): no line under the name there.</summary>
+    public Func<string, string, string>? RoleName { get; init; }
+
     /// <summary>What the app is doing now (<see cref="ActivityList"/>, decision 775): while it is not empty for the person the person button carries a ring and the person menu lists it. Null: no ring ever.</summary>
     public ActivityList? Activity { get; init; }
 
@@ -135,8 +138,8 @@ public sealed class ShellInfo
 
 /// <summary>
 /// The frame of every page of a signed-in person (SHELL-01), in the markup of <c>shell()</c> of 0.x: on a phone the head and the flat bar at the bottom with every place, on a wide screen the menu on the left.
-/// It reads NOTHING of its own: the name, the language, the theme and the role come with the caller statement, and the permission of a place is looked up in memory. The person button is a link to the settings at the area Account (decision 423);
-/// light or dark and the language are in the area Appearance. The desk's person menu (<see cref="PersonMenu(ref Html, ShellInfo, RequestScope, Caller, string, string)"/>) keeps its popover.
+/// It reads NOTHING of its own: the name, the language, the theme and the role come with the caller statement, and the permission of a place is looked up in memory. The picture of the person opens the profile popover (decision 877,
+/// <see cref="Profile"/>). The desk's person menu (<see cref="PersonMenu(ref Html, ShellInfo, RequestScope, Caller, string, string)"/>) keeps its popover.
 /// </summary>
 internal static class ShellFrame
 {
@@ -198,7 +201,7 @@ internal static class ShellFrame
     }
 
     /// <summary>The pages the base itself serves that are no place of an app: the bell's list, the account, the person's own settings pages.</summary>
-    private static bool IsBasePage(string path) => Fits(path, Bell.Address) || Fits(path, "/account") || Fits(path, PreferencesPath);
+    private static bool IsBasePage(string path) => Fits(path, Bell.Address) || Fits(path, Profile.ActivitiesAt) || Fits(path, Profile.AccountAt) || Fits(path, PreferencesPath);
 
     private static string FirstPath(ShellInfo info, RequestScope scope)
     {
@@ -265,25 +268,6 @@ internal static class ShellFrame
         return AreaAt(info, path)?.Parent ?? list;
     }
 
-    /// <summary>The last entry of the settings menu and of the phone's list of areas: a form that posts to <c>/sign-out</c> (it works without script).</summary>
-    private static void SignOut(ref Html h, ReadOnlySpan<byte> cls)
-    {
-        Form.Begin(ref h, "/sign-out", "");
-        h.Open(Tag.Button); h.Class(cls); h.Class("nav-signout"u8); h.Set(Attr.Type, "submit");
-        Icon.Write(ref h, Ic.Logout);
-        h.Open(Tag.Span); h.T("shell.sign_out"); h.Close(Tag.Span);
-        h.Close(Tag.Button);
-        h.Close(Tag.Form);
-    }
-
-    /// <summary>Where the person button leads (B5): the area Account when the app has it, else the app's own settings, else <c>/account</c>.</summary>
-    private static string PersonHref(ShellInfo info, RequestScope scope)
-    {
-        foreach (var p in info.Places) if (p.Path == "/account" && Visible(scope, p)) return p.Path;
-        foreach (var p in info.Places) if (p.Foot && !p.MenuOnly && Visible(scope, p) && WithoutFragment(p.Path) != "/") return WithoutFragment(p.Path);
-        return "/account";
-    }
-
     /// <summary>
     /// The list of areas of one side, for the phone (it has no side menu) and for a wide screen without script: the settings areas (<paramref name="admin"/> false) or the administration areas the person may open, each with icon, name, its line and an arrow.
     /// On the list of the top level a wide screen goes to the first area (decision 859, as 830 did): the server writes it as <c>data-first</c> and <c>SettingsLayout.js</c> decides by the width. A <paramref name="parent"/> lists the sub areas of that area.
@@ -292,14 +276,24 @@ internal static class ShellFrame
     {
         h.Open(Tag.Nav); h.Class("area-list"u8); h.AttrT(Attr.AriaLabel, admin ? "shell.admin_nav" : "shell.settings_nav");
         if (parent is null && info.Frame == AppFrame.Menu && FirstArea(info, scope, admin) is { } first) { h.Set(Attr.Data("first"), first); h.Use("c/SettingsLayout.js"); }
+        h.Use("c/SettingsLayout.css");
         string? group = null;
+        var open = false;
         foreach (var p in info.Places)
         {
             if (!p.IsArea || p.Parent != parent || !Visible(scope, p) || (parent is null && p.IsAdminArea != admin)) continue;
-            // the group's title over its areas, as the side menu has it (decision 440); the administration is one group, its title is the page's
-            if (parent is null && !admin && p.SettingsGroup != group) { group = p.SettingsGroup; h.Open(Tag.Div); h.Class("nav-label"u8); h.T(group!); h.Close(Tag.Div); }
+            // the group's big title over its areas (decision 877: a set-in tray with raised entries); the administration and a list of sub areas are one group without a title
+            var title = parent is null && !admin ? p.SettingsGroup : null;
+            if (!open || title != group)
+            {
+                if (open) h.Close(Tag.Section);
+                h.Open(Tag.Section); h.Class("set-grp"u8); if (title is not null) h.AttrT(Attr.AriaLabel, title);
+                if (title is not null) { h.Open(Tag.H3); h.Class("grp-title"u8); h.T(title); h.Close(Tag.H3); }
+                open = true;
+                group = title;
+            }
             h.Open(Tag.A); h.Class("area-item"u8); h.Set(Attr.Href, p.Path); if (here is not null && ReferenceEquals(p, here)) h.Set(Attr.AriaCurrent, "page");
-            h.Open(Tag.Span); h.Class("area-mark"u8); Icon.Write(ref h, p.Icon); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.Class("dot"u8); Icon.Write(ref h, p.Icon); h.Close(Tag.Span);
             h.Open(Tag.Span); h.Class("area-text"u8);
             h.Open(Tag.B); h.T(p.TextKey); if (p.TagKey is not null && !admin) { h.Gap(); h.Open(Tag.Span); h.Class("badge"u8); h.Class("nav-tag"u8); h.T(p.TagKey); h.Close(Tag.Span); } h.Close(Tag.B);
             if (p.SubKey is not null) { h.Open(Tag.Span); h.T(p.SubKey); h.Close(Tag.Span); }
@@ -307,7 +301,7 @@ internal static class ShellFrame
             Icon.Write(ref h, Ic.Right);
             h.Close(Tag.A);
         }
-        if (parent is null && !admin) SignOut(ref h, "area-item"u8);
+        if (open) h.Close(Tag.Section);
         h.Close(Tag.Nav);
     }
 
@@ -504,13 +498,14 @@ internal static class ShellFrame
         if (slot is not null) { h.Open(Tag.Div); h.Class("top-slot"u8); slot.Write(ref h); h.Close(Tag.Div); }
         SearchLink(ref h);
         FilterLinks(ref h, toolbar);
-        acts?.WriteButtons(ref h, PageMoreHead, "top-acts", round: true);
+        // what else stands in the bar, so the page's actions know how many of them fit: the way back, the filters, the bell and the picture
+        acts?.WriteButtons(ref h, PageMoreHead, "top-acts", round: true, besides: (back is null ? 0 : 1) + (toolbar?.Filters.Count() ?? 0) + 2);
         List<(Place Head, List<Place> Places)>? groups = null;
         if (NavGroups.Any(info.Places))
             foreach (var p in info.Places)
                 if (p.Under is null && !p.MenuOnly && !p.IsArea && !p.Foot && Visible(scope, p) && NavGroups.IsHead(info.Places, p) && GroupPlaces(info, scope, p) is { Count: > 0 } g) (groups ??= []).Add((p, g));
         HeadMore(ref h, info, headMenu, acts, groups, groups is null ? -1 : Current(info, scope, path, place));
-        Profile.PhoneAvatar(ref h, caller.Name, ProfileState.Of(info, caller), Fits(path, Bell.Address));
+        Profile.PhoneKeys(ref h, caller.Name, ProfileState.Of(info, caller), Fits(path, Bell.Address));
         acts?.WriteSelection(ref h, SelMoreHead);
         h.Close(Tag.Header);
     }
@@ -548,6 +543,7 @@ internal static class ShellFrame
     {
         if (acts is not { HasRest: true } && pageItems is null && info.AiPath is null && groups is null) return;
         h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("head-more"u8); h.Set(Attr.Type, "button");
+        if (pageItems is null && info.AiPath is null && groups is null && acts?.AllFitClass is { } all) h.Class(all);       // hidden where every action has its key in the bar
         h.Set(Attr.PopoverTarget, HeadMoreId); h.Set(Attr.AriaHasPopup, "menu");
         h.AttrT(Attr.AriaLabel, "shell.head_more"); h.AttrT(Attr.Title, "shell.head_more");
         Icon.Write(ref h, Ic.More);
@@ -602,7 +598,8 @@ internal static class ShellFrame
         h.Open(Tag.Div); h.Class("top-slot"u8); if (!settings) slot?.Write(ref h); h.Close(Tag.Div);
         SearchLink(ref h);
         FilterLinks(ref h, toolbar);
-        acts?.WriteButtons(ref h, PageMoreHead, "top-acts");
+        var gears = (info.Places.Any(p => p.Foot && !p.MenuOnly && !p.IsArea && Visible(scope, p)) ? 1 : 0) + (HasAdmin(info, scope) ? 1 : 0);
+        acts?.WriteButtons(ref h, PageMoreHead, "top-acts", besides: (back is null ? 0 : 1) + (toolbar?.Filters.Count() ?? 0) + gears + 2);
         for (var i = 0; i < info.Places.Count; i++)
         {
             var p = info.Places[i];
@@ -617,7 +614,7 @@ internal static class ShellFrame
         // the administration is a place of its own for whoever may open an area of it (the side list and the bottom bar have it; this frame has neither)
         if (HasAdmin(info, scope)) AdminGear(ref h, Fits(path, AdministrationPath));
         HeadMore(ref h, info, headMenu, acts);
-        Profile.PhoneAvatar(ref h, caller.Name, ProfileState.Of(info, caller), Fits(path, Bell.Address));
+        Profile.PhoneKeys(ref h, caller.Name, ProfileState.Of(info, caller), Fits(path, Bell.Address));
         acts?.WriteSelection(ref h, SelMoreHead);
         h.Close(Tag.Header);
     }
@@ -635,6 +632,7 @@ internal static class ShellFrame
         {
             // the top bar (decision 438) holds the page's actions itself; a window of the desk (decision 507) has no bar of the page's: its bars are written in place, floating as an action bar does
             if (inDesk && bars is not null) foreach (var bar in bars) bar.Write(ref h);
+            if (!inDesk) PopoverOf(ref h, info, caller, next);
             NotifyHost.Write(ref h);
             ZoneReporter.Write(ref h, caller);
             h.Close(Tag.Div);
@@ -685,9 +683,16 @@ internal static class ShellFrame
         if (info.DocksActions && dock is not null) dock.WriteDock(ref h, PageMorePage);
         else dock?.SelectionBar?.WriteSelectionOnly(ref h);
 
+        PopoverOf(ref h, info, caller, next);
         NotifyHost.Write(ref h);
         ZoneReporter.Write(ref h, caller);
         h.Close(Tag.Div);
+    }
+
+    private static void PopoverOf(ref Html h, ShellInfo info, Caller caller, string next)
+    {
+        var role = info.RoleName?.Invoke(caller.Role, h.Texts.Language) ?? "";
+        Profile.Popover(ref h, caller.Name, role, caller.Theme, ProfileState.Of(info, caller), RequestChecks.LocalOrNull(next) ?? "/");
     }
 
     private static void EndTab(ref Html h, string path, string icon, string textKey, bool current)
