@@ -5175,7 +5175,7 @@
       "states": [],
       "members": [],
       "constructors": [
-        "(string fileRef, string filesUrl, string filesOrigin, string token)"
+        "(string fileRef, string name, string filesUrl, string filesOrigin, string token)"
       ]
     },
     {
