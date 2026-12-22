@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **`sync-base.sh --head` leaves build leftovers (`bin/`, `obj/`) of the tools out of an app's copy (tool only, nothing breaks).** They stood in the MANIFEST but never in the app's repository, so the next sync refused with "files were changed in the app".
 - **`tools/check-gh.sh` waits with one conditional call a minute (tool only, nothing breaks).** `gh run watch` asked GitHub several times every 20 seconds; with many checks at once the hour's 5000 calls ran out, every check stopped, and a lost connection was reported as "red". An unchanged answer costs nothing now, a failed call is no result, and no result after two hours is "could not run" (exit 2). `lift-apps.sh` looks at pull request checks every 90 seconds.
 
 ## 2.0.1-dev.69 (tagged 22 Dec)
