@@ -5,3 +5,4 @@
 .ur-past .row > .g > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ur-past .row-end { margin-left: auto; }
 .ur-v { color: var(--text-2); font-weight: 400; }
+.card.ur-group.ur-past { margin-top: 0; }     /* its title stands in the well: no room for one above the card */
