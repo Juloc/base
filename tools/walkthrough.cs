@@ -2012,7 +2012,7 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
 
         // ---- step 7b: the chart, the day list, the category picker and the file drop of the catalogue (the live feed needs a stream of an app; its markup is tested, not walked) ----
         // ---- the media parts on the catalogue's demo page (decision 924) ----
-        await BehaveOwn("media hero: the arrows go one slide on, round in a circle and the way they point, also from the last to the first; three fast clicks land three slides on; the page keeps its place (wide)", async expect =>
+        await BehaveOwn("media hero: the arrows go one slide on, round in a circle and the way they point, also from the last to the first; three fast clicks land three slides on; a finger too; it stays where it came to and the page keeps its place (wide)", async expect =>
         {
             await SetView(1440, 900);
             await Open(address + "/base/catalog/media");
@@ -2044,6 +2044,22 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             await Click(".hero-dot", 3);
             expect(await Until($"{shown} === 3 && {dot} === 3"), "the last dot did not lead to the last slide");
             expect(await Eval("scrollY === 0 && location.hash === ''") == "true", "the page or its address moved with the hero");
+            await Task.Delay(1500);
+            expect(await Eval($"{shown} === 3 && {dot} === 3") == "true", "the hero did not stay on the slide it had come to");
+            // a finger: from the last slide on to the first, and back again
+            async Task Swipe(int way)
+            {
+                async Task Touch(string type, double x) => await cdp.Send("Input.dispatchTouchEvent", new JsonObject { ["type"] = type, ["touchPoints"] = type == "touchEnd" ? new JsonArray() : new JsonArray(new JsonObject { ["x"] = x, ["y"] = 230 }) });
+                await Touch("touchStart", 800);
+                for (var i = 1; i <= 10; i++) { await Touch("touchMove", 800 - way * i * 45); await Task.Delay(16); }
+                await Touch("touchEnd", 0);
+            }
+            await Swipe(1);
+            expect(await Until($"{shown} === 0 && {dot} === 0"), "a swipe on from the last slide did not come to the first");
+            await Task.Delay(1500);
+            expect(await Eval($"{shown} === 0") == "true", "the hero did not stay on the slide the finger brought");
+            await Swipe(-1);
+            expect(await Until($"{shown} === 3 && {dot} === 3"), "a swipe back from the first slide did not come to the last");
             await SetView(700, 900);
             await Task.Delay(400);
             expect(await Until($"{shown} === 3 && {dot} === 3"), "another width of the window changed the slide");
