@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.71 (on dev; the release will be 2.0.1)
 
+- **The app icons of the family are the approved ones of 21 Dec (decision 843).** They stood only on the JulOS branch; base still gave every app the set of 15 Dec.
+
 ## 2.0.1-dev.70 (tagged 22 Dec)
 
 - **New part: a window that floats over the pages (additive, adds rules to kit.css; apps change nothing; decision 930).** Register one `IFloatWindow`; while it answers a `FloatWindow`, the server writes it on every page: open (bottom right), full (the content area) or small (a bar above the action pill), a phone the whole screen. State by `POST /window` (works without script), Escape shrinks, the app's form is saved by script while typing and when the page is left, `c.ShowWindow()` opens it with the cursor in the first field. New: `Components/FloatWindow`, tag `b-window`, texts `window.*`, catalogue entry "Floating window". See the guide section "The window that floats over a page".
