@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.70 (on dev; the release will be 2.0.1)
 
+- **A new look for every icon: the set "Relief" (decision 925; changes every app's look).** Two tones of `currentColor` with a lower edge (`--icon-edge` colours it), 209 motifs; every name of before and every `Ic` constant stays. A second file `icons-16.svg` holds the drawing for 18 px and less: the base's own parts choose it on the server (`Icon.WriteSmall`, `new Icon(name) { Small = true }`), an app does the same where it draws its own small icon. **`-filled` symbols of the base are gone:** `name-filled` means `name` (also written by an app), and `IconPack = "filled"` changes nothing but the class. An app's own symbol of one of the new names keeps its place (`settings`, `users`, ...). The installed app's icon and the door's mark are drawn from the new shapes. A page loads two sprites now (about 31 kB each, compressed, cached until they change) instead of one of 9 kB.
+
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
 - **New parts `FileLines` and `EmbeddedPage` (additive, nothing breaks, decision 891):** files and folders as the lines of one list for a pick or save window (`FileLine` with a `LinePicture`, a name, a second line and one `LineEnd`: link, check box, radio, radio with a `LineField`), and the frame of a page another app shows in a dialog (`new EmbeddedPage(body, foot) { Post, Data, Script }`). `Components/FileLines/FileLines.css` and `Components/EmbeddedPage/EmbeddedPage.css` in `kit.parts`.

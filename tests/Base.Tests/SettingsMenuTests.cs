@@ -259,7 +259,6 @@ public class SettingsMenuTests
         Assert.Contains("icons.svg#shield-user\"", Between(foot, "nav-admin", "</a>"));
         Assert.DoesNotContain("#lock\"", Between(foot, "nav-admin", "</a>"));
         Assert.Contains("id=\"shield-user\"", Repo.Read("src", "Base.Ui", "Kit", "icons.svg"));
-        Assert.Contains("id=\"shield-user-filled\"", Repo.Read("src", "Base.Ui", "Kit", "icons.svg"));
 
         // a form that is unchanged has no visible key: the dock is not drawn then (the rule is in the part's CSS, which the kit file carries)
         var dock = Repo.Read("src", "Base.Ui", "Components", "ActionPill", "ActionPill.css");
