@@ -283,7 +283,7 @@ var skippedBehaviours = new List<string>();
         if (r.Script && r.Shift > ShiftLimit) Fault($"the layout jumped while loading (shift {r.Shift:0.000}, limit {ShiftLimit:0.00}; SHELL-02; what moved: {(r.ShiftInfo.Length > 700 ? r.ShiftInfo[..700] : r.ShiftInfo)})");
         if (!r.Script && !r.Failed && !r.HasContent) Fault("the page shows nothing without script (PAGE-01)");
         if (!r.Script && !r.Failed && !r.HasTitle) Fault("the page has no title and no heading without script (PAGE-01)");
-        if (r.Unstable.Count > 0) Fault($"the page changed by itself after its first paint (decision 878), {r.Unstable.Count} element(s): {string.Join('; ', r.Unstable.Take(6))}");
+        if (r.Unstable.Count > 0) Fault($"the page changed by itself after its first paint (decision 878), {r.Unstable.Count} element(s): {string.Join("; ", r.Unstable.Take(6))}");
         foreach (var form in r.FormsWithoutSubmit.Distinct()) Fault($"the form '{form}' has no way to be sent without script (PAGE-01)");
         if (r.FillCards > 1) Fault($"{r.FillCards} cards have the accent fill, at most one per page (decision 387)");
         foreach (var x in r.Sticking.Distinct()) Fault($"sticks out: {x} px (UI-06)");
