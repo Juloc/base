@@ -26,6 +26,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fixed: the cursor and the tip of a chart with plates lie in front of the areas; a plate's shade is drawn as strokes, without a filter on a clipped element.**
 - **`UpdateRow` can have a key of its own (additive): `Key = new UpdateRowKey(textKey, icon, question)`** for a row that waits for something else than an update (a restart, an app that did not come back). With a question it opens that dialog over the page, else it posts; it keeps its words on a phone. `NoBadge` leaves out the badge of a done row.
 
+- **Additive: the state of a page in one wide line (decision 974):** `Notice.State(kind, title, detail, action)` for `Ok`, `Warn` or `Danger`: a bold sentence, a quiet addition and at most one button under the page's title; on a phone a card with the button in full width. Its CSS `NoticeState.css` is linked only by a page that has one; the plain notice is unchanged.
+
 ## 2.0.1-dev.81 (tagged 23 Dec)
 
 - **A desk may ask once to be installed as an app (additive, decision 970):** `DeskFrame.AskInstall` (the part `InstallAsk`), a small card at the top with "Install" and "Not now", only when the browser offers it, never on a phone, in a frame or in the installed window; the answer is remembered on the device.
