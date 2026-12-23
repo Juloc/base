@@ -741,7 +741,7 @@ internal static class ShellFrame
         }
         if (more)
         {
-            h.Open(Tag.A); h.Class("tab"u8); h.Class("tab-more"u8); h.Set(Attr.Href, BottomSheet.Opener(MoreSheet));
+            h.Open(Tag.A); h.Class("tab"u8); h.Class("tab-more"u8); h.Set(Attr.Href, BottomSheet.Opener(MoreSheet)); if (current >= 0 && !tabs.Contains(current) && !tabs.Exists(i => info.Places[current].Under == info.Places[i].Path)) h.Set(Attr.AriaCurrent, "page");     // the open place is behind it
             h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, Ic.Menu); h.Close(Tag.Span);
             h.Open(Tag.Span); h.T("shell.more"); h.Close(Tag.Span);
             h.Close(Tag.A);
