@@ -54,7 +54,7 @@ public class PageKeysTests
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db);
         var member = await kit.AddPersonAsync("Test Person", "member");
-        async Task<string> Catalogue() => await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog", member.Token)));
+        async Task<string> Catalogue() => await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog?group=calendar", member.Token)));
 
         var before = await Catalogue();
         Assert.Matches("<input type=\"checkbox\" role=\"switch\" name=\"page_keys\" value=\"1\" checked><span", before);

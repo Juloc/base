@@ -832,7 +832,9 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         b.Open(Tag.P); b.Class("print-head"u8); b.Flag(Attr.Hidden);
         if (body.TitleKey is not null || body.TitleText is not null) { b.Open(Tag.B); if (body.TitleKey is not null) b.T(body.TitleKey); else b.Text(body.TitleText!); b.Close(Tag.B); }
         b.Open(Tag.Span); b.Text(shell.AppName); b.Close(Tag.Span);
-        b.Open(Tag.Span); b.On(b.Context.Now); b.Close(Tag.Span);
+        // the date alone as text: a <time> with the second would make two answers of the same page differ
+        Span<char> date = stackalloc char[Format.BufferSize];
+        b.Open(Tag.Span); b.Text(date[..Format.Date(date, b.Context.Now, b.Context.Zone, b.Texts.Format)]); b.Close(Tag.Span);
         b.Close(Tag.P);
     }
 
