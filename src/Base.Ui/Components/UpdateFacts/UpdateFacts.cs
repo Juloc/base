@@ -27,6 +27,7 @@ public sealed class UpdateFacts : IComponent
         h.Use("c/UpdateFacts.css");
         h.Use("c/UpdateBadge.css");
         h.Use("c/Swipe.js");
+        h.Use("c/Dock.css");       // the fades of the edges
         h.Open(Tag.Div); h.Class("ur-facts"u8);
         // one row of a fixed height (a phone swipes it); none without a tag, so no empty strip stands above the line
         if (Security > 0 || Restart > 0 || PutBack > 0 || Done)

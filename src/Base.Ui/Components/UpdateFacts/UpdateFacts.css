@@ -12,13 +12,9 @@
 @media (max-width: 479px) {
   .ur-facts > .ur-tagrow { flex: 0 0 100%; flex-wrap: nowrap; align-items: center; height: 44px; padding: 0 2px; margin: -4px -2px; }
 }
-/* the soft edge where more tags follow, drawn by the row's own scroll position, so it is there also after a part of the page was swapped in (Swipe.js stays for browsers without it) */
-@property --ur-fade-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --ur-fade-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@keyframes ur-fade-l { to { --ur-fade-l: var(--s6); } }
-@keyframes ur-fade-r { from { --ur-fade-r: var(--s6); } }
+/* the soft edge where more tags follow, drawn by the row's own scroll position (the fades of the phone's bar, Dock.css), so it is there also after a part of the page was swapped in; Swipe.js stays for browsers without it */
 @supports (animation-timeline: scroll()) {
   @media (max-width: 479px) {
-    .ur-facts > .ur-tagrow.swipe { -webkit-mask-image: linear-gradient(90deg, transparent, black var(--ur-fade-l), black calc(100% - var(--ur-fade-r)), transparent); mask-image: linear-gradient(90deg, transparent, black var(--ur-fade-l), black calc(100% - var(--ur-fade-r)), transparent); animation: ur-fade-l linear both, ur-fade-r linear both; animation-timeline: scroll(self inline), scroll(self inline); animation-range: 0 var(--s6), calc(100% - var(--s6)) 100%; }
+    .ur-facts > .ur-tagrow.swipe { animation: fade-l linear both, fade-r linear both; animation-timeline: scroll(self inline), scroll(self inline); animation-range: 0 var(--s5), calc(100% - var(--s5)) 100%; }
   }
 }
