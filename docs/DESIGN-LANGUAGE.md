@@ -61,7 +61,7 @@ Rules:
 - **Radius scale** (tokens `--r-*`, scaled by `--r-k` when an app chooses a squarer look): `--r-card` for cards, sheets and dialogs (very round); `--r-l`, `--r-m`, `--r-s`, `--r-xs` for inner parts; `--r-field` for fields; `--r-btn` and `--r-full` for buttons, tags, the pill and anything fully round. A part picks a token and never a number.
 - **Spacing** is the scale `--s1` to `--s7`; a card's inner padding is `--pad-card`; the density step changes both. Equal things are spaced equally (the icons of the pill, the rows of a list).
 - **Type:** the face is `--font`; sizes are `--text-*`; headings are light and tight, labels are small. Text is `--text`, `--text-2`, `--text-3` by importance.
-- **Motion** is short (`--dur*`) and only on single parts: a key presses, a switch knob slides, a sheet rises. Nothing moves a whole card. Reduced motion stops all of it.
+- **Motion** is short (`--dur*`) and only on single parts: a key presses, a switch knob slides, a sheet rises. Nothing moves a whole card. (One exception, owner, 23 Dec: a tile with a picture lifts a little under the pointer, as a media cover does.) Reduced motion stops all of it.
 - **Nothing moves by itself** (owner, 21 Dec): no animation or transition runs when a page loads or content arrives (no rising head, rows, bars or charts, no count-up, no blinking cursor, no `@starting-style`). Motion answers an action (a menu, dialog, sheet or toast opens, a key is pressed, a box is ticked) or shows loading (a spinner, the skeleton). `MotionTests` holds the list of allowed keyframes with the reason for each.
 
 ## 5. Native elements
@@ -85,6 +85,8 @@ A bare element is styled from the same materials in `Styles/elements.css`, writt
 | Toast | RAISED `--plate-float`, at the top; its action is a text link in the accent, not a button | `--r-btn` |
 | Tag, notice (banner) | status colour thinned out, thin border in the same colour, small RAISED | `--r-btn`, `--r-l` |
 | Media card, rank list, media hero | the poster is a RAISED plate whose edge lies over the picture; a top ten's digit is an accent fill with a light outline painted under it and one soft shadow; the foot line stands on `--scrim-cover` in `--on-scrim`; a poster's width is `--media-w`; the kind bar is the segment (a key on a set-in track) | `--r-card`, `--r-m`, `--r-l` |
+| Title tabs (`TabPanel`), seasons (`SeasonTabs`) | ONE SET-IN tray (`--tray-solid`) holds what the tab shows; the chosen tab is a notch of the tray in the same ground, the others are words on the page; the seasons lie flat on the tray, the chosen one a RAISED white key | `--r-l`, `--r-card`, `--r-m` |
+| Episode tile, slim row (`EpisodeGrid`) | RAISED white card on the tray (a row the small size); the sign for seen a RAISED disc in the accent, as far from the lower edge as from the side; under the pointer the tile lifts to `--plate`, the play key fills with the accent | `--r-l`, `--r-m` |
 | Small symbol tile, avatar | RAISED tile in the accent or the state colour | `--r-m` |
 
 ## 7. Page patterns
