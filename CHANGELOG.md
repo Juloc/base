@@ -12,6 +12,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **What looks different without any change (every app):** a `QuietLink` is the white key at full width, no longer grey text (class `btn wide lg`, no `quiet-link`; the CSS class `.quiet-link` stays for markup an app writes itself); a `SpeakButton` is a round white key of 44 px, filled while it speaks; `CopyText` is a round set-in field with a round key; the second ways of the sign-in pages are keys with a symbol.
 - **Fixed: Tab past the last row of a menu of the taskbar (a key, a remote group, a pale mark) left the menu open with the keyboard on the page, and Escape did nothing.** Tab and Shift+Tab go round inside the menu now.
 - **The title bar of a window with a program's bar (decision 971):** the machine's mark stands for the app's picture, reloading is in the window's menu, and the window is moved by the tools' words too. A terminal's tab in the taskbar is a dark tile.
+- **`scripts/lift-apps.sh` never undoes a part an app tries before its tag (decision 988; no app changes anything):** an app whose `base/COMMIT` is not in the tag is "blocked" in the report instead of being lifted.
 
 ## 2.0.1-dev.85 (tagged 23 Dec)
 
