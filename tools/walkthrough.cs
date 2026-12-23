@@ -2919,7 +2919,7 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
                         await Task.Delay(1000);
                         var now = double.Parse(await Eval(RowTop), System.Globalization.CultureInfo.InvariantCulture);
                         expect(Math.Abs(now - was) <= 2, $"{width}: entry 60 stood at {was:0} px and stands at {now:0} px ({(own ? "back link" : "Back")})");
-                        expect(await Eval("document.documentElement.classList.contains('b-returning')") == "false", $"{width}: the list stayed unseen");
+                        expect(await Eval("String(!!document.querySelector('.b-returning'))") == "false", $"{width}: the list stayed unseen");
                         if (soft) expect(await Eval("String(window.__same)") == "1", $"{width}: the page was loaded anew, not changed softly");
                     }
             });
