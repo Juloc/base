@@ -152,6 +152,7 @@ public class OutsideAccountsFlowTests
     {
         await using var w = await World.CreateAsync();
         var one = await w.AddedAsync(w.Anna, "one@example.com");
+        w.Clock.Advance(TimeSpan.FromSeconds(5));          // the list is by the time of the connect
         var two = await w.ConnectAsync(w.Anna, "two@example.com", ("add", "1"));
         Assert.False(two.Value.Switched);
         Assert.NotEqual(one, two.Value.Account);
