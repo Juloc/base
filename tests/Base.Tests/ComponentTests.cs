@@ -369,6 +369,7 @@ public partial class ComponentTests
             Render(new FormSwitch("s", "t.label", FormState.Empty, true, "t.hint")));
         // beside the thing it is about the words are for a screen reader only
         Assert.Contains("<span class=\"switch-text sr-only\"><span>Label</span>", Render(new FormSwitch("s", "t.label", FormState.Empty) { HideLabel = true }));
+        Assert.Contains("<label class=\"sr-only\" for=\"f-s\">Label</label>", Render(new FormSelect("s", "t.label", FormState.Empty, [new("a", "t.a")]) { HideLabel = true }));
 
         var seg = Render(new FormSegmented("scheme", "t.label", FormState.Empty, [new("auto", "t.a", Ic.Monitor), new("dark", "t.b")], "dark"));
         Assert.StartsWith("<div class=\"field\"><span class=\"field-label\">Label</span><div class=\"mini\" role=\"radiogroup\" aria-label=\"Label\"><span class=\"thumb\" aria-hidden=\"true\"></span><label><input type=\"radio\" name=\"scheme\" value=\"auto\"><span><svg class=\"icon\"", seg);
