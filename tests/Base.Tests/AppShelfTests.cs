@@ -75,4 +75,12 @@ public class AppShelfTests
         Assert.Contains("href=\"/store?view=large&amp;q=a%20b&amp;cat=home\"", html);
         Assert.Contains("href=\"/store?view=small&amp;q=a%20b&amp;cat=home\"", html);
     }
+
+    [Fact]
+    public void The_window_never_lies_behind_the_words_and_the_way_back_can_be_for_wide_screens_only()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Components", "Media", "Media.css");
+        Assert.Contains(".card.media-hero.has-shot.has-shot::before { content: none; }", css);          // nothing dims the picture: it stands under or beside the words
+        Assert.Contains("@media (max-width: 899px) { .media-hero-back.wide-only { display: none; } }", css);
+    }
 }
