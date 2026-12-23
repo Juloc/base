@@ -127,6 +127,14 @@
       if (!state.click && type !== 'back_forward' && type !== 'reload') return;
       // a list with page numbers begins at the page the first row in place was on
       if (pager.dataset.page && state.from !== Number(pager.dataset.page)) {
+        // not when this page tells something ("Archived. Undo"): another load would take the message away before it is read. The row, or the neighbour that has its place now, is put where it stood when it is on this page
+        if (document.querySelector('.toasts .toast')) {
+          forget(address);
+          const put = () => { const here = listOf(pager, document); if (here && spot(here, state)) place(here, state, true); };
+          put();
+          if (document.readyState !== 'complete') addEventListener('load', put, { once: true });
+          return;
+        }
         const url = new URL(location.href);
         if (state.from > 1) url.searchParams.set('page', state.from); else url.searchParams.delete('page');
         write(address, { ...state, click: true });
