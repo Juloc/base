@@ -6,10 +6,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.79 (on dev; the release will be 2.0.1)
 
-## 2.0.1-dev.78 (tagged 23 Dec)
-
 - **For a writing window (all opt-in, nothing changes for other apps):** `FilePick.Field` takes files the form already has (`HeldFile`, chips with a cross, fields `{name}.keep`) and can be `bare` (label and button left out where script runs); chips show the size; the script sends `b-pick` after a choice. `WindowAction.PickField` opens a field's choice of files. `FoldCard { Quiet = true }` folds a few fields behind one accent line. `FormControl.First()` marks the field the window starts in (a text at its top). `Badge.Fit` ends a long tag in dots inside its column. The window no longer takes a click on a dialog link for leaving the page.
 - **The floating window's full screen key and its way back are two diagonal arrows** (new icons `expand` and `collapse`, `Ic.Expand`, `Ic.Collapse`), as in the approved draft, not "external link" and "copy". **`ColumnWidth.Wide` (additive, opt-in):** 12rem, and 18rem once the table is 90rem wide.
+
+## 2.0.1-dev.78 (tagged 23 Dec)
+
 - **The tool list also says when a write stays inside (additive, decision 954; apps mark their tools).** `GoesOut = false` on a write gives `_meta.outside: false`. A write that says nothing counts as going out for the AI app (it asks the person every time), so mark every write you looked at.
 - **New: `DocCards` and `DocCard` (additive, decision 952):** a document as a card with its whole page beside title, one badge, at most six facts, a note and at most three actions; one column on a phone, about 430 px a card on a laptop, 620 px from 1600 px. Own part file `c/DocCard.css`, catalogue example "Document cards".
 - **New: `DocRail`, `DocRailItem` and `DocBeside.Rail` (additive, decision 952):** the waiting documents at the left of the facts from 1600 px (300 px, then the facts 520 px), the current one raised with `aria-current`. Own part file `c/DocRail.css`.
