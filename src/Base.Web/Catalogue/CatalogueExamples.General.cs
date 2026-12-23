@@ -149,7 +149,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Dialogs", "Filter sheet", "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id). Groups of choices drawn as chips and number ranges (two number fields, or one bound), one choice (radio, with an All choice) or several (check boxes); Apply sends a GET form, so the choice lands in the address and a reload shows the same list; Reset leads to the list without filters; the foot says how many entries are shown. On a phone the sheet rises from the bottom edge, on a wide window it stands centred. It works without script.", typeof(FilterSheet), typeof(FilterGroup), typeof(FilterOption))]
+    [Example("Dialogs", "Filter sheet", "The filters of a list in a bottom sheet a link opens: groups of chips and number ranges, one choice or several; Apply sends a GET form, Reset leads to the unfiltered list, the foot counts the entries. It works without script.", typeof(FilterSheet), typeof(FilterGroup), typeof(FilterOption))]
     private static IComponent FilterSheetExample()
     {
         // show
@@ -169,7 +169,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Dialogs", "Filter dialog", "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data. With Sections the list of the groups stands at the left (with script a tap scrolls to one) and all groups stand in one scrolling column: quick picks as chips, then the exact controls (FormSegmented, a FilterRow of multi-choice selects, a FilterGroup with Tri for with and without, FormRange or FilterRange). The foot has Reset and Show n results (Count). It is a GET form and works without script. Without Sections it is the older, smaller sheet.", typeof(FilterSection), typeof(FilterRow), typeof(FilterRange))]
+    [Example("Dialogs", "Filter dialog", "The filter of a media list as ONE wide dialog (full height on a phone). With Sections the groups are listed at the left and stand in one scrolling column: quick picks as chips, then exact controls (FormSegmented, FilterRow, FilterGroup with Tri, ranges); the foot has Reset and Show n results. A GET form, works without script.", typeof(FilterSection), typeof(FilterRow), typeof(FilterRange))]
     private static IComponent FilterDialogExample()
     {
         // show
