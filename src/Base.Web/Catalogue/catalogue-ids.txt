@@ -207,8 +207,8 @@ state-loading
 state-tag
 state-tiles-and-a-row-of-panels
 step-card
-step-timeline
 step-stage
+step-timeline
 suggestion-card
 table
 table-as-a-tree
@@ -261,7 +261,7 @@ widget-grid
 widget-tiles
 words-of-time
 workspace--first-state
+year-rail
 # removed: chart - now "Chart area stacked" in the group Charts
 # removed: chart-horizontal-bars - now "Chart bars horizontal" in the group Charts
 # removed: settings-layout - the second column is gone (decision 859)
-year-rail

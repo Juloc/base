@@ -8282,6 +8282,29 @@
       ]
     },
     {
+      "name": "KeepAwake",
+      "folder": "src/Base.Ui/Components/KeepAwake",
+      "purpose": "Keeps the screen on while the page is open (decision 931), for a cooking page or a stage.",
+      "ids": [
+        "keep-awake"
+      ],
+      "entries": [
+        {
+          "id": "keep-awake",
+          "title": "Keep awake",
+          "group": "Parts with script",
+          "purpose": "Keeps the screen on while the page is open (decision 931), for a cooking page or a stage."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
       "name": "LanguageFlag",
       "folder": "src/Base.Ui/Components/LanguageFlags",
       "purpose": "The languages of something as small flags in a row (16 px): a flag alone says the sound is in that language, a flag with a small CC mark says there are subtitl…",
@@ -10638,6 +10661,73 @@
       "constructors": []
     },
     {
+      "name": "MemoryCard",
+      "folder": "src/Base.Ui/Components/PhotoGrid",
+      "purpose": "The big picture card with up to four smaller ones above the pictures: picture, title, a line and one link each.",
+      "ids": [
+        "memory-row"
+      ],
+      "entries": [
+        {
+          "id": "memory-row",
+          "title": "Memory row",
+          "group": "Media",
+          "purpose": "The big picture card with up to four smaller ones above the pictures: picture, title, a line and one link each."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Src",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Href, string Src, string Title, string Line)"
+      ]
+    },
+    {
+      "name": "MemoryRow",
+      "folder": "src/Base.Ui/Components/PhotoGrid",
+      "purpose": "The big picture card with up to four smaller ones above the pictures: picture, title, a line and one link each.",
+      "ids": [
+        "memory-row"
+      ],
+      "entries": [
+        {
+          "id": "memory-row",
+          "title": "Memory row",
+          "group": "Media",
+          "purpose": "The big picture card with up to four smaller ones above the pictures: picture, title, a line and one link each."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(MemoryCard[] cards)"
+      ]
+    },
+    {
       "name": "Menu",
       "folder": "src/Base.Ui/Components/Menu",
       "purpose": "A small menu at a button.",
@@ -12254,6 +12344,153 @@
       ]
     },
     {
+      "name": "PhotoDay",
+      "folder": "src/Base.Ui/Components/PhotoGrid",
+      "purpose": "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a s…",
+      "ids": [
+        "photo-grid"
+      ],
+      "entries": [
+        {
+          "id": "photo-grid",
+          "title": "Photo grid",
+          "group": "Media",
+          "purpose": "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a s…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Sub",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tiles",
+          "type": "IReadOnlyList<PhotoTile>",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, string Sub, IReadOnlyList<PhotoTile> Tiles)"
+      ]
+    },
+    {
+      "name": "PhotoGrid",
+      "folder": "src/Base.Ui/Components/PhotoGrid",
+      "purpose": "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a s…",
+      "ids": [
+        "photo-grid"
+      ],
+      "entries": [
+        {
+          "id": "photo-grid",
+          "title": "Photo grid",
+          "group": "Media",
+          "purpose": "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a s…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SelectInBar",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Selection",
+          "type": "TableSelection<PhotoTile>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<PhotoDay> days)"
+      ]
+    },
+    {
+      "name": "PhotoTile",
+      "folder": "src/Base.Ui/Components/PhotoGrid",
+      "purpose": "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a s…",
+      "ids": [
+        "photo-grid"
+      ],
+      "entries": [
+        {
+          "id": "photo-grid",
+          "title": "Photo grid",
+          "group": "Media",
+          "purpose": "Pictures by day in their real shapes (decision 920): a row is filled by the pictures' own proportions, without a fixed height, without cropping and without a s…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Alt",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Favourite",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Height",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Length",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Ready",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Src",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Width",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Href, string Src, string Alt, int Width, int Height)"
+      ]
+    },
+    {
       "name": "PickerItem",
       "folder": "src/Base.Ui/Components/CategoryPicker",
       "purpose": "A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last a…",
@@ -12300,6 +12537,73 @@
       ],
       "constructors": [
         "(string Id, string Name, string ParentId, int Colour, string Icon)"
+      ]
+    },
+    {
+      "name": "PictureTile",
+      "folder": "src/Base.Ui/Components/PictureTiles",
+      "purpose": "Tiles with a picture, a title and a quiet line on it (decision 931), each one link: two in a row on a phone, four from 1800 px, else as many as fit from 230 px.",
+      "ids": [
+        "picture-tiles"
+      ],
+      "entries": [
+        {
+          "id": "picture-tiles",
+          "title": "Picture tiles",
+          "group": "Media",
+          "purpose": "Tiles with a picture, a title and a quiet line on it (decision 931), each one link: two in a row on a phone, four from 1800 px, else as many as fit from 230 px."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Src",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Href, string Src, string Title, string Line)"
+      ]
+    },
+    {
+      "name": "PictureTiles",
+      "folder": "src/Base.Ui/Components/PictureTiles",
+      "purpose": "Tiles with a picture, a title and a quiet line on it (decision 931), each one link: two in a row on a phone, four from 1800 px, else as many as fit from 230 px.",
+      "ids": [
+        "picture-tiles"
+      ],
+      "entries": [
+        {
+          "id": "picture-tiles",
+          "title": "Picture tiles",
+          "group": "Media",
+          "purpose": "Tiles with a picture, a title and a quiet line on it (decision 931), each one link: two in a row on a phone, four from 1800 px, else as many as fit from 230 px."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(PictureTile[] tiles)"
       ]
     },
     {
@@ -13722,6 +14026,108 @@
       ]
     },
     {
+      "name": "SongPart",
+      "folder": "src/Base.Ui/Components/SongSheet",
+      "purpose": "A song with the chords above their syllables (decision 931).",
+      "ids": [
+        "song-sheet"
+      ],
+      "entries": [
+        {
+          "id": "song-sheet",
+          "title": "Song sheet",
+          "group": "Media",
+          "purpose": "A song with the chords above their syllables (decision 931)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Chord",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Chord, string Text)"
+      ]
+    },
+    {
+      "name": "SongSection",
+      "folder": "src/Base.Ui/Components/SongSheet",
+      "purpose": "A song with the chords above their syllables (decision 931).",
+      "ids": [
+        "song-sheet"
+      ],
+      "entries": [
+        {
+          "id": "song-sheet",
+          "title": "Song sheet",
+          "group": "Media",
+          "purpose": "A song with the chords above their syllables (decision 931)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Lines",
+          "type": "IReadOnlyList<IReadOnlyList<SongPart>>",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, IReadOnlyList<IReadOnlyList<SongPart>> Lines)"
+      ]
+    },
+    {
+      "name": "SongSheet",
+      "folder": "src/Base.Ui/Components/SongSheet",
+      "purpose": "A song with the chords above their syllables (decision 931).",
+      "ids": [
+        "song-sheet"
+      ],
+      "entries": [
+        {
+          "id": "song-sheet",
+          "title": "Song sheet",
+          "group": "Media",
+          "purpose": "A song with the chords above their syllables (decision 931)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ShowChords",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Stage",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<SongSection> sections)"
+      ]
+    },
+    {
       "name": "SortItem",
       "folder": "src/Base.Ui/Components/SortableList",
       "purpose": "A list the person puts in order and switches on and off, inside the page's own form.",
@@ -14253,6 +14659,40 @@
       ]
     },
     {
+      "name": "StageStep",
+      "folder": "src/Base.Ui/Components/StepStage",
+      "purpose": "Steps one at a time on a page that fills the screen (decision 931): close, \"1 of 3 · Song\", the content, Back and Next.",
+      "ids": [
+        "step-stage"
+      ],
+      "entries": [
+        {
+          "id": "step-stage",
+          "title": "Step stage",
+          "group": "Parts with script",
+          "purpose": "Steps one at a time on a page that fills the screen (decision 931): close, \"1 of 3 · Song\", the content, Back and Next."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Content",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, IComponent Content)"
+      ]
+    },
+    {
       "name": "StartedText",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…",
@@ -14484,6 +14924,29 @@
       ],
       "constructors": [
         "(IEnumerable<JobStepDef> steps)"
+      ]
+    },
+    {
+      "name": "StepStage",
+      "folder": "src/Base.Ui/Components/StepStage",
+      "purpose": "Steps one at a time on a page that fills the screen (decision 931): close, \"1 of 3 · Song\", the content, Back and Next.",
+      "ids": [
+        "step-stage"
+      ],
+      "entries": [
+        {
+          "id": "step-stage",
+          "title": "Step stage",
+          "group": "Parts with script",
+          "purpose": "Steps one at a time on a page that fills the screen (decision 931): close, \"1 of 3 · Song\", the content, Back and Next."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string address, string closeHref, string step, StageStep[] steps)"
       ]
     },
     {
@@ -18076,6 +18539,29 @@
       ],
       "constructors": [
         "(string labelKey, int year, DateOnly today, IReadOnlySet<DateOnly> busy, Func<DateOnly, string> hrefFor)"
+      ]
+    },
+    {
+      "name": "YearRail",
+      "folder": "src/Base.Ui/Components/PhotoGrid",
+      "purpose": "The jump rail of the years beside a photo grid: plain links, set in at the right from 900 px and not shown below it; the page keeps room for it, so it never co…",
+      "ids": [
+        "year-rail"
+      ],
+      "entries": [
+        {
+          "id": "year-rail",
+          "title": "Year rail",
+          "group": "Media",
+          "purpose": "The jump rail of the years beside a photo grid: plain links, set in at the right from 900 px and not shown below it; the page keeps room for it, so it never co…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<ValueTuple<string, string>> years, string current)"
       ]
     },
     {
