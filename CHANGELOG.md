@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.75 (on dev; the release will be 2.0.1)
 
+- **`SplitView` fills the height inside a window of the desktop too:** from 1280 px a page with a list beside its entry was drawn only as high as its first line there. No app changes anything.
+
 ## 2.0.1-dev.74 (tagged 23 Dec)
 
 ## 2.0.1-dev.73 (tagged 23 Dec)
