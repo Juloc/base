@@ -1982,6 +1982,7 @@
         "chart-bars-horizontal-stacked",
         "chart-lines",
         "chart-close-to-its-values",
+        "chart-with-gaps",
         "chart-donut",
         "chart-with-legend"
       ],
@@ -2033,6 +2034,12 @@
           "title": "Chart close to its values",
           "group": "Charts",
           "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…"
+        },
+        {
+          "id": "chart-with-gaps",
+          "title": "Chart with gaps",
+          "group": "Charts",
+          "purpose": "Two lines on one axis where a series has days without a value (double.NaN): the line ends and begins again, a day alone is a dot, the hidden table says \"no val…"
         },
         {
           "id": "chart-donut",
@@ -2304,7 +2311,8 @@
       "folder": "src/Base.Ui/Components/Chart",
       "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
       "ids": [
-        "chart-area-stacked"
+        "chart-area-stacked",
+        "chart-with-gaps"
       ],
       "entries": [
         {
@@ -2312,6 +2320,12 @@
           "title": "Chart area stacked",
           "group": "Charts",
           "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
+        },
+        {
+          "id": "chart-with-gaps",
+          "title": "Chart with gaps",
+          "group": "Charts",
+          "purpose": "Two lines on one axis where a series has days without a value (double.NaN): the line ends and begins again, a day alone is a dot, the hidden table says \"no val…"
         }
       ],
       "variants": [],
@@ -2416,7 +2430,8 @@
       "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
       "ids": [
         "chart-area-stacked",
-        "chart-close-to-its-values"
+        "chart-close-to-its-values",
+        "chart-with-gaps"
       ],
       "entries": [
         {
@@ -2430,6 +2445,12 @@
           "title": "Chart close to its values",
           "group": "Charts",
           "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…"
+        },
+        {
+          "id": "chart-with-gaps",
+          "title": "Chart with gaps",
+          "group": "Charts",
+          "purpose": "Two lines on one axis where a series has days without a value (double.NaN): the line ends and begins again, a day alone is a dot, the hidden table says \"no val…"
         }
       ],
       "variants": [],
@@ -2588,6 +2609,7 @@
       "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…",
       "ids": [
         "check-list",
+        "check-list-with-colours-and-sparks",
         "single-choice-list"
       ],
       "entries": [
@@ -2596,6 +2618,12 @@
           "title": "Check list",
           "group": "Forms",
           "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…"
+        },
+        {
+          "id": "check-list-with-colours-and-sparks",
+          "title": "Check list with colours and sparks",
+          "group": "Forms",
+          "purpose": "Rich rows with an icon in a category colour and a small line at the end, to choose what an import brings; the second line says in words what the line shows."
         },
         {
           "id": "single-choice-list",
@@ -2629,6 +2657,7 @@
       "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…",
       "ids": [
         "check-list",
+        "check-list-with-colours-and-sparks",
         "single-choice-list"
       ],
       "entries": [
@@ -2637,6 +2666,12 @@
           "title": "Check list",
           "group": "Forms",
           "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…"
+        },
+        {
+          "id": "check-list-with-colours-and-sparks",
+          "title": "Check list with colours and sparks",
+          "group": "Forms",
+          "purpose": "Rich rows with an icon in a category colour and a small line at the end, to choose what an import brings; the second line says in words what the line shows."
         },
         {
           "id": "single-choice-list",
@@ -2650,6 +2685,11 @@
       "states": [],
       "members": [
         {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
+        {
           "name": "End",
           "type": "string",
           "access": "init"
@@ -2662,6 +2702,11 @@
         {
           "name": "On",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Spark",
+          "type": "IReadOnlyList<double>",
           "access": "init"
         },
         {
@@ -2885,7 +2930,8 @@
       "purpose": "The same tiles after a failed post: the error stands under them in words with a mark, like every other control's (FORM-02).",
       "ids": [
         "choice-tiles-in-error",
-        "choice-tiles"
+        "choice-tiles",
+        "choice-tiles-of-kinds"
       ],
       "entries": [
         {
@@ -2899,6 +2945,12 @@
           "title": "Choice tiles",
           "group": "Forms",
           "purpose": "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence."
+        },
+        {
+          "id": "choice-tiles-of-kinds",
+          "title": "Choice tiles of kinds",
+          "group": "Forms",
+          "purpose": "Up to twelve small tiles with an icon in its category colour over the name, the chosen one raised: what kind of thing is being added."
         }
       ],
       "variants": [],
@@ -8597,7 +8649,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…",
       "ids": [
-        "rows-with-meters--links-and-tags"
+        "rows-with-meters--links-and-tags",
+        "rows-with-a-small-middle"
       ],
       "entries": [
         {
@@ -8605,6 +8658,12 @@
           "title": "Rows with meters, links and tags",
           "group": "Lists",
           "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…"
+        },
+        {
+          "id": "rows-with-a-small-middle",
+          "title": "Rows with a small middle",
+          "group": "Lists",
+          "purpose": "A row with something small between the text and the number at the end (a spark)."
         }
       ],
       "variants": [],
@@ -8636,6 +8695,11 @@
         {
           "name": "Id",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mid",
+          "type": "IComponent",
           "access": "init"
         }
       ],
@@ -11494,6 +11558,7 @@
       "ids": [
         "number-boxes",
         "state-tiles-and-a-row-of-panels",
+        "number-boxes-in-a-category-colour",
         "raised-number-tiles-with-icon--tag-and-graph"
       ],
       "entries": [
@@ -11508,6 +11573,12 @@
           "title": "State tiles and a row of panels",
           "group": "Lists",
           "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…"
+        },
+        {
+          "id": "number-boxes-in-a-category-colour",
+          "title": "Number boxes in a category colour",
+          "group": "Lists",
+          "purpose": "A number box with its icon tile and its spark in a category colour (Cat 0 to 9)."
         },
         {
           "id": "raised-number-tiles-with-icon--tag-and-graph",
@@ -11525,6 +11596,11 @@
         {
           "name": "Badge",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Cat",
+          "type": "int?",
           "access": "init"
         },
         {
@@ -11575,6 +11651,7 @@
       "ids": [
         "number-boxes",
         "state-tiles-and-a-row-of-panels",
+        "number-boxes-in-a-category-colour",
         "raised-number-tiles-with-icon--tag-and-graph"
       ],
       "entries": [
@@ -11589,6 +11666,12 @@
           "title": "State tiles and a row of panels",
           "group": "Lists",
           "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…"
+        },
+        {
+          "id": "number-boxes-in-a-category-colour",
+          "title": "Number boxes in a category colour",
+          "group": "Lists",
+          "purpose": "A number box with its icon tile and its spark in a category colour (Cat 0 to 9)."
         },
         {
           "id": "raised-number-tiles-with-icon--tag-and-graph",
@@ -11621,7 +11704,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "The big card of the numbers: a tag and a line over the strip of numbers (one to four, a number may be a link) and a meter under it with a threshold mark.",
       "ids": [
-        "hero-card-with-a-number-trio"
+        "hero-card-with-a-number-trio",
+        "number-trio-with-a-tone"
       ],
       "entries": [
         {
@@ -11629,6 +11713,12 @@
           "title": "Hero card with a number trio",
           "group": "Lists",
           "purpose": "The big card of the numbers: a tag and a line over the strip of numbers (one to four, a number may be a link) and a meter under it with a threshold mark."
+        },
+        {
+          "id": "number-trio-with-a-tone",
+          "title": "Number trio with a tone",
+          "group": "Lists",
+          "purpose": "A number may carry a tone (ok, warn or danger) on the number itself; the app gives the words a screen reader hears with it, so the colour is never the only sig…"
         }
       ],
       "variants": [],
@@ -11637,6 +11727,52 @@
       "members": [],
       "constructors": [
         "(TrioItem[] items)"
+      ]
+    },
+    {
+      "name": "OnlyPhone",
+      "folder": "src/Base.Ui/Components/OnlyAt",
+      "purpose": "Content that shows on a wide screen only, and content that shows on a phone only (the shell's own breakpoint, 900 px), with no script; what is not shown is not…",
+      "ids": [
+        "only-wide-and-only-phone"
+      ],
+      "entries": [
+        {
+          "id": "only-wide-and-only-phone",
+          "title": "Only wide and only phone",
+          "group": "Building blocks",
+          "purpose": "Content that shows on a wide screen only, and content that shows on a phone only (the shell's own breakpoint, 900 px), with no script; what is not shown is not…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent content)"
+      ]
+    },
+    {
+      "name": "OnlyWide",
+      "folder": "src/Base.Ui/Components/OnlyAt",
+      "purpose": "Content that shows on a wide screen only, and content that shows on a phone only (the shell's own breakpoint, 900 px), with no script; what is not shown is not…",
+      "ids": [
+        "only-wide-and-only-phone"
+      ],
+      "entries": [
+        {
+          "id": "only-wide-and-only-phone",
+          "title": "Only wide and only phone",
+          "group": "Building blocks",
+          "purpose": "Content that shows on a wide screen only, and content that shows on a phone only (the shell's own breakpoint, 900 px), with no script; what is not shown is not…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent content)"
       ]
     },
     {
@@ -12862,7 +12998,8 @@
       "purpose": "A list in a card: rows with a round tile (dot), a title (rn), a second line (rm) and a tag at the right, also on a phone; the entry that makes a new row is a n…",
       "ids": [
         "list-with-an-add-row-and-a-delete-row",
-        "rows-with-meters--links-and-tags"
+        "rows-with-meters--links-and-tags",
+        "rows-with-a-small-middle"
       ],
       "entries": [
         {
@@ -12876,6 +13013,12 @@
           "title": "Rows with meters, links and tags",
           "group": "Lists",
           "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…"
+        },
+        {
+          "id": "rows-with-a-small-middle",
+          "title": "Rows with a small middle",
+          "group": "Lists",
+          "purpose": "A row with something small between the text and the number at the end (a spark)."
         }
       ],
       "variants": [
@@ -13599,13 +13742,20 @@
     {
       "name": "Spark",
       "folder": "src/Base.Ui/Components/Spark",
-      "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.",
+      "purpose": "A row with something small between the text and the number at the end (a spark).",
       "ids": [
+        "rows-with-a-small-middle",
         "state-empty",
         "ring--meter-and-spark",
         "spark-and-meter"
       ],
       "entries": [
+        {
+          "id": "rows-with-a-small-middle",
+          "title": "Rows with a small middle",
+          "group": "Lists",
+          "purpose": "A row with something small between the text and the number at the end (a spark)."
+        },
         {
           "id": "state-empty",
           "title": "State empty",
@@ -15662,7 +15812,8 @@
       "folder": "src/Base.Ui/Components/ChoiceTiles",
       "purpose": "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence.",
       "ids": [
-        "choice-tiles"
+        "choice-tiles",
+        "choice-tiles-of-kinds"
       ],
       "entries": [
         {
@@ -15670,12 +15821,28 @@
           "title": "Choice tiles",
           "group": "Forms",
           "purpose": "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence."
+        },
+        {
+          "id": "choice-tiles-of-kinds",
+          "title": "Choice tiles of kinds",
+          "group": "Forms",
+          "purpose": "Up to twelve small tiles with an icon in its category colour over the name, the chosen one raised: what kind of thing is being added."
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
         {
           "name": "LineKey",
           "type": "string",
@@ -16421,7 +16588,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "The big card of the numbers: a tag and a line over the strip of numbers (one to four, a number may be a link) and a meter under it with a threshold mark.",
       "ids": [
-        "hero-card-with-a-number-trio"
+        "hero-card-with-a-number-trio",
+        "number-trio-with-a-tone"
       ],
       "entries": [
         {
@@ -16429,6 +16597,12 @@
           "title": "Hero card with a number trio",
           "group": "Lists",
           "purpose": "The big card of the numbers: a tag and a line over the strip of numbers (one to four, a number may be a link) and a meter under it with a threshold mark."
+        },
+        {
+          "id": "number-trio-with-a-tone",
+          "title": "Number trio with a tone",
+          "group": "Lists",
+          "purpose": "A number may carry a tone (ok, warn or danger) on the number itself; the app gives the words a screen reader hears with it, so the colour is never the only sig…"
         }
       ],
       "variants": [],
@@ -16447,6 +16621,16 @@
         },
         {
           "name": "Number",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Tone",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ToneWords",
           "type": "IComponent",
           "access": "init"
         }

@@ -13,7 +13,7 @@ Rules of a part: markup from server C#, written for a page that works without sc
 | list of rows, row with a round tile (tone), name, second line, extra, tags, whole row as a link, danger tint | K1 | `RowList`, `ListRow` (`ListRow.Of` takes the stopgap's arguments), `Lead` |
 | values box with lines | K1 | `ValuesBox`, `ValueLine` |
 | result box | K1 | `ResultBox` |
-| hero card with number trio | K1 | `HeroCard`, `NumberTrio`, `TrioItem` |
+| hero card with number trio | K1 | `HeroCard`, `NumberTrio`, `TrioItem` (`Tone` with `ToneWords`) |
 | title of a block (`.ct`) and the quiet line (`.quiet`) | K1 | `BlockTitle`, `QuietLine` |
 | filter chips with counts | K1 | `FilterChips`, `CountChip` |
 | "Started 3 days ago" / "Stopped" | K1 | `StartedText` |
