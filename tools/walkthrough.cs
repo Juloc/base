@@ -138,6 +138,7 @@ View? current = null;
 var scriptOn = true;
 var inflight = new ConcurrentDictionary<string, bool>();
 var openStreams = new ConcurrentDictionary<string, string>();          // the event streams of the tab that are open now (request id -> address), for the one-stream-per-tab behaviour
+var refused = new ConcurrentQueue<string>();                            // every answer of 400 or more, for a behaviour that says none may come
 long lastActivity = Stopwatch.GetTimestamp();
 var failParts = false;        // while true, a request the Fetch domain has paused is failed (the trial of a deferred part that cannot load)
 // WALK_NODESK=1 (the start app with --desk-demo, tools/check.sh and the night): an app that shows its own places as windows (DeskOptions.OwnPlaces, decision 503) leads every
@@ -202,6 +203,8 @@ try
                 // the page that is asked for may answer with the status it is expected to (the error card of an unknown address is a 404 by design)
                 if ((int?)p["response"]?["status"] is >= 400 and var status && !((string?)p["type"] == "Document" && current is not null && status == current.Expect))
                     current?.Requests.Add(Short($"{status} {Rel((string?)p["response"]?["url"] ?? "")}"));
+                // for a behaviour that says no request may be refused
+                if ((int?)p["response"]?["status"] is >= 400 and var code) refused.Enqueue(Short($"{code} {Rel((string?)p["response"]?["url"] ?? "")}"));
                 break;
             case "Fetch.requestPaused":
                 if (keepPages && (string?)p["resourceType"] == "Document" && (string?)p["frameId"] == target && (string?)p["request"]?["method"] == "GET"
@@ -2067,19 +2070,25 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             var (ix, iy) = await Center(icon);
             double tx = (double)g![0]! + 96 + 46, ty = (double)g[1]! + 7 * 96 + 46;
             expect(await Eval($"(() => {{ const at = document.elementFromPoint({tx.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {ty.ToString(System.Globalization.CultureInfo.InvariantCulture)}); return !at || at.closest('.d-win, .d-icons .tl') ? 'covered' : 'free'; }})()") == "free", "the cell the icon is dropped on is covered");
+            refused.Clear();
             await Mouse("mouseMoved", ix, iy);
             await Mouse("mousePressed", ix, iy);
             for (var i = 1; i <= 10; i++) { await Mouse("mouseMoved", ix + (tx - ix) * i / 10, iy + (ty - iy) * i / 10); await Task.Delay(40); }
             expect(await Until("document.querySelector('.d-cell') !== null"), "no cell is marked while the icon is over a free cell");
             await Mouse("mouseReleased", tx, ty);
             expect(await Eval("location.pathname + location.search") == "/base/catalog/desk?save=1", "the drop left the page (the browser followed the icon's link)");
-            expect(await Until($"document.querySelector('{icon}').classList.contains('ic-c1') && document.querySelector('{icon}').classList.contains('ic-r7')"), "the icon did not take the cell it was dropped on");
-            await Task.Delay(800);
-            var at1 = await Q($"(() => {{ const g = document.querySelector('.d-icons').getBoundingClientRect(), r = document.querySelector('{icon}').getBoundingClientRect(); return [Math.round((r.left - g.left) / 96), Math.round((r.top - g.top) / 96)]; }})()");
-            expect((int)at1![0]! == 1 && (int)at1[1]! == 7, $"the icon is not in the cell the classes name ({at1})");
+            // what a person sees: the icon's place on the screen, after the server answered (a refused drop reloads the page and the icon jumps back)
+            await Task.Delay(1200);
+            expect(refused.IsEmpty, "a request was refused: " + string.Join(", ", refused));
+            var (ax, ay) = await Center(icon);
+            expect(Math.Abs(ax - tx) <= 48 && Math.Abs(ay - ty) <= 48, $"the icon is not where it was dropped (dropped at {tx:0},{ty:0}, it is at {ax:0},{ay:0})");
             await Shot("desk-icon-cell");
             await Open(address + "/base/catalog/desk?save=1");
-            expect(await Until($"document.querySelector('{icon}')?.classList.contains('ic-c1') && document.querySelector('{icon}').classList.contains('ic-r7')"), "the icon is not in its cell after a reload");
+            expect(await Until($"document.querySelector('{icon}') !== null && document.querySelector('b-icons') !== null"), "the wall has no icon of mail after a reload");
+            await Task.Delay(500);
+            var (bx, by) = await Center(icon);
+            expect(Math.Abs(bx - ax) <= 2 && Math.Abs(by - ay) <= 2, $"the icon did not stay over a reload (it was at {ax:0},{ay:0}, now at {bx:0},{by:0})");
+            expect(refused.IsEmpty, "a request was refused: " + string.Join(", ", refused));
         });
 
         // the windows of the desk with real mouse, finger and key events (plan UI layer, step 1: what a style dump cannot see). The demo opens Files and To-Do side by side; with ?live=1 Files shows its
