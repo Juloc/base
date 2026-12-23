@@ -45,4 +45,14 @@ internal static partial class CatalogueExamples
             new CopyText("https://example.com/invite/4f9c2a7e") { Form = form },
             new CopyText("test-key-192.0.2.1-9c3f2e7a41d5") { Form = form }).Class("stack"));
         // end
+
+    [Example("Forms", "Forms of the sortable list", "A list the person puts in order: form A every row a raised card with a hollow where the dragged one lands, form B one set-in surface with numbers where only the held row is coloured. A finger drags by the grip, a mouse by the row.", typeof(SortableList), typeof(PartForm), Wide = true)]
+    private static IComponent SortableFormsExample() =>
+        // show
+        Both(form => new SortableList("order-" + form, "shown-" + form, "move-" + form, "catalog.general.sort.label",
+            new SortItem("files", "catalog.sf.files", true, SubKey: "catalog.sf.files_sub"),
+            new SortItem("space", "catalog.sf.space", true, SubKey: "catalog.sf.space_sub"),
+            new SortItem("backups", "catalog.sf.backups", false, SubKey: "catalog.sf.backups_sub"),
+            new SortItem("activity", "catalog.sf.activity", true, SubKey: "catalog.sf.activity_sub")) { Form = form });
+        // end
 }

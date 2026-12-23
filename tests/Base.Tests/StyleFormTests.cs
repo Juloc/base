@@ -7,7 +7,7 @@ namespace Base.Tests;
 /// <summary>The two forms of the small parts (decision 984): the HTML of A and of B, the app's default and the part's own, and what is encoded.</summary>
 public class StyleFormTests
 {
-    private static readonly (string, string)[] Words = [("t.go", "Go <&>"), ("copy.label", "Copy"), ("copy.done", "Copied"), ("copy.failed", "Failed"), ("speak.label", "Speak"), ("speak.no_voice", "No voice")];
+    private static readonly (string, string)[] Words = [("t.go", "Go <&>"), ("copy.label", "Copy"), ("copy.done", "Copied"), ("copy.failed", "Failed"), ("speak.label", "Speak"), ("speak.no_voice", "No voice"), ("sort.moved", "Moved {n}"), ("sort.up", "Up"), ("sort.down", "Down"), ("sort.shown", "Shown:"), ("sort.grip", "Move:"), ("sort.drop", "Drop at {n}")];
 
     private static string Render(IComponent c, PartForms? app = null)
     {
@@ -90,5 +90,25 @@ public class StyleFormTests
         Assert.DoesNotContain("aria-label", b);
         foreach (var html in new[] { a, b }) Assert.Contains("&lt;b&gt; &amp; &quot;x&quot;</code>", html);
         Assert.Contains("copy f-b", Render(new CopyText("x"), new PartForms(Copy: PartForm.B)));
+    }
+
+    // ---- the sortable list ----
+
+    [Fact]
+    public void A_sortable_list_of_form_B_numbers_its_rows_and_puts_the_grip_at_the_end_and_names_are_encoded()
+    {
+        SortItem[] items = [new("a<", null, true, "One <&>"), new("b", null, false, "Two")];
+        var a = Render(new SortableList("o", "s", "m", "t.go", items));
+        var b = Render(new SortableList("o", "s", "m", "t.go", items) { Form = PartForm.B });
+        Assert.StartsWith("<b-sortable data-moved=", a);
+        Assert.DoesNotContain("sort-n", a);
+        Assert.DoesNotContain("data-drop", a);
+        Assert.StartsWith("<b-sortable class=\"f-b\" data-moved=", b);
+        Assert.Contains("data-drop=\"Drop at {n}\"", b);
+        Assert.Contains("class=\"sort-n\"", b);
+        Assert.True(a.IndexOf("sort-grip", StringComparison.Ordinal) < a.IndexOf("class=\"rn\"", StringComparison.Ordinal));
+        Assert.True(b.IndexOf("sort-grip", StringComparison.Ordinal) > b.IndexOf("role=\"switch\"", StringComparison.Ordinal));
+        foreach (var html in new[] { a, b }) { Assert.Contains("One &lt;&amp;&gt;", html); Assert.Contains("value=\"a&lt;\"", html); Assert.Contains("name=\"m\" value=\"b:up\"", html); }
+        Assert.Contains("class=\"f-b\"", Render(new SortableList("o", "s", "m", "t.go", items), new PartForms(Sortable: PartForm.B)));
     }
 }
