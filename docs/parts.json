@@ -10579,6 +10579,109 @@
       "constructors": []
     },
     {
+      "name": "MenuEntry",
+      "folder": "src/Base.Ui/Components/PersonMenu",
+      "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946).",
+      "ids": [
+        "menu-with-the-person-s-own-entries"
+      ],
+      "entries": [
+        {
+          "id": "menu-with-the-person-s-own-entries",
+          "title": "Menu with the person's own entries",
+          "group": "Frame",
+          "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Badge",
+          "type": "MenuBadge",
+          "access": "init"
+        },
+        {
+          "name": "Path",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Path, string TextKey, string Text)"
+      ]
+    },
+    {
+      "name": "MenuFold",
+      "folder": "src/Base.Ui/Components/PersonMenu",
+      "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946).",
+      "ids": [
+        "menu-with-the-person-s-own-entries"
+      ],
+      "entries": [
+        {
+          "id": "menu-with-the-person-s-own-entries",
+          "title": "Menu with the person's own entries",
+          "group": "Frame",
+          "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Badge",
+          "type": "MenuBadge",
+          "access": "init"
+        },
+        {
+          "name": "Entries",
+          "type": "IReadOnlyList<MenuEntry>",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Inner",
+          "type": "MenuFold",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Id, string Icon, IReadOnlyList<MenuEntry> Entries, string TextKey, string Text)"
+      ]
+    },
+    {
       "name": "MenuItem",
       "folder": "src/Base.Ui/Components/Menu",
       "purpose": "A small menu at a button.",
@@ -12007,6 +12110,52 @@
       ],
       "constructors": [
         "(string path, Period current)"
+      ]
+    },
+    {
+      "name": "PersonMenuList",
+      "folder": "src/Base.Ui/Components/PersonMenu",
+      "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946).",
+      "ids": [
+        "menu-with-the-person-s-own-entries"
+      ],
+      "entries": [
+        {
+          "id": "menu-with-the-person-s-own-entries",
+          "title": "Menu with the person's own entries",
+          "group": "Frame",
+          "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<MenuFold> folds, string open)"
+      ]
+    },
+    {
+      "name": "PersonMenuNav",
+      "folder": "src/Base.Ui/Components/PersonMenu",
+      "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946).",
+      "ids": [
+        "menu-with-the-person-s-own-entries"
+      ],
+      "entries": [
+        {
+          "id": "menu-with-the-person-s-own-entries",
+          "title": "Menu with the person's own entries",
+          "group": "Frame",
+          "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<MenuFold> folds, string path)"
       ]
     },
     {
