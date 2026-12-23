@@ -94,3 +94,7 @@ window.saved = Tersimpan
 window.unsaved = Belum tersimpan
 foldrow.add = tambahkan
 foldrow.check = Mohon periksa
+daybar.span = {words} {from} sampai {to}
+daybar.now = sekarang {time}
+daybar.today = hari ini
+daybar.empty = kosong

@@ -1743,3 +1743,7 @@ catalog.drag.confirm = Move and tell them
 
 catalog.paperless.receipts = receipts
 catalog.paperless.payslips = payslips
+catalog.daybar.day = Today
+catalog.daybar.week = This week
+catalog.daybar.night = One night
+catalog.daybar.empty = An empty day

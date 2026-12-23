@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.79 (on dev; the release will be 2.0.1)
 
+- **New: `DayBar` and `StateHero` (additive, decision 965, nothing breaks):** a day or up to seven days as a bar of 24 hours with coloured spans, a line of now, a legend and a sentence per row for a screen reader; and a large card that says one state in words, with any part under it. Own part files `c/DayBar.css` and `c/StateHero.css`, texts `daybar.*`, catalogue examples.
+
 ## 2.0.1-dev.78 (tagged 23 Dec)
 
 - **The tool list also says when a write stays inside (additive, decision 954; apps mark their tools).** `GoesOut = false` on a write gives `_meta.outside: false`. A write that says nothing counts as going out for the AI app (it asks the person every time), so mark every write you looked at.

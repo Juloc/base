@@ -1,0 +1,13 @@
+/* ---------- State hero (StateHero.cs): one state in words with its icon tile, any part under it ---------- */
+.shero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s4) var(--s5); }
+.shero-head { display: flex; align-items: center; gap: var(--s4); }
+.shero-mark { --own: var(--accent); --ink: var(--accent-ink); flex: none; width: 56px; height: 56px; border-radius: calc(18px * var(--r-k)); display: grid; place-items: center; background: color-mix(in oklab, var(--own) 14%, var(--surface)); color: var(--ink); }
+.shero-mark .icon { width: 28px; height: 28px; }
+.shero-ok { --own: var(--ok); --ink: var(--ok); }
+.shero-warn { --own: var(--warn); --ink: color-mix(in oklab, var(--warn) 55%, var(--text)); }
+.shero-danger { --own: var(--danger); --ink: var(--danger); }
+.shero-neutral { --own: var(--text-3); --ink: var(--text-2); }
+.shero-text { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.shero-state { font: 600 var(--text-xl)/1.15 var(--font-head, var(--font)); letter-spacing: -0.02em; }
+.shero-why { color: var(--text-2); font-size: var(--text-s); margin-top: 4px; }
+@media (max-width: 640px) { .shero { padding: var(--s4); } .shero-state { font-size: var(--text-l); } }

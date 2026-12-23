@@ -1743,3 +1743,7 @@ catalog.drag.confirm = Verschieben und benachrichtigen
 
 catalog.paperless.receipts = Kassenbons
 catalog.paperless.payslips = Gehaltsabrechnungen
+catalog.daybar.day = Heute
+catalog.daybar.week = Diese Woche
+catalog.daybar.night = Eine Nacht
+catalog.daybar.empty = Ein leerer Tag
