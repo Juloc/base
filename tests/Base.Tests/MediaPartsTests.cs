@@ -574,19 +574,6 @@ public class MediaPartsTests
         Assert.Contains("id=\"media-kinds\"", sheet);
         Assert.Equal(1, Count(sheet, "aria-current=\"page\""));
         Assert.Contains("href=\"/m\"", sheet);
-        // as a row: the bar has the name only, every other medium says its name to a screen reader
-        var row = new PageBody(); new MediaPlace("t.tabs", kinds) { Form = MediaPlaceForm.Row }.Put(row);
-        Assert.DoesNotContain("href", Render(row.TopSlot!));
-        var tray = Render(row.Children.Single());
-        Assert.Contains("class=\"capsule swipe\"", tray);
-        Assert.Equal(1, Count(tray, "class=\"sr-only\""));
-        // as the heading: the key is large in the page, the sheet has a line for each with a tick at the current one
-        var head = new PageBody(); new MediaPlace("t.tabs", kinds) { Form = MediaPlaceForm.Heading }.Put(head);
-        Assert.DoesNotContain("href", Render(head.TopSlot!));
-        Assert.Contains("class=\"media-place-head\" href=\"#media-kinds\"", Render(head.Children[0]));
-        var lines = Render(head.Children[1]);
-        Assert.Contains("class=\"media-kinds lines\"", lines);
-        Assert.Equal(1, Count(lines, "#check"));
     }
 
     [Fact]

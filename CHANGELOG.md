@@ -7,7 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.72 (on dev; the release will be 2.0.1)
 
 - **Media pages: one way to choose the medium, one heart, one line of tools on a phone (look change of `MediaListBar` on a phone and of `MediaHeart`; decision 955):**
-  - **`MediaPlace(pageKey, MediaChoice...)`** (new): the phone's top bar says the page's name and under it the medium with its icon; one key opens the sheet with every medium. `Form` has three looks to choose from (`UnderName`, `Row`: icons in the kit's tray, `Heading`: the medium as the page's heading), each one a native app can draw too. `Put(page)` once per page.
+  - **`MediaPlace(pageKey, MediaChoice...)`** (new): the phone's top bar says the page's name and under it the medium with its icon; one key opens the sheet with every medium as a tile; made so that a native app can draw the same. `Put(page)` once per page.
   - **`MediaListBar`:** on a phone ONE line, the search field and two round keys (filter with its number, view); sort and direction are lines of the view panel, the tabs a row of their own. The search field is as high and as round as the keys at every width. `TopBarSearch` has no effect any more.
   - **`MediaHeart`:** one look, the raised round key at the top right of the cover, the sibling of the play and plus key. The switch `data-heart` and the looks b and c are gone.
   - **`ListPages(page, size, total, href)`** (new): "Page 2 of 4" as an action of the page and a sheet to go to another place of an endless list, with the entries per page.
