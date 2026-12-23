@@ -5,4 +5,4 @@
 .seg-post button[aria-pressed="true"] { background: var(--glass, var(--surface)); color: var(--text); box-shadow: var(--raised-small); }
 .seg-post button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .seg-post .icon { flex: none; width: 18px; height: 18px; }
-@media (max-width: 899px) { .seg-post button { padding: 0 11px; } .seg-post .icon { display: none; } }
+@media (max-width: 899px) { .seg-post button { padding: 0 11px; } }
