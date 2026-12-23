@@ -1677,6 +1677,16 @@
           "access": "init"
         },
         {
+          "name": "Forms",
+          "type": "NavLink[]",
+          "access": "init"
+        },
+        {
+          "name": "PhoneSwipes",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Segments",
           "type": "NavLink[]",
           "access": "init"
@@ -1793,7 +1803,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "IconsOnly",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string labelKey, NavLink[] items)"
       ]
@@ -4908,6 +4924,11 @@
           "access": "init"
         },
         {
+          "name": "PhoneSideways",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Rail",
           "type": "IComponent",
           "access": "init"
@@ -4920,6 +4941,11 @@
         {
           "name": "Strip",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "WheelSideways",
+          "type": "bool",
           "access": "init"
         }
       ],
@@ -9767,6 +9793,11 @@
           "access": "init"
         },
         {
+          "name": "Mini",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Overlay",
           "type": "string",
           "access": "init"
@@ -10431,6 +10462,11 @@
         },
         {
           "name": "Value",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "When",
           "type": "string",
           "access": "init"
         },
@@ -13383,7 +13419,16 @@
           "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "ReleaseLook",
+          "values": [
+            "Stage",
+            "Board",
+            "Shelf"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
@@ -13400,6 +13445,83 @@
       ],
       "constructors": [
         "(IComponent Card, int? Minute)"
+      ]
+    },
+    {
+      "name": "ReleaseBoard",
+      "folder": "src/Base.Ui/Components/ReleaseBoard",
+      "purpose": "A week of releases, a tray for each day, on one screen without scrolling down: what has no room stands behind \"+n more\", which leads to that day (the styleshee…",
+      "ids": [
+        "releases--a-week"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-week",
+          "title": "Releases, a week",
+          "group": "Calendar",
+          "purpose": "A week of releases, a tray for each day, on one screen without scrolling down: what has no room stands behind \"+n more\", which leads to that day (the styleshee…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ReleaseLook",
+          "values": [
+            "Stage",
+            "Board",
+            "Shelf"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(Stretch stretch, DateOnly today, IReadOnlyList<ReleaseBoardDay> days)"
+      ]
+    },
+    {
+      "name": "ReleaseBoardDay",
+      "folder": "src/Base.Ui/Components/ReleaseBoard",
+      "purpose": "A week of releases, a tray for each day, on one screen without scrolling down: what has no room stands behind \"+n more\", which leads to that day (the styleshee…",
+      "ids": [
+        "releases--a-week"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-week",
+          "title": "Releases, a week",
+          "group": "Calendar",
+          "purpose": "A week of releases, a tray for each day, on one screen without scrolling down: what has no room stands behind \"+n more\", which leads to that day (the styleshee…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Day",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Slots",
+          "type": "IReadOnlyList<ReleaseSlot>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly Day, string Href, IReadOnlyList<ReleaseSlot> Slots)"
       ]
     },
     {
@@ -13460,6 +13582,45 @@
       ]
     },
     {
+      "name": "ReleaseDayBoard",
+      "folder": "src/Base.Ui/Components/ReleaseBoard",
+      "purpose": "Everything that comes out on one day, the next day below it (a phone swipes from day to day); here parted by the time.",
+      "ids": [
+        "releases--a-day"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-day",
+          "title": "Releases, a day",
+          "group": "Calendar",
+          "purpose": "Everything that comes out on one day, the next day below it (a phone swipes from day to day); here parted by the time."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Hours",
+          "type": "IReadOnlyList<ReleaseHour>",
+          "access": "init"
+        },
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "UntimedKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(Stretch stretch, DateOnly today, ReleaseBoardDay day)"
+      ]
+    },
+    {
       "name": "ReleaseDays",
       "folder": "src/Base.Ui/Components/ReleaseWeek",
       "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
@@ -13480,6 +13641,40 @@
       "members": [],
       "constructors": [
         "(MediaRow[] days)"
+      ]
+    },
+    {
+      "name": "ReleaseHour",
+      "folder": "src/Base.Ui/Components/ReleaseBoard",
+      "purpose": "Everything that comes out on one day, the next day below it (a phone swipes from day to day); here parted by the time.",
+      "ids": [
+        "releases--a-day"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-day",
+          "title": "Releases, a day",
+          "group": "Calendar",
+          "purpose": "Everything that comes out on one day, the next day below it (a phone swipes from day to day); here parted by the time."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Slots",
+          "type": "IReadOnlyList<ReleaseSlot>",
+          "access": "init"
+        },
+        {
+          "name": "Time",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Time, IReadOnlyList<ReleaseSlot> Slots)"
       ]
     },
     {
@@ -13511,6 +13706,15 @@
             "Searching",
             "Upcoming"
           ]
+        },
+        {
+          "enum": "MediaLoad",
+          "values": [
+            "Lazy",
+            "Eager",
+            "High",
+            "Low"
+          ]
         }
       ],
       "factories": [],
@@ -13533,7 +13737,7 @@
         },
         {
           "name": "Cat",
-          "type": "int",
+          "type": "int?",
           "access": "init"
         },
         {
@@ -13582,6 +13786,11 @@
           "access": "init"
         },
         {
+          "name": "Load",
+          "type": "MediaLoad",
+          "access": "init"
+        },
+        {
           "name": "Primary",
           "type": "LinkButton",
           "access": "init"
@@ -13609,6 +13818,83 @@
       ],
       "constructors": [
         "(string Title, string Href)"
+      ]
+    },
+    {
+      "name": "ReleaseMonth",
+      "folder": "src/Base.Ui/Components/ReleaseBoard",
+      "purpose": "A month of releases with small covers: \"+n\" always says what a day does not show, and it and the day lead to that day.",
+      "ids": [
+        "releases--a-month"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-month",
+          "title": "Releases, a month",
+          "group": "Calendar",
+          "purpose": "A month of releases with small covers: \"+n\" always says what a day does not show, and it and the day lead to that day."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ReleaseLook",
+          "values": [
+            "Stage",
+            "Board",
+            "Shelf"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(Stretch stretch, DateOnly first, DateOnly today, IReadOnlyList<ReleaseMonthDay> days, ReleaseLook look, bool rows)"
+      ]
+    },
+    {
+      "name": "ReleaseMonthDay",
+      "folder": "src/Base.Ui/Components/ReleaseBoard",
+      "purpose": "A month of releases with small covers: \"+n\" always says what a day does not show, and it and the day lead to that day.",
+      "ids": [
+        "releases--a-month"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-month",
+          "title": "Releases, a month",
+          "group": "Calendar",
+          "purpose": "A month of releases with small covers: \"+n\" always says what a day does not show, and it and the day lead to that day."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Covers",
+          "type": "IReadOnlyList<ReleaseCover>",
+          "access": "init"
+        },
+        {
+          "name": "Day",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly Day, string Href, IReadOnlyList<ReleaseCover> Covers)"
       ]
     },
     {
@@ -17892,6 +18178,11 @@
         {
           "name": "DueKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Numbers",
+          "type": "bool",
           "access": "init"
         }
       ],
