@@ -64,7 +64,7 @@ class BSortable extends HTMLElement {
     e.preventDefault();
     this.#drag = { row, id: e.pointerId, y: e.clientY, start: e.clientY + scrollY, on: false };
     this.setPointerCapture(e.pointerId);
-    if (grip) { grip.focus({ preventScroll: true }); this.#lift(); }
+    if (grip) this.#lift();
   }
 
   #move(e) {

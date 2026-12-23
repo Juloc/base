@@ -15,6 +15,8 @@
   .sortable .row-end { display: none; }
 }
 @media (scripting: enabled) and (pointer: fine) { .sortable > .sort-row { cursor: grab; } }
+/* without script the two buttons take the room of the grip: on a phone the numbers give way, so the names are not squeezed */
+@media (scripting: none) and (max-width: 599px) { .sortable .sort-n { display: none; } .sortable > .sort-row > .row:not(#_) { gap: var(--s2); } }
 .f-b > .list.sortable { gap: 4px; padding: 8px; border-radius: 28px; background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
 .f-b > .sortable > .sort-row { background: none; box-shadow: none; }
 .f-b > .sortable > .sort-row > .row:not(#_) { padding-inline: 8px; }
