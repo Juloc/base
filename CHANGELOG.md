@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.80 (on dev; the release will be 2.0.1)
 
+- **Fixed: on a phone a long fitting tag (`Badge.Fit`) turned the whole second line of a row into dots.** Only the tag gets shorter now; the date and the marks beside it stay whole.
 - **Fixed: a mail in a `LockedFrame` cut long words and addresses and showed broken-picture marks for blocked pictures; the notice is short (look change in this part only).** Words and addresses wrap; a blocked picture is not seen (its room stays, its alternative text too is not seen until the pictures are loaded); the notice says "Images from outside are blocked." with "Load pictures" as a small button in its line. The sandbox and the content policy are unchanged.
 - **Fixed: beside the list of a `SplitView` the page's way back lay unseen under the list's heading.** It is not drawn there, so it cannot be focused either; narrower than 1280 px it is as before.
 - **Tests: every page of the base, the catalogue and the start app is opened in a browser, wide and at 375 px, and a script error while it loads is red before the merge** (so far only the walkthrough of the night said it).
