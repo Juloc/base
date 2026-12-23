@@ -718,7 +718,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Part with its own address", "A Deferred writes a Part (a class like a page, one component, its own permission and counts) into the page WITH the page: the server loads it with the page, so nothing arrives later and nothing needs script. A part the person may not see writes nothing, a part that fails writes one error line in its place. A page that has the component itself writes it directly; the address is for a live region that fetches the same numbers again.", typeof(Deferred), typeof(Part)) { Id = "part-that-arrives-later" }]
+    [Example("Parts with script", "Part with its own address", "A Deferred writes a Part (a class like a page, one component, its own permission and counts) into the page WITH the page: the server loads it with the page, so nothing arrives later and nothing needs script. A part the person may not see writes nothing, a part that fails writes one error line in its place. A page that has the component itself writes it directly; the address is for a live region that fetches the same numbers again.", typeof(Deferred), typeof(Part), Id = "part-that-arrives-later")]
     private static IComponent DeferredExample()
     {
         // show
