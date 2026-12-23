@@ -218,6 +218,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Parts with script
 
+- `step-stage` Step stage: StepStage, StageStep — Steps one at a time on a page that fills the screen (decision 931): close, "1 of 3 · Song", the content, Back and Next.
+- `keep-awake` Keep awake: KeepAwake — Keeps the screen on while the page is open (decision 931), for a cooking page or a stage.
 - `dropdown-with-search` Dropdown with search: FormSelect — A real select that works without script.
 - `part-that-arrives-later` Part that arrives later: Deferred, Part — A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…
 - `choosing-rows` Choosing rows: TableSelection<>, BulkAction — A Table with Selection: without script every row has a check box in one form beside the table, and the actions are buttons under it.
@@ -268,6 +270,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Media
 
+- `picture-tiles` Picture tiles: PictureTiles, PictureTile — Tiles with a picture, a title and a quiet line on it (decision 931), each one link: two in a row on a phone, four from 1800 px, else as many as fit from 230 px.
+- `song-sheet` Song sheet: SongSheet, SongSection, SongPart — A song with the chords above their syllables (decision 931).
 - `media-card` Media card: MediaCard, MediaHeart — A poster card as ONE plate: the cover on it as a plate of its own with all four corners round (a little taller than 2:3), an optional foot (one text line with…
 - `media-card-with-availability` Media card with availability: MediaCard, MediaAvailability, MediaPost — The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…
 - `media-item` Media item: MediaItem, MediaItemList, MediaPost — The list view of media: every title its own plate (the kit's raised surface, "--s2" between them) with the cover at the left (72 px, 56 on a phone), the main c…

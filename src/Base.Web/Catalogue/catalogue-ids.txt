@@ -103,6 +103,7 @@ item-bar-over-the-pages-of-one-thing
 item-page
 job-panel
 job-with-steps
+keep-awake
 language-flags
 learning-card
 line-editor
@@ -154,6 +155,7 @@ passkey-button
 period-stepper
 phone-top-bar-switch
 photo-grid
+picture-tiles
 pill
 post-and-swap
 post-button
@@ -186,6 +188,7 @@ side-menu-with-groups
 side-panel
 single-choice-list
 small-bars
+song-sheet
 sortable-list
 sound
 span-chooser
@@ -202,6 +205,7 @@ state-tag
 state-tiles-and-a-row-of-panels
 step-card
 step-timeline
+step-stage
 suggestion-card
 table
 table-as-a-tree

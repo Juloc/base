@@ -90,3 +90,7 @@ Components/FileLines/FileLines.css
 Components/EmbeddedPage/EmbeddedPage.css
 Components/CalendarBar/CalendarBar.css
 Components/FloatWindow/FloatWindow.css
+Components/PictureTiles/PictureTiles.css
+Components/SongSheet/SongSheet.css
+Components/KeepAwake/KeepAwake.css
+Components/StepStage/StepStage.css
