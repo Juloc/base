@@ -2091,6 +2091,35 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             expect(refused.IsEmpty, "a request was refused: " + string.Join(", ", refused));
         });
 
+        await BehaveOwn("an icon a finger lets go at the right edge of a phone's home screen stays on the page that shows, and after a reload", async expect =>
+        {
+            await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = true, ["maxTouchPoints"] = 5 });
+            await SetView(375, 812);
+            await Open(address + "/base/catalog/desk?save=1");
+            const string tile = ".launcher .l-fav a.tl[data-app=mail]";
+            expect(await Until($"document.querySelector('{tile}') !== null && document.querySelector('.launcher .l-fav.l-paged') !== null"), "the home screen has no icon of mail");
+            refused.Clear();
+            async Task Touch1(string type, double x, double y) =>
+                await cdp.Send("Input.dispatchTouchEvent", new JsonObject { ["type"] = type, ["touchPoints"] = type == "touchEnd" ? new JsonArray() : new JsonArray(new JsonObject { ["x"] = x, ["y"] = y }) });
+            var (ix, iy) = await Center(tile);
+            await Touch1("touchStart", ix, iy);
+            await Task.Delay(800);
+            await Touch1("touchMove", 300, iy + 90);
+            await Touch1("touchMove", 368, iy + 90);        // and lets go before the edge turns the page
+            await Touch1("touchEnd", 368, iy + 90);
+            await Task.Delay(1500);
+            var (ax, ay) = await Center(tile);
+            expect(ax is > 280 and < 375, $"the icon left the screen (dropped at x 368, it is at {ax:0},{ay:0})");
+            await Open(address + "/base/catalog/desk?save=1");
+            await Until($"document.querySelector('.launcher .l-fav.l-paged') !== null");
+            await Task.Delay(500);
+            var (bx, by) = await Center(tile);
+            expect(Math.Abs(bx - ax) <= 8 && Math.Abs(by - ay) <= 8, $"the icon did not stay over a reload (it was at {ax:0},{ay:0}, now at {bx:0},{by:0})");
+            expect(refused.IsEmpty, "a request was refused: " + string.Join(", ", refused));
+            await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = false, ["maxTouchPoints"] = 1 });
+            await SetView(1440, 900);
+        });
+
         // the windows of the desk with real mouse, finger and key events (plan UI layer, step 1: what a style dump cannot see). The demo opens Files and To-Do side by side; with ?live=1 Files shows its
         // program in a frame, and the calendar is opened from its key in the taskbar as the second window with a frame, over the other two. The frames' addresses (example.com, which does not exist) are
         // answered with a small page of their own by the Fetch handler above, so each frame is a real frame. Each behaviour runs with the mouse on a wide screen and with a finger on a tablet.
