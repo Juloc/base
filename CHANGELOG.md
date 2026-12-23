@@ -6,11 +6,12 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.82 (on dev; the release will be 2.0.1)
 
-## 2.0.1-dev.81 (tagged 23 Dec)
-
 - **Fixed: a quiet count such as "99+" touched the icon in the phone's bottom bar.** It stands 3 px further right; the red count with its pill is as before.
 - **Fixed, Mail's second look: the floating window makes room for the text (decision 980; larger on large screens), typed text is saved 0.8 s after the last key (was 3 s), no script error when the window changes size while a dropdown is open, and the name of a row on a phone's row menu stands at the left.** At 1440 x 900 without an open fold the window is as before.
 - **Fixed: going back to a list whose row is gone (archived or deleted from its entry) left it empty for seconds and asked page after page (decision 979).** The list shows at once, asks at most as many rows as the person had, and the next row (else the one before, else the old scroll place) stands where the gone one stood. Only the list is unseen while rows come, so a toast is seen.
+
+## 2.0.1-dev.81 (tagged 23 Dec)
+
 - **A desk may ask once to be installed as an app (additive, decision 970):** `DeskFrame.AskInstall` (the part `InstallAsk`), a small card at the lower right with "Install" and "Not now", only when the browser offers it, never on a phone, in a frame or in the installed window; the answer is remembered on the device.
 - **Fixed: medium and large widgets of an app on an older base were drawn small on a desk since 2.0.1-dev.78 (additive, decision 968).** The frame of a tile asks `?size=2x1&cells=4x2`: the word as it always was and the true cells (`WidgetSize.Query`); a `Widget` takes `cells` when they are there, else the old word, else cells in `size` (`WidgetSize.Asked`). Old and new desks and apps fit in every pairing; only an app that stays on dev.78 or dev.79 draws small on a newer desk, so lift those.
 - **Fixed: "Open" in a program on a phone did nothing.** The phone's desk takes no messages, but `baseDesk.open` said that it had asked. It returns false there now, so the page follows its own link in the same frame and Back leads to where it was.
