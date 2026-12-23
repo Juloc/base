@@ -9,9 +9,9 @@ namespace Base.Tests;
 public class PersonMenuTests
 {
     private static MenuFold Account(string id, string name, int unread, params string[] folders) =>
-        new(id, Ic.User, [new MenuEntry($"/box/{id}/inbox", "nav.items") { Badge = MenuBadge.Of(unread, MenuBadgeTone.Accent) }, new MenuEntry($"/box/{id}/sent", "nav.files")], Text: name)
+        new(id, Ic.User, [new MenuEntry($"/box/{id}/inbox", "nav.items") { Badge = MenuBadge.Of(unread, MenuBadgeTone.Quiet) }, new MenuEntry($"/box/{id}/sent", "nav.files")], Text: name)
         {
-            Badge = MenuBadge.Of(unread, MenuBadgeTone.Accent),
+            Badge = MenuBadge.Of(unread, MenuBadgeTone.Quiet),
             Inner = folders.Length == 0 ? null : new MenuFold(id + "-f", Ic.Folder, [.. folders.Select((f, i) => new MenuEntry($"/box/{id}/f{i}", Text: f))], "nav.files"),
         };
 
@@ -45,8 +45,9 @@ public class PersonMenuTests
         {
             Assert.DoesNotContain("<b>Mia", html);
             Assert.Contains("&lt;b&gt;Mia &amp; Bo", html);
-            Assert.Contains("99+", html);
+            Assert.Contains("99+", html); Assert.Contains("nv-quiet", html);
         }
+        Assert.Contains("title=\"The insurance of the house\"", Render(new PersonMenuNav([Account("a1", "A", 0, "The insurance of the house")], null)));
         var list = Render(new PersonMenuList([.. folds, Account("b2", "Work", 1)], "b2"));
         Assert.Single(Regex.Matches(list, @"<details class=""pm-card"" open"));
         Assert.Matches(@"<details class=""pm-card"" open(="""")?><summary[^>]*>.*Work", list);
@@ -59,7 +60,7 @@ public class PersonMenuTests
         await using var db = await TestDb.CreateAsync(migrate: false);
         var fail = false;
         await using var kit = await StartAppKit.StartAsync(db, configure: b => b.Services.AddSingleton<IPersonMenu>(new Menus(c => fail ? throw new InvalidOperationException() : c.Name == "Mia" ? [Account("a1", "Private", 3, "Family")] : [])),
-            options: o => o with { Places = [.. o.Places.Select(p => p.Path == "/timeline" ? p with { PersonMenu = true } : p)] });
+            options: o => o with { Places = [.. o.Places.Select(p => p.Path == "/timeline" ? p with { PersonMenu = true, BarKey = "nav.files" } : p)] });
         var mia = await kit.AddPersonAsync("Mia", "member");
         var bo = await kit.AddPersonAsync("Bo", "member");
         async Task<(string Side, string Bar)> Page(string token)
@@ -70,7 +71,7 @@ public class PersonMenuTests
         var hers = await Page(mia.Token);
         Assert.Contains("href=\"/box/a1/inbox\"", hers.Side); Assert.Contains("Family", hers.Side);
         Assert.DoesNotContain("data-nav=\"/timeline\"", hers.Side);
-        Assert.Contains("href=\"/timeline\"", hers.Bar); Assert.DoesNotContain("/box/", hers.Bar);
+        Assert.Matches("href=\"/timeline\".*?<span>Files</span>", hers.Bar); Assert.DoesNotContain("/box/", hers.Bar);
         var his = await Page(bo.Token);
         Assert.DoesNotContain("/box/", his.Side); Assert.Contains("data-nav=\"/timeline\"", his.Side);
         fail = true;

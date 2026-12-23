@@ -69,10 +69,13 @@ public sealed class PersonMenuNav(IReadOnlyList<MenuFold> folds, string? path) :
         foreach (var f in folds) Fold(ref h, f, "pm-" + f.Id);
     }
 
+    // a name this short is never cut in the side menu, so it needs no title: a person with fifty folders has them on every page (PERF-04)
+    private const int ShortName = 14;
+
     internal static void Name(ref Html h, string? key, string? text)
     {
         h.Open(Tag.Span); h.Class("pm-name"u8);
-        if (key is not null) h.T(key); else { h.Set(Attr.Title, text ?? ""); h.Text(text ?? ""); }
+        if (key is not null) h.T(key); else { if (text?.Length > ShortName) h.Set(Attr.Title, text); h.Text(text ?? ""); }
         h.Close(Tag.Span);
     }
 
@@ -94,7 +97,7 @@ public sealed class PersonMenuNav(IReadOnlyList<MenuFold> folds, string? path) :
         h.Open(Tag.Div); h.Class("ng-list"u8); h.Set(Attr.Id, list); h.Set(Attr.Role, "group"); if (f.TextKey is not null) h.AttrT(Attr.AriaLabel, f.TextKey); else h.Set(Attr.AriaLabel, f.Text ?? "");
         foreach (var e in f.Entries)
         {
-            h.Open(Tag.A); h.Class("nav-item"u8); h.Class("ng-sub"u8); h.Set(Attr.Href, e.Path); h.Set(Attr.DataNav, e.Path); if (ReferenceEquals(e, current)) h.Set(Attr.AriaCurrent, "page");
+            h.Open(Tag.A); h.Class("nav-item"u8); h.Class("ng-sub"u8); h.Set(Attr.Href, e.Path); if (ReferenceEquals(e, current)) h.Set(Attr.AriaCurrent, "page");
             Name(ref h, e.TextKey, e.Text);
             e.Badge.Write(ref h);
             h.Close(Tag.A);

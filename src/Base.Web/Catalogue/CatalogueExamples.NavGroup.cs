@@ -32,9 +32,9 @@ internal static partial class CatalogueExamples
     {
         // show
         MenuFold Account(string id, string name, int unread, params string[] folders) =>
-            new(id, Ic.User, [new MenuEntry($"/box/{id}/inbox", "catalog.navgroup.start") { Badge = MenuBadge.Of(unread, MenuBadgeTone.Accent) }, new MenuEntry($"/box/{id}/all", "catalog.navgroup.all")], Text: name)
+            new(id, Ic.User, [new MenuEntry($"/box/{id}/inbox", "catalog.navgroup.start") { Badge = MenuBadge.Of(unread, MenuBadgeTone.Quiet) }, new MenuEntry($"/box/{id}/all", "catalog.navgroup.all")], Text: name)
             {
-                Badge = MenuBadge.Of(unread, MenuBadgeTone.Accent),
+                Badge = MenuBadge.Of(unread, MenuBadgeTone.Quiet),
                 Inner = new MenuFold(id + "-folders", Ic.Folder, [.. folders.Select((f, n) => new MenuEntry($"/box/{id}/{n}", Text: f))], "catalog.navgroup.library"),
             };
         MenuFold[] accounts = [Account("private", "Private", 5, "Family", "Bills", "Travel"), Account("work", "Work", 7, "Offers", "Contracts")];

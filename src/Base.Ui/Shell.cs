@@ -53,6 +53,9 @@ public sealed record Place(string Path, string TextKey, string Icon, string Perm
     /// </summary>
     public string? Under { get; init; }
 
+    /// <summary>The name in the phone's bar when the one of the side list is too long for it (<c>"All inboxes"</c> there, <c>"Inbox"</c> here); null: the same name.</summary>
+    public string? BarKey { get; init; }
+
     /// <summary>
     /// The person's own entries stand here (decision 946, <see cref="IPersonMenu"/>): on a wide screen the side menu shows the person's groups in place of this entry; a phone's bar shows this place, and its page lists the groups
     /// (<see cref="PersonMenuList"/>). A person without a group sees the place as an ordinary entry. One place of an app at most; it is no head and stands under none.
@@ -735,7 +738,7 @@ internal static class ShellFrame
             }
             h.Open(Tag.A); h.Class("tab"u8); h.Set(Attr.Href, href); h.Set(Attr.DataNav, href); if (held) h.Set(Attr.AriaCurrent, "page");
             h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, p.Icon); BadgeOf(badges, p, info, caller).Write(ref h); h.Close(Tag.Span);
-            h.Open(Tag.Span); h.T(p.TextKey); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.T(p.BarKey ?? p.TextKey); h.Close(Tag.Span);
             h.Close(Tag.A);
         }
         if (more)

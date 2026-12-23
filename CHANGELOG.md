@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.74 (on dev; the release will be 2.0.1)
 
-- **The person's own entries in the menu (`IPersonMenu`, `MenuFold`, `Place.PersonMenu`, `PersonMenuList`; new, additive, decision 946; apps without it have the same pages as before).** For what an app cannot name in its places because each person has other ones, such as the accounts of a mail app with their folders: groups that fold in the side menu, with a count while closed and one inner group; a phone's bar shows the place and its page lists the groups as plates. The CSS and script are linked only by a page that has such a group.
+- **The person's own entries in the menu (`IPersonMenu`, `MenuFold`, `Place.PersonMenu`, `PersonMenuList`; new, additive, decision 946; apps without it have the same pages as before).** For what an app cannot name in its places because each person has other ones, such as the accounts of a mail app with their folders: groups that fold in the side menu, with a count while closed and one inner group; a phone's bar shows the place and its page lists the groups as plates. The CSS and script are linked only by a page that has such a group. With it `MenuBadgeTone.Quiet` (a grey number without a plate) and `Place.BarKey` (a shorter name in the phone's bar).
 
 ## 2.0.1-dev.73 (tagged 23 Dec)
 
