@@ -24,7 +24,7 @@ public class SparkMomentsTests
     public void Without_moments_nothing_is_written_that_was_not_there()
     {
         var (html, files) = Render(new Spark([1, 2, 3]));
-        Assert.Equal("<svg class=\"spark\" viewbox=\"0 0 100 32\" preserveaspectratio=\"none\" focusable=\"false\" aria-hidden=\"true\"><path class=\"sp-area\" d=\"M0 21.33 L50 12.67 L100 4 L100 32 L0 32 Z\"></path><path class=\"sp-line\" d=\"M0 21.33 L50 12.67 L100 4\"></path><path class=\"sp-halo\" d=\"M100 4h0\"></path><path class=\"sp-dot\" d=\"M100 4h0\"></path></svg>", html);
+        Assert.Equal("<svg class=\"spark\" viewbox=\"0 0 100 32\" preserveaspectratio=\"none\" aria-hidden=\"true\"><path class=\"sp-area\" d=\"M0 21.33 L50 12.67 L100 4 L100 32 L0 32 Z\"></path><path class=\"sp-line\" d=\"M0 21.33 L50 12.67 L100 4\"></path><path class=\"sp-halo\" d=\"M100 4h0\"></path><path class=\"sp-dot\" d=\"M100 4h0\"></path></svg>", html);
         Assert.Equal(["c/Spark.css"], files);
         Assert.DoesNotContain("b-spark", Render(new Spark([1, 2, 3]), new PartForms(Spark: PartForm.B)).Html);
     }

@@ -450,7 +450,7 @@ public partial class Parts7aTests
     public void A_spark_is_decoration_without_a_label_and_an_image_with_one()
     {
         var plain = R(new Spark([1, 2, 3]));
-        Assert.StartsWith("<svg class=\"spark\" viewbox=\"0 0 100 32\" preserveaspectratio=\"none\" focusable=\"false\" aria-hidden=\"true\">", plain);
+        Assert.StartsWith("<svg class=\"spark\" viewbox=\"0 0 100 32\" preserveaspectratio=\"none\" aria-hidden=\"true\">", plain);
         Assert.Contains("<path class=\"sp-area\" d=\"M0 ", plain);
         Assert.Contains("<path class=\"sp-line\" d=\"M0 ", plain);
         Assert.DoesNotContain("<title>", plain);

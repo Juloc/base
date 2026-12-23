@@ -16,6 +16,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **The title bar of a window with a program's bar (decision 971):** the machine's mark stands for the app's picture, reloading is in the window's menu, and the window is moved by the tools' words too. A terminal's tab in the taskbar is a dark tile.
 - **`scripts/lift-apps.sh` never undoes a part an app tries before its tag (decision 988; no app changes anything):** an app whose `base/COMMIT` is not in the tag is "blocked" in the report instead of being lifted.
 
+- **Less HTML in every row:** an icon no longer carries `focusable="false"` (only Internet Explorer needed it); a list of 50 rows is about 4 kB smaller, which more than makes up for the pager that goes on by itself and the drawn ring. A test of an app that compares an icon's markup word for word leaves the attribute out.
 ## 2.0.1-dev.85 (tagged 23 Dec)
 
 - **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.
