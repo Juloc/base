@@ -13,6 +13,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **A part that arrives after the page starts its script:** the answer names its modules (`X-Base-Scripts`) and `styled()` imports them, so a copy button in a dialog that is swapped in works on a page that had none. No app changes anything.
 - **A form that saves at once and names parts to swap** is sent by a submit: the parts are swapped, the scroll place stays. No app changes anything.
 - **`SplitView` fills the height inside a window of the desktop too:** from 1280 px a page with a list beside its entry was drawn only as high as its first line there. No app changes anything.
+- **Buttons in a notification (additive; a notification without them looks as before, decision 949).** `NotificationDraft.Actions`: at most two `NotificationAction(text, path, kind, icon)` that post to a page of the app from the bell's list, the desk's panel, the phone's sheet and the toast; `Notifier.ResolveAsync` takes them away. Migration `web/013_notification_actions`. `NotificationStore.AddAsync` drops actions unless told they are the app's own.
+- **Fixed: the desk shows the notice of the post that led to it** (the hint was read and dropped there).
 
 ## 2.0.1-dev.74 (tagged 23 Dec)
 

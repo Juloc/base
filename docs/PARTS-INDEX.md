@@ -168,6 +168,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `result-card` Result card: Icon — The calm result of a step: a round mark (a tick, or a quiet one for a refusal), a line and a second line.
 - `notices-and-badges` Notices and badges: Notice, Badge — A notice stays in the page, in four tones (a danger notice is announced at once).
 - `notifications` Notifications: NoticeList, NoticeToast, NoticeEntry — What the bell opens, the centre of the desk and the page of the notifications: the entries grouped by app (on a phone as joined cards), newest first, an unread…
+- `notification-buttons` Notification buttons: NoticeAction — An app's own notification may carry up to two buttons (decision 949): each is a form of its own that posts to a page of the app with the session's token, in th…
 - `state-tag` State tag: StateTag — The state of an entry in a list: a soft tag with an icon, so the colour is never the only sign.
 - `hint` Hint: Hint, HintAction — The short line a page shows once after an action.
 - `error-card` Error card: ErrorCard, ErrorPages — The card of an error page, here for 404, 429 and 500.
