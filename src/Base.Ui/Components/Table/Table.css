@@ -209,14 +209,13 @@ b-table { display: block; }
 .t-explorer .table.rich:has(.t-acts > :nth-child(3)) :is(th, td).c-act { width: 100px; }
 .t-explorer .table.rich:has(.t-acts > :nth-child(4)) :is(th, td).c-act { width: 132px; }
 .t-explorer .table.rich:has(.t-acts > :nth-child(5)) :is(th, td).c-act { width: 164px; }
-/* a key with its word (a row's main action on a wide table) is wider than a slot: the column has room for it (about 80 px more), so no key stands over the edge */
+/* room for a key with its word (about 80 px more), so none stands over the edge */
 @container t-table (min-width: 640px) {
-  .t-explorer .table.rich:has(.t-acts .btn.tbl > .btn-text) :is(th, td).c-act { width: 172px; }
-  .t-explorer .table.rich:has(.t-acts > :nth-child(3)):has(.t-acts .btn.tbl > .btn-text) :is(th, td).c-act { width: 180px; }
-  .t-explorer .table.rich:has(.t-acts > :nth-child(4)):has(.t-acts .btn.tbl > .btn-text) :is(th, td).c-act { width: 212px; }
-  .t-explorer .table.rich:has(.t-acts > :nth-child(5)):has(.t-acts .btn.tbl > .btn-text) :is(th, td).c-act { width: 244px; }
+  .t-explorer .table.rich:has(.t-acts .btn-text) :is(th, td).c-act { width: 180px; }
+  .t-explorer .table.rich:has(.t-acts > :nth-child(4)):has(.t-acts .btn-text) :is(th, td).c-act { width: 212px; }
+  .t-explorer .table.rich:has(.t-acts > :nth-child(5)):has(.t-acts .btn-text) :is(th, td).c-act { width: 244px; }
 }
-/* a table without the explorer's strip that stands in a card: on a phone its head is hidden, so the first and the last row need air of their own */
+/* phone: the head is hidden, so a flat table's first and last row need air */
 @container t-table (max-width: 639px) { .table-panel:not(.t-explorer) > .table-wrap { padding-block: var(--s2); } }
 /* a child row (a tree) is a row with one more step of indent: no block, no corner, no colour of its own beyond the zebra */
 .t-explorer .table.rich tr.t-child > td { --t-own: transparent; background: transparent !important; box-shadow: none !important; }

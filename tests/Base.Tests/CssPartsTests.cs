@@ -80,7 +80,7 @@ public class CssPartsTests
     /// Raised by 100 bytes for the icon set "Relief" (decision 925): <c>.icon .d</c> needs <c>fill-rule: evenodd</c> for its areas, 39 bytes over dev's 610 KB.
     /// </summary>
     private const int CoreBudgetBytes = 537_000;
-    private const int PageBudgetBytes = 610_100;     // what every page of the shell links: tokens.css, kit.css, the core parts and the frame's own files (600 KB on 22 Dec, 608 KB with the chart scale, the file dialog and the mail parts of the same day); before, the files of single pages were counted too, so every new part broke it
+    private const int PageBudgetBytes = 611_400;     // +1.3 KB on 23 Dec for the owner's catalogue faults (number arrows, row keys, flat tables, search results, card gaps); what every page of the shell links: tokens.css, kit.css, the core parts and the frame's own files (600 KB on 22 Dec, 608 KB with the chart scale, the file dialog and the mail parts of the same day); before, the files of single pages were counted too, so every new part broke it
     private const int PartBudgetBytes = 60_000;      // one file that only the pages showing the part link (the biggest is Media.css with 56 KB)
     private static readonly string[] FrameParts = ["Dock.css", "TopBar.css", "Profile.css"];
 
