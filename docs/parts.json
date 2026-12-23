@@ -843,7 +843,7 @@
         }
       ],
       "constructors": [
-        "(FormState state, string scheme, string language, string accent, string next, string zone, string density)"
+        "(FormState state, string scheme, string language, string accent, string next, string zone, string density, string deviceZone)"
       ]
     },
     {
@@ -13972,10 +13972,15 @@
           "name": "Spark",
           "type": "PartForm",
           "access": "init"
+        },
+        {
+          "name": "Zone",
+          "type": "PartForm",
+          "access": "init"
         }
       ],
       "constructors": [
-        "(PartForm Bars, PartForm Rows, PartForm Spark, PartForm Meter, PartForm Ring, AreaForm Area)"
+        "(PartForm Bars, PartForm Rows, PartForm Spark, PartForm Meter, PartForm Ring, AreaForm Area, PartForm Zone)"
       ]
     },
     {
@@ -18904,6 +18909,16 @@
       "states": [],
       "members": [
         {
+          "name": "Detail",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Tone",
           "type": "string",
           "access": "init"
@@ -20818,9 +20833,62 @@
       "constructors": []
     },
     {
+      "name": "ZoneChoice",
+      "folder": "src/Base.Ui/Components/ZoneChoice",
+      "purpose": "Every zone of the system, each once, grouped by part of the world, with flag, city, offset and the time there; search, arrow keys and Enter; under the field on…",
+      "ids": [
+        "time-zone-picker"
+      ],
+      "entries": [
+        {
+          "id": "time-zone-picker",
+          "title": "Time zone picker",
+          "group": "Forms",
+          "purpose": "Every zone of the system, each once, grouped by part of the world, with flag, city, offset and the time there; search, arrow keys and Enter; under the field on…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "DeviceZone",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Form",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "HintKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "WithDevice",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, FormState state, string start)"
+      ]
+    },
+    {
       "name": "ZonePick",
       "folder": "src/Base.Ui/Components/ZonePick",
-      "purpose": "A select of the zones a person is likely to need, and with script the zone of the browser chosen and named under it (\"Europe/Berlin detected.",
+      "purpose": "The time zone picker of the welcome step, and with script the zone of the browser chosen and named under it (\"Europe/Berlin detected.",
       "ids": [
         "time-zone-pick"
       ],
@@ -20829,7 +20897,7 @@
           "id": "time-zone-pick",
           "title": "Time zone pick",
           "group": "Forms",
-          "purpose": "A select of the zones a person is likely to need, and with script the zone of the browser chosen and named under it (\"Europe/Berlin detected."
+          "purpose": "The time zone picker of the welcome step, and with script the zone of the browser chosen and named under it (\"Europe/Berlin detected."
         }
       ],
       "variants": [],

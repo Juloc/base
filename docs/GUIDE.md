@@ -1457,6 +1457,8 @@ var (colour, icon, valid) = MarkChoice.Read(form, symbols);   // colour null = n
 if (!valid) return /* the page's own error, FORM-02 */;
 ```
 
+**Look (decision 985):** round keys, the chosen one larger (a colour with a check). The symbol row has a second form, a set-in row with the chosen one as a white key: `PartForms(Symbol: PartForm.B)` for the app or `Form = PartForm.B` for one. **A secret shown once** (`ShownOnceBox`, the recovery codes use it): `new ShownOnceBox([key], "recovery-key.txt", text) { TitleKey = ..., TextKey = ..., GoOn = "/next" }`; `GoOn` asks for "I have kept it" before it leads on, which a copy or download ticks. The page answers `no-store`.
+
 **Symbols alone (no colour):** `new MarkChoice(state, symbols, icon: current).SymbolsOnly("icon", "myapp.icon.label").NoneShows("terminal")` writes only the symbol row; it posts under the given name, the row is named by the given text key, and the "none" button shows the given symbol (still posting empty, for "the kind's icon"). Read with `MarkChoice.ReadSymbol(form, symbols, "icon")` (`(Icon, Valid)`; a name outside `symbols` is not valid).
 
 *An app that has its own copy (Finanzen) switches over:* use the line above on its three pages (categories, collections, merchants), call `MarkChoice.Read` where each page reads the post, then delete `Components/MarkChoice.cs`, the four `.swatch-dot.swatch-cat / .none / .swatch-symbol` lines of `app.css` and its `mark.color`, `mark.symbol`, `mark.none` texts.

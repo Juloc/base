@@ -72,7 +72,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `colour-choice` Colour choice: ColorChoice, AccentPresets — The person's own colour without script: the app's colour, the presets, and a free choice through the browser's own colour input.
 - `mark-choice` Mark choice: MarkChoice — A round mark for a category or a collection: one of the ten category colours and one symbol of the app's list, each with "none" first, as real radio rows.
 - `text-suggestions` Text suggestions: FormControl — A text field that offers values while the person types (a datalist the browser shows); the person may type something else.
-- `time-zone-pick` Time zone pick: ZonePick — A select of the zones a person is likely to need, and with script the zone of the browser chosen and named under it ("Europe/Berlin detected.
+- `time-zone-pick` Time zone pick: ZonePick — The time zone picker of the welcome step, and with script the zone of the browser chosen and named under it ("Europe/Berlin detected.
+- `time-zone-picker` Time zone picker: ZoneChoice — Every zone of the system, each once, grouped by part of the world, with flag, city, offset and the time there; search, arrow keys and Enter; under the field on…
 - `problem-of-a-form` Problem of a form: ProblemText — A failure that belongs to no field (a name that is taken, a lockout) is the answer PageResult.Again(error) gives: the first form of the page shows it at its to…
 - `copy-text` Copy text: CopyText — A text with a button that copies it, for a key or a link that is shown once.
 - `hub-sign-in-in-its-own-window` Hub sign-in in its own window: HubWindow, HubWindowDone — The hub's sign-in form of an installed app (decision 749): in an app on the home screen a press opens the hub's flow in a window of its own, whose way back end…
