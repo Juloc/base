@@ -1,7 +1,7 @@
 // The filter of the desk's "open a window" messages (decision 501), run by DeskDockTests in node: DeskOpenFilter.mjs is a copy of Components/DeskFrame/DeskOpenFilter.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LOCKED_KEYS, wantsKeys, allowOf, placeAllowed, acceptOpen, cleanTitle, cleanUrl, MAX_TITLE } from './DeskOpenFilter.mjs';
+import { wantsKeys, allowOf, placeAllowed, acceptOpen, cleanTitle, cleanUrl, MAX_TITLE } from './DeskOpenFilter.mjs';
 
 const APP = 'https://remote.example';
 const frame = {};                       // stands for the contentWindow of the app's iframe
@@ -109,5 +109,12 @@ test('a program in a window may use its full screen and write the clipboard; the
   assert.equal(wantsKeys('microphone keys'), true);
   assert.equal(wantsKeys('keyslock'), false);
   assert.equal(wantsKeys(undefined), false);
-  assert.ok(LOCKED_KEYS.includes('KeyW') && !LOCKED_KEYS.includes('F11'));          // F11 stays the browser's
+});
+
+test('the wish for all keys: true or false from the own frame and origin, nothing else', () => {
+  assert.deepEqual(ok(msg({ t: 'base.desk.keys', all: true })), { kind: 'keys', all: true });
+  assert.deepEqual(ok(msg({ t: 'base.desk.keys', all: false })), { kind: 'keys', all: false });
+  for (const all of [undefined, null, 1, 'true', {}, []]) assert.equal(ok(msg({ t: 'base.desk.keys', all })), null, String(all));
+  assert.equal(ok({ ...msg({ t: 'base.desk.keys', all: true }), source: {} }), null);
+  for (const origin of ['https://evil.example', 'http://remote.example', 'null', '']) assert.equal(ok({ ...msg({ t: 'base.desk.keys', all: true }), origin }), null, origin);
 });
