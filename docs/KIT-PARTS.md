@@ -59,7 +59,7 @@ Rules of a part: markup from server C#, written for a page that works without sc
 | date picker field | K2 (built) | `FormControl` with `ControlKind.Date` |
 | late text | K1 | `LateText` |
 | empty state card | exists | `EmptyState` |
-| weekday strip with due dots | K2 (built) | `WeekStrip`, `StripDay` |
+| weekday strip with due dots, or a check on a done day (`StripDay.Done`) | K2 (built) | `WeekStrip`, `StripDay` |
 | toast with Undo | K2 (built) | `Toast`, `HintAction.Post` |
 | segmented machine chooser | exists | `FormSegmented`, `Capsule` |
 | breadcrumb / path bar | K1 | `Breadcrumb` |

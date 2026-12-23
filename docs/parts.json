@@ -14360,6 +14360,11 @@
           "access": "init"
         },
         {
+          "name": "Done",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Due",
           "type": "int",
           "access": "init"

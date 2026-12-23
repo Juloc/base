@@ -33,6 +33,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`SplitView`, four touches (only pages with a list beside its entry):** a long name stays on one line, the search above the list has no plate of its own, the action pill may be 720 px wide there, so four keys keep their names in German too, and the link "Load pictures" of a `LockedFrame` stands apart from its sentence.
 
+- **Fixed: an avatar and a `Lead` with a category show its colour** (look change wherever `Avatar.Cat` or a lead with `cat-N cat-soft` is used; they were grey).
+- **New: `StripDay.Done` (additive, opt-in, decision 945).** A done day in `WeekStrip` shows a check with the words "Done" for a screen reader in place of the dots; text `strip.done` (en, de).
+
 ## 2.0.1-dev.72 (tagged 22 Dec)
 
 ## 2.0.1-dev.71 (tagged 22 Dec)

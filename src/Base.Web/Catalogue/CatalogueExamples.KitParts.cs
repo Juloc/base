@@ -201,7 +201,7 @@ internal static partial class CatalogueExamples
     {
         // show
         return new El(Tag.Div,
-            new Lead(Ic.Bot), new Lead(Ic.Coin), new Lead(Ic.Calendar), new Lead(Ic.Book), new Lead(Ic.Cpu), new Lead(Ic.Memory), new Lead(Ic.Disk), new Lead(Ic.Trash, "d")).Class("elrow");
+            new Lead(Ic.Bot), new Lead(Ic.Coin), new Lead(Ic.Calendar), new Lead(Ic.Book), new Lead(Ic.Cpu), new Lead(Ic.Memory), new Lead(Ic.Disk), new Lead(Ic.Trash, "d"), new Lead(Ic.Bookmark, "cat-3 cat-soft")).Class("elrow");
         // end
     }
 }
