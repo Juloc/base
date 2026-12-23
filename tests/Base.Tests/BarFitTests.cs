@@ -53,8 +53,8 @@ public class BarFitTests
         var css = Repo.Read("src", "Base.Ui", "Components", "TopBar", "TopBar.css");
         for (var place = 1; place <= 8; place++) Assert.Contains("." + fit.Key(place) + ",", css);
         Assert.Equal(896, BarFit.Step(5000));
-        for (var step = 264; step <= 896; step += step < 448 ? 8 : 32) Assert.Contains($".kw-{step},:has(.list-bar-search) .ks-{step}{{--k:none;--m:flex}}", css);
-        Assert.Contains("body:not(:has(.list-bar-search)) .shell-head > .top-search.top-key { display: none; }", css);      // no search, no search key
+        for (var step = 264; step <= 896; step += step < 448 ? 8 : 32) Assert.Contains($".kw-{step},:is(.with-search, :has(.list-bar-search)) .ks-{step}{{--k:none;--m:flex}}", css);
+        Assert.Contains("body:not(:has(.list-bar-search)) .shell:not(.with-search) .shell-head > .top-search.top-key { display: none; }", css);      // no search, no search key
     }
 
     // where the last key stands, on a page with no search: everything fits without a "⋮", so its room is not kept

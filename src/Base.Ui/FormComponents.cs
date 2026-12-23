@@ -143,7 +143,8 @@ public sealed class FormControl : IComponent
     private readonly FormState _state;
     private readonly ControlKind _kind;
     private int _maxLength;
-    private bool _labelHidden, _required, _echo = true, _raw, _autofocus, _reveal;
+    private bool _labelHidden, _required, _echo = true, _raw, _autofocus, _reveal, _first;
+    private static readonly Attr DataFirst = Attr.Data("first");
     private string? _placeholderKey, _autocomplete, _inputmode, _class, _capitalize, _hintKey, _min, _max, _pattern;
     private (string Name, string Value)[]? _hintWords, _placeholderWords;
     private IReadOnlyList<string>? _suggestions;
@@ -192,6 +193,9 @@ public sealed class FormControl : IComponent
     public FormControl Hint(string key, params (string Name, int Value)[] numbers) { _hintKey = key; _hintWords = FieldFrame.Words(numbers); return this; }
 
     /// <summary>The smallest and largest value of a number or a date, for the browser.</summary>
+    /// <summary>The field the person starts in when this form stands in the floating window (<c>data-first</c>): a multiline text gets the cursor at its very top. Without the window it changes nothing.</summary>
+    public FormControl First() { _first = true; return this; }
+
     public FormControl Range(string? min, string? max) { _min = min; _max = max; return this; }
 
     /// <summary>What the browser may fill in (<c>autocomplete</c>) and which keyboard a phone shows (<c>inputmode</c>).</summary>
@@ -324,6 +328,7 @@ public sealed class FormControl : IComponent
         if (_raw) { h.Set(Attr.Autocapitalize, _capitalize!); h.Set(Attr.Spellcheck, "false"); }
         if (_required) h.Flag(Attr.Required);
         if (focus) h.Flag(Attr.Autofocus);
+        if (_first) h.Flag(DataFirst);
         if (_maxLength > 0) h.Set(Attr.Maxlength, _maxLength.ToString(System.Globalization.CultureInfo.InvariantCulture));
         FieldFrame.Described(ref h, _id, _hintKey, error);
     }
@@ -366,7 +371,7 @@ internal static class FieldFrame
         {
             var key = "form.error." + error;
             if (!h.Texts.Has(key)) key = "form.error.invalid";
-            h.Open(Tag.P); h.Class("field-error"u8); h.Set(Attr.Id, id + "-error"); Icon.Write(ref h, Ic.Alert);
+            h.Open(Tag.P); h.Class("field-error"u8); h.Set(Attr.Id, id + "-error"); Icon.WriteSmall(ref h, Ic.Alert);
             h.Open(Tag.Span); h.T(key); h.Close(Tag.Span);
             h.Close(Tag.P);
         }
@@ -560,7 +565,7 @@ public sealed class FormSegmented(string name, string labelKey, FormState state,
             h.Open(Tag.Label);
             h.Open(Tag.Input); h.Set(Attr.Type, "radio"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, c.Value); if (c.Value == chosen) h.Flag(Attr.Checked); state.WhenAttr(ref h, name, c.Value);
             h.Open(Tag.Span);
-            if (c.IconName is not null) Icon.Write(ref h, c.IconName);
+            if (c.IconName is not null) Icon.WriteSmall(ref h, c.IconName);
             if (c.Text is not null) h.Text(c.Text); else h.T(c.TextKey);      // words of the data (a name the app gives) or a text key
             h.Close(Tag.Span);
             h.Close(Tag.Label);
@@ -616,7 +621,7 @@ internal static class ButtonLook
 
     public static void MenuInside(ref Html h, string labelKey, string? icon, (string Name, string Value)[]? words)
     {
-        if (icon is not null) Icon.Write(ref h, icon);
+        if (icon is not null) Icon.WriteSmall(ref h, icon);
         h.Open(Tag.Span); h.Class("grow"u8); if (words is null) h.T(labelKey); else h.T(labelKey, words); h.Close(Tag.Span);
     }
 
@@ -626,9 +631,13 @@ internal static class ButtonLook
         if (iconOnly) { h.AttrT(Attr.AriaLabel, labelKey); h.AttrT(Attr.Title, labelKey); }
     }
 
-    public static void Inside(ref Html h, string labelKey, string? icon, bool iconOnly, (string Name, string Value)[]? words = null, bool slot = false)
+    /// <summary>Whether the button draws its icon above 18 px (and so takes the 24 px drawing, decision 925): a key of the top bar or the dock, and an icon-only button of normal size or larger.</summary>
+    public static bool Large(bool iconOnly, ButtonSize size, string? extra) =>
+        extra?.Contains("top-act", StringComparison.Ordinal) == true || iconOnly && size is not (ButtonSize.Small or ButtonSize.Compact) && extra?.EndsWith(" sm", StringComparison.Ordinal) != true;
+
+    public static void Inside(ref Html h, string labelKey, string? icon, bool iconOnly, (string Name, string Value)[]? words = null, bool slot = false, bool large = false)
     {
-        if (icon is not null) Icon.Write(ref h, icon);
+        if (icon is not null) { if (large) Icon.Write(ref h, icon); else Icon.WriteSmall(ref h, icon); }
         if (iconOnly) return;
         if (slot) { h.Open(Tag.Span); h.Class("act-label"u8); }
         if (words is null) h.T(labelKey); else h.T(labelKey, words);
@@ -707,7 +716,7 @@ public sealed class Button(string labelKey, ButtonKind kind) : IComponent
         if (Disabled) h.Flag(Attr.Disabled);
         if (menu) { ButtonLook.MenuInside(ref h, labelKey, IconName, Words); h.Close(Tag.Button); return; }
         ButtonLook.Content(ref h, labelKey, IconName, iconOnly);
-        ButtonLook.Inside(ref h, labelKey, IconName, iconOnly, Words, slot);
+        ButtonLook.Inside(ref h, labelKey, IconName, iconOnly, Words, slot, ButtonLook.Large(iconOnly, Size, extra));
         h.Close(Tag.Button);
     }
 }

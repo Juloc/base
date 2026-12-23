@@ -1332,7 +1332,7 @@
           "id": "badge-with-a-text",
           "title": "Badge with a text",
           "group": "Building blocks",
-          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
+          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic; Badge.Fit ends a long one in dots inside its column), and a quiet mark…"
         },
         {
           "id": "parts-in-every-place",
@@ -1372,6 +1372,11 @@
       ],
       "states": [],
       "members": [
+        {
+          "name": "Fit",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "Fixed",
           "type": "bool",
@@ -1912,11 +1917,18 @@
     {
       "name": "CalendarBar",
       "folder": "src/Base.Ui/Components/CalendarBar",
-      "purpose": "The one-line bar of a calendar: Today, back, forward, the date (which opens a date choice, here as a dialog) and a menu of views.",
+      "purpose": "What only a whole page shows: PageBody.SideSlot puts the small month and the calendars under the places of the side menu, and CalendarBar { InTopBar = true } s…",
       "ids": [
+        "calendar-in-the-frame",
         "calendar-bar"
       ],
       "entries": [
+        {
+          "id": "calendar-in-the-frame",
+          "title": "Calendar in the frame",
+          "group": "Calendar",
+          "purpose": "What only a whole page shows: PageBody.SideSlot puts the small month and the calendars under the places of the side menu, and CalendarBar { InTopBar = true } s…"
+        },
         {
           "id": "calendar-bar",
           "title": "Calendar bar",
@@ -1934,6 +1946,21 @@
           "access": "init"
         },
         {
+          "name": "InTopBar",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "MenuExtra",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Month",
+          "type": "MiniMonth",
+          "access": "init"
+        },
+        {
           "name": "Trailing",
           "type": "IComponent",
           "access": "init"
@@ -1941,6 +1968,203 @@
       ],
       "constructors": [
         "(string todayHref, string previousHref, string nextHref, string dateLong, string dateShort, string dateHref, string viewKey, MenuItem[] views)"
+      ]
+    },
+    {
+      "name": "CalendarColour",
+      "folder": "src/Base.Ui/Components/CalendarList",
+      "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…",
+      "ids": [
+        "calendar-list"
+      ],
+      "entries": [
+        {
+          "id": "calendar-list",
+          "title": "Calendar list",
+          "group": "Calendar",
+          "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "Category",
+        "Free"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "Hex",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Index",
+          "type": "int",
+          "access": "get"
+        }
+      ],
+      "constructors": []
+    },
+    {
+      "name": "CalendarGroup",
+      "folder": "src/Base.Ui/Components/CalendarList",
+      "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…",
+      "ids": [
+        "calendar-list"
+      ],
+      "entries": [
+        {
+          "id": "calendar-list",
+          "title": "Calendar list",
+          "group": "Calendar",
+          "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Mark",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NameKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Open",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Rows",
+          "type": "IReadOnlyList<CalendarRow>",
+          "access": "init"
+        },
+        {
+          "name": "SettingsHref",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Name, IReadOnlyList<CalendarRow> Rows)"
+      ]
+    },
+    {
+      "name": "CalendarList",
+      "folder": "src/Base.Ui/Components/CalendarList",
+      "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…",
+      "ids": [
+        "calendar-list"
+      ],
+      "entries": [
+        {
+          "id": "calendar-list",
+          "title": "Calendar list",
+          "group": "Calendar",
+          "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AddHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "AddKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SwapParts",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, CalendarGroup[] groups)"
+      ]
+    },
+    {
+      "name": "CalendarRow",
+      "folder": "src/Base.Ui/Components/CalendarList",
+      "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…",
+      "ids": [
+        "calendar-list"
+      ],
+      "entries": [
+        {
+          "id": "calendar-list",
+          "title": "Calendar list",
+          "group": "Calendar",
+          "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Colour",
+          "type": "CalendarColour",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "On",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "SettingsHref",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Key, string Name, bool On, CalendarColour Colour)"
       ]
     },
     {
@@ -5024,9 +5248,87 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Rail",
+          "type": "DocRail",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IComponent facts, IComponent document)"
+      ]
+    },
+    {
+      "name": "DocCard",
+      "folder": "src/Base.Ui/Components/DocCard",
+      "purpose": "Documents that wait, as cards: the whole first page at the top left (about 82 px wide on a phone, 148 px on a laptop, 250 px from 1600 px), beside it the title…",
+      "ids": [
+        "document-cards"
+      ],
+      "entries": [
+        {
+          "id": "document-cards",
+          "title": "Document cards",
+          "group": "Icons and marks",
+          "purpose": "Documents that wait, as cards: the whole first page at the top left (about 82 px wide on a phone, 148 px on a laptop, 250 px from 1600 px), beside it the title…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Actions",
+          "type": "IComponent[]",
+          "access": "init"
+        },
+        {
+          "name": "Facts",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tag",
+          "type": "Badge",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string href, string title)"
+      ]
+    },
+    {
+      "name": "DocCards",
+      "folder": "src/Base.Ui/Components/DocCard",
+      "purpose": "Documents that wait, as cards: the whole first page at the top left (about 82 px wide on a phone, 148 px on a laptop, 250 px from 1600 px), beside it the title…",
+      "ids": [
+        "document-cards"
+      ],
+      "entries": [
+        {
+          "id": "document-cards",
+          "title": "Document cards",
+          "group": "Icons and marks",
+          "purpose": "Documents that wait, as cards: the whole first page at the top left (about 82 px wide on a phone, 148 px on a laptop, 250 px from 1600 px), beside it the title…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(DocCard[] cards)"
       ]
     },
     {
@@ -5292,6 +5594,68 @@
       ],
       "constructors": [
         "(string Src, int Width, int Height)"
+      ]
+    },
+    {
+      "name": "DocRail",
+      "folder": "src/Base.Ui/Components/DocRail",
+      "purpose": "The same as below with Rail: from 1600 px of window a list of the waiting documents stands at the left (300 px, scrolls by itself), the current one raised with…",
+      "ids": [
+        "document-beside-its-facts--with-the-waiting-list"
+      ],
+      "entries": [
+        {
+          "id": "document-beside-its-facts--with-the-waiting-list",
+          "title": "Document beside its facts, with the waiting list",
+          "group": "Frame",
+          "purpose": "The same as below with Rail: from 1600 px of window a list of the waiting documents stands at the left (300 px, scrolls by itself), the current one raised with…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string labelKey, DocRailItem[] items)"
+      ]
+    },
+    {
+      "name": "DocRailItem",
+      "folder": "src/Base.Ui/Components/DocRail",
+      "purpose": "The same as below with Rail: from 1600 px of window a list of the waiting documents stands at the left (300 px, scrolls by itself), the current one raised with…",
+      "ids": [
+        "document-beside-its-facts--with-the-waiting-list"
+      ],
+      "entries": [
+        {
+          "id": "document-beside-its-facts--with-the-waiting-list",
+          "title": "Document beside its facts, with the waiting list",
+          "group": "Frame",
+          "purpose": "The same as below with Rail: from 1600 px of window a list of the waiting documents stands at the left (300 px, scrolls by itself), the current one raised with…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string href, string title)"
       ]
     },
     {
@@ -7117,6 +7481,11 @@
           "access": "init"
         },
         {
+          "name": "Quiet",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "SubKey",
           "type": "string",
           "access": "init"
@@ -8343,7 +8712,7 @@
     {
       "name": "Ic",
       "folder": "src/Base.Ui",
-      "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app.",
+      "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less.",
       "ids": [
         "icons"
       ],
@@ -8352,7 +8721,7 @@
           "id": "icons",
           "title": "Icons",
           "group": "Icons and marks",
-          "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app."
+          "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less."
         }
       ],
       "variants": [],
@@ -8402,7 +8771,7 @@
           "id": "icons",
           "title": "Icons",
           "group": "Icons and marks",
-          "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app."
+          "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less."
         },
         {
           "id": "icons-of-the-machine-and-the-day",
@@ -8419,6 +8788,11 @@
           "name": "Filled",
           "type": "bool?",
           "access": "init"
+        },
+        {
+          "name": "Small",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -8428,7 +8802,7 @@
     {
       "name": "IconSet",
       "folder": "src/Base.Ui",
-      "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app.",
+      "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less.",
       "ids": [
         "icons"
       ],
@@ -8437,7 +8811,7 @@
           "id": "icons",
           "title": "Icons",
           "group": "Icons and marks",
-          "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app."
+          "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less."
         }
       ],
       "variants": [],
@@ -8453,6 +8827,11 @@
           "name": "Filled",
           "type": "bool",
           "access": "get"
+        },
+        {
+          "name": "Small",
+          "type": "string",
+          "access": "get"
         }
       ],
       "constructors": [
@@ -8462,7 +8841,7 @@
     {
       "name": "IconSprite",
       "folder": "src/Base.Ui",
-      "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app.",
+      "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less.",
       "ids": [
         "icons"
       ],
@@ -8471,7 +8850,7 @@
           "id": "icons",
           "title": "Icons",
           "group": "Icons and marks",
-          "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app."
+          "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less."
         }
       ],
       "variants": [],
@@ -11870,6 +12249,45 @@
       ]
     },
     {
+      "name": "MiniMonth",
+      "folder": "src/Base.Ui/Components/MiniMonth",
+      "purpose": "A small month beside a calendar: back and forward, seven columns of round days, today filled, the shown week marked softly, a dot where something is.",
+      "ids": [
+        "small-month"
+      ],
+      "entries": [
+        {
+          "id": "small-month",
+          "title": "Small month",
+          "group": "Calendar",
+          "purpose": "A small month beside a calendar: back and forward, seven columns of round days, today filled, the shown week marked softly, a dot where something is."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Dots",
+          "type": "IReadOnlySet<DateOnly>",
+          "access": "init"
+        },
+        {
+          "name": "FirstDay",
+          "type": "DayOfWeek",
+          "access": "init"
+        },
+        {
+          "name": "Shown",
+          "type": "ValueTuple<DateOnly, DateOnly>?",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly month, DateOnly today, Func<DateOnly, string> dayHref, string previousHref, string nextHref)"
+      ]
+    },
+    {
       "name": "Moment",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "A time of day, a date with its time, and a count with its noun (one or other, from the texts).",
@@ -13948,7 +14366,7 @@
     {
       "name": "QuietMark",
       "folder": "src/Base.Ui/Components/Badge",
-      "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.",
+      "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic; Badge.Fit ends a long one in dots inside its column), and a quiet mark…",
       "ids": [
         "badge-with-a-text"
       ],
@@ -13957,7 +14375,7 @@
           "id": "badge-with-a-text",
           "title": "Badge with a text",
           "group": "Building blocks",
-          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
+          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic; Badge.Fit ends a long one in dots inside its column), and a quiet mark…"
         }
       ],
       "variants": [],
@@ -16175,6 +16593,29 @@
       "members": [],
       "constructors": [
         "(string name, IComponent[] children)"
+      ]
+    },
+    {
+      "name": "SwipeNav",
+      "folder": "src/Base.Ui/Components/SwipeNav",
+      "purpose": "On a touch screen a swipe to the left opens the next page, to the right the previous one.",
+      "ids": [
+        "swipe-to-the-next-page"
+      ],
+      "entries": [
+        {
+          "id": "swipe-to-the-next-page",
+          "title": "Swipe to the next page",
+          "group": "Calendar",
+          "purpose": "On a touch screen a swipe to the left opens the next page, to the right the previous one."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string previousHref, string nextHref, IComponent[] area)"
       ]
     },
     {
@@ -19564,6 +20005,11 @@
         },
         {
           "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "PickField",
           "type": "string",
           "access": "init"
         },
