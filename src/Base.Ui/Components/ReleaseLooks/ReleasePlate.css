@@ -8,10 +8,10 @@
 .rl-plate > .media-pic { --own: var(--cat); flex: 0 0 var(--pic); border-radius: 10px; }
 .rl-plate > .media-pic::after { box-shadow: var(--raised-small); }
 .rl-words { flex: 1 1 0; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.rl-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 13px/1.2 var(--font); letter-spacing: -0.01em; overflow-wrap: break-word; hyphens: auto; }
+.rl-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 13px/1.2 var(--font); letter-spacing: -0.01em; overflow-wrap: break-word; }
 .rl-line { display: flex; flex-wrap: wrap; gap: 0 7px; height: 1.3em; overflow: hidden; white-space: nowrap; font-weight: 600; color: color-mix(in oklab, currentColor 78%, transparent); }     /* the time wraps away whole where both do not fit: the hour stands at the left */
 .rl-at { font-variant-numeric: tabular-nums; }
-@container (max-width: 139.9px) { .rl-plate { --pic: 32px; gap: 7px; padding: 4px; } .rl-plate > .media-pic { border-radius: 8px; } .rl-title { font-size: 12px; } .rl-line { font-size: 11.5px; } }
+@container (max-width: 139.9px) { .rl-plate { --pic: 32px; gap: 7px; padding: 4px; } .rl-plate > .media-pic { border-radius: 8px; } .rl-title { font-size: 12px; hyphens: auto; } .rl-line { font-size: 11.5px; } }
 @container (min-width: 200px) { .rl-plate { --pic: 48px; gap: 11px; padding: 6px; } .rl-title { font-size: 14.5px; text-wrap: balance; } .rl-line { font-size: 13px; } }
 @container (min-width: 300px) { .rl-plate { --pic: 60px; gap: 14px; padding: 7px; border-radius: var(--r-l); } .rl-words { gap: 5px; } .rl-title { font-size: 17px; } .rl-line { align-items: baseline; gap: 0 9px; height: 1.45em; font-size: 14px; } .rl-at { order: -1; color: var(--on-cat); font-size: 16px; font-weight: 750; } }
 
