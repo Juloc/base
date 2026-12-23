@@ -467,7 +467,7 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
         var none = Multiple ? names.Count == 0 : selected is null;
         var text = Multiple ? ChosenText(names, h.Plain("dropdown.any"), h.Plain("dropdown.chosen")) : selected is { } one ? one.Text ?? h.Plain(one.TextKey) : "";
         var sub = Multiple ? null : selected?.Sub;
-        h.Open(Tag.Button); h.Class("dd-button"u8); h.Set(Attr.Type, "button"); h.Set(Attr.Role, "combobox"); h.Set(Attr.AriaHasPopup, "listbox"); h.Set(PartWords.AriaExpanded, "false");
+        h.Open(Tag.Button); h.Class("dd-button"u8); h.Set(Attr.Type, "button");     // the combobox attributes come with the script that makes it one (Dropdown.js): nothing seen, and the page stays small
         if (names.Count > 1) h.Set(Attr.Title, string.Join(", ", names));
         FieldFrame.Described(ref h, id, _hintKey, error);
         h.Open(Tag.Span); h.Class("dd-value"u8); if (sub is not null) h.Class("two"u8); if (none) h.Class("none"u8);

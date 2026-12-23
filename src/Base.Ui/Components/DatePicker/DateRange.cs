@@ -31,7 +31,7 @@ public sealed class DateRange(string fromName, string toName, string labelKey, s
         if (h.Icons.Filled) h.Set(DataPack, "filled");
         h.AttrT(DataPrev, "datepicker.prev"); h.AttrT(DataNext, "datepicker.next"); h.AttrT(DataClear, "datepicker.clear");
         h.AttrT(DataEmpty, emptyKey);
-        if (!Numeric(h.Texts)) h.Set(DataMonths, string.Join(',', h.Texts.Format.Months));      // the names the server wrote the day with, so a picked day reads the same
+        if (h.Texts.Language is not ("de" or "en")) h.Set(DataMonths, string.Join(',', h.Texts.Format.Months));      // the names the server wrote the day with, so a picked day reads the same
     }
 
     private static bool Numeric(TextSet set) => set.Language == "de";      // a day as 19.12.2026; every other language writes the month as a short name (19 Dec 2026)
@@ -63,7 +63,7 @@ public sealed class DateRange(string fromName, string toName, string labelKey, s
     internal static void WriteButton(ref Html h, string from, string to, bool range, string emptyKey, string? prefix, string? id, string? hintKey, string? error)
     {
         var (text, none) = Words(h.Texts, from, to, range, h.Plain(emptyKey));
-        h.Open(Tag.Button); h.Class("input"u8); h.Class("bd-button"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaHasPopup, "dialog"); h.Set(PartWords.AriaExpanded, "false");
+        h.Open(Tag.Button); h.Class("input"u8); h.Class("bd-button"u8); h.Set(Attr.Type, "button");     // the dialog attributes come with the script (DatePicker.js)
         if (id is not null) FieldFrame.Described(ref h, id, hintKey, error);
         h.Open(Tag.Span); h.Class("bd-value"u8); if (none) h.Class("none"u8);
         if (prefix is not null)

@@ -68,6 +68,8 @@ class BPicker extends HTMLElement {
     for (const button of this.#list.querySelectorAll('.cp-fold')) {
       const root = button.closest('.cp-row'), name = this.#nameOf(root);
       const children = [...this.#list.querySelectorAll(`.cp-row[data-parent="${CSS.escape(root.dataset.id)}"]`)];
+      button.setAttribute('aria-expanded', 'true');
+      button.setAttribute('title', button.getAttribute('aria-label'));
       button.addEventListener('click', () => {
         const open = button.getAttribute('aria-expanded') !== 'true';
         button.setAttribute('aria-expanded', String(open));

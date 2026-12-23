@@ -30,7 +30,7 @@ class BDropdown extends HTMLElement {
     this.#valueEl = button.querySelector('.dd-value');
     this.#id = select.id || nextId('dd');
     button.id = this.#id;
-    button.setAttribute('aria-controls', this.#id + '-list');
+    for (const [name, value] of [['role', 'combobox'], ['aria-haspopup', 'listbox'], ['aria-expanded', 'false'], ['aria-controls', this.#id + '-list']]) button.setAttribute(name, value);
     select.removeAttribute('id');
     button.addEventListener('keydown', (e) => this.#onKey(e));
     button.addEventListener('click', () => (this.#ui ? this.#close(true) : this.#show()));

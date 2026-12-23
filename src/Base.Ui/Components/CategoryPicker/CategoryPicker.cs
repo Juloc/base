@@ -204,7 +204,7 @@ public sealed class CategoryPicker(string action, string name, IReadOnlyList<Pic
         {
             // the fold of a root with children, written finished (decision 878): drawn with script only; CategoryPicker.js wires it
             var label = h.Plain("picker.fold").Replace("{name}", item.Name.ToLowerInvariant(), StringComparison.Ordinal);
-            h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("cp-fold"u8); h.Set(Attr.Type, "button"); h.Set(PartWords.AriaExpanded, "true"); h.Set(Attr.AriaLabel, label); h.Set(Attr.Title, label);
+            h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("cp-fold"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaLabel, label);
             Icon.WriteSmall(ref h, Ic.Down);
             h.Close(Tag.Button);
         }

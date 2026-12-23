@@ -31,6 +31,7 @@ const formatter = (options) => {
 };
 const dayFormat = (months) => (months && !NUMERIC.includes(language().slice(0, 2).toLowerCase())
   ? { format: (d) => `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}` }
+  : language().toLowerCase() === 'en' ? { format: (d) => `${d.getUTCDate()} ${new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(d)} ${d.getUTCFullYear()}` }      // en-GB says "Sept", the server "Sep"
   : formatter(NUMERIC.includes(language().slice(0, 2).toLowerCase()) ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { day: 'numeric', month: 'short', year: 'numeric' }));
 
 class BDate extends HTMLElement {
@@ -57,6 +58,8 @@ class BDate extends HTMLElement {
     if (this.hasAttribute('data-range') && inputs[1]) { this.#to = inputs[1]; inputs[1].type = 'hidden'; inputs[1].addEventListener('change', () => this.#paint()); }
     button.id = input.id || nextId('bd');
     button.disabled = input.disabled;
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-expanded', 'false');
     input.removeAttribute('id');
     input.type = 'hidden';
     button.addEventListener('click', () => (this.#ui ? this.#close(true) : this.#show()));
