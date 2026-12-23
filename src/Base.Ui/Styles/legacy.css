@@ -93,7 +93,7 @@ img, svg { display: block; max-width: 100%; }
 .page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); flex: 0 1 auto; }
 /* one icon button as the action (the pen of a detail page) never leaves the title: it stays at the end of the head, level with the first line, and a long title wraps beside it */
 .page-head:has(> .page-actions > .btn.icon-only:only-child) { flex-wrap: nowrap; align-items: flex-start; }
-.page-head:has(> .page-actions > .btn.icon-only:only-child) > .page-actions { flex-wrap: nowrap; margin-top: -6px; margin-right: calc(var(--s2) * -1); }
+.page-head:has(> .page-actions > .btn.icon-only:only-child) > .page-actions { flex-wrap: nowrap; margin-top: -6px; }
 .page-back { display: none; margin-left: calc(var(--s3) * -1); }
 .shell-main { flex: 1 1 auto; padding: var(--s1) var(--s3) calc(var(--pill-h) + var(--s3) + var(--s5) + env(safe-area-inset-bottom)); outline: none; }     /* the room for the pill is taken from its height */
 /* while a bar floats above the pill the page leaves room for it */
@@ -387,11 +387,11 @@ html:has(.quick-sheet:target) { overflow: hidden; }
   .qa-card .sheet-head { padding: var(--s5) var(--s3) var(--s2) var(--s6); }
   .qa-card .sheet-body { padding: var(--s2) var(--s6) var(--s5); }
 }
-.add-bar { display: flex; align-items: center; gap: var(--s3); height: var(--control-h); padding: 0 var(--s4); border-radius: var(--r-l); background: var(--surface-2); color: var(--text-2); font-size: var(--text-s); text-decoration: none; }
+.add-bar { display: flex; align-items: center; gap: var(--s3); height: 48px; padding: 0 var(--s4) 0 var(--s2); border-radius: var(--r-btn); --own: var(--btn-fill); background: var(--own); color: var(--text); box-shadow: var(--raised); font-size: var(--text-s); font-weight: 600; text-decoration: none; }
 .add-bar .plus { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-fill); color: var(--on-accent-mark); display: grid; place-items: center; }
 @media (max-width: 899px) {
   .add-bar { position: fixed; z-index: 15; left: var(--s3); right: var(--s3); bottom: calc(var(--pill-h) + var(--s3) * 2 + env(safe-area-inset-bottom)); }
-  body:has(.add-bar) .shell-main.shell-main { padding-bottom: calc(var(--pill-h) + var(--s3) + var(--s5) + var(--control-h) + var(--s3) + env(safe-area-inset-bottom)); }
+  body:has(.add-bar) .shell-main.shell-main { padding-bottom: calc(var(--pill-h) + var(--s3) + var(--s5) + 48px + var(--s3) + env(safe-area-inset-bottom)); }
 }
 
 /* ---------- menu ---------- */
