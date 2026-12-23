@@ -1,7 +1,7 @@
-// The model of FrameTabs (decision 962), run by FrameTabsTests in node: FrameTabsModel.mjs is a copy of Components/FrameTabs/FrameTabsModel.js.
+// The model of FrameTabs (decision 962), run by FrameTabsTests in node: FrameTabsModel.js is a copy of Components/FrameTabs/FrameTabsModel.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FrameTabsModel, START } from './FrameTabsModel.mjs';
+import { FrameTabsModel, START } from './FrameTabsModel.js';
 
 const make = (max) => new FrameTabsModel({ isPage: (h) => h.startsWith('/s/'), keyOf: (h) => h.split('?')[0], max });
 const open = (m) => m.tabs.map((x) => x.href);

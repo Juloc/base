@@ -7,7 +7,7 @@ public class FrameTabsTests
 {
     [Fact]
     public async Task The_model_opens_once_steps_round_moves_closes_and_believes_nothing_it_kept() =>
-        await NodeRun.Test("frame-tabs.test.mjs", TestContext.Current.CancellationToken, "FrameTabsModel.js");
+        await NodeRun.Test("frame-tabs.test.mjs", TestContext.Current.CancellationToken, "FrameTabs/FrameTabsModel.js");
 
     [Fact]
     public void A_frame_in_the_back_keeps_its_size()
