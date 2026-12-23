@@ -1,7 +1,7 @@
 // The taskbar's model (decision 819): the strokes of a key, the rows of the window list, what the X closes, and what is dropped as stale. Run by DeskTaskbarTests in node on a copy of DeskModel.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, startPlace, WALL_ROW, keyState, keyMenu, mergeOrder, moveTo, sortValid, edgeScroll, sortIndex, dropIndex } from './DeskModel.js';
+import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, startPlace, WALL_ROW, keyState, keyMenu, mergeOrder, moveTo, sortValid, edgeScroll, sortIndex, dropIndex, menuTab } from './DeskModel.js';
 
 const w = (id, app, over = {}) => ({ session: '', id, app, title: 'T' + id, min: false, front: false, ...over });
 
@@ -141,4 +141,14 @@ test('a drop counts only near the bar, the bar scrolls at its ends, a key passes
   assert.equal(dropIndex(10, boxes), 0);
   assert.equal(dropIndex(70, boxes), 2);
   assert.equal(dropIndex(70, boxes, 0), 1, 'the key itself does not count');
+});
+
+test('Tab goes round inside a menu of the taskbar', () => {
+  assert.equal(menuTab(3, 2, false), 0, 'past the last row: the first');
+  assert.equal(menuTab(3, 0, true), 2, 'before the first row: the last');
+  assert.equal(menuTab(3, -1, true), 2, 'back from the menu itself: the last');
+  assert.equal(menuTab(3, -1, false), -1, 'the browser steps from the menu into it');
+  assert.equal(menuTab(3, 1, false), -1);
+  assert.equal(menuTab(3, 1, true), -1);
+  assert.equal(menuTab(0, -1, false), -1);
 });
