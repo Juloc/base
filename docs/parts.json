@@ -8922,6 +8922,35 @@
       ]
     },
     {
+      "name": "InstallAsk",
+      "folder": "src/Base.Ui/Components/InstallAsk",
+      "purpose": "Asks once whether the app shall be installed as a window of its own (decision 970).",
+      "ids": [
+        "install-question"
+      ],
+      "entries": [
+        {
+          "id": "install-question",
+          "title": "Install question",
+          "group": "Messages",
+          "purpose": "Asks once whether the app shall be installed as a window of its own (decision 970)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Still",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name)"
+      ]
+    },
+    {
       "name": "IntervalText",
       "folder": "src/Base.Ui/Components/Learn",
       "purpose": "A card to learn from (lifted from Kata): the front, a dashed cut and the back once the page says it is revealed (without script a link to the same page with a…",
