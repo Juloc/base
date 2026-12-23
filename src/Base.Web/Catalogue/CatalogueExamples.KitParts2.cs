@@ -8,7 +8,7 @@ namespace Base.Web.Catalogue;
 /// </summary>
 internal static partial class CatalogueExamples
 {
-    [Example("Messages", "Install question", "Asks once whether the app shall be installed as a window of its own (decision 970). In a page it is hidden until the browser offers the installation (Chrome and Edge on a computer), and floats at the top; the answer is remembered on the device. The desk shows it with DeskFrame.AskInstall; Still shows the card in place, as here.", typeof(InstallAsk))]
+    [Example("Messages", "Install question", "Asks once whether the app shall be installed as a window of its own (decision 970). In a page it is hidden until the browser offers the installation (Chrome and Edge on a computer), and floats at the lower right; the answer is remembered on the device. The desk shows it with DeskFrame.AskInstall; Still shows the card in place, as here.", typeof(InstallAsk))]
     private static IComponent KitInstallExample()
     {
         // show

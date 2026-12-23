@@ -195,6 +195,14 @@ public class DeskTests
     public void A_window_may_be_snapped_to_a_half_a_third_or_a_quarter(string state) => Assert.NotNull(Normalize("desk.windows", WinOf(state)));
 
     [Theory]
+    [InlineData("min\",\"was\":\"max", true)]          // a large window in the taskbar: it comes back large, after a reload too
+    [InlineData("min\",\"was\":\"l23", true)]
+    [InlineData("max\",\"was\":\"tl", false)]          // only a minimised window was something else
+    [InlineData("min\",\"was\":\"normal", false)]
+    [InlineData("min\",\"was\":\"third4", false)]      // not a place: left out, the window stays
+    public void A_minimised_window_keeps_what_it_was(string state, bool kept) => Assert.Equal(kept, Normalize("desk.windows", WinOf(state))!.Contains("\"was\"", StringComparison.Ordinal));
+
+    [Theory]
     [InlineData("third4"), InlineData("zone:thirds:1"), InlineData("TL"), InlineData("top"), InlineData(""), InlineData("tl tr")]
     public void A_state_that_is_no_place_of_the_work_area_is_refused(string state) => Assert.Null(Normalize("desk.windows", WinOf(state)));
 
