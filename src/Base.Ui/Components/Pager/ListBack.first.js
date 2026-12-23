@@ -79,8 +79,7 @@
   };
 
   // puts the row where it stood; false while the rows it needs are not there (the area cannot scroll that far yet)
-  const place = (pager, state, sure) => {
-    const list = listOf(pager, document);
+  const place = (list, state, sure) => {
     const row = list && rowsOf(list).find((r) => rowKey(r) === state.row);
     if (!row) return false;
     const box = scrollerOf(list);
@@ -116,20 +115,22 @@
       }
       forget(address);
       history.scrollRestoration = 'manual';
+      // the element the rows are added to stays; the pager at its end is replaced by every load
+      const list = listOf(pager, document);
       const settle = () => {
-        const again = () => place(pager, state, true);
+        const again = () => place(list, state, true);
         again();
         window.navigation?.transition?.finished.then(again, () => {});
         if (document.readyState !== 'complete') addEventListener('load', again, { once: true });
       };
-      if (place(pager, state, false)) { settle(); return; }
+      if (place(list, state, false)) { settle(); return; }
       // the rows come first: the list stays unseen, never longer than a moment
       const root = document.documentElement;
       const show = () => root.classList.remove('b-returning');
       root.classList.add('b-returning');
       setTimeout(show, 4000);
       pager.back = {
-        ready: () => place(pager, state, false),
+        ready: () => place(list, state, false),
         done: () => { settle(); show(); pager.back = null; },
       };
       pager.comeBack?.();          // a soft page change: the pager is already awake
