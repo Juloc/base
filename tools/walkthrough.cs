@@ -2423,7 +2423,7 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             for (var i = 0; i < 14 && await Eval(LongRows) != "240"; i++) { await Eval(LongBox + ".scrollTop = " + LongBox + ".scrollHeight"); await Task.Delay(250); }
             expect(await Eval(LongRows) == "240", "not every row came");
             expect(await Eval("document.querySelectorAll('#long-area > li[id]').length === new Set([...document.querySelectorAll('#long-area > li[id]')].map((e) => e.id)).size") == "true", "a row came twice");
-            expect(await Eval("document.querySelector('#c-long-list-in-an-area b-pager') === null") == "true", "the pager stayed after the last rows");
+            expect(await Eval("document.querySelector('#c-long-list-in-an-area b-pager').dataset.state === 'end' && document.querySelector('#c-long-list-in-an-area b-pager .pager') === null") == "true", "the line at the end stayed after the last rows");
             await Shot("endless-area");
         });
 
@@ -2510,8 +2510,10 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
         {
             await SetView(375, 812);
             await Open(address + "/base/catalog/paged");
-            await Click(".page-more-btn");
-            await Click("a.menu-item.pg-key");
+            const string Dots = "(() => { for (const item of document.querySelectorAll('a.menu-item.pg-key')) { const pop = item.closest('[popover]'); const key = [...document.querySelectorAll('[popovertarget=\"' + pop?.id + '\"]')].find((b) => b.getClientRects().length); if (key) { key.click(); return pop.id; } } return ''; })()";
+            var menu = await Eval(Dots);
+            expect(menu != "", "no visible dots hold the line 'Page 1 of 28'");
+            await Click("#" + menu + " a.menu-item.pg-key");
             expect(await Until("document.querySelector('b-sheet#pg-catalog-paged .sheet-title')?.textContent === 'Page 1 of 28' && document.querySelector('b-sheet#pg-catalog-paged .qa-card').getBoundingClientRect().height > 100", 4000), "the sheet did not open with 'Page 1 of 28'");
             await Task.Delay(500);
             await Shot("page-sheet-375");
@@ -2553,7 +2555,7 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
 
         await Behave("long list, back to the same row in a list beside its entry: the area stands where it stood (wide)", async expect =>
         {
-            const string Entry = "[...document.querySelectorAll('.split-list > li')].find((li) => li.querySelector('.split-who').textContent === 'Entry 60')";
+            const string Entry = "[...document.querySelectorAll('.split-list > li')].find((li) => li.querySelector('.split-who')?.textContent === 'Entry 60')";
             const string Top = "String(" + Entry + "?.getBoundingClientRect().top ?? 'none')";
             await SetView(1440, 900);
             await Open(address + "/base/catalog/long-split");
