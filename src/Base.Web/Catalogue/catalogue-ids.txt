@@ -50,6 +50,7 @@ choosing-rows
 code-field
 code-view
 colour-choice
+columns-of-cards
 confirm
 confirm-dialog
 context-menu
@@ -61,6 +62,7 @@ day-balance
 day-lead
 day-list
 day-list-without-a-date
+days-as-cards
 dense-list
 desktop-shell--dock--window--launcher
 dialog-in-two-columns
@@ -107,6 +109,7 @@ gallery
 glance-parts
 grouped-list
 head-field
+head-of-an-item
 hero-card-with-a-number-trio
 hero-carousel
 hint
@@ -194,6 +197,7 @@ result-box
 result-card
 ring--meter-and-spark
 round-close-button
+rows-with-a-chart--amount-and-fold
 rows-with-a-small-middle
 rows-with-meters--links-and-tags
 save-in-files-dialog
@@ -205,6 +209,7 @@ settings-groups-on-one-page
 settings-menu-entry
 settings-under-one-form
 settings-with-a-placeholder
+share-bar-with-legend
 short-date
 shown-when
 side-menu

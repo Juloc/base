@@ -44,9 +44,9 @@ internal sealed class PageActions
     }
 
     /// <summary>A button or link that is not destructive and not marked <c>InMenu</c> (a rare action): the dock shows it as a key of its own.</summary>
-    private static bool IsInline(IComponent a) => a is LinkButton { InMenu: false, Kind: not (ButtonKind.Danger or ButtonKind.QuietDanger) } or Button { InMenu: false, Kind: not (ButtonKind.Danger or ButtonKind.QuietDanger) };
+    private static bool IsInline(IComponent a) => a is LinkButton { InMenu: false, Kind: not (ButtonKind.Danger or ButtonKind.QuietDanger) } or Button { InMenu: false, Kind: not (ButtonKind.Danger or ButtonKind.QuietDanger) } or DaySelectButton { IconName: not null };
 
-    private static bool IsKey(IComponent a) => IsInline(a) && a is LinkButton { IconName: not null } or Button { IconName: not null };
+    private static bool IsKey(IComponent a) => IsInline(a) && a is LinkButton { IconName: not null } or Button { IconName: not null } or DaySelectButton;
 
     /// <summary>The main action and the head's own key may leave the bar for the "⋮" (an icon is what a key is).</summary>
     private bool MainMoves => _main is LinkButton { IconName: not null } or Button { IconName: not null };
@@ -95,6 +95,7 @@ internal sealed class PageActions
         {
             case LinkButton l: l.WriteSlot(ref h, false, l.IconName is null ? cls + " no-icon" : cls, true); break;
             case Button b: b.WriteSlot(ref h, false, b.IconName is null ? cls + " no-icon" : cls, true); break;
+            case DaySelectButton { IconName: not null } d: d.WriteSlot(ref h, false, cls, true); break;
             default: a.Write(ref h); break;
         }
     }
@@ -105,6 +106,7 @@ internal sealed class PageActions
         {
             case LinkButton l when l.IconName is not null: l.WriteSlot(ref h, true, cls); break;
             case Button b when b.IconName is not null: b.WriteSlot(ref h, true, cls); break;
+            case DaySelectButton { IconName: not null } d: d.WriteSlot(ref h, true, cls); break;
             default: a.Write(ref h); break;
         }
     }
@@ -178,6 +180,7 @@ internal sealed class PageActions
                 case LinkButton l: l.WriteSlot(ref h, false, twin, menu: true); break;
                 case Button b: b.WriteSlot(ref h, false, twin, menu: true); break;
                 case PostButton p: p.WriteAsMenuItem(ref h); break;
+                case DaySelectButton { IconName: not null } d: d.WriteSlot(ref h, false, twin, menu: true); break;
                 default: a.Write(ref h); break;
             }
         }
