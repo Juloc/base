@@ -88,9 +88,42 @@ export function cleanTools(list) {
   return out;
 }
 
+// ---- what a session may say beside its windows (decision 969): where it opens again, how its machine is marked, what its programs are called and look like. All of it is foreign text; one field that is wrong falls away alone ----
+export const MAX_PATH = 300, MAX_PROGRAMS = 80, MAX_ICON = 16 * 1024;
+export const KINDS = ['desktop', 'terminal'];
+const ICON = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
+
+/** the address of a session inside its app: a path that begins with one "/", without "//", backslash, space or control character; else null */
+export const cleanPath = (v) => (typeof v === 'string' && v.length <= MAX_PATH && v.startsWith('/') && !v.includes('//') && !v.includes('\\') && !/[\u0000-\u0020\u007f-\u009f\u2028\u2029]/.test(v) ? v : null);
+
+// a label of at most two visible characters (the rule of ServerMark); else ''
+const cleanLabel = (v) => {
+  const s = typeof v === 'string' ? v.trim() : '';
+  if (!s || s.length > 8 || /\p{Cc}/u.test(s)) return '';
+  return [...new Intl.Segmenter().segment(s)].length <= 2 ? s : '';
+};
+
+/** the mark of the machine: {colour: 0..9 or null (made from the id), label (or ''), kind}; null when the message has none */
+export function cleanMark(v) {
+  if (!plain(v)) return null;
+  return { colour: Number.isInteger(v.colour) && v.colour >= 0 && v.colour <= 9 ? v.colour : null, label: cleanLabel(v.label), kind: KINDS.includes(v.kind) ? v.kind : 'desktop' };
+}
+
+/** the programs of the machine: [{app, name, icon}] ('' for a name or picture that is missing or refused) or null; only a small PNG carried in the message is a picture */
+export function cleanPrograms(list) {
+  if (!Array.isArray(list) || list.length > MAX_PROGRAMS) return null;
+  const out = [], seen = new Set();
+  for (const p of list) {
+    if (!plain(p) || !isId(p.app) || !optText(p.name) || seen.has(p.app)) return null;
+    seen.add(p.app);
+    out.push({ app: p.app, name: cutName(p.name ?? ''), icon: typeof p.icon === 'string' && p.icon.length <= MAX_ICON && ICON.test(p.icon) ? p.icon : '' });
+  }
+  return out;
+}
+
 /**
  * What the desk may do for this message, or null (drop it): {kind: 'open', url, title} or {kind: 'title', title}; from a program with sessions also
- * {kind: 'hello'}, {kind: 'session', id, name, windows, pins} (pins: null when not sent), {kind: 'session', id, end: true}, {kind: 'front', id, win}, {kind: 'bar', tools} and {kind: 'keys', all}.
+ * {kind: 'hello'}, {kind: 'session', id, name, windows, pins, path, mark, programs} (null when not sent or, for path and mark, not right; an empty list of windows is a session without windows), {kind: 'session', id, end: true}, {kind: 'front', id, win}, {kind: 'bar', tools} and {kind: 'keys', all}.
  * @param event       {data, origin, source} of the message event
  * @param frameWindow the contentWindow of the app's iframe the desk holds (the source must be exactly this window)
  * @param appOrigin   the origin of the address the window shows (never taken from the message)
@@ -119,7 +152,9 @@ export function acceptOpen(event, frameWindow, appOrigin) {
     if (!windows) return null;
     let pins = null;
     if (data.pins !== undefined) { pins = cleanPins(data.pins); if (!pins) return null; }
-    return { kind: 'session', id: data.id, name: cutName(data.name), windows, pins };
+    let programs = null;
+    if (data.programs !== undefined) { programs = cleanPrograms(data.programs); if (!programs) return null; }
+    return { kind: 'session', id: data.id, name: cutName(data.name), windows, pins, path: cleanPath(data.path), mark: cleanMark(data.mark), programs };
   }
   if (data.t === 'base.desk.front') {
     if (!isId(data.id) || !isId(data.win)) return null;

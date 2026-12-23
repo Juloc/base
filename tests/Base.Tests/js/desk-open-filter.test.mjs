@@ -71,7 +71,7 @@ test('session messages need the window\'s own frame and exact origin, like every
 
 test('a session is read whole or not at all: ids of a fixed shape, plain text, a cap on every list', () => {
   const s = (over) => ok(msg({ t: 'base.desk.session', id: 'conn.1', name: 'Office PC', windows: [win('101'), win('102', { min: true })], ...over }));
-  assert.deepEqual(s({}), { kind: 'session', id: 'conn.1', name: 'Office PC', windows: [{ id: '101', app: 'thunar.desktop', title: 'Files', min: false }, { id: '102', app: 'thunar.desktop', title: 'Files', min: true }], pins: null });
+  assert.deepEqual(s({}), { kind: 'session', id: 'conn.1', name: 'Office PC', windows: [{ id: '101', app: 'thunar.desktop', title: 'Files', min: false }, { id: '102', app: 'thunar.desktop', title: 'Files', min: true }], pins: null, path: null, mark: null, programs: null });
   for (const id of ['', 'a b', '../x', 'x'.repeat(65), 5, null, undefined, {}]) assert.equal(s({ id }), null, String(id));
   for (const windows of [undefined, null, {}, 'x', [win('1'), { id: '../../x', app: 'a' }], [win('1'), win('1')], [{ id: '1', app: 'a', title: 5 }], [{ id: '1', app: 'a', min: 'yes' }], [{ id: 1, app: 'a' }], Array.from({ length: 65 }, (_, i) => win(String(i)))])
     assert.equal(s({ windows }), null, JSON.stringify(windows)?.slice(0, 60));
@@ -117,4 +117,39 @@ test('the wish for all keys: true or false from the own frame and origin, nothin
   for (const all of [undefined, null, 1, 'true', {}, []]) assert.equal(ok(msg({ t: 'base.desk.keys', all })), null, String(all));
   assert.equal(ok({ ...msg({ t: 'base.desk.keys', all: true }), source: {} }), null);
   for (const origin of ['https://evil.example', 'http://remote.example', 'null', '']) assert.equal(ok({ ...msg({ t: 'base.desk.keys', all: true }), origin }), null, origin);
+});
+
+// ---- decision 969: path, mark and programs of a session ----
+
+const told = (over) => ok(msg({ t: 'base.desk.session', id: 'c.1', name: 'PC', windows: [], ...over }));
+const PNG = 'data:image/png;base64,iVBORw0KGgo=';
+
+test('the path of a session is a plain path of its app; anything else falls away alone', () => {
+  assert.equal(told({ path: '/s/7?x=1' }).path, '/s/7?x=1');
+  for (const path of ['//evil.example/x', 'https://evil.example/', 'javascript:alert(1)', 's/7', '/a//b', '/a\\b', '/a b', '/a\u0000b', '/' + 'x'.repeat(300), 7, null, {}]) {
+    const got = told({ path });
+    assert.equal(got.path, null, String(path).slice(0, 40));
+    assert.equal(got.kind, 'session');
+  }
+  assert.equal(told({ path: '/' + 'x'.repeat(299) }).path.length, 300);
+});
+
+test('the mark: a colour 0 to 9, at most two visible characters, two kinds', () => {
+  assert.deepEqual(told({ mark: { colour: 4, label: 'PC', kind: 'terminal' } }).mark, { colour: 4, label: 'PC', kind: 'terminal' });
+  for (const colour of [-1, 10, 1.5, '3', null]) assert.equal(told({ mark: { colour } }).mark.colour, null, String(colour));
+  for (const label of ['abc', 'a'.repeat(9), '<b>x</b>', 'a\u0007', 5]) assert.equal(told({ mark: { label } }).mark.label, '', String(label));
+  assert.equal(told({ mark: { kind: 'url(x)' } }).mark.kind, 'desktop');
+  for (const mark of ['x', 5, [], null]) assert.equal(told({ mark }).mark, null);
+});
+
+test('programs: names stay text, only a small PNG is a picture, the list is capped', () => {
+  const got = told({ programs: [{ app: 'a.desktop', name: '<img src=x onerror=alert(1)>', icon: PNG }, { app: 'b', icon: 'data:image/svg+xml;base64,PHN2Zz4=' }, { app: 'c', icon: 'https://evil.example/a.png' },
+    { app: 'd', icon: '//evil.example/a.png' }, { app: 'e', icon: PNG + 'A'.repeat(16 * 1024) }, { app: 'f', icon: PNG + '")<x' }, { app: 'g', name: 'n'.repeat(500), icon: 7 }] });
+  assert.equal(got.programs[0].name, '<img src=x onerror=alert(1)>');       // the desk writes textContent only
+  assert.equal(got.programs[0].icon, PNG);
+  assert.deepEqual(got.programs.slice(1).map((p) => p.icon), ['', '', '', '', '', '']);
+  assert.equal(got.programs[1].name, '');
+  assert.equal(got.programs[6].name.length, 80);
+  for (const programs of ['x', [{ app: '../x' }], [{ app: 'a' }, { app: 'a' }], [{ app: 'a', name: 1 }], Array.from({ length: 81 }, (_, i) => ({ app: 'a' + i }))]) assert.equal(told({ programs }), null, JSON.stringify(programs).slice(0, 40));
+  assert.equal(told({ programs: Array.from({ length: 80 }, (_, i) => ({ app: 'a' + i })) }).programs.length, 80);
 });
