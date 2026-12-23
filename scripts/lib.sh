@@ -102,7 +102,7 @@ layout_of_app() { if [ -d "$1/base/src/Base.Ui" ]; then echo 1; else echo 0; fi;
 # copy_base <app folder>: writes <app>/base fresh from BASE_SRC. The modules and the files follow the layout of the source: a 1.0 source brings
 # Base.Service and Base.Ui and no top-level ui/ (the look lives in Base.Ui/Theme); ui/ is copied only while a module of the source still embeds files from it.
 # Of the designed icon sets (src/Base.Web/AppIcons/<id>/, decision 778) only the ids named by <BaseAppIcon> in the app's Directory.Build.props are copied
-# (";" separates ids; the props file is read from <app folder>, or from the optional second argument); an app without the property gets no AppIcons folder.
+# (";" separates ids; the props file is read from <app folder>, or from the optional second argument); of every other set only its icon.svg comes along (the family's 3D pictures, decision 843).
 copy_base() {
   local dest="$1/base" m modules="$BASE_MODULES_0X" props="${2:-$1}/Directory.Build.props" id icons=""
   [ ! -f "$props" ] || icons="$(sed -n 's#.*<BaseAppIcon>\([^<]*\)</BaseAppIcon>.*#\1#p' "$props" | head -1 | tr ';' ' ')"
@@ -116,6 +116,10 @@ copy_base() {
   done
   for id in $icons; do   # a set that the source lacks is no error here: the app's start names it
     [ ! -d "$BASE_SRC/src/Base.Web/AppIcons/$id" ] || { mkdir -p "$dest/src/Base.Web/AppIcons"; cp -r "$BASE_SRC/src/Base.Web/AppIcons/$id" "$dest/src/Base.Web/AppIcons/$id"; }
+  done
+  for id in "$BASE_SRC"/src/Base.Web/AppIcons/*/icon.svg; do   # the family's 3D pictures (decision 843): every set's icon.svg, so /base/app-icons serves them in every app (about 240 kB)
+    [ -f "$id" ] || continue; m="$(basename "$(dirname "$id")")"
+    [ -f "$dest/src/Base.Web/AppIcons/$m/icon.svg" ] || { mkdir -p "$dest/src/Base.Web/AppIcons/$m"; cp "$id" "$dest/src/Base.Web/AppIcons/$m/icon.svg"; }
   done
   if [ -d "$BASE_SRC/ui" ] && { [ "$(layout_of_source)" -eq 0 ] || grep -qsE '\.\.[\\/]\.\.[\\/]ui[\\/]' "$dest"/src/*/*.csproj; }; then cp -r "$BASE_SRC/ui" "$dest/ui"; fi
   [ ! -d "$BASE_SRC/tools" ] || cp -r "$BASE_SRC/tools" "$dest/tools"
