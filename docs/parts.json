@@ -5030,7 +5030,22 @@
           "purpose": "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "MediaAvailability",
+          "values": [
+            "None",
+            "Have",
+            "Downloading",
+            "Requested",
+            "Requestable",
+            "Missing",
+            "Partial",
+            "Searching",
+            "Upcoming"
+          ]
+        }
+      ],
       "factories": [],
       "states": [
         "New",
@@ -5041,6 +5056,11 @@
         {
           "name": "Aired",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Availability",
+          "type": "MediaAvailability",
           "access": "init"
         },
         {
@@ -5071,6 +5091,11 @@
         {
           "name": "KindIcon",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Languages",
+          "type": "LanguageFlag[]",
           "access": "init"
         },
         {
@@ -5154,6 +5179,11 @@
         {
           "name": "Layout",
           "type": "EpisodeLayout",
+          "access": "init"
+        },
+        {
+          "name": "NameOnPicture",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -10055,7 +10085,8 @@
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary).",
       "ids": [
-        "media-hero"
+        "media-hero",
+        "title-head"
       ],
       "entries": [
         {
@@ -10063,6 +10094,12 @@
           "title": "Media hero",
           "group": "Media",
           "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary)."
+        },
+        {
+          "id": "title-head",
+          "title": "Title head",
+          "group": "Media",
+          "purpose": "The head of a title's own page, three looks of one markup (MediaHero.Look): Wide (the picture is the head, the words at the left, the poster raised at the righ…"
         }
       ],
       "variants": [
@@ -10081,6 +10118,15 @@
           ]
         },
         {
+          "enum": "MediaHeroLook",
+          "values": [
+            "Banner",
+            "Wide",
+            "Cover",
+            "Panel"
+          ]
+        },
+        {
           "enum": "MediaLoad",
           "values": [
             "Lazy",
@@ -10096,6 +10142,11 @@
         {
           "name": "Actions",
           "type": "IComponent[]",
+          "access": "init"
+        },
+        {
+          "name": "Ask",
+          "type": "MediaAsk",
           "access": "init"
         },
         {
@@ -10134,6 +10185,11 @@
           "access": "init"
         },
         {
+          "name": "Heart",
+          "type": "MediaHeart",
+          "access": "init"
+        },
+        {
           "name": "Image",
           "type": "string",
           "access": "init"
@@ -10141,6 +10197,11 @@
         {
           "name": "Load",
           "type": "MediaLoad?",
+          "access": "init"
+        },
+        {
+          "name": "Look",
+          "type": "MediaHeroLook",
           "access": "init"
         },
         {
@@ -10206,6 +10267,11 @@
         {
           "name": "SwapParts",
           "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
+          "name": "Sync",
+          "type": "MediaSync",
           "access": "init"
         },
         {
@@ -16142,6 +16208,11 @@
         {
           "name": "Name",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tray",
+          "type": "bool",
           "access": "init"
         }
       ],

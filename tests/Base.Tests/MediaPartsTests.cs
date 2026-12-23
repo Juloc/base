@@ -6,7 +6,7 @@ namespace Base.Tests;
 public class MediaPartsTests
 {
     /// <summary>The media part's CSS: Media.css and the looks of its keys and search field, which stand in the folder of the button and of the field.</summary>
-    private static string MediaCss() => string.Concat(new[] { "Media/Media.css", "Media/MediaHeart.css", "Media/Episodes.css", "Media/MediaDetails.css", "Media/MediaItems.css", "Button/MediaKeys.css", "Field/MediaSearch.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
+    private static string MediaCss() => string.Concat(new[] { "Media/Media.css", "Media/MediaHeart.css", "Media/Episodes.css", "Media/MediaDetails.css", "Media/TitleHead.css", "Media/MediaItems.css", "Button/MediaKeys.css", "Field/MediaSearch.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
 
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
         ("media.all", "See all"), ("media.state.have", "Available"), ("media.state.partial", "{percent} %"), ("media.state.partial_count", "{have} / {of}"), ("media.avail.partial_count", "{have} of {of} available"), ("media.state.downloading", "Downloading"), ("media.state.downloading_percent", "Downloading \u00b7 {percent} %"), ("media.state.searching", "Searching"), ("media.state.requested", "Requested"), ("media.state.requestable", "Requestable"), ("media.state.missing", "Not there"), ("media.avail.partial", "Partly available ({percent} %)"), ("media.avail.searching", "Searching"), ("langflags.audio", "{language} (audio)"), ("langflags.subtitles", "{language} (subtitles)"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
@@ -669,7 +669,7 @@ public class MediaPartsTests
         var css = MediaCss();
         Assert.Matches(@"\.media-pic \{[^}]*aspect-ratio: 2 / 3;[^}]*background: var\(--picture-wait\);", css);
         Assert.Matches(@"\.media-hero-poster \{[^}]*aspect-ratio: 162 / 228;[^}]*background: var\(--picture-wait-dark\);", css);
-        Assert.Contains("@media (prefers-reduced-motion: reduce) { :is(.media-pic, .media-bg, .media-hero-poster) > img.fading { animation: none; } }", css);
+        Assert.Contains("@media (prefers-reduced-motion: reduce) { :is(.media-pic, .media-bg, .media-hero-poster, .title-head-pic, .title-head-poster) > img.fading { animation: none; } }", css);
     }
 
     [Fact]
@@ -707,7 +707,7 @@ public class MediaPartsTests
         // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole), the facts of a banner (the same), a phone's details facts and the head over the episodes wrap too, nothing else
         var plain = System.Text.RegularExpressions.Regex.Replace(css, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var wrapping = System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]+)\{[^}]*flex-wrap: wrap").Select(m => m.Groups[1].Value.Trim()).ToArray();
-        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-hero.compact .media-facts", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-keys", ".episode-head", "@media (min-width: 600px)", ".media-item-facts"], wrapping);      // the head over the episodes: on a phone the view stands under the seasons
+        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-hero.compact .media-facts", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-keys", ".name-over .episode-facts", ".title-head-facts", ".media-item-facts"], wrapping);      // the seasons and the view are one row at every width (owner, 23 Dec)
         Assert.Contains(".media-wrap > .media-list { display: flex; flex-wrap: wrap;", css);
         Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
         var kit = Repo.AllCss();
@@ -809,11 +809,11 @@ public class MediaPartsTests
         Assert.Contains("episode-tile missing", html);
         Assert.DoesNotContain("style=", html);
 
-        // a row: the bar stands in the column of the words, after what the episode is about
+        // a row: the bar stands in the column of the words, before what the episode is about
         var row = Render(new EpisodeGrid(new EpisodeCard("5", "Ice") { Summary = "About", Progress = 38, HereText = "15 min left" }) { Layout = EpisodeLayout.List });
         Assert.Contains("<ul class=\"episode-grid pic-side\">", row);
         Assert.Contains("class=\"media-pic backdrop\"", row);
-        Assert.Matches("About</p><div class=\"episode-bar\">.*</div></div></div></li>", row);
+        Assert.Matches("<div class=\"episode-bar\">.*</div><div class=\"episode-info\"><p class=\"episode-about\">About</p></div></div></div></li>", row);
         // the list form is as it was
         var list = Render(new EpisodeCard("a", "b") { PlayHref = "/p" });
         Assert.Contains("class=\"row wrap\"", list);
@@ -854,7 +854,7 @@ public class MediaPartsTests
 
         // on a computer the keys come with the pointer and the keyboard focus; on a touch screen the words lead to the sheet
         var css = MediaCss();
-        Assert.Contains(".episode-tile:is(:hover, :focus-within) :is(.episode-play, .episode-keys) { opacity: 1; }", css);
+        Assert.Contains(".episode-tile:is(:hover, :focus-within) :is(.episode-play, .episode-keys, button.seen-sign.open) { opacity: 1; }", css);
         Assert.Matches(@"\.episode-tick \{[^}]*bottom: var\(--s2\); inset-inline-end: var\(--s2\);", css);       // the sign stands as far from the lower edge as from the side
         Assert.Contains("@media (hover: none) and (pointer: coarse), (max-width: 599px)", css);
         var touch = Render(new EpisodeGrid(new EpisodeCard("4", "Ice") { SheetHref = "/title/1/episode/4", SeenPost = keys }));

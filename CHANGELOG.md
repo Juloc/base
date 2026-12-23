@@ -6,6 +6,13 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.72 (on dev; the release will be 2.0.1)
 
+- **The details page, fourth round (drafts for the owner to choose from; decision 961):**
+  - **`MediaHero.Look`:** `Wide`, `Cover`, `Panel`, three heads of a title's own page (`TitleHead.css`, `TitleHead.js`); `Banner` (the default) is as before. New `Heart`, `Ask` (`MediaAsk`: the key that asks stays after the click, pressed in and as wide, and says so) and `Sync` (`MediaSync`: another place is in step). The way back takes no height, the keys never wrap.
+  - **`PageBody.HeadInPage(barText)`:** the heading stands in the page, a phone's bar has the way back and says where one is, not the app's name. `MediaBack.js` lets the bar's way back go back in the history too.
+  - **Look change: the raised edge of every picture is the picture itself** (`--picture-edge`, `--picture-edge-large`), lighter along the top, darker along the foot; no white line round a cover any more.
+  - **`TabPanel.Tray = false`:** the bar is the family's own track and there is no tray. The notch is repaired: its curves stand on the straight edge at every width and at both ends, the shade goes round without a break; in the dark the tray is a step lighter than the page.
+  - **Look change `SeasonTabs`:** one set-in track that never wraps; it scrolls sideways (swipe, wheel, a round key at each end; `SeasonTabs.js`). `Capsule.IconsOnly`: the switch of the view as two signs in the same row.
+  - **`EpisodeCard.Availability` and `.Languages`:** the round sign and the flags of a media card. The sign for seen is the key that changes it. A row (`EpisodeLayout.List`) shows the first three lines of its menu as keys on a computer, two rows beside each other on a very wide one. `EpisodeGrid.NameOnPicture`: the name on the foot of the picture.
 - **Media pages: one way to choose the medium, one heart, one line of tools on a phone (look change of `MediaListBar` on a phone and of `MediaHeart`; decision 955):**
   - **`MediaPlace(pageKey, MediaChoice...)`** (new): the phone's top bar says the page's name and under it the medium with its icon; one key opens the sheet with every medium as a tile; made so that a native app can draw the same. `Put(page)` once per page.
   - **`MediaListBar`:** on a phone ONE line, the search field and two round keys (filter with its number, view); sort and direction are lines of the view panel, the tabs a row of their own. The search field is as high and as round as the keys at every width. `TopBarSearch` has no effect any more.
