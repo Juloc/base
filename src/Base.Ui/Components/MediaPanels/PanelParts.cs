@@ -32,10 +32,13 @@ public sealed class PanelCols(IComponent[] main, IComponent[] side) : IComponent
     /// <summary>The two columns are equally wide.</summary>
     public bool Even { get; init; }
 
+    /// <summary>The narrower column keeps its share on a very wide screen (rows with pictures); else it stops growing, as facts need no more room.</summary>
+    public bool Broad { get; init; }
+
     public void Write(ref Html h)
     {
         h.Use("c/MediaPanels.css");
-        h.Open(Tag.Div); h.Class("panel-cols"u8); h.Open(Tag.Div); h.Class("panel-cols-grid"u8); if (Even) h.Class("even"u8);
+        h.Open(Tag.Div); h.Class("panel-cols"u8); h.Open(Tag.Div); h.Class("panel-cols-grid"u8); if (Even) h.Class("even"u8); else if (Broad) h.Class("broad"u8);
         h.Open(Tag.Div); h.Class("panel-col"u8); foreach (var c in main) c.Write(ref h); h.Close(Tag.Div);
         h.Open(Tag.Div); h.Class("panel-col"u8); foreach (var c in side) c.Write(ref h); h.Close(Tag.Div);
         h.Close(Tag.Div); h.Close(Tag.Div);
@@ -45,10 +48,14 @@ public sealed class PanelCols(IComponent[] main, IComponent[] side) : IComponent
 /// <summary>The next episodes on an overview: the known tiles in ONE row that always fills the width (two on a phone, three to five on a computer); what does not fit is not shown.</summary>
 public sealed class NextEpisodes(params EpisodeCard[] cards) : IComponent
 {
+    /// <summary>Under each other with the picture at the left, for the column beside a <see cref="LeadEpisode"/>.</summary>
+    public bool Side { get; init; }
+
     public void Write(ref Html h)
     {
         if (cards.Length == 0) return;
         h.Use("c/MediaPanels.css");
+        if (Side) { h.Open(Tag.Div); h.Class("next-side"u8); new EpisodeGrid(cards) { Layout = EpisodeLayout.List }.Write(ref h); h.Close(Tag.Div); return; }
         h.Open(Tag.Div); h.Class("next-episodes"u8); if (cards.Length < 4) h.Class(cards.Length == 1 ? "just-1"u8 : cards.Length == 2 ? "just-2"u8 : "just-3"u8);
         new EpisodeGrid(cards).Write(ref h);
         h.Close(Tag.Div);

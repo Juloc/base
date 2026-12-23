@@ -16,7 +16,8 @@
 .panel-cols-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); align-items: start; }
 .panel-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); min-width: 0; }
 @container (min-width: 860px) {
-  .panel-cols-grid { grid-template-columns: minmax(0, 1fr) minmax(18rem, 27%); gap: var(--s4); }
+  .panel-cols-grid { grid-template-columns: minmax(0, 1fr) clamp(18rem, 27%, 25rem); gap: var(--s4); }     /* the narrow column stops growing: on a very wide screen its lines would drift apart */
+  .panel-cols-grid.broad { grid-template-columns: minmax(0, 1fr) minmax(18rem, 27%); }
   .panel-cols-grid.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 
@@ -39,9 +40,9 @@
 .as-tiles > .fact-group > h3 { gap: var(--s3); color: var(--text); font: 650 var(--text-m)/1.3 var(--font); }
 .as-tiles dl > div:first-child > dt { display: none; }     /* the first fact is what the name of the group asks for */
 .as-tiles dl > div:first-child > dd { font: 700 var(--text-l)/1.3 var(--font-head); }
-.as-tiles dl > div:not(:first-child) { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
-.as-tiles dl > div:not(:first-child) > dt { flex: none; font-size: var(--text-s); }
-.as-tiles dl > div:not(:first-child) > dd { min-width: 0; font-size: var(--text-s); text-align: end; }
+.as-tiles dl > div:not(:first-child) { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); align-items: baseline; gap: var(--s2); }
+.as-tiles dl > div:not(:first-child) > dt { font-size: var(--text-s); }
+.as-tiles dl > div:not(:first-child) > dd { min-width: 0; font-size: var(--text-s); }
 .fact-groups.as-sheet { container-type: inline-size; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--s4) var(--s5); padding: var(--s4); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--plate); }
 .as-sheet > .fact-group { display: grid; align-content: start; gap: var(--s2); min-width: 0; }
 .as-sheet > .fact-group > h3 { color: var(--text); font: 650 var(--text-m)/1.3 var(--font); }
@@ -238,6 +239,8 @@ a.mp-one:hover strong { color: var(--accent-ink); }
 @container (min-width: 1100px) and (max-width: 1499.9px) { .next-episodes .episode-grid > li:nth-child(n + 5) { display: none; } }
 @container (min-width: 1500px) { .next-episodes:not(.just-1, .just-2, .just-3) .episode-grid.pic-top { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
+.next-side .episode-grid.pic-side .episode-tile .episode-keys { display: none; }     /* the narrow column beside the large one: the words need the room, the menu has the actions */
+
 /* the one episode to go on with, large */
 .lead-wrap { container-type: inline-size; min-width: 0; }
 .lead-episode { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s3); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--plate); }
@@ -332,3 +335,7 @@ b-stepper:not(:defined) > button { display: none; }
 .track-heart .btn:hover { color: var(--text); }
 .track-heart .btn[aria-pressed="true"] { color: var(--like); }
 .track-by { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* a row of titles among panels: its heading is one of theirs */
+.tab-panel-body .media-row > .cluster > h2 { font-size: var(--text-l); padding-inline-start: var(--s1); }
+.tab-panel-body.stack:has(> :is(.media-row, .hero-carousel)):has(> .panel-part, > .fact-groups) > .media-row { margin-top: 0; }
