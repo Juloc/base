@@ -437,7 +437,7 @@ Per app the script makes a fresh clone (`git clone --filter=blob:none`, never a 
 `base-lift/<tag>` from `origin/dev`, syncs, commits `Base <tag>` and runs the app's own `base/tools/check-gh.sh` (the full check on GitHub; when the app's workflow cannot be started by hand, the checks of a pull request `base-lift/<tag>` into `dev` decide). Green: when `origin/dev`
 is still an ancestor, the branch is pushed to `dev` as a fast-forward (never forced) and the remote branch is deleted; when dev moved, dev is merged in once and
 checked again. Red or a conflict keeps the remote branch and names the run. Skipped with a reason: no branch `dev`, no `base/MANIFEST`, another major, already at the
-tag, a private repository. An app that edited files in `base/` is `blocked: base files edited` (the change belongs in the base first). Reports go to
+tag, a private repository. An app that edited files in `base/` is `blocked: base files edited` (the change belongs in the base first). An app whose copy (`base/COMMIT`) comes from a commit the tag does not hold, such as a base branch it tries out, is `blocked` too: the lift would undo that part (decision 988). Reports go to
 `${LIFT_REPORT:-~/projects/handover}`: `lift-<tag>.md` (repo, status, reason, commit on dev, run URL) and `lift-<tag>.rollout` (`repo commit` of the green ones).
 `--dry-run` stops after the sync and writes nothing.
 
