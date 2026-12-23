@@ -7,6 +7,8 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.85 (on dev; the release will be 2.0.1)
 
 - **Small parts in the accepted drafts, each in two forms (decision 984):** `PostButton`, `QuietLink`, `SpeakButton`, `CopyText`; A is the default, an app says its own once (`Look.Forms`), a part may name its own (`Form`). New: `PostButton.Tint` (form B), `QuietLink.IconName` and `QuestionKey`, `SpeakButton.Form`, `CopyText.Form`.
+- **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
+- **What looks different without any change in them (every app):** a sortable list is raised cards, and with script the up and down buttons give way to a grip (markup: the grip is a `button.sort-grip`); weekday chips are round keys; check chips are white keys that are tinted with a check when ticked (`cc-ok` in the markup); a gallery is cards in a grid (no longer 144 by 108 thumbnails), every picture is a link, also without `Href`, and a tap shows it large.
 - **What looks different without any change (every app):** a `QuietLink` is the white key at full width, no longer grey text (class `btn wide lg`, no `quiet-link`; the CSS class `.quiet-link` stays for markup an app writes itself); a `SpeakButton` is a round white key of 44 px, filled while it speaks; `CopyText` is a round set-in field with a round key; the second ways of the sign-in pages are keys with a symbol.
 - **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.
 
