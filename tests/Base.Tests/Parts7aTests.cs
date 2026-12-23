@@ -938,6 +938,6 @@ public partial class Parts7aTests
         new Meter(1, 2).Write(ref h);
         new Menu("t.label", MenuItem.Link("t.a", "/x")).Write(ref h);
         new FoldCard("t.a").Write(ref h);
-        Assert.Equal(["c/Meter.css", "c/Menu.js"], uses.Files);       // the meter names its bar; the ring is the kit's
+        Assert.Equal(["c/RingForm.css", "c/Meter.css", "c/Menu.js"], uses.Files);       // the ring and the meter name their looks; the share classes of the ring are the kit's
     }
 }
