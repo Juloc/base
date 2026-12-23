@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.85 (on dev; the release will be 2.0.1)
 
+- **The bar of a session has a place for the load of the machine (additive, decision 989):** `.xload` in the PC row, `.ldb` three small columns (a phone's row of keys, a narrow bar), `.ldl` the sizes as rows of `Meter`. The app's script fills it; nothing changes without it.
 - **No two machines of a list have the same mark (additive for an app that asks; changes the letters of a name with a filler word, decision 987):** `ServerMark.LabelsOf` gives the labels of a whole list; "auf", "im", "of" and the like give no letter any more ("Claude auf cubi": CC). A chosen label always stands.
 - **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.
 
