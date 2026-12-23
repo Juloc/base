@@ -24,7 +24,7 @@ public sealed class CopyText(string text, string labelKey = "copy.label") : ICom
         h.Open(Tag.Code); h.Class("secret"u8); h.Class("copy-text"u8); h.Text(text); h.Close(Tag.Code);
         // the button is made by the script (Copy.js): without script there is nothing that could not work. Its room is held by the stylesheet.
         h.Open(Tag.Button);
-        if (wide) { ButtonLook.Classes(ref h, ButtonKind.Primary, false, true); h.Class("lg"u8); }
+        if (wide) { ButtonLook.Classes(ref h, ButtonKind.Primary, false, true); }
         else ButtonLook.Classes(ref h, ButtonKind.Tonal, true, false);
         h.Class("copy-btn"u8);
         h.Set(Attr.Type, "button");

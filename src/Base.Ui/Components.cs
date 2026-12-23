@@ -192,7 +192,7 @@ public sealed class QuietLink(string href, string labelKey) : IComponent
     {
         if (PartForms.Of(Form, h.Forms.QuietLink) != PartForm.B)
         {
-            h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Tonal, false, true); h.Class("lg"u8); h.Set(Attr.Href, href);
+            h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Tonal, false, true); h.Set(Attr.Href, href);
             if (IconName is not null) Icon.Write(ref h, IconName);
             h.T(labelKey); h.Close(Tag.A);
             return;
