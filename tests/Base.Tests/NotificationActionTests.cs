@@ -63,6 +63,9 @@ public sealed class NotificationActionTests
             With(A(" ", "/a")), With(A("a\nb", "/a")), With(A(new string('x', NotificationRules.MaxActionText + 1), "/a")),
             With(A("Yes", "https://example.com/")), With(A("Yes", "/a", "danger")), With(A("Yes", "/a", "outline", "Bad Icon")),
         }) Assert.NotNull(NotificationRules.Problem(wrong));
+        // the purpose of a dangerous step the page takes: a plain word
+        Assert.Null(NotificationRules.Problem(With(A("Yes", "/a") with { Confirms = "access.approve" })));
+        Assert.NotNull(NotificationRules.Problem(With(A("Yes", "/a") with { Confirms = "Not a purpose" })));
     }
 
     [Fact]
