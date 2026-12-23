@@ -475,6 +475,25 @@ public partial class ShellTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public async Task A_calm_phone_bar_leaves_the_bell_and_the_settings_to_the_persons_menu(bool calm)
+    {
+        // decision 982: the keys stay in the page for a wide screen, a phone finds them as lines of the person's menu
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with { Frame = AppFrame.TopBar, CalmPhoneBar = calm });
+        await using var _ = kit;
+
+        var html = await Page(kit, "/", member);
+        Assert.Equal(calm, html.Contains("top-bar calm-phone", StringComparison.Ordinal));
+        Assert.Contains("top-gear wide-only", html);
+        var menu = html[html.IndexOf("prof-pop", StringComparison.Ordinal)..];
+        Assert.Equal(calm, menu.Contains("menu-item phone-only\" href=\"/settings\"", StringComparison.Ordinal));
+        Assert.Equal(calm, menu.Contains("menu-item phone-only\" href=\"/notifications\"", StringComparison.Ordinal));
+        Assert.DoesNotContain("phone-only\" href=\"/administration\"", menu);          // a member may not open it
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public async Task The_phone_bar_has_the_bell_and_the_picture_and_no_person_menu(bool topBar)
     {
         // decision 877: the bell and the picture; the bar's "⋮" holds only the page's own actions (and the app's AI), never the bell, the settings, the account or the sign-out
