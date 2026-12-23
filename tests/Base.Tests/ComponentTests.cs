@@ -60,7 +60,7 @@ public partial class ComponentTests
     // ---- icons ----
 
     [Fact]
-    public void An_icon_is_the_svg_of_0x_with_a_use_of_the_sprite_and_the_filled_pack_adds_its_class()
+    public void An_icon_is_the_svg_of_0x_with_a_use_of_the_sprite_and_the_filled_pack_adds_its_class_only()
     {
         Assert.Equal("<svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check\"></use></svg>", Render(new Icon(Ic.Check)));
         Assert.Equal("<svg class=\"icon l duo\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check\"></use></svg>", Render(new Icon(Ic.Check, "l duo")));
@@ -68,11 +68,11 @@ public partial class ComponentTests
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();
         var h = new Html(buffer, T(), icons: filled);
         new Icon(Ic.Trash).Write(ref h);
-        Assert.Equal("<svg class=\"icon filled\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/x1/icons.svg#trash-filled\"></use></svg>", System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan));
+        Assert.Equal("<svg class=\"icon filled\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/x1/icons.svg#trash\"></use></svg>", System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan));
     }
 
     [Fact]
-    public void Every_icon_name_the_components_use_is_in_the_sprite_in_both_packs()
+    public void Every_icon_name_the_components_use_is_in_the_sprite()
     {
         var names = typeof(Ic).GetFields(BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy).Where(f => f.IsLiteral).Select(f => (string)f.GetRawConstantValue()!).ToArray();
         Assert.True(names.Length > 20);
@@ -80,19 +80,68 @@ public partial class ComponentTests
         // a place of the menu with an icon the base does not have stops the start
         Assert.Throws<ArgumentException>(() => IconSprite.Require("no-such-icon"));
         Assert.Throws<ArgumentException>(() => new ShellInfo("App", new Glyph("<path d=\"M0 0\"/>"), [new Place("/", "t.a", "no-such-icon", "x")], false));
-        // the sprite holds every icon of the 0.x icon file (93 when it was removed), each in both packs, and the brands
-        var icons = IconSprite.Names.Where(n => !n.EndsWith("-filled", StringComparison.Ordinal) && !n.StartsWith("brand-", StringComparison.Ordinal)).ToArray();
-        Assert.True(icons.Length >= 93, "the sprite lost icons: " + icons.Length);
-        Assert.All(icons, g => Assert.True(IconSprite.Has(g), $"the sprite lacks the filled form of '{g}'"));
-        Assert.All(new[] { "brand-whatsapp", "brand-instagram", "brand-github" }, b => Assert.Contains(b, IconSprite.Names));
+        var small = new Html(new System.Buffers.ArrayBufferWriter<byte>(), T(), icons: new IconSet("/a/x1/icons.svg", false, path => "/a/y2/" + path));
+        Assert.Equal("/a/y2/icons-16.svg", small.Icons.Small);
+        Assert.Equal("/a/x1/icons-16.svg", new IconSet("/a/x1/icons.svg", false).Small);
+    }
+
+    // every name of the icon file before the set "Relief" (decision 925): the base's and every app's page still says them
+    private const string NamesBefore = "activity alert archive arrow-down arrow-up arrows bag bang bank bell bolt book bookmark bot brand-github brand-instagram brand-whatsapp briefcase bus calendar car card cart chart check check-all check-circle child circle clipboard clock cloud coffee coin coins copy cpu database debt disk down download draft drop edit external eye eye-off file filter flame folder fork forward fuel gamepad gift globe grid headphones heart help home house-loan image inbox info key keyboard laptop left link list lock logout mail manga memory menu minus monitor moon more music novel paperclip parking pause paw phone piggy pill plane play plug plus power receipt refresh refund reply reply-all right safe school scissors search send share shield shield-user shirt sidebar sliders sort spark star subtitles sun tag terminal ticket trash up upload user video volume wallet wifi x x-circle zoom-in zoom-out bug skip-next trend-up pin pin-off restore square";
+
+    [Fact]
+    public void Every_old_name_also_as_filled_and_every_constant_is_in_both_files()
+    {
+        var before = NamesBefore.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        Assert.True(before.Length >= 134, "names: " + before.Length);
+        var constants = typeof(Ic).GetFields(BindingFlags.Public | BindingFlags.Static).Where(f => f.IsLiteral).Select(f => (string)f.GetRawConstantValue()!).ToArray();
+        foreach (var file in new[] { "icons.svg", "icons-16.svg" })
+        {
+            var sprite = Repo.Read("src", "Base.Ui", "Kit", file);
+            var ids = Regex.Matches(sprite, "<symbol id=\"([a-z0-9-]+)\" viewBox=\"0 0 24 24\">").Select(m => m.Groups[1].Value).ToHashSet();
+            foreach (var name in before.Concat(constants).Where(n => n != "metronome"))     // the next test gives "metronome" to an app (the registry is per process)
+                foreach (var written in new[] { name, name + "-filled" })
+                {
+                    var html = Render(new Icon(written));
+                    var id = Regex.Match(html, "#([a-z0-9-]+)\"").Groups[1].Value;
+                    Assert.True(ids.Contains(id), $"{file} has no symbol for '{written}'");
+                    Assert.True(IconSprite.Has(written), written);
+                }
+            new System.Xml.XmlDocument { XmlResolver = null }.LoadXml(sprite);                       // a browser draws nothing of a sprite that is not well formed
+            Assert.Equal(Regex.Matches(sprite, "<symbol ").Count, ids.Count);                       // no id twice, none with another viewBox
+            Assert.DoesNotMatch("(?i)gradient|<mask|<use|<defs|<clipPath| id=\"(?![a-z0-9-]+\" viewBox)", sprite);
+            Assert.DoesNotContain(ids, i => i.EndsWith("-filled", StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
+    public void An_app_keeps_its_own_symbol_of_a_name_the_base_got_later_and_an_old_name_stays_the_bases()
+    {
+        foreach (var resource in new[] { IconSprite.Resource, IconSprite.SmallResource })
+        {
+            using var stream = typeof(IconSprite).Assembly.GetManifestResourceStream(resource)!;
+            using var ms = new MemoryStream();
+            stream.CopyTo(ms);
+            const string own = "<path d=\"M1 1h1\"/>";
+            string Pair(string n) => $"<symbol id=\"{n}\" viewBox=\"0 0 24 24\">{own}</symbol><symbol id=\"{n}-filled\" viewBox=\"0 0 24 24\">{own}</symbol>";
+            // "metronome" is used by no other test: the registry is per process
+            var merged = System.Text.Encoding.UTF8.GetString(IconSprite.Merge(ms.ToArray(), System.Text.Encoding.UTF8.GetBytes($"<svg xmlns=\"http://www.w3.org/2000/svg\">{Pair("metronome")}</svg>")));
+            Assert.Single(Regex.Matches(merged, "<symbol id=\"metronome\" "));
+            Assert.Contains($"<symbol id=\"metronome\" viewBox=\"0 0 24 24\">{own}</symbol>", merged);
+            Assert.Equal(own, IconSprite.Glyph("metronome"));
+            Assert.Throws<InvalidOperationException>(() => IconSprite.Merge(ms.ToArray(), System.Text.Encoding.UTF8.GetBytes($"<svg xmlns=\"http://www.w3.org/2000/svg\">{Pair("home")}</svg>")));
+        }
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, T(), icons: new IconSet("/a/x1/icons.svg", filled: true));
+        Icon.Write(ref h, "metronome");
+        Assert.Contains("#metronome-filled\"", System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan));      // the app's own filled drawing
     }
 
     [Fact]
     public void The_sprite_is_the_one_icon_file_and_says_where_it_came_from()
     {
-        // the file was made once by drawing every icon of the 0.x icon file (ui/icons.js, in the history of the repository) in both packs; it is the source of the icons now, and nothing makes it again
+        // the set "Relief" (decision 925): the files are the source of the icons, and nothing in the repository makes them again
         var sprite = Repo.Read("src", "Base.Ui", "Kit", "icons.svg");
-        Assert.Contains("ui/icons.js", sprite);
+        Assert.Contains("decision 925", sprite);
         Assert.False(File.Exists(Repo.Path_("src", "Base.Ui", "Icons", "make-icons.sh")));
         // every symbol is a symbol of the 24 px grid, and no id is there twice
         var ids = Regex.Matches(sprite, "<symbol id=\"([a-z0-9-]+)\" viewBox=\"0 0 24 24\">").Select(m => m.Groups[1].Value).ToArray();
@@ -105,11 +154,11 @@ public partial class ComponentTests
     [Fact]
     public void A_notice_has_the_markup_of_notice_of_0x_and_its_text_is_encoded()
     {
-        Assert.Equal("<div class=\"notice\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#info\"></use></svg><div class=\"notice-text\">Alpha &lt;&amp;&gt;</div></div>",
+        Assert.Equal("<div class=\"notice\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#info\"></use></svg><div class=\"notice-text\">Alpha &lt;&amp;&gt;</div></div>",
             Render(Notice.Info("t.a")));
         Assert.Equal(Render(Notice.Info("t.a")), Render(Notice.Info("t.a")));
-        Assert.Contains("class=\"notice ok\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\">", Render(Notice.Ok("t.b")));
-        Assert.Contains("class=\"notice warn\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#alert\">", Render(Notice.Warn("t.b")));
+        Assert.Contains("class=\"notice ok\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#check-circle\">", Render(Notice.Ok("t.b")));
+        Assert.Contains("class=\"notice warn\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#alert\">", Render(Notice.Warn("t.b")));
         Assert.Contains("class=\"notice danger\" role=\"alert\">", Render(Notice.Danger(new Text("<b>x</b>"))));
         Assert.Contains("&lt;b&gt;x&lt;/b&gt;", Render(Notice.Danger(new Text("<b>x</b>"))));
     }
@@ -117,7 +166,7 @@ public partial class ComponentTests
     [Fact]
     public void A_badge_is_a_span_with_the_kind_as_a_class()
     {
-        Assert.Equal(" <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\"></use></svg>Beta</span> ", Render(Badge.Ok("t.b")));
+        Assert.Equal(" <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#check-circle\"></use></svg>Beta</span> ", Render(Badge.Ok("t.b")));
         Assert.Equal(" <span class=\"badge no\">Beta</span> ", Render(Badge.Neutral("t.b")));
     }
 
@@ -126,7 +175,7 @@ public partial class ComponentTests
     {
         var html = Render(new EmptyState(Ic.Inbox, "t.b", "t.a", "/new?x=1&y=2", "t.label"));
         Assert.Equal("<div class=\"empty\"><div class=\"empty-mark\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#inbox\"></use></svg></div>"
-            + "<h2 class=\"empty-title\">Beta</h2><p class=\"empty-text\">Alpha &lt;&amp;&gt;</p><a class=\"btn go\" href=\"/new?x=1&amp;y=2\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#plus\"></use></svg>Label</a></div>", html);
+            + "<h2 class=\"empty-title\">Beta</h2><p class=\"empty-text\">Alpha &lt;&amp;&gt;</p><a class=\"btn go\" href=\"/new?x=1&amp;y=2\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#plus\"></use></svg>Label</a></div>", html);
         Assert.DoesNotContain("<a ", Render(new EmptyState(Ic.Inbox, "t.b")));                 // no first step: no button
         Assert.Throws<ArgumentException>(() => Render(new EmptyState(Ic.Inbox, "t.b", null, "javascript:alert(1)", "t.label")));
     }
@@ -186,7 +235,7 @@ public partial class ComponentTests
         Assert.Equal("<button class=\"btn\" type=\"submit\">Beta</button>", Render(Button.Tonal("t.b")));
         Assert.Equal("<button class=\"btn go wide lg\" type=\"submit\">Beta</button>", Render(new Button("t.b", ButtonKind.Primary) { Wide = true }));
         var withIcon = Render(new Button("t.b", ButtonKind.Danger) { IconName = Ic.Trash, FormId = "f1", Name = "go", Value = "1" });
-        Assert.Equal("<button class=\"btn dgo\" type=\"submit\" form=\"f1\" name=\"go\" value=\"1\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#trash\"></use></svg>Beta</button>", withIcon);
+        Assert.Equal("<button class=\"btn dgo\" type=\"submit\" form=\"f1\" name=\"go\" value=\"1\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#trash\"></use></svg>Beta</button>", withIcon);
         // a secondary button names an address of its own (formaction); the token is the form's; only a path of this server will do
         Assert.Equal("<button class=\"btn\" type=\"submit\" form=\"f1\" formaction=\"/items/new?more=1&amp;a=b\">Beta</button>", Render(new Button("t.b", ButtonKind.Tonal) { FormId = "f1", FormAction = "/items/new?more=1&a=b" }));
         Assert.Throws<ArgumentException>(() => Render(new Button("t.b", ButtonKind.Primary) { FormAction = "https://example.com/x" }));
@@ -447,8 +496,8 @@ public partial class ComponentTests
             + "<th class=\"c-title\" scope=\"col\">Alpha &lt;&amp;&gt;</th><th scope=\"col\">Beta</th><th class=\"r t-from-l\" scope=\"col\">Label</th><th class=\"m-hide t-from-xl\" scope=\"col\">A hint</th><th class=\"c-act\" scope=\"col\"><span class=\"sr-only\">Actions</span></th></tr></thead><tbody>", html);
         // the title: a link to the row's page; the other columns hidden on a two-line row and written again in its second line (not the one that hides on a phone)
         Assert.Contains($"<tr class=\"t-row\"><td class=\"c-title\"><div class=\"t-name\"><span class=\"t-text\"><a href=\"/items/{id}\">&lt;Row&gt; &amp; one</a></span></div>"
-            + "<div class=\"t-sub-m\"><span> <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\"></use></svg>Beta</span> </span><span>7</span></div></td>", html);
-        Assert.Contains("<td class=\"c-col m-hide\"> <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\"></use></svg>Beta</span> </td><td class=\"c-col r m-hide t-from-l\">7</td><td class=\"c-col m-hide t-from-xl\">x</td>", html);
+            + "<div class=\"t-sub-m\"><span> <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#check-circle\"></use></svg>Beta</span> </span><span>7</span></div></td>", html);
+        Assert.Contains("<td class=\"c-col m-hide\"> <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#check-circle\"></use></svg>Beta</span> </td><td class=\"c-col r m-hide t-from-l\">7</td><td class=\"c-col m-hide t-from-xl\">x</td>", html);
         // the row buttons: a small form that posts (token, where to return) and a quiet icon button that links
         Assert.Contains($"<td class=\"c-act\"><div class=\"t-acts\"><form method=\"post\" action=\"/items/{id}/done\"><input type=\"hidden\" name=\"_token\" value=\"TOK\"><input type=\"hidden\" name=\"next\" value=\"/?q=&quot;x&quot;\">"
             + "<button class=\"row-tick\" type=\"submit\" name=\"done\" value=\"1\" aria-label=\"", html);

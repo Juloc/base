@@ -8493,7 +8493,7 @@
     {
       "name": "Ic",
       "folder": "src/Base.Ui",
-      "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app.",
+      "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less.",
       "ids": [
         "icons"
       ],
@@ -8502,7 +8502,7 @@
           "id": "icons",
           "title": "Icons",
           "group": "Icons and marks",
-          "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app."
+          "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less."
         }
       ],
       "variants": [],
@@ -8552,7 +8552,7 @@
           "id": "icons",
           "title": "Icons",
           "group": "Icons and marks",
-          "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app."
+          "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less."
         },
         {
           "id": "icons-of-the-machine-and-the-day",
@@ -8569,6 +8569,11 @@
           "name": "Filled",
           "type": "bool?",
           "access": "init"
+        },
+        {
+          "name": "Small",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -8578,7 +8583,7 @@
     {
       "name": "IconSet",
       "folder": "src/Base.Ui",
-      "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app.",
+      "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less.",
       "ids": [
         "icons"
       ],
@@ -8587,7 +8592,7 @@
           "id": "icons",
           "title": "Icons",
           "group": "Icons and marks",
-          "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app."
+          "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less."
         }
       ],
       "variants": [],
@@ -8603,6 +8608,11 @@
           "name": "Filled",
           "type": "bool",
           "access": "get"
+        },
+        {
+          "name": "Small",
+          "type": "string",
+          "access": "get"
         }
       ],
       "constructors": [
@@ -8612,7 +8622,7 @@
     {
       "name": "IconSprite",
       "folder": "src/Base.Ui",
-      "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app.",
+      "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less.",
       "ids": [
         "icons"
       ],
@@ -8621,7 +8631,7 @@
           "id": "icons",
           "title": "Icons",
           "group": "Icons and marks",
-          "purpose": "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app."
+          "purpose": "One icon per name from the sprite, drawn in two sizes: the 24 px drawing and one for 18 px and less."
         }
       ],
       "variants": [],
