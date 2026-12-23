@@ -246,6 +246,14 @@ page.Add(new Table<ItemRow>(rows, Columns, "items.empty") { Explorer = true, Key
     RowMenu = menu, Selection = bulk });
 ```
 
+## Long lists (LIST-01)
+
+A long list goes on by itself: with script no "Load more" link is seen, the next rows are asked about 600 px before the end comes, one load at a time, in the page or in the area that scrolls around the list; without script the pager is a real link. A row-high line at the end says that rows are on their way, or "Could not load" with "Try again". Rows stay in the page.
+
+- A `ListPage` with `Rows` and `Next`, and a `SplitList` with `MoreHref`, do it without a line more: the next whole page is asked and its rows are taken.
+- A list of your own: `new Pager("/things?after=" + next) { Part = "/things/rows?after=" + next }` right after the list, the part answering one `ul` with the items and the next pager; or, without a part, `new Pager(href) { Endless = true, Into = "things" }` (the list with that id, on every page), and `{ Endless = true }` alone for a table (the pager in its foot or right after it). A count of your own ("25 shown") does not follow.
+- An area of its own: `new El(Tag.Div, list, pager).Class("list-area")` (400 px high), or any box with `overflow-y: auto`.
+
 ## A part that arrives late
 
 What a page cannot afford in its own request (a count, a slow query) is a `Part`, a component of its own address, and the page holds its room with `Deferred` of a fixed height:

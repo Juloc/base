@@ -582,31 +582,53 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
 }
 
 /// <summary>
-/// The link to the next rows of a list (LIST-01): a cursor in the address, never an offset. Nothing is written when there is no next page. With <see cref="Part"/> (the address of a <see cref="Base.Ui.Part"/> that answers the next
-/// rows, as one <c>ul</c> holding the items of the list followed by the next <see cref="Pager"/>) the rows load in place when the end comes near, as the days of a <see cref="DayList{TRow}"/> do (<c>Pager.js</c>), and the real link "Load more" stays
-/// for a click and for a page without script; the address of the page is kept. The pager stands right after the list it extends.
+/// The way to the next rows of a list (LIST-01): a cursor in the address, never an offset. Nothing is written when there is no next page. Without script it is a real link. Endless: with <see cref="Part"/> (the address of a
+/// <see cref="Base.Ui.Part"/> that answers the next rows, as one <c>ul</c> holding the items followed by the next <see cref="Pager"/>) or with <see cref="Endless"/> (no Part: the next whole page is asked and its rows are taken),
+/// the rows load in place when the end comes near, in the page or in the area that scrolls around the list, and with script no link is seen (<c>Pager.js</c>); a row-high line says when they are on their way, or that they could not be
+/// loaded, with "Try again". The address of the page is kept. The pager stands right after the list it extends.
 /// </summary>
 public sealed class Pager(string? nextHref) : IComponent
 {
-    private static readonly Attr DataPart = Attr.UrlOf("data-part"), DataInto = Attr.Data("into");
+    private static readonly Attr DataPart = Attr.UrlOf("data-part"), DataInto = Attr.Data("into"), DataWhole = Attr.Data("whole");
 
     /// <summary>The address of the part that answers the next rows; null is the plain link of the cursor.</summary>
     public string? Part { get; init; }
 
+    /// <summary>Without a <see cref="Part"/>: the rows of the next whole page are added where they stand. The list is the element of the id <see cref="Into"/>, which every page of the list carries; without it, the rows of a table (the pager stands in its foot or right after it).</summary>
+    public bool Endless { get; init; }
+
     /// <summary>The id of the list the rows are added to, when it does not stand right before the pager (a list inside a row, a grid): 1 to 40 characters of a-z, 0-9, dash, underscore. Null is the element right before the pager.</summary>
     public string? Into { get; init; }
+
+    /// <summary>The words of the link without script when there is no <see cref="Part"/>.</summary>
+    internal string LabelKey { get; init; } = "common.next";
 
     public void Write(ref Html h)
     {
         if (nextHref is null) return;
         if (Into is not null && !BottomSheet.IsId(Into)) throw new ArgumentException("A list id is 1 to 40 characters of a-z, 0-9, dash, underscore.", nameof(Into));
-        if (Part is not null) { h.Use("c/Pager.js"); h.Open(Tag.BPager); if (Into is not null) h.Set(DataInto, Into); }
+        var flows = Part is not null || Endless;
+        if (flows)
+        {
+            h.Use("c/Pager.js"); h.Use("c/PagerFlow.css"); h.Open(Tag.BPager);
+            if (Into is not null) h.Set(DataInto, Into);
+            if (Part is null) h.Set(DataWhole, Into ?? "table");
+        }
         h.Open(Tag.Div); h.Class("pager"u8);
-        h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Class("wide"u8); h.Set(Attr.Href, nextHref); h.Set(Attr.Rel, "next");
+        h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Class("wide"u8); if (flows) h.Class("pager-go"u8); h.Set(Attr.Href, nextHref); h.Set(Attr.Rel, "next");
         if (Part is not null) h.Set(DataPart, Part);
-        h.T(Part is null ? "common.next" : "pager.more"); h.Close(Tag.A);
+        h.T(Part is null ? LabelKey : "pager.more"); h.Close(Tag.A);
+        if (flows)
+        {
+            h.Open(Tag.P); h.Class("pager-state"u8); h.Set(Attr.Role, "status");
+            h.Open(Tag.Span); h.Class("pager-wait"u8); h.T("pager.loading"); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.Class("pager-fail"u8); h.T("pager.failed"); h.Text(" ");
+            h.Open(Tag.A); h.Class("pager-retry"u8); h.Set(Attr.Href, nextHref); h.T("pager.retry"); h.Close(Tag.A);
+            h.Close(Tag.Span);
+            h.Close(Tag.P);
+        }
         h.Close(Tag.Div);
-        if (Part is not null) h.Close(Tag.BPager);
+        if (flows) h.Close(Tag.BPager);
     }
 }
 

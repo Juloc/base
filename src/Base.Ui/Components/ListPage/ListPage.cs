@@ -114,7 +114,7 @@ public sealed class ListSpec<T>
     /// <summary>Written instead of the rows when <see cref="Items"/> holds none. A body that is given no items writes its own.</summary>
     public ListEmpty? Empty { get; init; }
 
-    /// <summary>The address of the next rows, with the cursor in it (LIST-01); null: no next link.</summary>
+    /// <summary>The address of the next rows, with the cursor in it (LIST-01); null: no more rows. With <see cref="Rows"/> they are added by scrolling.</summary>
     public string? Next { get; init; }
 
     /// <summary>
@@ -157,7 +157,7 @@ public sealed class ListBody<T>(ListSpec<T> spec) : IComponent
             if (barPart is not null) { h.Open(Tag.Div); h.Class("table-bar"u8); barPart.Write(ref h); h.Close(Tag.Div); }
             spec.Above?.Write(ref h);
             if (empty) Nothing(ref h);
-            else new RowList(spec.Items!.Select(i => (IComponent)rows.Row(i)).ToArray()).Write(ref h);
+            else new RowList(spec.Items!.Select(i => (IComponent)rows.Row(i)).ToArray()) { Id = RowsId }.Write(ref h);
             h.Close(Tag.Section);
         }
         else
@@ -167,8 +167,11 @@ public sealed class ListBody<T>(ListSpec<T> spec) : IComponent
             spec.Above?.Write(ref h);
             if (empty) Nothing(ref h); else spec.Body!.Write(ref h);
         }
-        new Pager(spec.Next).Write(ref h);
+        // rows from a spec go on by themselves (the base knows their markup); an app's own body keeps the plain link
+        new Pager(spec.Next) { Endless = spec.Rows is not null, Into = spec.Rows is not null ? RowsId : null }.Write(ref h);
     }
+
+    private const string RowsId = "list-rows";
 
     // no rows: with a search or filter on, "No matches" and the way back (the bar above stays); else the list's own empty state
     private void Nothing(ref Html h)

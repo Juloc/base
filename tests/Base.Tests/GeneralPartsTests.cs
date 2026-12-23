@@ -11,7 +11,7 @@ public class GeneralPartsTests
 {
     private static readonly (string, string)[] Words =
     [
-        ("t.label", "Label"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("pager.more", "Load more"), ("common.next", "Next"), ("common.close", "Close"), ("common.save", "Save"),
+        ("t.label", "Label"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("pager.more", "Load more"), ("pager.loading", "Loading"), ("pager.failed", "Could not load."), ("pager.retry", "Try again"), ("common.next", "Next"), ("common.close", "Close"), ("common.save", "Save"),
         ("more.more", "more"), ("more.less", "less"), ("sort.up", "Move up"), ("sort.down", "Move down"), ("sort.shown", "Shown:"), ("sort.moved", "Moved to {n}"),
         ("filtersheet.apply", "Apply"), ("filtersheet.reset", "Reset"), ("filtersheet.count", "{n} shown"), ("filtersheet.from", "From"), ("filtersheet.quick", "Quick picks"), ("filtersheet.without", "Without {name}"), ("filtersheet.to", "To"), ("t.sheet", "Filters"), ("t.all", "All"),
     ];
@@ -46,9 +46,14 @@ public class GeneralPartsTests
 
         var uses = new PageUses();
         var live = R(new Pager("/list?after=9") { Part = "/list/more?after=9" }, uses);
-        Assert.StartsWith("<b-pager><div class=\"pager\"><a class=\"btn ghost wide\" href=\"/list?after=9\" rel=\"next\" data-part=\"/list/more?after=9\">Load more</a></div></b-pager>", live);
-        Assert.Equal(["c/Pager.js"], uses.Files);                                           // the real link stays inside, so no script is a page of links
+        Assert.StartsWith("<b-pager><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/list?after=9\" rel=\"next\" data-part=\"/list/more?after=9\">Load more</a>", live);
+        Assert.Contains("<a class=\"pager-retry\" href=\"/list?after=9\">Try again</a>", live);
+        Assert.Equal(["c/Pager.js", "c/PagerFlow.css"], uses.Files);                        // the real link stays inside, so no script is a page of links
         NoHooks(live);
+
+        var endless = R(new Pager("/list?after=9") { Endless = true, Into = "rows" });
+        Assert.StartsWith("<b-pager data-into=\"rows\" data-whole=\"rows\"><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/list?after=9\" rel=\"next\">Next</a>", endless);
+        Assert.Equal("", R(new Pager(null) { Endless = true }));
     }
 
     // ---- the cut text ----

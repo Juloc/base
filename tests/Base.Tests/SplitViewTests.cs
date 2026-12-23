@@ -8,7 +8,7 @@ namespace Base.Tests;
 /// <summary>The list beside its opened entry (<see cref="SplitView"/>, <see cref="SplitList"/>, decision 929): the markup of both sides, the chosen row, the entry alone, ids and anchors, and the size of a page of 50 rows.</summary>
 public class SplitViewTests
 {
-    private static readonly (string, string)[] Words = [("t.list", "Inbox"), ("split.unread", "Unread"), ("pager.more", "Load more"), ("t.att", "Attachment")];
+    private static readonly (string, string)[] Words = [("t.list", "Inbox"), ("split.unread", "Unread"), ("pager.more", "Load more"), ("pager.loading", "Loading"), ("pager.failed", "Could not load."), ("pager.retry", "Try again"), ("t.att", "Attachment")];
 
     private static string R(IComponent c)
     {
@@ -26,9 +26,9 @@ public class SplitViewTests
     public void Both_sides_have_their_heading_bar_and_scrolling_body()
     {
         var html = R(View([new SplitRow("1", "/mail/1", "Ann", "18:37")], more: "/mail?after=1"));
-        Assert.StartsWith("<div class=\"split-view two\"><section class=\"split-pane split-side\" aria-label=\"Inbox\"><h2 class=\"split-title\">Inbox</h2><div class=\"split-bar\">search</div><div class=\"split-scroll\"><ul class=\"list card split-list\" aria-label=\"Inbox\">", html);
+        Assert.Matches("^<div class=\"split-view two\"><section class=\"split-pane split-side\" aria-label=\"Inbox\"><h2 class=\"split-title\">Inbox</h2><div class=\"split-bar\">search</div><div class=\"split-scroll\"><ul class=\"list card split-list\" id=\"rows-[0-9a-f]{12}\" aria-label=\"Inbox\">", html);
         Assert.Contains("<div class=\"split-pane split-entry\"><div class=\"split-title\" aria-hidden=\"true\">Re &lt;x&gt;</div><div class=\"split-scroll\">the mail</div></div></div>", html);
-        Assert.Contains("<a href=\"/mail?after=1\">Load more", html);
+        Assert.Matches("<b-pager data-into=\"(rows-[0-9a-f]{12})\" data-whole=\"\\1\"><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/mail\\?after=1\" rel=\"next\">Load more</a>", html);
         Assert.Contains("<b-splitlist data-list=\"/mail?f=a&amp;b=1\"></b-splitlist></div>", html);      // after the rows and the "more" link, inside the scrolling body
     }
 

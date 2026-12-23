@@ -11721,7 +11721,8 @@
       "purpose": "The link to the next rows of a list: a cursor in the address, never an offset.",
       "ids": [
         "pager",
-        "pager-that-loads-in-place"
+        "pager-that-loads-in-place",
+        "long-list-in-an-area"
       ],
       "entries": [
         {
@@ -11734,13 +11735,24 @@
           "id": "pager-that-loads-in-place",
           "title": "Pager that loads in place",
           "group": "Parts with script",
-          "purpose": "The pager with a Part: the link stays the real link to the next rows (a cursor in the address, LIST-01), and with script the next rows load into the list when…"
+          "purpose": "The pager with a Part: without script the real link to the next rows (LIST-01); with script no link is seen and the next rows load into the list when its end c…"
+        },
+        {
+          "id": "long-list-in-an-area",
+          "title": "Long list in an area",
+          "group": "Parts with script",
+          "purpose": "A list in an area that scrolls by itself (an element with the class list-area, 400 px high)."
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Endless",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "Into",
           "type": "string",

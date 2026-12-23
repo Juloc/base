@@ -2323,6 +2323,80 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             expect(await Eval("document.querySelectorAll('#c-day-list section.day').length") == (before + 4).ToString(), "the part did not bring its four days");
         });
 
+        const string LongRows = "document.querySelectorAll('#long-area > li').length";
+        const string LongBox = "document.querySelector('#c-long-list-in-an-area .list-area')";
+        await Behave("endless list: rows come by scrolling in an area, the page stays, no link is seen, and the row at the end keeps its height (wide)", async expect =>
+        {
+            await SetView(1440, 900);
+            await Open(address + "/base/catalog?only=long-list-in-an-area");
+            await Task.Delay(600);
+            expect(await Eval(LongRows) == "25", "rows were loaded before the end of the area came near");
+            expect(await Eval("getComputedStyle(document.querySelector('#c-long-list-in-an-area a.pager-go')).display") == "none", "the link 'Load more' is seen");
+            var height = await Eval("Math.round(" + LongBox + ".querySelector('.pager').getBoundingClientRect().height)");
+            var at = await Eval("String(scrollY)");
+            await Eval(LongBox + ".scrollTop = " + LongBox + ".scrollHeight");
+            expect(await Until(LongRows + " >= 50", 6000), "scrolling the area brought no rows");
+            expect(await Eval("String(scrollY)") == at, "loading in the area scrolled the page");
+            expect(await Eval("Math.round(" + LongBox + ".querySelector('.pager').getBoundingClientRect().height)") == height, "the row at the end changed its height");
+            for (var i = 0; i < 14 && await Eval(LongRows) != "240"; i++) { await Eval(LongBox + ".scrollTop = " + LongBox + ".scrollHeight"); await Task.Delay(250); }
+            expect(await Eval(LongRows) == "240", "not every row came");
+            expect(await Eval("document.querySelectorAll('#long-area > li[id]').length === new Set([...document.querySelectorAll('#long-area > li[id]')].map((e) => e.id)).size") == "true", "a row came twice");
+            expect(await Eval("document.querySelector('#c-long-list-in-an-area b-pager') === null") == "true", "the pager stayed after the last rows");
+            await Shot("endless-area");
+        });
+
+        await Behave("endless list: a load that fails says so with 'Try again' in the same row, and trying again brings the rows (wide)", async expect =>
+        {
+            await SetView(1440, 900);
+            await cdp.Send("Network.enable");
+            await cdp.Send("Network.setBlockedURLs", new JsonObject { ["urls"] = new JsonArray { "*/base/catalog/long/rows*" } });
+            try
+            {
+                await Open(address + "/base/catalog?only=long-list-in-an-area");
+                await Eval(LongBox + ".scrollTop = " + LongBox + ".scrollHeight");
+                expect(await Until("document.querySelector('#c-long-list-in-an-area b-pager').dataset.state === 'failed'", 8000), "a failed load was not noticed");
+                expect(await Eval("getComputedStyle(document.querySelector('#c-long-list-in-an-area .pager-fail')).display") != "none", "'could not load' is not seen");
+                expect(await Eval(LongRows) == "25", "rows came although the load failed");
+                await Eval(LongBox + ".scrollTop = " + LongBox + ".scrollHeight");
+                await Shot("endless-failed");
+            }
+            finally { await cdp.Send("Network.setBlockedURLs", new JsonObject { ["urls"] = new JsonArray() }); }
+            await Click("#c-long-list-in-an-area a.pager-retry");
+            expect(await Until(LongRows + " >= 50", 6000), "'Try again' brought no rows");
+        });
+
+        await Behave("endless list: a ListPage goes on by scrolling the page, from the next whole pages (375 and wide)", async expect =>
+        {
+            const string Rows = "document.querySelectorAll('#list-rows > li').length";
+            foreach (var (width, height) in new[] { (375, 812), (1440, 900) })
+            {
+                await SetView(width, height);
+                await Open(address + "/base/catalog/long-list");
+                await Task.Delay(500);
+                expect(await Eval(Rows) == "25", $"{width}: rows were loaded before the end came near");
+                await Eval("window.scrollTo(0, document.documentElement.scrollHeight)");
+                expect(await Until(Rows + " >= 50", 6000), $"{width}: scrolling the page brought no rows");
+                await Eval("window.scrollTo(0, document.documentElement.scrollHeight)");
+                expect(await Until(Rows + " >= 75", 6000), $"{width}: the next page after that did not come");
+                expect(await Eval("location.pathname + location.search") == "/base/catalog/long-list", $"{width}: the address changed");
+                await Shot($"endless-page-{width}");
+            }
+        });
+
+        await Behave("endless list: the side of a SplitView goes on by scrolling its own side (wide)", async expect =>
+        {
+            const string Rows = "document.querySelectorAll('.split-list > li').length";
+            await SetView(1440, 900);
+            await Open(address + "/base/catalog/long-split");
+            await Task.Delay(500);
+            var before = int.Parse(await Eval(Rows));
+            for (var i = 0; i < 3; i++) { await Eval("document.querySelector('.split-side .split-scroll').scrollTop = 100000"); await Task.Delay(400); }
+            expect(int.Parse(await Eval(Rows)) >= before + 50, "scrolling the side brought no rows");
+            expect(await Eval("scrollY") == "0", "the page scrolled");
+            expect(await Eval("new Set([...document.querySelectorAll('.split-list > li')].map((e) => e.querySelector('[id]')?.id || e.id)).size === " + Rows) == "true", "a row came twice");
+            await Shot("endless-split");
+        });
+
         await Behave("category picker: typing narrows the tree, no match says so (wide)", async expect =>
         {
             await OpenCatalogWith("#c-category-picker");
