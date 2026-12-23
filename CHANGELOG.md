@@ -8,7 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Nothing on a loaded page changes by itself (decision 878).** The dropdowns and date fields are written finished by the server; passkey, push, copy, row arrows, fold keys and the select-all box are there from the first paint; "Apply" of a filter bar is drawn only without script. Nothing to change in an app. A browser without passkeys or push keeps the button and says so when pressed. Of several chosen values the field now says "first +n" from 18 characters on.
 - **`Deferred` writes its part with the page** (no skeleton, no fetch, no script file). Same public type; `height` and `phoneHeight` are checked and unused. **Breaking only for** an app's CSS or script that names `b-deferred` or `.deferred-box`, and the part's database work now counts to the page's budget.
-- **The phone's filter bar is one line** (look change); `FilterBar.HasSearch` (additive); at most two filters stand in the line from 640 px.
+- **The phone's filter bar is one line** (look change); the search field is round like the keys beside it on every width; `FilterBar.HasSearch` (additive); at most two filters stand in the line from 640 px.
 - **Stand-in font faces** with the widths and heights of Inter Tight, Manrope and IBM Plex Sans, so the web font's arrival wraps nothing anew.
 - **The walkthrough** fails a view whose boxes differ between first paint and 1.5 s after load.
 

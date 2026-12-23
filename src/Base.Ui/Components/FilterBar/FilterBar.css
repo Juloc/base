@@ -16,6 +16,7 @@
 .fb-search { position: relative; display: flex; flex-direction: column; gap: var(--s1); flex: 3 1 220px; min-width: 7.5rem; max-width: 360px; }
 /* the page's own search stays in the bar at every width (the shell hides a list search below 900 px behind the top bar's icon; the filter bar's row is where the person looks for it) */
 .fbar .fb-form .fb-search .list-bar-search { display: flex; }
+.fbar .fb-form .fb-search .list-bar-search .input { height: var(--input-h); min-height: var(--input-h); border-radius: var(--r-full); }     /* the search is round like the keys beside it, on every width (the owner, 23 Dec) */
 .fb-search .field-label, .fb-form .field > label:not(.check), .fb-stack .field > label:not(.check) { padding: 0; color: var(--text-2); font: 500 var(--text-s)/1.3 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fb-form .field > label.sr-only, .fb-stack .field > label.sr-only { position: absolute; }
 /* a control that says what it is inside ("State: All"): with script its label element is only for a screen reader (visually hidden, as .sr-only); without script it stays above the control */
