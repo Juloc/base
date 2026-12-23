@@ -82,7 +82,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Filter bar", "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dropdown with check boxes. It is a form with method get, so every filter lives in the address and works without script; the x of an active filter and Reset filters (written only while something is filtered) are links that keep the other parts of the address. Where the row does not fit (a phone, a narrow column) it is behind one Filter (n) button that opens a sheet. Every label stands above its control; when the controls do not fit the width of the bar, it becomes the phone mode.", typeof(FilterBar), typeof(FilterItem), typeof(FilterKind), typeof(DateRange))]
+    [Example("Lists", "Filter bar", "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices. A GET form, so every filter lives in the address and works without script (only then is there an Apply button); the x of an active filter is a link without it. With at most two filters they stay in the line from 640 px of the bar's width, else from 900; narrower they stand behind Filter in a sheet, and under 640 px the bar is one line with round keys.", typeof(FilterBar), typeof(FilterItem), typeof(FilterKind), typeof(DateRange))]
     private static IComponent FilterBarExample()
     {
         // show

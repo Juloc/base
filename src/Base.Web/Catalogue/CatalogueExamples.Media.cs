@@ -71,7 +71,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media row", "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and the row scrolls by hand), and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge); a category never becomes two rows. With Wrap = true the same cards wrap into a grid with the same gaps (a full list page). With Size (1 small to 7 large, from the page's ?size=N, see the list bar's view panel) the row sets the card width by a class per step instead of the row's own columns (the second row here is step 2).", typeof(MediaRow))]
+    [Example("Media", "Media row", "A title, the link See all and, with script, two round arrows that scroll the row by a page (without script the row scrolls by hand), then ONE row of cards that scrolls sideways at every width. With Wrap the cards wrap into a grid (a full list page). With Size (1 to 7, from ?size=N) a class per step sets the card width (the second row here is step 2).", typeof(MediaRow))]
     private static IComponent MediaRowExample()
     {
         // show
@@ -216,7 +216,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Hero carousel", "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are plain links to the slides, so every slide is reachable without script. With script they scroll the scroller only and the current dot is marked. Smooth only when the person has not asked for less motion; nothing advances by itself unless Seconds is set (here 8; switch it on with Seconds, 3 to 60): then, with script and unless the person asked for less motion, the next slide comes after that time, a pause button shows in the pill beside the dots and the current dot fills while it waits. The controls lie inside the banner: round glass arrows at its sides (from 900 px) and the pause button with the dots in one glass pill at the bottom centre. Without Seconds nothing advances and no pause button is written.", typeof(HeroCarousel))]
+    [Example("Media", "Hero carousel", "Media heroes side by side in a scroller that snaps: a swipe, the arrow keys, and arrows and dots that are plain links, so every slide is reachable without script. Nothing advances by itself unless Seconds is set (3 to 60, here 8): then, with script and unless the person asked for less motion, the next slide comes after that time and a pause button stands beside the dots. The controls lie inside the banner. Without Seconds no pause button is written.", typeof(HeroCarousel))]
     private static IComponent HeroCarouselExample()
     {
         // show
