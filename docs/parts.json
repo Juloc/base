@@ -5029,9 +5029,87 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Rail",
+          "type": "DocRail",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IComponent facts, IComponent document)"
+      ]
+    },
+    {
+      "name": "DocCard",
+      "folder": "src/Base.Ui/Components/DocCard",
+      "purpose": "Documents that wait, as cards: the whole first page at the top left (about 82 px wide on a phone, 148 px on a laptop, 250 px from 1600 px), beside it the title…",
+      "ids": [
+        "document-cards"
+      ],
+      "entries": [
+        {
+          "id": "document-cards",
+          "title": "Document cards",
+          "group": "Icons and marks",
+          "purpose": "Documents that wait, as cards: the whole first page at the top left (about 82 px wide on a phone, 148 px on a laptop, 250 px from 1600 px), beside it the title…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Actions",
+          "type": "IComponent[]",
+          "access": "init"
+        },
+        {
+          "name": "Facts",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tag",
+          "type": "Badge",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string href, string title)"
+      ]
+    },
+    {
+      "name": "DocCards",
+      "folder": "src/Base.Ui/Components/DocCard",
+      "purpose": "Documents that wait, as cards: the whole first page at the top left (about 82 px wide on a phone, 148 px on a laptop, 250 px from 1600 px), beside it the title…",
+      "ids": [
+        "document-cards"
+      ],
+      "entries": [
+        {
+          "id": "document-cards",
+          "title": "Document cards",
+          "group": "Icons and marks",
+          "purpose": "Documents that wait, as cards: the whole first page at the top left (about 82 px wide on a phone, 148 px on a laptop, 250 px from 1600 px), beside it the title…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(DocCard[] cards)"
       ]
     },
     {
@@ -5297,6 +5375,68 @@
       ],
       "constructors": [
         "(string Src, int Width, int Height)"
+      ]
+    },
+    {
+      "name": "DocRail",
+      "folder": "src/Base.Ui/Components/DocRail",
+      "purpose": "The same as below with Rail: from 1600 px of window a list of the waiting documents stands at the left (300 px, scrolls by itself), the current one raised with…",
+      "ids": [
+        "document-beside-its-facts--with-the-waiting-list"
+      ],
+      "entries": [
+        {
+          "id": "document-beside-its-facts--with-the-waiting-list",
+          "title": "Document beside its facts, with the waiting list",
+          "group": "Frame",
+          "purpose": "The same as below with Rail: from 1600 px of window a list of the waiting documents stands at the left (300 px, scrolls by itself), the current one raised with…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string labelKey, DocRailItem[] items)"
+      ]
+    },
+    {
+      "name": "DocRailItem",
+      "folder": "src/Base.Ui/Components/DocRail",
+      "purpose": "The same as below with Rail: from 1600 px of window a list of the waiting documents stands at the left (300 px, scrolls by itself), the current one raised with…",
+      "ids": [
+        "document-beside-its-facts--with-the-waiting-list"
+      ],
+      "entries": [
+        {
+          "id": "document-beside-its-facts--with-the-waiting-list",
+          "title": "Document beside its facts, with the waiting list",
+          "group": "Frame",
+          "purpose": "The same as below with Rail: from 1600 px of window a list of the waiting documents stands at the left (300 px, scrolls by itself), the current one raised with…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string href, string title)"
       ]
     },
     {
