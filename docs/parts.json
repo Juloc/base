@@ -2497,7 +2497,7 @@
     {
       "name": "CategoryPicker",
       "folder": "src/Base.Ui/Components/CategoryPicker",
-      "purpose": "A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last a…",
+      "purpose": "A page: search, the latest used as chips, then the tree, No category first and New category last.",
       "ids": [
         "category-picker"
       ],
@@ -2506,7 +2506,7 @@
           "id": "category-picker",
           "title": "Category picker",
           "group": "Parts with script",
-          "purpose": "A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last a…"
+          "purpose": "A page: search, the latest used as chips, then the tree, No category first and New category last."
         }
       ],
       "variants": [],
@@ -6944,7 +6944,7 @@
     {
       "name": "FilterGroup",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id).",
+      "purpose": "The filters of a list in a bottom sheet a link opens: groups of chips and number ranges, one choice or several; Apply sends a GET form, Reset leads to the unfi…",
       "ids": [
         "filter-sheet"
       ],
@@ -6953,7 +6953,7 @@
           "id": "filter-sheet",
           "title": "Filter sheet",
           "group": "Dialogs",
-          "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id)."
+          "purpose": "The filters of a list in a bottom sheet a link opens: groups of chips and number ranges, one choice or several; Apply sends a GET form, Reset leads to the unfi…"
         }
       ],
       "variants": [],
@@ -7133,7 +7133,7 @@
     {
       "name": "FilterOption",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id).",
+      "purpose": "The filters of a list in a bottom sheet a link opens: groups of chips and number ranges, one choice or several; Apply sends a GET form, Reset leads to the unfi…",
       "ids": [
         "filter-sheet"
       ],
@@ -7142,7 +7142,7 @@
           "id": "filter-sheet",
           "title": "Filter sheet",
           "group": "Dialogs",
-          "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id)."
+          "purpose": "The filters of a list in a bottom sheet a link opens: groups of chips and number ranges, one choice or several; Apply sends a GET form, Reset leads to the unfi…"
         }
       ],
       "variants": [],
@@ -7187,7 +7187,7 @@
     {
       "name": "FilterRange",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data.",
+      "purpose": "The filter of a media list as ONE wide dialog (full height on a phone).",
       "ids": [
         "filter-dialog"
       ],
@@ -7196,7 +7196,7 @@
           "id": "filter-dialog",
           "title": "Filter dialog",
           "group": "Dialogs",
-          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data."
+          "purpose": "The filter of a media list as ONE wide dialog (full height on a phone)."
         }
       ],
       "variants": [],
@@ -7246,7 +7246,7 @@
     {
       "name": "FilterRow",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data.",
+      "purpose": "The filter of a media list as ONE wide dialog (full height on a phone).",
       "ids": [
         "filter-dialog"
       ],
@@ -7255,7 +7255,7 @@
           "id": "filter-dialog",
           "title": "Filter dialog",
           "group": "Dialogs",
-          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data."
+          "purpose": "The filter of a media list as ONE wide dialog (full height on a phone)."
         }
       ],
       "variants": [],
@@ -7269,7 +7269,7 @@
     {
       "name": "FilterSection",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data.",
+      "purpose": "The filter of a media list as ONE wide dialog (full height on a phone).",
       "ids": [
         "filter-dialog"
       ],
@@ -7278,7 +7278,7 @@
           "id": "filter-dialog",
           "title": "Filter dialog",
           "group": "Dialogs",
-          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data."
+          "purpose": "The filter of a media list as ONE wide dialog (full height on a phone)."
         }
       ],
       "variants": [],
@@ -7323,7 +7323,7 @@
     {
       "name": "FilterSheet",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id).",
+      "purpose": "The filters of a list in a bottom sheet a link opens: groups of chips and number ranges, one choice or several; Apply sends a GET form, Reset leads to the unfi…",
       "ids": [
         "filter-sheet"
       ],
@@ -7332,7 +7332,7 @@
           "id": "filter-sheet",
           "title": "Filter sheet",
           "group": "Dialogs",
-          "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id)."
+          "purpose": "The filters of a list in a bottom sheet a link opens: groups of chips and number ranges, one choice or several; Apply sends a GET form, Reset leads to the unfi…"
         }
       ],
       "variants": [],
@@ -14555,7 +14555,7 @@
     {
       "name": "PickerItem",
       "folder": "src/Base.Ui/Components/CategoryPicker",
-      "purpose": "A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last a…",
+      "purpose": "A page: search, the latest used as chips, then the tree, No category first and New category last.",
       "ids": [
         "category-picker"
       ],
@@ -14564,7 +14564,7 @@
           "id": "category-picker",
           "title": "Category picker",
           "group": "Parts with script",
-          "purpose": "A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last a…"
+          "purpose": "A page: search, the latest used as chips, then the tree, No category first and New category last."
         }
       ],
       "variants": [],
@@ -14925,7 +14925,7 @@
     {
       "name": "PushSwitch",
       "folder": "src/Base.Ui/Components/Push",
-      "purpose": "The switch \"Push on this device\" of the account page (decision 403): it asks the browser for the permission and makes the subscription for the phone push, then…",
+      "purpose": "The switch Push on this device of the account page (decision 403): it asks the browser for permission and tells the app.",
       "ids": [
         "push-switch"
       ],
@@ -14934,7 +14934,7 @@
           "id": "push-switch",
           "title": "Push switch",
           "group": "Forms",
-          "purpose": "The switch \"Push on this device\" of the account page (decision 403): it asks the browser for the permission and makes the subscription for the phone push, then…"
+          "purpose": "The switch Push on this device of the account page (decision 403): it asks the browser for permission and tells the app."
         }
       ],
       "variants": [],
