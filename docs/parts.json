@@ -12480,6 +12480,162 @@
       ]
     },
     {
+      "name": "PaperlessCard",
+      "folder": "src/Base.Ui/Components/PaperlessCard",
+      "purpose": "One search of the optional Paperless reader (Base.Paperless): the switch is a submit button, so it works without script.",
+      "ids": [
+        "paperless-card"
+      ],
+      "entries": [
+        {
+          "id": "paperless-card",
+          "title": "Paperless card",
+          "group": "Lists",
+          "purpose": "One search of the optional Paperless reader (Base.Paperless): the switch is a submit button, so it works without script."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AddressSet",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "ConnectHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Connected",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Enabled",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Failures",
+          "type": "IReadOnlyList<PaperlessFailureLine>",
+          "access": "init"
+        },
+        {
+          "name": "IntervalMinutes",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "LastError",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LastNew",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "LastRunAt",
+          "type": "DateTimeOffset?",
+          "access": "init"
+        },
+        {
+          "name": "RetryAction",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Running",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Seen",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "SwitchAction",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Taken",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "TokenNeeded",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string kind, string whatKey)"
+      ]
+    },
+    {
+      "name": "PaperlessConnectForm",
+      "folder": "src/Base.Ui/Components/PaperlessCard",
+      "purpose": "The connect form of the Paperless reader (the token is never written back) and the search form with its preview.",
+      "ids": [
+        "paperless-forms"
+      ],
+      "entries": [
+        {
+          "id": "paperless-forms",
+          "title": "Paperless forms",
+          "group": "Forms",
+          "purpose": "The connect form of the Paperless reader (the token is never written back) and the search form with its preview."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(FormState state, string action, bool hasToken)"
+      ]
+    },
+    {
+      "name": "PaperlessSearchForm",
+      "folder": "src/Base.Ui/Components/PaperlessCard",
+      "purpose": "The connect form of the Paperless reader (the token is never written back) and the search form with its preview.",
+      "ids": [
+        "paperless-forms"
+      ],
+      "entries": [
+        {
+          "id": "paperless-forms",
+          "title": "Paperless forms",
+          "group": "Forms",
+          "purpose": "The connect form of the Paperless reader (the token is never written back) and the search form with its preview."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Preview",
+          "type": "IReadOnlyList<PaperlessFindLine>",
+          "access": "init"
+        },
+        {
+          "name": "PreviewCount",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(FormState state, string action, string kind, string titleKey, string pattern, string text, bool enabled)"
+      ]
+    },
+    {
       "name": "Part",
       "folder": "src/Base.Data",
       "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…",

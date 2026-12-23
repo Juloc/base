@@ -160,6 +160,8 @@ page-head-with-two-actions
 page-inside-another-app-s-dialog
 pager
 pager-that-loads-in-place
+paperless-card
+paperless-forms
 part-that-arrives-later
 parts-in-every-place
 passkey-button

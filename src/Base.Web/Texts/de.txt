@@ -1628,3 +1628,6 @@ catalog.drag.done = Verschoben. Der Katalog speichert nichts.
 catalog.drag.ask = Für alle verschieben?
 catalog.drag.ask_text = Dieser Termin hat Gäste. Sie bekämen die neue Zeit.
 catalog.drag.confirm = Verschieben und benachrichtigen
+
+catalog.paperless.receipts = Kassenbons
+catalog.paperless.payslips = Gehaltsabrechnungen

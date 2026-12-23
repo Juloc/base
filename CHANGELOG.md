@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.76 (tagged 23 Dec)
 
+- **New optional module `Base.Paperless` (additive, nothing breaks, decision 916): a read-only Paperless reader.** One address per installation (admin), one sealed token per person, searches by document type and text for the kinds the app declares, a preview, import by the job queue through `IPaperlessConsumer`, services (tools: read state, fetch now, retry one) and, in `Base.Ui`, `PaperlessCard`, `PaperlessConnectForm`, `PaperlessSearchForm` with texts `paperless.*`. One document that cannot be read or takes too long never blocks a search. `IPaperlessSource` also works alone (list, document, file info, download with SHA-256, names). An app without it builds none of it; see the guide section "Reading documents from Paperless".
 - **`UpdateFacts.KeepRoom` (additive, default off):** keeps the strip of the tags although none is there, so one that appears during a run moves nothing.
 - **Updates parts, small points (look changes inside them):** 10 px between picture and name on a phone; a skipped row in a narrow list says "Show" and keeps only its security tag, the name never gives way; a finished row keeps the word "up to date" at its end; facts without a tag draw no strip; in a put-back row both keys take the same form; the fade of the facts row is drawn without script.
 - **Fixed: `SearchInPage()` shows the search of a `Toolbar` too** (its row and form stayed hidden on a phone, so the field had no size).

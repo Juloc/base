@@ -1628,3 +1628,6 @@ catalog.drag.done = Moved. The catalogue keeps nothing.
 catalog.drag.ask = Move for everyone?
 catalog.drag.ask_text = This entry has guests. They would get the new time.
 catalog.drag.confirm = Move and tell them
+
+catalog.paperless.receipts = receipts
+catalog.paperless.payslips = payslips

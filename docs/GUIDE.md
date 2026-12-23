@@ -1060,6 +1060,37 @@ An app that needs the text of a photo or a PDF (a receipt, an invoice) takes the
 
 **Only the page count (decision 616).** `PdfPages.Count(path, ct, maxPages: 10)` (or a seekable stream) gives `Result<int>`: the number of pages, or `ocr_unreadable` (no pages found, broken, needs a password) or `ocr_too_many_pages`; the reader asks the same, so a long file is refused with the same word before and after.
 
+## Reading documents from Paperless (decision 916, `Base.Paperless`)
+
+Optional, like `Base.Ocr`: reference `base/src/Base.Paperless/Base.Paperless.csproj` and add it to the solution. It only reads (every call is a GET).
+
+```csharp
+// in BaseAppOptions
+PartAssemblies = [PaperlessModule.Assembly], Migrations = [Migrations, PaperlessModule.Migrations], UsesJobs = true,
+Settings = [.. PaperlessModule.Settings],            // address, interval, own networks: put PaperlessModule.Fields on your installation settings page
+// before AddBase
+builder.Services.AddPaperless(new PaperlessOptions("receipts.write", [new PaperlessKind("receipt", "receipt.kind", "rechnung|kassenbon|beleg")]));
+builder.Services.AddSingleton<IPaperlessConsumer, ReceiptConsumer>();   // one per kind
+
+sealed class ReceiptConsumer : IPaperlessConsumer
+{
+    public string Kind => "receipt";
+    public async Task<PaperlessVerdict> TakeAsync(PaperlessFind find, CancellationToken ct)
+    {
+        var file = await find.SaveOriginalAsync(ownerKey: "receipt:" + find.Summary.Id, ct: ct);    // a file of find.Person
+        if (!file.Ok) return PaperlessVerdict.Again(file.Error!.Code);
+        // your rows, keyed by (find.Person, find.Summary.Id): the same find may come twice after a restart
+        return PaperlessVerdict.Taken;
+    }
+}
+// on your page: Load runs ReadPaperlessState, Define adds the card; Post runs SavePaperlessSearch / RetryPaperlessDocument
+page.Add(PaperlessViews.Card(state, search, "/sources", "/sources/retry", "/sources/connect"));
+new PaperlessConnectForm(Form, "/sources/connect", state.Connected)                     // -> ConnectPaperless(new(form.Get("token")))
+new PaperlessSearchForm(Form, "/sources", search.Kind, search.TitleKey, search.Pattern, search.Text, search.Enabled)   // -> PaperlessViews.Search(form)
+```
+
+Each kind has one search per person (pattern on the document type's name, optional text), switched on and off alone. The searches run every `paperless.interval_minutes` (default 60) and at once by `FetchPaperlessNow`; `Taken` and `Rejected` never come again, `Again` is tried three times and then listed as failed. A document the Paperless cannot give while it otherwise works, or that takes over 10 minutes (your `TakeAsync` included: watch its token), counts as `Again` and the rest go on; "try again" needs the search switched on. One job at a time works on a search, and nothing is fetched for a blocked person or one whose role lost the permission. Tools: `read_paperless_state`, `fetch_paperless_now`, `retry_paperless_document`; token and address are never a tool. For a one-time move of an archive use `IPaperlessSource` (`PaperlessClient`) alone: `ListAsync` with `AfterId` (oldest first, stable while documents are added), `GetAsync`, `FileInfoAsync`, `DownloadFileAsync`, `NamesAsync`. The Paperless must be reachable through `Outbound` (never this server itself; plain http only in private networks; a network of this server only as an allowed own network).
+
 ## If nobody can sign in: the emergency access (decision 384, AUTH-16)
 
 The hub decides the role, also of the last administrator, so an app can end up with no administrator (the hub took the role, or the hub is gone). Every app has an emergency access that needs only access to the server, and nothing in the app's code. Tell the person who runs the app these three lines (the README that `new-app.sh` writes has them):
