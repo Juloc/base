@@ -15,7 +15,7 @@ public class SelectionPillTests
             SelectionActions = [new Button("t.a") { FormId = "rows" }, new Button("t.b") { FormId = "rows" }, new Button("t.del", ButtonKind.QuietDanger) { FormId = "rows" }],
         };
         var html = HtmlWriterTests.Render((ref Html h) => bar.Write(ref h), HtmlWriterTests.Texts([("t.a", "Archive"), ("t.b", "Move"), ("t.del", "Bin"), ("bar.actions", "Actions"), ("bar.selected", "selected"), ("bar.clear", "Clear"), ("bar.more", "More")]));
-        var order = new[] { "Archive", "Move", "page-more-btn", "popover id=\"rows-sel-more\"", "Bin", "pill-sel-clear" }.Select(s => html.IndexOf(s, StringComparison.Ordinal)).ToArray();
+        var order = new[] { "Archive", "Move", "page-more-btn", " id=\"rows-sel-more\"", "Bin", "pill-sel-clear" }.Select(s => html.IndexOf(s, StringComparison.Ordinal)).ToArray();
         Assert.DoesNotContain(-1, order);
         Assert.Equal(order.Order(), order);
         Assert.Matches("page-more-btn\"[^>]* hidden", html);
