@@ -630,11 +630,21 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Forms", "Time zone pick", "A select of the zones a person is likely to need, and with script the zone of the browser chosen and named under it (\"Europe/Berlin detected. You can change it.\"). A zone the person chose stays. Without script it is the select with its hint.", typeof(ZonePick))]
+    [Example("Forms", "Time zone pick", "The time zone picker of the welcome step, and with script the zone of the browser chosen and named under it (\"Europe/Berlin detected. You can change it.\"). A zone the person chose stays. Without script it is the select with its hint.", typeof(ZonePick))]
     private static IComponent ZonePickExample()
     {
         // show
         return new ZonePick("zone", FormState.Empty, "Europe/Berlin");
+        // end
+    }
+
+    [Example("Forms", "Time zone picker", "Every zone of the system, each once, grouped by part of the world, with flag, city, offset and the time there; search, arrow keys and Enter; under the field on a computer, a sheet from below on a phone. Form A has two lines a zone, form B (PartForms(Zone: PartForm.B), or Form) is compact. Without script it is a plain select with the same groups.", typeof(ZoneChoice))]
+    private static IComponent ZoneChoiceExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new ZoneChoice("zone", "settings.zone", FormState.Empty, "device") { WithDevice = true, DeviceZone = "Europe/Berlin" },
+            new ZoneChoice("zone2", "settings.zone", FormState.Empty, "Asia/Tokyo") { Form = PartForm.B }).Class("stack");
         // end
     }
 
