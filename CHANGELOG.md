@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.78 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.79 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.78 (tagged 23 Dec)
 
 - **Keyboard shortcuts of a page (additive, opt-in, decision 950):** `PageKeys(PageKey.Go("t", textKey, "/today"), PageKey.Press("c", textKey, "control-id"))`, `?` lists them, `PageKeys.Entry()` puts the list into a menu, `MenuItem { Key = "c" }` shows the key at its end. The person turns them off in that list (setting `page_keys`).
 - **Pages print cleanly (additive; changes only the printed page, decision 951):** every page links `print.css` for paper (no menu, bars or buttons, one line on top, black on white, a calendar's grids fitted to one page); new part `PrintButton`; new symbol `printer`.
