@@ -2440,6 +2440,53 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             await Eval("document.cookie = document.cookie.split('; ').find((c) => c.includes('rows-catalog-paged')).split('=')[0] + '=50; Path=/'");
         });
 
+        // back to the same row: the row the person left from stands where it stood, after rows were added in place
+        const string RowTop = "String([...document.querySelectorAll('#list-rows > li')].find((li) => li.textContent.trim() === 'Entry 60')?.getBoundingClientRect().top ?? 'none')";
+        foreach (var soft in new[] { false, true })
+            await Behave($"long list, back to the same row after loading more, {(soft ? "over a soft page change" : "with a plain load")}: the browser's Back and the page's own back link (wide and 375)", async expect =>
+            {
+                foreach (var (width, height) in new[] { (1440, 900), (375, 812) })
+                    foreach (var own in new[] { false, true })
+                    {
+                        await SetView(width, height);
+                        await Open(address + "/base/catalog/long-list" + (soft ? "?bar=1" : ""));
+                        for (var i = 0; i < 3; i++) { await Eval("window.scrollTo(0, document.documentElement.scrollHeight)"); await Task.Delay(400); }
+                        await Eval("[...document.querySelectorAll('#list-rows > li')].find((li) => li.textContent.trim() === 'Entry 60').scrollIntoView({ block: 'center' })");
+                        await Task.Delay(300);
+                        var was = double.Parse(await Eval(RowTop), System.Globalization.CultureInfo.InvariantCulture);
+                        if (soft) await Eval("window.__same = 1; document.querySelector('[data-keep]').setAttribute('data-keep-on', '')");
+                        await Eval("[...document.querySelectorAll('#list-rows a')].find((a) => a.textContent.trim().startsWith('Entry 60')).click()");
+                        expect(await Until("location.pathname === '/base/catalog/long-entry' && document.readyState === 'complete'", 6000), $"{width}: the entry did not open");
+                        await Task.Delay(500);
+                        if (own) await Eval("[...document.querySelectorAll('a[href^=\"/base/catalog/long-list\"]')].find((a) => a.getClientRects().length).click()");
+                        else await Eval("history.back()");
+                        expect(await Until("location.pathname === '/base/catalog/long-list' && " + RowTop + " !== 'none'", 8000), $"{width}: the list did not come back with entry 60 ({(own ? "back link" : "Back")})");
+                        await Task.Delay(1000);
+                        var now = double.Parse(await Eval(RowTop), System.Globalization.CultureInfo.InvariantCulture);
+                        expect(Math.Abs(now - was) <= 2, $"{width}: entry 60 stood at {was:0} px and stands at {now:0} px ({(own ? "back link" : "Back")})");
+                        expect(await Eval("document.documentElement.classList.contains('b-returning')") == "false", $"{width}: the list stayed unseen");
+                        if (soft) expect(await Eval("String(window.__same)") == "1", $"{width}: the page was loaded anew, not changed softly");
+                    }
+            });
+
+        await Behave("long list, back to the same row in a list beside its entry: the area stands where it stood (wide)", async expect =>
+        {
+            const string Entry = "[...document.querySelectorAll('.split-list > li')].find((li) => li.querySelector('.split-who').textContent === 'Entry 60')";
+            const string Top = "String(" + Entry + "?.getBoundingClientRect().top ?? 'none')";
+            await SetView(1440, 900);
+            await Open(address + "/base/catalog/long-split");
+            for (var i = 0; i < 3; i++) { await Eval("document.querySelector('.split-side .split-scroll').scrollTop = 100000"); await Task.Delay(400); }
+            await Eval(Entry + ".scrollIntoView({ block: 'center' })");
+            await Task.Delay(300);
+            var was = double.Parse(await Eval(Top), System.Globalization.CultureInfo.InvariantCulture);
+            await Eval(Entry + ".querySelector('a').click()");
+            expect(await Until("location.search === '?entry=60' && " + Top + " !== 'none' && document.readyState === 'complete'", 8000), "the list beside the entry did not bring entry 60 again");
+            await Task.Delay(1000);
+            var now = double.Parse(await Eval(Top), System.Globalization.CultureInfo.InvariantCulture);
+            expect(Math.Abs(now - was) <= 2, $"entry 60 stood at {was:0} px and stands at {now:0} px");
+            await Shot("split-back");
+        });
+
         await Behave("category picker: typing narrows the tree, no match says so (wide)", async expect =>
         {
             await OpenCatalogWith("#c-category-picker");
