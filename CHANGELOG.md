@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.81 (on dev; the release will be 2.0.1)
 
+- **Additive: `Pager.Held(place)`:** "Page x of y" for a list whose rows an app's own script holds and draws. Only the card of the `PageKey`; the script says the page with `show(page, total)` and hears `b-page` and `b-size`. For the file explorer.
 - **Every pager goes on by itself (behaviour change for every app, owner 21 and 23 December, decision 879):** `Pager.Endless` is now `true` by default, so `new Pager(href)` loads the next rows while the person scrolls and shows no "Next" with script; an app changes nothing. The pager finds its list: `Into`, else the table or day list it stands in, else the list or table right before it (or the only one inside what stands before it); where it finds none it stays the plain link. **An app may delete** `Endless = true` and an `Into` that only named the table or list right before the pager; a pager that is no list's way on (older and newer of something else) says `Endless = false`. A `ListPage` with its own `Body` and `Next` goes on too. `Pager.Numbered` needs no id for a table.
 - **Back to the same row works for tables and day lists:** the row a person left from stands where it stood, also with groups and after a soft page change.
 - **Fixed: `ListPlace` with a huge total** (a page read before its count is known) gave page 1 for every address.

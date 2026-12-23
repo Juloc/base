@@ -36,6 +36,22 @@ public class GeneralPartsTests
     // ---- the pager ----
 
     [Fact]
+    public void A_held_pager_is_the_card_of_the_page_number_alone_with_no_link_and_no_rows()
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, Texts.Load(typeof(Page).Assembly)["en"]);
+        Pager.Held(ListPlace.At("files", 3, 50, 1384, "/files")).Write(ref h);
+        var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.StartsWith("<b-pager data-held data-page=\"3\" data-size=\"50\" data-total=\"1384\" data-key=\"files\"", html);
+        Assert.Contains("pg-pop", html);
+        Assert.Contains("id=\"pg-files\"", html);          // the sheet the key of a phone opens
+        Assert.DoesNotContain("rel=\"next\"", html);
+        Assert.DoesNotContain("b-listback", html);
+        Assert.DoesNotContain("data-whole", html);
+        NoHooks(html);
+    }
+
+    [Fact]
     public void A_pager_goes_on_by_itself_from_the_next_page_or_a_part_and_stays_a_plain_link_only_when_told_to()
     {
         var plain = new PageUses();
