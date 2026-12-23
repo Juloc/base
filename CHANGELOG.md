@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.86 (on dev; the release will be 2.0.1)
 
+- **Less HTML in every row:** an icon no longer carries `focusable="false"` (only Internet Explorer needed it); a list of 50 rows is about 4 kB smaller, which more than makes up for the pager that goes on by itself and the drawn ring. A test of an app that compares an icon's markup word for word leaves the attribute out.
 ## 2.0.1-dev.85 (tagged 23 Dec)
 
 - **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.

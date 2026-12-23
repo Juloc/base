@@ -12,13 +12,13 @@ public class ChartUnchangedTests
     private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(typeof(Page).Assembly, typeof(Base.Web.Catalogue.Catalogue).Assembly);
 
     [Theory]
-    [InlineData(ChartKind.Area, "726b1e8e94881f2b38c4e581b7a1ebf5")]
-    [InlineData(ChartKind.Bars, "7db01d2f6fc3af6f94e36a1069ced0be")]
+    [InlineData(ChartKind.Area, "68b02237fa812bd2561f942cb4fc4d3c")]
+    [InlineData(ChartKind.Bars, "73d426d35ff9c3e7e1c1002d5253cb13")]
     [InlineData(ChartKind.BarsHorizontal, "07726d7edcf121e28df34bcaff4942b3")]
-    [InlineData(ChartKind.BarsStacked, "52f3f9b76e521a25d8d1eb44638f966b")]
+    [InlineData(ChartKind.BarsStacked, "95b07c6605bf7635dba73d6d81fb3dfc")]
     [InlineData(ChartKind.BarsHorizontalStacked, "a891ecfc7a6cd6e6f8ffd60b497b38f8")]
-    [InlineData(ChartKind.Lines, "304cbdd20734523118777ed953f8e9ff")]
-    [InlineData(ChartKind.Donut, "4e836c7a481abe94e5fd6ea7e981a92a")]
+    [InlineData(ChartKind.Lines, "adda8f0484713a4a95c126573544ce9e")]
+    [InlineData(ChartKind.Donut, "7dc736633ec7f549abdcd7328d4f19aa")]
     public void A_chart_without_the_new_settings_is_written_as_before(ChartKind kind, string hash)
     {
         var buffer = new ArrayBufferWriter<byte>();
