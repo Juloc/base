@@ -331,6 +331,7 @@ people.state.active = Active
 people.state.blocked = Blocked
 people.state.invited = Invited
 people.via_hub = Central sign-in
+people.linked = Signs in with {name}
 people.local = This installation
 people.last_seen = last active {when}
 people.never = never signed in

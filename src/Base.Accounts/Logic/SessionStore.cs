@@ -33,7 +33,7 @@ public sealed class SessionStore(NpgsqlDataSource db)
     public const int TouchMinutes = 10;
 
     /// <summary>The one condition of a valid session (aliases <c>s</c> for the session and <c>u</c> for the person); the page pipeline's statements reuse this text.</summary>
-    internal static readonly string Valid = $"s.created_at > now() - interval '{MaxDays} days' and s.last_seen > now() - interval '{IdleDays} days' and u.state = 'active' and (u.totp_confirmed or u.outside)";
+    internal static readonly string Valid = $"s.created_at > now() - interval '{MaxDays} days' and s.last_seen > now() - interval '{IdleDays} days' and u.state = 'active' and (u.totp_confirmed or u.outside or u.hub_linked)";
 
     /// <param name="confirmedAt">when the person last proved who they are (AUTH-15): the time of a sign-in with password and code, or the hub's <c>auth_time</c></param>
     /// <param name="strength">how the session began: <see cref="PasskeyRules.Password"/> (also the hub, a recovery code, the setup) or <see cref="PasskeyRules.Passkey"/> (AUTH-17)</param>
