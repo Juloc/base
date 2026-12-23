@@ -1917,11 +1917,18 @@
     {
       "name": "CalendarBar",
       "folder": "src/Base.Ui/Components/CalendarBar",
-      "purpose": "The one-line bar of a calendar: Today, back, forward, the date (which opens a date choice, here as a dialog) and a menu of views.",
+      "purpose": "What only a whole page shows: PageBody.SideSlot puts the small month and the calendars under the places of the side menu, and CalendarBar { InTopBar = true } s…",
       "ids": [
+        "calendar-in-the-frame",
         "calendar-bar"
       ],
       "entries": [
+        {
+          "id": "calendar-in-the-frame",
+          "title": "Calendar in the frame",
+          "group": "Calendar",
+          "purpose": "What only a whole page shows: PageBody.SideSlot puts the small month and the calendars under the places of the side menu, and CalendarBar { InTopBar = true } s…"
+        },
         {
           "id": "calendar-bar",
           "title": "Calendar bar",
@@ -1939,6 +1946,21 @@
           "access": "init"
         },
         {
+          "name": "InTopBar",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "MenuExtra",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Month",
+          "type": "MiniMonth",
+          "access": "init"
+        },
+        {
           "name": "Trailing",
           "type": "IComponent",
           "access": "init"
@@ -1946,6 +1968,203 @@
       ],
       "constructors": [
         "(string todayHref, string previousHref, string nextHref, string dateLong, string dateShort, string dateHref, string viewKey, MenuItem[] views)"
+      ]
+    },
+    {
+      "name": "CalendarColour",
+      "folder": "src/Base.Ui/Components/CalendarList",
+      "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…",
+      "ids": [
+        "calendar-list"
+      ],
+      "entries": [
+        {
+          "id": "calendar-list",
+          "title": "Calendar list",
+          "group": "Calendar",
+          "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "Category",
+        "Free"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "Hex",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Index",
+          "type": "int",
+          "access": "get"
+        }
+      ],
+      "constructors": []
+    },
+    {
+      "name": "CalendarGroup",
+      "folder": "src/Base.Ui/Components/CalendarList",
+      "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…",
+      "ids": [
+        "calendar-list"
+      ],
+      "entries": [
+        {
+          "id": "calendar-list",
+          "title": "Calendar list",
+          "group": "Calendar",
+          "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Mark",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NameKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Open",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Rows",
+          "type": "IReadOnlyList<CalendarRow>",
+          "access": "init"
+        },
+        {
+          "name": "SettingsHref",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Name, IReadOnlyList<CalendarRow> Rows)"
+      ]
+    },
+    {
+      "name": "CalendarList",
+      "folder": "src/Base.Ui/Components/CalendarList",
+      "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…",
+      "ids": [
+        "calendar-list"
+      ],
+      "entries": [
+        {
+          "id": "calendar-list",
+          "title": "Calendar list",
+          "group": "Calendar",
+          "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AddHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "AddKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SwapParts",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, CalendarGroup[] groups)"
+      ]
+    },
+    {
+      "name": "CalendarRow",
+      "folder": "src/Base.Ui/Components/CalendarList",
+      "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…",
+      "ids": [
+        "calendar-list"
+      ],
+      "entries": [
+        {
+          "id": "calendar-list",
+          "title": "Calendar list",
+          "group": "Calendar",
+          "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Colour",
+          "type": "CalendarColour",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "On",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "SettingsHref",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Key, string Name, bool On, CalendarColour Colour)"
       ]
     },
     {
@@ -11955,6 +12174,45 @@
       ]
     },
     {
+      "name": "MiniMonth",
+      "folder": "src/Base.Ui/Components/MiniMonth",
+      "purpose": "A small month beside a calendar: back and forward, seven columns of round days, today filled, the shown week marked softly, a dot where something is.",
+      "ids": [
+        "small-month"
+      ],
+      "entries": [
+        {
+          "id": "small-month",
+          "title": "Small month",
+          "group": "Calendar",
+          "purpose": "A small month beside a calendar: back and forward, seven columns of round days, today filled, the shown week marked softly, a dot where something is."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Dots",
+          "type": "IReadOnlySet<DateOnly>",
+          "access": "init"
+        },
+        {
+          "name": "FirstDay",
+          "type": "DayOfWeek",
+          "access": "init"
+        },
+        {
+          "name": "Shown",
+          "type": "ValueTuple<DateOnly, DateOnly>?",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly month, DateOnly today, Func<DateOnly, string> dayHref, string previousHref, string nextHref)"
+      ]
+    },
+    {
       "name": "Moment",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "A time of day, a date with its time, and a count with its noun (one or other, from the texts).",
@@ -16344,6 +16602,29 @@
       "members": [],
       "constructors": [
         "(string name, IComponent[] children)"
+      ]
+    },
+    {
+      "name": "SwipeNav",
+      "folder": "src/Base.Ui/Components/SwipeNav",
+      "purpose": "On a touch screen a swipe to the left opens the next page, to the right the previous one.",
+      "ids": [
+        "swipe-to-the-next-page"
+      ],
+      "entries": [
+        {
+          "id": "swipe-to-the-next-page",
+          "title": "Swipe to the next page",
+          "group": "Calendar",
+          "purpose": "On a touch screen a swipe to the left opens the next page, to the right the previous one."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string previousHref, string nextHref, IComponent[] area)"
       ]
     },
     {
