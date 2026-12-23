@@ -28,6 +28,90 @@ public class TitlePartsTests
     }
 
     [Fact]
+    public void Tabs_without_a_tray_are_the_familys_own_track()
+    {
+        var html = Render(new TabPanel(Bar(), new Text("inside")) { Name = "units", Tray = false });
+        Assert.StartsWith("<section class=\"tab-panel open\" data-swap=\"units\"><nav class=\"tabbar swipe\"", html);
+        // the look of the notch is for the tray alone: without it no rule touches the bar
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Tabs", "TabPanel.css"));
+        Assert.DoesNotMatch(@"(?m)^\.tab-panel > \.tabbar", css);
+    }
+
+    [Fact]
+    public void An_episode_says_what_is_there_in_which_language_and_its_sign_for_seen_is_a_key()
+    {
+        EpisodeCard Card(EpisodeState state) => new("4", "Ice")
+        {
+            Id = "u4", PlayHref = "/play/4", SheetHref = "/about/4", State = state, Availability = MediaAvailability.Have, Languages = [new("de"), new("en", false)], Facts = "24 min", Summary = "About",
+            SeenPost = new EpisodeSeen("/mark"), MenuItems = [MenuItem.Link("media.play", "/play/4"), MenuItem.Submit("media.episode.seen", EpisodeSeen.Field, "true"), MenuItem.Post("media.more", "/search"), MenuItem.Link("media.less", "/about/4", dialog: true)],
+        };
+        var open = Render(new EpisodeGrid(Card(EpisodeState.New)));
+        Assert.Contains("<div class=\"media-corner\"><span class=\"media-mark have\"", open);
+        Assert.Contains("<span class=\"episode-langs\"><span class=\"lang-flags\">", open);
+        Assert.Contains("<button class=\"episode-tick seen-sign open\" type=\"submit\" form=\"u4-f\" name=\"seen\" value=\"true\" aria-label=\"Seen\"", open);
+        Assert.Contains("class=\"episode-tick seen-sign\" type=\"submit\" form=\"u4-f\" name=\"seen\" value=\"false\" aria-label=\"Not seen\"", Render(new EpisodeGrid(Card(EpisodeState.Seen))));
+        Assert.DoesNotContain("episode-acts", open);
+        // a row on a computer: the first three lines of the menu as keys, each doing the same; the menu is there for a phone
+        var row = Render(new EpisodeGrid(Card(EpisodeState.New)) { Layout = EpisodeLayout.List });
+        var acts = row[row.IndexOf("episode-acts", StringComparison.Ordinal)..row.IndexOf("episode-menu", StringComparison.Ordinal)];
+        Assert.Matches("href=\"/play/4\".*form=\"u4-f\" name=\"seen\" value=\"true\".*action=\"/search\"", acts);
+        Assert.DoesNotContain("/about/4", acts);
+        // the name on the picture: written once as the link, once as decoration
+        var over = Render(new EpisodeGrid(Card(EpisodeState.New)) { NameOnPicture = true });
+        Assert.Contains("episode-grid pic-top name-over", over);
+        Assert.Contains("<div class=\"episode-over\" aria-hidden=\"true\"><b>4 \u00b7 Ice</b></div>", over);
+        Assert.DoesNotContain("name-over", Render(new EpisodeGrid(Card(EpisodeState.New)) { NameOnPicture = true, Layout = EpisodeLayout.List }));
+    }
+
+    private static MediaHero Head(MediaHeroLook look, MediaAsk? ask = null, bool main = true) => new("T <b>", new string('x', MediaHero.CutFrom))
+    {
+        Look = look, Image = "/b.jpg", Poster = "/p.jpg", Back = "/list", Heart = new MediaHeart("/like", true), Primary = main ? new LinkButton("/go", "media.play", true) : null, Ask = ask, Tags = [new MediaTag("Book")], Availability = MediaAvailability.Have,
+        Sync = new MediaSync(true, "In step", "Last <1>", "/t?tab=anilist"), MenuItems = [MenuItem.Link("media.less", "/x")],
+    };
+
+    [Theory]
+    [InlineData(MediaHeroLook.Wide, "wide")]
+    [InlineData(MediaHeroLook.Cover, "cover")]
+    [InlineData(MediaHeroLook.Panel, "panel")]
+    public void A_titles_head_has_the_same_parts_in_each_look(MediaHeroLook look, string cls)
+    {
+        var html = Render(Head(look));
+        Assert.StartsWith("<section class=\"title-head " + cls + "\">", html);
+        Assert.Contains("T &lt;b&gt;</h2>", html);
+        Assert.Matches("title-head-back.*href=\"/list\"", html);
+        Assert.Matches("title-head-heart.*action=\"/like\".*aria-pressed=\"true\"", html);
+        Assert.Contains("<a class=\"title-sync ok\" href=\"/t?tab=anilist\" title=\"Last &lt;1&gt;\">", html);
+        Assert.Contains("title-head-text cut", html);
+        Assert.Equal(1, Count(html, "btn go"));                          // one strong key
+        Assert.DoesNotContain("style=", html);
+        Assert.Contains("from-cover", Render(new MediaHero("T", "") { Look = look, Poster = "/p.jpg" }));
+    }
+
+    [Fact]
+    public void A_key_that_asked_stays_in_its_place_and_says_so()
+    {
+        var ask = new MediaAsk("media.more", "media.less", false) { Post = new MediaPost("/ask", ("back", "/t")) };
+        Assert.Matches("title-head-second.*action=\"/ask\".*name=\"back\" value=\"/t\".*More", Render(Head(MediaHeroLook.Wide, ask)));
+        var done = Render(Head(MediaHeroLook.Wide, ask with { Done = true }));
+        Assert.DoesNotContain("/ask", done);
+        Assert.Matches("title-asked\">.*<span>Less</span><span aria-hidden=\"true\">More</span>", done);      // as wide as before
+        // nothing is there yet: asking is the strong key
+        Assert.Matches("title-head-keys\"><form[^>]*action=\"/ask\".*btn go", Render(Head(MediaHeroLook.Wide, ask with { Main = true }, main: false)));
+        Assert.Throws<InvalidOperationException>(() => Render(Head(MediaHeroLook.Wide, new MediaAsk("media.more", "media.less", false))));
+    }
+
+    [Fact]
+    public void A_capsule_of_icons_alone_names_every_part()
+    {
+        var html = Render(new Capsule("media.more", new NavLink("/a", "media.play", true, Ic.Grid), new NavLink("/b", "", false, Ic.List) { Text = "Rows" }) { IconsOnly = true });
+        Assert.Contains("class=\"capsule swipe icons\"", html);
+        Assert.Contains("aria-label=\"Play\" title=\"Play\"", html);
+        Assert.Contains("aria-label=\"Rows\" title=\"Rows\"", html);
+        Assert.DoesNotContain(">Play", html);
+        Assert.Throws<InvalidOperationException>(() => Render(new Capsule("media.more", new NavLink("/a", "media.play")) { IconsOnly = true }));
+    }
+
+    [Fact]
     public void A_season_says_how_far_the_person_is_and_many_seasons_become_small_plates()
     {
         var few = Render(new SeasonTabs("media.more", new SeasonTab("/s1", "Season 1", false, 12, 12, "1"), new SeasonTab("/s2", "Season <2>", true, 3, 12, "2"), new SeasonTab("/s3", "Season 3", false, 0, 13, "3", "New \u00b7 13 episodes"), new SeasonTab("/s4", "Season 4", false, 0, 0, "4")));

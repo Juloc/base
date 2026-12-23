@@ -54,6 +54,7 @@ Rules:
 - **Status colours** (`--ok`, `--warn`, `--danger`, `--info`) are the same in every app and never the accent. A state tile uses its own colour for fill **and** edges (`--own: var(--tile-ok)` and the other three, `--raised-small`); a tag or a notice names its tone (`--tone: var(--ok)`) and takes `--tag-fill` (the tone thinned out over the surface, clearly coloured), `--tag-ink` (its text, 4.5:1 or more on that fill) and `--raised-tag` (a thin border in the tone and a small raised edge of its own fill).
 - **What is there and what is partly there** (media; owner, 22 Dec): `--have` and `--partly` are clear flat fills (the green light and friendly, the orange warm) with a dark ink of their own hue (`--on-have`, `--on-partly`), RAISED in the small size, the same in light and dark; every other state is quiet words with a sign, no plate.
 - **A picture never shows white:** until it is there its place has `--picture-wait` (a banner `--picture-wait-dark`), then it fades in; a picture that is there already does not fade.
+- **A raised picture is folded over its own edge** (owner, 23 Dec: no white frame): `--picture-edge` (`--picture-edge-large` on a poster of a head) lies over it, translucent light along the top and shade along the foot, so the edge has the colours of the picture; the fall is the material's.
 - **The accent tile** (`--tile-fill`, ink `--accent-ink`) is the small symbol tile: a pale raised tile in the accent behind a symbol, centred.
 
 ## 4. Radius, spacing, type, motion
@@ -85,7 +86,7 @@ A bare element is styled from the same materials in `Styles/elements.css`, writt
 | Toast | RAISED `--plate-float`, at the top; its action is a text link in the accent, not a button | `--r-btn` |
 | Tag, notice (banner) | status colour thinned out, thin border in the same colour, small RAISED | `--r-btn`, `--r-l` |
 | Media card, rank list, media hero | the poster is a RAISED plate whose edge lies over the picture; a top ten's digit is an accent fill with a light outline painted under it and one soft shadow; the foot line stands on `--scrim-cover` in `--on-scrim`; a poster's width is `--media-w`; the kind bar is the segment (a key on a set-in track) | `--r-card`, `--r-m`, `--r-l` |
-| Title tabs (`TabPanel`), seasons (`SeasonTabs`) | ONE SET-IN tray (`--tray-fill`) holds what the tab shows; the chosen tab is a notch of the tray in the same ground, the others are words on the page; the seasons lie flat on the tray, the chosen one a RAISED white key | `--r-l`, `--r-card`, `--r-m` |
+| Title tabs (`TabPanel`), seasons (`SeasonTabs`) | ONE SET-IN tray (`--tray-fill`) holds what the tab shows; the chosen tab is a notch of the tray in the same ground, the others are words on the page; the seasons are a SET-IN track with the chosen one a RAISED white key, one row that scrolls sideways | `--r-l`, `--r-card`, `--r-m` |
 | Episode tile, slim row (`EpisodeGrid`) | RAISED white card on the tray (a row the small size); the sign for seen a RAISED disc in the accent, as far from the lower edge as from the side; under the pointer the tile lifts to `--plate`, the play key fills with the accent | `--r-l`, `--r-m` |
 | Small symbol tile, avatar | RAISED tile in the accent or the state colour | `--r-m` |
 
