@@ -626,6 +626,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             if (ctx.Request.Query.ContainsKey(DeskPlaces.NoDesk)) b.Use("kit.js");     // kit.js takes ?nodesk=1 out of the address (decision 509); a plain page loads it only then (JulOS)
             Hint.Of(hint).Write(ref b);
             banner?.Write(ref b);      // "N of M done" for an administrator (decision 792)
+            PrintHead(ref b, body, shell);
             var acts = inDesk || shell.DocksActions ? null : PageActions.Of(bars);      // with ActionsDock the wide screen's actions stand in the bottom dock (ShellFrame.End), not in the page's head
             // the way back is ONE, top left (UI-13): the page's own, or under the settings the list (decisions 488 and 859); a wide screen has the menu's "Back" and hides this one under the settings
             var listBack = ShellFrame.SettingsBack(shell, path);
@@ -823,6 +824,16 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
     internal const string DialogHeader = "X-Base-Dialog", ProbeHeader = "X-Base-Probe";
     internal const string AutoSaveHeader = "X-Base-Autosave", SavedHeader = "X-Base-Saved";
+
+    /// <summary>The line on top of a printed page (decision 951): the page's name, the app and today's date. Hidden on screen; print.css shows it.</summary>
+    private static void PrintHead(ref Html b, PageBody body, ShellInfo shell)
+    {
+        b.Open(Tag.P); b.Class("print-head"u8); b.Flag(Attr.Hidden);
+        if (body.TitleKey is not null || body.TitleText is not null) { b.Open(Tag.B); if (body.TitleKey is not null) b.T(body.TitleKey); else b.Text(body.TitleText!); b.Close(Tag.B); }
+        b.Open(Tag.Span); b.Text(shell.AppName); b.Close(Tag.Span);
+        b.Open(Tag.Span); b.On(b.Context.Now); b.Close(Tag.Span);
+        b.Close(Tag.P);
+    }
 
     /// <summary>A 302 to another server (<see cref="PageContext.Away"/>, a get): the silent sign-in through the hub (decision 758).</summary>
     private static void Found(HttpContext ctx, RequestScope scope, string to, long t0, long t1)

@@ -158,6 +158,7 @@ phone-top-bar-switch
 pill
 post-and-swap
 post-button
+print-button
 problem-notice
 problem-of-a-form
 profile

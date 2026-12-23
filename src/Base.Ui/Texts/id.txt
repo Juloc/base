@@ -79,6 +79,7 @@ profile.bell_new.other = Notifikasi: {n} baru
 profile.of = {done} dari {total}
 profile.pct = {pct} %
 activities.none = Tidak ada yang berjalan atau selesai
+print.label = Cetak
 keys.title = Pintasan papan ketik
 keys.switch = Pintasan dengan satu tombol
 keys.help = Tampilkan daftar ini

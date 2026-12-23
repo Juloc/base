@@ -648,6 +648,7 @@ profile.items = {done} von {total} erledigt
 profile.percent_done = {pct} % erledigt
 profile.length_open = Dauer noch offen
 notif.read_all_short = Alle gelesen
+print.label = Drucken
 keys.title = Tastenkürzel
 keys.switch = Tastenkürzel mit einzelnen Tasten
 keys.help = Diese Liste zeigen

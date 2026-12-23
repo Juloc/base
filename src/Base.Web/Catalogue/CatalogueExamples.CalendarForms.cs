@@ -96,4 +96,12 @@ internal static partial class CatalogueExamples
                 PageKey.Go("right", "catalog.keys.on", "/base/catalog?day=on"))).Class("stack");
         // end
     }
+
+    [Example("Calendar", "Print button", "Opens the browser's print: paper or a PDF, A4 or Letter. A printed page has no menu, bars or buttons, one line on top with the page's name, the app and the date, black on white whatever the scheme; the plates of a calendar keep their colours with an edge; a day, several days, a month and a year take one page. Without script the button is not drawn.", typeof(PrintButton))]
+    private static IComponent KitPrintExample()
+    {
+        // show
+        return new PrintButton();
+        // end
+    }
 }

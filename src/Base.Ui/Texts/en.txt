@@ -648,6 +648,7 @@ profile.items = {done} of {total} done
 profile.percent_done = {pct} % done
 profile.length_open = Duration not known yet
 notif.read_all_short = Mark all read
+print.label = Print
 keys.title = Keyboard shortcuts
 keys.switch = Keyboard shortcuts with single keys
 keys.help = Show this list
