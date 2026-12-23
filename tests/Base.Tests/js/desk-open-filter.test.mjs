@@ -1,7 +1,7 @@
 // The filter of the desk's "open a window" messages (decision 501), run by DeskDockTests in node: DeskOpenFilter.mjs is a copy of Components/DeskFrame/DeskOpenFilter.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { placeAllowed, acceptOpen, cleanTitle, cleanUrl, MAX_TITLE } from './DeskOpenFilter.mjs';
+import { allowOf, placeAllowed, acceptOpen, cleanTitle, cleanUrl, MAX_TITLE } from './DeskOpenFilter.mjs';
 
 const APP = 'https://remote.example';
 const frame = {};                       // stands for the contentWindow of the app's iframe
@@ -98,4 +98,10 @@ test('front and bar have fixed shapes too', () => {
   for (const tools of [null, [{ id: 'x' }], [{ id: 'X', label: 'a' }], [{ id: 'x', label: 'a', icon: 'skull' }], [{ id: 'x', label: 'a', icon: '../x' }], [{ id: 'x', label: 'a', count: -1 }], [{ id: 'x', label: 'a', count: 1.5 }],
     [{ id: 'x', label: 'a', dot: 'red' }], [{ id: 'x', label: 'a', pill: 'yes' }], [{ id: 'x', label: 'a' }, { id: 'x', label: 'b' }], Array.from({ length: 13 }, (_, i) => ({ id: 't' + i, label: 'a' }))])
     assert.equal(bar(tools), null, JSON.stringify(tools)?.slice(0, 60));
+});
+
+test('a program in a window may use its full screen and write the clipboard; the microphone and reading the clipboard only when its window names them, and nothing else ever', () => {
+  assert.equal(allowOf(undefined), 'fullscreen; clipboard-write');
+  assert.equal(allowOf('microphone clipboard-read microphone'), 'fullscreen; clipboard-write; microphone; clipboard-read');
+  assert.equal(allowOf('camera; geolocation *'), 'fullscreen; clipboard-write');
 });
