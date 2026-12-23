@@ -4981,6 +4981,11 @@
           "access": "init"
         },
         {
+          "name": "Machines",
+          "type": "IReadOnlyList<DeskMachine>",
+          "access": "init"
+        },
+        {
           "name": "Pinned",
           "type": "IReadOnlyList<string>",
           "access": "init"
@@ -5002,7 +5007,7 @@
         }
       ],
       "constructors": [
-        "(string Dock, IReadOnlyList<string> Pinned, IReadOnlyList<string> Favourites, IReadOnlyList<DeskFolder> Folders, IReadOnlyList<DeskWidget> Widgets, IReadOnlyList<DeskWindow> Windows, IReadOnlyList<string> Sources, bool Arranged, IReadOnlyList<DeskIcon> Icons, IReadOnlyList<string> Known)"
+        "(string Dock, IReadOnlyList<string> Pinned, IReadOnlyList<string> Favourites, IReadOnlyList<DeskFolder> Folders, IReadOnlyList<DeskWidget> Widgets, IReadOnlyList<DeskWindow> Windows, IReadOnlyList<string> Sources, bool Arranged, IReadOnlyList<DeskIcon> Icons, IReadOnlyList<string> Known, IReadOnlyList<DeskMachine> Machines)"
       ]
     },
     {
