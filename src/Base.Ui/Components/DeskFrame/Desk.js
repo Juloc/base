@@ -264,6 +264,9 @@ class BDesk extends HTMLElement {
     if (this.#state(win) !== 'min') this.#live(win);
   }
 
+  // what the host lets the program of an app ask the browser for (data-asks, decision 966)
+  #asks() { try { return JSON.parse(this.dataset.asks ?? '{}') ?? {}; } catch { return {}; } }
+
   // a program the host lists is shown in its window: an iframe with the address of the window (the policy of this page frames exactly the listed origins)
   #live(win) {
     const body = win.querySelector('.d-wbody');
@@ -274,7 +277,7 @@ class BDesk extends HTMLElement {
     frame.name = frameName(matchMedia(PHONE).matches);      // the phone shell's frames say so (PhoneBack.js): the page in it leaves out its own bar of places
     frame.title = win.getAttribute('aria-label') ?? '';
     frame.setAttribute('sandbox', SANDBOX);
-    frame.allow = allowOf(win.dataset.allow);
+    frame.allow = allowOf(this.#asks()[win.dataset.app]);
     frame.referrerPolicy = 'no-referrer';
     body.replaceChildren(frame);
     win.classList.add('live');

@@ -103,5 +103,6 @@ test('front and bar have fixed shapes too', () => {
 test('a program in a window may use its full screen and write the clipboard; the microphone and reading the clipboard only when its window names them, and nothing else ever', () => {
   assert.equal(allowOf(undefined), 'fullscreen; clipboard-write');
   assert.equal(allowOf('microphone clipboard-read microphone'), 'fullscreen; clipboard-write; microphone; clipboard-read');
+  assert.equal(allowOf('autoplay microphone'), 'fullscreen; clipboard-write; autoplay; microphone');
   assert.equal(allowOf('camera; geolocation *'), 'fullscreen; clipboard-write');
 });
