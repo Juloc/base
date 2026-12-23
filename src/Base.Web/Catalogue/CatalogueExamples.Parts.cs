@@ -443,6 +443,20 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Forms", "Choice tiles of kinds", "Up to twelve small tiles with an icon in its category colour over the name, the chosen one raised: what kind of thing is being added. As many in a row as have room, four on a phone; a long name breaks. Real radio buttons.", typeof(ChoiceTiles), typeof(Tile))]
+    private static IComponent ChoiceKindsExample()
+    {
+        // show
+        (string Value, string Icon, int Cat)[] kinds =
+        [
+            ("weight", Ic.Activity, 1), ("sleep", Ic.Moon, 6), ("pulse", Ic.Bolt, 3), ("steps", Ic.TrendUp, 2), ("water", Ic.Refresh, 0), ("food", Ic.Coin, 5),
+            ("sport", Ic.Clock, 4), ("mood", Ic.Sun, 7), ("medicine", Ic.Shield, 8), ("note", Ic.Edit, 9), ("photo", Ic.Image, 0), ("other", Ic.More, 6),
+        ];
+        return new ChoiceTiles("kind", "catalog.kinds.label", FormState.Empty,
+            [.. kinds.Select(k => new Tile(k.Value, "catalog.kinds." + k.Value) { Icon = k.Icon, Cat = k.Cat })], start: "weight");
+        // end
+    }
+
     [Example("Forms", "Shown when", "A block of fields that shows only while a chosen radio, segmented, tile or select option (or a ticked box) is picked, with no script: the controls mark their options, static CSS hides the block. Nest two for AND, give several values for OR, `Not` for the other way. No required fields inside; a browser without :has shows every block, so the server ignores what does not apply.", typeof(ShownWhen))]
     private static IComponent ShownWhenExample()
     {

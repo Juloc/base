@@ -2885,7 +2885,8 @@
       "purpose": "The same tiles after a failed post: the error stands under them in words with a mark, like every other control's (FORM-02).",
       "ids": [
         "choice-tiles-in-error",
-        "choice-tiles"
+        "choice-tiles",
+        "choice-tiles-of-kinds"
       ],
       "entries": [
         {
@@ -2899,6 +2900,12 @@
           "title": "Choice tiles",
           "group": "Forms",
           "purpose": "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence."
+        },
+        {
+          "id": "choice-tiles-of-kinds",
+          "title": "Choice tiles of kinds",
+          "group": "Forms",
+          "purpose": "Up to twelve small tiles with an icon in its category colour over the name, the chosen one raised: what kind of thing is being added."
         }
       ],
       "variants": [],
@@ -8597,7 +8604,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…",
       "ids": [
-        "rows-with-meters--links-and-tags"
+        "rows-with-meters--links-and-tags",
+        "rows-with-a-small-middle"
       ],
       "entries": [
         {
@@ -8605,6 +8613,12 @@
           "title": "Rows with meters, links and tags",
           "group": "Lists",
           "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…"
+        },
+        {
+          "id": "rows-with-a-small-middle",
+          "title": "Rows with a small middle",
+          "group": "Lists",
+          "purpose": "A row with something small between the text and the number at the end (a spark)."
         }
       ],
       "variants": [],
@@ -8636,6 +8650,11 @@
         {
           "name": "Id",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mid",
+          "type": "IComponent",
           "access": "init"
         }
       ],
@@ -11621,7 +11640,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "The big card of the numbers: a tag and a line over the strip of numbers (one to four, a number may be a link) and a meter under it with a threshold mark.",
       "ids": [
-        "hero-card-with-a-number-trio"
+        "hero-card-with-a-number-trio",
+        "number-trio-with-a-tone"
       ],
       "entries": [
         {
@@ -11629,6 +11649,12 @@
           "title": "Hero card with a number trio",
           "group": "Lists",
           "purpose": "The big card of the numbers: a tag and a line over the strip of numbers (one to four, a number may be a link) and a meter under it with a threshold mark."
+        },
+        {
+          "id": "number-trio-with-a-tone",
+          "title": "Number trio with a tone",
+          "group": "Lists",
+          "purpose": "A number may carry a tone (ok, warn or danger) on the number itself; the app gives the words a screen reader hears with it, so the colour is never the only sig…"
         }
       ],
       "variants": [],
@@ -12862,7 +12888,8 @@
       "purpose": "A list in a card: rows with a round tile (dot), a title (rn), a second line (rm) and a tag at the right, also on a phone; the entry that makes a new row is a n…",
       "ids": [
         "list-with-an-add-row-and-a-delete-row",
-        "rows-with-meters--links-and-tags"
+        "rows-with-meters--links-and-tags",
+        "rows-with-a-small-middle"
       ],
       "entries": [
         {
@@ -12876,6 +12903,12 @@
           "title": "Rows with meters, links and tags",
           "group": "Lists",
           "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…"
+        },
+        {
+          "id": "rows-with-a-small-middle",
+          "title": "Rows with a small middle",
+          "group": "Lists",
+          "purpose": "A row with something small between the text and the number at the end (a spark)."
         }
       ],
       "variants": [
@@ -13599,13 +13632,20 @@
     {
       "name": "Spark",
       "folder": "src/Base.Ui/Components/Spark",
-      "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.",
+      "purpose": "A row with something small between the text and the number at the end (a spark).",
       "ids": [
+        "rows-with-a-small-middle",
         "state-empty",
         "ring--meter-and-spark",
         "spark-and-meter"
       ],
       "entries": [
+        {
+          "id": "rows-with-a-small-middle",
+          "title": "Rows with a small middle",
+          "group": "Lists",
+          "purpose": "A row with something small between the text and the number at the end (a spark)."
+        },
         {
           "id": "state-empty",
           "title": "State empty",
@@ -15657,7 +15697,8 @@
       "folder": "src/Base.Ui/Components/ChoiceTiles",
       "purpose": "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence.",
       "ids": [
-        "choice-tiles"
+        "choice-tiles",
+        "choice-tiles-of-kinds"
       ],
       "entries": [
         {
@@ -15665,12 +15706,28 @@
           "title": "Choice tiles",
           "group": "Forms",
           "purpose": "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence."
+        },
+        {
+          "id": "choice-tiles-of-kinds",
+          "title": "Choice tiles of kinds",
+          "group": "Forms",
+          "purpose": "Up to twelve small tiles with an icon in its category colour over the name, the chosen one raised: what kind of thing is being added."
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
         {
           "name": "LineKey",
           "type": "string",
@@ -16416,7 +16473,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "The big card of the numbers: a tag and a line over the strip of numbers (one to four, a number may be a link) and a meter under it with a threshold mark.",
       "ids": [
-        "hero-card-with-a-number-trio"
+        "hero-card-with-a-number-trio",
+        "number-trio-with-a-tone"
       ],
       "entries": [
         {
@@ -16424,6 +16482,12 @@
           "title": "Hero card with a number trio",
           "group": "Lists",
           "purpose": "The big card of the numbers: a tag and a line over the strip of numbers (one to four, a number may be a link) and a meter under it with a threshold mark."
+        },
+        {
+          "id": "number-trio-with-a-tone",
+          "title": "Number trio with a tone",
+          "group": "Lists",
+          "purpose": "A number may carry a tone (ok, warn or danger) on the number itself; the app gives the words a screen reader hears with it, so the colour is never the only sig…"
         }
       ],
       "variants": [],
@@ -16442,6 +16506,16 @@
         },
         {
           "name": "Number",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Tone",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ToneWords",
           "type": "IComponent",
           "access": "init"
         }

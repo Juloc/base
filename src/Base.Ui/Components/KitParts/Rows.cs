@@ -50,6 +50,12 @@ public sealed class ListRow(IComponent? lead, IComponent title, IComponent? sub,
     /// </summary>
     public IReadOnlyList<IComponent>? Extra { get; init; }
 
+    /// <summary>
+    /// Something small between the text column and the end (a <see cref="Spark"/>), shown only where the row is at least 420 px wide (a container query) and left out below that: on a phone the row and its end are as without it, so
+    /// say there what it shows in words (the second line) or on the page the row leads to. null (the default): none, the markup is as before.
+    /// </summary>
+    public IComponent? Mid { get; init; }
+
     /// <summary>The same row from the parts the stopgap of docker-app took: an icon name (null for none), the tone of its tile, the address of the whole row, the tint.</summary>
     public static ListRow Of(string? icon, string tone, IComponent title, IComponent? sub, string? href, bool danger, IEnumerable<IComponent>? extra = null, IEnumerable<IComponent>? tags = null) =>
         new(icon is null ? null : new Lead(icon, tone), title, sub, tags is null ? [] : [.. tags]) { Href = href, Danger = danger, Extra = extra is null ? null : [.. extra] };
@@ -63,7 +69,7 @@ public sealed class ListRow(IComponent? lead, IComponent title, IComponent? sub,
 
     public void Write(ref Html h)
     {
-        h.Open(Tag.Li); if (Id is not null) h.Set(Attr.Id, Id);
+        h.Open(Tag.Li); if (Id is not null) h.Set(Attr.Id, Id); if (Mid is not null) { h.Use("c/RowMid.css"); h.Class("has-mid"u8); }
         h.Open(Href is null ? Tag.Div : Tag.A); h.Class("row"u8); h.Class("wrap"u8); if (Danger) h.Class("danger"u8); if (Href is not null) h.Set(Attr.Href, Href); if (Current) h.Set(Attr.AriaCurrent, "true");
         // the link is named by the title alone (the same at every width), not by the whole row: the lead, the columns that show on a wide screen, the tags (the id is unique per row and per address, so a part written apart does not clash)
         string? titleId = null;
@@ -74,6 +80,7 @@ public sealed class ListRow(IComponent? lead, IComponent title, IComponent? sub,
         if (sub is not null) { h.Open(Tag.Span); h.Class("rm"u8); sub.Write(ref h); h.Close(Tag.Span); }
         if (Extra is not null) foreach (var e in Extra) e.Write(ref h);
         h.Close(Tag.Div);
+        if (Mid is not null) { h.Open(Tag.Div); h.Class("row-mid"u8); Mid.Write(ref h); h.Close(Tag.Div); }
         foreach (var e in end) e.Write(ref h);
         h.Close(Href is null ? Tag.Div : Tag.A);
         h.Close(Tag.Li);

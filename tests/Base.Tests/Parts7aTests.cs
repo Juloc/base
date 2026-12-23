@@ -909,7 +909,39 @@ public partial class Parts7aTests
         Assert.Contains("value=\"a\" checked", failed);
         Assert.DoesNotContain("value=\"b\" checked", failed);
         Assert.Throws<ArgumentException>(() => R(new ChoiceTiles("m", "t.label", FormState.Empty, [new Tile("a", "t.a")])));
-        Assert.Throws<ArgumentException>(() => R(new ChoiceTiles("m", "t.label", FormState.Empty, [new("a", "t.a"), new("b", "t.a"), new("c", "t.a"), new("d", "t.a"), new("e", "t.a")])));
+        Assert.Throws<ArgumentException>(() => R(new ChoiceTiles("m", "t.label", FormState.Empty, [.. Enumerable.Range(0, 13).Select(i => new Tile("v" + i, "t.a"))])));
+        Assert.DoesNotContain("kinds", html);                                                        // two to four without icon or colour: as before
+    }
+
+    [Fact]
+    public void Twelve_choice_tiles_with_icon_and_colour_are_small_radio_tiles_in_a_grid()
+    {
+        var html = R(new ChoiceTiles("kind", "t.label", FormState.Empty, [.. Enumerable.Range(0, 12).Select(i => new Tile("v" + i, "t.a") { Icon = Ic.Moon, Cat = i })], start: "v11"));
+        Assert.Contains("<div class=\"choices kinds\" role=\"radiogroup\"", html);
+        Assert.Equal(12, Regex.Matches(html, "type=\"radio\" name=\"kind\"").Count);
+        Assert.Equal(12, Regex.Matches(html, "<span class=\"dot\">").Count);
+        Assert.Contains("<label class=\"choice cat-3\"><input type=\"radio\" name=\"kind\" value=\"v3\"><span class=\"dot\">", html);
+        Assert.Contains("class=\"choice cat-1\"><input type=\"radio\" name=\"kind\" value=\"v11\" checked>", html);      // modulo ten
+        Assert.Contains("class=\"choices kinds\"", R(new ChoiceTiles("m", "t.label", FormState.Empty, [.. Enumerable.Range(0, 5).Select(i => new Tile("v" + i, "t.a"))])));
+    }
+
+    [Fact]
+    public void A_number_of_the_trio_takes_a_tone_only_with_words()
+    {
+        Assert.Equal("<div class=\"trio n1\"><div><b>7</b><span>x</span></div></div>", R(new NumberTrio(new TrioItem(new Text("7"), new Text("x")))));
+        Assert.Equal("<div class=\"trio n1\"><div><b class=\"tone-ok\">7<span class=\"sr-only\"> better</span></b><span>x</span></div></div>",
+            R(new NumberTrio(new TrioItem(new Text("7"), new Text("x")) { Tone = "ok", ToneWords = new Text("better") })));
+        Assert.Throws<ArgumentException>(() => R(new NumberTrio(new TrioItem(new Text("7"), new Text("x")) { Tone = "ok" })));
+        Assert.Throws<ArgumentException>(() => R(new NumberTrio(new TrioItem(new Text("7"), new Text("x")) { Tone = "green", ToneWords = new Text("w") })));
+    }
+
+    [Fact]
+    public void A_list_row_writes_its_small_middle_between_the_text_and_the_end()
+    {
+        var plain = R(new ListRow(null, new Text("a"), null, new Text("9")));
+        Assert.Equal("<li><div class=\"row wrap\"><div class=\"g\"><span class=\"rn\">a</span></div>9</div></li>", plain);
+        Assert.Equal("<li class=\"has-mid\"><div class=\"row wrap\"><div class=\"g\"><span class=\"rn\">a</span></div><div class=\"row-mid\">m</div>9</div></li>",
+            R(new ListRow(null, new Text("a"), null, new Text("9")) { Mid = new Text("m") }));
     }
 
     [Fact]

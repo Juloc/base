@@ -87,6 +87,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `head-field` Head field: HeadField — A value in the head that is its own field; Note holds its hint and error.
 - `marked-field` Marked field: MarkedField — A text field whose recognised words an app's script can mark (a quiet highlight under the typed text), with an empty chip row under it for the same script (Chi…
 - `choice-tiles` Choice tiles: ChoiceTiles, Tile — Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence.
+- `choice-tiles-of-kinds` Choice tiles of kinds: ChoiceTiles, Tile — Up to twelve small tiles with an icon in its category colour over the name, the chosen one raised: what kind of thing is being added.
 - `shown-when` Shown when: ShownWhen — A block of fields that shows only while a chosen radio, segmented, tile or select option (or a ticked box) is picked, with no script: the controls mark their o…
 
 ## Lists
@@ -115,6 +116,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `facts` Facts: Facts — A list of facts: the name at the left and the value at the right, as the page of a person shows them.
 - `result-box` Result box: ResultBox — The result box: a round mark that is done (green) or neutral, a heading and a line.
 - `hero-card-with-a-number-trio` Hero card with a number trio: HeroCard, NumberTrio, TrioItem — The big card of the numbers: a tag and a line over the strip of numbers (one to four, a number may be a link) and a meter under it with a threshold mark.
+- `number-trio-with-a-tone` Number trio with a tone: NumberTrio, TrioItem — A number may carry a tone (ok, warn or danger) on the number itself; the app gives the words a screen reader hears with it, so the colour is never the only sig…
+- `rows-with-a-small-middle` Rows with a small middle: RowList, ListRow, Spark — A row with something small between the text and the number at the end (a spark).
 - `filter-chips-with-counts` Filter chips with counts: FilterChips, CountChip — Chips that say how many each one holds (All · 14).
 - `chips-with-a-label-and-numbers` Chips with a label and numbers: Chips, Chip — Chips with ShowLabel write their group's label in front (for a bar with several groups), and a chip's Count stands small after its words, also for words from d…
 - `twelve-months` Twelve months: MonthSquares, MonthSquare — One square per month, the oldest first: a month that was done is filled and holds the first letter of who did it most.

@@ -38,6 +38,7 @@ chips
 chips-with-a-label-and-numbers
 choice-tiles
 choice-tiles-in-error
+choice-tiles-of-kinds
 choices
 choosing-rows
 code-field
@@ -142,6 +143,7 @@ notices-and-badges
 notifications
 notifications-tray
 number-boxes
+number-trio-with-a-tone
 page-head
 page-head-with-two-actions
 page-inside-another-app-s-dialog
@@ -167,6 +169,7 @@ range-with-two-ends
 result-box
 result-card
 ring--meter-and-spark
+rows-with-a-small-middle
 rows-with-meters--links-and-tags
 save-in-files-dialog
 search-results-and-sources

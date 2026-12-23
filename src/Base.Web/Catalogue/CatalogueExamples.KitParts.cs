@@ -78,6 +78,29 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "Number trio with a tone", "A number may carry a tone (ok, warn or danger) on the number itself; the app gives the words a screen reader hears with it, so the colour is never the only signal.", typeof(NumberTrio), typeof(TrioItem))]
+    private static IComponent KitTrioToneExample()
+    {
+        // show
+        return new Card("catalog.tone.title",
+            new NumberTrio(
+                new TrioItem(new Text("82,4 kg"), new T("catalog.tone.now")),
+                new TrioItem(new Text("−1,7 kg"), new T("catalog.tone.month")) { Tone = "ok", ToneWords = new T("catalog.tone.better") },
+                new TrioItem(new Text("82,8 kg"), new T("catalog.tone.average"))));
+        // end
+    }
+
+    [Example("Lists", "Rows with a small middle", "A row with something small between the text and the number at the end (a spark). It shows where the row is at least 420 px wide and is left out below that, so say the same in words in the second line.", typeof(RowList), typeof(ListRow), typeof(Spark))]
+    private static IComponent KitRowMidExample()
+    {
+        // show
+        return new Card("catalog.mid.title",
+            new RowList(
+                new ListRow(new Lead(Ic.Activity), new T("catalog.mid.weight"), new T("catalog.mid.weight_sub"), new Text("82,4 kg")) { Mid = new Spark([84.1, 83.7, 83.9, 83.1, 82.8, 82.4]) { Cat = 1, Min = null } },
+                new ListRow(new Lead(Ic.Moon), new T("catalog.mid.sleep"), new T("catalog.mid.sleep_sub"), new Text("7:10 h")) { Mid = new Spark([6.5, 7.2, 6.1, 7.8, 7.0, 7.2]) { Cat = 6 } }));
+        // end
+    }
+
     [Example("Lists", "Filter chips with counts", "Chips that say how many each one holds (All · 14). Links, so the choice lives in the address and works without script.", typeof(FilterChips), typeof(CountChip))]
     private static IComponent KitCountChipsExample()
     {
