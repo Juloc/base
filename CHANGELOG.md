@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.79 (on dev; the release will be 2.0.1)
 
+- **The desktop's taskbar joins the lower edge while a window is large or snapped (decision 961):** full width, square, 8 px lower, one fine edge at the top; snapped windows are square and touch. Without such a window it floats as before. No app changes anything.
+
 ## 2.0.1-dev.78 (tagged 23 Dec)
 
 - **The tool list also says when a write stays inside (additive, decision 954; apps mark their tools).** `GoesOut = false` on a write gives `_meta.outside: false`. A write that says nothing counts as going out for the AI app (it asks the person every time), so mark every write you looked at.

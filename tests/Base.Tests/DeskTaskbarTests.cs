@@ -40,6 +40,16 @@ public class DeskTaskbarTests
     }
 
     [Fact]
+    public void The_bar_joins_the_lower_edge_for_every_state_that_fills_or_snaps_a_window()
+    {
+        var css = Read("DeskFlush.css");
+        foreach (var state in Base.Ui.DeskWindow.States.Where(x => x is not "normal" and not "min")) Assert.Matches(@"\.d-desk:has\([^{]*\.st-" + state + @"\b[^{]*\{ --bar-m: 0px;", css);          // decision 961: a state that is left out would keep the bar floating
+        Assert.DoesNotContain("st-min", css);
+        Assert.Contains("--bar-room: calc(var(--bar-now) + 2 * var(--bar-m))", Read("DeskFrame.css"));          // the work area and the menus follow the bar
+        Assert.Contains("h.Use(\"c/DeskFrame.css\"); h.Use(\"c/DeskFlush.css\");", Read("DeskFrame.cs"));
+    }
+
+    [Fact]
     public void The_desk_binds_no_browser_key_and_leaves_text_fields_alone()
     {
         var desk = Read("Desk.js");
