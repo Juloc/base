@@ -245,7 +245,6 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--tile-fill`: light-dark(oklch(from var(--accent) 0.94 min(c, 0.05) h), oklch(from var(--accent) 0.34 min(c, 0.06…
 - `--on-tile`: oklch(1 0 0)
 - `--btn-fill`: light-dark(var(--surface), oklch(0.33 0 0))
-- `--dot-glow`: 0 0 8px currentColor
 - `--m-lift`: 1
 - `--tile-ok`: oklch(0.62 0.16 150)
 - `--tile-warn`: oklch(0.62 0.16 75)

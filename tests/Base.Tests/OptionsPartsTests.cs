@@ -36,7 +36,8 @@ public class OptionsPartsTests
     {
         Assert.Contains("<a class=\"btn ghost icon-only sm\" href=\"/x\"", R(new LinkButton("/x", "t.b", ButtonKind.Quiet) { IconOnly = true, Mini = true }));
         Assert.DoesNotContain(" sm", R(new LinkButton("/x", "t.b", ButtonKind.Quiet)));
-        Assert.Contains("class=\"btn ghost sm\"", R(new PostButton("/x", "t.b"), "tok"));
+        Assert.Contains("class=\"btn\"", R(new PostButton("/x", "t.b"), "tok"));      // the usual white key of full size, as every other button
+        Assert.Contains("class=\"btn ghost sm\"", R(new PostButton("/x", "t.b") { Kind = ButtonKind.Quiet, Mini = true }, "tok"));
     }
 
     [Fact]

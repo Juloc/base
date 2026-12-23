@@ -679,7 +679,7 @@ public class MediaPartsTests
         Assert.Equal(3, Count(html, "class=\"media-tag\""));
         Assert.Contains("<a class=\"media-tag\" href=\"/al\">AniList<svg", html);
         Assert.Contains("</svg>7.9</a>", html);
-        Assert.Contains("<i class=\"media-dot ok\" aria-hidden=\"true\"></i>Here 16 of 24", html);
+        Assert.Matches("<i class=\"media-dot ok\" aria-hidden=\"true\"><svg class=\"icon\"[^>]*>.*?#check-circle.*?</svg></i>Here 16 of 24", html);
         Assert.DoesNotContain("media-facts", html);                                   // the pills replace the facts line
         Assert.True(html.IndexOf("media-tags", StringComparison.Ordinal) < html.IndexOf("media-hero-progress", StringComparison.Ordinal));
         Assert.True(html.IndexOf("media-hero-progress", StringComparison.Ordinal) < html.IndexOf("media-actions", StringComparison.Ordinal));     // the block stands above the buttons, inside the banner

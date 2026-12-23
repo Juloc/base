@@ -693,13 +693,13 @@ public partial class Parts7aTests
         Assert.Contains("value=\"tok\"", html);
         Assert.Contains("<input type=\"hidden\" name=\"id\" value=\"&lt;1&gt;\">", html);
         Assert.Contains("name=\"next\" value=\"/list?a=1&amp;b=2\"", html);
-        Assert.Contains("<button class=\"btn sm\" type=\"submit\" name=\"do\" value=\"x&quot;y\">", html);
+        Assert.Contains("<button class=\"btn\" type=\"submit\" name=\"do\" value=\"x&quot;y\">", html);
         Assert.EndsWith("Alpha &lt;&amp;&gt;</button></form>", html);
         // a step that cannot be undone leads to the page that asks: a link, no form, no token
         var ask = R(new PostButton("/items/1/forget", "t.b") { ConfirmHref = "/items/1/forget-ask", Kind = ButtonKind.QuietDanger, IconOnly = true, IconName = Ic.Trash }, token: "tok");
         Assert.DoesNotContain("<form", ask);
         Assert.DoesNotContain("tok", ask);
-        Assert.Contains("<a class=\"btn ghost dgo icon-only sm\" href=\"/items/1/forget-ask\" aria-label=\"Beta\" title=\"Beta\">", ask);
+        Assert.Contains("<a class=\"btn ghost dgo icon-only\" href=\"/items/1/forget-ask\" aria-label=\"Beta\" title=\"Beta\">", ask);
         Assert.Throws<ArgumentException>(() => R(new PostButton("javascript:alert(1)", "t.a")));
         Assert.Throws<ArgumentException>(() => R(new PostButton("/x", "t.a") { ConfirmHref = "javascript:alert(1)" }));
         NoScriptHooks(html + ask);

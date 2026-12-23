@@ -15544,7 +15544,7 @@
     {
       "name": "SettingsForm",
       "folder": "src/Base.Web/Settings",
-      "purpose": "Several cards under ONE form and no button of their own: the page's action pill saves it (a Button with FormId = SettingsForm.DefaultId).",
+      "purpose": "Several cards under ONE form.",
       "ids": [
         "settings-under-one-form"
       ],
@@ -15553,7 +15553,7 @@
           "id": "settings-under-one-form",
           "title": "Settings under one form",
           "group": "Forms",
-          "purpose": "Several cards under ONE form and no button of their own: the page's action pill saves it (a Button with FormId = SettingsForm.DefaultId)."
+          "purpose": "Several cards under ONE form."
         }
       ],
       "variants": [],
@@ -15648,7 +15648,7 @@
     {
       "name": "SettingsSection",
       "folder": "src/Base.Web/Settings",
-      "purpose": "Several cards under ONE form and no button of their own: the page's action pill saves it (a Button with FormId = SettingsForm.DefaultId).",
+      "purpose": "Several cards under ONE form.",
       "ids": [
         "settings-under-one-form"
       ],
@@ -15657,7 +15657,7 @@
           "id": "settings-under-one-form",
           "title": "Settings under one form",
           "group": "Forms",
-          "purpose": "Several cards under ONE form and no button of their own: the page's action pill saves it (a Button with FormId = SettingsForm.DefaultId)."
+          "purpose": "Several cards under ONE form."
         }
       ],
       "variants": [],
