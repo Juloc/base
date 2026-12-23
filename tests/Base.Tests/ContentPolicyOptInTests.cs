@@ -52,6 +52,23 @@ public class ContentPolicyOptInTests
         finally { root.Delete(recursive: true); }
     }
 
+    [Fact]
+    public async Task Microphone_and_KeyboardResizes_change_their_one_word_and_only_when_the_app_names_them()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using (var plain = await StartAppKit.StartAsync(db))
+        {
+            var page = await plain.Client.GetAsync("/nowhere-at-all", ct);
+            Assert.Equal(SecurityHeaders.Permissions, page.Headers.GetValues("Permissions-Policy").Single());
+            Assert.DoesNotContain("interactive-widget", await page.Content.ReadAsStringAsync(ct));
+        }
+        await using var db2 = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db2, options: o => o with { Microphone = true, KeyboardResizes = true });
+        var answer = await kit.Client.GetAsync("/api/about", ct);
+        Assert.Equal(SecurityHeaders.Permissions.Replace("microphone=()", "microphone=(self)"), answer.Headers.GetValues("Permissions-Policy").Single());
+    }
+
     private static readonly string[] Given =
     [
         "https://vault.example.com",

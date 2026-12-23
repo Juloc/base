@@ -22,6 +22,8 @@ bottom-sheet
 buttons
 buttons-in-every-place
 calendar-bar
+calendar-in-the-frame
+calendar-list
 capsule-and-tabs
 card
 card-variants
@@ -115,6 +117,7 @@ hub-sign-in-in-its-own-window
 icons
 icons-of-the-machine-and-the-day
 inline-change
+install-question
 item-bar-over-the-pages-of-one-thing
 item-page
 job-panel
@@ -165,6 +168,7 @@ number-boxes
 number-boxes-in-a-category-colour
 number-trio-with-a-tone
 only-wide-and-only-phone
+open-pages-as-tabs
 page-head
 page-head-with-two-actions
 page-inside-another-app-s-dialog
@@ -199,6 +203,7 @@ rows-with-meters--links-and-tags
 save-in-files-dialog
 search-results-and-sources
 secret-shown-once
+server-marks
 settings-group
 settings-group-in-error
 settings-groups-on-one-page
@@ -212,6 +217,7 @@ side-menu-with-groups
 side-panel
 single-choice-list
 small-bars
+small-month
 sortable-list
 sound
 span-chooser
@@ -229,6 +235,7 @@ state-tiles-and-a-row-of-panels
 step-card
 step-timeline
 suggestion-card
+swipe-to-the-next-page
 table
 table-as-a-tree
 table-with-a-line-of-its-own-on-a-phone

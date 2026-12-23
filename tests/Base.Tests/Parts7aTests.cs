@@ -155,7 +155,7 @@ public partial class Parts7aTests
         Assert.Contains("<a class=\"chip on\" href=\"/x?kind=a\" aria-current=\"true\">Beta</a>", html);
         Assert.Contains("href=\"/x?kind=&lt;b&gt;\">", html);
         Assert.Contains("Tom &amp; &lt;Jerry&gt;</a>", html);
-        Assert.Contains("icons.svg#check", html);
+        Assert.Contains("icons-16.svg#check", html);
         Assert.DoesNotContain("<Jerry>", html);
         Assert.Throws<ArgumentException>(() => R(new Chips("t.label", new Chip("javascript:alert(1)", "t.b"))));          // an address is checked where it is set
     }
@@ -204,7 +204,7 @@ public partial class Parts7aTests
     {
         var badge = R(Badge.OfText("VPN · <NL>", BadgeKind.Ok));
         Assert.Contains("class=\"badge ok\"", badge);
-        Assert.Contains("icons.svg#check-circle", badge);
+        Assert.Contains("icons-16.svg#check-circle", badge);
         Assert.Contains("VPN · &lt;NL&gt;</span>", badge);
         Assert.DoesNotContain("<NL>", badge);
         Assert.Contains("class=\"badge no\"", R(Badge.OfText("Plain")));
@@ -213,7 +213,7 @@ public partial class Parts7aTests
         Assert.Contains("VPN · NL</span>", chip);
         var paused = R(new StateChip("t.b", "paused"));
         Assert.Contains("<span class=\"schip paused\">", paused);
-        Assert.Contains("icons.svg#pause", paused);
+        Assert.Contains("icons-16.svg#pause", paused);
         Assert.Contains("Beta</span>", paused);
         Assert.Throws<ArgumentException>(() => R(new StateChip("t.a", "sleeping")));
     }
@@ -294,7 +294,7 @@ public partial class Parts7aTests
         // a symbol; and a name for a screen reader turns the mark into an image
         var icon = R(new Avatar { IconName = Ic.Bookmark, Cat = 6, Label = "Saved <3" });
         Assert.Contains("role=\"img\" aria-label=\"Saved &lt;3\"", icon);
-        Assert.Contains("icons.svg#bookmark", icon);
+        Assert.Contains("icons-16.svg#bookmark", icon);
         Assert.DoesNotContain("aria-hidden=\"true\">", icon.Split("<svg")[0]);
         // the picture: no category colour behind it, and the address is checked
         var image = R(new Avatar("A") { Image = "/img/a.png", Cat = 2 });
@@ -488,10 +488,10 @@ public partial class Parts7aTests
         Assert.Contains("class=\"timeline-item warn\"", html);
         Assert.Contains("<span class=\"sr-only\">Warning</span>", html);
         Assert.Contains("<span class=\"sr-only\">Failed</span>", html);
-        Assert.Contains("icons.svg#x\"", html);                                   // the icon of a failure
-        Assert.Contains("icons.svg#alert\"", html);
-        Assert.Contains("icons.svg#clock\"", html);                               // an icon of its own
-        Assert.DoesNotContain("icons.svg#check\"", html);
+        Assert.Contains("icons-16.svg#x\"", html);                                   // the icon of a failure
+        Assert.Contains("icons-16.svg#alert\"", html);
+        Assert.Contains("icons-16.svg#clock\"", html);                               // an icon of its own
+        Assert.DoesNotContain("icons-16.svg#check\"", html);
         Assert.DoesNotContain("<done>", html);
         // balanced: every list and day is closed
         Assert.Equal(Regex.Matches(html, "<ol ").Count, Regex.Matches(html, "</ol>").Count);
@@ -642,6 +642,22 @@ public partial class Parts7aTests
         Assert.Contains("href=\"/items/11111111-2222-3333-4444-555555555555/log\" target=\"_blank\" rel=\"noopener noreferrer\"", Encoding.UTF8.GetString(buffer.WrittenSpan));
         Assert.Throws<ArgumentException>(() => R(new Timeline("t.label", [new("Today", "ok", "x") { Actions = [new TimelineAction("javascript:alert(1)", "t.a", null, true)] }])));
         NoScriptHooks(timeline);
+    }
+
+    [Fact]
+    public void A_row_icon_may_open_its_page_as_a_dialog_and_does_not_by_itself()
+    {
+        string Row(bool dialog)
+        {
+            var buffer = new ArrayBufferWriter<byte>();
+            var h = new Html(buffer, HtmlWriterTests.Texts(Words));
+            RowAction.Link(ref h, "/items/", "one", "/edit", "t.b", Ic.Edit, dialog: dialog);
+            return Encoding.UTF8.GetString(buffer.WrittenSpan);
+        }
+        Assert.Contains("href=\"/items/one/edit\" data-dialog", Row(true));
+        Assert.DoesNotContain("data-dialog", Row(false));
+        // a click beside the title goes the title's way: a dialog when its link is one
+        Assert.Contains("else if (link.hasAttribute('data-dialog')) link.click();", Repo.Read("src", "Base.Ui", "Components", "Table", "Table.js"));
     }
 
     [Fact]
@@ -837,7 +853,7 @@ public partial class Parts7aTests
         Assert.StartsWith("<b-menu><details class=\"menu-wrap\"><summary class=\"btn ghost icon-only\" aria-label=\"Label\" title=\"Label\"><svg", html);
         Assert.Contains("<div class=\"menu\"><div class=\"menu-label\">Alpha &lt;&amp;&gt;</div>", html);
         Assert.Contains("<a class=\"menu-item\" href=\"/rename\" aria-current=\"true\"><svg", html);
-        Assert.Contains("icons.svg#check", html);                                  // the mark of the current choice
+        Assert.Contains("icons-16.svg#check", html);                                  // the mark of the current choice
         Assert.Contains("<span class=\"grow\">Own &lt;text&gt;</span>", html);
         Assert.Contains("<div class=\"menu-sep\" role=\"separator\"></div>", html);
         Assert.Contains("<form method=\"post\" action=\"/delete\"><input type=\"hidden\" name=\"_token\" value=\"tok-9\"><input type=\"hidden\" name=\"id\" value=\"7&amp;8\"><button class=\"menu-item danger\" type=\"submit\">", html);
