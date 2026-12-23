@@ -156,12 +156,10 @@ a.mp-one:hover strong { color: var(--accent-ink); }
 .take-choice:not([aria-current]):hover { background: color-mix(in oklab, var(--key-fill) 60%, transparent); }
 .take-choice:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
 /* one column: the choices, what was chosen, then what does not change with it */
-.take-left { display: contents; }
-.take-shown { order: 1; }
+.take-left { display: contents; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
 .take-under { order: 2; min-width: 0; }
 @container (min-width: 800px) { .take-left { display: grid; } }
-.take-left { grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
-.take-shown { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
+.take-shown { order: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
 @container (min-width: 800px) { .take-picker-grid { grid-template-columns: minmax(17rem, 24%) minmax(0, 1fr); } }
 
 /* the head of what is open: a volume, an edition */
@@ -225,7 +223,7 @@ a.mp-one:hover strong { color: var(--accent-ink); }
 .volume-turn { order: 3; width: 1.125rem; height: 1.125rem; color: var(--text-3); transition: rotate var(--dur) var(--ease); }
 .volume.open .volume-turn { rotate: 180deg; }
 .rows > .volume-panel { margin-block-end: var(--s2); }
-@container (max-width: 559.9px) { .volume-side { display: none; } .volume-panel { padding: var(--s3) var(--s2); } .covers .volume-words { padding: var(--s1) var(--s2) var(--s2); } .covers .volume-words > strong { font-size: var(--text-s); } .covers .volume-words { font-size: var(--text-xs); } }
+@container (max-width: 559.9px) { .volume-side { display: none; } .volume-panel { padding: var(--s3) var(--s2); } .covers .volume-words { padding: var(--s1) var(--s2) var(--s2); font-size: var(--text-xs); } .covers .volume-words > strong { font-size: var(--text-s); } }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .covers .volume-key:hover .media-pic { translate: 0 -3px; } }
 /* chapters inside a raised panel: the rows are set apart from it by their own ground */
 .volume-panel .episode-row, .panel-card .episode-row { background: var(--surface-1); box-shadow: none; }
@@ -341,9 +339,6 @@ b-stepper:not(:defined) > button { display: none; }
 .track-list .episode-row { gap: var(--s2); }
 .track-heart { position: relative; z-index: 2; flex: none; }
 .track-heart form { margin: 0; }
-.track-heart .btn { --own: transparent; background: none; box-shadow: none; color: var(--text-3); }
-.track-heart .btn:hover { color: var(--text); }
-.track-heart .btn[aria-pressed="true"] { color: var(--like); }
 .track-by { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* a row of titles among panels: its heading is one of theirs */

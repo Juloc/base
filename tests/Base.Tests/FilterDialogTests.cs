@@ -86,8 +86,8 @@ public class FilterDialogTests
         Assert.Equal(2, html.Split("<span class=\"chip-pair\">").Length - 1);
         Assert.Contains("name=\"genre\" value=\"a\" checked", html);                      // with
         Assert.Contains("name=\"genre_not\" value=\"b\" checked", html);                  // without
-        Assert.Contains("filter-legend-with\">with<", html);
-        Assert.Contains("filter-legend-without\">without<", html);
+        Assert.Matches("filter-legend-with\">.*#check.*with<", html);        // a sign with an icon, no dot (the owner, 23 Dec)
+        Assert.Matches("filter-legend-without\">.*#x.*without<", html);
         Assert.Contains("Without Drama", html);
         var old = R(new FilterSheet("f", "t.sheet", "/list", new FilterGroup("tag", "t.label", [new("a", null, false, "A")], Multi: true, Exclude: true)));
         Assert.DoesNotContain("chip-pair", old);
@@ -109,7 +109,7 @@ public class FilterDialogTests
         Assert.Contains(".qa-card:has(.filter-sections) { height: calc(100dvh - var(--s5)); max-height: none; }", css);        // a phone: a full-height sheet
         Assert.Contains("grid-template-areas: \"nav\" \"main\" \"foot\"", css);                                      // a phone: the list a row on top
         Assert.Contains(".filter-nav[hidden] { display: none; }", css);
-        Assert.Contains("b-filter[data-tri] .chip-pair > .chip-not { display: none; }", css);
+        Assert.Contains("b-filter[data-tri] .chip-pair > .chip-not { display: none; }", Css("src", "Base.Ui", "Components", "Chips", "Chips.css"));     // with script the pair is one chip
         var js = Css("src", "Base.Ui", "Components", "FilterSheet", "FilterSheet.js");
         Assert.Contains("nav.hidden = false;", js);
         Assert.Contains("main.scrollTo(", js);

@@ -6,13 +6,13 @@ namespace Base.Tests;
 public class MediaPartsTests
 {
     /// <summary>The media part's CSS: Media.css and the looks of its keys and search field, which stand in the folder of the button and of the field.</summary>
-    private static string MediaCss() => string.Concat(new[] { "Media/Media.css", "Media/MediaHeart.css", "Media/Episodes.css", "Media/MediaDetails.css", "Media/MediaItems.css", "Button/MediaKeys.css", "Field/MediaSearch.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
+    private static string MediaCss() => string.Concat(new[] { "Media/Media.css", "Media/MediaHeart.css", "Media/Episodes.css", "Media/MediaDetails.css", "Media/TitleHead.css", "Media/MediaItems.css", "Button/MediaKeys.css", "Field/MediaSearch.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
 
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
         ("media.all", "See all"), ("media.state.have", "Available"), ("media.state.partial", "{percent} %"), ("media.state.partial_count", "{have} / {of}"), ("media.avail.partial_count", "{have} of {of} available"), ("media.state.downloading", "Downloading"), ("media.state.downloading_percent", "Downloading \u00b7 {percent} %"), ("media.state.searching", "Searching"), ("media.state.requested", "Requested"), ("media.state.requestable", "Requestable"), ("media.state.missing", "Not there"), ("media.avail.partial", "Partly available ({percent} %)"), ("media.avail.searching", "Searching"), ("langflags.audio", "{language} (audio)"), ("langflags.subtitles", "{language} (subtitles)"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
         ("media.kind.label", "Kinds"), ("media.kind.watch", "Watch"), ("media.kind.anime", "Anime"), ("media.kind.read", "Read"), ("media.kind.listen", "Listen"), ("media.kind.play", "Play"), ("t.go", "Go"),
         ("media.play", "Play"), ("media.resume", "Resume {at}"), ("media.continue", "Continue"), ("media.episode.seen", "Seen"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.preview.title", "Preview"),
-        ("media.preview.trailer", "Trailer"), ("media.bar.sort", "Sort"), ("media.episode.read", "Read"), ("media.more", "More"), ("media.less", "Less"), ("media.episode.unseen", "Not seen"), ("media.episode.up_to", "Up to here"), ("media.episode.about", "More about {title}"), ("media.bar.sort_by", "Sort by"), ("media.view.tiles", "Tiles"), ("media.view.list", "List"), ("media.view.size", "Size"), ("media.view.apply", "Apply"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "Available"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.row.previous", "Previous cards"), ("media.bar.label", "Lists"), ("media.bar.search", "Search everything"), ("media.bar.filter", "Filter"), ("media.bar.direction", "Reverse"), ("media.bar.view", "View"), ("t.tabs", "Tabs"), ("common.more_choices", "More"), ("t.a", "For you"), ("t.b", "Trending"), ("t.sort", "Rating"), ("t.sort2", "Year"), ("t.sort3", "Title"), ("media.row.next", "Next cards"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back")));
+        ("media.preview.trailer", "Trailer"), ("media.kinds", "Choose the medium"), ("pages.title", "Choose a page"), ("pages.at", "Page {page} of {pages}"), ("pages.of", "of {pages}"), ("pages.range", "{from} to {to} of {total}"), ("pages.number", "Page"), ("pages.go", "Go"), ("pages.before", "Page before"), ("pages.after", "Page after"), ("pages.per", "Per page"), ("media.bar.sort", "Sort"), ("media.episode.read", "Read"), ("media.more", "More"), ("media.less", "Less"), ("media.episode.unseen", "Not seen"), ("media.episode.up_to", "Up to here"), ("media.episode.about", "More about {title}"), ("media.bar.sort_by", "Sort by"), ("media.view.tiles", "Tiles"), ("media.view.list", "List"), ("media.view.size", "Size"), ("media.view.apply", "Apply"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "Available"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.row.previous", "Previous cards"), ("media.bar.label", "Lists"), ("media.bar.search", "Search everything"), ("media.bar.filter", "Filter"), ("media.bar.direction", "Reverse"), ("media.bar.view", "View"), ("t.tabs", "Tabs"), ("common.more_choices", "More"), ("t.a", "For you"), ("t.b", "Trending"), ("t.sort", "Rating"), ("t.sort2", "Year"), ("t.sort3", "Title"), ("media.row.next", "Next cards"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back")));
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
 
@@ -321,9 +321,11 @@ public class MediaPartsTests
         // the show rule of the menu and the play key: hidden from 600 px wide (whatever the browser says about hover), shown on hover, focus and an open menu
         Assert.Contains("  .media-tools .menu-wrap, .media-pic > :is(.media-play, .media-plus) { opacity: 0; }", css);
         Assert.Contains(".media-tools .menu-wrap[open] { opacity: 1; }", css);
-        // the heart: in the title part as it stands, on the cover in the looks a and c; no spot and no blur behind it in any of them
-        Assert.Matches(@"\n\.media-fav \{ grid-area: 2 / 1;", css);
-        Assert.Contains(":is([data-heart=\"a\"], [data-heart=\"c\"]) .media-fav { grid-area: 1 / 1;", css);
+        // the heart: one look (the owner, 23 Dec), the raised key on the cover, as large as its siblings; empty it comes with the pointer, where nothing hovers it always shows; no spot and no blur behind it
+        Assert.Matches(@"\n\.media-fav \{ grid-area: 1 / 1;", css);
+        Assert.DoesNotContain("data-heart", css);
+        Assert.Contains("@media (min-width: 600px) and (hover: hover) { .media-card:not(.corners, :hover, :focus-within) .media-fav > .media-heart:not(:has([aria-pressed=\"true\"])) { opacity: 0; } }", css);
+        Assert.Matches(@"\.media-fav > \.media-heart > \.btn\.icon-only:not\(\.top-act\) \{ width: var\(--tool\); height: var\(--tool\);", css);
         foreach (var line in css.Split('\n').Where(l => l.Contains("media-heart"))) { Assert.DoesNotContain("blur", line); Assert.DoesNotContain("--scrim-cover", line); }
     }
 
@@ -395,7 +397,7 @@ public class MediaPartsTests
         Assert.Contains("class=\"media-hero-poster\" aria-hidden=\"true\"", html);
         Assert.Contains("src=\"/p.jpg\"", html);
         Assert.Contains("class=\"media-rating\"", html);
-        Assert.Contains("Anime \u00b7 2026 \u00b7 Action", html);
+        Assert.Contains("<span>\u00b7 Anime</span><span>\u00b7 2026</span><span>\u00b7 Action</span>", html);      // each fact by itself: one without room drops out whole
         Assert.True(html.IndexOf("media-rating", StringComparison.Ordinal) < html.IndexOf("Anime", StringComparison.Ordinal));
         Assert.DoesNotContain("<p>", html);
         Assert.Contains("A &lt;b&gt;", html);
@@ -510,11 +512,9 @@ public class MediaPartsTests
         var css = MediaCss();
         Assert.Contains("method=\"get\"", html);
         Assert.Contains("id=\"media-bar-search\"", html);
-        Assert.Contains("class=\"media-bar-find\"", html);
         Assert.Contains("media-bar-filter\"", html);
         Assert.Contains(".media-bar-tools > b-menu { flex: 0 1 auto; min-width: 0; }", css);
-        Assert.Contains("href=\"#media-bar-search\"", html);
-        Assert.True(html.IndexOf("class=\"media-bar-find\"", StringComparison.Ordinal) < html.IndexOf("href=\"#filter\"", StringComparison.Ordinal));      // the key stands before Filter
+        Assert.DoesNotContain("media-bar-find", html);                                // the field itself stands in the bar at every width
         Assert.Contains("value=\"har&quot;bor\"", html);
         Assert.Contains("<input type=\"hidden\" name=\"sort\" value=\"rating\">", html);
         var order = new[] { "type=\"search\"", "class=\"capsule swipe\"", "href=\"#filter\"", "media-bar-sort", "media-bar-dir asc", "media-bar-view" }.Select(x => html.IndexOf(x, StringComparison.Ordinal)).ToArray();
@@ -540,27 +540,56 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void A_bar_for_a_phone_whose_top_bar_holds_the_search_has_no_search_key_and_room_for_the_words_and_the_media_switch_is_a_phone_pill()
+    public void On_a_phone_the_bar_is_one_line_with_the_search_and_two_icon_keys_and_the_sort_stands_in_the_view_panel()
     {
-        var bar = Render(new MediaListBar("/m", "t.tabs") { TopBarSearch = true, FilterHref = "#f", SortFields = [new MediaSortField("t.sort", "/m?s=a", true)], View = new MediaView(MediaViewMode.Tiles, null, "/a", "/b") });
-        Assert.Contains("class=\"media-bar media-bar-roomy\"", bar);
-        Assert.Contains("id=\"list-bar-search\"", bar);                                  // the shell's search icon links here
-        Assert.Contains("search media-bar-search list-bar-search", bar);
-        Assert.DoesNotContain("media-bar-find", bar);
-        Assert.DoesNotContain("media-bar-search\"", bar.Replace("search media-bar-search list-bar-search", ""));
-        var plain = Render(new MediaListBar("/m", "t.tabs") { FilterHref = "#f" });
-        Assert.Contains("class=\"media-bar\"", plain);
-        Assert.Contains("media-bar-find", plain);
-        Assert.Contains("id=\"media-bar-search\"", plain);
-        Assert.DoesNotContain("list-bar-search", plain);
+        var bar = Render(new MediaListBar("/m", "t.tabs") { TopBarSearch = true, FilterHref = "#f", FilterCount = 2, SortFields = [new MediaSortField("t.sort", "/m?s=a", true), new MediaSortField("t.sort2", "/m?s=b")], DirectionHref = "/m?dir=up", View = new MediaView(MediaViewMode.Tiles, null, "/a", "/b") });
+        Assert.Contains("class=\"media-bar\"", bar);
+        Assert.DoesNotContain("list-bar-search", bar);                                   // no page needs the shell's search icon for it
+        var panel = bar[bar.IndexOf("media-view-sort", StringComparison.Ordinal)..];
+        Assert.Contains("Sort by", panel);
+        Assert.Contains("href=\"/m?s=a\" aria-current=\"true\"", panel);
+        Assert.Contains("href=\"/m?dir=up\"", panel);
+        Assert.DoesNotContain("media-view-sort", Render(new MediaListBar("/m", "t.tabs") { View = new MediaView(MediaViewMode.Tiles, null, "/a", "/b") }));
         var css = MediaCss();
-        Assert.Contains("@container (max-width: 419px) { .media-bar:not(.media-bar-roomy) .media-bar-filter > span:not(.list-bar-count)", css);      // as before for every other bar
-        Assert.Contains("@container (max-width: 339px) { .media-bar-roomy .media-bar-filter > span:not(.list-bar-count)", css);                  // the words go only when it is really narrow
+        Assert.Contains(".media-bar-tools:has(.media-bar-view) > :is(b-menu:has(.media-bar-sort), .media-bar-dir) { display: none; }", css);
+        Assert.Contains(".media-view-sort { display: none; }", css);                      // a wide bar has the sort key itself
+        // the search field is as high and as round as the keys beside it (the owner, 23 Dec)
+        Assert.Contains("height: var(--bar-key); min-height: 0; padding-block: 0; border-radius: var(--r-btn);", css);
+        Assert.Contains(".media-bar .media-bar-tools .btn:not(.top-act) { height: var(--bar-key);", css);
         var sw = Render(new MediaSwitch("All", MenuItem.Link(null, "/a", current: true, text: "All"), MenuItem.Link(null, "/f", text: "Films")));
         Assert.Contains("class=\"slot-phone media-switch\"", sw);
-        Assert.Contains("<span>All</span>", sw);
-        Assert.Contains("href=\"/f\"", sw);
         Assert.Contains("aria-current=\"true\"", sw);
+    }
+
+    [Fact]
+    public void The_medium_on_a_phone_is_the_pages_name_with_the_medium_and_one_sheet_with_all_of_them()
+    {
+        MediaChoice[] kinds = [new("t.a", "/m", Ic.Grid), new("t.b", "/m/films", Ic.Film, true)];
+        var page = new PageBody(); new MediaPlace("t.tabs", kinds).Put(page);
+        var key = Render(page.TopSlot!);
+        Assert.Contains("class=\"slot-phone media-place\" href=\"#media-kinds\"", key);
+        Assert.Contains("#film", key);                                                    // the medium of now, with its icon
+        Assert.DoesNotContain("#grid", key);
+        var sheet = Render(page.Children.Single());
+        Assert.Contains("id=\"media-kinds\"", sheet);
+        Assert.Equal(1, Count(sheet, "aria-current=\"page\""));
+        Assert.Contains("href=\"/m\"", sheet);
+    }
+
+    [Fact]
+    public void A_long_list_says_its_page_and_leads_to_another_one_without_script()
+    {
+        var pages = new ListPages(2, 50, 183, (page, size) => "/m?p=" + page + "&per=" + size) { Path = "/m", PageField = "p", Keep = [("q", "a\"b")] };
+        Assert.Equal(4, pages.Pages);
+        var html = Render(pages);
+        Assert.Contains("51", html); Assert.Contains("183", html);
+        Assert.Contains("href=\"/m?p=1&amp;per=50\"", html); Assert.Contains("href=\"/m?p=3&amp;per=50\"", html); Assert.Contains("href=\"/m?p=1&amp;per=100\"", html);
+        Assert.Contains("name=\"p\" min=\"1\" max=\"4\" value=\"2\"", html);
+        Assert.Contains("name=\"q\" value=\"a&quot;b\"", html);
+        Assert.Contains("method=\"get\"", html);
+        Assert.Contains("aria-disabled=\"true\"", Render(new ListPages(4, 50, 183, (page, size) => "/m?p=" + page) { Path = "/m" }));      // the end: the arrow stays, without an address
+        Assert.False(new ListPages(1, 50, 25, (_, _) => "/m") { Path = "/m" }.IsNeeded);
+        Assert.Equal("", Render(new ListPages(1, 50, 25, (_, _) => "/m") { Path = "/m" }));
     }
 
     [Fact]
@@ -640,7 +669,7 @@ public class MediaPartsTests
         var css = MediaCss();
         Assert.Matches(@"\.media-pic \{[^}]*aspect-ratio: 2 / 3;[^}]*background: var\(--picture-wait\);", css);
         Assert.Matches(@"\.media-hero-poster \{[^}]*aspect-ratio: 162 / 228;[^}]*background: var\(--picture-wait-dark\);", css);
-        Assert.Contains("@media (prefers-reduced-motion: reduce) { :is(.media-pic, .media-bg, .media-hero-poster) > img.fading { animation: none; } }", css);
+        Assert.Contains("@media (prefers-reduced-motion: reduce) { :is(.media-pic, .media-bg, .media-hero-poster, .title-head-pic, .title-head-poster) > img.fading { animation: none; } }", css);
     }
 
     [Fact]
@@ -675,10 +704,10 @@ public class MediaPartsTests
     public void The_row_is_one_row_at_every_width_and_every_meter_width_the_parts_write_has_its_rule_in_the_kit()
     {
         var css = MediaCss();
-        // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole), a phone's details facts and the head over the episodes wrap too, nothing else
+        // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole), the facts of a banner (the same), a phone's details facts and the head over the episodes wrap too, nothing else
         var plain = System.Text.RegularExpressions.Regex.Replace(css, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var wrapping = System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]+)\{[^}]*flex-wrap: wrap").Select(m => m.Groups[1].Value.Trim()).ToArray();
-        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-keys", ".episode-head", "@media (min-width: 600px)", ".media-item-facts"], wrapping);      // the head over the episodes: on a phone the view stands under the seasons
+        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-hero.compact .media-facts", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-keys", ".name-over .episode-facts", ".title-head-facts", ".media-item-facts"], wrapping);      // the seasons and the view are one row at every width (owner, 23 Dec)
         Assert.Contains(".media-wrap > .media-list { display: flex; flex-wrap: wrap;", css);
         Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
         var kit = Repo.AllCss();
@@ -780,11 +809,11 @@ public class MediaPartsTests
         Assert.Contains("episode-tile missing", html);
         Assert.DoesNotContain("style=", html);
 
-        // a row: the bar stands in the column of the words, after what the episode is about
+        // a row: the bar stands in the column of the words, before what the episode is about
         var row = Render(new EpisodeGrid(new EpisodeCard("5", "Ice") { Summary = "About", Progress = 38, HereText = "15 min left" }) { Layout = EpisodeLayout.List });
         Assert.Contains("<ul class=\"episode-grid pic-side\">", row);
         Assert.Contains("class=\"media-pic backdrop\"", row);
-        Assert.Matches("About</p><div class=\"episode-bar\">.*</div></div></div></li>", row);
+        Assert.Matches("<div class=\"episode-bar\">.*</div><div class=\"episode-info\"><p class=\"episode-about\">About</p></div></div></div></li>", row);
         // the list form is as it was
         var list = Render(new EpisodeCard("a", "b") { PlayHref = "/p" });
         Assert.Contains("class=\"row wrap\"", list);
@@ -825,7 +854,7 @@ public class MediaPartsTests
 
         // on a computer the keys come with the pointer and the keyboard focus; on a touch screen the words lead to the sheet
         var css = MediaCss();
-        Assert.Contains(".episode-tile:is(:hover, :focus-within) :is(.episode-play, .episode-keys) { opacity: 1; }", css);
+        Assert.Contains(".episode-tile:is(:hover, :focus-within) :is(.episode-play, .episode-keys, button.seen-sign.open) { opacity: 1; }", css);
         Assert.Matches(@"\.episode-tick \{[^}]*bottom: var\(--s2\); inset-inline-end: var\(--s2\);", css);       // the sign stands as far from the lower edge as from the side
         Assert.Contains("@media (hover: none) and (pointer: coarse), (max-width: 599px)", css);
         var touch = Render(new EpisodeGrid(new EpisodeCard("4", "Ice") { SheetHref = "/title/1/episode/4", SeenPost = keys }));
@@ -914,18 +943,15 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void The_phone_bar_has_slim_36_px_controls_with_a_44_px_hit_area_close_rows_and_a_smaller_hero_pill()
+    public void The_phone_bar_has_round_keys_as_high_as_its_search_close_rows_and_a_smaller_hero_pill()
     {
         var css = MediaCss();
         var at = css.IndexOf("@container (max-width: 599px) {\n  .media-bar-row { gap: 12px; }", StringComparison.Ordinal);
         Assert.True(at >= 0);
         var block = css[at..css.IndexOf("\n}", at, StringComparison.Ordinal)];
-        Assert.Contains(".media-bar .capsule .capsule-item { min-height: 30px; height: 30px;", block);                  // tabs: a 36 px track
-        Assert.Contains(".media-bar .capsule .capsule-item::before { content: \"\"; position: absolute; inset: -7px 0; }", block);     // 30 + 14 = 44 to hit
-        Assert.Contains(".media-bar-tools :is(.btn, .media-bar-find) { min-height: 36px; height: 36px; }", css);
-        Assert.Contains(".media-bar-tools .btn::before { content: \"\"; position: absolute; inset: -4px 0; }", css);                // 36 + 8 = 44
-        Assert.Contains("font-size: 0.875rem;", css);                                                                  // "Empfohlen" fits whole
-        Assert.Contains(".media-bar .media-bar-tools .media-bar-dir > .btn.icon-only { width: 36px; min-width: 36px; height: 36px;", css);
+        Assert.DoesNotContain("capsule-item", block);                                                                  // the tabs are the kit's tray, as high as everywhere
+        Assert.Contains("@media (max-width: 599px) { .media-bar { --bar-key: var(--input-h); } }", css);               // 44 px to hit: the search and the keys
+        Assert.Contains("width: var(--bar-key); height: var(--bar-key); min-width: 0;", css);
         Assert.Contains("@media (max-width: 599px) {\n  .hero-pill { height: 34px; bottom: var(--s2); padding-inline-start: 4px; }", css);
         Assert.Matches(@"\.media-hero\.compact h2 \{ margin: 0; font-size: 1\.1875rem;[^}]*-webkit-line-clamp: 4;", css);   // 19 px, at most 4 lines
         // the switch is the left part of the phone's bar, in place of the page's name and without the app icon (TopBar.css, for every part in the slot)
@@ -967,12 +993,11 @@ public class MediaPartsTests
         var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "MediaBack.js"));
         Assert.DoesNotContain("document.referrer", js);                                                      // base sends no referrer: the pages note their own address
         Assert.Contains("sessionStorage", js);
-        Assert.Contains("'base.here'", js);
-        Assert.Contains("'base.prev'", js);
-        Assert.Contains("prev.at === address(link.href)", js);                                               // from the address the pill leads to (path and query, no hash)
-        Assert.Contains("here.len === prev.len + 1", js);                                                    // in one step: no page without the module in between
-        Assert.Contains("history.length > 1", js);
+        Assert.Contains("'base.lists'", js);
+        Assert.Contains("isList = () => !document.querySelector('b-back')", js);                             // whatever page has no way back is a list one may come from
+        Assert.Contains("navigation.traverseTo(to.key)", js);                                                // back to that very entry, at the same scroll place
         Assert.Contains("history.back()", js);
+        Assert.Contains("!one.at.startsWith('//')", js);                                                     // only an address of this server
         Assert.Contains("event.metaKey || event.ctrlKey", js);                                               // a new tab follows the link
         Assert.Contains("persisted", js);                                                                    // a page restored from the cache notes itself again
         Assert.Contains("customElements.define('b-back'", js);
@@ -1007,7 +1032,7 @@ public class MediaPartsTests
         Assert.Contains("<span class=\"sr-only\">Anime</span>", html);                                  // ... with its word for a screen reader
         Assert.True(html.IndexOf("media-yr", StringComparison.Ordinal) < html.IndexOf("media-genre", StringComparison.Ordinal));
         Assert.True(html.IndexOf("media-genre", StringComparison.Ordinal) < html.IndexOf("media-langs", StringComparison.Ordinal));
-        Assert.Contains("<span class=\"media-yr\">\u00b7 2023</span><span class=\"media-genre\">\u00b7 Action</span><span class=\"media-langs\">\u00b7 <span class=\"lang-flags\">", html);
+        Assert.Contains("<span class=\"media-yr\">2023</span><span class=\"media-genre\">\u00b7 Action</span><span class=\"media-langs\">\u00b7 <span class=\"lang-flags\">", html);      // no dot after an icon
         Assert.Equal(2, Count(html, "<span class=\"lang-flag\"") + Count(html, "<span class=\"lang-flag subtitles\""));                                               // at most two flags
         Assert.Contains("lang-flag subtitles", html);                                                    // the second one is subtitles only
         var word = Render(new MediaCard("T", "/m") { Kind = "Anime", Year = "2023", Genre = "Action" });
