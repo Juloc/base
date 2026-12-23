@@ -12,6 +12,10 @@ public class DeskTaskbarTests
         await NodeRun.Test("desk-model.test.mjs", TestContext.Current.CancellationToken, "DeskModel.js");
 
     [Fact]
+    public async Task The_remote_groups_live_fold_and_pin_as_the_model_says() =>
+        await NodeRun.Test("desk-groups.test.mjs", TestContext.Current.CancellationToken, "DeskGroups.js", "DeskModel.js", "DeskOpenFilter.js", "ServerMark/ServerMark.js", "Script/dom.js");
+
+    [Fact]
     public async Task The_six_layouts_fill_the_work_area_and_the_keys_never_take_a_key_of_the_browser() =>
         await NodeRun.Test("desk-layouts-keys.test.mjs", TestContext.Current.CancellationToken, "DeskLayouts.js", "DeskKeys.js");
 
