@@ -865,6 +865,7 @@ docview.full = Full screen
 docview.download = Download
 docview.outline = Outline
 docview.pages = Pages
+doctile.pages = {n} pages
 steptimeline.step.backup = Back up
 steptimeline.step.download = Download
 steptimeline.step.install = Install

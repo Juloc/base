@@ -1593,3 +1593,10 @@ catalog.only.phone = On a phone
 catalog.gaps.title = Weight, two sources
 catalog.gaps.file = from the file
 catalog.gaps.there = there already
+
+# documents as tiles (decision 943)
+catalog.docs.due = Due 15 January
+catalog.docs.paid = Paid
+catalog.docs.from = From
+catalog.docs.date = Date
+catalog.docs.state = State

@@ -865,6 +865,7 @@ docview.full = Vollbild
 docview.download = Herunterladen
 docview.outline = Gliederung
 docview.pages = Seiten
+doctile.pages = {n} Seiten
 steptimeline.step.backup = Sichern
 steptimeline.step.download = Herunterladen
 steptimeline.step.install = Installieren

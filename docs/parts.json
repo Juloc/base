@@ -4619,6 +4619,202 @@
       ]
     },
     {
+      "name": "DocBeside",
+      "folder": "src/Base.Ui/Components/DocBeside",
+      "purpose": "The page of one document: from 900 px of window the facts at the left (320 px or more, 480 px from 1600 px) and the document at the right, staying in view whil…",
+      "ids": [
+        "document-beside-its-facts"
+      ],
+      "entries": [
+        {
+          "id": "document-beside-its-facts",
+          "title": "Document beside its facts",
+          "group": "Frame",
+          "purpose": "The page of one document: from 900 px of window the facts at the left (320 px or more, 480 px from 1600 px) and the document at the right, staying in view whil…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent facts, IComponent document)"
+      ]
+    },
+    {
+      "name": "DocFolder",
+      "folder": "src/Base.Ui/Components/DocTile",
+      "purpose": "A folder of documents per sender: up to two first pages as a stack (the second turned behind), the name, at most two muted lines and a badge; the whole card is…",
+      "ids": [
+        "document-folders"
+      ],
+      "entries": [
+        {
+          "id": "document-folders",
+          "title": "Document folders",
+          "group": "Icons and marks",
+          "purpose": "A folder of documents per sender: up to two first pages as a stack (the second turned behind), the name, at most two muted lines and a badge; the whole card is…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Lines",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
+          "name": "Pictures",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
+          "name": "Tag",
+          "type": "Badge",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string href, string name)"
+      ]
+    },
+    {
+      "name": "DocFolders",
+      "folder": "src/Base.Ui/Components/DocTile",
+      "purpose": "A folder of documents per sender: up to two first pages as a stack (the second turned behind), the name, at most two muted lines and a badge; the whole card is…",
+      "ids": [
+        "document-folders"
+      ],
+      "entries": [
+        {
+          "id": "document-folders",
+          "title": "Document folders",
+          "group": "Icons and marks",
+          "purpose": "A folder of documents per sender: up to two first pages as a stack (the second turned behind), the name, at most two muted lines and a badge; the whole card is…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(DocFolder[] folders)"
+      ]
+    },
+    {
+      "name": "DocGrid",
+      "folder": "src/Base.Ui/Components/DocTile",
+      "purpose": "Documents as whole A4 pages (210:297, so nothing jumps) with their facts under them: two on a phone, about 188 px wide on a laptop, about 236 px from 1600 px.",
+      "ids": [
+        "document-tiles"
+      ],
+      "entries": [
+        {
+          "id": "document-tiles",
+          "title": "Document tiles",
+          "group": "Icons and marks",
+          "purpose": "Documents as whole A4 pages (210:297, so nothing jumps) with their facts under them: two on a phone, about 188 px wide on a laptop, about 236 px from 1600 px."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(DocTile[] tiles)"
+      ]
+    },
+    {
+      "name": "DocHit",
+      "folder": "src/Base.Ui/Components/DocTile",
+      "purpose": "Documents as whole A4 pages (210:297, so nothing jumps) with their facts under them: two on a phone, about 188 px wide on a laptop, about 236 px from 1600 px.",
+      "ids": [
+        "document-tiles"
+      ],
+      "entries": [
+        {
+          "id": "document-tiles",
+          "title": "Document tiles",
+          "group": "Icons and marks",
+          "purpose": "Documents as whole A4 pages (210:297, so nothing jumps) with their facts under them: two on a phone, about 188 px wide on a laptop, about 236 px from 1600 px."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Words",
+          "type": "string[]",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Text, string[] Words)"
+      ]
+    },
+    {
+      "name": "DocMark",
+      "folder": "src/Base.Ui/Components/DocView",
+      "purpose": "The same document view with marked places (a soft tint of the accent that moves with the zoom) and two whole pages side by side where the box is wide enough (B…",
+      "ids": [
+        "document-view-with-marks"
+      ],
+      "entries": [
+        {
+          "id": "document-view-with-marks",
+          "title": "Document view with marks",
+          "group": "Icons and marks",
+          "purpose": "The same document view with marked places (a soft tint of the accent that moves with the zoom) and two whole pages side by side where the box is wide enough (B…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "H",
+          "type": "Single",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Page",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "W",
+          "type": "Single",
+          "access": "init"
+        },
+        {
+          "name": "X",
+          "type": "Single",
+          "access": "init"
+        },
+        {
+          "name": "Y",
+          "type": "Single",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(int Page, Single X, Single Y, Single W, Single H, string Key)"
+      ]
+    },
+    {
       "name": "DocOutline",
       "folder": "src/Base.Ui/Components/DocView",
       "purpose": "A document of pages as a card: a bar (zoom out, the zoom in %, zoom in; \"Page n of m\" with up and down; a link to full screen) over the pages stacked in a scro…",
@@ -4711,14 +4907,70 @@
       ]
     },
     {
+      "name": "DocTile",
+      "folder": "src/Base.Ui/Components/DocTile",
+      "purpose": "Documents as whole A4 pages (210:297, so nothing jumps) with their facts under them: two on a phone, about 188 px wide on a laptop, about 236 px from 1600 px.",
+      "ids": [
+        "document-tiles"
+      ],
+      "entries": [
+        {
+          "id": "document-tiles",
+          "title": "Document tiles",
+          "group": "Icons and marks",
+          "purpose": "Documents as whole A4 pages (210:297, so nothing jumps) with their facts under them: two on a phone, about 188 px wide on a laptop, about 236 px from 1600 px."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Hit",
+          "type": "DocHit",
+          "access": "init"
+        },
+        {
+          "name": "Lines",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
+          "name": "Pages",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tag",
+          "type": "Badge",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string href, string title)"
+      ]
+    },
+    {
       "name": "DocView",
       "folder": "src/Base.Ui/Components/DocView",
-      "purpose": "A document of pages as a card: a bar (zoom out, the zoom in %, zoom in; \"Page n of m\" with up and down; a link to full screen) over the pages stacked in a scro…",
+      "purpose": "The same document view with marked places (a soft tint of the accent that moves with the zoom) and two whole pages side by side where the box is wide enough (B…",
       "ids": [
+        "document-view-with-marks",
         "document-view-inline",
         "document-view-full"
       ],
       "entries": [
+        {
+          "id": "document-view-with-marks",
+          "title": "Document view with marks",
+          "group": "Icons and marks",
+          "purpose": "The same document view with marked places (a soft tint of the accent that moves with the zoom) and two whole pages side by side where the box is wide enough (B…"
+        },
         {
           "id": "document-view-inline",
           "title": "Document view inline",
@@ -4736,6 +4988,11 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Beside",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "CloseHref",
           "type": "string",
@@ -4764,6 +5021,11 @@
         {
           "name": "Held",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Marks",
+          "type": "DocMark[]",
           "access": "init"
         }
       ],

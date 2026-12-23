@@ -1593,3 +1593,10 @@ catalog.only.phone = Am Handy
 catalog.gaps.title = Gewicht, zwei Quellen
 catalog.gaps.file = aus der Datei
 catalog.gaps.there = schon da
+
+# documents as tiles (decision 943)
+catalog.docs.due = Frist 15. Januar
+catalog.docs.paid = Bezahlt
+catalog.docs.from = Von
+catalog.docs.date = Datum
+catalog.docs.state = Stand
