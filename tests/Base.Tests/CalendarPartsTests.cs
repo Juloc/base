@@ -136,7 +136,7 @@ public class CalendarPartsTests
         Assert.Contains("height: calc(var(--yd) + 8px); padding-bottom: 8px;", year);           // the band of the dot, below the circle
         var month = Repo.Read("src", "Base.Ui", "Components", "MonthGrid", "MonthGrid.css");
         Assert.Contains(".mgrid.cats .mg-day { height: 100%; }", month);
-        Assert.Contains(".mgrid.cats .mg-num { height: 22px; line-height: 22px; }", month);
+        Assert.Contains(".mgrid.cats .mg-num { height: 26px; line-height: 26px; }", month);
         Assert.DoesNotContain("\n.mg-day { height: 100%", month);                                   // a grid without colours stays as it was
     }
 
