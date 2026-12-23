@@ -109,8 +109,8 @@ public class SoftNavBrowserTests
         {
             await page.LoadAsync("/base/catalog/long-list", 1280);
             var first = await page.TextAsync($"String({Rows})");
-            for (var i = 0; i < 3; i++) { await page.RunAsync("scrollTo(0, document.documentElement.scrollHeight)"); await Task.Delay(400, TestContext.Current.CancellationToken); }
-            await page.UntilAsync($"{Rows} > 2 * {first}");
+            // to the end again at every look: on a busy machine a load may still run when the page is scrolled, and a fixed number of scrolls then stops short of the third page
+            await page.UntilAsync($"(scrollTo(0, document.documentElement.scrollHeight), {Rows} > 2 * {first})");
             var reached = await page.TextAsync($"String({Rows})");
             await page.RunAsync($"{Link}.scrollIntoView({{ block: 'center' }})");
             await Task.Delay(400, TestContext.Current.CancellationToken);
