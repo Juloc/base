@@ -176,9 +176,8 @@ b-table { display: block; }
 .table.rich .switch input:checked + .sw, .table.rich .switch[aria-checked="true"] > .sw { animation: none; }
 .table.rich .switch .switch-text { display: none; }
 .t-ghead > form { display: flex; align-items: center; }
-.t-explorer .t-more { display: inline-flex; }
 .t-explorer .t-more .icon { width: 18px; height: 18px; }
-/* the "⋯" that script puts into a row has its room and its dots from the first paint (decision 878), off the font's baseline; without script it stays empty and takes no room */
+/* the "⋯" has its room and its dots from the first paint (decision 878); without script it takes no room */
 .table.rich .t-more { display: inline-flex; }
 .table.rich .t-acts:has(> .t-more) { vertical-align: middle; }
 @media (scripting: enabled) {
@@ -189,10 +188,9 @@ b-table { display: block; }
     @container t-table (max-width: 639px) { .table.rich .t-more:empty { width: var(--touch); } }
   }
 }
-/* TableMenu.PhoneOnly: on a wide table the row's icons are its actions, so the "⋯" takes no room there (before and after script, decision 878); its menu stays in the row for the pointer and the menu key */
-@container t-table (min-width: 640px) {
-  .table.rich .t-more.t-narrow { position: absolute; width: 0; height: 0; min-height: 0; background: none; }
-  .table.rich .t-more.t-narrow summary { display: none; }
+@container t-table (min-width: 640px) {     /* TableMenu.PhoneOnly */
+  .table.rich .t-more.t-narrow { position: absolute; width: 0; height: 0; background: none; }
+  .table.rich .t-narrow summary { display: none; }
 }
 /* groups: a header row of the same columns as the rows (name and count over the first columns, the group's buttons in the buttons' column, its switch in the switch column), no box, no background; the rows below stand one step of 16 px in */
 .t-explorer .table.rich tr.t-group > td { height: var(--t-h); padding: 0 var(--s3); border: 0; background: none; font-weight: 650; }

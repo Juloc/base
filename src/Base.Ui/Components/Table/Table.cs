@@ -851,7 +851,7 @@ public sealed class Table<TRow> : IComponent
             h.Open(Tag.Td); h.Class("c-act"u8);
             h.Open(Tag.Div); h.Class("t-acts"u8);
             Actions?.Invoke(ref h, row);
-            // the place of the "⋯", which script fills in (a link per row would cost 300 bytes a row, PERF-04): without script the row's title is the link to the row's own page, which has the same actions
+            // the place of the "⋯" (of no width on a wide table with PhoneOnly, before and after script alike), which script fills in (a link per row would cost 300 bytes a row, PERF-04): without script the row's title is the link to the row's own page, which has the same actions
             if (RowMenu is { Button: true } more) { h.Open(Tag.Span); h.Class("t-more"u8); if (more.PhoneOnly) h.Class("t-narrow"u8); h.Close(Tag.Span); }
             h.Close(Tag.Div);
             h.Close(Tag.Td);
