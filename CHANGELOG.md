@@ -11,7 +11,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **`PostButton` has the look and text of every other button (changes every app's look):** default `Kind` is `Tonal` (was `Quiet`) and `Mini` is false (was true), for the static `Write` too; an app that wants a quiet small one says `Kind = ButtonKind.Quiet, Mini = true`.
 - **Fixed: a table row with a labelled key has room for it (the row's "..." stood over the edge); a table in a card has air above its first and below its last row on a phone.**
 - The catalogue's examples: the buttons under a field have room, the save of the sortable list and of the settings under one form stands at the end of the form at the right.
-- **Fixed: number fields show no browser arrows; a search field is as round as every field (it was 16 px).**
+- **Fixed: number fields show no browser arrows; a search field is as round as every field (it was 16 px), and beside keys as high as they are.**
 - **Fixed: the text of a notice (the problem of a form) stands level with its symbol; a key under a notice and words under a meter in a card have room.**
 - **Fixed: `CountryList` shows the base's flags (`Flag`, not the emoji a Windows computer has no picture for) and the kit's check box; a `CheckList` with an error has no red square round its rows.**
 - **The arrow of a select and the placeholder of a picture file have the shape of the new symbols `down` and `image`.**
