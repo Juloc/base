@@ -93,7 +93,8 @@ class BChart extends HTMLElement {
     layers.forEach((l, s) => {
       if (!paths[s]) return;
       l.setAttribute('d', paths[s]);
-      l.parentNode.querySelector('.ch-rim').setAttribute('d', paths[s].slice(0, paths[s].indexOf('L')));
+      const rim = paths[s].slice(0, paths[s].indexOf('L'));
+      for (const line of l.parentNode.querySelectorAll('.ch-rim, .ch-shade')) line.setAttribute('d', rim);
     });
   }
 
