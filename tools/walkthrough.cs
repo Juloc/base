@@ -2608,6 +2608,27 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             await Shot("split-back");
         });
 
+        await Behave("long list, the lists and the page card fit their window at 375, 1440 and 2560 px, light and dark", async expect =>
+        {
+            foreach (var (width, height) in new[] { (375, 812), (1440, 900), (2560, 1440) })
+                foreach (var dark in new[] { false, true })
+                {
+                    var at = width + (dark ? "-dark" : "-light");
+                    await SetView(width, height, dark);
+                    foreach (var (name, path) in new[] { ("list", "/base/catalog/long-list"), ("paged", "/base/catalog/paged?page=3"), ("area", "/base/catalog?only=long-list-in-an-area"), ("split", "/base/catalog/long-split") })
+                    {
+                        await Open(address + path);
+                        await Task.Delay(500);
+                        expect(await Eval("document.documentElement.scrollWidth <= innerWidth") == "true", $"{name} {at}: wider than the window");
+                        await Shot($"long-{name}-{at}");
+                    }
+                    await Open(address + "/base/catalog/paged?page=3#pg-catalog-paged");
+                    if (width >= 900) { await Open(address + "/base/catalog/paged?page=3"); await Click(".actions-dock a.pg-key"); }
+                    await Task.Delay(700);
+                    await Shot($"long-card-{at}");
+                }
+        });
+
         await Behave("category picker: typing narrows the tree, no match says so (wide)", async expect =>
         {
             await OpenCatalogWith("#c-category-picker");
