@@ -17,6 +17,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Changed markup (an app that styled or scripted it):** chart bars are elements (`.ch-cols`, `.ch-rows`), no longer SVG `rect`; the ring is an SVG inside `.dial`; `.ch-layer` carries no paint of its own.
 - **A spark may name its times (additive, decision 973):** `Spark.Moments` / `NumberBox.SparkMoments` (`SparkMoment(At, Value, Span)`) write three times under the line and show line, point and tip on hover, touch and arrow keys (`Spark.js`, linked only then). Without them the markup is unchanged.
 - **Fixed: the cursor and the tip of a chart with plates lie in front of the areas; a plate's shade is drawn as strokes, without a filter on a clipped element.**
+- **`UpdateRow` can have a key of its own (additive): `Key = new UpdateRowKey(textKey, icon, question)`** for a row that waits for something else than an update (a restart, an app that did not come back). With a question it opens that dialog over the page, else it posts; it keeps its words on a phone. `NoBadge` leaves out the badge of a done row.
 
 ## 2.0.1-dev.81 (tagged 23 Dec)
 
@@ -44,8 +45,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **Additive:** `Pager.Endless`, the CSS class `list-area` (400 px that scroll; the page scrolls on at its ends; in the page on a phone), the texts `pager.loading`, `pager.failed`, `pager.retry`.
 - **base beside pages of the host's own (additive, decision 911):** `UseBase` also works on any `IApplicationBuilder`, so a host can give base's requests a branch: `app.UseWhen(BaseApp.IsBaseRequest, branch => branch.UseBase())`. Every endpoint base maps (pages, parts, files, doors, service endpoints, live streams) carries the mark `BaseEndpoint` (`BaseEndpoint.Is(endpoint)`). New options `BaseAppOptions.DataFolder` (the data folder while `BASE_DATA` is not set, default `data`) and `BaseAppOptions.PoolSize` (the most connections each of the two pools opens; default the driver's 100).
 - **Changes for every app (nothing to do):** an endpoint of `MapBase` that is reached without `UseBase` answers 500 (fail closed; before, it answered without any of base's headers). `AddBase` no longer sets the host's `ForwardedHeadersOptions`: `UseBase` forwards with options of its own, so a `UseForwardedHeaders` of the host's no longer believes every address. An app that relied on that for a middleware of its own configures the options itself.
-
-- **`UpdateRow` can have a key of its own (additive): `Key = new UpdateRowKey(textKey, icon, question)`** for a row that waits for something else than an update (a restart, an app that did not come back). With a question it opens that dialog over the page, else it posts; it keeps its words on a phone. `NoBadge` leaves out the badge of a done row.
 
 ## 2.0.1-dev.80 (tagged 23 Dec)
 
