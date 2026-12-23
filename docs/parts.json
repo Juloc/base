@@ -13121,6 +13121,7 @@
         "state-tiles-and-a-row-of-panels",
         "number-boxes-in-a-category-colour",
         "forms-of-the-spark-and-the-number-tile",
+        "spark-with-its-times",
         "raised-number-tiles-with-icon--tag-and-graph"
       ],
       "entries": [
@@ -13147,6 +13148,12 @@
           "title": "Forms of the spark and the number tile",
           "group": "Charts",
           "purpose": "The sparkline as a line with a dot on the last value (A) or small columns in a groove (B), in the number tile (ShowIcon) and alone with zeros, huge and tiny va…"
+        },
+        {
+          "id": "spark-with-its-times",
+          "title": "Spark with its times",
+          "group": "Charts",
+          "purpose": "A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…"
         },
         {
           "id": "raised-number-tiles-with-icon--tag-and-graph",
@@ -13213,6 +13220,11 @@
         {
           "name": "SparkLabel",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SparkMoments",
+          "type": "IReadOnlyList<SparkMoment>",
           "access": "init"
         },
         {
@@ -15869,7 +15881,8 @@
         "state-empty",
         "ring--meter-and-spark",
         "spark-and-meter",
-        "forms-of-the-spark-and-the-number-tile"
+        "forms-of-the-spark-and-the-number-tile",
+        "spark-with-its-times"
       ],
       "entries": [
         {
@@ -15901,6 +15914,12 @@
           "title": "Forms of the spark and the number tile",
           "group": "Charts",
           "purpose": "The sparkline as a line with a dot on the last value (A) or small columns in a groove (B), in the number tile (ShowIcon) and alone with zeros, huge and tiny va…"
+        },
+        {
+          "id": "spark-with-its-times",
+          "title": "Spark with its times",
+          "group": "Charts",
+          "purpose": "A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…"
         }
       ],
       "variants": [
@@ -15942,6 +15961,11 @@
           "access": "init"
         },
         {
+          "name": "Moments",
+          "type": "IReadOnlyList<SparkMoment>",
+          "access": "init"
+        },
+        {
           "name": "Tone",
           "type": "string",
           "access": "init"
@@ -15949,6 +15973,45 @@
       ],
       "constructors": [
         "(IReadOnlyList<double> values)"
+      ]
+    },
+    {
+      "name": "SparkMoment",
+      "folder": "src/Base.Ui/Components/Spark",
+      "purpose": "A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…",
+      "ids": [
+        "spark-with-its-times"
+      ],
+      "entries": [
+        {
+          "id": "spark-with-its-times",
+          "title": "Spark with its times",
+          "group": "Charts",
+          "purpose": "A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "At",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Span",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string At, string Value, string Span)"
       ]
     },
     {
