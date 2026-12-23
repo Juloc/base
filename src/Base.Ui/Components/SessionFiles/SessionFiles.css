@@ -60,3 +60,7 @@
 .fm .fx.failed small { color: var(--danger); white-space: normal; }
 .fm .fx > .xib { width: 32px; height: 32px; }
 .fm .xbar[hidden] { display: none; }
+/* why nothing can be copied, with the key that switches it on: one row, wrapping when narrow */
+.fm .fp-off { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fm .fp-off[hidden] { display: none; }
+.fm .fl-rows > a.mb { margin: var(--s2); }

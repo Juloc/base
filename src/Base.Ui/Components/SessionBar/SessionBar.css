@@ -70,9 +70,9 @@
 :where(.xpop) .mnum b { margin-right: 3px; font-size: 19px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; }
 :where(.xpop) .mnum .amb b { color: var(--warn-figure); }
 :where(.xpop) .mnum .red b { color: var(--danger); }
-:where(.xpop) .xmn > .mkg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 3px 2px; }
+:where(.xpop) .xmn > .mkg { display: grid; grid-template-columns: repeat(4, minmax(max-content, 1fr)); gap: 5px; padding: 3px 2px; }     /* a long chord takes more of the row */
 :where(.xpop) .xmn > .mkg.f { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.rs2 .xpop .xmn > .mkg button { display: flex; align-items: center; justify-content: center; gap: 5px; height: 34px; border-radius: 9px; background: var(--key-fill); box-shadow: var(--raised); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.rs2 .xpop .xmn > .mkg button { display: flex; align-items: center; justify-content: center; gap: 5px; height: 34px; padding: 0 4px; border-radius: 9px; background: var(--key-fill); box-shadow: var(--raised); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .rs2 .xpop .xmn > .mkg.f button { height: 29px; }
 .rs2 .xpop .xmn > .mkg button:hover { color: var(--accent-ink); }
 .rs2 .xpop .xmn > .mkg button.on { background: var(--accent); color: var(--on-accent); box-shadow: var(--raised-accent); }
@@ -128,7 +128,7 @@
 
 /* the clipboard, the files of a terminal and the vault of a PC: menus under their word (side-panel.js) */
 .rs2 .rs-panel.sp-menu { position: absolute; z-index: 600; width: 400px; max-width: calc(100% - 16px); height: min(520px, calc(100% - 54px)); border: 0; border-radius: 16px; box-shadow: var(--plate-float); animation: x-in .12s; overflow: hidden; }
-.rs2 .rs-panel.sp-menu:has(.sp-files:not([hidden])) { width: 640px; }
+.rs2 .rs-panel.sp-menu:has(.sp-files:not([hidden])) { width: 640px; height: auto; max-height: min(520px, calc(100% - 54px)); }
 .rs2 .rs-panel.sp-menu.sp-wide { width: 660px; }
 .rs2 .rs-panel.sp-menu .sp-head { padding: var(--s2) var(--s2) 0 var(--s3); }
 .rs2 .rs-panel.sp-menu .sp-title { font-size: 15px; font-weight: 650; }
@@ -139,6 +139,7 @@
 .rs2 .rs-panel.sp-menu .sp-clip > div:first-child { display: flex; flex-direction: column; }
 .rs2 .rs-panel.sp-menu .clip-fold { margin-top: 6px; }
 :where(.xpop) .ml .xseg { min-width: 0; }
+:where(.xpop) .ml:has(.xseg > :nth-child(5)) { grid-template-columns: minmax(0, 1fr); }     /* five choices: the whole width, below the word */
 .rs2 .xpop .ml .xseg button { padding: 0 2px; font-size: 12.5px; }
 :where(.pcrow, .xpop) .mk > i .xi { width: 74%; height: 74%; }
 .rs2 .rs-panel.sp-menu .togl { margin: 4px 0 0; }     /* the look of this .btn: Button.css */

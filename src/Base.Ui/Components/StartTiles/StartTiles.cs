@@ -3,7 +3,7 @@ namespace Base.Ui;
 /// <summary>One tile of <see cref="StartTiles"/>: where it leads, its name, its mark (a <see cref="ServerMark"/>) and what its menu holds.</summary>
 public sealed record StartTile(string Href, string Name, IComponent Mark, Menu Menu)
 {
-    /// <summary>The address of its last picture; null: the mark stands large in its place.</summary>
+    /// <summary>The address of its last picture; null: the mark stands large in its place, and not again beside the name.</summary>
     public string? Picture { get; init; }
 
     /// <summary>The text key of the second line (what kind of thing it is).</summary>
@@ -57,7 +57,7 @@ public sealed class StartTiles(IReadOnlyList<StartTile> tiles, string continueKe
             else tile.Mark.Write(ref h);
             h.Close(Tag.Span);
             h.Open(Tag.Span); h.Class("st-cap"u8);
-            tile.Mark.Write(ref h);
+            if (tile.Picture is not null) tile.Mark.Write(ref h);          // without a picture the mark stands large above, once
             h.Open(Tag.Span); h.Class("st-name"u8);
             h.Open(Tag.Strong); h.Text(tile.Name); h.Close(Tag.Strong);
             h.Open(Tag.Small);

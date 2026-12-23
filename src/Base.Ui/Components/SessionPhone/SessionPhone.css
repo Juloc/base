@@ -65,11 +65,12 @@
 .rs2 :where(.psh) .mc { padding: 8px 10px 4px; font-size: 12.5px; font-weight: 650; color: var(--text-2); }
 .rs2 :where(.psh) .ml { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 8px; padding: 3px 4px 3px 10px; font-weight: 550; }
 .rs2 .psh .mini { min-width: 0; margin: 2px 0; }
+.rs2 :where(.psh) .ml:has(.mini > :nth-child(6)) { grid-template-columns: minmax(0, 1fr); }     /* five choices and the thumb: the whole width, below the word */
 .rs2 .psh .mini > button { height: 30px; padding: 0 4px; font-size: 13px; white-space: nowrap; color: var(--text-2); }
 .rs2 .psh .mini > button[aria-pressed="true"] { color: var(--accent-ink); }
-.rs2 :where(.psh) .mkg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 3px 2px; }
+.rs2 :where(.psh) .mkg { display: grid; grid-template-columns: repeat(4, minmax(max-content, 1fr)); gap: 5px; padding: 3px 2px; }
 .rs2 :where(.psh) .mkg.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.rs2 .psh .xmn .mkg button { display: flex; align-items: center; justify-content: center; gap: 5px; height: 36px; border-radius: 9px; background: var(--key-fill); box-shadow: var(--raised); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.rs2 .psh .xmn .mkg button { display: flex; align-items: center; justify-content: center; gap: 5px; height: 36px; padding: 0 4px; border-radius: 9px; background: var(--key-fill); box-shadow: var(--raised); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .rs2 .psh .xmn .mkg.six button { height: 32px; }
 .rs2 .psh .xmn .mkg button.on { background: var(--accent-soft); color: var(--accent-ink); }
 .rs2 .psh .xmn .mkg button.on.fix { background: var(--accent); color: var(--on-accent); }
