@@ -15658,6 +15658,11 @@
           "name": "Items",
           "type": "MenuItem[]",
           "access": "init"
+        },
+        {
+          "name": "PhoneOnly",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
