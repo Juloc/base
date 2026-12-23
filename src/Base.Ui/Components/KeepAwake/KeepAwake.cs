@@ -11,7 +11,7 @@ public sealed class KeepAwake : IComponent
         h.Use("c/KeepAwake.js");
         h.Open(Tag.BKeepAwake); h.Class("keep-awake"u8);
         h.Open(Tag.Span); h.Class("awake-tag"u8); h.Flag(Attr.Hidden);
-        new Badge("keepawake.on", BadgeKind.Neutral) { IconName = Ic.Sun }.Write(ref h);
+        new Badge("keepawake.on", BadgeKind.Ok) { IconName = Ic.Sun }.Write(ref h);
         h.Close(Tag.Span);
         h.Close(Tag.BKeepAwake);
     }

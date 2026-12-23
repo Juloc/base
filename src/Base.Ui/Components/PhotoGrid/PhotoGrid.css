@@ -141,3 +141,4 @@ li:first-child > .memory .memory-text b { font-size: 24px; }
 
 /* in the catalogue the rail of the years stands in its demo box, not fixed over the whole page */
 @media (min-width: 900px) { .cat-demo .year-rail { position: static; transform: none; width: max-content; margin-left: auto; } .page:has(.cat-demo .year-rail) { padding-right: 0; } }
+.cat-demo .ph-head { position: static; background: none; }     /* the demo box has its own ground: no page colour behind a day */

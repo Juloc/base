@@ -78,7 +78,9 @@ class BStage extends HTMLElement {
       link.setAttribute('href', this.#address(link, index));
       link.removeAttribute('role');
       link.removeAttribute('aria-disabled');
+      link.removeAttribute('tabindex');
     } else {
+      link.setAttribute('tabindex', '-1');          // a link without an address would drop the focus, and with it the keys of a stage inside a page
       link.removeAttribute('href');
       link.setAttribute('role', 'link');
       link.setAttribute('aria-disabled', 'true');

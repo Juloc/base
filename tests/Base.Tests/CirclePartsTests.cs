@@ -132,7 +132,7 @@ public class CirclePartsTests
     {
         var html = Render(new KeepAwake());
         Assert.StartsWith("<b-keepawake class=\"keep-awake\"><span class=\"awake-tag\" hidden>", html);
-        Assert.Contains("<span class=\"badge no\">", html);
+        Assert.Contains("<span class=\"badge ok\">", html);
         Assert.EndsWith("</span> </span></b-keepawake>", html);
         Assert.Contains("Screen stays on</span>", html);
     }

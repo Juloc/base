@@ -5,7 +5,7 @@ namespace Base.Web.Catalogue;
 /// <summary>The examples of <see cref="DayBoard"/> (decision 934). The same rules as in <c>CatalogueExamples.cs</c>: the C# shown is the text between <c>// show</c> and <c>// end</c> of the method. Everything in them is made up.</summary>
 internal static partial class CatalogueExamples
 {
-    [Example("Calendar", "Day board", "The days of a week side by side with their entries. From 900 px one set-in tray per day, as many columns as days (5 or 7); on a phone the days stand under each other and fold without script, today open. A day with an address opens it; a group with an address for a new entry has a plus. Weekday and \"today\" follow the person's language and zone. No script.", typeof(DayBoard), typeof(BoardDay), typeof(BoardGroup), typeof(BoardItem))]
+    [Example("Calendar", "Day board", "The days of a week side by side with their entries. From 900 px one set-in tray per day, as many columns as days (5 or 7); on a phone the days stand under each other and fold without script, today open. A day with an address opens it; a group with an address for a new entry has a plus. Weekday and \"today\" follow the person's language and zone. No script.", typeof(DayBoard), typeof(BoardDay), typeof(BoardGroup), typeof(BoardItem), Wide = true)]
     private static IComponent DayBoardExample()
     {
         // show
@@ -13,7 +13,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Calendar", "Day board with one day large", "The same days with one day large (Focus): its entries are big and, in a numbered group, numbered. The other days stand beside it: from 1800 px as trays, two side by side, below that as one row each; on a phone under the large day.", typeof(DayBoard))]
+    [Example("Calendar", "Day board with one day large", "The same days with one day large (Focus): its entries are big and, in a numbered group, numbered. The other days stand beside it: from 1800 px as trays, two side by side, below that as one row each; on a phone under the large day.", typeof(DayBoard), Wide = true)]
     private static IComponent DayBoardFocusExample()
     {
         // show
@@ -21,7 +21,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Calendar", "Day board for the meals of a week", "Seven days with two slots under the period stepper for weeks (the board has no head of its own). A dish can have a small picture and a category tone; an entry over several days says \"day 2 of 3\" and is quieter from the second day; an empty slot is a quiet plus. On a phone the days that are over are one low row and today is open.", typeof(DayBoard), typeof(BoardPart), typeof(PeriodStepper))]
+    [Example("Calendar", "Day board for the meals of a week", "Seven days with two slots under the period stepper for weeks (the board has no head of its own). A dish can have a small picture and a category tone; an entry over several days says \"day 2 of 3\" and is quieter from the second day; an empty slot is a quiet plus. On a phone the days that are over are one low row and today is open.", typeof(DayBoard), typeof(BoardPart), typeof(PeriodStepper), Wide = true)]
     private static IComponent DayBoardMealsExample()
     {
         // show
