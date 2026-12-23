@@ -12,8 +12,6 @@ items.state.open = Open
 items.empty = Nothing on the list yet.
 items.empty.text = This is where the things go that you do not want to forget. Create the first entry.
 items.empty.read_only = Nothing has been added yet.
-items.none.title = Nothing found
-items.none.text = No entry matches the search or the filter.
 items.new = New entry
 items.add = Add
 items.open_page = Open page
@@ -51,7 +49,6 @@ items.bulk_title = Delete entries
 hint.deleted_many = Entries deleted.
 
 # the AI question (1.0 step 6b; the words of the 0.x start app)
-nav.ask = Ask the AI
 nav.files = Files
 items.files = Files of this entry
 ask.title = Ask the AI
@@ -130,7 +127,6 @@ overview.chart_visits = Visits by month and channel
 overview.chart_share = Share of visits by channel
 overview.chart_trend = Trend by channel
 items.f.state = State
-items.f.state.all = All
 items.f.state.open = Open
 items.f.state.done = Done
 items.f.due = Due

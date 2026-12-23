@@ -111,7 +111,7 @@ public partial class ScriptPartsTests
         Assert.Contains("<title>", html);
         Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
         Assert.Equal("calls=3, trips=3, kb=100, ms=100", response.Headers.GetValues("X-Base-Budget").Single());
-        Assert.Equal(4, Regex.Matches(html, "<script").Count);                                  // the notifications (Notify.js),  a part with no scripted element needs none but the registration of the worker (step 6a) and the report of the device's zone
+        Assert.Equal(5, Regex.Matches(html, "<script").Count);                                  // the notifications (Notify.js), the look switch of the popover (AutoSave.js),  a part with no scripted element needs none but the registration of the worker (step 6a) and the report of the device's zone
         Assert.Contains("/pwa.js\"", html);
         Assert.Contains("/c/Zone.js\"", html);
     }
@@ -148,7 +148,7 @@ public partial class ScriptPartsTests
         foreach (var bad in new[] { 0, 100, 3240 }) Assert.Throws<ArgumentOutOfRangeException>(() => RenderDeferred(new Deferred("/x", bad)));
         Assert.Throws<ArgumentOutOfRangeException>(() => RenderDeferred(new Deferred("/x", 80, 90)));
         // every height the component allows has its class in the stylesheet, for the wide and for the phone
-        var css = new StreamReader(typeof(Deferred).Assembly.GetManifestResourceStream("assets/kit.css")!).ReadToEnd();
+        var css = Repo.KitCss();
         for (var px = Deferred.Min; px <= Deferred.Max; px += Deferred.Step) { Assert.Contains($".dh-{px} {{ height: {px}px; }}", css); Assert.Contains($".dhp-{px} {{ height: {px}px; }}", css); }
         // an address with a scheme that is not allowed cannot be written
         Assert.Throws<ArgumentException>(() => RenderDeferred(new Deferred("javascript:alert(1)", 80)));
@@ -190,11 +190,12 @@ public partial class ScriptPartsTests
 
         // the list: a deferred part, an explorer table whose rows are links, open a menu (Menu.js) and a dialog over the page (DialogHost.js) and can be chosen; its own file beside it (ItemsPage.css)
         var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
-        Assert.Equal(["c/ActionPill.js", "c/BottomSheet.js", "c/DatePicker.js", "c/Deferred.js", "c/DialogHost.js", "c/Dock.js", "c/Dropdown.js", "c/FilterBar.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
-        Assert.Equal(["tokens.css", "kit.css", "app.css", "p/ItemsPage.css"], Styles(list));       // the cascade: base, parts, the app, the page itself
+        Assert.Equal("c/LiveRegion.js", Scripts(list).First());     // a live region copies the server's markup before any other script changes it
+        Assert.Equal(["c/ActionPill.js", "c/AutoSave.js", "c/BottomSheet.js", "c/DatePicker.js", "c/Deferred.js", "c/DialogHost.js", "c/Dock.js", "c/Dropdown.js", "c/FilterBar.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
+        Assert.Equal(["tokens.css", "kit.css", .. KitCss.CoreParts.Select(c => c.File), "c/Profile.css", "c/TopBar.css", "c/Dock.css", "app.css", "p/ItemsPage.css"], Styles(list));       // base, the parts the page shows (the top bar, the dock: the layer parts wins whatever the order), the app, the page itself
         // the settings: the dropdown and the colour choice (swatches.css and Color.css are styles)
         var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings/appearance", member.Token)));       // the look is the area "Appearance" (decision 422)
-        Assert.Equal(["c/Color.js", "c/Dock.js", "c/Dropdown.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));
+        Assert.Equal(["c/AutoSave.js", "c/Color.js", "c/Dock.js", "c/Dropdown.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));
         Assert.DoesNotContain("p/ItemsPage", settings);                                              // another page's own file is not linked
         // pages whose parts need no script ship none but the registration of the worker (the app is installable, step 6a)
         foreach (var url in new[] { "/items/new", $"/items/{id}", $"/items/{id}/edit", "/about" })
@@ -203,8 +204,8 @@ public partial class ScriptPartsTests
             var dialog = url != "/about" && !url.EndsWith(id.ToString());          // a dialog page links the kit's file for Escape (DIALOG-01, decision 371)
             var drop = url == $"/items/{id}";          // the entry's page has the attachments, and so the drop zone's file
             var date = dialog;          // the form of an entry has the due date, and so the date picker's file
-            Assert.Equal(dialog ? ["c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/Notify.js", "c/Zone.js", "kit.js", "pwa.js"] : drop ? ["c/ActionPill.js", "c/DialogHost.js", "c/Dock.js", "c/FileDrop.js", "c/Notify.js", "c/Zone.js", "pwa.js"] : ["c/Dock.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(html).Order(StringComparer.Ordinal));                                      // the report of the device's zone: every page of a person on "as this device"
-            Assert.Equal(date ? 7 : drop ? 7 : 4, Regex.Matches(html, "<script").Count);
+            Assert.Equal(dialog ? ["c/AutoSave.js", "c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/LeaveGuard.js", "c/Notify.js", "c/Zone.js", "kit.js", "pwa.js"] : drop ? ["c/ActionPill.js", "c/AutoSave.js", "c/DialogHost.js", "c/Dock.js", "c/FileDrop.js", "c/Notify.js", "c/Zone.js", "pwa.js"] : ["c/AutoSave.js", "c/Dock.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(html).Order(StringComparer.Ordinal));                                      // the report of the device's zone: every page of a person on "as this device"
+            Assert.Equal(date ? 9 : drop ? 8 : 5, Regex.Matches(html, "<script").Count);
             Assert.DoesNotContain("c/Deferred", html);
         }
         Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in", null))));      // the door has the kit's file for the eye (1.3.1) and no script of its own
@@ -221,10 +222,11 @@ public partial class ScriptPartsTests
             Assert.Contains("immutable", answer.Headers.CacheControl!.ToString());
             Assert.Equal(file.EndsWith(".js", StringComparison.Ordinal) ? "text/javascript" : "text/css", answer.Content.Headers.ContentType!.MediaType);
         }
-        // a module imports the shared helper by a relative path, which lies under the same build id
+        // a module imports the shared helper by the address of that helper's own bytes (the server writes it at start), and that address answers
         var module = await kit.Client.GetStringAsync(Regex.Match(list, "src=\"(/a/[0-9a-f]{16}/c/Deferred\\.js)\"").Groups[1].Value);
-        Assert.Contains("from './dom.js'", module);
-        Assert.Equal(HttpStatusCode.OK, (await kit.Client.GetAsync(Regex.Match(list, "src=\"(/a/[0-9a-f]{16})/c/Deferred\\.js\"").Groups[1].Value + "/c/dom.js")).StatusCode);
+        var helper = Regex.Match(module, "from '(/a/[0-9a-f]{16}/c/dom\\.js)'").Groups[1].Value;
+        Assert.NotEmpty(helper);
+        Assert.Equal(HttpStatusCode.OK, (await kit.Client.GetAsync(helper)).StatusCode);
     }
 
     [Fact]
@@ -262,7 +264,7 @@ public partial class ScriptPartsTests
         Assert.Equal(2, Regex.Matches(html, "<input class=\"t-check\" type=\"checkbox\" name=\"id\" value=\"[0-9a-f-]{36}\" form=\"bulk-id\"").Count);
         Assert.Contains("<button class=\"btn ghost dgo\" type=\"submit\" form=\"bulk-id\" name=\"do\" value=\"delete\">", html);   // the action, a plain submit button
         Assert.Contains("data-selected=\"{n} selected\"", html);                                // the words of the script come from the server
-        Assert.Contains("<button class=\"btn sm\" type=\"button\" aria-pressed=\"false\" data-select>Select</button>", html);
+        Assert.Contains("<button class=\"btn cmp ghost\" type=\"button\" aria-pressed=\"false\" data-select>Select</button>", html);
         Assert.Equal(["c/Table.js"], uses.Files);
         // no inline style, handler or script
         Assert.DoesNotMatch(@"\sstyle\s*=", html);

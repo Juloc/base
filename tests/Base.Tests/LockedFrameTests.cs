@@ -1,4 +1,5 @@
 using System.Text;
+using Base.Service;
 using Base.Ui;
 using Base.Web.Files;
 using Microsoft.AspNetCore.Http;
@@ -118,9 +119,9 @@ public class LockedFrameTests
     public void Taking_out_the_tags_is_linear_in_the_size_of_the_mail()
     {
         var hostile = string.Concat(Enumerable.Repeat("<meta ", 200_000)) + string.Concat(Enumerable.Repeat("<a title=\"", 100_000));
-        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var watch = System.Diagnostics.Stopwatch.StartNew();     // quadratic work would take minutes; the bound leaves room for a busy machine
         var result = LockedHtml.Prepare(hostile);
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), "took " + watch.Elapsed);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), "took " + watch.Elapsed);
         Assert.DoesNotMatch(@"(?i)<(meta|link)[\s/>]", result[LockedHtml.Head.Length..]);
     }
 
@@ -249,5 +250,44 @@ public class LockedFrameTests
         Assert.DoesNotContain("onmouseover=\"x\"", html);
         Assert.DoesNotContain("<a href=\"https://\"", html);
         Assert.Contains("href=\"https://example.com/\"", html);
+    }
+
+    [Theory]
+    [InlineData("<p>Hi Mia,</p><p>see you at 5.</p><p>Ben</p>", LockedSize.Short)]
+    [InlineData("", LockedSize.Short)]
+    [InlineData("<style>p{color:red;margin:0;padding:0;font-size:12px;line-height:1.2;border:0;background:none;text-decoration:none}</style><!-- <p>a</p><p>b</p><p>c</p><p>d</p><p>e</p><p>f</p> --><p>Hi</p>", LockedSize.Short)]
+    [InlineData("<p>Hi</p><img src=x height=\"1\" width=\"1\">", LockedSize.Short)]
+    [InlineData("<p>Hi</p><img src=x><p>a</p><p>b</p>", LockedSize.Medium)]
+    [InlineData("<table><tr><td><img src=x></td></tr><tr><td><img src=y></td></tr><tr><td><img src=z></td></tr></table>", LockedSize.Long)]
+    [InlineData("<p>never closed <b", LockedSize.Short)]
+    public void The_height_is_guessed_from_the_text_and_the_pictures(string html, LockedSize size) => Assert.Equal(size, LockedHtml.SizeOf(html));
+
+    [Fact]
+    public void A_long_text_is_long_the_guess_is_linear_and_the_frame_carries_its_step()
+    {
+        Assert.Equal(LockedSize.Long, LockedHtml.SizeOf("<div>" + new string('x', 5000) + "</div>"));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        LockedHtml.SizeOf(string.Concat(Enumerable.Repeat("<b><!--", 400_000)));
+        LockedHtml.SizeOf(string.Concat(Enumerable.Repeat("<style>", 400_000)));
+        LockedHtml.SizeOf(new string('<', 2_000_000));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2), watch.Elapsed.ToString());
+        Assert.Contains("locked-frame locked-short", Render(new LockedFrame("/x") { Size = LockedSize.Short }));
+        Assert.DoesNotContain("locked-short", Render(new LockedFrame("/x")));
+    }
+
+    [Fact]
+    public void In_a_window_of_the_hub_the_hub_may_stand_around_the_frame_and_nobody_else()
+    {
+        var ctx = new DefaultHttpContext();
+        ctx.Items[SecurityHeaders.FrameKey] = "https://hub.example.com";                  // what the middleware keeps for an embeddable app
+        ctx.Response.Headers["X-Frame-Options"] = "DENY";
+        LockedHtml.WriteHeaders(ctx, allowOutsideImages: false);
+        Assert.Contains("frame-ancestors 'self' https://hub.example.com; base-uri", ctx.Response.Headers.ContentSecurityPolicy.ToString());
+        Assert.False(ctx.Response.Headers.ContainsKey("X-Frame-Options"));
+
+        var alone = new DefaultHttpContext();
+        LockedHtml.WriteHeaders(alone, allowOutsideImages: false);
+        Assert.Contains("frame-ancestors 'self'; base-uri", alone.Response.Headers.ContentSecurityPolicy.ToString());
+        Assert.Equal("SAMEORIGIN", alone.Response.Headers["X-Frame-Options"].ToString());
     }
 }

@@ -1,0 +1,234 @@
+using System.Diagnostics;
+using System.Net.WebSockets;
+using System.Text;
+using System.Text.Json.Nodes;
+
+namespace Base.Tests;
+
+/// <summary>
+/// The soft page change in a real browser (decision 880): back and forward return to the same list at the same place, and a browser without the Navigation API or without <c>moveBefore</c> still works. The app is the
+/// start app with the catalogue's demo bar, listening on a free port of this machine; the browser is the headless Chromium of the machine (<c>WALK_CHROME</c>, as the walkthrough finds it), and without one the tests skip.
+/// </summary>
+public class SoftNavBrowserTests
+{
+    private const string Demo = "/base/catalog/bar";
+    private const string Second = "a[href=\"/base/catalog/bar?p=2\"]";
+
+    [Fact]
+    public async Task Back_and_forward_return_to_the_same_list_at_the_same_place()
+    {
+        await using var page = await Page.OpenAsync();
+        foreach (var (address, first, place) in new[] { (Demo, "row 1", 600), (Demo + "?q=2", "row 2", 250) })
+        {
+            await page.GoAsync(address);
+            await page.MarkAsync();
+            await page.ScrollAsync(place);
+            await page.ClickAsync(Second);
+            await page.AtAsync(Demo + "?p=2", "Second list", 0);
+            await page.ScrollAsync(300);
+            await page.RunAsync("history.back()");
+            await page.AtAsync(address, "First list", place);
+            Assert.EndsWith(first, await page.TextAsync("document.querySelector('#bar-list > li .row-title, #bar-list > li').textContent.trim()"));        // the filter of the address holds
+            await page.RunAsync("history.forward()");
+            await page.AtAsync(Demo + "?p=2", "Second list", 300);
+            await page.RunAsync("history.back()");
+            await page.AtAsync(address, "First list", place);
+            Assert.True(await page.SameDocumentAsync(), "every one of these changes was soft");
+        }
+        page.AssertQuiet();
+    }
+
+    [Fact]
+    public async Task Without_the_navigation_api_the_links_and_back_load_plainly_and_the_bar_starts()
+    {
+        await using var page = await Page.OpenAsync("Object.defineProperty(window, 'navigation', { value: undefined, configurable: true });");
+        await page.GoAsync(Demo);
+        Assert.Equal("undefined", await page.TextAsync("typeof window.navigation"));
+        await page.MarkAsync();
+        await page.ClickAsync(Second);
+        await page.AtAsync(Demo + "?p=2", "Second list", 0);
+        Assert.False(await page.SameDocumentAsync(), "a plain load");
+        await page.RunAsync("history.back()");
+        await page.AtAsync(Demo, "First list", 0);
+        page.AssertQuiet();
+    }
+
+    [Fact]
+    public async Task Without_move_before_the_living_element_survives_the_change()
+    {
+        await using var page = await Page.OpenAsync("for (const type of [Element, Document, DocumentFragment]) delete type.prototype.moveBefore;");
+        await page.GoAsync(Demo);
+        Assert.Equal("undefined", await page.TextAsync("typeof document.body.moveBefore"));
+        await page.MarkAsync();
+        await page.RunAsync("window.__bar = document.querySelector('b-bardemo')");
+        await page.ClickAsync(Second);
+        await page.AtAsync(Demo + "?p=2", "Second list", 0);
+        await page.RunAsync("history.back()");
+        await page.AtAsync(Demo, "First list", 0);
+        Assert.True(await page.SameDocumentAsync());
+        Assert.Equal("true", await page.TextAsync("String(window.__bar === document.querySelector('b-bardemo') && document.querySelectorAll('b-bardemo').length === 1)"));
+        // its number goes on: the element was not made again
+        var was = int.Parse(await page.TextAsync("document.querySelector('.bar-demo-n').textContent"), System.Globalization.CultureInfo.InvariantCulture);
+        await page.UntilAsync("Number(document.querySelector('.bar-demo-n').textContent) > " + was);
+        page.AssertQuiet();
+    }
+
+    // one signed-in tab of a headless Chromium on the running app, spoken to by the DevTools protocol
+    private sealed class Page : IAsyncDisposable
+    {
+        private readonly ClientWebSocket _socket = new();
+        private readonly List<string> _errors = [];
+        private TestDb _db = null!;
+        private StartAppKit _kit = null!;
+        private Process? _browser;
+        private string _profile = "";
+        private int _id;
+
+        private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+        private static string? Chrome() => new[] { Environment.GetEnvironmentVariable("WALK_CHROME"), "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
+            @"C:\Program Files\Google\Chrome\Application\chrome.exe", @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" }.FirstOrDefault(p => p is not null && File.Exists(p));
+
+        public static async Task<Page> OpenAsync(string before = "")
+        {
+            var chrome = Chrome();
+            Assert.SkipWhen(chrome is null, "no Chromium on this machine (WALK_CHROME names one)");
+            var page = new Page { _db = await TestDb.CreateAsync(migrate: false) };
+            try
+            {
+                page._kit = await StartAppKit.StartAsync(page._db, listen: true,
+                    options: o => o with { FrameBar = () => new Base.Web.Catalogue.FrameBarDemo(), SecondFactor = Base.Accounts.SecondFactorMode.Optional });
+                var person = await page._kit.AddPersonAsync("Test Viewer", "viewer", "en");
+                await page.StartAsync(chrome!);
+                foreach (var domain in new[] { "Page", "Runtime", "Log", "Network" }) await page.SendAsync(domain + ".enable");
+                await page.SendAsync("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = 1280, ["height"] = 800, ["deviceScaleFactor"] = 1, ["mobile"] = false });
+                await page.SendAsync("Network.setCookie", new JsonObject { ["name"] = StartAppKit.Cookie, ["value"] = person.Token, ["url"] = page._kit.Origin });
+                if (before.Length > 0) await page.SendAsync("Page.addScriptToEvaluateOnNewDocument", new JsonObject { ["source"] = before });
+                return page;
+            }
+            catch { await page.DisposeAsync(); throw; }
+        }
+
+        private async Task StartAsync(string chrome)
+        {
+            // inside a container or on a runner Chromium may not build its sandbox; it only ever opens the test's own app
+            foreach (var sandbox in new[] { true, false })
+            {
+                _profile = Directory.CreateTempSubdirectory("base-softnav-browser-").FullName;
+                var start = new ProcessStartInfo(chrome) { RedirectStandardError = true, RedirectStandardOutput = true };
+                foreach (var a in new[] { "--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + _profile, "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-dev-shm-usage", "about:blank" })
+                    start.ArgumentList.Add(a);
+                if (!sandbox) start.ArgumentList.Add("--no-sandbox");
+                _browser = Process.Start(start)!;
+                _browser.ErrorDataReceived += (_, _) => { }; _browser.OutputDataReceived += (_, _) => { };
+                _browser.BeginErrorReadLine(); _browser.BeginOutputReadLine();
+                var file = Path.Combine(_profile, "DevToolsActivePort");
+                for (var i = 0; i < 600 && !File.Exists(file) && !_browser.HasExited; i++) await Task.Delay(100, Ct);
+                if (File.Exists(file)) break;
+                Stop();
+                Assert.True(sandbox, "Chromium opened no DevTools port: " + chrome);
+            }
+            await Task.Delay(100, Ct);
+            var port = (await File.ReadAllLinesAsync(Path.Combine(_profile, "DevToolsActivePort"), Ct))[0];
+            using var http = new HttpClient();
+            for (var i = 0; ; i++)
+            {
+                var tab = JsonNode.Parse(await http.GetStringAsync($"http://127.0.0.1:{port}/json/list", Ct))!.AsArray().FirstOrDefault(t => (string?)t!["type"] == "page");
+                if (tab is not null) { await _socket.ConnectAsync(new Uri((string)tab["webSocketDebuggerUrl"]!), Ct); return; }
+                Assert.True(i < 100, "Chromium shows no tab");
+                await Task.Delay(100, Ct);
+            }
+        }
+
+        // one command at a time: what arrives before its answer are events, of which the errors are kept
+        private async Task<JsonNode> SendAsync(string method, JsonObject? parameters = null)
+        {
+            var id = ++_id;
+            var message = new JsonObject { ["id"] = id, ["method"] = method, ["params"] = parameters ?? [] };
+            await _socket.SendAsync(Encoding.UTF8.GetBytes(message.ToJsonString()), WebSocketMessageType.Text, true, Ct);
+            var buffer = new byte[64 * 1024];
+            while (true)
+            {
+                using var whole = new MemoryStream();
+                WebSocketReceiveResult part;
+                do { part = await _socket.ReceiveAsync(new ArraySegment<byte>(buffer), Ct); whole.Write(buffer, 0, part.Count); } while (!part.EndOfMessage);
+                var answer = JsonNode.Parse(whole.ToArray())!;
+                if ((int?)answer["id"] == id) { Assert.True(answer["error"] is null, method + ": " + answer["error"]); return answer["result"]!; }
+                Keep(answer);
+            }
+        }
+
+        private void Keep(JsonNode message)
+        {
+            var p = message["params"];
+            switch ((string?)message["method"])
+            {
+                case "Runtime.exceptionThrown": _errors.Add(p!["exceptionDetails"]!.ToJsonString()); break;
+                case "Runtime.consoleAPICalled" when (string?)p!["type"] == "error": _errors.Add(p["args"]!.ToJsonString()); break;
+                case "Log.entryAdded" when (string?)p!["entry"]!["level"] == "error" && !((string?)p["entry"]!["url"] ?? "").EndsWith("/favicon.ico", StringComparison.Ordinal): _errors.Add(p["entry"]!.ToJsonString()); break;
+            }
+        }
+
+        private async Task<JsonNode?> EvaluateAsync(string expression) =>
+            (await SendAsync("Runtime.evaluate", new JsonObject { ["expression"] = expression, ["returnByValue"] = true, ["awaitPromise"] = true, ["userGesture"] = true }))["result"]!["value"];
+
+        public Task RunAsync(string script) => EvaluateAsync(script + "; 0");
+
+        public async Task<string> TextAsync(string expression) => (string)(await EvaluateAsync(expression))!;
+
+        public async Task UntilAsync(string condition)
+        {
+            var watch = Stopwatch.StartNew();
+            while (true)
+            {
+                // a document that is just being left answers with an error or not at all: ask again
+                if (await EvaluateAsync($"(() => {{ try {{ return !!({condition}); }} catch {{ return false; }} }})()") is { } value && (bool)value) return;
+                Assert.True(watch.Elapsed < TimeSpan.FromSeconds(30), "waited 30 s for: " + condition + "\n" + await TextAsync("location.href + ' y=' + scrollY") + "\n" + string.Join('\n', _errors));
+                await Task.Delay(100, Ct);
+            }
+        }
+
+        private const string Started = "document.readyState === 'complete' && document.querySelector('.frame-bar:not([hidden]) .bar-demo') && customElements.get('b-bardemo')";
+
+        public async Task GoAsync(string path)
+        {
+            await SendAsync("Page.navigate", new JsonObject { ["url"] = _kit.Origin + path });
+            await UntilAsync($"location.pathname + location.search === '{path}' && {Started}");
+        }
+
+        /// <summary>The page at this address shows this list at this place, with the bar up.</summary>
+        public Task AtAsync(string path, string list, int place) =>
+            UntilAsync($"location.pathname + location.search === '{path}' && {Started} && document.querySelector('#bar-list > li')?.textContent.includes('{list}') && Math.abs(scrollY - {place}) <= 2");
+
+        public async Task ScrollAsync(int place)
+        {
+            await RunAsync($"scrollTo({{ top: {place}, behavior: 'instant' }})");
+            await UntilAsync($"Math.abs(scrollY - {place}) <= 2");
+            await Task.Delay(300, Ct);        // the browser notes the place of an entry a moment after it was reached
+        }
+
+        public Task ClickAsync(string selector) => RunAsync($"document.querySelector('{selector}').click()");
+
+        public Task MarkAsync() => RunAsync("window.__mark = 1");
+
+        public async Task<bool> SameDocumentAsync() => (bool)(await EvaluateAsync("window.__mark === 1"))!;
+
+        public void AssertQuiet() => Assert.True(_errors.Count == 0, string.Join('\n', _errors));
+
+        private void Stop()
+        {
+            if (_browser is { HasExited: false }) { _browser.Kill(entireProcessTree: true); _browser.WaitForExit(10_000); }
+            _browser?.Dispose();
+            _browser = null;
+            try { Directory.Delete(_profile, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            _socket.Dispose();
+            Stop();
+            if (_kit is not null) await _kit.DisposeAsync();
+            await _db.DisposeAsync();
+        }
+    }
+}

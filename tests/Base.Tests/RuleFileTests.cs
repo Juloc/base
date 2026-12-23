@@ -130,7 +130,7 @@ public partial class RuleFileTests
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "stream-plan.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "SettingsLayout.js" or "ChartStack.js" or "SwapPlan.js" or "FilterBar.js" or "terminal-screen.js")))
+        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "stream-plan.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "SettingsLayout.js" or "AutoSave.js" or "LeaveGuard.js" or "ChartStack.js" or "SwapPlan.js" or "SoftNavPlan.js" or "FilterBar.js" or "terminal-screen.js" or "FilePickRules.js")))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
@@ -142,12 +142,13 @@ public partial class RuleFileTests
         Assert.DoesNotMatch(@"skip-waiting|postMessage|location\.reload|createElement|dataset", pwa);
         None(scripts, @"attachShadow", "shadow DOM: a part wraps working markup (CODE-06)");
         None(scripts, @"\bimport\s*\(|import\s[^;]*from\s+['""](?!\./)|\brequire\(|\bimportScripts\(", "an import of anything but a file beside it (CODE-06: no package, no other server)");
-        None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal));
+        None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal));
         None(scripts, @"\b(XMLHttpRequest|WebSocket|sendBeacon)\b", "a transport the parts do not use (D1: no form sent by script)");
         // the one live transport (step 7b): the live feed follows a server-sent event stream of this server, which only ever sends to the page
         // and only stream.js opens it (one connection per address for the feed and the regions of a page); it takes this origin only
         Assert.Equal(["src/Base.Ui/Components/Script/stream.js"], scripts.Where(f => File.ReadAllText(f).Contains("EventSource")).Select(Rel).ToArray());
         Assert.Contains("url.origin !== location.origin", Repo.Read("src", "Base.Ui", "Components", "Script", "stream.js"));
+        // decision 877: a settings form saves at once (AutoSave.js): the form's own body with its token, to its own address on this origin, with X-Base-Autosave; and the question before an edit is left (LeaveGuard.js) is the base's own dialog
         // a script sends nothing: the fetches are the loader of a deferred part and of the earlier days of a day list (step 7b), which ask this origin only, with a get
         // and, from the release candidate of 1.0, the report of the device's zone (Zone.js), the one script that posts: the address and the session's token the server wrote into the element, to this origin, in the background, once per tab and zone
         // and, from 2.0 (decision 390), the layout of the windows (Desk.js): the debounced post of the desk's own address (data-save, POST /api/desk) with the header X-Base, from the page of the desktop
@@ -161,10 +162,13 @@ public partial class RuleFileTests
         // and, from 2.0.1 (the data selector of a chart, Chart.js): a get of the selector link's own address (this origin only, same-origin credentials), the chart of the answer put in place of the old one
         // and, from 2.0.1 (decision 731), the form that posts in the background and swaps named parts (Swap.js): the form's own body with its token, to this origin, the answer read as a page (never a second post)
         // and, from 2.0.1 (decision 785), the panel of a job with steps (JobPanel.js): a get of the app's own poll part of this origin, from its last seq, again after a gap
+        // and, from 2.0.1 (the update timeline, StepTimeline.js): a get of the poll address the server wrote into the element (a path of this server) every 2 seconds while an update runs; it writes class names and text only
         // and, from 2.0.1 (decision 841), the live terminal (LiveTerminal.js): the open, output, input, size and close addresses the app wrote into the element (paths of this server, checked again), with the header X-Base
         // and, from 2.0 (decision 403), the switch of the phone push (Push.js): it posts to the three doors of the push of this origin with the header X-Base, because the browser's PushManager is script
+        // and the soft page change of a frame with a bar (SoftNav.js): a get of the address the person goes to, this origin only, the answer read as a page
         // and, from decision 930, the floating window (FloatWindow.js): a post of its state and of the app's own form, paths of this origin that the server wrote
-        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/Chart/Chart.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/DeskIcons.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/DialogHost/DialogHost.js", "src/Base.Ui/Components/FloatWindow/FloatWindow.js", "src/Base.Ui/Components/JobPanel/JobPanel.js", "src/Base.Ui/Components/Launcher/Home.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/LiveTerminal/LiveTerminal.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Pager/Pager.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Push/Push.js", "src/Base.Ui/Components/Swap/Swap.js", "src/Base.Ui/Components/Table/Table.js", "src/Base.Ui/Components/WakeAsk/WakeAsk.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        // and, from 2.0.1 (decisions 888 and 889), the file pick (FilePick.js): the post of the save slot to /base/files/save (the session's token in the body), this origin only, with the header X-Base
+        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/AutoSave/AutoSave.js", "src/Base.Ui/Components/Chart/Chart.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/DeskIcons.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/DialogHost/DialogHost.js", "src/Base.Ui/Components/FilePick/FilePick.js", "src/Base.Ui/Components/FloatWindow/FloatWindow.js", "src/Base.Ui/Components/JobPanel/JobPanel.js", "src/Base.Ui/Components/Launcher/Home.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/LiveTerminal/LiveTerminal.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Pager/Pager.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Push/Push.js", "src/Base.Ui/Components/SoftNav/SoftNav.js", "src/Base.Ui/Components/StepTimeline/StepTimeline.js", "src/Base.Ui/Components/Swap/Swap.js", "src/Base.Ui/Components/Table/Table.js", "src/Base.Ui/Components/WakeAsk/WakeAsk.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         // and, from 2.0 (decision 483), the dialog over the page (DialogHost.js): a get of a dialog page and the post of its form, this origin only (DialogUrl.js), with the headers X-Base and X-Base-Dialog; only the card is taken from the answer
         // and, from 2.0.1 (decision 734), the progress of a wake (WakeAsk.js): a get of the status address the server wrote into the element (a path of this server) every 3 seconds while the dialog is open; it writes text only
         var pushScript = Repo.Read("src", "Base.Ui", "Components", "Push", "Push.js");
@@ -385,15 +389,15 @@ public partial class RuleFileTests
     public void No_browser_dialogs_and_only_the_dialog_host_opens_a_modal()
     {
         None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(", "a dialog of the browser (DIALOG-01)");
-        // a dialog is a page first (the confirm page); the one script that opens a modal is DialogHost.js (decision 483), which fetches the page's card from the same origin; the blocking kind has its darker scrim in the look
-        None(Scripts(), @"\.showModal\(", "a modal dialog opened by script other than the dialog host (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal));
-        Assert.Matches(@"\.sheet\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.Read("src", "Base.Ui", "Kit", "kit.css"));
+        // a dialog is a page first (the confirm page); the scripts that open a modal are LeaveGuard.js (decision 877, the server wrote its card) and DialogHost.js (decision 483), which fetches the page's card from the same origin; the blocking kind has its darker scrim in the look
+        None(Scripts(), @"\.showModal\(", "a modal dialog opened by script other than the dialog host or the question before an edit is left (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal));
+        Assert.Matches(@"\.sheet\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.KitCss());
     }
 
     [Fact]
     public void Dialogs_are_solid_and_close_when_the_page_changes()
     {
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var styles = Repo.KitCss();
         Assert.Matches(@"\.sheet\s*\{[^}]*background:\s*var\(--surface\)", styles);           // solid, never see-through
         Assert.DoesNotMatch(@"\.sheet\s*\{[^}]*(backdrop-filter|--glass)", styles);
         Assert.Matches(@"\.sheet-foot\s*\{", styles);                                          // the buttons stand outside the scrolling body
@@ -414,14 +418,15 @@ public partial class RuleFileTests
     public void The_phone_menu_is_one_floating_pill_of_all_places()
     {
         // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, static edge fades, and nothing else (the page's actions stand in the top bar)
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
-        Assert.Matches(@"\.pill \{[^}]*position:\s*fixed[^}]*max-width:\s*calc\(100vw - 24px\)[^}]*border-radius:\s*var\(--r-btn\)", styles);   // one fixed, round box (the look's button radius), never wider than the screen
-        Assert.Matches(@"\.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", styles); Assert.Matches(@"\.pill \.tab \{[^}]*flex:\s*1 0 var\(--slot", styles);                       // a place is a slot of at least 64 px that grows to fill the row (Dock.js fixes the width), every place is in the row
-        var scroller = Regex.Match(styles, @"\.tabs-scroll\s*\{[^}]*\}").Value;
+        var styles = Repo.KitCss();
+        var dock = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.css");           // the bar's whole look is in its own file (decision 862)
+        Assert.Matches(@"\.pill \{[^}]*position:\s*fixed[^}]*max-width:\s*calc\(100vw - 24px\)[^}]*border-radius:\s*var\(--r-btn\)", dock);   // one fixed, round box (the look's button radius), never wider than the screen
+        Assert.Matches(@"\.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", dock); Assert.Matches(@"\.pill \.tab \{[^}]*flex:\s*1 1 0;\s*min-width:\s*var\(--slot", dock);                       // the places share the row from 0, each at least --slot (Dock.js raises it to the name), every place is in the row
+        var scroller = Regex.Match(dock, @"\.tabs-scroll\s*\{[^}]*\}").Value;
         Assert.DoesNotContain("scroll-snap", scroller);                                                    // a swipe is free
         Assert.Contains("mask-image", scroller);                                                           // the soft edges are static
         Assert.Matches(@"\.shell-main\s*\{[^}]*calc\(var\(--pill-h\)", styles);                          // the room under the page comes from the pill's height
-        Assert.DoesNotMatch(@"\.shell-tabs\s*\{[^}]*(border-top|position:\s*fixed)", styles);              // the flat bar of 1.0 is gone
+        Assert.DoesNotMatch(@"\.shell-tabs\s*\{[^}]*(border-top|position:\s*fixed)", dock);              // the flat bar of 1.0 is gone
         var shell = Repo.Read("src", "Base.Ui", "Shell.cs");
         Assert.DoesNotContain("Take(5)", shell);                                                           // every place, not the first five
         Assert.DoesNotContain("pill-act", shell);                                                          // nothing of the page floats above the pill any more (decision of 2026-12-14): its actions stand in the top bar
@@ -471,7 +476,7 @@ public partial class RuleFileTests
     [Fact]
     public void The_look_has_motion_that_never_moves_a_card_and_respects_reduced_motion()
     {
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var styles = Repo.KitCss();
         Assert.DoesNotContain("@keyframes drift", styles);      // the page background stands still (decision 368)
         Assert.DoesNotMatch(@"(?m)^body::before[^\n]*animation:", styles);
         Assert.DoesNotMatch(@"\.(card|panel|tile)[^{]*:(hover|active)\s*\{[^}]*(transform|translate|rotate|scale)", styles);      // no lifting, moving or tilting of a card
@@ -493,7 +498,7 @@ public partial class RuleFileTests
             Assert.DoesNotMatch(@"--(?!accent-hue|accent-color|danger-hue)[a-z0-9-]+\s*:", text);        // an app does not redefine tokens (the red of faults may turn by its hue)
         }
         // in the base itself, colour values live in tokens.css; the styles only use the tokens (the white ground of the QR code is the one exception: a scanner needs it)
-        var styles = Regex.Replace(Repo.Read("src", "Base.Ui", "Kit", "kit.css"), @"/\*.*?\*/|url\(""data:[^""]*""\)", "", RegexOptions.Singleline);
+        var styles = Regex.Replace(Repo.KitCss(), @"/\*.*?\*/|url\(""data:[^""]*""\)", "", RegexOptions.Singleline);
         // the Family Design writes its shadows and overlays as expressions on the shadow colour (oklch(from var(--shc) ...)), on black or white with an alpha, and a few fixed neutrals (the dent of the slider knob, the knob's shadow): no hue of its own
         styles = Regex.Replace(styles, @"oklch\(from var\(--(?:shc|accent-base|danger)\)[^()]*\)|oklch\((?:1 0 0|0 0 0)(?: / [0-9.]+)?\)|oklch\(0\.9[0-9]* 0\.?0*[0-9]* 0\)|oklch\(0\.97[0-9]* 0\)|oklch\(0\.6 0\.2 27 / 0\.1\)|rgba\(255, 255, 255, [0-9.]+\)|rgba\(43, 37, 71, 0\.25\)|oklch\(from var\(--accent-base\) [^()]*(?:\([^()]*\)[^()]*)*\)", "");
         Assert.Equal(["#fff"], Regex.Matches(styles, literal).Select(m => m.Value));
@@ -511,10 +516,10 @@ public partial class RuleFileTests
     public void The_look_polish_holds_icons_stroke_states_and_the_one_band_on_a_phone()
     {
         // the owner's look direction of 14 Dec (decision 761): a stroke of 2 or more with round ends, no size change by state, one band under the top bar on a phone
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var styles = Repo.KitCss();
         Assert.Matches(@"\n\.icon \{[^}]*stroke-width:\s*2;[^}]*stroke-linecap:\s*round;[^}]*stroke-linejoin:\s*round", styles);
         Assert.DoesNotMatch(@"(^|\n)\.(icon|tab \.icon|btile \.icon)[^{]*\{[^}]*stroke-width:\s*1\.\d", styles);
-        Assert.Contains(".btn:hover, a.chip:hover, button.chip:hover", styles);                // the closing layer takes the lift off (a transform sticks out of a clipped row)
+        Assert.Contains(".btn:hover", styles); Assert.Contains("a.chip:hover, button.chip:hover", Repo.AllCss());                // the closing layer takes the lift off (a transform sticks out of a clipped row; the chip's rule is in Chips.css)
         Assert.Matches(@"\.nav-item\[aria-current=""page""\][^{]*\{[^}]*font-weight:\s*560", styles);     // the same weight in every state
         Assert.Contains(".list-bar:not(:has(.list-bar-chips", styles);   // an empty toolbar is not drawn on a phone
         Assert.Contains(".top-filter", styles);
@@ -526,12 +531,12 @@ public partial class RuleFileTests
     [Fact]
     public void Buttons_keep_their_shape_and_text_in_the_chrome_cannot_be_selected()
     {
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var styles = Repo.AllCss();
         Assert.DoesNotMatch(@"\.(btn|tile)[^{]*:active\s*\{[^}]*border-radius", styles);      // no change of shape when pressed
         Assert.DoesNotMatch(@"\.btn\s*\{[^}]*transition:[^;}]*border-radius", styles);
         Assert.Matches(@"\.btn \{[^}]*font-weight:\s*600", styles);                             // semibold
-        Assert.Matches(@"\.btn\.sm\s*\{[^}]*min-height:\s*34px", styles);                   // the row button, with the 44 px target around it
-        Assert.Matches(@"\.btn\.sm::after\s*\{[^}]*inset:\s*-5px", styles);
+        Assert.Matches(@"\.btn\.sm\s*\{[^}]*min-height:\s*40px", styles);                   // the small button, with the 44 px target around it
+        Assert.Matches(@":is\(\.sm, \.cmp, \.tbl\)::after\s*\{[^}]*inset:\s*-5px", styles);
         foreach (var sel in new[] { @"\.nav", @"\.tab", @"\.btn", @"\.chip", @"\.table th" }) Assert.Matches(@"(?m)^(?:[^{}\n]*,\s*)?" + sel + @"(?:[^{}\n]*,[^{}\n]*)?\s*\{[^}]*user-select:\s*none", styles);
         Assert.Contains("--hair", Repo.Read("src", "Base.Ui", "Kit", "tokens.css"));
         Assert.Matches(@"\.table td\s*\{[^}]*var\(--hair\)", styles);
@@ -542,16 +547,16 @@ public partial class RuleFileTests
     {
         // an absolutely placed child (a hidden input, a .sr-only label) is placed against its nearest positioned ancestor; when the scroller between
         // them has no position, the child escapes it and makes the whole page wider than the screen (caddy and todo, 0.5.0; docs/LESSONS.md, MOBILE-02)
-        foreach (var file in new[] { Repo.Path_("src", "Base.Ui", "Kit", "kit.css"), Repo.Path_("src", "Base.Ui", "Kit", "kit.css") })
+        foreach (var file in new[] { "kit.css" })
         {
-            var css = Regex.Replace(File.ReadAllText(file), @"/\*.*?\*/", "", RegexOptions.Singleline);
+            var css = Regex.Replace(Repo.KitCss(), @"/\*.*?\*/", "", RegexOptions.Singleline);
             foreach (Match m in Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}"))
                 if (Regex.IsMatch(m.Groups[2].Value, @"overflow(-x)?:\s*(auto|scroll)\b"))
-                    Assert.True(Regex.IsMatch(m.Groups[2].Value, @"(^|[;\s])position:\s*(relative|absolute|fixed|sticky)"), $"{Rel(file)}: a scroller without a position: {m.Groups[1].Value.Trim()}");
+                    Assert.True(Regex.IsMatch(m.Groups[2].Value, @"(^|[;\s])position:\s*(relative|absolute|fixed|sticky)"), $"{file}: a scroller without a position: {m.Groups[1].Value.Trim()}");
         }
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var styles = Repo.KitCss();
         Assert.Matches(@"(?m)^html \{[^}]*overflow-x: clip;", styles); Assert.Matches(@"(?m)^body \{[^}]*overflow-x: clip;", styles);                                   // clip, not hidden: sticky bars keep working
-        Assert.Matches(@"\.switch \{ position: relative;", styles);                                       // its hidden input stays inside it
+        Assert.Matches(@"\.switch \{ position: relative;", Repo.AllCss());                                       // its hidden input stays inside it (Switch.css)
     }
 
     // ---- I18N ----
@@ -616,7 +621,7 @@ public partial class RuleFileTests
                 @"new(?: Error)?\(\s*ErrorKind\.\w+,\s*""([a-z_.]+)""",                                // new Error(ErrorKind.X, "code", ...)
                 @"\?\s*""([a-z_.]+)""\s*:\s*""([a-z_.]+)""\s*,",                                        // a choice between two codes
                 @"string code = ""([a-z_.]+)""",                                                       // the defaults of Error.NotFound() and friends
-                @"(?<!Head|Marked)Field\(""\w+"",\s*""([a-z_.]+)""",                                           // Field("user", "code", ...); not new HeadField or MarkedField(name, labelKey, ...)
+                @"(?<!Head|Marked|Hidden|FilePick\.)Field\(""\w+"",\s*""([a-z_.]+)""",                                           // Field("user", "code", ...); not new HeadField, MarkedField(name, labelKey, ...) or HiddenField(name, value)
                 @"return ""(password\.[a-z_]+)""",                                                     // the password policy
             })
                 foreach (Match m in Regex.Matches(text, pattern))

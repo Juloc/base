@@ -3,9 +3,9 @@
   <PropertyGroup>
     <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)VERSION').Trim())</Version>
   </PropertyGroup>
-  <!-- the base's own tests need two designed icon sets; an app names its own one id in its Directory.Build.props (GUIDE, "Installable") -->
+  <!-- the base's own tests need three designed icon sets; an app names its own one id in its Directory.Build.props (GUIDE, "Installable") -->
   <PropertyGroup>
-    <BaseAppIcon Condition="'$(BaseAppIcon)' == ''">finance;paper</BaseAppIcon>
+    <BaseAppIcon Condition="'$(BaseAppIcon)' == ''">finance;paper;hosts</BaseAppIcon>
   </PropertyGroup>
   <Import Project="build/App.props" />
 </Project>

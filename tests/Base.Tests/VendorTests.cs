@@ -43,11 +43,11 @@ public sealed class VendorTests
         Assert.Equal(SecurityHeaders.Csp, r.Headers.GetValues("Content-Security-Policy").Single());
         Assert.Equal("text/css", (await client.GetAsync(assets.Url("v/tiny/tiny.css"), ct)).Content.Headers.ContentType!.MediaType);
         Assert.Equal("font/woff2", (await client.GetAsync(assets.Url("v/tiny/fonts/f.woff2"), ct)).Content.Headers.ContentType!.MediaType);
-        // another build id, no listing of a folder, a file that is not there
+        // another hash, no listing of a folder, a file that is not there
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/a/0000000000000000/v/tiny/tiny.js", ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(assets.Url("v/tiny/"), ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(assets.Url("v/tiny"), ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(assets.Url("v/tiny/LICENSE"), ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/a/" + assets.BuildId + "/v/tiny/", ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/a/" + assets.BuildId + "/v/tiny", ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/a/" + assets.BuildId + "/v/tiny/LICENSE", ct)).StatusCode);
     }
 
     [Theory]

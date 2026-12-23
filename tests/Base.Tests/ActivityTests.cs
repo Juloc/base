@@ -1,4 +1,5 @@
 using Base.Service;
+using Base.Ui;
 using Base.Web;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -39,6 +40,68 @@ public class ActivityTests
         Assert.Equal(["Update"], list.For(Guid.NewGuid()).Select(a => a.Label));
         mine.Dispose();
         Assert.Equal(["Update"], list.For(Ann).Select(a => a.Label));
+    }
+
+    [Fact]
+    public void An_ended_job_stays_for_its_person_until_they_open_the_profile_and_is_shown_there_once()
+    {
+        var list = new ActivityList();
+        var cancelled = list.Begin(ActivityScope.Of(Ann), "Export"); cancelled.Dispose();      // cancelled or thrown out of: it never said it worked, so nothing claims it did
+        var bad = list.Begin(ActivityScope.Of(Ann), "Import"); bad.Fail(); bad.Dispose();
+        var good = list.Begin(ActivityScope.Of(Ann), "Backup"); good.Finish(); good.Dispose();
+        list.Begin(ActivityScope.Everyone, "Update").Dispose();                 // for everyone: no one to tell
+        Assert.Equal([("Import", true), ("Backup", false)], list.Unseen(Ann).Select(r => (r.Label, r.Failed)));        // red first
+        Assert.Empty(list.Unseen(Bob));                                           // a person sees only their own
+        Assert.Empty(list.ResultsFor(Bob));
+        Assert.True(list.Opened(Ann));
+        Assert.Empty(list.Unseen(Ann));                                           // seen: the row is quiet again ...
+        Assert.Equal(2, list.ResultsFor(Ann).Count);                              // ... and the page still shows them this once
+        Assert.True(list.Opened(Ann));
+        Assert.Empty(list.ResultsFor(Ann));                                       // gone at the next opening
+        Assert.False(list.Opened(Ann));
+    }
+
+    [Fact]
+    public void A_job_that_throws_never_shows_as_finished_and_a_failure_wins()
+    {
+        var list = new ActivityList();
+        Assert.Throws<InvalidOperationException>(void () => { using var run = list.Begin(ActivityScope.Of(Ann), "Import"); throw new InvalidOperationException(); });
+        Assert.Empty(list.Unseen(Ann));
+        var both = list.Begin(ActivityScope.Of(Ann), "Sync"); both.Finish(); both.Fail(); both.Dispose();
+        Assert.True(Assert.Single(list.Unseen(Ann)).Failed);
+    }
+
+    [Fact]
+    public void A_new_job_takes_the_finished_line_away_but_a_failure_stays_until_seen_and_the_news_goes_out()
+    {
+        var list = new ActivityList();
+        var told = new List<Guid?>();
+        list.Changed += scope => told.Add(scope.Person);
+        var good = list.Begin(ActivityScope.Of(Ann), "Backup"); good.Finish(); good.Dispose();
+        var bad = list.Begin(ActivityScope.Of(Ann), "Import"); bad.Fail(); bad.Dispose();
+        using var next = list.Begin(ActivityScope.Of(Ann), "Sync");
+        Assert.Equal(["Import"], list.Unseen(Ann).Select(r => r.Label));
+        told.Clear();
+        list.Opened(Ann);
+        Assert.Equal([Ann], told);                                                // the other open pages learn that it was seen
+    }
+
+    [Fact]
+    public void A_job_that_counts_its_items_says_so_and_a_result_that_arrives_while_the_page_is_open_is_kept_once_seen()
+    {
+        var list = new ActivityList();
+        var run = list.Begin(ActivityScope.Of(Ann), "Pictures");
+        run.Report(4, 12);
+        var view = Assert.Single(list.For(Ann));
+        Assert.Equal((4, 12, 33), (view.Done, view.Total, view.Percent));
+        run.Finish();
+        run.Dispose();
+        list.Opened(Ann, keepShown: true);
+        Assert.Empty(list.Unseen(Ann));
+        Assert.Single(list.ResultsFor(Ann));
+        var more = list.Begin(ActivityScope.Of(Ann), "More"); more.Finish(); more.Dispose();
+        list.Opened(Ann, keepShown: true);
+        Assert.Equal(["More"], list.ResultsFor(Ann).Select(r => r.Label));       // a new job took the older finished line away
     }
 
     [Theory]
@@ -137,30 +200,58 @@ public class ActivityTests
     }
 
     [Fact]
-    public async Task The_shell_is_the_same_bytes_while_nothing_runs_and_carries_the_ring_and_the_lines_while_something_does()
+    public async Task The_profile_shows_the_ring_and_the_line_while_something_runs_the_result_until_it_is_seen_and_only_for_its_own_person()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db);
         var member = await kit.AddPersonAsync("Test Person", "member", "en");
-        async Task<string> Page() => await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
+        var other = await kit.AddPersonAsync("Test Other", "member", "en");
+        async Task<string> Page(TestPerson who, string path = "/") => await StartAppKit.Html(await kit.Client.SendAsync(kit.Get(path, who.Token)));
 
-        var idle = await Page();
-        Assert.DoesNotContain("act-", idle);
-        Assert.DoesNotContain("idle-name", idle);
-        Assert.Matches("""<button class="person-button" type="button" popovertarget="foot-menu" aria-haspopup="menu" aria-label="Account">""", idle);
+        var idle = await Page(member);
+        Assert.DoesNotContain("act-ring", idle);
+        Assert.DoesNotContain("av-sign", idle);
+        Assert.Contains("<span class=\"pr-line\">No new notifications</span>", idle);                       // the line is always there
 
         var list = kit.App.Services.GetRequiredService<ActivityList>();
         using (var run = list.Begin(ActivityScope.Of(member.Id), "Update Calendar"))
         {
             run.Report(0.4);
-            var busy = await Page();
-            Assert.Contains("aria-label=\"Account: Update Calendar, 40 %\"", busy);
+            var busy = await Page(member);
+            Assert.Contains("aria-label=\"Profile and actions: Update Calendar · 40 %\"", busy);
+            Assert.Contains("<span class=\"pr-line\">Update Calendar · 40 %</span>", busy);
             Assert.Contains("stroke-dasharray=\"40 100\"", busy);
-            Assert.Contains("<span class=\"act-name\">Update Calendar</span><span class=\"act-pct\">40 %</span>", busy);
-            Assert.True(busy.IndexOf("act-list", StringComparison.Ordinal) < busy.IndexOf("class=\"menu-label\"", busy.IndexOf("id=\"foot-menu\"", StringComparison.Ordinal), StringComparison.Ordinal));
             run.Report(null);
-            Assert.Contains("class=\"act-ring act-spin\"", await Page());
+            Assert.Contains("class=\"act-ring act-spin\"", await Page(member));
+            run.Report(4, 12);
+            Assert.Contains("Update Calendar · 4 of 12", await Page(member));
+            Assert.DoesNotContain("act-ring", await Page(other));                                                // a person sees only their own job
+            run.Finish();
         }
-        Assert.Equal(idle, await Page());                  // gone again: byte for byte as before
+        // ended: green until the profile is opened
+        var done = await Page(member);
+        Assert.Contains("<span class=\"pr-line ok\">Update Calendar finished</span>", done);
+        Assert.Contains("av-sign done", done);
+        Assert.DoesNotContain("finished", await Page(other));
+        // the page of the notifications shows it once and opens it: the row is quiet again
+        await Page(member, "/notifications");
+        Assert.DoesNotContain("av-sign done", await Page(member));
+        Assert.Contains("<span class=\"pr-line\">No new notifications</span>", await Page(member));
+        // a failed job stays red; the part answers for the live channel, and only for the caller
+        var bad = list.Begin(ActivityScope.Of(member.Id), "Import"); bad.Fail(); bad.Dispose();
+        var red = await Page(member);
+        Assert.Contains("<span class=\"pr-line err\">Import failed</span>", red);
+        Assert.Contains("av-sign err", red);
+        var part = await StartAppKit.Html(await kit.Client.SendAsync(Part(kit, member, NotifyHost.ProfileAt)));
+        Assert.Contains("data-profile-state", part);
+        Assert.Contains("Import failed", part);
+        Assert.DoesNotContain("Import failed", await StartAppKit.Html(await kit.Client.SendAsync(Part(kit, other, NotifyHost.ProfileAt))));
+    }
+
+    private static HttpRequestMessage Part(StartAppKit kit, TestPerson who, string path)
+    {
+        var request = kit.Get(path, who.Token);
+        request.Headers.Add("X-Base-Part", "1");
+        return request;
     }
 }
