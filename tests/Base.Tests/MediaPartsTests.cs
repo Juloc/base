@@ -397,7 +397,7 @@ public class MediaPartsTests
         Assert.Contains("class=\"media-hero-poster\" aria-hidden=\"true\"", html);
         Assert.Contains("src=\"/p.jpg\"", html);
         Assert.Contains("class=\"media-rating\"", html);
-        Assert.Contains("Anime \u00b7 2026 \u00b7 Action", html);
+        Assert.Contains("<span>\u00b7 Anime</span><span>\u00b7 2026</span><span>\u00b7 Action</span>", html);      // each fact by itself: one without room drops out whole
         Assert.True(html.IndexOf("media-rating", StringComparison.Ordinal) < html.IndexOf("Anime", StringComparison.Ordinal));
         Assert.DoesNotContain("<p>", html);
         Assert.Contains("A &lt;b&gt;", html);

@@ -10699,24 +10699,63 @@
           "purpose": "MediaPlace: the phone's top bar says the page's name and under it the medium with its icon, ONE key that opens a sheet with every medium as a large icon over i…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "MediaPlaceForm",
+          "values": [
+            "UnderName",
+            "Row",
+            "Heading"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
         {
-          "name": "Row",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Tiles",
+          "name": "Choices",
           "type": "IComponent",
           "access": "get"
+        },
+        {
+          "name": "Form",
+          "type": "MediaPlaceForm",
+          "access": "init"
         }
       ],
       "constructors": [
         "(string pageKey, MediaChoice[] kinds)"
       ]
+    },
+    {
+      "name": "MediaPlaceForm",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "MediaPlace: the phone's top bar says the page's name and under it the medium with its icon, ONE key that opens a sheet with every medium as a large icon over i…",
+      "ids": [
+        "which-medium-a-page-shows--on-a-phone"
+      ],
+      "entries": [
+        {
+          "id": "which-medium-a-page-shows--on-a-phone",
+          "title": "Which medium a page shows, on a phone",
+          "group": "Media",
+          "purpose": "MediaPlace: the phone's top bar says the page's name and under it the medium with its icon, ONE key that opens a sheet with every medium as a large icon over i…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaPlaceForm",
+          "values": [
+            "UnderName",
+            "Row",
+            "Heading"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "MediaPlayer",
