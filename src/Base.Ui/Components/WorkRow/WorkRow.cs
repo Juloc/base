@@ -15,11 +15,11 @@ public sealed class WorkRow(string title, params IComponent[] end) : IComponent
     {
         h.Use("c/WorkRow.css");
         h.Open(Tag.Div); h.Class("work-row"u8); if (!NameOnPhone) h.Class("bare"u8);
-        if (Back is not null) new LinkButton(Back, BackKey, ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true }.Write(ref h);
+        if (Back is not null) new LinkButton(Back, BackKey, ButtonKind.Neutral) { IconName = Ic.Left, IconOnly = true }.Write(ref h);
         h.Open(Tag.Span); h.Class("work-row-name"u8); h.Set(Attr.AriaHidden, "true"); h.Text(title); h.Close(Tag.Span);
         if (Key is { } key)
         {
-            h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Quiet, false, false); h.Class("work-row-key"u8); h.Set(Attr.Href, key.Href); h.AttrT(Attr.Title, key.TextKey);
+            h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Neutral, false, false); h.Class("work-row-key"u8); h.Set(Attr.Href, key.Href); h.AttrT(Attr.Title, key.TextKey);
             Icon.WriteSmall(ref h, key.Icon); h.Open(Tag.Span); h.T(key.TextKey); h.Close(Tag.Span); h.Close(Tag.A);
         }
         foreach (var p in end) p.Write(ref h);

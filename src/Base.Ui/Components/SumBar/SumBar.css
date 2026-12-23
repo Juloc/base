@@ -1,5 +1,5 @@
 /* SumBar (decision 990): the plate that floats at the bottom of a page of choices. Its keys are the one Button; here they are only placed. */
-.sum-bar { position: fixed; z-index: 30; left: 50%; bottom: 92px; translate: -50% 0; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 20px); padding: 7px 7px 7px 16px; border-radius: 999px; background: var(--plate-fill); box-shadow: var(--raised), 0 14px 34px -14px oklch(0 0 0 / .35); white-space: nowrap; }
+.sum-bar { position: fixed; z-index: 30; left: 50%; bottom: 92px; translate: -50% 0; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 20px); padding: 7px 7px 7px 16px; border-radius: 999px; background: var(--glass, var(--surface)); box-shadow: var(--raised), 0 14px 34px -14px oklch(0 0 0 / .35); white-space: nowrap; }
 .sum-bar > * { flex: none; }
 .sum-figure { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .sum-figure b { font: 600 17px/1 var(--font-head); font-variant-numeric: tabular-nums; }

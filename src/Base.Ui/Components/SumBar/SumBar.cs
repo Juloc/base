@@ -33,7 +33,7 @@ public sealed class SumKey(string labelKey, string icon, string? formId = null) 
     public void Write(ref Html h)
     {
         var tag = Href is null ? Tag.Button : Tag.A;
-        h.Open(tag); ButtonLook.Classes(ref h, Primary ? ButtonKind.Primary : ButtonKind.Quiet, false, false);
+        h.Open(tag); ButtonLook.Classes(ref h, Primary ? ButtonKind.Primary : ButtonKind.Neutral, false, false);
         if (ShortOnPhone) h.Class("sum-short"u8);
         if (Href is not null) { h.Set(Attr.Href, Href); if (Group is not null) h.Set(Attr.Data("group"), Group); }
         else

@@ -90,7 +90,7 @@ public sealed class PickBoard(string labelKey, IReadOnlyList<PickTile> tiles) : 
         }
         else
         {
-            h.Open(Tag.Span); h.Class("tboard-mid"u8); h.Class("empty"u8);
+            h.Open(Tag.Span); h.Class("tboard-mid"u8); h.Class("none"u8);
             if (t.EmptyIcon is { } icon) Icon.WriteSmall(ref h, icon);
             h.Text(t.Empty ?? "");
             h.Close(Tag.Span);
