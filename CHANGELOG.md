@@ -4,9 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.76 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.77 (on dev; the release will be 2.0.1)
 
 - **A new look for every icon: the set "Relief" (decision 925; changes every app's look).** Two tones of `currentColor` with a lower edge (`--icon-edge` colours it), 213 motifs (new: `bug`, `heart-line`, `star-line`, `bookmark-line`); every name of before and every `Ic` constant stays. A second file `icons-16.svg` holds the drawing for 18 px and less: the base's own parts choose it on the server (`Icon.WriteSmall`, `new Icon(name) { Small = true }`), an app does the same where it draws its own small icon. **`-filled` symbols of the base are gone:** `name-filled` means `name` (also written by an app), and `IconPack = "filled"` changes nothing but the class. An app's own symbol of one of the new names keeps its place (`settings`, `users`, ...). The installed app's icon and the door's mark are drawn from the new shapes. A page loads two sprites now (about 31 kB each, compressed, cached until they change) instead of one of 9 kB. The heart key draws `heart` when on and `heart-line` when off; the favourite item of the desk's app menu draws `star` or `star-line`.
+
+## 2.0.1-dev.76 (tagged 23 Dec)
+
 - **`UpdateFacts.KeepRoom` (additive, default off):** keeps the strip of the tags although none is there, so one that appears during a run moves nothing.
 - **Updates parts, small points (look changes inside them):** 10 px between picture and name on a phone; a skipped row in a narrow list says "Show" and keeps only its security tag, the name never gives way; a finished row keeps the word "up to date" at its end; facts without a tag draw no strip; in a put-back row both keys take the same form; the fade of the facts row is drawn without script.
 - **Fixed: `SearchInPage()` shows the search of a `Toolbar` too** (its row and form stayed hidden on a phone, so the field had no size).
