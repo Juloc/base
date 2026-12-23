@@ -13923,94 +13923,6 @@
       ]
     },
     {
-      "name": "PictureTile",
-      "folder": "src/Base.Ui/Components/PictureTiles",
-      "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.",
-      "ids": [
-        "picture-tiles"
-      ],
-      "entries": [
-        {
-          "id": "picture-tiles",
-          "title": "Picture tiles",
-          "group": "Lists",
-          "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "At",
-          "type": "DateTimeOffset?",
-          "access": "init"
-        },
-        {
-          "name": "Href",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "LineKey",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Mark",
-          "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "Menu",
-          "type": "Menu",
-          "access": "init"
-        },
-        {
-          "name": "Name",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Picture",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string Href, string Name, IComponent Mark, Menu Menu)"
-      ]
-    },
-    {
-      "name": "PictureTiles",
-      "folder": "src/Base.Ui/Components/PictureTiles",
-      "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.",
-      "ids": [
-        "picture-tiles"
-      ],
-      "entries": [
-        {
-          "id": "picture-tiles",
-          "title": "Picture tiles",
-          "group": "Lists",
-          "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Below",
-          "type": "IReadOnlyList<IComponent>",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(IReadOnlyList<PictureTile> tiles, string continueKey)"
-      ]
-    },
-    {
       "name": "Place",
       "folder": "src/Base.Ui",
       "purpose": "A place of the side menu can be the head of a group (Place.Under names it): the head has an icon, a name and a chevron, its places stand under it without icons…",
@@ -15110,6 +15022,64 @@
           "title": "Session bar",
           "group": "Frame",
           "purpose": "The flat row over a remote picture or a terminal, with its menu: a sign and a word per menu."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Sample",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "SessionClipboard",
+      "folder": "src/Base.Ui/Components/SessionClipboard",
+      "purpose": "What was copied, with a pin and what can be done with an entry.",
+      "ids": [
+        "session-clipboard"
+      ],
+      "entries": [
+        {
+          "id": "session-clipboard",
+          "title": "Session clipboard",
+          "group": "Frame",
+          "purpose": "What was copied, with a pin and what can be done with an entry."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Sample",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "SessionFiles",
+      "folder": "src/Base.Ui/Components/SessionFiles",
+      "purpose": "This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send.",
+      "ids": [
+        "session-files"
+      ],
+      "entries": [
+        {
+          "id": "session-files",
+          "title": "Session files",
+          "group": "Frame",
+          "purpose": "This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send."
         }
       ],
       "variants": [],
@@ -16228,6 +16198,94 @@
       "members": [],
       "constructors": [
         "(SplitPane list, SplitPane entry)"
+      ]
+    },
+    {
+      "name": "StartTile",
+      "folder": "src/Base.Ui/Components/StartTiles",
+      "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.",
+      "ids": [
+        "start-tiles"
+      ],
+      "entries": [
+        {
+          "id": "start-tiles",
+          "title": "Start tiles",
+          "group": "Lists",
+          "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "At",
+          "type": "DateTimeOffset?",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LineKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Menu",
+          "type": "Menu",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Href, string Name, IComponent Mark, Menu Menu)"
+      ]
+    },
+    {
+      "name": "StartTiles",
+      "folder": "src/Base.Ui/Components/StartTiles",
+      "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.",
+      "ids": [
+        "start-tiles"
+      ],
+      "entries": [
+        {
+          "id": "start-tiles",
+          "title": "Start tiles",
+          "group": "Lists",
+          "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Below",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<StartTile> tiles, string continueKey)"
       ]
     },
     {

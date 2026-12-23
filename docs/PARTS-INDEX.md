@@ -46,6 +46,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `notifications-tray` Notifications tray: NoticeTray — The content of the notifications page: one set-in tray with raised cards.
 - `session-bar` Session bar: SessionBar — The flat row over a remote picture or a terminal, with its menu: a sign and a word per menu.
 - `session-on-a-phone` Session on a phone: SessionPhone — The one row of keys at the bottom edge of a phone and the sheet directly above it, here with the machines as two columns of pictures.
+- `session-files` Session files: SessionFiles — This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send.
+- `session-clipboard` Session clipboard: SessionClipboard — What was copied, with a pin and what can be done with an entry.
 - `list-and-entry-side-by-side` List and entry side by side: SplitView, SplitPane, SplitList, SplitRow, SplitMark — The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…
 - `main-and-side-column` Main and side column: MainSide — A page of a main column with a side column (a list with its numbers): the side column is 320 px beside the main one when the content itself is 1000 px wide or…
 - `card-variants` Card variants: CardVariant — Soft is the card as it was (a light ground on a soft shadow), Flat the quiet fill without a shadow, Open no ground at all (title and content), Fill the accent…
@@ -159,7 +161,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `text-steps-and-flow-steps` Text steps and flow steps: TextSteps, FlowSteps, FlowStep — Text steps number the sentences of an instruction.
 - `span-chooser` Span chooser: SpanChooser, BackSpans — A span counted back from now (24 h, 7 d, 30 d, 90 d, 1 y, all) as links in the address, beside the period stepper which steps through calendar periods.
 - `list-page` List page: ListBody<>, ListSpec<>, ListPage<> — The body of a ListPage (decision 812): the page derives from ListPage<T> and gives a ListSpec: title, ONE main action, the bar, filter chips with counts, rows…
-- `picture-tiles` Picture tiles: PictureTiles, PictureTile — A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.
+- `start-tiles` Start tiles: StartTiles, StartTile — A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.
 - `dense-list` Dense list: ListVariant — Low rows (--row-h of the look), the tile is a small status dot in the tone of the row, every second row tinted with the quiet fill instead of a line between th…
 - `grouped-list` Grouped list: RowGroup — Rows in groups: a small title and its rows in one block, the groups parted by space only.
 - `list-as-tiles` List as tiles: ListVariant — One tile per row in a grid, two columns on a phone: the tile holds the lead and the tag on its first line, the name and the lines under them.
