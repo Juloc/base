@@ -40,5 +40,10 @@ filter_q() { shard_filter_for q && [ "${shard_filter[*]}" = "--filter-class B" ]
 ok "a project gets its own classes" filter_q
 no "a project with no class in the shard" shard_filter_for r
 
+# the listing of the runner ends with a colour reset on its own line: it is no test
+dotnet() { printf 'N.A\r\nN.B\n\033[0m\n'; }
+ok "a colour reset in the listing is not counted" test "$(shard_list x.dll tests | grep -c .)" = 2
+unset -f dotnet
+
 [ "$fails" -eq 0 ] || { echo "test-shard: red"; exit 1; }
 echo "test-shard: green"

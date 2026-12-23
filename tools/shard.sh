@@ -12,6 +12,14 @@ shard_build() {
   return $code
 }
 
+# shard_list DLL classes|tests: the listing of a test assembly, one name a line. The runner ends it with a colour reset on a line of its own, on GitHub too:
+# colour codes off and empty lines away, else it counts as a test (and as a class)
+shard_list() {
+  local -a rows=()
+  [ "$2" != tests ] || rows=(-preEnumerateTheories)
+  dotnet "$1" -list "$2" "${rows[@]}" -noLogo | sed -E 's/\x1b\[[0-9;?]*[A-Za-z]//g' | tr -d '\r' | grep .
+}
+
 # shard_plan i n: writes to $CHECK_SHARD_OUT the files shard (i/n), classes.all (project<TAB>class, sorted), listed (number of tests of all classes) and
 # classes.ran (the lines of classes.all of this shard)
 shard_plan() {
@@ -21,10 +29,10 @@ shard_plan() {
   [ -n "$(shard_projects)" ] || { echo "no test project (a csproj under tests/ that references xunit)"; return 1; }
   for p in $(shard_projects); do
     dll="$(dotnet msbuild "$p" -getProperty:TargetPath)" && [ -f "$dll" ] || { echo "no test assembly for $p"; return 1; }
-    classes="$(dotnet "$dll" -list classes -noLogo)" || { echo "cannot list the classes of $p"; return 1; }
-    count="$(dotnet "$dll" -list tests -preEnumerateTheories -noLogo | grep -c .)" || { echo "cannot list the tests of $p"; return 1; }
+    classes="$(shard_list "$dll" classes)" || { echo "cannot list the classes of $p"; return 1; }
+    count="$(shard_list "$dll" tests | grep -c .)" || { echo "cannot list the tests of $p"; return 1; }
     listed=$((listed + count))
-    printf '%s\n' "$classes" | tr -d '\r' | grep . | sed "s|^|$p	|" >>"$out/classes.all"
+    printf '%s\n' "$classes" | sed "s|^|$p	|" >>"$out/classes.all"
   done
   LC_ALL=C sort -o "$out/classes.all" "$out/classes.all"
   echo "$i/$n" >"$out/shard"
