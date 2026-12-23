@@ -10839,6 +10839,11 @@
           "access": "init"
         },
         {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Kind",
           "type": "MenuKind",
           "access": "init"
@@ -11889,6 +11894,74 @@
       ]
     },
     {
+      "name": "PageKey",
+      "folder": "src/Base.Ui/Components/PageKeys",
+      "purpose": "A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog).",
+      "ids": [
+        "keyboard-shortcuts"
+      ],
+      "entries": [
+        {
+          "id": "keyboard-shortcuts",
+          "title": "Keyboard shortcuts",
+          "group": "Calendar",
+          "purpose": "A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog)."
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "Go",
+        "Press"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "Control",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "get"
+        }
+      ],
+      "constructors": []
+    },
+    {
+      "name": "PageKeys",
+      "folder": "src/Base.Ui/Components/PageKeys",
+      "purpose": "A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog).",
+      "ids": [
+        "keyboard-shortcuts"
+      ],
+      "entries": [
+        {
+          "id": "keyboard-shortcuts",
+          "title": "Keyboard shortcuts",
+          "group": "Calendar",
+          "purpose": "A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(PageKey[] keys)"
+      ]
+    },
+    {
       "name": "PageTitle",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "The parts of a page's head: the title alone, a title row with a round picture, the way back, a big head with a large tile and tags, and the breadcrumb for a tr…",
@@ -12489,6 +12562,59 @@
       ],
       "constructors": [
         "(string action, string labelKey)"
+      ]
+    },
+    {
+      "name": "PrintButton",
+      "folder": "src/Base.Ui/Components/PrintButton",
+      "purpose": "Opens the browser's print: paper or a PDF, A4 or Letter.",
+      "ids": [
+        "print-button"
+      ],
+      "entries": [
+        {
+          "id": "print-button",
+          "title": "Print button",
+          "group": "Calendar",
+          "purpose": "Opens the browser's print: paper or a PDF, A4 or Letter."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ButtonKind",
+          "values": [
+            "Tonal",
+            "Primary",
+            "Quiet",
+            "Danger",
+            "QuietDanger",
+            "Outline",
+            "Neutral",
+            "Confirm"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "ButtonKind",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey)"
       ]
     },
     {

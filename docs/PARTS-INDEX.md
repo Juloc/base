@@ -150,6 +150,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 - `entry-rows` Entry rows: FoldRow, FoldRows — The slim foldable rows of an entry form: an icon or a colour mark, a small label, the current value and a chevron; a tap opens the fields.
 - `move-and-new-in-a-time-grid` Move and new in a time grid: SlotHref, BlockMove, BlockTimes — A tap on an empty time opens the new entry at that half hour as a dialog (SlotHref).
+- `keyboard-shortcuts` Keyboard shortcuts: PageKeys, PageKey — A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog).
+- `print-button` Print button: PrintButton — Opens the browser's print: paper or a PDF, A4 or Letter.
 - `time-rail` Time rail: DayRail, TimeBlock, BlockState, AllDayItem, TimeGrid — A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…
 - `week-grid-and-weekday-strip` Week grid and weekday strip: WeekGrid, DayHead, AllDayItem, WeekStrip, StripDay — One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…
 - `calendar-bar` Calendar bar: CalendarBar — The one-line bar of a calendar: Today, back, forward, the date (which opens a date choice, here as a dialog) and a menu of views.
