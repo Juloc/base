@@ -1443,7 +1443,8 @@ class BDesk extends HTMLElement {
     if (!win.classList.contains('focus')) this.#focus(win);
     const handle = e.target.closest('.d-rs');
     if (handle) { if (e.pointerType !== 'touch') e.preventDefault(); this.#start(e, win, 'resize', handle.dataset.edge); return; }
-    if (e.target.closest('.d-wbar') && !e.target.closest('button, a, summary, .menu')) {
+    // the title bar moves the window, also where a program's tools stand (a press that does not move stays a press on the tool)
+    if (e.target.closest('.d-wbar') && !e.target.closest('button:not(.d-wtool), a, summary, .menu')) {
       // a mouse: no text selection and no ghost picture from the first press; a finger: a long press drags, and the long press is not the menu host's (the helper opens the menu when the finger lets go without moving)
       if (e.pointerType === 'touch') e.stopPropagation(); else e.preventDefault();
       this.#start(e, win, 'move', '');
