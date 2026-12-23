@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.81 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.82 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.81 (tagged 23 Dec)
 
 - **Fixed: a quiet count such as "99+" touched the icon in the phone's bottom bar.** It stands 3 px further right; the red count with its pill is as before.
 - **Fixed, Mail's second look: the floating window makes room for the text (decision 980; larger on large screens), typed text is saved 0.8 s after the last key (was 3 s), no script error when the window changes size while a dropdown is open, and the name of a row on a phone's row menu stands at the left.** At 1440 x 900 without an open fold the window is as before.
