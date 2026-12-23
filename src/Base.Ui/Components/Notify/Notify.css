@@ -22,6 +22,15 @@ a.notice-title:hover { text-decoration: underline; }
 .notice-body { color: var(--text-2); overflow-wrap: anywhere; white-space: pre-line; }
 .notice-acts { display: flex; flex: none; gap: 2px; }
 .notice-acts form, .notice-bulk form { display: contents; }
+.notice-answers { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.notice-answers form { display: contents; }
+.notice-answers .btn { max-width: 100%; }
+.notice-main > .notice-answers { margin-top: var(--s2); }
+.toast.has-answers { flex-wrap: wrap; padding: var(--s3); border-radius: var(--r-m); }
+.toast.has-answers > .toast-text { flex: 1 1 0; }
+.toast.has-answers > .notice-answers { flex: 0 0 100%; justify-content: flex-end; }
+.toast.hint.has-answers { animation: toast-down var(--dur-m) var(--ease-out), hint-away 0.3s linear 20s forwards; }
+.toast-demo .toast.hint.has-answers { animation: none; }
 .notice-summary { margin: 0 0 var(--s2); color: var(--text-2); font-size: var(--text-s); }
 .notice-loading[hidden] { display: none; }
 .d-notices .notice-list { gap: var(--s2); }
@@ -47,6 +56,7 @@ a.notice-title:hover { text-decoration: underline; }
   .notice-time { display: block; color: var(--text-2); font: 500 var(--text-xs)/1.2 var(--font); order: -1; }
   .notice-time::before { content: "\00b7"; margin: 0 var(--s1); }
   .notice-body { flex: 0 0 100%; }
+  .notice-main > .notice-answers { flex: 0 0 100%; }
   .notice-title { flex: 0 0 100%; font-size: var(--text-m); line-height: 1.25; }
 }
 b-notify.toasts { display: flex; }
