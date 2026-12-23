@@ -33,7 +33,7 @@ public static class WidgetSize
 }
 
 /// <summary>
-/// A widget of an app (SHELL-04, decision 402): a <see cref="Part"/> that draws one tile's content for the size it is asked for (<c>?size=WxH</c> in cells, decision 900; the preset words still work). The app designs the content freely, a number, a list, a chart, from the parts of the kit;
+/// A widget of an app (SHELL-04, decision 402): a <see cref="Part"/> that draws one tile's content for the size it is asked for (<c>?size=WxH</c> in cells, decision 900; a word like <c>2x1</c> is read as cells too, so it draws the small one: ask with <see cref="WidgetSize.Cells"/>). The app designs the content freely, a number, a list, a chart, from the parts of the kit;
 /// what it writes fills exactly the tile (a box of the size's fixed height), so nothing jumps. The address of the part is the one a desk puts in a frame: its page has no shell (no menu, no pill), a transparent background and may be framed by its own
 /// origin and by the connected hub (the app must be <c>Embeddable</c> for the hub), nobody else. A person who opens the address in a tab sees the same bare tile. The widget is declared in <c>BaseAppOptions.Widgets</c> (its id, name, sizes and this address), which
 /// <c>/api/about</c> tells to a hub. A size the widget does not offer, or none, is its first one.
