@@ -7437,6 +7437,29 @@
       ]
     },
     {
+      "name": "FlagLead",
+      "folder": "src/Base.Ui/Components/FlagLead",
+      "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…",
+      "ids": [
+        "cards-of-an-overview"
+      ],
+      "entries": [
+        {
+          "id": "cards-of-an-overview",
+          "title": "Cards of an overview",
+          "group": "Records and totals",
+          "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string code, string icon)"
+      ]
+    },
+    {
       "name": "Flash",
       "folder": "src/Base.Ui/Components/Flash",
       "purpose": "An event in place: the content lights up briefly when the page is shown, then fades.",
@@ -13975,6 +13998,29 @@
       ]
     },
     {
+      "name": "PanelGrid",
+      "folder": "src/Base.Ui/Components/RowWell",
+      "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…",
+      "ids": [
+        "cards-of-an-overview"
+      ],
+      "entries": [
+        {
+          "id": "cards-of-an-overview",
+          "title": "Cards of an overview",
+          "group": "Records and totals",
+          "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] panels)"
+      ]
+    },
+    {
       "name": "PanelRow",
       "folder": "src/Base.Ui/Components/NumberBox",
       "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…",
@@ -15565,6 +15611,55 @@
       "constructors": [
         "(IComponent[] rows)",
         "(IEnumerable<IComponent> rows)"
+      ]
+    },
+    {
+      "name": "RowWell",
+      "folder": "src/Base.Ui/Components/RowWell",
+      "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…",
+      "ids": [
+        "cards-of-an-overview"
+      ],
+      "entries": [
+        {
+          "id": "cards-of-an-overview",
+          "title": "Cards of an overview",
+          "group": "Records and totals",
+          "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Empty",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Foot",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Head",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "InPairs",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "OnPhone",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string titleKey, IReadOnlyList<IComponent> rows)"
       ]
     },
     {

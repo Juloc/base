@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.86 (on dev; the release will be 2.0.1)
 
+- **Additive: the cards of an overview (decision 986):** `RowWell` (a short list in a well with raised rows, with `Head`, `Foot`, `Empty`, `OnPhone` and `InPairs`), `PanelGrid` (two or four equal cards: one column on a phone, two in a row, four on a big screen) and `FlagLead` (a country's flag in the place of a row's round tile). No other app changes.
+
 ## 2.0.1-dev.85 (tagged 23 Dec)
 
 - **No two machines of a list have the same mark (additive for an app that asks; changes the letters of a name with a filler word, decision 987):** `ServerMark.LabelsOf` gives the labels of a whole list; "auf", "im", "of" and the like give no letter any more ("Claude auf cubi": CC). A chosen label always stands.
