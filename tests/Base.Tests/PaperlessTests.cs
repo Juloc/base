@@ -99,9 +99,17 @@ public class PaperlessTests : IAsyncLifetime
     private async Task<int> RunJobsAsync()
     {
         var ran = 0;
-        while (await Worker.RunOnceAsync(Ct)) ran++;
+        // the loop of the host may have been in its first round when it was paused and hold a job of ours: that one is waited for
+        do while (await Worker.RunOnceAsync(Ct)) ran++;
+        while (await _db.ScalarAsync<bool>("select exists (select 1 from jobs where state = 'running')") && await PauseAsync());
         _kit.Accounts.Clock.Advance(TimeSpan.FromSeconds(1));
         return ran;
+    }
+
+    private static async Task<bool> PauseAsync()
+    {
+        await Task.Delay(20, Ct);
+        return true;
     }
 
     private Task<string> StateOfAsync(Guid person, long id) => _db.ScalarAsync<string>("select state from paperless_documents where user_id = $1 and document_id = $2", person, id);
