@@ -924,3 +924,5 @@ window.close = Close, the draft stays
 window.more = More
 window.saved = Saved
 window.unsaved = Not saved
+foldrow.add = add
+foldrow.check = Please check
