@@ -80,4 +80,11 @@ public class WindowFitTests
         Assert.Contains("th.c-w-w { width: 12rem; }", css);
         Assert.Contains("th.c-w-w { width: 18rem; }", css);
     }
+
+    [Fact]
+    public void An_action_whose_answer_is_a_question_is_marked_for_the_dialog()
+    {
+        var window = new FloatWindow { Key = "d1", TitleText = "T", Body = new El(Tag.P), FormId = "f", Actions = [new("t.l", Ic.Trash, WindowActionKind.Quiet) { Action = "/x", Dialog = true }] };
+        Assert.Contains("formaction=\"/x\" data-dialog", Render(new FloatWindowView(window, FloatState.Open) { Inline = true }));
+    }
 }
