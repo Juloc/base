@@ -10,7 +10,7 @@ namespace Base.Ui;
 public sealed record NoticeEntry(long Id, string App, string Title, string Body, string? Link, string Level, DateTimeOffset At, bool Read, IReadOnlyList<NoticeAction>? Actions = null);
 
 /// <summary>One button of a notification (decision 949): its words as text, the page of this server it posts to, the accent look or the outline, and an icon.</summary>
-public sealed record NoticeAction(string Text, string Path, bool Primary = false, string? Icon = null);
+public sealed record NoticeAction(string Text, string Path, bool Primary = false, string? Icon = null, string? Confirms = null);
 
 /// <summary>
 /// Told by the page pipeline after a page took the post of a notification's button and answered with a redirect or a page (decision 949): <paramref name="id"/> and <paramref name="path"/> are what the request says, so the implementation
@@ -37,7 +37,7 @@ public static class NoticeButtons
         foreach (var a in e.Actions!)
         {
             if (!RequestChecks.IsLocalPath(a.Path)) continue;        // a token of the form never travels to another server
-            new PostButton(a.Path, "") { Text = a.Text, Kind = a.Primary ? ButtonKind.Primary : ButtonKind.Outline, IconName = a.Icon,
+            new PostButton(a.Path, "") { Text = a.Text, Confirms = a.Confirms, Kind = a.Primary ? ButtonKind.Primary : ButtonKind.Outline, IconName = a.Icon,
                 Fields = [(IdField, e.Id.ToString(CultureInfo.InvariantCulture)), (BackField, to)] }.Write(ref h);
         }
         h.Close(Tag.Div);

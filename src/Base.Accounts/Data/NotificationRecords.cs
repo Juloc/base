@@ -10,9 +10,10 @@ public sealed record NotificationDraft(string Kind, string Title, string Body = 
 
 /// <summary>
 /// One button of a notification (decision 949), at most two: <see cref="Text"/> in the person's language, <see cref="Path"/> a page of THIS server that takes the post (a query may say which answer it is), <see cref="Kind"/>
-/// <c>primary</c> or <c>outline</c>, <see cref="Icon"/> a name of the icon set. The page checks the person's right itself: the notification gives none.
+/// <c>primary</c> or <c>outline</c>, <see cref="Icon"/> a name of the icon set. <see cref="Confirms"/> is the purpose of the dangerous step the page takes, when it has one: the press of this button is then its confirmation, as of a
+/// button of a page (decision 465), so the person presses once. The page checks the person's right itself: the notification gives none.
 /// </summary>
-public sealed record NotificationAction(string Text, string Path, string Kind = "outline", string? Icon = null);
+public sealed record NotificationAction(string Text, string Path, string Kind = "outline", string? Icon = null, string? Confirms = null);
 
 /// <summary>One notification as it is stored and shown.</summary>
 public sealed record NotificationRow(long Id, string App, string Kind, string Title, string Body, string? Link, string Level, DateTimeOffset At, bool Read, IReadOnlyList<NotificationAction>? Actions = null);
@@ -50,6 +51,7 @@ public static class NotificationRules
         if (!ActionPathOk(a.Path)) return "action path: a path of this server";
         if (a.Kind is not ("primary" or "outline")) return "action kind: primary or outline";
         if (a.Icon is { } icon && (!Plain(icon) || icon.Length > MaxIcon)) return "action icon: a name of the icon set";
+        if (a.Confirms is { } purpose && (!Plain(purpose) || purpose.Length > MaxKind)) return "action confirms: the purpose of a step";
         return null;
     }
 

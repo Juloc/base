@@ -11,7 +11,7 @@ internal static class NoticeEntries
     public static IReadOnlyList<NoticeEntry> Of(IReadOnlyList<NotificationRow> rows, BaseAppOptions options, AppId app) =>
         [.. rows.Select(r => new NoticeEntry(r.Id, r.App == app.Value ? options.Name : r.App, r.Title, r.Body, r.Link, r.Level, r.At, r.Read,
             // only this app's own rows ever have a button: a button posts HERE (decision 949)
-            r.App == app.Value && r.Actions is { } actions ? [.. actions.Select(a => new NoticeAction(a.Text, a.Path, a.Kind == "primary", a.Icon))] : null))];
+            r.App == app.Value && r.Actions is { } actions ? [.. actions.Select(a => new NoticeAction(a.Text, a.Path, a.Kind == "primary", a.Icon, a.Confirms))] : null))];
 }
 
 /// <summary>

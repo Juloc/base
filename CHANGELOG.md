@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.75 (on dev; the release will be 2.0.1)
 
+- **A notification button can be the confirmation of a dangerous step (additive):** `NotificationAction(..., Confirms: "purpose")`, as `PostButton.Confirms` does on a page.
 - **`FitActions` and `RowEnd` (additive):** the actions of one thing in its card, keys where there is room and one "⋮" on a narrow card; the keys at the end of a list row, on their own line on a phone.
 - **`Column.PhoneEnd` (additive, opt-in):** a column stands at the right end of a phone row's second line (a state badge).
 - **Flow step `press if there` (tools):** for a key that only one width has.
