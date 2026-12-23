@@ -19,8 +19,3 @@
   .calbar-date > .calbar-short { display: inline; }
   .calbar-extra { display: none; }
 }
-@media (max-width: 599px) {
-  .calbar.swipes { gap: var(--s2); }
-  .calbar.swipes > .calbar-step { display: none; }
-  .calbar.swipes > .calbar-date { order: -1; flex: 1 1 auto; font-size: var(--text-l); font-weight: 650; }
-}

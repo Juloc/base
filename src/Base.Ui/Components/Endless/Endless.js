@@ -72,7 +72,7 @@ class BEndless extends HTMLElement {
     document.addEventListener('base-swapped', this.#onSwap);      // the card may have left the page with its form
     const named = location.hash.length > 1 ? this.#items.querySelector(`#${CSS.escape(location.hash.slice(1))}`) : null;
     const spot = named ? (this.#x ? named.closest('[data-key]') : named) : this.#spot(this.#items.querySelector('[data-key]')?.dataset.key);
-    if (spot) { this.#go(spot, false); if (Math.abs(this.#edge(spot)) > 2) this.#wish = spot; }
+    if (spot) { this.#go(spot, false); this.#down(spot, false); if (Math.abs(this.#edge(spot)) > 2) this.#wish = spot; }
     for (const name of ['wheel', 'pointerdown', 'keydown']) this.#view.addEventListener(name, () => { this.#wish = null; }, { passive: true });      // the person moved: the wish is over
     this.#look();
   }
@@ -133,6 +133,12 @@ class BEndless extends HTMLElement {
     // to a place, not by a way: on a phone, where every day is a stop (scroll-snap-stop), a way of several days would end at the first one
     this.#view.scrollTo({ [this.#x ? 'left' : 'top']: this.#at + by, behavior: calm ? 'instant' : 'smooth' });
     if (calm) this.#look();
+  }
+
+  // a phone's week scrolls by itself: down to its today
+  #down(spot, smooth) {
+    const day = this.#single ? spot.querySelector(':scope > .today') : null;
+    if (day) spot.scrollTo({ top: day.offsetTop - spot.offsetTop - 6, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant' });
   }
 
   /* ---- what is on the screen ---- */
@@ -206,7 +212,7 @@ class BEndless extends HTMLElement {
     if (!bar || bar.dataset.for !== this.id) return;
     if (link.matches('.calbar-today')) {
       const head = this.#items.querySelector(':scope > [data-today]');
-      if (head) { e.preventDefault(); this.#go(this.#spot(head.dataset.key), true); }
+      if (head) { e.preventDefault(); const spot = this.#spot(head.dataset.key); this.#go(spot, true); this.#down(spot, true); }
       return;
     }
     if (!link.closest('.calbar-step')) return;

@@ -29,7 +29,7 @@ public class ReleaseBoardTests
         Assert.Contains("<section class=\"rb-day today\" id=\"d-2026-12-22\"", html); Assert.Contains("<section class=\"rb-day none\" id=\"d-2026-12-23\"", html);
         for (var shown = 2; shown < 6; shown++) Assert.Contains($"<a class=\"rb-more k{shown}\" href=\"/day/21\">+{6 - shown} more</a>", html);
         Assert.DoesNotContain("k6\"", html); Assert.DoesNotContain("href=\"/day/22\">+", html);                    // nothing is hidden where everything fits
-        Assert.Equal(1, Count(html, "class=\"rb-time\"")); Assert.Equal(7, Count(html, "data-swap=\"c-"));
+        Assert.Equal(2, Count(html, "class=\"rb-time\"")); Assert.Equal(7, Count(html, "data-swap=\"c-"));
         Assert.DoesNotContain("style=", html);
     }
 
@@ -37,9 +37,9 @@ public class ReleaseBoardTests
     public void A_day_alone_shows_everything_and_can_part_it_by_the_time()
     {
         var plain = Render(new ReleaseDayBoard(Week, Monday, Day(Monday, 12)) { NoneKey = "none" });
-        Assert.Equal(12, Count(plain, "class=\"rb-cell")); Assert.DoesNotContain("rb-more", plain); Assert.Contains("rb-one today\" id=\"d-2026-12-21\"", plain);
+        Assert.Equal(12, Count(plain, "class=\"rb-cell[ \"]")); Assert.DoesNotContain("rb-more", plain); Assert.Contains("rb-one today\" id=\"d-2026-12-21\"", plain);
         var parted = Render(new ReleaseDayBoard(Week, Monday, Day(Monday, 3)) { NoneKey = "none", Hours = [new("17:30", [Slot(1)]), new(null, [Slot(2), Slot(3)])] });
-        Assert.Matches("rb-at\">17:30<.*rb-at words\">No time<", parted); Assert.Equal(3, Count(parted, "class=\"rb-cell"));
+        Assert.Matches("rb-at\">17:30<.*rb-at words\">No time<", parted); Assert.Equal(3, Count(parted, "class=\"rb-cell[ \"]"));
     }
 
     [Fact]

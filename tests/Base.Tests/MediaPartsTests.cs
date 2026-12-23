@@ -1007,7 +1007,7 @@ public class MediaPartsTests
         Assert.Contains("<span class=\"sr-only\">Anime</span>", html);                                  // ... with its word for a screen reader
         Assert.True(html.IndexOf("media-yr", StringComparison.Ordinal) < html.IndexOf("media-genre", StringComparison.Ordinal));
         Assert.True(html.IndexOf("media-genre", StringComparison.Ordinal) < html.IndexOf("media-langs", StringComparison.Ordinal));
-        Assert.Contains("<span class=\"media-yr\">\u00b7 2023</span><span class=\"media-genre\">\u00b7 Action</span><span class=\"media-langs\">\u00b7 <span class=\"lang-flags\">", html);
+        Assert.Contains("<span class=\"media-yr\">2023</span><span class=\"media-genre\">\u00b7 Action</span><span class=\"media-langs\">\u00b7 <span class=\"lang-flags\">", html);      // no dot after an icon
         Assert.Equal(2, Count(html, "<span class=\"lang-flag\"") + Count(html, "<span class=\"lang-flag subtitles\""));                                               // at most two flags
         Assert.Contains("lang-flag subtitles", html);                                                    // the second one is subtitles only
         var word = Render(new MediaCard("T", "/m") { Kind = "Anime", Year = "2023", Genre = "Action" });
