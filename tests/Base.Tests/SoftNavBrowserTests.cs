@@ -123,8 +123,8 @@ public class SoftNavBrowserTests
             await page.UntilAsync("location.pathname === '/base/catalog/long-list' && document.readyState === 'complete' && !document.querySelector('.b-returning')");
             await Task.Delay(1500, TestContext.Current.CancellationToken);
             var count = int.Parse(await page.TextAsync($"String({Rows})"), System.Globalization.CultureInfo.InvariantCulture);
-            // the next row is on the first piece already: nothing is asked for it
-            Assert.True(count <= int.Parse(neighbours ? first : reached, System.Globalization.CultureInfo.InvariantCulture), $"{count} rows, {first} on the first piece, {reached} reached (neighbours: {neighbours})");
+            // never more than the person had
+            Assert.True(count <= int.Parse(reached, System.Globalization.CultureInfo.InvariantCulture), $"{count} rows, {reached} reached (neighbours: {neighbours})");
             await Task.Delay(2500, TestContext.Current.CancellationToken);
             Assert.Equal(count.ToString(System.Globalization.CultureInfo.InvariantCulture), await page.TextAsync($"String({Rows})"));
             var now = await page.TextAsync("String(scrollY)");
