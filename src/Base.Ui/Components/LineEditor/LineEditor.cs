@@ -89,6 +89,7 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
 
     public void Write(ref Html h)
     {
+        h.Use("c/LineEditor.css");     // a file of its own: only a page with a line editor links it
         h.Use("c/LineEditor.js");
         // the rows: the saved ones (or what a failed post kept), then spares; one spare in view, the others wait for the script
         var owns = state.Owns(h.FormId);

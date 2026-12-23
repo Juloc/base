@@ -98,7 +98,7 @@ public class LinePartsTests
     {
         var uses = new PageUses();
         var html = R(new LineEditor("l", "t.label", FormState.Empty, Columns, [["Milk", "1", "1,09"]], max: 300) { SumColumn = "amount", SumText = "1,09" }, uses: uses);
-        Assert.Equal(["c/LineEditor.js"], uses.Files);
+        Assert.Equal(["c/LineEditor.css", "c/LineEditor.js"], uses.Files);
         Assert.Contains("name=\"l0_name\" value=\"Milk\"", html);
         Assert.Contains("name=\"l1_qty\" value=\"1\"", html);                   // a spare shows the start of its column
         Assert.Contains("type=\"checkbox\" name=\"l0_x\" value=\"1\"", html);   // the tick "remove" is there without script
