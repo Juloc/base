@@ -324,6 +324,9 @@ public class UpdatePartsTests
         var fix = Render(new UpdateRow("Caddy does not start", "/r") { From = "Apps are away", State = UpdateRowState.Failed, Key = new("common.save", "check"), ActionAddress = "/fix", ActionFields = [("fix", "1")] }.AsList(), "de");
         Assert.Contains("is-fail is-own", fix); Assert.Contains("action=\"/fix\"", fix); Assert.Contains("name=\"fix\"", fix);
         Assert.Contains("<span class=\"ur-live\" hidden>", fix); Assert.Contains("Apps are away", fix); Assert.DoesNotContain("class=\"badge", fix);
+        // it is no update: the head of the list counts the others
+        var list = Render(new UpdateList([new UpdateRow("Restart needed", "/r") { Key = new("common.save", "power", "/r") }, new UpdateRow("Finance", "/f") { To = "2" }]) { Title = "Home server" });
+        Assert.Contains("1 update<", list);
         // without an address of either kind there is no key
         Assert.DoesNotContain("ur-one", Render(new UpdateRow("x", "/r") { State = UpdateRowState.Failed, Key = new("common.save", "check") }.AsList()));
         Assert.Throws<ArgumentException>(() => Render(new UpdateRow("x", "/r") { Key = new("common.save", "power", "https://example.com/") }.AsList()));
