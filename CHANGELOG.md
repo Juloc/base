@@ -4,13 +4,19 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.86 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.87 (on dev; the release will be 2.0.1)
 
+- **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
+- **What looks different without any change in them (every app):** a sortable list is raised cards, and with script the up and down buttons give way to a grip (markup: the grip is a `button.sort-grip`); weekday chips are round keys; check chips are white keys that are tinted with a check when ticked (`cc-ok` in the markup); a gallery is cards in a grid (no longer 144 by 108 thumbnails), every picture is a link, also without `Href`, and a tap shows it large.
+- **Less HTML in every row:** an icon no longer carries `focusable="false"` (only Internet Explorer needed it); a list of 50 rows is about 4 kB smaller, which more than makes up for the pager that goes on by itself and the drawn ring. A test of an app that compares an icon's markup word for word leaves the attribute out.
 - **Nothing on a loaded page changes by itself (decision 878).** The dropdowns and date fields are written finished by the server; passkey, push, copy, row arrows, fold keys and the select-all box are there from the first paint; "Apply" of a filter bar is drawn only without script. Nothing to change in an app. A browser without passkeys or push keeps the button and says so when pressed. Of several chosen values the field now says "first +n" from 18 characters on.
 - **`Deferred` writes its part with the page** (no skeleton, no fetch, no script file). Same public type; `height` and `phoneHeight` are checked and unused. **Breaking only for** an app's CSS or script that names `b-deferred` or `.deferred-box`, and the part's database work now counts to the page's budget.
 - **The phone's filter bar is one line** (look change); the search field is round like the keys beside it on every width; `FilterBar.HasSearch` (additive); at most two filters stand in the line from 640 px.
 - **Stand-in font faces** with the widths and heights of Inter Tight, Manrope and IBM Plex Sans, so the web font's arrival wraps nothing anew.
 - **The walkthrough** fails a view where an element appears or goes between first paint and 1.5 s after load, and reports one that moves or resizes.
+
+## 2.0.1-dev.86 (tagged 24 Dec)
+
 - **Additive: the cards of an overview (decision 986):** `RowWell` (a short list in a well with raised rows, with `Head`, `Foot`, `Empty`, `OnPhone` and `InPairs`), `PanelGrid` (two or four equal cards: one column on a phone, two in a row, four on a big screen) and `FlagLead` (a country's flag in the place of a row's round tile). No other app changes.
 - **No two machines of a list have the same mark (additive for an app that asks; changes the letters of a name with a filler word, decision 987):** `ServerMark.LabelsOf` gives the labels of a whole list; "auf", "im", "of" and the like give no letter any more ("Claude auf cubi": CC). A chosen label always stands.
 - **Small parts in the accepted drafts, each in two forms (decision 984):** `PostButton`, `QuietLink`, `SpeakButton`, `CopyText`; A is the default, an app says its own once (`Look.Forms`), a part may name its own (`Form`). New: `PostButton.Tint` (form B), `QuietLink.IconName` and `QuestionKey`, `SpeakButton.Form`, `CopyText.Form`.

@@ -476,7 +476,7 @@ public partial class DoorPageTests
         Assert.Contains("Stattdessen Wiederherstellungscode", deStep);
         Assert.Contains("placeholder=\"Code from the app (6 digits)\"", (await Send(kit, Get(kit, "/sign-in/code", step, "en-US,en;q=0.9"))).Html);
         // the mark of the app: its icon drawn from the same glyphs as the installed icon
-        Assert.Matches("""<span class="btile"><svg class="icon" viewbox="0 0 24 24" aria-hidden="true" focusable="false">(<(path|circle|rect)[^>]*></(path|circle|rect)>)+</svg></span>""", en);
+        Assert.Matches("""<span class="btile"><svg class="icon" viewbox="0 0 24 24" aria-hidden="true">(<(path|circle|rect)[^>]*></(path|circle|rect)>)+</svg></span>""", en);
         Assert.Contains("A small list of things to remember.", en);              // the line under the title: the description of the app
         Assert.Contains("Eine kleine Liste von Dingen, die man nicht vergessen will.", de);
     }
