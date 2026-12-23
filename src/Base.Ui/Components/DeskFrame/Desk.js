@@ -6,7 +6,7 @@
 // policy allows (SEC-02). At most MAX windows (on a phone at most PHONE_MAX: the oldest leaves the recents like on Android). The switcher (Switch.js, decision 395) shows the windows as thumbnails and cards by classes of this element and
 // calls the few public methods below. An app in a window may ask for another window of its own origin or set its title (decision 501, D3) through ONE message listener that takes a message only from that window's own frame and exact origin
 // (DeskOpenFilter.js) and draws text only; a frame that moves in the document is loaded again, so no window is ever moved out of the work area.
-import { acceptOpen, placeAllowed } from './DeskOpenFilter.js';
+import { acceptOpen, allowOf, placeAllowed } from './DeskOpenFilter.js';
 import { FrameSessions } from './FrameSessions.js';
 import { frameName } from './PhoneBack.js';
 import { dragGesture } from './Drag.js';
@@ -274,6 +274,7 @@ class BDesk extends HTMLElement {
     frame.name = frameName(matchMedia(PHONE).matches);      // the phone shell's frames say so (PhoneBack.js): the page in it leaves out its own bar of places
     frame.title = win.getAttribute('aria-label') ?? '';
     frame.setAttribute('sandbox', SANDBOX);
+    frame.allow = allowOf(win.dataset.allow);
     frame.referrerPolicy = 'no-referrer';
     body.replaceChildren(frame);
     win.classList.add('live');

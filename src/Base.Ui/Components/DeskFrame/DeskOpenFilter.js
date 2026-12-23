@@ -142,3 +142,8 @@ export function placeAllowed(pathname, deskPath) {
   if (p.replace(/\/+$/, '') === String(deskPath).toLowerCase().replace(/\/+$/, '')) return false;
   return !/^\/(api|sign-in|sign-out|connect|oidc|\.well-known)(\/|$)/.test(p);
 }
+
+// What a program in a window may ask the browser for beside what the sandbox lets through: its own full screen and writing the clipboard after a press, as in its own tab. The microphone and reading the clipboard
+// only for a program whose window names them (data-allow, written by the server from what the owner connected); without this list the browser refuses them all to another address, and says nothing.
+const ASKS = ['microphone', 'clipboard-read'];
+export const allowOf = (named) => ['fullscreen', 'clipboard-write', ...String(named ?? '').split(/\s+/).filter((n, i, all) => ASKS.includes(n) && all.indexOf(n) === i)].join('; ');
