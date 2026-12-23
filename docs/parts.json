@@ -5114,6 +5114,11 @@
           "access": "init"
         },
         {
+          "name": "Was",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "X",
           "type": "double",
           "access": "init"
@@ -8963,6 +8968,11 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
         {
           "name": "Still",
           "type": "bool",
