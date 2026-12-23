@@ -1,7 +1,7 @@
 // The taskbar's model (decision 819): the strokes of a key, the rows of the window list, what the X closes, and what is dropped as stale. Run by DeskTaskbarTests in node on a copy of DeskModel.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, dropStale, startPlace, WALL_ROW, sessionsOf, activeSession, groupKeys, sessionRows, sessionTarget, keyState, keyMenu, remoteMenu, sessionKeys, mergeOrder, moveTo, sortValid, edgeScroll, sortIndex, dropIndex } from './DeskModel.js';
+import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, dropStale, startPlace, WALL_ROW, sessionsOf, activeSession, groupKeys, sessionRows, sessionTarget, keyState, keyMenu, remoteMenu, sessionKeys, mergeOrder, moveTo, sortValid, edgeScroll, sortIndex, dropIndex, longestPlace } from './DeskModel.js';
 
 const w = (id, app, over = {}) => ({ session: '', id, app, title: 'T' + id, min: false, front: false, ...over });
 
@@ -201,4 +201,14 @@ test('a drop counts only near the bar, the bar scrolls at its ends, a key passes
   assert.equal(dropIndex(10, boxes), 0);
   assert.equal(dropIndex(70, boxes), 2);
   assert.equal(dropIndex(70, boxes, 0), 1, 'the key itself does not count');
+});
+
+test('a window no link opened takes the picture of the longest place that holds its path, never of the start page', () => {
+  const places = ['/', '/store', '/store/installed', '/settings?tab=1', null];
+  assert.equal(longestPlace('/store', places), 1);
+  assert.equal(longestPlace('/store/installed?x=1', places), 2);
+  assert.equal(longestPlace('/store/todo/install', places), 1);
+  assert.equal(longestPlace('/settings', places), 3);
+  assert.equal(longestPlace('/storex', places), -1);
+  assert.equal(longestPlace('/other', places), -1);
 });
