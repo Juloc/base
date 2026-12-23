@@ -54,10 +54,10 @@ public sealed class DocTile(string href, string title) : IComponent
     {
         h.Use(Css);
         h.Open(HtmlTag.A); h.Class("doc-tile"u8); h.Set(Attr.Href, _href);
-        h.Open(HtmlTag.Span); h.Class("doc-pic"u8);
+        h.Open(HtmlTag.BPage); h.Class("doc-pic"u8);
         Page(ref h, _picture);
         if (_pages > 1) { h.Open(HtmlTag.Span); h.Class("doc-n"u8); h.T("doctile.pages", ("n", _pages)); h.Close(HtmlTag.Span); }
-        h.Close(HtmlTag.Span);
+        h.Close(HtmlTag.BPage);
         h.Open(HtmlTag.Span); h.Class("doc-t"u8); h.Text(title); h.Close(HtmlTag.Span);
         MutedLines(ref h, _lines);
         if (Hit is { } hit) { h.Open(HtmlTag.Q); h.Class("doc-hit"u8); Marked(ref h, hit.Text, hit.Words); h.Close(HtmlTag.Q); }
@@ -65,7 +65,7 @@ public sealed class DocTile(string href, string title) : IComponent
         h.Close(HtmlTag.A);
     }
 
-    // the file icon under the picture: DocPicture.js takes a picture that fails to load away, so the icon shows
+    // inside a <b-page>: the file icon under the picture, and DocPicture.js takes a picture that fails to load away, so the icon shows
     internal static void Page(ref Html h, string? picture)
     {
         Icon.Write(ref h, "file", "l");

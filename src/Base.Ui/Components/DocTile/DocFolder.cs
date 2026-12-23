@@ -49,8 +49,8 @@ public sealed class DocFolder(string href, string name) : IComponent
         h.Use(Css);
         h.Open(HtmlTag.A); h.Class("card"u8); h.Class("doc-folder"u8); h.Set(Attr.Href, _href);
         h.Open(HtmlTag.Span); h.Class("doc-stack"u8);
-        h.Open(HtmlTag.Span); h.Class("doc-leaf"u8); h.Class("back"u8); if (_pictures.Length > 1) DocTile.Page(ref h, _pictures[1]); h.Close(HtmlTag.Span);
-        h.Open(HtmlTag.Span); h.Class("doc-leaf"u8); DocTile.Page(ref h, _pictures.Length > 0 ? _pictures[0] : null); h.Close(HtmlTag.Span);
+        h.Open(HtmlTag.BPage); h.Class("doc-leaf"u8); h.Class("back"u8); if (_pictures.Length > 1) DocTile.Page(ref h, _pictures[1]); h.Close(HtmlTag.BPage);
+        h.Open(HtmlTag.BPage); h.Class("doc-leaf"u8); DocTile.Page(ref h, _pictures.Length > 0 ? _pictures[0] : null); h.Close(HtmlTag.BPage);
         h.Close(HtmlTag.Span);
         h.Open(HtmlTag.Span); h.Class("doc-ft"u8);
         h.Open(HtmlTag.Span); h.Class("doc-t"u8); h.Text(name); h.Close(HtmlTag.Span);
