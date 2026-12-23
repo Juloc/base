@@ -4,7 +4,13 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.75 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.76 (on dev; the release will be 2.0.1)
+
+- **`UpdateFacts.KeepRoom` (additive, default off):** keeps the strip of the tags although none is there, so one that appears during a run moves nothing.
+- **Updates parts, small points (look changes inside them):** 10 px between picture and name on a phone; a skipped row in a narrow list says "Show" and keeps only its security tag, the name never gives way; a finished row keeps the word "up to date" at its end; facts without a tag draw no strip; in a put-back row both keys take the same form; the fade of the facts row is drawn without script.
+- **Fixed: `SearchInPage()` shows the search of a `Toolbar` too** (its row and form stayed hidden on a phone, so the field had no size).
+
+## 2.0.1-dev.75 (tagged 23 Dec)
 
 - **New: `DocGrid` and `DocTile` (additive, nothing breaks, decision 943):** documents as whole A4 pages (210:297) with title, at most two lines, page count, one badge and a marked search hit; a quiet card with the file icon when there is no picture or it fails to load (`c/DocPicture.js`). Own part file `c/DocTile.css`, texts `doctile.pages` (en, de), `Tag.Q`, catalogue example "Document tiles", `DocTileTests`.
 - **New: `DocFolders` and `DocFolder` (additive, decision 943):** a card per folder with up to two first pages as a stack, the name, two lines and one badge. Own part file `c/DocFolder.css`, catalogue example "Document folders".
