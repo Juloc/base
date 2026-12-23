@@ -319,7 +319,7 @@ public class UpdatePartsTests
     public void A_row_can_have_a_key_of_its_own_that_asks_or_posts()
     {
         var ask = Render(new UpdateRow("Restart needed", "/r") { From = "New kernel", Key = new("common.save", "power", "/r") }.AsList(), "de");
-        Assert.Contains("data-dialog", ask); Assert.Contains("href=\"/r\"", ask); Assert.Contains("#power", ask); Assert.Contains("ur-one", ask);
+        Assert.Equal(2, Count(ask, "data-dialog")); Assert.Contains("href=\"/r\"", ask); Assert.Contains("#power", ask); Assert.Contains("ur-one", ask);
         Assert.DoesNotContain("Aktualisieren", ask); Assert.DoesNotContain("phone-round", ask); Assert.DoesNotContain("<form", ask);
         var fix = Render(new UpdateRow("Caddy does not start", "/r") { From = "Apps are away", State = UpdateRowState.Failed, Key = new("common.save", "check"), ActionAddress = "/fix", ActionFields = [("fix", "1")] }.AsList(), "de");
         Assert.Contains("is-fail is-own", fix); Assert.Contains("action=\"/fix\"", fix); Assert.Contains("name=\"fix\"", fix);
