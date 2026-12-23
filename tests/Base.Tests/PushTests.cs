@@ -528,7 +528,7 @@ public class PushTests
     // ---- the card on the account page ----
 
     [Fact]
-    public async Task The_account_page_has_the_switch_hidden_until_script_and_lists_only_the_own_devices_with_a_form_to_remove_each()
+    public async Task The_account_page_has_the_switch_for_script_only_and_lists_only_the_own_devices_with_a_form_to_remove_each()
     {
         await using var r = await Rig.CreateAsync();
         var (_, annId) = await r.SubscribeAsync(r.Ann, new Device());
@@ -536,7 +536,7 @@ public class PushTests
         var page = (await r.Kit.VisitAsync("/account", r.Ann)).Html;
         Assert.Contains("Push to the phone", page);
         Assert.Matches(@"<b-push [^>]*class=""push""", page);
-        Assert.Matches(@"<label class=""switch reverse"" hidden>", page);                       // not shown without script (PAGE-01)
+        Assert.Matches(@"<label class=""switch reverse"">", page);                               // there from the first paint; the stylesheet leaves it out without script (PAGE-01)
         Assert.Contains("Push on this device", page);
         Assert.Contains($"href=\"/account/push/{annId}/remove\"", page);                         // the way to remove works without script
         Assert.Single(Regex.Matches(page, @"/account/push/[0-9a-f-]{36}/remove"));               // Bob's device is not in Ann's list
