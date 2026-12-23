@@ -317,10 +317,10 @@ c.ShowWindow(); return PageResult.Redirect(back);                    // in the p
 ```
 
 - **The body is the app's form** with the id `FormId`. No `autofocus` in it on other pages than its own (a page load must not take the focus); mark the field to start in with `data-first` (`FormControl.First()`; a text starts at its very top), else it is the first one. A multiline field takes the room that is left. An action with `PickField = "attachments"` opens the choice of files of that `FilePick.Field` in the body (and is not shown without script, where the plain input stands there).
-- **Saving** is the form's ordinary `Post` at `SaveHref`: the script posts its fields (with the session's token, without files) some seconds after typing stops, when the page is left, and before a link or another form of the page is followed; the post answers as always with a redirect, which the base turns into a 204 for the script. The head says "Saved". Without script the app's own save button does it.
+- **Saving** is the form's ordinary `Post` at `SaveHref`: the script posts its fields (with the session's token, without files) 0.8 s after typing stops, when the page is left, and before a link or another form of the page is followed; the post answers as always with a redirect, which the base turns into a 204 for the script. The head says "Saved". Without script the app's own save button does it.
 - **Close** posts the form to `CloseHref` with the field `next`: keep the draft, stop answering the window, redirect to `next`. Discarding is an action of its own.
 - **States** (open, full, small) are posted to `/window` and kept in a cookie per window key; Escape shrinks and never discards. Without script a button is a plain post and the page loads again; the app's "open" link may then lead to its own page with the same body.
-- The bar never covers the page's action pill; it stands above it on every width. A phone shows the open window over the whole screen.
+- The bar never covers the page's action pill; it stands above it on every width. A phone shows the open window over the whole screen. An open `details` of the form (more fields) makes the window higher, up to its margins, so the text keeps its room; on a large screen it is larger from the start (60 % of the height, 28 % of the width, never less than 540 by 620, decision 980).
 
 ## Post and swap, the bottom sheet and the add bar (decisions 731, 732)
 
