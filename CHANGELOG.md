@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.79 (on dev; the release will be 2.0.1)
 
+- **Parts for money pages (additive, decision 959; a page without the new option is as before).** `DayList.HeadAbove` (a raised card per day with its head above, also with `Dense`; days to come flat) and `DayList.DividerKey` (a line with a word between days to come and today). `DaySelectButton.IconName` (a key of the action pill and the phone's top bar). `CardColumns` with `CardColumn.PhoneOrder` and `CardGrid`. `ItemHead` is a component and takes `Figures` (`ItemFigure`) and `Tiles` (`ItemTile`). `ShareBar`. `ListRow.Slot`, `ListRow.Fold` / `Open` and `RowAmount`.
 ## 2.0.1-dev.78 (tagged 23 Dec)
 
 - **The tool list also says when a write stays inside (additive, decision 954; apps mark their tools).** `GoesOut = false` on a write gives `_meta.outside: false`. A write that says nothing counts as going out for the AI app (it asks the person every time), so mark every write you looked at.
