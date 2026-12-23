@@ -121,11 +121,11 @@ public class Parts7bTests
         var uses = new PageUses();
         var html = Render(Sample(), uses: uses);
         Assert.StartsWith("<figure class=\"panel chart\" id=\"c1\">", html);
-        Assert.Equal(["c/Chart.js"], uses.Files);
-        Assert.Equal(3, Regex.Matches(html, "<path class=\"ch-layer ch-s").Count);
-        Assert.Contains("class=\"ch-layer ch-s0\"", html);
-        Assert.Contains("class=\"ch-layer ch-s7\"", html);                   // a colour given to the series is kept
-        Assert.Contains("class=\"ch-layer ch-s2\"", html);                   // else the index
+        Assert.Equal(["c/Chart.js", "c/ChartForms.css"], uses.Files);
+        Assert.Equal(3, Regex.Matches(html, "<svg class=\"ch-plate ch-layer ch-s").Count);
+        Assert.Contains("class=\"ch-plate ch-layer ch-s0\"", html);
+        Assert.Contains("class=\"ch-plate ch-layer ch-s7\"", html);                   // a colour given to the series is kept
+        Assert.Contains("class=\"ch-plate ch-layer ch-s2\"", html);                   // else the index
         Assert.Equal(3, Regex.Matches(html, "<path class=\"ch-guide\"").Count);
         Assert.Contains("viewbox=\"0 0 100 100\" preserveaspectratio=\"none\"", html);
         // the numbers at the guides: four round steps of the highest sum (15 + 4 + 4 -> 25 is not a step of 6.25; the scale is 4 x 7 = 28? whole data: steps 1..): they are whole numbers
@@ -179,14 +179,15 @@ public class Parts7bTests
     [Theory]
     [InlineData(ChartKind.Bars, "ch-bars", false)]
     [InlineData(ChartKind.BarsHorizontal, "ch-bars-h", true)]
-    public void A_bar_chart_writes_one_rect_per_value_scaled_by_the_highest_single_value_and_works_without_script(ChartKind kind, string cls, bool horizontal)
+    public void A_bar_chart_writes_one_bar_per_value_scaled_by_the_highest_single_value_and_works_without_script(ChartKind kind, string cls, bool horizontal)
     {
         var html = Render(new Chart("cb", [new("A", 1), new("B")], [new ChartPoint("x", [30, 40]), new ChartPoint("y", [0, 80])]) { Kind = kind });
         Assert.Contains(cls, html);
-        Assert.Equal(3, Regex.Matches(html, "<rect ").Count);               // the zero has no bar
+        Assert.Equal(3, Regex.Matches(html, "<i class=\"ch-bar ch-s\\d ch-v-\\d+\">").Count);   // the zero has no bar (its place is kept)
         Assert.DoesNotContain("<path class=\"ch-layer", html);              // no area layer
         Assert.DoesNotContain("data-total", html);                          // a sum of bars means nothing
-        Assert.Contains(horizontal ? "width=\"80\"" : "height=\"80\"", html);   // 80 is the highest value, the scale tops at 100 (8 % room above it): the longest bar stays clear of the edge
+        Assert.Equal(horizontal, html.Contains("class=\"ch-rows"));
+        Assert.Contains("ch-v-80", html);                                    // 80 is the highest value, the scale tops at 100 (8 % room above it): the longest bar stays clear of the edge
         Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
     }
 
@@ -231,7 +232,7 @@ public class Parts7bTests
         foreach (var n in new[] { 1, 2, 3, 5, 7, 31, 365 })
             foreach (Match m in Regex.Matches(Render(Sample(n)), @"ch-x-(\d+)")) Assert.InRange(int.Parse(m.Groups[1].Value), 0, 100);
         // and the yw class is within its range for a wide number too
-        Assert.Matches(@"ch-yw-(1[0-2]|[2-9])""", Render(new Chart("c7", [new("S")], [new ChartPoint("a", [123456789012.0])])));
+        Assert.Matches(@"ch-yw-(1[0-2]|[2-9])[ ""]", Render(new Chart("c7", [new("S")], [new ChartPoint("a", [123456789012.0])])));
     }
 
     // ---- live feed ----
@@ -287,7 +288,7 @@ public class Parts7bTests
         Assert.Contains("<span class=\"ch-key\" data-k=\"1\"><i class=\"ch-swatch ch-sneutral\"></i>Other</span>", html);
         Assert.DoesNotContain("<button", html);
         Assert.DoesNotContain("aria-pressed", html);
-        Assert.Contains("class=\"ch-layer ch-sneutral\" data-k=\"1\"", html);
+        Assert.Contains("class=\"ch-plate ch-layer ch-sneutral\" data-k=\"1\"", html);
         Assert.Contains("data-s=\"neutral\"", html);                              // the table has every series, so a hidden layer loses nothing for a screen reader
         Assert.Equal(3, Regex.Matches(html, "<th scope=\"col\" data-s=").Count);
         Assert.Throws<ArgumentException>(() => Render(new Chart("c12", [new("x", Tone: "grey")], points)));
