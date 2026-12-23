@@ -185,6 +185,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 - `result-card` Result card: Icon — The calm result of a step: a round mark (a tick, or a quiet one for a refusal), a line and a second line.
 - `notices-and-badges` Notices and badges: Notice, Badge — A notice stays in the page, in four tones (a danger notice is announced at once).
+- `state-of-a-page` State of a page: Notice — The state of a whole page in one wide line under its title: Notice.State with a bold sentence, a quiet addition and at most one button (a form, or a link butto…
 - `notifications` Notifications: NoticeList, NoticeToast, NoticeEntry — What the bell opens, the centre of the desk and the page of the notifications: the entries grouped by app (on a phone as joined cards), newest first, an unread…
 - `notification-buttons` Notification buttons: NoticeAction — An app's own notification may carry up to two buttons (decision 949): each is a form of its own that posts to a page of the app with the session's token, in th…
 - `state-tag` State tag: StateTag — The state of an entry in a list: a soft tag with an icon, so the colour is never the only sign.
@@ -256,6 +257,14 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `forms-of-the-meter` Forms of the meter: Meter — A raised fill in a set-in track (A) or twenty segments (B), with a mark at a limit, zero, almost nothing, full and a long name.
 - `forms-of-the-ring` Forms of the ring: Ring, Chart — A groove with a raised disc (A) or a slim open ring (B), with zero, a small, a middle and a full share; a donut takes the same form.
 - `spark-with-its-times` Spark with its times: Spark, SparkMoment, NumberBox — A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…
+
+## Records and totals
+
+- `days-as-cards` Days as cards: DayList<>, DaySelectButton — DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…
+- `columns-of-cards` Columns of cards: CardColumns, CardColumn, CardGrid — CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…
+- `head-of-an-item` Head of an item: ItemHead, ItemFigure, ItemTile — ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).
+- `share-bar-with-legend` Share bar with legend: ShareBar, Share — ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.
+- `rows-with-a-chart--amount-and-fold` Rows with a chart, amount and fold: ListRow, RowAmount — ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.
 
 ## Parts with script
 
