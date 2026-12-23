@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.75 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.76 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.75 (tagged 23 Dec)
 
 - **The updates parts on a phone (look changes inside them):** `UpdateFacts` is one row that swipes below 480 px; "Show it again" keeps its words; the pictures stay 40 px down to a 340 px list; the note line is one size up and the title of a page with facts is 26 px.
 - **Additive:** `UpdateRow.NowShort`, `UpdateList.Tag`, `PageBody.LargeHeadings()`, `SearchInPage()` (the list's search stands in the page on a phone, no search key, no "⋮" for it) and `FitBarTitle()` (a long name in the bar is one step smaller before it is cut).
