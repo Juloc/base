@@ -117,6 +117,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.77 (tagged 23 Dec)
 
+- A place can have its own side list (`Place.SideList`); chips with a category colour; a round search in the filter bar; a shelf's title above its well; `UpdateRow` with a link key and a "⋮"; a "⋮" on `MediaHero`; a `StepTimeline` with titled steps (decision 956).
 - **New optional module `Base.Paperless` (additive, nothing breaks, decision 916): a read-only Paperless reader.** One address per installation (admin), one sealed token per person, searches by document type and text for the kinds the app declares, a preview, import by the job queue through `IPaperlessConsumer`, services (tools: read state, fetch now, retry one) and, in `Base.Ui`, `PaperlessCard`, `PaperlessConnectForm`, `PaperlessSearchForm` with texts `paperless.*`. One document that cannot be read or takes too long never blocks a search. `IPaperlessSource` also works alone (list, document, file info, download with SHA-256, names). An app without it builds none of it; see the guide section "Reading documents from Paperless".
 - **`PersonTexts` (additive):** the words of a notification in the person's language, for a worker or a finished job that has no request: `ForAsync(person)` and `Plain(set, key, ("name", value))`. Moved here from Mail, which can drop its own.
 - **Lists on a phone have one level of depth (look change for every app, owner 22 Dec):** the raised rows of an explorer table stand on the page, the tray around them is gone below 640 px; a table with pinned columns keeps its ground.

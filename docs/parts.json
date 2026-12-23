@@ -945,37 +945,6 @@
       ]
     },
     {
-      "name": "AreaForm",
-      "folder": "src/Base.Ui",
-      "purpose": "The area chart, the default kind, as Plate (default), Band and dense Columns: one series with a target line, and three stacked (a band draws every series on it…",
-      "ids": [
-        "forms-of-an-area"
-      ],
-      "entries": [
-        {
-          "id": "forms-of-an-area",
-          "title": "Forms of an area",
-          "group": "Charts",
-          "purpose": "The area chart, the default kind, as Plate (default), Band and dense Columns: one series with a target line, and three stacked (a band draws every series on it…"
-        }
-      ],
-      "variants": [
-        {
-          "enum": "AreaForm",
-          "values": [
-            "App",
-            "Plate",
-            "Band",
-            "Columns"
-          ]
-        }
-      ],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": []
-    },
-    {
       "name": "ArrowLink",
       "folder": "src/Base.Ui/Components/MoreLink",
       "purpose": "An inline underlined link with an arrow inside a sentence.",
@@ -2382,81 +2351,6 @@
       ]
     },
     {
-      "name": "CardColumn",
-      "folder": "src/Base.Ui/Components/CardColumns",
-      "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…",
-      "ids": [
-        "columns-of-cards"
-      ],
-      "entries": [
-        {
-          "id": "columns-of-cards",
-          "title": "Columns of cards",
-          "group": "Records and totals",
-          "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "PhoneOrder",
-          "type": "int",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(IComponent[] cards)"
-      ]
-    },
-    {
-      "name": "CardColumns",
-      "folder": "src/Base.Ui/Components/CardColumns",
-      "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…",
-      "ids": [
-        "columns-of-cards"
-      ],
-      "entries": [
-        {
-          "id": "columns-of-cards",
-          "title": "Columns of cards",
-          "group": "Records and totals",
-          "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(CardColumn[] columns)"
-      ]
-    },
-    {
-      "name": "CardGrid",
-      "folder": "src/Base.Ui/Components/CardColumns",
-      "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…",
-      "ids": [
-        "columns-of-cards"
-      ],
-      "entries": [
-        {
-          "id": "columns-of-cards",
-          "title": "Columns of cards",
-          "group": "Records and totals",
-          "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(IComponent[] cards)"
-      ]
-    },
-    {
       "name": "CardVariant",
       "folder": "src/Base.Ui",
       "purpose": "Soft is the card as it was (a light ground on a soft shadow), Flat the quiet fill without a shadow, Open no ground at all (title and content), Fill the accent…",
@@ -2591,11 +2485,7 @@
         "chart-close-to-its-values",
         "chart-with-gaps",
         "chart-donut",
-        "chart-with-legend",
-        "forms-of-the-columns",
-        "forms-of-the-horizontal-bars",
-        "forms-of-an-area",
-        "forms-of-the-ring"
+        "chart-with-legend"
       ],
       "entries": [
         {
@@ -2608,7 +2498,7 @@
           "id": "chart-area-stacked",
           "title": "Chart area stacked",
           "group": "Charts",
-          "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…"
+          "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
         },
         {
           "id": "chart-bars",
@@ -2663,42 +2553,9 @@
           "title": "Chart with legend",
           "group": "Charts",
           "purpose": "A chart without a selector writes its own legend: raised keys for the series."
-        },
-        {
-          "id": "forms-of-the-columns",
-          "title": "Forms of the columns",
-          "group": "Charts",
-          "purpose": "Vertical bars in form A (raised plates) and form B (a pill in a groove): one series, several side by side and stacked, with a target line."
-        },
-        {
-          "id": "forms-of-the-horizontal-bars",
-          "title": "Forms of the horizontal bars",
-          "group": "Charts",
-          "purpose": "Rows in form A (names beside the bars, the value at each end) and form B (a ranking, the value above a groove): one series, several and stacked, with a target…"
-        },
-        {
-          "id": "forms-of-an-area",
-          "title": "Forms of an area",
-          "group": "Charts",
-          "purpose": "The area chart, the default kind, as Plate (default), Band and dense Columns: one series with a target line, and three stacked (a band draws every series on it…"
-        },
-        {
-          "id": "forms-of-the-ring",
-          "title": "Forms of the ring",
-          "group": "Charts",
-          "purpose": "A groove with a raised disc (A) or a slim open ring (B), with zero, a small, a middle and a full share; a donut takes the same form."
         }
       ],
       "variants": [
-        {
-          "enum": "AreaForm",
-          "values": [
-            "App",
-            "Plate",
-            "Band",
-            "Columns"
-          ]
-        },
         {
           "enum": "ChartKind",
           "values": [
@@ -2709,14 +2566,6 @@
             "BarsHorizontalStacked",
             "Lines",
             "Donut"
-          ]
-        },
-        {
-          "enum": "PartForm",
-          "values": [
-            "App",
-            "A",
-            "B"
           ]
         }
       ],
@@ -2729,18 +2578,8 @@
           "access": "init"
         },
         {
-          "name": "AreaForm",
-          "type": "AreaForm",
-          "access": "init"
-        },
-        {
           "name": "Empty",
           "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "Form",
-          "type": "PartForm",
           "access": "init"
         },
         {
@@ -2904,7 +2743,7 @@
     {
       "name": "ChartMath",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…",
+      "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
       "ids": [
         "chart-area-stacked"
       ],
@@ -2913,7 +2752,7 @@
           "id": "chart-area-stacked",
           "title": "Chart area stacked",
           "group": "Charts",
-          "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…"
+          "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
         }
       ],
       "variants": [],
@@ -2925,7 +2764,7 @@
     {
       "name": "ChartPick",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…",
+      "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
       "ids": [
         "chart-area-stacked",
         "chart-data-selector"
@@ -2935,7 +2774,7 @@
           "id": "chart-area-stacked",
           "title": "Chart area stacked",
           "group": "Charts",
-          "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…"
+          "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
         },
         {
           "id": "chart-data-selector",
@@ -2971,7 +2810,7 @@
     {
       "name": "ChartPoint",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…",
+      "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
       "ids": [
         "chart-area-stacked",
         "chart-with-gaps"
@@ -2981,7 +2820,7 @@
           "id": "chart-area-stacked",
           "title": "Chart area stacked",
           "group": "Charts",
-          "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…"
+          "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
         },
         {
           "id": "chart-with-gaps",
@@ -3089,7 +2928,7 @@
     {
       "name": "ChartSeries",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…",
+      "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
       "ids": [
         "chart-area-stacked",
         "chart-close-to-its-values",
@@ -3100,7 +2939,7 @@
           "id": "chart-area-stacked",
           "title": "Chart area stacked",
           "group": "Charts",
-          "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…"
+          "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
         },
         {
           "id": "chart-close-to-its-values",
@@ -3428,6 +3267,11 @@
           "access": "init"
         },
         {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
+        {
           "name": "Count",
           "type": "int?",
           "access": "init"
@@ -3469,7 +3313,7 @@
         }
       ],
       "constructors": [
-        "(string Href, string TextKey, bool On, string Text, string IconName, bool Add, int? Count, bool Disabled, string Tone)"
+        "(string Href, string TextKey, bool On, string Text, string IconName, bool Add, int? Count, bool Disabled, string Tone, int? Cat)"
       ]
     },
     {
@@ -4558,18 +4402,11 @@
     {
       "name": "DayList<>",
       "folder": "src/Base.Ui/Components/DayList",
-      "purpose": "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…",
+      "purpose": "Rows grouped by day, written straight into the buffer: every day is a card whose band (the day, its sum) sticks under the top bar.",
       "ids": [
-        "days-as-cards",
         "day-list"
       ],
       "entries": [
-        {
-          "id": "days-as-cards",
-          "title": "Days as cards",
-          "group": "Records and totals",
-          "purpose": "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…"
-        },
         {
           "id": "day-list",
           "title": "Day list",
@@ -4602,11 +4439,6 @@
           "access": "init"
         },
         {
-          "name": "DividerKey",
-          "type": "string",
-          "access": "init"
-        },
-        {
           "name": "Earlier",
           "type": "DayMore?",
           "access": "init"
@@ -4618,11 +4450,6 @@
         },
         {
           "name": "Fragment",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "HeadAbove",
           "type": "bool",
           "access": "init"
         },
@@ -4797,18 +4624,11 @@
     {
       "name": "DaySelectButton",
       "folder": "src/Base.Ui/Components/DayList",
-      "purpose": "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…",
+      "purpose": "Rows that have no day (Undated) form a last group 'No date' at the end of the list, after the oldest day.",
       "ids": [
-        "days-as-cards",
         "day-list-without-a-date"
       ],
       "entries": [
-        {
-          "id": "days-as-cards",
-          "title": "Days as cards",
-          "group": "Records and totals",
-          "purpose": "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…"
-        },
         {
           "id": "day-list-without-a-date",
           "title": "Day list without a date",
@@ -4819,13 +4639,7 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [
-        {
-          "name": "IconName",
-          "type": "string",
-          "access": "init"
-        }
-      ],
+      "members": [],
       "constructors": [
         "(string listId)"
       ]
@@ -5173,11 +4987,6 @@
           "access": "init"
         },
         {
-          "name": "Machines",
-          "type": "IReadOnlyList<DeskMachine>",
-          "access": "init"
-        },
-        {
           "name": "Pinned",
           "type": "IReadOnlyList<string>",
           "access": "init"
@@ -5199,7 +5008,7 @@
         }
       ],
       "constructors": [
-        "(string Dock, IReadOnlyList<string> Pinned, IReadOnlyList<string> Favourites, IReadOnlyList<DeskFolder> Folders, IReadOnlyList<DeskWidget> Widgets, IReadOnlyList<DeskWindow> Windows, IReadOnlyList<string> Sources, bool Arranged, IReadOnlyList<DeskIcon> Icons, IReadOnlyList<string> Known, IReadOnlyList<DeskMachine> Machines)"
+        "(string Dock, IReadOnlyList<string> Pinned, IReadOnlyList<string> Favourites, IReadOnlyList<DeskFolder> Folders, IReadOnlyList<DeskWidget> Widgets, IReadOnlyList<DeskWindow> Windows, IReadOnlyList<string> Sources, bool Arranged, IReadOnlyList<DeskIcon> Icons, IReadOnlyList<string> Known)"
       ]
     },
     {
@@ -7927,29 +7736,6 @@
       ]
     },
     {
-      "name": "FormActions",
-      "folder": "src/Base.Ui/Components/FormActions",
-      "purpose": "The row of keys under a card or a form for keys that stand on their own.",
-      "ids": [
-        "form-keys"
-      ],
-      "entries": [
-        {
-          "id": "form-keys",
-          "title": "Form keys",
-          "group": "Actions",
-          "purpose": "The row of keys under a card or a form for keys that stand on their own."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(IComponent[] keys)"
-      ]
-    },
-    {
       "name": "FormCheck",
       "folder": "src/Base.Ui",
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
@@ -9307,114 +9093,6 @@
       ]
     },
     {
-      "name": "ItemFigure",
-      "folder": "src/Base.Ui/Components/ItemPage",
-      "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).",
-      "ids": [
-        "head-of-an-item"
-      ],
-      "entries": [
-        {
-          "id": "head-of-an-item",
-          "title": "Head of an item",
-          "group": "Records and totals",
-          "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile)."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "LabelKey",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Sub",
-          "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "Value",
-          "type": "IComponent",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string LabelKey, IComponent Value)"
-      ]
-    },
-    {
-      "name": "ItemHead",
-      "folder": "src/Base.Ui/Components/ItemPage",
-      "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).",
-      "ids": [
-        "head-of-an-item"
-      ],
-      "entries": [
-        {
-          "id": "head-of-an-item",
-          "title": "Head of an item",
-          "group": "Records and totals",
-          "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile)."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "End",
-          "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "Figures",
-          "type": "IReadOnlyList<ItemFigure>",
-          "access": "init"
-        },
-        {
-          "name": "Lead",
-          "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "Name",
-          "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "NameText",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Sub",
-          "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "SubText",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Tiles",
-          "type": "IReadOnlyList<ItemTile>",
-          "access": "init"
-        },
-        {
-          "name": "Under",
-          "type": "IComponent",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "()"
-      ]
-    },
-    {
       "name": "ItemPage<>",
       "folder": "src/Base.Ui/Components/ItemPage",
       "purpose": "The body of an ItemPage (decision 812): the page derives from ItemPage<T> and gives an ItemSpec: a head with an End and an Under slot, facts, sections, the act…",
@@ -9507,55 +9185,6 @@
       ],
       "constructors": [
         "()"
-      ]
-    },
-    {
-      "name": "ItemTile",
-      "folder": "src/Base.Ui/Components/ItemPage",
-      "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).",
-      "ids": [
-        "head-of-an-item"
-      ],
-      "entries": [
-        {
-          "id": "head-of-an-item",
-          "title": "Head of an item",
-          "group": "Records and totals",
-          "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile)."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Cat",
-          "type": "int?",
-          "access": "init"
-        },
-        {
-          "name": "Href",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Icon",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "LabelKey",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Value",
-          "type": "IComponent",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string Icon, string LabelKey, IComponent Value)"
       ]
     },
     {
@@ -10363,8 +9992,7 @@
       "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…",
       "ids": [
         "rows-with-meters--links-and-tags",
-        "rows-with-a-small-middle",
-        "rows-with-a-chart--amount-and-fold"
+        "rows-with-a-small-middle"
       ],
       "entries": [
         {
@@ -10378,12 +10006,6 @@
           "title": "Rows with a small middle",
           "group": "Lists",
           "purpose": "A row with something small between the text and the number at the end (a spark)."
-        },
-        {
-          "id": "rows-with-a-chart--amount-and-fold",
-          "title": "Rows with a chart, amount and fold",
-          "group": "Records and totals",
-          "purpose": "ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right."
         }
       ],
       "variants": [],
@@ -10408,11 +10030,6 @@
           "access": "init"
         },
         {
-          "name": "Fold",
-          "type": "IReadOnlyList<IComponent>",
-          "access": "init"
-        },
-        {
           "name": "Href",
           "type": "string",
           "access": "init"
@@ -10424,16 +10041,6 @@
         },
         {
           "name": "Mid",
-          "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "Open",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Slot",
           "type": "IComponent",
           "access": "init"
         }
@@ -11346,6 +10953,11 @@
         {
           "name": "Image",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Menu",
+          "type": "MenuItem[]",
           "access": "init"
         },
         {
@@ -12657,8 +12269,7 @@
       "ids": [
         "meter-with-a-threshold-mark",
         "ring--meter-and-spark",
-        "spark-and-meter",
-        "forms-of-the-meter"
+        "spark-and-meter"
       ],
       "entries": [
         {
@@ -12678,24 +12289,9 @@
           "title": "Spark and meter",
           "group": "Charts",
           "purpose": "The small ones in the same look: a sparkline (a line with a soft area, in a colour) and a meter (a raised fill on a set-in track), in a card with a number."
-        },
-        {
-          "id": "forms-of-the-meter",
-          "title": "Forms of the meter",
-          "group": "Charts",
-          "purpose": "A raised fill in a set-in track (A) or twenty segments (B), with a mark at a limit, zero, almost nothing, full and a long name."
         }
       ],
-      "variants": [
-        {
-          "enum": "PartForm",
-          "values": [
-            "App",
-            "A",
-            "B"
-          ]
-        }
-      ],
+      "variants": [],
       "factories": [],
       "states": [],
       "members": [
@@ -12707,11 +12303,6 @@
         {
           "name": "Cat",
           "type": "int?",
-          "access": "init"
-        },
-        {
-          "name": "Form",
-          "type": "PartForm",
           "access": "init"
         },
         {
@@ -13297,7 +12888,6 @@
       "ids": [
         "dialog-with-a-notice",
         "notices-and-badges",
-        "state-of-a-page",
         "state-error"
       ],
       "entries": [
@@ -13312,12 +12902,6 @@
           "title": "Notices and badges",
           "group": "Messages",
           "purpose": "A notice stays in the page, in four tones (a danger notice is announced at once)."
-        },
-        {
-          "id": "state-of-a-page",
-          "title": "State of a page",
-          "group": "Messages",
-          "purpose": "The state of a whole page in one wide line under its title: Notice.State with a bold sentence, a quiet addition and at most one button (a form, or a link butto…"
         },
         {
           "id": "state-error",
@@ -13341,7 +12925,6 @@
         "Danger",
         "Info",
         "Ok",
-        "State",
         "Warn"
       ],
       "states": [],
@@ -13570,8 +13153,6 @@
         "number-boxes",
         "state-tiles-and-a-row-of-panels",
         "number-boxes-in-a-category-colour",
-        "forms-of-the-spark-and-the-number-tile",
-        "spark-with-its-times",
         "raised-number-tiles-with-icon--tag-and-graph"
       ],
       "entries": [
@@ -13594,34 +13175,13 @@
           "purpose": "A number box with its icon tile and its spark in a category colour (Cat 0 to 9)."
         },
         {
-          "id": "forms-of-the-spark-and-the-number-tile",
-          "title": "Forms of the spark and the number tile",
-          "group": "Charts",
-          "purpose": "The sparkline as a line with a dot on the last value (A) or small columns in a groove (B), in the number tile (ShowIcon) and alone with zeros, huge and tiny va…"
-        },
-        {
-          "id": "spark-with-its-times",
-          "title": "Spark with its times",
-          "group": "Charts",
-          "purpose": "A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…"
-        },
-        {
           "id": "raised-number-tiles-with-icon--tag-and-graph",
           "title": "Raised number tiles with icon, tag and graph",
           "group": "Building blocks",
           "purpose": "The number tiles with three opt-in options: ShowIcon draws the icon as a small round tile at the start of the first row and puts the tag (Badge) at its end; Sp…"
         }
       ],
-      "variants": [
-        {
-          "enum": "PartForm",
-          "values": [
-            "App",
-            "A",
-            "B"
-          ]
-        }
-      ],
+      "variants": [],
       "factories": [
         "OfText"
       ],
@@ -13663,18 +13223,8 @@
           "access": "init"
         },
         {
-          "name": "SparkForm",
-          "type": "PartForm",
-          "access": "init"
-        },
-        {
           "name": "SparkLabel",
           "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "SparkMoments",
-          "type": "IReadOnlyList<SparkMoment>",
           "access": "init"
         },
         {
@@ -14168,16 +13718,7 @@
           "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…"
         }
       ],
-      "variants": [
-        {
-          "enum": "PartForm",
-          "values": [
-            "App",
-            "A",
-            "B"
-          ]
-        }
-      ],
+      "variants": [],
       "factories": [],
       "states": [],
       "members": [
@@ -14188,115 +13729,6 @@
         }
       ],
       "constructors": []
-    },
-    {
-      "name": "PartForm",
-      "folder": "src/Base.Ui",
-      "purpose": "Vertical bars in form A (raised plates) and form B (a pill in a groove): one series, several side by side and stacked, with a target line.",
-      "ids": [
-        "forms-of-the-columns",
-        "forms-of-the-horizontal-bars"
-      ],
-      "entries": [
-        {
-          "id": "forms-of-the-columns",
-          "title": "Forms of the columns",
-          "group": "Charts",
-          "purpose": "Vertical bars in form A (raised plates) and form B (a pill in a groove): one series, several side by side and stacked, with a target line."
-        },
-        {
-          "id": "forms-of-the-horizontal-bars",
-          "title": "Forms of the horizontal bars",
-          "group": "Charts",
-          "purpose": "Rows in form A (names beside the bars, the value at each end) and form B (a ranking, the value above a groove): one series, several and stacked, with a target…"
-        }
-      ],
-      "variants": [
-        {
-          "enum": "PartForm",
-          "values": [
-            "App",
-            "A",
-            "B"
-          ]
-        }
-      ],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": []
-    },
-    {
-      "name": "PartForms",
-      "folder": "src/Base.Ui",
-      "purpose": "Vertical bars in form A (raised plates) and form B (a pill in a groove): one series, several side by side and stacked, with a target line.",
-      "ids": [
-        "forms-of-the-columns"
-      ],
-      "entries": [
-        {
-          "id": "forms-of-the-columns",
-          "title": "Forms of the columns",
-          "group": "Charts",
-          "purpose": "Vertical bars in form A (raised plates) and form B (a pill in a groove): one series, several side by side and stacked, with a target line."
-        }
-      ],
-      "variants": [
-        {
-          "enum": "AreaForm",
-          "values": [
-            "App",
-            "Plate",
-            "Band",
-            "Columns"
-          ]
-        },
-        {
-          "enum": "PartForm",
-          "values": [
-            "App",
-            "A",
-            "B"
-          ]
-        }
-      ],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Area",
-          "type": "AreaForm",
-          "access": "init"
-        },
-        {
-          "name": "Bars",
-          "type": "PartForm",
-          "access": "init"
-        },
-        {
-          "name": "Meter",
-          "type": "PartForm",
-          "access": "init"
-        },
-        {
-          "name": "Ring",
-          "type": "PartForm",
-          "access": "init"
-        },
-        {
-          "name": "Rows",
-          "type": "PartForm",
-          "access": "init"
-        },
-        {
-          "name": "Spark",
-          "type": "PartForm",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(PartForm Bars, PartForm Rows, PartForm Spark, PartForm Meter, PartForm Ring, AreaForm Area)"
-      ]
     },
     {
       "name": "Passkey",
@@ -14703,6 +14135,11 @@
         {
           "name": "SettingsGroup",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SideList",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -15259,8 +14696,7 @@
       "folder": "src/Base.Ui/Components/Ring",
       "purpose": "A ring with a number inside (days left, a share; its words may be a text key of the person's language with {value} and {max} in it, as a label or a spark may b…",
       "ids": [
-        "ring--meter-and-spark",
-        "forms-of-the-ring"
+        "ring--meter-and-spark"
       ],
       "entries": [
         {
@@ -15268,32 +14704,12 @@
           "title": "Ring, meter and spark",
           "group": "Icons and marks",
           "purpose": "A ring with a number inside (days left, a share; its words may be a text key of the person's language with {value} and {max} in it, as a label or a spark may b…"
-        },
-        {
-          "id": "forms-of-the-ring",
-          "title": "Forms of the ring",
-          "group": "Charts",
-          "purpose": "A groove with a raised disc (A) or a slim open ring (B), with zero, a small, a middle and a full share; a donut takes the same form."
         }
       ],
-      "variants": [
-        {
-          "enum": "PartForm",
-          "values": [
-            "App",
-            "A",
-            "B"
-          ]
-        }
-      ],
+      "variants": [],
       "factories": [],
       "states": [],
       "members": [
-        {
-          "name": "Form",
-          "type": "PartForm",
-          "access": "init"
-        },
         {
           "name": "Label",
           "type": "string",
@@ -15404,29 +14820,6 @@
       "states": [],
       "members": [],
       "constructors": []
-    },
-    {
-      "name": "RowAmount",
-      "folder": "src/Base.Ui/Components/KitParts",
-      "purpose": "ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.",
-      "ids": [
-        "rows-with-a-chart--amount-and-fold"
-      ],
-      "entries": [
-        {
-          "id": "rows-with-a-chart--amount-and-fold",
-          "title": "Rows with a chart, amount and fold",
-          "group": "Records and totals",
-          "purpose": "ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(IComponent value, IComponent sub)"
-      ]
     },
     {
       "name": "RowEnd",
@@ -15728,122 +15121,6 @@
       ]
     },
     {
-      "name": "SessionBar",
-      "folder": "src/Base.Ui/Components/SessionBar",
-      "purpose": "The flat row over a remote picture or a terminal, with its menu: a sign and a word per menu.",
-      "ids": [
-        "session-bar"
-      ],
-      "entries": [
-        {
-          "id": "session-bar",
-          "title": "Session bar",
-          "group": "Building blocks",
-          "purpose": "The flat row over a remote picture or a terminal, with its menu: a sign and a word per menu."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Sample",
-          "type": "bool",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "()"
-      ]
-    },
-    {
-      "name": "SessionClipboard",
-      "folder": "src/Base.Ui/Components/SessionClipboard",
-      "purpose": "What was copied, with a pin and what can be done with an entry.",
-      "ids": [
-        "session-clipboard"
-      ],
-      "entries": [
-        {
-          "id": "session-clipboard",
-          "title": "Session clipboard",
-          "group": "Building blocks",
-          "purpose": "What was copied, with a pin and what can be done with an entry."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Sample",
-          "type": "bool",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "()"
-      ]
-    },
-    {
-      "name": "SessionFiles",
-      "folder": "src/Base.Ui/Components/SessionFiles",
-      "purpose": "This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send.",
-      "ids": [
-        "session-files"
-      ],
-      "entries": [
-        {
-          "id": "session-files",
-          "title": "Session files",
-          "group": "Building blocks",
-          "purpose": "This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Sample",
-          "type": "bool",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "()"
-      ]
-    },
-    {
-      "name": "SessionPhone",
-      "folder": "src/Base.Ui/Components/SessionPhone",
-      "purpose": "The one row of keys at the bottom edge of a phone and the sheet directly above it, here with the machines as two columns of pictures.",
-      "ids": [
-        "session-on-a-phone"
-      ],
-      "entries": [
-        {
-          "id": "session-on-a-phone",
-          "title": "Session on a phone",
-          "group": "Building blocks",
-          "purpose": "The one row of keys at the bottom edge of a phone and the sheet directly above it, here with the machines as two columns of pictures."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Sample",
-          "type": "bool",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "()"
-      ]
-    },
-    {
       "name": "SettingField",
       "folder": "src/Base.Web/Settings",
       "purpose": "A setting's default can show in the empty field: PlaceholderKey is a text key, PlaceholderValue is a value of the data (encoded), such as the default itself.",
@@ -16005,7 +15282,7 @@
     {
       "name": "SettingsForm",
       "folder": "src/Base.Web/Settings",
-      "purpose": "Several cards under ONE form.",
+      "purpose": "Several cards under ONE form and no button of their own: the page's action pill saves it (a Button with FormId = SettingsForm.DefaultId).",
       "ids": [
         "settings-under-one-form"
       ],
@@ -16014,7 +15291,7 @@
           "id": "settings-under-one-form",
           "title": "Settings under one form",
           "group": "Forms",
-          "purpose": "Several cards under ONE form."
+          "purpose": "Several cards under ONE form and no button of their own: the page's action pill saves it (a Button with FormId = SettingsForm.DefaultId)."
         }
       ],
       "variants": [],
@@ -16109,7 +15386,7 @@
     {
       "name": "SettingsSection",
       "folder": "src/Base.Web/Settings",
-      "purpose": "Several cards under ONE form.",
+      "purpose": "Several cards under ONE form and no button of their own: the page's action pill saves it (a Button with FormId = SettingsForm.DefaultId).",
       "ids": [
         "settings-under-one-form"
       ],
@@ -16118,7 +15395,7 @@
           "id": "settings-under-one-form",
           "title": "Settings under one form",
           "group": "Forms",
-          "purpose": "Several cards under ONE form."
+          "purpose": "Several cards under ONE form and no button of their own: the page's action pill saves it (a Button with FormId = SettingsForm.DefaultId)."
         }
       ],
       "variants": [],
@@ -16158,89 +15435,6 @@
       ],
       "constructors": [
         "(string TitleKey, IReadOnlyList<SettingField> Fields)"
-      ]
-    },
-    {
-      "name": "Share",
-      "folder": "src/Base.Ui/Components/ShareBar",
-      "purpose": "ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.",
-      "ids": [
-        "share-bar-with-legend"
-      ],
-      "entries": [
-        {
-          "id": "share-bar-with-legend",
-          "title": "Share bar with legend",
-          "group": "Records and totals",
-          "purpose": "ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Cat",
-          "type": "int",
-          "access": "init"
-        },
-        {
-          "name": "Name",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Value",
-          "type": "double",
-          "access": "init"
-        },
-        {
-          "name": "Words",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string Name, double Value, string Words, int Cat)"
-      ]
-    },
-    {
-      "name": "ShareBar",
-      "folder": "src/Base.Ui/Components/ShareBar",
-      "purpose": "ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.",
-      "ids": [
-        "share-bar-with-legend"
-      ],
-      "entries": [
-        {
-          "id": "share-bar-with-legend",
-          "title": "Share bar with legend",
-          "group": "Records and totals",
-          "purpose": "ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Foot",
-          "type": "IReadOnlyList<ItemFigure>",
-          "access": "init"
-        },
-        {
-          "name": "Total",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "TotalKey",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string labelKey, Share[] shares)"
       ]
     },
     {
@@ -16590,9 +15784,7 @@
         "rows-with-a-small-middle",
         "state-empty",
         "ring--meter-and-spark",
-        "spark-and-meter",
-        "forms-of-the-spark-and-the-number-tile",
-        "spark-with-its-times"
+        "spark-and-meter"
       ],
       "entries": [
         {
@@ -16618,41 +15810,15 @@
           "title": "Spark and meter",
           "group": "Charts",
           "purpose": "The small ones in the same look: a sparkline (a line with a soft area, in a colour) and a meter (a raised fill on a set-in track), in a card with a number."
-        },
-        {
-          "id": "forms-of-the-spark-and-the-number-tile",
-          "title": "Forms of the spark and the number tile",
-          "group": "Charts",
-          "purpose": "The sparkline as a line with a dot on the last value (A) or small columns in a groove (B), in the number tile (ShowIcon) and alone with zeros, huge and tiny va…"
-        },
-        {
-          "id": "spark-with-its-times",
-          "title": "Spark with its times",
-          "group": "Charts",
-          "purpose": "A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…"
         }
       ],
-      "variants": [
-        {
-          "enum": "PartForm",
-          "values": [
-            "App",
-            "A",
-            "B"
-          ]
-        }
-      ],
+      "variants": [],
       "factories": [],
       "states": [],
       "members": [
         {
           "name": "Cat",
           "type": "int?",
-          "access": "init"
-        },
-        {
-          "name": "Form",
-          "type": "PartForm",
           "access": "init"
         },
         {
@@ -16671,11 +15837,6 @@
           "access": "init"
         },
         {
-          "name": "Moments",
-          "type": "IReadOnlyList<SparkMoment>",
-          "access": "init"
-        },
-        {
           "name": "Tone",
           "type": "string",
           "access": "init"
@@ -16683,45 +15844,6 @@
       ],
       "constructors": [
         "(IReadOnlyList<double> values)"
-      ]
-    },
-    {
-      "name": "SparkMoment",
-      "folder": "src/Base.Ui/Components/Spark",
-      "purpose": "A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…",
-      "ids": [
-        "spark-with-its-times"
-      ],
-      "entries": [
-        {
-          "id": "spark-with-its-times",
-          "title": "Spark with its times",
-          "group": "Charts",
-          "purpose": "A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "At",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Span",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Value",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string At, string Value, string Span)"
       ]
     },
     {
@@ -17071,94 +16193,6 @@
       "members": [],
       "constructors": [
         "(SplitPane list, SplitPane entry)"
-      ]
-    },
-    {
-      "name": "StartTile",
-      "folder": "src/Base.Ui/Components/StartTiles",
-      "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.",
-      "ids": [
-        "start-tiles"
-      ],
-      "entries": [
-        {
-          "id": "start-tiles",
-          "title": "Start tiles",
-          "group": "Building blocks",
-          "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "At",
-          "type": "DateTimeOffset?",
-          "access": "init"
-        },
-        {
-          "name": "Href",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "LineKey",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Mark",
-          "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "Menu",
-          "type": "Menu",
-          "access": "init"
-        },
-        {
-          "name": "Name",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Picture",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string Href, string Name, IComponent Mark, Menu Menu)"
-      ]
-    },
-    {
-      "name": "StartTiles",
-      "folder": "src/Base.Ui/Components/StartTiles",
-      "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.",
-      "ids": [
-        "start-tiles"
-      ],
-      "entries": [
-        {
-          "id": "start-tiles",
-          "title": "Start tiles",
-          "group": "Building blocks",
-          "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Below",
-          "type": "IReadOnlyList<IComponent>",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(IReadOnlyList<StartTile> tiles, string continueKey)"
       ]
     },
     {
@@ -19448,6 +18482,11 @@
           "access": "init"
         },
         {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Untimed",
           "type": "bool",
           "access": "init"
@@ -20437,6 +19476,11 @@
           "access": "init"
         },
         {
+          "name": "Confirms",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "From",
           "type": "string",
           "access": "init"
@@ -20452,13 +19496,8 @@
           "access": "init"
         },
         {
-          "name": "Key",
-          "type": "UpdateRowKey",
-          "access": "init"
-        },
-        {
-          "name": "NoBadge",
-          "type": "bool",
+          "name": "More",
+          "type": "Menu",
           "access": "init"
         },
         {
@@ -20479,6 +19518,11 @@
         {
           "name": "NowShort",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Open",
+          "type": "LinkButton",
           "access": "init"
         },
         {
