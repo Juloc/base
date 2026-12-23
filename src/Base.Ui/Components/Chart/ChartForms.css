@@ -111,11 +111,11 @@
 .ch-bar.ch-zero { min-height: 0; box-shadow: none; }
 .ch-track.ch-off > .ch-bar { visibility: hidden; }      /* a hidden series keeps its place */
 /* stacked: only the very top is round, the joints between the pieces are straight (the owner, 22 Dec); a hidden piece is skipped */
-.ch-stack .ch-track { display: flex; flex-direction: column-reverse; flex: 0 1 20px; height: 100%; min-width: 0; }
-.ch-stack .ch-bar { flex: 0 0 auto; width: 100%; min-height: 2px; border-radius: 0; }
-.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar) { border-radius: 0 0 3px 3px; }
-.ch-stack .ch-bar:not(:has(~ .ch-bar:not(.ch-off))) { border-radius: 7px 7px 0 0; }
-.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar):not(:has(~ .ch-bar:not(.ch-off))) { border-radius: 7px 7px 3px 3px; }
+.ch-cols.ch-stack .ch-track { display: flex; flex-direction: column-reverse; flex: 0 1 20px; height: 100%; min-width: 0; }
+.ch-cols.ch-stack .ch-bar { flex: 0 0 auto; width: 100%; min-height: 2px; border-radius: 0; }
+.ch-cols.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar) { border-radius: 0 0 3px 3px; }
+.ch-cols.ch-stack .ch-bar:not(:has(~ .ch-bar:not(.ch-off))) { border-radius: 7px 7px 0 0; }
+.ch-cols.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar):not(:has(~ .ch-bar:not(.ch-off))) { border-radius: 7px 7px 3px 3px; }
 /* ---------- form B: the bar stands as a raised fill in a set-in groove ---------- */
 .ch-cols.f-b .ch-col { align-items: stretch; padding: 8px 3px 6px; }
 .ch-cols.f-b .ch-track { position: relative; display: flex; flex-direction: column-reverse; flex: 0 1 26px; min-width: 0; padding: 3px; border-radius: var(--r-full); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
@@ -130,6 +130,7 @@
 .ch-plot.ch-bare::before { content: none; }
 
 /* ---------- horizontal bars, form A: names in a column, raised bars with the value at their end, in the set-in plot ---------- */
+.ch-body.ch-bars-h { padding-left: 0; }
 .ch-plot.ch-fit { height: auto; }
 .ch-rows { position: relative; display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); gap: 10px; align-items: center; padding: 12px; --room: calc(var(--ch-y-w, 26px) + 8px); }
 .ch-row { display: contents; }
@@ -139,7 +140,7 @@
 .ch-hbar > .ch-track { display: contents; }
 .ch-rows .ch-bar { flex: none; width: calc((100% - var(--room)) * var(--v) / 100); height: 11px; min-width: 11px; min-height: 0; border-radius: var(--r-full); }
 .ch-rows .ch-bar.ch-zero { min-width: 0; width: 0; box-shadow: none; }
-.ch-hbar > b { margin-inline-start: 6px; color: var(--text-2); font: 700 11px/1 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ch-hbar > b { position: relative; z-index: 4; margin-inline-start: 6px; color: var(--text-2); font: 700 11px/1 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ch-rows.ch-stack:not(.f-b) .ch-hbar > .ch-track { display: contents; }
 .ch-rows.ch-stack .ch-bar { border-radius: 0; min-width: 2px; }
 .ch-rows.ch-stack:not(.f-b) .ch-bar { width: calc((100% - var(--room)) * var(--v) / 100); }
@@ -148,7 +149,7 @@
 .ch-rows.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar):not(:has(~ .ch-bar:not(.ch-off))) { border-radius: var(--r-full); }
 .ch-rows:has(.ch-bar.ch-off) .ch-total { visibility: hidden; }      /* the sum of all would not match */
 /* form B: a ranking without the ground, the name and the value above a groove with a raised fill */
-.ch-rows.f-b { display: flex; flex-direction: column; gap: 14px; padding: var(--s1) 0; }
+.ch-rows.f-b { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: var(--s1) 0; }
 .f-b .ch-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; align-items: baseline; }
 .f-b .ch-name { grid-column: 1; min-width: 0; color: var(--text); font-size: var(--text-s); }
 .f-b .ch-hbars { grid-column: 1 / -1; gap: 6px; }
@@ -159,7 +160,7 @@
 .f-b.ch-one .ch-hbars { display: contents; }
 .f-b.ch-one .ch-hbar { display: contents; }
 .f-b.ch-one .ch-hbar > .ch-track { grid-column: 1 / -1; grid-row: 2; }
-.f-b.ch-one .ch-hbar > b { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; font: 600 var(--text-s)/1.2 var(--font); font-variant-numeric: tabular-nums; }
+.f-b.ch-one .ch-hbar > b { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; font: 500 var(--text-l, 20px)/1.2 var(--font); font-variant-numeric: tabular-nums; }
 /* the target lines of rows: over the column of the bars, their names above the first row */
 .ch-rows .ch-target { grid-column: 2; position: absolute; inset: 0 var(--room) 0 0; width: auto; height: 100%; }
 .ch-rows.f-b .ch-target { grid-column: auto; inset: 0 2px; }
@@ -185,17 +186,17 @@
 .ch-layers.ch-chipped { right: 44px; }
 .ch-chips { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
 .ch-chips rect { fill: var(--ch-c); }
-.ch-chips text { fill: var(--on-tile); font: 800 11px var(--font); font-variant-numeric: tabular-nums; text-anchor: middle; }
+.ch-chips text { fill: var(--on-tile); font: 800 11px var(--font); font-variant-numeric: tabular-nums; text-anchor: middle; filter: drop-shadow(0 1px 1px color-mix(in oklab, black 45%, transparent)); }
 .ch-chips svg { overflow: visible; }
 /* dense columns: one per place, stacked pieces with a small joint */
 .ch-cols.ch-dense { inset: 0 4px; gap: 2px; }
 .ch-dense .ch-col { padding: 0; }
 .ch-dense .ch-track { flex: 1 1 auto; }
-.ch-stack.ch-dense .ch-track { flex: 1 1 auto; gap: 2px; }
-.ch-dense .ch-bar, .ch-dense.ch-stack .ch-bar { min-height: 2px; }
-.ch-dense.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar) { border-radius: 0 0 3px 3px; }
-.ch-dense.ch-stack .ch-bar:not(:has(~ .ch-bar:not(.ch-off))) { border-radius: 6px 6px 0 0; }
-.ch-dense.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar):not(:has(~ .ch-bar:not(.ch-off))) { border-radius: 6px 6px 3px 3px; }
+.ch-cols.ch-stack.ch-dense .ch-track { flex: 1 1 auto; gap: 2px; }
+.ch-dense .ch-bar, .ch-cols.ch-dense.ch-stack .ch-bar { min-height: 2px; }
+.ch-cols.ch-dense.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar) { border-radius: 0 0 3px 3px; }
+.ch-cols.ch-dense.ch-stack .ch-bar:not(:has(~ .ch-bar:not(.ch-off))) { border-radius: 6px 6px 0 0; }
+.ch-cols.ch-dense.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar):not(:has(~ .ch-bar:not(.ch-off))) { border-radius: 6px 6px 3px 3px; }
 .ch-cols.ch-n1 { gap: 1px; } .ch-cols.ch-n2 { gap: 0; }
 
 /* ---------- lines (no forms) ---------- */

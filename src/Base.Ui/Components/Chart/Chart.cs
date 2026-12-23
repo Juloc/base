@@ -421,6 +421,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         }
 
         h.Use("c/Chart.js");
+        h.Use("c/ChartForms.css");
         h.Open(Tag.Figure); h.Class("panel"u8); h.Class("chart"u8); h.Set(Attr.Id, id);
         if (TitleKey is not null || Actions is not null)
         {
@@ -475,7 +476,6 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         if (Scale is not null) widest = Math.Max(widest, Math.Max(format(from).Length, format(top).Length));
         var isArea = Kind == ChartKind.Area;
         var columnsArea = isArea && area == AreaForm.Columns;
-        h.Use("c/ChartForms.css");
         h.Open(Tag.BChart); h.Class("ch-body"u8);
         h.Class("ch-yw-" + (horizontal ? 2 : Math.Clamp(widest, 2, 12)));
         if (horizontal) h.Class("ch-bars-h"u8); else if (bars || columnsArea) h.Class("ch-bars"u8);
@@ -676,6 +676,9 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
 
     private static int Percent(double value, double top) => (int)Math.Round(ChartMath.BarLength(value, top), MidpointRounding.AwayFromZero);
 
+    // a ranking's rows one after the other (the draft of 22 Dec): blue, orange, green, violet, then the rest
+    private static readonly string[] RankColours = ["ch-s0", "ch-s4", "ch-s6", "ch-s1", "ch-s2", "ch-s3", "ch-s5", "ch-s7"];
+
     /// <summary>The segments of one stacked bar: the whole percent of each, rounded on the running sum so they add up to the sum's.</summary>
     private void WriteSegments(ref Html h, double[] values, double top, int only = -1)
     {
@@ -743,7 +746,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
                 {
                     h.Open(Tag.Div); h.Class("ch-hbar"u8); h.Class("ch-layer"u8); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
                     h.Open(Tag.Span); h.Class("ch-track"u8);
-                    h.Open(Tag.I); h.Class("ch-bar"u8); h.Class(rank ? "ch-s" + (i % 8) : SeriesClass(s)); h.Class(Share[Percent(values[s], top)]); if (!(values[s] > 0)) h.Class("ch-zero"u8); h.Close(Tag.I);
+                    h.Open(Tag.I); h.Class("ch-bar"u8); h.Class(rank ? RankColours[i % RankColours.Length] : SeriesClass(s)); h.Class(Share[Percent(values[s], top)]); if (!(values[s] > 0)) h.Class("ch-zero"u8); h.Close(Tag.I);
                     h.Close(Tag.Span);
                     h.Open(Tag.B); h.Text(format(values[s])); h.Close(Tag.B);
                     h.Close(Tag.Div);
