@@ -97,4 +97,11 @@ public class BarFitTests
         Assert.DoesNotContain("ks-", fit.Key(2)); Assert.DoesNotContain("ks-", fit.Rest());
         Assert.Equal("kw-" + BarFit.Step(fit.Width(4)), fit.Key(2));
     }
+
+    [Fact]
+    public void A_name_that_may_shrink_keeps_two_keys_of_a_detail_page_on_375_px()
+    {
+        var fit = new BarFit(2, "Debian-System", back: true) { Alone = 2, NoSearch = true, Small = true };
+        Assert.True(Alone(fit.Key(2)) <= 375, fit.Key(2));
+    }
 }

@@ -5,7 +5,7 @@
 @media (max-width: 899px) {
   .page.search-stays .list-bar-search:not(:target) { display: flex; flex: 1 1 100%; }
   /* a long name is one step smaller before it is cut: the width of its room over its letters */
-  .shell-head > .shell-title.fit-name { container-type: inline-size; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title.fit-name:not(:empty) { container-type: inline-size; padding-inline: 4px; }
   .tl-10 > span { font-size: clamp(var(--text-m), 18.0cqi, 1.0625rem); }
   .tl-11 > span { font-size: clamp(var(--text-m), 16.4cqi, 1.0625rem); }
   .tl-12 > span { font-size: clamp(var(--text-m), 15.0cqi, 1.0625rem); }
