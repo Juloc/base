@@ -27,7 +27,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Frame", "Menu with the person's own entries", "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946). Each group folds as a group of places, shows its count while it is closed and may hold one inner group. On a phone the place leads to a page with the same groups as plates.")]
+    [Example("Frame", "Menu with the person's own entries", "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946). Each group folds as a group of places, shows its count while it is closed and may hold one inner group. On a phone the place leads to a page with the same groups as plates.", typeof(PersonMenuNav), typeof(PersonMenuList), typeof(MenuFold), typeof(MenuEntry))]
     private static IComponent PersonMenuExample()
     {
         // show
