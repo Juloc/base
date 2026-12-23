@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.81 (on dev; the release will be 2.0.1)
 
+- **Fixed: a quiet count such as "99+" touched the icon in the phone's bottom bar.** It stands 3 px further right; the red count with its pill is as before.
 - **Fixed, Mail's second look: the floating window makes room for the text (decision 980; larger on large screens), typed text is saved 0.8 s after the last key (was 3 s), no script error when the window changes size while a dropdown is open, and the name of a row on a phone's row menu stands at the left.** At 1440 x 900 without an open fold the window is as before.
 - **Fixed: going back to a list whose row is gone (archived or deleted from its entry) left it empty for seconds and asked page after page (decision 979).** The list shows at once, asks at most as many rows as the person had, and the next row (else the one before, else the old scroll place) stands where the gone one stood. Only the list is unseen while rows come, so a toast is seen.
 - **A desk may ask once to be installed as an app (additive, decision 970):** `DeskFrame.AskInstall` (the part `InstallAsk`), a small card at the lower right with "Install" and "Not now", only when the browser offers it, never on a phone, in a frame or in the installed window; the answer is remembered on the device.
