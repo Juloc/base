@@ -7,7 +7,7 @@ namespace Base.Tests;
 /// <summary>The two forms of the small parts (decision 984): the HTML of A and of B, the app's default and the part's own, and what is encoded.</summary>
 public class StyleFormTests
 {
-    private static readonly (string, string)[] Words = [("t.go", "Go <&>")];
+    private static readonly (string, string)[] Words = [("t.go", "Go <&>"), ("copy.label", "Copy"), ("copy.done", "Copied"), ("copy.failed", "Failed"), ("speak.label", "Speak"), ("speak.no_voice", "No voice")];
 
     private static string Render(IComponent c, PartForms? app = null)
     {
