@@ -154,8 +154,8 @@ notifications-tray
 number-boxes
 number-boxes-in-a-category-colour
 number-trio-with-a-tone
-only-wide-and-only-phone
 offline-list
+only-wide-and-only-phone
 page-head
 page-head-with-two-actions
 page-inside-another-app-s-dialog

@@ -12294,6 +12294,99 @@
       ]
     },
     {
+      "name": "OfflineList",
+      "folder": "src/Base.Ui/Components/Offline",
+      "purpose": "The ready list of an offline set (decision 908): rows with a round tick, a heading for each group, one field to add a line and a quiet line for what waits.",
+      "ids": [
+        "offline-list"
+      ],
+      "entries": [
+        {
+          "id": "offline-list",
+          "title": "Offline list",
+          "group": "Lists",
+          "purpose": "The ready list of an offline set (decision 908): rows with a round tick, a heading for each group, one field to add a line and a quiet line for what waits."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Add",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "AddLabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "AddLength",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "EmptyKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tick",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(OfflineView view)"
+      ]
+    },
+    {
+      "name": "OfflineView",
+      "folder": "src/Base.Ui/Components/Offline",
+      "purpose": "The ready list of an offline set (decision 908): rows with a round tick, a heading for each group, one field to add a line and a quiet line for what waits.",
+      "ids": [
+        "offline-list"
+      ],
+      "entries": [
+        {
+          "id": "offline-list",
+          "title": "Offline list",
+          "group": "Lists",
+          "purpose": "The ready list of an offline set (decision 908): rows with a round tick, a heading for each group, one field to add a line and a quiet line for what waits."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "IsShell",
+          "type": "bool",
+          "access": "get"
+        },
+        {
+          "name": "Page",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Rows",
+          "type": "IReadOnlyList<OfflineRow>",
+          "access": "get"
+        },
+        {
+          "name": "Set",
+          "type": "string",
+          "access": "get"
+        }
+      ],
+      "constructors": [
+        "(string set, string page, IReadOnlyList<OfflineRow> rows, Func<OfflineView, IComponent> make, bool shell)"
+      ]
+    },
+    {
       "name": "OnlyPhone",
       "folder": "src/Base.Ui/Components/OnlyAt",
       "purpose": "Content that shows on a wide screen only, and content that shows on a phone only (the shell's own breakpoint, 900 px), with no script; what is not shown is not…",
