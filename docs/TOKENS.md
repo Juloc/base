@@ -238,6 +238,8 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--on-glass`: oklch(1 0 0)
 - `--on-glass-key`: oklch(0.27 0.045 285)
 - `--raised-glass`: inset 0 1.5px var(--m-edge) oklch(1 0 0 / 0.72), inset 0 -2px var(--m-edge) oklch(0 0 0 / 0.36), in…
+- `--picture-edge`: inset 0 1.5px var(--m-edge) oklch(1 0 0 / 0.17), inset 0 -2.5px var(--m-edge) oklch(0 0 0 / 0.36)
+- `--picture-edge-large`: inset 0 2px var(--m-edge) oklch(1 0 0 / 0.15), inset 0 -4px var(--m-edge) oklch(0 0 0 / 0.4)
 - `--glass-down`: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.5), inset 0 -1px var(--m-edge) oklch(0 0 0 / 0.3)
 - `--glass-well`: oklch(0 0 0 / 0.36)
 - `--set-in-glass`: inset 0 1px 2px oklch(0 0 0 / 0.5), inset 0 -1px var(--m-edge) oklch(1 0 0 / 0.4)
@@ -245,7 +247,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--set-in-fill`: var(--set-in-fill-deep)
 - `--set-in-fill-deep`: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3))
 - `--tray-fill`: var(--set-in-fill-deep)
-- `--set-in-notch`: inset 0 2px 3px var(--m-sink-dark)
+- `--set-in-notch`: inset 0 5px 3px -3px var(--m-sink-dark)
 - `--key-fill`: light-dark(var(--surface), oklch(0.36 0 0))
 - `--switch-off`: light-dark(oklch(from var(--accent-base) 0.9 min(c, 0.02) h), oklch(0 0 0 / 0.4))
 - `--switch-on`: light-dark(color-mix(in oklab, var(--accent) 38%, oklch(from var(--accent-base) 0.93 min(c, 0.02) h…
