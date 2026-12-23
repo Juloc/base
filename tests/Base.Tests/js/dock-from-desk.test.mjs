@@ -10,7 +10,24 @@ test('the asks of the desk, and nothing else', () => {
   assert.deepEqual(fromDesk({ t: 'base.desk.remote', action: 'launch', session: 'c.1', app: 'thunar.desktop' }), { type: 'remote', action: 'launch', session: 'c.1', app: 'thunar.desktop' });
   assert.deepEqual(fromDesk({ t: 'base.desk.tool', id: 'view', x: 512, w: 80 }), { type: 'tool', id: 'view', x: 512, w: 80 });
   assert.deepEqual(fromDesk({ t: 'base.desk.blur' }), { type: 'blur' });
+  assert.deepEqual(fromDesk({ t: 'base.desk.keys', locked: true }), { type: 'keys', locked: true });
   for (const d of [null, 'x', [], { t: 'base.desk.remote', action: 'format', session: 'c.1' }, { t: 'base.desk.remote', action: 'close', session: '../x' }, { t: 'base.desk.remote', action: 'close', session: 'c.1', id: 7 },
-    { t: 'base.desk.tool', id: 'View', x: 1, w: 1 }, { t: 'base.desk.tool', id: 'view', x: 'no', w: 1 }, { t: 'base.desk.hello' }, { t: 'other' }])
+    { t: 'base.desk.tool', id: 'View', x: 1, w: 1 }, { t: 'base.desk.tool', id: 'view', x: 'no', w: 1 }, { t: 'base.desk.hello' }, { t: 'base.desk.keys' }, { t: 'base.desk.keys', locked: 'yes' }, { t: 'other' }])
     assert.equal(fromDesk(d), null, JSON.stringify(d));
+});
+
+test('a framed page says its wish for the keys at the desk\'s origin, again after its load, and hears the answer only from the desk', async () => {
+  const sent = [], on = {}, parent = { postMessage: (m, to) => sent.push([m, to]) };
+  Object.assign(globalThis, { parent, addEventListener: (t, f) => { on[t] = f; }, document: { querySelector: () => ({ content: 'https://os.example' }) } });
+  const { baseDesk } = await import('./dock.mjs?framed');
+  on.load(); assert.deepEqual(sent, [], 'a page that wants nothing says nothing');
+  assert.equal(baseDesk.keys('yes'), false); assert.equal(baseDesk.keys(true), true); on.load(); baseDesk.keys(false); on.load();
+  const say = (all) => [{ t: 'base.desk.keys', all }, 'https://os.example'];
+  assert.deepEqual(sent, [say(true), say(true), say(false)]);
+  const heard = []; baseDesk.on('keys', (m) => heard.push(m.locked));
+  const data = { t: 'base.desk.keys', locked: true };
+  on.message({ source: {}, origin: 'https://os.example', data }); on.message({ source: parent, origin: 'https://evil.example', data });
+  assert.deepEqual(heard, []);
+  on.message({ source: parent, origin: 'https://os.example', data });
+  assert.deepEqual(heard, [true]);
 });
