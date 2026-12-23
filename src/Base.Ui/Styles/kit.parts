@@ -52,7 +52,6 @@ Components/Badge/QuietMark.css
 Components/Money/Money.css
 Components/Money/DayEndAmount.css
 Components/Gallery/Gallery.css
-Components/PhotoGrid/PhotoGrid.css
 Components/DocView/DocView.css
 Components/KitParts/StateChip.css
 Components/KitParts/CheckChips.css
@@ -90,8 +89,3 @@ Components/FileLines/FileLines.css
 Components/EmbeddedPage/EmbeddedPage.css
 Components/CalendarBar/CalendarBar.css
 Components/FloatWindow/FloatWindow.css
-Components/PictureTiles/PictureTiles.css
-Components/SongSheet/SongSheet.css
-Components/KeepAwake/KeepAwake.css
-Components/StepStage/StepStage.css
-Components/DayBoard/DayBoard.css

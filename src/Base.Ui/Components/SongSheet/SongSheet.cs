@@ -22,6 +22,7 @@ public sealed class SongSheet(IReadOnlyList<SongSection> sections) : IComponent
 
     public void Write(ref Html h)
     {
+        h.Use("c/SongSheet.css");
         h.Open(Tag.Div); h.Class("song-sheet"u8);
         if (Stage) h.Class("song-stage"u8);
         foreach (var section in sections)

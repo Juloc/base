@@ -9,6 +9,7 @@ public sealed class YearRail(IReadOnlyList<(string Label, string Href)> years, s
     public void Write(ref Html h)
     {
         if (years.Count == 0) return;
+        h.Use("c/PhotoGrid.css");
         h.Open(Tag.Nav); h.Class("year-rail"u8); h.AttrT(Attr.AriaLabel, "photo.years");
         foreach (var (label, href) in years)
         {

@@ -37,6 +37,7 @@ public sealed class StepStage : IComponent
 
     public void Write(ref Html h)
     {
+        h.Use("c/StepStage.css");
         h.Use("c/StepStage.js");
         h.Open(Tag.BStage); h.Class("stage"u8);
 
@@ -81,7 +82,7 @@ public sealed class StepStage : IComponent
     private void Move(ref Html h, bool back)
     {
         var target = back ? _current - 1 : _current + 1;
-        h.Open(Tag.A); ButtonLook.Classes(ref h, back ? ButtonKind.Neutral : ButtonKind.Primary, false, false); h.Class(back ? "stage-back"u8 : "stage-next"u8);
+        h.Open(Tag.A); ButtonLook.Classes(ref h, back ? ButtonKind.Neutral : ButtonKind.Primary, false, false); ButtonLook.SizeClass(ref h, ButtonSize.Large); h.Class(back ? "stage-back"u8 : "stage-next"u8);
         if (target >= 1 && target <= _steps.Length) h.Set(Attr.Href, _address + (_address.Contains('?') ? "&" : "?") + Query + "=" + target.ToString(CultureInfo.InvariantCulture));
         else { h.Set(Attr.Role, "link"); h.Set(Attr.AriaDisabled, "true"); }
         h.Set(DataAddress, _address);

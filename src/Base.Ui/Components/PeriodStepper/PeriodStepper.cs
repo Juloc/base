@@ -172,7 +172,7 @@ public sealed class PeriodStepper(string path, Period current) : IComponent
         }
         else { h.Open(Tag.Span); h.Class("period-name"u8); h.Open(Tag.Span); h.Class("period-text"u8); Label(ref h); h.Close(Tag.Span); h.Close(Tag.Span); }
         Arrow(ref h, current.IsLast(Max) ? null : current.TryStep(1), "period.next", Ic.Right);
-        if (current.Kind == PeriodKind.Week) ThisWeek(ref h);
+        if (current.Kind == PeriodKind.Week) { h.Use("c/PeriodWeek.css"); ThisWeek(ref h); }
         h.Close(Tag.Div);
     }
 

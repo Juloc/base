@@ -25,7 +25,7 @@
 .ph-fav .icon { display: block; width: 18px; height: 18px; }
 /* choosing: the check box of the kit at the top left of its tile; a chosen picture steps back in its accent frame */
 .ph-item > .day-check { position: absolute; left: 8px; top: 8px; z-index: 1; padding: 0; }
-.ph-item .t-check:not(:checked)::before { background: color-mix(in oklab, var(--scrim-cover) 40%, transparent); box-shadow: inset 0 0 0 2px var(--on-scrim); }
+.ph-item .t-check:not(:checked)::before { background: color-mix(in oklab, var(--scrim-cover) 40%, transparent); color: var(--on-scrim); box-shadow: var(--ring-current); }
 .ph-item:has(.t-check:checked) > .ph-link { background: var(--accent-soft); }
 .ph-item:has(.t-check:checked) .ph-img, .ph-item:has(.t-check:checked) .ph-wait { transform: scale(.9); border-radius: 12px; }
 @media (max-width: 600px) { .photo-grid { --rh: 124px; } .ph-rows { gap: 4px; } .ph-item { border-radius: 6px; } }
@@ -118,16 +118,17 @@
 /* the rail of the years: only on a wide screen; the page that holds it keeps room, so it never lies on a picture */
 .year-rail { display: none; }
 @media (min-width: 900px) {
-  .year-rail { position: fixed; right: var(--s3); top: 50%; transform: translateY(-50%); z-index: 4; display: flex; flex-direction: column; max-height: calc(100vh - 160px); overflow-y: auto; padding: var(--s1); border-radius: 16px; background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+  .year-rail { position: fixed; right: var(--s3); top: 50%; transform: translateY(-50%); z-index: 4; display: flex; flex-direction: column; max-height: calc(100vh - 160px); overflow-y: auto; padding: var(--s1); border-radius: 16px; background: var(--tray-fill); box-shadow: var(--set-in); }
   .page:has(.year-rail) { padding-right: calc(var(--s7) + var(--s5)); }
 }
 .year-rail a { flex: none; padding: var(--s1) var(--s2); border-radius: 12px; font-size: 13px; font-weight: 600; text-align: center; color: var(--text-2); text-decoration: none; }
-.year-rail a[aria-current] { background: var(--surface); color: var(--text); box-shadow: var(--raised-small); }
+.year-rail a[aria-current] { --own: var(--key-fill); background: var(--own); color: var(--text); box-shadow: var(--raised-small); }
 
 /* the memories: the first card big, up to two smaller beside it, from 1800 px up to four; on a phone only the first */
 .memory-row { display: grid; gap: var(--s3); grid-template-columns: 2fr; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); list-style: none; margin: 0 0 var(--s4); padding: 0; }
 .memory-row > li { min-width: 0; margin: 0; }
 .memory { position: relative; display: block; height: 340px; overflow: hidden; border-radius: 22px; background: var(--surface-3); color: var(--on-scrim); text-decoration: none; box-shadow: var(--raised); }
+.memory::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--raised); pointer-events: none; }     /* the edge lies over the picture, as on a media card */
 .memory:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 .memory-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .memory-text { position: absolute; inset: auto 0 0; display: grid; padding: var(--s7) var(--s4) var(--s3); background: linear-gradient(transparent, var(--scrim-cover)); }
@@ -137,3 +138,6 @@ li:first-child > .memory .memory-text b { font-size: 24px; }
 @media (max-width: 1799px) { .memory-row > li:nth-child(n+4) { display: none; } }
 @media (min-width: 1800px) { .memory { height: 440px; } }
 @media (max-width: 600px) { .memory-row { grid-template-columns: minmax(0, 1fr); } .memory-row > li + li { display: none; } .memory { height: 232px; border-radius: 18px; } }
+
+/* in the catalogue the rail of the years stands in its demo box, not fixed over the whole page */
+@media (min-width: 900px) { .cat-demo .year-rail { position: static; transform: none; width: max-content; margin-left: auto; } .page:has(.cat-demo .year-rail) { padding-right: 0; } }

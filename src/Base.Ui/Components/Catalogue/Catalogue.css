@@ -131,7 +131,3 @@ body { overflow-x: clip; margin: 0; min-height: 100%; color: var(--text); font: 
 /* the example of a table with pinned columns: the least width of its list */
 .cat-pinned { --t-min: 1760px; }
 @media (min-width: 1280px) { .cat-demo .split-view.two { height: 480px; } }     /* a SplitView takes the window's height in a page; in the catalogue it gets a box of its own */
-/* the rail of years stands in its demo box, not fixed over the whole catalogue */
-@media (min-width: 900px) { .cat-demo .year-rail { position: static; transform: none; width: max-content; margin-left: auto; } .page:has(.cat-demo .year-rail) { padding-right: 0; } }
-/* the step stage stands in its demo box, not over the whole catalogue */
-.cat-demo .stage { position: static; height: 460px; border-radius: var(--r-m); overflow: hidden; box-shadow: var(--set-in); }

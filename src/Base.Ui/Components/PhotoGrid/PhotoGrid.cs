@@ -83,6 +83,7 @@ public sealed class PhotoGrid : IComponent
     public void Write(ref Html h)
     {
         if (_days.Count == 0) return;
+        h.Use("c/PhotoGrid.css");
         var formId = Selection?.FormId;
         if (Selection is { } choose)
         {

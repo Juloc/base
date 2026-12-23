@@ -28,6 +28,7 @@ public sealed class PictureTiles : IComponent
     public void Write(ref Html h)
     {
         if (_tiles.Length == 0) return;
+        h.Use("c/PictureTiles.css");
         h.Open(Tag.Ul); h.Class("picture-tiles"u8);
         foreach (var tile in _tiles)
         {

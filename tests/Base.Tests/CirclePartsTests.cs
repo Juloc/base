@@ -115,14 +115,14 @@ public class CirclePartsTests
     public void Back_and_next_are_links_to_the_steps_beside_and_dead_at_the_ends()
     {
         var first = Render(Stage("1"));
-        Assert.Contains("class=\"btn neutral stage-back\" role=\"link\" aria-disabled=\"true\"", first);
-        Assert.Contains("class=\"btn go stage-next\" href=\"/play?step=2\"", first);
+        Assert.Contains("class=\"btn neutral lg stage-back\" role=\"link\" aria-disabled=\"true\"", first);
+        Assert.Contains("class=\"btn go lg stage-next\" href=\"/play?step=2\"", first);
         var middle = Render(Stage("2", "/play?set=a&b=1"));
         Assert.Contains("href=\"/play?set=a&amp;b=1&amp;step=1\"", middle);
         Assert.Contains("href=\"/play?set=a&amp;b=1&amp;step=3\"", middle);
         Assert.Contains("2 of 3 · &lt;Game&gt;", middle);
         Assert.Contains("aria-label=\"&lt;Game&gt;\"", middle);
-        Assert.Contains("class=\"btn go stage-next\" role=\"link\" aria-disabled=\"true\"", Render(Stage("3")));
+        Assert.Contains("class=\"btn go lg stage-next\" role=\"link\" aria-disabled=\"true\"", Render(Stage("3")));
         Assert.Contains("href=\"/songs\"", first);
         Assert.Contains("<b-keepawake", first);
     }
@@ -132,6 +132,8 @@ public class CirclePartsTests
     {
         var html = Render(new KeepAwake());
         Assert.StartsWith("<b-keepawake class=\"keep-awake\"><span class=\"awake-tag\" hidden>", html);
-        Assert.Contains("Screen stays on</span></b-keepawake>", html);
+        Assert.Contains("<span class=\"badge no\">", html);
+        Assert.EndsWith("</span> </span></b-keepawake>", html);
+        Assert.Contains("Screen stays on</span>", html);
     }
 }

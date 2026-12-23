@@ -15,6 +15,11 @@ public class CssPartsTests
     [
         ("Components/Dock/Dock.css", new(@"\.pill(?![-a-z])|\.shell-tabs|\.tabs-scroll|\.tab(?![-a-z])|\.tab-pill|\.pillbox", RegexOptions.Compiled)),
         ("Components/TopBar/TopBar.css", new(@"\.shell-head|\.shell-title|\.head-brand|\.top-bar\b", RegexOptions.Compiled)),
+        ("Components/PhotoGrid/PhotoGrid.css", new(@"\.photo-grid|\.ph-|\.year-rail|\.memory(?![a-z])", RegexOptions.Compiled)),
+        ("Components/PictureTiles/PictureTiles.css", new(@"\.picture-tile", RegexOptions.Compiled)),
+        ("Components/SongSheet/SongSheet.css", new(@"\.song-", RegexOptions.Compiled)),
+        ("Components/StepStage/StepStage.css", new(@"\.stage(?![a-z])", RegexOptions.Compiled)),
+        ("Components/DayBoard/DayBoard.css", new(@"\.dboard|\.db-", RegexOptions.Compiled)),
     ];
 
     /// <summary>The selector lists (the text before each <c>{</c>) of a stylesheet, comments out, the contents of @media and @supports included.</summary>

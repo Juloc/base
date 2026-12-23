@@ -62,6 +62,7 @@ public sealed class DayBoard(IReadOnlyList<BoardDay> days) : IComponent
 
     public void Write(ref Html h)
     {
+        h.Use("c/DayBoard.css");
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(h.Context.Now, h.Context.Zone).DateTime);
         foreach (var d in days) if (d.Today == true) { today = d.Date; break; }     // a fixed picture: "over" is counted from its today
         BoardDay? large = null;
@@ -102,7 +103,16 @@ public sealed class DayBoard(IReadOnlyList<BoardDay> days) : IComponent
         h.Gap(); h.T(Weekday(date)); h.Gap(); h.Number(date.Day); h.Gap(); h.T(MonthKeys[date.Month - 1]);
     }
 
-    private static void TodayTag(ref Html h) => new Badge("fmt.today", BadgeKind.Wait) { IconName = Ic.Clock }.Write(ref h);
+    private static void TodayTag(ref Html h) => Badge.Of(new TodayWord(), BadgeKind.Wait).Write(ref h);
+
+    /// <summary>The word of the tag in an element of its own, so a narrow tray can show the clock alone.</summary>
+    private sealed class TodayWord : IComponent
+    {
+        public void Write(ref Html h)
+        {
+            h.Open(Tag.Span); h.Class("db-today-word"u8); h.T("fmt.today"); h.Close(Tag.Span);
+        }
+    }
 
     private static void WriteDay(ref Html h, BoardDay day, DateOnly reference, Form form)
     {

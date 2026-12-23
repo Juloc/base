@@ -28,6 +28,7 @@ public sealed class MemoryRow : IComponent
     public void Write(ref Html h)
     {
         if (_cards.Length == 0) return;
+        h.Use("c/PhotoGrid.css");
         h.Open(Tag.Ul); h.Class("memory-row"u8);
         foreach (var card in _cards)
         {

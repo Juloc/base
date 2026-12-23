@@ -2,6 +2,7 @@
 .picture-tiles { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); list-style: none; margin: 0; padding: 0; }
 .picture-tiles > li { min-width: 0; margin: 0; }
 .picture-tile { position: relative; display: block; height: 170px; overflow: hidden; border-radius: 22px; background: var(--surface-3); color: var(--on-scrim); text-decoration: none; box-shadow: var(--raised); }
+.picture-tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--raised); pointer-events: none; }     /* the edge lies over the picture, as on a media card */
 .picture-tile:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 .picture-tile-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .picture-tile-text { position: absolute; inset: auto 0 0; display: grid; padding: var(--s7) var(--s4) var(--s3); background: linear-gradient(transparent, var(--scrim-cover)); }

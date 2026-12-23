@@ -8,9 +8,3 @@
 .period-name { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 7.5em; height: 22px; padding: 0 8px; border: 0; background: none; color: var(--text); font-size: inherit; font-weight: 600; line-height: 22px; cursor: pointer; }
 .period-name .icon { width: 14px; height: 14px; color: var(--text-2); }
 .period-name:disabled { cursor: default; }
-/* a week (PeriodKind.Week): the long name, on a very narrow phone only its number; the link to this week goes to a line of its own where there is no room */
-.step:has(.period-long) { flex-wrap: wrap; max-width: 100%; }
-.period-text > .period-long { white-space: nowrap; }
-.period-short { display: none; }
-.step > .btn.period-now { display: inline-flex; align-items: center; width: auto; min-width: 0; padding: 0 12px; font-size: var(--text-s); font-weight: 600; white-space: nowrap; }
-@media (max-width: 359px) { .period-long { display: none; } .period-short { display: inline; } .period-text > .period-long { display: none; } }
