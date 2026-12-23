@@ -1786,3 +1786,4 @@ catalog.sf.backups = Backups
 catalog.sf.backups_sub = last and next run
 catalog.sf.activity = Activity
 catalog.sf.activity_sub = sign-ins and changes
+catalog.sf.repeat = Repeat on

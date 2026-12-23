@@ -7,7 +7,7 @@ namespace Base.Tests;
 /// <summary>The two forms of the small parts (decision 984): the HTML of A and of B, the app's default and the part's own, and what is encoded.</summary>
 public class StyleFormTests
 {
-    private static readonly (string, string)[] Words = [("t.go", "Go <&>"), ("copy.label", "Copy"), ("copy.done", "Copied"), ("copy.failed", "Failed"), ("speak.label", "Speak"), ("speak.no_voice", "No voice"), ("sort.moved", "Moved {n}"), ("sort.up", "Up"), ("sort.down", "Down"), ("sort.shown", "Shown:"), ("sort.grip", "Move:"), ("sort.drop", "Drop at {n}")];
+    private static readonly (string, string)[] Words = [("t.go", "Go <&>"), ("copy.label", "Copy"), ("copy.done", "Copied"), ("copy.failed", "Failed"), ("speak.label", "Speak"), ("speak.no_voice", "No voice"), ("sort.moved", "Moved {n}"), ("sort.up", "Up"), ("sort.down", "Down"), ("sort.shown", "Shown:"), ("sort.grip", "Move:"), ("sort.drop", "Drop at {n}"), ("wdays.1", "D1"), ("fmt.weekday.1", "D1."), ("wdays.2", "D2"), ("fmt.weekday.2", "D2."), ("wdays.3", "D3"), ("fmt.weekday.3", "D3."), ("wdays.4", "D4"), ("fmt.weekday.4", "D4."), ("wdays.5", "D5"), ("fmt.weekday.5", "D5."), ("wdays.6", "D6"), ("fmt.weekday.6", "D6."), ("wdays.7", "D7"), ("fmt.weekday.7", "D7.")];
 
     private static string Render(IComponent c, PartForms? app = null)
     {
@@ -110,5 +110,19 @@ public class StyleFormTests
         Assert.True(b.IndexOf("sort-grip", StringComparison.Ordinal) > b.IndexOf("role=\"switch\"", StringComparison.Ordinal));
         foreach (var html in new[] { a, b }) { Assert.Contains("One &lt;&amp;&gt;", html); Assert.Contains("value=\"a&lt;\"", html); Assert.Contains("name=\"m\" value=\"b:up\"", html); }
         Assert.Contains("class=\"f-b\"", Render(new SortableList("o", "s", "m", "t.go", items), new PartForms(Sortable: PartForm.B)));
+    }
+
+    // ---- the weekdays ----
+
+    [Fact]
+    public void Weekday_chips_of_form_B_are_marked_by_one_class()
+    {
+        var a = Render(new WeekdayChips("d<", "t.go", [1]));
+        var b = Render(new WeekdayChips("d<", "t.go", [1]) { Form = PartForm.B });
+        Assert.Contains("class=\"chips wdays\"", a);
+        Assert.Contains("class=\"chips wdays f-b\"", b);
+        Assert.Equal(a, b.Replace(" f-b", ""));
+        foreach (var html in new[] { a, b }) { Assert.Contains("name=\"d&lt;\" value=\"1\" checked", html); Assert.Contains("aria-label=\"Go &lt;&amp;&gt;\"", html); }
+        Assert.Contains("wdays f-b", Render(new WeekdayChips("d", "t.go"), new PartForms(Weekdays: PartForm.B)));
     }
 }

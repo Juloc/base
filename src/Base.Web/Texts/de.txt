@@ -1786,3 +1786,4 @@ catalog.sf.backups = Sicherungen
 catalog.sf.backups_sub = letzter und nächster Lauf
 catalog.sf.activity = Aktivität
 catalog.sf.activity_sub = Anmeldungen und Änderungen
+catalog.sf.repeat = Wiederholen am

@@ -55,4 +55,12 @@ internal static partial class CatalogueExamples
             new SortItem("backups", "catalog.sf.backups", false, SubKey: "catalog.sf.backups_sub"),
             new SortItem("activity", "catalog.sf.activity", true, SubKey: "catalog.sf.activity_sub")) { Form = form });
         // end
+
+    [Example("Forms", "Forms of the weekday chips", "The days of the week in form A (seven round keys, white is off) and form B (one set-in track, neighbouring days grow together).", typeof(WeekdayChips), typeof(PartForm), Wide = true)]
+    private static IComponent WeekdayFormsExample() =>
+        // show
+        Both(form => new El(Tag.Div,
+            new El(Tag.Span, new T("catalog.sf.repeat")).Class("field-label"),
+            new WeekdayChips("days-" + form, "catalog.kp.days", [1, 2, 3, 5]) { Form = form, Plain = true }).Class("stack"));
+        // end
 }

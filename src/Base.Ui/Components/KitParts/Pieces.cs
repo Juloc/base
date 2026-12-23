@@ -166,8 +166,8 @@ public sealed class TintDot(int cat) : IComponent
 }
 
 /// <summary>
-/// The days of the week as chips you tick (<c>wdays</c>): a checkbox per day under the name of the field with the values 1 (Monday) to 7 (Sunday), posted as a repeated field; it works without script. The week starts on Monday unless
-/// <paramref name="sundayFirst"/> says otherwise. The days are the short names of the language (<c>fmt.weekday.N</c>). The seven chips share the row at the same width (at most 64 px each), also on a phone.
+/// The days of the week as chips you tick (<c>wdays</c>), two forms (decision 984, <see cref="PartForms.Weekdays"/>): A (the default) seven round keys, B one set-in track in which neighbouring chosen days grow together. It is a checkbox per day under the name of the field with the values 1 (Monday) to 7 (Sunday), posted as a repeated field; it works without script. The week starts on Monday unless
+/// <paramref name="sundayFirst"/> says otherwise. The days are the short names of the language (<c>fmt.weekday.N</c>). The seven chips share the row at the same width (at most 46 px each in form A), also on a phone.
 /// With <see cref="State"/> the chips are a field of a form (<c>field</c>: the label above in words, what was entered kept after a failed post, the error in words under them, FORM-01, FORM-02).
 /// </summary>
 public sealed class WeekdayChips(string name, string labelKey, IReadOnlyCollection<int>? chosen = null, bool sundayFirst = false) : IComponent
@@ -184,6 +184,9 @@ public sealed class WeekdayChips(string name, string labelKey, IReadOnlyCollecti
     /// <summary>The names of the days without the full stop (<c>Mo</c> in place of <c>Mo.</c>), for the narrow chip.</summary>
     public bool Plain { get; init; }
 
+    /// <summary>The form of these chips: <see cref="PartForm.App"/> (the default) is what <see cref="Look.Forms"/> says.</summary>
+    public PartForm Form { get; init; }
+
     public void Write(ref Html h)
     {
         var error = State?.Error(name);
@@ -193,7 +196,7 @@ public sealed class WeekdayChips(string name, string labelKey, IReadOnlyCollecti
             FieldFrame.Begin(ref h, error);
             h.Open(Tag.Span); h.Class("field-label"u8); h.T(FieldLabelKey ?? labelKey); h.Close(Tag.Span);
         }
-        h.Open(Tag.Div); h.Class("chips"u8); h.Class("wdays"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, labelKey);
+        h.Open(Tag.Div); h.Class("chips"u8); h.Class("wdays"u8); if (PartForms.Of(Form, h.Forms.Weekdays) == PartForm.B) h.Class("f-b"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, labelKey);
         for (var i = 0; i < 7; i++)
         {
             var day = sundayFirst ? (i == 0 ? 7 : i) : i + 1;
