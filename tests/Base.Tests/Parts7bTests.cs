@@ -517,13 +517,13 @@ public class Parts7bTests
     public void Earlier_and_later_are_real_links_and_a_part_makes_the_list_scripted()
     {
         var plain = Render(new DayListFor(Rows(), new DayMore("/spend?before=2026-11-01"), null).Build());
-        Assert.Contains("<div class=\"day-more day-earlier\"><a class=\"btn ghost wide\" href=\"/spend?before=2026-11-01\" rel=\"next\">Earlier days</a></div>", plain);
-        Assert.StartsWith("<section", plain);
+        Assert.Contains("<div class=\"day-more day-earlier\"><b-pager data-whole=\"table\"><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/spend?before=2026-11-01\" rel=\"next\">Earlier days</a>", plain);
+        Assert.StartsWith("<b-days", plain);
         Assert.DoesNotContain("data-part", plain);
 
         var uses = new PageUses();
         var scripted = Render(new DayListFor(Rows(), new DayMore("/spend?before=2026-11-01", "/spend/days?before=2026-11-01"), new DayMore("/spend?after=2026-12-01", "/spend/days?after=2026-12-01")).Build(), uses: uses);
-        Assert.Equal(["c/DayList.js"], uses.Files);
+        Assert.Equal(["c/DayList.js", "c/ListBack.first.js", "c/Pager.js", "c/PagerFlow.css"], uses.Files);
         Assert.StartsWith("<b-days class=\"day-list marks-round\" aria-label=\"Total\" role=\"region\">", scripted);
         Assert.Contains("href=\"/spend?before=2026-11-01\" rel=\"next\" data-part=\"/spend/days?before=2026-11-01\"", scripted);
         Assert.Contains("href=\"/spend?after=2026-12-01\" rel=\"prev\" data-part=\"/spend/days?after=2026-12-01\"", scripted);
