@@ -428,12 +428,12 @@ var skippedBehaviours = new List<string>();
     }
 
     // the visible elements of the page with their boxes in the document; live regions, what says it is live and running media are left out (they are meant to change), and what is filled into a place that is already drawn: the row menu into the
-    // "⋮" whose dots stand from the first paint (Table.css), and the column grips that are not seen before the pointer is on them
+    // "⋮" whose dots stand from the first paint (Table.css), the column grips that are not seen before the pointer is on them, and the rows an endless list added (Pager.js marks them) with its line
     async Task<List<Box>> Boxes()
     {
         var json = await Eval("""
             (() => {
-              const LIVE = '[aria-live],[role=status],[role=alert],[role=log],[role=timer],video,audio,canvas,b-region,b-feed,b-log,b-terminal,b-job,b-steptimeline,b-wake,b-clock,.d-clock,.skeleton,.t-grip,.t-more details.menu-wrap,td.c-act details.menu-wrap';
+              const LIVE = '[aria-live],[role=status],[role=alert],[role=log],[role=timer],video,audio,canvas,b-region,b-feed,b-log,b-terminal,b-job,b-steptimeline,b-wake,b-clock,.d-clock,.skeleton,.t-grip,.t-more details.menu-wrap,td.c-act details.menu-wrap,[data-paged],b-pager';
               const out = [];
               for (const e of document.body.querySelectorAll('*')) {
                 const tag = e.tagName.toLowerCase();
