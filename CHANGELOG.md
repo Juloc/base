@@ -11,6 +11,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Changed markup (an app that styled or scripted it):** chart bars are elements (`.ch-cols`, `.ch-rows`), no longer SVG `rect`; the ring is an SVG inside `.dial`; `.ch-layer` carries no paint of its own.
 - **A spark may name its times (additive, decision 973):** `Spark.Moments` / `NumberBox.SparkMoments` (`SparkMoment(At, Value, Span)`) write three times under the line and show line, point and tip on hover, touch and arrow keys (`Spark.js`, linked only then). Without them the markup is unchanged.
 - **Fixed: the cursor and the tip of a chart with plates lie in front of the areas; a plate's shade is drawn as strokes, without a filter on a clipped element.**
+- **Additive: the state of a page in one wide line (decision 974):** `Notice.State(kind, title, detail, action)` for `Ok`, `Warn` or `Danger`: a bold sentence, a quiet addition and at most one button under the page's title; on a phone a card with the button in full width. Its CSS `NoticeState.css` is linked only by a page that has one; the plain notice is unchanged.
 
 ## 2.0.1-dev.81 (tagged 23 Dec)
 
