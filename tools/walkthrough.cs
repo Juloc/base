@@ -2445,7 +2445,11 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
                 if (finger)
                 {
                     await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = true });
-                    await cdp.Send("Input.synthesizeScrollGesture", new JsonObject { ["x"] = x, ["y"] = y, ["yDistance"] = -250, ["gestureSourceType"] = "touch" });
+                    // a drag of real touch points: a synthesized scroll gesture does not scroll in headless Chromium at all
+                    JsonObject Touch(string type, int at) => new() { ["type"] = type, ["touchPoints"] = type == "touchEnd" ? new JsonArray() : new JsonArray { new JsonObject { ["x"] = x, ["y"] = at } } };
+                    await cdp.Send("Input.dispatchTouchEvent", Touch("touchStart", y + 100));
+                    for (var at = y + 90; at >= y - 150; at -= 10) { await cdp.Send("Input.dispatchTouchEvent", Touch("touchMove", at)); await Task.Delay(16); }
+                    await cdp.Send("Input.dispatchTouchEvent", Touch("touchEnd", y));
                     await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = false });
                 }
                 else await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = "mouseWheel", ["x"] = x, ["y"] = y, ["deltaX"] = 0, ["deltaY"] = 300 });
