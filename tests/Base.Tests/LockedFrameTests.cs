@@ -74,7 +74,9 @@ public class LockedFrameTests
         var head = "<base target=\"_blank\"><meta name=\"referrer\" content=\"no-referrer\">";
         var doctype = System.Text.RegularExpressions.Regex.Match(body, @"\A<!doctype[^>]*>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         Assert.StartsWith(head, body[doctype.Length..]);                                                   // first of the document (after a doctype), so a comment cannot hide it
-        Assert.Equal(html, body[(doctype.Length + head.Length)..^LockedHtml.Tail.Length].Insert(0, body[..doctype.Length]));          // nothing else of the mail was changed
+        var look = LockedHtml.Look(allowOutsideImages: false);
+        Assert.StartsWith(look, body[(doctype.Length + head.Length)..]);                                   // then the base's own small look, nothing between them
+        Assert.Equal(html, body[(doctype.Length + head.Length + look.Length)..^LockedHtml.Tail.Length].Insert(0, body[..doctype.Length]));          // nothing else of the mail was changed
         Assert.EndsWith(LockedHtml.Tail, body);
     }
 
@@ -136,6 +138,19 @@ public class LockedFrameTests
     }
 
     [Fact]
+    public void Long_words_wrap_and_a_blocked_picture_shows_no_broken_mark()
+    {
+        var blocked = LockedHtml.Prepare("<p>a</p>");
+        Assert.Contains("overflow-wrap:break-word", blocked);
+        Assert.Contains("a{overflow-wrap:anywhere}", blocked);
+        Assert.Contains("img:not([src^=\"data:\" i]){opacity:0!important}", blocked);
+        var allowed = LockedHtml.Prepare("<p>a</p>", allowOutsideImages: true);
+        Assert.Contains("img[src^=\"http:\" i],img[src^=\"cid:\" i]{opacity:0!important}", allowed);      // the policy lets only https through
+        Assert.DoesNotContain("img:not(", allowed);
+        Assert.True(blocked.IndexOf("<style>", StringComparison.Ordinal) < blocked.IndexOf("<p>a</p>", StringComparison.Ordinal));      // the mail's own rules come later
+    }
+
+    [Fact]
     public async Task A_head_request_gets_the_headers_and_no_body_and_a_missing_mail_is_empty_html()
     {
         var (ctx, body) = await SendAsync(null, images: false, method: "HEAD");
@@ -187,7 +202,7 @@ public class LockedFrameTests
     {
         var blocked = Render(new LockedFrame("/mail/1/body") { LoadImagesHref = "/mail/1?images=1" });
         Assert.Contains("src=\"/mail/1/body\"", blocked);
-        Assert.Contains("<a class=\"quiet-link\" href=\"/mail/1?images=1\">Load pictures</a>", blocked);
+        Assert.Matches("<a class=\"btn neutral sm\" href=\"/mail/1\\?images=1\"[^>]*>(.(?!</a>))*Load pictures</a>", blocked);      // a small button in the notice's line
         Assert.Contains("Pictures are blocked.", blocked);
         Assert.DoesNotContain("<script", blocked);
         Assert.DoesNotContain("onclick", blocked);
