@@ -307,6 +307,19 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Forms", "Check list with colours and sparks", "Rich rows with an icon in a category colour and a small line at the end, to choose what an import brings; the second line says in words what the line shows.", typeof(CheckList), typeof(CheckRow))]
+    private static IComponent CheckListSparkExample()
+    {
+        // show
+        return new Form(Here, new CheckList("kinds", "catalog.kinds.label", FormState.Empty,
+            [
+                new("weight", "catalog.kinds.weight", true, Sub: "212", Icon: Ic.Activity) { Cat = 1, Spark = [84, 83.5, 83, 83.4, 82.4] },
+                new("sleep", "catalog.kinds.sleep", true, Sub: "640", Icon: Ic.Moon) { Cat = 6, Spark = [6.5, 7.2, 6.1, 7.8, 7.0] },
+                new("water", "catalog.kinds.water", false, Sub: "3", Icon: Ic.Refresh) { Cat = 0, Spark = [1, 1.2, 0.8, 1.5] },
+            ]), Button.Primary("common.save"));
+        // end
+    }
+
     [Example("Forms", "Two forms on a page", "A page of several forms: each Form has an Id and posts it (hidden _form). After a failed post of the second form the first keeps its own values, and the error stands in the form that was sent.", typeof(Form))]
     private static IComponent TwoFormsExample()
     {

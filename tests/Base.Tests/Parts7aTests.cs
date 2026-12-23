@@ -945,6 +945,37 @@ public partial class Parts7aTests
     }
 
     [Fact]
+    public void Only_wide_and_only_phone_wrap_their_content()
+    {
+        Assert.Equal("<div class=\"only-wide\">a</div>", R(new OnlyWide(new Text("a"))));
+        Assert.Equal("<div class=\"only-phone\">a</div>", R(new OnlyPhone(new Text("a"))));
+    }
+
+    [Fact]
+    public void A_number_box_takes_a_category_colour_for_its_tile_and_spark_only_when_asked()
+    {
+        var plain = R(new NumberStrip("t.label", new NumberBox(Ic.Moon, 7, "t.a") { ShowIcon = true, Spark = [1, 2] }));
+        Assert.DoesNotContain("cat-", plain);
+        var html = R(new NumberStrip("t.label", new NumberBox(Ic.Moon, 7, "t.a") { ShowIcon = true, Cat = 6, Spark = [1, 2] }));
+        Assert.Contains("<div class=\"has-icon cat-6\">", html);
+        Assert.Contains("<svg class=\"spark cat-6\"", html);
+        Assert.Throws<ArgumentOutOfRangeException>(() => R(new NumberStrip("t.label", new NumberBox(Ic.Moon, 7, "t.a") { Cat = 10 })));
+    }
+
+    [Fact]
+    public void A_check_row_takes_a_category_and_a_spark_before_the_end()
+    {
+        var plain = R(new CheckList("k", "t.label", FormState.Empty, [new("a", "t.a", Icon: Ic.Moon, End: "9")]));
+        Assert.DoesNotContain("pick-spark", plain);
+        Assert.DoesNotContain("cat-", plain);
+        var html = R(new CheckList("k", "t.label", FormState.Empty, [new("a", "t.a", Icon: Ic.Moon, End: "9") { Cat = 3, Spark = [1, 2] }]));
+        Assert.Contains("<label class=\"check pick cat-3\">", html);
+        Assert.Matches("<span class=\"pick-spark\"><svg class=\"spark cat-3\"[^>]*aria-hidden=\"true\"", html);
+        Assert.True(html.IndexOf("pick-spark", StringComparison.Ordinal) < html.IndexOf(">9<", StringComparison.Ordinal));
+        Assert.Contains("class=\"check pick\"", R(new CheckList("k", "t.label", FormState.Empty, [new("a", "t.a") { Spark = [1] }])));
+    }
+
+    [Fact]
     public void A_flash_wraps_its_content_in_the_class_that_glows()
     {
         Assert.Equal("<div class=\"flash\"><p>Hello &lt;you&gt;</p></div>", R(new Flash(new El(Tag.P, new Text("Hello <you>")))));

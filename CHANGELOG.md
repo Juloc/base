@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.74 (on dev; the release will be 2.0.1)
 
 - **Three opt-in extensions of parts (additive, decision 948; nothing changes for an app that does not use them):** `ChoiceTiles` takes up to twelve tiles, each with an optional `Tile.Icon` and `Tile.Cat` (category colour 0 to 9), as small tiles of a kind; `TrioItem` takes `Tone` (`ok`, `warn`, `danger`) with `ToneWords`; `ListRow.Mid` holds something small (a `Spark`) between the text and the end where the row is at least 420 px wide. New part files `c/ChoiceKinds.css`, `c/TrioTone.css`, `c/RowMid.css`, linked only by a page that uses the option.
+- **Four more of the same kind (additive, decision 948):** new parts `OnlyWide(content)` and `OnlyPhone(content)`; `NumberBox.Cat` (icon tile and spark in a category colour); `CheckRow.Cat` and `CheckRow.Spark`; a chart of lines takes `double.NaN` as a day without a value (the line ends and begins again, the table says "no value", the scale ignores it). New texts `chart.series.none` and `chart.no_value`.
 
 ## 2.0.1-dev.73 (tagged 23 Dec)
 

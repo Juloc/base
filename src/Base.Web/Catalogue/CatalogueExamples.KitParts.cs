@@ -101,6 +101,26 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Building blocks", "Only wide and only phone", "Content that shows on a wide screen only, and content that shows on a phone only (the shell's own breakpoint, 900 px), with no script; what is not shown is not read either. Both are in the page, so for small things.", typeof(OnlyWide), typeof(OnlyPhone))]
+    private static IComponent KitOnlyAtExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new OnlyWide(new Card("catalog.only.wide", new Text("3 389"))),
+            new OnlyPhone(new Card("catalog.only.phone", new Text("3 389")))).Class("stack");
+        // end
+    }
+
+    [Example("Lists", "Number boxes in a category colour", "A number box with its icon tile and its spark in a category colour (Cat 0 to 9).", typeof(NumberStrip), typeof(NumberBox))]
+    private static IComponent KitNumberCatExample()
+    {
+        // show
+        return new NumberStrip("catalog.tone.title",
+            new NumberBox(Ic.Activity, "82,4 kg", "catalog.mid.weight") { ShowIcon = true, Cat = 1, Spark = [84, 83.5, 83, 82.4] },
+            new NumberBox(Ic.Moon, "7:10 h", "catalog.mid.sleep") { ShowIcon = true, Cat = 6, Spark = [6.5, 7.2, 6.8, 7.2] });
+        // end
+    }
+
     [Example("Lists", "Filter chips with counts", "Chips that say how many each one holds (All · 14). Links, so the choice lives in the address and works without script.", typeof(FilterChips), typeof(CountChip))]
     private static IComponent KitCountChipsExample()
     {

@@ -1982,6 +1982,7 @@
         "chart-bars-horizontal-stacked",
         "chart-lines",
         "chart-close-to-its-values",
+        "chart-with-gaps",
         "chart-donut",
         "chart-with-legend"
       ],
@@ -2033,6 +2034,12 @@
           "title": "Chart close to its values",
           "group": "Charts",
           "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…"
+        },
+        {
+          "id": "chart-with-gaps",
+          "title": "Chart with gaps",
+          "group": "Charts",
+          "purpose": "Two lines on one axis where a series has days without a value (double.NaN): the line ends and begins again, a day alone is a dot, the hidden table says \"no val…"
         },
         {
           "id": "chart-donut",
@@ -2304,7 +2311,8 @@
       "folder": "src/Base.Ui/Components/Chart",
       "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
       "ids": [
-        "chart-area-stacked"
+        "chart-area-stacked",
+        "chart-with-gaps"
       ],
       "entries": [
         {
@@ -2312,6 +2320,12 @@
           "title": "Chart area stacked",
           "group": "Charts",
           "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
+        },
+        {
+          "id": "chart-with-gaps",
+          "title": "Chart with gaps",
+          "group": "Charts",
+          "purpose": "Two lines on one axis where a series has days without a value (double.NaN): the line ends and begins again, a day alone is a dot, the hidden table says \"no val…"
         }
       ],
       "variants": [],
@@ -2416,7 +2430,8 @@
       "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
       "ids": [
         "chart-area-stacked",
-        "chart-close-to-its-values"
+        "chart-close-to-its-values",
+        "chart-with-gaps"
       ],
       "entries": [
         {
@@ -2430,6 +2445,12 @@
           "title": "Chart close to its values",
           "group": "Charts",
           "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…"
+        },
+        {
+          "id": "chart-with-gaps",
+          "title": "Chart with gaps",
+          "group": "Charts",
+          "purpose": "Two lines on one axis where a series has days without a value (double.NaN): the line ends and begins again, a day alone is a dot, the hidden table says \"no val…"
         }
       ],
       "variants": [],
@@ -2588,6 +2609,7 @@
       "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…",
       "ids": [
         "check-list",
+        "check-list-with-colours-and-sparks",
         "single-choice-list"
       ],
       "entries": [
@@ -2596,6 +2618,12 @@
           "title": "Check list",
           "group": "Forms",
           "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…"
+        },
+        {
+          "id": "check-list-with-colours-and-sparks",
+          "title": "Check list with colours and sparks",
+          "group": "Forms",
+          "purpose": "Rich rows with an icon in a category colour and a small line at the end, to choose what an import brings; the second line says in words what the line shows."
         },
         {
           "id": "single-choice-list",
@@ -2629,6 +2657,7 @@
       "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…",
       "ids": [
         "check-list",
+        "check-list-with-colours-and-sparks",
         "single-choice-list"
       ],
       "entries": [
@@ -2637,6 +2666,12 @@
           "title": "Check list",
           "group": "Forms",
           "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…"
+        },
+        {
+          "id": "check-list-with-colours-and-sparks",
+          "title": "Check list with colours and sparks",
+          "group": "Forms",
+          "purpose": "Rich rows with an icon in a category colour and a small line at the end, to choose what an import brings; the second line says in words what the line shows."
         },
         {
           "id": "single-choice-list",
@@ -2650,6 +2685,11 @@
       "states": [],
       "members": [
         {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
+        {
           "name": "End",
           "type": "string",
           "access": "init"
@@ -2662,6 +2702,11 @@
         {
           "name": "On",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Spark",
+          "type": "IReadOnlyList<double>",
           "access": "init"
         },
         {
@@ -11513,6 +11558,7 @@
       "ids": [
         "number-boxes",
         "state-tiles-and-a-row-of-panels",
+        "number-boxes-in-a-category-colour",
         "raised-number-tiles-with-icon--tag-and-graph"
       ],
       "entries": [
@@ -11527,6 +11573,12 @@
           "title": "State tiles and a row of panels",
           "group": "Lists",
           "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…"
+        },
+        {
+          "id": "number-boxes-in-a-category-colour",
+          "title": "Number boxes in a category colour",
+          "group": "Lists",
+          "purpose": "A number box with its icon tile and its spark in a category colour (Cat 0 to 9)."
         },
         {
           "id": "raised-number-tiles-with-icon--tag-and-graph",
@@ -11544,6 +11596,11 @@
         {
           "name": "Badge",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Cat",
+          "type": "int?",
           "access": "init"
         },
         {
@@ -11594,6 +11651,7 @@
       "ids": [
         "number-boxes",
         "state-tiles-and-a-row-of-panels",
+        "number-boxes-in-a-category-colour",
         "raised-number-tiles-with-icon--tag-and-graph"
       ],
       "entries": [
@@ -11608,6 +11666,12 @@
           "title": "State tiles and a row of panels",
           "group": "Lists",
           "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…"
+        },
+        {
+          "id": "number-boxes-in-a-category-colour",
+          "title": "Number boxes in a category colour",
+          "group": "Lists",
+          "purpose": "A number box with its icon tile and its spark in a category colour (Cat 0 to 9)."
         },
         {
           "id": "raised-number-tiles-with-icon--tag-and-graph",
@@ -11663,6 +11727,52 @@
       "members": [],
       "constructors": [
         "(TrioItem[] items)"
+      ]
+    },
+    {
+      "name": "OnlyPhone",
+      "folder": "src/Base.Ui/Components/OnlyAt",
+      "purpose": "Content that shows on a wide screen only, and content that shows on a phone only (the shell's own breakpoint, 900 px), with no script; what is not shown is not…",
+      "ids": [
+        "only-wide-and-only-phone"
+      ],
+      "entries": [
+        {
+          "id": "only-wide-and-only-phone",
+          "title": "Only wide and only phone",
+          "group": "Building blocks",
+          "purpose": "Content that shows on a wide screen only, and content that shows on a phone only (the shell's own breakpoint, 900 px), with no script; what is not shown is not…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent content)"
+      ]
+    },
+    {
+      "name": "OnlyWide",
+      "folder": "src/Base.Ui/Components/OnlyAt",
+      "purpose": "Content that shows on a wide screen only, and content that shows on a phone only (the shell's own breakpoint, 900 px), with no script; what is not shown is not…",
+      "ids": [
+        "only-wide-and-only-phone"
+      ],
+      "entries": [
+        {
+          "id": "only-wide-and-only-phone",
+          "title": "Only wide and only phone",
+          "group": "Building blocks",
+          "purpose": "Content that shows on a wide screen only, and content that shows on a phone only (the shell's own breakpoint, 900 px), with no script; what is not shown is not…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent content)"
       ]
     },
     {
