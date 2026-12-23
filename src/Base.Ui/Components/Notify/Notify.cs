@@ -37,7 +37,7 @@ public static class NoticeButtons
         foreach (var a in e.Actions!)
         {
             if (!RequestChecks.IsLocalPath(a.Path)) continue;        // a token of the form never travels to another server
-            new PostButton(a.Path, "") { Text = a.Text, Confirms = a.Confirms, Kind = a.Primary ? ButtonKind.Primary : ButtonKind.Outline, IconName = a.Icon,
+            new PostButton(a.Path, "") { Text = a.Text, Confirms = a.Confirms, Mini = true, Kind = a.Primary ? ButtonKind.Primary : ButtonKind.Outline, IconName = a.Icon,
                 Fields = [(IdField, e.Id.ToString(CultureInfo.InvariantCulture)), (BackField, to)] }.Write(ref h);
         }
         h.Close(Tag.Div);

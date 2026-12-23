@@ -29,6 +29,19 @@ public sealed class VendorTests
     }
 
     [Fact]
+    public async Task A_file_a_script_names_for_a_worker_or_worklet_gets_its_own_address_like_an_import()
+    {
+        var (app, client, assets) = await HostAsync(
+            ("p/made-up.js", System.Text.Encoding.UTF8.GetBytes("const W = new URL('./made-up-worklet.js', import.meta.url).href; const other = new URL('./not-in-the-build.js', import.meta.url);")),
+            ("p/made-up-worklet.js", System.Text.Encoding.UTF8.GetBytes("registerProcessor('x', class {});")));
+        await using var _ = app;
+        var script = await client.GetStringAsync(assets.Url("p/made-up.js"), TestContext.Current.CancellationToken);
+        Assert.Contains($"new URL('{assets.Url("p/made-up-worklet.js")}', import.meta.url)", script);
+        Assert.Contains("new URL('./not-in-the-build.js'", script);          // what is no file of the build stays as it is
+        Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync(assets.Url("p/made-up-worklet.js"), TestContext.Current.CancellationToken)).StatusCode);
+    }
+
+    [Fact]
     public async Task A_vendored_file_is_served_under_the_build_id_with_the_strict_headers_and_long_caching()
     {
         var (app, client, assets) = await HostAsync();

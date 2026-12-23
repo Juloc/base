@@ -270,6 +270,8 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--ring-wait`: inset 0 0 0 2px var(--surface-4)
 - `--ring-drop-pin`: inset 0 0 0 2px var(--accent-fill)
 - `--ring-key-on`: inset 0 0 0 1px color-mix(in oklab, var(--accent-ink) 30%, transparent)
+- `--edge-bar`: inset 0 1px color-mix(in oklab, var(--text) 9%, transparent)
+- `--edge-snap`: 0 0 0 1px color-mix(in oklab, var(--text) 9%, transparent)
 - `--ring-group`: inset 0 0 0 1px color-mix(in oklab, var(--accent) 28%, transparent)
 - `--ring-battery`: inset 0 0 0 1.4px currentColor
 - `--ring-now`: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink)

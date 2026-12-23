@@ -11,7 +11,7 @@ public class PagePatternTests
 
     private static string Render(PageBody page) => HtmlWriterTests.Render((ref Html h) => { foreach (var c in page.Children) c.Write(ref h); }, HtmlWriterTests.Texts(
         ("t.title", "Things"), ("t.new", "New thing"), ("t.search", "Search things"), ("t.filters", "Show"), ("t.all", "All"), ("t.open", "Open"), ("t.done", "Done"),
-        ("t.empty", "Nothing yet"), ("t.empty_text", "Add the first"), ("t.state", "State"), ("t.of", "Of {name}"), ("t.due", "Due"), ("t.note", "Note"), ("t.mark", "Mark done"), ("common.delete", "Delete"), ("common.edit", "Edit"), ("common.next", "Next"),
+        ("t.empty", "Nothing yet"), ("t.empty_text", "Add the first"), ("t.state", "State"), ("t.of", "Of {name}"), ("t.due", "Due"), ("t.note", "Note"), ("t.mark", "Mark done"), ("common.delete", "Delete"), ("common.edit", "Edit"), ("common.next", "Next"), ("pager.loading", "Loading"), ("pager.failed", "Could not load."), ("pager.retry", "Try again"),
         ("bar.actions", "Actions"), ("bar.selected", "selected"), ("bar.clear", "Clear selection"), ("common.search", "Search"), ("toolbar.active", "Active filters"), ("table.no_matches", "No matches"), ("table.reset_filters", "Reset filters")));
 
     private static ListSpec<Thing> List(Action<ListSpecBuilder>? tune = null)
@@ -147,7 +147,7 @@ public class PagePatternTests
         List(b => b.Selection = selection).Apply(page);
         var bar = Assert.Single(page.Children.OfType<ActionBar>());
         Assert.Equal("bulk-id", bar.SelectionForm);
-        Assert.Contains("form=\"bulk-id\"", HtmlWriterTests.Render((ref Html h) => bar.Write(ref h), HtmlWriterTests.Texts(("common.delete", "Delete"), ("t.new", "New thing"), ("bar.actions", "Actions"), ("bar.selected", "selected"), ("bar.clear", "Clear selection"))));
+        Assert.Contains("form=\"bulk-id\"", HtmlWriterTests.Render((ref Html h) => bar.Write(ref h), HtmlWriterTests.Texts(("common.delete", "Delete"), ("t.new", "New thing"), ("bar.actions", "Actions"), ("bar.selected", "selected"), ("bar.more", "More"), ("bar.clear", "Clear selection"))));
     }
 
     private sealed class ThingsPage : ListPage<Thing>
