@@ -21,7 +21,7 @@ internal static partial class CatalogueExamples
 
     private static El Cap(string text) => new El(Tag.P, new Text(text)).Class("muted");
 
-    [Example("Messages", "State loading", "Whatever waits looks the same: a button shows its spinner, a place that waits for content is a skeleton (never a pulsing line of text or a bare spinner), and anything busy, a form being sent or a list fetching more, fades and takes no tap.")]
+    [Example("Messages", "State loading", "Whatever waits looks the same: a button shows its spinner, a place that waits for content is a skeleton (never a pulsing line of text or a bare spinner), and anything busy, a form being sent or a list fetching more, fades and takes no tap.", typeof(Button))]
     private static IComponent StateLoadingExample()
     {
         // show

@@ -467,11 +467,13 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void A_row_head_has_the_link_and_two_arrows_that_script_shows_and_a_grid_has_none()
+    public void A_row_head_has_the_link_and_two_arrows_for_script_and_a_grid_has_none()
     {
         var html = Render(new MediaRow(new MediaCard("A", "/a")) { Title = "Continue", AllHref = "/all" });
         Assert.Equal(2, Count(html, "media-arrow"));
-        Assert.Equal(2, Count(html, " hidden"));                                    // without script they stay hidden: the row scrolls by hand
+        Assert.DoesNotContain(" hidden", html);                                      // drawn from the first paint; without script the stylesheet leaves them out
+        Assert.Equal(1, Count(html, " disabled"));                                   // the row starts at its beginning
+        Assert.Contains("@media (scripting: none) { .media-arrow { display: none; } }", MediaCss());
         Assert.Contains("aria-label=\"Previous cards\"", html);
         Assert.Contains("data-step=\"-1\"", html);
         Assert.Contains("data-step=\"1\"", html);
