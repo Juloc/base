@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.85 (on dev; the release will be 2.0.1)
 
+- **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.
+
 ## 2.0.1-dev.84 (tagged 23 Dec)
 
 - **Additive: the state of a page in one wide line (decision 974):** `Notice.State(kind, title, detail, action)` for `Ok`, `Warn` or `Danger`: a bold sentence, a quiet addition and at most one button under the page's title; on a phone a card with the button in full width. Its CSS `NoticeState.css` is linked only by a page that has one; the plain notice is unchanged.
@@ -31,7 +33,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.83 (tagged 23 Dec)
 
-- **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.
 - **A phone's top bar with only the name, the page's slot and the person (additive, decision 982):** `BaseAppOptions.CalmPhoneBar` with `AppFrame.TopBar`; the bell, the settings, the administration and the page's menu lines stand in the person's menu on a phone.
 - **The views of a remote session and a start with pictures are parts (additive, decision 972):** `SessionBar`, `SessionPhone` (look and class names; the app's script builds the elements) and `StartTiles` (with `StartTiles.HeadAction`); `FormActions` for the row of keys under a card; tokens `--warn-figure`, `--ses-knob`, `--ses-knob-drop`, `--ses-thumb`, `--ses-thumb-drop`; `SessionFiles` and `SessionClipboard` (decision 981).
 - **The bar a program names for its window's title bar is drawn flat, picture and word per menu (additive for programs; look of a window with such a bar, decision 971):** `baseDesk.bar` takes `mark` (the machine's mark before the name, its colour as a line under the bar), `end` (numbers at the right), `go` (the main button), `on`, `tone` (`warn`, `bad`), `part` (a transfer, 0 to 100), the dot `rec`, and the pictures `wifi`, `terminal`, `plus`, `mic`, `mic-off`, `volume-off`. A picture the desk does not know falls away alone instead of the whole bar. Too narrow: the numbers go, then all words, then the name is cut. New `ProgramBar.js`, `ProgramBar.css`.
