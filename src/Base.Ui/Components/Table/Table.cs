@@ -471,6 +471,7 @@ public sealed class Table<TRow> : IComponent
         if (scripted) h.Use("c/Table.js");
         if (Panel is not null && _under is null) h.Use("c/SidePanel.js");
         if (Explorer && Pinned) h.Use("c/TablePinned.css");
+        if (columns.Any(static c => c.PhoneEnd)) h.Use("c/TableEnd.css");
         h.Open(root); h.Class("panel"u8); h.Class("table-panel"u8);
         if (Variant is { } v) h.Class(Look.ListClasses[(int)v]);
         if (Explorer) { h.Class("t-explorer"u8); }
