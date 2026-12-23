@@ -620,7 +620,7 @@ public partial class ComponentTests
         var state = Render(new Table<Row>([], Columns, "t.empty") { Empty = new EmptyState(Ic.Search, "t.b") });
         Assert.StartsWith("<div class=\"empty\"><div class=\"empty-mark\">", state);
         Assert.DoesNotContain("<table", state);
-        Assert.Equal("<div class=\"pager\"><a class=\"btn ghost wide\" href=\"?after=abc_-&amp;q=x\" rel=\"next\">Next</a></div>", Render(new Pager("?after=abc_-&q=x")));
+        Assert.Equal("<div class=\"pager\"><a class=\"btn ghost wide\" href=\"?after=abc_-&amp;q=x\" rel=\"next\">Next</a></div>", Render(new Pager("?after=abc_-&q=x") { Endless = false }));
         Assert.Equal("", Render(new Pager(null)));
     }
 
