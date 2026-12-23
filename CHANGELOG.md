@@ -6,6 +6,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.72 (on dev; the release will be 2.0.1)
 
+- **What stands under the head of a title (additive, `Components/MediaPanels`; decision 957):** `PanelPart` (a heading with a link, a switch or a note), `PanelCols` (a wide and a narrower column), `FactGroups` (facts in groups with an icon, as plates or as one sheet) with `RatingValue`,
+  `MediaPeople` (portraits, large faces with the crew as lines, or lines; `OneRow`), `PersonHead`, `TakeCard` / `TakeGrid` / `TakePicker` (an edition, a version, a platform: cover, facts, how far, ONE key), `VolumeShelf` (volumes as covers or rows, one opens in place) with `PanelHead` and `PanelCard`,
+  `NextEpisodes`, `LeadEpisode`, `TrackList` (slim rows with heart and menu), `SyncLine` / `SyncTable`, `OwnTiles` / `OwnTile` / `OwnValue` / `PressRow`, the fields `FormStepper` and `FormPick`, `InviteCard`.
+- **Fixed: the arrows of a `MediaRow` stayed off** when the row arrived later (`Deferred`) or stood under the window: `MediaRow.js` measured the row once, before its cards had a width; it watches the row now.
+- **`TabPanel`: a link with `data-stay` (`PanelStay.Mark`) opens something in place** (a volume, an edition): the page keeps its scroll place also far down, and the focus finds the control again by its id.
 - **The details page, third round (additive; look change of `EpisodeGrid` and of a details `MediaHero`; decision 946):**
   - **`TabPanel(tabs, content) { Name }`:** tabs joined to what they show, one set-in tray with the chosen tab as its notch. With a `Name` (a part of `Swap`) a link inside to the page's own path changes the panel in place (`TabPanel.js`); without script it is a page load. `tabs` null: the tray alone.
   - **`SeasonTabs` / `SeasonTab(Href, Name, Current, Done, Of, Short, Note)`:** the level under the tabs, each season with "Seen", "3 / 12" and a thin bar, or "New"; more than eight become small numbered plates. `EpisodeHead.Seasons` and `.Parts` take them in the place of chips.

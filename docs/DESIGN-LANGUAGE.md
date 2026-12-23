@@ -87,6 +87,7 @@ A bare element is styled from the same materials in `Styles/elements.css`, writt
 | Media card, rank list, media hero | the poster is a RAISED plate whose edge lies over the picture; a top ten's digit is an accent fill with a light outline painted under it and one soft shadow; the foot line stands on `--scrim-cover` in `--on-scrim`; a poster's width is `--media-w`; the kind bar is the segment (a key on a set-in track) | `--r-card`, `--r-m`, `--r-l` |
 | Title tabs (`TabPanel`), seasons (`SeasonTabs`) | ONE SET-IN tray (`--tray-fill`) holds what the tab shows; the chosen tab is a notch of the tray in the same ground, the others are words on the page; the seasons lie flat on the tray, the chosen one a RAISED white key | `--r-l`, `--r-card`, `--r-m` |
 | Episode tile, slim row (`EpisodeGrid`) | RAISED white card on the tray (a row the small size); the sign for seen a RAISED disc in the accent, as far from the lower edge as from the side; under the pointer the tile lifts to `--plate`, the play key fills with the accent | `--r-l`, `--r-m` |
+| Title panels (`FactGroups`, `TakeCard`, `VolumeShelf` panel, `SyncLine`, `OwnTile`) | RAISED `--plate` on the tray; a group's icon a RAISED accent tile; the current edition and the open volume an accent edge; rows inside a plate lie FLAT on `--surface-1`, the current one raised; a choice of few words a SET-IN tray with the chosen one RAISED | `--r-card`, `--r-m` |
 | Small symbol tile, avatar | RAISED tile in the accent or the state colour | `--r-m` |
 
 ## 7. Page patterns
