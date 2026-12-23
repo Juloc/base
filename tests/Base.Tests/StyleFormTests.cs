@@ -59,4 +59,20 @@ public class StyleFormTests
         Assert.Contains("way-b", Render(new QuietLink("/x", "t.go"), new PartForms(QuietLink: PartForm.B)));
         Assert.DoesNotContain("way-b", Render(new QuietLink("/x", "t.go") { Form = PartForm.A }, new PartForms(QuietLink: PartForm.B)));
     }
+
+    // ---- read aloud ----
+
+    [Fact]
+    public void A_speak_button_of_form_A_is_a_round_key_and_form_B_is_the_word_itself_encoded()
+    {
+        var a = Render(new SpeakButton("a <b> \"c\"", "de-DE"));
+        Assert.Contains("class=\"btn icon-only speak\"", a);
+        Assert.DoesNotContain("<b>", a);
+        var b = Render(new SpeakButton("a <b> \"c\"", "de-DE") { Form = PartForm.B });
+        Assert.StartsWith("<b-speak class=\"f-b\"><button class=\"say speak\" type=\"button\"", b);
+        Assert.Contains("<b>a &lt;b&gt; &quot;c&quot;</b>", b);
+        Assert.Contains("data-speak=\"a &lt;b&gt; &quot;c&quot;\"", b);
+        Assert.Contains("class=\"say speak\"", Render(new SpeakButton("x", "de"), new PartForms(Speak: PartForm.B)));
+        Assert.DoesNotContain("say", Render(new SpeakButton("x", "de") { Form = PartForm.A }, new PartForms(Speak: PartForm.B)).Replace("say=", ""));
+    }
 }

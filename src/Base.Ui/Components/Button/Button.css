@@ -141,3 +141,7 @@
 .btn.f-b.tone-ok { --tone: var(--tile-ok); }
 .btn.f-b.tone-bad { --tone: var(--tile-bad); }
 .btn.f-b:is(.tone-accent, .tone-ok, .tone-bad):active { --btn-edge: var(--raised-down); }
+
+/* ---------- the read-aloud key (SpeakButton form A, decision 984): round, the speaker in the accent, filled while it speaks ---------- */
+.btn.speak.icon-only { height: 44px; border-radius: 50%; --btn-ink: var(--accent-ink); }
+.btn.speak.icon-only.speaking { --own: var(--accent); --btn-ink: var(--on-accent); }

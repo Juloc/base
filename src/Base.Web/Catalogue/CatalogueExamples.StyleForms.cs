@@ -29,4 +29,12 @@ internal static partial class CatalogueExamples
             new Button("catalog.sf.passkey", ButtonKind.Primary) { IconName = Ic.Key, Wide = true },
             new QuietLink("/base/catalog", "catalog.sf.code") { Form = form, IconName = Ic.Lock, QuestionKey = "catalog.sf.no_passkey" }).Class("stack"));
         // end
+
+    [Example("Actions", "Speak button, two forms", "Read aloud in form A (a round white key, filled while it speaks) and form B (the word itself is the key, small bars while it speaks).", typeof(SpeakButton), typeof(PartForm), Wide = true)]
+    private static IComponent SpeakFormsExample() =>
+        // show
+        Both(form => new El(Tag.Div,
+            new SpeakButton("selamat pagi", "id-ID") { Form = form },
+            new SpeakButton("terima kasih", "id-ID") { Form = form }).Class("cluster"));
+        // end
 }
