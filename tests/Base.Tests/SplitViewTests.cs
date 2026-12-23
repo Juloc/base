@@ -84,8 +84,16 @@ public class SplitViewTests
     public void Only_the_first_script_is_classic_and_the_parts_own_css_holds_the_rules()
     {
         var css = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");          // a file of its own: only a page with a SplitView links it
-        foreach (var rule in new[] { ".split-side { display: none; }", "@media (min-width: 1280px)", "grid-template-columns: clamp(360px, 34%, 620px) minmax(0, 1fr)" })
+        foreach (var rule in new[] { ".split-side { display: none; }", "@media (min-width: 1280px)", "body:has(.split-view.two) .actions-dock { max-width: 720px; }", "grid-template-columns: clamp(360px, 34%, 620px) minmax(0, 1fr)" })
             Assert.Contains(rule, css);
         Assert.Contains("!file.EndsWith(\".first.js\"", File.ReadAllText(Repo.Path_("src", "Base.Ui", "PageDocument.cs")));
+    }
+
+    [Fact]
+    public void The_view_fills_the_height_in_a_window_of_the_desktop_too()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");
+        Assert.Contains(".shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.two) { height: 100dvh; }", css);
+        Assert.DoesNotContain(".in-desk):has(", css);          // a window left out collapsed both sides to their first line
     }
 }

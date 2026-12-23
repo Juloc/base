@@ -124,4 +124,35 @@ public class LauncherHomeTests
         Assert.Single(folders);
         Assert.Equal(["a", "b", "c", "d", "e", "f"], Launcher.HomeSet(DeskState.Empty, Apps, byId, "/").Shown.Order().ToArray());
     }
+
+    [Fact]
+    public void The_launcher_has_no_bell_and_no_avatar_the_all_apps_pill_opens_the_drawer_and_the_edit_bar_waits()
+    {
+        var html = Render(DeskState.Empty, Apps);
+        Assert.DoesNotContain("l-bell", html);
+        Assert.DoesNotContain("avatar", html);
+        Assert.Matches(@"<button[^>]*class=""l-pill""[^>]*popovertarget=""l-drawer""", html);
+        Assert.Contains("class=\"l-editbar\"", html);                  // "Widgets" and "Done" stand where the pill stands while the home screen is edited
+        Assert.Contains("data-act=\"done\"", html);
+        Assert.DoesNotContain("l-round", html);
+    }
+
+    [Fact]
+    public void Items_with_cells_carry_them_as_classes_with_their_size_and_page_and_the_others_carry_none()
+    {
+        var state = DeskState.Empty with
+        {
+            Favourites = ["a", "b", "c"], Pinned = ["f"],
+            Folders = [new DeskFolder("Work", ["d", "e"])],
+            Icons = [new DeskIcon("a", 3, 2), new DeskIcon("b", 0, 1, W: 2, H: 3, Page: 2), new DeskIcon(DeskIcon.Folder(0), 1, 1)],
+        };
+        var html = Render(state, Apps);
+        var a = Regex.Match(html, "<a class=\"tl ic-c3 ic-r2\"[^>]*data-app=\"a\"");
+        Assert.True(a.Success, "app a at 3,2 with no size classes and no page");
+        Assert.DoesNotContain("ic-w1", a.Value);
+        var b = Regex.Match(html, "<a class=\"tl ic-c0 ic-r1 ic-w2 ic-h3\"[^>]*data-p=\"2\"[^>]*data-app=\"b\"");
+        Assert.True(b.Success, "app b with its span and its page");
+        Assert.Matches("<button class=\"tl folder ic-c1 ic-r1\"[^>]*data-key=\"folder-0\"", html);
+        Assert.DoesNotMatch("<a class=\"tl[^\"]*ic-c[^>]*data-app=\"c\"", html);        // c has no cell: the script places it
+    }
 }

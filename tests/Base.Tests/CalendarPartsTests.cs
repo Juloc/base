@@ -36,7 +36,7 @@ public class CalendarPartsTests
             new TimeBlock("Busy", 12 * 60, 30, 3, State: BlockState.Busy)]));
         Assert.Equal(1, Count(html, "is-done")); Assert.Equal(1, Count(html, "is-skipped")); Assert.Equal(1, Count(html, "is-busy"));
         Assert.Matches("class=\"tg-block cat-0 tg-c-2 [^\"]*\"><b>Plain</b>", html);               // no state: no class, no icon, no word
-        Assert.Contains("10:00–10:30 · Room 2", html);
+        Assert.Contains("<i>10:00<i>–10:30</i></i><small> · Room 2</small>", html);
         Assert.Contains("(done)", html); Assert.Contains("(skipped)", html); Assert.Contains("(busy)", html);
         var done = html[html.IndexOf("is-done", StringComparison.Ordinal)..html.IndexOf("Skipped", StringComparison.Ordinal)];
         Assert.Equal(2, Count(done, "class=\"icon bm\""));                                         // the mark and the check
@@ -126,5 +126,30 @@ public class CalendarPartsTests
         Assert.Contains("<div class=\"se cat-3 is-busy\">", html);
         Assert.Contains("<span>09:00–10:00</span>", html);
         Assert.Equal(1, Count(html, "class=\"icon bm\"") / 2);                                    // the mark and the check of B
+    }
+
+    [Fact]
+    public void Circles_have_their_own_size_and_a_coloured_month_has_level_tiles()
+    {
+        var year = Repo.Read("src", "Base.Ui", "Components", "YearMonths", "YearMonths.css");
+        Assert.Contains("width: var(--yd); height: var(--yd); border-radius: 50%;", year);       // the circle follows its own size, not the column
+        Assert.Contains("height: calc(var(--yd) + 8px); padding-bottom: 8px;", year);           // the band of the dot, below the circle
+        var month = Repo.Read("src", "Base.Ui", "Components", "MonthGrid", "MonthGrid.css");
+        Assert.Contains(".mgrid.cats .mg-day { height: 100%; }", month);
+        Assert.Contains(".mgrid.cats .mg-num { height: 26px; line-height: 26px; }", month);
+        Assert.DoesNotContain("\n.mg-day { height: 100%", month);                                   // a grid without colours stays as it was
+    }
+
+    [Fact]
+    public void A_coloured_month_writes_the_extra_chips_of_a_tall_day_with_the_true_rest_of_each_count()
+    {
+        var day = new DateOnly(2026, 12, 3);
+        var chips = Enumerable.Range(1, 5).Select(i => new MonthChip("c" + i, Cat: i)).ToArray();
+        var html = Render(new MonthGrid("l", Period.Of(PeriodKind.Month, day), day, new Dictionary<DateOnly, MonthDay> { [day] = new(8, chips, "/d") }) { MaxChips = 3 });
+        Assert.Equal(2, Count(html, "mg-chip mg-x "));
+        Assert.Contains("<span class=\"mg-more mg-m3\">+5</span><span class=\"mg-more mg-m4\">+4</span><span class=\"mg-more mg-m5\">+3</span><span class=\"mg-more mg-m6\">+3</span>", html);
+        var plain = Render(new MonthGrid("l", Period.Of(PeriodKind.Month, day), day, new Dictionary<DateOnly, MonthDay> { [day] = new(3, [new("A"), new("B"), new("C")], "/d") }));
+        Assert.DoesNotContain("mg-x", plain);                                                        // a grid without colours writes what it always wrote
+        Assert.Contains("<span class=\"mg-more\">+1</span>", plain);
     }
 }

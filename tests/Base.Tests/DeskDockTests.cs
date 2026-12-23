@@ -21,7 +21,11 @@ public class DeskDockTests
         {
             File.Copy(Repo.Path_("src", "Base.Ui", "Components", "DeskFrame", "DeskOpenFilter.js"), Path.Combine(dir.FullName, "DeskOpenFilter.mjs"));
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "desk-open-filter.test.mjs"), Path.Combine(dir.FullName, "desk-open-filter.test.mjs"));
-            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "desk-open-filter.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
+            File.Copy(Repo.Path_("src", "Base.Ui", "Components", "DeskFrame", "FrameSessions.js"), Path.Combine(dir.FullName, "FrameSessions.js"));
+            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "frame-sessions.test.mjs"), Path.Combine(dir.FullName, "frame-sessions.test.mjs"));
+            File.Copy(Repo.Path_("src", "Base.Ui", "Kit", "dock.js"), Path.Combine(dir.FullName, "dock.mjs"));
+            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "dock-from-desk.test.mjs"), Path.Combine(dir.FullName, "dock-from-desk.test.mjs"));
+            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "desk-open-filter.test.mjs", "frame-sessions.test.mjs", "dock-from-desk.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
             using var proc = System.Diagnostics.Process.Start(start)!;
             var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
             var error = await proc.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
@@ -43,7 +47,9 @@ public class DeskDockTests
         Assert.Single(Regex.Matches(desk, @"addEventListener\('message'"));                    // ONE listener
         Assert.Contains("acceptOpen(e, ", desk);
         Assert.Contains("f.contentWindow === e.source", desk);
-        Assert.DoesNotContain("postMessage", desk);                                            // the desk answers nobody: no pill, no pick
+        Assert.Single(Regex.Matches(desk, @"postMessage\("));                                  // the desk answers only through #tell (decision 902): to the window's own frame, at that window's origin, never '*'
+        Assert.Contains("frame.contentWindow.postMessage(message, origin)", desk);
+        Assert.DoesNotMatch(@"'d-wtool'[^;]*' (pill|text)'", desk);                             // the bar's classes are the desk's own: '.pill' is the floating pill of the actions and took the session pill out of the title bar
         Assert.DoesNotContain("base.dock", desk);                                              // the pills are gone: base.dock messages are never read
         Assert.Contains("textContent", desk);
     }
@@ -60,7 +66,8 @@ public class DeskDockTests
         Assert.Contains("base.desk.open", helper);
         Assert.Contains("base.desk.title", helper);
         Assert.Contains("window.baseDock = baseDock", helper);                                 // kept, harmless
-        Assert.DoesNotContain("addEventListener", helper);                                     // the helper hears nobody
+        Assert.Single(Regex.Matches(helper, @"addEventListener\('message'"));                 // the helper hears ONLY the desk that frames it (decision 902)
+        Assert.Contains("e.source !== window.parent || e.origin !== desk", helper);
     }
 
     [Fact]
@@ -80,8 +87,9 @@ public class DeskDockTests
     {
         var desk = Desk;
         Assert.Contains("#shows(item, win)", desk);
-        Assert.Contains("covered.has(win)", desk);                                             // an extra icon only for a window no pinned entry shows
-        Assert.Contains("list.includes(front)", desk);                                        // the front bar goes to the entry that shows the front window
+        Assert.Contains("covered.has(e.win)", desk);                                             // an extra icon only for a window no pinned entry shows
+        Assert.Contains("strokes(list, front)", desk);                                        // the strokes go to the key that shows the front window (DeskModel.strokes: list.includes(front))
+        Assert.Contains("list.includes(front)", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "DeskModel.js"));
     }
 
     [Fact]

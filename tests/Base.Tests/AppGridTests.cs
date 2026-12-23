@@ -36,10 +36,10 @@ public class AppGridTests
         Assert.Matches(@"<a class=""tl""[^>]*data-frame[^>]*data-dock", Tile(app with { Frame = true, Dock = true }));
     }
 
-    private static string[] Names(string html) => [.. Regex.Matches(html, @"<a class=""tl""[^>]*><span class=""ico themed""[^>]*>.*?</span><span>([^<]*)</span></a>").Select(m => m.Groups[1].Value)];
+    private static string[] Names(string html) => [.. Regex.Matches(html, @"<a class=""tl""[^>]*><span class=""ico themed[^""]*""[^>]*>.*?</span><span>([^<]*)</span></a>").Select(m => m.Groups[1].Value)];
 
     [Fact]
-    public void An_app_icon_is_a_themed_symbol_or_letter_in_the_one_shape_and_never_an_image()
+    public void An_app_icon_is_a_themed_symbol_or_letter_without_a_picture_in_the_one_shape()
     {
         var html = Render(new AppIcon("/app-icons/todo.svg", "Todo", "check"));
         Assert.StartsWith("<span class=\"ico themed\" aria-hidden=\"true\"><svg class=\"icon\"", html);       // decorative: the name is next to it
@@ -47,7 +47,10 @@ public class AppGridTests
         Assert.DoesNotContain("<img", html);
         // without a symbol the first letter of the name, in the same themed span
         Assert.Equal("<span class=\"ico themed\" aria-hidden=\"true\">\u00c4</span>", Render(new AppIcon("/app-icons/x.svg", "\u00e4pfel")));
-        Assert.Equal("<span class=\"ico themed\" aria-hidden=\"true\">K</span>", Render(new AppIcon(App("kal", "  Kalender") with { Symbol = "no-such-symbol" })));
+        Assert.Equal("<span class=\"ico themed\" aria-hidden=\"true\">K</span>", Render(new AppIcon(App("kal", "  Kalender") with { Symbol = "no-such-symbol", IconHref = "/a:b.svg" })));
+        // an entry with an icon path of this server is drawn as that picture (decision 843); a picture is the tile, no plate (CSS)
+        Assert.Contains("<img class=\"ico-img\" src=\"/app-icons/kal.svg\"", Render(new AppIcon(App("kal", "Kalender"))));
+        Assert.Matches(@"\.ico\.themed\.has-img[^{]*\{[^}]*background:\s*none", Repo.KitCss());
         // the shape is one variable of the stylesheet, the circle on a phone is the same icon with another value: no second markup; the tint is the theme's
         var css = Repo.KitCss();
         Assert.Matches(@"--ico-r:\s*0\.28", css);
@@ -63,7 +66,7 @@ public class AppGridTests
         Assert.Throws<ArgumentException>(() => new AppIcon("javascript:alert(1)", "Other"));
         // a tile is the icon and the name in a link; an app of another address opens in its own tab
         var tile = Render(new AppTile(App("notes", "Schulnotizen", href: "https://notes.example/")));
-        Assert.Contains("<a class=\"tl\" href=\"https://notes.example/\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"ico themed\"", tile);
+        Assert.Contains("<a class=\"tl\" href=\"https://notes.example/\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"ico themed has-img\"", tile);
         Assert.DoesNotContain("target=", Render(new AppTile(App("todo", "Todo"))));
     }
 
@@ -116,7 +119,7 @@ public class AppGridTests
         // a folder of ids nobody has is not drawn
         Assert.DoesNotContain(">Empty<", html);
         // the folder's face is the first four icons
-        Assert.Equal(2, Regex.Matches(Regex.Match(html, @"<span class=""ico fold"">(?:<span class=""ico themed"".*?</span>)+").Value, "ico themed").Count);
+        Assert.Equal(2, Regex.Matches(Regex.Match(html, @"<span class=""ico fold"">(?:<span class=""ico themed[^""]*"".*?</span>)+").Value, "ico themed").Count);
         // two folders never share an id
         var two = Render(new AppGrid(Apps, State([], new DeskFolder("A", ["todo", "calendar"]), new DeskFolder("B", ["docs", "finance"])), null, "/"));
         Assert.Equal(2, Regex.Matches(two, "popovertarget=\"([^\"]+)\"").Select(m => m.Groups[1].Value).Distinct().Count());
