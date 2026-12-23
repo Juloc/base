@@ -75,7 +75,7 @@ public class DeskTaskbarTests
         var closeBranch = rowAct[rowAct.IndexOf("const target = act === 'close'", StringComparison.Ordinal)..];
         closeBranch = closeBranch[..closeBranch.IndexOf("this.#closePop();", StringComparison.Ordinal)];
         Assert.DoesNotContain("#focus(", closeBranch);                          // the X closes without switching to the window
-        Assert.Contains("this.#askRemote('close', w)", rowAct);
+        Assert.Contains("this.#close(w.win)", rowAct);
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(desk, @"postMessage\("));      // the one answer to a frame (#tell, decision 902); a remote row of the host still goes out as the desk-remote event
     }
 
@@ -95,8 +95,10 @@ public class DeskTaskbarTests
     public void A_stale_row_or_line_does_nothing_because_every_action_is_found_again_by_session_and_window_id()
     {
         var desk = Read("Desk.js");
-        Assert.Contains("this.#remote.has(session)", desk[desk.IndexOf("#launch(session, app)", StringComparison.Ordinal)..]);      // a program is started only while its session is there
-        Assert.Contains("if (this.#remote.has(sid)) this.#askRemote('end'", desk);
+        Assert.Contains("this.#groups.sessions.has(session)", desk[desk.IndexOf("#launch(session, app)", StringComparison.Ordinal)..]);      // a program is started only while its session is there
+        var groups = Read("DeskGroupsView.js");          // a line of a group's menu finds its session and window again (decision 969)
+        Assert.Contains("if (!s) { this.#ports.render(); return; }", groups);
+        Assert.Contains("if (!w) { this.#ports.render(); return; }", groups);
         Assert.Contains("const target = act === 'close' ? closeTarget(entries, ref) : resolve(entries, ref);", desk);
         Assert.Contains("if (!target) { this.#dock(); return; }", desk);
     }
