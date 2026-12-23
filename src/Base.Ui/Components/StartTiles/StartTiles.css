@@ -1,4 +1,4 @@
-/* A start of tiles with a picture (PictureTiles.cs, decision 972): the last one large, the others beside it, from six on in two columns; on a phone the large one and rows below. Linked after the app's own stylesheet, in no layer
+/* A start of tiles with a picture (StartTiles.cs, decision 972): the last one large, the others beside it, from six on in two columns; on a phone the large one and rows below. Linked after the app's own stylesheet, in no layer
  * (KitCss.AfterApp). The look of the key in the top bar (.st-add) is in Button.css; here it is placed. */
 .st { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); gap: 20px; height: calc(100dvh - var(--bar-h, 56px) - 2 * var(--s5, 24px)); min-height: 420px; }
 /* the key of the row at the top; in the desktop the title bar of the window has it */
