@@ -236,7 +236,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Charts
 
-- `chart-area-stacked` Chart area stacked: Chart, ChartSeries, ChartPoint, ChartMath, ChartPick — Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…
+- `chart-area-stacked` Chart area stacked: Chart, ChartSeries, ChartPoint, ChartMath, ChartPick — Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…
 - `chart-bars` Chart bars: Chart, ChartKind — Grouped vertical bars (Kind = ChartKind.Bars): one raised bar per series side by side, the scale the highest single value.
 - `chart-bars-stacked` Chart bars stacked: Chart, ChartKind — Stacked vertical bars (Kind = ChartKind.BarsStacked): one bar per place, the series on top of each other, the scale the highest sum.
 - `chart-bars-horizontal` Chart bars horizontal: Chart, ChartKind — Horizontal bars (Kind = ChartKind.BarsHorizontal) for a ranking: one row per channel with this period against the one before, raised bars on the set-in plot.
@@ -248,6 +248,13 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `chart-with-legend` Chart with legend: Chart — A chart without a selector writes its own legend: raised keys for the series.
 - `chart-data-selector` Chart data selector: ChartSelect, ChartChoice, ChartPick — The selector alone (ChartSelect): a set-in track with a white raised key on the chosen part, a list of plain links.
 - `spark-and-meter` Spark and meter: Spark, Meter — The small ones in the same look: a sparkline (a line with a soft area, in a colour) and a meter (a raised fill on a set-in track), in a card with a number.
+- `forms-of-the-columns` Forms of the columns: Chart, PartForm, PartForms — Vertical bars in form A (raised plates) and form B (a pill in a groove): one series, several side by side and stacked, with a target line.
+- `forms-of-the-horizontal-bars` Forms of the horizontal bars: Chart, PartForm — Rows in form A (names beside the bars, the value at each end) and form B (a ranking, the value above a groove): one series, several and stacked, with a target…
+- `forms-of-an-area` Forms of an area: Chart, AreaForm — The area chart, the default kind, as Plate (default), Band and dense Columns: one series with a target line, and three stacked (a band draws every series on it…
+- `forms-of-the-spark-and-the-number-tile` Forms of the spark and the number tile: Spark, NumberBox — The sparkline as a line with a dot on the last value (A) or small columns in a groove (B), in the number tile (ShowIcon) and alone with zeros, huge and tiny va…
+- `forms-of-the-meter` Forms of the meter: Meter — A raised fill in a set-in track (A) or twenty segments (B), with a mark at a limit, zero, almost nothing, full and a long name.
+- `forms-of-the-ring` Forms of the ring: Ring, Chart — A groove with a raised disc (A) or a slim open ring (B), with zero, a small, a middle and a full share; a donut takes the same form.
+- `spark-with-its-times` Spark with its times: Spark, SparkMoment, NumberBox — A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…
 
 ## Parts with script
 
