@@ -115,8 +115,9 @@ public sealed class ZoneChoice(string name, string labelKey, FormState state, st
     /// <summary>What the field shows: flag, the city (or "as this device"), the offset and the time there now.</summary>
     private static void Value(ref Html h, Row row, bool known, bool asDevice)
     {
-        h.Open(Tag.Span); h.Class("zflag"u8); h.Set(Attr.AriaHidden, "true");
+        h.Open(Tag.Span); h.Class("zflag"u8);
         if (known && row.Country.Length > 0) h.Class("zf-" + row.Country.ToLowerInvariant()); else h.Class("zf-none"u8);
+        h.Set(Attr.AriaHidden, "true");
         if (!known || row.Country.Length == 0) Icon.WriteSmall(ref h, Ic.Globe);
         h.Close(Tag.Span);
         h.Open(Tag.Span); h.Class("znm"u8);
