@@ -17,7 +17,7 @@ public sealed class NotificationActionTests
     private static Notifier Of(StartAppKit kit) => kit.App.Services.GetRequiredService<Notifier>();
 
     private static NotificationDraft Ask(string? key = null, string path = Page + "?do=all") =>
-        new("access.ask", "Ann asks", Key: key, Actions: [new("Allow <b>", path, "primary", Ic.Check), new("Refuse & stop", path)]);
+        new("access.ask", "Ann asks", Key: key, Actions: [new("Allow <b>", path, "primary", Ic.Check, "access.answer"), new("Refuse & stop", path)]);
 
     private static async Task<string> Get(StartAppKit kit, TestPerson who, string path, bool part = false)
     {
@@ -85,6 +85,7 @@ public sealed class NotificationActionTests
             Assert.Contains("Allow &lt;b&gt;", html);
             Assert.Contains("Refuse &amp; stop", html);
             Assert.DoesNotContain("Allow <b>", html);
+            Assert.Contains("name=\"_confirms\" value=\"access.answer\"", html);          // the purpose is stored with the button and travels with its press
             Assert.Contains("name=\"_notice\" value=\"" + id + "\"", html);
             Assert.Contains("name=\"_back\" value=\"" + (path.Contains("next=") ? "/settings" : Page) + "\"", html);
         }

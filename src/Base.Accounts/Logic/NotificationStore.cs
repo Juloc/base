@@ -29,7 +29,8 @@ public static class NotificationStore
         using var doc = JsonDocument.Parse(json);
         return [.. doc.RootElement.EnumerateArray().Select(a => new NotificationAction(
             a.GetProperty("text").GetString()!, a.GetProperty("path").GetString()!, a.GetProperty("kind").GetString()!,
-            a.TryGetProperty("icon", out var icon) ? icon.GetString() : null))];
+            a.TryGetProperty("icon", out var icon) ? icon.GetString() : null,
+            a.TryGetProperty("confirms", out var confirms) ? confirms.GetString() : null))];
     }
 
     private static string? WriteActions(IReadOnlyList<NotificationAction>? actions)
@@ -46,6 +47,7 @@ public static class NotificationStore
                 w.WriteString("path", a.Path);
                 w.WriteString("kind", a.Kind);
                 if (a.Icon is not null) w.WriteString("icon", a.Icon);
+                if (a.Confirms is not null) w.WriteString("confirms", a.Confirms);
                 w.WriteEndObject();
             }
             w.WriteEndArray();
