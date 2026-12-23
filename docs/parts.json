@@ -3600,7 +3600,8 @@
             "Auto",
             "Narrow",
             "Medium",
-            "Small"
+            "Small",
+            "Wide"
           ]
         }
       ],
@@ -12106,6 +12107,16 @@
           "access": "init"
         },
         {
+          "name": "If",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "InRow",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Kind",
           "type": "MenuKind",
           "access": "init"
@@ -12129,10 +12140,15 @@
           "name": "TextKey",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Unless",
+          "type": "string",
+          "access": "init"
         }
       ],
       "constructors": [
-        "(MenuKind Kind, string TextKey, string Target, string IconName, bool Danger, bool Current, string Text, ValueTuple<string, string>[] Fields, bool Dialog, bool Disabled, string Needs)"
+        "(MenuKind Kind, string TextKey, string Target, string IconName, bool Danger, bool Current, string Text, ValueTuple<string, string>[] Fields, bool Dialog, bool Disabled, string Needs, string If, string Unless, bool InRow)"
       ]
     },
     {
@@ -17089,6 +17105,11 @@
           "access": "init"
         },
         {
+          "name": "Flags",
+          "type": "Func<TRow, string>",
+          "access": "init"
+        },
+        {
           "name": "Id",
           "type": "Func<TRow, Guid>",
           "access": "init"
@@ -17096,6 +17117,11 @@
         {
           "name": "Items",
           "type": "MenuItem[]",
+          "access": "init"
+        },
+        {
+          "name": "KeepColumn",
+          "type": "int",
           "access": "init"
         },
         {
@@ -19985,6 +20011,11 @@
         {
           "name": "Action",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Dialog",
+          "type": "bool",
           "access": "init"
         },
         {
