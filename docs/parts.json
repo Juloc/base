@@ -4840,7 +4840,7 @@
     {
       "name": "Deferred",
       "folder": "src/Base.Ui/Components/Deferred",
-      "purpose": "A Deferred writes a Part (a class like a page, one component, its own permission and counts) into the page WITH the page: the server loads it with the page, so…",
+      "purpose": "Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line.",
       "ids": [
         "part-that-arrives-later"
       ],
@@ -4849,7 +4849,7 @@
           "id": "part-that-arrives-later",
           "title": "Part with its own address",
           "group": "Parts with script",
-          "purpose": "A Deferred writes a Part (a class like a page, one component, its own permission and counts) into the page WITH the page: the server loads it with the page, so…"
+          "purpose": "Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line."
         }
       ],
       "variants": [],
@@ -14161,7 +14161,7 @@
     {
       "name": "Part",
       "folder": "src/Base.Data",
-      "purpose": "A Deferred writes a Part (a class like a page, one component, its own permission and counts) into the page WITH the page: the server loads it with the page, so…",
+      "purpose": "Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line.",
       "ids": [
         "part-that-arrives-later"
       ],
@@ -14170,7 +14170,7 @@
           "id": "part-that-arrives-later",
           "title": "Part with its own address",
           "group": "Parts with script",
-          "purpose": "A Deferred writes a Part (a class like a page, one component, its own permission and counts) into the page WITH the page: the server loads it with the page, so…"
+          "purpose": "Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line."
         }
       ],
       "variants": [
