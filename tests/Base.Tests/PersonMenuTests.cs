@@ -79,6 +79,22 @@ public class PersonMenuTests
     }
 
     [Fact]
+    public async Task A_page_that_names_an_entry_marks_that_one_alone()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, configure: b => b.Services.AddSingleton<IPersonMenu>(new Menus(_ => [Account("a1", "Private", 3)])));
+        var mia = await kit.AddPersonAsync("Mia", "member");
+        await using var scope = kit.App.Services.CreateAsyncScope();
+        var request = scope.ServiceProvider.GetRequiredService<RequestScope>();
+        await request.ResolveCallerAsync(mia.Token, TestContext.Current.CancellationToken);
+        var info = new ShellInfo("App", new Glyph("<path d=\"M0 0\"/>"), [new Place("/", "t", Ic.Search, Permissions.Session), new Place("/accounts", "t", Ic.User, Permissions.Session, Also: ["/box"]) { PersonMenu = true }], false);
+        Assert.Equal(1, ShellFrame.Current(info, request, "/mail/7", "/box/a1/inbox"));
+        Assert.Equal(1, ShellFrame.Current(info, request, "/box/a1/inbox"));
+        Assert.Equal(0, ShellFrame.Current(info, request, "/mail/7", "/boxes"));          // no entry and no place: as without a name
+        Assert.Equal(0, ShellFrame.Current(info, request, "/mail/7", "/"));
+    }
+
+    [Fact]
     public void Only_one_ordinary_place_holds_them()
     {
         static Place P(string path) => new(path, "t", Ic.Search, "");
