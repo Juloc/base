@@ -246,18 +246,20 @@ page.Add(new Table<ItemRow>(rows, Columns, "items.empty") { Explorer = true, Key
     RowMenu = menu, Selection = bulk });
 ```
 
-## A part that arrives late
+## Nothing arrives later (decision 878)
 
-What a page cannot afford in its own request (a count, a slow query) is a `Part`, a component of its own address, and the page holds its room with `Deferred` of a fixed height:
+After a page has loaded nothing on it changes by itself. A part of the base that needs script is written finished by the server and only wired by its script; what exists only with script (or only without it) is chosen by `@media (scripting: ...)` in its stylesheet, never by a script that sets `hidden`, moves or adds elements at start. An app's own script does the same. Live regions and running media are the exceptions.
+
+A `Part` is a component with its own address and permission, for numbers a live region fetches again. `Deferred` writes it into the page **with** the page: the same server and person, the part's permission and the address's query, no HTTP call. A part the person may not see writes nothing; a part that fails or takes too long (ten times its `[Budget(Ms)]`, else 2 s) leaves one error line. Its database work counts to the page. A page that has the component writes it directly.
 
 ```csharp
 [Part("/items/counts", "items.read")]
 public sealed class ItemCountsPart(CountItems count) : Part { /* Load calls the service, Define returns the component */ }
 
-page.Add(new Deferred("/items/counts", 40, 40));      // 40 px for one row of numbers (B2 draws them as text, a label over a value), on a wide screen and on a phone: a multiple of 40
+page.Add(new Deferred("/items/counts", 80));      // the height is no longer used; it stays so that apps compile
 ```
 
-The part is asked after the page, counted as its own request, and has 100 ms. Without script its place is a plain link to the part's address (PAGE-01). The page never jumps when it arrives (SHELL-02).
+**The filter bar** (`FilterBar`): with at most two filters they stand in the line from 640 px of the bar's width on, else from 900; narrower, "Filter" opens a sheet; under 640 px the bar is one line (search, a round "Filter" key with the count, the table's round "Select" key). `HasSearch = false` leaves the search out; a bar with only a search has no "Apply". "Apply" exists only without script.
 
 ## The window that floats over a page (decision 930)
 
@@ -437,7 +439,7 @@ An app that needs a symbol the base lacks (its own mark, a thing of its trade) a
 
 **A part with its own file** (the phone's bars are the first: `Components/Dock/Dock.css`, `Components/TopBar/TopBar.css`) is not listed in `kit.parts`: the file is served as `c/<Name>.css` in the layer `parts` (the server wraps it), under `/a/<hash of its own bytes>/c/<Name>.css`, so a change to it loads only that file again, and it wins over `legacy` without a fight of specificity or order. All of the part's rules are in it, written once, dark and wide included; none stays in `Styles/` (`CssPartsTests` lists the selectors of every moved part and fails on a rule left behind). A page links the file only when a component of the page names it: where the part writes itself, `h.Use("c/<Name>.css")`, next to its `h.Use("c/<Name>.js")`; markup the catalogue writes without a component names it with `Files = ["c/<Name>.css"]` on the example. The test fails on a part file no component names.
 
-**A part that arrives later** (a deferred part, a swap, a stream, a dialog the script fetches) brings its files: its answer holds the stylesheets in the header `X-Base-Styles`, and the script that shows the part calls `styled(answer)` (dom.js) first, which links what the page lacks and waits until it has loaded, so nothing ever appears without its look. A new script that fetches html and puts it into the page does the same.
+**Markup a script fetches** (a swap, a stream, a dialog the script fetches) brings its files: its answer holds the stylesheets in the header `X-Base-Styles`, and the script that shows the part calls `styled(answer)` (dom.js) first, which links what the page lacks and waits until it has loaded, so nothing ever appears without its look. A new script that fetches html and puts it into the page does the same.
 
 **The app's own CSS** (`app.css`, `p/<Page>.css`, the accent) stays unlayered: an unlayered rule beats every layer, which is what an app relies on today (its later rule wins). `@layer app` is declared for an app that wants to name its layer; nothing needs it. **Files are versioned one by one**: `/a/<hash>/<path>` where the hash is that of the file's bytes, and a relative `url()` in a stylesheet or an `import` in a module is written at the start as the address of the file it names, so an importer's address moves with its imports (a circle of imports stops the start). The page's budget is in `CssPartsTests`: what every page links only falls.
 
@@ -1205,10 +1207,10 @@ Move the existing rows by a migration of the app: `google_connection` to `outsid
 - **`LiveLog(label, lines) { Stream, DownloadHref }`:** the LogView with a bar (search, times, pause, download); each `hub.PublishLog(topic, text, time, level)` appends a line at the bottom (decision 447).
 - **`NumberBox`** takes a text value (`new NumberBox(icon, "1.3 GB", label) { Change = new NumberChange("+12 %", ChangeDirection.Up, "warn") }`); **`Meter`** takes fractions (`new Meter(3.2, 10)`; the width stays a whole class).
 - **A menu badge on every page:** register `IMenuBadges` (a singleton); the shell asks it for each place the person may open when the page gave none itself. It must answer from memory: no await, no database. A provider that throws shows no badge.
-- **`Deferred`** goes up to 3200 px (steps of 40). **`FeedItem`** has `Href`, `MarkKey` and `At`; its title and second line are `Words` (its moment, shown in the viewer's zone). **`ChartSeries`** has `Tone` (`ok`, `warn`, `danger`, `neutral`); with script the legend keys of a `Chart` hide and show their layers.
+- **`FeedItem`** has `Href`, `MarkKey` and `At`; its title and second line are `Words` (its moment, shown in the viewer's zone). **`ChartSeries`** has `Tone` (`ok`, `warn`, `danger`, `neutral`); with script the legend keys of a `Chart` hide and show their layers.
 - **`DayList` (1.0.2):** `Undated = r => r.Day is null` puts rows without a day in a last group "No date" (give them last; `NoDayKey` changes the label). `SelectInBar = true` leaves out the list's own "Select" and the page offers it in its bar: `new ActionBar(null, null, new DaySelectButton("day"), ...)` (the id is `DayList.Id`; the button needs script and is hidden without it).
 - **A place with a fragment:** `new Place("/bookings#today", ...)`; the current place is matched on the path.
-- **`Deferred` without script** shows a quiet card of its own height with one line and the link; nothing to do for the app.
+- **`Deferred`** writes its part with the page (decision 878); nothing to do for the app.
 - **`SpanChooser(path, current)`** with `BackSpans` (24 h, 7 d, 30 d, 90 d, 1 y, all; `span=` in the address, `Start(span, now)`), beside `PeriodStepper`.
 - **An element of your own:** `Tag.Custom("app-tiles")` (a name with a dash, not `b-...`, checked once; make it in a static field).
 - **A row with a text key:** `RowAction.Link/Post(ref h, start, "rule-name", end, ...)` and `TableActive<T>.ByKey(...)` take a key of letters, digits and dashes (encoded) besides a `Guid`.

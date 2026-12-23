@@ -4,6 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.78 (branch `feat/nothing-later`; the release will be 2.0.1)
+
+- **Nothing on a loaded page changes by itself (decision 878).** The dropdowns and date fields are written finished by the server; passkey, push, copy, row arrows, fold keys and the select-all box are there from the first paint; "Apply" of a filter bar is drawn only without script. Nothing to change in an app. A browser without passkeys or push keeps the button and says so when pressed. Of several chosen values the field now says "first +n" from 18 characters on.
+- **`Deferred` writes its part with the page** (no skeleton, no fetch, no script file). Same public type; `height` and `phoneHeight` are checked and unused. **Breaking only for** an app's CSS or script that names `b-deferred` or `.deferred-box`, and the part's database work now counts to the page's budget.
+- **The phone's filter bar is one line** (look change); `FilterBar.HasSearch` (additive); at most two filters stand in the line from 640 px.
+- **Stand-in font faces** with the widths and heights of Inter Tight, Manrope and IBM Plex Sans, so the web font's arrival wraps nothing anew.
+- **The walkthrough** fails a view whose boxes differ between first paint and 1.5 s after load.
+
 ## 2.0.1-dev.77 (on dev; the release will be 2.0.1)
 
 - **A new look for every icon: the set "Relief" (decision 925; changes every app's look).** Two tones of `currentColor` with a lower edge (`--icon-edge` colours it), 213 motifs (new: `bug`, `heart-line`, `star-line`, `bookmark-line`); every name of before and every `Ic` constant stays. A second file `icons-16.svg` holds the drawing for 18 px and less: the base's own parts choose it on the server (`Icon.WriteSmall`, `new Icon(name) { Small = true }`), an app does the same where it draws its own small icon. **`-filled` symbols of the base are gone:** `name-filled` means `name` (also written by an app), and `IconPack = "filled"` changes nothing but the class. An app's own symbol of one of the new names keeps its place (`settings`, `users`, ...). The installed app's icon and the door's mark are drawn from the new shapes. A page loads two sprites now (about 31 kB each, compressed, cached until they change) instead of one of 9 kB. The heart key draws `heart` when on and `heart-line` when off; the favourite item of the desk's app menu draws `star` or `star-line`.
