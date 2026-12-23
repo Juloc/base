@@ -7,7 +7,6 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.84 (on dev; the release will be 2.0.1)
 
 - **Additive: the state of a page in one wide line (decision 974):** `Notice.State(kind, title, detail, action)` for `Ok`, `Warn` or `Danger`: a bold sentence, a quiet addition and at most one button under the page's title; on a phone a card with the button in full width. Its CSS `NoticeState.css` is linked only by a page that has one; the plain notice is unchanged.
-## 2.0.1-dev.82 (on dev; the release will be 2.0.1)
 - **Fixed: the add key (`AddBar`) is a raised white key with room round its + (it was a faint tint, its mark almost at the edge); People's + stands in the top bar on a phone and with the page's actions on a computer, and a lone icon key in a page head no longer hangs over the margin.**
 - **`PostButton` has the look and text of every other button (changes every app's look):** default `Kind` is `Tonal` (was `Quiet`) and `Mini` is false (was true), for the static `Write` too; an app that wants a quiet small one says `Kind = ButtonKind.Quiet, Mini = true`.
 - **Fixed: a table row with a labelled key has room for it (the row's "..." stood over the edge); a table in a card has air above its first and below its last row on a phone.**
