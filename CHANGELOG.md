@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.72 (on dev; the release will be 2.0.1)
 
+- **Breaking: the calendar of releases is one release calendar (the design the owner accepted on 23 Dec; decision 988).** New in `Components/ReleaseCalendar`: `ReleaseCard` (the one card, the whole of it a link), `ReleaseDate`, `ReleaseHours` (a week with one row per hour; a phone has the strip of days and the chosen day), `ReleaseDay`, `ReleaseMonthBoard`, `ReleaseStrip`. Server markup and style only, one page is one week, day or month. `CalendarBar.Keys` (views as words at every width, a phone's two lines of keys) with `CalendarToggle`.
+  **Removed:** `ReleaseBoard`, `ReleaseDayBoard`, `ReleaseMonth`, `ReleaseWeek` (with `Release`, `ReleaseCards`, `ReleaseDays`), `ReleasePlate`, `ReleaseProgram`, `ReleaseShelf`, `ReleaseItem`, `ReleaseTile`, `ReleaseLook` and `MediaCard.Mini`; the texts `releases.all` and `release.details`. `SwapCard` stays and has a file of its own, the cards of an `Agenda` too (`c/AgendaCards.css`).
 - **Look change `MediaRow` as a sized grid:** from 600 px up a cover has exactly the width of the person's size; a wider window shows more covers, never larger ones, and only the gaps take what is left. A phone still shares its width among the cards.
 - **The details page, fourth round (drafts for the owner to choose from; decision 961):**
   - **`MediaHero.Look`:** `Wide`, `Cover`, `Panel`, three heads of a title's own page (`TitleHead.css`, `TitleHead.js`); `Banner` (the default) is as before. New `Heart`, `Ask` (`MediaAsk`: the key that asks stays after the click, pressed in and as wide, and says so) and `Sync` (`MediaSync`: another place is in step). The way back takes no height, the keys never wrap.
