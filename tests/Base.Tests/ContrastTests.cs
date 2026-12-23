@@ -17,10 +17,12 @@ public class ContrastTests
         Assert.Single(compact);
         Assert.Contains("not (pointer: coarse)", compact[0].Groups[1].Value);
         // and in the styles nothing a finger presses is given a smaller fixed height
-        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
-        // the Family Design button is 52 px high (bigger than 44, so MOBILE-01 holds), a place of the pill 46 px with the pill's own padding around it
-        Assert.Matches(@"\.btn \{[^}]*height:\s*52px", styles);
-        Assert.Matches(@"\.pill \.tab \{[^}]*height:\s*(46|52)px", styles); Assert.Matches(@"\.pill > a \{[^}]*height:\s*46px", styles);
+        var styles = Repo.AllCss();
+        // the button is 40 px high with a mouse and at least the touch height (44 px) under a finger or on a phone (MOBILE-01); a place of the pill 46 px with the pill's own padding around it
+        Assert.Matches(@"\.btn\.sm \{[^}]*height:\s*40px", styles);
+        Assert.Matches(@"@media \(pointer: coarse\), \(max-width: 899px\) \{\s*\.btn \{[^}]*min-height:\s*var\(--touch\)", styles);
+        var dock = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.css");      // the bar's rules are in its own file (decision 862)
+        Assert.Matches(@"\.pill \.tab \{[^}]*height:\s*(46|52)px", dock); Assert.Matches(@"\.pill > a \{[^}]*height:\s*46px", dock);
         Assert.Matches(@"\.switch\s*\{[^}]*min-height:\s*var\(--touch\)", styles);
     }
 }

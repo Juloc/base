@@ -80,7 +80,7 @@ public class OutsideDoorTests
             Assert.DoesNotContain(off.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>(), e => e.RoutePattern.RawText!.StartsWith("/outside", StringComparison.Ordinal));
         }
         await using var on = await World.CreateAsync();
-        var mapped = on.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().Where(e => e.RoutePattern.RawText!.StartsWith("/outside", StringComparison.Ordinal))
+        var mapped = on.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().Where(e => e.RoutePattern.RawText!.StartsWith("/outside", StringComparison.Ordinal) || e.RoutePattern.RawText == HubPaths.GoogleGrant)
             .SelectMany(e => e.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Select(m => m + " " + e.RoutePattern.RawText)).Order().ToArray();
         Assert.Equal(RawDoors.Outside.Select(d => d.Method + " " + d.Path).Order().ToArray(), mapped);
         // an unknown provider is a 404 at both doors, and the guard does not read a session for it

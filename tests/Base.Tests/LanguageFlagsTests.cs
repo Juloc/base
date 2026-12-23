@@ -106,4 +106,24 @@ public class LanguageFlagsTests
         Assert.Contains("/flags/pt.svg", html);
         Assert.DoesNotContain("PT-BR", html);
     }
+
+    [Fact]
+    public async Task A_flag_on_a_rendered_page_names_a_file_the_server_serves()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "en");
+        var pictures = 0;
+        foreach (var id in new[] { "language-flags", "country-list" })
+        {
+            var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get($"/base/catalog?only={id}&bare=1", viewer.Token)));
+            foreach (var src in System.Text.RegularExpressions.Regex.Matches(html, "src=\"(/a/[^\"]*/flags/[^\"]+)\"").Select(m => m.Groups[1].Value).Distinct())
+            {
+                pictures++;
+                var answer = await kit.Client.SendAsync(kit.Get(src, viewer.Token));
+                Assert.True(answer.StatusCode == System.Net.HttpStatusCode.OK, $"{src} on {id}: {(int)answer.StatusCode}");
+            }
+        }
+        Assert.True(pictures > 0, "no flag picture on the two pages of the catalogue");
+    }
 }

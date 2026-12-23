@@ -184,7 +184,7 @@ public sealed class AppIconTests
         assets.Map(host);
         await host.StartAsync(TestContext.Current.CancellationToken);
         var client = host.GetTestClient();
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(assets.Url("icons.app.svg"), TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(assets.Url("icons.svg").Replace("icons.svg", "icons.app.svg"), TestContext.Current.CancellationToken)).StatusCode);
         var sprite = await client.GetAsync(assets.Url("icons.svg"), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, sprite.StatusCode);
         Assert.Contains("apptest-alone-filled", await sprite.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
