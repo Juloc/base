@@ -1,0 +1,16 @@
+/* PageStrip (decision 955): the pictures of one paper in their order, each shown whole on a sheet, its caption and keys under it; the last tile adds one. A file of its own: only a page with a strip (or a file drop as a tile) links it. */
+.pstrip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--s4); align-items: start; }
+.ps-page, .ps-add { min-width: 0; margin: 0; }
+.ps-sheet { display: grid; place-items: center; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--r-m); background: var(--field); color: var(--text-2); }
+.ps-sheet > img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.ps-sheet > .icon { width: 40px; height: 40px; }
+.ps-foot { display: flex; align-items: center; gap: var(--s1); min-height: 40px; }
+.ps-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-s); }
+@media (max-width: 599px) { .pstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); } }
+
+/* FileDrop { Tile = true }: a sheet of the same size that is the chooser (and takes a dropped file); without script the browser's own field and the send button stand in it */
+.drop.drop-tile { min-height: 0; aspect-ratio: 3 / 4; justify-content: center; padding: var(--s2); border-radius: var(--r-m); }
+.drop-tile .drop-pick { flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); cursor: pointer; font-weight: 600; }
+.drop-tile .drop-pick .icon { width: 28px; height: 28px; }
+.drop-tile .drop-pick::after { content: ""; position: absolute; inset: 0; }     /* the whole tile is the key */
+.drop-tile .drop-files { display: none; }

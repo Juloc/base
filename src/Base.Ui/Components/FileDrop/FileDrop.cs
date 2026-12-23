@@ -53,6 +53,9 @@ public sealed class FileDrop(string action, string name) : IComponent
     /// <summary>With script the form is sent as soon as files are chosen or dropped, and the send button is hidden. Without script the button stays and works.</summary>
     public bool SendOnChoose { get; init; }
 
+    /// <summary>A tile in the size of a sheet of a <see cref="PageStrip"/> instead of the wide box: a plus and the words of <see cref="TitleKey"/>, the whole tile opens the chooser. For one kind of file; not with <see cref="FilesAndFolder"/>.</summary>
+    public bool Tile { get; init; }
+
     /// <summary>The label of the sending button (a text key).</summary>
     public string SubmitKey { get; init; } = "drop.upload";
 
@@ -69,6 +72,8 @@ public sealed class FileDrop(string action, string name) : IComponent
     {
         if (Capture is not null and not ("environment" or "user")) throw new ArgumentException("Capture is null, \"environment\" or \"user\".", nameof(Capture));
         if (Zip && Folder && !FilesAndFolder) throw new ArgumentException("A folder chooser takes no ZIP: use FilesAndFolder.", nameof(Zip));
+        if (Tile && FilesAndFolder) throw new ArgumentException("A tile has one chooser: not with FilesAndFolder.", nameof(Tile));
+        if (Tile) h.Use("c/PageStrip.css");
         h.Use("c/FileDrop.js");
         var accept = Zip && Accept.Length > 0 ? Accept + ",.zip" : Accept;
         var multiple = Multiple || Folder || FilesAndFolder;
@@ -77,7 +82,7 @@ public sealed class FileDrop(string action, string name) : IComponent
         // the token comes first: the server can refuse a post before it reads a file
         if (h.FormToken is { } token) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, RequestChecks.TokenField); h.Set(Attr.Value, token); }
         foreach (var (hiddenName, hiddenValue) in Hidden) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, hiddenName); h.Set(Attr.Value, hiddenValue); }
-        h.Open(Tag.BDrop); h.Class("drop"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, titleKey);
+        h.Open(Tag.BDrop); h.Class("drop"u8); if (Tile) h.Class("drop-tile"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, titleKey);
         h.AttrT(DataRefused, "drop.refused"); h.AttrT(DataRemove, "drop.remove"); h.AttrT(DataSize, "drop.size_b"); h.AttrT(DataSizeK, "drop.size_k"); h.AttrT(DataSizeM, "drop.size_m");
         h.Set(DataIcons, h.Icons.File); if (h.Icons.Filled) h.Set(DataPack, "filled");
         if (accept.Length > 0) h.Set(DataAccept, accept);
@@ -85,13 +90,11 @@ public sealed class FileDrop(string action, string name) : IComponent
         if (Folder && !FilesAndFolder) h.Flag(DataFolder);
         if (FilesAndFolder) h.Flag(DataBoth);
         if (SendOnChoose) h.Flag(DataAuto);
-        h.Open(Tag.Span); h.Class("drop-mark"u8); h.Set(Attr.AriaHidden, "true"); Icon.Write(ref h, "upload"); h.Close(Tag.Span);
-        h.Open(Tag.P); h.Class("drop-title"u8); h.T(titleKey); h.Close(Tag.P);
-        if (HintKey is not null) { h.Open(Tag.P); h.Class("drop-hint"u8); h.T(HintKey); h.Close(Tag.P); }
-        if (Zip) { h.Open(Tag.P); h.Class("drop-hint"u8); h.T("drop.zip_hint"); h.Close(Tag.P); }
+        if (!Tile) WriteWords(ref h, titleKey);
         // with script the label is the button (it opens the chooser by itself); without script the input shows as the browser draws it (FileDrop.css)
-        h.Open(Tag.Label); h.Class("btn"u8); h.Class("go"u8); h.Class("drop-pick"u8); h.Set(Attr.For, Id);
-        Icon.Write(ref h, "upload"); h.Open(Tag.Span); h.T(FilesAndFolder ? "drop.choose_many" : Folder ? "drop.choose_folder" : multiple ? "drop.choose_many" : "drop.choose"); h.Close(Tag.Span);
+        h.Open(Tag.Label); if (!Tile) { h.Class("btn"u8); h.Class("go"u8); }
+        h.Class("drop-pick"u8); h.Set(Attr.For, Id);
+        Icon.Write(ref h, Tile ? Ic.Plus : "upload"); h.Open(Tag.Span); h.T(Tile ? titleKey : FilesAndFolder ? "drop.choose_many" : Folder ? "drop.choose_folder" : multiple ? "drop.choose_many" : "drop.choose"); h.Close(Tag.Span);
         h.Close(Tag.Label);
         h.Open(Tag.Input); h.Class("drop-input"u8); h.Set(Attr.Id, Id); h.Set(Attr.Type, "file"); h.Set(Attr.NameOf, name);
         if (accept.Length > 0) h.Set(AcceptAttr, accept);
@@ -113,5 +116,13 @@ public sealed class FileDrop(string action, string name) : IComponent
         h.Open(Tag.Button); h.Class("btn"u8); h.Class("go"u8); h.Class("drop-send"u8); h.Set(Attr.Type, "submit"); h.T(SubmitKey); h.Close(Tag.Button);
         h.Close(Tag.BDrop);
         h.Close(Tag.Form);
+    }
+
+    private void WriteWords(ref Html h, string titleKey)
+    {
+        h.Open(Tag.Span); h.Class("drop-mark"u8); h.Set(Attr.AriaHidden, "true"); Icon.Write(ref h, "upload"); h.Close(Tag.Span);
+        h.Open(Tag.P); h.Class("drop-title"u8); h.T(titleKey); h.Close(Tag.P);
+        if (HintKey is not null) { h.Open(Tag.P); h.Class("drop-hint"u8); h.T(HintKey); h.Close(Tag.P); }
+        if (Zip) { h.Open(Tag.P); h.Class("drop-hint"u8); h.T("drop.zip_hint"); h.Close(Tag.P); }
     }
 }

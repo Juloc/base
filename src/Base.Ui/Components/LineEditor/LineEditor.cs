@@ -11,9 +11,10 @@ public readonly record struct LineOption(string Value, string? TextKey, string? 
 /// <summary>
 /// A column of a <see cref="LineEditor"/>. <paramref name="Name"/> is the end of the field name (<c>name</c> gives <c>l3_name</c>), <paramref name="LabelKey"/> the text of its head and of its screen reader label,
 /// <paramref name="Wide"/> the column that takes the room left (and the whole first line on a phone). <paramref name="Start"/> is what a spare row shows (a quantity of 1, the first choice): a row whose values are all empty or
-/// the start is blank. A choice column starts at its first option when <paramref name="Start"/> is empty.
+/// the start is blank. A choice column starts at its first option when <paramref name="Start"/> is empty. <paramref name="More"/>: seldom needed, so where there is no room for all columns it stands behind the key "More columns"
+/// (always posted, always in view without script, and opened by the server when one of its fields is wrong; decision 955).
 /// </summary>
-public sealed record LineColumn(string Name, string LabelKey, LineKind Kind = LineKind.Text, int MaxLength = 0, bool Wide = false, string Start = "", LineOption[]? Options = null)
+public sealed record LineColumn(string Name, string LabelKey, LineKind Kind = LineKind.Text, int MaxLength = 0, bool Wide = false, string Start = "", LineOption[]? Options = null, bool More = false)
 {
     internal string StartValue => Start.Length > 0 || Kind != LineKind.Choice || Options is not { Length: > 0 } ? Start : Options[0].Value;
 }
@@ -30,7 +31,7 @@ public readonly record struct LineEntry(int Index, IReadOnlyList<string> Values)
 /// </summary>
 public sealed class LineEditor(string prefix, string labelKey, FormState state, LineColumn[] columns, IReadOnlyList<string[]> rows, int max = 300) : IComponent
 {
-    private static readonly Attr DataAdd = Attr.Data("add"), DataRemove = Attr.Data("remove"), DataSum = Attr.Data("sum"), DataHasSum = Attr.Data("has-sum"), DataMoved = Attr.Data("moved"), DataStart = Attr.Data("start"), DataMove = Attr.Data("move"), DataSuffix = Attr.Data("suffix"), DataOrder = Attr.Data("order");
+    private static readonly Attr DataAdd = Attr.Data("add"), DataRemove = Attr.Data("remove"), DataSum = Attr.Data("sum"), DataHasSum = Attr.Data("has-sum"), DataFold = Attr.Data("fold"), DataOpen = Attr.Data("open"), DataColumns = Attr.Data("columns"), DataMoved = Attr.Data("moved"), DataStart = Attr.Data("start"), DataMove = Attr.Data("move"), DataSuffix = Attr.Data("suffix"), DataOrder = Attr.Data("order");
 
     /// <summary>How many spare rows follow the last row with content (the first is in view, the rest wait for the script); default 3, never past <c>max</c>.</summary>
     public int Spares { get; init; } = 3;
@@ -102,6 +103,10 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
 
         h.Open(Tag.BLines); h.AttrT(DataMoved, "lineeditor.moved");
         if (SumColumn is not null) h.Flag(DataHasSum);
+        var folds = Array.Exists(columns, static c => c.More);
+        var open = folds && owns && WrongInMore(total);
+        if (folds) h.Flag(DataFold);
+        if (open) h.Flag(DataOpen);
         h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, labelKey);
         h.Open(Tag.Div); h.Class("lines-head"u8); h.Set(Attr.AriaHidden, "true");
         foreach (var col in columns) { h.Open(Tag.Span); WriteKindClass(ref h, col); h.T(col.LabelKey); h.Close(Tag.Span); }
@@ -129,6 +134,14 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
         Icon.Write(ref h, Ic.Plus); h.T("lineeditor.add");
         h.Close(Tag.Button);
 
+        if (folds)
+        {
+            h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("sm"u8); h.Class("lines-more"u8); h.Set(Attr.Type, "button"); h.Flag(DataColumns); h.Set(Attr.AriaExpanded, open ? "true" : "false");
+            h.Open(Tag.Span); h.Class("when-shut"u8); h.T("lineeditor.more"); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.Class("when-open"u8); h.T("lineeditor.less"); h.Close(Tag.Span);
+            h.Close(Tag.Button);
+        }
+
         if (SumColumn is not null)
         {
             h.Open(Tag.Div); h.Class("lines-foot"u8);
@@ -138,6 +151,14 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
         }
         h.Open(Tag.Span); h.Class("sr-only"u8); h.Set(Attr.Role, "status"); h.Set(Attr.AriaLive, "polite"); h.Close(Tag.Span);
         h.Close(Tag.BLines);
+    }
+
+    private bool WrongInMore(int total)
+    {
+        foreach (var col in columns)
+            if (col.More)
+                for (var i = 0; i < total; i++) if (state.Error(FieldName(prefix, i, col.Name)) is not null) return true;
+        return false;
     }
 
     // a row of the post, blank (what the reader skips): used to find the last row that has content when a failed post is shown again
@@ -155,6 +176,7 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
     {
         h.Class("line-f"u8);
         h.Class(col.Wide ? "n-wide" : col.Kind switch { LineKind.Number => "n-num", LineKind.Money => "n-money", LineKind.Choice => "n-choice", _ => "n-text" });
+        if (col.More) h.Class("n-more"u8);
     }
 
     private void WriteRow(ref Html h, int i, string[]? saved, bool hidden, bool first, bool last, bool owns)

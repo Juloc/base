@@ -143,6 +143,40 @@ public class LinePartsTests
         Assert.Matches("line-up[^>]* disabled", html[bread..html.IndexOf("name=\"l0_name\"", StringComparison.Ordinal)]);
     }
 
+    [Fact]
+    public void Columns_marked_more_are_always_posted_and_open_when_one_of_them_is_wrong()
+    {
+        LineColumn[] columns = [Columns[0], new("unit", "t.qty", LineKind.Money, 12, More: true), Columns[2]];
+        var html = R(new LineEditor("l", "t.label", FormState.Empty, columns, [["Milk", "2", "1"]]));
+        Assert.Contains("name=\"l0_unit\" value=\"2\"", html);                 // out of view is not out of the form
+        Assert.Matches("<b-lines[^>]* data-fold(?![^>]* data-open)[^>]*>", html);
+        Assert.Matches("aria-expanded=\"false\"", html);
+        var failed = FormState.Failed(new Dictionary<string, string> { ["l0_name"] = "Milk", ["l0_unit"] = "x", ["l0_amount"] = "1" }, new Dictionary<string, string> { ["l0_unit"] = "invalid" }, focus: false);
+        Assert.Matches("<b-lines[^>]* data-open", R(new LineEditor("l", "t.label", failed, columns, [["Milk", "2", "1"]])));
+        Assert.DoesNotContain("data-fold", R(new LineEditor("l", "t.label", FormState.Empty, Columns, [["Milk", "1", "1"]])));      // nothing changes for an editor without such a column
+    }
+
+    // ---- the strip of pictures ----
+
+    [Fact]
+    public void A_strip_shows_only_pictures_of_this_server_and_each_key_is_a_post_with_its_fields()
+    {
+        var strip = new PageStrip("t.label",
+        [
+            new StripPage("Photo <1>", "/p/1.webp", "/full#1") { RemoveAction = "/take-out", Fields = [("s", "a")] },
+            new StripPage("letter.pdf") { ForwardAction = "/forward", RemoveAction = "/take-out", Fields = [("s", "b")] },
+        ]) { Add = new FileDrop("/up", "file") { Tile = true, TitleKey = "t.item" } };
+        var html = R(strip, token: "tok");
+        Assert.Contains("Photo &lt;1&gt;", html);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "action=\"/forward\""));
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "action=\"/take-out\"").Count);
+        Assert.Contains("name=\"s\" value=\"b\"", html);
+        Assert.Contains("type=\"file\"", html);
+        Assert.Throws<ArgumentException>(() => R(new PageStrip("t.label", [new StripPage("x", "https://example.com/a.png")])));
+        Assert.Throws<ArgumentException>(() => R(new PageStrip("t.label", [new StripPage("x", "/a.png", "//example.com")])));
+        Assert.Throws<ArgumentException>(() => R(new FileDrop("/up", "file") { Tile = true, FilesAndFolder = true }));
+    }
+
     // ---- the suggestion card ----
 
     private static readonly Candidate Best = new("b1", "HARDWARE <STORE>", "Checking account", "-86,30", null, SuggestFit.Good, MoneyTone.Out);

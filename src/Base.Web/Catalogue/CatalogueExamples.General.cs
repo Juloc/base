@@ -95,7 +95,7 @@ internal static partial class CatalogueExamples
         LineColumn[] columns =
         [
             new("name", "catalog.lines.name", MaxLength: 120, Wide: true),
-            new("kind", "catalog.lines.kind", LineKind.Choice, Options: [new("item", "catalog.lines.item"), new("discount", "catalog.lines.discount"), new("deposit", "catalog.lines.deposit")]),
+            new("kind", "catalog.lines.kind", LineKind.Choice, Options: [new("item", "catalog.lines.item"), new("discount", "catalog.lines.discount"), new("deposit", "catalog.lines.deposit")], More: true),        // seldom needed: behind "More columns" where there is no room for all
             new("qty", "catalog.lines.qty", LineKind.Number, 12, Start: "1"),
             new("amount", "catalog.lines.amount", LineKind.Money, 16),
         ];
@@ -114,6 +114,19 @@ internal static partial class CatalogueExamples
                 new LineEditor("l", "catalog.lines.label", FormState.Empty, columns, rows, max: 300) { SumColumn = "amount", SumText = de ? "4,82" : "4.82", SumSuffix = "EUR" },
                 new Button("common.save", ButtonKind.Primary)) { Layout = "" };
         });
+        // end
+    }
+
+    [Example("Building blocks", "Page strip", "The pictures of one paper in their order, each shown whole and large enough to read (the photos of a long receipt before they are read): a caption, the keys \"forward\" and \"take out\" as small posts (works without script), and as the last tile a file drop with Tile = true. A file without a picture shows a file symbol (decision 955).")]
+    private static IComponent PageStripExample()
+    {
+        // show
+        return new PageStrip("catalog.strip.label",
+        [
+            new StripPage("Photo 1", "/icon-512.png", "/icon-512.png") { RemoveAction = Here, Fields = [("s", "1")] },
+            new StripPage("Photo 2", "/icon-512.png", "/icon-512.png") { ForwardAction = Here, RemoveAction = Here, Fields = [("s", "2")] },
+            new StripPage("invoice.pdf") { ForwardAction = Here, RemoveAction = Here, Fields = [("s", "3")] },
+        ]) { Add = new FileDrop(Here, "more") { Tile = true, TitleKey = "catalog.strip.add", Accept = "image/*", Id = "strip-add" } };
         // end
     }
 

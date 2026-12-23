@@ -8,7 +8,7 @@ b-lines [hidden] { display: none !important; }
 .line-f.n-wide, .line-f.n-text { flex: 1 1 8rem; }
 .line-f.n-num { flex: none; width: 4.5rem; }
 .line-f.n-money { flex: none; width: 5.5rem; }
-.line-f.n-choice { flex: none; width: 9rem; }
+.line-f.n-choice { flex: none; width: 10.5rem; }
 .lines-head .n-num, .lines-head .n-money { text-align: right; }
 .line-f .input, .line-f .select { width: 100%; min-width: 0; }
 .line-f .input.num { text-align: right; }
@@ -28,17 +28,37 @@ b-lines [hidden] { display: none !important; }
 .lines-foot { display: flex; justify-content: flex-end; align-items: baseline; gap: var(--s3); padding: var(--s2) calc(6.5rem + var(--s2)) 0 0; font-weight: 600; }
 .lines-foot-label { color: var(--text-2); font-weight: 400; }
 .lines-foot-sum { font-variant-numeric: tabular-nums; }
-@container lines (max-width: 679px) {
-  .lines-head { display: none; }
-  .ln-row { reading-flow: flex-visual; gap: 6px; row-gap: 6px; padding-block: 8px; border-bottom: 1px solid color-mix(in srgb, var(--text-3) 18%, transparent); }
-  .line-f.n-wide, .line-f.n-text { flex: 1 1 100%; }
-  .ln-row:has([data-sum]) > .line-f.n-wide { flex: 1 1 calc(100% - 5.75rem - 6px); order: -2; }
-  .ln-row > .line-f.n-money:has([data-sum]) { flex: 0 0 5.75rem; order: -1; }     /* the amount belongs beside the name, not alone on a third line */
-  .line-f.n-num { flex: 0 0 4.25rem; width: auto; }
-  .line-f.n-money { flex: 0 0 4.75rem; width: auto; }
-  .line-f.n-choice { flex: 1 1 6rem; min-width: 6rem; width: auto; }
-  .line-f.n-choice .select { min-width: 6rem; }
-  .line-ctl { width: auto; min-width: 32px; }
-  .line-move { display: none; }
-  .lines-foot { padding-right: 0; }
+.lines-more, .lines-more .when-open, .lines-more[aria-expanded="true"] .when-shut { display: none; }
+.lines-more[aria-expanded="true"] .when-open { display: inline; }
+
+/* columns marked More (decision 955): in view where there is room for all; else behind the key "More columns". Without script they are always there */
+@media (scripting: enabled) {
+  @container lines (max-width: 899px) {
+    .lines-more { display: inline-flex; margin-top: var(--s2); }
+    b-lines[data-fold]:not([data-open]) .n-more { display: none; }
+  }
+}
+
+/* two lines a row. Few columns (the others behind the key) need it on a phone only: the name, then the numbers and the x */
+@container lines (max-width: 439px) {
+  b-lines[data-fold]:not([data-open]) .lines-head, b-lines[data-fold]:not([data-open]) .line-move { display: none; }
+  b-lines[data-fold]:not([data-open]) .ln-row { gap: 6px; padding-block: 8px; border-bottom: 1px solid color-mix(in srgb, var(--text-3) 18%, transparent); }
+  b-lines[data-fold]:not([data-open]) .line-f.n-wide, b-lines[data-fold]:not([data-open]) .line-f.n-text { flex: 1 1 100%; }
+  b-lines[data-fold]:not([data-open]) .line-f.n-num, b-lines[data-fold]:not([data-open]) .line-f.n-money { flex: 1 1 4.25rem; width: auto; }
+  b-lines[data-fold]:not([data-open]) .line-ctl { width: auto; min-width: 32px; }
+  b-lines[data-fold]:not([data-open]) .lines-foot { padding-right: 0; }
+}
+/* all columns: the name and the summed amount, then the others and the x */
+@container lines (max-width: 703px) {
+  :is(b-lines:not([data-fold]), b-lines[data-open]) .lines-head, :is(b-lines:not([data-fold]), b-lines[data-open]) .line-move { display: none; }
+  :is(b-lines:not([data-fold]), b-lines[data-open]) .ln-row { reading-flow: flex-visual; gap: 6px; padding-block: 8px; border-bottom: 1px solid color-mix(in srgb, var(--text-3) 18%, transparent); }
+  :is(b-lines:not([data-fold]), b-lines[data-open]) .line-f.n-wide, :is(b-lines:not([data-fold]), b-lines[data-open]) .line-f.n-text { flex: 1 1 100%; }
+  :is(b-lines:not([data-fold]), b-lines[data-open]) .ln-row:has([data-sum]) > .line-f.n-wide { flex: 1 1 calc(100% - 5.75rem - 6px); order: -2; }
+  :is(b-lines:not([data-fold]), b-lines[data-open]) .ln-row > .line-f.n-money:has([data-sum]) { flex: 0 0 5.75rem; order: -1; }     /* the amount belongs beside the name, not alone on a third line */
+  :is(b-lines:not([data-fold]), b-lines[data-open]) .line-f.n-num { flex: 0 0 4.25rem; width: auto; }
+  :is(b-lines:not([data-fold]), b-lines[data-open]) .line-f.n-money { flex: 0 0 4.75rem; width: auto; }
+  :is(b-lines:not([data-fold]), b-lines[data-open]) .line-f.n-choice { flex: 1 1 6rem; min-width: 6rem; width: auto; }
+  :is(b-lines:not([data-fold]), b-lines[data-open]) .line-f.n-choice .select { min-width: 6rem; }
+  :is(b-lines:not([data-fold]), b-lines[data-open]) .line-ctl { width: auto; min-width: 32px; }
+  :is(b-lines:not([data-fold]), b-lines[data-open]) .lines-foot { padding-right: 0; }
 }

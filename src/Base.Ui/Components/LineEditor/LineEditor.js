@@ -2,11 +2,16 @@
 // is in view and the next save brings the next one. With it:
 //  1. "+ line" shows the next spare row (they are written hidden), and the tick "remove" is an x button that takes the row out of view and ticks the field (the post still carries it, so the server skips the row);
 //  2. a row moves up and down among the rows in view; the position fields are renumbered in the order of the page, which is what the server sorts by; a status line says where the row went (data-moved, with {n});
-//  3. the sum of the money column (the inputs with data-sum, rows in view only) follows what is typed, in the page language (a decimal comma or point; "1.234,50" and "1,234.50" both read right).
+//  3. "More columns" shows the columns that stand behind it where there is no room for all (data-open on the element; the stylesheet does the rest);
+//  4. the sum of the money column (the inputs with data-sum, rows in view only) follows what is typed, in the page language (a decimal comma or point; "1.234,50" and "1,234.50" both read right).
 class BLines extends HTMLElement {
   #onClick = (e) => {
-    const button = e.target.closest('button[data-add], button[data-remove], button[data-move]');
+    const button = e.target.closest('button[data-add], button[data-remove], button[data-move], button[data-columns]');
     if (!button || !this.contains(button)) return;
+    if (button.hasAttribute('data-columns')) {
+      button.setAttribute('aria-expanded', String(this.toggleAttribute('data-open')));
+      return;
+    }
     const row = button.closest('.ln-row');
     if (button.hasAttribute('data-add')) {
       const next = this.#spares()[0];
