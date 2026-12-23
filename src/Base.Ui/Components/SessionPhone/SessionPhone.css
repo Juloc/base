@@ -4,7 +4,8 @@
 .rs2.rs-phone > .rs-top, .rs2.rs-phone > .term-tabs { display: none; }
 .rs2.rs-phone > .rs-bot { background: var(--surface); border: 0; padding: 0; }
 .rs2 :where(.prow, .psh) .xi { flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.rs2 .prow button, .rs2 .psh button { font: inherit; color: inherit; border: 0; background: none; box-shadow: none; min-height: 0; min-width: 0; translate: none; transform: none; padding: 0; margin: 0; cursor: pointer; }
+.rs2 .prow button, .rs2 .psh button { font: inherit; color: inherit; border: 0; background: none; box-shadow: none; min-width: 0; translate: none; transform: none; padding: 0; margin: 0; cursor: pointer; }
+.rs2 :is(.prow, .psh) button:where(:not(.mdock .btn)) { min-height: 0; }     /* a key of a docked panel keeps its size for a finger (Button.css) */
 .rs2 .prow { position: relative; display: flex; align-items: center; height: calc(38px + env(safe-area-inset-bottom)); padding: 0 2px calc(4px + env(safe-area-inset-bottom)) 3px; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .rs2 .pright { position: relative; flex: none; display: flex; width: 76px; }
 .rs2 .prow .pk { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; height: 30px; min-width: calc(32px + var(--ex, 0px)); padding: 0 calc(6px + var(--ex, 0px) / 2); border-radius: 8px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
@@ -60,7 +61,7 @@
 .rs2 .psh .mr:disabled { opacity: .6; }
 .rs2 :where(.psh) .mr .sw { transform: scale(.65); transform-origin: right center; margin-left: -19px; pointer-events: none; }
 .rs2 :where(.psh) .mr[aria-checked="true"] > .sw { background: var(--accent); }
-.rs2 :where(.psh) .mr[aria-checked="true"] > .sw::after { transform: translateX(22px); background: var(--on-accent); }
+.rs2 :where(.psh) .mr[aria-checked="true"] > .sw::after { transform: translateX(22px); background: var(--on-accent-mark); }
 .rs2 :where(.psh) .mc { padding: 8px 10px 4px; font-size: 12.5px; font-weight: 650; color: var(--text-2); }
 .rs2 :where(.psh) .ml { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 8px; padding: 3px 4px 3px 10px; font-weight: 550; }
 .rs2 .psh .mini { min-width: 0; margin: 2px 0; }
