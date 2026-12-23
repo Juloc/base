@@ -5,7 +5,7 @@ namespace Base.Web.Catalogue;
 /// <summary>The examples of the money pages' parts: cards by day, card columns, the head of an item, the share bar, rows with a slot or a fold, cards that wrap.</summary>
 internal static partial class CatalogueExamples
 {
-    [Example("Lists", "Days as cards", "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and today. Dense keeps one card per day. DaySelectButton with an icon is a key of the action pill and of the phone's top bar.", typeof(DayList<>), typeof(DaySelectButton), Wide = true)]
+    [Example("Records and totals", "Days as cards", "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and today. Dense keeps one card per day. DaySelectButton with an icon is a key of the action pill and of the phone's top bar.", typeof(DayList<>), typeof(DaySelectButton), Wide = true)]
     private static IComponent DayCardsExample()
     {
         // show
@@ -27,7 +27,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Frame", "Columns of cards", "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneOrder says what comes first. CardGrid: cards that wrap by the width, one per row on a phone.", typeof(CardColumns), typeof(CardColumn), typeof(CardGrid), Wide = true)]
+    [Example("Records and totals", "Columns of cards", "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneOrder says what comes first. CardGrid: cards that wrap by the width, one per row on a phone.", typeof(CardColumns), typeof(CardColumn), typeof(CardGrid), Wide = true)]
     private static IComponent CardColumnsExample() =>
         // show
         new El(Tag.Div,
@@ -41,7 +41,7 @@ internal static partial class CatalogueExamples
                 new Card(null, new Meter(5000, 5000) { LabelText = "Reserve", Text = "reached", Tone = "ok" }))).Class("stack");
         // end
 
-    [Example("Frame", "Head of an item", "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile). It is a component of its own and also the Head of an ItemPage.", typeof(ItemHead), typeof(ItemFigure), typeof(ItemTile), Wide = true)]
+    [Example("Records and totals", "Head of an item", "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile). It is a component of its own and also the Head of an ItemPage.", typeof(ItemHead), typeof(ItemFigure), typeof(ItemTile), Wide = true)]
     private static IComponent ItemHeadFiguresExample() =>
         // show
         new El(Tag.Div,
@@ -69,7 +69,7 @@ internal static partial class CatalogueExamples
             }).Class("stack");
         // end
 
-    [Example("Charts", "Share bar with legend", "ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.", typeof(ShareBar), typeof(Share))]
+    [Example("Records and totals", "Share bar with legend", "ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.", typeof(ShareBar), typeof(Share))]
     private static IComponent ShareBarExample() =>
         // show
         new Card("catalog.fin.fixed", new ShareBar("catalog.fin.fixed",
@@ -81,7 +81,7 @@ internal static partial class CatalogueExamples
         });
         // end
 
-    [Example("Lists", "Rows with a chart, amount and fold", "ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right. ListRow.Fold makes the same row open (details); buttons at its end do not toggle it.", typeof(ListRow), typeof(RowAmount), Wide = true)]
+    [Example("Records and totals", "Rows with a chart, amount and fold", "ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right. ListRow.Fold makes the same row open (details); buttons at its end do not toggle it.", typeof(ListRow), typeof(RowAmount), Wide = true)]
     private static IComponent SlotRowsExample() =>
         // show
         new Card("catalog.fin.budgets", new RowList(

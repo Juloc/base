@@ -49,7 +49,7 @@ public class PaperlessTests : IAsyncLifetime
                 b.Services.AddPaperless(_options);
                 b.Services.AddSingleton<IPaperlessConsumer>(_consumer);
             });
-        Worker.Paused = true;
+        await Worker.PauseAsync(Ct);
         await _db.ExecAsync("insert into instance_settings (key, value) values ('paperless.address', '\"https://paperless.example.com/\"')");
     }
 

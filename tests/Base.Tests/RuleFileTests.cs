@@ -130,7 +130,8 @@ public partial class RuleFileTests
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("Drag.js" or "DeskSort.js" or "DeskGrid.js" or "GridMove.js" or "DeskModel.js" or "DeskLayouts.js" or "DeskKeys.js" or "Anchored.js" or "FrameSessions.js" or "PhoneBack.js" or "PhoneStatus.js" or "dom.js" or "pwa.js" or "stream.js" or "stream-plan.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "SettingsLayout.js" or "AutoSave.js" or "LeaveGuard.js" or "ChartStack.js" or "SwapPlan.js" or "SoftNavPlan.js" or "FilterBar.js" or "terminal-screen.js" or "FilePickRules.js")))
+        // decisions 962 and 963: FrameTabs and ServerMark are started by the app's own page script (which pages may be a tab only the app knows), so they are modules, no elements of a page
+        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("FrameTabs.js" or "FrameTabsModel.js" or "FrameTabsHost.js" or "ServerMark.js" or "Drag.js" or "DeskSort.js" or "DeskGrid.js" or "GridMove.js" or "DeskModel.js" or "DeskLayouts.js" or "DeskKeys.js" or "Anchored.js" or "FrameSessions.js" or "FrameKeys.js" or "PhoneBack.js" or "PhoneStatus.js" or "dom.js" or "pwa.js" or "stream.js" or "stream-plan.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "SettingsLayout.js" or "AutoSave.js" or "LeaveGuard.js" or "ChartStack.js" or "SwapPlan.js" or "SoftNavPlan.js" or "FilterBar.js" or "terminal-screen.js" or "FilePickRules.js")))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
@@ -142,7 +143,9 @@ public partial class RuleFileTests
         Assert.DoesNotMatch(@"skip-waiting|postMessage|location\.reload|createElement|dataset", pwa);
         None(scripts, @"attachShadow", "shadow DOM: a part wraps working markup (CODE-06)");
         None(scripts, @"\bimport\s*\(|import\s[^;]*from\s+['""](?!\./)|\brequire\(|\bimportScripts\(", "an import of anything but a file beside it (CODE-06: no package, no other server)");
-        None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal));
+        None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal) || f.EndsWith("InstallAsk.js", StringComparison.Ordinal));
+        // InstallAsk.js (decision 970) opens the browser's own install question with the event's prompt(), after a press; no window.prompt, alert or confirm
+        Assert.Equal(["this.#offer?.prompt("], System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(scripts.Single(f => Path.GetFileName(f) == "InstallAsk.js")), @"[\w.#?]*\b(alert|confirm|prompt)\s*\(").Select(m => m.Value).ToArray());
         None(scripts, @"\b(XMLHttpRequest|WebSocket|sendBeacon)\b", "a transport the parts do not use (D1: no form sent by script)");
         // the one live transport (step 7b): the live feed follows a server-sent event stream of this server, which only ever sends to the page
         // and only stream.js opens it (one connection per address for the feed and the regions of a page); it takes this origin only
