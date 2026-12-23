@@ -5402,6 +5402,90 @@
       ]
     },
     {
+      "name": "FactGroup",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "FactGroupsLook",
+          "values": [
+            "Tiles",
+            "Sheet"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Lines",
+          "type": "ValueTuple<string, IComponent>[]",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Icon, string TitleKey, ValueTuple<string, IComponent>[] Lines)"
+      ]
+    },
+    {
+      "name": "FactGroups",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "FactGroupsLook",
+          "values": [
+            "Tiles",
+            "Sheet"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Look",
+          "type": "FactGroupsLook",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(FactGroup[] groups)"
+      ]
+    },
+    {
       "name": "Facts",
       "folder": "src/Base.Ui/Components/ItemPage",
       "purpose": "A list of facts: the name at the left and the value at the right, as the page of a person shows them.",
@@ -7131,6 +7215,29 @@
       ]
     },
     {
+      "name": "FormPick",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
+      "ids": [
+        "own-entry"
+      ],
+      "entries": [
+        {
+          "id": "own-entry",
+          "title": "Own entry",
+          "group": "Media",
+          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string name, string labelKey, FormState state, ValueTuple<string, string>[] choices, string start)"
+      ]
+    },
+    {
       "name": "FormRange",
       "folder": "src/Base.Ui/Components/FormRange",
       "purpose": "A range from and to: a set-in track with the chosen span in the accent colour and two knobs, and under it two number fields (From, To) that post under their ow…",
@@ -7353,6 +7460,35 @@
         }
       ],
       "constructors": []
+    },
+    {
+      "name": "FormStepper",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
+      "ids": [
+        "own-entry"
+      ],
+      "entries": [
+        {
+          "id": "own-entry",
+          "title": "Own entry",
+          "group": "Media",
+          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "After",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, FormState state, int min, int max, int start)"
+      ]
     },
     {
       "name": "FormSwitch",
@@ -8043,6 +8179,29 @@
       "constructors": []
     },
     {
+      "name": "InviteCard",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
+      "ids": [
+        "own-entry"
+      ],
+      "entries": [
+        {
+          "id": "own-entry",
+          "title": "Own entry",
+          "group": "Media",
+          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string icon, string titleKey, string textKey, IComponent[] keys)"
+      ]
+    },
+    {
       "name": "ItemBar",
       "folder": "src/Base.Ui/Components/ItemBar",
       "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…",
@@ -8604,6 +8763,35 @@
       "members": [],
       "constructors": [
         "(string icon, string tone)"
+      ]
+    },
+    {
+      "name": "LeadEpisode",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "OverKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(EpisodeCard card, IComponent[] keys)"
       ]
     },
     {
@@ -10751,6 +10939,54 @@
       ]
     },
     {
+      "name": "MediaPeople",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "PeopleLook",
+          "values": [
+            "Portraits",
+            "Faces",
+            "Lines"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Look",
+          "type": "PeopleLook",
+          "access": "init"
+        },
+        {
+          "name": "OneRow",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "TwoRows",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(PeopleGroup[] groups)"
+      ]
+    },
+    {
       "name": "MediaPlace",
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "MediaPlace: the phone's top bar says the page's name and under it the medium with its icon, ONE key that opens a sheet with every medium as a large icon over i…",
@@ -12042,6 +12278,35 @@
       ]
     },
     {
+      "name": "NextEpisodes",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Side",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(EpisodeCard[] cards)"
+      ]
+    },
+    {
       "name": "NoMatches",
       "folder": "src/Base.Ui",
       "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.",
@@ -12444,6 +12709,75 @@
       ]
     },
     {
+      "name": "OwnTile",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
+      "ids": [
+        "own-entry"
+      ],
+      "entries": [
+        {
+          "id": "own-entry",
+          "title": "Own entry",
+          "group": "Media",
+          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string icon, string titleKey, IComponent[] children)"
+      ]
+    },
+    {
+      "name": "OwnTiles",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
+      "ids": [
+        "own-entry"
+      ],
+      "entries": [
+        {
+          "id": "own-entry",
+          "title": "Own entry",
+          "group": "Media",
+          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(OwnTile[] tiles)"
+      ]
+    },
+    {
+      "name": "OwnValue",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
+      "ids": [
+        "own-entry"
+      ],
+      "entries": [
+        {
+          "id": "own-entry",
+          "title": "Own entry",
+          "group": "Media",
+          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string value, string after, ValueTuple<int, int>? bar)"
+      ]
+    },
+    {
       "name": "PageBody",
       "folder": "src/Base.Ui",
       "purpose": "BaseAppOptions.FrameBar: a bar of the app at the bottom of every page of its frame (a player).",
@@ -12561,6 +12895,136 @@
       ]
     },
     {
+      "name": "PanelCard",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] children)"
+      ]
+    },
+    {
+      "name": "PanelCols",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Broad",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Even",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IComponent[] main, IComponent[] side)"
+      ]
+    },
+    {
+      "name": "PanelHead",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Progress",
+          "type": "ValueTuple<string, int>?",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, string facts, string about, IComponent[] keys)"
+      ]
+    },
+    {
+      "name": "PanelPart",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "MoreHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "MoreKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Side",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string titleKey, IComponent[] children)"
+      ]
+    },
+    {
       "name": "PanelRow",
       "folder": "src/Base.Ui/Components/NumberBox",
       "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…",
@@ -12662,6 +13126,45 @@
       ],
       "constructors": [
         "(PasskeyMode mode)"
+      ]
+    },
+    {
+      "name": "PeopleGroup",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "People",
+          "type": "MediaCredit[]",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string TitleKey, string Icon, MediaCredit[] People)"
       ]
     },
     {
@@ -12811,6 +13314,35 @@
       ],
       "constructors": [
         "(string path, Period current)"
+      ]
+    },
+    {
+      "name": "PersonHead",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Back",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string image, IComponent sub)"
       ]
     },
     {
@@ -13107,6 +13639,35 @@
       ],
       "constructors": [
         "(string action, string labelKey)"
+      ]
+    },
+    {
+      "name": "PressRow",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
+      "ids": [
+        "own-entry"
+      ],
+      "entries": [
+        {
+          "id": "own-entry",
+          "title": "Own entry",
+          "group": "Media",
+          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Narrow",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, string chosen, ValueTuple<string, string>[] choices)"
       ]
     },
     {
@@ -13463,6 +14024,29 @@
       ],
       "constructors": [
         "(Rating Rating, TimeSpan In)"
+      ]
+    },
+    {
+      "name": "RatingValue",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string value, string from)"
       ]
     },
     {
@@ -16164,6 +16748,105 @@
       ]
     },
     {
+      "name": "SyncLine",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
+      "ids": [
+        "own-entry"
+      ],
+      "entries": [
+        {
+          "id": "own-entry",
+          "title": "Own entry",
+          "group": "Media",
+          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "SyncMood",
+          "values": [
+            "InStep",
+            "OnItsWay",
+            "Attention"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(SyncMood mood, IComponent title, IComponent sub, IComponent[] keys)"
+      ]
+    },
+    {
+      "name": "SyncRow",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
+      "ids": [
+        "own-entry"
+      ],
+      "entries": [
+        {
+          "id": "own-entry",
+          "title": "Own entry",
+          "group": "Media",
+          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Here",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "KeyText",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Same",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "There",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string KeyText, string Here, string There, bool Same)"
+      ]
+    },
+    {
+      "name": "SyncTable",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
+      "ids": [
+        "own-entry"
+      ],
+      "entries": [
+        {
+          "id": "own-entry",
+          "title": "Own entry",
+          "group": "Media",
+          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string hereName, string thereName, SyncRow[] rows)"
+      ]
+    },
+    {
       "name": "T",
       "folder": "src/Base.Ui",
       "purpose": "The frame of a page is a small tree of these.",
@@ -17005,6 +17688,231 @@
       ],
       "constructors": [
         "(string labelKey, NavLink[] items)"
+      ]
+    },
+    {
+      "name": "TakeCard",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaAvailability",
+          "values": [
+            "None",
+            "Have",
+            "Downloading",
+            "Requested",
+            "Requestable",
+            "Missing",
+            "Partial",
+            "Searching",
+            "Upcoming"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Availability",
+          "type": "MediaAvailability",
+          "access": "init"
+        },
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "KindIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Lines",
+          "type": "ValueTuple<string, IComponent>[]",
+          "access": "init"
+        },
+        {
+          "name": "Progress",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "ProgressText",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sources",
+          "type": "MediaSource[]",
+          "access": "init"
+        },
+        {
+          "name": "Square",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Wide",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title)"
+      ]
+    },
+    {
+      "name": "TakeChoice",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "KindIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Missing",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sources",
+          "type": "MediaSource[]",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Href, string Name, bool Current)"
+      ]
+    },
+    {
+      "name": "TakeGrid",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(TakeCard[] cards)"
+      ]
+    },
+    {
+      "name": "TakePicker",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Under",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey, TakeChoice[] choices, IComponent[] shown)"
       ]
     },
     {
@@ -17908,6 +18816,103 @@
       ]
     },
     {
+      "name": "Track",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Artists",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Heart",
+          "type": "MediaHeart",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Length",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "MenuItems",
+          "type": "MenuItem[]",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Number",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Number, string Name, string Href, string Length)"
+      ]
+    },
+    {
+      "name": "TrackList",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
+      "ids": [
+        "title-panels"
+      ],
+      "entries": [
+        {
+          "id": "title-panels",
+          "title": "Title panels",
+          "group": "Media",
+          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(Track[] tracks)"
+      ]
+    },
+    {
       "name": "TriState",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time).",
@@ -18040,6 +19045,133 @@
       ],
       "constructors": [
         "(ValueLine[] lines)"
+      ]
+    },
+    {
+      "name": "Volume",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "The volumes of a manga as covers or (List) as rows.",
+      "ids": [
+        "volume-shelf"
+      ],
+      "entries": [
+        {
+          "id": "volume-shelf",
+          "title": "Volume shelf",
+          "group": "Media",
+          "purpose": "The volumes of a manga as covers or (List) as rows."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "New",
+        "Seen",
+        "Missing"
+      ],
+      "members": [
+        {
+          "name": "Aired",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "HereText",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "KindIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Open",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Panel",
+          "type": "IComponent[]",
+          "access": "init"
+        },
+        {
+          "name": "Progress",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Sources",
+          "type": "MediaSource[]",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "EpisodeState",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Name, string Href)"
+      ]
+    },
+    {
+      "name": "VolumeShelf",
+      "folder": "src/Base.Ui/Components/MediaPanels",
+      "purpose": "The volumes of a manga as covers or (List) as rows.",
+      "ids": [
+        "volume-shelf"
+      ],
+      "entries": [
+        {
+          "id": "volume-shelf",
+          "title": "Volume shelf",
+          "group": "Media",
+          "purpose": "The volumes of a manga as covers or (List) as rows."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "List",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(Volume[] volumes)"
       ]
     },
     {
