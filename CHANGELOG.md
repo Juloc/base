@@ -28,7 +28,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.81 (tagged 23 Dec)
 
-- **A desk may ask once to be installed as an app (additive, decision 970):** `DeskFrame.AskInstall` (the part `InstallAsk`), a small card at the lower right with "Install" and "Not now", only when the browser offers it, never on a phone, in a frame or in the installed window; the answer is remembered on the device.
 - **Fixed: medium and large widgets of an app on an older base were drawn small on a desk since 2.0.1-dev.78 (additive, decision 968).** The frame of a tile asks `?size=2x1&cells=4x2`: the word as it always was and the true cells (`WidgetSize.Query`); a `Widget` takes `cells` when they are there, else the old word, else cells in `size` (`WidgetSize.Asked`). Old and new desks and apps fit in every pairing; only an app that stays on dev.78 or dev.79 draws small on a newer desk, so lift those.
 - **Fixed: "Open" in a program on a phone did nothing.** The phone's desk takes no messages, but `baseDesk.open` said that it had asked. It returns false there now, so the page follows its own link in the same frame and Back leads to where it was.
 - **Fixed: the microphone in a window (decision 966).** The desk's own origin stands in the policy too, without it a browser refuses the named program's frame as well.
@@ -55,8 +54,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.80 (tagged 23 Dec)
 
-- **A desktop may let one connected program use the microphone, sound without a press and reading the clipboard in its window (additive, decision 966):** `DeskFrame.Asks` (by app id, words of `DeskAsks`); the page's `Permissions-Policy` then names that program's origin. The word `keys` gives it Ctrl+W, Alt+Tab and the Windows key in full screen. Every window may use full screen and write the clipboard. Nothing changes for an app that names none.
-- **The desktop's taskbar joins the lower edge while a window is large or snapped (decision 961):** full width, square, 8 px lower, one fine edge at the top; snapped windows are square and touch. Without such a window it floats as before. No app changes anything. A large or snapped window that was minimised comes back as it went; the menu of a key always has a line before pin and round X; the apps' pictures in the bar are 40 px.
 - **Update parts show the usual signs (look change in these parts only, the owner's order of 23 Dec):** the key that updates and the tile without a picture carry the round arrow (`refresh`) instead of the upload arrow, the key that skips a version carries the cross (`x`). An app gives a search for updates the magnifier and a restart the power sign, so no two keys look alike.
 - **Fixed: a script's `new URL('./file.js', import.meta.url)` gets the file's own address, like an import.** Since every file has an address of its own, the file of a worker or an audio worklet answered 404 (Remote had no sound).
 - **New: `ServerMark` (part and `ServerMark.js`), rows of a `Table` as tiles (`Variant = ListVariant.Tiles`), decision 963.** Without script a phone now shows the quiet buttons of a row that has a row menu; a `FilterBar` without filters writes no "Filter" button.
