@@ -4,7 +4,22 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.74 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.76 (on dev; the release will be 2.0.1)
+
+- **`UpdateFacts.KeepRoom` (additive, default off):** keeps the strip of the tags although none is there, so one that appears during a run moves nothing.
+- **Updates parts, small points (look changes inside them):** 10 px between picture and name on a phone; a skipped row in a narrow list says "Show" and keeps only its security tag, the name never gives way; a finished row keeps the word "up to date" at its end; facts without a tag draw no strip; in a put-back row both keys take the same form; the fade of the facts row is drawn without script.
+- **Fixed: `SearchInPage()` shows the search of a `Toolbar` too** (its row and form stayed hidden on a phone, so the field had no size).
+
+## 2.0.1-dev.75 (tagged 23 Dec)
+
+- **The updates parts on a phone (look changes inside them):** `UpdateFacts` is one row that swipes below 480 px; "Show it again" keeps its words; the pictures stay 40 px down to a 340 px list; the note line is one size up and the title of a page with facts is 26 px.
+- **Additive:** `UpdateRow.NowShort`, `UpdateList.Tag`, `PageBody.LargeHeadings()`, `SearchInPage()` (the list's search stands in the page on a phone, no search key, no "⋮" for it) and `FitBarTitle()` (a long name in the bar is one step smaller before it is cut).
+
+## 2.0.1-dev.74 (tagged 23 Dec)
+
+- **Fixed: a phone bar no longer keeps room for a "⋮" it does not need.** Where the page has no "⋮" of its own and every action fits, all of them stand (a short name with a way back now keeps two actions on 375 px). A page with a search and a page with its own "⋮" behave as before.
+- **`UpdateRow.PutBack` (additive, default unchanged):** a failed row that was put back says "put back" with its symbol, and with an `ActionAddress` it keeps the first key, "Try again".
+- **An updates list that is narrow keeps name and version (look change of `UpdateRow`):** by the width of the list, not the window, the tags become symbols (the word stays as tooltip), then "Skip", then "Update" become round keys, then the tags go.
 
 - **A calendar in the frame: `PageBody.SideSlot(part)` and `CalendarBar { InTopBar = true, Month, MenuExtra }` (additive, nothing changes for a page that does not ask; decision 910).** The part stands in the side menu below the places and above the foot; places and part scroll together. It is not drawn under the settings or on a phone. With `InTopBar` the bar is not drawn in the page below 900 px: the phone's top bar shows the date and the view menu (a sheet from below, with `MenuExtra` under the views), the date opens a sheet with `Month` and "Today" (`CalendarTop.js`; without script the date page), and a swipe goes back and on. It takes the page's `TopBarSlot`. Sample page `/base/catalog/calendar`.
 - **New parts `MiniMonth`, `CalendarList` and `SwipeNav` (additive, nothing breaks, decision 910).** `new MiniMonth(month, today, dayHref, previousHref, nextHref) { Shown, Dots, FirstDay }` is a small month with round days, every day and arrow a link. `new CalendarList(id, groups) { AddHref, AddKey, SwapParts }` lists calendars in foldable groups (`CalendarGroup`, `CalendarRow`, `CalendarColour.Category(0..9)` or `.Free("#rrggbb")`); a row is a form (`CalendarList.Wanted`) or a link, with an optional mark and settings link. `new SwipeNav(previousHref, nextHref, area)` turns a sideways swipe into the previous or next page (`SwipeNav.js`) and keeps the two links for a keyboard and a screen reader. Texts `minimonth.*`, `callist.*`, `swipe.label`.
