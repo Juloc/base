@@ -7088,6 +7088,16 @@
           "access": "init"
         },
         {
+          "name": "End",
+          "type": "IComponent[]",
+          "access": "init"
+        },
+        {
+          "name": "Fixed",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Icon",
           "type": "string",
           "access": "init"
@@ -18697,6 +18707,80 @@
       ],
       "constructors": [
         "(string name, string labelKey, IReadOnlyCollection<int> chosen, bool sundayFirst)"
+      ]
+    },
+    {
+      "name": "WhenRow",
+      "folder": "src/Base.Ui/Components/WhenRow",
+      "purpose": "The day and the two times of something with a start and an end in one line; All day and Several days are lines of their own with the switch at the right.",
+      "ids": [
+        "day--from-and-to"
+      ],
+      "entries": [
+        {
+          "id": "day--from-and-to",
+          "title": "Day, from and to",
+          "group": "Calendar",
+          "purpose": "The day and the two times of something with a start and an end in one line; All day and Several days are lines of their own with the switch at the right."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AllDay",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Autofocus",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Date",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "From",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LastDay",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Names",
+          "type": "WhenNames",
+          "access": "init"
+        },
+        {
+          "name": "SeveralDays",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "To",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "WithAllDay",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "WithSeveralDays",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(FormState state)"
       ]
     },
     {
