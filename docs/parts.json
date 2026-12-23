@@ -4641,23 +4641,16 @@
     {
       "name": "Deferred",
       "folder": "src/Base.Ui/Components/Deferred",
-      "purpose": "Whatever waits looks the same: a button shows its spinner, a place that waits for content is a skeleton (never a pulsing line of text or a bare spinner), and a…",
+      "purpose": "A Deferred writes a Part (a class like a page, one component, its own permission and counts) into the page WITH the page: the server loads it with the page, so…",
       "ids": [
-        "state-loading",
         "part-that-arrives-later"
       ],
       "entries": [
         {
-          "id": "state-loading",
-          "title": "State loading",
-          "group": "Messages",
-          "purpose": "Whatever waits looks the same: a button shows its spinner, a place that waits for content is a skeleton (never a pulsing line of text or a bare spinner), and a…"
-        },
-        {
           "id": "part-that-arrives-later",
-          "title": "Part that arrives later",
+          "title": "Part with its own address",
           "group": "Parts with script",
-          "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…"
+          "purpose": "A Deferred writes a Part (a class like a page, one component, its own permission and counts) into the page WITH the page: the server loads it with the page, so…"
         }
       ],
       "variants": [],
@@ -6660,6 +6653,11 @@
           "name": "Filtered",
           "type": "bool",
           "access": "get"
+        },
+        {
+          "name": "HasSearch",
+          "type": "bool",
+          "access": "init"
         },
         {
           "name": "Keep",
@@ -13500,16 +13498,16 @@
     {
       "name": "Part",
       "folder": "src/Base.Data",
-      "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…",
+      "purpose": "A Deferred writes a Part (a class like a page, one component, its own permission and counts) into the page WITH the page: the server loads it with the page, so…",
       "ids": [
         "part-that-arrives-later"
       ],
       "entries": [
         {
           "id": "part-that-arrives-later",
-          "title": "Part that arrives later",
+          "title": "Part with its own address",
           "group": "Parts with script",
-          "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…"
+          "purpose": "A Deferred writes a Part (a class like a page, one component, its own permission and counts) into the page WITH the page: the server loads it with the page, so…"
         }
       ],
       "variants": [],

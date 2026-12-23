@@ -134,7 +134,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 
 ## Type
 
-- `--font`: "Inter Tight", "Inter Tight Arial", "Inter Tight Roboto", "Inter Tight DejaVu", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+- `--font`: "Inter Tight", "Inter Tight Arial", "Inter Tight Roboto", "Inter Tight DejaVu", system-ui, -apple-s…
 - `--font-head`: var(--font)
 - `--font-mono`: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace
 - `--text-xs`: 0.75rem
@@ -396,6 +396,6 @@ Set only when the page has the `data-*` attribute (or the media condition) named
 - `[data-elevation="strong"]` `--m-lift`: 1.4
 - `[data-elevation="strong"]` `--m-plate-fall`: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.7), oklch(0 0 0 / 0.85))
 - `[data-elevation="strong"]` `--shadow-3`: 0 30px 80px -24px var(--glow)
-- `[data-font="inter-tight"]` `--font`: "Inter Tight", "Inter Tight Arial", "Inter Tight Roboto", "Inter Tight DejaVu", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
-- `[data-font="manrope"]` `--font`: "Manrope", "Manrope Arial", "Manrope Roboto", "Manrope DejaVu", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
-- `[data-font="plex"]` `--font`: "IBM Plex Sans", "IBM Plex Sans Arial", "IBM Plex Sans Roboto", "IBM Plex Sans DejaVu", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+- `[data-font="inter-tight"]` `--font`: "Inter Tight", "Inter Tight Arial", "Inter Tight Roboto", "Inter Tight DejaVu", system-ui, -apple-s…
+- `[data-font="manrope"]` `--font`: "Manrope", "Manrope Arial", "Manrope Roboto", "Manrope DejaVu", system-ui, -apple-system, "Segoe UI…
+- `[data-font="plex"]` `--font`: "IBM Plex Sans", "IBM Plex Sans Arial", "IBM Plex Sans Roboto", "IBM Plex Sans DejaVu", system-ui,…
