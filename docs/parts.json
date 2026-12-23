@@ -11343,6 +11343,50 @@
       ]
     },
     {
+      "name": "NoticeAction",
+      "folder": "src/Base.Ui/Components/Notify",
+      "purpose": "An app's own notification may carry up to two buttons (decision 949): each is a form of its own that posts to a page of the app with the session's token, in th…",
+      "ids": [
+        "notification-buttons"
+      ],
+      "entries": [
+        {
+          "id": "notification-buttons",
+          "title": "Notification buttons",
+          "group": "Messages",
+          "purpose": "An app's own notification may carry up to two buttons (decision 949): each is a form of its own that posts to a page of the app with the session's token, in th…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Path",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Primary",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Text, string Path, bool Primary, string Icon)"
+      ]
+    },
+    {
       "name": "NoticeEntry",
       "folder": "src/Base.Ui/Components/Notify",
       "purpose": "What the bell opens, the centre of the desk and the page of the notifications: the entries grouped by app (on a phone as joined cards), newest first, an unread…",
@@ -11361,6 +11405,11 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Actions",
+          "type": "IReadOnlyList<NoticeAction>",
+          "access": "init"
+        },
         {
           "name": "App",
           "type": "string",
@@ -11403,7 +11452,7 @@
         }
       ],
       "constructors": [
-        "(long Id, string App, string Title, string Body, string Link, string Level, DateTimeOffset At, bool Read)"
+        "(long Id, string App, string Title, string Body, string Link, string Level, DateTimeOffset At, bool Read, IReadOnlyList<NoticeAction> Actions)"
       ]
     },
     {
@@ -11453,7 +11502,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Next",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(NoticeEntry entry)"
       ]

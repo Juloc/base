@@ -86,6 +86,12 @@ public sealed class NotificationActionTests
             Assert.Contains("name=\"_back\" value=\"" + (path.Contains("next=") ? "/settings" : Page) + "\"", html);
         }
         foreach (var path in new[] { Page, "/notifications/panel" }) Assert.DoesNotContain("_notice", await Get(kit, bob, path));
+
+        // a part that arrives later brings the buttons' stylesheet with it (decision 862)
+        var request = kit.Get("/notifications/toast?id=" + id, ann.Token);
+        request.Headers.Add("X-Base-Part", "1");
+        var part_ = await kit.Client.SendAsync(request, TestContext.Current.CancellationToken);
+        Assert.Contains("/c/NoticeAnswers.css", string.Join(",", part_.Headers.GetValues("X-Base-Styles")));
     }
 
     [Fact]

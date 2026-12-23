@@ -32,6 +32,7 @@ public static class NoticeButtons
     {
         if (!Any(e)) return;
         var to = RequestChecks.LocalOrNull(back) ?? Bell.Address;
+        h.Use("c/NoticeAnswers.css");
         h.Open(Tag.Div); h.Class("notice-answers"u8);
         foreach (var a in e.Actions!)
         {
