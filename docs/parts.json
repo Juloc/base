@@ -19822,6 +19822,16 @@
           "access": "init"
         },
         {
+          "name": "Key",
+          "type": "UpdateRowKey",
+          "access": "init"
+        },
+        {
+          "name": "NoBadge",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Note",
           "type": "string",
           "access": "init"
