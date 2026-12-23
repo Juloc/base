@@ -6,7 +6,7 @@
 // policy allows (SEC-02). At most MAX windows (on a phone at most PHONE_MAX: the oldest leaves the recents like on Android). The switcher (Switch.js, decision 395) shows the windows as thumbnails and cards by classes of this element and
 // calls the few public methods below. An app in a window may ask for another window of its own origin or set its title (decision 501, D3) through ONE message listener that takes a message only from that window's own frame and exact origin
 // (DeskOpenFilter.js) and draws text only; a frame that moves in the document is loaded again, so no window is ever moved out of the work area.
-import { acceptOpen, allowOf, placeAllowed } from './DeskOpenFilter.js';
+import { acceptOpen, allowOf, LOCKED_KEYS, placeAllowed, wantsKeys } from './DeskOpenFilter.js';
 import { FrameSessions } from './FrameSessions.js';
 import { frameName } from './PhoneBack.js';
 import { dragGesture } from './Drag.js';
@@ -1418,7 +1418,14 @@ class BDesk extends HTMLElement {
     else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   }
 
-  #fullscreenChange = () => { if (!document.fullscreenElement) { for (const w of this.#all) w.classList.remove('fs'); this.classList.remove('has-fs'); } };
+  // full screen came or went: the desk's own (a window over everything) or a program's in its frame. A program the desk names for it (data-asks "keys") gets Ctrl+W, Alt+Tab and the Windows key while it lasts; they go back at once after
+  #fullscreenChange = () => {
+    const full = document.fullscreenElement;
+    if (!full) { for (const w of this.#all) w.classList.remove('fs'); this.classList.remove('has-fs'); }
+    const win = full instanceof HTMLIFrameElement ? full.closest('.d-win') : full ? this.#all.find((w) => w.classList.contains('fs')) : null;
+    if (win && wantsKeys(this.#asks()[win.dataset.app])) navigator.keyboard?.lock?.(LOCKED_KEYS)?.catch?.(() => {});
+    else navigator.keyboard?.unlock?.();
+  };
 
   // "Show desktop" (the bar at the right end of the taskbar): every open window goes to the taskbar; the next press brings back those it took, in their order, when none was opened or brought back in between
   #shown = [];

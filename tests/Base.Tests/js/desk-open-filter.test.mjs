@@ -1,7 +1,7 @@
 // The filter of the desk's "open a window" messages (decision 501), run by DeskDockTests in node: DeskOpenFilter.mjs is a copy of Components/DeskFrame/DeskOpenFilter.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allowOf, placeAllowed, acceptOpen, cleanTitle, cleanUrl, MAX_TITLE } from './DeskOpenFilter.mjs';
+import { LOCKED_KEYS, wantsKeys, allowOf, placeAllowed, acceptOpen, cleanTitle, cleanUrl, MAX_TITLE } from './DeskOpenFilter.mjs';
 
 const APP = 'https://remote.example';
 const frame = {};                       // stands for the contentWindow of the app's iframe
@@ -105,4 +105,9 @@ test('a program in a window may use its full screen and write the clipboard; the
   assert.equal(allowOf('microphone clipboard-read microphone'), 'fullscreen; clipboard-write; microphone; clipboard-read');
   assert.equal(allowOf('autoplay microphone'), 'fullscreen; clipboard-write; autoplay; microphone');
   assert.equal(allowOf('camera; geolocation *'), 'fullscreen; clipboard-write');
+  assert.equal(allowOf('keys'), 'fullscreen; clipboard-write');          // no right of the frame: the desk holds the keys
+  assert.equal(wantsKeys('microphone keys'), true);
+  assert.equal(wantsKeys('keyslock'), false);
+  assert.equal(wantsKeys(undefined), false);
+  assert.ok(LOCKED_KEYS.includes('KeyW') && !LOCKED_KEYS.includes('F11'));          // F11 stays the browser's
 });
