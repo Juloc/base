@@ -3304,6 +3304,11 @@
           "access": "init"
         },
         {
+          "name": "PhoneEnd",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "PhoneHide",
           "type": "bool",
           "access": "init"
@@ -6381,6 +6386,29 @@
       ]
     },
     {
+      "name": "FitActions",
+      "folder": "src/Base.Ui/Components/FitActions",
+      "purpose": "FitActions: the actions of one thing as keys side by side; below 560 px of the card one \"⋮\" holds them all, so a phone shows one key.",
+      "ids": [
+        "actions-that-fit-their-card--and-the-keys-at-a-row-s-end"
+      ],
+      "entries": [
+        {
+          "id": "actions-that-fit-their-card--and-the-keys-at-a-row-s-end",
+          "title": "Actions that fit their card, and the keys at a row's end",
+          "group": "Frame",
+          "purpose": "FitActions: the actions of one thing as keys side by side; below 560 px of the card one \"⋮\" holds them all, so a phone shows one key."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string menuLabelKey, FitAction[] actions)"
+      ]
+    },
+    {
       "name": "Flag",
       "folder": "src/Base.Ui/Components/Flag",
       "purpose": "The flag of a country from an ISO 3166-1 alpha-2 code in any case: a small image of the base's own SVG files (no flag emoji, so it also shows on Windows) with…",
@@ -7298,6 +7326,11 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "HideLabel",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "Words",
           "type": "ValueTuple<string, string>[]",
@@ -13176,6 +13209,29 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "RowEnd",
+      "folder": "src/Base.Ui/Components/KitParts",
+      "purpose": "FitActions: the actions of one thing as keys side by side; below 560 px of the card one \"⋮\" holds them all, so a phone shows one key.",
+      "ids": [
+        "actions-that-fit-their-card--and-the-keys-at-a-row-s-end"
+      ],
+      "entries": [
+        {
+          "id": "actions-that-fit-their-card--and-the-keys-at-a-row-s-end",
+          "title": "Actions that fit their card, and the keys at a row's end",
+          "group": "Frame",
+          "purpose": "FitActions: the actions of one thing as keys side by side; below 560 px of the card one \"⋮\" holds them all, so a phone shows one key."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] children)"
+      ]
     },
     {
       "name": "RowGroup",

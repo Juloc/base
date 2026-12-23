@@ -233,6 +233,8 @@ b-table { display: block; }
   .t-explorer .t-text, .t-explorer .t-sub-m { overflow-wrap: normal; word-break: normal; hyphens: none; }
   .t-explorer .t-sub-m > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .t-explorer .t-sub-m > span.c-state { flex: none; }     /* the state of a phone row is never cut to dots; the other parts shrink first (decision 430) */
+  .t-explorer .t-sub-m > span.c-end { margin-left: auto; }     /* Column.PhoneEnd: at the right end of the line, without the dot before it */
+  .t-explorer .t-sub-m > span.c-end::before { content: none; }
   .t-explorer .t-sub-m code, .t-explorer .t-sub-m .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .t-explorer .t-sub-m.t-own :is(code, .mono) { overflow: visible; white-space: normal; overflow-wrap: anywhere; }     /* a cell with a line of its own (Column.OwnLine) may wrap: fixed-width text in it too */
   .t-explorer .table.rich tr.t-group { display: flex; align-items: center; margin: var(--s4) var(--s2) 0; padding-inline: var(--s2); }

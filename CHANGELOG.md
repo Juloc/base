@@ -4,7 +4,17 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.74 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.75 (on dev; the release will be 2.0.1)
+
+- **`FitActions` and `RowEnd` (additive):** the actions of one thing in its card, keys where there is room and one "⋮" on a narrow card; the keys at the end of a list row, on their own line on a phone.
+- **`Column.PhoneEnd` (additive, opt-in):** a column stands at the right end of a phone row's second line (a state badge).
+- **Flow step `press if there` (tools):** for a key that only one width has.
+- **`FormSwitch.HideLabel` (additive):** the switch's words for a screen reader only, for a switch beside the thing it is about.
+- **A part that arrives after the page starts its script:** the answer names its modules (`X-Base-Scripts`) and `styled()` imports them, so a copy button in a dialog that is swapped in works on a page that had none. No app changes anything.
+- **A form that saves at once and names parts to swap** is sent by a submit: the parts are swapped, the scroll place stays. No app changes anything.
+- **`SplitView` fills the height inside a window of the desktop too:** from 1280 px a page with a list beside its entry was drawn only as high as its first line there. No app changes anything.
+
+## 2.0.1-dev.74 (tagged 23 Dec)
 
 - **The parts of a store (additive, decision 942; nothing changes for other apps):** `AppShelf` with `ShelfApp` (a well with app rows or, `Large`, cards with a preview picture), `AppGallery` (an app's pictures, swiped or moved with the arrow keys), `FilterBar.Views` with `ViewSwitch` and `ViewChoice` (the same list in two or three forms, links that keep search and filters), and `MediaHero.Shot` with `Tone` (the picture of an app as a window on a gradient of a category colour). New text `appgallery.label`; catalogue examples "App shelf", "App shelf, large", "App pictures", "Media hero with a shot".
 

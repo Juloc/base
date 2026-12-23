@@ -33,10 +33,13 @@ export function icon(host, name) {
 /**
  * A part that arrives after the page brings its stylesheets (decision 862): the answer names them in the header X-Base-Styles (addresses of files of this server, comma separated). Each is linked in the head
  * when the page does not have it yet, and this waits until it has loaded (or failed, or five seconds have passed), so the part is never shown without its look. Call it before the part goes into the page.
+ * The answer names the modules of its parts too (X-Base-Scripts): each is imported (the browser runs a module once, however often it is named), so a part the page did not hold starts when it arrives.
  */
 export async function styled(answer) {
   const list = (answer.headers.get('X-Base-Styles') || '').split(',').map((u) => u.trim()).filter((u) => /^\/a\/[0-9a-f]{16}\/[A-Za-z0-9._\/-]+\.css$/.test(u));
   await linked(list);
+  const modules = (answer.headers.get('X-Base-Scripts') || '').split(',').map((u) => u.trim()).filter((u) => /^\/a\/[0-9a-f]{16}\/[A-Za-z0-9._\/-]+\.js$/.test(u));
+  await Promise.all(modules.map((u) => import(u).catch(() => {})));          // a module that cannot load leaves the plain markup, which works without script
 }
 
 /** Links each of these stylesheets of this server that the page lacks and waits until all have loaded (or failed, or five seconds have passed). The caller has checked the addresses. */
