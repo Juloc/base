@@ -11,6 +11,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **`PostButton` has the look and text of every other button (changes every app's look):** default `Kind` is `Tonal` (was `Quiet`) and `Mini` is false (was true), for the static `Write` too; an app that wants a quiet small one says `Kind = ButtonKind.Quiet, Mini = true`.
 - **Fixed: a table row with a labelled key has room for it (the row's "..." stood over the edge); a table in a card has air above its first and below its last row on a phone.**
 - The catalogue's examples: the buttons under a field have room, the save of the sortable list and of the settings under one form stands at the end of the form at the right.
+- **Fixed: number fields show no browser arrows; a search field is as round as every field (it was 16 px).**
 
 ## 2.0.1-dev.76 (tagged 23 Dec)
 
