@@ -144,6 +144,11 @@ export function placeAllowed(pathname, deskPath) {
 }
 
 // What a program in a window may ask the browser for beside what the sandbox lets through: its own full screen and writing the clipboard after a press, as in its own tab. The microphone and reading the clipboard
-// only for a program whose window names them (data-allow, written by the server from what the owner connected); without this list the browser refuses them all to another address, and says nothing.
-const ASKS = ['microphone', 'clipboard-read'];
+// (and sound without a press) only for a program the desk names (data-asks, written by the server from what the owner connected); without this list the browser refuses them all to another address, and says nothing.
+const ASKS = ['microphone', 'clipboard-read', 'autoplay'];
 export const allowOf = (named) => ['fullscreen', 'clipboard-write', ...String(named ?? '').split(/\s+/).filter((n, i, all) => ASKS.includes(n) && all.indexOf(n) === i)].join('; ');
+
+// The keys a program gets in full screen when the desk names "keys" for it (decision 966): a frame may not hold them itself, only the outermost page may (navigator.keyboard.lock). Everything else, and leaving
+// full screen by holding Esc, stays the browser's.
+export const LOCKED_KEYS = ['Escape', 'Tab', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight', 'ControlLeft', 'ControlRight', 'KeyW', 'KeyT', 'KeyN', 'F4', 'F5'];
+export const wantsKeys = (named) => String(named ?? '').split(/\s+/).includes('keys');
