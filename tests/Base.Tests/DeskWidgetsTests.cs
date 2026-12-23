@@ -83,6 +83,29 @@ public class DeskWidgetsTests
 
     // ---- the data ----
 
+    [Theory]
+    [InlineData("2x1", "4x2", "2x1")]          // a new desk and a new app: the cells
+    [InlineData("2x2", "3x3", "2x2")]
+    [InlineData("2x1", null, "2x1")]           // an old desk and a new app: the word as it always was
+    [InlineData("2x2", null, "2x2")]
+    [InlineData("1x1", null, "1x1")]
+    [InlineData("4x2", null, "2x1")]           // a desk of dev.78 or dev.79: cells in size
+    [InlineData("4x4", "", "2x2")]
+    [InlineData("2x1", "x", "2x1")]            // broken cells: the word
+    [InlineData("40x9", null, null)]
+    [InlineData(null, null, null)]
+    public void A_widget_draws_the_size_an_old_and_a_new_desk_mean(string? size, string? cells, string? drawn) => Assert.Equal(drawn, WidgetSize.Asked(size, cells));
+
+    [Fact]
+    public void An_old_app_reads_the_word_of_a_new_desk()
+    {
+        foreach (var size in WidgetSize.All)
+        {
+            var (w, h) = WidgetSize.Cells(size);
+            Assert.StartsWith("?size=" + size + "&", WidgetSize.Query(w, h));          // an app before dev.78 knows these three words only
+        }
+    }
+
     [Fact]
     public async Task A_widget_is_added_resized_in_place_moved_and_removed_by_forms_and_by_the_script_and_the_cap_holds()
     {
@@ -129,8 +152,8 @@ public class DeskWidgetsTests
         var tiles = Regex.Matches(desk, "class=\"wg ic-w(\\d) ic-h(\\d)\"[^>]*data-widget=\"([^\"]+)\"").Select(m => m.Groups[3].Value + ":" + m.Groups[1].Value + "x" + m.Groups[2].Value).ToArray();
         Assert.Equal(["probe/own:2x2", "calendar/dates:4x2", "notes/recent:4x4"], tiles);          // the presets small, medium, large are 2x2, 4x2 and 4x4 cells (decision 900)
         // the frame of the own widget is of this server (its page answers 'self'), the one of a listed origin has the exact size in its address, the origin not listed is a link
-        Assert.Contains("src=\"/widgets/probe?size=2x2\"", desk);
-        Assert.Contains("src=\"https://calendar.example.com/widgets/dates?size=4x2\"", desk);
+        Assert.Contains("src=\"/widgets/probe?size=1x1&amp;cells=2x2\"", desk);
+        Assert.Contains("src=\"https://calendar.example.com/widgets/dates?size=2x1&amp;cells=4x2\"", desk);
         Assert.Equal(2, Regex.Matches(desk, "<iframe ").Count);
         Assert.Contains("href=\"https://notes.example.com/", desk);
         Assert.All(Regex.Matches(desk, "<iframe [^>]*>").Select(m => m.Value), f =>

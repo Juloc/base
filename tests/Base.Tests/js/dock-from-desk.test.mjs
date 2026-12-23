@@ -31,3 +31,14 @@ test('a framed page says its wish for the keys at the desk\'s origin, again afte
   on.message({ source: parent, origin: 'https://os.example', data });
   assert.deepEqual(heard, [true]);
 });
+
+test('on a phone the page opens its own link: open says false and sends nothing', async () => {
+  const sent = [], parent = { postMessage: (m) => sent.push(m) };
+  Object.assign(globalThis, { parent, name: 'b-phone-shell', location: { href: 'https://remote.example/', origin: 'https://remote.example' }, addEventListener: () => {}, document: { querySelector: () => ({ content: 'https://os.example' }) } });
+  const { baseDesk } = await import('./dock.mjs?phone');
+  assert.equal(baseDesk.open('/session/7', 'x'), false);
+  assert.deepEqual(sent, []);
+  globalThis.name = '';
+  assert.equal(baseDesk.open('/session/7', 'x'), true);
+  assert.equal(sent[0].url, 'https://remote.example/session/7');
+});
