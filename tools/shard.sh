@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # The tests of check.sh in shards (decision 983), sourced by check.sh: every test class runs in exactly one shard, so that several GitHub runners run them side by
-# side. The classes and the number of tests are listed by the test assembly itself (xunit.v3: -list), sorted, and dealt out in turn. What a shard listed and ran is
+# side. The classes and the number of tests are listed by the test assembly itself (xunit.v3: -list, each row of a theory counted), sorted, and dealt out in turn. What a shard listed and ran is
 # written to $CHECK_SHARD_OUT; tools/shard-proof.sh compares all shards at the end. Needs xunit.v3 on Microsoft.Testing.Platform.
 
 # the test projects: those under tests/ that reference xunit (the fixture assemblies of the base are not tests)
@@ -22,7 +22,7 @@ shard_plan() {
   for p in $(shard_projects); do
     dll="$(dotnet msbuild "$p" -getProperty:TargetPath)" && [ -f "$dll" ] || { echo "no test assembly for $p"; return 1; }
     classes="$(dotnet "$dll" -list classes -noLogo)" || { echo "cannot list the classes of $p"; return 1; }
-    count="$(dotnet "$dll" -list tests -noLogo | grep -c .)" || { echo "cannot list the tests of $p"; return 1; }
+    count="$(dotnet "$dll" -list tests -preEnumerateTheories -noLogo | grep -c .)" || { echo "cannot list the tests of $p"; return 1; }
     listed=$((listed + count))
     printf '%s\n' "$classes" | tr -d '\r' | grep . | sed "s|^|$p	|" >>"$out/classes.all"
   done
