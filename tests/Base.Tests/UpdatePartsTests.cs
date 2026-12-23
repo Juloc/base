@@ -316,6 +316,22 @@ public class UpdatePartsTests
     }
 
     [Fact]
+    public void A_row_can_have_a_key_of_its_own_that_asks_or_posts()
+    {
+        var ask = Render(new UpdateRow("Restart needed", "/r") { From = "New kernel", Key = new("common.save", "power", "/r") }.AsList(), "de");
+        Assert.Contains("data-dialog", ask); Assert.Contains("href=\"/r\"", ask); Assert.Contains("#power", ask); Assert.Contains("ur-one", ask);
+        Assert.DoesNotContain("Aktualisieren", ask); Assert.DoesNotContain("phone-round", ask); Assert.DoesNotContain("<form", ask);
+        var fix = Render(new UpdateRow("Caddy does not start", "/r") { From = "Apps are away", State = UpdateRowState.Failed, Key = new("common.save", "check"), ActionAddress = "/fix", ActionFields = [("fix", "1")] }.AsList(), "de");
+        Assert.Contains("is-fail is-own", fix); Assert.Contains("action=\"/fix\"", fix); Assert.Contains("name=\"fix\"", fix);
+        Assert.Contains("<span class=\"ur-live\" hidden>", fix); Assert.Contains("Apps are away", fix); Assert.DoesNotContain("class=\"badge", fix);
+        // without an address of either kind there is no key
+        Assert.DoesNotContain("ur-one", Render(new UpdateRow("x", "/r") { State = UpdateRowState.Failed, Key = new("common.save", "check") }.AsList()));
+        Assert.Throws<ArgumentException>(() => Render(new UpdateRow("x", "/r") { Key = new("common.save", "power", "https://example.com/") }.AsList()));
+        var done = Render(new UpdateRow("Home server is back", "/r") { State = UpdateRowState.Done, Note = "All apps run", NoBadge = true }.AsList());
+        Assert.Contains("is-ok", done); Assert.Contains("All apps run", done); Assert.DoesNotContain("class=\"badge", done);
+    }
+
+    [Fact]
     public void A_put_back_row_says_so_and_can_be_tried_again()
     {
         UpdateRow Failed(bool putBack, string? action = "/go") => new("x", "/x") { State = UpdateRowState.Failed, Step = 4, Now = "no", PutBack = putBack, ActionAddress = action, SkipAddress = "/skip" };
