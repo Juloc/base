@@ -105,7 +105,7 @@ public class TitlePartsTests
     public void A_capsule_of_icons_alone_names_every_part()
     {
         var html = Render(new Capsule("media.more", new NavLink("/a", "media.play", true, Ic.Grid), new NavLink("/b", "", false, Ic.List) { Text = "Rows" }) { IconsOnly = true });
-        Assert.Contains("class=\"capsule swipe icons\"", html);
+        Assert.Contains("class=\"capsule icons swipe\"", html);
         Assert.Contains("aria-label=\"Play\" title=\"Play\"", html);
         Assert.Contains("aria-label=\"Rows\" title=\"Rows\"", html);
         Assert.DoesNotContain(">Play", html);
