@@ -8028,6 +8028,29 @@
       "constructors": []
     },
     {
+      "name": "FrameTabs",
+      "folder": "src/Base.Ui/Components/FrameTabs",
+      "purpose": "Pages of this app open side by side, each alive while another is in front: switching loads nothing.",
+      "ids": [
+        "open-pages-as-tabs"
+      ],
+      "entries": [
+        {
+          "id": "open-pages-as-tabs",
+          "title": "Open pages as tabs",
+          "group": "Frame",
+          "purpose": "Pages of this app open side by side, each alive while another is in front: switching loads nothing."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent fallback)"
+      ]
+    },
+    {
       "name": "Gallery",
       "folder": "src/Base.Ui/Components/Gallery",
       "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…",
