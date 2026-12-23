@@ -930,3 +930,5 @@ window.close = Schließen, der Entwurf bleibt
 window.more = Mehr
 window.saved = Gespeichert
 window.unsaved = Nicht gespeichert
+foldrow.add = hinzufügen
+foldrow.check = Bitte prüfen

@@ -1314,6 +1314,45 @@
       ]
     },
     {
+      "name": "BlockMove",
+      "folder": "src/Base.Ui/Components/TimeGrid",
+      "purpose": "A tap on an empty time opens the new entry at that half hour as a dialog (SlotHref).",
+      "ids": [
+        "move-and-new-in-a-time-grid"
+      ],
+      "entries": [
+        {
+          "id": "move-and-new-in-a-time-grid",
+          "title": "Move and new in a time grid",
+          "group": "Calendar",
+          "purpose": "A tap on an empty time opens the new entry at that half hour as a dialog (SlotHref)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Action, string Id)"
+      ]
+    },
+    {
       "name": "BlockState",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A day as a time rail: the hours at the left, each block a coloured plate as high as it lasts (a quarter of an hour is the step), blocks that overlap side by si…",
@@ -1338,6 +1377,50 @@
       ],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "BlockTimes",
+      "folder": "src/Base.Ui/Components/TimeGrid",
+      "purpose": "A tap on an empty time opens the new entry at that half hour as a dialog (SlotHref).",
+      "ids": [
+        "move-and-new-in-a-time-grid"
+      ],
+      "entries": [
+        {
+          "id": "move-and-new-in-a-time-grid",
+          "title": "Move and new in a time grid",
+          "group": "Calendar",
+          "purpose": "A tap on an empty time opens the new entry at that half hour as a dialog (SlotHref)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Day",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "End",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Start",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Id, DateOnly Day, int Start, int End)"
+      ]
     },
     {
       "name": "BlockTitle",
@@ -3835,6 +3918,11 @@
       "states": [],
       "members": [
         {
+          "name": "Date",
+          "type": "DateOnly?",
+          "access": "init"
+        },
+        {
           "name": "DayOfMonth",
           "type": "int",
           "access": "init"
@@ -4075,6 +4163,11 @@
           "access": "init"
         },
         {
+          "name": "Date",
+          "type": "DateOnly?",
+          "access": "init"
+        },
+        {
           "name": "FromHour",
           "type": "int",
           "access": "init"
@@ -4082,6 +4175,11 @@
         {
           "name": "Now",
           "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "SlotHref",
+          "type": "SlotHref",
           "access": "init"
         },
         {
@@ -4578,7 +4676,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "LateColumns",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IComponent[] first, IComponent[] second)"
       ]
@@ -6728,6 +6832,98 @@
       ],
       "constructors": [
         "(string titleKey, IComponent[] body)"
+      ]
+    },
+    {
+      "name": "FoldRow",
+      "folder": "src/Base.Ui/Components/FoldRow",
+      "purpose": "The slim foldable rows of an entry form: an icon or a colour mark, a small label, the current value and a chevron; a tap opens the fields.",
+      "ids": [
+        "entry-rows"
+      ],
+      "entries": [
+        {
+          "id": "entry-rows",
+          "title": "Entry rows",
+          "group": "Calendar",
+          "purpose": "The slim foldable rows of an entry form: an icon or a colour mark, a small label, the current value and a chevron; a tap opens the fields."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Colour",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "EmptyKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Live",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Names",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
+          "name": "Open",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "FormState",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey, IComponent[] fields)"
+      ]
+    },
+    {
+      "name": "FoldRows",
+      "folder": "src/Base.Ui/Components/FoldRow",
+      "purpose": "The slim foldable rows of an entry form: an icon or a colour mark, a small label, the current value and a chevron; a tap opens the fields.",
+      "ids": [
+        "entry-rows"
+      ],
+      "entries": [
+        {
+          "id": "entry-rows",
+          "title": "Entry rows",
+          "group": "Calendar",
+          "purpose": "The slim foldable rows of an entry form: an icon or a colour mark, a small label, the current value and a chevron; a tap opens the fields."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] rows)"
       ]
     },
     {
@@ -13883,6 +14079,30 @@
       ]
     },
     {
+      "name": "SlotHref",
+      "folder": "src/Base.Ui/Components/TimeGrid",
+      "purpose": "A tap on an empty time opens the new entry at that half hour as a dialog (SlotHref).",
+      "ids": [
+        "move-and-new-in-a-time-grid"
+      ],
+      "entries": [
+        {
+          "id": "move-and-new-in-a-time-grid",
+          "title": "Move and new in a time grid",
+          "group": "Calendar",
+          "purpose": "A tap on an empty time opens the new entry at that half hour as a dialog (SlotHref)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(Func<int, string> ofColumn)",
+        "(string template)"
+      ]
+    },
+    {
       "name": "SortItem",
       "folder": "src/Base.Ui/Components/SortableList",
       "purpose": "A list the person puts in order and switches on and off, inside the page's own form.",
@@ -16170,6 +16390,11 @@
           "access": "init"
         },
         {
+          "name": "Move",
+          "type": "BlockMove",
+          "access": "init"
+        },
+        {
           "name": "Start",
           "type": "int",
           "access": "init"
@@ -17791,6 +18016,11 @@
         {
           "name": "Now",
           "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "SlotHref",
+          "type": "SlotHref",
           "access": "init"
         },
         {

@@ -36,7 +36,7 @@ public class CalendarPartsTests
             new TimeBlock("Busy", 12 * 60, 30, 3, State: BlockState.Busy)]));
         Assert.Equal(1, Count(html, "is-done")); Assert.Equal(1, Count(html, "is-skipped")); Assert.Equal(1, Count(html, "is-busy"));
         Assert.Matches("class=\"tg-block cat-0 tg-c-2 [^\"]*\"><b>Plain</b>", html);               // no state: no class, no icon, no word
-        Assert.Contains("10:00–10:30 · Room 2", html);
+        Assert.Contains("<i>10:00<i>–10:30</i></i><small> · Room 2</small>", html);
         Assert.Contains("(done)", html); Assert.Contains("(skipped)", html); Assert.Contains("(busy)", html);
         var done = html[html.IndexOf("is-done", StringComparison.Ordinal)..html.IndexOf("Skipped", StringComparison.Ordinal)];
         Assert.Equal(2, Count(done, "class=\"icon bm\""));                                         // the mark and the check
