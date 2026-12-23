@@ -73,4 +73,13 @@ internal static partial class CatalogueExamples
                 [new("home", "Home", 3) { IconName = "home" }, new("work", "Work", 6) { IconName = "briefcase" }, new("errands", "Errands", 1) { IconName = "cart" }, new("someday", "Someday", 9) { IconName = "clock" }],
                 ["work", "errands"]) { Form = form }).Class("stack"));
         // end
+
+    [Example("Icons and marks", "Forms of the gallery", "Pictures in form A (cards, a tap shows one large) and form B (one large picture with arrows and previews, a swipe on a phone). Without script every card and preview is a link to the full picture.", typeof(Gallery), typeof(GalleryItem), typeof(PartForm), Wide = true)]
+    private static IComponent GalleryFormsExample() =>
+        // show
+        Both(form => new Gallery(
+            new GalleryItem("/base/catalog/sample/screen-1.svg", "Merkliste") { IconName = Ic.List },
+            new GalleryItem("/base/catalog/sample/screen-2.svg", "Einstellungen") { IconName = Ic.Sliders },
+            new GalleryItem("/base/catalog/sample/screen-3.svg", "Profil") { IconName = Ic.User }) { Form = form });
+        // end
 }

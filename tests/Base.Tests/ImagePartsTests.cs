@@ -115,13 +115,13 @@ public class ImagePartsTests
     }
 
     [Fact]
-    public void The_gallery_draws_thumbnails_with_plain_text_captions_and_links_only_when_asked()
+    public void The_gallery_draws_thumbnails_with_plain_text_captions_and_every_card_is_a_link()
     {
         var html = Render(new Gallery(new GalleryItem("/s/1.webp", "A <b>caption</b>", "/s/1-full.webp"), new GalleryItem("/s/2.webp", "Two")));
         Assert.Contains("<ul class=\"gallery\">", html);
-        Assert.Contains("<a class=\"gal-item\" href=\"/s/1-full.webp\"><img class=\"gal-img\" src=\"/s/1.webp\" alt=\"\" width=\"144\" height=\"108\" loading=\"lazy\" decoding=\"async\"", html);
-        Assert.Contains("<span class=\"gal-cap\">A &lt;b&gt;caption&lt;/b&gt;</span>", html);
-        Assert.Contains("<div class=\"gal-item\"><img class=\"gal-img\" src=\"/s/2.webp\"", html);
+        Assert.Contains("<a class=\"gal-item\" href=\"/s/1-full.webp\"><img class=\"gal-img\" src=\"/s/1.webp\" alt=\"\" width=\"320\" height=\"200\" loading=\"lazy\" decoding=\"async\"", html);
+        Assert.Contains("<span class=\"gal-cap\"><span>A &lt;b&gt;caption&lt;/b&gt;</span></span>", html);
+        Assert.Contains("<a class=\"gal-item\" href=\"/s/2.webp\"><img class=\"gal-img\" src=\"/s/2.webp\"", html);       // without a full picture the card shows its own
         Assert.Equal("", Render(new Gallery()));
     }
 

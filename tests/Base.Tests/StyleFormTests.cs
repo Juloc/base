@@ -7,7 +7,7 @@ namespace Base.Tests;
 /// <summary>The two forms of the small parts (decision 984): the HTML of A and of B, the app's default and the part's own, and what is encoded.</summary>
 public class StyleFormTests
 {
-    private static readonly (string, string)[] Words = [("t.go", "Go <&>"), ("copy.label", "Copy"), ("copy.done", "Copied"), ("copy.failed", "Failed"), ("speak.label", "Speak"), ("speak.no_voice", "No voice"), ("sort.moved", "Moved {n}"), ("sort.up", "Up"), ("sort.down", "Down"), ("sort.shown", "Shown:"), ("sort.grip", "Move:"), ("sort.drop", "Drop at {n}"), ("wdays.1", "D1"), ("fmt.weekday.1", "D1."), ("wdays.2", "D2"), ("fmt.weekday.2", "D2."), ("wdays.3", "D3"), ("fmt.weekday.3", "D3."), ("wdays.4", "D4"), ("fmt.weekday.4", "D4."), ("wdays.5", "D5"), ("fmt.weekday.5", "D5."), ("wdays.6", "D6"), ("fmt.weekday.6", "D6."), ("wdays.7", "D7"), ("fmt.weekday.7", "D7.")];
+    private static readonly (string, string)[] Words = [("t.go", "Go <&>"), ("copy.label", "Copy"), ("copy.done", "Copied"), ("copy.failed", "Failed"), ("speak.label", "Speak"), ("speak.no_voice", "No voice"), ("sort.moved", "Moved {n}"), ("sort.up", "Up"), ("sort.down", "Down"), ("sort.shown", "Shown:"), ("sort.grip", "Move:"), ("sort.drop", "Drop at {n}"), ("gallery.big", "Big"), ("gallery.prev", "Prev"), ("gallery.next", "Next"), ("common.close", "Close"), ("wdays.1", "D1"), ("fmt.weekday.1", "D1."), ("wdays.2", "D2"), ("fmt.weekday.2", "D2."), ("wdays.3", "D3"), ("fmt.weekday.3", "D3."), ("wdays.4", "D4"), ("fmt.weekday.4", "D4."), ("wdays.5", "D5"), ("fmt.weekday.5", "D5."), ("wdays.6", "D6"), ("fmt.weekday.6", "D6."), ("wdays.7", "D7"), ("fmt.weekday.7", "D7.")];
 
     private static string Render(IComponent c, PartForms? app = null)
     {
@@ -142,5 +142,23 @@ public class StyleFormTests
         Assert.Contains("class=\"cc-box\"", b);
         foreach (var html in new[] { a, b }) { Assert.Contains("Home &lt;&amp;&gt;", html); Assert.Contains("value=\"a&lt;\"", html); Assert.Contains("value=\"b\" checked", html); }
         Assert.Contains("cc-box", Render(new CheckChips("l", "t.go", items), new PartForms(Chips: PartForm.B)));
+    }
+
+    // ---- the gallery ----
+
+    [Fact]
+    public void A_gallery_of_form_B_shows_one_large_picture_with_previews_that_are_links_and_captions_stay_encoded()
+    {
+        GalleryItem[] items = [new("/s/1.webp", "One <&>", "/s/1-full.webp"), new("/s/2.webp", "Two \"q\"")];
+        var a = Render(new Gallery(items));
+        var b = Render(new Gallery(items) { Form = PartForm.B });
+        Assert.StartsWith("<b-gallery><ul class=\"gallery\">", a);
+        Assert.Contains("<dialog class=\"gal-lb\"", a);
+        Assert.StartsWith("<b-gallery class=\"f-b\"><figure class=\"gal-stage\" data-swipes><img class=\"gal-img\" src=\"/s/1-full.webp\" alt=\"One &lt;&amp;&gt;\"", b);
+        Assert.Contains("<a href=\"/s/2.webp\"><img class=\"gal-img\" src=\"/s/2.webp\" alt=\"Two &quot;q&quot;\"", b);
+        Assert.DoesNotContain("dialog", b);
+        foreach (var html in new[] { a, b }) Assert.Contains("One &lt;&amp;&gt;", html);
+        Assert.Contains("f-b", Render(new Gallery(items), new PartForms(Gallery: PartForm.B)));
+        Assert.DoesNotContain("data-step", Render(new Gallery(items[0]) { Form = PartForm.B }));
     }
 }
