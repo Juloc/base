@@ -4,7 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.75 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.76 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.75 (tagged 23 Dec)
+
+- **The updates parts on a phone (look changes inside them):** `UpdateFacts` is one row that swipes below 480 px; "Show it again" keeps its words; the pictures stay 40 px down to a 340 px list; the note line is one size up and the title of a page with facts is 26 px.
+- **Additive:** `UpdateRow.NowShort`, `UpdateList.Tag`, `PageBody.LargeHeadings()`, `SearchInPage()` (the list's search stands in the page on a phone, no search key, no "⋮" for it) and `FitBarTitle()` (a long name in the bar is one step smaller before it is cut).
 
 - **A notification button can be the confirmation of a dangerous step (additive):** `NotificationAction(..., Confirms: "purpose")`, as `PostButton.Confirms` does on a page.
 - **`FitActions` and `RowEnd` (additive):** the actions of one thing in its card, keys where there is room and one "⋮" on a narrow card; the keys at the end of a list row, on their own line on a phone.
@@ -20,6 +25,9 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.74 (tagged 23 Dec)
 
 - **The parts of a store (additive, decision 942; nothing changes for other apps):** `AppShelf` with `ShelfApp` (a well with app rows or, `Large`, cards with a preview picture), `AppGallery` (an app's pictures, swiped or moved with the arrow keys), `FilterBar.Views` with `ViewSwitch` and `ViewChoice` (the same list in two or three forms, links that keep search and filters), and `MediaHero.Shot` with `Tone` (the picture of an app as a window on a gradient of a category colour). New text `appgallery.label`; catalogue examples "App shelf", "App shelf, large", "App pictures", "Media hero with a shot".
+- **Fixed: a phone bar no longer keeps room for a "⋮" it does not need.** Where the page has no "⋮" of its own and every action fits, all of them stand (a short name with a way back now keeps two actions on 375 px). A page with a search and a page with its own "⋮" behave as before.
+- **`UpdateRow.PutBack` (additive, default unchanged):** a failed row that was put back says "put back" with its symbol, and with an `ActionAddress` it keeps the first key, "Try again".
+- **An updates list that is narrow keeps name and version (look change of `UpdateRow`):** by the width of the list, not the window, the tags become symbols (the word stays as tooltip), then "Skip", then "Update" become round keys, then the tags go.
 
 ## 2.0.1-dev.73 (tagged 23 Dec)
 

@@ -17503,6 +17503,11 @@
           "access": "init"
         },
         {
+          "name": "Tag",
+          "type": "Badge",
+          "access": "init"
+        },
+        {
           "name": "Title",
           "type": "string",
           "access": "init"
@@ -17786,8 +17791,18 @@
           "access": "init"
         },
         {
+          "name": "NowShort",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Percent",
           "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "PutBack",
+          "type": "bool",
           "access": "init"
         },
         {
