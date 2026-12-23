@@ -1,0 +1,32 @@
+# The cap on the device (decision 908): at most 500 actions wait; one more is not added, the list says so once, the line stays in the field, and a sign-out still asks. A device of its own, so nothing waits for other flows.
+device 9
+forget cookies
+open /sign-in
+fill User name = ${user}
+fill Password = ${password}
+press Next
+open /quick-list
+fill Write it down = Start ${run}
+press Add
+expect no text waiting
+tab 2
+open /account
+tab 1
+network off
+queue 500 quick
+expect text No network · 500 waiting
+fill Write it down = Over ${run}
+press Add
+expect text too many are still waiting
+expect text No network · 500 waiting
+press Add
+expect once Over ${run}
+tab 2
+press Sign out
+expect text 500 changes have not been sent yet
+press Stay signed in
+expect kept text Many 499
+press Sign out
+press Sign out anyway
+tab 1
+expect kept nothing

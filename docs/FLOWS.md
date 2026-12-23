@@ -24,6 +24,7 @@ One step per line, `# ` starts a comment. The five examples in `samples/StartApp
 | `forget cookies` | the session is gone without a sign-out |
 | `expect kept nothing` / `no token` / `text Milk` / `no text Milk` | what the offline lists keep on the device (IndexedDB `base-offline`); `no token` looks for the form token of the page |
 | `expect shell` / `expect no shell` | the page is (not) the shell of an offline list |
+| `queue 500 quick` | puts that many add actions into the set's queue on the device, with the function a page uses (`queue` of `c/offline-core.js`); the page must be one of the set |
 
 Names are the whole label or button text, as the person's language shows them (the test account is English unless the
 app decides otherwise); classes and ids play no part. When the page has several, the one in an open dialog wins, else the first.

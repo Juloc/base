@@ -2600,6 +2600,9 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             case "expect kept":
                 await ExpectKept(name);
                 break;
+            case "queue":
+                await QueueMany(int.Parse(name), value);
+                break;
             case "fill":
                 await Fill1(name, value);
                 break;
@@ -2668,6 +2671,24 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
         }
         while (Stopwatch.GetElapsedTime(began) < TimeSpan.FromSeconds(10));
         throw new InvalidOperationException(what == "nothing" ? "the device still keeps: " + kept : "the device store does not fit: " + what);
+    }
+
+    // many actions of an offline list at once, through the same function a page uses (queue of c/offline-core.js): the cap on the device is not reached by clicking
+    async Task QueueMany(int count, string set)
+    {
+        var told = await Eval($$"""
+            (async () => {
+              const script = [...document.scripts].find((s) => s.src.endsWith('/c/OfflineList.js') || s.src.endsWith('/c/Offline.js'));
+              if (!script) return 'this page has no offline script';
+              // the address the page's own script imports (every file has the hash of its own bytes in its address)
+              const from = (await (await fetch(script.src)).text()).match(/['"]([^'"]*offline-core\.js)['"]/);
+              if (!from) return 'the script imports no core';
+              const core = await import(new URL(from[1], script.src).href);
+              for (let i = 0; i < {{count}}; i++) await core.queue({{JsonSerializer.Serialize(set)}}, { name: 'add', input: { text: `Many ${i}` }, label: `Many ${i}` });
+              return 'ok';
+            })()
+            """);
+        if (told != "ok") throw new InvalidOperationException(told);
     }
 
     // "network off": every connection to the app is cut and none is taken (as with no network), and the browser says it is offline; "slow": the app answers, but late
@@ -2880,8 +2901,8 @@ static Flow ReadFlow(string name, IEnumerable<string> lines)
         number++;
         var line = raw.Trim();
         if (line.Length == 0 || line == "#" || line.StartsWith("# ", StringComparison.Ordinal)) continue;
-        var verb = new[] { "open", "fill", "press key", "press", "expect text", "expect once", "expect no text", "expect url", "expect button", "expect kept", "expect shell", "expect no shell", "network", "tab", "device", "close", "forget" }.FirstOrDefault(v => line.StartsWith(v + " ", StringComparison.Ordinal) || (v.EndsWith(" shell", StringComparison.Ordinal) && line == v))
-            ?? throw new FormatException($"line {number} is no step (open, fill, press, press key, expect text, expect once, expect no text, expect url, expect button, expect kept, expect shell, expect no shell, network, tab, device, close tab, forget cookies): {line}");
+        var verb = new[] { "open", "fill", "press key", "press", "expect text", "expect once", "expect no text", "expect url", "expect button", "expect kept", "expect shell", "expect no shell", "queue", "network", "tab", "device", "close", "forget" }.FirstOrDefault(v => line.StartsWith(v + " ", StringComparison.Ordinal) || (v.EndsWith(" shell", StringComparison.Ordinal) && line == v))
+            ?? throw new FormatException($"line {number} is no step (open, fill, press, press key, expect text, expect once, expect no text, expect url, expect button, expect kept, expect shell, expect no shell, queue, network, tab, device, close tab, forget cookies): {line}");
         var rest = line == verb ? "" : line[(verb.Length + 1)..].Trim();
         var value = "";
         if ((verb == "network" && rest is not ("off" or "on" or "slow")) || (verb is "tab" or "device" && !int.TryParse(rest, out _)) || (verb == "close" && rest != "tab") || (verb == "forget" && rest != "cookies")
@@ -2892,6 +2913,12 @@ static Flow ReadFlow(string name, IEnumerable<string> lines)
             var equals = rest.IndexOf('=');
             if (equals < 1) throw new FormatException($"line {number}: fill takes \"Field = value\": {line}");
             (rest, value) = (rest[..equals].Trim(), rest[(equals + 1)..].Trim());
+        }
+        if (verb == "queue")
+        {
+            var parts = rest.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != 2 || !int.TryParse(parts[0], out var many) || many is < 1 or > 1000) throw new FormatException($"line {number}: queue takes a count up to 1000 and a set (queue 500 quick): {line}");
+            (rest, value) = (parts[0], parts[1]);
         }
         if (verb is "open" or "expect url" && !rest.StartsWith('/')) throw new FormatException($"line {number}: a path starts with /: {line}");
         steps.Add(new FlowStep(verb, rest, value, line));
