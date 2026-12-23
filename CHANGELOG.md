@@ -46,6 +46,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fixed: the cursor and the tip of a chart with plates lie in front of the areas; a plate's shade is drawn as strokes, without a filter on a clipped element.**
 - **`UpdateRow` can have a key of its own (additive): `Key = new UpdateRowKey(textKey, icon, question)`** for a row that waits for something else than an update (a restart, an app that did not come back). With a question it opens that dialog over the page, else it posts; it keeps its words on a phone. `NoBadge` leaves out the badge of a done row.
 
+- **The quick check on GitHub runs in parts side by side (decision 983):** `check.sh --quick --part guards` and `check.sh --quick --shard i/n` (new: `tools/shard.sh`, `tools/shard-proof.sh`); no test is left out, a last job proves it. Without the options `check.sh` is unchanged. `check-gh.sh` starts no second run when the push already started one. **An existing app changes its own `.github/workflows/build.yml` after the lift:** take the file that `new-app.sh` writes (`templates/app/build.yml`: `push` for `dev` and `main` only; jobs `guards`, `shard`, `image`, `build`), keeping the app's own steps (they go into `guards`) and its image name; until then its old `check.sh --quick` job works as before.
+
 ## 2.0.1-dev.81 (tagged 23 Dec)
 
 - **A desk may ask once to be installed as an app (additive, decision 970):** `DeskFrame.AskInstall` (the part `InstallAsk`), a small card at the top with "Install" and "Not now", only when the browser offers it, never on a phone, in a frame or in the installed window; the answer is remembered on the device.
