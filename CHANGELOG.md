@@ -34,6 +34,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fixed: a page no longer moves while it loads (decision 957; apps change nothing).** The dock, the selection bar, a side panel, the page's search, a kept title and a two-column view stand after the parts they move, so the server now names them on the frame (`.shell.docked`, `docked-acts`, `docked-bulk`, `with-panel`, `with-search`, `with-split-title`, `keeps-title`, `with-tray`). An app stylesheet that asks `:has(.actions-dock)` should ask `.shell.docked`.
 - **The night reports layout shifts and no longer turns red for one** (agent rules C-10): they are listed in the summary, biggest first. The pill check of the walkthrough ignores what stands in a sideways scroller.
 
+- **Additive: `Pager.Held(place)`:** "Page x of y" for a list whose rows an app's own script holds and draws. Only the card of the `PageKey`; the script says the page with `show(page, total)` and hears `b-page` and `b-size`. For the file explorer.
+
 ## 2.0.1-dev.79 (tagged 23 Dec)
 
 - **A question of the floating window can be a dialog (additive):** `WindowAction.Dialog` shows the answer of that action over the page; one button of a form may be marked `data-dialog`.
