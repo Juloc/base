@@ -1,4 +1,4 @@
-// <b-gallery>: the large picture of a gallery (CODE-06). Without this script every card and preview is a link to the full picture. Form A: a tap on a card shows it large in a dialog. Form B: arrows, a tap on a preview and a swipe change the large picture.
+// <b-gallery>: the large picture of a gallery (CODE-06). Without this script every card and preview is a link to the full picture. Form A: a tap on a card shows it large in a popover. Form B: arrows, a tap on a preview and a swipe change the large picture.
 // The arrow keys step in both.
 
 const SWIPE_PX = 40;
@@ -13,7 +13,7 @@ class BGallery extends HTMLElement {
     const on = { signal: this.#events.signal };
     this.addEventListener('click', (e) => this.#click(e), on);
     this.addEventListener('keydown', (e) => {
-      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || (!this.classList.contains('f-b') && !this.querySelector('dialog[open]'))) return;
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || (!this.classList.contains('f-b') && !this.querySelector('.gal-lb:popover-open'))) return;
       e.preventDefault();
       this.#show(this.#at + (e.key === 'ArrowRight' ? 1 : -1));
     }, on);
@@ -30,13 +30,13 @@ class BGallery extends HTMLElement {
   #click(e) {
     const step = e.target.closest('button[data-step]');
     if (step) { this.#show(this.#at + Number(step.dataset.step)); return; }
-    const box = this.querySelector('dialog');
-    if (box && (e.target === box || e.target.closest('button[data-close]'))) { box.close(); return; }
+    const box = this.querySelector('.gal-lb');
+    if (e.target.closest('button[data-close]')) { box?.hidePopover(); return; }
     const link = e.target.closest('.gal-item, .gal-strip a');
     if (!link || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     this.#show(this.#links().indexOf(link));
-    box?.showModal();
+    if (box) { link.focus({ preventScroll: true }); box.showPopover(); box.querySelector('button[data-close]').focus(); }
   }
 
   #show(to) {
@@ -46,7 +46,7 @@ class BGallery extends HTMLElement {
     this.#at = (to + count) % count;
     const link = links[this.#at], thumb = link.querySelector('img');
     const name = link.querySelector('.gal-cap')?.textContent ?? thumb.alt;
-    const big = this.querySelector('.gal-stage > img, dialog > img');
+    const big = this.querySelector('.gal-stage > img, .gal-lb > img');
     big.src = link.getAttribute('href');
     big.alt = name;
     this.querySelector('.gal-nav > b').textContent = name;

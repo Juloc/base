@@ -9,7 +9,7 @@ b-gallery { display: block; }
 .gallery > li { margin: 0; min-width: 0; }
 .gal-item { display: flex; flex-direction: column; gap: var(--s2); height: 100%; box-sizing: border-box; padding: 8px 8px 10px; border-radius: 22px; background: var(--surface); box-shadow: var(--plate); color: var(--text); text-decoration: none; }
 .gal-item:focus-visible, .gal-strip a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-.gal-img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 13px; background: var(--surface-2); box-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 8%, transparent); }
+.gal-img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 13px; background: var(--surface-2); outline: 1px solid color-mix(in oklab, var(--text) 8%, transparent); }
 .gal-cap { display: flex; align-items: center; gap: 8px; min-width: 0; padding-inline: 6px; font: 600 var(--text-s)/1.3 var(--font); overflow-wrap: anywhere; }
 .gal-cap .icon { flex: none; width: 17px; height: 17px; color: var(--accent-ink); }
 b-gallery.f-b { max-width: 720px; }
@@ -21,8 +21,8 @@ b-gallery.f-b { max-width: 720px; }
 .gal-strip > li { margin: 0; min-width: 0; }
 .gal-strip a { display: block; padding: 4px; border-radius: 14px; opacity: .65; }
 .gal-strip a.on { opacity: 1; --own: var(--key-fill); background: var(--own); box-shadow: var(--raised); transform: translateY(-2px); }
-.gal-strip .gal-img { border-radius: 10px; box-shadow: none; }
-.gal-lb { width: min(1100px, calc(100vw - 20px)); max-width: none; margin: auto; padding: var(--s3); border: 0; border-radius: var(--r-card); background: var(--surface); color: var(--text); box-shadow: var(--plate-float); }
+.gal-strip .gal-img { border-radius: 10px; outline: none; }
+.gal-lb { position: fixed; inset: 0; width: min(1100px, calc(100vw - 20px)); height: fit-content; max-width: none; margin: auto; padding: var(--s3); border: 0; border-radius: var(--r-card); background: var(--surface); color: var(--text); box-shadow: var(--plate-float); }
 .gal-lb::backdrop { background: var(--scrim); backdrop-filter: var(--scrim-blur); }
 .gal-lb > img { display: block; width: 100%; height: auto; max-height: calc(100dvh - 140px); object-fit: contain; border-radius: 14px; }
 @media (scripting: none) { .gal-nav > .btn { display: none; } }

@@ -127,7 +127,7 @@ a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-o
 
 /* ticked, read from the box so it follows it without script; unticked a white key */
 .chips.cchips:not(.start-chips) > .chip:not(:has(input:checked)) { --own: var(--key-fill); background: var(--own); color: var(--text); box-shadow: var(--raised-small); }
-.chips.cchips:not(.start-chips) > .chip:has(input:checked) { --own: color-mix(in oklab, var(--cat, var(--accent)) 22%, var(--surface)); background: var(--own); color: color-mix(in oklab, var(--cat, var(--accent)) 40%, var(--text)); box-shadow: inset 0 0 0 1.5px var(--cat, var(--accent)), 0 3px 6px -4px rgb(0 0 0 / .4); }
+.chips.cchips:not(.start-chips) > .chip:has(input:checked) { --own: color-mix(in oklab, var(--cat, var(--accent)) 22%, var(--surface)); background: var(--own); color: color-mix(in oklab, var(--cat, var(--accent)) 40%, var(--text)); outline: 1.5px solid var(--cat, var(--accent)); outline-offset: -1.5px; box-shadow: var(--raised-small); }
 .chips.cchips:not(.start-chips) > .chip:has(input:checked) > .cc-ok { display: flex; }
 
 .chips.cchips:not(.start-chips) > .chip:has(input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
@@ -135,12 +135,12 @@ a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-o
 .chips.cchips.f-b:not(.start-chips) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); max-width: 640px; }
 .chips.cchips.f-b:not(.start-chips) > .chip { display: grid; height: auto; grid-template-columns: 1fr auto; row-gap: 10px; align-items: start; justify-items: start; min-width: 0; max-width: none; padding: 12px; border-radius: 22px; text-align: start; }
 .chips.cchips.f-b:not(.start-chips) > .chip > b { grid-column: 1 / -1; grid-row: 2; font-size: var(--text-s); overflow-wrap: anywhere; }
-.chips.cchips.f-b:not(.start-chips) > .chip > .cc-ic { grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; --own: var(--cat, var(--accent)); background: var(--own); box-shadow: var(--raised-small); color: #fff; }
+.chips.cchips.f-b:not(.start-chips) > .chip > .cc-ic { grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; --own: var(--cat, var(--accent)); background: var(--own); box-shadow: var(--raised-small); color: var(--on-tile); }
 .chips.cchips.f-b:not(.start-chips) > .chip > .cc-ic .icon { width: 20px; height: 20px; }
-.chips.cchips.f-b:not(.start-chips) > .chip > .cc-box { grid-column: 2; grid-row: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: var(--set-in-fill-deep); box-shadow: var(--set-in), inset 0 0 0 2px color-mix(in oklab, var(--cat, var(--accent)) 60%, var(--surface)); }
+.chips.cchips.f-b:not(.start-chips) > .chip > .cc-box { grid-column: 2; grid-row: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; box-sizing: border-box; border: 2px solid color-mix(in oklab, var(--cat, var(--accent)) 60%, var(--surface)); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
 .chips.cchips.f-b:not(.start-chips) > .chip > .cc-box .icon { display: none; width: 16px; height: 16px; }
 .chips.cchips.f-b:not(.start-chips) > .chip:has(input:checked) { --own: color-mix(in oklab, var(--cat, var(--accent)) 20%, var(--surface)); color: var(--text); box-shadow: var(--raised); }
-.chips.cchips.f-b:not(.start-chips) > .chip:has(input:checked) > .cc-box { --own: var(--cat, var(--accent)); background: var(--own); box-shadow: var(--raised-small); color: #fff; }
+.chips.cchips.f-b:not(.start-chips) > .chip:has(input:checked) > .cc-box { --own: var(--cat, var(--accent)); border-color: transparent; background: var(--own); box-shadow: var(--raised-small); color: var(--on-tile); }
 .chips.cchips.f-b:not(.start-chips) > .chip:has(input:checked) > .cc-box .icon { display: block; }
 /* A27: a phone has nothing to drag a file onto: no drop text there, only the button */
 @media (pointer: coarse), (max-width: 899px) {

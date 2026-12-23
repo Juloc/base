@@ -24,10 +24,9 @@
 /* while a row is held: the others slide, the held one floats, the slot says where it lands */
 .sortable.busy > .sort-row { transition: transform .16s ease-out; }
 .sortable.busy > .sort-row.held { transition: none; z-index: 3; cursor: grabbing; }
-.sortable > .sort-row.held .sort-grip { cursor: grabbing; }
-.sortable > .sort-row.held { box-shadow: var(--plate), 0 10px 16px -10px light-dark(rgb(0 0 0 / .22), rgb(0 0 0 / .5)); }
-.sortable > .sort-row.held .sort-grip { --own: var(--accent); background: var(--own); color: var(--on-accent); }
-.f-b > .sortable > .sort-row.held { --own: var(--accent); background: var(--own); color: var(--on-accent); box-shadow: var(--raised), 0 10px 16px -10px light-dark(rgb(0 0 0 / .25), rgb(0 0 0 / .5)); }
+.sortable > .sort-row.held { box-shadow: var(--plate-float); }
+.sortable > .sort-row.held .sort-grip { --own: var(--accent); background: var(--own); color: var(--on-accent); cursor: grabbing; }
+.f-b > .sortable > .sort-row.held { --own: var(--accent); background: var(--own); color: var(--on-accent); box-shadow: var(--raised), var(--plate-float); }
 .f-b > .sortable > .sort-row.held .sort-grip { background: none; box-shadow: none; color: inherit; }
 .f-b > .sortable > .sort-row.held :is(.rn, .rm, .sort-n) { color: inherit; }
 .sortable > .sort-slot { position: absolute; left: 0; right: 0; display: grid; place-items: center; border-radius: 22px; background: var(--set-in-fill-deep); box-shadow: var(--set-in); transition: top .16s ease-out; }

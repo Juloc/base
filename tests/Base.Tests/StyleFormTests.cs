@@ -153,10 +153,10 @@ public class StyleFormTests
         var a = Render(new Gallery(items));
         var b = Render(new Gallery(items) { Form = PartForm.B });
         Assert.StartsWith("<b-gallery><ul class=\"gallery\">", a);
-        Assert.Contains("<dialog class=\"gal-lb\"", a);
+        Assert.Contains("<div class=\"gal-lb\" popover=\"auto\" role=\"dialog\"", a);
         Assert.StartsWith("<b-gallery class=\"f-b\"><figure class=\"gal-stage\" data-swipes><img class=\"gal-img\" src=\"/s/1-full.webp\" alt=\"One &lt;&amp;&gt;\"", b);
         Assert.Contains("<a href=\"/s/2.webp\"><img class=\"gal-img\" src=\"/s/2.webp\" alt=\"Two &quot;q&quot;\"", b);
-        Assert.DoesNotContain("dialog", b);
+        Assert.DoesNotContain("gal-lb", b);
         foreach (var html in new[] { a, b }) Assert.Contains("One &lt;&amp;&gt;", html);
         Assert.Contains("f-b", Render(new Gallery(items), new PartForms(Gallery: PartForm.B)));
         Assert.DoesNotContain("data-step", Render(new Gallery(items[0]) { Form = PartForm.B }));

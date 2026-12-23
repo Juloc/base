@@ -18,7 +18,7 @@ public sealed class Gallery : IComponent
     /// <summary>The most pictures one gallery shows; more is an <see cref="ArgumentException"/> (a longer list is a page of its own).</summary>
     public const int MaxItems = 24;
 
-    private static readonly Attr Loading = Attr.Of("loading"), Decoding = Attr.Of("decoding"), DataStep = Attr.Data("step"), DataClose = Attr.Data("close"), DataSwipes = Attr.Data("swipes");
+    private static readonly Attr Loading = Attr.Of("loading"), Decoding = Attr.Of("decoding"), DataStep = Attr.Data("step"), DataClose = Attr.Data("close"), DataSwipes = Attr.Data("swipes"), Popover = Attr.Of("popover");
     private readonly GalleryItem[] _items;
 
     public Gallery(params GalleryItem[] items)
@@ -62,8 +62,8 @@ public sealed class Gallery : IComponent
             h.Close(Tag.Li);
         }
         h.Close(Tag.Ul);
-        // the large picture: filled and opened by the script, closed it is not there
-        h.Open(Tag.Dialog); h.Class("gal-lb"u8); h.AttrT(Attr.AriaLabel, "gallery.big");
+        // the large picture: a popover (no script, not shown) that the script fills and opens; Escape and a press beside it close it
+        h.Open(Tag.Div); h.Class("gal-lb"u8); h.Set(Popover, "auto"); h.Set(Attr.Role, "dialog"); h.AttrT(Attr.AriaLabel, "gallery.big");
         h.Open(Tag.Img); h.Set(Attr.Alt, ""); h.Close(Tag.Img);
         h.Open(Tag.Div); h.Class("gal-nav"u8);
         if (_items.Length > 1) Key(ref h, Ic.Left, "gallery.prev", DataStep, "-1");
@@ -71,7 +71,7 @@ public sealed class Gallery : IComponent
         if (_items.Length > 1) Key(ref h, Ic.Right, "gallery.next", DataStep, "1");
         Key(ref h, Ic.X, "common.close", DataClose, "1");
         h.Close(Tag.Div);
-        h.Close(Tag.Dialog);
+        h.Close(Tag.Div);
     }
 
     private void WriteOne(ref Html h)
