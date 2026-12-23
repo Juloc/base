@@ -5,8 +5,8 @@
 .d-gps { display: flex; align-items: center; gap: 1px; height: 100%; }
 .d-gps[hidden], .d-gr.d-folded > .d-gps { display: none; }
 .d-gk { position: relative; display: grid; flex: none; place-items: center; width: 38px; height: calc(100% - 4px); padding: 0; border: 0; border-radius: 13px; background: none; color: inherit; cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.d-gmark, .d-gpin { width: 44px; }
-.d-gpin { height: min(46px, calc(var(--bar-h) - 12px)); }
+.d-gmark { width: 44px; }
+.d-gpin { width: 44px; height: min(46px, calc(var(--bar-h) - 12px)); }
 .d-gk:hover { background: color-mix(in oklab, var(--cat, var(--accent)) 12%, var(--surface)); }
 .d-gk:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
 .d-gr.on > .d-gmark { background: none; }
