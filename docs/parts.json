@@ -5683,6 +5683,11 @@
           "access": "init"
         },
         {
+          "name": "Tile",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "TitleKey",
           "type": "string",
           "access": "init"
@@ -8829,6 +8834,11 @@
           "access": "init"
         },
         {
+          "name": "More",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Name",
           "type": "string",
           "access": "init"
@@ -8850,7 +8860,7 @@
         }
       ],
       "constructors": [
-        "(string Name, string LabelKey, LineKind Kind, int MaxLength, bool Wide, string Start, LineOption[] Options)"
+        "(string Name, string LabelKey, LineKind Kind, int MaxLength, bool Wide, string Start, LineOption[] Options, bool More)"
       ]
     },
     {

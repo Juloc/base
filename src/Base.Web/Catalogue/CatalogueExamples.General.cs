@@ -117,7 +117,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Building blocks", "Page strip", "The pictures of one paper in their order, each shown whole and large enough to read (the photos of a long receipt before they are read): a caption, the keys \"forward\" and \"take out\" as small posts (works without script), and as the last tile a file drop with Tile = true. A file without a picture shows a file symbol (decision 955).")]
+    [Example("Building blocks", "Page strip", "The pictures of one paper in their order, each shown whole and large enough to read (the photos of a long receipt before they are read): a caption, the keys \"forward\" and \"take out\" as small posts (works without script), and as the last tile a file drop with Tile = true. A file without a picture shows a file symbol (decision 955).", typeof(PageStrip), typeof(StripPage))]
     private static IComponent PageStripExample()
     {
         // show

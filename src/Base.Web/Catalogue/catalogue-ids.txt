@@ -158,6 +158,7 @@ only-wide-and-only-phone
 page-head
 page-head-with-two-actions
 page-inside-another-app-s-dialog
+page-strip
 pager
 pager-that-loads-in-place
 paperless-card
