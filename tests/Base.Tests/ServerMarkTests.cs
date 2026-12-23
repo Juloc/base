@@ -22,6 +22,25 @@ public class ServerMarkTests
     }
 
     [Fact]
+    public void In_a_list_no_two_machines_have_the_same_label_and_an_earlier_one_keeps_its_own()
+    {
+        static string Of(params string[] names) => string.Join(' ', ServerMark.LabelsOf([.. names.Select(n => (n, (string?)null))]));
+        Assert.Equal("DEV DS", Of("dev", "dev-ssh"));
+        Assert.Equal("DEV DD", Of("dev", "Dev-Desktop"));
+        Assert.Equal("CC CP CH", Of("Claude auf cubi", "Claude auf pve", "Claude auf haus"));
+        Assert.Equal("SER SE2 SE3", Of("server1", "server2", "server3"));
+        Assert.Equal("NAS NA2 NA3", Of("nas", "NAS", "nas"));
+        Assert.Equal("? ?2", Of("---", "***"));
+        // what a person chose stands, also twice; a made one makes room for it
+        Assert.Equal(["DE2", "DEV", "dev"], ServerMark.LabelsOf([("dev", null), ("other", "DEV"), ("third", "dev")]));
+        // many of one name still differ
+        var many = ServerMark.LabelsOf([.. Enumerable.Repeat(("box", (string?)null), 60)]);
+        Assert.Equal(60, many.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.All(many, l => Assert.Equal(l, ServerMark.CleanLabel(l)));
+        Assert.Empty(ServerMark.LabelsOf([]));
+    }
+
+    [Fact]
     public async Task The_script_gives_the_same_as_the_server()
     {
         var node = new[] { "/usr/bin/node", "/usr/local/bin/node" }.FirstOrDefault(File.Exists);
