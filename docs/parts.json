@@ -1332,7 +1332,7 @@
           "id": "badge-with-a-text",
           "title": "Badge with a text",
           "group": "Building blocks",
-          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
+          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic; Badge.Fit ends a long one in dots inside its column), and a quiet mark…"
         },
         {
           "id": "parts-in-every-place",
@@ -1372,6 +1372,11 @@
       ],
       "states": [],
       "members": [
+        {
+          "name": "Fit",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "Fixed",
           "type": "bool",
@@ -7113,6 +7118,11 @@
         },
         {
           "name": "Open",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Quiet",
           "type": "bool",
           "access": "init"
         },
@@ -13841,7 +13851,7 @@
     {
       "name": "QuietMark",
       "folder": "src/Base.Ui/Components/Badge",
-      "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.",
+      "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic; Badge.Fit ends a long one in dots inside its column), and a quiet mark…",
       "ids": [
         "badge-with-a-text"
       ],
@@ -13850,7 +13860,7 @@
           "id": "badge-with-a-text",
           "title": "Badge with a text",
           "group": "Building blocks",
-          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
+          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic; Badge.Fit ends a long one in dots inside its column), and a quiet mark…"
         }
       ],
       "variants": [],
@@ -19457,6 +19467,11 @@
         },
         {
           "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "PickField",
           "type": "string",
           "access": "init"
         },
