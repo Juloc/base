@@ -1791,7 +1791,8 @@
       "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
         "buttons-in-every-place",
-        "buttons"
+        "buttons",
+        "state-loading"
       ],
       "entries": [
         {
@@ -1805,6 +1806,12 @@
           "title": "Buttons",
           "group": "Actions",
           "purpose": "A button sends its form; a link button leads somewhere."
+        },
+        {
+          "id": "state-loading",
+          "title": "State loading",
+          "group": "Messages",
+          "purpose": "Whatever waits looks the same: a button shows its spinner, a place that waits for content is a skeleton (never a pulsing line of text or a bare spinner), and a…"
         }
       ],
       "variants": [
