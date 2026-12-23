@@ -10971,7 +10971,8 @@
           "values": [
             "Alert",
             "Accent",
-            "Amber"
+            "Amber",
+            "Quiet"
           ]
         },
         {
@@ -11033,7 +11034,8 @@
           "values": [
             "Alert",
             "Accent",
-            "Amber"
+            "Amber",
+            "Quiet"
           ]
         }
       ],
@@ -11091,7 +11093,8 @@
           "values": [
             "Alert",
             "Accent",
-            "Amber"
+            "Amber",
+            "Quiet"
           ]
         }
       ],
@@ -11099,6 +11102,109 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "MenuEntry",
+      "folder": "src/Base.Ui/Components/PersonMenu",
+      "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946).",
+      "ids": [
+        "menu-with-the-person-s-own-entries"
+      ],
+      "entries": [
+        {
+          "id": "menu-with-the-person-s-own-entries",
+          "title": "Menu with the person's own entries",
+          "group": "Frame",
+          "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Badge",
+          "type": "MenuBadge",
+          "access": "init"
+        },
+        {
+          "name": "Path",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Path, string TextKey, string Text)"
+      ]
+    },
+    {
+      "name": "MenuFold",
+      "folder": "src/Base.Ui/Components/PersonMenu",
+      "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946).",
+      "ids": [
+        "menu-with-the-person-s-own-entries"
+      ],
+      "entries": [
+        {
+          "id": "menu-with-the-person-s-own-entries",
+          "title": "Menu with the person's own entries",
+          "group": "Frame",
+          "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Badge",
+          "type": "MenuBadge",
+          "access": "init"
+        },
+        {
+          "name": "Entries",
+          "type": "IReadOnlyList<MenuEntry>",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Inner",
+          "type": "MenuFold",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Id, string Icon, IReadOnlyList<MenuEntry> Entries, string TextKey, string Text)"
+      ]
     },
     {
       "name": "MenuItem",
@@ -12604,6 +12710,52 @@
       ]
     },
     {
+      "name": "PersonMenuList",
+      "folder": "src/Base.Ui/Components/PersonMenu",
+      "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946).",
+      "ids": [
+        "menu-with-the-person-s-own-entries"
+      ],
+      "entries": [
+        {
+          "id": "menu-with-the-person-s-own-entries",
+          "title": "Menu with the person's own entries",
+          "group": "Frame",
+          "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<MenuFold> folds, string open)"
+      ]
+    },
+    {
+      "name": "PersonMenuNav",
+      "folder": "src/Base.Ui/Components/PersonMenu",
+      "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946).",
+      "ids": [
+        "menu-with-the-person-s-own-entries"
+      ],
+      "entries": [
+        {
+          "id": "menu-with-the-person-s-own-entries",
+          "title": "Menu with the person's own entries",
+          "group": "Frame",
+          "purpose": "What an app cannot name in its places because each person has other ones: the accounts of a mail app with their folders (IPersonMenu, decision 946)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<MenuFold> folds, string path)"
+      ]
+    },
+    {
       "name": "PickerItem",
       "folder": "src/Base.Ui/Components/CategoryPicker",
       "purpose": "A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last a…",
@@ -12682,6 +12834,11 @@
           "access": "init"
         },
         {
+          "name": "BarKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Check",
           "type": "Func<Caller, bool>",
           "access": "init"
@@ -12734,6 +12891,11 @@
         {
           "name": "Permission",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "PersonMenu",
+          "type": "bool",
           "access": "init"
         },
         {
