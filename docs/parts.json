@@ -12878,6 +12878,7 @@
       "ids": [
         "dialog-with-a-notice",
         "notices-and-badges",
+        "state-of-a-page",
         "state-error"
       ],
       "entries": [
@@ -12892,6 +12893,12 @@
           "title": "Notices and badges",
           "group": "Messages",
           "purpose": "A notice stays in the page, in four tones (a danger notice is announced at once)."
+        },
+        {
+          "id": "state-of-a-page",
+          "title": "State of a page",
+          "group": "Messages",
+          "purpose": "The state of a whole page in one wide line under its title: Notice.State with a bold sentence, a quiet addition and at most one button (a form, or a link butto…"
         },
         {
           "id": "state-error",
@@ -12915,6 +12922,7 @@
         "Danger",
         "Info",
         "Ok",
+        "State",
         "Warn"
       ],
       "states": [],
