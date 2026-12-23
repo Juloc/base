@@ -11,7 +11,7 @@ internal static class NodeRun
         try
         {
             File.WriteAllText(Path.Combine(dir.FullName, "package.json"), "{\"type\":\"module\"}");
-            foreach (var m in modules) File.Copy(Repo.Path_("src", "Base.Ui", "Components", "DeskFrame", m), Path.Combine(dir.FullName, m));
+            foreach (var m in modules) File.Copy(Repo.Path_(["src", "Base.Ui", "Components", .. m.Contains('/') ? m.Split('/') : ["DeskFrame", m]]), Path.Combine(dir.FullName, Path.GetFileName(m)));          // "Folder/File.js" names another part
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", testFile), Path.Combine(dir.FullName, testFile));
             var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", testFile]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
             using var proc = System.Diagnostics.Process.Start(start)!;
