@@ -13,6 +13,7 @@ what apps rely on; such changes are marked **Breaking**.
 - The catalogue's examples: the buttons under a field have room, the save of the sortable list and of the settings under one form stands at the end of the form at the right.
 - **Fixed: number fields show no browser arrows; a search field is as round as every field (it was 16 px).**
 - **Fixed: the text of a notice (the problem of a form) stands level with its symbol; a key under a notice and words under a meter in a card have room.**
+- **Fixed: `CountryList` shows the base's flags (`Flag`, not the emoji a Windows computer has no picture for) and the kit's check box; a `CheckList` with an error has no red square round its rows.
 
 ## 2.0.1-dev.76 (tagged 23 Dec)
 

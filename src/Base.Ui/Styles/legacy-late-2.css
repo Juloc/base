@@ -813,8 +813,7 @@ a.ftile:focus-visible { outline: none; box-shadow: var(--focus-soft); }
 .crow:hover { background: var(--accent-soft); }
 .crow:has(input:checked) { background: var(--accent-soft); }
 .crow:has(input:focus-visible) { box-shadow: var(--focus-soft); }
-.crow > input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
-.c-flag { flex: none; width: 28px; font-size: 22px; line-height: 1; text-align: center; }
+.c-flag { display: inline-flex; flex: none; width: 28px; justify-content: center; }
 .c-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .c-code { flex: none; color: var(--text-2); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 /* a row with a menu of actions at its end stays one line */
