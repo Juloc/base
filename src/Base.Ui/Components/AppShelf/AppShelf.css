@@ -44,3 +44,14 @@
   .as-foot:has(> .as-do select) { flex-wrap: wrap; }
   .as-foot:has(> .as-do select) > .as-do { flex: 1 0 100%; display: flex; justify-content: flex-end; }
 }
+/* AppShelf.TwoPlaces: the key and the "⋮" at the end of every plate, each of one width */
+.as-two .as-list, .as-two .as-well.large .as-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+.as-two .as-do { width: 10.5rem; display: flex; }
+.as-two .as-do > form, .as-two .as-do .btn { width: 100%; justify-content: center; }
+.as-more { position: relative; z-index: 2; flex: none; }
+.as-two .as-app:has(details[open]) { z-index: 5; }
+@media (max-width: 599px) {
+  .as-two .as-do { width: var(--touch); }
+  .as-two .as-do .btn { width: var(--touch); height: var(--touch); min-width: 0; padding: 0; gap: 0; font-size: 0; border-radius: 50%; }
+  .as-two .as-do .btn > .icon { width: 19px; height: 19px; }
+}
