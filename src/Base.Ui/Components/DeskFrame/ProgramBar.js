@@ -57,7 +57,9 @@ export function programBar(win, tools, desk, press) {
 /** one line whatever the width: numbers, then the words, then the name give way */
 export function fitTools(box) {
   box.classList.remove('d-few', 'd-fewer');
+  box.classList.add('d-measure');      // the name keeps its width while we look, else it would be cut before a word goes
   const over = () => box.scrollWidth > box.clientWidth + 1;
   if (over()) box.classList.add('d-few');
-  if (over()) box.classList.add('d-fewer');
+  if (over()) { box.classList.replace('d-few', 'd-fewer'); if (over()) box.classList.add('d-few'); }      // without the words there may be room for the numbers again
+  box.classList.remove('d-measure');
 }
