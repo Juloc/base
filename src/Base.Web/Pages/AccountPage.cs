@@ -12,7 +12,7 @@ namespace Base.Web.Pages;
 /// </summary>
 /// <remarks>One page read: <see cref="ReadAccount"/> sends the recovery codes left, the devices and the history as ONE batch, so the page is one call and two trips (the caller, then the batch), inside the default budget.</remarks>
 [Page("/account", Permissions.Session)]
-internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse readFiles, AppRoles roles, PasskeySite passkeySite, BaseAppOptions options, Microsoft.AspNetCore.Hosting.IWebHostEnvironment env, ReadHubOffer hubOffer) : Page
+internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse readFiles, AppRoles roles, PasskeySite passkeySite, BaseAppOptions options, Microsoft.AspNetCore.Hosting.IWebHostEnvironment env, HubSettingsStore hubSettings) : Page
 {
     private int _recoveryLeft;
     private IReadOnlyList<SessionListItem> _devices = [];
@@ -57,7 +57,7 @@ internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse r
         _hasPassword = account.Value.HasPassword;
         _hubLinked = account.Value.HubLinked;
         _canConnect = account.Value.CanConnectHub;
-        if ((_hubLinked || _canConnect) && await c.Run(hubOffer, default) is { Ok: true } offer) _hub = offer.Value;
+        _hub = hubSettings.ActiveName ?? "";          // kept in memory while the hub is on: no read, no service call
         // the space of the file part (decision 407): one more read, only for an app that has it
         if (options.Files is not null)
         {
