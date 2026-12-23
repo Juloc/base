@@ -60,6 +60,17 @@ public partial class RuleFileTests
     }
 
     [Fact]
+    public void The_paperless_module_is_referenced_only_by_the_tests_and_an_app_that_opts_in()
+    {
+        // decision 916: as Base.Ocr; it names no package of its own
+        var projects = Files(["src", "samples"], "*.csproj").Where(f => Path.GetFileName(f) != "Base.Paperless.csproj").ToArray();
+        Assert.DoesNotContain(projects, f => File.ReadAllText(f).Contains("Base.Paperless", StringComparison.Ordinal));
+        Assert.DoesNotContain("<PackageReference", File.ReadAllText(Repo.Path_("src/Base.Paperless/Base.Paperless.csproj")));
+        Assert.Matches(@"\[ ""\$\(basename ""\$m""\)"" = Base\.Paperless \] \|\|", File.ReadAllText(Repo.Path_("scripts/new-app.sh")));
+        Assert.DoesNotContain("Base.Paperless", File.ReadAllText(Repo.Path_("templates/app/app.slnx")));
+    }
+
+    [Fact]
     public void Only_the_allowed_packages_are_referenced()
     {
         // CODE-02: what an app may reference; the base itself uses the first four and the two of the thumbnails (NetVips, FILE-06) (DuckDB is for apps that keep logs and statistics). Fido2 is the WebAuthn library of the passkeys (AUTH-17, CODE-03); its own dependencies (NSec and
