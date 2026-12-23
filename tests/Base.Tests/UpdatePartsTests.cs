@@ -283,6 +283,7 @@ public class UpdatePartsTests
         Assert.Contains("1 zurückgesetzt", Render(new UpdateFacts { PutBack = 1 }, "de"));
         Assert.Equal("", Render(new UpdateFacts()));
         Assert.DoesNotContain("ur-tagrow", Render(new UpdateFacts { Checked = "now" }));      // no tag, no empty strip
+        Assert.Contains("<div class=\"ur-tagrow swipe keep\"><b-swipe></b-swipe></div>", Render(new UpdateFacts { Checked = "now", KeepRoom = true }));      // unless the app keeps its room
     }
 
     [Fact]
