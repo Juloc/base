@@ -63,4 +63,14 @@ internal static partial class CatalogueExamples
             new El(Tag.Span, new T("catalog.sf.repeat")).Class("field-label"),
             new WeekdayChips("days-" + form, "catalog.kp.days", [1, 2, 3, 5]) { Form = form, Plain = true }).Class("stack"));
         // end
+
+    [Example("Forms", "Forms of the choice chips", "Choices from data in form A (a key with its symbol, tinted with a ring and a check when ticked) and form B (tiles with a symbol and a box).", typeof(CheckChips), typeof(CheckChip), typeof(PartForm), Wide = true)]
+    private static IComponent ChipFormsExample() =>
+        // show
+        Both(form => new El(Tag.Div,
+            new El(Tag.Span, new T("catalog.kp.labels")).Class("field-label"),
+            new CheckChips("labels-" + form, "catalog.kp.labels",
+                [new("home", "Home", 3) { IconName = "home" }, new("work", "Work", 6) { IconName = "briefcase" }, new("errands", "Errands", 1) { IconName = "cart" }, new("someday", "Someday", 9) { IconName = "clock" }],
+                ["work", "errands"]) { Form = form }).Class("stack"));
+        // end
 }

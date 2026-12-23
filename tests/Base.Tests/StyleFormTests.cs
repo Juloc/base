@@ -125,4 +125,22 @@ public class StyleFormTests
         foreach (var html in new[] { a, b }) { Assert.Contains("name=\"d&lt;\" value=\"1\" checked", html); Assert.Contains("aria-label=\"Go &lt;&amp;&gt;\"", html); }
         Assert.Contains("wdays f-b", Render(new WeekdayChips("d", "t.go"), new PartForms(Weekdays: PartForm.B)));
     }
+
+    // ---- the choice chips ----
+
+    [Fact]
+    public void Check_chips_of_form_B_are_tiles_with_a_box_and_the_words_stay_encoded()
+    {
+        CheckChip[] items = [new("a<", "Home <&>", 3) { IconName = "home" }, new("b", "Work")];
+        var a = Render(new CheckChips("l", "t.go", items, ["b"]));
+        var b = Render(new CheckChips("l", "t.go", items, ["b"]) { Form = PartForm.B });
+        Assert.Contains("chips wraps cchips\"", a);
+        Assert.Contains("class=\"chip cat-3\"", a);
+        Assert.Contains("class=\"cc-ok\"", a);
+        Assert.DoesNotContain("cc-box", a);
+        Assert.Contains("chips wraps cchips f-b\"", b);
+        Assert.Contains("class=\"cc-box\"", b);
+        foreach (var html in new[] { a, b }) { Assert.Contains("Home &lt;&amp;&gt;", html); Assert.Contains("value=\"a&lt;\"", html); Assert.Contains("value=\"b\" checked", html); }
+        Assert.Contains("cc-box", Render(new CheckChips("l", "t.go", items), new PartForms(Chips: PartForm.B)));
+    }
 }
