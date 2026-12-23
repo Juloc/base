@@ -21,7 +21,7 @@ BASE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BASE_MODULES_0X="Base.Core Base.Data Base.Accounts Base.Web"
 # Base.Ocr (OCR-01) is copied into every app's base/ but stays out of its solution: an app that reads text adds the project reference itself (GUIDE "Reading text
 # from pictures and PDFs"), so the copy must hold it; before this, sync-base.sh left it out and the guide's reference pointed at nothing.
-BASE_MODULES_10="Base.Core Base.Data Base.Service Base.Accounts Base.Ui Base.Web Base.Ocr"
+BASE_MODULES_10="Base.Core Base.Data Base.Service Base.Accounts Base.Ui Base.Web Base.Ocr Base.Paperless"
 BASE_MODULES="$BASE_MODULES_10"
 
 # ---- the start app and the four calls: THE one place that names them (the chief changes these lines when the start app is renamed) ----
@@ -110,7 +110,7 @@ copy_base() {
   rm -rf "$dest"
   mkdir -p "$dest/src"
   for m in $modules; do
-    [ "$m" != Base.Ocr ] || [ -d "$BASE_SRC/src/$m" ] || continue   # optional: a base from before OCR-01 has no Base.Ocr
+    case "$m" in Base.Ocr|Base.Paperless) [ -d "$BASE_SRC/src/$m" ] || continue ;; esac   # optional: an older base has no Base.Ocr (OCR-01) or Base.Paperless (decision 916)
     mkdir -p "$dest/src/$m"
     (cd "$BASE_SRC/src/$m" && find . -type f -not -path './bin/*' -not -path './obj/*' -not -path './AppIcons/*' -print0 | xargs -0 cp --parents -t "$dest/src/$m/")   # one cp for many files (one per file took minutes on Windows)
   done

@@ -13,7 +13,7 @@ Rules of a part: markup from server C#, written for a page that works without sc
 | list of rows, row with a round tile (tone), name, second line, extra, tags, whole row as a link, danger tint | K1 | `RowList`, `ListRow` (`ListRow.Of` takes the stopgap's arguments), `Lead` |
 | values box with lines | K1 | `ValuesBox`, `ValueLine` |
 | result box | K1 | `ResultBox` |
-| hero card with number trio | K1 | `HeroCard`, `NumberTrio`, `TrioItem` |
+| hero card with number trio | K1 | `HeroCard`, `NumberTrio`, `TrioItem` (`Tone` with `ToneWords`) |
 | title of a block (`.ct`) and the quiet line (`.quiet`) | K1 | `BlockTitle`, `QuietLine` |
 | filter chips with counts | K1 | `FilterChips`, `CountChip` |
 | "Started 3 days ago" / "Stopped" | K1 | `StartedText` |
@@ -59,7 +59,7 @@ Rules of a part: markup from server C#, written for a page that works without sc
 | date picker field | K2 (built) | `FormControl` with `ControlKind.Date` |
 | late text | K1 | `LateText` |
 | empty state card | exists | `EmptyState` |
-| weekday strip with due dots | K2 (built) | `WeekStrip`, `StripDay` |
+| weekday strip with due dots, or a check on a done day (`StripDay.Done`) | K2 (built) | `WeekStrip`, `StripDay` |
 | toast with Undo | K2 (built) | `Toast`, `HintAction.Post` |
 | segmented machine chooser | exists | `FormSegmented`, `Capsule` |
 | breadcrumb / path bar | K1 | `Breadcrumb` |
@@ -173,3 +173,12 @@ The big interactive parts, each server markup that works without script: `Toast`
 | Part | State | Component |
 |---|---|---|
 | a notebook cover in the media card (3:4 picture, title, a quiet second line, the "..." menu): an option of the one card, not a second card | built | `MediaCard { Shape = MediaShape.Notebook }` |
+
+## Parts of an app of documents (decision 943)
+
+| Part | Component |
+|---|---|
+| documents as whole A4 pages with their facts, a search hit marked | `DocGrid`, `DocTile`, `DocHit` |
+| folders of documents, two pages as a stack | `DocFolders`, `DocFolder` |
+| facts at the left, the document at the right (phone: document first) | `DocBeside` |
+| marked places over a document page, two pages side by side | `DocMark`, `DocView.Beside` |
