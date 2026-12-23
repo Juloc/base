@@ -57,6 +57,7 @@ confirm-dialog
 context-menu
 continue-reading
 copy-text
+copy-text--two-forms
 country-list
 date--month-and-time-fields--and-a-choice-of-three
 day-balance
@@ -193,6 +194,7 @@ pill
 popover-anchored-to-a-button
 post-and-swap
 post-button
+post-button--two-forms
 problem-notice
 problem-of-a-form
 profile
@@ -200,6 +202,7 @@ progress-and-numbers
 push-switch
 qr-code-and-steps
 quiet-link
+quiet-link--two-forms
 raised-number-tiles-with-icon--tag-and-graph
 range-with-two-ends
 result-box
@@ -232,6 +235,7 @@ span-chooser
 spark-and-meter
 spark-with-its-times
 speak-button
+speak-button--two-forms
 split-button
 start-by-script
 state-chip--countdown--late-text-and-tint-dot

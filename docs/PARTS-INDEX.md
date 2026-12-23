@@ -61,6 +61,9 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `post-button` Post button: PostButton — A form of one button for one item of a list (take back, resume, forget): the session's token, optional hidden values, and for a step that cannot be undone the…
 - `tick-button` Tick button: TickButton — A round button that ticks a row off in one tap.
 - `add-bar` Add bar: AddBar — One wide link with a round plus and a label that opens a BottomSheet (Todo's add bar): fixed above the floating pill on a phone with room kept under the page f…
+- `post-button--two-forms` Post button, two forms: PostButton, PartForm, PartForms — A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width).
+- `quiet-link--two-forms` Quiet link, two forms: QuietLink, PartForm — The second way under a main button: form A the white secondary key, as wide as the main button; form B a row with a tile and an arrow, the question above and t…
+- `speak-button--two-forms` Speak button, two forms: SpeakButton, PartForm — Read aloud in form A (a round white key, filled while it speaks) and form B (the word itself is the key, small bars while it speaks).
 
 ## Forms
 
@@ -103,6 +106,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `choice-tiles` Choice tiles: ChoiceTiles, Tile — Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence.
 - `choice-tiles-of-kinds` Choice tiles of kinds: ChoiceTiles, Tile — Up to twelve small tiles with an icon in its category colour over the name, the chosen one raised: what kind of thing is being added.
 - `shown-when` Shown when: ShownWhen — A block of fields that shows only while a chosen radio, segmented, tile or select option (or a ticked box) is picked, with no script: the controls mark their o…
+- `copy-text--two-forms` Copy text, two forms: CopyText, PartForm — Text to copy in form A (a round set-in field with a round key) and form B (the text above, the key with its word at full width).
 
 ## Lists
 
