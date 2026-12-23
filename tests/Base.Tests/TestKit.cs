@@ -95,7 +95,7 @@ internal sealed class TestAccounts
         Invites = new InviteStore(db.Data, Clock);
         People = new PeopleService(Users, Sessions, Devices, Invites, Hasher, Limiter, Audit, Roles, accountOptions, Clock, [], NullLogger<PeopleService>.Instance, changed: ChangeHooks);
         Import = new PeopleImport(Users, Roles, Audit, Clock, NullLogger<PeopleImport>.Instance);
-        Hub = new HubAccounts(Users, Sessions, Audit, Roles, NullLogger<HubAccounts>.Instance);
+        Hub = new HubAccounts(Users, Sessions, Audit, Roles, db.Data, NullLogger<HubAccounts>.Instance, changed: ChangeHooks);
     }
 
     /// <summary>The hash of a password as an ASP.NET Core Identity table holds it (made by the framework's own hasher, version 3), for the import of a person with an old password.</summary>

@@ -298,6 +298,15 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
         return new UserRow(id, name, "", "", false, 0, [role], PersonState.Active, hubSub);
     }
 
+    /// <summary>The same inside a transaction of the caller (the app's hook writes its rows in it). Null when the name or the sub is taken; the transaction stays usable.</summary>
+    internal async Task<UserRow?> CreateHubPersonAsync(NpgsqlConnection conn, NpgsqlTransaction tx, string name, string role, string hubSub, CancellationToken ct)
+    {
+        var id = Ids.New();
+        if (await conn.ExecAsync(tx, "insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles, state, hub_sub) values ($1, $2, '', $3, false, $4, 'active', $5) on conflict do nothing", ct,
+                id, name, Seal(id, Totp.NewSecret()), new[] { role }, hubSub) != 1) return null;
+        return new UserRow(id, name, "", "", false, 0, [role], PersonState.Active, hubSub);
+    }
+
     /// <summary>Gives an active person of the central sign-in another name, only while it is free (decision 786). Never touches a local account (no hub id, or one that was joined to the hub) and never a blocked person. False when nothing changed: the name is taken, or the row is not such a person.</summary>
     public async Task<bool> TryRenameHubPersonAsync(Guid id, string name, CancellationToken ct = default)
     {

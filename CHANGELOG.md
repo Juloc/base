@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.86 (on dev; the release will be 2.0.1)
 
+- **A person of the hub reaches the app's hooks (decision 984).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
+
 ## 2.0.1-dev.85 (tagged 23 Dec)
 
 - **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.

@@ -1,5 +1,7 @@
 using Base.Core;
+using Base.Data;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace Base.Accounts;
 
@@ -7,7 +9,7 @@ namespace Base.Accounts;
 /// The accounts side of "Sign in through the hub" (AUTH-13): the person of the centre becomes a person here, by <c>sub</c> only (never by name or mail),
 /// the role comes from the centre at every sign-in, and then the app makes its OWN session, exactly as after a password. Of the centre's token only the ID token stays, as the hint for its sign-out (AUTH-14).
 /// </summary>
-public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditStore audit, AppRoles roles, ILogger<HubAccounts> log)
+public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditStore audit, AppRoles roles, NpgsqlDataSource db, ILogger<HubAccounts> log, IRegistrationHook? hook = null, IEnumerable<IPersonChanged>? changed = null)
 {
     private static readonly Error NoAccess = Error.Forbidden("hub.no_access", "The central sign-in gave no role this app knows.");
     private static readonly Error NoAdminYet = Error.Forbidden("hub.no_admin_yet", "No administrator exists yet, and the central sign-in did not give the role admin.");
@@ -29,23 +31,32 @@ public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditSto
         var user = await users.FindByHubSubAsync(who.Sub, ct);
         if (user is null)
         {
-            user = await CreateAsync(who, ct);
+            var created = await CreateAsync(who, ct);
+            if (!created.Ok)
+            {
+                await AuditAsync("hub", "hub.refused", ip, "the app refused the new person: " + created.Error!.Code);
+                return created.Error!;
+            }
+            user = created.Value;
             await AuditAsync(user.Name, "hub.created", ip, who.Role);
         }
         else if (user.State != PersonState.Active)
         {
             log.LogWarning("Central sign-in refused: {User} is blocked here", user.Name);
-            await AuditAsync(user.Name, "hub.refused", ip);
+            await AuditAsync(user.Name, "hub.refused", ip, "blocked here");
             return NoAccess;
         }
-        else if (user.Role != who.Role)
+        else if (!user.HubLinked && user.Role != who.Role)
         {
+            // an account that was joined to the hub keeps the role it has in the app: the hub's role only says that it may come in
             // the hub always decides the role, also for the last active administrator (decision 384, AUTH-12): the protection of the last administrator is for changes made inside the app.
             // When the hub takes admin from the last one, nobody administers the app until the hub gives the role admin to somebody (AUTH-09 lets only that in) or the emergency access is used (AUTH-16)
             await users.SetRoleByHubAsync(user.Id, who.Role!, ct);
             await AuditAsync(user.Name, "person.role", ip, $"by the central sign-in, {user.Role} to {who.Role}");
+            // after the change is committed (IPersonChanged): the app's own rows follow the role the hub gave
+            await PersonChangedHooks.NotifyAsync(changed, new PersonChange(user.Id, PersonChangeKind.RoleChanged, user.Role ?? "", who.Role), log, ct);
         }
-        if (user.State == PersonState.Active)
+        if (user.State == PersonState.Active && !user.HubLinked)
         {
             // decision 786: the plain name comes back once it is free (a local account of that name was deleted, or the name changed at the hub); a taken name keeps the current one, silently
             var wanted = WantedName(who);
@@ -58,20 +69,35 @@ public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditSto
         var token = await sessions.CreateAsync(user.Id, ip, userAgent, ct, hubSid: who.Sid, hubHint: who.Hint, confirmedAt: who.AuthTime);
         await AuditAsync(user.Name, "hub.login", ip);
         log.LogInformation("Signed in through the central sign-in: {User} from {Ip}", user.Name, ip);
-        return new SignedIn(user.Name, [who.Role!], token, 0);
+        return new SignedIn(user.Name, user.HubLinked ? user.Roles : [who.Role!], token, 0);
     }
 
     private static string WantedName(HubIdentity who) =>
         PasswordPolicy.NormalizeUserName(who.Name) ?? "hub-" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(who.Sub)))[..8];
 
-    private async Task<UserRow> CreateAsync(HubIdentity who, CancellationToken ct)
+    /// <summary>A new person of the hub and, inside the SAME transaction, the app's own rows (<see cref="IRegistrationHook"/>): both or neither. A refusal of the hook makes nobody.</summary>
+    private async Task<Result<UserRow>> CreateAsync(HubIdentity who, CancellationToken ct)
     {
         // the name is only a label here: no sign-in by name for these people, and never a link to an existing local account of the same name
         var baseName = WantedName(who);
         for (var i = 0; i < 20; i++)
         {
             var name = i == 0 ? baseName : (baseName.Length > 28 ? baseName[..28] : baseName) + "-" + (i + 1);
-            if (await users.CreateHubPersonAsync(name, who.Role!, who.Sub, ct) is { } created) return created;
+            await using (var conn = await db.OpenConnectionAsync(ct))
+            {
+                await using var tx = await conn.BeginTransactionAsync(ct);
+                if (await users.CreateHubPersonAsync(conn, tx, name, who.Role!, who.Sub, ct) is { } created)
+                {
+                    if (hook is not null && await hook.JoinedAsync(SqlTx.Over(conn, tx), new PersonJoined(created.Id, created.Name, who.Role!, JoinKind.Hub, null, null, false), ct) is { } refused)
+                    {
+                        await tx.RollbackAsync(CancellationToken.None);
+                        log.LogWarning("Central sign-in refused: the app's hook did not take the new person ({Code})", refused.Code);
+                        return refused;
+                    }
+                    await tx.CommitAsync(ct);
+                    return created;
+                }
+            }
             // taken: by another person, or by the same person signing in twice at once
             if (await users.FindByHubSubAsync(who.Sub, ct) is { } same) return same;
         }
