@@ -12,6 +12,7 @@ what apps rely on; such changes are marked **Breaking**.
   - **`MediaHeart`:** one look, the raised round key at the top right of the cover, the sibling of the play and plus key. The switch `data-heart` and the looks b and c are gone.
   - **`ListPages(page, size, total, href)`** (new): "Page 2 of 4" as an action of the page and a sheet to go to another place of an endless list, with the entries per page.
   - **`MediaBack.js`:** the back key of a details page leads to the list the person came from, whichever page it was, at the same scroll place (before: only to the address the page wrote).
+  - **No bare dots, no egg-shaped fields in the filter sheet:** "with / without" have a tick and a cross, a genre is one chip again with script, a several-choice dropdown is as high as every field.
   - **`MediaItem`:** `State` (a badge of the page's own in the place of the availability) and `Line` (one line under the facts).
   - **The phone's bar:** with `Place.PhoneBar` the "⋮" no longer repeats the places of the groups (they are behind "More", one line per group with `KeepsPlace`); the room beside the names gives way before the bar swipes, so five places stand whole.
 - **The details page, third round (additive; look change of `EpisodeGrid` and of a details `MediaHero`; decision 946):**
