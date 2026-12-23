@@ -13396,7 +13396,7 @@
           "id": "long-list-in-an-area",
           "title": "Long list in an area",
           "group": "Parts with script",
-          "purpose": "A list in an area that scrolls by itself (an element with the class list-area, 400 px high)."
+          "purpose": "A list in an area that scrolls by itself (an element with the class list-area, 400 px high; at its end the page scrolls on, and on a phone the list is in the p…"
         }
       ],
       "variants": [],
