@@ -19,7 +19,7 @@ b-chart { display: block; }
 .ch-s1 { --ch-c: var(--chart-1); }
 .ch-s2 { --ch-c: var(--chart-2); }
 .ch-s3 { --ch-c: var(--chart-3); }
-.ch-s4 { --ch-c: var(--cat-5); }      /* the vivid orange of the category colours: the chart's own looked dirty (the owner, 22 Dec) */
+.ch-s4 { --ch-c: var(--chart-4); }
 .ch-s5 { --ch-c: var(--chart-5); }
 .ch-s6 { --ch-c: var(--chart-6); }
 .ch-s7 { --ch-c: var(--chart-7); }

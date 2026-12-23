@@ -751,6 +751,37 @@
       ]
     },
     {
+      "name": "AreaForm",
+      "folder": "src/Base.Ui",
+      "purpose": "The area chart, the default kind, as Plate (default), Band and dense Columns: one series with a target line, and three stacked (a band draws every series on it…",
+      "ids": [
+        "forms-of-an-area"
+      ],
+      "entries": [
+        {
+          "id": "forms-of-an-area",
+          "title": "Forms of an area",
+          "group": "Charts",
+          "purpose": "The area chart, the default kind, as Plate (default), Band and dense Columns: one series with a target line, and three stacked (a band draws every series on it…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "AreaForm",
+          "values": [
+            "App",
+            "Plate",
+            "Band",
+            "Columns"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "ArrowLink",
       "folder": "src/Base.Ui/Components/MoreLink",
       "purpose": "An inline underlined link with an arrow inside a sentence.",
@@ -1983,7 +2014,11 @@
         "chart-lines",
         "chart-close-to-its-values",
         "chart-donut",
-        "chart-with-legend"
+        "chart-with-legend",
+        "forms-of-the-columns",
+        "forms-of-the-horizontal-bars",
+        "forms-of-an-area",
+        "forms-of-the-ring"
       ],
       "entries": [
         {
@@ -1996,7 +2031,7 @@
           "id": "chart-area-stacked",
           "title": "Chart area stacked",
           "group": "Charts",
-          "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
+          "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…"
         },
         {
           "id": "chart-bars",
@@ -2045,9 +2080,42 @@
           "title": "Chart with legend",
           "group": "Charts",
           "purpose": "A chart without a selector writes its own legend: raised keys for the series."
+        },
+        {
+          "id": "forms-of-the-columns",
+          "title": "Forms of the columns",
+          "group": "Charts",
+          "purpose": "Vertical bars in form A (raised plates) and form B (a pill in a groove): one series, several side by side and stacked, with a target line."
+        },
+        {
+          "id": "forms-of-the-horizontal-bars",
+          "title": "Forms of the horizontal bars",
+          "group": "Charts",
+          "purpose": "Rows in form A (names beside the bars, the value at each end) and form B (a ranking, the value above a groove): one series, several and stacked, with a target…"
+        },
+        {
+          "id": "forms-of-an-area",
+          "title": "Forms of an area",
+          "group": "Charts",
+          "purpose": "The area chart, the default kind, as Plate (default), Band and dense Columns: one series with a target line, and three stacked (a band draws every series on it…"
+        },
+        {
+          "id": "forms-of-the-ring",
+          "title": "Forms of the ring",
+          "group": "Charts",
+          "purpose": "A groove with a raised disc (A) or a slim open ring (B), with zero, a small, a middle and a full share; a donut takes the same form."
         }
       ],
       "variants": [
+        {
+          "enum": "AreaForm",
+          "values": [
+            "App",
+            "Plate",
+            "Band",
+            "Columns"
+          ]
+        },
         {
           "enum": "ChartKind",
           "values": [
@@ -2058,6 +2126,14 @@
             "BarsHorizontalStacked",
             "Lines",
             "Donut"
+          ]
+        },
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
           ]
         }
       ],
@@ -2070,8 +2146,18 @@
           "access": "init"
         },
         {
+          "name": "AreaForm",
+          "type": "AreaForm",
+          "access": "init"
+        },
+        {
           "name": "Empty",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Form",
+          "type": "PartForm",
           "access": "init"
         },
         {
@@ -2235,7 +2321,7 @@
     {
       "name": "ChartMath",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
+      "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…",
       "ids": [
         "chart-area-stacked"
       ],
@@ -2244,7 +2330,7 @@
           "id": "chart-area-stacked",
           "title": "Chart area stacked",
           "group": "Charts",
-          "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
+          "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…"
         }
       ],
       "variants": [],
@@ -2256,7 +2342,7 @@
     {
       "name": "ChartPick",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
+      "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…",
       "ids": [
         "chart-area-stacked",
         "chart-data-selector"
@@ -2266,7 +2352,7 @@
           "id": "chart-area-stacked",
           "title": "Chart area stacked",
           "group": "Charts",
-          "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
+          "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…"
         },
         {
           "id": "chart-data-selector",
@@ -2302,7 +2388,7 @@
     {
       "name": "ChartPoint",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
+      "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…",
       "ids": [
         "chart-area-stacked"
       ],
@@ -2311,7 +2397,7 @@
           "id": "chart-area-stacked",
           "title": "Chart area stacked",
           "group": "Charts",
-          "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
+          "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…"
         }
       ],
       "variants": [],
@@ -2413,7 +2499,7 @@
     {
       "name": "ChartSeries",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
+      "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…",
       "ids": [
         "chart-area-stacked",
         "chart-close-to-its-values"
@@ -2423,7 +2509,7 @@
           "id": "chart-area-stacked",
           "title": "Chart area stacked",
           "group": "Charts",
-          "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
+          "purpose": "Stacked areas, the default kind (form Plate): solid plates in the vivid chart colours in a raised card, the plot set in, soft dotted guides and a legend of rai…"
         },
         {
           "id": "chart-close-to-its-values",
@@ -10710,7 +10796,8 @@
       "ids": [
         "meter-with-a-threshold-mark",
         "ring--meter-and-spark",
-        "spark-and-meter"
+        "spark-and-meter",
+        "forms-of-the-meter"
       ],
       "entries": [
         {
@@ -10730,9 +10817,24 @@
           "title": "Spark and meter",
           "group": "Charts",
           "purpose": "The small ones in the same look: a sparkline (a line with a soft area, in a colour) and a meter (a raised fill on a set-in track), in a card with a number."
+        },
+        {
+          "id": "forms-of-the-meter",
+          "title": "Forms of the meter",
+          "group": "Charts",
+          "purpose": "A raised fill in a set-in track (A) or twenty segments (B), with a mark at a limit, zero, almost nothing, full and a long name."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
@@ -10744,6 +10846,11 @@
         {
           "name": "Cat",
           "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Form",
+          "type": "PartForm",
           "access": "init"
         },
         {
@@ -11494,6 +11601,7 @@
       "ids": [
         "number-boxes",
         "state-tiles-and-a-row-of-panels",
+        "forms-of-the-spark-and-the-number-tile",
         "raised-number-tiles-with-icon--tag-and-graph"
       ],
       "entries": [
@@ -11510,13 +11618,28 @@
           "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…"
         },
         {
+          "id": "forms-of-the-spark-and-the-number-tile",
+          "title": "Forms of the spark and the number tile",
+          "group": "Charts",
+          "purpose": "The sparkline as a line with a dot on the last value (A) or small columns in a groove (B), in the number tile (ShowIcon) and alone with zeros, huge and tiny va…"
+        },
+        {
           "id": "raised-number-tiles-with-icon--tag-and-graph",
           "title": "Raised number tiles with icon, tag and graph",
           "group": "Building blocks",
           "purpose": "The number tiles with three opt-in options: ShowIcon draws the icon as a small round tile at the start of the first row and puts the tag (Badge) at its end; Sp…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [
         "OfText"
       ],
@@ -11550,6 +11673,11 @@
         {
           "name": "Spark",
           "type": "IReadOnlyList<double>",
+          "access": "init"
+        },
+        {
+          "name": "SparkForm",
+          "type": "PartForm",
           "access": "init"
         },
         {
@@ -11794,7 +11922,16 @@
           "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
@@ -11805,6 +11942,115 @@
         }
       ],
       "constructors": []
+    },
+    {
+      "name": "PartForm",
+      "folder": "src/Base.Ui",
+      "purpose": "Vertical bars in form A (raised plates) and form B (a pill in a groove): one series, several side by side and stacked, with a target line.",
+      "ids": [
+        "forms-of-the-columns",
+        "forms-of-the-horizontal-bars"
+      ],
+      "entries": [
+        {
+          "id": "forms-of-the-columns",
+          "title": "Forms of the columns",
+          "group": "Charts",
+          "purpose": "Vertical bars in form A (raised plates) and form B (a pill in a groove): one series, several side by side and stacked, with a target line."
+        },
+        {
+          "id": "forms-of-the-horizontal-bars",
+          "title": "Forms of the horizontal bars",
+          "group": "Charts",
+          "purpose": "Rows in form A (names beside the bars, the value at each end) and form B (a ranking, the value above a groove): one series, several and stacked, with a target…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "PartForms",
+      "folder": "src/Base.Ui",
+      "purpose": "Vertical bars in form A (raised plates) and form B (a pill in a groove): one series, several side by side and stacked, with a target line.",
+      "ids": [
+        "forms-of-the-columns"
+      ],
+      "entries": [
+        {
+          "id": "forms-of-the-columns",
+          "title": "Forms of the columns",
+          "group": "Charts",
+          "purpose": "Vertical bars in form A (raised plates) and form B (a pill in a groove): one series, several side by side and stacked, with a target line."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "AreaForm",
+          "values": [
+            "App",
+            "Plate",
+            "Band",
+            "Columns"
+          ]
+        },
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Area",
+          "type": "AreaForm",
+          "access": "init"
+        },
+        {
+          "name": "Bars",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "Meter",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "Ring",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "Rows",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "Spark",
+          "type": "PartForm",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(PartForm Bars, PartForm Rows, PartForm Spark, PartForm Meter, PartForm Ring, AreaForm Area)"
+      ]
     },
     {
       "name": "Passkey",
@@ -12706,7 +12952,8 @@
       "folder": "src/Base.Ui/Components/Ring",
       "purpose": "A ring with a number inside (days left, a share; its words may be a text key of the person's language with {value} and {max} in it, as a label or a spark may b…",
       "ids": [
-        "ring--meter-and-spark"
+        "ring--meter-and-spark",
+        "forms-of-the-ring"
       ],
       "entries": [
         {
@@ -12714,12 +12961,32 @@
           "title": "Ring, meter and spark",
           "group": "Icons and marks",
           "purpose": "A ring with a number inside (days left, a share; its words may be a text key of the person's language with {value} and {max} in it, as a label or a spark may b…"
+        },
+        {
+          "id": "forms-of-the-ring",
+          "title": "Forms of the ring",
+          "group": "Charts",
+          "purpose": "A groove with a raised disc (A) or a slim open ring (B), with zero, a small, a middle and a full share; a donut takes the same form."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Form",
+          "type": "PartForm",
+          "access": "init"
+        },
         {
           "name": "Label",
           "type": "string",
@@ -13603,7 +13870,8 @@
       "ids": [
         "state-empty",
         "ring--meter-and-spark",
-        "spark-and-meter"
+        "spark-and-meter",
+        "forms-of-the-spark-and-the-number-tile"
       ],
       "entries": [
         {
@@ -13623,15 +13891,35 @@
           "title": "Spark and meter",
           "group": "Charts",
           "purpose": "The small ones in the same look: a sparkline (a line with a soft area, in a colour) and a meter (a raised fill on a set-in track), in a card with a number."
+        },
+        {
+          "id": "forms-of-the-spark-and-the-number-tile",
+          "title": "Forms of the spark and the number tile",
+          "group": "Charts",
+          "purpose": "The sparkline as a line with a dot on the last value (A) or small columns in a groove (B), in the number tile (ShowIcon) and alone with zeros, huge and tiny va…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
         {
           "name": "Cat",
           "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Form",
+          "type": "PartForm",
           "access": "init"
         },
         {

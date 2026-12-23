@@ -169,7 +169,7 @@
 
 /* ---------- areas: full colour with a light upper and a darker lower edge of the colour itself, a short neutral shadow ---------- */
 .ch-layers { position: absolute; inset: 0 12px 0 8px; }
-.ch-layers > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; --hi: oklch(from var(--ch-c) calc(l + 0.13) c h); --lo: oklch(from var(--ch-c) calc(l - 0.13) c h); }
+.ch-layers > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; --hi: color-mix(in oklab, var(--ch-c), var(--chart-white) 32%); --lo: color-mix(in oklab, var(--ch-c), black 24%); }
 .ch-layers path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
 .ch-plate { clip-path: inset(-12px -4px 0 round 0 0 5px 5px); filter: drop-shadow(0 -2px 2px var(--chart-shade)); }
 .ch-plate:nth-child(1) { z-index: 9; } .ch-plate:nth-child(2) { z-index: 8; } .ch-plate:nth-child(3) { z-index: 7; } .ch-plate:nth-child(4) { z-index: 6; } .ch-plate:nth-child(5) { z-index: 5; } .ch-plate:nth-child(6) { z-index: 4; } .ch-plate:nth-child(7) { z-index: 3; } .ch-plate:nth-child(8) { z-index: 2; } .ch-plate:nth-child(9) { z-index: 1; }      /* the first series lies in front, the sum at the back */

@@ -11,8 +11,9 @@
 .meter { position: relative; display: block; height: 12px; margin: 12px 0 2px; border-radius: var(--r-full); background: var(--set-in-fill-deep); box-shadow: var(--set-in); overflow: visible; }
 .meter-row .meter { margin: 0; }
 .step-head .meter { margin: 0; }
-.mfill { display: block; width: 0; height: 100%; max-width: 100%; overflow: hidden; border-radius: inherit; background: var(--m-c, var(--accent)); box-shadow: inset 0 1px 0 color-mix(in oklab, white 35%, transparent), inset 0 -1px 0 color-mix(in oklab, black 12%, transparent); }
+.mfill { display: block; width: 0; height: 100%; max-width: 100%; overflow: hidden; border-radius: inherit; --own: var(--m-c, var(--accent)); background: var(--own); box-shadow: var(--raised-small); }
 .mfill:where(:not(.meter-w-0)) { min-width: 12px; }
+.mfill:where(.meter-w-0) { box-shadow: none; }
 .mfill.warnf { background: var(--danger); }
 .meter > i:not(.mfill, .mseg) { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: var(--text-3); opacity: 0.8; }
 .meter > i.mark { margin-left: -1px; }

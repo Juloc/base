@@ -88,6 +88,12 @@ folding-card
 foot-bar-of-a-step-flow
 form-dialog
 form-with-fields
+forms-of-an-area
+forms-of-the-columns
+forms-of-the-horizontal-bars
+forms-of-the-meter
+forms-of-the-ring
+forms-of-the-spark-and-the-number-tile
 gallery
 grouped-list
 head-field
