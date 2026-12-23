@@ -6,9 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.74 (on dev; the release will be 2.0.1)
 
+- **The parts of a store (additive, decision 942; nothing changes for other apps):** `AppShelf` with `ShelfApp` (a well with app rows or, `Large`, cards with a preview picture), `AppGallery` (an app's pictures, swiped or moved with the arrow keys), `FilterBar.Views` with `ViewSwitch` and `ViewChoice` (the same list in two or three forms, links that keep search and filters), and `MediaHero.Shot` with `Tone` (the picture of an app as a window on a gradient of a category colour). New text `appgallery.label`; catalogue examples "App shelf", "App shelf, large", "App pictures", "Media hero with a shot".
+
 ## 2.0.1-dev.73 (tagged 23 Dec)
 
-- **The parts of a store (additive, decision 942; nothing changes for other apps):** `AppShelf` with `ShelfApp` (a well with app rows or, `Large`, cards with a preview picture), `AppGallery` (an app's pictures, swiped or moved with the arrow keys), `FilterBar.Views` with `ViewSwitch` and `ViewChoice` (the same list in two or three forms, links that keep search and filters), and `MediaHero.Shot` with `Tone` (the picture of an app as a window on a gradient of a category colour). New text `appgallery.label`; catalogue examples "App shelf", "App shelf, large", "App pictures", "Media hero with a shot".
 - **The update parts draw the second approved round (**Breaking** for `UpdateRow`):** `UpdateRow` has no menu and no details key any more (`MoreItems` and the texts `updaterow.more` and `updaterow.details` are gone); it has two keys, "Update" and "Skip" (`SkipAddress`, `SkipFields`, `Undo` for a skipped one), and `Notes`. `UpdateList` is a set-in well with raised rows (rows are 68 px, on a phone no well), `UpdateHistory` the same material. New: `UpdateFacts`, `UpdateNotes` with `UpdateNoteLine` and `UpdateNoteKind` (card and popover), the symbols `bug`, `trend-up`, `skip-next`, the tag size `.badge.lg`, the tokens `--text-ml` and `--tile-sec`.
 - **A count in the menu can have a tone (additive, opt-in, nothing changes for other apps):** `MenuBadge.Of(n, MenuBadgeTone.Accent | MenuBadgeTone.Amber)`.
 
