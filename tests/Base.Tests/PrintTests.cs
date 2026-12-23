@@ -10,7 +10,7 @@ public class PrintTests
     {
         var html = HtmlWriterTests.Render((ref Html h) => new PrintButton { Id = "print" }.Write(ref h), HtmlWriterTests.Texts(("print.label", "Print")));
 
-        Assert.StartsWith("<b-print hidden=\"\"><button class=\"btn neutral\" type=\"button\" id=\"print\">", html);
+        Assert.StartsWith("<b-print hidden><button class=\"btn neutral\" type=\"button\" id=\"print\">", html);
         Assert.Contains("icons.svg#printer", html);
         Assert.Contains(">Print</button></b-print>", html);
     }
@@ -25,7 +25,7 @@ public class PrintTests
         var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog", member.Token)));
 
         Assert.Matches("<link rel=\"stylesheet\" href=\"/a/[0-9a-f]{16}/print.css\" media=\"print\">", html);
-        Assert.Contains("<p class=\"print-head\" hidden=\"\">", html);
+        Assert.Contains("<p class=\"print-head\" hidden>", html);
         var css = Repo.Read("src", "Base.Ui", "Theme", "print.css");
         Assert.Contains("color-scheme: light !important", css);
         Assert.Contains("print-color-adjust: exact", css);

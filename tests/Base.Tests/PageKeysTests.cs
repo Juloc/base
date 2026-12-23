@@ -15,8 +15,8 @@ public class PageKeysTests
     {
         var html = Render(new PageKeys(PageKey.Go("t", "t.today", "/c?day=1&v=d"), PageKey.Press("c", "t.new", "new-entry"), PageKey.Go("left", "t.today", "/c")));
 
-        Assert.Contains("<b-keys hidden=\"\"><a data-key=\"t\" href=\"/c?day=1&amp;v=d\"></a><span data-key=\"c\" data-press=\"new-entry\"></span>", html);
-        Assert.Contains("<a data-help=\"\" href=\"#page-keys\"></a></b-keys>", html);
+        Assert.Contains("<b-keys hidden><a data-key=\"t\" href=\"/c?day=1&amp;v=d\"></a><span data-key=\"c\" data-press=\"new-entry\"></span>", html);
+        Assert.Contains("<a data-help href=\"#page-keys\"></a></b-keys>", html);
         Assert.Contains("<b-sheet class=\"quick-sheet\" id=\"page-keys\"", html);
         Assert.Contains("<div class=\"keys-row\"><dt><kbd>T</kbd></dt><dd>Today</dd></div>", html);
         Assert.Contains("<kbd>←</kbd>", html);
@@ -57,7 +57,7 @@ public class PageKeysTests
         async Task<string> Catalogue() => await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog", member.Token)));
 
         var before = await Catalogue();
-        Assert.Matches("<input type=\"checkbox\" role=\"switch\" name=\"page_keys\" value=\"1\" checked=\"\"", before);
+        Assert.Matches("<input type=\"checkbox\" role=\"switch\" name=\"page_keys\" value=\"1\" checked><span", before);
         Assert.Contains("<kbd class=\"menu-key\"", before);
         var token = Regex.Match(before, "name=\"_token\" value=\"([^\"]+)\"").Groups[1].Value;
 
