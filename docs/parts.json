@@ -1831,6 +1831,15 @@
             "FieldHigh",
             "BarHigh"
           ]
+        },
+        {
+          "enum": "ButtonTint",
+          "values": [
+            "Auto",
+            "Accent",
+            "Ok",
+            "Bad"
+          ]
         }
       ],
       "factories": [
@@ -4201,7 +4210,8 @@
       "folder": "src/Base.Ui/Components/Copy",
       "purpose": "A text with a button that copies it, for a key or a link that is shown once.",
       "ids": [
-        "copy-text"
+        "copy-text",
+        "forms-of-the-copy-text"
       ],
       "entries": [
         {
@@ -4209,12 +4219,33 @@
           "title": "Copy text",
           "group": "Forms",
           "purpose": "A text with a button that copies it, for a key or a link that is shown once."
+        },
+        {
+          "id": "forms-of-the-copy-text",
+          "title": "Forms of the copy text",
+          "group": "Forms",
+          "purpose": "Text to copy in form A (a round set-in field with a round key) and form B (the text above, the key with its word at full width)."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Form",
+          "type": "PartForm",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string text, string labelKey)"
       ]
@@ -7434,6 +7465,29 @@
       ],
       "constructors": [
         "(string code)"
+      ]
+    },
+    {
+      "name": "FlagLead",
+      "folder": "src/Base.Ui/Components/FlagLead",
+      "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…",
+      "ids": [
+        "cards-of-an-overview"
+      ],
+      "entries": [
+        {
+          "id": "cards-of-an-overview",
+          "title": "Cards of an overview",
+          "group": "Records and totals",
+          "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string code, string icon)"
       ]
     },
     {
@@ -13975,6 +14029,29 @@
       ]
     },
     {
+      "name": "PanelGrid",
+      "folder": "src/Base.Ui/Components/RowWell",
+      "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…",
+      "ids": [
+        "cards-of-an-overview"
+      ],
+      "entries": [
+        {
+          "id": "cards-of-an-overview",
+          "title": "Cards of an overview",
+          "group": "Records and totals",
+          "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] panels)"
+      ]
+    },
+    {
       "name": "PanelRow",
       "folder": "src/Base.Ui/Components/NumberBox",
       "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…",
@@ -14192,12 +14269,40 @@
     {
       "name": "PartForm",
       "folder": "src/Base.Ui",
-      "purpose": "Vertical bars in form A (raised plates) and form B (a pill in a groove): one series, several side by side and stacked, with a target line.",
+      "purpose": "A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width).",
       "ids": [
+        "forms-of-the-post-button",
+        "forms-of-the-quiet-link",
+        "forms-of-the-speak-button",
+        "forms-of-the-copy-text",
         "forms-of-the-columns",
         "forms-of-the-horizontal-bars"
       ],
       "entries": [
+        {
+          "id": "forms-of-the-post-button",
+          "title": "Forms of the post button",
+          "group": "Actions",
+          "purpose": "A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width)."
+        },
+        {
+          "id": "forms-of-the-quiet-link",
+          "title": "Forms of the quiet link",
+          "group": "Actions",
+          "purpose": "The second way under a main button: form A the white secondary key, as wide as the main button; form B a row with a tile and an arrow, the question above and t…"
+        },
+        {
+          "id": "forms-of-the-speak-button",
+          "title": "Forms of the speak button",
+          "group": "Actions",
+          "purpose": "Read aloud in form A (a round white key, filled while it speaks) and form B (the word itself is the key, small bars while it speaks)."
+        },
+        {
+          "id": "forms-of-the-copy-text",
+          "title": "Forms of the copy text",
+          "group": "Forms",
+          "purpose": "Text to copy in form A (a round set-in field with a round key) and form B (the text above, the key with its word at full width)."
+        },
         {
           "id": "forms-of-the-columns",
           "title": "Forms of the columns",
@@ -14229,11 +14334,18 @@
     {
       "name": "PartForms",
       "folder": "src/Base.Ui",
-      "purpose": "Vertical bars in form A (raised plates) and form B (a pill in a groove): one series, several side by side and stacked, with a target line.",
+      "purpose": "A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width).",
       "ids": [
+        "forms-of-the-post-button",
         "forms-of-the-columns"
       ],
       "entries": [
+        {
+          "id": "forms-of-the-post-button",
+          "title": "Forms of the post button",
+          "group": "Actions",
+          "purpose": "A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width)."
+        },
         {
           "id": "forms-of-the-columns",
           "title": "Forms of the columns",
@@ -14274,7 +14386,22 @@
           "access": "init"
         },
         {
+          "name": "Copy",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
           "name": "Meter",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "PostButton",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "QuietLink",
           "type": "PartForm",
           "access": "init"
         },
@@ -14292,10 +14419,15 @@
           "name": "Spark",
           "type": "PartForm",
           "access": "init"
+        },
+        {
+          "name": "Speak",
+          "type": "PartForm",
+          "access": "init"
         }
       ],
       "constructors": [
-        "(PartForm Bars, PartForm Rows, PartForm Spark, PartForm Meter, PartForm Ring, AreaForm Area)"
+        "(PartForm Bars, PartForm Rows, PartForm Spark, PartForm Meter, PartForm Ring, AreaForm Area, PartForm PostButton, PartForm QuietLink, PartForm Speak, PartForm Copy)"
       ]
     },
     {
@@ -14759,7 +14891,8 @@
       "purpose": "A button sends its form; a link button leads somewhere.",
       "ids": [
         "buttons",
-        "post-button"
+        "post-button",
+        "forms-of-the-post-button"
       ],
       "entries": [
         {
@@ -14773,6 +14906,12 @@
           "title": "Post button",
           "group": "Actions",
           "purpose": "A form of one button for one item of a list (take back, resume, forget): the session's token, optional hidden values, and for a step that cannot be undone the…"
+        },
+        {
+          "id": "forms-of-the-post-button",
+          "title": "Forms of the post button",
+          "group": "Actions",
+          "purpose": "A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width)."
         }
       ],
       "variants": [
@@ -14787,6 +14926,23 @@
             "Outline",
             "Neutral",
             "Confirm"
+          ]
+        },
+        {
+          "enum": "ButtonTint",
+          "values": [
+            "Auto",
+            "Accent",
+            "Ok",
+            "Bad"
+          ]
+        },
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
           ]
         }
       ],
@@ -14806,6 +14962,11 @@
         {
           "name": "Fields",
           "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Form",
+          "type": "PartForm",
           "access": "init"
         },
         {
@@ -14836,6 +14997,11 @@
         {
           "name": "NewTab",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Tint",
+          "type": "ButtonTint",
           "access": "init"
         },
         {
@@ -15012,7 +15178,8 @@
       "folder": "src/Base.Ui",
       "purpose": "A link that looks like a quiet text button (a second way at the door, a way on without a form).",
       "ids": [
-        "quiet-link"
+        "quiet-link",
+        "forms-of-the-quiet-link"
       ],
       "entries": [
         {
@@ -15020,12 +15187,43 @@
           "title": "Quiet link",
           "group": "Actions",
           "purpose": "A link that looks like a quiet text button (a second way at the door, a way on without a form)."
+        },
+        {
+          "id": "forms-of-the-quiet-link",
+          "title": "Forms of the quiet link",
+          "group": "Actions",
+          "purpose": "The second way under a main button: form A the white secondary key, as wide as the main button; form B a row with a tile and an arrow, the question above and t…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Form",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "QuestionKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string href, string labelKey)"
       ]
@@ -15565,6 +15763,55 @@
       "constructors": [
         "(IComponent[] rows)",
         "(IEnumerable<IComponent> rows)"
+      ]
+    },
+    {
+      "name": "RowWell",
+      "folder": "src/Base.Ui/Components/RowWell",
+      "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…",
+      "ids": [
+        "cards-of-an-overview"
+      ],
+      "entries": [
+        {
+          "id": "cards-of-an-overview",
+          "title": "Cards of an overview",
+          "group": "Records and totals",
+          "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Empty",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Foot",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Head",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "InPairs",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "OnPhone",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string titleKey, IReadOnlyList<IComponent> rows)"
       ]
     },
     {
@@ -16730,6 +16977,7 @@
       "purpose": "A quiet icon button that speaks a text with the voice of the device in a given language (a word to learn).",
       "ids": [
         "speak-button",
+        "forms-of-the-speak-button",
         "table-with-details-under-the-row"
       ],
       "entries": [
@@ -16740,16 +16988,36 @@
           "purpose": "A quiet icon button that speaks a text with the voice of the device in a given language (a word to learn)."
         },
         {
+          "id": "forms-of-the-speak-button",
+          "title": "Forms of the speak button",
+          "group": "Actions",
+          "purpose": "Read aloud in form A (a round white key, filled while it speaks) and form B (the word itself is the key, small bars while it speaks)."
+        },
+        {
           "id": "table-with-details-under-the-row",
           "title": "Table with details under the row",
           "group": "Parts with script",
           "purpose": "Opt-in in place of the side panel (TablePanel.Under = new TableUnder(page, details), decision 882): a click or Enter on a row, or on the chevron at its end, fo…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Form",
+          "type": "PartForm",
+          "access": "init"
+        },
         {
           "name": "Rate",
           "type": "double",

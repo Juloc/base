@@ -414,11 +414,11 @@ public partial class DoorPageTests
         var step = await BeginStepAsync(kit, "jul", Password);
         var normal = (await Send(kit, Get(kit, "/sign-in/code", step))).Html;
         Assert.Contains("inputmode=\"numeric\"", normal);
-        Assert.Contains("<a class=\"quiet-link\" href=\"/sign-in/code?recovery=1\">Use a recovery code instead</a>", normal);
+        Assert.Contains("<a class=\"btn wide lg\" href=\"/sign-in/code?recovery=1\">", normal);
         var plain = (await Send(kit, Get(kit, "/sign-in/code?recovery=1&next=%2F", step))).Html;
         Assert.DoesNotContain("inputmode", plain);
         Assert.Contains("placeholder=\"Recovery code\"", plain);
-        Assert.Contains("<a class=\"quiet-link\" href=\"/sign-in/code?next=%2F\">Use the code from the app instead</a>", plain);
+        Assert.Contains("<a class=\"btn wide lg\" href=\"/sign-in/code?next=%2F\">", plain);
         Assert.Equal("1", HiddenFields(plain)["recovery"]);
         // the first step has no field for a code at all
         Assert.DoesNotContain("name=\"code\"", (await Send(kit, Get(kit, "/sign-in"))).Html);

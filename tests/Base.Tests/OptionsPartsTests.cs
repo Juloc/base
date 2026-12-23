@@ -75,7 +75,7 @@ public class OptionsPartsTests
     {
         var html = R(new SpeakButton("sa\"ya <b>", "id-ID"));
         Assert.Contains("<b-speak>", html);
-        Assert.Contains("<button class=\"btn ghost icon-only sm speak\" type=\"button\" data-speak=", html);
+        Assert.Contains("<button class=\"btn icon-only speak\" type=\"button\" data-speak=", html);
         Assert.Contains("data-speak=\"sa&quot;ya &lt;b&gt;\"", html);
         Assert.Contains("data-lang=\"id-ID\"", html);
         Assert.Contains("data-rate=\"1\"", html);
