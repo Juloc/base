@@ -8913,6 +8913,65 @@
       "constructors": []
     },
     {
+      "name": "ListPages",
+      "folder": "src/Base.Ui/Components/ListPages",
+      "purpose": "ListPages: a list goes on by itself, and \"Page 2 of 4\" (an action of the page: in the pill of a computer, in the dots of a phone) opens this sheet to go to ano…",
+      "ids": [
+        "page-of-a-long-list"
+      ],
+      "entries": [
+        {
+          "id": "page-of-a-long-list",
+          "title": "Page of a long list",
+          "group": "Media",
+          "purpose": "ListPages: a list goes on by itself, and \"Page 2 of 4\" (an action of the page: in the pill of a computer, in the dots of a phone) opens this sheet to go to ano…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "LinkButton",
+          "access": "get"
+        },
+        {
+          "name": "IsNeeded",
+          "type": "bool",
+          "access": "get"
+        },
+        {
+          "name": "Keep",
+          "type": "IReadOnlyList<ValueTuple<string, string>>",
+          "access": "init"
+        },
+        {
+          "name": "PageField",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Pages",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "Path",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sizes",
+          "type": "int[]",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(int page, int size, int total, Func<int, int, string> href)"
+      ]
+    },
+    {
       "name": "ListRow",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…",
@@ -9778,6 +9837,50 @@
       ]
     },
     {
+      "name": "MediaChoice",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "MediaPlace: the phone's top bar says the page's name and under it the medium with its icon, ONE key that opens a sheet with every medium as a large icon over i…",
+      "ids": [
+        "which-medium-a-page-shows--on-a-phone"
+      ],
+      "entries": [
+        {
+          "id": "which-medium-a-page-shows--on-a-phone",
+          "title": "Which medium a page shows, on a phone",
+          "group": "Media",
+          "purpose": "MediaPlace: the phone's top bar says the page's name and under it the medium with its icon, ONE key that opens a sheet with every medium as a large icon over i…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string TextKey, string Href, string IconName, bool Current)"
+      ]
+    },
+    {
       "name": "MediaCredit",
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…",
@@ -10242,6 +10345,11 @@
           "access": "init"
         },
         {
+          "name": "Line",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Load",
           "type": "MediaLoad?",
           "access": "init"
@@ -10309,6 +10417,11 @@
         {
           "name": "Sources",
           "type": "MediaSource[]",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "IComponent",
           "access": "init"
         },
         {
@@ -10528,6 +10641,40 @@
       ],
       "constructors": [
         "(string action, string tabsLabelKey, NavLink[] tabs)"
+      ]
+    },
+    {
+      "name": "MediaPlace",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "MediaPlace: the phone's top bar says the page's name and under it the medium with its icon, ONE key that opens a sheet with every medium as a large icon over i…",
+      "ids": [
+        "which-medium-a-page-shows--on-a-phone"
+      ],
+      "entries": [
+        {
+          "id": "which-medium-a-page-shows--on-a-phone",
+          "title": "Which medium a page shows, on a phone",
+          "group": "Media",
+          "purpose": "MediaPlace: the phone's top bar says the page's name and under it the medium with its icon, ONE key that opens a sheet with every medium as a large icon over i…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Row",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Tiles",
+          "type": "IComponent",
+          "access": "get"
+        }
+      ],
+      "constructors": [
+        "(string pageKey, MediaChoice[] kinds)"
       ]
     },
     {
