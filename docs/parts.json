@@ -5068,6 +5068,11 @@
           "access": "init"
         },
         {
+          "name": "Machines",
+          "type": "IReadOnlyList<DeskMachine>",
+          "access": "init"
+        },
+        {
           "name": "Pinned",
           "type": "IReadOnlyList<string>",
           "access": "init"
@@ -5089,7 +5094,7 @@
         }
       ],
       "constructors": [
-        "(string Dock, IReadOnlyList<string> Pinned, IReadOnlyList<string> Favourites, IReadOnlyList<DeskFolder> Folders, IReadOnlyList<DeskWidget> Widgets, IReadOnlyList<DeskWindow> Windows, IReadOnlyList<string> Sources, bool Arranged, IReadOnlyList<DeskIcon> Icons, IReadOnlyList<string> Known)"
+        "(string Dock, IReadOnlyList<string> Pinned, IReadOnlyList<string> Favourites, IReadOnlyList<DeskFolder> Folders, IReadOnlyList<DeskWidget> Widgets, IReadOnlyList<DeskWindow> Windows, IReadOnlyList<string> Sources, bool Arranged, IReadOnlyList<DeskIcon> Icons, IReadOnlyList<string> Known, IReadOnlyList<DeskMachine> Machines)"
       ]
     },
     {
@@ -7819,6 +7824,29 @@
       ],
       "constructors": [
         "(string action, IComponent[] children)"
+      ]
+    },
+    {
+      "name": "FormActions",
+      "folder": "src/Base.Ui/Components/FormActions",
+      "purpose": "The row of keys under a card or a form for keys that stand on their own.",
+      "ids": [
+        "form-keys"
+      ],
+      "entries": [
+        {
+          "id": "form-keys",
+          "title": "Form keys",
+          "group": "Actions",
+          "purpose": "The row of keys under a card or a form for keys that stand on their own."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] keys)"
       ]
     },
     {
@@ -15390,6 +15418,122 @@
       ]
     },
     {
+      "name": "SessionBar",
+      "folder": "src/Base.Ui/Components/SessionBar",
+      "purpose": "The flat row over a remote picture or a terminal, with its menu: a sign and a word per menu.",
+      "ids": [
+        "session-bar"
+      ],
+      "entries": [
+        {
+          "id": "session-bar",
+          "title": "Session bar",
+          "group": "Building blocks",
+          "purpose": "The flat row over a remote picture or a terminal, with its menu: a sign and a word per menu."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Sample",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "SessionClipboard",
+      "folder": "src/Base.Ui/Components/SessionClipboard",
+      "purpose": "What was copied, with a pin and what can be done with an entry.",
+      "ids": [
+        "session-clipboard"
+      ],
+      "entries": [
+        {
+          "id": "session-clipboard",
+          "title": "Session clipboard",
+          "group": "Building blocks",
+          "purpose": "What was copied, with a pin and what can be done with an entry."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Sample",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "SessionFiles",
+      "folder": "src/Base.Ui/Components/SessionFiles",
+      "purpose": "This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send.",
+      "ids": [
+        "session-files"
+      ],
+      "entries": [
+        {
+          "id": "session-files",
+          "title": "Session files",
+          "group": "Building blocks",
+          "purpose": "This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Sample",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "SessionPhone",
+      "folder": "src/Base.Ui/Components/SessionPhone",
+      "purpose": "The one row of keys at the bottom edge of a phone and the sheet directly above it, here with the machines as two columns of pictures.",
+      "ids": [
+        "session-on-a-phone"
+      ],
+      "entries": [
+        {
+          "id": "session-on-a-phone",
+          "title": "Session on a phone",
+          "group": "Building blocks",
+          "purpose": "The one row of keys at the bottom edge of a phone and the sheet directly above it, here with the machines as two columns of pictures."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Sample",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
       "name": "SettingField",
       "folder": "src/Base.Web/Settings",
       "purpose": "A setting's default can show in the empty field: PlaceholderKey is a text key, PlaceholderValue is a value of the data (encoded), such as the default itself.",
@@ -16534,6 +16678,94 @@
       "members": [],
       "constructors": [
         "(SplitPane list, SplitPane entry)"
+      ]
+    },
+    {
+      "name": "StartTile",
+      "folder": "src/Base.Ui/Components/StartTiles",
+      "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.",
+      "ids": [
+        "start-tiles"
+      ],
+      "entries": [
+        {
+          "id": "start-tiles",
+          "title": "Start tiles",
+          "group": "Building blocks",
+          "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "At",
+          "type": "DateTimeOffset?",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LineKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Menu",
+          "type": "Menu",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Href, string Name, IComponent Mark, Menu Menu)"
+      ]
+    },
+    {
+      "name": "StartTiles",
+      "folder": "src/Base.Ui/Components/StartTiles",
+      "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.",
+      "ids": [
+        "start-tiles"
+      ],
+      "entries": [
+        {
+          "id": "start-tiles",
+          "title": "Start tiles",
+          "group": "Building blocks",
+          "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Below",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<StartTile> tiles, string continueKey)"
       ]
     },
     {

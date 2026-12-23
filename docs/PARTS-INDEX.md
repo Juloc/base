@@ -61,6 +61,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `post-button` Post button: PostButton — A form of one button for one item of a list (take back, resume, forget): the session's token, optional hidden values, and for a step that cannot be undone the…
 - `tick-button` Tick button: TickButton — A round button that ticks a row off in one tap.
 - `add-bar` Add bar: AddBar — One wide link with a round plus and a label that opens a BottomSheet (Todo's add bar): fixed above the floating pill on a phone with room kept under the page f…
+- `form-keys` Form keys: FormActions — The row of keys under a card or a form for keys that stand on their own.
 
 ## Forms
 
@@ -307,6 +308,11 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `day-lead` Day lead: DayLead — A short day label at the start of a row with a fixed least width, so the texts after it line up.
 - `learning-card` Learning card: LearnCard, RateButtons, RateChoice, IntervalText — A card to learn from (lifted from Kata): the front, a dashed cut and the back once the page says it is revealed (without script a link to the same page with a…
 - `parts-in-every-place` Parts in every place: FormSwitch, Badge, FormControl, FormSelect, FormSegmented, Capsule, Tabs, Chips, ActionBar — The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…
+- `session-bar` Session bar: SessionBar — The flat row over a remote picture or a terminal, with its menu: a sign and a word per menu.
+- `session-on-a-phone` Session on a phone: SessionPhone — The one row of keys at the bottom edge of a phone and the sheet directly above it, here with the machines as two columns of pictures.
+- `start-tiles` Start tiles: StartTiles, StartTile — A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.
+- `session-files` Session files: SessionFiles — This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send.
+- `session-clipboard` Session clipboard: SessionClipboard — What was copied, with a pin and what can be done with an entry.
 - `task-row-with-a-tick-ring` Task row with a tick ring: TickCell, TickPart, TickTone, Table<>, Column<> — The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…
 
 ## Media
