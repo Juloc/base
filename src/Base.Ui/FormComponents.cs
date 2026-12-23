@@ -773,8 +773,10 @@ public sealed class Hint : IComponent
         }
         var action = _action is { } a && h.Texts.Has(a.LabelKey) && RequestChecks.IsLocalPath(a.Href) ? a : (HintAction?)null;
         // the region of the 0.x toasts (fixed above the menu); without script nothing removes the line, so the stylesheet fades it out after a few seconds (pages.css; later when it has a link)
+        h.Use("c/Toast.css");
         h.Open(Tag.Div); h.Class("toasts"u8); h.Set(Attr.Role, "region"); h.Set(Attr.AriaLive, "polite"); h.AttrT(Attr.AriaLabel, "toast.region");
         h.Open(Tag.Div); h.Class("toast"u8); h.Class("ok"u8); h.Class("hint"u8); if (action is not null) h.Class("has-action"u8); h.Set(Attr.Role, "status");
+        Toast.Sign(ref h, Ic.Check, true);
         h.Open(Tag.Span); h.Class("toast-text"u8);
         if (named) h.T(key, WordsOf(_values, _name!));
         else if (_values.Length > 0) h.T(key, _values);

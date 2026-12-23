@@ -309,7 +309,10 @@ public partial class ComponentTests
     [Fact]
     public void The_hint_after_an_action_is_a_status_region_and_an_unknown_key_writes_nothing()
     {
-        Assert.Equal("<div class=\"toasts\" role=\"region\" aria-live=\"polite\" aria-label=\"Messages\"><div class=\"toast ok hint\" role=\"status\"><span class=\"toast-text\">Beta</span></div></div>", Render(new Hint("t.b")));
+        var hint = Render(new Hint("t.b"));
+        Assert.StartsWith("<div class=\"toasts\" role=\"region\" aria-live=\"polite\" aria-label=\"Messages\"><div class=\"toast ok hint\" role=\"status\"><span class=\"toast-sign ringed\" aria-hidden=\"true\"><span class=\"toast-st\">", hint);
+        Assert.Contains("<circle class=\"rest\"", hint);                                    // the time left runs round the sign
+        Assert.EndsWith("<span class=\"toast-text\">Beta</span></div></div>", hint);
         Assert.Equal("", Render(new Hint("no.such.key")));
         Assert.Equal("", Render(new Hint(null)));
     }
