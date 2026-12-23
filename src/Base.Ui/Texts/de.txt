@@ -924,3 +924,7 @@ window.close = Schließen, der Entwurf bleibt
 window.more = Mehr
 window.saved = Gespeichert
 window.unsaved = Nicht gespeichert
+photo.grid = Bilder
+photo.favourite = Favorit
+photo.video = Video
+photo.years = Jahre

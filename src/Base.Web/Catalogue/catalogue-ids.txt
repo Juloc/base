@@ -131,6 +131,7 @@ media-kind-bar
 media-list-bar
 media-preview
 media-row
+memory-row
 menu
 menu-badge
 meter-with-a-threshold-mark
@@ -152,6 +153,7 @@ parts-in-every-place
 passkey-button
 period-stepper
 phone-top-bar-switch
+photo-grid
 pill
 post-and-swap
 post-button
@@ -255,3 +257,4 @@ workspace--first-state
 # removed: chart - now "Chart area stacked" in the group Charts
 # removed: chart-horizontal-bars - now "Chart bars horizontal" in the group Charts
 # removed: settings-layout - the second column is gone (decision 859)
+year-rail

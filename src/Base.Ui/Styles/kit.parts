@@ -52,6 +52,7 @@ Components/Badge/QuietMark.css
 Components/Money/Money.css
 Components/Money/DayEndAmount.css
 Components/Gallery/Gallery.css
+Components/PhotoGrid/PhotoGrid.css
 Components/DocView/DocView.css
 Components/KitParts/StateChip.css
 Components/KitParts/CheckChips.css

@@ -924,3 +924,7 @@ window.close = Close, the draft stays
 window.more = More
 window.saved = Saved
 window.unsaved = Not saved
+photo.grid = Pictures
+photo.favourite = Favourite
+photo.video = Video
+photo.years = Years
