@@ -28,5 +28,6 @@ public class DeskAsksTests
         Assert.Equal("camera=(), microphone=(self), geolocation=(), payment=(), usb=()", SecurityHeaders.PermissionsFor(true, null));
         Assert.Equal("camera=(), microphone=(\"https://remote.example.com\"), geolocation=(), payment=(), usb=()",
             SecurityHeaders.PermissionsFor(false, ["https://remote.example.com", "http://remote.example.com", "https://x.example.com/path", "*", "https://a.example.com\"), camera=(*"]));
+        Assert.Contains("microphone=(\"http://localhost:8099\")", SecurityHeaders.PermissionsFor(false, ["http://localhost:8099"]));          // a try on this machine
     }
 }
