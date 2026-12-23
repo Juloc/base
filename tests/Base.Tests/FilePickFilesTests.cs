@@ -162,10 +162,10 @@ public class FilePickFilesTests
 
         public string[] Stored() => Directory.Exists(Path.Combine(Data, "files")) ? Directory.GetFiles(Path.Combine(Data, "files"), "*", SearchOption.AllDirectories) : [];
 
-        public PickedFiles PickedWith(IPickSource source)
+        public PickedFiles PickedWith(IPickSource source, FileMedia media = FileMedia.None)
         {
             var s = Kit.App.Services;
-            return new PickedFiles(s.GetRequiredService<DataSources>(), s.GetRequiredService<FileDisk>(), s.GetRequiredService<FileUploads>(), [source], NullLogger<PickedFiles>.Instance);
+            return new PickedFiles(s.GetRequiredService<DataSources>(), s.GetRequiredService<FileDisk>(), s.GetRequiredService<FileUploads>(), [source], NullLogger<PickedFiles>.Instance, media);
         }
 
         public Caller CallerOf() => new(Ann.Id, "member", "ann", "en", "auto", null, Guid.NewGuid(), Ann.Who.FormToken, false);
@@ -228,6 +228,23 @@ public class FilePickFilesTests
             var read = await w.PickedWith(new Redeeming(client)).ReadAsync(request, form, "files", caller, Ct);
             Assert.Equal("pick_gone", read.Error!.Fields!["files"]);
         }
+    }
+
+    [Theory]
+    [InlineData(FileMedia.None, "application/octet-stream")]
+    [InlineData(FileMedia.Video, "application/octet-stream")]
+    [InlineData(FileMedia.Sound, "audio/wav")]
+    public async Task A_picked_sound_file_is_kept_as_what_it_is_only_in_an_app_that_declares_sound(FileMedia media, string type)
+    {
+        await using var w = await World.CreateAsync();
+        var (request, form) = Post("files:" + Ticket);
+        byte[] wav = [.. "RIFF"u8, 36, 0, 0, 0, .. "WAVEfmt "u8, .. new byte[64]];
+        using var client = new FilesClient(new Stub((_, _) => Ok(wav, "song.wav")));
+        var read = await w.PickedWith(new Redeeming(client), media).ReadAsync(request, form, "files", w.CallerOf(), Ct);
+        Assert.True(read.Ok, read.Error?.Code);
+        var file = Assert.Single(read.Value);
+        Assert.Equal(type, file.Type);
+        await file.DisposeAsync();
     }
 
     /// <summary>A body that gives a few bytes and then nothing, or a byte every moment for ever.</summary>
