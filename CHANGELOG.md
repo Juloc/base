@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Fixed: a mail in a `LockedFrame` cut long words and addresses and showed broken-picture marks for blocked pictures; the notice is short (look change in this part only).** Words and addresses wrap; a blocked picture is not seen (its room stays, its alternative text too is not seen until the pictures are loaded); the notice says "Images from outside are blocked." with "Load pictures" as a small button in its line. The sandbox and the content policy are unchanged.
 - **Fixed: beside the list of a `SplitView` the page's way back lay unseen under the list's heading.** It is not drawn there, so it cannot be focused either; narrower than 1280 px it is as before.
+- **Tests: every page of the base, the catalogue and the start app is opened in a browser, wide and at 375 px, and a script error while it loads is red before the merge** (so far only the walkthrough of the night said it).
 - **Fixed: the pill of chosen rows broke into several lines (decision 977).** On a computer it is one line: first icons only, then the last keys go into a "⋮" before the red one; count, red key and cross stay. As the dock of the page's actions.
 - **Fixed: the phone's bottom bar with five places cut the last name (decision 976).** Up to five places all stand in the row with whole names (the room around a name gets smaller); it swipes only with more than five.
 
