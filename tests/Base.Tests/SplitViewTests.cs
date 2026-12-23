@@ -96,4 +96,11 @@ public class SplitViewTests
         Assert.Contains(".shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.two) { height: 100dvh; }", css);
         Assert.DoesNotContain(".in-desk):has(", css);          // a window left out collapsed both sides to their first line
     }
+
+    [Fact]
+    public void Beside_the_list_the_pages_way_back_is_not_drawn_so_it_cannot_be_focused_either()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");
+        Assert.Contains(".shell:has(.split-view.two) .shell-main > .page-head .page-back { display: none; }", css[css.IndexOf("@media (min-width: 1280px)", StringComparison.Ordinal)..]);
+    }
 }
