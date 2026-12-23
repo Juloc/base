@@ -239,6 +239,7 @@ public sealed class DayRail(string labelKey, IReadOnlyList<TimeBlock> blocks) : 
 
     public void Write(ref Html h)
     {
+        h.Use("c/TimeGrid.css");
         var (from, to) = TimeGrid.Window(FromHour, ToHour);
         var rows = (to - from) * 4;
         var lanes = TimeGrid.Lanes(blocks);
@@ -274,6 +275,7 @@ public sealed class WeekGrid(string labelKey, IReadOnlyList<DayHead> days, IRead
 
     public void Write(ref Html h)
     {
+        h.Use("c/TimeGrid.css");
         var (from, to) = TimeGrid.Window(FromHour, ToHour);
         var rows = (to - from) * 4;
         var n = Math.Clamp(days.Count, 1, 7);
