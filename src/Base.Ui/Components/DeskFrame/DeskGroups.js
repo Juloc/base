@@ -39,14 +39,14 @@ export class Sessions {
       path: cleanPath(info?.path) ?? before?.path ?? null,
       mark: cleanMark(info?.mark) ?? before?.mark ?? null,
       last: before?.last ?? '',
-      used: before?.used ?? ++this.#clock,
+      used: before?.used ?? 0,      // never used yet: of those the first told stands in front
     };
     if (Array.isArray(info?.programs)) s.programs = info.programs.slice(0, 80).flatMap((p) => cleanPrograms([p]) ?? []);
     this.#map.set(id, s);
   }
 
   /** the session is the one the person is at now (the longest unused group folds first) */
-  use(id) { const s = this.#map.get(id); if (s && s.used !== this.#clock) s.used = ++this.#clock; }
+  use(id) { const s = this.#map.get(id); if (s && (!s.used || s.used !== this.#clock)) s.used = ++this.#clock; }
 
   /** window <win> of session <id> is in front; false: there is no such window */
   activate(id, win) {
