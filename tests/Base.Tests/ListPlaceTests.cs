@@ -54,4 +54,12 @@ public sealed class ListPlaceTests
         Assert.Equal("/list?q=a&page=4", place.Href(4));
         Assert.Equal("/list?q=a", place.Href(1));
     }
+
+    [Fact]
+    public void A_total_that_is_not_known_yet_bounds_nothing_but_the_first_page()
+    {
+        // a page reads with a huge total first and counts after: the page asked for must stand
+        Assert.Equal(3, ListPlace.PageOf("3", long.MaxValue, 50));
+        Assert.Equal(100, ListPlace.At("list", 3, 50, long.MaxValue, "/list").Skip);
+    }
 }
