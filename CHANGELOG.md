@@ -21,6 +21,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **`UpdateRow.PutBack` (additive, default unchanged):** a failed row that was put back says "put back" with its symbol, and with an `ActionAddress` it keeps the first key, "Try again".
 - **An updates list that is narrow keeps name and version (look change of `UpdateRow`):** by the width of the list, not the window, the tags become symbols (the word stays as tooltip), then "Skip", then "Update" become round keys, then the tags go.
 
+- **`PersonTexts` (additive):** the words of a notification in the person's language, for a worker or a finished job that has no request: `ForAsync(person)` and `Plain(set, key, ("name", value))`. Moved here from Mail, which can drop its own.
+
 ## 2.0.1-dev.73 (tagged 23 Dec)
 
 - **The update parts draw the second approved round (**Breaking** for `UpdateRow`):** `UpdateRow` has no menu and no details key any more (`MoreItems` and the texts `updaterow.more` and `updaterow.details` are gone); it has two keys, "Update" and "Skip" (`SkipAddress`, `SkipFields`, `Undo` for a skipped one), and `Notes`. `UpdateList` is a set-in well with raised rows (rows are 68 px, on a phone no well), `UpdateHistory` the same material. New: `UpdateFacts`, `UpdateNotes` with `UpdateNoteLine` and `UpdateNoteKind` (card and popover), the symbols `bug`, `trend-up`, `skip-next`, the tag size `.badge.lg`, the tokens `--text-ml` and `--tile-sec`.
