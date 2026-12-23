@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Net.WebSockets;
+using System.Reflection;
 using System.Text;
 using System.Text.Json.Nodes;
+using Base.Ui;
 
 namespace Base.Tests;
 
@@ -73,11 +75,34 @@ public class SoftNavBrowserTests
         page.AssertQuiet();
     }
 
+    /// <summary>
+    /// Every page of the base, of its catalogue and of the start app that has an address of its own loads without a script error, wide and on a phone, before a change goes into dev (the walkthrough says so for every app,
+    /// but only at night). A broken module of a part shows here at once: the catalogue draws every part, the start app has the lists. A new page is in it by itself.
+    /// </summary>
+    [Fact]
+    public async Task No_page_throws_a_script_error_while_it_loads()
+    {
+        var routes = new[] { typeof(Base.Ui.Page).Assembly, typeof(Base.Web.BaseApp).Assembly, typeof(StartApp.StartAppHost).Assembly }
+            .SelectMany(a => a.GetTypes()).Select(t => t.GetCustomAttribute<PageAttribute>()).OfType<PageAttribute>()
+            .Where(p => !p.PostOnly && !p.Route.Contains('{')).Select(p => p.Route).Distinct().Order(StringComparer.Ordinal).ToArray();
+        Assert.Contains("/", routes);          // the start app's list
+        Assert.Contains("/base/catalog", routes);
+        await using var page = await Page.OpenAsync(role: "admin");
+        await page.SeedAsync();
+        foreach (var width in new[] { 1440, 375 })
+        {
+            await page.WidthAsync(width);
+            foreach (var route in routes) await page.LoadAsync(route, width);
+        }
+        page.AssertNoScriptError();
+    }
+
     // one signed-in tab of a headless Chromium on the running app, spoken to by the DevTools protocol
     private sealed class Page : IAsyncDisposable
     {
         private readonly ClientWebSocket _socket = new();
-        private readonly List<string> _errors = [];
+        private readonly List<string> _errors = [], _script = [];
+        private string _at = "";
         private TestDb _db = null!;
         private StartAppKit _kit = null!;
         private Process? _browser;
@@ -89,7 +114,7 @@ public class SoftNavBrowserTests
         private static string? Chrome() => new[] { Environment.GetEnvironmentVariable("WALK_CHROME"), "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
             @"C:\Program Files\Google\Chrome\Application\chrome.exe", @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" }.FirstOrDefault(p => p is not null && File.Exists(p));
 
-        public static async Task<Page> OpenAsync(string before = "")
+        public static async Task<Page> OpenAsync(string before = "", string role = "viewer")
         {
             var chrome = Chrome();
             Assert.SkipWhen(chrome is null, "no Chromium on this machine (WALK_CHROME names one)");
@@ -98,7 +123,7 @@ public class SoftNavBrowserTests
             {
                 page._kit = await StartAppKit.StartAsync(page._db, listen: true,
                     options: o => o with { FrameBar = () => new Base.Web.Catalogue.FrameBarDemo(), SecondFactor = Base.Accounts.SecondFactorMode.Optional });
-                var person = await page._kit.AddPersonAsync("Test Viewer", "viewer", "en");
+                var person = await page._kit.AddPersonAsync("Test Viewer", role, "en");
                 await page.StartAsync(chrome!);
                 foreach (var domain in new[] { "Page", "Runtime", "Log", "Network" }) await page.SendAsync(domain + ".enable");
                 await page.SendAsync("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = 1280, ["height"] = 800, ["deviceScaleFactor"] = 1, ["mobile"] = false });
@@ -141,7 +166,7 @@ public class SoftNavBrowserTests
         }
 
         // one command at a time: what arrives before its answer are events, of which the errors are kept
-        private async Task<JsonNode> SendAsync(string method, JsonObject? parameters = null)
+        private async Task<JsonNode> SendAsync(string method, JsonObject? parameters = null, bool leaving = false)
         {
             var id = ++_id;
             var message = new JsonObject { ["id"] = id, ["method"] = method, ["params"] = parameters ?? [] };
@@ -153,7 +178,7 @@ public class SoftNavBrowserTests
                 WebSocketReceiveResult part;
                 do { part = await _socket.ReceiveAsync(new ArraySegment<byte>(buffer), Ct); whole.Write(buffer, 0, part.Count); } while (!part.EndOfMessage);
                 var answer = JsonNode.Parse(whole.ToArray())!;
-                if ((int?)answer["id"] == id) { Assert.True(answer["error"] is null, method + ": " + answer["error"]); return answer["result"]!; }
+                if ((int?)answer["id"] == id) { if (leaving && answer["error"] is not null) return new JsonObject(); Assert.True(answer["error"] is null, method + ": " + answer["error"]); return answer["result"]!; }
                 Keep(answer);
             }
         }
@@ -163,14 +188,15 @@ public class SoftNavBrowserTests
             var p = message["params"];
             switch ((string?)message["method"])
             {
-                case "Runtime.exceptionThrown": _errors.Add(p!["exceptionDetails"]!.ToJsonString()); break;
+                case "Runtime.exceptionThrown": _errors.Add(p!["exceptionDetails"]!.ToJsonString()); _script.Add(_at + ": " + ((string?)p["exceptionDetails"]!["exception"]?["description"] ?? (string?)p["exceptionDetails"]!["text"])); break;
                 case "Runtime.consoleAPICalled" when (string?)p!["type"] == "error": _errors.Add(p["args"]!.ToJsonString()); break;
                 case "Log.entryAdded" when (string?)p!["entry"]!["level"] == "error" && !((string?)p["entry"]!["url"] ?? "").EndsWith("/favicon.ico", StringComparison.Ordinal): _errors.Add(p["entry"]!.ToJsonString()); break;
             }
         }
 
-        private async Task<JsonNode?> EvaluateAsync(string expression) =>
-            (await SendAsync("Runtime.evaluate", new JsonObject { ["expression"] = expression, ["returnByValue"] = true, ["awaitPromise"] = true, ["userGesture"] = true }))["result"]!["value"];
+        // leaving: a page may just be going on to another one by itself; its document then answers with an error, which is no answer (null)
+        private async Task<JsonNode?> EvaluateAsync(string expression, bool leaving = false) =>
+            (await SendAsync("Runtime.evaluate", new JsonObject { ["expression"] = expression, ["returnByValue"] = true, ["awaitPromise"] = true, ["userGesture"] = true }, leaving))["result"]?["value"];
 
         public Task RunAsync(string script) => EvaluateAsync(script + "; 0");
 
@@ -182,8 +208,8 @@ public class SoftNavBrowserTests
             while (true)
             {
                 // a document that is just being left answers with an error or not at all: ask again
-                if (await EvaluateAsync($"(() => {{ try {{ return !!({condition}); }} catch {{ return false; }} }})()") is { } value && (bool)value) return;
-                Assert.True(watch.Elapsed < TimeSpan.FromSeconds(30), "waited 30 s for: " + condition + "\n" + await TextAsync("location.href + ' y=' + scrollY") + "\n" + string.Join('\n', _errors));
+                if (await EvaluateAsync($"(() => {{ try {{ return !!({condition}); }} catch {{ return false; }} }})()", leaving: true) is { } value && (bool)value) return;
+                if (watch.Elapsed > TimeSpan.FromSeconds(30)) Assert.Fail("waited 30 s for: " + condition + "\n" + await EvaluateAsync("location.href + ' y=' + scrollY", leaving: true) + "\n" + string.Join('\n', _errors));
                 await Task.Delay(100, Ct);
             }
         }
@@ -213,6 +239,25 @@ public class SoftNavBrowserTests
 
         public async Task<bool> SameDocumentAsync() => (bool)(await EvaluateAsync("window.__mark === 1"))!;
 
+        /// <summary>Rows for the person's lists, more than a page of them: a table, its pager and the pill of chosen rows are there.</summary>
+        public Task SeedAsync() => _db.ExecAsync("insert into sk_items (id, user_id, title) select gen_random_uuid(), u.id, 'Item ' || n from users u, generate_series(1, 60) n");
+
+        public Task WidthAsync(int width) =>
+            SendAsync("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = width, ["height"] = 900, ["deviceScaleFactor"] = 1, ["mobile"] = width < 900 });
+
+        /// <summary>Loads an address (it may lead on to another page) and gives its modules the moment they need to start; what they throw is kept with the address.</summary>
+        public async Task LoadAsync(string path, int width)
+        {
+            _at = path + " at " + width;
+            await EvaluateAsync("window.__left = 1", leaving: true);
+            await SendAsync("Page.navigate", new JsonObject { ["url"] = _kit.Origin + path });
+            await UntilAsync("window.__left !== 1 && document.readyState === 'complete'");
+            await Task.Delay(150, Ct);
+            await EvaluateAsync("0", leaving: true);          // the events that came meanwhile are read with this answer
+        }
+
+        public void AssertNoScriptError() => Assert.True(_script.Count == 0, string.Join('\n', _script));
+
         public void AssertQuiet() => Assert.True(_errors.Count == 0, string.Join('\n', _errors));
 
         private void Stop()
@@ -220,6 +265,7 @@ public class SoftNavBrowserTests
             if (_browser is { HasExited: false }) { _browser.Kill(entireProcessTree: true); _browser.WaitForExit(10_000); }
             _browser?.Dispose();
             _browser = null;
+            if (_profile.Length == 0) return;          // the app did not start: its own error is the one to see
             try { Directory.Delete(_profile, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
 
