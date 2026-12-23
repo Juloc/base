@@ -173,7 +173,7 @@
 .ch-layers path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
 .ch-plate:nth-child(1) { z-index: 9; } .ch-plate:nth-child(2) { z-index: 8; } .ch-plate:nth-child(3) { z-index: 7; } .ch-plate:nth-child(4) { z-index: 6; } .ch-plate:nth-child(5) { z-index: 5; } .ch-plate:nth-child(6) { z-index: 4; } .ch-plate:nth-child(7) { z-index: 3; } .ch-plate:nth-child(8) { z-index: 2; } .ch-plate:nth-child(9) { z-index: 1; }      /* the first series lies in front, the sum at the back */
 .ch-plate .ch-face { fill: var(--ch-c); stroke: none; }
-.ch-plate .ch-edge { fill: none; stroke: var(--lo); stroke-width: 3; stroke-linecap: butt; }
+.ch-plate .ch-edge { fill: var(--lo); stroke: none; }
 .ch-plate .ch-rim { fill: none; stroke: var(--hi); stroke-width: 2; }
 /* the short shade a plate throws upwards on what lies behind: two faint strokes along its top, drawn as shapes (no filter on a clipped element, which flickered in a window) */
 .ch-plate .ch-shade { fill: none; stroke: var(--chart-shade); stroke-width: 5; opacity: 0.55; }

@@ -795,10 +795,9 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
     private void WritePlates(ref Html h, double top, int n)
     {
         var sums = new double[n];
-        // the bottom corners and the darker lower edge follow each other: 5 px high (half the shoulder), 1.2 wide
-        var ry = ShoulderY / 2;
-        var edge = 100 - 150.0 / Height;
-        var low = "M.4 " + ChartMath.Num(100 - ry) + "Q.4 " + ChartMath.Num(edge) + " 1.4 " + ChartMath.Num(edge) + "H98.6Q99.6 " + ChartMath.Num(edge) + " 99.6 " + ChartMath.Num(100 - ry);      // a little inside: its own width must not stand out at the corners
+        // the darker lower edge: the lowest 3 px of the plate itself, a shape along its bottom corners (1.2 wide, 5 px high), so nothing of it stands out beside the plate
+        var edge = ChartMath.Num(100 - 300.0 / Height);
+        var low = "M.06 " + edge + "Q.27 100 1.2 100H98.8Q99.73 100 99.94 " + edge + "Z";
         h.Open(Tag.Div); h.Class("ch-layers"u8); h.Set(Attr.AriaHidden, "true");
         for (var s = 0; s < series.Count; s++)
         {

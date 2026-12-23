@@ -12,7 +12,7 @@ public class ChartUnchangedTests
     private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(typeof(Page).Assembly, typeof(Base.Web.Catalogue.Catalogue).Assembly);
 
     [Theory]
-    [InlineData(ChartKind.Area, "ff7d48a2ba00cf47fba5fb5ebe7d351a")]
+    [InlineData(ChartKind.Area, "726b1e8e94881f2b38c4e581b7a1ebf5")]
     [InlineData(ChartKind.Bars, "7db01d2f6fc3af6f94e36a1069ced0be")]
     [InlineData(ChartKind.BarsHorizontal, "07726d7edcf121e28df34bcaff4942b3")]
     [InlineData(ChartKind.BarsStacked, "52f3f9b76e521a25d8d1eb44638f966b")]
