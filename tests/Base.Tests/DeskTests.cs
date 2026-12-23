@@ -51,6 +51,30 @@ public class DeskTests
     }
 
     [Fact]
+    public void The_free_grid_takes_widgets_and_folders_with_size_and_page_and_refuses_overlaps_and_ranges()
+    {
+        string One(string icons) => "[{\"device\":\"" + Dev + "\",\"icons\":" + icons + "}]";
+        // a widget of 4 x 2 cells, a folder, an app on page 2: all kept, the size and page written back
+        var ok = Normalize("desk.icons", One("[{\"app\":\"todo\",\"widget\":\"today\",\"col\":0,\"row\":0,\"w\":4,\"h\":2},{\"app\":\"folder-0\",\"col\":4,\"row\":0},{\"app\":\"todo\",\"col\":0,\"row\":0,\"page\":2}]"));
+        Assert.NotNull(ok);
+        Assert.Contains("\"w\":4", ok);
+        Assert.Contains("\"page\":2", ok);
+        Assert.Contains("\"widget\":\"today\"", ok);
+        Assert.NotNull(Normalize("desk.icons", One("[{\"app\":\"todo\",\"widget\":\"today\",\"col\":0,\"row\":0,\"w\":32,\"h\":24}]")));          // as big as the area
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"widget\":\"today\",\"col\":0,\"row\":0,\"w\":33,\"h\":1}]")));
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"widget\":\"today\",\"col\":0,\"row\":0,\"w\":1,\"h\":0}]")));
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"widget\":\"today\",\"col\":30,\"row\":0,\"w\":4,\"h\":1}]")));          // sticks out
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"col\":0,\"row\":0,\"page\":20}]")));
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"col\":0,\"row\":0,\"page\":-1}]")));
+        // a widget over an icon: refused; the same cells on another page: fine
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"widget\":\"today\",\"col\":0,\"row\":0,\"w\":4,\"h\":2},{\"app\":\"notes\",\"col\":3,\"row\":1}]")));
+        Assert.NotNull(Normalize("desk.icons", One("[{\"app\":\"todo\",\"widget\":\"today\",\"col\":0,\"row\":0,\"w\":4,\"h\":2},{\"app\":\"notes\",\"col\":3,\"row\":1,\"page\":1}]")));
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"widget\":\"today\",\"col\":0,\"row\":0},{\"app\":\"todo\",\"widget\":\"today\",\"col\":2,\"row\":0}]")));          // a widget twice
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"folder-0\",\"widget\":\"x\",\"col\":0,\"row\":0}]")));        // a folder has no widget
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"widget\":\"Bad Id\",\"col\":0,\"row\":0}]")));
+    }
+
+    [Fact]
     public async Task The_cells_of_the_icons_are_saved_per_device_checked_by_the_server_and_read_back()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
@@ -82,6 +106,19 @@ public class DeskTests
         var after = (await StateOf(kit, ann)).GetProperty("icons");
         Assert.Equal(2, after.GetArrayLength());
         Assert.Equal(3, after[0].GetProperty("col").GetInt32());
+
+        // the free grid (decision 900): a widget of 4 x 2 cells and a folder with an app, written back with size and page; a widget over an app, a bad folder or widget id and a page out of range are refused
+        Assert.Equal(HttpStatusCode.NoContent, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"calendar\",\"widget\":\"today\",\"col\":0,\"row\":0,\"w\":4,\"h\":2},{\"app\":\"folder-0\",\"col\":4,\"row\":0},{\"app\":\"todo\",\"col\":0,\"row\":0,\"page\":3}]}"));
+        var grid = (await StateOf(kit, ann)).GetProperty("icons");
+        Assert.Equal(3, grid.GetArrayLength());
+        Assert.Equal(("today", 4, 2), (grid[0].GetProperty("widget").GetString(), grid[0].GetProperty("w").GetInt32(), grid[0].GetProperty("h").GetInt32()));
+        Assert.Equal(3, grid[2].GetProperty("page").GetInt32());
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"calendar\",\"widget\":\"today\",\"col\":0,\"row\":0,\"w\":4,\"h\":2},{\"app\":\"todo\",\"col\":3,\"row\":1}]}"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"calendar\",\"widget\":\"Bad Id\",\"col\":0,\"row\":0}]}"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"Folder 1\",\"col\":0,\"row\":0}]}"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"todo\",\"col\":0,\"row\":0,\"page\":20}]}"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"calendar\",\"widget\":\"today\",\"col\":0,\"row\":0,\"w\":33,\"h\":1}]}"));
+        Assert.Equal(3, (await StateOf(kit, ann)).GetProperty("icons").GetArrayLength());
 
         // all icons back to flowing: an empty list
         Assert.Equal(HttpStatusCode.NoContent, await Send("{\"kind\":\"icons\",\"icons\":[]}"));
@@ -123,7 +160,7 @@ public class DeskTests
     [Theory]
     [InlineData("normal"), InlineData("min"), InlineData("max"), InlineData("left"), InlineData("right")]
     [InlineData("tl"), InlineData("tr"), InlineData("bl"), InlineData("br")]
-    [InlineData("third1"), InlineData("third2"), InlineData("third3")]
+    [InlineData("third1"), InlineData("third2"), InlineData("third3"), InlineData("l23"), InlineData("r23")]
     public void A_window_may_be_snapped_to_a_half_a_third_or_a_quarter(string state) => Assert.NotNull(Normalize("desk.windows", WinOf(state)));
 
     [Theory]
