@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.79 (on dev; the release will be 2.0.1)
 
+- **Fixed: the phone's bottom bar with five places cut the last name (decision 976).** Up to five places all stand in the row with whole names (the room around a name gets smaller); it swipes only with more than five.
+
 ## 2.0.1-dev.78 (tagged 23 Dec)
 
 - **The tool list also says when a write stays inside (additive, decision 954; apps mark their tools).** `GoesOut = false` on a write gives `_meta.outside: false`. A write that says nothing counts as going out for the AI app (it asks the person every time), so mark every write you looked at.
