@@ -15,17 +15,19 @@ namespace StartApp.Items;
 /// <param name="DueTo">Only entries due on this day or before; null: no limit.</param>
 /// <param name="OnlyDue">Only entries that have a due day.</param>
 /// <param name="Created">Any of <c>week</c> (made this week), <c>month</c> (this month), <c>older</c> (before this month); null or empty: no limit. Other values are ignored.</param>
+/// <param name="Skip">For a list with page numbers: the entries before the page asked for (not with <paramref name="After"/>). The answer then says how many there are (<see cref="ItemList.Total"/>); past the end it is the last page.</param>
 public sealed record ItemsQuery(string? After = null, int Limit = PageRequest.DefaultLimit, string? Search = null, bool? OpenOnly = null, string? Sort = null, bool Ascending = false,
-    bool DoneOnly = false, DateOnly? DueFrom = null, DateOnly? DueTo = null, bool OnlyDue = false, string[]? Created = null);
+    bool DoneOnly = false, DateOnly? DueFrom = null, DateOnly? DueTo = null, bool OnlyDue = false, string[]? Created = null, long? Skip = null);
 
 /// <param name="Due">The day the entry is due, or null (the timeline shows an entry on it).</param>
 public sealed record ItemRow(Guid Id, string Title, string Note, bool Done, DateTimeOffset CreatedAt, DateOnly? Due = null);
 
-/// <summary>The page of entries, and whether only the open ones were asked for (what the filter then shows as chosen).</summary>
-public sealed record ItemList(Page<ItemRow> Items, bool OpenOnly);
+/// <summary>The page of entries, and whether only the open ones were asked for (what the filter then shows as chosen). <paramref name="Total"/> is the number of entries of this search and filter, only for a page asked with <see cref="ItemsQuery.Skip"/>.</summary>
+public sealed record ItemList(Page<ItemRow> Items, bool OpenOnly, long Total = 0);
 
 /// <summary>
-/// One bounded page of a person's items, newest first, by cursor (LIST-01): the rows after the last one seen, one more than asked, so the page knows whether there is a next one. Never a count.
+/// One bounded page of a person's items, newest first: by cursor (LIST-01: the rows after the last one seen, one more than asked, so the page knows whether there is a next one, never a count), or for the list with page
+/// numbers by <see cref="ItemsQuery.Skip"/>, with the count in the same statement.
 /// The search is in the title; "open only" is the question of the request or, without one, the person's own setting. All of it is ONE statement, so the page stays at two trips. The statement names
 /// the owner (DATA-03).
 /// </summary>
@@ -50,6 +52,38 @@ public sealed class ReadItems : Service<ItemsQuery, ItemList>
             order by {1} limit $3) i on true
         order by {2}
         """;
+
+    // the same list by page number: how many there are, and the page asked for (the last one when it lies past the end). {0} is the order. $1 person, $2 rows of a page, $3 search, $4 open only, $5 done only,
+    // $6 and $7 due, $8 only due, $9 created, $10 rows before. {1} is the list's filter, in the count and in the page
+    private const string PagedSql = """
+        with f as (select coalesce($4::boolean, (select value = 'true'::jsonb from user_settings where user_id = $1 and key = 'items.hideDone'), false) as open_only),
+        t as (select count(*) as total from sk_items, f where {1})
+        select f.open_only, i.id, i.title, i.note, i.done, i.created_at, i.due, t.total
+        from f cross join t left join lateral (
+            select id, title, note, done, created_at, due from sk_items where {1}
+            order by {0} limit $2 offset greatest(0, least($10, (t.total - 1) / $2 * $2))) i on true
+        order by {0}
+        """;
+
+    private const string PagedFilter = """
+        user_id = $1 and deleted_at is null and (not f.open_only or not done) and ($3::text is null or title ilike $3 escape '\')
+          and (not $5::boolean or done) and ($6::date is null or due >= $6) and ($7::date is null or due <= $7) and (not $8::boolean or due is not null)
+          and ($9::text[] is null or ('week' = any($9) and created_at >= date_trunc('week', now())) or ('month' = any($9) and created_at >= date_trunc('month', now())) or ('older' = any($9) and created_at < date_trunc('month', now())))
+        """;
+
+    private static readonly Dictionary<(string Sort, bool Asc), string> Paged = MakePaged();
+
+    private static Dictionary<(string, bool), string> MakePaged()
+    {
+        var all = new Dictionary<(string, bool), string>();
+        foreach (var (sort, column) in new[] { ("created", "id"), ("title", "title"), ("state", "done") })
+            foreach (var asc in new[] { true, false })
+            {
+                var dir = asc ? "asc" : "desc";
+                all[(sort, asc)] = string.Format(PagedSql, sort == "created" ? $"id {dir}" : $"{column} {dir}, id {dir}", PagedFilter);
+            }
+        return all;
+    }
 
     // the statement of each sort and way: the test after the cursor, the order inside, the order outside. The whole set is written here, so nothing of the request is part of a statement.
     private static readonly Dictionary<(string Sort, bool Asc), string> Statements = Make();
@@ -105,6 +139,13 @@ public sealed class ReadItems : Service<ItemsQuery, ItemList>
     {
         var limit = Math.Clamp(c.In.Limit, 1, PageRequest.MaxLimit);          // a limit is never trusted (LIST-01)
         var sort = Sorts.Contains(c.In.Sort) ? c.In.Sort! : "created";        // a key that is not on the list is the creation order
+        if (c.In.Skip is { } skip)
+        {
+            var page = await c.Sql.QueryAsync(Paged[(sort, c.In.Ascending)], static r => (Row: Row(r), Total: r.GetInt64(7)), c.Ct, c.UserId, limit, Pattern(c.In.Search), c.In.DoneOnly ? false : c.In.OpenOnly, c.In.DoneOnly, c.In.DueFrom, c.In.DueTo, c.In.OnlyDue, Created(c.In.Created), Math.Max(0, skip));
+            var shown = new List<ItemRow>(page.Count);
+            foreach (var (row, _) in page) if (row.Item is not null) shown.Add(row.Item);
+            return new ItemList(new Page<ItemRow>(shown, null), page[0].Row.OpenOnly, page[0].Total);
+        }
         var first = !TryAfter(sort, c.In.After, out var value, out var after);   // a text that is no cursor of this sort is the start of the list
         var rows = await c.Sql.QueryAsync(Statements[(sort, c.In.Ascending)], Row, c.Ct, c.UserId, value, limit + 1, Pattern(c.In.Search), c.In.DoneOnly ? false : c.In.OpenOnly, after, first, c.In.DoneOnly, c.In.DueFrom, c.In.DueTo, c.In.OnlyDue, Created(c.In.Created));
         var items = new List<ItemRow>(rows.Count);

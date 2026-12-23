@@ -30,7 +30,7 @@ public class ChartStackTests
         var html = Render(Sample(4));
         Assert.Matches(@"<svg [^>]*data-top=""\d+""", html);
         Assert.Contains("data-v=\"10,13,16,19\"", html);        // the values of the series A, in order
-        Assert.Equal(3, Regex.Matches(html, "<path class=\"ch-layer [^>]*data-v=").Count);
+        Assert.Equal(3, Regex.Matches(html, "<path class=\"ch-face\" data-v=").Count);
         var bars = Render(new Chart("cb", [new("A")], [new ChartPoint("x", [3])]) { Kind = ChartKind.Bars });
         Assert.DoesNotContain("data-top", bars);
         Assert.DoesNotContain("data-v=", bars);
@@ -46,8 +46,9 @@ public class ChartStackTests
         {
             var html = Render(Sample(n));
             var top = double.Parse(Regex.Match(html, @"data-top=""([^""]+)""").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-            var layers = Regex.Matches(html, @"<path class=""ch-layer [^""]*"" data-k=""\d+"" data-v=""([^""]+)"" d=""([^""]+)""");
-            cases.Add(new { top, values = layers.Select(m => m.Groups[1].Value.Split(',').Select(double.Parse).ToArray()).ToArray(), paths = layers.Select(m => m.Groups[2].Value).ToArray() });
+            var layers = Regex.Matches(html, @"<path class=""ch-face"" data-v=""([^""]+)"" d=""([^""]+)""");
+            var ry = double.Parse(Regex.Match(html, @"data-r=""([^""]+)""").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+            cases.Add(new { top, ry, values = layers.Select(m => m.Groups[1].Value.Split(',').Select(double.Parse).ToArray()).ToArray(), paths = layers.Select(m => m.Groups[2].Value).ToArray() });
         }
         var dir = Directory.CreateTempSubdirectory("base-chart-");
         try
