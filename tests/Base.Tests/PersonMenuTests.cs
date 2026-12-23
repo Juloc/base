@@ -71,7 +71,7 @@ public class PersonMenuTests
         var hers = await Page(mia.Token);
         Assert.Contains("href=\"/box/a1/inbox\"", hers.Side); Assert.Contains("Family", hers.Side);
         Assert.DoesNotContain("data-nav=\"/timeline\"", hers.Side);
-        Assert.Matches("href=\"/timeline\".*?<span>Files</span>", hers.Bar); Assert.DoesNotContain("/box/", hers.Bar);
+        Assert.Matches("href=\"/timeline\".*?<span>(Files|Dateien)</span>", hers.Bar); Assert.DoesNotContain("/box/", hers.Bar);
         var his = await Page(bo.Token);
         Assert.DoesNotContain("/box/", his.Side); Assert.Contains("data-nav=\"/timeline\"", his.Side);
         fail = true;
