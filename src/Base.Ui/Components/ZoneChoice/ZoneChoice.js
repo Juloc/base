@@ -29,6 +29,8 @@ class BZoneChoice extends HTMLElement {
     this.field.addEventListener('keydown', this.#fieldKey);
     this.select.addEventListener('change', this.#paint);
     this.select.addEventListener('focus', this.#toField);       // a press on the label goes to the field that is seen
+    // a choice made before this element started (the detected zone of the welcome step, a form the browser filled again): the field follows it
+    if (this.select.selectedOptions[0] && !this.select.selectedOptions[0].defaultSelected) this.#paint();
   }
 
   disconnectedCallback() {
