@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.74 (on dev; the release will be 2.0.1)
 
+- **Keyboard shortcuts of a page (additive, opt-in, decision 950):** `PageKeys(PageKey.Go("t", textKey, "/today"), PageKey.Press("c", textKey, "control-id"))`, `?` lists them, `PageKeys.Entry()` puts the list into a menu, `MenuItem { Key = "c" }` shows the key at its end. The person turns them off in that list (setting `page_keys`).
 - **Fixed: a time in a time grid is never cut (decision 909; look change in narrow blocks, apps change nothing).** A block too narrow for "10:00–11:00" shows "10:00", a narrower one no time; the title keeps its place. The time of a block is written as `<i>10:00<i>–11:00</i></i>`.
 - **New part `FoldRow` and `FoldRows` (additive, decision 946):** the slim foldable row of an entry sheet (icon or colour mark, small label, value, chevron; the browser's `details`; a row with a wrong field is open and says so; `Live` keeps the head in step with the fields). `DialogCols.LateColumns` stacks the two columns below 900 px. Texts `foldrow.*`, catalogue example "Entry rows".
 - **Time grids take a tap and a drag (additive, opt-in, decision 947):** `DayRail.SlotHref` / `WeekGrid.SlotHref` open the new entry of a tapped half hour as a dialog; `TimeBlock.Move` (`BlockMove`, `BlockTimes`) lets a mouse move and stretch a block, the server's answer decides. Needs `DayHead.Date` / `DayRail.Date`. Without them the markup is as before. A form with `data-dialog` now gets the event `base:answered` (`card`, `to` or empty).

@@ -104,6 +104,7 @@ item-bar-over-the-pages-of-one-thing
 item-page
 job-panel
 job-with-steps
+keyboard-shortcuts
 language-flags
 learning-card
 line-editor
