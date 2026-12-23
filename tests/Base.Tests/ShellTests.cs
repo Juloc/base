@@ -38,7 +38,7 @@ public partial class ShellTests
         await using var _ = kit;
 
         var html = await Page(kit, "/", member);
-        foreach (var part in new[] { "<div class=\"shell\">", "<aside class=\"side\">", "<header class=\"shell-head\">", "<main class=\"shell-main\" id=\"main\" tabindex=\"-1\">", "<nav class=\"shell-tabs", "class=\"tabs-scroll\"", "class=\"skip\" href=\"#main\"" })
+        foreach (var part in new[] { "<div class=\"shell", "<aside class=\"side\">", "<header class=\"shell-head\">", "<main class=\"shell-main\" id=\"main\" tabindex=\"-1\">", "<nav class=\"shell-tabs", "class=\"tabs-scroll\"", "class=\"skip\" href=\"#main\"" })
             Assert.Contains(part, html);
         // the page head: one title (h1), a second line
         Assert.Single(Regex.Matches(html, "<h1 "));
@@ -184,6 +184,10 @@ public partial class ShellTests
         Assert.DoesNotContain("page-acts", on);                              // not also in the page's head
         Assert.DoesNotContain("sel-only", on);                               // no second bar
         Assert.Contains("top-acts", on);                                     // a phone keeps the top bar
+        // the dock stands at the end of the document: the frame says it on its first element, so the first paint has no head row that the dock takes away again
+        Assert.Contains("<div class=\"shell docked docked-acts docked-bulk", on);
+        Assert.True(on.IndexOf("class=\"shell docked", StringComparison.Ordinal) < on.IndexOf("actions-dock", StringComparison.Ordinal));
+        Assert.Equal(on.Contains("list-bar-search\"", StringComparison.Ordinal), on.Contains(" with-search", StringComparison.Ordinal));
 
         await using var db2 = await TestDb.CreateAsync(migrate: false);
         var (off, member2, _) = await StartAsync(db2, o => o with { ActionsDock = false });
@@ -193,6 +197,10 @@ public partial class ShellTests
         Assert.DoesNotContain("actions-dock", plain);
         Assert.Contains("page-acts", plain);
         Assert.Contains("sel-only", plain);
+        Assert.Contains("<div class=\"shell docked-bulk", plain);             // the selection bar alone is no dock
+        // no stylesheet asks with :has() for the dock: it is written after the page (a :has() rule would move the first paint)
+        foreach (var css in new[] { "Components/TopBar/TopBar.css", "Components/ActionPill/ActionPill.css", "Components/SplitView/SplitView.css", "Styles/legacy-late-3.css" })
+            Assert.DoesNotContain(":has(.actions-dock", Repo.Read(["src", "Base.Ui", .. css.Split('/')]));
     }
 
     [Fact]
@@ -446,7 +454,7 @@ public partial class ShellTests
         await using var _ = kit;
 
         var html = await Page(kit, "/", member);
-        Assert.Contains("<div class=\"shell topbar\">", html);
+        Assert.Contains("<div class=\"shell topbar", html);
         Assert.Contains("top-bar", html);
         Assert.Contains("class=\"top-slot\"", html);
         Assert.Contains("top-gear phone-only\" href=\"/settings\"", html);       // decision 440: a phone's gear opens the list of areas, a wide screen's the first area
