@@ -45,7 +45,7 @@ public sealed class Toast(IComponent text, HintAction? action = null) : ICompone
         h.Open(Tag.Span); h.Class("toast-st"u8); Base.Ui.Icon.Write(ref h, icon); h.Close(Tag.Span);
         if (ring)
         {
-            h.Open(Tag.Svg); h.Class("toast-ring"u8); h.Set(Attr.Viewbox, "0 0 50 50"); h.Set(Attr.Focusable, "false");
+            h.Open(Tag.Svg); h.Class("toast-ring"u8); h.Set(Attr.Viewbox, "0 0 50 50");
             Circle(ref h, "back"); Circle(ref h, "rest");
             h.Close(Tag.Svg);
         }
