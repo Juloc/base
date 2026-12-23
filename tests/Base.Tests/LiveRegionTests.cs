@@ -165,7 +165,7 @@ public class LiveRegionTests
         var form = kept[kept.IndexOf("<form", StringComparison.Ordinal)..];
         Assert.DoesNotContain("name=", form);                 // nothing of the page goes into the address
         Assert.DoesNotContain("K3TB", form);
-        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(kept, "href=\"[^\"]*K3TB").Count);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(kept, "href=\"[^\"]*K3TB"));
         Assert.Contains("href=\"data:text/plain", kept);
         Assert.Throws<ArgumentException>(() => Render(new ShownOnceBox(["x"], "x.txt", "x") { GoOn = "https://example.com/" }));
         Assert.Throws<ArgumentException>(() => Render(new ShownOnceBox(["x"], "x.txt", "x") { GoOn = "/next?key=1" }));
