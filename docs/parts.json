@@ -4802,6 +4802,11 @@
       "states": [],
       "members": [
         {
+          "name": "AskInstall",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Asks",
           "type": "IReadOnlyDictionary<string, string>",
           "access": "init"
@@ -8937,6 +8942,35 @@
       ],
       "constructors": [
         "(string oldText, string newText)"
+      ]
+    },
+    {
+      "name": "InstallAsk",
+      "folder": "src/Base.Ui/Components/InstallAsk",
+      "purpose": "Asks once whether the app shall be installed as a window of its own (decision 970).",
+      "ids": [
+        "install-question"
+      ],
+      "entries": [
+        {
+          "id": "install-question",
+          "title": "Install question",
+          "group": "Messages",
+          "purpose": "Asks once whether the app shall be installed as a window of its own (decision 970)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Still",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name)"
       ]
     },
     {

@@ -159,7 +159,7 @@ public class UpdatePartsTests
     public void A_skipped_row_has_only_the_way_back_and_does_not_count()
     {
         var row = new UpdateRow("Photos", "/updates/photos") { To = "1.4.0", Undo = true, Security = true, ActionAddress = "/go", SkipAddress = "/updates/photos/skip", SkipFields = [("update", "photos")] };
-        var html = Render(new UpdateList([row]) { Title = "Skipped", Symbol = "skip-next" });
+        var html = Render(new UpdateList([row]) { Title = "Skipped", Symbol = "x" });
         Assert.Contains("Show it again", html); Assert.Contains("action=\"/updates/photos/skip\"", html);
         Assert.Contains("is-skip", html); Assert.Contains("Version 1.4.0", html); Assert.Contains("Security", html);
         Assert.DoesNotContain("ur-one", html); Assert.DoesNotContain("action=\"/go\"", html); Assert.DoesNotContain("ur-gn", html);

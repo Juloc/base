@@ -37,8 +37,9 @@ const send = (message) => {
 };
 
 export const baseDesk = {
-  /** asks the desk for a window of this app at <url> (an address of this app's origin) */
+  /** asks the desk for a window of this app at <url> (an address of this app's origin). False on a phone, whose shell shows one screen: the page then follows its own link in this frame, and Back leads to where it was */
   open(url, title) {
+    if (window.name === 'b-phone-shell') return false;      // the shell's name for its frames (PhoneBack.js)
     if (typeof url !== 'string' || url === '' || url.length > MAX_URL) return false;
     let u;
     try { u = new URL(url, location.href); } catch { return false; }
