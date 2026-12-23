@@ -121,11 +121,11 @@ public class KitParts2Tests
     }
 
     [Fact]
-    public void A_done_day_of_the_strip_is_a_check_with_words_and_any_other_day_keeps_its_dots()
+    public void A_done_day_of_the_strip_is_a_check_with_words_and_any_other_day_says_how_many_are_due()
     {
         var day = new DayHead(1, 30);
         var plain = Render(new WeekStrip("k.week", [new StripDay(day, 2)]), ("k.week", "Week"), ("fmt.weekday.1", "Mon"), ("strip.due.other", "{n} due"), ("strip.done", "Done"));
-        Assert.Contains("<i></i><i></i></span>", plain);
+        Assert.Contains("<span class=\"ws-dots\" aria-hidden=\"true\">2</span>", plain);      // the number, never dots
         Assert.Contains("2 due", plain);
         Assert.DoesNotContain("<svg", plain);
         Assert.DoesNotContain("Done", plain);

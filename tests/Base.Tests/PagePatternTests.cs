@@ -61,7 +61,7 @@ public class PagePatternTests
         var html = Render(page);
         Assert.StartsWith("<h1 class=\"sr-only\">", html);
         Assert.Equal(1, System.Text.RegularExpressions.Regex.Count(html, "<h1"));
-        Assert.True(page.NoHead && page.NoBarTitle);
+        Assert.True(page.NoHead && !page.NoBarTitle && page.BarTitleOnPhoneOnly);      // no head; a phone's bar names the page, a wide screen does not
     }
 
     [Fact]

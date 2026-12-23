@@ -4,7 +4,7 @@ using Base.Ui;
 namespace StartApp.Items;
 
 /// <summary>
-/// The list of the start app, as an explorer table (decision 421): a search in the title and the choice "open only" in the bar of the card (a form that asks and links), the entries by cursor, newest first or in the order of the
+/// The list of the start app, as an explorer table (decision 421): a search in the title and the choice "open only" in the bar of the card (a form that asks and links), the entries in pages of 25, 50 or 100 that go on by themselves (ListPlace, "Page 3 of 28"), newest first or in the order of the
 /// header the person chose (plain links, <c>?sort=&amp;dir=</c>), the title of a row a link to its page, a tick that is a small form per row, the row's menu, choosing rows to delete; a click on a row opens the entry's own
 /// page (decision 486, UI-22: no panel for details). The empty state offers the first step, "New entry" is in the action bar. The rows are streamed by the table.
 /// </summary>
@@ -12,6 +12,7 @@ namespace StartApp.Items;
 public sealed class ItemsPage(ReadItems readList) : Page
 {
     private ItemList _list = new(new Page<ItemRow>([], null), false);
+    private ListPlace _place = null!;
     private string _query = "";
     private bool? _openParam;
     private string _state = "";             // ?state=open&state=done (both: all; the older ?state=all and ?open=1|0 still work)
@@ -48,20 +49,23 @@ public sealed class ItemsPage(ReadItems readList) : Page
         _created = [.. c.QueryAll("created").Where(v => v is "week" or "month" or "older").Distinct()];
         _here = c.Here;
         _sort = TableSort.Parse(c.Query("sort"), c.Query("dir"), ReadItems.Sorts, "created", true);       // a column the list does not offer is the default
-        var result = await c.Run(readList, new ItemsQuery(c.Query("after"), PageRequest.DefaultLimit, _query.Length == 0 ? null : _query, _state switch { "open" => true, "all" => false, _ => null }, _sort.Key, !_sort.Descending,
-            _state == "done", dueFrom, dueTo, _onlyDue, _created.Length == 0 ? null : _created));
+        // the list has page numbers (decision 879): what is asked of the address and the cookie, then the count of the answer bounds it
+        var asked = ListPlace.Of(c, "items", long.MaxValue);
+        var result = await c.Run(readList, new ItemsQuery(null, asked.Size, _query.Length == 0 ? null : _query, _state switch { "open" => true, "all" => false, _ => null }, _sort.Key, !_sort.Descending,
+            _state == "done", dueFrom, dueTo, _onlyDue, _created.Length == 0 ? null : _created, asked.Skip));
         if (!result.Ok) { c.Fail(result.Error!); return; }
         _list = result.Value;
+        _place = ListPlace.Of(c, "items", _list.Total);
     }
 
     /// <summary>A day of the address: the text kept and the date, or nothing when it is not a day (yyyy-mm-dd).</summary>
     private static (string Text, DateOnly? Date) Day(string? text) =>
         DateOnly.TryParseExact(text, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) ? (text!, d) : ("", null);
 
-    /// <summary>The address of this list with its search, filter and sort kept (and a cursor, for the next page). The sort of the table's own header links is added by the table, so a link to a sort leaves <paramref name="withSort"/> off.</summary>
-    private string Address(string? after, bool withSort = true)
+    /// <summary>The address of this list with its search and filter kept and without its sort: the table's own header links add that.</summary>
+    private string Address()
     {
-        var parts = new List<string>(10);
+        var parts = new List<string>(8);
         if (_query.Length > 0) parts.Add("q=" + Uri.EscapeDataString(_query));
         if (_state is "all") { parts.Add("state=open"); parts.Add("state=done"); }
         else if (_state.Length > 0) parts.Add("state=" + _state);
@@ -69,8 +73,6 @@ public sealed class ItemsPage(ReadItems readList) : Page
         if (_dueTo.Length > 0) parts.Add("due_to=" + _dueTo);
         if (_onlyDue) parts.Add("due=1");
         foreach (var v in _created) parts.Add("created=" + v);
-        if (withSort && !_sort.Equals(("created", true))) parts.Add("sort=" + _sort.Key + "&dir=" + (_sort.Descending ? "desc" : "asc"));
-        if (after is not null) parts.Add("after=" + after);
         return parts.Count == 0 ? "/" : "?" + string.Join('&', parts);
     }
 
@@ -108,7 +110,10 @@ public sealed class ItemsPage(ReadItems readList) : Page
             FilterItem.Multi("created", "items.f.created", [new("week", "items.f.created.week", _created.Contains("week")), new("month", "items.f.created.month", _created.Contains("month")), new("older", "items.f.created.older", _created.Contains("older"))]),
         ];
         var bar = new FilterBar("items.search", "/", filters) { SearchValue = _query, SearchPlaceholderKey = "items.search", Keep = keep };
-        var shown = new El(Tag.Div, new Say("table.shown", ("n", _list.Items.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))), new Pager(_list.Items.Next is { } next ? Address(next) : null)).Class("table-foot-row");
+        var count = new Say("table.shown", ("n", _list.Items.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        // a list longer than the smallest page has page numbers: the rows go on by themselves, and "Page 3 of 28" stands with the page's actions
+        var paged = _place.Total > ListPlace.Sizes[0];
+        var shown = new El(Tag.Div, paged ? [count, Pager.Numbered(_place)] : [count]).Class("table-foot-row");
         var selection = _canWrite ? new TableSelection<ItemRow>("/items/bulk", "id", static (ref Html h, ItemRow r) => h.SetValue(Attr.Value, r.Id),
             new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)) { Dialog = true } : null;
         page.Add(new Table<ItemRow>(_list.Items.Items, Columns, "items.empty")
@@ -118,7 +123,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
             Key = "items",
             Head = bar,
             Foot = shown,
-            Sort = new TableSort(_sort.Key, _sort.Descending, Address(null, withSort: false)),
+            Sort = new TableSort(_sort.Key, _sort.Descending, Address()),
             // the row's menu, written once for all rows (script puts a "⋯" in every row and opens it on a right click or a long press; the title of a row is the way to the same actions without script)
             RowMenu = _canWrite ? RowMenuWrite : null,
             // several entries can be chosen and deleted together; only a person who may write is offered it
@@ -126,6 +131,8 @@ public sealed class ItemsPage(ReadItems readList) : Page
             Empty = empty,
         });
         // "New entry" stands in the bar, except where the empty state already offers it as the first step
-        if (_canWrite && !firstStepShown) page.Add(new ActionBar(null, null, new LinkButton("/items/import", "items.import", ButtonKind.Quiet) { IconName = Ic.Inbox }, new LinkButton("/items/new", "items.new", ButtonKind.Primary) { IconName = Ic.Plus, Dialog = true }) { Pill = true, InHeadWide = true, SelectionForm = selection!.FormId, SelectionActions = selection.PillActions() });
+        IComponent[] key = paged ? [new PageKey(_place)] : [];
+        if (_canWrite && !firstStepShown) page.Add(new ActionBar(null, null, [new LinkButton("/items/import", "items.import", ButtonKind.Quiet) { IconName = Ic.Inbox }, new LinkButton("/items/new", "items.new", ButtonKind.Primary) { IconName = Ic.Plus, Dialog = true }, .. key]) { Pill = true, InHeadWide = true, SelectionForm = selection!.FormId, SelectionActions = selection.PillActions() });
+        else if (key.Length > 0) page.Add(new ActionBar(null, null, key) { InHeadWide = true });
     }
 }

@@ -255,8 +255,8 @@ public class Parts7bTests
         Assert.DoesNotContain("<button", html);
         Assert.DoesNotContain("<b-feed", html);
         Assert.Equal(3, Regex.Matches(html, "<li class=\"feed-row\">").Count);
-        Assert.Contains("<span class=\"feed-dot ok\"><span class=\"sr-only\">OK</span></span>", html);     // colour is never the only signal
-        Assert.Contains("<span class=\"feed-dot danger\"><span class=\"sr-only\">Problem</span></span>", html);
+        Assert.Matches("<span class=\"feed-dot ok\"><svg class=\"icon\"[^>]*>.*?#check-circle.*?</svg><span class=\"sr-only\">OK</span></span>", html);     // colour is never the only signal
+        Assert.Matches("<span class=\"feed-dot danger\"><svg class=\"icon\"[^>]*>.*?#x-circle.*?</svg><span class=\"sr-only\">Problem</span></span>", html);
         Assert.Contains("<div class=\"feed-title-line\">Backup &lt;done&gt;</div>", html);
         Assert.Contains("<div class=\"feed-sub\">12 files &amp; more</div>", html);
         Assert.Contains("<span class=\"feed-meta\">192.0.2.1</span>", html);
@@ -301,7 +301,7 @@ public class Parts7bTests
         var html = Render(new LiveFeed("feed.empty", Items) { TitleKey = "chart.total", Stream = "/events?x=1&y=2", Max = 25 }, uses: uses);
         Assert.Equal(["c/LiveFeed.js"], uses.Files);
         Assert.StartsWith("<b-feed class=\"panel feed\" role=\"region\" aria-label=\"Nothing has happened yet.\" data-stream=\"/events?x=1&amp;y=2\" data-max=\"25\" data-waiting=\"{n} new\" data-pause=\"Pause\" data-resume=\"Resume\"", html);
-        Assert.Contains("<span class=\"live-dot\" aria-hidden=\"true\"></span>", html);
+        Assert.Matches("<span class=\"live-dot\" aria-hidden=\"true\"><svg class=\"icon\"[^>]*>.*?#activity.*?</svg></span>", html);
         Assert.Contains("class=\"btn sm quiet feed-toggle\" type=\"button\" aria-pressed=\"false\"", html);
         Assert.Equal(3, Regex.Matches(html, "<li class=\"feed-row\">").Count);
         Assert.Throws<ArgumentException>(() => Render(new LiveFeed("feed.empty", Items) { Stream = "javascript:alert(1)" }));
@@ -518,13 +518,13 @@ public class Parts7bTests
     public void Earlier_and_later_are_real_links_and_a_part_makes_the_list_scripted()
     {
         var plain = Render(new DayListFor(Rows(), new DayMore("/spend?before=2026-11-01"), null).Build());
-        Assert.Contains("<div class=\"day-more day-earlier\"><a class=\"btn ghost wide\" href=\"/spend?before=2026-11-01\" rel=\"next\">Earlier days</a></div>", plain);
-        Assert.StartsWith("<section", plain);
+        Assert.Contains("<div class=\"day-more day-earlier\"><b-pager data-whole=\"table\"><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/spend?before=2026-11-01\" rel=\"next\">Earlier days</a>", plain);
+        Assert.StartsWith("<b-days", plain);
         Assert.DoesNotContain("data-part", plain);
 
         var uses = new PageUses();
         var scripted = Render(new DayListFor(Rows(), new DayMore("/spend?before=2026-11-01", "/spend/days?before=2026-11-01"), new DayMore("/spend?after=2026-12-01", "/spend/days?after=2026-12-01")).Build(), uses: uses);
-        Assert.Equal(["c/DayList.js"], uses.Files);
+        Assert.Equal(["c/DayList.js", "c/ListBack.first.js", "c/Pager.js", "c/PagerFlow.css"], uses.Files);
         Assert.StartsWith("<b-days class=\"day-list marks-round\" aria-label=\"Total\" role=\"region\">", scripted);
         Assert.Contains("href=\"/spend?before=2026-11-01\" rel=\"next\" data-part=\"/spend/days?before=2026-11-01\"", scripted);
         Assert.Contains("href=\"/spend?after=2026-12-01\" rel=\"prev\" data-part=\"/spend/days?after=2026-12-01\"", scripted);

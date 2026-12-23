@@ -61,6 +61,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `post-button` Post button: PostButton — A form of one button for one item of a list (take back, resume, forget): the session's token, optional hidden values, and for a step that cannot be undone the…
 - `tick-button` Tick button: TickButton — A round button that ticks a row off in one tap.
 - `add-bar` Add bar: AddBar — One wide link with a round plus and a label that opens a BottomSheet (Todo's add bar): fixed above the floating pill on a phone with room kept under the page f…
+- `form-keys` Form keys: FormActions — The row of keys under a card or a form for keys that stand on their own.
 
 ## Forms
 
@@ -82,7 +83,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `passkey-button` Passkey button: Passkey — The button of the passkey ceremony: sign in, add a passkey to the account, or confirm a step instead of typing the password.
 - `push-switch` Push switch: PushSwitch — The switch "Push on this device" of the account page (decision 403): it asks the browser for the permission and makes the subscription for the phone push, then…
 - `settings-group-in-error` Settings group in error: SettingsGroup — The same card after a post with two wrong fields (a number out of range, a list line the rule refuses): both are named at once under their fields and nothing o…
-- `settings-under-one-form` Settings under one form: SettingsForm, SettingsSection — Several cards under ONE form and no button of their own: the page's action pill saves it (a Button with FormId = SettingsForm.DefaultId).
+- `settings-under-one-form` Settings under one form: SettingsForm, SettingsSection — Several cards under ONE form.
 - `settings-groups-on-one-page` Settings groups on one page: SettingsGroup — Several cards, each with its own form id (SettingsGroup.Id): the post says which card was sent, so only that card shows what was entered and its failure and th…
 - `settings-with-a-placeholder` Settings with a placeholder: SettingsGroup, SettingField — A setting's default can show in the empty field: PlaceholderKey is a text key, PlaceholderValue is a value of the data (encoded), such as the default itself.
 - `settings-group` Settings group: SettingsGroup, SettingField, SettingKind — A group of the installation's settings as one card, drawn from their declared fields (number, switch, text, choice, and a list: one value to a line) with what…
@@ -257,6 +258,14 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `forms-of-the-ring` Forms of the ring: Ring, Chart — A groove with a raised disc (A) or a slim open ring (B), with zero, a small, a middle and a full share; a donut takes the same form.
 - `spark-with-its-times` Spark with its times: Spark, SparkMoment, NumberBox — A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…
 
+## Records and totals
+
+- `days-as-cards` Days as cards: DayList<>, DaySelectButton — DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…
+- `columns-of-cards` Columns of cards: CardColumns, CardColumn, CardGrid — CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…
+- `head-of-an-item` Head of an item: ItemHead, ItemFigure, ItemTile — ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).
+- `share-bar-with-legend` Share bar with legend: ShareBar, Share — ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.
+- `rows-with-a-chart--amount-and-fold` Rows with a chart, amount and fold: ListRow, RowAmount — ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.
+
 ## Parts with script
 
 - `dropdown-with-search` Dropdown with search: FormSelect — A real select that works without script.
@@ -308,6 +317,11 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `day-lead` Day lead: DayLead — A short day label at the start of a row with a fixed least width, so the texts after it line up.
 - `learning-card` Learning card: LearnCard, RateButtons, RateChoice, IntervalText — A card to learn from (lifted from Kata): the front, a dashed cut and the back once the page says it is revealed (without script a link to the same page with a…
 - `parts-in-every-place` Parts in every place: FormSwitch, Badge, FormControl, FormSelect, FormSegmented, Capsule, Tabs, Chips, ActionBar — The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…
+- `session-bar` Session bar: SessionBar — The flat row over a remote picture or a terminal, with its menu: a sign and a word per menu.
+- `session-on-a-phone` Session on a phone: SessionPhone — The one row of keys at the bottom edge of a phone and the sheet directly above it, here with the machines as two columns of pictures.
+- `start-tiles` Start tiles: StartTiles, StartTile — A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.
+- `session-files` Session files: SessionFiles — This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send.
+- `session-clipboard` Session clipboard: SessionClipboard — What was copied, with a pin and what can be done with an entry.
 - `task-row-with-a-tick-ring` Task row with a tick ring: TickCell, TickPart, TickTone, Table<>, Column<> — The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…
 
 ## Media
