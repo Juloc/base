@@ -4,6 +4,6 @@
 .doc-rr:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .doc-rr[aria-current] { background: var(--surface); box-shadow: var(--raised); }
 .doc-rr:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; box-shadow: none; }
-.doc-rr > .doc-pic { flex: none; width: 54px; margin: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent); }
+.doc-rr > .doc-pic { flex: none; width: 54px; margin: 0; box-shadow: none; outline: 1px solid var(--hair); outline-offset: -1px; }
 .doc-rt { display: flex; flex-direction: column; min-width: 0; }
 .doc-rt > .doc-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
