@@ -516,7 +516,7 @@
     {
       "name": "AppEntry",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -525,7 +525,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -585,7 +585,7 @@
     {
       "name": "AppFolder",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -594,7 +594,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -631,7 +631,7 @@
     {
       "name": "AppGrid",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -640,7 +640,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -685,7 +685,7 @@
     {
       "name": "AppIcon",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -694,7 +694,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -779,7 +779,7 @@
     {
       "name": "AppTile",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -788,7 +788,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -1427,7 +1427,7 @@
     {
       "name": "BarButton",
       "folder": "src/Base.Ui/Components/ItemBar",
-      "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…",
+      "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…",
       "ids": [
         "item-bar-over-the-pages-of-one-thing"
       ],
@@ -1436,7 +1436,7 @@
           "id": "item-bar-over-the-pages-of-one-thing",
           "title": "Item bar over the pages of one thing",
           "group": "Lists",
-          "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…"
+          "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…"
         }
       ],
       "variants": [],
@@ -1466,7 +1466,7 @@
     {
       "name": "BarFact",
       "folder": "src/Base.Ui/Components/ItemBar",
-      "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…",
+      "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…",
       "ids": [
         "item-bar-over-the-pages-of-one-thing"
       ],
@@ -1475,7 +1475,7 @@
           "id": "item-bar-over-the-pages-of-one-thing",
           "title": "Item bar over the pages of one thing",
           "group": "Lists",
-          "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…"
+          "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…"
         }
       ],
       "variants": [],
@@ -4943,7 +4943,7 @@
     {
       "name": "DeskFolder",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -4952,7 +4952,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -5126,7 +5126,7 @@
     {
       "name": "DeskState",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -5135,7 +5135,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -9232,7 +9232,7 @@
     {
       "name": "ItemBar",
       "folder": "src/Base.Ui/Components/ItemBar",
-      "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…",
+      "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…",
       "ids": [
         "item-bar-over-the-pages-of-one-thing"
       ],
@@ -9241,7 +9241,7 @@
           "id": "item-bar-over-the-pages-of-one-thing",
           "title": "Item bar over the pages of one thing",
           "group": "Lists",
-          "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…"
+          "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…"
         }
       ],
       "variants": [],
@@ -10974,7 +10974,7 @@
     {
       "name": "Markup",
       "folder": "src/Base.Ui/Components/Markup",
-      "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…",
+      "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…",
       "ids": [
         "item-bar-over-the-pages-of-one-thing"
       ],
@@ -10983,7 +10983,7 @@
           "id": "item-bar-over-the-pages-of-one-thing",
           "title": "Item bar over the pages of one thing",
           "group": "Lists",
-          "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…"
+          "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…"
         }
       ],
       "variants": [],
@@ -19142,7 +19142,7 @@
     {
       "name": "Timeline",
       "folder": "src/Base.Ui/Components/Timeline",
-      "purpose": "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader).",
+      "purpose": "Day headings and cards on a line, each with a round node that tells the state.",
       "ids": [
         "timeline"
       ],
@@ -19151,7 +19151,7 @@
           "id": "timeline",
           "title": "Timeline",
           "group": "Lists",
-          "purpose": "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader)."
+          "purpose": "Day headings and cards on a line, each with a round node that tells the state."
         }
       ],
       "variants": [],
@@ -19165,7 +19165,7 @@
     {
       "name": "TimelineAction",
       "folder": "src/Base.Ui/Components/Timeline",
-      "purpose": "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader).",
+      "purpose": "Day headings and cards on a line, each with a round node that tells the state.",
       "ids": [
         "timeline"
       ],
@@ -19174,7 +19174,7 @@
           "id": "timeline",
           "title": "Timeline",
           "group": "Lists",
-          "purpose": "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader)."
+          "purpose": "Day headings and cards on a line, each with a round node that tells the state."
         }
       ],
       "variants": [],
@@ -19209,7 +19209,7 @@
     {
       "name": "TimelineEntry",
       "folder": "src/Base.Ui/Components/Timeline",
-      "purpose": "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader).",
+      "purpose": "Day headings and cards on a line, each with a round node that tells the state.",
       "ids": [
         "timeline"
       ],
@@ -19218,7 +19218,7 @@
           "id": "timeline",
           "title": "Timeline",
           "group": "Lists",
-          "purpose": "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader)."
+          "purpose": "Day headings and cards on a line, each with a round node that tells the state."
         }
       ],
       "variants": [],
