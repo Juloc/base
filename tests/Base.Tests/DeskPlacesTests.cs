@@ -186,4 +186,39 @@ public class DeskPlacesTests
         Assert.Contains("class=\"pill\"><nav class=\"shell-tabs\"", await (await kit.Client.SendAsync(other, ct)).Content.ReadAsStringAsync(ct));
         Assert.Contains("class=\"side\"", await (await kit.Client.SendAsync(Get(kit, "/base/catalog", person.Token, null), ct)).Content.ReadAsStringAsync(ct));
     }
+
+    [Fact]
+    public async Task In_a_window_of_the_desk_the_settings_are_one_app_with_a_search_and_the_administration_only_for_who_may_open_it()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var ct = TestContext.Current.CancellationToken;
+        await using var kit = await Start(db, ownPlaces: true);
+        var member = await kit.AddPersonAsync("Test Person", "member", "en");
+        var admin = await kit.AddPersonAsync("Test Admin", "admin", "en");
+
+        async Task<string> Framed(string url, TestPerson who)
+        {
+            var r = Get(kit, url, who.Token, "iframe");
+            r.Headers.Add("Sec-Fetch-Site", "same-origin");
+            return await (await kit.Client.SendAsync(r, ct)).Content.ReadAsStringAsync(ct);
+        }
+        static string Part(string html, string open)
+        {
+            var a = html.IndexOf(open, StringComparison.Ordinal);
+            Assert.True(a >= 0, "missing " + open);
+            return html[a..html.IndexOf("</nav>", a, StringComparison.Ordinal)];
+        }
+        const string side = "<nav class=\"nav nav-settings\"", list = "<nav class=\"area-list\"";
+
+        var mine = await Framed("/settings/appearance", member);
+        Assert.Contains("class=\"win-side\"", mine);
+        Assert.Contains("<b-setfind>", mine);
+        foreach (var gone in new[] { "nav-back", "nav-foot" }) Assert.DoesNotContain(gone, mine);       // the window's own buttons are the way out
+        Assert.Contains("href=\"/settings/appearance\"", Part(mine, side));
+        Assert.DoesNotContain("href=\"/people\"", Part(mine, side));                                    // no administration for a member
+        Assert.Contains("href=\"/people\"", Part(await Framed("/settings/appearance", admin), side));
+        // the list of a narrow window and a phone holds the administration too, for an administrator only
+        Assert.Contains("href=\"/people\"", Part(await Framed("/settings", admin), list));
+        Assert.DoesNotContain("href=\"/people\"", Part(await Framed("/settings", member), list));
+    }
 }

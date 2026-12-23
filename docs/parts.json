@@ -196,6 +196,29 @@
       ]
     },
     {
+      "name": "AgendaCard",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(DateOnly day, IReadOnlyList<AgendaEvent> events)"
+      ]
+    },
+    {
       "name": "AgendaDay",
       "folder": "src/Base.Ui/Components/Agenda",
       "purpose": "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right.",
@@ -294,6 +317,55 @@
       ]
     },
     {
+      "name": "AgendaEvent",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Colour",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Place",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Start",
+          "type": "DateTimeOffset",
+          "access": "init"
+        },
+        {
+          "name": "Time",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, DateTimeOffset Start, string Time, string Place, int Colour)"
+      ]
+    },
+    {
       "name": "AiCard",
       "folder": "src/Base.Web/Pages",
       "purpose": "The person's own switch for the AI through the hub, as one card an app puts on its own settings page: the switch, the limit of calls a day and how many of toda…",
@@ -389,6 +461,59 @@
       ]
     },
     {
+      "name": "AnchoredPopover",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "A popover that opens at its button (AnchoredPopover, decision 817): the browser's own popover, opened by popovertarget without script, put above (or, with Belo…",
+      "ids": [
+        "popover-anchored-to-a-button"
+      ],
+      "entries": [
+        {
+          "id": "popover-anchored-to-a-button",
+          "title": "Popover anchored to a button",
+          "group": "Frame",
+          "purpose": "A popover that opens at its button (AnchoredPopover, decision 817): the browser's own popover, opened by popovertarget without script, put above (or, with Belo…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "PopoverAlign",
+          "values": [
+            "Start",
+            "Center",
+            "End"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Align",
+          "type": "PopoverAlign",
+          "access": "init"
+        },
+        {
+          "name": "Below",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, IComponent body)"
+      ]
+    },
+    {
       "name": "AppEntry",
       "folder": "src/Base.Ui/Components/AppGrid",
       "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
@@ -481,6 +606,29 @@
       ]
     },
     {
+      "name": "AppGallery",
+      "folder": "src/Base.Ui/Components/AppShelf",
+      "purpose": "The pictures of an app on its page (AppGallery): large, 16:10, side by side in a well that is swiped, scrolled or, with the focus on it, moved with the arrow k…",
+      "ids": [
+        "app-pictures"
+      ],
+      "entries": [
+        {
+          "id": "app-pictures",
+          "title": "App pictures",
+          "group": "Media",
+          "purpose": "The pictures of an app on its page (AppGallery): large, 16:10, side by side in a well that is swiped, scrolled or, with the focus on it, moved with the arrow k…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<ValueTuple<string, string>> pictures)"
+      ]
+    },
+    {
       "name": "AppGrid",
       "folder": "src/Base.Ui/Components/AppGrid",
       "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
@@ -516,6 +664,11 @@
         },
         {
           "name": "Manage",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "NewFolder",
           "type": "bool",
           "access": "init"
         },
@@ -580,6 +733,47 @@
       ],
       "constructors": [
         "(string name, string symbol)"
+      ]
+    },
+    {
+      "name": "AppShelf",
+      "folder": "src/Base.Ui/Components/AppShelf",
+      "purpose": "A shelf of a store (AppShelf): a set-in well with a title, a quiet note and the number of apps, the apps as raised rows in as many columns as fit.",
+      "ids": [
+        "app-shelf",
+        "app-shelf-large"
+      ],
+      "entries": [
+        {
+          "id": "app-shelf",
+          "title": "App shelf",
+          "group": "Media",
+          "purpose": "A shelf of a store (AppShelf): a set-in well with a title, a quiet note and the number of apps, the apps as raised rows in as many columns as fit."
+        },
+        {
+          "id": "app-shelf-large",
+          "title": "App shelf large",
+          "group": "Media",
+          "purpose": "The same shelf with Large: cards with a picture of the app at work on top (Preview, 16:10, a path of this server; the tags lie on it) and the row under it."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Large",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, IReadOnlyList<ShelfApp> apps)"
       ]
     },
     {
@@ -1138,7 +1332,7 @@
           "id": "badge-with-a-text",
           "title": "Badge with a text",
           "group": "Building blocks",
-          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
+          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic; Badge.Fit ends a long one in dots inside its column), and a quiet mark…"
         },
         {
           "id": "parts-in-every-place",
@@ -1178,6 +1372,11 @@
       ],
       "states": [],
       "members": [
+        {
+          "name": "Fit",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "Fixed",
           "type": "bool",
@@ -3464,6 +3663,11 @@
           "access": "init"
         },
         {
+          "name": "PhoneEnd",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "PhoneHide",
           "type": "bool",
           "access": "init"
@@ -4512,7 +4716,7 @@
           "id": "taskbar--windows-of-an-app",
           "title": "Taskbar: windows of an app",
           "group": "Frame",
-          "purpose": "The list of an app's windows above its icon in the taskbar (decision 500, D1; Desk.js): an app with several windows shows their titles, hovering or a click on…"
+          "purpose": "The list of an app's windows above its key in the taskbar and in its right-click menu (decisions 500 and 817; Desk.js): one WindowRow per window, its title (it…"
         }
       ],
       "variants": [],
@@ -4522,6 +4726,16 @@
         {
           "name": "Inline",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "StartImage",
+          "type": "string",
           "access": "init"
         },
         {
@@ -4588,6 +4802,11 @@
       "states": [],
       "members": [
         {
+          "name": "Battery",
+          "type": "int?",
+          "access": "init"
+        },
+        {
           "name": "Frames",
           "type": "IReadOnlyList<string>",
           "access": "init"
@@ -4595,6 +4814,11 @@
         {
           "name": "Glance",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "NoticeApps",
+          "type": "IReadOnlyList<TrayApp>",
           "access": "init"
         },
         {
@@ -4608,8 +4832,18 @@
           "access": "init"
         },
         {
+          "name": "Online",
+          "type": "bool?",
+          "access": "init"
+        },
+        {
           "name": "Open",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "OwnApps",
+          "type": "IReadOnlyList<DeskWin>",
           "access": "init"
         },
         {
@@ -4623,6 +4857,26 @@
           "access": "init"
         },
         {
+          "name": "Quick",
+          "type": "IReadOnlyList<QuickTile>",
+          "access": "init"
+        },
+        {
+          "name": "Remote",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "RemoteApp",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "RemoteImage",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "SaveTo",
           "type": "string",
           "access": "init"
@@ -4630,6 +4884,21 @@
         {
           "name": "SearchAt",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "StartImage",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Status",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Updates",
+          "type": "DeskUpdates",
           "access": "init"
         },
         {
@@ -4751,6 +5020,16 @@
           "access": "get"
         },
         {
+          "name": "AppId",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Bar",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Focus",
           "type": "bool",
           "access": "init"
@@ -4763,6 +5042,16 @@
         {
           "name": "Live",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Own",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
           "access": "init"
         }
       ],
@@ -4959,9 +5248,87 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Rail",
+          "type": "DocRail",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IComponent facts, IComponent document)"
+      ]
+    },
+    {
+      "name": "DocCard",
+      "folder": "src/Base.Ui/Components/DocCard",
+      "purpose": "Documents that wait, as cards: the whole first page at the top left (about 82 px wide on a phone, 148 px on a laptop, 250 px from 1600 px), beside it the title…",
+      "ids": [
+        "document-cards"
+      ],
+      "entries": [
+        {
+          "id": "document-cards",
+          "title": "Document cards",
+          "group": "Icons and marks",
+          "purpose": "Documents that wait, as cards: the whole first page at the top left (about 82 px wide on a phone, 148 px on a laptop, 250 px from 1600 px), beside it the title…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Actions",
+          "type": "IComponent[]",
+          "access": "init"
+        },
+        {
+          "name": "Facts",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tag",
+          "type": "Badge",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string href, string title)"
+      ]
+    },
+    {
+      "name": "DocCards",
+      "folder": "src/Base.Ui/Components/DocCard",
+      "purpose": "Documents that wait, as cards: the whole first page at the top left (about 82 px wide on a phone, 148 px on a laptop, 250 px from 1600 px), beside it the title…",
+      "ids": [
+        "document-cards"
+      ],
+      "entries": [
+        {
+          "id": "document-cards",
+          "title": "Document cards",
+          "group": "Icons and marks",
+          "purpose": "Documents that wait, as cards: the whole first page at the top left (about 82 px wide on a phone, 148 px on a laptop, 250 px from 1600 px), beside it the title…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(DocCard[] cards)"
       ]
     },
     {
@@ -5227,6 +5594,68 @@
       ],
       "constructors": [
         "(string Src, int Width, int Height)"
+      ]
+    },
+    {
+      "name": "DocRail",
+      "folder": "src/Base.Ui/Components/DocRail",
+      "purpose": "The same as below with Rail: from 1600 px of window a list of the waiting documents stands at the left (300 px, scrolls by itself), the current one raised with…",
+      "ids": [
+        "document-beside-its-facts--with-the-waiting-list"
+      ],
+      "entries": [
+        {
+          "id": "document-beside-its-facts--with-the-waiting-list",
+          "title": "Document beside its facts, with the waiting list",
+          "group": "Frame",
+          "purpose": "The same as below with Rail: from 1600 px of window a list of the waiting documents stands at the left (300 px, scrolls by itself), the current one raised with…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string labelKey, DocRailItem[] items)"
+      ]
+    },
+    {
+      "name": "DocRailItem",
+      "folder": "src/Base.Ui/Components/DocRail",
+      "purpose": "The same as below with Rail: from 1600 px of window a list of the waiting documents stands at the left (300 px, scrolls by itself), the current one raised with…",
+      "ids": [
+        "document-beside-its-facts--with-the-waiting-list"
+      ],
+      "entries": [
+        {
+          "id": "document-beside-its-facts--with-the-waiting-list",
+          "title": "Document beside its facts, with the waiting list",
+          "group": "Frame",
+          "purpose": "The same as below with Rail: from 1600 px of window a list of the waiting documents stands at the left (300 px, scrolls by itself), the current one raised with…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string href, string title)"
       ]
     },
     {
@@ -6261,6 +6690,11 @@
           "name": "SearchValue",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Views",
+          "type": "ViewSwitch",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -6734,6 +7168,29 @@
       ]
     },
     {
+      "name": "FitActions",
+      "folder": "src/Base.Ui/Components/FitActions",
+      "purpose": "FitActions: the actions of one thing as keys side by side; below 560 px of the card one \"⋮\" holds them all, so a phone shows one key.",
+      "ids": [
+        "actions-that-fit-their-card--and-the-keys-at-a-row-s-end"
+      ],
+      "entries": [
+        {
+          "id": "actions-that-fit-their-card--and-the-keys-at-a-row-s-end",
+          "title": "Actions that fit their card, and the keys at a row's end",
+          "group": "Frame",
+          "purpose": "FitActions: the actions of one thing as keys side by side; below 560 px of the card one \"⋮\" holds them all, so a phone shows one key."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string menuLabelKey, FitAction[] actions)"
+      ]
+    },
+    {
       "name": "Flag",
       "folder": "src/Base.Ui/Components/Flag",
       "purpose": "The flag of a country from an ISO 3166-1 alpha-2 code in any case: a small image of the base's own SVG files (no flag emoji, so it also shows on Windows) with…",
@@ -7020,6 +7477,11 @@
         },
         {
           "name": "Open",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Quiet",
           "type": "bool",
           "access": "init"
         },
@@ -7596,6 +8058,11 @@
           "access": "init"
         },
         {
+          "name": "HideLabel",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Id",
           "type": "string",
           "access": "init"
@@ -7744,6 +8211,11 @@
       "states": [],
       "members": [
         {
+          "name": "HideLabel",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Words",
           "type": "ValueTuple<string, string>[]",
           "access": "init"
@@ -7835,6 +8307,61 @@
       "constructors": [
         "(string Src, string Caption, string Href)"
       ]
+    },
+    {
+      "name": "GlanceCard",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "DeviceZone",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Zone",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<AgendaEvent> events)"
+      ]
+    },
+    {
+      "name": "GlanceText",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "Glyph",
@@ -8902,11 +9429,6 @@
           "access": "init"
         },
         {
-          "name": "PersonName",
-          "type": "string",
-          "access": "init"
-        },
-        {
           "name": "Query",
           "type": "string",
           "access": "init"
@@ -8914,16 +9436,6 @@
         {
           "name": "SaveTo",
           "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "SearchAt",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Unread",
-          "type": "int",
           "access": "init"
         },
         {
@@ -10239,7 +10751,8 @@
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary).",
       "ids": [
-        "media-hero"
+        "media-hero",
+        "media-hero-with-a-shot"
       ],
       "entries": [
         {
@@ -10247,6 +10760,12 @@
           "title": "Media hero",
           "group": "Media",
           "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary)."
+        },
+        {
+          "id": "media-hero-with-a-shot",
+          "title": "Media hero with a shot",
+          "group": "Media",
+          "purpose": "The banner of an app (MediaHero with Shot and Tone): the ground runs from one of the eight category colours (Tone 0 to 7) into a dark shade of it and the pictu…"
         }
       ],
       "variants": [],
@@ -10256,6 +10775,11 @@
         {
           "name": "Back",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "BackWideOnly",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -10304,8 +10828,18 @@
           "access": "init"
         },
         {
+          "name": "Shot",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Tags",
           "type": "MediaTag[]",
+          "access": "init"
+        },
+        {
+          "name": "Tone",
+          "type": "int?",
           "access": "init"
         }
       ],
@@ -12229,6 +12763,55 @@
       ]
     },
     {
+      "name": "NoticeAction",
+      "folder": "src/Base.Ui/Components/Notify",
+      "purpose": "An app's own notification may carry up to two buttons (decision 949): each is a form of its own that posts to a page of the app with the session's token, in th…",
+      "ids": [
+        "notification-buttons"
+      ],
+      "entries": [
+        {
+          "id": "notification-buttons",
+          "title": "Notification buttons",
+          "group": "Messages",
+          "purpose": "An app's own notification may carry up to two buttons (decision 949): each is a form of its own that posts to a page of the app with the session's token, in th…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Confirms",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Path",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Primary",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Text, string Path, bool Primary, string Icon, string Confirms)"
+      ]
+    },
+    {
       "name": "NoticeEntry",
       "folder": "src/Base.Ui/Components/Notify",
       "purpose": "What the bell opens, the centre of the desk and the page of the notifications: the entries grouped by app (on a phone as joined cards), newest first, an unread…",
@@ -12247,6 +12830,11 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Actions",
+          "type": "IReadOnlyList<NoticeAction>",
+          "access": "init"
+        },
         {
           "name": "App",
           "type": "string",
@@ -12289,7 +12877,7 @@
         }
       ],
       "constructors": [
-        "(long Id, string App, string Title, string Body, string Link, string Level, DateTimeOffset At, bool Read)"
+        "(long Id, string App, string Title, string Body, string Link, string Level, DateTimeOffset At, bool Read, IReadOnlyList<NoticeAction> Actions)"
       ]
     },
     {
@@ -12339,7 +12927,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Next",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(NoticeEntry entry)"
       ]
@@ -13248,6 +13842,11 @@
           "access": "init"
         },
         {
+          "name": "AreaLast",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "BarKey",
           "type": "string",
           "access": "init"
@@ -13650,7 +14249,7 @@
     {
       "name": "QuietMark",
       "folder": "src/Base.Ui/Components/Badge",
-      "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.",
+      "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic; Badge.Fit ends a long one in dots inside its column), and a quiet mark…",
       "ids": [
         "badge-with-a-text"
       ],
@@ -13659,7 +14258,7 @@
           "id": "badge-with-a-text",
           "title": "Badge with a text",
           "group": "Building blocks",
-          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
+          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic; Badge.Fit ends a long one in dots inside its column), and a quiet mark…"
         }
       ],
       "variants": [],
@@ -13921,6 +14520,42 @@
       ]
     },
     {
+      "name": "RoundClose",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "The small round X (RoundClose, decision 817): an icon only, a 28 px raised circle with a 44 px hit area and an accessible name (\"Close Session 2\" when it names…",
+      "ids": [
+        "round-close-button",
+        "drag-helper"
+      ],
+      "entries": [
+        {
+          "id": "round-close-button",
+          "title": "Round close button",
+          "group": "Frame",
+          "purpose": "The small round X (RoundClose, decision 817): an icon only, a 28 px raised circle with a 44 px hit area and an accessible name (\"Close Session 2\" when it names…"
+        },
+        {
+          "id": "drag-helper",
+          "title": "Drag helper",
+          "group": "Frame",
+          "purpose": "The one drag helper of the desk (Drag.js, decision 817): a window by its title bar or edge, an icon of the wall and anything that wants a drag use dragGesture(…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
       "name": "RowAction",
       "folder": "src/Base.Ui/Components/Table",
       "purpose": "A table over rows.",
@@ -13964,6 +14599,29 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "RowEnd",
+      "folder": "src/Base.Ui/Components/KitParts",
+      "purpose": "FitActions: the actions of one thing as keys side by side; below 560 px of the card one \"⋮\" holds them all, so a phone shows one key.",
+      "ids": [
+        "actions-that-fit-their-card--and-the-keys-at-a-row-s-end"
+      ],
+      "entries": [
+        {
+          "id": "actions-that-fit-their-card--and-the-keys-at-a-row-s-end",
+          "title": "Actions that fit their card, and the keys at a row's end",
+          "group": "Frame",
+          "purpose": "FitActions: the actions of one thing as keys side by side; below 560 px of the card one \"⋮\" holds them all, so a phone shows one key."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] children)"
+      ]
     },
     {
       "name": "RowGroup",
@@ -14517,6 +15175,67 @@
       ],
       "constructors": [
         "(string TitleKey, IReadOnlyList<SettingField> Fields)"
+      ]
+    },
+    {
+      "name": "ShelfApp",
+      "folder": "src/Base.Ui/Components/AppShelf",
+      "purpose": "A shelf of a store (AppShelf): a set-in well with a title, a quiet note and the number of apps, the apps as raised rows in as many columns as fit.",
+      "ids": [
+        "app-shelf",
+        "app-shelf-large"
+      ],
+      "entries": [
+        {
+          "id": "app-shelf",
+          "title": "App shelf",
+          "group": "Media",
+          "purpose": "A shelf of a store (AppShelf): a set-in well with a title, a quiet note and the number of apps, the apps as raised rows in as many columns as fit."
+        },
+        {
+          "id": "app-shelf-large",
+          "title": "App shelf large",
+          "group": "Media",
+          "purpose": "The same shelf with Large: cards with a picture of the app at work on top (Preview, 16:10, a path of this server; the tags lie on it) and the row under it."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "ImageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Preview",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Rounded",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Tags",
+          "type": "Badge[]",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string href)"
       ]
     },
     {
@@ -16598,6 +17317,141 @@
       ]
     },
     {
+      "name": "TaskKey",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "The key of an app in the taskbar (TaskKey, decision 817), the same for a local and a remote app: one long accent stroke for the ACTIVE app, two short ones when…",
+      "ids": [
+        "taskbar-key-with-strokes"
+      ],
+      "entries": [
+        {
+          "id": "taskbar-key-with-strokes",
+          "title": "Taskbar key with strokes",
+          "group": "Frame",
+          "purpose": "The key of an app in the taskbar (TaskKey, decision 817), the same for a local and a remote app: one long accent stroke for the ACTIVE app, two short ones when…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Background",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Dock",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Notices",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Strokes",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(AppEntry app)"
+      ]
+    },
+    {
+      "name": "TaskLine",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Done",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Text, bool Done)"
+      ]
+    },
+    {
+      "name": "TaskMenuLine",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "What a click on a key of an app with several windows lists (WindowChoice: the app's icon, the window's title in bold, under it small Active, Open or Minimised,…",
+      "ids": [
+        "taskbar--the-list-of-a-click-and-the-lines-of-a-menu"
+      ],
+      "entries": [
+        {
+          "id": "taskbar--the-list-of-a-click-and-the-lines-of-a-menu",
+          "title": "Taskbar: the list of a click and the lines of a menu",
+          "group": "Frame",
+          "purpose": "What a click on a key of an app with several windows lists (WindowChoice: the app's icon, the window's title in bold, under it small Active, Open or Minimised,…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "TasksCard",
+      "folder": "src/Base.Ui/Components/Glance",
+      "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
+      "ids": [
+        "glance-parts"
+      ],
+      "entries": [
+        {
+          "id": "glance-parts",
+          "title": "Glance parts",
+          "group": "Frame",
+          "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string title, IReadOnlyList<TaskLine> tasks)"
+      ]
+    },
+    {
       "name": "TerminalScreen",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "The frame of a terminal and of a remote desktop: a title bar with the state of the connection in words (a pulsing amber dot while it connects, green, red when…",
@@ -17652,6 +18506,104 @@
       ]
     },
     {
+      "name": "Tray",
+      "folder": "src/Base.Ui/Components/Tray",
+      "purpose": "The status area (Tray, decision 850) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…",
+      "ids": [
+        "tray--the-status-area"
+      ],
+      "entries": [
+        {
+          "id": "tray--the-status-area",
+          "title": "Tray, the status area",
+          "group": "Frame",
+          "purpose": "The status area (Tray, decision 850) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Compact",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(TrayData data, string popover)"
+      ]
+    },
+    {
+      "name": "TrayData",
+      "folder": "src/Base.Ui/Components/Tray",
+      "purpose": "The status area (Tray, decision 850) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…",
+      "ids": [
+        "tray--the-status-area"
+      ],
+      "entries": [
+        {
+          "id": "tray--the-status-area",
+          "title": "Tray, the status area",
+          "group": "Frame",
+          "purpose": "The status area (Tray, decision 850) at the right of the taskbar: the status the host gives (a battery or CPU load), the number of unread notices, and the time…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Apps",
+          "type": "IReadOnlyList<TrayApp>",
+          "access": "init"
+        },
+        {
+          "name": "Battery",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "DeviceZone",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Notices",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Online",
+          "type": "bool?",
+          "access": "init"
+        },
+        {
+          "name": "Remote",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Status",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Total",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "Zone",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
       "name": "TriState",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time).",
@@ -18702,7 +19654,7 @@
     {
       "name": "Widget",
       "folder": "src/Base.Ui/Components/Widget",
-      "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…",
+      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
       "ids": [
         "widget-tiles"
       ],
@@ -18711,7 +19663,7 @@
           "id": "widget-tiles",
           "title": "Widget tiles",
           "group": "Frame",
-          "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…"
+          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
         }
       ],
       "variants": [],
@@ -18729,7 +19681,7 @@
     {
       "name": "WidgetEntry",
       "folder": "src/Base.Ui/Components/Widget",
-      "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…",
+      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
       "ids": [
         "widget-tiles"
       ],
@@ -18738,7 +19690,7 @@
           "id": "widget-tiles",
           "title": "Widget tiles",
           "group": "Frame",
-          "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…"
+          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
         }
       ],
       "variants": [],
@@ -18793,7 +19745,7 @@
     {
       "name": "WidgetFrame",
       "folder": "src/Base.Ui/Components/Widget",
-      "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…",
+      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
       "ids": [
         "widget-tiles"
       ],
@@ -18802,7 +19754,7 @@
           "id": "widget-tiles",
           "title": "Widget tiles",
           "group": "Frame",
-          "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…"
+          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
         }
       ],
       "variants": [],
@@ -18839,7 +19791,7 @@
     {
       "name": "WidgetNumber",
       "folder": "src/Base.Ui/Components/Widget",
-      "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…",
+      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
       "ids": [
         "widget-tiles"
       ],
@@ -18848,7 +19800,7 @@
           "id": "widget-tiles",
           "title": "Widget tiles",
           "group": "Frame",
-          "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…"
+          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
         }
       ],
       "variants": [],
@@ -18863,7 +19815,7 @@
     {
       "name": "WidgetSize",
       "folder": "src/Base.Ui/Components/Widget",
-      "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…",
+      "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…",
       "ids": [
         "widget-tiles"
       ],
@@ -18872,7 +19824,7 @@
           "id": "widget-tiles",
           "title": "Widget tiles",
           "group": "Frame",
-          "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…"
+          "purpose": "The presets of a widget tile on the desk and on a phone's home (SHELL-04, decisions 402 and 900): small is 2x2 cells, medium 4x2 and large 4x4 (a tile may have…"
         }
       ],
       "variants": [],
@@ -18940,6 +19892,11 @@
           "access": "init"
         },
         {
+          "name": "PickField",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Value",
           "type": "string",
           "access": "init"
@@ -18947,6 +19904,79 @@
       ],
       "constructors": [
         "(string LabelKey, string Icon, WindowActionKind Kind)"
+      ]
+    },
+    {
+      "name": "WindowChoice",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "What a click on a key of an app with several windows lists (WindowChoice: the app's icon, the window's title in bold, under it small Active, Open or Minimised,…",
+      "ids": [
+        "taskbar--the-list-of-a-click-and-the-lines-of-a-menu"
+      ],
+      "entries": [
+        {
+          "id": "taskbar--the-list-of-a-click-and-the-lines-of-a-menu",
+          "title": "Taskbar: the list of a click and the lines of a menu",
+          "group": "Frame",
+          "purpose": "What a click on a key of an app with several windows lists (WindowChoice: the app's icon, the window's title in bold, under it small Active, Open or Minimised,…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "WindowRow",
+      "folder": "src/Base.Ui/Components/TaskParts",
+      "purpose": "The list of an app's windows above its key in the taskbar and in its right-click menu (decisions 500 and 817; Desk.js): one WindowRow per window, its title (it…",
+      "ids": [
+        "taskbar--windows-of-an-app"
+      ],
+      "entries": [
+        {
+          "id": "taskbar--windows-of-an-app",
+          "title": "Taskbar: windows of an app",
+          "group": "Frame",
+          "purpose": "The list of an app's windows above its key in the taskbar and in its right-click menu (decisions 500 and 817; Desk.js): one WindowRow per window, its title (it…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Minimised",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title)"
       ]
     },
     {
