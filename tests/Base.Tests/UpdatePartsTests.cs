@@ -282,6 +282,7 @@ public class UpdatePartsTests
         var done = Render(new UpdateFacts { Done = true }, "de"); Assert.Contains("badge lg ok", done); Assert.Contains("Alles aktuell", done);
         Assert.Contains("1 zurückgesetzt", Render(new UpdateFacts { PutBack = 1 }, "de"));
         Assert.Equal("", Render(new UpdateFacts()));
+        Assert.Contains("<div class=\"ur-tagrow swipe\"><b-swipe></b-swipe></div>", Render(new UpdateFacts { Checked = "now" }));      // the row is there before a tag is
     }
 
     [Fact]
@@ -325,6 +326,23 @@ public class UpdatePartsTests
         Assert.DoesNotContain("is-retry", told); Assert.DoesNotContain("ur-one", told); Assert.Contains("#refund", told);
         var other = Render(Failed(false).AsList());
         Assert.DoesNotContain("is-retry", other); Assert.DoesNotContain("Try again", other); Assert.DoesNotContain("#refund", other); Assert.Contains("badge gone", other);
+    }
+
+    [Fact]
+    public void A_narrow_list_has_its_short_words_and_a_place_has_a_tag_slot()
+    {
+        var row = new UpdateRow("x", "/x") { State = UpdateRowState.Running, Now = "Downloading 40 of <72> MB", NowShort = "Down<load>", From = "1", To = "2" };
+        var html = Render(row.AsList());
+        Assert.Contains("<span class=\"ur-long\">Downloading 40 of &lt;72&gt; MB</span><span class=\"ur-brief\">Down&lt;load&gt;</span>", html);
+        Assert.Equal(2, Count(html, "class=\"ur-brief\""));
+        Assert.DoesNotContain("ur-brief", Render(new UpdateRow("x", "/x") { Now = "n" }.AsList()));
+        var undo = Render(new UpdateRow("x", "/x") { Undo = true, SkipAddress = "/s" }.AsList());
+        Assert.Contains("Show it again", undo); Assert.DoesNotContain("phone-round", undo);
+        var tag = Badge.OfText("Restart <needed>", BadgeKind.Info);
+        var waiting = Render(new UpdateList([row]) { Title = "Home", Tag = tag });
+        Assert.Contains("class=\"ur-gtag\"", waiting); Assert.Contains("Restart &lt;needed&gt;", waiting); Assert.Contains("class=\"ur-gn\"", waiting);
+        var current = Render(new UpdateList([]) { Title = "Laptop", Current = true, Tag = Badge.OfText("Not answering", BadgeKind.No) });
+        Assert.Contains("Not answering", current); Assert.DoesNotContain("up to date", current);
     }
 
     private static UpdateHead Head(int? percent = null, string state = "", string? text = "ready") => new("Fin <ance>", "2.3.0") { From = "2.2.0", Where = "Home & server", Security = true, Restart = true, Percent = percent, RingState = state, RingText = text };
