@@ -1707,6 +1707,29 @@
       ]
     },
     {
+      "name": "CalendarToggle",
+      "folder": "src/Base.Ui/Components/CalendarBar",
+      "purpose": "The one-line bar of a calendar: Today, back, forward, the date (which opens a date choice, here as a dialog) and a menu of views.",
+      "ids": [
+        "calendar-bar"
+      ],
+      "entries": [
+        {
+          "id": "calendar-bar",
+          "title": "Calendar bar",
+          "group": "Calendar",
+          "purpose": "The one-line bar of a calendar: Today, back, forward, the date (which opens a date choice, here as a dialog) and a menu of views."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string href, string labelKey, string icon, bool on)"
+      ]
+    },
+    {
       "name": "Candidate",
       "folder": "src/Base.Ui/Components/SuggestionCard",
       "purpose": "The other app proposes a match for what the page shows (a booking for a receipt): a question, the best candidate as a highlighted row (lead, title, second line…",
@@ -4887,6 +4910,137 @@
       ],
       "constructors": [
         "(string icon, string titleKey, string textKey, string actionHref, string actionKey, string actionIcon)"
+      ]
+    },
+    {
+      "name": "Endless",
+      "folder": "src/Base.Ui/Components/Endless",
+      "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore).",
+      "ids": [
+        "view-without-an-end"
+      ],
+      "entries": [
+        {
+          "id": "view-without-an-end",
+          "title": "View without an end",
+          "group": "Calendar",
+          "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "After",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Before",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Class",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "PhoneSideways",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Rail",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Sideways",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Strip",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "WheelSideways",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, string labelKey, IComponent[] items)"
+      ]
+    },
+    {
+      "name": "EndlessItem",
+      "folder": "src/Base.Ui/Components/Endless",
+      "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore).",
+      "ids": [
+        "view-without-an-end"
+      ],
+      "entries": [
+        {
+          "id": "view-without-an-end",
+          "title": "View without an end",
+          "group": "Calendar",
+          "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(Stretch stretch, IComponent[] children)"
+      ]
+    },
+    {
+      "name": "EndlessMore",
+      "folder": "src/Base.Ui/Components/Endless",
+      "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore).",
+      "ids": [
+        "view-without-an-end"
+      ],
+      "entries": [
+        {
+          "id": "view-without-an-end",
+          "title": "View without an end",
+          "group": "Calendar",
+          "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "After",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Before",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Strip",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IComponent[] items)"
       ]
     },
     {
@@ -15279,6 +15433,55 @@
       ]
     },
     {
+      "name": "Stretch",
+      "folder": "src/Base.Ui/Components/Endless",
+      "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore).",
+      "ids": [
+        "view-without-an-end"
+      ],
+      "entries": [
+        {
+          "id": "view-without-an-end",
+          "title": "View without an end",
+          "group": "Calendar",
+          "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Long",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Short",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Today",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Key, string Long, string Short, string Href)"
+      ]
+    },
+    {
       "name": "StripDay",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…",
@@ -15465,6 +15668,29 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "SwapCard",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore).",
+      "ids": [
+        "view-without-an-end"
+      ],
+      "entries": [
+        {
+          "id": "view-without-an-end",
+          "title": "View without an end",
+          "group": "Calendar",
+          "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(MediaCard card)"
+      ]
     },
     {
       "name": "SwapPart",
