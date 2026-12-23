@@ -87,17 +87,19 @@ const show = (card) => {
 
 const close = () => { if (host && host.open) host.close(); };
 
+// what came of it: 'card' (a card is shown), 'to' (the post was taken: the page loads again), '' (nothing: refused without a card, or no network)
 const open = async (from, href, init) => {
   const url = dialogUrl(href, location.href);
-  if (!url) { if (!init) location.assign(href); return; }
+  if (!url) { if (!init) location.assign(href); return ''; }
   if (!host) opener = from;
   try {
     const got = await send(url, init);
-    if (got.card) { show(got.card); return; }
-    if (got.say && host && host.open) { tell(host, got.say); return; }
-    if (got.to) { await done(got.to); return; }
+    if (got.card) { show(got.card); return 'card'; }
+    if (got.say && host && host.open) { tell(host, got.say); return ''; }
+    if (got.to) { await done(got.to); return 'to'; }
   } catch { /* the network failed: the plain way below */ }
   if (!init) location.assign(url);
+  return '';
 };
 
 const done = async (to) => {
@@ -167,7 +169,9 @@ document.addEventListener('submit', (e) => {
   if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-dialog') || e.defaultPrevented) return;
   e.preventDefault();
   opener = e.submitter || null;
-  open(opener, form.action, { method: 'POST', body: new URLSearchParams(new FormData(form, e.submitter)) });
+  // the form hears what came of it (a dragged block goes back unless its post was taken)
+  open(opener, form.action, { method: 'POST', body: new URLSearchParams(new FormData(form, e.submitter)) })
+    .then((got) => form.dispatchEvent(new CustomEvent('base:answered', { detail: got })));
 });
 
 // a dialog that is the page itself: the same post, and the saved form is replaced in the history
