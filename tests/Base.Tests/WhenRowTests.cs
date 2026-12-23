@@ -22,8 +22,8 @@ public sealed class WhenRowTests
     [Fact]
     public void One_line_of_day_from_and_to_with_plain_fields_and_the_error_below_it()
     {
-        var state = FormState.Failed(new Dictionary<string, string>(), new Dictionary<string, string> { ["end"] = "end_not_after_start" }, focus: false);
-        var html = Markup(new WhenRow(state) { Date = "2026-12-22", From = "18:00", To = "17:00" }, out var uses);
+        var state = FormState.Failed(new Dictionary<string, string> { ["date"] = "2026-12-22", ["start"] = "18:00", ["end"] = "17:00" }, new Dictionary<string, string> { ["end"] = "end_not_after_start" }, focus: false);
+        var html = Markup(new WhenRow(state), out var uses);
         Assert.Contains("c/WhenRow.js", uses);
         Assert.Contains("name=\"date\" type=\"date\" value=\"2026-12-22\"", html);
         Assert.Contains("name=\"start\" type=\"text\" value=\"18:00\" inputmode=\"numeric\"", html);

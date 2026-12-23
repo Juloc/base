@@ -8,7 +8,7 @@
 .wr-day .bd-value { overflow: visible; }
 .wr-end { flex: none; max-width: 100%; }
 .wr-times { display: flex; align-items: center; gap: 6px; }
-.wr-times .input.wr-t { flex: none; box-sizing: content-box; width: 5ch; padding-inline: 10px; text-align: center; font-variant-numeric: tabular-nums; }
+.wr-times .wr-t { flex: none; box-sizing: content-box; width: 5ch; padding-inline: 10px; text-align: center; font-variant-numeric: tabular-nums; }
 .wr-dash { flex: none; color: var(--text-2); }
 .wr-line-switch { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin: 0; padding-inline: var(--s1); }
 .wr-last { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); padding-inline-start: var(--s1); }
