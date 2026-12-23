@@ -320,8 +320,10 @@ public sealed record TableActive<TRow>(string LabelKey, Func<TRow, bool> IsOn, F
 /// <b>row detail</b> (<see cref="Detail"/>: a row folds open to a body that is already in the page, by a check box in the fold button, no script) and the <b>switch column</b> (<see cref="Active"/>) with the greyed "off" row (<see cref="Off"/>).
 /// Rows are still written straight into the buffer: the lambdas are <c>static</c>, so a row costs no object.
 /// </summary>
-public sealed class Table<TRow> : IComponent
+public sealed class Table<TRow> : IComponent, IMarksFrame
 {
+    PageMarks IMarksFrame.Marks => Head is IMarksFrame head ? head.Marks : PageMarks.None;
+
     private readonly IReadOnlyList<TRow> _rows;
     private readonly IReadOnlyList<TableGroup<TRow>>? _groups;
     private readonly Column<TRow>[] columns;
@@ -545,7 +547,7 @@ public sealed class Table<TRow> : IComponent
                 // a plain link: the list again, in the order of this column (the other way when it is the column in order now)
                 if (Explorer) { h.Open(Tag.Span); h.Class("t-hl"u8); }
                 h.Open(Tag.A); h.Class("t-sort"u8); h.Set(Attr.Href, SortHref(sort, sortKey, current && !sort.Descending ? "desc" : "asc"));
-                h.T(col.HeaderKey); Icon.Write(ref h, Ic.Down);
+                h.T(col.HeaderKey); Icon.WriteSmall(ref h, Ic.Down);
                 h.Close(Tag.A); if (Explorer) h.Close(Tag.Span);
             }
             else { h.Set(Attr.Scope, "col"); if (Explorer) { h.Open(Tag.Span); h.Class("t-hl"u8); } h.T(col.HeaderKey); if (Explorer) h.Close(Tag.Span); }
@@ -725,7 +727,7 @@ public sealed class Table<TRow> : IComponent
         h.Open(Tag.Input); h.Class("t-fold-in"u8); h.Set(Attr.Type, "checkbox");
         if (labelKey is not null) h.AttrT(Attr.AriaLabel, labelKey); else h.Set(Attr.AriaLabel, label ?? "");
         if (open) h.Flag(Attr.Checked);
-        Icon.Write(ref h, Ic.Down);
+        Icon.WriteSmall(ref h, Ic.Down);
         h.Close(Tag.Label);
     }
 
@@ -789,7 +791,7 @@ public sealed class Table<TRow> : IComponent
         h.Set(AriaExpanded, open ? "true" : "false");
         if (open) h.Set(AriaControls, UnderId + id);
         h.AttrT(Attr.AriaLabel, "table.details"); h.AttrT(Attr.Title, "table.details");
-        Icon.Write(ref h, Ic.Down);
+        Icon.WriteSmall(ref h, Ic.Down);
         h.Close(Tag.A);
     }
 
@@ -965,7 +967,7 @@ public static class RowAction
     {
         if (kind != RowKind.Main || IsTick(kind, icon)) { h.AttrT(Attr.AriaLabel, labelKey); h.AttrT(Attr.Title, labelKey); }
         else h.AttrT(Attr.Title, labelKey);                    // on a phone the main action is its icon (the text is for a screen reader there): a long press tells what it is
-        Icon.Write(ref h, icon);
+        Icon.WriteSmall(ref h, icon);
         if (kind == RowKind.Main && !IsTick(kind, icon)) { h.Open(Tag.Span); h.Class("btn-text"u8); h.T(labelKey); h.Close(Tag.Span); }
     }
 

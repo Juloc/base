@@ -8,7 +8,7 @@ public class StateTagTests
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts([
         ("state.ok", "Active"), ("state.warn", "Attention"), ("state.blocked", "Blocked"), ("state.hidden", "Hidden"), ("state.waiting", "Waiting"), ("t.own", "Own <&>")]));
 
-    private static string Icon(string name) => "<svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#" + name + "\"></use></svg>";
+    private static string Icon(string name) => "<svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#" + name + "\"></use></svg>";
 
     [Theory]
     [InlineData("ok", "ok", "check-circle", "Active")]
@@ -40,13 +40,12 @@ public class StateTagTests
     }
 
     [Fact]
-    public void The_icons_of_the_states_are_in_the_sprite_in_both_packs()
+    public void The_icons_of_the_states_are_in_both_sprites()
     {
-        var sprite = Repo.Read("src", "Base.Ui", "Kit", "icons.svg");
-        foreach (var id in new[] { "check-circle", "alert", "lock", "eye-off", "clock" })
+        foreach (var file in new[] { "icons.svg", "icons-16.svg" })
         {
-            Assert.Contains("id=\"" + id + "\"", sprite);
-            Assert.Contains("id=\"" + id + "-filled\"", sprite);
+            var sprite = Repo.Read("src", "Base.Ui", "Kit", file);
+            foreach (var id in new[] { "check-circle", "alert", "lock", "eye-off", "clock" }) Assert.Contains("id=\"" + id + "\"", sprite);
         }
     }
 }

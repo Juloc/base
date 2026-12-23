@@ -58,6 +58,16 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void The_heart_draws_a_full_heart_when_on_and_an_outline_when_off()
+    {
+        var on = Render(new MediaCard("T", "/m") { Heart = new MediaHeart("/like", true) });
+        var off = Render(new MediaCard("T", "/m") { Heart = new MediaHeart("/like", false) });
+        Assert.Contains("#heart\"", on);
+        Assert.Contains("#heart-line\"", off);
+        Assert.DoesNotContain("#heart-line", on);
+    }
+
+    [Fact]
     public void A_card_without_a_picture_shows_the_icon_tile_and_leaves_out_what_it_was_not_given()
     {
         var html = Render(new MediaCard("T", "/m") { KindIcon = Ic.Book });
