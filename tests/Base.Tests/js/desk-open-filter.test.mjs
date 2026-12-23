@@ -140,10 +140,11 @@ test('the path of a session is a plain path of its app; anything else falls away
   assert.equal(told({ path: '/' + 'x'.repeat(299) }).path.length, 300);
 });
 
-test('the mark: a colour 0 to 9, at most two visible characters, two kinds', () => {
+test('the mark: a colour 0 to 9, at most three visible characters, two kinds', () => {
   assert.deepEqual(told({ mark: { colour: 4, label: 'PC', kind: 'terminal' } }).mark, { colour: 4, label: 'PC', kind: 'terminal' });
+  assert.equal(told({ mark: { label: 'DEV' } }).mark.label, 'DEV');
   for (const colour of [-1, 10, 1.5, '3', null]) assert.equal(told({ mark: { colour } }).mark.colour, null, String(colour));
-  for (const label of ['abc', 'a'.repeat(9), '<b>x</b>', 'a\u0007', 5]) assert.equal(told({ mark: { label } }).mark.label, '', String(label));
+  for (const label of ['abcd', 'a'.repeat(9), '<b>x</b>', 'a\u0007', 5]) assert.equal(told({ mark: { label } }).mark.label, '', String(label));
   assert.equal(told({ mark: { kind: 'url(x)' } }).mark.kind, 'desktop');
   for (const mark of ['x', 5, [], null]) assert.equal(told({ mark }).mark, null);
 });
