@@ -1752,3 +1752,6 @@ catalog.sf.share = Freigabe für den Flur
 catalog.sf.until = gilt bis Freitag
 catalog.sf.device = Altes Gerät
 catalog.sf.last = zuletzt im März
+catalog.sf.passkey = Mit Passkey anmelden
+catalog.sf.code = Mit Einmalcode anmelden
+catalog.sf.no_passkey = Kein Passkey zur Hand?

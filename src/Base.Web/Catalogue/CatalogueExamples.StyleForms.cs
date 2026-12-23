@@ -21,4 +21,12 @@ internal static partial class CatalogueExamples
             FormRow("catalog.sf.share", "catalog.sf.until", new PostButton(Here, "catalog.postbutton.take_back") { Form = form, IconName = Ic.Refresh }),
             FormRow("catalog.sf.device", "catalog.sf.last", new PostButton(Here, "catalog.postbutton.forget") { Form = form, Kind = ButtonKind.QuietDanger, IconName = Ic.Trash })).Class("list"));
         // end
+
+    [Example("Actions", "Quiet link, two forms", "The second way under a main button: form A the white secondary key, as wide as the main button; form B a row with a tile and an arrow, the question above and the way below.", typeof(QuietLink), typeof(PartForm), Wide = true)]
+    private static IComponent QuietLinkFormsExample() =>
+        // show
+        Both(form => new El(Tag.Div,
+            new Button("catalog.sf.passkey", ButtonKind.Primary) { IconName = Ic.Key, Wide = true },
+            new QuietLink("/base/catalog", "catalog.sf.code") { Form = form, IconName = Ic.Lock, QuestionKey = "catalog.sf.no_passkey" }).Class("stack"));
+        // end
 }

@@ -45,4 +45,18 @@ public class StyleFormTests
         PostButton.Write(ref h, "/x", "t.go");
         Assert.Contains("f-b tone-accent", Encoding.UTF8.GetString(buffer.WrittenSpan));
     }
+
+    // ---- the quiet link ----
+
+    [Fact]
+    public void A_quiet_link_of_form_A_is_a_wide_white_key_and_form_B_a_row_with_the_question_above_the_way()
+    {
+        var a = Render(new QuietLink("/x?a=1&b=2", "t.go") { QuestionKey = "t.go" });
+        Assert.StartsWith("<a class=\"btn wide lg\" href=\"/x?a=1&amp;b=2\">Go &lt;&amp;&gt;</a>", a);
+        var b = Render(new QuietLink("/x", "t.go") { Form = PartForm.B, QuestionKey = "t.go" });
+        Assert.StartsWith("<a class=\"way-b\" href=\"/x\"><span class=\"way-ic\">", b);
+        Assert.Contains("<span class=\"way-t\"><span>Go &lt;&amp;&gt;</span><b>Go &lt;&amp;&gt;</b></span>", b);
+        Assert.Contains("way-b", Render(new QuietLink("/x", "t.go"), new PartForms(QuietLink: PartForm.B)));
+        Assert.DoesNotContain("way-b", Render(new QuietLink("/x", "t.go") { Form = PartForm.A }, new PartForms(QuietLink: PartForm.B)));
+    }
 }

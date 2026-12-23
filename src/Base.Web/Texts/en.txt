@@ -1752,3 +1752,6 @@ catalog.sf.share = Access for the hallway
 catalog.sf.until = until Friday
 catalog.sf.device = Old device
 catalog.sf.last = last seen in March
+catalog.sf.passkey = Sign in with a passkey
+catalog.sf.code = Sign in with a one-time code instead
+catalog.sf.no_passkey = No passkey at hand?
