@@ -1498,6 +1498,14 @@ new ItemBar
 - **The panel for it:** `new JobPanel(view, pollAddress)` with `view` from `(await runs.ReadViewAsync(id))` (`StepJobView`, the one fold of events: `Apply`, `Fraction`, `Current`, `Gap`). It writes the steps (`StepPrefix + key`, the `apply` list of the Kit), ONE bar from the weighted real progress of the steps, and the gap line "{what} – back in about N s" with a running clock while the bar stands still. With script `JobPanel.js` asks `pollAddress?since=<seq>&wait=25` by itself, continues from its last seq, asks again every 2 seconds during a gap or after a lost connection (a line says so), and when the run ended reads the page again: ok is green, a failure shows `err.<outcome>`; the app writes its own way-back button below the panel when it ended. The app's part at `pollAddress` checks that the person may see the run and then calls `runs.WriteAnswerAsync(ctx, id)` (the JSON `{job, events, seq, now}`; a long poll up to 25 s). Texts: the step names are the app's; `jobpanel.*` and `apply.*` are the base's, en and de.
 - **The hub follows it:** `GET /api/jobs/v1?job=<id>&since=<seq>&wait=<s>` (events of one run after a seq) and `GET /api/jobs/v1?since=<cursor>` (the runs that changed after the global cursor) answer `{...}` as above, a raw door with the proof `Key`: the Bearer key of a connected app that holds the scope `jobs` (`ConnectScope.Jobs`, which the app lists in `ConnectOptions.Scopes`; the hub asks for it as for any scope). No scope, a wrong key, a session cookie: 401. It only reads, never lists another run's events under a `job`, and is no tool of the AI door. It shows only runs whose `actor` is not a person's id (the hub needs the app's own runs; a person's run is `404` by number) and never writes `actor`.
 
+## A page that sorts many things (decision 990)
+
+`PickBoard` (tiles with a switch) with a `SumBar` under it for a first choice; `WorkRow` as the page's one head row (with `page.HeadUnseen()`); `TriPane` of two `TickRows` lists and what is open for the exact entries; `RuleCards` for what goes on by itself, with a `Spark` of the week and a `SegmentPost`.
+
+- **Works without script:** a switch is a check box of the form around the board; a box of `TickRows` is a submit button (the page is written again); with script it posts in the background with `tick=1` when it was turned on again.
+- **The page's height:** `Fill = true` on the board and the areas; the page holds nothing else that wants height.
+- **A running job:** `SumBar.Follow` asks a `Part` every two seconds; the part answers the bar, with `Done` set when the page should load again.
+
 ## Small parts that apps had copied (decisions 582 to 584)
 
 Three helpers the apps wrote themselves because the base kept nothing of the kind.
