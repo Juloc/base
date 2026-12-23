@@ -4426,7 +4426,7 @@
     {
       "name": "DateRange",
       "folder": "src/Base.Ui/Components/DatePicker",
-      "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
+      "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices.",
       "ids": [
         "filter-bar"
       ],
@@ -4435,7 +4435,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
+          "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices."
         }
       ],
       "variants": [],
@@ -6852,7 +6852,7 @@
     {
       "name": "FilterBar",
       "folder": "src/Base.Ui/Components/FilterBar",
-      "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
+      "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices.",
       "ids": [
         "filter-bar"
       ],
@@ -6861,7 +6861,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
+          "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices."
         }
       ],
       "variants": [],
@@ -7008,7 +7008,7 @@
     {
       "name": "FilterItem",
       "folder": "src/Base.Ui/Components/FilterBar",
-      "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
+      "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices.",
       "ids": [
         "filter-bar"
       ],
@@ -7017,7 +7017,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
+          "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices."
         }
       ],
       "variants": [
@@ -7102,7 +7102,7 @@
     {
       "name": "FilterKind",
       "folder": "src/Base.Ui/Components/FilterBar",
-      "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
+      "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices.",
       "ids": [
         "filter-bar"
       ],
@@ -7111,7 +7111,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
+          "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices."
         }
       ],
       "variants": [
@@ -7187,7 +7187,7 @@
     {
       "name": "FilterRange",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\").",
+      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data.",
       "ids": [
         "filter-dialog"
       ],
@@ -7196,7 +7196,7 @@
           "id": "filter-dialog",
           "title": "Filter dialog",
           "group": "Dialogs",
-          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\")."
+          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data."
         }
       ],
       "variants": [],
@@ -7246,7 +7246,7 @@
     {
       "name": "FilterRow",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\").",
+      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data.",
       "ids": [
         "filter-dialog"
       ],
@@ -7255,7 +7255,7 @@
           "id": "filter-dialog",
           "title": "Filter dialog",
           "group": "Dialogs",
-          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\")."
+          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data."
         }
       ],
       "variants": [],
@@ -7269,7 +7269,7 @@
     {
       "name": "FilterSection",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\").",
+      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data.",
       "ids": [
         "filter-dialog"
       ],
@@ -7278,7 +7278,7 @@
           "id": "filter-dialog",
           "title": "Filter dialog",
           "group": "Dialogs",
-          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\")."
+          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data."
         }
       ],
       "variants": [],
@@ -8783,7 +8783,7 @@
     {
       "name": "HeroCarousel",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are p…",
+      "purpose": "Media heroes side by side in a scroller that snaps: a swipe, the arrow keys, and arrows and dots that are plain links, so every slide is reachable without scri…",
       "ids": [
         "hero-carousel"
       ],
@@ -8792,7 +8792,7 @@
           "id": "hero-carousel",
           "title": "Hero carousel",
           "group": "Media",
-          "purpose": "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are p…"
+          "purpose": "Media heroes side by side in a scroller that snaps: a swipe, the arrow keys, and arrows and dots that are plain links, so every slide is reachable without scri…"
         }
       ],
       "variants": [],
@@ -11943,7 +11943,7 @@
     {
       "name": "MediaRow",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and…",
+      "purpose": "A title, the link See all and, with script, two round arrows that scroll the row by a page (without script the row scrolls by hand), then ONE row of cards that…",
       "ids": [
         "media-row",
         "top-ten-row"
@@ -11953,7 +11953,7 @@
           "id": "media-row",
           "title": "Media row",
           "group": "Media",
-          "purpose": "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and…"
+          "purpose": "A title, the link See all and, with script, two round arrows that scroll the row by a page (without script the row scrolls by hand), then ONE row of cards that…"
         },
         {
           "id": "top-ten-row",
@@ -17223,7 +17223,7 @@
     {
       "name": "StateTag",
       "folder": "src/Base.Ui",
-      "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…",
+      "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…",
       "ids": [
         "explorer-table",
         "state-tag"
@@ -17233,7 +17233,7 @@
           "id": "explorer-table",
           "title": "Explorer table",
           "group": "Lists",
-          "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+          "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…"
         },
         {
           "id": "state-tag",
@@ -17813,7 +17813,7 @@
           "id": "explorer-table",
           "title": "Explorer table",
           "group": "Lists",
-          "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+          "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…"
         },
         {
           "id": "table-with-card-rows",
@@ -18177,7 +18177,7 @@
     {
       "name": "TableMenu<>",
       "folder": "src/Base.Ui/Components/Table",
-      "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…",
+      "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…",
       "ids": [
         "explorer-table"
       ],
@@ -18186,7 +18186,7 @@
           "id": "explorer-table",
           "title": "Explorer table",
           "group": "Lists",
-          "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+          "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…"
         }
       ],
       "variants": [],
@@ -18231,7 +18231,7 @@
     {
       "name": "TablePanel<>",
       "folder": "src/Base.Ui/Components/Table",
-      "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…",
+      "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…",
       "ids": [
         "explorer-table",
         "table-with-details-under-the-row"
@@ -18241,7 +18241,7 @@
           "id": "explorer-table",
           "title": "Explorer table",
           "group": "Lists",
-          "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+          "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…"
         },
         {
           "id": "table-with-details-under-the-row",
@@ -18358,7 +18358,7 @@
     {
       "name": "TableSort",
       "folder": "src/Base.Ui/Components/Table",
-      "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…",
+      "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…",
       "ids": [
         "explorer-table"
       ],
@@ -18367,7 +18367,7 @@
           "id": "explorer-table",
           "title": "Explorer table",
           "group": "Lists",
-          "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+          "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…"
         }
       ],
       "variants": [],
@@ -18397,7 +18397,7 @@
     {
       "name": "TableStatus",
       "folder": "src/Base.Ui/Components/Table",
-      "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…",
+      "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…",
       "ids": [
         "explorer-table"
       ],
@@ -18406,7 +18406,7 @@
           "id": "explorer-table",
           "title": "Explorer table",
           "group": "Lists",
-          "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+          "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…"
         }
       ],
       "variants": [],
