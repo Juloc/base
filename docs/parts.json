@@ -4802,6 +4802,11 @@
       "states": [],
       "members": [
         {
+          "name": "Asks",
+          "type": "IReadOnlyDictionary<string, string>",
+          "access": "init"
+        },
+        {
           "name": "Battery",
           "type": "int?",
           "access": "init"
