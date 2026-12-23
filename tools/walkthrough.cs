@@ -2013,7 +2013,10 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             expect(await Until($"document.querySelector('{win}').classList.contains('st-tl')"), "the window did not snap to the top left quarter");
             await Task.Delay(400);
             var q = await Q($"(() => {{ const r = document.querySelector('{win}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }})()");
-            expect(Math.Abs((double)q![2]! - ww / 2) < 3 && Math.Abs((double)q[3]! - wh / 2) < 3, $"the quarter is not half the width and height of the work area ({q})");
+            // the work area grows when the taskbar joins the lower edge under a snapped window (decision 961): it is measured again
+            var snapped = double.Parse(await Eval("document.querySelector('.d-work').getBoundingClientRect().height"), System.Globalization.CultureInfo.InvariantCulture);
+            expect(snapped > wh, $"the work area did not grow under the lower taskbar ({snapped} against {wh})");
+            expect(Math.Abs((double)q![2]! - ww / 2) < 3 && Math.Abs((double)q[3]! - snapped / 2) < 3, $"the quarter is not half the width and height of the work area ({q}, work area {ww} x {snapped})");
             await Shot("desk-snap-quarter");
             // the picker: the pointer rests on the maximise button, the layouts show, a click on the right third snaps the window there
             var (mx, my) = await Center($"{win} .d-wc[data-act=max]");
@@ -2055,30 +2058,16 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             expect(await Until($"document.querySelector('{icon}') !== null && document.querySelector('b-icons') !== null"), "the wall has no icon of mail");
             // the demo's two windows cover most of the wall: they are made small, so the free cells are there
             foreach (var app in new[] { "todo", "files" }) await Click($".d-work > .d-win[data-app={app}] .d-wc[data-act=min]");
-            // a real drag: the mouse presses the icon and moves, the browser starts its drag (the page's dragstart runs) and hands the drag data to us, which we drop over the cell in column 1, row 7
+            // the mouse presses the icon, carries it (Drag.js) over the cell in column 1, row 7 and lets go
             var g = await Q("(() => { const r = document.querySelector('.d-icons').getBoundingClientRect(); return [r.left, r.top]; })()");
             var (ix, iy) = await Center(icon);
             double tx = (double)g![0]! + 96 + 46, ty = (double)g[1]! + 7 * 96 + 46;
             expect(await Eval($"(() => {{ const at = document.elementFromPoint({tx.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {ty.ToString(System.Globalization.CultureInfo.InvariantCulture)}); return !at || at.closest('.d-win, .d-icons .tl') ? 'covered' : 'free'; }})()") == "free", "the cell the icon is dropped on is covered");
-            JsonNode? dragData = null;
-            void Intercepted(string method, JsonNode p) { if (method == "Input.dragIntercepted") dragData = p["data"]?.DeepClone(); }
-            cdp.Event += Intercepted;
-            await cdp.Send("Input.setInterceptDrags", new JsonObject { ["enabled"] = true });
             await Mouse("mouseMoved", ix, iy);
             await Mouse("mousePressed", ix, iy);
-            for (var i = 1; i <= 10 && dragData is null; i++) { await Mouse("mouseMoved", ix + (tx - ix) * i / 10, iy + (ty - iy) * i / 10); await Task.Delay(40); }
-            for (var i = 0; i < 20 && dragData is null; i++) await Task.Delay(50);
-            expect(dragData is not null, "the browser did not start a drag of the icon");
-            if (dragData is not null)
-            {
-                foreach (var type in new[] { "dragEnter", "dragOver", "dragOver" })
-                    await cdp.Send("Input.dispatchDragEvent", new JsonObject { ["type"] = type, ["x"] = tx, ["y"] = ty, ["data"] = dragData.DeepClone() });
-                expect(await Eval("document.querySelector('.d-cell') !== null") == "true", "no cell is marked while the icon is over a free cell");
-                await cdp.Send("Input.dispatchDragEvent", new JsonObject { ["type"] = "drop", ["x"] = tx, ["y"] = ty, ["data"] = dragData.DeepClone() });
-            }
+            for (var i = 1; i <= 10; i++) { await Mouse("mouseMoved", ix + (tx - ix) * i / 10, iy + (ty - iy) * i / 10); await Task.Delay(40); }
+            expect(await Until("document.querySelector('.d-cell') !== null"), "no cell is marked while the icon is over a free cell");
             await Mouse("mouseReleased", tx, ty);
-            await cdp.Send("Input.setInterceptDrags", new JsonObject { ["enabled"] = false });
-            cdp.Event -= Intercepted;
             expect(await Eval("location.pathname + location.search") == "/base/catalog/desk?save=1", "the drop left the page (the browser followed the icon's link)");
             expect(await Until($"document.querySelector('{icon}').classList.contains('ic-c1') && document.querySelector('{icon}').classList.contains('ic-r7')"), "the icon did not take the cell it was dropped on");
             await Task.Delay(800);
