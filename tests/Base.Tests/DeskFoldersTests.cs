@@ -265,7 +265,7 @@ public class DeskFoldersTests
         Assert.DoesNotContain("kind: 'windows'", script);
         Assert.Contains("pointerdown", script);                                // mouse and touch are one code path (pointer events)
         Assert.Contains("keydown", script);                                    // the keyboard way
-        var rule = Repo.Read("tests", "Base.Tests", "RuleFileTests.cs");
+        var rule = Repo.Read("tests", "Base.Tests", "script-fetches.txt");
         Assert.Contains("Components/AppGrid/Grid.js", rule);                   // the list of scripts that fetch names it, with its reason
     }
 }

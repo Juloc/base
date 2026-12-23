@@ -4,7 +4,16 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.84 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.85 (on dev; the release will be 2.0.1)
+
+- **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.
+- **Nothing on a loaded page changes by itself (decision 878).** The dropdowns and date fields are written finished by the server; passkey, push, copy, row arrows, fold keys and the select-all box are there from the first paint; "Apply" of a filter bar is drawn only without script. Nothing to change in an app. A browser without passkeys or push keeps the button and says so when pressed. Of several chosen values the field now says "first +n" from 18 characters on.
+- **`Deferred` writes its part with the page** (no skeleton, no fetch, no script file). Same public type; `height` and `phoneHeight` are checked and unused. **Breaking only for** an app's CSS or script that names `b-deferred` or `.deferred-box`, and the part's database work now counts to the page's budget.
+- **The phone's filter bar is one line** (look change); the search field is round like the keys beside it on every width; `FilterBar.HasSearch` (additive); at most two filters stand in the line from 640 px.
+- **Stand-in font faces** with the widths and heights of Inter Tight, Manrope and IBM Plex Sans, so the web font's arrival wraps nothing anew.
+- **The walkthrough** fails a view where an element appears or goes between first paint and 1.5 s after load, and reports one that moves or resizes.
+
+## 2.0.1-dev.84 (tagged 23 Dec)
 
 - **Additive: the state of a page in one wide line (decision 974):** `Notice.State(kind, title, detail, action)` for `Ok`, `Warn` or `Danger`: a bold sentence, a quiet addition and at most one button under the page's title; on a phone a card with the button in full width. Its CSS `NoticeState.css` is linked only by a page that has one; the plain notice is unchanged.
 - **Fixed: the add key (`AddBar`) is a raised white key with room round its + (it was a faint tint, its mark almost at the edge); People's + stands in the top bar on a phone and with the page's actions on a computer, and a lone icon key in a page head no longer hangs over the margin.**
@@ -27,11 +36,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fixed: in the start app's demo desk a dragged icon of Mail, Photos, Finance, NAS, Remote or Updates jumped back** (the demo showed apps its desk options did not name, so `POST /api/desk` answered 400; the check is unchanged). The walkthrough now looks at the icon's place on the screen after the drop and after a reload, and that no request is refused.
 - **Fixed: on a phone an icon or widget let go at the right edge of the home screen landed on the next page, off the screen** (`Home.js`). The page that shows takes it now, in the nearest column; holding at the edge still turns the page first.
 
-- **Nothing on a loaded page changes by itself (decision 878).** The dropdowns and date fields are written finished by the server; passkey, push, copy, row arrows, fold keys and the select-all box are there from the first paint; "Apply" of a filter bar is drawn only without script. Nothing to change in an app. A browser without passkeys or push keeps the button and says so when pressed. Of several chosen values the field now says "first +n" from 18 characters on.
-- **`Deferred` writes its part with the page** (no skeleton, no fetch, no script file). Same public type; `height` and `phoneHeight` are checked and unused. **Breaking only for** an app's CSS or script that names `b-deferred` or `.deferred-box`, and the part's database work now counts to the page's budget.
-- **The phone's filter bar is one line** (look change); the search field is round like the keys beside it on every width; `FilterBar.HasSearch` (additive); at most two filters stand in the line from 640 px.
-- **Stand-in font faces** with the widths and heights of Inter Tight, Manrope and IBM Plex Sans, so the web font's arrival wraps nothing anew.
-- **The walkthrough** fails a view where an element appears or goes between first paint and 1.5 s after load, and reports one that moves or resizes.
 
 ## 2.0.1-dev.83 (tagged 23 Dec)
 

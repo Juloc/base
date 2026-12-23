@@ -109,9 +109,17 @@ public class SoftNavBrowserTests
         {
             await page.LoadAsync("/base/catalog/long-list", 1280);
             var first = await page.TextAsync($"String({Rows})");
-            for (var i = 0; i < 3; i++) { await page.RunAsync("scrollTo(0, document.documentElement.scrollHeight)"); await Task.Delay(400, TestContext.Current.CancellationToken); }
-            await page.UntilAsync($"{Rows} > 2 * {first}");
-            var reached = await page.TextAsync($"String({Rows})");
+            // to the end again at every look: on a busy machine a load may still run when the page is scrolled, and a fixed number of scrolls then stops short of the third page
+            await page.UntilAsync($"(scrollTo(0, document.documentElement.scrollHeight), {Rows} > 2 * {first})");
+            await page.RunAsync($"{Link}.scrollIntoView({{ block: 'center' }})");
+            // away from the end nothing new is asked, but a load that was on its way still adds its rows: what the person had is counted when the list stands still
+            string reached;
+            do
+            {
+                reached = await page.TextAsync($"String({Rows})");
+                await Task.Delay(1500, TestContext.Current.CancellationToken);
+            }
+            while (await page.TextAsync($"String({Rows})") != reached);
             await page.RunAsync($"{Link}.scrollIntoView({{ block: 'center' }})");
             await Task.Delay(400, TestContext.Current.CancellationToken);
             var was = await page.TextAsync("String(scrollY)");
