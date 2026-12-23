@@ -640,7 +640,7 @@ public class MediaPartsTests
         var css = MediaCss();
         Assert.Matches(@"\.media-pic \{[^}]*aspect-ratio: 2 / 3;[^}]*background: var\(--picture-wait\);", css);
         Assert.Matches(@"\.media-hero-poster \{[^}]*aspect-ratio: 162 / 228;[^}]*background: var\(--picture-wait-dark\);", css);
-        Assert.Contains("@media (prefers-reduced-motion: reduce) { :is(.media-pic, .media-bg, .media-hero-poster) > img.fading { animation: none; } }", css);
+        Assert.Contains("@media (prefers-reduced-motion: reduce) { :is(.media-pic, .media-bg, .media-hero-poster, .title-head-pic, .title-head-poster) > img.fading { animation: none; } }", css);
     }
 
     [Fact]
@@ -678,7 +678,7 @@ public class MediaPartsTests
         // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole), a phone's details facts and the head over the episodes wrap too, nothing else
         var plain = System.Text.RegularExpressions.Regex.Replace(css, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var wrapping = System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]+)\{[^}]*flex-wrap: wrap").Select(m => m.Groups[1].Value.Trim()).ToArray();
-        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-keys", ".media-item-facts"], wrapping);      // the seasons and the view are one row at every width (owner, 23 Dec)
+        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-keys", ".title-head-facts", ".media-item-facts"], wrapping);      // the seasons and the view are one row at every width (owner, 23 Dec)
         Assert.Contains(".media-wrap > .media-list { display: flex; flex-wrap: wrap;", css);
         Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
         var kit = Repo.AllCss();

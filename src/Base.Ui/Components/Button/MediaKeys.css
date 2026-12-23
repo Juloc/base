@@ -59,13 +59,13 @@
 .title-head-keys > .btn.go, .title-head-keys > form > .btn.go { width: 100%; height: 48px; font-size: 1rem; }
 .title-head-keys .title-head-second :is(.btn, form) { width: 100%; }
 .title-head-keys > .row-more .btn.icon-only:not(.top-act) { width: 48px; height: 48px; min-width: 0; padding: 0; border-radius: 50%; }
-.btn.title-asked { --own: var(--set-in-fill-deep); --btn-ink: var(--text-2); --btn-edge: var(--set-in); cursor: default; pointer-events: none; }     /* asked for: the same key, pressed in; it stays in its place */
+.btn.title-asked { display: inline-grid; place-content: center; justify-items: center; --own: var(--set-in-fill-deep); --btn-ink: var(--text-2); --btn-edge: var(--set-in); cursor: default; pointer-events: none; }     /* asked for: the same key, pressed in; it stays in its place */
 .title-head.wide .btn.title-asked { --own: var(--surface-1); }
-.btn.title-asked > .icon { color: var(--ok); stroke-width: 3; }
+.btn.title-asked .icon { color: var(--ok); stroke-width: 3; }
 .title-head-keys > .btn.title-asked.main { width: 100%; height: 48px; font-size: 1rem; }
-.title-head:is(.cover, .panel) .title-head-keys :is(.btn.neutral, .row-more .btn):not(.go, .title-asked), .episode-acts .btn { --btn-edge: var(--raised-line); }     /* white keys on a light ground have the fine line, else only their shadow is seen */
+.title-head:is(.cover, .panel) .title-head-keys :is(.btn.neutral, .row-more .btn):not(.go, .title-asked) { --btn-edge: var(--raised-line); }     /* white keys on a light ground have the fine line, else only their shadow is seen */
 .episode-acts :is(.btn, form) { width: 100%; }
-.episode-acts .btn { height: 32px; min-height: 0; justify-content: flex-start; padding-inline: var(--s3); font-size: var(--text-s); }
+.episode-acts .btn { --btn-edge: var(--raised-line); height: 32px; min-height: 0; justify-content: flex-start; padding-inline: var(--s3); font-size: var(--text-s); }
 .episode-tile:is(:hover, :focus-within) .episode-acts > a.btn:first-child { --own: var(--accent); --btn-ink: var(--on-accent); --btn-edge: var(--raised); }     /* the row under the pointer: its play key is the strong one */
 .season-track > .btn.media-arrow:not(.top-act) { width: 34px; height: 34px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; --own: var(--key-fill); background: var(--own); border: 0; box-shadow: var(--raised); }     /* it stands on the row, so it is a white key, not a thin circle */
 .title-head-back a.btn.ghost.icon-only:not(.top-act) { display: grid; place-items: center; width: 40px; height: 40px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; --btn-ink: var(--on-glass); --btn-edge: var(--raised-glass); background: var(--glass-face); backdrop-filter: var(--glass-back); }

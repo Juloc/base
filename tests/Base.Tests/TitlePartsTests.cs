@@ -94,7 +94,7 @@ public class TitlePartsTests
         Assert.Matches("title-head-second.*action=\"/ask\".*name=\"back\" value=\"/t\".*More", Render(Head(MediaHeroLook.Wide, ask)));
         var done = Render(Head(MediaHeroLook.Wide, ask with { Done = true }));
         Assert.DoesNotContain("/ask", done);
-        Assert.Matches("title-asked\">.*<span>Less</span><span aria-hidden=\"true\">More</span>", done);      // as wide as before
+        Assert.Matches("title-asked\">.*<span>Less</span></span><span aria-hidden=\"true\">.*<span>More</span></span></span>", done);      // as wide as before
         // nothing is there yet: asking is the strong key
         Assert.Matches("title-head-keys\"><form[^>]*action=\"/ask\".*btn go", Render(Head(MediaHeroLook.Wide, ask with { Main = true }, main: false)));
         Assert.Throws<InvalidOperationException>(() => Render(Head(MediaHeroLook.Wide, new MediaAsk("media.more", "media.less", false))));

@@ -32,12 +32,9 @@ public sealed record MediaAsk(string LabelKey, string DoneKey, bool Done)
         if (Done)
         {
             h.Open(Tag.Span); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: false, wide: false); h.Class("title-asked"u8); if (Main) h.Class("main"u8);
-            Icon.WriteSmall(ref h, Ic.Check);
-            // the words before the click stand unseen in the same place, so the key keeps its width
-            h.Open(Tag.Span); h.Class("title-asked-words"u8);
-            h.Open(Tag.Span); h.T(DoneKey); h.Close(Tag.Span);
-            h.Open(Tag.Span); h.Set(Attr.AriaHidden, "true"); h.T(LabelKey); h.Close(Tag.Span);
-            h.Close(Tag.Span);
+            // the key as it was before the click stands unseen in the same place, so it keeps its width
+            h.Open(Tag.Span); Icon.WriteSmall(ref h, Ic.Check); h.Open(Tag.Span); h.T(DoneKey); h.Close(Tag.Span); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.Set(Attr.AriaHidden, "true"); Icon.WriteSmall(ref h, Ic.Plus); h.Open(Tag.Span); h.T(LabelKey); h.Close(Tag.Span); h.Close(Tag.Span);
             h.Close(Tag.Span);
         }
         else if (Href is { } href) new LinkButton(href, LabelKey, kind) { IconName = Ic.Plus, Dialog = true }.Write(ref h);
