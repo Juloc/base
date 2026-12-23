@@ -7447,7 +7447,7 @@
         {
           "id": "cards-of-an-overview",
           "title": "Cards of an overview",
-          "group": "Lists",
+          "group": "Records and totals",
           "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…"
         }
       ],
@@ -14008,7 +14008,7 @@
         {
           "id": "cards-of-an-overview",
           "title": "Cards of an overview",
-          "group": "Lists",
+          "group": "Records and totals",
           "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…"
         }
       ],
@@ -15624,7 +15624,7 @@
         {
           "id": "cards-of-an-overview",
           "title": "Cards of an overview",
-          "group": "Lists",
+          "group": "Records and totals",
           "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…"
         }
       ],
