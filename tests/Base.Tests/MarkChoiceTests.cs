@@ -111,4 +111,15 @@ public class MarkChoiceTests
         Assert.Contains("name=\"icon\" value=\"\" aria-label=\"None\"><span class=\"swatch-dot swatch-symbol\"></span>", html);
         Assert.Contains(">Colour</span>", html);
     }
+
+    [Fact]
+    public void The_keys_have_a_check_on_a_colour_and_the_second_form_of_a_symbol_row_is_said_per_part()
+    {
+        var a = Render(new MarkChoice(FormState.Empty, Symbols, "3", "key"));
+        Assert.Contains("<div class=\"swatches keys\"", a);
+        Assert.Equal(11, a.Split("class=\"icon pick-tick\"").Length - 1);
+        var b = Render(new MarkChoice(FormState.Empty, Symbols, "3", "key") { Form = PartForm.B });
+        Assert.Contains("<div class=\"swatches f-b\"", b);
+        Assert.Contains("<div class=\"swatches keys\"", b);       // the colours have one form
+    }
 }

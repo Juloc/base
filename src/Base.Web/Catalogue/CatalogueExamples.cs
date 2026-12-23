@@ -267,7 +267,8 @@ internal static partial class CatalogueExamples
         return new El(Tag.Div,
             new Form(Here, new MarkChoice(FormState.Empty, symbols, color: "4", icon: "key"), Button.Primary("common.save")) { Id = "mark-chosen" },
             new Form(Here, new MarkChoice(FormState.Empty, symbols), Button.Primary("common.save")) { Id = "mark-none" },
-            new Form(Here, new MarkChoice(FormState.Empty, symbols, icon: "key").SymbolsOnly("sym", "catalog.mark.symbol").NoneShows("bolt"), Button.Primary("common.save")) { Id = "mark-symbols" });
+            new Form(Here, new MarkChoice(FormState.Empty, symbols, icon: "key").SymbolsOnly("sym", "catalog.mark.symbol").NoneShows("bolt"), Button.Primary("common.save")) { Id = "mark-symbols" },
+            new Form(Here, new MarkChoice(FormState.Empty, symbols, icon: "key") { Form = PartForm.B }.SymbolsOnly("sym_b", "catalog.mark.symbol"), Button.Primary("common.save")) { Id = "mark-b" });
         // end
     }
 

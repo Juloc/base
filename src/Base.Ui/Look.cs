@@ -37,7 +37,7 @@ public enum AreaForm { App, Plate, Band, Columns }
 /// The default forms of an app, one per part, said once: <c>Look.Default with { Forms = new(Meter: PartForm.B) }</c>. A part may still name its own (<c>new Meter(..) { Form = PartForm.A }</c>).
 /// <c>App</c> or an unknown value here reads as <c>A</c> (areas: <c>Plate</c>).
 /// </summary>
-public sealed record PartForms(PartForm Bars = PartForm.A, PartForm Rows = PartForm.A, PartForm Spark = PartForm.A, PartForm Meter = PartForm.A, PartForm Ring = PartForm.A, AreaForm Area = AreaForm.Plate, PartForm Zone = PartForm.A)
+public sealed record PartForms(PartForm Bars = PartForm.A, PartForm Rows = PartForm.A, PartForm Spark = PartForm.A, PartForm Meter = PartForm.A, PartForm Ring = PartForm.A, AreaForm Area = AreaForm.Plate, PartForm Zone = PartForm.A, PartForm Symbol = PartForm.A)
 {
     public static PartForms Default { get; } = new();
 
