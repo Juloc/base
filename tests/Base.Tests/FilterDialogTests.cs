@@ -109,7 +109,7 @@ public class FilterDialogTests
         Assert.Contains(".qa-card:has(.filter-sections) { height: calc(100dvh - var(--s5)); max-height: none; }", css);        // a phone: a full-height sheet
         Assert.Contains("grid-template-areas: \"nav\" \"main\" \"foot\"", css);                                      // a phone: the list a row on top
         Assert.Contains(".filter-nav[hidden] { display: none; }", css);
-        Assert.Contains("b-filter[data-tri] .chip-pair > .chip-not { display: none; }", css);
+        Assert.Contains("b-filter[data-tri] .chip-pair > .chip-not { display: none; }", Css("src", "Base.Ui", "Components", "Chips", "Chips.css"));     // with script the pair is one chip
         var js = Css("src", "Base.Ui", "Components", "FilterSheet", "FilterSheet.js");
         Assert.Contains("nav.hidden = false;", js);
         Assert.Contains("main.scrollTo(", js);

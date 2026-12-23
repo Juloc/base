@@ -10474,6 +10474,11 @@
           "access": "init"
         },
         {
+          "name": "Beside",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "EagerFirst",
           "type": "int",
           "access": "init"
