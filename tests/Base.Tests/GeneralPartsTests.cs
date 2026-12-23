@@ -38,8 +38,10 @@ public class GeneralPartsTests
     [Fact]
     public void A_held_pager_is_the_card_of_the_page_number_alone_with_no_link_and_no_rows()
     {
-        var uses = new PageUses();
-        var html = R(Pager.Held(ListPlace.At("files", 3, 50, 1384, "/files")), uses);
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, Texts.Load(typeof(Page).Assembly)["en"]);
+        Pager.Held(ListPlace.At("files", 3, 50, 1384, "/files")).Write(ref h);
+        var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
         Assert.StartsWith("<b-pager data-held data-page=\"3\" data-size=\"50\" data-total=\"1384\" data-key=\"files\"", html);
         Assert.Contains("pg-pop", html);
         Assert.Contains("id=\"pg-files\"", html);          // the sheet the key of a phone opens
