@@ -203,7 +203,8 @@ class BPager extends HTMLElement {
     root.addEventListener('touchstart', (e) => { this.#touch = e.touches[0].clientY; }, { passive: true, signal });
     root.addEventListener('touchmove', (e) => { if (e.touches[0].clientY > this.#touch + 8) this.#earlier(); }, { passive: true, signal });
     document.addEventListener('keydown', (e) => { if (['ArrowUp', 'PageUp', 'Home'].includes(e.key) && !e.target.closest?.('input, textarea, select')) this.#earlier(); }, { signal });
-    document.addEventListener('click', (e) => this.#key(e), { capture: true, signal });
+    // on the window, before the document: the sheet's own click (BottomSheet.js) must not open it on a wide screen
+    window.addEventListener('click', (e) => this.#key(e), { capture: true, signal });
     this.#labels();
   }
 
@@ -273,6 +274,7 @@ class BPager extends HTMLElement {
     this.#labels();
     if (!matchMedia(WIDE).matches || !pop?.showPopover) return;
     e.preventDefault();
+    e.stopImmediatePropagation();
     if (pop.matches(':popover-open')) { pop.hidePopover(); return; }
     pop.showPopover();
     const anchor = key.getBoundingClientRect().height ? key : document.querySelector('.page-more-btn') ?? key;

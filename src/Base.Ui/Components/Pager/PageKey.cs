@@ -53,6 +53,7 @@ internal sealed class PageCard(ListPlace place, string where) : IComponent
         Step(ref h, -1, "list.prev", Ic.Left, place.Page <= 1, where == "sheet");
         h.Open(Tag.Input); h.Class("input"u8); h.Set(Attr.Type, "number"); h.Set(Attr.Inputmode, "numeric"); h.Set(Attr.Min, "1"); h.Set(Attr.Max, place.Pages.ToString(number)); h.Set(Attr.Value, place.Page.ToString(number)); h.AttrT(Attr.AriaLabel, "list.goto");
         Step(ref h, 1, "list.next", Ic.Right, place.Page >= place.Pages, where == "sheet");
+        h.Close(Tag.Div);
         h.Open(Tag.Div); h.Class("pg-size"u8);
         h.Open(Tag.Span); h.T("list.per_page"); h.Close(Tag.Span);
         h.Open(Tag.Div); h.Class("mini"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, "list.per_page");
