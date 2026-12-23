@@ -622,8 +622,11 @@ public partial class HubPageTests
 
         await browser.PostAsync(JoinPage, choice, ("step", "window"), ("code", "wrong-code"), ("next", WindowPath));
         Assert.Equal(0, await w.CountAsync("select count(*) from hub_joins where have_account"));
-        await browser.PostAsync(JoinPage, choice, ("step", "window"), ("code", code), ("next", WindowPath));
+        var posted = await browser.PostAsync(JoinPage, choice, ("step", "window"), ("code", code), ("next", WindowPath));
         Assert.Equal(1, await w.CountAsync("select count(*) from hub_joins where have_account and back = '/sign-in/window?frame=1&next=%2F'"));
+        // the app's own sign-in in that window keeps the opener too, or the frame never gets its session
+        var signIn = await browser.FollowAsync(posted);
+        Assert.Equal("unsafe-none", (await browser.GetAsync(signIn.Target!)).Opener);
         await w.Db.ExecAsync("update hub_joins set have_account = false");
         await browser.PostAsync(JoinPage, choice, ("step", "window"), ("code", code), ("next", WindowPath));
         Assert.Equal(0, await w.CountAsync("select count(*) from hub_joins where have_account"));
