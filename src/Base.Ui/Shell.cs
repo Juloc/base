@@ -54,6 +54,12 @@ public sealed record Place(string Path, string TextKey, string Icon, string Perm
     public string? Under { get; init; }
 
     /// <summary>
+    /// The person's own entries stand here (decision 946, <see cref="IPersonMenu"/>): on a wide screen the side menu shows the person's groups in place of this entry; a phone's bar shows this place, and its page lists the groups
+    /// (<see cref="PersonMenuList"/>). A person without a group sees the place as an ordinary entry. One place of an app at most; it is no head and stands under none.
+    /// </summary>
+    public bool PersonMenu { get; init; }
+
+    /// <summary>
     /// The address of the settings area this one stands under (decision 488): the area is listed on that page, not in the list of the settings, and its way back leads there. "Connections" holds the pages of linking to the hub, of the apps that may use this one and of outside accounts.
     /// </summary>
     public string? Parent { get; init; }
@@ -89,6 +95,9 @@ public sealed class ShellInfo
     /// </summary>
     public IMenuBadges? Badges { get; init; }
 
+    /// <summary>The person's own entries of the menu (<see cref="IPersonMenu"/>, decision 946), asked of the app's own memory on every page. Null: the app has none.</summary>
+    public IPersonMenu? PersonMenu { get; init; }
+
     /// <summary>A role's name in a language, for the profile popover (decision 877); null (tests): no line under the name there.</summary>
     public Func<string, string, string>? RoleName { get; init; }
 
@@ -116,6 +125,8 @@ public sealed class ShellInfo
     public ShellInfo(string appName, Glyph mark, IReadOnlyList<Place> places, bool filledIcons, bool installable = false)
     {
         NavGroups.Check(places);
+        if (places.Count(p => p.PersonMenu) > 1 || places.Any(p => p.PersonMenu && (p.Under is not null || p.Foot || p.MenuOnly || p.IsArea || NavGroups.IsHead(places, p))))
+            throw new ArgumentException("One place at most holds the person's own entries (Place.PersonMenu), and it is an ordinary place: no head of a group, under none, not at the foot.", nameof(places));
         foreach (var p in places)
         {
             if (!RequestChecks.IsLocalPath(p.Path)) throw new ArgumentException($"The place '{p.Path}' is not a path of this server.", nameof(places));
@@ -478,6 +489,8 @@ internal static class ShellFrame
                     if (subs is { Count: 0 }) continue;       // a head with no place the person may open is not shown
                     if (p.NavGroup is not null && p.NavGroup != navGroup) { h.Open(Tag.Div); h.Class("nav-label"u8); h.T(p.NavGroup); h.Close(Tag.Div); }
                     navGroup = p.NavGroup;
+                    // the person's own groups stand in place of this entry (decision 946); without any the entry itself
+                    if (p.PersonMenu && PersonMenus.Of(info, caller) is { Count: > 0 } folds) { new PersonMenuNav(folds, PersonMenus.Current(folds, place) is null ? path : place).Write(ref h); continue; }
                     if (subs is not null) { new NavGroupView(p, subs, current >= 0 ? info.Places[current] : null, "ng-" + i.ToString(CultureInfo.InvariantCulture), sp => BadgeOf(badges, sp, info, caller)).Write(ref h); continue; }
                     NavItem(ref h, p, i == current, BadgeOf(badges, p, info, caller));
                 }
