@@ -32,20 +32,22 @@ public class ReleaseCandidatePartsTests
     {
         var buffer = new ArrayBufferWriter<byte>();
         var h = new Html(buffer, Real["en"], "tok");
-        RowAction.Link(ref h, "/blocks/", "a-1", "/release", "common.save", Ic.Check, RowKind.Main);
+        RowAction.Link(ref h, "/blocks/", "a-1", "/release", "common.save", Ic.Right, RowKind.Main);
+        RowAction.Link(ref h, "/blocks/", "a-1", "/tick", "common.save", Ic.Check, RowKind.Main);
         RowAction.Link(ref h, "/blocks/", "a-1", "/edit", "common.save", Ic.Edit);
         var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
-        Assert.Contains("<a class=\"btn sm tick\" href=\"/blocks/a-1/release\" title=\"Save\"><svg", html);
+        Assert.Contains("<a class=\"btn tbl\" href=\"/blocks/a-1/release\" title=\"Save\"><svg", html);
         Assert.Contains("<span class=\"btn-text\">Save</span></a>", html);
-        Assert.Single(Regex.Matches(html, "btn-text"));                                       // the quiet one is an icon with its label already
+        Assert.Contains("<a class=\"row-tick\" href=\"/blocks/a-1/tick\" aria-label=\"Save\" title=\"Save\">", html);       // a check mark as the main action is the round tick of the row, a part of its own
+        Assert.Single(Regex.Matches(html, "btn-text"));                                       // the quiet one and the tick are icons with their label already
         Assert.Contains("aria-label=\"Save\" title=\"Save\"", html);
 
         // on a phone (the container's narrow rule) the text leaves the row and the button is as wide as a finger needs; on a wide table nothing changes
-        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var css = Repo.AllCss();
         var phone = css[css.IndexOf("@container t-table (max-width: 639px) {\n  .table-wrap", StringComparison.Ordinal)..];
-        Assert.Matches(@"\.t-acts \.btn\.sm:not\(\.quiet\):is\(\.icon-only, :has\(> \.btn-text\)\) \{[^}]*min-width: var\(--control-h\)", phone);   // only an icon-only button or one with a .btn-text turns round; a plain word keeps its padding
-        Assert.Matches(@"\.t-acts \.btn\.sm:not\(\.quiet\) \.btn-text \{ position: absolute;", phone);
-        Assert.DoesNotContain("btn-text", css[..css.IndexOf("@container t-table (max-width: 639px) {\n  .table-wrap", StringComparison.Ordinal)]);
+        var narrow = css[css.IndexOf("@container t-table (max-width: 639px) {\n  .btn.tbl", StringComparison.Ordinal)..];            // the table size of the button (Button.css) holds the rule of the narrow table
+        Assert.Matches(@"\.btn\.tbl:not\(\.quiet\):is\(\.icon-only, :has\(> \.btn-text\)\) \{[^}]*min-width: var\(--control-h\)", narrow);   // only an icon-only button or one with a .btn-text turns round; a plain word keeps its padding
+        Assert.Matches(@"\.btn\.tbl:not\(\.quiet\) \.btn-text \{ position: absolute;", narrow);
         // a first column that is content may break instead of ending in dots (opt in; the default stays one line)
         Assert.Contains(".t-text.wrap { overflow: visible; white-space: normal; overflow-wrap: anywhere; }", phone);
         var table = Render(new Table<string>(["2001:db8::1"], [new("catalog.table.address", static (ref Html h, string s) => h.Text(s)) { Wrap = true }], "catalog.empty.title"));

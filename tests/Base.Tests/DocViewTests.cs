@@ -55,7 +55,7 @@ public class DocViewTests
         Assert.Contains("Page 1 of 3", html);
         Assert.Contains("href=\"/doc/full\"", html);
         Assert.Contains("data-act=\"in\"", html);
-        Assert.Contains("dv-js", html);                      // the zoom and previous/next are hidden by the stylesheet until the script is ready
+        Assert.Contains("dv-js", html);                      // the zoom and previous/next are left out by the stylesheet where no script runs
         Assert.DoesNotContain("style=", html);
         Assert.DoesNotContain("<b>title", html);             // the title is plain text
         Assert.DoesNotContain("dv-full", html);
@@ -90,5 +90,30 @@ public class DocViewTests
         Assert.Equal(1, v.CurrentOutline(2));
         Assert.Equal(2, v.CurrentOutline(3));
         Assert.Equal(-1, new DocView("d", "T", Pages).CurrentOutline(1));
+    }
+
+    [Theory]
+    [InlineData(0, 0, 0, 1, 1)]
+    [InlineData(4, 0, 0, 1, 1)]
+    [InlineData(1, -0.1f, 0, 0.5f, 0.5f)]
+    [InlineData(1, 0, 0, 0, 0.5f)]
+    [InlineData(1, 0.6f, 0, 0.5f, 0.5f)]
+    [InlineData(1, 0, 0.9f, 0.5f, 0.2f)]
+    [InlineData(1, float.NaN, 0, 0.5f, 0.5f)]
+    [InlineData(1, 0, 0, float.PositiveInfinity, 0.5f)]
+    public void A_mark_out_of_range_is_refused(int page, float x, float y, float w, float h) => Assert.Throws<ArgumentException>(() => new DocView("d", "Title", Pages) { Marks = [new DocMark(page, x, y, w, h)] });
+
+    [Fact]
+    public void Marks_are_drawn_on_their_page_and_a_document_without_them_is_as_before()
+    {
+        Assert.Throws<ArgumentException>(() => new DocView("d", "Title", Pages) { Marks = [new DocMark(1, 0, 0, 0.5f, 0.5f, "Bad Key")] });
+        var plain = Render(new DocView("d", "Title", Pages));
+        Assert.DoesNotContain("dv-sheet\"", plain);
+        Assert.DoesNotContain("dv-beside", plain);
+        var html = Render(new DocView("d", "Title", Pages) { Marks = [new DocMark(2, 0.5f, 0.25f, 0.5f, 0.1f, "amount")], Beside = true });
+        Assert.Equal(1, html.Split("class=\"dv-sheet\"").Length - 1);
+        Assert.Contains("0 0 360 700", html);
+        Assert.Contains("data-mark=\"amount\"", html);
+        Assert.Contains("dv-beside", html);
     }
 }

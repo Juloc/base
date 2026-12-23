@@ -21,7 +21,7 @@ BASE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BASE_MODULES_0X="Base.Core Base.Data Base.Accounts Base.Web"
 # Base.Ocr (OCR-01) is copied into every app's base/ but stays out of its solution: an app that reads text adds the project reference itself (GUIDE "Reading text
 # from pictures and PDFs"), so the copy must hold it; before this, sync-base.sh left it out and the guide's reference pointed at nothing.
-BASE_MODULES_10="Base.Core Base.Data Base.Service Base.Accounts Base.Ui Base.Web Base.Ocr"
+BASE_MODULES_10="Base.Core Base.Data Base.Service Base.Accounts Base.Ui Base.Web Base.Ocr Base.Paperless"
 BASE_MODULES="$BASE_MODULES_10"
 
 # ---- the start app and the four calls: THE one place that names them (the chief changes these lines when the start app is renamed) ----
@@ -102,7 +102,7 @@ layout_of_app() { if [ -d "$1/base/src/Base.Ui" ]; then echo 1; else echo 0; fi;
 # copy_base <app folder>: writes <app>/base fresh from BASE_SRC. The modules and the files follow the layout of the source: a 1.0 source brings
 # Base.Service and Base.Ui and no top-level ui/ (the look lives in Base.Ui/Theme); ui/ is copied only while a module of the source still embeds files from it.
 # Of the designed icon sets (src/Base.Web/AppIcons/<id>/, decision 778) only the ids named by <BaseAppIcon> in the app's Directory.Build.props are copied
-# (";" separates ids; the props file is read from <app folder>, or from the optional second argument); an app without the property gets no AppIcons folder.
+# (";" separates ids; the props file is read from <app folder>, or from the optional second argument); of every other set only its icon.svg comes along (the family's 3D pictures, decision 843).
 copy_base() {
   local dest="$1/base" m modules="$BASE_MODULES_0X" props="${2:-$1}/Directory.Build.props" id icons=""
   [ ! -f "$props" ] || icons="$(sed -n 's#.*<BaseAppIcon>\([^<]*\)</BaseAppIcon>.*#\1#p' "$props" | head -1 | tr ';' ' ')"
@@ -110,15 +110,22 @@ copy_base() {
   rm -rf "$dest"
   mkdir -p "$dest/src"
   for m in $modules; do
-    [ "$m" != Base.Ocr ] || [ -d "$BASE_SRC/src/$m" ] || continue   # optional: a base from before OCR-01 has no Base.Ocr
+    case "$m" in Base.Ocr|Base.Paperless) [ -d "$BASE_SRC/src/$m" ] || continue ;; esac   # optional: an older base has no Base.Ocr (OCR-01) or Base.Paperless (decision 916)
     mkdir -p "$dest/src/$m"
     (cd "$BASE_SRC/src/$m" && find . -type f -not -path './bin/*' -not -path './obj/*' -not -path './AppIcons/*' -print0 | xargs -0 cp --parents -t "$dest/src/$m/")   # one cp for many files (one per file took minutes on Windows)
   done
   for id in $icons; do   # a set that the source lacks is no error here: the app's start names it
     [ ! -d "$BASE_SRC/src/Base.Web/AppIcons/$id" ] || { mkdir -p "$dest/src/Base.Web/AppIcons"; cp -r "$BASE_SRC/src/Base.Web/AppIcons/$id" "$dest/src/Base.Web/AppIcons/$id"; }
   done
+  for id in "$BASE_SRC"/src/Base.Web/AppIcons/*/icon.svg; do   # the family's 3D pictures (decision 843): every set's icon.svg, so /base/app-icons serves them in every app (about 240 kB)
+    [ -f "$id" ] || continue; m="$(basename "$(dirname "$id")")"
+    [ -f "$dest/src/Base.Web/AppIcons/$m/icon.svg" ] || { mkdir -p "$dest/src/Base.Web/AppIcons/$m"; cp "$id" "$dest/src/Base.Web/AppIcons/$m/icon.svg"; }
+  done
   if [ -d "$BASE_SRC/ui" ] && { [ "$(layout_of_source)" -eq 0 ] || grep -qsE '\.\.[\\/]\.\.[\\/]ui[\\/]' "$dest"/src/*/*.csproj; }; then cp -r "$BASE_SRC/ui" "$dest/ui"; fi
   [ ! -d "$BASE_SRC/tools" ] || cp -r "$BASE_SRC/tools" "$dest/tools"
+  # a copy from a working tree (--head) brought build leftovers of the tools along; the MANIFEST named them, the repository of the app never had them,
+  # and every later sync said "files were changed in the app" (Caddy, 22 Dec 2026)
+  [ ! -d "$dest/tools" ] || find "$dest/tools" -type d \( -name bin -o -name obj \) -prune -exec rm -rf {} +
   [ ! -d "$BASE_SRC/build" ] || cp -r "$BASE_SRC/build" "$dest/build"   # App.props (build settings) and Packages.props (package versions): imported by an app's root files (2.0.1)
   cp "$BASE_SRC/VERSION" "$dest/VERSION"
   echo "$BASE_COMMIT" > "$dest/COMMIT"

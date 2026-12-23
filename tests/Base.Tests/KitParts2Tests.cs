@@ -121,6 +121,23 @@ public class KitParts2Tests
     }
 
     [Fact]
+    public void A_done_day_of_the_strip_is_a_check_with_words_and_any_other_day_keeps_its_dots()
+    {
+        var day = new DayHead(1, 30);
+        var plain = Render(new WeekStrip("k.week", [new StripDay(day, 2)]), ("k.week", "Week"), ("fmt.weekday.1", "Mon"), ("strip.due.other", "{n} due"), ("strip.done", "Done"));
+        Assert.Contains("<i></i><i></i></span>", plain);
+        Assert.Contains("2 due", plain);
+        Assert.DoesNotContain("<svg", plain);
+        Assert.DoesNotContain("Done", plain);
+
+        var done = Render(new WeekStrip("k.week", [new StripDay(day, 2) { Done = true }]), ("k.week", "Week"), ("fmt.weekday.1", "Mon"), ("strip.due.other", "{n} due"), ("strip.done", "Done"));
+        Assert.Contains("#check", done);
+        Assert.Contains("<span class=\"sr-only\">Done</span>", done);
+        Assert.DoesNotContain("<i>", done);
+        Assert.DoesNotContain("2 due", done);
+    }
+
+    [Fact]
     public void A_year_has_the_weeks_of_its_iso_year_and_a_week_is_shaded_by_its_share_of_the_top()
     {
         Assert.Equal(53, YearGrid.Weeks(2026));
@@ -188,10 +205,10 @@ public class KitParts2Tests
     {
         (string, string)[] texts = [("t.text", "Moved."), ("t.undo", "Undo")];
         var link = Render(new Toast(new T("t.text"), new HintAction("/undo", "t.undo")), texts);
-        Assert.Contains("<a class=\"btn sm toast-action\" href=\"/undo\">", link);
+        Assert.Contains("<a class=\"btn link toast-action\" href=\"/undo\">", link);
         var post = Render(new Toast(new T("t.text"), new HintAction("/undo", "t.undo", Post: true)), texts);
         Assert.Contains("<form class=\"toast-form\" method=\"post\" action=\"/undo\">", post);
-        Assert.Contains("<button class=\"btn sm toast-action\" type=\"submit\">Undo</button>", post);
+        Assert.Contains("<button class=\"btn link toast-action\" type=\"submit\">Undo</button>", post);
         Assert.DoesNotContain("<form", Render(new Toast(new T("t.text")), texts));
     }
 }

@@ -35,8 +35,9 @@ public class DeskSwitcherTests
         Assert.True(desk.IndexOf("</b-switch>", StringComparison.Ordinal) < desk.IndexOf("</b-desk>", StringComparison.Ordinal));
         Assert.Matches(@"<script[^>]*src=""/a/[0-9a-f]{16}/c/Switch\.js""", desk);
 
-        // the overview button of the menu bar, with its name (a button for the keyboard and the pointer; the key is in the guide)
-        Assert.Matches("<button[^>]*class=\"[^\"]*d-sw-btn[^\"]*\"[^>]*data-switch=\"overview\"[^>]*aria-label=\"All windows\"|<button[^>]*data-switch=\"overview\"[^>]*aria-label=\"All windows\"[^>]*class=\"[^\"]*d-sw-btn", desk);
+        // the overview button stands in the taskbar left of the clock (the owner, 21 Dec), an icon with its name as label
+        Assert.Matches("<button[^>]*class=\"[^\"]*d-sw-btn d-tray-btn[^\"]*\"[^>]*data-switch=\"overview\"[^>]*aria-label=\"All windows\"", desk);
+        Assert.DoesNotContain("d-mb d-sw-btn", desk);
         // the empty overview, the phone's "close all" and the home bar are written by the server in the words of the person (never made by the script from text, SEC-05)
         foreach (var part in new[] { "class=\"d-over-empty\"", "No open windows", "data-switch=\"clear\"", "Close all", "data-switch=\"home\"", "class=\"d-altab\"", "aria-label=\"Switch windows\"" }) Assert.Contains(part, desk);
         // nothing inline (SEC-02), and no second launcher or desk made for it
@@ -76,21 +77,21 @@ public class DeskSwitcherTests
     {
         var script = Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "Switch.js");
         Assert.Contains("customElements.define('b-switch'", script);
-        // the keys: Alt with Tab and, because a browser never gets Alt+Tab from the system, with the key above Tab (Backquote), released by Alt; Escape cancels; the overview has its own key
-        foreach (var part in new[] { "'Tab'", "'Backquote'", "'Alt'", "'Escape'", "'KeyO'", "keyup", "pointerdown", "pointermove", "pointerup", "pointercancel", "data-frame", "data-switch" }) Assert.Contains(part, script);
+        // the keys: Alt with the key above Tab (Backquote), released by Alt (Alt+Tab is never taken, decision 821); Escape cancels; the overview has its own key
+        foreach (var part in new[] { "'Backquote'", "'Alt'", "'Escape'", "'KeyO'", "keyup", "pointerdown", "pointermove", "pointerup", "pointercancel", "data-frame", "data-switch" }) Assert.Contains(part, script);
         foreach (var bad in new[] { "innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "fetch(", "localStorage", "sessionStorage", "document.cookie", "XMLHttpRequest" }) Assert.DoesNotContain(bad, script);
     }
 
     [Fact]
     public void The_styles_of_the_switcher_are_in_the_kit_and_use_shadows_and_tints_not_lines()
     {
-        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
-        foreach (var part in new[] { ".d-desk.sw-over", ".d-desk.sw-cards", ".d-desk.sw-app", ".d-altab", ".d-over-empty", ".d-homebar", "b-switch:defined ~" }) Assert.Contains(part, css);
+        var css = Repo.AllCss();
+        foreach (var part in new[] { ".d-desk.sw-over", ".d-desk.sw-cards", ".d-desk.sw-app", ".d-altab", ".d-over-empty", ".p-nav", "b-switch:defined ~" }) Assert.Contains(part, css);
         // the cards and the thumbnails are the real windows, scaled: a window keeps its frame and the overlay catches the pointer (the app behind it never sees a press)
         Assert.Matches(@"\.d-desk\.sw-(over|cards)[^{]*\.d-win[^{]*::after", css);
         Assert.Matches(@"scale\(var\(--k\)\)", css);
         // the lines of the switcher's block: no border or outline as a decoration (the owner's rule): a ring is a shadow
-        var block = string.Join("\n", css.Split('\n').Where(l => Regex.IsMatch(l, @"\.d-desk\.sw-|\.d-altab|\.d-homebar|\.d-over-empty")));
+        var block = string.Join("\n", css.Split('\n').Where(l => Regex.IsMatch(l, @"\.d-desk\.sw-|\.d-altab|\.d-over-empty")));
         Assert.DoesNotMatch(@"\bborder(-(top|right|bottom|left|width|style|color))?\s*:\s*[1-9a-z]|\boutline\s*:\s*[1-9a-z]", block);
     }
 
@@ -98,7 +99,7 @@ public class DeskSwitcherTests
     public void A_closed_hidden_context_menu_never_catches_a_tap_on_its_host()
     {
         // the "⋯" of a launcher tile is hidden until the keyboard reaches it; its closed menu box must not take the tap on the app (round keys got a height and the box covered the tile's middle: the night's "a tap on an app did not open it")
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "DeskFrame", "DeskFrame.css"));
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Styles", "legacy-desk-shared.css"));
         Assert.Contains("b-context:defined > b-menu > .menu-wrap:not([open]) { pointer-events: none; }", css);
         Assert.Contains("b-context:defined > b-menu > .menu-wrap:not([open]) > summary:focus-visible { pointer-events: auto; }", css);
     }

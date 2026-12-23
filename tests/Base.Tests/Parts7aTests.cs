@@ -122,7 +122,7 @@ public partial class Parts7aTests
         var html = R(new PeriodStepper("/report", Period.Of(PeriodKind.Month, D(2026, 11, 15))) { Max = D(2026, 11, 30), Keep = [("q", "a b&c")] });
         Assert.Contains("class=\"step\" role=\"group\" aria-label=\"Period\"", html);
         Assert.Contains("href=\"/report?q=a%20b%26c&amp;kind=month&amp;day=2026-10-01\"", html);        // the arrow back
-        Assert.Matches(@"<button class=""btn ghost icon-only"" type=""button"" disabled aria-label=""Next period""", html);   // past max: not a link
+        Assert.Matches(@"<button class=""btn icon-only"" type=""button"" disabled aria-label=""Next period""", html);   // past max: not a link
         Assert.Contains("<span class=\"period-text\">Nov 2026</span>", html);
         Assert.Contains("kind=year&amp;day=2026-01-01", html);
         Assert.Contains("<a class=\"menu-item\" href=\"/report?q=a%20b%26c&amp;kind=month&amp;day=2026-11-01\" aria-current=\"true\">", html);
@@ -644,6 +644,15 @@ public partial class Parts7aTests
         NoScriptHooks(timeline);
     }
 
+    [Fact]
+    public void A_link_with_OwnWindow_keeps_its_opener_and_only_for_an_address_of_this_server()
+    {
+        Assert.Contains("href=\"/pick?app=x\" target=\"_blank\" rel=\"opener\"", R(new LinkButton("/pick?app=x", "t.b", ButtonKind.Primary) { OwnWindow = true, Rel = "next" }));
+        foreach (var away in new[] { "https://example.com/", "//example.com/", "/\\example.com/", "pick" })
+            Assert.Throws<ArgumentException>(() => R(new LinkButton(away, "t.b", ButtonKind.Primary) { OwnWindow = true }));
+        Assert.Throws<ArgumentException>(() => R(new LinkButton("/pick", "t.b", ButtonKind.Primary) { OwnWindow = true, NewTab = true }));
+    }
+
     // ---- post button ----
 
     [Fact]
@@ -846,7 +855,7 @@ public partial class Parts7aTests
             new SplitChoice("t.a", Name: "do", Value: "apply", IconName: Ic.Check),
             new SplitChoice("t.b", Name: "do", Value: "save"),
             new SplitChoice("t.label", Href: "/discard", Danger: true)) { FormId = "f1" });
-        Assert.StartsWith("<b-menu><div class=\"btn-split\"><button class=\"btn go\" type=\"submit\" form=\"f1\" name=\"do\" value=\"apply\"><svg", html);
+        Assert.StartsWith("<b-menu><div class=\"btn-split\"><button class=\"btn go split-main\" type=\"submit\" form=\"f1\" name=\"do\" value=\"apply\"><svg", html);
         Assert.Contains("<details class=\"split-wrap\"><summary class=\"btn go split-more\" aria-label=\"More choices\" title=\"More choices\"><svg", html);
         Assert.Contains("<div class=\"split-pop\" role=\"group\" aria-label=\"More choices\">", html);
         Assert.Contains("<button class=\"btn go\" type=\"submit\" form=\"f1\" name=\"do\" value=\"save\"><span>Beta</span></button>", html);
@@ -854,7 +863,7 @@ public partial class Parts7aTests
         Assert.DoesNotContain("below", html);
         Assert.Contains("btn-split below", R(new SplitButton(new SplitChoice("t.a"), new SplitChoice("t.b")) { Below = true }));
         // a link as the main action
-        Assert.Contains("<div class=\"btn-split\"><a class=\"btn go\" href=\"/go\">", R(new SplitButton(new SplitChoice("t.a", Href: "/go"), new SplitChoice("t.b"))));
+        Assert.Contains("<div class=\"btn-split\"><a class=\"btn go split-main\" href=\"/go\">", R(new SplitButton(new SplitChoice("t.a", Href: "/go"), new SplitChoice("t.b"))));
         NoScriptHooks(html);
     }
 
@@ -900,7 +909,70 @@ public partial class Parts7aTests
         Assert.Contains("value=\"a\" checked", failed);
         Assert.DoesNotContain("value=\"b\" checked", failed);
         Assert.Throws<ArgumentException>(() => R(new ChoiceTiles("m", "t.label", FormState.Empty, [new Tile("a", "t.a")])));
-        Assert.Throws<ArgumentException>(() => R(new ChoiceTiles("m", "t.label", FormState.Empty, [new("a", "t.a"), new("b", "t.a"), new("c", "t.a"), new("d", "t.a"), new("e", "t.a")])));
+        Assert.Throws<ArgumentException>(() => R(new ChoiceTiles("m", "t.label", FormState.Empty, [.. Enumerable.Range(0, 13).Select(i => new Tile("v" + i, "t.a"))])));
+        Assert.DoesNotContain("kinds", html);                                                        // two to four without icon or colour: as before
+    }
+
+    [Fact]
+    public void Twelve_choice_tiles_with_icon_and_colour_are_small_radio_tiles_in_a_grid()
+    {
+        var html = R(new ChoiceTiles("kind", "t.label", FormState.Empty, [.. Enumerable.Range(0, 12).Select(i => new Tile("v" + i, "t.a") { Icon = Ic.Moon, Cat = i })], start: "v11"));
+        Assert.Contains("<div class=\"choices kinds\" role=\"radiogroup\"", html);
+        Assert.Equal(12, Regex.Matches(html, "type=\"radio\" name=\"kind\"").Count);
+        Assert.Equal(12, Regex.Matches(html, "<span class=\"dot\">").Count);
+        Assert.Contains("<label class=\"choice cat-3\"><input type=\"radio\" name=\"kind\" value=\"v3\"><span class=\"dot\">", html);
+        Assert.Contains("class=\"choice cat-1\"><input type=\"radio\" name=\"kind\" value=\"v11\" checked>", html);      // modulo ten
+        Assert.Contains("class=\"choices kinds\"", R(new ChoiceTiles("m", "t.label", FormState.Empty, [.. Enumerable.Range(0, 5).Select(i => new Tile("v" + i, "t.a"))])));
+    }
+
+    [Fact]
+    public void A_number_of_the_trio_takes_a_tone_only_with_words()
+    {
+        Assert.Equal("<div class=\"trio n1\"><div><b>7</b><span>x</span></div></div>", R(new NumberTrio(new TrioItem(new Text("7"), new Text("x")))));
+        Assert.Equal("<div class=\"trio n1\"><div><b class=\"tone-ok\">7<span class=\"sr-only\"> better</span></b><span>x</span></div></div>",
+            R(new NumberTrio(new TrioItem(new Text("7"), new Text("x")) { Tone = "ok", ToneWords = new Text("better") })));
+        Assert.Throws<ArgumentException>(() => R(new NumberTrio(new TrioItem(new Text("7"), new Text("x")) { Tone = "ok" })));
+        Assert.Throws<ArgumentException>(() => R(new NumberTrio(new TrioItem(new Text("7"), new Text("x")) { Tone = "green", ToneWords = new Text("w") })));
+    }
+
+    [Fact]
+    public void A_list_row_writes_its_small_middle_between_the_text_and_the_end()
+    {
+        var plain = R(new ListRow(null, new Text("a"), null, new Text("9")));
+        Assert.Equal("<li><div class=\"row wrap\"><div class=\"g\"><span class=\"rn\">a</span></div>9</div></li>", plain);
+        Assert.Equal("<li class=\"has-mid\"><div class=\"row wrap\"><div class=\"g\"><span class=\"rn\">a</span></div><div class=\"row-mid\">m</div>9</div></li>",
+            R(new ListRow(null, new Text("a"), null, new Text("9")) { Mid = new Text("m") }));
+    }
+
+    [Fact]
+    public void Only_wide_and_only_phone_wrap_their_content()
+    {
+        Assert.Equal("<div class=\"only-wide\">a</div>", R(new OnlyWide(new Text("a"))));
+        Assert.Equal("<div class=\"only-phone\">a</div>", R(new OnlyPhone(new Text("a"))));
+    }
+
+    [Fact]
+    public void A_number_box_takes_a_category_colour_for_its_tile_and_spark_only_when_asked()
+    {
+        var plain = R(new NumberStrip("t.label", new NumberBox(Ic.Moon, 7, "t.a") { ShowIcon = true, Spark = [1, 2] }));
+        Assert.DoesNotContain("cat-", plain);
+        var html = R(new NumberStrip("t.label", new NumberBox(Ic.Moon, 7, "t.a") { ShowIcon = true, Cat = 6, Spark = [1, 2] }));
+        Assert.Contains("<div class=\"has-icon cat-6\">", html);
+        Assert.Contains("<svg class=\"spark cat-6\"", html);
+        Assert.Throws<ArgumentOutOfRangeException>(() => R(new NumberStrip("t.label", new NumberBox(Ic.Moon, 7, "t.a") { Cat = 10 })));
+    }
+
+    [Fact]
+    public void A_check_row_takes_a_category_and_a_spark_before_the_end()
+    {
+        var plain = R(new CheckList("k", "t.label", FormState.Empty, [new("a", "t.a", Icon: Ic.Moon, End: "9")]));
+        Assert.DoesNotContain("pick-spark", plain);
+        Assert.DoesNotContain("cat-", plain);
+        var html = R(new CheckList("k", "t.label", FormState.Empty, [new("a", "t.a", Icon: Ic.Moon, End: "9") { Cat = 3, Spark = [1, 2] }]));
+        Assert.Contains("<label class=\"check pick cat-3\">", html);
+        Assert.Matches("<span class=\"pick-spark\"><svg class=\"spark cat-3\"[^>]*aria-hidden=\"true\"", html);
+        Assert.True(html.IndexOf("pick-spark", StringComparison.Ordinal) < html.IndexOf(">9<", StringComparison.Ordinal));
+        Assert.Contains("class=\"check pick\"", R(new CheckList("k", "t.label", FormState.Empty, [new("a", "t.a") { Spark = [1] }])));
     }
 
     [Fact]
@@ -915,8 +987,8 @@ public partial class Parts7aTests
     [Fact]
     public void The_files_of_the_ring_and_the_meter_have_a_class_for_every_whole_percent_and_the_parts_name_their_files()
     {
-        var ring = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
-        var meter = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        var ring = Repo.KitCss();
+        var meter = Repo.Read("src", "Base.Ui", "Components", "Meter", "Meter.css");
         for (var i = 0; i <= 100; i++)
         {
             Assert.Contains($".dial-p-{i} {{ --ring-p: {i}; }}", ring);
@@ -929,6 +1001,6 @@ public partial class Parts7aTests
         new Meter(1, 2).Write(ref h);
         new Menu("t.label", MenuItem.Link("t.a", "/x")).Write(ref h);
         new FoldCard("t.a").Write(ref h);
-        Assert.Equal(["c/Menu.js"], uses.Files);
+        Assert.Equal(["c/Meter.css", "c/Menu.js"], uses.Files);       // the meter names its bar; the ring is the kit's
     }
 }

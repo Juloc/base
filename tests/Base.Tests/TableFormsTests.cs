@@ -43,6 +43,17 @@ public class TableFormsTests
     }
 
     [Fact]
+    public void Pinned_adds_a_class_to_an_explorer_only_and_changes_nothing_else()
+    {
+        var plain = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true });
+        var pinned = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, Pinned = true });
+        Assert.DoesNotContain("t-pinned", plain);
+        Assert.Contains("t-explorer t-pinned", pinned);
+        Assert.Equal(plain, pinned.Replace(" t-pinned", ""));
+        Assert.Equal(Render(new Table<R>([A], Columns, "t.empty")), Render(new Table<R>([A], Columns, "t.empty") { Pinned = true }));
+    }
+
+    [Fact]
     public void The_filter_strip_is_the_top_of_the_tables_own_surface_before_the_header()
     {
         var html = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, Head = new Text("STRIP") });
@@ -50,6 +61,26 @@ public class TableFormsTests
         var strip = html.IndexOf("STRIP", StringComparison.Ordinal);
         var head = html.IndexOf("<thead>", StringComparison.Ordinal);
         Assert.True(panel >= 0 && panel < strip && strip < head, "the strip stands inside the table's panel, above its header");
+    }
+
+    [Fact]
+    public void A_table_that_keeps_its_row_buttons_on_a_phone_is_reached_by_the_rule_that_shows_them()
+    {
+        // the class stands on the panel, so the rule has to ask for a table INSIDE it: asked for on the table itself, the option did nothing and a row without a page of its own had no buttons on a phone
+        var html = Render(new Table<R>([A], Columns, "t.empty") { ShowActionsOnPhone = true, Actions = static (ref Html h, R r) => h.Text("ACT") });
+        Assert.Matches("class=\"panel table-panel[^\"]* t-showq\"", html);
+        Assert.DoesNotMatch("<table class=\"[^\"]*t-showq", html);
+        var css = Repo.Read("src", "Base.Ui", "Styles", "legacy-late-6.css");
+        Assert.Contains(".t-showq .table.rich .t-acts .btn.quiet { display: inline-flex; }", css);
+        Assert.DoesNotContain(".table.rich.t-showq", css);
+    }
+
+    [Fact]
+    public void A_row_menu_for_a_phone_only_says_so_on_its_place_and_an_ordinary_one_does_not()
+    {
+        string Row(bool phoneOnly) => Render(new Table<R>([A], Columns, "t.empty") { Actions = static (ref Html h, R r) => h.Text("ACT"), RowMenu = new TableMenu<R>(static r => r.Id, MenuItem.Link("a.del", "/x/" + TableMenu<R>.IdMark, Ic.Trash)) { PhoneOnly = phoneOnly } });
+        Assert.Contains("ACT<span class=\"t-more t-narrow\"></span>", Row(true));
+        Assert.Contains("ACT<span class=\"t-more\"></span>", Row(false));
     }
 
     [Fact]
@@ -83,8 +114,8 @@ public class TableFormsTests
             Selection = new TableSelection<R>("/bulk", "id", static (ref Html h, R r) => h.SetValue(Attr.Value, r.Id), new BulkAction("a.del", "delete", Ic.Check)),
         });
         Assert.Equal(1, Count(html, "<div class=\"table-bar\">"));
-        Assert.Contains("<div class=\"table-bar-head\">Name</div><button class=\"btn sm quiet t-select\"", html);
-        Assert.Contains("<div class=\"table-status\"><span class=\"table-status-text\">More</span><a class=\"btn sm\" href=\"/review\">Name</a></div>", html);
+        Assert.Contains("<div class=\"table-bar-head\">Name</div><button class=\"btn field-h icon-only quiet t-select\"", html);
+        Assert.Contains("<div class=\"table-status\"><span class=\"table-status-text\">More</span><a class=\"btn cmp\" href=\"/review\">Name</a></div>", html);
         // a reserved width of the text: a class, so the bar does not move when a Deferred text arrives (SHELL-02); a width that is no step is refused
         var held = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, Status = new TableStatus(new T("c.more"), TextCh: 28) });
         Assert.Contains("<span class=\"table-status-text tsw-28\">", held);
@@ -419,7 +450,7 @@ public class TableFormsTests
     [Fact]
     public void The_stylesheet_keeps_the_title_at_14rem_and_folds_the_priority_columns_by_the_width_of_the_panel()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        var css = Repo.KitCss();
         Assert.Contains(".t-explorer .table.rich th.c-keep { width: max(44%, 14rem); min-width: 14rem; }", css);
         Assert.Contains("@container t-table (max-width: 899px) { .table.rich .t-p-m { display: none; } }", css);
         Assert.Contains("@container t-table (max-width: 1099px) { .table.rich .t-p-l { display: none; } }", css);
