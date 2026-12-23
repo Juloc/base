@@ -309,8 +309,8 @@ public class MediaPartsTests
         Assert.True(html.IndexOf("class=\"media-mark ", StringComparison.Ordinal) < tools);
         Assert.InRange(html.IndexOf("menu-wrap", StringComparison.Ordinal), tools + 1, html.IndexOf("media-heart", StringComparison.Ordinal));       // the menu is on the cover, the heart after it
         Assert.Equal(1, Count(html, "class=\"media-fav\""));
-        Assert.Contains("#heart-line", html); Assert.DoesNotContain("#heart\"", html);                                                                  // not a favourite: the line
-        Assert.Contains("#heart\"", Render(new MediaCard("T", "/m") { Heart = new MediaHeart("/like", true) }));                                       // a favourite: full
+        Assert.Contains("#heart-line", html); Assert.Contains("#heart\"", html);                                                                        // both are there, aria-pressed shows one: a script changes that word only
+        Assert.Contains(".media-heart [aria-pressed=\"false\"] > .heart-on, .media-heart [aria-pressed=\"true\"] > .heart-off { display: none; }", MediaCss());
         Assert.True(html.IndexOf("menu-wrap", StringComparison.Ordinal) < html.IndexOf("class=\"media-pill\"", StringComparison.Ordinal));     // both on the cover, none in the meta line
         Assert.DoesNotContain("media-corner", Render(new MediaCard("T", "/m") { Heart = new MediaHeart("/like", false) }));
         Assert.DoesNotContain("media-tools", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have }));

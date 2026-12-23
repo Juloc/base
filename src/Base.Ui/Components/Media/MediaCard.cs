@@ -270,7 +270,7 @@ public sealed class MediaCard(string title, string href) : IComponent
         h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: true, wide: false); h.Class("sm"u8); h.Set(Attr.Type, "submit");
         var key = heart.On ? "media.unlike" : "media.like";
         h.AttrT(Attr.AriaLabel, key, ("title", title)); h.AttrT(Attr.Title, key, ("title", title)); h.Set(Attr.AriaPressed, heart.On ? "true" : "false");
-        Icon.WriteSmall(ref h, heart.On ? "heart" : Ic.HeartLine);        // a full heart is a favourite, a line is not one yet
+        Icon.WriteSmall(ref h, Ic.HeartLine, "heart-off"); Icon.WriteSmall(ref h, "heart", "heart-on");        // a full heart is a favourite, a line is not one yet: aria-pressed shows one of them, so a script changes that word only
         h.Close(Tag.Button);
         h.Close(Tag.Form);
     }

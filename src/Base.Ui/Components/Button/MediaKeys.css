@@ -2,13 +2,13 @@
    it was part of Media.css on dev. */
 .media-tools .menu-wrap > summary:is(.btn, .icon-only):not(.top-act) { position: relative; width: var(--tool); height: var(--tool); min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }     /* the menu key: the same circle as the key of the cover (--tool, Media.css), the hit area larger by the pseudo element */
 .media-tools .menu-wrap > summary::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
-.hero-controls > a.btn:not(.top-act) { display: none; position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 40px; min-height: 0; min-width: 0; padding: 0; border-radius: 50%; --btn-ink: var(--on-glass); --btn-edge: var(--raised-glass); background: var(--glass-face); backdrop-filter: blur(6px); }     /* a round key of the raised glass (tokens.css) */
+.hero-controls > a.btn:not(.top-act) { display: none; position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 40px; min-height: 0; min-width: 0; padding: 0; border-radius: 50%; --btn-ink: var(--on-glass); --btn-edge: var(--raised-glass); background: var(--glass-face); backdrop-filter: var(--glass-back); }     /* a round key of the raised glass (tokens.css) */
 .hero-controls > a.btn:not(.top-act):hover { background: var(--glass-face-on); }
 .hero-controls > a.btn:not(.top-act):active { --btn-edge: var(--glass-down); }
 .hero-controls > a.btn:not(.top-act) .icon { width: 18px; height: 18px; }
 .hero-controls > a.btn:first-child { inset-inline-start: var(--s3); }
 .hero-controls > a.btn:last-child { inset-inline-end: var(--s3); }
-.hero-pill > .btn.hero-pause:not(.top-act) { position: relative; width: 30px; height: 30px; min-height: 0; min-width: 0; padding: 0; border-radius: 50%; --own: var(--on-scrim); --btn-ink: var(--on-glass); --btn-edge: var(--raised-small); }     /* a white key on the plate of glass (the kit's round key rule is as specific, so this one has one class more) */
+.hero-pill > .btn.hero-pause:not(.top-act) { position: relative; width: 30px; height: 30px; min-height: 0; min-width: 0; padding: 0; border-radius: 50%; --own: var(--on-glass); --btn-ink: var(--on-glass-key); --btn-edge: var(--raised-small); }     /* a white key on the plate of glass (the kit's round key rule is as specific, so this one has one class more) */
 .hero-pill > .btn.hero-pause::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
 .hero-pill > .btn.hero-pause:not(.top-act) .icon { width: 14px; height: 14px; }
 .hero-pill > .btn.hero-pause:not(.top-act):hover { --own: var(--accent); --btn-ink: var(--on-accent); }
@@ -17,6 +17,7 @@
 @media (max-width: 779px) { .media-row-tools > .btn.media-arrow { display: none; } }
 .media-bar-tools .btn { padding-inline: var(--s2); }
 @container (max-width: 419px) {
+  .media-bar:not(.media-bar-roomy) .media-bar-tools .media-bar-view > summary.btn:not(.icon-only) { gap: 0; font-size: 0; }     /* the icon alone (Media.css): its word is read, not seen */
   .media-bar-tools .media-bar-dir > .btn.icon-only { min-width: 36px; width: 36px; height: 36px; min-height: 36px; }
 }
 @container (max-width: 599px) {
@@ -29,6 +30,7 @@
 @media (max-width: 599px) {
   .hero-pill > .btn.hero-pause:not(.top-act) { width: 26px; height: 26px; }
 }
+.media-hero.has-image .media-actions .btn.ghost:not(:hover) { --btn-ink: var(--on-scrim); }     /* a quiet key is words on the picture: white as the others */
 .media-hero > .media-hero-back a.btn.ghost { --own: var(--surface); --btn-ink: var(--text); --btn-edge: var(--raised); gap: var(--s1); height: calc(var(--s5) + var(--s1)); min-height: 0; padding-inline: var(--s2) var(--s3); border-radius: var(--r-full); font-size: var(--text-s); font-weight: 500; }     /* the white 3D key of the look, no glass (owner, 22 Dec) */
 @media (max-width: 599px) {
   .media-hero:not(.compact) .media-actions .btn { width: 100%; min-width: 0; padding-inline: var(--s2); white-space: normal; line-height: 1.15; }
@@ -37,7 +39,7 @@
 .media-item-acts .btn.go.icon-only:not(.top-act) { --own: var(--btn-fill); --btn-ink: var(--accent-ink); --btn-edge: var(--raised-line); --icon-area: currentColor; }     /* calm at rest: the key of every row in the full accent was a wall of buttons; the row under the pointer has it */
 .media-item:is(:hover, :focus-within) .media-item-acts .btn.go.icon-only:not(.top-act) { --own: var(--accent); --btn-ink: var(--on-accent); --btn-edge: var(--raised); }
 /* the heart (MediaHeart) of a card and of a row, one look in both: a quiet line without a plate, full and red-pink on a favourite; the hit area is larger than the key */
-:is(.media-fav, .media-item-acts) > .media-heart > .btn.icon-only:not(.top-act) { position: relative; --own: transparent; --btn-ink: var(--text-3); --btn-edge: none; }
+:is(.media-fav, .media-item-acts) > .media-heart > .btn.icon-only:not(.top-act) { position: relative; --own: transparent; --btn-ink: color-mix(in oklab, var(--text-3) 76%, var(--surface)); --btn-edge: none; }
 :is(.media-fav, .media-item-acts) > .media-heart > .btn.icon-only:not(.top-act):hover { --own: var(--accent-soft); --btn-ink: var(--like); }
 :is(.media-fav, .media-item-acts) > .media-heart > .btn.icon-only:not(.top-act)[aria-pressed="true"] { --btn-ink: var(--like); }
 .media-fav > .media-heart > .btn.icon-only:not(.top-act) { width: 26px; height: 26px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }

@@ -276,14 +276,16 @@
   --m-sink-lip: light-dark(oklch(1 0 0), oklch(1 0 0 / 0.08));
   --plate: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0 0 0 1px var(--m-plate-ring), 0 4px 0 var(--m-plate-step), 0 14px 30px -18px var(--m-plate-fall), 0 2px 6px -3px var(--m-plate-near);
   --plate-float: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0 0 0 1px var(--m-plate-ring), 0 4px 0 var(--m-plate-step), 0 24px 50px -18px var(--m-plate-fall);
-  /* GLASS: RAISED for a control on a picture (the arrows and the pill of a banner): see-through white with the light top edge, darker lower edge and fall of every raised part; one look in light and dark, a dark ink, so it reads on any picture */
-  --glass-face: linear-gradient(oklch(1 0 0 / 0.8), oklch(1 0 0 / 0.54));
-  --glass-face-on: linear-gradient(oklch(1 0 0 / 0.95), oklch(1 0 0 / 0.76));      /* under the pointer */
-  --on-glass: oklch(0.27 0.045 285);
-  --raised-glass: inset 0 1.5px var(--m-edge) oklch(1 0 0 / 0.95), inset 0 -2px var(--m-edge) oklch(0.3 0.04 285 / 0.34), inset 0 0 0 1px oklch(1 0 0 / 0.3), 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 16px -6px oklch(0 0 0 / 0.6);
-  --glass-down: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.8), inset 0 -1px var(--m-edge) oklch(0.3 0.04 285 / 0.3);
-  --glass-well: oklch(0.27 0.045 285 / 0.3);     /* a hollow in the glass and its shade */
-  --set-in-glass: inset 0 1px 2px oklch(0.2 0.04 285 / 0.45), inset 0 -1px var(--m-edge) oklch(1 0 0 / 0.6);
+  /* GLASS: RAISED for a control on a picture (the arrows and the pill of a banner): the picture shines through, deeper and richer (--glass-back, so white marks read on a bright one too), under a light that falls from the top, with the edges and the fall of every raised part */
+  --glass-face: linear-gradient(oklch(1 0 0 / 0.36), oklch(1 0 0 / 0.12));
+  --glass-face-on: linear-gradient(oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.26));
+  --glass-back: blur(8px) brightness(0.55) saturate(1.7);
+  --on-glass: oklch(1 0 0);
+  --on-glass-key: oklch(0.27 0.045 285);     /* on a white key of the glass */
+  --raised-glass: inset 0 1.5px var(--m-edge) oklch(1 0 0 / 0.72), inset 0 -2px var(--m-edge) oklch(0 0 0 / 0.36), inset 0 0 0 1px oklch(1 0 0 / 0.2), 0 1px 2px oklch(0 0 0 / 0.35), 0 8px 16px -6px oklch(0 0 0 / 0.65);
+  --glass-down: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.5), inset 0 -1px var(--m-edge) oklch(0 0 0 / 0.3);
+  --glass-well: oklch(0 0 0 / 0.36);     /* a hollow in the glass and its shade */
+  --set-in-glass: inset 0 1px 2px oklch(0 0 0 / 0.5), inset 0 -1px var(--m-edge) oklch(1 0 0 / 0.4);
   --set-in: inset 0 2px 3px var(--m-sink-dark), inset 0 -1.5px var(--m-edge) var(--m-sink-lip);
   --set-in-fill: var(--set-in-fill-deep);     /* one set-in ground (owner, 22 Dec): fields, trays, tracks and grooves all use --set-in-fill-deep; this name only points to it */
   --set-in-fill-deep: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3));     /* THE set-in ground: fields, trays, the track of a switch, a segment, a bar or a slider, a check box */
