@@ -18,6 +18,7 @@
     <ProjectReference Include="..\..\src\Base.Web\Base.Web.csproj" />
     <ProjectReference Include="..\..\src\Base.Ui\Base.Ui.csproj" />
     <ProjectReference Include="..\..\src\Base.Ocr\Base.Ocr.csproj" />
+    <ProjectReference Include="..\..\src\Base.Paperless\Base.Paperless.csproj" />
     <ProjectReference Include="..\..\samples\StartApp\StartApp.csproj" />
     <!-- the developer tool that answers an AI chat about the parts (tools/PartsMcp): the test runs its loop in-process -->
     <ProjectReference Include="..\..\tools\PartsMcp\PartsMcp.csproj" />
