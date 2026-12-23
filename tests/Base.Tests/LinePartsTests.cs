@@ -13,6 +13,8 @@ public class LinePartsTests
     [
         ("t.label", "Items"), ("t.name", "Item"), ("t.qty", "Qty"), ("t.amount", "Amount"), ("t.kind", "Kind"), ("t.item", "Item"), ("t.disc", "Discount"), ("t.q", "Is it this one?"),
         ("lineeditor.add", "Add line"), ("lineeditor.up", "Up"), ("lineeditor.down", "Down"), ("lineeditor.remove", "Remove line"), ("lineeditor.remove_tick", "Remove"), ("lineeditor.moved", "Moved to {n}"), ("lineeditor.sum", "Sum"),
+        ("lineeditor.more", "More columns"), ("lineeditor.less", "Fewer columns"), ("strip.forward", "Forward"), ("strip.remove", "Take out"),
+        ("drop.refused", "Not {name}"), ("drop.remove", "Remove"), ("drop.size_b", "{n} B"), ("drop.size_k", "{n} kB"), ("drop.size_m", "{n} MB"), ("drop.upload", "Send"), ("drop.choose", "Choose"),
         ("suggest.yes", "Yes"), ("suggest.search", "Find another"), ("suggest.pick", "This one"), ("suggest.none", "Nothing found."), ("suggest.not_connected", "Not connected."),
         ("suggest.fit_good", "Good match"), ("suggest.fit_maybe", "Maybe"), ("t.cash", "Paid in cash"), ("form.error.invalid", "Invalid"),
     ];
