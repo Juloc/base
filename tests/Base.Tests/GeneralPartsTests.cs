@@ -36,6 +36,20 @@ public class GeneralPartsTests
     // ---- the pager ----
 
     [Fact]
+    public void A_held_pager_is_the_card_of_the_page_number_alone_with_no_link_and_no_rows()
+    {
+        var uses = new PageUses();
+        var html = R(Pager.Held(ListPlace.At("files", 3, 50, 1384, "/files")), uses);
+        Assert.StartsWith("<b-pager data-held data-page=\"3\" data-size=\"50\" data-total=\"1384\" data-key=\"files\"", html);
+        Assert.Contains("pg-pop", html);
+        Assert.Contains("id=\"pg-files\"", html);          // the sheet the key of a phone opens
+        Assert.DoesNotContain("rel=\"next\"", html);
+        Assert.DoesNotContain("b-listback", html);
+        Assert.DoesNotContain("data-whole", html);
+        NoHooks(html);
+    }
+
+    [Fact]
     public void A_pager_without_a_part_is_the_plain_cursor_link_and_with_one_it_adds_the_element_and_its_script()
     {
         var plain = new PageUses();

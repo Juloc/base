@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.80 (on dev; the release will be 2.0.1)
 
+- **Additive: `Pager.Held(place)`:** "Page x of y" for a list whose rows an app's own script holds and draws. Only the card of the `PageKey`; the script says the page with `show(page, total)` and hears `b-page` and `b-size`. For the file explorer.
+
 ## 2.0.1-dev.79 (tagged 23 Dec)
 
 - **Long lists go on by themselves (look change for every app, decided by the owner on 21 and 23 December):** with script a pager that loads in place shows no "Load more" link any more. It watches the area that scrolls around the list (not only the window), loads about 600 px ahead, goes on while the end is in view, shows a row-high "Loading …" line and, after a failure, "Could not load. Try again". Without script the real link stays.
