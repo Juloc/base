@@ -139,9 +139,10 @@ a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-o
 .chips.cchips.f-b:not(.start-chips) > .chip > .cc-ic .icon { width: 20px; height: 20px; }
 .chips.cchips.f-b:not(.start-chips) > .chip > .cc-box { grid-column: 2; grid-row: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; box-sizing: border-box; border: 2px solid color-mix(in oklab, var(--cat, var(--accent)) 60%, var(--surface)); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
 .chips.cchips.f-b:not(.start-chips) > .chip > .cc-box .icon { display: none; width: 16px; height: 16px; }
-.chips.cchips.f-b:not(.start-chips) > .chip:has(input:checked) { --own: color-mix(in oklab, var(--cat, var(--accent)) 20%, var(--surface)); color: var(--text); box-shadow: var(--raised); }
+.chips.cchips.f-b:not(.start-chips) > .chip:has(input:checked) { --own: color-mix(in oklab, var(--cat, var(--accent)) 20%, var(--surface)); color: var(--text); outline: none; box-shadow: var(--raised); }
 .chips.cchips.f-b:not(.start-chips) > .chip:has(input:checked) > .cc-box { --own: var(--cat, var(--accent)); border-color: transparent; background: var(--own); box-shadow: var(--raised-small); color: var(--on-tile); }
 .chips.cchips.f-b:not(.start-chips) > .chip:has(input:checked) > .cc-box .icon { display: block; }
+.chips.cchips.f-b:not(.start-chips) > .chip:has(input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 /* A27: a phone has nothing to drag a file onto: no drop text there, only the button */
 @media (pointer: coarse), (max-width: 899px) {
 .chips.cchips:not(.start-chips) > .chip { min-height: var(--touch); }
