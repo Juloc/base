@@ -10,4 +10,4 @@ docs/DECISIONS.md merge=union
 tests/Base.Tests/script-modules.txt merge=union
 tests/Base.Tests/script-fetches.txt merge=union
 # a key that is there twice stops the start of the app (Texts.cs) and its tests, so a wrong union is seen at once
-src/Base.Ui/Texts/*.txt merge=union
+src/*/Texts/*.txt merge=union
