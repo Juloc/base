@@ -39,7 +39,7 @@ internal sealed class OfflineShells(Assets assets, TextCatalog texts, ShellInfo 
                 var (document, used) = OfflineShell.Render(assets, texts.For(language), shell.AppName, shell.Look, shell.FilledIcons, names, set.TitleKey, view.Component());
                 var file = $"{set.Name}.{language}.{Convert.ToHexStringLower(SHA256.HashData(document))[..12]}.html";
                 files[file] = document;
-                shells[language] = assets.Url("shell/" + file);
+                shells[language] = $"/a/{assets.BuildId}/shell/{file}";          // made here, not a file of Assets: under the build id
                 precache.Add(shells[language]);
                 precache.AddRange(used.Select(assets.Url));
             }
