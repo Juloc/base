@@ -86,11 +86,11 @@ public class CatalogueTests
         Assert.Contains("class=\"state\"", html);                                                    // the error card
         Assert.Contains("&lt;b&gt;Encoded&lt;/b&gt; &amp; safe", html);
         Assert.DoesNotContain("<b>Encoded</b>", html);
-        // every icon of the sprite, in both packs
+        // every icon of the sprite, in both drawings
         foreach (var name in IconSprite.Names.Where(n => !n.EndsWith("-filled")))
         {
             Assert.Contains($"icons.svg#{name}\"", html);
-            Assert.Contains($"icons.svg#{name}-filled\"", html);
+            Assert.Contains($"icons-16.svg#{name}\"", html);
         }
         Assert.Contains("lang=\"de\"", html);                                                        // (the frame follows the person; the examples' texts are the same words in both languages)
         Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/)", html);                     // the catalogue shows the parts that need script, which are module files under the build id; nothing inline
