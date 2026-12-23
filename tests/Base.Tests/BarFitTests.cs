@@ -89,4 +89,12 @@ public class BarFitTests
         Assert.EndsWith("ks-" + BarFit.Step(fit.Width(5)), fit.Key(2));            // a page with a search keeps the room of the "⋮"
         Assert.True(BarFit.Step(new BarFit(2, "Finanzen", back: true).Width(5)) > 375);
     }
+
+    [Fact]
+    public void A_page_whose_search_stays_in_the_page_keeps_no_room_for_a_search_key()
+    {
+        var fit = new BarFit(2, "Debian-System", back: true) { Alone = 2, NoSearch = true };
+        Assert.DoesNotContain("ks-", fit.Key(2)); Assert.DoesNotContain("ks-", fit.Rest());
+        Assert.Equal("kw-" + BarFit.Step(fit.Width(4)), fit.Key(2));
+    }
 }
