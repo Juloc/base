@@ -65,6 +65,11 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--on-ok-soft`: light-dark(oklch(0.4 0.14 152), oklch(0.9 0.15 152))
 - `--income`: light-dark(oklch(0.51 0.19 152), oklch(0.85 0.25 152))
 - `--warn`: light-dark(oklch(0.74 0.18 68), oklch(0.85 0.18 82))
+- `--warn-figure`: light-dark(oklch(0.5648 0.1396 55.18), oklch(0.8238 0.1408 70.17))
+- `--knob`: light-dark(oklch(1 0 0), oklch(0.9386 0.0108 280.47))
+- `--knob-drop`: 0 1px 3px oklch(0 0 0 / 0.333)
+- `--thumb`: oklch(1 0 0)
+- `--thumb-drop`: 0 1px 5px oklch(0 0 0 / 0.4)
 - `--warn-soft`: color-mix(in oklab, var(--warn) 18%, var(--surface))
 - `--on-warn-soft`: light-dark(oklch(0.42 0.13 65), oklch(0.92 0.12 85))
 - `--info`: light-dark(oklch(0.55 0.21 255), oklch(0.78 0.16 250))
@@ -83,6 +88,16 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--cat-7`: light-dark(oklch(0.84 0.19 128), oklch(0.89 0.18 128))
 - `--cat-8`: light-dark(oklch(0.68 0.19 25), oklch(0.76 0.17 25))
 - `--cat-9`: light-dark(oklch(0.70 0.11 62), oklch(0.78 0.10 65))
+- `--mark-0`: #4c7dff
+- `--mark-1`: #c0940c
+- `--mark-2`: #1fae6b
+- `--mark-3`: #d6508e
+- `--mark-4`: #14a9c9
+- `--mark-5`: #f07a1a
+- `--mark-6`: #8a5cf0
+- `--mark-7`: #6f9a1a
+- `--mark-8`: #d9534a
+- `--mark-9`: #a0703c
 - `--on-cat`: oklch(0.22 0.03 260)
 
 ## Chart colours
