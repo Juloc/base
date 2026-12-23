@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.85 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.86 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.85 (tagged 23 Dec)
 
 - **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.
 - **Nothing on a loaded page changes by itself (decision 878).** The dropdowns and date fields are written finished by the server; passkey, push, copy, row arrows, fold keys and the select-all box are there from the first paint; "Apply" of a filter bar is drawn only without script. Nothing to change in an app. A browser without passkeys or push keeps the button and says so when pressed. Of several chosen values the field now says "first +n" from 18 characters on.
