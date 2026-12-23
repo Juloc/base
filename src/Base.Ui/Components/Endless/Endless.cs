@@ -79,7 +79,7 @@ public sealed class Endless(string id, string labelKey, params IComponent[] item
     {
         if (!BottomSheet.IsId(id)) throw new ArgumentException("An id is 1 to 40 characters of a-z, 0-9, dash, underscore.", nameof(id));
         h.Use("c/Endless.js"); h.Use("c/Endless.css");
-        h.Open(Tag.BEndless); h.Class("endless"u8); h.Class(Sideways ? "sideways"u8 : "down"u8); if (Class is not null) h.Class(Class); h.Set(Attr.Id, id); if (PhoneSideways) h.Class("phone-x"u8); h.Set(DataAxis, Sideways ? "x" : "y"); if (PhoneSideways) h.Set(DataPhone, "x"); if (WheelSideways) h.Flag(DataWheel);
+        h.Open(Tag.BEndless); h.Class("endless"u8); h.Class(Sideways ? "sideways"u8 : "down"u8); if (PhoneSideways) h.Class("phone-x"u8); if (Class is not null) h.Class(Class); h.Set(Attr.Id, id); h.Set(DataAxis, Sideways ? "x" : "y"); if (PhoneSideways) h.Set(DataPhone, "x"); if (WheelSideways) h.Flag(DataWheel);
         Ends(ref h, Before, After);
         Lead?.Write(ref h);
         if (Strip is not null) { h.Open(Tag.Div); h.Class("endless-strips"u8); WriteStrip(ref h, Strip); h.Close(Tag.Div); }

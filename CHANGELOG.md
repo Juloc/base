@@ -6,6 +6,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.72 (on dev; the release will be 2.0.1)
 
+- **A calendar of releases as day, week and month, each as tiles and as a list (additive; three drafts, one stays; decision 975):**
+  - **`ReleaseBoard` (a week), `ReleaseDayBoard` (a day), `ReleaseMonth` (a month)**, in an `Endless` with `Class = ReleaseBoard.Class(look, rows, view)`. A week never scrolls down on a computer: "+n more" says what a day does not show and leads to that day; which number stands is chosen by the stylesheet from the height of the view, without script.
+  - **`Endless.WheelSideways`** (the mouse wheel scrolls a sideways view day by day, a trackpad with the fingers) and **`Endless.PhoneSideways`** (days one below the other on a computer, swiped on a phone). Its strip of days reaches days that are not loaded yet; a week wider than the window opens at today when today would be hidden.
+  - **`CalendarBar.Forms`** (tiles or list as a switch of icons) and `PhoneSwipes`; **`Capsule.IconsOnly`**; **`WeekStrip.Numbers`** (the count in a small tag, no dots); `MediaCard.Mini`; `MediaItem.When`; `ReleaseItem.Load`, and `ReleaseItem.Cat` may be null (no colour for a medium).
+  - **Look change:** the info line of a `MediaCard` has no dot after the icon of the medium, as a `MediaItem`.
 - **The details page, third round (additive; look change of `EpisodeGrid` and of a details `MediaHero`; decision 946):**
   - **`TabPanel(tabs, content) { Name }`:** tabs joined to what they show, one set-in tray with the chosen tab as its notch. With a `Name` (a part of `Swap`) a link inside to the page's own path changes the panel in place (`TabPanel.js`); without script it is a page load. `tabs` null: the tray alone.
   - **`SeasonTabs` / `SeasonTab(Href, Name, Current, Done, Of, Short, Note)`:** the level under the tabs, each season with "Seen", "3 / 12" and a thin bar, or "New"; more than eight become small numbered plates. `EpisodeHead.Seasons` and `.Parts` take them in the place of chips.

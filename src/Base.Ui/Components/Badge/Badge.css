@@ -73,3 +73,4 @@
 /* from Components/TickCell/TickCell.css and Styles/legacy.css: places that gave a span in them (the badge too) a look of its own; the badge keeps what they gave it, now in the layer of the part */
 .tick-sub > .badge { gap: 4px; }
 .trio .badge { color: var(--text-2); font-size: 12px; }
+.badge.count { justify-content: center; min-width: 20px; min-height: 18px; padding: 0 6px; font-size: var(--text-label); font-variant-numeric: tabular-nums; }     /* a number alone, small (the releases of a day under its date) */

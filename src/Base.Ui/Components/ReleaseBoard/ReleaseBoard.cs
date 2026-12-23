@@ -27,6 +27,7 @@ public sealed class ReleaseBoard(Stretch stretch, DateOnly today, IReadOnlyList<
 {
     // how many releases a day may show before "+n": one link is written for each that can apply, ReleaseBoard.css shows the one of the window's height
     private static readonly int[] Cuts = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+    internal static readonly Attr DataHeart = Attr.Data("heart");
     private static readonly string[] CutClasses = [.. Cuts.Select(n => "k" + n.ToString(CultureInfo.InvariantCulture))];
 
     /// <summary>What a day without a release says.</summary>
@@ -38,7 +39,7 @@ public sealed class ReleaseBoard(Stretch stretch, DateOnly today, IReadOnlyList<
     public void Write(ref Html h)
     {
         Use(ref h);
-        h.Open(Tag.Section); h.Class("rb-stretch"u8); if (stretch.Today is not null) h.Class("now"u8); stretch.Mark(ref h, first: true); h.Set(Attr.AriaLabel, stretch.Long);
+        h.Open(Tag.Section); h.Class("rb-stretch"u8); if (stretch.Today is not null) h.Class("now"u8); stretch.Mark(ref h, first: true); h.Set(DataHeart, "a"); h.Set(Attr.AriaLabel, stretch.Long);
         foreach (var d in days)
         {
             h.Open(Tag.Section); h.Class("rb-day"u8); if (d.Day == today) h.Class("today"u8); if (d.Slots.Count == 0) h.Class("none"u8); h.Set(Attr.Id, ReleaseWeek.DayId(d.Day));
@@ -115,7 +116,7 @@ public sealed class ReleaseDayBoard(Stretch stretch, DateOnly today, ReleaseBoar
     public void Write(ref Html h)
     {
         ReleaseBoard.Use(ref h);
-        h.Open(Tag.Section); h.Class("rb-stretch"u8); h.Class("rb-one"u8); if (day.Day == today) h.Class("today"u8); if (day.Slots.Count == 0) h.Class("none"u8); h.Set(Attr.Id, ReleaseWeek.DayId(day.Day)); stretch.Mark(ref h, first: true);
+        h.Open(Tag.Section); h.Class("rb-stretch"u8); h.Class("rb-one"u8); if (day.Day == today) h.Class("today"u8); if (day.Slots.Count == 0) h.Class("none"u8); h.Set(Attr.Id, ReleaseWeek.DayId(day.Day)); stretch.Mark(ref h, first: true); h.Set(ReleaseBoard.DataHeart, "a");
         h.Open(Tag.H2); h.Class("rb-name"u8); h.Text(stretch.Long); h.Close(Tag.H2);
         if (Hours is null || day.Slots.Count == 0) ReleaseBoard.Cells(ref h, day, NoneKey, cut: false);
         else

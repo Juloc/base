@@ -755,6 +755,7 @@ a.ws-day:focus-visible { outline: none; box-shadow: var(--focus-soft); }
 .ws-day.on .ws-num { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 .ws-dots { display: flex; justify-content: center; gap: 3px; height: 6px; }
 .ws-dots > i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-ink); }
+.ws-much { display: grid; place-items: center; height: 20px; }     /* WeekStrip.Numbers: the count in a small tag; the place stays on a day without */
 /* the year: a square for each week, five shades */
 .ygrid { display: flex; flex-wrap: wrap; gap: 4px; }
 .ygrid > i { width: 20px; height: 20px; border-radius: var(--r-xs); background: var(--surface-2); }

@@ -295,7 +295,7 @@ public sealed class MediaCard(string title, string href) : IComponent
             if (KindAsIcon) { h.Class("media-kindic"u8); Icon.WriteSmall(ref h, KindIcon); h.Open(Tag.Span); h.Class("sr-only"u8); h.Text(Kind); h.Close(Tag.Span); }
             else h.Text(Kind);
             h.Close(Tag.Span);
-            before = true;
+            before = !KindAsIcon;       // no dot after an icon, as in a row (MediaItem)
         }
         if (Year is not null) { h.Open(Tag.Span); h.Class("media-yr"u8); h.Text((before ? dot : "") + Year); h.Close(Tag.Span); before = true; }
         if (Genre is not null) { h.Open(Tag.Span); h.Class("media-genre"u8); h.Text((before ? dot : "") + Genre); h.Close(Tag.Span); before = true; }
