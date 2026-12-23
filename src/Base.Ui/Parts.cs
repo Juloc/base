@@ -589,7 +589,18 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
 /// </summary>
 public sealed class Pager(string? nextHref) : IComponent
 {
-    private static readonly Attr DataPart = Attr.UrlOf("data-part"), DataInto = Attr.Data("into"), DataWhole = Attr.Data("whole");
+    private static readonly Attr DataPart = Attr.UrlOf("data-part"), DataInto = Attr.Data("into"), DataWhole = Attr.Data("whole"), DataBack = Attr.Data("back");
+
+    /// <summary>
+    /// The pager of a list that knows its number of rows (<see cref="ListPlace.Of"/>): the rows go on as with <see cref="Endless"/> (or <see cref="Part"/>, asked with <c>page</c> and <c>size</c>), a jump opens <c>?page=n</c> and the rows before it come
+    /// when the person scrolls up, the address follows the page in view, and it writes the card of "Page x of y" whose key is a <see cref="PageKey"/> in the page's actions. Without script it is the links to the page before and after. <paramref name="into"/> is the id of the list, on every page of it.
+    /// </summary>
+    public static Pager Numbered(ListPlace place, string into, string? part = null) => new(place.Page < place.Pages ? place.Href(place.Page + 1) : null) { Place = place, Into = into, Part = part };
+
+    internal ListPlace? Place { get; private init; }
+
+    /// <summary>What names the list for the way back to a row, when the address of the page does not (a list beside an entry).</summary>
+    internal string? Back { get; init; }
 
     /// <summary>The address of the part that answers the next rows; null is the plain link of the cursor.</summary>
     public string? Part { get; init; }
@@ -605,12 +616,14 @@ public sealed class Pager(string? nextHref) : IComponent
 
     public void Write(ref Html h)
     {
+        if (Place is { } placed) { WriteNumbered(ref h, placed); return; }
         if (nextHref is null) return;
         if (Into is not null && !BottomSheet.IsId(Into)) throw new ArgumentException("A list id is 1 to 40 characters of a-z, 0-9, dash, underscore.", nameof(Into));
         var flows = Part is not null || Endless;
         if (flows)
         {
-            h.Use("c/Pager.js"); h.Use("c/PagerFlow.css"); h.Open(Tag.BPager);
+            h.Use("c/ListBack.first.js"); h.Use("c/Pager.js"); h.Use("c/PagerFlow.css"); h.Open(Tag.BPager);
+            if (Back is not null) h.Set(DataBack, Back);
             if (Into is not null) h.Set(DataInto, Into);
             if (Part is null) h.Set(DataWhole, Into ?? "table");
         }
@@ -618,17 +631,48 @@ public sealed class Pager(string? nextHref) : IComponent
         h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Class("wide"u8); if (flows) h.Class("pager-go"u8); h.Set(Attr.Href, nextHref); h.Set(Attr.Rel, "next");
         if (Part is not null) h.Set(DataPart, Part);
         h.T(Part is null ? LabelKey : "pager.more"); h.Close(Tag.A);
-        if (flows)
-        {
-            h.Open(Tag.P); h.Class("pager-state"u8); h.Set(Attr.Role, "status");
-            h.Open(Tag.Span); h.Class("pager-wait"u8); h.T("pager.loading"); h.Close(Tag.Span);
-            h.Open(Tag.Span); h.Class("pager-fail"u8); h.T("pager.failed"); h.Text(" ");
-            h.Open(Tag.A); h.Class("pager-retry"u8); h.Set(Attr.Href, nextHref); h.T("pager.retry"); h.Close(Tag.A);
-            h.Close(Tag.Span);
-            h.Close(Tag.P);
-        }
+        if (flows) State(ref h, nextHref);
         h.Close(Tag.Div);
-        if (flows) h.Close(Tag.BPager);
+        if (flows) { h.Open(Tag.BListBack); h.Close(Tag.BListBack); h.Close(Tag.BPager); }
+    }
+
+    // what is said while rows are on their way, or could not be loaded
+    private static void State(ref Html h, string retry)
+    {
+        h.Open(Tag.P); h.Class("pager-state"u8); h.Set(Attr.Role, "status");
+        h.Open(Tag.Span); h.Class("pager-wait"u8); h.T("pager.loading"); h.Close(Tag.Span);
+        h.Open(Tag.Span); h.Class("pager-fail"u8); h.T("pager.failed"); h.Text(" ");
+        h.Open(Tag.A); h.Class("pager-retry"u8); h.Set(Attr.Href, retry); h.T("pager.retry"); h.Close(Tag.A);
+        h.Close(Tag.Span);
+        h.Close(Tag.P);
+    }
+
+    private void WriteNumbered(ref Html h, ListPlace place)
+    {
+        if (Into is null || !BottomSheet.IsId(Into)) throw new ArgumentException("A list with page numbers names its rows by their id (Into).", nameof(Into));
+        h.Use("c/ListBack.first.js"); h.Use("c/Pager.js"); h.Use("c/PagerFlow.css"); h.Use("c/PagerPlace.css");
+        var number = System.Globalization.CultureInfo.InvariantCulture;
+        h.Open(Tag.BPager); h.Set(DataInto, Into);
+        if (Part is null) h.Set(DataWhole, Into); else h.Set(DataPart, Part);
+        h.Set(Attr.Data("page"), place.Page.ToString(number)); h.Set(Attr.Data("size"), place.Size.ToString(number)); h.Set(Attr.Data("total"), place.Total.ToString(number)); h.Set(Attr.Data("key"), place.Key);
+        if (place.Cookie is { } cookie) h.Set(Attr.Data("cookie"), cookie);
+        h.AttrT(Attr.Data("of"), "list.page_of"); h.AttrT(Attr.Data("range"), "list.range");
+        h.Open(Tag.Div); h.Class("pager"u8);
+        if (place.Page > 1) Link(ref h, place.Href(place.Page - 1), "prev", "list.prev");
+        if (place.Page < place.Pages) Link(ref h, place.Href(place.Page + 1), "next", "list.next");
+        State(ref h, place.Href(place.Page));
+        h.Close(Tag.Div);
+        h.Open(Tag.Div); h.Class("menu"u8); h.Class("pg-pop"u8); h.Set(Attr.Popover, ""); h.Set(Attr.Role, "dialog"); h.AttrT(Attr.AriaLabel, "list.pages");
+        new PageCard(place, "pop").Write(ref h);
+        h.Close(Tag.Div);
+        new BottomSheet("pg-" + place.Key, "list.pages", new PageCard(place, "sheet")).Write(ref h);
+        h.Open(Tag.BListBack); h.Close(Tag.BListBack);
+        h.Close(Tag.BPager);
+
+        static void Link(ref Html h, string href, string rel, string labelKey)
+        {
+            h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Class("wide"u8); h.Class("pager-go"u8); h.Set(Attr.Href, href); h.Set(Attr.Rel, rel); h.T(labelKey); h.Close(Tag.A);
+        }
     }
 }
 

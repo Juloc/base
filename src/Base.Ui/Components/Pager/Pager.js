@@ -1,23 +1,15 @@
-// <b-pager>: what the pager of the base does with script (CODE-06). Without it the pager is a real link with a cursor in its address (LIST-01). Endless: the next rows are asked when the end comes near, in the page or in the
-// area that scrolls around the list, and go on while the end stays in view. A link with data-part is a Part of this server that answers one wrapper (a ul) with the items, then the next pager; a pager with data-whole asks the
-// next whole page and takes the rows of the same list from it (by the id data-into, else the rows of the same table). Rows are only added, never removed, and the address of the page stays. A fault says so with "Try again".
+// <b-pager>: what the pager of the base does with script (CODE-06). Without it the pager is a real link with a cursor or a page number in its address (LIST-01). Endless: the next rows are asked when the end comes near, in the
+// page or in the area that scrolls around the list, and go on while the end stays in view. A link with data-part is a Part of this server that answers one wrapper (a ul) with the items, then the next pager; a pager with
+// data-whole asks the next whole page and takes the rows of the same list from it. Rows are only added, never removed. A fault says so with "Try again".
+// A list with page numbers (data-page): the rows before the page it started on come when the person scrolls up, with nothing moving under the eyes; the address follows the page in view; "Page x of y" (the key in the page's bar,
+// the card in a window or a sheet) jumps and chooses the rows of a page (a cookie the server reads).
 import { fragment, styled, linked } from './dom.js';
 
 const LIMIT_MS = 20000;
 const AHEAD = 600;
 const SHEET = /^\/a\/[0-9a-f]{16}\/[A-Za-z0-9._\/-]+\.css$/;
-const busy = new WeakSet();          // lists whose next rows are on their way: never two at once
-
-// the nearest area around an element that scrolls up and down by itself; null is the page
-export function scrollerOf(element) {
-  for (let box = element.parentElement; box && box !== document.body && box !== document.documentElement; box = box.parentElement) {
-    if (/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight + 1) return box;
-  }
-  return null;
-}
-
-// what names a row, so a row that is already there is not added twice
-const rowKey = (row) => row.id || row.dataset?.id || row.querySelector?.('[id^="row-"]')?.id || '';
+const WIDE = '(min-width: 900px)';
+const busy = new WeakSet();          // lists whose rows are on their way: never two at once
 
 async function ask(address, headers) {
   const url = new URL(address, location.href);
@@ -28,33 +20,72 @@ async function ask(address, headers) {
   return answer.text();
 }
 
+const withPage = (address, page) => {
+  const url = new URL(address, location.href);
+  if (page > 1) url.searchParams.set('page', page); else url.searchParams.delete('page');
+  return url;
+};
+
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, name) => values[name] ?? all);
+
 class BPager extends HTMLElement {
   #watch = null;
   #root = null;
-  #onClick = (e) => {
-    const link = e.target.closest('a.pager-retry, a[data-part]');
-    if (!link || !this.contains(link) || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // a new tab or window: the real link
-    e.preventDefault();
-    this.load();
-  };
-  #onResize = () => { if (this.#watch && scrollerOf(this) !== this.#root) this.#observe(); };
+  #last = 0;
+  #frame = 0;
+  #failedBefore = false;
+  #touch = 0;
+  #current = 0;
+  #listening = null;
+  #onClick = (e) => this.#click(e);
+  #onChange = (e) => this.#change(e);
+  #onKeyIn = (e) => { if (e.key === 'Enter' && e.target.matches?.('.pg-card input[type=number]')) { e.preventDefault(); this.#jump(e.target.value); } };
+  #onResize = () => { if (this.#watch && window.baseList.scrollerOf(this) !== this.#root) this.#observe(); };
+
+  get #paged() { return 'page' in this.dataset; }
+  get #pages() { return Math.max(1, Math.ceil(Number(this.dataset.total) / Number(this.dataset.size))); }
+  get #lo() { return Number(this.dataset.lo); }
+  get #hi() { return Number(this.dataset.hi); }
 
   connectedCallback() {
     this.addEventListener('click', this.#onClick);
+    this.addEventListener('change', this.#onChange);
+    this.addEventListener('keydown', this.#onKeyIn);
     addEventListener('resize', this.#onResize);
-    if (this.dataset.state !== 'failed') this.#observe();
+    if (this.#paged) this.#startPaged();
+    if (this.back) this.comeBack();
+    else if (this.dataset.state !== 'failed') this.#observe();
   }
 
   disconnectedCallback() {
     this.removeEventListener('click', this.#onClick);
+    this.removeEventListener('change', this.#onChange);
+    this.removeEventListener('keydown', this.#onKeyIn);
     removeEventListener('resize', this.#onResize);
+    this.#listening?.abort();
+    this.#listening = null;
+    if (this.#frame) { cancelAnimationFrame(this.#frame); this.#frame = 0; }
     this.#unwatch();
+  }
+
+  // the rows the person left from are asked again, then the row is put where it stood
+  async comeBack() {
+    const back = this.back;
+    if (!back) return;
+    this.#unwatch();
+    for (let i = 0; i < 100 && !back.ready(); i++) {
+      if (!await this.load()) break;
+      if (this.back !== back) return;          // another pager took this one's place and goes on with it
+    }
+    this.back = null;
+    back.done();
+    this.#observe();
   }
 
   #observe() {
     this.#unwatch();
-    if (typeof IntersectionObserver !== 'function') return;
-    this.#root = scrollerOf(this);
+    if (typeof IntersectionObserver !== 'function' || !this.isConnected || this.dataset.state === 'end') return;
+    this.#root = window.baseList.scrollerOf(this);
     this.#watch = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) this.load(); }, { root: this.#root, rootMargin: `0px 0px ${AHEAD}px 0px` });
     this.#watch.observe(this);
   }
@@ -64,62 +95,220 @@ class BPager extends HTMLElement {
     this.#watch = null;
   }
 
-  // the element the rows of a document are added to
-  #list(doc) {
-    const into = this.dataset.into;
-    if (into) return doc.getElementById(into);
-    if (!('whole' in this.dataset)) return this.previousElementSibling;
-    const table = this.closest('b-table') ?? this.previousElementSibling;
-    const body = table?.querySelector('tbody');
-    if (!body || doc === document) return body ?? null;
-    return doc.querySelectorAll('tbody')[[...document.querySelectorAll('tbody')].indexOf(body)] ?? null;
-  }
+  #list(doc = document) { return window.baseList.listOf(this, doc); }
 
-  // the next rows as elements and the pager that follows them (null at the end)
-  async #part(link) {
-    const box = fragment(await ask(link.dataset.part, { 'X-Base-Part': '1' })).firstElementChild;
-    if (!box) throw new Error('no rows');
-    const next = box.querySelector('b-pager');
-    next?.remove();
-    return { rows: [...box.children], next };
-  }
-
-  async #whole(link) {
-    const doc = new DOMParser().parseFromString(await ask(link.getAttribute('href'), {}), 'text/html');
+  // the rows of the next (or an earlier) piece and, for a list without page numbers, the pager that follows them
+  async #rows(link, page) {
+    const part = page ? this.dataset.part : link.dataset.part;
+    if (part) {
+      const address = new URL(part, location.href);
+      if (page) { address.searchParams.set('page', page); address.searchParams.set('size', this.dataset.size); }
+      const box = fragment(await ask(address, { 'X-Base-Part': '1' })).firstElementChild;
+      if (!box) throw new Error('no rows');
+      const next = box.querySelector('b-pager');
+      next?.remove();
+      next?.querySelector('b-listback')?.remove();
+      return { rows: [...box.children], next };
+    }
+    const doc = new DOMParser().parseFromString(await ask(page ? withPage(location.href, page) : link.getAttribute('href'), {}), 'text/html');
     const from = this.#list(doc);
     if (!from) throw new Error('no rows');
     await linked([...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href')).filter((href) => SHEET.test(href)));
     const same = (d) => [...d.querySelectorAll('b-pager[data-whole]')].filter((p) => p.dataset.whole === this.dataset.whole);
-    const next = same(doc)[same(document).indexOf(this)] ?? null;
+    const next = page ? null : same(doc)[same(document).indexOf(this)] ?? null;
+    next?.querySelector('b-listback')?.remove();
     const rows = [...from.children].map((row) => document.importNode(row, true));
     for (const row of rows) for (const script of row.querySelectorAll('script')) script.remove();
     return { rows, next: next && document.importNode(next, true) };
   }
 
-  async load() {
-    const link = this.querySelector('a.pager-go');
-    const list = this.#list(document);
-    if (!link || !list || busy.has(list) || !this.isConnected) return;
+  // the next rows (before: the earlier ones); true when some came
+  async load(before = false) {
+    const link = this.querySelector('a.pager-go') ?? this.querySelector('a.pager-retry');
+    this.#failedBefore = before;
+    const list = this.#list();
+    if (!link || !list || busy.has(list) || !this.isConnected) return false;
+    const page = this.#paged ? (before ? this.#lo - 1 : this.#hi + 1) : 0;
+    if (this.#paged && (page < 1 || page > this.#pages)) return false;
     busy.add(list);
-    this.dataset.state = 'busy';
+    if (!before) this.dataset.state = 'busy';
     list.setAttribute('aria-busy', 'true');
     try {
-      const { rows, next } = await (link.dataset.part ? this.#part(link) : this.#whole(link));
-      if (!this.isConnected) return;
+      const { rows, next } = await this.#rows(link, page);
+      if (!this.isConnected) return false;
+      const { rowKey } = window.baseList;
       const have = new Set([...list.children].map(rowKey).filter(Boolean));
-      list.append(...rows.filter((row) => !have.has(rowKey(row))));
+      const fresh = rows.filter((row) => !have.has(rowKey(row)));
+      if (page) for (const row of fresh) row.dataset.pg = page;
+      if (before) this.#prepend(list, fresh); else list.append(...fresh);
       list.dispatchEvent(new CustomEvent('b-updated', { bubbles: true }));
       busy.delete(list);
+      if (page) {
+        if (before) this.dataset.lo = page; else this.dataset.hi = page;
+        if (before && this.dataset.state === 'failed') this.dataset.state = this.#hi >= this.#pages ? 'end' : '';
+        if (!before) {
+          this.dataset.state = page >= this.#pages ? 'end' : '';
+          // a new observer asks again at once when the end is still in view
+          if (page >= this.#pages) this.#unwatch(); else this.#observe();
+        }
+        this.#follow();
+        return true;
+      }
       const again = next?.querySelector('a.pager-go');
       // a pager that leads to itself would ask for ever
-      if (again && again.getAttribute('href') !== link.getAttribute('href')) this.replaceWith(next); else this.remove();
+      if (again && again.getAttribute('href') !== link.getAttribute('href')) { next.back = this.back; this.back = null; this.replaceWith(next); }
+      else { this.#unwatch(); this.dataset.state = 'end'; this.querySelector('.pager').remove(); }     // the element stays: the way back to a row needs it
+      return true;
     } catch {
       this.#unwatch();                 // no more asking by itself; "Try again" asks
       this.dataset.state = 'failed';
+      return false;
     } finally {
       busy.delete(list);
       list.removeAttribute('aria-busy');
     }
+  }
+
+  #click(e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // a new tab or window: the real link
+    const link = e.target.closest('a.pager-retry, a[data-part]');
+    if (link && this.contains(link)) { e.preventDefault(); this.load(this.#failedBefore); return; }
+    const step = e.target.closest('.pg-card [data-step]');
+    if (step) this.#jump(this.#current + Number(step.dataset.step));
+  }
+
+  /* ---- a list with page numbers ---- */
+
+  #startPaged() {
+    this.dataset.lo = this.dataset.lo || this.dataset.page;
+    this.dataset.hi = this.dataset.hi || this.dataset.page;
+    if (this.#hi >= this.#pages) this.dataset.state = 'end';
+    const list = this.#list();
+    if (!list) return;
+    for (const row of list.children) row.dataset.pg = row.dataset.pg || this.dataset.page;
+    this.#current = Number(this.dataset.page);
+    list.style.overflowAnchor = 'none';          // this script keeps the place when rows come in above
+    this.#listening = new AbortController();
+    const signal = this.#listening.signal;
+    const root = window.baseList.scrollerOf(this) ?? window;
+    this.#last = root === window ? scrollY : root.scrollTop;
+    // earlier rows come only when the person moves up: a scroll, a wheel, a finger or a key
+    root.addEventListener('scroll', () => {
+      const at = root === window ? scrollY : root.scrollTop;
+      if (at < this.#last) this.#earlier();
+      this.#last = at;
+      if (!this.#frame) this.#frame = requestAnimationFrame(() => { this.#frame = 0; this.#follow(); });
+    }, { passive: true, signal });
+    root.addEventListener('wheel', (e) => { if (e.deltaY < 0) this.#earlier(); }, { passive: true, signal });
+    root.addEventListener('touchstart', (e) => { this.#touch = e.touches[0].clientY; }, { passive: true, signal });
+    root.addEventListener('touchmove', (e) => { if (e.touches[0].clientY > this.#touch + 8) this.#earlier(); }, { passive: true, signal });
+    document.addEventListener('keydown', (e) => { if (['ArrowUp', 'PageUp', 'Home'].includes(e.key) && !e.target.closest?.('input, textarea, select')) this.#earlier(); }, { signal });
+    document.addEventListener('click', (e) => this.#key(e), { capture: true, signal });
+    this.#labels();
+  }
+
+  // the start of the list is near: the page before it
+  #earlier() {
+    const list = this.#list();
+    if (!list || this.#lo <= 1) return;
+    const root = window.baseList.scrollerOf(list);
+    if (list.getBoundingClientRect().top - (root ? root.getBoundingClientRect().top : 0) > -AHEAD) this.load(true);
+  }
+
+  // rows above: the row that was first stays where it is
+  #prepend(list, rows) {
+    const anchor = list.firstElementChild;
+    const box = window.baseList.scrollerOf(list);
+    const was = anchor?.getBoundingClientRect().top ?? 0;
+    list.prepend(...rows);
+    if (!anchor) return;
+    const by = anchor.getBoundingClientRect().top - was;
+    if (box) box.scrollTop += by; else scrollBy({ top: by, behavior: 'instant' });
+  }
+
+  // the first row under the head of the view
+  #seen() {
+    const list = this.#list();
+    if (!list) return null;
+    const root = window.baseList.scrollerOf(list);
+    const head = root ? null : document.querySelector('.shell-head');
+    const top = root ? root.getBoundingClientRect().top : Math.max(0, head?.getBoundingClientRect().bottom ?? 0);
+    return [...list.children].find((row) => row.getBoundingClientRect().bottom > top + 8) ?? null;
+  }
+
+  #follow() {
+    const page = Number(this.#seen()?.dataset.pg || this.#current);
+    if (page === this.#current) return;
+    this.#current = page;
+    history.replaceState(history.state, '', withPage(location.href, page));
+    this.#labels();
+  }
+
+  /* ---- "Page x of y" ---- */
+
+  #keys() { return document.querySelectorAll(`.pg-key[data-pg="${this.dataset.key}"]`); }
+
+  #labels() {
+    const number = new Intl.NumberFormat(document.documentElement.lang || undefined);
+    const size = Number(this.dataset.size), total = Number(this.dataset.total), page = this.#current;
+    const words = fill(this.dataset.of, { page, total: this.#pages });
+    for (const key of this.#keys()) key.querySelector('.pg-text').textContent = words;
+    for (const title of this.querySelectorAll('.pg-now, .sheet-title')) title.textContent = words;
+    const range = fill(this.dataset.range, { from: number.format(total ? (page - 1) * size + 1 : 0), to: number.format(Math.min(total, page * size)), total: number.format(total) });
+    for (const card of this.querySelectorAll('.pg-card')) {
+      card.querySelector('.pg-range').textContent = range;
+      const field = card.querySelector('input[type=number]');
+      if (document.activeElement !== field) field.value = page;
+      card.querySelector('[data-step="-1"]').disabled = page <= 1;
+      card.querySelector('[data-step="1"]').disabled = page >= this.#pages;
+    }
+  }
+
+  // the key in the bar: on a wide screen it opens the window beside it; on a phone it is the link to the sheet
+  #key(e) {
+    const key = e.target.closest?.(`a.pg-key[data-pg="${this.dataset.key}"]`);
+    if (!key || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    key.closest('.menu:popover-open')?.hidePopover();
+    const pop = this.querySelector('.pg-pop');
+    this.#labels();
+    if (!matchMedia(WIDE).matches || !pop?.showPopover) return;
+    e.preventDefault();
+    if (pop.matches(':popover-open')) { pop.hidePopover(); return; }
+    pop.showPopover();
+    const anchor = key.getBoundingClientRect().height ? key : document.querySelector('.page-more-btn') ?? key;
+    const at = anchor.getBoundingClientRect(), width = pop.offsetWidth, gap = 8;
+    pop.style.inset = 'auto';
+    pop.style.margin = '0';
+    pop.style.left = Math.min(Math.max(gap, at.right - width), innerWidth - width - gap) + 'px';
+    if (at.top > innerHeight / 2) pop.style.bottom = (innerHeight - at.top + gap) + 'px'; else pop.style.top = (at.bottom + gap) + 'px';
+    pop.querySelector('input[type=number]').focus({ preventScroll: true });
+  }
+
+  #jump(value) {
+    const page = Math.min(this.#pages, Math.max(1, Math.round(Number(value)) || 1));
+    if (page !== this.#current) this.#open(page);
+  }
+
+  // the page of the server, without the sheet's fragment (it would open again)
+  #open(page) {
+    const url = withPage(location.href, page);
+    url.hash = '';
+    url.searchParams.delete('size');
+    location.assign(url);
+  }
+
+  #change(e) {
+    const field = e.target;
+    if (field.matches('.pg-card input[type=number]')) { this.#jump(field.value); return; }
+    if (!field.matches('.pg-card input[type=radio]')) return;
+    const size = Number(field.value), old = Number(this.dataset.size);
+    document.cookie = `${this.dataset.cookie}=${size}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+    // the page that holds the first row in view, and that row where it stands
+    const list = this.#list(), row = this.#seen();
+    const index = row ? (Number(row.dataset.pg) - 1) * old + [...list.children].filter((r) => r.dataset.pg === row.dataset.pg).indexOf(row) : 0;
+    const page = Math.floor(index / size) + 1;
+    if (row) { this.dataset.lo = page; window.baseList.remember(this, row, list, true); }
+    this.#open(page);
   }
 }
 

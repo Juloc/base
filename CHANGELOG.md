@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Long lists go on by themselves (look change for every app, decided by the owner on 21 and 23 December):** with script a pager that loads in place shows no "Load more" link any more. It watches the area that scrolls around the list (not only the window), loads about 600 px ahead, goes on while the end is in view, shows a row-high "Loading …" line and, after a failure, "Could not load. Try again". Without script the real link stays.
 - **A `ListPage` with `Rows` and a `SplitList` with `MoreHref` are endless too** (they asked a whole page before): the next page is fetched and its rows added. `SplitList` writes an `id` on its list and its "Load more" link is now the pager's button (seen without script only).
+- **Additive: "Page x of y" for a list that knows its number:** `ListPlace.Of`, `ListSpec.Place`, `Pager.Numbered`, `PageKey`; a jump opens `?page=n`, the rows before it come on scrolling up with nothing moving, the address follows the page in view, 25/50/100 per page. LIST-01 says so (decision 879).
 - **Additive:** `Pager.Endless`, the CSS class `list-area` (400 px that scroll), the texts `pager.loading`, `pager.failed`, `pager.retry`.
 
 ## 2.0.1-dev.76 (on dev; the release will be 2.0.1)

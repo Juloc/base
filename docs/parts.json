@@ -8593,6 +8593,71 @@
       "constructors": []
     },
     {
+      "name": "ListPlace",
+      "folder": "src/Base.Ui/Components/Pager",
+      "purpose": "A list that knows its number of rows says where the person is and jumps: \"Page 3 of 28\" in the page's bar on a computer and in the three dots on a phone, with…",
+      "ids": [
+        "long-list-with-page-numbers"
+      ],
+      "entries": [
+        {
+          "id": "long-list-with-page-numbers",
+          "title": "Long list with page numbers",
+          "group": "Parts with script",
+          "purpose": "A list that knows its number of rows says where the person is and jumps: \"Page 3 of 28\" in the page's bar on a computer and in the three dots on a phone, with…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "At",
+        "Of"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "From",
+          "type": "long",
+          "access": "get"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Page",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "Pages",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "Size",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "Skip",
+          "type": "long",
+          "access": "get"
+        },
+        {
+          "name": "To",
+          "type": "long",
+          "access": "get"
+        },
+        {
+          "name": "Total",
+          "type": "long",
+          "access": "get"
+        }
+      ],
+      "constructors": []
+    },
+    {
       "name": "ListRow",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…",
@@ -8710,6 +8775,11 @@
         {
           "name": "Next",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Place",
+          "type": "ListPlace",
           "access": "init"
         },
         {
@@ -11693,6 +11763,29 @@
       ]
     },
     {
+      "name": "PageKey",
+      "folder": "src/Base.Ui/Components/Pager",
+      "purpose": "A list that knows its number of rows says where the person is and jumps: \"Page 3 of 28\" in the page's bar on a computer and in the three dots on a phone, with…",
+      "ids": [
+        "long-list-with-page-numbers"
+      ],
+      "entries": [
+        {
+          "id": "long-list-with-page-numbers",
+          "title": "Long list with page numbers",
+          "group": "Parts with script",
+          "purpose": "A list that knows its number of rows says where the person is and jumps: \"Page 3 of 28\" in the page's bar on a computer and in the three dots on a phone, with…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(ListPlace place)"
+      ]
+    },
+    {
       "name": "PageTitle",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "The parts of a page's head: the title alone, a title row with a round picture, the way back, a big head with a large tile and tags, and the breadcrumb for a tr…",
@@ -11745,7 +11838,9 @@
         }
       ],
       "variants": [],
-      "factories": [],
+      "factories": [
+        "Numbered"
+      ],
       "states": [],
       "members": [
         {

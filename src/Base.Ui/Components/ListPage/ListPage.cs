@@ -118,6 +118,11 @@ public sealed class ListSpec<T>
     public string? Next { get; init; }
 
     /// <summary>
+    /// A list that knows its number of rows (<see cref="ListPlace.Of"/>): the <see cref="Items"/> are this page's rows, "Page x of y" stands in the page's actions and jumps, and it takes the place of <see cref="Next"/>. With <see cref="Rows"/> only.
+    /// </summary>
+    public ListPlace? Place { get; init; }
+
+    /// <summary>
     /// Choosing rows to act on them together: the bulk actions join the page's bar as it turns into the selection bar while rows are ticked (UI-30). The check boxes themselves are the rows' own: the <see cref="Body"/> writes them from
     /// the same <see cref="TableSelection{TRow}"/>.
     /// </summary>
@@ -127,13 +132,15 @@ public sealed class ListSpec<T>
     public void Apply(PageBody page)
     {
         if ((Rows is null) == (Body is null)) throw new InvalidOperationException("A list is given its rows as a spec or as a body, exactly one of them.");
+        if (Place is not null && Rows is null) throw new InvalidOperationException("Page numbers belong to a list with a row spec; a body writes its own Pager.");
         if (Rows is not null && Items is null) throw new InvalidOperationException("A list with a row spec needs its items.");
         page.Title(TitleKey);
         if (SubKey is not null) page.Sub(SubKey);
         if (HeadHidden) page.HeadUnseen();
         page.Add(new ListBody<T>(this));
-        if (Action is null && Selection is null) return;
+        if (Action is null && Selection is null && Place is null) return;
         var main = Action is { } a ? new IComponent[] { new LinkButton(a.Href, a.LabelKey, ButtonKind.Primary) { IconName = a.Icon, Dialog = a.Dialog } } : [];
+        if (Place is { } place) main = [.. main, new PageKey(place)];
         page.Add(Selection is { } sel
             ? new ActionBar(null, null, main) { Pill = true, InHeadWide = true, SelectionForm = sel.FormId, SelectionActions = sel.PillActions() }
             : new ActionBar(null, null, main) { InHeadWide = true });
@@ -168,7 +175,8 @@ public sealed class ListBody<T>(ListSpec<T> spec) : IComponent
             if (empty) Nothing(ref h); else spec.Body!.Write(ref h);
         }
         // rows from a spec go on by themselves (the base knows their markup); an app's own body keeps the plain link
-        new Pager(spec.Next) { Endless = spec.Rows is not null, Into = spec.Rows is not null ? RowsId : null }.Write(ref h);
+        if (spec.Place is { } place) Pager.Numbered(place, RowsId).Write(ref h);
+        else new Pager(spec.Next) { Endless = spec.Rows is not null, Into = spec.Rows is not null ? RowsId : null }.Write(ref h);
     }
 
     private const string RowsId = "list-rows";

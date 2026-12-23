@@ -252,6 +252,7 @@ A long list goes on by itself: with script no "Load more" link is seen, the next
 
 - A `ListPage` with `Rows` and `Next`, and a `SplitList` with `MoreHref`, do it without a line more: the next whole page is asked and its rows are taken.
 - A list of your own: `new Pager("/things?after=" + next) { Part = "/things/rows?after=" + next }` right after the list, the part answering one `ul` with the items and the next pager; or, without a part, `new Pager(href) { Endless = true, Into = "things" }` (the list with that id, on every page), and `{ Endless = true }` alone for a table (the pager in its foot or right after it). A count of your own ("25 shown") does not follow.
+- A list that knows how many rows it has: `var place = ListPlace.Of(c, "things", total)` in `Load` (page and size from the address and a cookie, bounded), read `place.Size` rows after `place.Skip`, and give the `ListSpec` `Place = place` (or, on a page of your own, `Pager.Numbered(place, "things")` and `new PageKey(place)` in the `ActionBar`). "Page 3 of 28" stands in the page's bar (computer) or in the "⋮" (phone), jumps to `?page=n`, and offers 25, 50 or 100 rows per page (per list and browser).
 - An area of its own: `new El(Tag.Div, list, pager).Class("list-area")` (400 px high), or any box with `overflow-y: auto`.
 
 ## A part that arrives late

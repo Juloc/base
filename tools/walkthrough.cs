@@ -2325,7 +2325,7 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
 
         const string LongRows = "document.querySelectorAll('#long-area > li').length";
         const string LongBox = "document.querySelector('#c-long-list-in-an-area .list-area')";
-        await Behave("endless list: rows come by scrolling in an area, the page stays, no link is seen, and the row at the end keeps its height (wide)", async expect =>
+        await Behave("long list, endless: rows come by scrolling in an area, the page stays, no link is seen, and the row at the end keeps its height (wide)", async expect =>
         {
             await SetView(1440, 900);
             await Open(address + "/base/catalog?only=long-list-in-an-area");
@@ -2345,7 +2345,7 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             await Shot("endless-area");
         });
 
-        await Behave("endless list: a load that fails says so with 'Try again' in the same row, and trying again brings the rows (wide)", async expect =>
+        await Behave("long list, endless: a load that fails says so with 'Try again' in the same row, and trying again brings the rows (wide)", async expect =>
         {
             await SetView(1440, 900);
             await cdp.Send("Network.enable");
@@ -2365,7 +2365,7 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             expect(await Until(LongRows + " >= 50", 6000), "'Try again' brought no rows");
         });
 
-        await Behave("endless list: a ListPage goes on by scrolling the page, from the next whole pages (375 and wide)", async expect =>
+        await Behave("long list, endless: a ListPage goes on by scrolling the page, from the next whole pages (375 and wide)", async expect =>
         {
             const string Rows = "document.querySelectorAll('#list-rows > li').length";
             foreach (var (width, height) in new[] { (375, 812), (1440, 900) })
@@ -2383,7 +2383,7 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             }
         });
 
-        await Behave("endless list: the side of a SplitView goes on by scrolling its own side (wide)", async expect =>
+        await Behave("long list, endless: the side of a SplitView goes on by scrolling its own side (wide)", async expect =>
         {
             const string Rows = "document.querySelectorAll('.split-list > li').length";
             await SetView(1440, 900);
@@ -2395,6 +2395,49 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             expect(await Eval("scrollY") == "0", "the page scrolled");
             expect(await Eval("new Set([...document.querySelectorAll('.split-list > li')].map((e) => e.querySelector('[id]')?.id || e.id)).size === " + Rows) == "true", "a row came twice");
             await Shot("endless-split");
+        });
+
+        const string PagedRows = "document.querySelectorAll('#list-rows > li').length";
+        const string FirstOfPage = "[...document.querySelectorAll('#list-rows > li')].find((li) => li.textContent.trim() === 'Entry 201')";
+        await Behave("long list, page numbers: a jump to page 5 opens ?page=5, scrolling up brings the rows before and the first row keeps its place, the address follows (wide)", async expect =>
+        {
+            await SetView(1440, 900);
+            await Open(address + "/base/catalog/paged?q=keep");
+            await Task.Delay(500);
+            expect(await Eval("document.querySelector('.actions-dock a.pg-key .pg-text').textContent") == "Page 1 of 28", "the key in the bar does not say page 1 of 28");
+            await Click(".actions-dock a.pg-key");
+            expect(await Eval("document.querySelector('.pg-pop').matches(':popover-open')") == "true", "the key did not open the window");
+            expect(await Eval("document.querySelector('.pg-pop .pg-range').textContent") == "1–50 of 1,384", "the range of rows is wrong");
+            await Shot("page-window-1440");
+            await Eval("(() => { const i = document.querySelector('.pg-pop input[type=number]'); i.value = '5'; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()");
+            expect(await Until("location.search === '?q=keep&page=5' && document.querySelector('.actions-dock .pg-text')?.textContent === 'Page 5 of 28' && document.readyState === 'complete'", 6000), "the jump did not open page 5 with the search kept");
+            expect(await Eval("document.querySelector('#list-rows > li').textContent.trim()") == "Entry 201", "page 5 does not begin with entry 201");
+            await Task.Delay(500);
+            var top = double.Parse(await Eval("String(" + FirstOfPage + ".getBoundingClientRect().top)"), System.Globalization.CultureInfo.InvariantCulture);
+            await Eval("window.dispatchEvent(new WheelEvent('wheel', { deltaY: -100 }))");
+            expect(await Until(PagedRows + " >= 100", 6000), "scrolling up brought no rows before");
+            await Task.Delay(300);
+            var now = double.Parse(await Eval("String(" + FirstOfPage + ".getBoundingClientRect().top)"), System.Globalization.CultureInfo.InvariantCulture);
+            expect(Math.Abs(now - top) <= 2, $"the first row moved from {top:0} to {now:0} px");
+            await Eval("window.scrollBy(0, -600)");
+            expect(await Until("location.search === '?q=keep&page=4'", 4000), "the address did not follow the page in view");
+            expect(await Eval("document.querySelector('.actions-dock .pg-text').textContent") == "Page 4 of 28", "the key did not follow the page in view");
+        });
+
+        await Behave("long list, page numbers: on a phone the line in the dots opens a sheet, and the rows per page are kept and read by the server (375)", async expect =>
+        {
+            await SetView(375, 812);
+            await Open(address + "/base/catalog/paged");
+            await Click(".page-more-btn");
+            await Click("a.menu-item.pg-key");
+            expect(await Until("document.querySelector('b-sheet#pg-catalog-paged .sheet-title')?.textContent === 'Page 1 of 28' && document.querySelector('b-sheet#pg-catalog-paged .qa-card').getBoundingClientRect().height > 100", 4000), "the sheet did not open with 'Page 1 of 28'");
+            await Task.Delay(500);
+            await Shot("page-sheet-375");
+            await Eval("document.querySelector('b-sheet#pg-catalog-paged input[value=\"25\"]').click()");
+            expect(await Until("document.readyState === 'complete' && " + PagedRows + " === 25 && document.querySelector('.pg-text')?.textContent === 'Page 1 of 56'", 6000), "25 rows per page were not kept");
+            await Open(address + "/base/catalog/paged");
+            expect(await Eval(PagedRows) == "25", "the server did not read the size");
+            await Eval("document.cookie = document.cookie.split('; ').find((c) => c.includes('rows-catalog-paged')).split('=')[0] + '=50; Path=/'");
         });
 
         await Behave("category picker: typing narrows the tree, no match says so (wide)", async expect =>

@@ -7,3 +7,8 @@
 }
 /* A list in an area of its own: the box scrolls, the page does not. */
 .list-area { height: 400px; overflow-y: auto; overscroll-behavior: contain; padding-inline: 10px; }
+/* the end of a list: the element stays for the way back to a row, nothing of the pager is seen */
+@media (scripting: enabled) { b-pager[data-state="end"] .pager { display: none; } }
+b-listback { display: none; }
+/* on the way back to a row the rows are asked again before the list is seen (ListBack.first.js takes this off) */
+html.b-returning .shell-main { visibility: hidden; }

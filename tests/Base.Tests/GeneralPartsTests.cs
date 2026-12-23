@@ -48,7 +48,7 @@ public class GeneralPartsTests
         var live = R(new Pager("/list?after=9") { Part = "/list/more?after=9" }, uses);
         Assert.StartsWith("<b-pager><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/list?after=9\" rel=\"next\" data-part=\"/list/more?after=9\">Load more</a>", live);
         Assert.Contains("<a class=\"pager-retry\" href=\"/list?after=9\">Try again</a>", live);
-        Assert.Equal(["c/Pager.js", "c/PagerFlow.css"], uses.Files);                        // the real link stays inside, so no script is a page of links
+        Assert.Equal(["c/ListBack.first.js", "c/Pager.js", "c/PagerFlow.css"], uses.Files);                        // the real link stays inside, so no script is a page of links
         NoHooks(live);
 
         var endless = R(new Pager("/list?after=9") { Endless = true, Into = "rows" });

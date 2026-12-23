@@ -2,7 +2,7 @@ using Base.Ui;
 
 namespace Base.Web.Catalogue;
 
-/// <summary>Long lists with made-up rows, served in parts: one that goes on by itself in an area (and a page with page numbers, in the sample pages).</summary>
+/// <summary>Long lists with made-up rows, served in parts: one that goes on by itself in an area, and one with page numbers (a sample page of its own, since its key stands in the page's bar).</summary>
 internal static partial class CatalogueExamples
 {
     internal const int LongTotal = 240, LongStep = 25;
@@ -22,6 +22,18 @@ internal static partial class CatalogueExamples
 
     private static Pager LongPager(int shown) =>
         new(shown < LongTotal ? "/base/catalog?only=long-list-in-an-area&after=" + shown : null) { Part = shown < LongTotal ? "/base/catalog/long/rows?after=" + shown : null, Into = "long-area" };
+
+    internal const int PagedTotal = 1384;
+
+    [Example("Parts with script", "Long list with page numbers", "A list that knows its number of rows says where the person is and jumps: \"Page 3 of 28\" in the page's bar on a computer and in the three dots on a phone, with the rows shown, one stepper and 25, 50 or 100 rows per page (kept per list and browser, read by the server). ListPlace.Of bounds the page and the size; the ListSpec's Place does the rest. The sample is a page of 1,384 made-up rows.", typeof(ListPlace), typeof(PageKey))]
+    private static IComponent PagedListExample()
+    {
+        // show
+        // Load:  var place = ListPlace.Of(c, "things", total);  then read place.Size rows after place.Skip
+        // Spec:  Items = rows, Rows = ..., Place = place
+        return new LinkButton("/base/catalog/paged", "catalog.nav.open", ButtonKind.Tonal);
+        // end
+    }
 
     [Example("Parts with script", "Long list in an area", "A list in an area that scrolls by itself (an element with the class list-area, 400 px high). The pager loads against the area, not the window: rows come about 600 px ahead of the end, one load at a time, a row-high line says when they are on their way or could not be loaded, and with script no link is seen.", typeof(Pager))]
     private static IComponent LongAreaExample()
@@ -51,28 +63,54 @@ internal sealed class CatalogueLongRowsPart : Part
     public override IComponent Define() => CatalogueExamples.LongRows(_after);
 }
 
-/// <summary>A sample page for the long list of a <see cref="ListPage{T}"/>: made-up rows after a cursor, which go on by scrolling the page.</summary>
+/// <summary>A sample page for the long list of a <see cref="ListSpec{T}"/>: made-up rows after a cursor, which go on by scrolling the page. A row leads to the entry page; <c>?bar=1</c> gives both the bar at the bottom of the frame (a soft page change).</summary>
 [Page("/base/catalog/long-list", Base.Service.Permissions.Session)]
-internal sealed class CatalogueLongListPage : ListPage<int>
+internal sealed class CatalogueLongListPage : Page
 {
     private int _after;
+    private bool _bar;
 
     public override ValueTask Load(PageContext c)
     {
         _after = Math.Clamp(c.QueryInt("after") ?? 0, 0, CatalogueExamples.LongTotal);
+        _bar = c.Query("bar") == "1";
         return ValueTask.CompletedTask;
     }
 
-    protected override ListSpec<int> Spec()
+    public override void Define(PageBody page)
     {
         var shown = Math.Min(_after + CatalogueExamples.LongStep, CatalogueExamples.LongTotal);
-        return new()
+        var bar = _bar ? "&bar=1" : "";
+        new ListSpec<int>
         {
             TitleKey = "catalog.title",
             Items = [.. Enumerable.Range(_after + 1, shown - _after)],
-            Rows = new() { Name = static n => "Entry " + n, Href = static n => "/base/catalog?only=long-list-in-an-area&entry=" + n },
-            Next = shown < CatalogueExamples.LongTotal ? "/base/catalog/long-list?after=" + shown : null,
-        };
+            Rows = new() { Name = static n => "Entry " + n, Href = n => "/base/catalog/long-entry?n=" + n + bar },
+            Next = shown < CatalogueExamples.LongTotal ? "/base/catalog/long-list?after=" + shown + bar : null,
+        }.Apply(page);
+        if (_bar) page.FrameBar(new FrameBarDemo());
+    }
+}
+
+/// <summary>The entry page of the long list: the way back is the page's own back link.</summary>
+[Page("/base/catalog/long-entry", Base.Service.Permissions.Session)]
+internal sealed class CatalogueLongEntryPage : Page
+{
+    private int _n;
+    private bool _bar;
+
+    public override ValueTask Load(PageContext c)
+    {
+        _n = Math.Clamp(c.QueryInt("n") ?? 1, 1, CatalogueExamples.LongTotal);
+        _bar = c.Query("bar") == "1";
+        return ValueTask.CompletedTask;
+    }
+
+    public override void Define(PageBody page)
+    {
+        page.Title("catalog.title").Back(_bar ? "/base/catalog/long-list?bar=1" : "/base/catalog/long-list");
+        if (_bar) page.FrameBar(new FrameBarDemo());
+        page.Add(new El(Tag.P, new Text("Entry " + _n)));
     }
 }
 
@@ -98,4 +136,25 @@ internal sealed class CatalogueLongSplitPage : Page
             new SplitPane(new SplitList("/base/catalog/long-split", "catalog.split.list", rows) { MoreHref = shown < CatalogueExamples.LongTotal ? "/base/catalog/long-split?after=" + shown : null }) { TitleKey = "catalog.split.list" },
             new SplitPane(new El(Tag.P, new Text(_entry == 0 ? "Choose an entry." : "Entry " + _entry))) { Title = "Entry" }));
     }
+}
+
+/// <summary>The sample page of a long list with page numbers.</summary>
+[Page("/base/catalog/paged", Base.Service.Permissions.Session)]
+internal sealed class CataloguePagedPage : ListPage<int>
+{
+    private ListPlace _place = null!;
+
+    public override ValueTask Load(PageContext c)
+    {
+        _place = ListPlace.Of(c, "catalog-paged", CatalogueExamples.PagedTotal);
+        return ValueTask.CompletedTask;
+    }
+
+    protected override ListSpec<int> Spec() => new()
+    {
+        TitleKey = "catalog.title",
+        Items = [.. Enumerable.Range((int)_place.Skip + 1, (int)(_place.To - _place.Skip))],
+        Rows = new() { Name = static n => "Entry " + n, Href = static n => "/base/catalog?only=long-list-in-an-area&entry=" + n },
+        Place = _place,
+    };
 }

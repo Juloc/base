@@ -28,7 +28,7 @@ public class SplitViewTests
         var html = R(View([new SplitRow("1", "/mail/1", "Ann", "18:37")], more: "/mail?after=1"));
         Assert.Matches("^<div class=\"split-view two\"><section class=\"split-pane split-side\" aria-label=\"Inbox\"><h2 class=\"split-title\">Inbox</h2><div class=\"split-bar\">search</div><div class=\"split-scroll\"><ul class=\"list card split-list\" id=\"rows-[0-9a-f]{12}\" aria-label=\"Inbox\">", html);
         Assert.Contains("<div class=\"split-pane split-entry\"><div class=\"split-title\" aria-hidden=\"true\">Re &lt;x&gt;</div><div class=\"split-scroll\">the mail</div></div></div>", html);
-        Assert.Matches("<b-pager data-into=\"(rows-[0-9a-f]{12})\" data-whole=\"\\1\"><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/mail\\?after=1\" rel=\"next\">Load more</a>", html);
+        Assert.Matches("<b-pager data-back=\"/mail\\?f=a&amp;b=1\" data-into=\"(rows-[0-9a-f]{12})\" data-whole=\"\\1\"><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/mail\\?after=1\" rel=\"next\">Load more</a>", html);
         Assert.Contains("<b-splitlist data-list=\"/mail?f=a&amp;b=1\"></b-splitlist></div>", html);      // after the rows and the "more" link, inside the scrolling body
     }
 
