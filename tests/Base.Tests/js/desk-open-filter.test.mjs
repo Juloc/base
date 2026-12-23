@@ -95,7 +95,13 @@ test('front and bar have fixed shapes too', () => {
   assert.deepEqual(bar([{ id: 'session', label: 'Sessions: PC', text: 'PC', dot: 'ok', pill: true, chevron: true }, { id: 'windows', icon: 'grid', label: 'Windows', text: 'Windows', count: 3 }]).tools,
     [{ id: 'session', label: 'Sessions: PC', text: 'PC', dot: 'ok', chevron: true, pill: true }, { id: 'windows', label: 'Windows', text: 'Windows', icon: 'grid', count: 3, chevron: false, pill: false }]);
   assert.deepEqual(bar([]).tools, []);
-  for (const tools of [null, [{ id: 'x' }], [{ id: 'X', label: 'a' }], [{ id: 'x', label: 'a', icon: 'skull' }], [{ id: 'x', label: 'a', icon: '../x' }], [{ id: 'x', label: 'a', count: -1 }], [{ id: 'x', label: 'a', count: 1.5 }],
+  // a picture this desk does not know falls away alone: a newer program keeps its bar (decision 971)
+  for (const icon of ['skull', '../x', '<svg>']) assert.deepEqual(bar([{ id: 'x', label: 'a', icon }]).tools, [{ id: 'x', label: 'a', text: '', chevron: false, pill: false }]);
+  assert.deepEqual(bar([{ id: 'pc', label: 'Dev', text: 'Dev', pill: true, mark: { colour: 4, label: 'DEV', kind: 'desktop', x: 1 } }, { id: 'files', icon: 'folder', label: 'Files', part: 40 }, { id: 'net', label: 'Link', text: '18 ms', end: true, tone: 'warn' },
+    { id: 'add', icon: 'plus', label: 'Computer', text: 'Computer', go: true, on: false }]).tools, [
+    { id: 'pc', label: 'Dev', text: 'Dev', chevron: false, pill: true, mark: { colour: 4, label: 'DEV', kind: 'desktop' } }, { id: 'files', label: 'Files', text: '', icon: 'folder', chevron: false, pill: false, part: 40 },
+    { id: 'net', label: 'Link', text: '18 ms', chevron: false, pill: false, end: true, tone: 'warn' }, { id: 'add', label: 'Computer', text: 'Computer', icon: 'plus', chevron: false, pill: false, go: true }]);
+  for (const tools of [null, [{ id: 'x' }], [{ id: 'X', label: 'a' }], [{ id: 'x', label: 'a', icon: 5 }], [{ id: 'x', label: 'a', go: 1 }], [{ id: 'x', label: 'a', part: 101 }], [{ id: 'x', label: 'a', tone: 'red' }], [{ id: 'x', label: 'a', count: -1 }], [{ id: 'x', label: 'a', count: 1.5 }],
     [{ id: 'x', label: 'a', dot: 'red' }], [{ id: 'x', label: 'a', pill: 'yes' }], [{ id: 'x', label: 'a' }, { id: 'x', label: 'b' }], Array.from({ length: 13 }, (_, i) => ({ id: 't' + i, label: 'a' }))])
     assert.equal(bar(tools), null, JSON.stringify(tools)?.slice(0, 60));
 });

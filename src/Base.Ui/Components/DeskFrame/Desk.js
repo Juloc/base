@@ -8,6 +8,7 @@
 // (DeskOpenFilter.js) and draws text only; a frame that moves in the document is loaded again, so no window is ever moved out of the work area.
 import { acceptOpen, allowOf, placeAllowed } from './DeskOpenFilter.js';
 import { FrameKeys } from './FrameKeys.js';
+import { programBar } from './ProgramBar.js';
 import { FrameSessions } from './FrameSessions.js';
 import { frameName } from './PhoneBack.js';
 import { dragGesture } from './Drag.js';
@@ -1128,51 +1129,8 @@ class BDesk extends HTMLElement {
     try { frame.contentWindow.postMessage(message, origin); } catch { /* the frame went */ }
   }
 
-  // the program's bar in the title bar of its window (one bar, decision 850): the title stays for the screen reader; no tools: the plain title again
-  #programBar(win, tools) {
-    const bar = win.querySelector(':scope > .d-wbar');
-    if (!bar) return;
-    const title = bar.querySelector(':scope > b'), grow = bar.querySelector(':scope > .d-grow');
-    let box = bar.querySelector(':scope > .d-wtools[data-program]');
-    if (!tools.length) { box?.remove(); title?.classList.remove('sr-only'); grow?.removeAttribute('hidden'); return; }
-    if (!box) {
-      box = document.createElement('span');
-      box.className = 'd-wtools';
-      box.dataset.program = '';
-      box.setAttribute('role', 'toolbar');
-      box.setAttribute('aria-label', title?.textContent ?? '');
-      (grow ?? bar.querySelector(':scope > .d-wctl'))?.before(box);
-      box.addEventListener('click', (e) => this.#toolPressed(win, e));
-    }
-    title?.classList.add('sr-only');
-    grow?.setAttribute('hidden', '');
-    const parts = tools.map((t) => this.#tool(t));
-    const pills = parts.filter((b) => b.classList.contains('d-wses'));
-    const space = document.createElement('span');
-    space.className = 'd-grow';
-    box.replaceChildren(...pills, space, ...parts.filter((b) => !b.classList.contains('d-wses')));
-  }
-
-  // one tool: text and numbers by property, icons only from the server's template (SEC-05)
-  #tool(t) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'd-wtool' + (t.pill ? ' d-wses' : t.text ? ' d-wtext' : '');      // names of the desk's own: a plain 'pill' is the floating pill of the actions (Dock.css) and brings its rules
-    b.dataset.tool = t.id;
-    b.setAttribute('aria-label', t.label);
-    b.title = t.label;
-    if (t.dot) { const d = document.createElement('span'); d.className = 'd-wdot d-wdot-' + t.dot; b.append(d); }
-    if (t.icon) b.append(this.#toolIcon(t.icon));
-    if (t.text) { const x = document.createElement(t.pill ? 'b' : 'span'); x.textContent = t.text; b.append(x); }
-    if (t.count !== undefined) { const c = document.createElement('b'); c.className = 'd-wcount'; c.textContent = String(t.count); b.append(c); }
-    if (t.chevron) b.append(this.#toolIcon('down'));
-    return b;
-  }
-
-  #toolIcon(name) {
-    const svg = document.getElementById('d-tooltpl')?.content.querySelector(`[data-ic="${name}"] svg`);
-    return svg ? svg.cloneNode(true) : document.createElement('span');
-  }
+  // the program's bar in the title bar of its window (one bar, decision 850; drawn by ProgramBar.js, decision 971): the title stays for the screen reader; no tools: the plain title again
+  #programBar(win, tools) { programBar(win, tools, this, (e) => this.#toolPressed(win, e)); }
 
   // a tool was pressed: the program opens its menu in its frame, under the tool (x and w from the frame's left edge)
   #toolPressed(win, e) {

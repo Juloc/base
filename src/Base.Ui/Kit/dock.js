@@ -12,7 +12,7 @@
 //   baseDesk.forget(id)                            // the session ended
 //   baseDesk.front(id, win)                        // the window <win> of session <id> is in front on its machine (taken only while this window is the desk's front one)
 //   baseDesk.keys(all)                             // true: this program wants ALL keys (a remote computer), also Ctrl+W, Alt+Tab, the Windows key and Esc; the desk holds them for it while its window is in front and in full screen, false gives them back
-//   baseDesk.bar(tools)                            // the tools of this window's bar, drawn by the desk in the title bar; [] gives the plain title back
+//   baseDesk.bar(tools)                            // the tools of this window's bar, drawn by the desk in the title bar (fields: DeskOpenFilter.js cleanTools); [] gives the plain title back
 // What comes back is taken only from window.parent at the desk origin and with the fixed shapes below; anything else is dropped. The desk binds a session to the window that told it,
 // and asks only that window; the program still checks that an ask is for its current session and a window it told last (no action on a machine it no longer shows).
 //

@@ -35,8 +35,8 @@ export function cleanUrl(url, appOrigin) {
 // Every id is plain text of a fixed shape; titles and names go through cleanTitle; lists have a cap; a list with one entry of the wrong shape drops the whole message (no half-read list).
 export const MAX_ID = 64, MAX_WINDOWS = 64, MAX_PINS = 32, MAX_TOOLS = 12, MAX_NAME = 80;
 /** the icons a bar tool may name: names of the kit's sprite, nothing else */
-export const TOOL_ICONS = ['grid', 'keyboard', 'monitor', 'clipboard', 'folder', 'key', 'volume', 'more'];
-export const DOTS = ['ok', 'warn', 'off'];
+export const TOOL_ICONS = ['grid', 'keyboard', 'monitor', 'clipboard', 'folder', 'key', 'volume', 'volume-off', 'more', 'wifi', 'terminal', 'plus', 'mic', 'mic-off'];
+export const DOTS = ['ok', 'warn', 'off', 'rec'], TONES = ['warn', 'bad'];
 const ID = /^[A-Za-z0-9._:-]{1,64}$/;
 const TOOL_ID = /^[a-z0-9-]{1,32}$/;
 const isId = (v) => typeof v === 'string' && ID.test(v);
@@ -67,22 +67,31 @@ export function cleanPins(list) {
   return out;
 }
 
-/** the tools of a program's bar in the title bar: [{id, icon?, label, text?, count?, dot?, chevron?, pill?}] or null */
+/**
+ * the tools of a program's bar in the title bar: [{id, icon?, label, text?, count?, dot?, chevron?, pill?, go?, on?, end?, tone?, part?, mark?}] or null. go: the main button; on: its word in the accent colour; end: at the right (the numbers);
+ * tone: how the numbers stand; part: a transfer, 0 to 100; mark: the machine's mark before the name. A picture this desk does not know falls away alone, the tool stays (decision 971): a newer program keeps its bar.
+ */
 export function cleanTools(list) {
   if (!Array.isArray(list) || list.length > MAX_TOOLS) return null;
   const out = [], seen = new Set();
   for (const x of list) {
     if (!plain(x) || typeof x.id !== 'string' || !TOOL_ID.test(x.id) || seen.has(x.id) || typeof x.label !== 'string' || !optText(x.text)) return null;
-    if (x.icon !== undefined && !TOOL_ICONS.includes(x.icon)) return null;
+    if (x.icon !== undefined && typeof x.icon !== 'string') return null;
+    if (x.part !== undefined && !(typeof x.part === 'number' && x.part >= 0 && x.part <= 100)) return null;
+    if (x.tone !== undefined && !TONES.includes(x.tone)) return null;
     if (x.count !== undefined && !(Number.isInteger(x.count) && x.count >= 0 && x.count <= 999)) return null;
     if (x.dot !== undefined && !DOTS.includes(x.dot)) return null;
-    for (const k of ['chevron', 'pill']) if (x[k] !== undefined && typeof x[k] !== 'boolean') return null;
+    for (const k of ['chevron', 'pill', 'go', 'on', 'end']) if (x[k] !== undefined && typeof x[k] !== 'boolean') return null;
     seen.add(x.id);
     const t = { id: x.id, label: cleanTitle(x.label), text: cleanTitle(x.text ?? '') };
-    if (x.icon) t.icon = x.icon;
+    if (TOOL_ICONS.includes(x.icon)) t.icon = x.icon;
     if (x.count !== undefined) t.count = x.count;
     if (x.dot) t.dot = x.dot;
     t.chevron = !!x.chevron; t.pill = !!x.pill;
+    for (const k of ['go', 'on', 'end']) if (x[k]) t[k] = true;
+    if (x.tone) t.tone = x.tone;
+    if (x.part !== undefined) t.part = x.part;
+    if (x.mark !== undefined) { const mark = cleanMark(x.mark); if (mark) t.mark = mark; }
     out.push(t);
   }
   return out;
@@ -96,11 +105,11 @@ const ICON = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
 /** the address of a session inside its app: a path that begins with one "/", without "//", backslash, space or control character; else null */
 export const cleanPath = (v) => (typeof v === 'string' && v.length <= MAX_PATH && v.startsWith('/') && !v.includes('//') && !v.includes('\\') && !/[\u0000-\u0020\u007f-\u009f\u2028\u2029]/.test(v) ? v : null);
 
-// a label of at most two visible characters (the rule of ServerMark); else ''
+// a label of at most three visible characters (ServerMark draws what it takes); else ''
 const cleanLabel = (v) => {
   const s = typeof v === 'string' ? v.trim() : '';
   if (!s || s.length > 8 || /\p{Cc}/u.test(s)) return '';
-  return [...new Intl.Segmenter().segment(s)].length <= 2 ? s : '';
+  return [...new Intl.Segmenter().segment(s)].length <= 3 ? s : '';
 };
 
 /** the mark of the machine: {colour: 0..9 or null (made from the id), label (or ''), kind}; null when the message has none */
