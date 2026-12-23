@@ -70,3 +70,4 @@
   .row > :is(form, .row-end) .btn.f-b { width: 100%; }
 }
 .btn.speak.icon-only { width: 44px; }
+.btn.copy-btn.icon-only { width: 44px; }

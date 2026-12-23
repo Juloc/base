@@ -37,4 +37,12 @@ internal static partial class CatalogueExamples
             new SpeakButton("selamat pagi", "id-ID") { Form = form },
             new SpeakButton("terima kasih", "id-ID") { Form = form }).Class("cluster"));
         // end
+
+    [Example("Forms", "Copy text, two forms", "Text to copy in form A (a round set-in field with a round key) and form B (the text above, the key with its word at full width).", typeof(CopyText), typeof(PartForm), Wide = true)]
+    private static IComponent CopyFormsExample() =>
+        // show
+        Both(form => new El(Tag.Div,
+            new CopyText("https://example.com/invite/4f9c2a7e") { Form = form },
+            new CopyText("test-key-192.0.2.1-9c3f2e7a41d5") { Form = form }).Class("stack"));
+        // end
 }

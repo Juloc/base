@@ -145,3 +145,7 @@
 /* ---------- the read-aloud key (SpeakButton form A, decision 984): round, the speaker in the accent, filled while it speaks ---------- */
 .btn.speak.icon-only { height: 44px; border-radius: 50%; --btn-ink: var(--accent-ink); }
 .btn.speak.icon-only.speaking { --own: var(--accent); --btn-ink: var(--on-accent); }
+
+/* ---------- the copy key (CopyText, decision 984): the round key of form A with the icon in the accent; in both forms green while it says "Copied" ---------- */
+.btn.copy-btn.icon-only { height: 44px; border-radius: 50%; --btn-ink: var(--accent-ink); }
+b-copy.copied > .btn.copy-btn { --own: var(--tile-ok); --btn-ink: var(--on-tile); }

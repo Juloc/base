@@ -75,4 +75,20 @@ public class StyleFormTests
         Assert.Contains("class=\"say speak\"", Render(new SpeakButton("x", "de"), new PartForms(Speak: PartForm.B)));
         Assert.DoesNotContain("say", Render(new SpeakButton("x", "de") { Form = PartForm.A }, new PartForms(Speak: PartForm.B)).Replace("say=", ""));
     }
+
+    // ---- text to copy ----
+
+    [Fact]
+    public void A_copy_text_of_form_B_has_its_word_under_the_text_and_the_text_is_encoded_in_both_forms()
+    {
+        var a = Render(new CopyText("<b> & \"x\""));
+        Assert.Contains("class=\"btn icon-only copy-btn\"", a);
+        Assert.DoesNotContain("f-b", a);
+        var b = Render(new CopyText("<b> & \"x\"") { Form = PartForm.B });
+        Assert.Contains("<b-copy class=\"copy f-b\"", b);
+        Assert.Contains("class=\"btn go wide lg copy-btn\"", b);
+        Assert.DoesNotContain("aria-label", b);
+        foreach (var html in new[] { a, b }) Assert.Contains("&lt;b&gt; &amp; &quot;x&quot;</code>", html);
+        Assert.Contains("copy f-b", Render(new CopyText("x"), new PartForms(Copy: PartForm.B)));
+    }
 }
