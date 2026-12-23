@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.75 (on dev; the release will be 2.0.1)
 
+- **Buttons in a notification (additive; a notification without them looks as before, decision 949).** `NotificationDraft.Actions`: at most two `NotificationAction(text, path, kind, icon)` that post to a page of the app from the bell's list, the desk's panel, the phone's sheet and the toast; `Notifier.ResolveAsync` takes them away. Migration `web/013_notification_actions`. `NotificationStore.AddAsync` drops actions unless told they are the app's own.
+- **Fixed: the desk shows the notice of the post that led to it** (the hint was read and dropped there).
+
 ## 2.0.1-dev.74 (tagged 23 Dec)
 
 ## 2.0.1-dev.73 (tagged 23 Dec)
