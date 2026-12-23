@@ -7,7 +7,7 @@
 .pg-now { font-weight: 600; font-variant-numeric: tabular-nums; }
 .pg-range { color: var(--muted); font-size: var(--text-s); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pg-step { width: 100%; justify-content: space-between; }
-.pg-step .input { flex: 1 1 auto; min-width: 0; height: 40px; text-align: center; font-size: var(--text-l, 17px); font-weight: 600; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+.pg-step .input { flex: 1 1 auto; min-width: 0; text-align: center; -moz-appearance: textfield; appearance: textfield; }
 .pg-step .input::-webkit-outer-spin-button, .pg-step .input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .pg-size { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding-left: var(--s1); }
 .pg-size > span { white-space: nowrap; }
@@ -17,5 +17,3 @@
 .qa-card .pg-now { display: none; }
 .qa-card .pg-head { margin-top: calc(var(--s2) * -1); padding-inline: 0; }
 .qa-card .pg-size { padding-left: 0; }
-.qa-card .pg-step .input { height: 48px; }
-.qa-card .pg-step > .btn { width: 48px; height: 48px; }

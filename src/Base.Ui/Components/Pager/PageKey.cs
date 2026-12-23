@@ -50,9 +50,9 @@ internal sealed class PageCard(ListPlace place, string where) : IComponent
         h.Open(Tag.Span); h.Class("pg-range"u8); h.Set(Attr.AriaLive, "polite"); h.T("list.range", ("from", Whole(place.From)), ("to", Whole(place.To)), ("total", Whole(place.Total))); h.Close(Tag.Span);
         h.Close(Tag.Div);
         h.Open(Tag.Div); h.Class("step"u8); h.Class("pg-step"u8);
-        Step(ref h, -1, "list.prev", Ic.Left, place.Page <= 1);
+        Step(ref h, -1, "list.prev", Ic.Left, place.Page <= 1, where == "sheet");
         h.Open(Tag.Input); h.Class("input"u8); h.Set(Attr.Type, "number"); h.Set(Attr.Inputmode, "numeric"); h.Set(Attr.Min, "1"); h.Set(Attr.Max, place.Pages.ToString(number)); h.Set(Attr.Value, place.Page.ToString(number)); h.AttrT(Attr.AriaLabel, "list.goto");
-        Step(ref h, 1, "list.next", Ic.Right, place.Page >= place.Pages);
+        Step(ref h, 1, "list.next", Ic.Right, place.Page >= place.Pages, where == "sheet");
         h.Open(Tag.Div); h.Class("pg-size"u8);
         h.Open(Tag.Span); h.T("list.per_page"); h.Close(Tag.Span);
         h.Open(Tag.Div); h.Class("mini"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, "list.per_page");
@@ -71,9 +71,9 @@ internal sealed class PageCard(ListPlace place, string where) : IComponent
 
     private static int Whole(long n) => (int)Math.Min(n, int.MaxValue);
 
-    private static void Step(ref Html h, int by, string labelKey, string icon, bool off)
+    private static void Step(ref Html h, int by, string labelKey, string icon, bool off, bool large)
     {
-        h.Open(Tag.Button); h.Class("btn"u8); h.Class("icon-only"u8); h.Set(Attr.Type, "button"); h.Set(Attr.Data("step"), by.ToString(CultureInfo.InvariantCulture)); h.AttrT(Attr.AriaLabel, labelKey); h.AttrT(Attr.Title, labelKey);
+        h.Open(Tag.Button); h.Class("btn"u8); h.Class("icon-only"u8); if (large) h.Class("lg"u8); h.Set(Attr.Type, "button"); h.Set(Attr.Data("step"), by.ToString(CultureInfo.InvariantCulture)); h.AttrT(Attr.AriaLabel, labelKey); h.AttrT(Attr.Title, labelKey);
         if (off) h.Flag(Attr.Disabled);
         Icon.Write(ref h, icon);
         h.Close(Tag.Button);
