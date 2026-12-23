@@ -7179,6 +7179,11 @@
           "access": "init"
         },
         {
+          "name": "HideLabel",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Id",
           "type": "string",
           "access": "init"
