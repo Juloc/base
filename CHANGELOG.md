@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.77
+
+- **Charts and small measures in the accepted drafts (look change for every app, accepted by the owner on 22 Dec, decision 953; **Breaking** for markup and CSS an app aimed at):** columns, horizontal bars, spark, meter and ring have two forms, A (default) and B; an area chart is a Plate (default), a Band or dense Columns. An app says its default once (`Look = Look.Default with { Forms = new(Meter: PartForm.B) }`), a part may name its own (`Form`, `Chart.AreaForm`, `NumberBox.SparkForm`).
+- **What looks different without any change:** the pale area with its veil is gone (Plate); bars have no outline and no shadow of their own, stacked bars are round only at the top; horizontal bars stand in rows with the value at their end and have no axis (`Height` has no effect on them); the orange of a series is the vivid one; the meter is 12 px in a set-in track; the spark has a dot on its last value; the ring is 48 px; the donut has a raised disc; the number tile with `ShowIcon` is raised in the accent.
+- **Changed markup (an app that styled or scripted it):** chart bars are elements (`.ch-cols`, `.ch-rows`), no longer SVG `rect`; the ring is an SVG inside `.dial`; `.ch-layer` carries no paint of its own.
+
 ## 2.0.1-dev.76 (on dev; the release will be 2.0.1)
 
 - **`UpdateFacts.KeepRoom` (additive, default off):** keeps the strip of the tags although none is there, so one that appears during a run moves nothing.
