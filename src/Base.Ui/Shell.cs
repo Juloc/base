@@ -535,7 +535,7 @@ internal static class ShellFrame
     }
 
     /// <summary>Everything before the content of the page: the skip link, the side menu, the head, and the opening of <c>main</c>.</summary>
-    public static void Begin(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, List<(string Path, MenuBadge Badge)>? badges = null, IComponent? slot = null, MenuItem[]? headMenu = null, bool inDesk = false, string? place = null, IReadOnlyList<ActionBar>? bars = null, Toolbar? toolbar = null, string? from = null, bool headSlot = false, bool hubFramed = false, bool titleOnPhoneOnly = false, bool searchInPage = false, bool fitTitle = false, PageMarks marks = PageMarks.None)
+    public static void Begin(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, List<(string Path, MenuBadge Badge)>? badges = null, IComponent? slot = null, MenuItem[]? headMenu = null, bool inDesk = false, string? place = null, IReadOnlyList<ActionBar>? bars = null, Toolbar? toolbar = null, string? from = null, bool headSlot = false, bool hubFramed = false, bool titleOnPhoneOnly = false, bool searchInPage = false, bool fitTitle = false, IComponent? sideSlot = null, PageMarks marks = PageMarks.None)
     {
         var current = Current(info, scope, path, place);
         var home = FirstPath(info, scope);
@@ -563,6 +563,7 @@ internal static class ShellFrame
             if (swap) SettingsNav(ref h, info, scope, caller, path, BackTarget(info, scope, from, home), badges);
             else
             {
+                if (sideSlot is not null) SideSlot.Open(ref h);      // the page's part and the places are one scroll area (decision 910)
                 h.Open(Tag.Nav); h.Class("nav"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
                 string? navGroup = null;
                 for (var i = 0; i < info.Places.Count; i++)
@@ -579,6 +580,7 @@ internal static class ShellFrame
                     NavItem(ref h, p, i == current, BadgeOf(badges, p, info, caller));
                 }
                 h.Close(Tag.Nav);
+                if (sideSlot is not null) SideSlot.Close(ref h, sideSlot);
             }
             // the foot (decision 859), in the swapped state too: "Administration" (only for a person who may open an area of it) and the app's settings, the open one marked, above the person row (avatar, name and the count of the notifications; look 3D, Part 12)
             h.Open(Tag.Nav); h.Class("nav"u8); h.Class("nav-foot"u8); h.AttrT(Attr.AriaLabel, "shell.nav");

@@ -77,6 +77,9 @@ what apps rely on; such changes are marked **Breaking**.
 - **`UpdateRow.PutBack` (additive, default unchanged):** a failed row that was put back says "put back" with its symbol, and with an `ActionAddress` it keeps the first key, "Try again".
 - **An updates list that is narrow keeps name and version (look change of `UpdateRow`):** by the width of the list, not the window, the tags become symbols (the word stays as tooltip), then "Skip", then "Update" become round keys, then the tags go.
 
+- **A calendar in the frame: `PageBody.SideSlot(part)` and `CalendarBar { InTopBar = true, Month, MenuExtra }` (additive, nothing changes for a page that does not ask; decision 910).** The part stands in the side menu below the places and above the foot; places and part scroll together. It is not drawn under the settings or on a phone. With `InTopBar` the bar is not drawn in the page below 900 px: the phone's top bar shows the date and the view menu (a sheet from below, with `MenuExtra` under the views), the date opens a sheet with `Month` and "Today" (`CalendarTop.js`; without script the date page), and a swipe goes back and on. It takes the page's `TopBarSlot`. Sample page `/base/catalog/calendar`.
+- **New parts `MiniMonth`, `CalendarList` and `SwipeNav` (additive, nothing breaks, decision 910).** `new MiniMonth(month, today, dayHref, previousHref, nextHref) { Shown, Dots, FirstDay }` is a small month with round days, every day and arrow a link. `new CalendarList(id, groups) { AddHref, AddKey, SwapParts }` lists calendars in foldable groups (`CalendarGroup`, `CalendarRow`, `CalendarColour.Category(0..9)` or `.Free("#rrggbb")`); a row is a form (`CalendarList.Wanted`) or a link, with an optional mark and settings link. `new SwipeNav(previousHref, nextHref, area)` turns a sideways swipe into the previous or next page (`SwipeNav.js`) and keeps the two links for a keyboard and a screen reader. Texts `minimonth.*`, `callist.*`, `swipe.label`.
+
 ## 2.0.1-dev.73 (tagged 23 Dec)
 
 - **The update parts draw the second approved round (**Breaking** for `UpdateRow`):** `UpdateRow` has no menu and no details key any more (`MoreItems` and the texts `updaterow.more` and `updaterow.details` are gone); it has two keys, "Update" and "Skip" (`SkipAddress`, `SkipFields`, `Undo` for a skipped one), and `Notes`. `UpdateList` is a set-in well with raised rows (rows are 68 px, on a phone no well), `UpdateHistory` the same material. New: `UpdateFacts`, `UpdateNotes` with `UpdateNoteLine` and `UpdateNoteKind` (card and popover), the symbols `bug`, `trend-up`, `skip-next`, the tag size `.badge.lg`, the tokens `--text-ml` and `--tile-sec`.
@@ -200,6 +203,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fixed: rows with a `SpeakButton` moved while the page loaded.** The server wrote the button hidden and the script showed it after the first paint, so on a phone each row grew. Now it is written as it stays; without script the style leaves it out, and a browser that cannot speak loses it. Apps change nothing.
 
 - **Calendar files: one reader and one writer, `Base.Core.Ics` (additive, nothing breaks, decision 926).** `IcsReader.Read`/`ReadAsync` (events with rules, exceptions, changed dates, alarms, time zones of IANA, Outlook and the file, bounded and never throwing on bad input) and `IcsWriter.Write` (for Google, Apple and Outlook). Guide section "Calendar files". Kalender and School Notes can drop their own readers.
+
 
 ## 2.0.1-dev.69 (tagged 22 Dec)
 
