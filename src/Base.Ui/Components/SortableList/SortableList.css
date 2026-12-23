@@ -1,6 +1,6 @@
 /* SortableList: the rows of a list the person puts in order, two forms (decision 984): A every row a raised card, the grip in front; B one set-in surface, numbered rows, the grip at the end, only the held row a coloured key. The grip and the drag are for script
    (b-sortable); the up and down buttons are the way without it. */
-.sortable { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.list.sortable { position: relative; display: flex; flex-direction: column; gap: 10px; }
 .sortable > .sort-row { position: relative; z-index: 1; border-radius: 22px; background: var(--surface); box-shadow: var(--plate); -webkit-user-select: none; user-select: none; }
 .sortable > .sort-row > .row:not(#_) { flex-wrap: nowrap; align-items: center; gap: var(--s3); min-height: 64px; margin: 0; padding: 8px 12px; background: none; }
 .sortable .sort-row > .row > .g { flex: 1 1 auto; min-width: 0; }
@@ -15,7 +15,7 @@
   .sortable .row-end { display: none; }
 }
 @media (scripting: enabled) and (pointer: fine) { .sortable > .sort-row { cursor: grab; } }
-.f-b > .sortable { gap: 4px; padding: 8px; border-radius: 28px; background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+.f-b > .list.sortable { gap: 4px; padding: 8px; border-radius: 28px; background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
 .f-b > .sortable > .sort-row { background: none; box-shadow: none; }
 .f-b > .sortable > .sort-row > .row:not(#_) { padding-inline: 8px; }
 .f-b > .sortable .sort-grip { background: none; box-shadow: none; }

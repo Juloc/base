@@ -133,7 +133,7 @@ a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-o
 .chips.cchips:not(.start-chips) > .chip:has(input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 
 .chips.cchips.f-b:not(.start-chips) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); max-width: 640px; }
-.chips.cchips.f-b:not(.start-chips) > .chip { display: grid; grid-template-columns: 1fr auto; row-gap: 10px; align-items: start; justify-items: start; min-width: 0; max-width: none; padding: 12px; border-radius: 22px; text-align: start; }
+.chips.cchips.f-b:not(.start-chips) > .chip { display: grid; height: auto; grid-template-columns: 1fr auto; row-gap: 10px; align-items: start; justify-items: start; min-width: 0; max-width: none; padding: 12px; border-radius: 22px; text-align: start; }
 .chips.cchips.f-b:not(.start-chips) > .chip > b { grid-column: 1 / -1; grid-row: 2; font-size: var(--text-s); overflow-wrap: anywhere; }
 .chips.cchips.f-b:not(.start-chips) > .chip > .cc-ic { grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; --own: var(--cat, var(--accent)); background: var(--own); box-shadow: var(--raised-small); color: #fff; }
 .chips.cchips.f-b:not(.start-chips) > .chip > .cc-ic .icon { width: 20px; height: 20px; }
