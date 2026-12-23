@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.83 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.84 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.83 (tagged 23 Dec)
 
 - **A phone's top bar with only the name, the page's slot and the person (additive, decision 982):** `BaseAppOptions.CalmPhoneBar` with `AppFrame.TopBar`; the bell, the settings, the administration and the page's menu lines stand in the person's menu on a phone.
 - **The views of a remote session and a start with pictures are parts (additive, decision 972):** `SessionBar`, `SessionPhone` (look and class names; the app's script builds the elements) and `StartTiles` (with `StartTiles.HeadAction`); `FormActions` for the row of keys under a card; tokens `--warn-figure`, `--ses-knob`, `--ses-knob-drop`, `--ses-thumb`, `--ses-thumb-drop`; `SessionFiles` and `SessionClipboard` (decision 981).
