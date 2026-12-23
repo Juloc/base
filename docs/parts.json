@@ -16831,6 +16831,11 @@
           "access": "init"
         },
         {
+          "name": "KeepRoom",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "PutBack",
           "type": "int",
           "access": "init"
@@ -17054,6 +17059,11 @@
         {
           "name": "Symbol",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tag",
+          "type": "Badge",
           "access": "init"
         },
         {
@@ -17340,8 +17350,18 @@
           "access": "init"
         },
         {
+          "name": "NowShort",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Percent",
           "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "PutBack",
+          "type": "bool",
           "access": "init"
         },
         {
