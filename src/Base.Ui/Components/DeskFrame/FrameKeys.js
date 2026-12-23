@@ -14,6 +14,9 @@ export class FrameKeys {
   /** what the program of <win> said */
   want(win, all) { if (all) this.#wanted.add(win); else this.#wanted.delete(win); }
 
+  /** whether the program of <win> wants all keys */
+  wants(win) { return this.#wanted.has(win); }
+
   /** the window closed or shows a new page: what the old one said counts no more */
   forget(win) { this.#wanted.delete(win); }
 

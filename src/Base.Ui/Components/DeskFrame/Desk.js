@@ -312,6 +312,7 @@ class BDesk extends HTMLElement {
     win.classList.add('focus');
     win.style.zIndex = String(Math.min(Z0 + others.length, Z1));
     this.#sync(save);
+    this.#typeInto(win);
   }
 
   // after a window left or went to the dock: the one that is highest and open takes the focus
@@ -1211,7 +1212,7 @@ class BDesk extends HTMLElement {
   #fromProgram(win, ask) {
     if (ask.kind === 'hello') { this.#forgetFrame(win); this.#tell(win, { t: 'base.desk.hello', can: ['session', 'bar', 'launch'] }); return; }
     if (ask.kind === 'bar') { this.#programBar(win, ask.tools); return; }
-    if (ask.kind === 'keys') { this.#allKeys.want(win, ask.all); this.#holdKeys(); return; }
+    if (ask.kind === 'keys') { this.#allKeys.want(win, ask.all); this.#holdKeys(); if (document.activeElement === document.body || win.contains(document.activeElement)) this.#typeInto(win); return; }
     if (ask.kind === 'front') {
       // only the window in front may say which of its machine's windows is in front, and only of a session it told; a session in the background never takes the front
       const key = this.#frames.key(win, ask.id);
@@ -1293,6 +1294,7 @@ class BDesk extends HTMLElement {
     if (!win.classList.contains('focus')) this.#focus(win);
     const fr = frame.getBoundingClientRect(), br = b.getBoundingClientRect();
     this.#tell(win, { t: 'base.desk.tool', id: b.dataset.tool, x: Math.round(br.left - fr.left), w: Math.round(br.width) });
+    this.#typeInto(win);
   }
 
   // the title of a window: the bar and the taskbar's list show it; an empty one is the name of the app again
@@ -1439,6 +1441,13 @@ class BDesk extends HTMLElement {
   #holdKeys() {
     const front = this.#all.find((w) => w.classList.contains('focus')) ?? null;
     this.#allKeys.check({ front, frame: front && this.#frameOf(front), named: front && this.#asks()[front.dataset.app], full: document.fullscreenElement });
+  }
+
+  // a window in front whose program wants all keys (a remote computer) has the keyboard without a press into it: the focus goes into its frame, once the press that brought it to the front is done; a field the person types in keeps it.
+  // Every other program is left as it was
+  #typeInto(win) {
+    if (!this.#allKeys.wants(win)) return;
+    setTimeout(() => { if (win.classList.contains('focus') && this.#allKeys.wants(win) && !isTextTarget(document.activeElement)) this.#frameOf(win)?.focus({ preventScroll: true }); }, 0);
   }
 
   // "Show desktop" (the bar at the right end of the taskbar): every open window goes to the taskbar; the next press brings back those it took, in their order, when none was opened or brought back in between
@@ -1592,6 +1601,7 @@ class BDesk extends HTMLElement {
       // a mouse: no text selection and no ghost picture from the first press; a finger: a long press drags, and the long press is not the menu host's (the helper opens the menu when the finger lets go without moving)
       if (e.pointerType === 'touch') e.stopPropagation(); else e.preventDefault();
       this.#start(e, win, 'move', '');
+      this.#typeInto(win);
     }
   };
 

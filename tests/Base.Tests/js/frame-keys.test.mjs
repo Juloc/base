@@ -30,6 +30,7 @@ test('a program that takes it back, another window in front, a reload, a close a
   }
   const d = desk(), a = win('a'); d.keys.want(a, true); d.keys.check({ front: a, frame: frame(), named: 'keys', full: all }); d.keys.end(); d.keys.end();
   assert.deepEqual(d.log, ['lock0', 'unlock']);
+  assert.equal(d.keys.wants(a), true); d.keys.forget(a); assert.equal(d.keys.wants(a), false);
 });
 test('from one program to another that wants them too: the first hears no, the second yes', async () => {
   const d = desk(), a = win('a'), b = win('b'); d.keys.want(a, true); d.keys.want(b, true);
