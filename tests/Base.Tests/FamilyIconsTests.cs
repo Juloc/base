@@ -14,4 +14,13 @@ public sealed class FamilyIconsTests
         Assert.True(Base.Service.RequestChecks.IsOwnImagePath(Base.Web.AppIcons.FamilyPath("to-do")!));
         Assert.Null(Base.Web.AppIcons.FamilyPath("no-such-app"));   // no picture: no img that points at a 404, the symbol stays
     }
+
+    /// <summary>Safari on an iPhone computes a filter of an SVG picture at one pixel per point: the whole picture is blurred and its shadow cut off (decision 992). A shadow is drawn as faint layers.</summary>
+    [Fact]
+    public void No_app_picture_has_a_filter()
+    {
+        var files = Directory.GetFiles(Repo.Path_("src", "Base.Web", "AppIcons"), "*.svg", SearchOption.AllDirectories);
+        Assert.NotEmpty(files);
+        Assert.Equal([], files.Where(f => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(f), @"<filter|<fe[A-Z]|filter\s*[=:]")).Select(f => Path.GetRelativePath(Repo.Path_("src"), f)));
+    }
 }

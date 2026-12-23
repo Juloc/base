@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.87 (on dev; the release will be 2.0.1)
 
+- **Fixed: the app pictures were blurred on an iPhone, with cut-off shadows (decision 992):** Safari there computes an SVG filter at one pixel per point. The shadows of all family pictures (`icon.svg`, `favicon.svg`, `icon-maskable.svg`) are now drawn as faint layers without a filter; they look the same elsewhere. Addresses and markup are unchanged; the PNG files too.
+
 ## 2.0.1-dev.86 (tagged 24 Dec)
 
 - **Additive: the cards of an overview (decision 986):** `RowWell` (a short list in a well with raised rows, with `Head`, `Foot`, `Empty`, `OnPhone` and `InPairs`), `PanelGrid` (two or four equal cards: one column on a phone, two in a row, four on a big screen) and `FlagLead` (a country's flag in the place of a row's round tile). No other app changes.
