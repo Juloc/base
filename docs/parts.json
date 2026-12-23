@@ -12304,7 +12304,7 @@
         {
           "id": "offline-list",
           "title": "Offline list",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "The ready list of an offline set (decision 908): rows with a round tick, a heading for each group, one field to add a line and a quiet line for what waits."
         }
       ],
@@ -12353,7 +12353,7 @@
         {
           "id": "offline-list",
           "title": "Offline list",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "The ready list of an offline set (decision 908): rows with a round tick, a heading for each group, one field to add a line and a quiet line for what waits."
         }
       ],
