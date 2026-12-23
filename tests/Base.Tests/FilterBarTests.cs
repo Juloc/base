@@ -218,7 +218,7 @@ public class FilterBarTests
     {
         var html = Render(Bar(Filters(state: "open", from: "2026-12-01", to: "2026-12-09", week: true)));
         Assert.Contains("<button class=\"dd-button\" type=\"button\" role=\"combobox\" aria-haspopup=\"listbox\" aria-expanded=\"false\"><span class=\"dd-value\"><span class=\"dd-prefix\">State: </span><span class=\"dd-v\">Open</span></span>", html);
-        Assert.Contains("<span class=\"bd-prefix\">Due: </span><span class=\"bd-v\">1 – 9 Dec 2026</span>", html);
+        Assert.Contains("<span class=\"bd-prefix\">Due: </span><span class=\"bd-v\">1.–9.12.2026</span>", html);       // the test reads German: a day as 19.12.2026, as DatePicker.js writes it
         Assert.Contains("<span class=\"dd-prefix\">Created: </span><span class=\"dd-v\">This week</span>", html);
         Assert.DoesNotContain("data-auto", html);
     }

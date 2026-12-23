@@ -135,3 +135,6 @@
 .btn.dgo.busy::after { border-color: var(--danger); border-top-color: transparent; }
 .btn.sm.busy::after { border-color: var(--on-accent-soft); border-top-color: transparent; width: 16px; height: 16px; }
 .btn.ghost.busy::after { border-color: var(--accent-ink); border-top-color: transparent; }
+
+/* the filter bar's "Filter" key in a narrow bar (FilterBar.css, container fb): a round key as high and as wide as the search beside it */
+@container fb (max-width: 639px) { .fb-form .btn.fb-open { width: var(--input-h); min-width: var(--input-h); height: var(--input-h); padding: 0; border-radius: var(--r-full); } }
