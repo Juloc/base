@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.80 (on dev; the release will be 2.0.1)
 
+- **Fixed: a chosen file was cut at the foot of the small floating window at 900 px of height.** The text field may get 28 px lower there (102 px) and still takes all the room that is left.
 - **Fixed: on a phone a long fitting tag (`Badge.Fit`) turned the whole second line of a row into dots.** Only the tag gets shorter now; the date and the marks beside it stay whole.
 - **Fixed: a mail in a `LockedFrame` cut long words and addresses and showed broken-picture marks for blocked pictures; the notice is short (look change in this part only).** Words and addresses wrap; a blocked picture is not seen (its room stays, its alternative text too is not seen until the pictures are loaded); the notice says "Images from outside are blocked." with "Load pictures" as a small button in its line. The sandbox and the content policy are unchanged.
 - **Fixed: beside the list of a `SplitView` the page's way back lay unseen under the list's heading.** It is not drawn there, so it cannot be focused either; narrower than 1280 px it is as before.
