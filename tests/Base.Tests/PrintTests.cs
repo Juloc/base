@@ -11,7 +11,7 @@ public class PrintTests
         var html = HtmlWriterTests.Render((ref Html h) => new PrintButton { Id = "print" }.Write(ref h), HtmlWriterTests.Texts(("print.label", "Print")));
 
         Assert.StartsWith("<b-print hidden><button class=\"btn neutral\" type=\"button\" id=\"print\">", html);
-        Assert.Contains("icons.svg#printer", html);
+        Assert.Contains("icons.svg#print", html);
         Assert.Contains(">Print</button></b-print>", html);
     }
 
