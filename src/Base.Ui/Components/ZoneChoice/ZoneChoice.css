@@ -6,7 +6,7 @@ b-zonechoice .zfield { display: none; }
   b-zonechoice .zfield { display: flex; }
 }
 b-zonechoice .zrow { box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px; border-radius: 20px; color: var(--text); font: 500 var(--text-m)/1.25 var(--font); text-align: left; cursor: pointer; }
-b-zonechoice .zflag { flex: none; display: grid; place-items: center; width: 28px; height: 21px; border-radius: 5px; background-size: cover; background-position: center; box-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 12%, transparent), 0 2px 3px -2px rgb(0 0 0 / .5); }
+b-zonechoice .zflag { flex: none; display: grid; place-items: center; width: 28px; height: 21px; border-radius: 5px; background-size: cover; background-position: center; box-shadow: 0 0 0 1px color-mix(in oklab, var(--text) 12%, transparent), 0 2px 3px -2px color-mix(in oklab, var(--text) 40%, transparent); }
 b-zonechoice .zflag.zf-none { box-shadow: none; color: var(--text-2); }
 b-zonechoice .zflag .icon { width: 20px; height: 20px; }
 b-zonechoice .zval { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }

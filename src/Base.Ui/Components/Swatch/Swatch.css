@@ -3,11 +3,11 @@
 .swatches.keys { gap: 4px; }
 .keys .swatch-dot, .keys .swatch-pick input:checked + .swatch-dot, .keys .swatch-pick.on .swatch-dot { position: relative; width: 36px; height: 36px; box-shadow: var(--raised); }
 .keys .swatch-pick input:checked + .swatch-dot, .keys .swatch-pick.on .swatch-dot { width: 42px; height: 42px; }
-.keys .swatch-dot.swatch-cat { --own: var(--cat); color: #fff; }
+.keys .swatch-dot.swatch-cat { --own: var(--cat); color: var(--on-tile); }
 .keys .swatch-dot.none { --own: var(--key-fill); background: var(--own); }
 .keys .swatch-dot.none::after { content: ""; position: absolute; width: 16px; height: 3px; border-radius: 3px; background: var(--text-2); transform: rotate(-45deg); }
 .keys .swatch-dot .pick-tick { display: none; width: 18px; height: 18px; }
-.keys .swatch-dot.app, .keys .swatch-dot[class*="sw-"] { color: #fff; }
+.keys .swatch-dot.app, .keys .swatch-dot[class*="sw-"] { color: var(--on-tile); }
 .keys .swatch-pick input:checked + .swatch-dot .pick-tick { display: block; }
 .keys .swatch-pick input:checked + .swatch-dot.none { color: var(--text); }
 .keys .swatch-pick input:checked + .swatch-dot.none::after { content: none; }

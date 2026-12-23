@@ -37,7 +37,7 @@ public sealed class Zones
 
     private static IReadOnlyList<Entry> ReadList()
     {
-        var file = Path.Combine(Environment.GetEnvironmentVariable("TZDIR") is { Length: > 0 } dir ? dir : "/usr/share/zoneinfo", "zone.tab");
+        const string file = "/usr/share/zoneinfo/zone.tab";
         var lines = File.Exists(file) ? File.ReadAllLines(file) : [];
         var entries = new Dictionary<string, Entry>(StringComparer.Ordinal);
         foreach (var line in lines)
