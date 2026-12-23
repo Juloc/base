@@ -1,12 +1,13 @@
 using Base.Accounts;
 using Base.Core;
 using Base.Service;
+using Microsoft.Net.Http.Headers;
 
 namespace Base.Web.Files;
 
 /// <summary>
 /// The answer of a raw door or a page of the app that is a file behind the session (decision 586): a picture, a drawing, an export. Every answer is written by the one writer of all file answers (<see cref="FileHeaders"/>, the same as for a stored file): <c>Cache-Control:
-/// private, no-store</c>, <c>X-Content-Type-Options: nosniff</c>, a <c>Content-Disposition</c> (a name given: <c>attachment</c> with the name cleaned and encoded as RFC 6266 asks, <c>filename*</c> for a name that is not plain ASCII; no name: <c>inline</c>) and a content
+/// private, no-store</c>, <c>X-Content-Type-Options: nosniff</c>, a <c>Content-Disposition</c> (a name given: <c>attachment</c> with the name cleaned and encoded as RFC 6266 asks, <c>filename*</c> for a name that is not plain ASCII; no name: <c>inline</c>, but HEIC is always an <c>attachment</c>; sound and video answer ranges; a derived picture may be kept, <see cref="Keep"/>) and a content
 /// policy that allows nothing and sandboxes the answer, with <c>frame-ancestors</c> as the pages have it (the connected hub when the app is embeddable, else nobody). A drawing or a page that a browser would RUN (<c>image/svg+xml</c>, <c>text/html</c>) is therefore never
 /// shown inline outside that sandbox; the one exception is an inline PDF, which the browser's own viewer cannot draw in a sandbox. A stream is copied in small pieces, never held whole in memory, and closed on every road out.
 /// <para>
@@ -21,6 +22,8 @@ public sealed class FileAnswer : Base.Ui.IFileAnswer
     private readonly long? _length;
     private readonly string _type;
     private readonly string? _name;
+    private EntityTagHeaderValue? _tag;
+    private TimeSpan _keep;
 
     private FileAnswer(byte[]? bytes, Stream? stream, long? length, string contentType, string? downloadName)
     {
@@ -45,6 +48,24 @@ public sealed class FileAnswer : Base.Ui.IFileAnswer
         ArgumentNullException.ThrowIfNull(stream);
         try { return new(null, stream, length ?? (stream.CanSeek ? stream.Length - stream.Position : null), contentType, downloadName); }
         catch { stream.Dispose(); throw; }           // a wrong type is a mistake of the code, and the stream it was given is still closed
+    }
+
+    /// <summary>The longest a browser may keep a derived picture (<see cref="Keep"/>).</summary>
+    public static readonly TimeSpan MaxKeep = TimeSpan.FromDays(30);
+
+    /// <summary>
+    /// For a DERIVED picture only (a thumbnail, a smaller copy made of an original): the browser may keep it, <c>Cache-Control: private, max-age</c> with a strong ETag of <paramref name="version"/>, and a request that names that tag in <c>If-None-Match</c> is
+    /// answered 304 without bytes. The door's guard and your own read rule run before this answer exists, so before a 304 too; while <paramref name="keep"/> lasts the browser does not ask at all, so choose it as long as a person who lost the right may still see their copy
+    /// (sign-out clears the browser's cache). <paramref name="version"/> changes whenever the bytes do (a hash of the original and the size), 1 to 100 of letters, digits, <c>- _ .</c>; never a name or a secret. Only a png, jpeg, gif or webp shown inline: an original is never cached.
+    /// </summary>
+    public FileAnswer Keep(string version, TimeSpan keep)
+    {
+        if (_name is not null || !FileKinds.IsImage(_type)) throw new InvalidOperationException("Only a derived picture (png, jpeg, gif, webp, shown inline) may be kept by the browser.");
+        if (version is not { Length: >= 1 and <= 100 } || !version.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.')) throw new ArgumentException("A version is 1 to 100 of letters, digits, - _ and .", nameof(version));
+        if (keep < TimeSpan.FromSeconds(1) || keep > MaxKeep) throw new ArgumentOutOfRangeException(nameof(keep), "A derived picture is kept 1 second to 30 days.");
+        _tag = new EntityTagHeaderValue("\"" + version + "\"");
+        _keep = keep;
+        return this;
     }
 
     /// <summary>What the app's code gets when the guard has let a person in: the request's scope (to call its services) and the person.</summary>
@@ -83,7 +104,24 @@ public sealed class FileAnswer : Base.Ui.IFileAnswer
     {
         try
         {
-            FileHeaders.Write(ctx, _type, inline: _name is null, _name);
+            FileHeaders.Write(ctx, _type, inline: _name is null && !FileKinds.IsHeic(_type), _name, _tag is null ? null : _keep);
+            if (_tag is { } tag)
+            {
+                ctx.Response.Headers.ETag = tag.ToString();
+                // If-None-Match is compared weakly (RFC 9110), and only a read is answered with a 304
+                if ((HttpMethods.IsGet(ctx.Request.Method) || HttpMethods.IsHead(ctx.Request.Method))
+                    && ctx.Request.GetTypedHeaders().IfNoneMatch.Any(t => t.Equals(EntityTagHeaderValue.Any) || t.Compare(tag, useStrongComparison: false)))
+                {
+                    ctx.Response.StatusCode = StatusCodes.Status304NotModified;
+                    return;
+                }
+            }
+            // sound and video can be asked for in one range, so that a player can seek: the framework's own range handling (206, 416, several ranges get the whole)
+            if (FileKinds.IsAudio(_type) || FileKinds.IsVideo(_type))
+            {
+                if (_bytes is { } media) { await Results.Bytes(media, _type, enableRangeProcessing: true).ExecuteAsync(ctx); return; }
+                if (_stream is { CanSeek: true, Position: 0 } whole && _length == whole.Length) { await Results.Stream(whole, _type, enableRangeProcessing: true).ExecuteAsync(ctx); return; }
+            }
             ctx.Response.StatusCode = StatusCodes.Status200OK;
             ctx.Response.ContentType = _type.StartsWith("text/", StringComparison.Ordinal) ? _type + "; charset=utf-8" : _type;
             if (_length is { } length) ctx.Response.ContentLength = length;

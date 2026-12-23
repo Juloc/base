@@ -19,8 +19,8 @@ internal static class FileHeaders
         return (sandbox ? "default-src 'none'; style-src 'unsafe-inline'; sandbox; " : "default-src 'none'; ") + "frame-ancestors " + ancestor;
     }
 
-    /// <summary>Writes the headers of a file answer. <paramref name="fileName"/> is a name already cleaned (<see cref="FileNames.Clean"/>), or null for none; <paramref name="inline"/> says whether the browser may show it.</summary>
-    public static void Write(HttpContext ctx, string type, bool inline, string? fileName)
+    /// <summary>Writes the headers of a file answer. <paramref name="fileName"/> is a name already cleaned (<see cref="FileNames.Clean"/>), or null for none; <paramref name="inline"/> says whether the browser may show it; <paramref name="keep"/> (only for a derived picture, <see cref="FileAnswer.Keep"/>) lets the browser keep it that long, else it is never stored.</summary>
+    public static void Write(HttpContext ctx, string type, bool inline, string? fileName, TimeSpan? keep = null)
     {
         var disposition = new ContentDispositionHeaderValue(inline ? "inline" : "attachment");
         if (fileName is not null) disposition.SetHttpFileName(fileName);
@@ -28,6 +28,6 @@ internal static class FileHeaders
         headers.ContentDisposition = disposition.ToString();
         headers.ContentSecurityPolicy = Policy(ctx, sandbox: !(inline && type == "application/pdf"));
         headers["X-Content-Type-Options"] = "nosniff";
-        headers.CacheControl = "private, no-store";
+        headers.CacheControl = keep is { } age ? "private, max-age=" + (long)age.TotalSeconds : "private, no-store";
     }
 }

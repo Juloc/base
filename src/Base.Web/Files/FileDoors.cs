@@ -129,7 +129,7 @@ internal static class FileDoors
         return n > FieldBytes ? null : System.Text.Encoding.UTF8.GetString(buffer, 0, n);
     }
 
-    private static async Task<IResult> UploadAsync(HttpContext ctx, ReadFileUse readUse, SaveFile save, FileDisk disk, FileUploads uploads, IEnumerable<IFileObserver> observers, ILogger<FileUploads> log)
+    private static async Task<IResult> UploadAsync(HttpContext ctx, ReadFileUse readUse, SaveFile save, FileDisk disk, FileUploads uploads, IEnumerable<IFileObserver> observers, BaseAppOptions app, ILogger<FileUploads> log)
     {
         var request = ctx.Request;
         var ct = ctx.RequestAborted;
@@ -186,7 +186,7 @@ internal static class FileDoors
 
                 // the file: written to a temporary file, counted, hashed and judged by its first bytes while it streams (FILE-01, FILE-02); the same intake as a save of the server (FileSaver)
                 var shownName = FileNames.Clean(HeaderUtilities.RemoveQuotes(disposition.FileNameStar).Value ?? HeaderUtilities.RemoveQuotes(disposition.FileName).Value);
-                var taken = await FileIntake.TakeAsync(section.Body, disk, shownName, FileKinds.CleanDeclared(section.ContentType), ownerKey, limits, ct);
+                var taken = await FileIntake.TakeAsync(section.Body, disk, shownName, FileKinds.CleanDeclared(section.ContentType), ownerKey, limits, app.Files?.Media ?? FileMedia.None, ct);
                 if (taken.Failed is not null) return Back(ctx, back, HintFor(taken.Failed));
                 var draft = taken.Draft!;
                 var id = draft.Id;
@@ -260,7 +260,7 @@ internal static class FileDoors
 
     /// <summary>
     /// Serves a stored file (FILE-03): the sniffed type and only that, <c>nosniff</c> (already on every answer), a content policy that allows nothing and puts the answer in a sandbox, <c>attachment</c> with the encoded name unless the person asked for inline and the
-    /// type is on the list of <see cref="FileKinds.Inline"/>, ranges and an ETag of the content hash. The name in the header is encoded by the framework from the cleaned name; no other text of a request or a row is in a header.
+    /// type is on the list of <see cref="FileKinds.Inline"/> (sound and video among them, so a player can ask for one range of it; a request for several ranges gets the whole file, one past the end a 416), ranges and an ETag of the content hash. Every request, a range too, has passed the session and the read rule before it comes here. The name in the header is encoded by the framework from the cleaned name; no other text of a request or a row is in a header.
     /// </summary>
     private static async Task<IResult> ServeAsync(HttpContext ctx, FileDisk disk, StoredFile file, bool wantInline, ILogger log)
     {

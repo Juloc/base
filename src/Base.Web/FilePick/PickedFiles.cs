@@ -72,9 +72,10 @@ public sealed class PickedFiles
     private readonly FileUploads _uploads;
     private readonly IReadOnlyList<IPickSource> _sources;
     private readonly ILogger<PickedFiles> _log;
+    private readonly FileMedia _media;
 
-    internal PickedFiles(DataSources data, FileDisk disk, FileUploads uploads, IEnumerable<IPickSource> sources, ILogger<PickedFiles> log) =>
-        (_data, _disk, _uploads, _sources, _log) = (data, disk, uploads, [.. sources], log);
+    internal PickedFiles(DataSources data, FileDisk disk, FileUploads uploads, IEnumerable<IPickSource> sources, ILogger<PickedFiles> log, FileMedia media = FileMedia.None) =>
+        (_data, _disk, _uploads, _sources, _log, _media) = (data, disk, uploads, [.. sources], log, media);
 
     /// <summary>At most this many files in one read, over all sources.</summary>
     public const int MaxFiles = 50;
@@ -144,7 +145,7 @@ public sealed class PickedFiles
 
     private async Task<Error?> TakeAsync(Stream source, string shownName, string declared, FileUse limits, string field, List<PickedFile> made, CancellationToken ct)
     {
-        var taken = await FileIntake.TakeAsync(source, _disk, shownName, declared, "", limits, ct);
+        var taken = await FileIntake.TakeAsync(source, _disk, shownName, declared, "", limits, _media, ct);
         if (taken.Failed is { } failed) return Fail(field, failed switch { "files.too_large" => "pick_too_large", "files.empty" => "pick_empty", _ => "pick_failed" });
         var draft = taken.Draft!;
         var stream = _disk.Open(draft.Id);

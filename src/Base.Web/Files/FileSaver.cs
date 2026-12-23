@@ -9,7 +9,7 @@ namespace Base.Web.Files;
 /// (<see cref="FileIntake"/>, the code of the upload door), the largest file, the space of the person and the number of files are checked, once early and once under the lock of the person (<see cref="SaveFile.StoreAsync"/>), and the observers (the thumbnail) are told after
 /// the commit. Never a page and never a service: no session asks for it, the app's own code does, for a person it names (DATA-03: the owner is the person given, the name and the owner key are cleaned like an upload's). A failed save leaves no row and no bytes.
 /// </summary>
-public sealed class FileSaver(DataSources data, FileDisk disk, TimeProvider clock, FileUploads uploads, IEnumerable<IFileObserver> observers, ILogger<FileSaver> log)
+public sealed class FileSaver(DataSources data, FileDisk disk, TimeProvider clock, FileUploads uploads, IEnumerable<IFileObserver> observers, ILogger<FileSaver> log, BaseAppOptions? options = null)
 {
     /// <summary>
     /// Stores <paramref name="stream"/> as a file of <paramref name="person"/>. <paramref name="name"/> is cleaned like the name of an upload (never a path); <paramref name="ownerKey"/> says what the file belongs to (<c>mail:42</c>, empty: the person's own).
@@ -23,7 +23,7 @@ public sealed class FileSaver(DataSources data, FileDisk disk, TimeProvider cloc
 
         FileUse limits;
         await using (var sql = new SqlScope(data.Read)) limits = await FileLimits.ReadAsync(sql, person, ct);
-        var taken = await FileIntake.TakeAsync(stream, disk, FileNames.Clean(name), "", ownerKey, limits, ct);
+        var taken = await FileIntake.TakeAsync(stream, disk, FileNames.Clean(name), "", ownerKey, limits, options?.Files?.Media ?? FileMedia.None, ct);
         if (taken.Failed is { } failed) return Refusal(failed);
         var draft = taken.Draft!;
 
