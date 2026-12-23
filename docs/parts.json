@@ -2361,7 +2361,7 @@
         {
           "id": "columns-of-cards",
           "title": "Columns of cards",
-          "group": "Frame",
+          "group": "Records and totals",
           "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…"
         }
       ],
@@ -2390,7 +2390,7 @@
         {
           "id": "columns-of-cards",
           "title": "Columns of cards",
-          "group": "Frame",
+          "group": "Records and totals",
           "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…"
         }
       ],
@@ -2413,7 +2413,7 @@
         {
           "id": "columns-of-cards",
           "title": "Columns of cards",
-          "group": "Frame",
+          "group": "Records and totals",
           "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…"
         }
       ],
@@ -4481,7 +4481,7 @@
         {
           "id": "days-as-cards",
           "title": "Days as cards",
-          "group": "Lists",
+          "group": "Records and totals",
           "purpose": "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…"
         },
         {
@@ -4720,7 +4720,7 @@
         {
           "id": "days-as-cards",
           "title": "Days as cards",
-          "group": "Lists",
+          "group": "Records and totals",
           "purpose": "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…"
         },
         {
@@ -9203,7 +9203,7 @@
         {
           "id": "head-of-an-item",
           "title": "Head of an item",
-          "group": "Frame",
+          "group": "Records and totals",
           "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile)."
         }
       ],
@@ -9242,7 +9242,7 @@
         {
           "id": "head-of-an-item",
           "title": "Head of an item",
-          "group": "Frame",
+          "group": "Records and totals",
           "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile)."
         }
       ],
@@ -9406,7 +9406,7 @@
         {
           "id": "head-of-an-item",
           "title": "Head of an item",
-          "group": "Frame",
+          "group": "Records and totals",
           "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile)."
         }
       ],
@@ -10246,19 +10246,13 @@
     {
       "name": "ListRow",
       "folder": "src/Base.Ui/Components/KitParts",
-      "purpose": "ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.",
+      "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…",
       "ids": [
-        "rows-with-a-chart--amount-and-fold",
         "rows-with-meters--links-and-tags",
-        "rows-with-a-small-middle"
+        "rows-with-a-small-middle",
+        "rows-with-a-chart--amount-and-fold"
       ],
       "entries": [
-        {
-          "id": "rows-with-a-chart--amount-and-fold",
-          "title": "Rows with a chart, amount and fold",
-          "group": "Lists",
-          "purpose": "ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right."
-        },
         {
           "id": "rows-with-meters--links-and-tags",
           "title": "Rows with meters, links and tags",
@@ -10270,6 +10264,12 @@
           "title": "Rows with a small middle",
           "group": "Lists",
           "purpose": "A row with something small between the text and the number at the end (a spark)."
+        },
+        {
+          "id": "rows-with-a-chart--amount-and-fold",
+          "title": "Rows with a chart, amount and fold",
+          "group": "Records and totals",
+          "purpose": "ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right."
         }
       ],
       "variants": [],
@@ -15101,7 +15101,7 @@
         {
           "id": "rows-with-a-chart--amount-and-fold",
           "title": "Rows with a chart, amount and fold",
-          "group": "Lists",
+          "group": "Records and totals",
           "purpose": "ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right."
         }
       ],
@@ -15740,7 +15740,7 @@
         {
           "id": "share-bar-with-legend",
           "title": "Share bar with legend",
-          "group": "Charts",
+          "group": "Records and totals",
           "purpose": "ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it."
         }
       ],
@@ -15784,7 +15784,7 @@
         {
           "id": "share-bar-with-legend",
           "title": "Share bar with legend",
-          "group": "Charts",
+          "group": "Records and totals",
           "purpose": "ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it."
         }
       ],

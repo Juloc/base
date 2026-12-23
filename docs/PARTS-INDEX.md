@@ -21,8 +21,6 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `search-results-and-sources` Search results and sources: SearchField, SearchResults, SearchSourceForm — The search of the desk (SHELL-03, decision 398): a field (a GET form, so it works without script), the hits grouped by source, and the form that switches the s…
 - `document-beside-its-facts--with-the-waiting-list` Document beside its facts, with the waiting list: DocRail, DocRailItem — The same as below with Rail: from 1600 px of window a list of the waiting documents stands at the left (300 px, scrolls by itself), the current one raised with…
 - `document-beside-its-facts` Document beside its facts: DocBeside — The page of one document: from 900 px of window the facts at the left (320 px or more, 480 px from 1600 px) and the document at the right, staying in view whil…
-- `columns-of-cards` Columns of cards: CardColumns, CardColumn, CardGrid — CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…
-- `head-of-an-item` Head of an item: ItemHead, ItemFigure, ItemTile — ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).
 - `open-pages-as-tabs` Open pages as tabs: FrameTabs — Pages of this app open side by side, each alive while another is in front: switching loads nothing.
 - `dialog-in-two-columns` Dialog in two columns: DialogCard, DialogCols — The body of a large dialog (size l, 940 px) in two columns.
 - `dialog-with-a-notice` Dialog with a notice: DialogCard, Notice — A notice in the body of a dialog, above its foot, with buttons of its own, and a foot with a start and an end side.
@@ -118,8 +116,6 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `progress-and-numbers` Progress and numbers: El — A card with a tag and a line, the number trio (a number and its label, three side by side) and a meter under it.
 - `bar-chart--donut-and-line-chart` Bar chart, donut and line chart: El — Three small charts as markup and CSS only: bars (the current one has the colour, a height is a class h-10 to h-100), a donut (circles with dash lengths) and li…
 - `empty-state` Empty state: EmptyState — What a list shows when there is nothing yet: what belongs here and the first step as a link (LIST-02).
-- `days-as-cards` Days as cards: DayList<>, DaySelectButton — DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…
-- `rows-with-a-chart--amount-and-fold` Rows with a chart, amount and fold: ListRow, RowAmount — ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.
 - `table-with-groups` Table with groups: Table<>, TableGroup<>, TableGroups<>, TableSwitch, GroupCell — Rows in folding blocks.
 - `table-as-a-tree` Table as a tree: Table<> — A row with children: the children lie in a soft block under it, a second level in a block inside it, and the page gives the lists.
 - `table-with-a-line-of-its-own-on-a-phone` Table with a line of its own on a phone: Table<>, Column<> — On a phone a row is two lines: the title and the other columns side by side.
@@ -252,7 +248,14 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `chart-with-legend` Chart with legend: Chart — A chart without a selector writes its own legend: raised keys for the series.
 - `chart-data-selector` Chart data selector: ChartSelect, ChartChoice, ChartPick — The selector alone (ChartSelect): a set-in track with a white raised key on the chosen part, a list of plain links.
 - `spark-and-meter` Spark and meter: Spark, Meter — The small ones in the same look: a sparkline (a line with a soft area, in a colour) and a meter (a raised fill on a set-in track), in a card with a number.
+
+## Records and totals
+
+- `days-as-cards` Days as cards: DayList<>, DaySelectButton — DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…
+- `columns-of-cards` Columns of cards: CardColumns, CardColumn, CardGrid — CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…
+- `head-of-an-item` Head of an item: ItemHead, ItemFigure, ItemTile — ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).
 - `share-bar-with-legend` Share bar with legend: ShareBar, Share — ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.
+- `rows-with-a-chart--amount-and-fold` Rows with a chart, amount and fold: ListRow, RowAmount — ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.
 
 ## Parts with script
 
