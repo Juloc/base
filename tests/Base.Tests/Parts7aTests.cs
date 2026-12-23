@@ -645,6 +645,22 @@ public partial class Parts7aTests
     }
 
     [Fact]
+    public void A_row_icon_may_open_its_page_as_a_dialog_and_does_not_by_itself()
+    {
+        string Row(bool dialog)
+        {
+            var buffer = new ArrayBufferWriter<byte>();
+            var h = new Html(buffer, HtmlWriterTests.Texts(Words));
+            RowAction.Link(ref h, "/items/", "one", "/edit", "t.b", Ic.Edit, dialog: dialog);
+            return Encoding.UTF8.GetString(buffer.WrittenSpan);
+        }
+        Assert.Contains("href=\"/items/one/edit\" data-dialog", Row(true));
+        Assert.DoesNotContain("data-dialog", Row(false));
+        // a click beside the title goes the title's way: a dialog when its link is one
+        Assert.Contains("else if (link.hasAttribute('data-dialog')) link.click();", Repo.Read("src", "Base.Ui", "Components", "Table", "Table.js"));
+    }
+
+    [Fact]
     public void A_link_with_OwnWindow_keeps_its_opener_and_only_for_an_address_of_this_server()
     {
         Assert.Contains("href=\"/pick?app=x\" target=\"_blank\" rel=\"opener\"", R(new LinkButton("/pick?app=x", "t.b", ButtonKind.Primary) { OwnWindow = true, Rel = "next" }));

@@ -974,18 +974,18 @@ public static class RowAction
     /// <summary>The empty place of an action that a row lacks: as wide and as high as one small icon button, so the other icons of the row keep their places and nothing shifts. Hidden on a phone, where the quiet buttons are hidden too. A group head writes it for the actions of the rows that come before its own.</summary>
     public static void Gap(ref Html h) { h.Open(Tag.Span); h.Class("t-gap"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Span); }
 
-    /// <summary>A button that leads to another page (a way to the row's edit page); <paramref name="newTab"/> opens it in a new tab.</summary>
-    public static void Link(ref Html h, string start, Guid id, string end, string labelKey, string icon, RowKind kind = RowKind.Quiet, bool newTab = false)
+    /// <summary>A button that leads to another page (a way to the row's edit page); <paramref name="newTab"/> opens it in a new tab, <paramref name="dialog"/> says that the page is a dialog page (a <see cref="DialogCard"/>): with script it opens over the list, as <see cref="LinkButton.Dialog"/> does.</summary>
+    public static void Link(ref Html h, string start, Guid id, string end, string labelKey, string icon, RowKind kind = RowKind.Quiet, bool newTab = false, bool dialog = false)
     {
-        h.Open(Tag.A); Look(ref h, kind, icon); h.SetUrl(Attr.Href, start, id, end); if (newTab) h.NewTab();
+        h.Open(Tag.A); Look(ref h, kind, icon); h.SetUrl(Attr.Href, start, id, end); if (newTab) h.NewTab(); if (dialog) { h.Use("c/DialogHost.js"); h.Flag(Attr.DataDialog); }
         Inside(ref h, kind, labelKey, icon);
         h.Close(Tag.A);
     }
 
     /// <summary>A button that leads to another page, for a row with a short text key (<see cref="Html.IsRowKey"/>) instead of an id.</summary>
-    public static void Link(ref Html h, string start, string key, string end, string labelKey, string icon, RowKind kind = RowKind.Quiet, bool newTab = false)
+    public static void Link(ref Html h, string start, string key, string end, string labelKey, string icon, RowKind kind = RowKind.Quiet, bool newTab = false, bool dialog = false)
     {
-        h.Open(Tag.A); Look(ref h, kind, icon); h.SetUrl(Attr.Href, start, key, end); if (newTab) h.NewTab();
+        h.Open(Tag.A); Look(ref h, kind, icon); h.SetUrl(Attr.Href, start, key, end); if (newTab) h.NewTab(); if (dialog) { h.Use("c/DialogHost.js"); h.Flag(Attr.DataDialog); }
         Inside(ref h, kind, labelKey, icon);
         h.Close(Tag.A);
     }
