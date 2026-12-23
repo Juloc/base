@@ -32,7 +32,7 @@ public partial class UiRuleTests
     [Fact]
     public void Free_spacing_values_in_kit_css_do_not_grow()
     {
-        var free = FreeSpacing(Repo.Read("src", "Base.Ui", "Kit", "kit.css"));
+        var free = FreeSpacing(Repo.KitCss());
         Assert.True(free.Count <= FreeSpacingCeiling,
             $"kit.css has {free.Count} free spacing values, the ceiling is {FreeSpacingCeiling} (UI-04: use 4, 8, 12, 16, 24, 32 px or a token); the newest:\n" + string.Join("\n", free.TakeLast(10)));
     }

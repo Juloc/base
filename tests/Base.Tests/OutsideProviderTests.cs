@@ -65,15 +65,17 @@ public class OutsideProviderTests
     }
 
     [Fact]
-    public void Without_a_provider_no_door_is_listed_and_with_one_the_two_doors_are()
+    public void Without_a_provider_no_door_is_listed_and_with_one_its_doors_are()
     {
         var none = new BaseAppOptions("x", "X", typeof(OutsideProviderTests).Assembly);
         Assert.Equal(RawDoors.All, RawDoors.Of(none));
         Assert.Equal(RawDoors.All, RawDoors.Of(none with { Outside = OutsideOptions.Off }));
         var on = RawDoors.Of(none with { Outside = new OutsideOptions([Good()]) });
-        Assert.Equal(["GET /outside/{provider}/callback", "POST /outside/{provider}/connect"], on.Except(RawDoors.All).Select(d => d.Method + " " + d.Path).Order().ToArray());
-        Assert.Equal(DoorProof.Session, RawDoors.Outside.Single(d => d.Method == "POST").Proof);
+        Assert.Equal(["GET /outside/{provider}/callback", "POST /api/auth/hub/google-grant", "POST /outside/{provider}/connect"], on.Except(RawDoors.All).Select(d => d.Method + " " + d.Path).Order().ToArray());
+        Assert.Equal(DoorProof.Session, RawDoors.Outside.Single(d => d.Path == OutsidePaths.ConnectPattern).Proof);
         Assert.Equal(DoorProof.State, RawDoors.Outside.Single(d => d.Method == "GET").Proof);
+        Assert.Equal(DoorProof.Signature, RawDoors.Outside.Single(d => d.Path == HubPaths.GoogleGrant).Proof);
+        Assert.Contains(HubPaths.GoogleGrant, RawDoors.Reserved);                                        // below /api: no own door may lie on it
         Assert.DoesNotContain(RawDoors.Reserved, p => p.StartsWith("/outside", StringComparison.Ordinal));      // they lie outside /api: no own door can meet them
     }
 }

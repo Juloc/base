@@ -232,13 +232,13 @@ public class AiPageTests
     }
 
     [Fact]
-    public async Task The_settings_page_of_the_skeleton_carries_the_card_and_the_menu_the_question()
+    public async Task The_AI_area_of_the_skeleton_carries_the_card_and_the_menu_the_question()      // since decision 859 the card is a tab of the AI area, not a block of /settings
     {
         await using var w = await World.CreateAsync();
-        var (response, html) = await w.Kit.VisitAsync("/settings", w.Member);
+        var (response, html) = await w.Kit.VisitAsync(AiCard.Address, w.Member);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("action=\"/settings/ai\"", html);
-        Assert.Contains("name=\"next\" value=\"/settings\"", html);
+        Assert.Contains("name=\"next\" value=\"" + AiCard.Address + "\"", html);
         Assert.Equal("calls=1, trips=2, statements=4", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
         Assert.Contains("href=\"/ask\"", html);
     }
