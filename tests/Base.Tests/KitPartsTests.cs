@@ -74,6 +74,18 @@ public class KitPartsTests
         Assert.Contains(".t-check:not(:checked)::after, .check input:not(:checked)::after { transition: none; }", css);
     }
 
+    // The later block gave every avatar and every lead the grey tile, so a category's colour (cat-soft, written earlier in the sheet) was never seen.
+    [Fact]
+    public void An_avatar_and_a_lead_with_a_category_show_its_colour()
+    {
+        var css = Repo.KitCss();
+        Assert.Contains(".avatar:where(:not(.cat-soft)) { background: var(--tile);", css);
+        Assert.DoesNotContain("\n.avatar { background: var(--tile);", css);
+        var tile = css.IndexOf("\n.dot:not(.nav-badge):where(:not(.btn)) {", StringComparison.Ordinal);
+        Assert.True(tile > 0, "the tile rule of the lead");
+        Assert.True(css.IndexOf("\n.dot.cat-soft:not(.nav-badge) {", StringComparison.Ordinal) > tile, "the category rule of the lead stands after its tile rule and is more specific");
+    }
+
     // The later block of kit.css gave the fill the accent itself, so a meter's tone (ok, warn, danger) and its category colour were never seen: an overdrawn budget showed a black bar.
     // Every rule that colours .mfill on its own takes the tone of its row (--m-c), and a chip has a danger tone for a hint that is a warning.
     [Fact]

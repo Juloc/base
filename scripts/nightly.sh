@@ -7,7 +7,8 @@
 #   scripts/nightly.sh summary <report> <label>...              writes <report>/summary.md; red when a part is red or a label has no result
 #
 # <label> starts with the name of the app ("base", "base flows"). The walkthrough reports everything; red at night are: a page wider than its window,
-# a table that scrolls the page, a layout shift over 0.05, a console error, a page that did not open and a failed behaviour.
+# a table that scrolls the page, a console error, a page that did not open and a failed behaviour.
+# A layout shift over 0.05 is reported only (agent rules C-10): the summary lists them, biggest first, and no night turns red for one.
 #
 # scripts/nightly-known.txt is the baseline: faults that wait for their fix do not turn the night red. One line per app and kind of fault:
 #   app|kind|page@view page@view ...|why it is here
@@ -17,7 +18,7 @@ set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 known="${NIGHTLY_KNOWN:-$here/nightly-known.txt}"
 marker='# baseline of the night'
-hard='px wide in a window|a table is wider than the window|the layout jumped while loading|: console: |: did not open|^- behaviour '
+hard='px wide in a window|a table is wider than the window|: console: |: did not open|: a part appeared or went after the load|^- behaviour '
 
 # one result: <report>/<label>.part, first line "ok <label>" or "FAIL <label>", then what to read
 record() {
@@ -35,9 +36,13 @@ keys() {
     -e 's/\t/ /g' -e 's/\\?\|/\//g' -e 's#127\.0\.0\.1:[0-9]+#127.0.0.1#g' \
     -e "s/^- (behaviour '.*'): .*/\1\t-/" \
     -e 's/^- ([^ ]+) @([a-z-]+)( without script)?: (.*)/\4\t\1@\2\3/' -e 's/ without script$/-noscript/' \
-    -e 's/^the layout jumped while loading[^\t]*/the layout jumped while loading/' \
     -e 's/^the page is [0-9]+ px wide[^\t]*/the page is wider than its window/' \
     -e 's/^([^\t]{90})[^\t]*/\1/' -e 's/ +\t/\t/' | sort -u
+}
+
+# the layout shifts of a walkthrough log, one "number<TAB>app<TAB>page<TAB>view" each
+shifts() {
+  sed -nE 's/^- ([^ ]+) @([a-z-]+): the layout jumped while loading \(shift ([0-9]+\.[0-9]+).*/\3\t\1\t\2/p' "$1" | sort -u | awk -F'\t' -v a="$2" '{ print $1 "\t" a "\t" $2 "\t" $3 }'
 }
 
 # the known list as "app<TAB>kind<TAB>page@view", one line per place
@@ -49,6 +54,7 @@ reason() { awk -F'|' -v a="$1" -v k="$2" '$1 == a && $2 == k { print $4; exit }'
 
 grade() {
   local report="$1" label="$2" log="$3" code="$4" app="${2%% *}" mine faults new seen gone body kind n
+  mkdir -p "$report"; shifts "$log" "$app" >"$report/${label// /-}.shifts"
   mine="$([ ! -f "$known" ] || places <"$known" | awk -F'\t' -v a="$app" '$1 == a { print $2 "\t" $3 }')"
   if [ "$code" -ge 2 ] || ! grep -qE '^[0-9]+ views, ' "$log"; then
     while IFS=$'\t' read -r kind _; do
@@ -125,7 +131,9 @@ case "$cmd" in
     done
     if [ "${#red[@]}" -eq 0 ]; then status="nightly: green ($# parts)"; else status="nightly: red ($(IFS=';'; echo "${red[*]}" | sed 's/;/, /g'))"; fi
     left="$([ ! -f "$known" ] || places <"$known" | awk -F'\t' '{ n[$1]++; all++ } END { printf "%d", all; for (a in n) printf "%s%s %d", (i++ ? ", " : " ("), a, n[a]; if (i) printf ")" }')"
-    { echo "$status"; echo "known faults left on the baseline: ${left:-0}"; for part in "$report"/*.part; do echo; echo "## $(head -n 1 "$part")"; [ "$(wc -l <"$part")" -le 1 ] || { echo; echo '```'; tail -n +2 "$part"; echo '```'; }; done; } >"$report/summary.md"
+    { echo "$status"; echo "known faults left on the baseline: ${left:-0}"; for part in "$report"/*.part; do echo; echo "## $(head -n 1 "$part")"; [ "$(wc -l <"$part")" -le 1 ] || { echo; echo '```'; tail -n +2 "$part"; echo '```'; }; done
+      moved="$(cat "$report"/*.shifts 2>/dev/null | LC_ALL=C sort -t$'\t' -k1,1gr)"
+      [ -z "$moved" ] || { echo; echo "## Layout shifts (reported only)"; echo; awk -F'\t' '{ print "- " $2 ": " $3 " @" $4 ", " $1 }' <<<"$moved"; }; } >"$report/summary.md"
     echo "$status"
     [ "${#red[@]}" -eq 0 ] ;;
   *) echo "usage: nightly.sh step|walk|grade|summary <report> ... | keys <log>" >&2; exit 2 ;;

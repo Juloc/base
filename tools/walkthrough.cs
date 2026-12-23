@@ -12,8 +12,8 @@
 // file and one unknown address at 375, 820 and 1440 px, light and dark, once with script and once with script off (PAGE-01), and reads the server time and the counts of every page from its
 // answer headers (PERF-01, PERF-02). A line of the pages file may hold "{{select ...}}": the query runs in the throwaway database (WALK_SQL is the command that runs it) and its answer stands there.
 //
-// Decision 878: after a page has loaded nothing on it changes by itself. Each light view with script is first loaded with no script file at all (what stands at first paint) and then as ever; a visible element that appears, goes or
-// moves or resizes by more than 1 px between the two (1.5 s after load, no input) is a fault; live regions and running media are the named exceptions.
+// Decision 878: after a page has loaded nothing on it changes by itself. Each light view with script is first loaded with no script file at all (what stands at first paint) and then as ever; a visible element that appears or goes between the two (1.5 s after load, no
+// input) is a fault, one that only moves or resizes by more than 1 px is reported (C-10); live regions and running media are the named exceptions.
 // Step 5 of 1.0 (script only where a view is live): the pictures show the pages as they are at rest, and
 // (100 ms); and a short list of behaviours that only a
 // browser can show is driven for real (real mouse and key events): the click on a row, choosing rows and the bulk button, the dropdown with search (filter, arrows, Enter, Escape, type-ahead, the same room
@@ -283,7 +283,8 @@ var skippedBehaviours = new List<string>();
         if (r.Script && r.Shift > ShiftLimit) Fault($"the layout jumped while loading (shift {r.Shift:0.000}, limit {ShiftLimit:0.00}; SHELL-02; what moved: {(r.ShiftInfo.Length > 700 ? r.ShiftInfo[..700] : r.ShiftInfo)})");
         if (!r.Script && !r.Failed && !r.HasContent) Fault("the page shows nothing without script (PAGE-01)");
         if (!r.Script && !r.Failed && !r.HasTitle) Fault("the page has no title and no heading without script (PAGE-01)");
-        if (r.Unstable.Count > 0) Fault($"the page changed by itself after its first paint (decision 878), {r.Unstable.Count} element(s): {string.Join("; ", r.Unstable.Take(6))}");
+        if (r.Changed.Count > 0) Fault($"a part appeared or went after the load (decision 878), {r.Changed.Count} element(s): {string.Join("; ", r.Changed.Take(6))}");
+        if (r.Moved.Count > 0) Fault($"moved or resized after first paint: {string.Join("; ", r.Moved.Take(6))} ({r.Moved.Count} element(s); report only)");
         foreach (var form in r.FormsWithoutSubmit.Distinct()) Fault($"the form '{form}' has no way to be sent without script (PAGE-01)");
         if (r.FillCards > 1) Fault($"{r.FillCards} cards have the accent fill, at most one per page (decision 387)");
         foreach (var x in r.Sticking.Distinct()) Fault($"sticks out: {x} px (UI-06)");
@@ -454,19 +455,30 @@ var skippedBehaviours = new List<string>();
         finally { await cdp.Send("Network.setBlockedURLs", new JsonObject { ["urls"] = new JsonArray() }); }
     }
 
-    async Task<List<string>> ChangedSince(List<Box> first)
+    // what differs 1.5 s after the load from the first paint: an element that only moved or changed its size is a shift (reported only, C-10); one with no counterpart appeared, went or was swapped (a fault, decision 878)
+    async Task ChangedSince(List<Box> first, View r)
     {
         await Task.Delay(1300);        // Open has waited for the quiet (about 200 ms): this is 1.5 s after the load
-        var now = await Boxes();
-        var left = now.GroupBy(b => b.Tag).ToDictionary(g => g.Key, g => g.ToList());
-        var changed = new List<string>();
-        foreach (var a in first)
+        var left = (await Boxes()).ToList();
+        var gone = first.ToList();
+        static bool Near(double a, double b) => Math.Abs(a - b) <= 1;
+        void Pair(Func<Box, Box, bool> same, bool moved)
         {
-            var at = left.TryGetValue(a.Tag, out var same) ? same.FindIndex(b => Math.Abs(a.X - b.X) <= 1 && Math.Abs(a.Y - b.Y) <= 1 && Math.Abs(a.W - b.W) <= 1 && Math.Abs(a.H - b.H) <= 1) : -1;
-            if (at >= 0) same!.RemoveAt(at); else changed.Add("gone or moved " + a);
+            for (var i = 0; i < gone.Count; i++)
+            {
+                var a = gone[i];
+                var at = left.FindIndex(b => b.Tag == a.Tag && same(a, b));
+                if (at < 0) continue;
+                if (moved) r.Moved.Add($"{a} -> {left[at].X:0},{left[at].Y:0} {left[at].W:0}x{left[at].H:0}");
+                left.RemoveAt(at);
+                gone.RemoveAt(i--);
+            }
         }
-        changed.AddRange(left.Values.SelectMany(l => l).Select(b => "appeared " + b));
-        return changed;
+        Pair((a, b) => Near(a.X, b.X) && Near(a.Y, b.Y) && Near(a.W, b.W) && Near(a.H, b.H), moved: false);
+        Pair((a, b) => a.Name == b.Name, moved: true);
+        Pair((a, b) => (Near(a.W, b.W) && Near(a.H, b.H)) || (Near(a.X, b.X) && Near(a.Y, b.Y)), moved: true);
+        r.Changed.AddRange(gone.Select(a => "gone " + a));
+        r.Changed.AddRange(left.Select(b => "appeared " + b));
     }
 
     async Task Visit(string page, string path, (string Name, int Width, int Height, bool Dark, int Scale) view, bool script = true, int expect = 200)
@@ -489,7 +501,7 @@ var skippedBehaviours = new List<string>();
             if (script && !view.Dark) first = await FirstPaint(address + path);
             current = r;
             r.LoadMs = await Open(address + path);
-            if (first is not null) r.Unstable.AddRange(await ChangedSince(first));
+            if (first is not null) await ChangedSince(first, r);
             var m = JsonNode.Parse(await Eval("""
                 (() => {
                   const w = window.innerWidth, d = document.documentElement;
@@ -988,7 +1000,7 @@ var skippedBehaviours = new List<string>();
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
-        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveUnderAsync(); await BehaveDoorAsync(); }
+        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveUnderAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); }
         if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a filter bar) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
 
@@ -1170,6 +1182,88 @@ var skippedBehaviours = new List<string>();
     }
 
     // a behaviour of the start app's own pages (its list of rows): only where those pages are (the base repository, or an app that names them with @behaviours)
+    // the slim form rows (decision 946) and the time grid that takes a tap and a drag (decision 947), on the catalogue's examples, with real mouse events
+    async Task BehaveCalendarFormsAsync()
+    {
+        async Task Mouse(string type, double x, double y, bool held) =>
+            await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = type, ["x"] = x, ["y"] = y, ["button"] = type == "mouseMoved" && !held ? "none" : "left", ["buttons"] = held ? 1 : 0, ["clickCount"] = 1 });
+
+        await BehaveOwn("an entry row opens under its head, a wrong one is open and says so, and its head follows the field", async expect =>
+        {
+            await SetView(375, 812);
+            await Open(address + "/base/catalog?only=entry-rows");
+            var seen = (await Q("(() => { const d = [...document.querySelectorAll('details.fr')]; return { n: d.length, open: d.map((x) => x.open), low: Math.min(...d.map((x) => x.querySelector('summary').getBoundingClientRect().height)) }; })()"))!;
+            expect((int)seen["n"]! == 3 && !(bool)seen["open"]![0]! && (bool)seen["open"]![1]! && (double)seen["low"]! >= 54, $"the rows are not as written: {seen.ToJsonString()}");
+            await Eval("void (() => { const d = document.querySelectorAll('details.fr')[0]; d.querySelector('summary').click(); const s = d.querySelector('select'); s.value = 'family'; s.dispatchEvent(new Event('change', { bubbles: true })); })()");
+            await Task.Delay(300);
+            var head = await Eval("(() => { const d = document.querySelectorAll('details.fr')[0]; return d.open + ' ' + d.querySelector('.fr-v').textContent + '|' + d.querySelector('select').selectedOptions[0].textContent; })()");
+            var parts = head.Split('|');
+            expect(parts.Length == 2 && parts[0] == "true " + parts[1], $"the head did not follow the field: {head}");
+        });
+
+        await BehaveOwn("a tap on an empty time opens the new entry, and a mouse drag moves and stretches a block; the server's answer decides", async expect =>
+        {
+            const string Url = "/base/catalog?only=move-and-new-in-a-time-grid";
+            async Task<(double X, double Y, double H, double Row)> Block(string title)
+            {
+                var r = (await Q($"(() => {{ const e = [...document.querySelectorAll('.tg-block b')].find((b) => b.textContent === '{title}').parentElement; e.scrollIntoView({{ block: 'center' }}); const r = e.getBoundingClientRect(); return {{ x: r.left + 20, y: r.top + 6, h: r.height, row: document.querySelector('.tg-track').getBoundingClientRect().height / 40 }}; }})()"))!;
+                return ((double)r["x"]!, (double)r["y"]!, (double)r["h"]!, (double)r["row"]!);
+            }
+            // drags from the block's upper (or lower) end by quarters of an hour and gives the words of the ghost
+            async Task<string> Drag(string title, int quarters, bool stretch = false, bool escape = false)
+            {
+                var b = await Block(title);
+                var y = stretch ? b.Y - 6 + b.H - 2 : b.Y;
+                await Mouse("mouseMoved", b.X, y, false);
+                await Mouse("mousePressed", b.X, y, true);
+                await Mouse("mouseMoved", b.X, y + b.Row * quarters, true);
+                await Task.Delay(150);
+                var words = await Eval("document.querySelector('.tg-ghost-t')?.textContent || ''");
+                if (escape) await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyDown", ["key"] = "Escape", ["code"] = "Escape", ["windowsVirtualKeyCode"] = 27 });
+                await Mouse("mouseReleased", b.X, y + b.Row * quarters, false);
+                await Task.Delay(1500);
+                return words;
+            }
+            const string State = "({ toast: document.querySelector('.toast')?.textContent.trim() || '', card: !!document.querySelector('dialog[open] form[action*=\"hint=moved\"]'), left: document.querySelectorAll('.tg-ghost, .is-moving').length })";
+            foreach (var width in new[] { 1440, 2560 })
+            {
+                await SetView(width, 900);
+                await Open(address + Url);
+                var words = await Drag("Swim", 4);
+                var taken = (await Q(State))!;
+                expect(words == "13:00–14:00" && ((string)taken["toast"]!).Length > 0 && (int)taken["left"]! == 0, $"{width}: a drag of an hour was not taken ('{words}', {taken.ToJsonString()})");
+                await Open(address + Url);
+                words = await Drag("Call", 4, stretch: true);
+                expect(words == "14:00–15:30", $"{width}: the lower edge did not stretch ('{words}')");
+                await Open(address + Url);
+                await Drag("Swim", 4, escape: true);
+                var cancelled = (await Q(State))!;
+                expect(((string)cancelled["toast"]!).Length == 0 && (int)cancelled["left"]! == 0, $"{width}: Escape did not cancel the drag: {cancelled.ToJsonString()}");
+                await Open(address + Url);
+                await Drag("Choir", 8);
+                var refused = (await Q(State))!;
+                expect(((string)refused["toast"]!).Length > 0 && !(bool)refused["card"]! && (int)refused["left"]! == 0, $"{width}: a refused move left something behind: {refused.ToJsonString()}");
+                await Open(address + Url);
+                await Drag("Team", 8);
+                var asked = (await Q(State))!;
+                expect((bool)asked["card"]! && (int)asked["left"]! == 0, $"{width}: the question did not open as a dialog: {asked.ToJsonString()}");
+                await Open(address + Url);
+                var at = (await Q("(() => { const t = document.querySelectorAll('.tg-track')[3]; t.scrollIntoView({ block: 'start' }); const r = t.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 40 * 22 + 3 }; })()"))!;
+                await Mouse("mouseMoved", (double)at["x"]!, (double)at["y"]!, false);
+                await Mouse("mousePressed", (double)at["x"]!, (double)at["y"]!, true);
+                await Mouse("mouseReleased", (double)at["x"]!, (double)at["y"]!, false);
+                await Task.Delay(1200);
+                var opened = await Eval("document.querySelector('dialog[open] .fr-v')?.textContent || ''");
+                expect(opened == "2026-12-24, 13:30", $"{width}: a tap on an empty time did not open the new entry at that half hour ('{opened}')");
+                await Shot($"slot-{width}");
+            }
+            await SetView(375, 812);
+            await Open(address + Url);
+            await Drag("Swim", 4);
+            expect((int)(await Q(State))!["left"]! == 0 && ((string)(await Q(State))!["toast"]!).Length == 0, "375: a block is dragged on a phone");
+        });
+    }
+
     async Task BehaveOwn(string name, Func<Action<bool, string>, Task> steps) { if (pageList.OwnBehaviours) await Behave(name, steps); }
 
     // the pages of the account and an invitation, where the same three things must be: the eye, the code input, the download (1.3.1). Needs the test account the walkthrough made (its password); an instance that was set up before has none.
@@ -1541,7 +1635,9 @@ var skippedBehaviours = new List<string>();
                       const tabs = [...row.querySelectorAll('a.tab')];
                       const cur = row.querySelector('[aria-current="page"]');
                       const r = row.getBoundingClientRect(), c = cur.getBoundingClientRect();
-                      const out = [...document.querySelectorAll('body *')].filter(e => !e.closest('.tabs-scroll, [popover], dialog:not([open]), [hidden], template') && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.tagName + '.' + e.className);
+                      // what stands in a row that scrolls sideways is reached by swiping it, not outside the screen (the pill's row, a page's chips)
+                      const inScroller = e => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth && p.getBoundingClientRect().right <= innerWidth + 1) return true; return false; };
+                      const out = [...document.querySelectorAll('body *')].filter(e => !e.closest('[popover], dialog:not([open]), [hidden], template') && !inScroller(e) && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.tagName + '.' + e.className);
                       return { count: tabs.length, scrolls: row.scrollWidth > row.clientWidth, current: cur === tabs[tabs.length - 1], inView: c.left >= r.left - 0.5 && c.right <= r.right + 0.5, page: document.documentElement.scrollWidth, view: innerWidth, row: row.scrollLeft, pill: document.querySelector('.pill').getBoundingClientRect().right, out };
                     })()
                     """);
@@ -2566,6 +2662,12 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
                 await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyUp", ["key"] = "Enter", ["code"] = "Enter", ["windowsVirtualKeyCode"] = 13 });
                 await Settle();
                 break;
+            case "press if there":
+                if (!await Find("button", name, optional: true)) break;
+                inflight.Clear(); Touch();
+                await FlowClick();
+                await Settle();
+                break;
             case "press":
                 await Find("button", name);
                 inflight.Clear(); Touch();
@@ -2629,7 +2731,8 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
     }
 
     // marks the first visible field or button with that name (data-flow-target), an open dialog first; waits for it, and for a button until nothing lies over it
-    async Task Find(string kind, string name)
+    // optional: the step is left out when the thing is not there (a key that only one width has, such as the "⋮" of a phone); true when it was found
+    async Task<bool> Find(string kind, string name, bool optional = false)
     {
         var script = $$"""
             ((kind, wanted) => {
@@ -2665,10 +2768,11 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
         {
             // a navigation that is under way can take the page away from under the script: ask again
             try { found = await Eval(script); } catch (InvalidOperationException e) { found = e.Message; }
-            if (found == "ok") return;
+            if (found == "ok") return true;
             await Task.Delay(100);
         }
-        while (Stopwatch.GetElapsedTime(began) < TimeSpan.FromSeconds(10));
+        while (Stopwatch.GetElapsedTime(began) < TimeSpan.FromSeconds(optional ? 1 : 10));
+        if (optional) return false;
         throw new InvalidOperationException(found);
     }
 
@@ -2751,8 +2855,8 @@ static Flow ReadFlow(string name, IEnumerable<string> lines)
         number++;
         var line = raw.Trim();
         if (line.Length == 0 || line == "#" || line.StartsWith("# ", StringComparison.Ordinal)) continue;
-        var verb = new[] { "open", "fill", "press key", "press", "expect text", "expect no text", "expect url" }.FirstOrDefault(v => line.StartsWith(v + " ", StringComparison.Ordinal))
-            ?? throw new FormatException($"line {number} is no step (open, fill, press, press key, expect text, expect no text, expect url): {line}");
+        var verb = new[] { "open", "fill", "press key", "press if there", "press", "expect text", "expect no text", "expect url" }.FirstOrDefault(v => line.StartsWith(v + " ", StringComparison.Ordinal))
+            ?? throw new FormatException($"line {number} is no step (open, fill, press, press if there, press key, expect text, expect no text, expect url): {line}");
         var rest = line[(verb.Length + 1)..].Trim();
         var value = "";
         if (verb == "fill")
@@ -2804,8 +2908,10 @@ sealed class View(string page, string name, int width)
     public bool HasContent { get; set; } = true;
     public bool HasTitle { get; set; } = true;
     public List<string> FormsWithoutSubmit { get; } = [];
-    /// <summary>Visible elements that were not at their place or size at first paint, 1.5 s after load (decision 878): "appeared" or "gone or moved".</summary>
-    public List<string> Unstable { get; } = [];
+    /// <summary>Visible elements that appeared or went between first paint and 1.5 s after the load (decision 878).</summary>
+    public List<string> Changed { get; } = [];
+    /// <summary>Those that only moved or changed their size (reported only).</summary>
+    public List<string> Moved { get; } = [];
     public List<string> ButtonsWithoutIcon { get; } = [];
     /// <summary>How many cards have the accent fill (decision 387): more than one is a fault, the fill is for the one number that matters.</summary>
     public int FillCards { get; set; }

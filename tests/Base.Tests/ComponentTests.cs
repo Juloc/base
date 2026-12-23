@@ -86,7 +86,7 @@ public partial class ComponentTests
     }
 
     // every name of the icon file before the set "Relief" (decision 925): the base's and every app's page still says them
-    private const string NamesBefore = "activity alert archive arrow-down arrow-up arrows bag bang bank bell bolt book bookmark bot brand-github brand-instagram brand-whatsapp briefcase bus calendar car card cart chart check check-all check-circle child circle clipboard clock cloud coffee coin coins copy cpu database debt disk down download draft drop edit external eye eye-off file filter flame folder fork forward fuel gamepad gift globe grid headphones heart help home house-loan image inbox info key keyboard laptop left link list lock logout mail manga memory menu minus monitor moon more music novel paperclip parking pause paw phone piggy pill plane play plug plus power receipt refresh refund reply reply-all right safe school scissors search send share shield shield-user shirt sidebar sliders sort spark star subtitles sun tag terminal ticket trash up upload user video volume wallet wifi x x-circle zoom-in zoom-out bug skip-next trend-up";
+    private const string NamesBefore = "activity alert archive arrow-down arrow-up arrows bag bang bank bell bolt book bookmark bot brand-github brand-instagram brand-whatsapp briefcase bus calendar car card cart chart check check-all check-circle child circle clipboard clock cloud coffee coin coins copy cpu database debt disk down download draft drop edit external eye eye-off file filter flame folder fork forward fuel gamepad gift globe grid headphones heart help home house-loan image inbox info key keyboard laptop left link list lock logout mail manga memory menu minus monitor moon more music novel paperclip parking pause paw phone piggy pill plane play plug plus power receipt refresh refund reply reply-all right safe school scissors search send share shield shield-user shirt sidebar sliders sort spark star subtitles sun tag terminal ticket trash up upload user video volume wallet wifi x x-circle zoom-in zoom-out bug skip-next trend-up pin pin-off restore square";
 
     [Fact]
     public void Every_old_name_also_as_filled_and_every_constant_is_in_both_files()
@@ -416,6 +416,9 @@ public partial class ComponentTests
 
         Assert.Equal("<label class=\"switch reverse\"><input type=\"checkbox\" role=\"switch\" name=\"s\" value=\"1\" checked><span class=\"sw\"></span><span class=\"switch-text\"><span>Label</span><span class=\"field-hint\">A hint</span></span></label>",
             Render(new FormSwitch("s", "t.label", FormState.Empty, true, "t.hint")));
+        // beside the thing it is about the words are for a screen reader only
+        Assert.Contains("<span class=\"switch-text sr-only\"><span>Label</span>", Render(new FormSwitch("s", "t.label", FormState.Empty) { HideLabel = true }));
+        Assert.Contains("<label class=\"sr-only\" for=\"f-s\">Label</label>", Render(new FormSelect("s", "t.label", FormState.Empty, [new("a", "t.a")]) { HideLabel = true }));
 
         var seg = Render(new FormSegmented("scheme", "t.label", FormState.Empty, [new("auto", "t.a", Ic.Monitor), new("dark", "t.b")], "dark"));
         Assert.StartsWith("<div class=\"field\"><span class=\"field-label\">Label</span><div class=\"mini\" role=\"radiogroup\" aria-label=\"Label\"><span class=\"thumb\" aria-hidden=\"true\"></span><label><input type=\"radio\" name=\"scheme\" value=\"auto\"><span><svg class=\"icon\"", seg);

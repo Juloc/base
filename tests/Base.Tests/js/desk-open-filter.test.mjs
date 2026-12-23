@@ -54,3 +54,48 @@ test('a place is decoded and compared without case, by whole segments', () => {
   for (const good of ['/', '/hosts', '/connections', '/sign-in-help', '/apis'])
     assert.equal(placeAllowed(good, '/desk'), true, good);
 });
+
+// ---- a program with sessions of other machines (base.desk.hello / session / front / bar) ----
+const msg = (data, over = {}) => ({ data, origin: APP, source: frame, ...over });
+const win = (id, extra = {}) => ({ id, app: 'thunar.desktop', title: 'Files', min: false, ...extra });
+
+test('session messages need the window\'s own frame and exact origin, like every other', () => {
+  const good = msg({ t: 'base.desk.session', id: 'conn.1', name: 'Office PC', windows: [win('101')] });
+  assert.equal(ok(good).kind, 'session');
+  assert.equal(ok({ ...good, source: {} }), null);
+  assert.equal(ok({ ...good, source: null }), null);
+  for (const origin of ['https://evil.example', 'http://remote.example', 'https://remote.example:8443', 'null', '']) assert.equal(ok({ ...good, origin }), null, origin);
+  assert.equal(ok(msg({ t: 'base.desk.hello' }), 'https://evil.example'), null);
+  assert.deepEqual(ok(msg({ t: 'base.desk.hello' })), { kind: 'hello' });
+});
+
+test('a session is read whole or not at all: ids of a fixed shape, plain text, a cap on every list', () => {
+  const s = (over) => ok(msg({ t: 'base.desk.session', id: 'conn.1', name: 'Office PC', windows: [win('101'), win('102', { min: true })], ...over }));
+  assert.deepEqual(s({}), { kind: 'session', id: 'conn.1', name: 'Office PC', windows: [{ id: '101', app: 'thunar.desktop', title: 'Files', min: false }, { id: '102', app: 'thunar.desktop', title: 'Files', min: true }], pins: null });
+  for (const id of ['', 'a b', '../x', 'x'.repeat(65), 5, null, undefined, {}]) assert.equal(s({ id }), null, String(id));
+  for (const windows of [undefined, null, {}, 'x', [win('1'), { id: '../../x', app: 'a' }], [win('1'), win('1')], [{ id: '1', app: 'a', title: 5 }], [{ id: '1', app: 'a', min: 'yes' }], [{ id: 1, app: 'a' }], Array.from({ length: 65 }, (_, i) => win(String(i)))])
+    assert.equal(s({ windows }), null, JSON.stringify(windows)?.slice(0, 60));
+  assert.equal(s({ name: 5 }), null);
+  assert.equal(Array.from(s({ name: 'n'.repeat(300) }).name).length, 80);
+  assert.equal(s({ windows: [win('1', { title: 'a\u0000<b>x</b>\u2028' })] }).windows[0].title, 'a <b>x</b>');      // text, set by textContent
+  assert.deepEqual(s({ windows: [] }).windows, []);
+  assert.deepEqual(ok(msg({ t: 'base.desk.session', id: 'conn.1', end: true })), { kind: 'session', id: 'conn.1', end: true });
+});
+
+test('pins: optional, in their order, programs of a fixed shape', () => {
+  const s = (pins) => ok(msg({ t: 'base.desk.session', id: 'c.1', name: 'n', windows: [], pins }));
+  assert.deepEqual(s([{ app: 'b.desktop', title: 'B' }, { app: 'a.desktop' }]).pins, [{ app: 'b.desktop', title: 'B' }, { app: 'a.desktop', title: '' }]);
+  for (const pins of [null, 'x', [{ app: 'a b' }], [{ app: 'a' }, { app: 'a' }], [{ app: 'a', title: 1 }], Array.from({ length: 33 }, (_, i) => ({ app: 'a' + i }))]) assert.equal(s(pins), null, JSON.stringify(pins)?.slice(0, 40));
+});
+
+test('front and bar have fixed shapes too', () => {
+  assert.deepEqual(ok(msg({ t: 'base.desk.front', id: 'c.1', win: '101' })), { kind: 'front', id: 'c.1', win: '101' });
+  assert.equal(ok(msg({ t: 'base.desk.front', id: 'c.1', win: 101 })), null);
+  const bar = (tools) => ok(msg({ t: 'base.desk.bar', tools }));
+  assert.deepEqual(bar([{ id: 'session', label: 'Sessions: PC', text: 'PC', dot: 'ok', pill: true, chevron: true }, { id: 'windows', icon: 'grid', label: 'Windows', text: 'Windows', count: 3 }]).tools,
+    [{ id: 'session', label: 'Sessions: PC', text: 'PC', dot: 'ok', chevron: true, pill: true }, { id: 'windows', label: 'Windows', text: 'Windows', icon: 'grid', count: 3, chevron: false, pill: false }]);
+  assert.deepEqual(bar([]).tools, []);
+  for (const tools of [null, [{ id: 'x' }], [{ id: 'X', label: 'a' }], [{ id: 'x', label: 'a', icon: 'skull' }], [{ id: 'x', label: 'a', icon: '../x' }], [{ id: 'x', label: 'a', count: -1 }], [{ id: 'x', label: 'a', count: 1.5 }],
+    [{ id: 'x', label: 'a', dot: 'red' }], [{ id: 'x', label: 'a', pill: 'yes' }], [{ id: 'x', label: 'a' }, { id: 'x', label: 'b' }], Array.from({ length: 13 }, (_, i) => ({ id: 't' + i, label: 'a' }))])
+    assert.equal(bar(tools), null, JSON.stringify(tools)?.slice(0, 60));
+});
