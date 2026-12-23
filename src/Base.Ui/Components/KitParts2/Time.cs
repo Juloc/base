@@ -329,6 +329,7 @@ public sealed class WeekStrip(string labelKey, IReadOnlyList<StripDay> days) : I
 
     public void Write(ref Html h)
     {
+        if (Numbers) h.Use("c/StripNumbers.css");
         h.Open(Tag.Nav); h.Class("wstrip"u8); h.AttrT(Attr.AriaLabel, labelKey);
         foreach (var d in days)
         {
@@ -340,7 +341,7 @@ public sealed class WeekStrip(string labelKey, IReadOnlyList<StripDay> days) : I
             if (Numbers)
             {
                 h.Open(Tag.Span); h.Class("ws-much"u8); h.Set(Attr.AriaHidden, "true");
-                if (d.Due > 0) { h.Open(Tag.Span); h.Class("badge"u8); h.Class("count"u8); h.Number(d.Due); h.Close(Tag.Span); }
+                if (d.Due > 0) { h.Open(Tag.Span); h.Class("ws-count"u8); h.Number(d.Due); h.Close(Tag.Span); }
                 h.Close(Tag.Span);
             }
             else

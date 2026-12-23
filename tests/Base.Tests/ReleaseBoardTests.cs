@@ -61,7 +61,7 @@ public class ReleaseBoardTests
         var bar = Render(new CalendarBar("/", "/b", "/n", "Long", "Short", null, "tiles") { Forms = [new("/t", "tiles", true, Ic.Grid), new("/l", "list", false, Ic.List)], PhoneSwipes = true });
         Assert.Contains("class=\"capsule icons swipe\"", bar); Assert.Contains("aria-label=\"List\" title=\"List\"", bar); Assert.DoesNotContain(">List<", bar);
         var strip = Render(new WeekStrip("l", [new StripDay(new DayHead(1, 21), 7, false, "/d#x"), new StripDay(new DayHead(2, 22))]) { Numbers = true });
-        Assert.Equal(1, Count(strip, "class=\"badge count\">7<")); Assert.DoesNotContain("ws-dots", strip);
+        Assert.Equal(1, Count(strip, "class=\"ws-count\">7<")); Assert.DoesNotContain("ws-dots", strip);
     }
 
     [Fact]
