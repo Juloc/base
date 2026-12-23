@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.76 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.77 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.76 (tagged 23 Dec)
 
 - **`LineEditor` on a phone takes two lines a row, and the original of `DocView` uses the height of the window (nothing breaks):** the summed amount stands beside the name instead of alone on a third line, numbers keep room for their decimals, and a card up to 679 px wide folds this way too (between 600 and 664 px the row buttons fell onto a line of their own). Its CSS is a file of its own, linked only by a page with a line editor. A save that is refused shows the rows in the order the person left them; before, a moved row went back to its old place. `DocView` inline is as high as the window leaves (at least 70 %).
 - **`UpdateFacts.KeepRoom` (additive, default off):** keeps the strip of the tags although none is there, so one that appears during a run moves nothing.
