@@ -62,6 +62,9 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `tick-button` Tick button: TickButton — A round button that ticks a row off in one tap.
 - `add-bar` Add bar: AddBar — One wide link with a round plus and a label that opens a BottomSheet (Todo's add bar): fixed above the floating pill on a phone with room kept under the page f…
 - `form-keys` Form keys: FormActions — The row of keys under a card or a form for keys that stand on their own.
+- `forms-of-the-post-button` Forms of the post button: PostButton, PartForm, PartForms — A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width).
+- `forms-of-the-quiet-link` Forms of the quiet link: QuietLink, PartForm — The second way under a main button: form A the white secondary key, as wide as the main button; form B a row with a tile and an arrow, the question above and t…
+- `forms-of-the-speak-button` Forms of the speak button: SpeakButton, PartForm — Read aloud in form A (a round white key, filled while it speaks) and form B (the word itself is the key, small bars while it speaks).
 
 ## Forms
 
@@ -104,6 +107,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `choice-tiles` Choice tiles: ChoiceTiles, Tile — Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence.
 - `choice-tiles-of-kinds` Choice tiles of kinds: ChoiceTiles, Tile — Up to twelve small tiles with an icon in its category colour over the name, the chosen one raised: what kind of thing is being added.
 - `shown-when` Shown when: ShownWhen — A block of fields that shows only while a chosen radio, segmented, tile or select option (or a ticked box) is picked, with no script: the controls mark their o…
+- `forms-of-the-copy-text` Forms of the copy text: CopyText, PartForm — Text to copy in form A (a round set-in field with a round key) and form B (the text above, the key with its word at full width).
 
 ## Lists
 
