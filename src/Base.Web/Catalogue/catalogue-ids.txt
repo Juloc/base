@@ -27,6 +27,7 @@ calendar-list
 capsule-and-tabs
 card
 card-variants
+cards-of-an-overview
 category-picker
 chart-area-stacked
 chart-bars
