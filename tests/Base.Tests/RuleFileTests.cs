@@ -125,13 +125,23 @@ public partial class RuleFileTests
     // the styles of the app and its pages; tokens.css and kit.css are the look itself (the colours and the classes of every component), moved here unchanged from ui/ (kit.css is generated from Base.Ui/Styles/)
     private static IEnumerable<string> PartStyles() => Files(["src"], "*.css").Where(f => Path.GetFileName(f) is not ("tokens.css" or "kit.css") && !f.Replace('\\', '/').Contains("/Base.Ui/Styles/"));    // Styles/ holds the sources of kit.css (Styles/kit.parts)
 
+    // a list in a file of its own, one name a line (# is a comment): two branches that each add a name do not collide (.gitattributes); the order in the file says nothing, a name twice is a fault
+    private static string[] Listed(string file)
+    {
+        var names = File.ReadLines(Repo.Path_("tests", "Base.Tests", file)).Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] != '#').Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(names.Distinct(), names);
+        return names;
+    }
+
     [Fact]
     public void The_scripts_of_the_server_pages_are_custom_elements_without_shadow_dom_that_import_only_files_beside_them()
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
         // decisions 962 and 963: FrameTabs and ServerMark are started by the app's own page script (which pages may be a tab only the app knows), so they are modules, no elements of a page
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("FrameTabs.js" or "FrameTabsModel.js" or "FrameTabsHost.js" or "ServerMark.js" or "Drag.js" or "DeskSort.js" or "DeskGrid.js" or "GridMove.js" or "DeskModel.js" or "DeskGroups.js" or "DeskGroupsView.js" or "DeskLayouts.js" or "DeskKeys.js" or "Anchored.js" or "FrameSessions.js" or "FrameKeys.js" or "ProgramBar.js" or "PhoneBack.js" or "PhoneStatus.js" or "dom.js" or "pwa.js" or "stream.js" or "stream-plan.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "SettingsLayout.js" or "AutoSave.js" or "LeaveGuard.js" or "ChartStack.js" or "SwapPlan.js" or "SoftNavPlan.js" or "FilterBar.js" or "terminal-screen.js" or "FilePickRules.js" or "Meter.js")))
+        var modules = Listed("script-modules.txt");
+        Assert.Empty(modules.Except(scripts.Select(f => Path.GetFileName(f)!)));           // a name whose file is gone leaves the list
+        foreach (var file in scripts.Where(f => !modules.Contains(Path.GetFileName(f))))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
@@ -171,7 +181,7 @@ public partial class RuleFileTests
         // and the soft page change of a frame with a bar (SoftNav.js): a get of the address the person goes to, this origin only, the answer read as a page
         // and, from decision 930, the floating window (FloatWindow.js): a post of its state and of the app's own form, paths of this origin that the server wrote
         // and, from 2.0.1 (decisions 888 and 889), the file pick (FilePick.js): the post of the save slot to /base/files/save (the session's token in the body), this origin only, with the header X-Base
-        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/AutoSave/AutoSave.js", "src/Base.Ui/Components/Chart/Chart.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/DeskIcons.js", "src/Base.Ui/Components/DeskFrame/GridMove.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/DeskUpdates/DeskUpdates.js", "src/Base.Ui/Components/DialogHost/DialogHost.js", "src/Base.Ui/Components/FilePick/FilePick.js", "src/Base.Ui/Components/FloatWindow/FloatWindow.js", "src/Base.Ui/Components/JobPanel/JobPanel.js", "src/Base.Ui/Components/Launcher/Home.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/LiveTerminal/LiveTerminal.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Pager/Pager.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Push/Push.js", "src/Base.Ui/Components/SoftNav/SoftNav.js", "src/Base.Ui/Components/StepTimeline/StepTimeline.js", "src/Base.Ui/Components/Swap/Swap.js", "src/Base.Ui/Components/Table/Table.js", "src/Base.Ui/Components/WakeAsk/WakeAsk.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        Assert.Equal(Listed("script-fetches.txt"), scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         // and, from 2.0 (decision 483), the dialog over the page (DialogHost.js): a get of a dialog page and the post of its form, this origin only (DialogUrl.js), with the headers X-Base and X-Base-Dialog; only the card is taken from the answer
         // and, from 2.0.1 (decision 734), the progress of a wake (WakeAsk.js): a get of the status address the server wrote into the element (a path of this server) every 3 seconds while the dialog is open; it writes text only
         var pushScript = Repo.Read("src", "Base.Ui", "Components", "Push", "Push.js");
