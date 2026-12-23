@@ -22,7 +22,7 @@
 .mseg { border-radius: 4px; background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
 .mseg.f { --own: var(--m-c, var(--accent)); background: var(--own); box-shadow: var(--raised-small); }
 .meter-row.bare > .meter.f-b { gap: 2px; }
-.meter-row:has(> .meter.f-b) .meter-text { font-weight: 700; color: var(--text); }
+.meter-row.f-b .meter-text { font-weight: 700; color: var(--text); }
 .card.hero2 > .meter-row { margin-top: 16px; }
 .card.v-fill .meter, :root[data-cards="fill"] .card:not(.v-soft, .v-flat, .v-open, .delrow) .meter { background: color-mix(in oklab, var(--on-accent) 24%, transparent); }
 .card.v-fill .meter-row, :root[data-cards="fill"] .card:not(.v-soft, .v-flat, .v-open, .delrow) .meter-row { --m-c: var(--on-accent); }
