@@ -6,9 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.86 (on dev; the release will be 2.0.1)
 
+- **Additive: the cards of an overview (decision 986):** `RowWell` (a short list in a well with raised rows, with `Head`, `Foot`, `Empty`, `OnPhone` and `InPairs`), `PanelGrid` (two or four equal cards: one column on a phone, two in a row, four on a big screen) and `FlagLead` (a country's flag in the place of a row's round tile). No other app changes.
+
 ## 2.0.1-dev.85 (tagged 23 Dec)
 
-- **Additive: the cards of an overview (decision 986):** `RowWell` (a short list in a well with raised rows, with `Head`, `Foot`, `Empty`, `OnPhone` and `InPairs`), `PanelGrid` (two or four equal cards: one column on a phone, two in a row, four on a big screen) and `FlagLead` (a country's flag in the place of a row's round tile). No other app changes.
 - **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.
 
 ## 2.0.1-dev.84 (tagged 23 Dec)
