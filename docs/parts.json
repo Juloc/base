@@ -13065,7 +13065,7 @@
       "members": [
         {
           "name": "Card",
-          "type": "MediaCard",
+          "type": "IComponent",
           "access": "init"
         },
         {
@@ -13075,7 +13075,7 @@
         }
       ],
       "constructors": [
-        "(MediaCard Card, int? Minute)"
+        "(IComponent Card, int? Minute)"
       ]
     },
     {
@@ -13159,6 +13159,307 @@
       ]
     },
     {
+      "name": "ReleaseItem",
+      "folder": "src/Base.Ui/Components/ReleaseLooks",
+      "purpose": "A draft of the week of releases as in a calendar app: each release is a coloured plate in the colour of its medium with a small cover, the title and what comes…",
+      "ids": [
+        "week-of-releases--plates"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases--plates",
+          "title": "Week of releases, plates",
+          "group": "Calendar",
+          "purpose": "A draft of the week of releases as in a calendar app: each release is a coloured plate in the colour of its medium with a small cover, the title and what comes…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaAvailability",
+          "values": [
+            "None",
+            "Have",
+            "Downloading",
+            "Requested",
+            "Requestable",
+            "Missing",
+            "Partial",
+            "Searching",
+            "Upcoming"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Availability",
+          "type": "MediaAvailability",
+          "access": "init"
+        },
+        {
+          "name": "Backdrop",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "BackdropSources",
+          "type": "MediaSource[]",
+          "access": "init"
+        },
+        {
+          "name": "Cat",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Cover",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "CoverSources",
+          "type": "MediaSource[]",
+          "access": "init"
+        },
+        {
+          "name": "DayWords",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Heart",
+          "type": "MediaHeart",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "KindIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Languages",
+          "type": "LanguageFlag[]",
+          "access": "init"
+        },
+        {
+          "name": "Primary",
+          "type": "LinkButton",
+          "access": "init"
+        },
+        {
+          "name": "PrimaryPost",
+          "type": "PostButton",
+          "access": "init"
+        },
+        {
+          "name": "Time",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Unit",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, string Href)"
+      ]
+    },
+    {
+      "name": "ReleasePlate",
+      "folder": "src/Base.Ui/Components/ReleaseLooks",
+      "purpose": "A draft of the week of releases as in a calendar app: each release is a coloured plate in the colour of its medium with a small cover, the title and what comes…",
+      "ids": [
+        "week-of-releases--plates"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases--plates",
+          "title": "Week of releases, plates",
+          "group": "Calendar",
+          "purpose": "A draft of the week of releases as in a calendar app: each release is a coloured plate in the colour of its medium with a small cover, the title and what comes…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(ReleaseItem item)"
+      ]
+    },
+    {
+      "name": "ReleaseProgram",
+      "folder": "src/Base.Ui/Components/ReleaseLooks",
+      "purpose": "A draft of the week of releases as the programme of a cinema: the days one under the other, the day large at the left, wide tiles like small banners at the rig…",
+      "ids": [
+        "week-of-releases--programme"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases--programme",
+          "title": "Week of releases, programme",
+          "group": "Calendar",
+          "purpose": "A draft of the week of releases as the programme of a cinema: the days one under the other, the day large at the left, wide tiles like small banners at the rig…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly today, IReadOnlyList<ReleaseProgramDay> days)"
+      ]
+    },
+    {
+      "name": "ReleaseProgramDay",
+      "folder": "src/Base.Ui/Components/ReleaseLooks",
+      "purpose": "A draft of the week of releases as the programme of a cinema: the days one under the other, the day large at the left, wide tiles like small banners at the rig…",
+      "ids": [
+        "week-of-releases--programme"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases--programme",
+          "title": "Week of releases, programme",
+          "group": "Calendar",
+          "purpose": "A draft of the week of releases as the programme of a cinema: the days one under the other, the day large at the left, wide tiles like small banners at the rig…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Day",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "Items",
+          "type": "IReadOnlyList<ReleaseItem>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly Day, IReadOnlyList<ReleaseItem> Items)"
+      ]
+    },
+    {
+      "name": "ReleaseShelf",
+      "folder": "src/Base.Ui/Components/ReleaseLooks",
+      "purpose": "A draft of the week of releases as seven trays side by side with the library's own cards in them, sorted by the time, which stands as a tab on the upper edge o…",
+      "ids": [
+        "week-of-releases--shelf"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases--shelf",
+          "title": "Week of releases, shelf",
+          "group": "Calendar",
+          "purpose": "A draft of the week of releases as seven trays side by side with the library's own cards in them, sorted by the time, which stands as a tab on the upper edge o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(Stretch stretch, DateOnly today, IReadOnlyList<ReleaseShelfDay> days)"
+      ]
+    },
+    {
+      "name": "ReleaseShelfDay",
+      "folder": "src/Base.Ui/Components/ReleaseLooks",
+      "purpose": "A draft of the week of releases as seven trays side by side with the library's own cards in them, sorted by the time, which stands as a tab on the upper edge o…",
+      "ids": [
+        "week-of-releases--shelf"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases--shelf",
+          "title": "Week of releases, shelf",
+          "group": "Calendar",
+          "purpose": "A draft of the week of releases as seven trays side by side with the library's own cards in them, sorted by the time, which stands as a tab on the upper edge o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cards",
+          "type": "IReadOnlyList<ValueTuple<string, MediaCard>>",
+          "access": "init"
+        },
+        {
+          "name": "Day",
+          "type": "DateOnly",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly Day, IReadOnlyList<ValueTuple<string, MediaCard>> Cards)"
+      ]
+    },
+    {
+      "name": "ReleaseTile",
+      "folder": "src/Base.Ui/Components/ReleaseLooks",
+      "purpose": "A draft of the week of releases as the programme of a cinema: the days one under the other, the day large at the left, wide tiles like small banners at the rig…",
+      "ids": [
+        "week-of-releases--programme"
+      ],
+      "entries": [
+        {
+          "id": "week-of-releases--programme",
+          "title": "Week of releases, programme",
+          "group": "Calendar",
+          "purpose": "A draft of the week of releases as the programme of a cinema: the days one under the other, the day large at the left, wide tiles like small banners at the rig…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(ReleaseItem item)"
+      ]
+    },
+    {
       "name": "ReleaseWeek",
       "folder": "src/Base.Ui/Components/ReleaseWeek",
       "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
@@ -13185,6 +13486,11 @@
         {
           "name": "Now",
           "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Plates",
+          "type": "bool",
           "access": "init"
         }
       ],
