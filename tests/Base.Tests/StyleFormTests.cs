@@ -1,0 +1,94 @@
+using System.Buffers;
+using System.Text;
+using Base.Ui;
+
+namespace Base.Tests;
+
+/// <summary>The two forms of the small parts (decision 984): the HTML of A and of B, the app's default and the part's own, and what is encoded.</summary>
+public class StyleFormTests
+{
+    private static readonly (string, string)[] Words = [("t.go", "Go <&>"), ("copy.label", "Copy"), ("copy.done", "Copied"), ("copy.failed", "Failed"), ("speak.label", "Speak"), ("speak.no_voice", "No voice")];
+
+    private static string Render(IComponent c, PartForms? app = null)
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(Words), "test-token", null, null) { Forms = app ?? PartForms.Default };
+        c.Write(ref h);
+        return Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    // ---- the post button ----
+
+    [Fact]
+    public void A_post_button_of_form_A_is_the_usual_key_and_form_B_is_tinted_by_what_happens()
+    {
+        var a = Render(new PostButton("/x", "t.go"));
+        Assert.Contains("class=\"btn\"", a);
+        Assert.DoesNotContain("f-b", a);
+        Assert.Contains("Go &lt;&amp;&gt;", a);
+
+        Assert.Contains("class=\"btn f-b tone-accent\"", Render(new PostButton("/x", "t.go") { Form = PartForm.B }));
+        Assert.Contains("class=\"btn f-b tone-ok\"", Render(new PostButton("/x", "t.go") { Form = PartForm.B, Tint = ButtonTint.Ok }));
+        Assert.Contains("class=\"btn ghost dgo f-b tone-bad\"", Render(new PostButton("/x", "t.go") { Form = PartForm.B, Kind = ButtonKind.QuietDanger }));
+        Assert.DoesNotContain("f-b", Render(new PostButton("/x", "t.go") { Form = PartForm.B, Kind = ButtonKind.Primary }));
+        Assert.Contains("f-b tone-accent", Render(new PostButton("/x", "t.go") { Form = PartForm.B, ConfirmHref = "/y" }));
+    }
+
+    [Fact]
+    public void The_app_says_the_form_of_every_post_button_once_and_a_place_may_say_the_other()
+    {
+        var app = new PartForms(PostButton: PartForm.B);
+        Assert.Contains("f-b", Render(new PostButton("/x", "t.go"), app));
+        Assert.DoesNotContain("f-b", Render(new PostButton("/x", "t.go") { Form = PartForm.A }, app));
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(Words), "test-token", null, null) { Forms = app };
+        PostButton.Write(ref h, "/x", "t.go");
+        Assert.Contains("f-b tone-accent", Encoding.UTF8.GetString(buffer.WrittenSpan));
+    }
+
+    // ---- the quiet link ----
+
+    [Fact]
+    public void A_quiet_link_of_form_A_is_a_wide_white_key_and_form_B_a_row_with_the_question_above_the_way()
+    {
+        var a = Render(new QuietLink("/x?a=1&b=2", "t.go") { QuestionKey = "t.go" });
+        Assert.StartsWith("<a class=\"btn wide lg\" href=\"/x?a=1&amp;b=2\">Go &lt;&amp;&gt;</a>", a);
+        var b = Render(new QuietLink("/x", "t.go") { Form = PartForm.B, QuestionKey = "t.go" });
+        Assert.StartsWith("<a class=\"way-b\" href=\"/x\"><span class=\"way-ic\">", b);
+        Assert.Contains("<span class=\"way-t\"><span>Go &lt;&amp;&gt;</span><b>Go &lt;&amp;&gt;</b></span>", b);
+        Assert.Contains("way-b", Render(new QuietLink("/x", "t.go"), new PartForms(QuietLink: PartForm.B)));
+        Assert.DoesNotContain("way-b", Render(new QuietLink("/x", "t.go") { Form = PartForm.A }, new PartForms(QuietLink: PartForm.B)));
+    }
+
+    // ---- read aloud ----
+
+    [Fact]
+    public void A_speak_button_of_form_A_is_a_round_key_and_form_B_is_the_word_itself_encoded()
+    {
+        var a = Render(new SpeakButton("a <b> \"c\"", "de-DE"));
+        Assert.Contains("class=\"btn icon-only speak\"", a);
+        Assert.DoesNotContain("<b>", a);
+        var b = Render(new SpeakButton("a <b> \"c\"", "de-DE") { Form = PartForm.B });
+        Assert.StartsWith("<b-speak class=\"f-b\"><button class=\"say speak\" type=\"button\"", b);
+        Assert.Contains("<b>a &lt;b&gt; &quot;c&quot;</b>", b);
+        Assert.Contains("data-speak=\"a &lt;b&gt; &quot;c&quot;\"", b);
+        Assert.Contains("class=\"say speak\"", Render(new SpeakButton("x", "de"), new PartForms(Speak: PartForm.B)));
+        Assert.DoesNotContain("say", Render(new SpeakButton("x", "de") { Form = PartForm.A }, new PartForms(Speak: PartForm.B)).Replace("say=", ""));
+    }
+
+    // ---- text to copy ----
+
+    [Fact]
+    public void A_copy_text_of_form_B_has_its_word_under_the_text_and_the_text_is_encoded_in_both_forms()
+    {
+        var a = Render(new CopyText("<b> & \"x\""));
+        Assert.Contains("class=\"btn icon-only copy-btn\"", a);
+        Assert.DoesNotContain("f-b", a);
+        var b = Render(new CopyText("<b> & \"x\"") { Form = PartForm.B });
+        Assert.Contains("<b-copy class=\"copy f-b\"", b);
+        Assert.Contains("class=\"btn go wide lg copy-btn\"", b);
+        Assert.DoesNotContain("aria-label", b);
+        foreach (var html in new[] { a, b }) Assert.Contains("&lt;b&gt; &amp; &quot;x&quot;</code>", html);
+        Assert.Contains("copy f-b", Render(new CopyText("x"), new PartForms(Copy: PartForm.B)));
+    }
+}

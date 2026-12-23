@@ -655,7 +655,7 @@ public class OutsideSharedClientTests
         Assert.Equal(HttpStatusCode.Forbidden, (await PressUseHubAsync(w.A, w.A.Ben)).StatusCode);                   // a member may not
         Assert.Equal(HttpStatusCode.SeeOther, (await PressUseHubAsync(w.A, w.A.Anna)).StatusCode);
         Assert.Equal(0, await w.A.Count("select count(*) from outside_clients where provider = 'google'"));
-        Assert.Contains("http://localhost:8081", Assert.Single(w.Hub.Returns, r => r.Body.Contains("8081", StringComparison.Ordinal)).Body);          // the hub was asked for this app's return first
+        Assert.Contains("http://localhost:8081", Assert.Single(w.Hub.Returns, r => r.Body.Contains("localhost:8081", StringComparison.Ordinal)).Body);          // the hub was asked for this app's return first
         Assert.True(await w.A.WorksAsync(w.A.Ben));
         Assert.DoesNotContain("Use the JulOS client", await ClientsPageAsync(w.A));
         await w.NothingEndedAsync();

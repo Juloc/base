@@ -10,5 +10,9 @@
   {"key": "00000000-0000-7000-8000-000000000009", "name": "Mac mini", "colour": null, "label": "MAC", "expect": {"colour": 7, "label": "MAC"}},
   {"key": "00000000-0000-7000-8000-00000000000a", "name": "Claude · Box", "colour": 12, "label": "", "expect": {"colour": 9, "label": "CB"}},
   {"key": "00000000-0000-7000-8000-00000000000c", "name": "Mac mini", "colour": 3, "label": "MACS", "expect": {"colour": 3, "label": "MM"}},
-  {"key": "00000000-0000-7000-8000-00000000000b", "name": "straße", "colour": null, "label": "", "expect": {"colour": 2, "label": "STR"}}
+  {"key": "00000000-0000-7000-8000-00000000000b", "name": "straße", "colour": null, "label": "", "expect": {"colour": 2, "label": "STR"}},
+  {"key": "00000000-0000-7000-8000-000000000001", "name": "Claude auf cubi", "colour": 1, "label": "", "expect": {"colour": 1, "label": "CC"}},
+  {"key": "00000000-0000-7000-8000-000000000001", "name": "PC im Büro", "colour": 1, "label": "", "expect": {"colour": 1, "label": "PB"}},
+  {"key": "00000000-0000-7000-8000-000000000001", "name": "Für Auf", "colour": 1, "label": "", "expect": {"colour": 1, "label": "FA"}},
+  {"key": "00000000-0000-7000-8000-000000000001", "name": "Dev-Desktop", "colour": 1, "label": "", "expect": {"colour": 1, "label": "DEV"}}
 ]

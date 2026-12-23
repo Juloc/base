@@ -24,7 +24,7 @@ public class SmallPartsTests
         var html = Render(new CopyText("a <key> & more"));
         Assert.StartsWith("<b-copy class=\"copy\" data-icons=\"", html);
         Assert.Contains("<code class=\"secret copy-text\">a &lt;key&gt; &amp; more</code>", html);                 // the text is in the page, selectable, encoded
-        Assert.Contains("class=\"btn sm quiet icon-only copy-btn\" type=\"button\" aria-label=\"Copy\" title=\"Copy\">", html);                 // drawn with script from the first paint (Copy.css), not without
+        Assert.Contains("class=\"btn icon-only copy-btn\" type=\"button\" aria-label=\"Copy\" title=\"Copy\">", html);                 // drawn with script from the first paint (Copy.css), not without
         Assert.Contains("data-done=\"Copied\"", html);
         Assert.Contains("data-failed=\"Copying is not possible here. The text is selected.\"", html);
         Assert.DoesNotMatch(@"\sstyle\s*=", html);
