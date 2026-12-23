@@ -525,7 +525,8 @@ internal static class ShellFrame
         h.Open(Tag.Span); h.Class("grow"u8); h.Close(Tag.Span);
         if (slot is not null) { h.Open(Tag.Div); h.Class("top-slot"u8); slot.Write(ref h); h.Close(Tag.Div); }
         List<(Place Head, List<Place> Places)>? groups = null;
-        if (NavGroups.Any(info.Places))
+        // the places of the groups are lines of the "⋮", unless the app's bottom bar has "More" (Place.PhoneBar), which holds the whole menu
+        if (NavGroups.Any(info.Places) && !info.Places.Any(p => p.PhoneBar))
             foreach (var p in info.Places)
                 if (p.Under is null && !p.MenuOnly && !p.IsArea && !p.Foot && Visible(scope, p) && NavGroups.IsHead(info.Places, p) && GroupPlaces(info, scope, p) is { Count: > 0 } g) (groups ??= []).Add((p, g));
         var fit = Plan(h.Texts, info, acts, toolbar, headMenu, groups, titleKey, titleText, back, fixedKeys: 2);
@@ -796,6 +797,13 @@ internal static class ShellFrame
                     {
                         var subs = GroupPlaces(info, scope, p);
                         if (subs.Count == 0) continue;
+                        // groups with the same places under each (one per medium): one line per group, which keeps the place; the place itself is chosen on the page
+                        if (p.KeepsPlace)
+                        {
+                            var now = current >= 0 ? info.Places[current] : null;
+                            NavItem(ref h, p with { Path = NavGroups.Lead(p, subs, now).Path }, now is not null && (ReferenceEquals(now, p) || now.Under == p.Path), BadgeOf(badges, p, info, caller));
+                            continue;
+                        }
                         h.Open(Tag.Div); h.Class("nav-label"u8); h.T(p.TextKey); h.Close(Tag.Div);
                         foreach (var sp in subs) NavItem(ref h, sp, current >= 0 && ReferenceEquals(info.Places[current], sp), BadgeOf(badges, sp, info, caller));
                         continue;

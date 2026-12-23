@@ -321,9 +321,11 @@ public class MediaPartsTests
         // the show rule of the menu and the play key: hidden from 600 px wide (whatever the browser says about hover), shown on hover, focus and an open menu
         Assert.Contains("  .media-tools .menu-wrap, .media-pic > :is(.media-play, .media-plus) { opacity: 0; }", css);
         Assert.Contains(".media-tools .menu-wrap[open] { opacity: 1; }", css);
-        // the heart: in the title part as it stands, on the cover in the looks a and c; no spot and no blur behind it in any of them
-        Assert.Matches(@"\n\.media-fav \{ grid-area: 2 / 1;", css);
-        Assert.Contains(":is([data-heart=\"a\"], [data-heart=\"c\"]) .media-fav { grid-area: 1 / 1;", css);
+        // the heart: one look (the owner, 23 Dec), the raised key on the cover, as large as its siblings; empty it comes with the pointer, where nothing hovers it always shows; no spot and no blur behind it
+        Assert.Matches(@"\n\.media-fav \{ grid-area: 1 / 1;", css);
+        Assert.DoesNotContain("data-heart", css);
+        Assert.Contains("@media (min-width: 600px) and (hover: hover) { .media-card:not(.corners, :hover, :focus-within) .media-fav > .media-heart:not(:has([aria-pressed=\"true\"])) { opacity: 0; } }", css);
+        Assert.Matches(@"\.media-fav > \.media-heart > \.btn\.icon-only:not\(\.top-act\) \{ width: var\(--tool\); height: var\(--tool\);", css);
         foreach (var line in css.Split('\n').Where(l => l.Contains("media-heart"))) { Assert.DoesNotContain("blur", line); Assert.DoesNotContain("--scrim-cover", line); }
     }
 
@@ -510,11 +512,9 @@ public class MediaPartsTests
         var css = MediaCss();
         Assert.Contains("method=\"get\"", html);
         Assert.Contains("id=\"media-bar-search\"", html);
-        Assert.Contains("class=\"media-bar-find\"", html);
         Assert.Contains("media-bar-filter\"", html);
         Assert.Contains(".media-bar-tools > b-menu { flex: 0 1 auto; min-width: 0; }", css);
-        Assert.Contains("href=\"#media-bar-search\"", html);
-        Assert.True(html.IndexOf("class=\"media-bar-find\"", StringComparison.Ordinal) < html.IndexOf("href=\"#filter\"", StringComparison.Ordinal));      // the key stands before Filter
+        Assert.DoesNotContain("media-bar-find", html);                                // the field itself stands in the bar at every width
         Assert.Contains("value=\"har&quot;bor\"", html);
         Assert.Contains("<input type=\"hidden\" name=\"sort\" value=\"rating\">", html);
         var order = new[] { "type=\"search\"", "class=\"capsule swipe\"", "href=\"#filter\"", "media-bar-sort", "media-bar-dir asc", "media-bar-view" }.Select(x => html.IndexOf(x, StringComparison.Ordinal)).ToArray();
@@ -540,27 +540,62 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void A_bar_for_a_phone_whose_top_bar_holds_the_search_has_no_search_key_and_room_for_the_words_and_the_media_switch_is_a_phone_pill()
+    public void On_a_phone_the_bar_is_one_line_with_the_search_and_two_icon_keys_and_the_sort_stands_in_the_view_panel()
     {
-        var bar = Render(new MediaListBar("/m", "t.tabs") { TopBarSearch = true, FilterHref = "#f", SortFields = [new MediaSortField("t.sort", "/m?s=a", true)], View = new MediaView(MediaViewMode.Tiles, null, "/a", "/b") });
-        Assert.Contains("class=\"media-bar media-bar-roomy\"", bar);
-        Assert.Contains("id=\"list-bar-search\"", bar);                                  // the shell's search icon links here
-        Assert.Contains("search media-bar-search list-bar-search", bar);
-        Assert.DoesNotContain("media-bar-find", bar);
-        Assert.DoesNotContain("media-bar-search\"", bar.Replace("search media-bar-search list-bar-search", ""));
-        var plain = Render(new MediaListBar("/m", "t.tabs") { FilterHref = "#f" });
-        Assert.Contains("class=\"media-bar\"", plain);
-        Assert.Contains("media-bar-find", plain);
-        Assert.Contains("id=\"media-bar-search\"", plain);
-        Assert.DoesNotContain("list-bar-search", plain);
+        var bar = Render(new MediaListBar("/m", "t.tabs") { TopBarSearch = true, FilterHref = "#f", FilterCount = 2, SortFields = [new MediaSortField("t.sort", "/m?s=a", true), new MediaSortField("t.sort2", "/m?s=b")], DirectionHref = "/m?dir=up", View = new MediaView(MediaViewMode.Tiles, null, "/a", "/b") });
+        Assert.Contains("class=\"media-bar\"", bar);
+        Assert.DoesNotContain("list-bar-search", bar);                                   // no page needs the shell's search icon for it
+        var panel = bar[bar.IndexOf("media-view-sort", StringComparison.Ordinal)..];
+        Assert.Contains("Sort by", panel);
+        Assert.Contains("href=\"/m?s=a\" aria-current=\"true\"", panel);
+        Assert.Contains("href=\"/m?dir=up\"", panel);
+        Assert.DoesNotContain("media-view-sort", Render(new MediaListBar("/m", "t.tabs") { View = new MediaView(MediaViewMode.Tiles, null, "/a", "/b") }));
         var css = MediaCss();
-        Assert.Contains("@container (max-width: 419px) { .media-bar:not(.media-bar-roomy) .media-bar-filter > span:not(.list-bar-count)", css);      // as before for every other bar
-        Assert.Contains("@container (max-width: 339px) { .media-bar-roomy .media-bar-filter > span:not(.list-bar-count)", css);                  // the words go only when it is really narrow
+        Assert.Contains(".media-bar-tools:has(.media-bar-view) > :is(b-menu:has(.media-bar-sort), .media-bar-dir) { display: none; }", css);
+        Assert.Contains(".media-view-sort { display: none; }", css);                      // a wide bar has the sort key itself
+        // the search field is as high and as round as the keys beside it (the owner, 23 Dec)
+        Assert.Contains("height: var(--bar-key); min-height: 0; padding-block: 0; border-radius: var(--r-btn);", css);
+        Assert.Contains(".media-bar .media-bar-tools .btn:not(.top-act) { height: var(--bar-key);", css);
         var sw = Render(new MediaSwitch("All", MenuItem.Link(null, "/a", current: true, text: "All"), MenuItem.Link(null, "/f", text: "Films")));
         Assert.Contains("class=\"slot-phone media-switch\"", sw);
-        Assert.Contains("<span>All</span>", sw);
-        Assert.Contains("href=\"/f\"", sw);
         Assert.Contains("aria-current=\"true\"", sw);
+    }
+
+    [Fact]
+    public void The_medium_on_a_phone_is_the_pages_name_with_the_medium_and_one_sheet_with_all_of_them()
+    {
+        MediaChoice[] kinds = [new("t.a", "/m", Ic.Grid), new("t.b", "/m/films", Ic.Film, true)];
+        var page = new PageBody(); new MediaPlace("t.tabs", kinds).Put(page);
+        var key = Render(page.TopSlot!);
+        Assert.Contains("class=\"slot-phone media-place\" href=\"#media-kinds\"", key);
+        Assert.Contains("#film", key);                                                    // the medium of now, with its icon
+        Assert.DoesNotContain("#grid", key);
+        var sheet = Render(page.Children.Single());
+        Assert.Contains("id=\"media-kinds\"", sheet);
+        Assert.Equal(1, Count(sheet, "aria-current=\"page\""));
+        Assert.Contains("href=\"/m\"", sheet);
+        // as a row: the bar has the name only, every other medium says its name to a screen reader
+        var row = new PageBody(); new MediaPlace("t.tabs", kinds) { Row = true }.Put(row);
+        Assert.DoesNotContain("href", Render(row.TopSlot!));
+        var tray = Render(row.Children.Single());
+        Assert.Contains("class=\"capsule swipe\"", tray);
+        Assert.Equal(1, Count(tray, "class=\"sr-only\""));
+    }
+
+    [Fact]
+    public void A_long_list_says_its_page_and_leads_to_another_one_without_script()
+    {
+        var pages = new ListPages(2, 50, 183, (page, size) => "/m?p=" + page + "&per=" + size) { Path = "/m", PageField = "p", Keep = [("q", "a\"b")] };
+        Assert.Equal(4, pages.Pages);
+        var html = Render(pages);
+        Assert.Contains("51", html); Assert.Contains("183", html);
+        Assert.Contains("href=\"/m?p=1&amp;per=50\"", html); Assert.Contains("href=\"/m?p=3&amp;per=50\"", html); Assert.Contains("href=\"/m?p=1&amp;per=100\"", html);
+        Assert.Contains("name=\"p\" min=\"1\" max=\"4\" value=\"2\"", html);
+        Assert.Contains("name=\"q\" value=\"a&quot;b\"", html);
+        Assert.Contains("method=\"get\"", html);
+        Assert.Contains("aria-disabled=\"true\"", Render(new ListPages(4, 50, 183, (page, size) => "/m?p=" + page) { Path = "/m" }));      // the end: the arrow stays, without an address
+        Assert.False(new ListPages(1, 50, 25, (_, _) => "/m") { Path = "/m" }.IsNeeded);
+        Assert.Equal("", Render(new ListPages(1, 50, 25, (_, _) => "/m") { Path = "/m" }));
     }
 
     [Fact]
@@ -967,12 +1002,11 @@ public class MediaPartsTests
         var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "MediaBack.js"));
         Assert.DoesNotContain("document.referrer", js);                                                      // base sends no referrer: the pages note their own address
         Assert.Contains("sessionStorage", js);
-        Assert.Contains("'base.here'", js);
-        Assert.Contains("'base.prev'", js);
-        Assert.Contains("prev.at === address(link.href)", js);                                               // from the address the pill leads to (path and query, no hash)
-        Assert.Contains("here.len === prev.len + 1", js);                                                    // in one step: no page without the module in between
-        Assert.Contains("history.length > 1", js);
+        Assert.Contains("'base.lists'", js);
+        Assert.Contains("isList = () => !document.querySelector('b-back')", js);                             // whatever page has no way back is a list one may come from
+        Assert.Contains("navigation.traverseTo(to.key)", js);                                                // back to that very entry, at the same scroll place
         Assert.Contains("history.back()", js);
+        Assert.Contains("!one.at.startsWith('//')", js);                                                     // only an address of this server
         Assert.Contains("event.metaKey || event.ctrlKey", js);                                               // a new tab follows the link
         Assert.Contains("persisted", js);                                                                    // a page restored from the cache notes itself again
         Assert.Contains("customElements.define('b-back'", js);
