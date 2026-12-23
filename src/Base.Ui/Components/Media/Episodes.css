@@ -150,7 +150,7 @@ button.seen-sign:focus-visible { outline: 2px solid var(--accent-ink); outline-o
 /* the seasons (SeasonTabs): the set-in track of the family with a raised white key for the chosen one, each with its name and how far the person is in it. ONE row at every width: it scrolls sideways under a soft edge, with a round key at each end for a mouse */
 .season-row { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 .season-track { position: relative; min-width: 0; border-radius: calc(var(--r-l) + 4px); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
-.season-tabs { display: flex; align-items: stretch; gap: 2px; min-width: 0; padding: 4px 4px 6px; border-radius: inherit; }
+.season-tabs { display: flex; align-items: stretch; gap: 2px; min-width: 0; padding: 4px 4px 6px; border-radius: inherit; scroll-padding-inline: 52px; }     /* a season that is brought into view (by the keyboard) never ends under the key at the end */
 .season-tab { flex: none; display: grid; align-content: center; gap: 3px; min-width: 7.25rem; min-height: 50px; padding: var(--s1) var(--s3); border-radius: var(--r-l); color: var(--text-2); text-decoration: none; }
 .season-tab > strong { color: var(--text); font: 600 var(--text-s)/1.25 var(--font); white-space: nowrap; }
 .season-tab[aria-current] { --own: var(--key-fill); background: var(--own); box-shadow: var(--raised); }
