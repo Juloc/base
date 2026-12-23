@@ -22,6 +22,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **An updates list that is narrow keeps name and version (look change of `UpdateRow`):** by the width of the list, not the window, the tags become symbols (the word stays as tooltip), then "Skip", then "Update" become round keys, then the tags go.
 
 - **`PersonTexts` (additive):** the words of a notification in the person's language, for a worker or a finished job that has no request: `ForAsync(person)` and `Plain(set, key, ("name", value))`. Moved here from Mail, which can drop its own.
+- **Lists on a phone have one level of depth (look change for every app, owner 22 Dec):** the raised rows of an explorer table stand on the page, the tray around them is gone below 640 px; a table with pinned columns keeps its ground.
 
 ## 2.0.1-dev.73 (tagged 23 Dec)
 
