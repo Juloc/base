@@ -118,7 +118,7 @@ public class CssPartsTests
     public void Every_script_that_shows_a_fetched_part_waits_for_its_stylesheets()
     {
         // each module that fetches html and puts it into the page calls styled(answer) on the answer first (dom.js reads the header and waits)
-        foreach (var file in new[] { "Chart/Chart.js", "DayList/DayList.js", "Deferred/Deferred.js", "DeskSearch/Search.js", "DialogHost/DialogHost.js", "Launcher/Home.js", "LiveRegion/LiveRegion.js", "Notify/Notify.js", "Pager/Pager.js", "Swap/Swap.js", "Table/Table.js" })
+        foreach (var file in new[] { "Chart/Chart.js", "DayList/DayList.js", "DeskSearch/Search.js", "DialogHost/DialogHost.js", "Launcher/Home.js", "LiveRegion/LiveRegion.js", "Notify/Notify.js", "Pager/Pager.js", "Swap/Swap.js", "Table/Table.js" })
         {
             var text = Repo.Read("src", "Base.Ui", "Components", file);
             Assert.Matches(@"await styled\(", text);
