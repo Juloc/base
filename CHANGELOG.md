@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.86 (on dev; the release will be 2.0.1)
 
+- **`scripts/lift-apps.sh` never undoes a part an app tries before its tag (decision 988; no app changes anything):** an app whose `base/COMMIT` is not in the tag is "blocked" in the report instead of being lifted.
+
 ## 2.0.1-dev.85 (tagged 23 Dec)
 
 - **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.
