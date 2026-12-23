@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.74 (on dev; the release will be 2.0.1)
 
+- **Fixed: a phone bar no longer keeps room for a "⋮" it does not need.** Where the page has no "⋮" of its own and every action fits, all of them stand (a short name with a way back now keeps two actions on 375 px). A page with a search and a page with its own "⋮" behave as before.
+
 ## 2.0.1-dev.73 (tagged 23 Dec)
 
 - **The update parts draw the second approved round (**Breaking** for `UpdateRow`):** `UpdateRow` has no menu and no details key any more (`MoreItems` and the texts `updaterow.more` and `updaterow.details` are gone); it has two keys, "Update" and "Skip" (`SkipAddress`, `SkipFields`, `Undo` for a skipped one), and `Notes`. `UpdateList` is a set-in well with raised rows (rows are 68 px, on a phone no well), `UpdateHistory` the same material. New: `UpdateFacts`, `UpdateNotes` with `UpdateNoteLine` and `UpdateNoteKind` (card and popover), the symbols `bug`, `trend-up`, `skip-next`, the tag size `.badge.lg`, the tokens `--text-ml` and `--tile-sec`.

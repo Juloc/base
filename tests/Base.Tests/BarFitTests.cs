@@ -34,7 +34,7 @@ public class BarFitTests
     {
         var fit = new BarFit(2, name, back);
         Assert.True(BarFit.Step(fit.MainWidth) <= 375);
-        Assert.Contains("." + fit.Main() + " {", Repo.Read("src", "Base.Ui", "Components", "TopBar", "TopBar.css"));
+        Assert.Contains("." + fit.Main() + ",", Repo.Read("src", "Base.Ui", "Components", "TopBar", "TopBar.css"));
     }
 
     [Fact]
@@ -51,8 +51,42 @@ public class BarFitTests
         Assert.Equal("kw-" + BarFit.Step(fit.Width(4)), fit.Key(1));                 // bell, picture, "⋮", main
         Assert.True(BarFit.Step(fit.Width(5)) > BarFit.Step(fit.Width(4)));
         var css = Repo.Read("src", "Base.Ui", "Components", "TopBar", "TopBar.css");
-        for (var place = 1; place <= 8; place++) Assert.Contains("." + fit.Key(place) + " {", css);
+        for (var place = 1; place <= 8; place++) Assert.Contains("." + fit.Key(place) + ",", css);
         Assert.Equal(896, BarFit.Step(5000));
+        for (var step = 264; step <= 896; step += step < 448 ? 8 : 32) Assert.Contains($".kw-{step},:has(.list-bar-search) .ks-{step}{{--k:none;--m:flex}}", css);
         Assert.Contains("body:not(:has(.list-bar-search)) .shell-head > .top-search.top-key { display: none; }", css);      // no search, no search key
+    }
+
+    // where the last key stands, on a page with no search: everything fits without a "⋮", so its room is not kept
+    private static int Alone(string cls) => int.Parse(cls.Split(' ')[0][3..], System.Globalization.CultureInfo.InvariantCulture);
+
+    [Theory]
+    [InlineData("Jobs")]
+    [InlineData("Finanzen")]
+    [InlineData("Einstellungen.")]
+    [InlineData("Ein recht langer Name von 30!!")]
+    public void Without_a_menu_of_its_own_the_last_key_needs_no_room_for_one(string name)
+    {
+        foreach (var back in new[] { false, true })
+            for (var keys = 1; keys <= 4; keys++)
+            {
+                var with = new BarFit(2, name, back);
+                var fit = new BarFit(2, name, back) { Alone = keys };
+                for (var place = 1; place < keys; place++) Assert.Equal(with.Key(place), fit.Key(place));      // the earlier keys stay as they were
+                var last = Alone(fit.Key(keys));
+                Assert.Equal(Math.Min(BarFit.Step(fit.Width(2 + keys)), BarFit.Step(keys == 1 ? fit.MainWidth : fit.Width(3 + keys))), keys == 1 ? Alone(fit.Main()) : last);
+                Assert.Equal(BarFit.Step(fit.Width(2 + keys)), Alone(fit.Rest()));                              // the "⋮" goes where all of it stands
+                foreach (var screen in new[] { 360, 375, 430 })
+                    if (BarFit.Step(fit.Width(2 + keys)) <= screen) Assert.True(Alone(fit.Key(keys)) <= screen);
+            }
+    }
+
+    [Fact]
+    public void A_short_name_with_a_way_back_keeps_two_actions_on_375_px()
+    {
+        var fit = new BarFit(2, "Finanzen", back: true) { Alone = 2 };
+        Assert.True(Alone(fit.Key(2)) <= 375);
+        Assert.EndsWith("ks-" + BarFit.Step(fit.Width(5)), fit.Key(2));            // a page with a search keeps the room of the "⋮"
+        Assert.True(BarFit.Step(new BarFit(2, "Finanzen", back: true).Width(5)) > 375);
     }
 }
