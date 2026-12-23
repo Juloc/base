@@ -2460,8 +2460,11 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             await SetView(375, 812);
             await Open(address + "/base/catalog?only=long-list-in-an-area");
             expect(await Eval("getComputedStyle(" + Box + ").overflowY") == "visible", "on a phone the list is still in a box");
-            await Eval("window.scrollTo(0, document.documentElement.scrollHeight)");
-            expect(await Until(LongRows + " >= 50", 6000), "on a phone scrolling the page brought no rows");
+            var first = int.Parse(await Eval("String(" + LongRows + ")"));
+            // the page goes on under the list, so its end moves away with every load: scroll to the list's end again, as a person does
+            for (var i = 0; i < 12 && int.Parse(await Eval("String(" + LongRows + ")")) < first * 3; i++) { await Eval(Box + ".scrollIntoView({ block: 'end' })"); await Task.Delay(300); }
+            var got = int.Parse(await Eval("String(" + LongRows + ")"));
+            expect(got >= first * 3, $"on a phone scrolling the page brought no rows ({first} before, {got} after)");
         });
 
         await Behave("long list, endless: a load that fails says so with 'Try again' in the same row, and trying again brings the rows (wide)", async expect =>
