@@ -97,6 +97,50 @@ public class SoftNavBrowserTests
         page.AssertNoScriptError();
     }
 
+    /// <summary>Back to a list whose row is gone (archived or deleted from its entry): the list is there at once, no rows are asked beyond what the person had, and nothing goes on loading by itself.</summary>
+    [Fact]
+    public async Task Back_to_a_list_whose_row_is_gone_shows_it_at_once_and_loads_nothing_more()
+    {
+        const string Rows = "document.querySelectorAll('#list-rows > li').length";
+        const string Link = "[...document.querySelectorAll('#list-rows a')].find((a) => a.textContent.trim().startsWith('Entry 40'))";
+        await using var page = await Page.OpenAsync(role: "admin");
+        // the row is gone: what was kept names one that is not there; with neighbours the next one takes its place, without them the old scroll place
+        foreach (var neighbours in new[] { true, false })
+        {
+            await page.LoadAsync("/base/catalog/long-list", 1280);
+            var first = await page.TextAsync($"String({Rows})");
+            // to the end again at every look: on a busy machine a load may still run when the page is scrolled, and a fixed number of scrolls then stops short of the third page
+            await page.UntilAsync($"(scrollTo(0, document.documentElement.scrollHeight), {Rows} > 2 * {first})");
+            await page.RunAsync($"{Link}.scrollIntoView({{ block: 'center' }})");
+            // away from the end nothing new is asked, but a load that was on its way still adds its rows: what the person had is counted when the list stands still
+            string reached;
+            do
+            {
+                reached = await page.TextAsync($"String({Rows})");
+                await Task.Delay(1500, TestContext.Current.CancellationToken);
+            }
+            while (await page.TextAsync($"String({Rows})") != reached);
+            await page.RunAsync($"{Link}.scrollIntoView({{ block: 'center' }})");
+            await Task.Delay(400, TestContext.Current.CancellationToken);
+            var was = await page.TextAsync("String(scrollY)");
+            await page.RunAsync($"{Link}.click()");
+            await page.UntilAsync("location.pathname === '/base/catalog/long-entry' && document.readyState === 'complete'");
+            await page.RunAsync("for (const key of Object.keys(sessionStorage).filter((k) => k.startsWith('base.back:'))) { const s = JSON.parse(sessionStorage.getItem(key)); s.row = 'gone';"
+                + (neighbours ? "" : " s.next = []; s.prev = [];") + " sessionStorage.setItem(key, JSON.stringify(s)); }");
+            await page.RunAsync("history.back()");
+            await page.UntilAsync("location.pathname === '/base/catalog/long-list' && document.readyState === 'complete' && !document.querySelector('.b-returning')");
+            await Task.Delay(1500, TestContext.Current.CancellationToken);
+            var count = int.Parse(await page.TextAsync($"String({Rows})"), System.Globalization.CultureInfo.InvariantCulture);
+            // never more than the person had
+            Assert.True(count <= int.Parse(reached, System.Globalization.CultureInfo.InvariantCulture), $"{count} rows, {reached} reached (neighbours: {neighbours})");
+            await Task.Delay(2500, TestContext.Current.CancellationToken);
+            Assert.Equal(count.ToString(System.Globalization.CultureInfo.InvariantCulture), await page.TextAsync($"String({Rows})"));
+            var now = await page.TextAsync("String(scrollY)");
+            Assert.True(Math.Abs(double.Parse(now, System.Globalization.CultureInfo.InvariantCulture) - double.Parse(was, System.Globalization.CultureInfo.InvariantCulture)) <= 80, $"the page stood at {was} and stands at {now}");
+        }
+        page.AssertNoScriptError();
+    }
+
     // one signed-in tab of a headless Chromium on the running app, spoken to by the DevTools protocol
     private sealed class Page : IAsyncDisposable
     {

@@ -9,6 +9,10 @@ test('the asks of the desk, and nothing else', () => {
   assert.deepEqual(fromDesk({ t: 'base.desk.remote', action: 'activate', session: 'c.1', id: '101' }), { type: 'remote', action: 'activate', session: 'c.1', id: '101' });
   assert.deepEqual(fromDesk({ t: 'base.desk.remote', action: 'launch', session: 'c.1', app: 'thunar.desktop' }), { type: 'remote', action: 'launch', session: 'c.1', app: 'thunar.desktop' });
   assert.deepEqual(fromDesk({ t: 'base.desk.tool', id: 'view', x: 512, w: 80 }), { type: 'tool', id: 'view', x: 512, w: 80 });
+  for (const action of ['end', 'again', 'cad']) assert.deepEqual(fromDesk({ t: 'base.desk.remote', action, session: 'c.1' }), { type: 'remote', action, session: 'c.1' });
+  assert.deepEqual(fromDesk({ t: 'base.desk.remote', action: 'pin', session: 'c.1', app: 'a', on: true }), { type: 'remote', action: 'pin', session: 'c.1', app: 'a', on: true });
+  assert.deepEqual(fromDesk({ t: 'base.desk.remote', action: 'order', session: 'c.1', apps: ['a', 'b'] }), { type: 'remote', action: 'order', session: 'c.1', apps: ['a', 'b'] });
+  for (const d of [{ on: 'yes' }, { apps: 'a' }, { apps: ['../x'] }, { apps: Array.from({ length: 81 }, () => 'a') }]) assert.equal(fromDesk({ t: 'base.desk.remote', action: 'order', session: 'c.1', ...d }), null);
   assert.deepEqual(fromDesk({ t: 'base.desk.blur' }), { type: 'blur' });
   assert.deepEqual(fromDesk({ t: 'base.desk.keys', locked: true }), { type: 'keys', locked: true });
   for (const d of [null, 'x', [], { t: 'base.desk.remote', action: 'format', session: 'c.1' }, { t: 'base.desk.remote', action: 'close', session: '../x' }, { t: 'base.desk.remote', action: 'close', session: 'c.1', id: 7 },

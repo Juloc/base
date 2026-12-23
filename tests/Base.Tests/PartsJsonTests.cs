@@ -79,7 +79,7 @@ public partial class PartsJsonTests
                 foreach (var e in variants.Where(e => e.Name.EndsWith("State", StringComparison.Ordinal)).SelectMany(Enum.GetNames)) w.WriteStringValue(e);
                 w.WriteEndArray();
                 w.WriteStartArray("members");
-                foreach (var p in type.GetProperties(Public).Where(p => !p.GetMethod!.IsStatic).OrderBy(p => p.Name, StringComparer.Ordinal))
+                foreach (var p in type.GetProperties(Public).Where(p => !(p.GetMethod ?? p.SetMethod!).IsStatic).OrderBy(p => p.Name, StringComparer.Ordinal))
                 {
                     var set = p.SetMethod is { IsPublic: true } s ? (s.ReturnParameter.GetRequiredCustomModifiers().Any(x => x.Name == "IsExternalInit") ? "init" : "set") : "get";
                     w.WriteStartObject(); w.WriteString("name", p.Name); w.WriteString("type", Display(p.PropertyType)); w.WriteString("access", set); w.WriteEndObject();

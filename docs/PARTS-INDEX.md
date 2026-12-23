@@ -61,9 +61,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `post-button` Post button: PostButton — A form of one button for one item of a list (take back, resume, forget): the session's token, optional hidden values, and for a step that cannot be undone the…
 - `tick-button` Tick button: TickButton — A round button that ticks a row off in one tap.
 - `add-bar` Add bar: AddBar — One wide link with a round plus and a label that opens a BottomSheet (Todo's add bar): fixed above the floating pill on a phone with room kept under the page f…
-- `forms-of-the-post-button` Forms of the post button: PostButton, PartForm, PartForms — A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width).
-- `forms-of-the-quiet-link` Forms of the quiet link: QuietLink, PartForm — The second way under a main button: form A the white secondary key, as wide as the main button; form B a row with a tile and an arrow, the question above and t…
-- `forms-of-the-speak-button` Forms of the speak button: SpeakButton, PartForm — Read aloud in form A (a round white key, filled while it speaks) and form B (the word itself is the key, small bars while it speaks).
+- `form-keys` Form keys: FormActions — The row of keys under a card or a form for keys that stand on their own.
 
 ## Forms
 
@@ -106,7 +104,6 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `choice-tiles` Choice tiles: ChoiceTiles, Tile — Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence.
 - `choice-tiles-of-kinds` Choice tiles of kinds: ChoiceTiles, Tile — Up to twelve small tiles with an icon in its category colour over the name, the chosen one raised: what kind of thing is being added.
 - `shown-when` Shown when: ShownWhen — A block of fields that shows only while a chosen radio, segmented, tile or select option (or a ticked box) is picked, with no script: the controls mark their o…
-- `forms-of-the-copy-text` Forms of the copy text: CopyText, PartForm — Text to copy in form A (a round set-in field with a round key) and form B (the text above, the key with its word at full width).
 
 ## Lists
 
@@ -188,6 +185,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 - `result-card` Result card: Icon — The calm result of a step: a round mark (a tick, or a quiet one for a refusal), a line and a second line.
 - `notices-and-badges` Notices and badges: Notice, Badge — A notice stays in the page, in four tones (a danger notice is announced at once).
+- `state-of-a-page` State of a page: Notice — The state of a whole page in one wide line under its title: Notice.State with a bold sentence, a quiet addition and at most one button (a form, or a link butto…
 - `notifications` Notifications: NoticeList, NoticeToast, NoticeEntry — What the bell opens, the centre of the desk and the page of the notifications: the entries grouped by app (on a phone as joined cards), newest first, an unread…
 - `notification-buttons` Notification buttons: NoticeAction — An app's own notification may carry up to two buttons (decision 949): each is a form of its own that posts to a page of the app with the session's token, in th…
 - `state-tag` State tag: StateTag — The state of an entry in a list: a soft tag with an icon, so the colour is never the only sign.
@@ -260,6 +258,14 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `forms-of-the-ring` Forms of the ring: Ring, Chart — A groove with a raised disc (A) or a slim open ring (B), with zero, a small, a middle and a full share; a donut takes the same form.
 - `spark-with-its-times` Spark with its times: Spark, SparkMoment, NumberBox — A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…
 
+## Records and totals
+
+- `days-as-cards` Days as cards: DayList<>, DaySelectButton — DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…
+- `columns-of-cards` Columns of cards: CardColumns, CardColumn, CardGrid — CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…
+- `head-of-an-item` Head of an item: ItemHead, ItemFigure, ItemTile — ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).
+- `share-bar-with-legend` Share bar with legend: ShareBar, Share — ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.
+- `rows-with-a-chart--amount-and-fold` Rows with a chart, amount and fold: ListRow, RowAmount — ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.
+
 ## Parts with script
 
 - `dropdown-with-search` Dropdown with search: FormSelect — A real select that works without script.
@@ -311,6 +317,11 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `day-lead` Day lead: DayLead — A short day label at the start of a row with a fixed least width, so the texts after it line up.
 - `learning-card` Learning card: LearnCard, RateButtons, RateChoice, IntervalText — A card to learn from (lifted from Kata): the front, a dashed cut and the back once the page says it is revealed (without script a link to the same page with a…
 - `parts-in-every-place` Parts in every place: FormSwitch, Badge, FormControl, FormSelect, FormSegmented, Capsule, Tabs, Chips, ActionBar — The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…
+- `session-bar` Session bar: SessionBar — The flat row over a remote picture or a terminal, with its menu: a sign and a word per menu.
+- `session-on-a-phone` Session on a phone: SessionPhone — The one row of keys at the bottom edge of a phone and the sheet directly above it, here with the machines as two columns of pictures.
+- `start-tiles` Start tiles: StartTiles, StartTile — A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.
+- `session-files` Session files: SessionFiles — This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send.
+- `session-clipboard` Session clipboard: SessionClipboard — What was copied, with a pin and what can be done with an entry.
 - `task-row-with-a-tick-ring` Task row with a tick ring: TickCell, TickPart, TickTone, Table<>, Column<> — The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…
 
 ## Media

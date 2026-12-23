@@ -2391,6 +2391,81 @@
       ]
     },
     {
+      "name": "CardColumn",
+      "folder": "src/Base.Ui/Components/CardColumns",
+      "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…",
+      "ids": [
+        "columns-of-cards"
+      ],
+      "entries": [
+        {
+          "id": "columns-of-cards",
+          "title": "Columns of cards",
+          "group": "Records and totals",
+          "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "PhoneOrder",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IComponent[] cards)"
+      ]
+    },
+    {
+      "name": "CardColumns",
+      "folder": "src/Base.Ui/Components/CardColumns",
+      "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…",
+      "ids": [
+        "columns-of-cards"
+      ],
+      "entries": [
+        {
+          "id": "columns-of-cards",
+          "title": "Columns of cards",
+          "group": "Records and totals",
+          "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(CardColumn[] columns)"
+      ]
+    },
+    {
+      "name": "CardGrid",
+      "folder": "src/Base.Ui/Components/CardColumns",
+      "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…",
+      "ids": [
+        "columns-of-cards"
+      ],
+      "entries": [
+        {
+          "id": "columns-of-cards",
+          "title": "Columns of cards",
+          "group": "Records and totals",
+          "purpose": "CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] cards)"
+      ]
+    },
+    {
       "name": "CardVariant",
       "folder": "src/Base.Ui",
       "purpose": "Soft is the card as it was (a light ground on a soft shadow), Flat the quiet fill without a shadow, Open no ground at all (title and content), Fill the accent…",
@@ -4514,11 +4589,18 @@
     {
       "name": "DayList<>",
       "folder": "src/Base.Ui/Components/DayList",
-      "purpose": "Rows grouped by day, written straight into the buffer: every day is a card whose band (the day, its sum) sticks under the top bar.",
+      "purpose": "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…",
       "ids": [
+        "days-as-cards",
         "day-list"
       ],
       "entries": [
+        {
+          "id": "days-as-cards",
+          "title": "Days as cards",
+          "group": "Records and totals",
+          "purpose": "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…"
+        },
         {
           "id": "day-list",
           "title": "Day list",
@@ -4551,6 +4633,11 @@
           "access": "init"
         },
         {
+          "name": "DividerKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Earlier",
           "type": "DayMore?",
           "access": "init"
@@ -4562,6 +4649,11 @@
         },
         {
           "name": "Fragment",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "HeadAbove",
           "type": "bool",
           "access": "init"
         },
@@ -4736,11 +4828,18 @@
     {
       "name": "DaySelectButton",
       "folder": "src/Base.Ui/Components/DayList",
-      "purpose": "Rows that have no day (Undated) form a last group 'No date' at the end of the list, after the oldest day.",
+      "purpose": "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…",
       "ids": [
+        "days-as-cards",
         "day-list-without-a-date"
       ],
       "entries": [
+        {
+          "id": "days-as-cards",
+          "title": "Days as cards",
+          "group": "Records and totals",
+          "purpose": "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…"
+        },
         {
           "id": "day-list-without-a-date",
           "title": "Day list without a date",
@@ -4751,7 +4850,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string listId)"
       ]
@@ -5099,6 +5204,11 @@
           "access": "init"
         },
         {
+          "name": "Machines",
+          "type": "IReadOnlyList<DeskMachine>",
+          "access": "init"
+        },
+        {
           "name": "Pinned",
           "type": "IReadOnlyList<string>",
           "access": "init"
@@ -5120,7 +5230,7 @@
         }
       ],
       "constructors": [
-        "(string Dock, IReadOnlyList<string> Pinned, IReadOnlyList<string> Favourites, IReadOnlyList<DeskFolder> Folders, IReadOnlyList<DeskWidget> Widgets, IReadOnlyList<DeskWindow> Windows, IReadOnlyList<string> Sources, bool Arranged, IReadOnlyList<DeskIcon> Icons, IReadOnlyList<string> Known)"
+        "(string Dock, IReadOnlyList<string> Pinned, IReadOnlyList<string> Favourites, IReadOnlyList<DeskFolder> Folders, IReadOnlyList<DeskWidget> Widgets, IReadOnlyList<DeskWindow> Windows, IReadOnlyList<string> Sources, bool Arranged, IReadOnlyList<DeskIcon> Icons, IReadOnlyList<string> Known, IReadOnlyList<DeskMachine> Machines)"
       ]
     },
     {
@@ -7848,6 +7958,29 @@
       ]
     },
     {
+      "name": "FormActions",
+      "folder": "src/Base.Ui/Components/FormActions",
+      "purpose": "The row of keys under a card or a form for keys that stand on their own.",
+      "ids": [
+        "form-keys"
+      ],
+      "entries": [
+        {
+          "id": "form-keys",
+          "title": "Form keys",
+          "group": "Actions",
+          "purpose": "The row of keys under a card or a form for keys that stand on their own."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] keys)"
+      ]
+    },
+    {
       "name": "FormCheck",
       "folder": "src/Base.Ui",
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
@@ -9205,6 +9338,114 @@
       ]
     },
     {
+      "name": "ItemFigure",
+      "folder": "src/Base.Ui/Components/ItemPage",
+      "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).",
+      "ids": [
+        "head-of-an-item"
+      ],
+      "entries": [
+        {
+          "id": "head-of-an-item",
+          "title": "Head of an item",
+          "group": "Records and totals",
+          "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string LabelKey, IComponent Value)"
+      ]
+    },
+    {
+      "name": "ItemHead",
+      "folder": "src/Base.Ui/Components/ItemPage",
+      "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).",
+      "ids": [
+        "head-of-an-item"
+      ],
+      "entries": [
+        {
+          "id": "head-of-an-item",
+          "title": "Head of an item",
+          "group": "Records and totals",
+          "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "End",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Figures",
+          "type": "IReadOnlyList<ItemFigure>",
+          "access": "init"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "NameText",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "SubText",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tiles",
+          "type": "IReadOnlyList<ItemTile>",
+          "access": "init"
+        },
+        {
+          "name": "Under",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
       "name": "ItemPage<>",
       "folder": "src/Base.Ui/Components/ItemPage",
       "purpose": "The body of an ItemPage (decision 812): the page derives from ItemPage<T> and gives an ItemSpec: a head with an End and an Under slot, facts, sections, the act…",
@@ -9297,6 +9538,55 @@
       ],
       "constructors": [
         "()"
+      ]
+    },
+    {
+      "name": "ItemTile",
+      "folder": "src/Base.Ui/Components/ItemPage",
+      "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).",
+      "ids": [
+        "head-of-an-item"
+      ],
+      "entries": [
+        {
+          "id": "head-of-an-item",
+          "title": "Head of an item",
+          "group": "Records and totals",
+          "purpose": "ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Icon, string LabelKey, IComponent Value)"
       ]
     },
     {
@@ -10104,7 +10394,8 @@
       "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…",
       "ids": [
         "rows-with-meters--links-and-tags",
-        "rows-with-a-small-middle"
+        "rows-with-a-small-middle",
+        "rows-with-a-chart--amount-and-fold"
       ],
       "entries": [
         {
@@ -10118,6 +10409,12 @@
           "title": "Rows with a small middle",
           "group": "Lists",
           "purpose": "A row with something small between the text and the number at the end (a spark)."
+        },
+        {
+          "id": "rows-with-a-chart--amount-and-fold",
+          "title": "Rows with a chart, amount and fold",
+          "group": "Records and totals",
+          "purpose": "ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right."
         }
       ],
       "variants": [],
@@ -10142,6 +10439,11 @@
           "access": "init"
         },
         {
+          "name": "Fold",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
           "name": "Href",
           "type": "string",
           "access": "init"
@@ -10153,6 +10455,16 @@
         },
         {
           "name": "Mid",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Open",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Slot",
           "type": "IComponent",
           "access": "init"
         }
@@ -13016,6 +13328,7 @@
       "ids": [
         "dialog-with-a-notice",
         "notices-and-badges",
+        "state-of-a-page",
         "state-error"
       ],
       "entries": [
@@ -13030,6 +13343,12 @@
           "title": "Notices and badges",
           "group": "Messages",
           "purpose": "A notice stays in the page, in four tones (a danger notice is announced at once)."
+        },
+        {
+          "id": "state-of-a-page",
+          "title": "State of a page",
+          "group": "Messages",
+          "purpose": "The state of a whole page in one wide line under its title: Notice.State with a bold sentence, a quiet addition and at most one button (a form, or a link butto…"
         },
         {
           "id": "state-error",
@@ -13053,6 +13372,7 @@
         "Danger",
         "Info",
         "Ok",
+        "State",
         "Warn"
       ],
       "states": [],
@@ -15238,6 +15558,29 @@
       "constructors": []
     },
     {
+      "name": "RowAmount",
+      "folder": "src/Base.Ui/Components/KitParts",
+      "purpose": "ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.",
+      "ids": [
+        "rows-with-a-chart--amount-and-fold"
+      ],
+      "entries": [
+        {
+          "id": "rows-with-a-chart--amount-and-fold",
+          "title": "Rows with a chart, amount and fold",
+          "group": "Records and totals",
+          "purpose": "ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent value, IComponent sub)"
+      ]
+    },
+    {
       "name": "RowEnd",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "FitActions: the actions of one thing as keys side by side; below 560 px of the card one \"⋮\" holds them all, so a phone shows one key.",
@@ -15534,6 +15877,122 @@
       ],
       "constructors": [
         "(string key, string name, string sign)"
+      ]
+    },
+    {
+      "name": "SessionBar",
+      "folder": "src/Base.Ui/Components/SessionBar",
+      "purpose": "The flat row over a remote picture or a terminal, with its menu: a sign and a word per menu.",
+      "ids": [
+        "session-bar"
+      ],
+      "entries": [
+        {
+          "id": "session-bar",
+          "title": "Session bar",
+          "group": "Building blocks",
+          "purpose": "The flat row over a remote picture or a terminal, with its menu: a sign and a word per menu."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Sample",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "SessionClipboard",
+      "folder": "src/Base.Ui/Components/SessionClipboard",
+      "purpose": "What was copied, with a pin and what can be done with an entry.",
+      "ids": [
+        "session-clipboard"
+      ],
+      "entries": [
+        {
+          "id": "session-clipboard",
+          "title": "Session clipboard",
+          "group": "Building blocks",
+          "purpose": "What was copied, with a pin and what can be done with an entry."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Sample",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "SessionFiles",
+      "folder": "src/Base.Ui/Components/SessionFiles",
+      "purpose": "This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send.",
+      "ids": [
+        "session-files"
+      ],
+      "entries": [
+        {
+          "id": "session-files",
+          "title": "Session files",
+          "group": "Building blocks",
+          "purpose": "This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Sample",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "SessionPhone",
+      "folder": "src/Base.Ui/Components/SessionPhone",
+      "purpose": "The one row of keys at the bottom edge of a phone and the sheet directly above it, here with the machines as two columns of pictures.",
+      "ids": [
+        "session-on-a-phone"
+      ],
+      "entries": [
+        {
+          "id": "session-on-a-phone",
+          "title": "Session on a phone",
+          "group": "Building blocks",
+          "purpose": "The one row of keys at the bottom edge of a phone and the sheet directly above it, here with the machines as two columns of pictures."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Sample",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
       ]
     },
     {
@@ -15851,6 +16310,89 @@
       ],
       "constructors": [
         "(string TitleKey, IReadOnlyList<SettingField> Fields)"
+      ]
+    },
+    {
+      "name": "Share",
+      "folder": "src/Base.Ui/Components/ShareBar",
+      "purpose": "ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.",
+      "ids": [
+        "share-bar-with-legend"
+      ],
+      "entries": [
+        {
+          "id": "share-bar-with-legend",
+          "title": "Share bar with legend",
+          "group": "Records and totals",
+          "purpose": "ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cat",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "double",
+          "access": "init"
+        },
+        {
+          "name": "Words",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Name, double Value, string Words, int Cat)"
+      ]
+    },
+    {
+      "name": "ShareBar",
+      "folder": "src/Base.Ui/Components/ShareBar",
+      "purpose": "ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.",
+      "ids": [
+        "share-bar-with-legend"
+      ],
+      "entries": [
+        {
+          "id": "share-bar-with-legend",
+          "title": "Share bar with legend",
+          "group": "Records and totals",
+          "purpose": "ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Foot",
+          "type": "IReadOnlyList<ItemFigure>",
+          "access": "init"
+        },
+        {
+          "name": "Total",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TotalKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey, Share[] shares)"
       ]
     },
     {
@@ -16702,6 +17244,94 @@
       "members": [],
       "constructors": [
         "(SplitPane list, SplitPane entry)"
+      ]
+    },
+    {
+      "name": "StartTile",
+      "folder": "src/Base.Ui/Components/StartTiles",
+      "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.",
+      "ids": [
+        "start-tiles"
+      ],
+      "entries": [
+        {
+          "id": "start-tiles",
+          "title": "Start tiles",
+          "group": "Building blocks",
+          "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "At",
+          "type": "DateTimeOffset?",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LineKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Menu",
+          "type": "Menu",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Href, string Name, IComponent Mark, Menu Menu)"
+      ]
+    },
+    {
+      "name": "StartTiles",
+      "folder": "src/Base.Ui/Components/StartTiles",
+      "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.",
+      "ids": [
+        "start-tiles"
+      ],
+      "entries": [
+        {
+          "id": "start-tiles",
+          "title": "Start tiles",
+          "group": "Building blocks",
+          "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Below",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<StartTile> tiles, string continueKey)"
       ]
     },
     {
