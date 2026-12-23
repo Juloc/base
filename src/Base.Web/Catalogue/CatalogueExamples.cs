@@ -729,12 +729,12 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Part with its own address", "A Deferred writes a Part (its own address and permission) into the page with the page. A part the person may not see writes nothing, one that fails writes one error line.", typeof(Deferred), typeof(Part), Id = "part-that-arrives-later")]
+    [Example("Parts with script", "Part with its own address", "Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line.", typeof(Deferred), typeof(Part), Id = "part-that-arrives-later")]
     private static IComponent DeferredExample()
     {
         // show
         return new Deferred("/base/catalog/numbers", 40);
-        // a part is a class: [Part("/base/catalog/numbers", Permissions.Session)] ... Load(PageContext c) and Define() returns the component
+        // a part is a class with [Part(route, permission)]
         // end
     }
 
@@ -796,7 +796,7 @@ internal static partial class CatalogueExamples
     }
 }
 
-/// <summary>The numbers of the catalogue's deferred example: made-up counts, so the example needs no data. A part like any other: its own route, its permission, one component.</summary>
+/// <summary>The counts of the catalogue's deferred example: made up, so the example needs no data. A part like any other: its own route, its permission, one component.</summary>
 [Part("/base/catalog/numbers", Base.Service.Permissions.Session)]
 internal sealed class CatalogueNumbersPart : Part
 {
@@ -804,11 +804,7 @@ internal sealed class CatalogueNumbersPart : Part
 
     public override string? TitleKey => "catalog.title";
 
-    public override IComponent Define() =>
-        new NumberStrip("number.strip",
-            new NumberBox(Ic.Clock, 12, "catalog.nav.open", "/base/catalog?open=1"),
-            new NumberBox(Ic.Check, 5, "catalog.nav.done"),
-            new NumberBox(Ic.List, 17, "catalog.nav.all", "/base/catalog"));
+    public override IComponent Define() => new El(Tag.P, new Text("12 · 5 · 17"));      // short: the catalogue writes it into its page
 }
 
 /// <summary>Every icon of the sprite with its name, as the 24 px drawing and as the small one. A part of the catalogue, not of the kit.</summary>
