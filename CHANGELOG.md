@@ -8,6 +8,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
 - **What looks different without any change in them (every app):** a sortable list is raised cards, and with script the up and down buttons give way to a grip (markup: the grip is a `button.sort-grip`); weekday chips are round keys; check chips are white keys that are tinted with a check when ticked (`cc-ok` in the markup); a gallery is cards in a grid (no longer 144 by 108 thumbnails), every picture is a link, also without `Href`, and a tap shows it large.
+- **Less HTML in every row:** an icon no longer carries `focusable="false"` (only Internet Explorer needed it); a list of 50 rows is about 4 kB smaller, which more than makes up for the pager that goes on by itself and the drawn ring. A test of an app that compares an icon's markup word for word leaves the attribute out.
+
 ## 2.0.1-dev.86 (tagged 24 Dec)
 
 - **Additive: the cards of an overview (decision 986):** `RowWell` (a short list in a well with raised rows, with `Head`, `Foot`, `Empty`, `OnPhone` and `InPairs`), `PanelGrid` (two or four equal cards: one column on a phone, two in a row, four on a big screen) and `FlagLead` (a country's flag in the place of a row's round tile). No other app changes.
@@ -18,7 +20,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **The title bar of a window with a program's bar (decision 971):** the machine's mark stands for the app's picture, reloading is in the window's menu, and the window is moved by the tools' words too. A terminal's tab in the taskbar is a dark tile.
 - **`scripts/lift-apps.sh` never undoes a part an app tries before its tag (decision 988; no app changes anything):** an app whose `base/COMMIT` is not in the tag is "blocked" in the report instead of being lifted.
 
-- **Less HTML in every row:** an icon no longer carries `focusable="false"` (only Internet Explorer needed it); a list of 50 rows is about 4 kB smaller, which more than makes up for the pager that goes on by itself and the drawn ring. A test of an app that compares an icon's markup word for word leaves the attribute out.
 ## 2.0.1-dev.85 (tagged 23 Dec)
 
 - **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.
