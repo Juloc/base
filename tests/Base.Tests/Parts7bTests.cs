@@ -221,7 +221,7 @@ public class Parts7bTests
     [Fact]
     public void The_stylesheet_of_the_chart_holds_every_class_its_markup_can_use()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        var css = Repo.KitCss();
         for (var i = 0; i < 10; i++) Assert.Contains($".ch-s{i} {{", css);
         for (var p = 0; p <= 100; p++) Assert.Contains($".ch-x-{p} {{ left: {p}%; }}", css);
         for (var w = 2; w <= 12; w++) Assert.Contains($".ch-yw-{w} {{", css);
@@ -479,7 +479,7 @@ public class Parts7bTests
         Assert.Contains("<li class=\"day-item sel\"><span class=\"day-check\"></span>", plain);
         Assert.Equal(Regex.Matches(inBar, "class=\"t-check\"").Count - 1, Regex.Matches(plain, "class=\"t-check\"").Count);
         Assert.DoesNotContain("value=\"" + firstId + "\"", plain);
-        Assert.Contains(".day-check:not(:has(.t-check)) { min-width: 26px; }", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css")));     // the empty place is as wide as a box
+        Assert.Contains(".day-check:not(:has(.t-check)) { min-width: 26px; }", Repo.KitCss());     // the empty place is as wide as a box
     }
 
     [Fact]

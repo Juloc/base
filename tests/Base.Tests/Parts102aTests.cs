@@ -292,7 +292,7 @@ public class Parts102aTests
         var data = HintCookie.Decode(HintCookie.Encode("catalog.hint.counts", [("changed", 12), ("kept", 3)], new HintAction("/l/undo?a=1&b=2", "catalog.hint.undo")));
         var html = Render(Hint.Of(data));
         Assert.Contains("<span class=\"toast-text\">12 changed, 3 kept.</span>", html);
-        Assert.Contains("<a class=\"btn sm toast-action\" href=\"/l/undo?a=1&amp;b=2\">Undo</a>", html);
+        Assert.Contains("<a class=\"btn link toast-action\" href=\"/l/undo?a=1&amp;b=2\">Undo</a>", html);
         Assert.Contains("toast ok hint has-action", html);
         // a tampered cookie that leaves a place empty, or names a link text that does not exist, never fails the page
         Assert.Equal("", Render(Hint.Of(new HintData("catalog.hint.counts", [("changed", 1)], null))));

@@ -117,6 +117,12 @@ public static class RawDoors
         .. (options.Share ? [new RawDoor("GET", FilePaths.PublicPattern, DoorProof.Link)] : Array.Empty<RawDoor>()),
     ];
 
+    /// <summary>The doors of the file pick (decision 888), mapped only while the app sets <c>BaseAppOptions.FilePick</c>: the save in Files (the session and the session's form token).</summary>
+    public static IReadOnlyList<RawDoor> FilePickDoors(FilePickOptions options) =>
+    [
+        new("POST", Base.Ui.FilePick.SavePath, DoorProof.Session),
+    ];
+
     /// <summary>The icon door of the desk (decision 414), mapped only while the host sets <c>DeskOptions.AppIcons</c>. An image for the person's own page: the session, nothing else.</summary>
     public static IReadOnlyList<RawDoor> Desk(Base.Web.Desk.DeskOptions options) =>
         options.AppIcons is null ? [] : [new("GET", Base.Web.Desk.DeskPaths.IconPattern, DoorProof.Session)];
@@ -126,7 +132,7 @@ public static class RawDoors
     /// (<c>BaseAppOptions.RawDoors</c>, decision 400): the one list a test of the host compares with the endpoints it really maps.
     /// </summary>
     public static IReadOnlyList<RawDoor> Of(BaseAppOptions options) =>
-        [.. All, .. (options.Platform is { Configure.Count: > 0 } ? PlatformSettings : []), .. (options.Connect is { Enabled: true } ? Connect : []), .. (options.Outside is { Enabled: true } ? Outside : []), .. (options.Files is { } files ? Files(files) : []), .. (options.Desk is { } desk ? Desk(desk) : []), .. options.RawDoors];
+        [.. All, .. (options.Platform is { Configure.Count: > 0 } ? PlatformSettings : []), .. (options.Connect is { Enabled: true } ? Connect : []), .. (options.Outside is { Enabled: true } ? Outside : []), .. (options.Files is { } files ? Files(files) : []), .. (options.FilePick is { } pick ? FilePickDoors(pick) : []), .. (options.Desk is { } desk ? Desk(desk) : []), .. options.RawDoors];
 
     /// <summary>Every path the base may serve below /api: what no own door and no declared endpoint may lie on, whether the app offers connect or not.</summary>
     public static IEnumerable<string> Reserved => All.Concat(Connect).Concat(PlatformSettings).Select(d => d.Path).Append(HubPaths.GoogleGrant);

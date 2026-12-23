@@ -167,7 +167,7 @@ public class HostSeamsTests
     public async Task A_settings_area_and_the_search_of_the_desk_follow_the_check_too_and_hiding_is_not_a_guard()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var only = new Place("/settings/only-anna", "settings.title", Ic.Sliders, Permissions.Session, MenuOnly: true, Check: c => c.Name == "anna", SettingsGroup: "settings.group.system");
+        var only = new Place("/settings/only-anna", "settings.title", Ic.Sliders, Permissions.Session, MenuOnly: true, Check: c => c.Name == "anna", SettingsGroup: "settings.group.person");
         await using var kit = await StartAppKit.StartAsync(db, options: o => o with { Places = [.. o.Places, only] });
         var anna = await kit.AddPersonAsync("anna", "admin", "en");
         var bob = await kit.AddPersonAsync("bob", "admin", "en");
