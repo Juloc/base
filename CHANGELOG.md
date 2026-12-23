@@ -6,6 +6,16 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.72 (on dev; the release will be 2.0.1)
 
+- **Media pages: one way to choose the medium, one heart, one line of tools on a phone (look change of `MediaListBar` on a phone and of `MediaHeart`; decision 955):**
+  - **`MediaPlace(pageKey, MediaChoice...)`** (new): the phone's top bar says the page's name and under it the medium with its icon; one key opens the sheet with every medium as a tile; made so that a native app can draw the same. `Put(page)` once per page.
+  - **`MediaListBar`:** on a phone ONE line, the search field and two round keys (filter with its number, view); sort and direction are lines of the view panel, the tabs a row of their own. The search field is as high and as round as the keys at every width. `TopBarSearch` has no effect any more.
+  - **`MediaHeart`:** one look, the raised round key at the top right of the cover, the sibling of the play and plus key. The switch `data-heart` and the looks b and c are gone.
+  - **`ListPages(page, size, total, href)`** (new): "Page 2 of 4" as an action of the page and a sheet to go to another place of an endless list, with the entries per page.
+  - **`MediaBack.js`:** the back key of a details page leads to the list the person came from, whichever page it was, at the same scroll place (before: only to the address the page wrote).
+  - **No bare dots, no egg-shaped fields in the filter sheet:** "with / without" have a tick and a cross, a genre is one chip again with script, a several-choice dropdown is as high as every field.
+  - **The banner's facts end before the poster:** a fact without room drops out whole, none is cut.
+  - **`MediaItem`:** `State` (a badge of the page's own in the place of the availability) and `Line` (one line under the facts); `MediaItemList.Beside`: rows with little to say stand beside each other on a wide screen.
+  - **The phone's bar:** with `Place.PhoneBar` the "⋮" no longer repeats the places of the groups (they are behind "More", one line per group with `KeepsPlace`); the room beside the names gives way before the bar swipes, so five places stand whole.
 - **A calendar of releases as day, week and month, each as tiles and as a list (additive; three drafts, one stays; decision 975):**
   - **`ReleaseBoard` (a week), `ReleaseDayBoard` (a day), `ReleaseMonth` (a month)**, in an `Endless` with `Class = ReleaseBoard.Class(look, rows, view)`. A week never scrolls down on a computer: "+n more" says what a day does not show and leads to that day; which number stands is chosen by the stylesheet from the height of the view, without script.
   - **`Endless.WheelSideways`** (the mouse wheel scrolls a sideways view day by day, a trackpad with the fingers) and **`Endless.PhoneSideways`** (days one below the other on a computer, swiped on a phone). Its strip of days reaches days that are not loaded yet; a week wider than the window opens at today when today would be hidden.
