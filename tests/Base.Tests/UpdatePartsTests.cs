@@ -126,7 +126,7 @@ public class UpdatePartsTests
         foreach (var lang in new[] { "en", "de" })
             foreach (var key in new[] { "steptimeline.step.backup", "steptimeline.step.download", "steptimeline.step.install", "steptimeline.step.restart", "steptimeline.step.check", "steptimeline.steps", "steptimeline.progress", "steptimeline.part",
                 "updatehero.ready", "updatehero.ready_one", "updatehero.running", "updatehero.running_one", "updatehero.done", "updatehero.failed", "updatehero.progress",
-                "updatenotes.open", "updatenotes.whats_new", "updatenotes.kind_new", "updatenotes.kind_better", "updatenotes.kind_fixed", "updatenotes.kind_security", "updaterow.go", "updaterow.skip", "updaterow.skip_title", "updaterow.undo", "updaterow.version", "updatefacts.security", "updatefacts.restart", "updatefacts.put_back", "updatefacts.done", "updaterow.tag_security", "updaterow.tag_restart", "updaterow.state_done", "updaterow.state_failed", "updaterow.runs", "updatelist.count", "updatelist.count_one", "updatehistory.title", "updatehistory.updated", "updatehistory.put_back" })
+                "updatenotes.open", "updatenotes.whats_new", "updatenotes.kind_new", "updatenotes.kind_better", "updatenotes.kind_fixed", "updatenotes.kind_security", "updaterow.go", "updaterow.skip", "updaterow.skip_title", "updaterow.retry", "updaterow.undo", "updaterow.version", "updatefacts.security", "updatefacts.restart", "updatefacts.put_back", "updatefacts.done", "updaterow.tag_security", "updaterow.tag_restart", "updaterow.state_done", "updaterow.state_failed", "updaterow.runs", "updatelist.count", "updatelist.count_one", "updatehistory.title", "updatehistory.updated", "updatehistory.put_back" })
                 Assert.True(Real[lang].Has(key), $"{lang}: {key}");
     }
 
@@ -173,9 +173,9 @@ public class UpdatePartsTests
     public void The_tags_are_the_shield_in_warn_tone_and_the_power_sign_in_info_tone(bool head)
     {
         var html = Render(head ? Head() : new UpdateList([Row(security: true)]));
-        var security = Between(html, "<span class=\"badge warn\">", "</span>");
+        var security = Between(html, "<span class=\"badge warn\"", "</span>");
         Assert.Contains("#shield", security); Assert.Contains("Security", security);
-        var restart = Between(html, "<span class=\"badge info\">", "</span>");
+        var restart = Between(html, "<span class=\"badge info\"", "</span>");
         Assert.Contains("#power", restart); Assert.Contains("Restart", restart);
     }
 
@@ -311,6 +311,20 @@ public class UpdatePartsTests
         Assert.StartsWith("<span class=\"nav-badge count nv-accent\">", Write(MenuBadge.Of(8, MenuBadgeTone.Accent)));
         Assert.StartsWith("<span class=\"nav-badge count nv-amber\">", Write(MenuBadge.Of(8, MenuBadgeTone.Amber)));
         Assert.True(MenuBadge.Of(0, MenuBadgeTone.Amber).IsNone);
+    }
+
+    [Fact]
+    public void A_put_back_row_says_so_and_can_be_tried_again()
+    {
+        UpdateRow Failed(bool putBack, string? action = "/go") => new("x", "/x") { State = UpdateRowState.Failed, Step = 4, Now = "no", PutBack = putBack, ActionAddress = action, SkipAddress = "/skip" };
+        var retry = Render(Failed(true).AsList(), "de");
+        Assert.Contains("is-retry", retry); Assert.Contains("aria-label=\"Noch einmal versuchen\" title=\"Noch einmal versuchen\"", retry);
+        var badge = Between(retry, "<span class=\"badge warn\" title=\"zurückgesetzt\">", "</span>"); Assert.Contains("#refund", badge);
+        Assert.Equal(1, Count(retry, "</svg>zurückgesetzt"));
+        var told = Render(Failed(true, null).AsList());
+        Assert.DoesNotContain("is-retry", told); Assert.DoesNotContain("ur-one", told); Assert.Contains("#refund", told);
+        var other = Render(Failed(false).AsList());
+        Assert.DoesNotContain("is-retry", other); Assert.DoesNotContain("Try again", other); Assert.DoesNotContain("#refund", other); Assert.Contains("badge gone", other);
     }
 
     private static UpdateHead Head(int? percent = null, string state = "", string? text = "ready") => new("Fin <ance>", "2.3.0") { From = "2.2.0", Where = "Home & server", Security = true, Restart = true, Percent = percent, RingState = state, RingText = text };

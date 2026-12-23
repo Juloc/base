@@ -7,6 +7,8 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.74 (on dev; the release will be 2.0.1)
 
 - **Fixed: a phone bar no longer keeps room for a "⋮" it does not need.** Where the page has no "⋮" of its own and every action fits, all of them stand (a short name with a way back now keeps two actions on 375 px). A page with a search and a page with its own "⋮" behave as before.
+- **`UpdateRow.PutBack` (additive, default unchanged):** a failed row that was put back says "put back" with its symbol, and with an `ActionAddress` it keeps the first key, "Try again".
+- **An updates list that is narrow keeps name and version (look change of `UpdateRow`):** by the width of the list, not the window, the tags become symbols (the word stays as tooltip), then "Skip", then "Update" become round keys, then the tags go.
 
 ## 2.0.1-dev.73 (tagged 23 Dec)
 
