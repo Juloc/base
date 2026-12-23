@@ -4136,7 +4136,7 @@
       "purpose": "A text with a button that copies it, for a key or a link that is shown once.",
       "ids": [
         "copy-text",
-        "copy-text--two-forms"
+        "forms-of-the-copy-text"
       ],
       "entries": [
         {
@@ -4146,8 +4146,8 @@
           "purpose": "A text with a button that copies it, for a key or a link that is shown once."
         },
         {
-          "id": "copy-text--two-forms",
-          "title": "Copy text, two forms",
+          "id": "forms-of-the-copy-text",
+          "title": "Forms of the copy text",
           "group": "Forms",
           "purpose": "Text to copy in form A (a round set-in field with a round key) and form B (the text above, the key with its word at full width)."
         }
@@ -13905,35 +13905,35 @@
       "folder": "src/Base.Ui",
       "purpose": "A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width).",
       "ids": [
-        "post-button--two-forms",
-        "quiet-link--two-forms",
-        "speak-button--two-forms",
-        "copy-text--two-forms",
+        "forms-of-the-post-button",
+        "forms-of-the-quiet-link",
+        "forms-of-the-speak-button",
+        "forms-of-the-copy-text",
         "forms-of-the-columns",
         "forms-of-the-horizontal-bars"
       ],
       "entries": [
         {
-          "id": "post-button--two-forms",
-          "title": "Post button, two forms",
+          "id": "forms-of-the-post-button",
+          "title": "Forms of the post button",
           "group": "Actions",
           "purpose": "A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width)."
         },
         {
-          "id": "quiet-link--two-forms",
-          "title": "Quiet link, two forms",
+          "id": "forms-of-the-quiet-link",
+          "title": "Forms of the quiet link",
           "group": "Actions",
           "purpose": "The second way under a main button: form A the white secondary key, as wide as the main button; form B a row with a tile and an arrow, the question above and t…"
         },
         {
-          "id": "speak-button--two-forms",
-          "title": "Speak button, two forms",
+          "id": "forms-of-the-speak-button",
+          "title": "Forms of the speak button",
           "group": "Actions",
           "purpose": "Read aloud in form A (a round white key, filled while it speaks) and form B (the word itself is the key, small bars while it speaks)."
         },
         {
-          "id": "copy-text--two-forms",
-          "title": "Copy text, two forms",
+          "id": "forms-of-the-copy-text",
+          "title": "Forms of the copy text",
           "group": "Forms",
           "purpose": "Text to copy in form A (a round set-in field with a round key) and form B (the text above, the key with its word at full width)."
         },
@@ -13970,13 +13970,13 @@
       "folder": "src/Base.Ui",
       "purpose": "A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width).",
       "ids": [
-        "post-button--two-forms",
+        "forms-of-the-post-button",
         "forms-of-the-columns"
       ],
       "entries": [
         {
-          "id": "post-button--two-forms",
-          "title": "Post button, two forms",
+          "id": "forms-of-the-post-button",
+          "title": "Forms of the post button",
           "group": "Actions",
           "purpose": "A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width)."
         },
@@ -14526,7 +14526,7 @@
       "ids": [
         "buttons",
         "post-button",
-        "post-button--two-forms"
+        "forms-of-the-post-button"
       ],
       "entries": [
         {
@@ -14542,8 +14542,8 @@
           "purpose": "A form of one button for one item of a list (take back, resume, forget): the session's token, optional hidden values, and for a step that cannot be undone the…"
         },
         {
-          "id": "post-button--two-forms",
-          "title": "Post button, two forms",
+          "id": "forms-of-the-post-button",
+          "title": "Forms of the post button",
           "group": "Actions",
           "purpose": "A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width)."
         }
@@ -14813,7 +14813,7 @@
       "purpose": "A link that looks like a quiet text button (a second way at the door, a way on without a form).",
       "ids": [
         "quiet-link",
-        "quiet-link--two-forms"
+        "forms-of-the-quiet-link"
       ],
       "entries": [
         {
@@ -14823,8 +14823,8 @@
           "purpose": "A link that looks like a quiet text button (a second way at the door, a way on without a form)."
         },
         {
-          "id": "quiet-link--two-forms",
-          "title": "Quiet link, two forms",
+          "id": "forms-of-the-quiet-link",
+          "title": "Forms of the quiet link",
           "group": "Actions",
           "purpose": "The second way under a main button: form A the white secondary key, as wide as the main button; form B a row with a tile and an arrow, the question above and t…"
         }
@@ -16340,7 +16340,7 @@
       "purpose": "A quiet icon button that speaks a text with the voice of the device in a given language (a word to learn).",
       "ids": [
         "speak-button",
-        "speak-button--two-forms",
+        "forms-of-the-speak-button",
         "table-with-details-under-the-row"
       ],
       "entries": [
@@ -16351,8 +16351,8 @@
           "purpose": "A quiet icon button that speaks a text with the voice of the device in a given language (a word to learn)."
         },
         {
-          "id": "speak-button--two-forms",
-          "title": "Speak button, two forms",
+          "id": "forms-of-the-speak-button",
+          "title": "Forms of the speak button",
           "group": "Actions",
           "purpose": "Read aloud in form A (a round white key, filled while it speaks) and form B (the word itself is the key, small bars while it speaks)."
         },

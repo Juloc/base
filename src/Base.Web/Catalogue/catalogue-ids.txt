@@ -57,7 +57,6 @@ confirm-dialog
 context-menu
 continue-reading
 copy-text
-copy-text--two-forms
 country-list
 date--month-and-time-fields--and-a-choice-of-three
 day-balance
@@ -108,10 +107,14 @@ form-dialog
 form-with-fields
 forms-of-an-area
 forms-of-the-columns
+forms-of-the-copy-text
 forms-of-the-horizontal-bars
 forms-of-the-meter
+forms-of-the-post-button
+forms-of-the-quiet-link
 forms-of-the-ring
 forms-of-the-spark-and-the-number-tile
+forms-of-the-speak-button
 gallery
 glance-parts
 grouped-list
@@ -194,7 +197,6 @@ pill
 popover-anchored-to-a-button
 post-and-swap
 post-button
-post-button--two-forms
 problem-notice
 problem-of-a-form
 profile
@@ -202,7 +204,6 @@ progress-and-numbers
 push-switch
 qr-code-and-steps
 quiet-link
-quiet-link--two-forms
 raised-number-tiles-with-icon--tag-and-graph
 range-with-two-ends
 result-box
@@ -235,7 +236,6 @@ span-chooser
 spark-and-meter
 spark-with-its-times
 speak-button
-speak-button--two-forms
 split-button
 start-by-script
 state-chip--countdown--late-text-and-tint-dot

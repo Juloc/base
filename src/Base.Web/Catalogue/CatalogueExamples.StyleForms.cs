@@ -13,7 +13,7 @@ internal static partial class CatalogueExamples
             new El(Tag.Div, new El(Tag.Span, new T(titleKey)).Class("rn"), new El(Tag.Span, new T(subKey)).Class("rm")).Class("g"),
             end).Class("row"));
 
-    [Example("Actions", "Post button, two forms", "A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width).", typeof(PostButton), typeof(PartForm), typeof(PartForms), Wide = true)]
+    [Example("Actions", "Forms of the post button", "A button on a row in form A (the usual white key) and form B (a tinted key, the colour says what happens; on a phone under its row at full width).", typeof(PostButton), typeof(PartForm), typeof(PartForms), Wide = true)]
     private static IComponent PostButtonFormsExample() =>
         // show
         Both(form => new El(Tag.Ul,
@@ -22,7 +22,7 @@ internal static partial class CatalogueExamples
             FormRow("catalog.sf.device", "catalog.sf.last", new PostButton(Here, "catalog.postbutton.forget") { Form = form, Kind = ButtonKind.QuietDanger, IconName = Ic.Trash })).Class("list"));
         // end
 
-    [Example("Actions", "Quiet link, two forms", "The second way under a main button: form A the white secondary key, as wide as the main button; form B a row with a tile and an arrow, the question above and the way below.", typeof(QuietLink), typeof(PartForm), Wide = true)]
+    [Example("Actions", "Forms of the quiet link", "The second way under a main button: form A the white secondary key, as wide as the main button; form B a row with a tile and an arrow, the question above and the way below.", typeof(QuietLink), typeof(PartForm), Wide = true)]
     private static IComponent QuietLinkFormsExample() =>
         // show
         Both(form => new El(Tag.Div,
@@ -30,7 +30,7 @@ internal static partial class CatalogueExamples
             new QuietLink("/base/catalog", "catalog.sf.code") { Form = form, IconName = Ic.Lock, QuestionKey = "catalog.sf.no_passkey" }).Class("stack"));
         // end
 
-    [Example("Actions", "Speak button, two forms", "Read aloud in form A (a round white key, filled while it speaks) and form B (the word itself is the key, small bars while it speaks).", typeof(SpeakButton), typeof(PartForm), Wide = true)]
+    [Example("Actions", "Forms of the speak button", "Read aloud in form A (a round white key, filled while it speaks) and form B (the word itself is the key, small bars while it speaks).", typeof(SpeakButton), typeof(PartForm), Wide = true)]
     private static IComponent SpeakFormsExample() =>
         // show
         Both(form => new El(Tag.Div,
@@ -38,7 +38,7 @@ internal static partial class CatalogueExamples
             new SpeakButton("terima kasih", "id-ID") { Form = form }).Class("cluster"));
         // end
 
-    [Example("Forms", "Copy text, two forms", "Text to copy in form A (a round set-in field with a round key) and form B (the text above, the key with its word at full width).", typeof(CopyText), typeof(PartForm), Wide = true)]
+    [Example("Forms", "Forms of the copy text", "Text to copy in form A (a round set-in field with a round key) and form B (the text above, the key with its word at full width).", typeof(CopyText), typeof(PartForm), Wide = true)]
     private static IComponent CopyFormsExample() =>
         // show
         Both(form => new El(Tag.Div,
