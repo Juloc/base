@@ -9,13 +9,16 @@ what apps rely on; such changes are marked **Breaking**.
 - **`UpdateFacts.KeepRoom` (additive, default off):** keeps the strip of the tags although none is there, so one that appears during a run moves nothing.
 - **Updates parts, small points (look changes inside them):** 10 px between picture and name on a phone; a skipped row in a narrow list says "Show" and keeps only its security tag, the name never gives way; a finished row keeps the word "up to date" at its end; facts without a tag draw no strip; in a put-back row both keys take the same form; the fade of the facts row is drawn without script.
 - **Fixed: `SearchInPage()` shows the search of a `Toolbar` too** (its row and form stayed hidden on a phone, so the field had no size).
-
-## 2.0.1-dev.75 (tagged 23 Dec)
-
 - **New: `DocGrid` and `DocTile` (additive, nothing breaks, decision 943):** documents as whole A4 pages (210:297) with title, at most two lines, page count, one badge and a marked search hit; a quiet card with the file icon when there is no picture or it fails to load (`c/DocPicture.js`). Own part file `c/DocTile.css`, texts `doctile.pages` (en, de), `Tag.Q`, catalogue example "Document tiles", `DocTileTests`.
 - **New: `DocFolders` and `DocFolder` (additive, decision 943):** a card per folder with up to two first pages as a stack, the name, two lines and one badge. Own part file `c/DocFolder.css`, catalogue example "Document folders".
 - **New: `DocBeside(facts, document)` (additive, decision 943):** from 900 px the facts at the left and the document sticky at the right, on a phone the document first (at most 62 % of the window) and the facts under it. Own part file `c/DocBeside.css`.
 - **New: `DocView.Marks` (`DocMark`) and `DocView.Beside` (additive, decision 943; a document view without them is written as before):** marked places over the page pictures that move with the zoom, made stronger by any `data-doc-mark="key"` control, and two whole pages side by side from 900 px where the box is wide enough. `DocView.js` also gets this; the current page is the left one of a row. Own part file `c/DocMarks.css`.
+- **New: `DocCards` and `DocCard` (additive, decision 952):** a document as a card with its whole page beside title, one badge, at most six facts, a note and at most three actions; one column on a phone, about 430 px a card on a laptop, 620 px from 1600 px. Own part file `c/DocCard.css`, catalogue example "Document cards".
+- **New: `DocRail`, `DocRailItem` and `DocBeside.Rail` (additive, decision 952):** the waiting documents at the left of the facts from 1600 px (300 px, then the facts 520 px), the current one raised with `aria-current`. Own part file `c/DocRail.css`.
+- **`DocBeside`: a titled card keeps its title inside the box (look change in this part only, decision 952):** the first card starts level with the document and the cards stand as close as elsewhere.
+- **`DocView` opens at `Current` (decision 952):** with script the box of its pages stands at that page as soon as the part is ready, the window is not moved; without script the app's link carries the anchor `#<id>-p<n>`.
+
+## 2.0.1-dev.75 (tagged 23 Dec)
 
 - **The updates parts on a phone (look changes inside them):** `UpdateFacts` is one row that swipes below 480 px; "Show it again" keeps its words; the pictures stay 40 px down to a 340 px list; the note line is one size up and the title of a page with facts is 26 px.
 - **Additive:** `UpdateRow.NowShort`, `UpdateList.Tag`, `PageBody.LargeHeadings()`, `SearchInPage()` (the list's search stands in the page on a phone, no search key, no "⋮" for it) and `FitBarTitle()` (a long name in the bar is one step smaller before it is cut).

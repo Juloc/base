@@ -9,7 +9,7 @@
 .doc-beside-facts > * { margin: 0; }
 /* a titled card elsewhere makes room above itself for its heading (CardTitle.css), which pushed it below the document and apart from the card before: here the heading stands inside the box, for every card */
 .doc-beside > .doc-beside-facts .card.card { margin: 0; }
-.doc-beside > .doc-beside-facts .card.card > :is(.ct, .card-head):first-child { position: static; }
+.doc-beside > .doc-beside-facts .card.card > :is(.ct, .card-head):first-child { position: static; margin-bottom: var(--s2); }
 .doc-beside > .doc-beside-facts .card.pad.card > .ct:first-child { padding: 0; }
 .doc-beside > .doc-beside-facts .card.flush.card > :is(.ct, .card-head):first-child { padding: var(--s3) var(--s4) 0; }
 .doc-beside > .doc-beside-facts .card.flush.card:has(> .list) > :is(.ct, .card-head):first-child { padding: 0; }

@@ -6,9 +6,9 @@
 .doc-card .doc-pic { margin: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent), var(--sh); }
 .dc-body { grid-area: body; display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
 .dc-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px var(--s2); }
-.dc-t { min-width: 0; color: var(--text); font-weight: 600; line-height: 1.3; text-decoration: none; overflow-wrap: anywhere; }
-.doc-card .facts { margin: 0; }
-.doc-card .facts dd { min-width: 0; margin-inline: 0; overflow-wrap: anywhere; }
+.dc-t { min-width: 0; hyphens: auto; color: var(--text); font-weight: 600; line-height: 1.3; text-decoration: none; overflow-wrap: anywhere; }
+.doc-card .facts { margin: 0; gap: 0 var(--s3); }
+.doc-card .facts dd { min-width: 0; margin: 0 0 6px; hyphens: auto; overflow-wrap: break-word; }
 .dc-note { margin: 0; color: var(--text-2); font-size: var(--text-s); overflow-wrap: anywhere; }
 .dc-acts { grid-area: acts; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .dc-acts > * { min-width: 0; margin: 0; }
@@ -16,6 +16,8 @@
   .doc-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); }
   .card.doc-card { grid-template-columns: 148px minmax(0, 1fr); grid-template-areas: "pic body" "pic acts"; column-gap: var(--s4); }
   .dc-acts { gap: var(--s2); }
+  .doc-card .facts { row-gap: var(--s1); }
+  .doc-card .facts dd { margin-bottom: 0; }
 }
 @media (min-width: 1600px) {
   .doc-cards { grid-template-columns: repeat(auto-fill, minmax(620px, 1fr)); }

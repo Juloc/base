@@ -182,3 +182,6 @@ The big interactive parts, each server markup that works without script: `Toast`
 | folders of documents, two pages as a stack | `DocFolders`, `DocFolder` |
 | facts at the left, the document at the right (phone: document first) | `DocBeside` |
 | marked places over a document page, two pages side by side | `DocMark`, `DocView.Beside` |
+| a document as a card with its whole page beside facts, note and actions (decision 952) | `DocCards`, `DocCard` |
+| the waiting documents beside the facts, from 1600 px | `DocRail`, `DocRailItem`, `DocBeside.Rail` |
+| a document that opens at a page | `DocView.Current` |
