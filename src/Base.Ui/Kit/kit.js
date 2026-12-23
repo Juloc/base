@@ -70,17 +70,29 @@ document.addEventListener('click', (e) => {
   eye.setAttribute('aria-pressed', String(show));
 });
 
-// The recovery codes (.rc, shown once): the Copy button puts the codes on the clipboard, one per line. It stays hidden until this script has marked the page (as the eye above); the Download link is a plain link and needs no script.
-// When the browser refuses the clipboard the codes are selected, so the person can copy them by hand.
+// A secret shown once (.rc, ShownOnceBox): the Copy button puts the values on the clipboard, one per line. It stays hidden until this script has marked the page (as the eye above); the Download link is a plain link and needs no script.
+// A copy or a download is the person having the secret, so the box "I kept it" (its own, or the form's "saved") is ticked for them. When the browser refuses the clipboard the values are selected, so the person can copy them by hand.
+// The values are only read from the page and written to the clipboard: never into an address, the history or storage.
+const kept = (box) => {
+  const tick = box.querySelector('.rc-ack') ?? box.closest('form')?.querySelector('input[type="checkbox"][name="saved"]');
+  if (!tick || tick.checked) return;
+  tick.checked = true;
+  tick.dispatchEvent(new Event('change', { bubbles: true }));
+};
 document.addEventListener('click', async (e) => {
-  const button = e.target instanceof Element ? e.target.closest('.rc-copy') : null;
-  const list = button?.closest('.rc')?.querySelector('.codes');
-  if (!button || !list) return;
+  const at = e.target instanceof Element ? e.target : null;
+  const box = at?.closest('.rc');
+  const list = box?.querySelector('.codes');
+  if (!box || !list) return;
+  if (at.closest('.rc-download')) { kept(box); return; }
+  if (!at.closest('.rc-copy')) return;
+  const line = box.querySelector('.rc-done');
+  const say = (ok) => { if (!line) return; line.textContent = (ok ? line.dataset.ok : line.dataset.no) ?? ''; line.classList.toggle('bad', !ok); };
   const text = [...list.children].map((c) => c.textContent).join('\n');
   try { await navigator.clipboard.writeText(text); }
-  catch { const r = document.createRange(); r.selectNodeContents(list); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; }
-  button.setAttribute('data-done', '');
-  setTimeout(() => button.removeAttribute('data-done'), 2500);
+  catch { const r = document.createRange(); r.selectNodeContents(list); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say(false); return; }
+  say(true);
+  kept(box);
 });
 
 // A picture of an app icon (KIT-04, decision 824) that does not load is taken away, so the symbol or the letter under it (the icon's fallback) shows alone. The error event does not bubble, so one listener

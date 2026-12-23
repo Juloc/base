@@ -186,11 +186,11 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Forms", "Secret shown once", "A key or codes that are shown only once (decision 460; the look of the recovery codes): the values in a fixed-width box, Copy (with script) and Download (a plain link to a small text file the server wrote into the address, so it works without script). One value breaks anywhere instead of leaving the box. The page that shows it answers no-store.", typeof(ShownOnceBox))]
+    [Example("Forms", "Secret shown once", "A key or codes that are shown only once (decisions 460 and 985): the value in a field, a key in one line or on a narrow box in two clean halves, Copy (with script) and Download (a plain link to a small text file the server wrote into the address, so it works without script). With GoOn the way on asks for \"I have kept it\", which a copy or a download ticks. The page that shows it answers no-store.", typeof(ShownOnceBox))]
     private static IComponent ShownOnceExample()
     {
         // show
-        return new ShownOnceBox(["RK-7Q4M-2XWD-9FHC-K3TB-8NVA-6PJE-5LRG"], "recovery-key.txt", "Example app\n2026-12-10\n\nRK-7Q4M-2XWD-9FHC-K3TB-8NVA-6PJE-5LRG\n");
+        return new ShownOnceBox(["RK-7Q4M-2XWD-9FHC-K3TB-8NVA-6PJE-5LRG"], "recovery-key.txt", "Example app\n2026-12-10\n\nRK-7Q4M-2XWD-9FHC-K3TB-8NVA-6PJE-5LRG\n") { TitleKey = "catalog.secret.title", TextKey = "catalog.secret.text", GoOn = "/base/catalog" };
         // end
     }
 

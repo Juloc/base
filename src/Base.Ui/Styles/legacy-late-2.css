@@ -822,9 +822,6 @@ a.ftile:focus-visible { outline: none; box-shadow: var(--focus-soft); }
 :root:not([data-live]) .pw > .pw-eye { display: none; }                     /* without script the field is the plain password field */
 .pw-eye .pw-off, .pw-eye[aria-pressed="true"] .pw-on { display: none; }
 .pw-eye[aria-pressed="true"] .pw-off { display: block; }
-:root:not([data-live]) .rc .rc-copy { display: none; }                      /* the copy button needs the script; the download link does not */
-.rc-copy .rc-done, .rc-copy[data-done] .rc-label { display: none; }
-.rc-copy[data-done] .rc-done { display: inline; }
 .sheet-foot .btn-split > .btn:first-child { flex: 1 1 auto; min-width: min-content; }
 .sheet-foot .btn-split { flex: none; width: 100%; min-width: 0; padding-inline: 0; }     /* the group is not a button: it had the 16 px of the buttons and stood inset from the row */
 @media (max-width: 599px) {
