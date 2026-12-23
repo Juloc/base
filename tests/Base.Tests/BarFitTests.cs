@@ -98,6 +98,19 @@ public class BarFitTests
         Assert.Equal("kw-" + BarFit.Step(fit.Width(4)), fit.Key(2));
     }
 
+    // a Toolbar's search stands in a row in a form, and the phone's rules hide both (ItemBar.css): a page that keeps its search has to show each of them
+    [Fact]
+    public void A_search_that_stays_in_the_page_shows_the_toolbar_around_it()
+    {
+        var hidden = Repo.Read("src", "Base.Ui", "Components", "ItemBar", "ItemBar.css");
+        var stays = Repo.Read("src", "Base.Ui", "Components", "PageOptions", "PageOptions.css");
+        foreach (var box in new[] { ".list-bar", ".list-bar-row" })
+        {
+            Assert.Contains($"  {box}:not(:has(", hidden);
+            Assert.Contains($".page.search-stays {box}:has(.list-bar-search) {{ display:", stays);
+        }
+    }
+
     [Fact]
     public void A_name_that_may_shrink_keeps_two_keys_of_a_detail_page_on_375_px()
     {
