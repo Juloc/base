@@ -962,7 +962,7 @@ var skippedBehaviours = new List<string>();
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
-        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveUnderAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); }
+        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); }
         if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a deferred part) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
 
@@ -1083,6 +1083,55 @@ var skippedBehaviours = new List<string>();
         if (r is null) return;
         expect((double)r["low"]! <= (double)r["top"]! + 0.5, $"{where}: the foot covers the end of the body (the lowest element ends at {(double)r["low"]!:0} px, the foot starts at {(double)r["top"]!:0} px)");
         expect((double)r["bottom"]! <= (double)r["vh"]! + 0.5, $"{where}: the foot reaches below the window");
+    }
+
+    // BaseAppOptions.AppTouch (decision 991), only when the app under the walk has it (WALK_APP_ARGS=--app-touch for the start app): a finger's pinch and double tap do not zoom, a long press selects a paragraph and not a title, the page scrolls
+    async Task BehaveAppTouchAsync()
+    {
+        await SetView(375, 812);
+        await Open(address + "/settings");
+        if (await Eval("document.documentElement.classList.contains('app-touch')") != "true") return;
+        await Behave("app touch: no pinch and no double tap zoom, a long press selects a paragraph and not a title, the page scrolls with a finger", async expect =>
+        {
+            await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = 375, ["height"] = 812, ["deviceScaleFactor"] = 2, ["mobile"] = true });
+            await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = true, ["maxTouchPoints"] = 5 });
+            try
+            {
+                await Open(address + "/base/catalog");
+                Task Fingers(string type, params (double X, double Y)[] points) => cdp.Send("Input.dispatchTouchEvent", new JsonObject { ["type"] = type, ["touchPoints"] = new JsonArray([.. points.Select((p, i) => (JsonNode)new JsonObject { ["x"] = p.X, ["y"] = p.Y, ["id"] = i })]) });
+                async Task<double> Scale() => (double)(await Q("visualViewport.scale"))!;
+                async Task Hold(string mark)
+                {
+                    var (x, y) = await Center(mark);
+                    await Task.Delay(300);
+                    await Eval("getSelection().removeAllRanges()");
+                    await Fingers("touchStart", (x, y)); await Task.Delay(900); await Fingers("touchEnd"); await Task.Delay(200);
+                }
+                await Fingers("touchStart", (160, 400), (215, 400));
+                for (var i = 1; i <= 10; i++) await Fingers("touchMove", (160 - i * 12, 400), (215 + i * 12, 400));
+                await Fingers("touchEnd"); await Task.Delay(400);
+                expect(await Scale() == 1, $"a pinch zoomed the page to {await Scale()}");
+                for (var tap = 0; tap < 2; tap++) { await Fingers("touchStart", (187, 300)); await Fingers("touchEnd"); await Task.Delay(60); }
+                await Task.Delay(500);
+                expect(await Scale() == 1, $"a double tap zoomed the page to {await Scale()}");
+                await Open(address + "/base/catalog");
+                await Eval("(() => { const seen = (e) => e.getClientRects().length && !e.closest('a, button, summary, label, nav') && e.textContent.trim().length > 20; document.querySelector('h1')?.setAttribute('data-walk', 'title'); [...document.querySelectorAll('main p')].find(seen)?.setAttribute('data-walk', 'text'); })()");
+                await Hold("[data-walk='title']");
+                expect(await Eval("String(getSelection())") == "", "a long press on a title selected it");
+                await Hold("[data-walk='text']");
+                expect(await Eval("String(getSelection()).trim().length > 0") == "true", "a long press on a paragraph selected nothing");
+                await Eval("getSelection().removeAllRanges(); window.scrollTo(0, 0)");
+                await cdp.Send("Input.synthesizeScrollGesture", new JsonObject { ["x"] = 187, ["y"] = 600, ["yDistance"] = -400, ["gestureSourceType"] = "touch" });
+                await Task.Delay(400);
+                expect((double)(await Q("window.scrollY"))! > 100, "the page did not scroll with a finger");
+                await Shot("app-touch");
+            }
+            finally
+            {
+                await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = false });
+                await SetView(1440, 900);
+            }
+        });
     }
 
     // details folded open under a row (TablePanel.Under, decision 882), on the catalogue's example: with the pointer and the keys, at phone and wide width, light and dark, with a picture of each state

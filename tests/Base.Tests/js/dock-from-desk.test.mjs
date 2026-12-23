@@ -14,6 +14,7 @@ test('the asks of the desk, and nothing else', () => {
   assert.deepEqual(fromDesk({ t: 'base.desk.remote', action: 'order', session: 'c.1', apps: ['a', 'b'] }), { type: 'remote', action: 'order', session: 'c.1', apps: ['a', 'b'] });
   for (const d of [{ on: 'yes' }, { apps: 'a' }, { apps: ['../x'] }, { apps: Array.from({ length: 81 }, () => 'a') }]) assert.equal(fromDesk({ t: 'base.desk.remote', action: 'order', session: 'c.1', ...d }), null);
   assert.deepEqual(fromDesk({ t: 'base.desk.blur' }), { type: 'blur' });
+  assert.deepEqual(fromDesk({ t: 'base.desk.nozoom' }), { type: 'nozoom' });      // decision 991
   assert.deepEqual(fromDesk({ t: 'base.desk.keys', locked: true }), { type: 'keys', locked: true });
   for (const d of [null, 'x', [], { t: 'base.desk.remote', action: 'format', session: 'c.1' }, { t: 'base.desk.remote', action: 'close', session: '../x' }, { t: 'base.desk.remote', action: 'close', session: 'c.1', id: 7 },
     { t: 'base.desk.tool', id: 'View', x: 1, w: 1 }, { t: 'base.desk.tool', id: 'view', x: 'no', w: 1 }, { t: 'base.desk.hello' }, { t: 'base.desk.keys' }, { t: 'base.desk.keys', locked: 'yes' }, { t: 'other' }])
