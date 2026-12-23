@@ -30,7 +30,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Offline list", "The ready list of an offline set (decision 908): rows with a round tick, a heading for each group, one field to add a line and a quiet line for what waits. With the set declared in BaseAppOptions.Offline it opens, ticks and takes new lines without a network; each tick is a small form, so it works without script too.", typeof(OfflineList), typeof(OfflineView))]
+    [Example("Building blocks", "Offline list", "The ready list of an offline set (decision 908): rows with a round tick, a heading for each group, one field to add a line and a quiet line for what waits. With the set declared in BaseAppOptions.Offline it opens, ticks and takes new lines without a network; each tick is a small form, so it works without script too.", typeof(OfflineList), typeof(OfflineView))]
     private static IComponent OfflineListExample()
     {
         // show

@@ -177,14 +177,23 @@ internal sealed class OfflineMount(string? person, IReadOnlyList<string> sets) :
         h.Open(Tag.BOffline);
         h.Set(DataSets, string.Join(",", sets));
         if (person is not null) h.Set(DataPerson, person);
-        h.Open(Tag.Div); h.Class("card"u8); h.Class("offline-ask"u8); h.Set(Attr.Popover, "manual"); h.Set(Attr.Role, "alertdialog"); h.Set(Attr.AriaLabelledBy, "offline-ask-title");
-        h.Open(Tag.H2); h.Set(Attr.Id, "offline-ask-title"); h.T("offline.leave.title"); h.Close(Tag.H2);
-        h.Open(Tag.P); h.Set(DataText, ""); h.AttrT(DataWord, "offline.leave.text"); h.Close(Tag.P);
-        h.Open(Tag.Div); h.Class("form-actions"u8);
-        h.Open(Tag.Button); h.Class("btn"u8); h.Set(Attr.Type, "button"); h.Set(DataStay, ""); h.T("offline.leave.stay"); h.Close(Tag.Button);
-        h.Open(Tag.Button); h.Class("btn"u8); h.Class("dgo"u8); h.Set(Attr.Type, "button"); h.Set(DataGo, ""); h.T("offline.leave.go"); h.Close(Tag.Button);
-        h.Close(Tag.Div);
-        h.Close(Tag.Div);
+        // the question before a sign-out is the base's own small dialog (the one "Discard changes?" uses): a sheet from below on a phone, centred on a wide screen, over the dimmed page
+        h.Open(Tag.Dialog); h.Class("sheet"u8); h.Class("size-s"u8); h.Class("blocking"u8); h.Set(Attr.AriaLabelledBy, "offline-ask-title");
+        h.Open(Tag.Div); h.Class("sheet-head"u8); h.Open(Tag.H2); h.Class("sheet-title"u8); h.Set(Attr.Id, "offline-ask-title"); h.T("offline.leave.title"); h.Close(Tag.H2); h.Close(Tag.Div);
+        h.Open(Tag.Div); h.Class("sheet-body"u8); h.Open(Tag.P); h.Set(DataText, ""); h.AttrT(DataWord, "offline.leave.text"); h.Close(Tag.P); h.Close(Tag.Div);
+        h.Open(Tag.Div); h.Class("sheet-foot"u8); h.Open(Tag.Div); h.Class("sheet-foot-end"u8);
+        Key(ref h, ButtonKind.Neutral, "offline.leave.stay", Ic.X, DataStay);
+        Key(ref h, ButtonKind.Confirm, "offline.leave.go", Ic.Logout, DataGo);
+        h.Close(Tag.Div); h.Close(Tag.Div);
+        h.Close(Tag.Dialog);
         h.Close(Tag.BOffline);
+    }
+
+    private static void Key(ref Html h, ButtonKind kind, string textKey, string icon, Attr what)
+    {
+        h.Open(Tag.Button); ButtonLook.Classes(ref h, kind, false, false); h.Set(Attr.Type, "button"); h.Set(what, "");
+        ButtonLook.Content(ref h, textKey, icon, false);
+        ButtonLook.Inside(ref h, textKey, icon, false);
+        h.Close(Tag.Button);
     }
 }

@@ -45,11 +45,11 @@ class Offline extends HTMLElement {
     this.form = form;
     const line = this.querySelector('[data-text]');
     line.textContent = line.dataset.w.replace('{n}', String(waiting));
-    this.querySelector('[popover]').showPopover();
+    this.querySelector('dialog').showModal();
   }
 
   answer(event) {
-    if (event.target.closest('[data-stay]')) this.querySelector('[popover]').hidePopover();
+    if (event.target.closest('[data-stay]')) this.querySelector('dialog').close();
     else if (event.target.closest('[data-go]')) this.leave(this.form);
   }
 
