@@ -4,12 +4,21 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.74 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.75 (on dev; the release will be 2.0.1)
 
 - **New: `DocGrid` and `DocTile` (additive, nothing breaks, decision 943):** documents as whole A4 pages (210:297) with title, at most two lines, page count, one badge and a marked search hit; a quiet card with the file icon when there is no picture or it fails to load (`c/DocPicture.js`). Own part file `c/DocTile.css`, texts `doctile.pages` (en, de), `Tag.Q`, catalogue example "Document tiles", `DocTileTests`.
 - **New: `DocFolders` and `DocFolder` (additive, decision 943):** a card per folder with up to two first pages as a stack, the name, two lines and one badge. Own part file `c/DocFolder.css`, catalogue example "Document folders".
 - **New: `DocBeside(facts, document)` (additive, decision 943):** from 900 px the facts at the left and the document sticky at the right, on a phone the document first (at most 62 % of the window) and the facts under it. Own part file `c/DocBeside.css`.
 - **New: `DocView.Marks` (`DocMark`) and `DocView.Beside` (additive, decision 943; a document view without them is written as before):** marked places over the page pictures that move with the zoom, made stronger by any `data-doc-mark="key"` control, and two whole pages side by side from 900 px where the box is wide enough. `DocView.js` also gets this; the current page is the left one of a row. Own part file `c/DocMarks.css`.
+
+- **The updates parts on a phone (look changes inside them):** `UpdateFacts` is one row that swipes below 480 px; "Show it again" keeps its words; the pictures stay 40 px down to a 340 px list; the note line is one size up and the title of a page with facts is 26 px.
+- **Additive:** `UpdateRow.NowShort`, `UpdateList.Tag`, `PageBody.LargeHeadings()`, `SearchInPage()` (the list's search stands in the page on a phone, no search key, no "⋮" for it) and `FitBarTitle()` (a long name in the bar is one step smaller before it is cut).
+
+## 2.0.1-dev.74 (tagged 23 Dec)
+
+- **Fixed: a phone bar no longer keeps room for a "⋮" it does not need.** Where the page has no "⋮" of its own and every action fits, all of them stand (a short name with a way back now keeps two actions on 375 px). A page with a search and a page with its own "⋮" behave as before.
+- **`UpdateRow.PutBack` (additive, default unchanged):** a failed row that was put back says "put back" with its symbol, and with an `ActionAddress` it keeps the first key, "Try again".
+- **An updates list that is narrow keeps name and version (look change of `UpdateRow`):** by the width of the list, not the window, the tags become symbols (the word stays as tooltip), then "Skip", then "Update" become round keys, then the tags go.
 
 ## 2.0.1-dev.73 (tagged 23 Dec)
 
