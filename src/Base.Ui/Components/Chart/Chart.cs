@@ -798,7 +798,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         // the bottom corners and the darker lower edge follow each other: 5 px high (half the shoulder), 1.2 wide
         var ry = ShoulderY / 2;
         var edge = 100 - 150.0 / Height;
-        var low = "M0 " + ChartMath.Num(100 - ry) + "Q0 " + ChartMath.Num(edge) + " 1.2 " + ChartMath.Num(edge) + "H98.8Q100 " + ChartMath.Num(edge) + " 100 " + ChartMath.Num(100 - ry);
+        var low = "M.4 " + ChartMath.Num(100 - ry) + "Q.4 " + ChartMath.Num(edge) + " 1.4 " + ChartMath.Num(edge) + "H98.6Q99.6 " + ChartMath.Num(edge) + " 99.6 " + ChartMath.Num(100 - ry);      // a little inside: its own width must not stand out at the corners
         h.Open(Tag.Div); h.Class("ch-layers"u8); h.Set(Attr.AriaHidden, "true");
         for (var s = 0; s < series.Count; s++)
         {

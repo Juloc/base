@@ -62,12 +62,24 @@ class BSpark extends HTMLElement {
     line.hidden = point.hidden = tip.hidden = false;
     line.style.left = point.style.left = x + 'px';
     point.style.top = y + 'px';
-    // inside the card and the window: sideways it is pushed back in; above the line, or below it where the card has no room above
-    const own = this.getBoundingClientRect(), card = (this.closest('.panel, .card, .trio > *') ?? this.parentElement).getBoundingClientRect();
+    this.#fit(x);
+  }
+
+  // the tip stays inside the card (where the spark stands in one) and the window: above the line where there is room, else below it, else beside the point over the line (a flat card with no room either way)
+  #fit(x) {
+    const { tip } = this.#parts, own = this.getBoundingClientRect(), holder = this.closest('.panel, .card, .trio.raised > *'),
+      card = holder ? holder.getBoundingClientRect() : { left: 0, top: 0, right: document.documentElement.clientWidth, bottom: document.documentElement.clientHeight };
     const low = Math.max(card.left, 0) + 4, high = Math.min(card.right, document.documentElement.clientWidth) - 4;
-    const width = tip.offsetWidth;
-    tip.style.left = Math.max(low, Math.min(high - width, own.left + x - width / 2)) - own.left + 'px';
-    tip.classList.toggle('below', own.top - tip.offsetHeight - 8 < Math.max(card.top, 0));
+    const roof = Math.max(card.top, 0), floor = Math.min(card.bottom, document.documentElement.clientHeight);
+    const width = tip.offsetWidth, height = tip.offsetHeight;
+    let left = own.left + x - width / 2, top = own.top - height - 8;
+    if (top < roof) top = own.bottom + 8;
+    if (top + height > floor) {
+      top = Math.max(roof, Math.min(floor - height, own.top + (own.height - height) / 2));
+      left = own.left + x + 14 + width <= high ? own.left + x + 14 : own.left + x - 14 - width;
+    }
+    tip.style.left = Math.max(low, Math.min(high - width, left)) - own.left + 'px';
+    tip.style.top = top - own.top + 'px';
   }
 
   #hide() {

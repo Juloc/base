@@ -111,7 +111,11 @@ class BChart extends HTMLElement {
   // the middle of the bars of every row, from the top of the plot
   #middles() {
     const top = this.#plot.getBoundingClientRect().top;
-    return [...this.querySelectorAll('.ch-hbars')].map((b) => { const r = (b.firstElementChild ?? b).getBoundingClientRect(), l = (b.lastElementChild ?? b).getBoundingClientRect(); return (r.top + l.bottom) / 2 - top; });
+    // (a ranking's boxes are display: contents, so the bars and their tracks are what has a place)
+    return [...this.querySelectorAll('.ch-row')].map((row) => {
+      const boxes = [...row.querySelectorAll('.ch-track, .ch-bar')].map((e) => e.getBoundingClientRect()).filter((r) => r.height);
+      return (Math.min(...boxes.map((r) => r.top)) + Math.max(...boxes.map((r) => r.bottom))) / 2 - top;
+    });
   }
 
   #key(e) {
