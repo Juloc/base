@@ -45,6 +45,7 @@
 .prog-day.today .rl-tile-title { font-size: 25px; }
 .prog-day.today .rl-tile-words { padding-block: var(--s4); gap: var(--s2); }
 .prog-day.today .rl-kind { width: 34px; height: 34px; }
+@media (min-width: 2200px) { .prog { --tile-w: 400px; --tile-h: 232px; } .prog-day.today { --tile-w: 540px; --tile-h: 290px; } .rl-tile-title { font-size: 21px; } }
 @media (max-width: 899px) { .prog { --side: 96px; } .prog-n { font-size: 46px; } .prog-day.today .prog-n { font-size: 60px; } }
 @media (max-width: 599px) {
   .prog { gap: var(--s4); --tile-h: 212px; }

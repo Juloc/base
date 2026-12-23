@@ -28,6 +28,7 @@ class BEndless extends HTMLElement {
   #rest = 0;
   #key = '';
   #day = null;
+  #wish = null;                           // where the view should have opened, while the stretch after it is not there yet to scroll so far (a short week)
   #onScroll = () => { if (!this.#frame) this.#frame = requestAnimationFrame(() => { this.#frame = 0; this.#look(); }); };
   #onEnd = () => { this.#moving = 0; this.#onScroll(); };
   #onBar = (e) => this.#bar(e);
@@ -55,7 +56,8 @@ class BEndless extends HTMLElement {
     document.addEventListener('base-swapped', this.#onSwap);      // the card may have left the page with its form
     const named = location.hash.length > 1 ? this.#items.querySelector(`#${CSS.escape(location.hash.slice(1))}`) : null;
     const spot = named ? (this.#x ? named.closest('[data-key]') : named) : this.#spot(this.#items.querySelector('[data-key]')?.dataset.key);
-    if (spot) this.#go(spot, false);
+    if (spot) { this.#go(spot, false); if (Math.abs(this.#edge(spot)) > 2) this.#wish = spot; }
+    for (const name of ['wheel', 'pointerdown', 'keydown']) this.#view.addEventListener(name, () => { this.#wish = null; }, { passive: true });      // the person moved: the wish is over
     this.#look();
   }
 
@@ -272,6 +274,9 @@ class BEndless extends HTMLElement {
   #into(side, items, strips) {
     this.#put(this.#items, items, side, this.#view, () => this.#items.querySelector(':scope > [data-key]'));
     if (this.#strips) this.#put(this.#strips, strips, side, this.#strips, () => this.#strips.firstElementChild);
+    if (side !== 'after' || !this.#wish) return;
+    this.#go(this.#wish, false);
+    if (!this.#wish.isConnected || Math.abs(this.#edge(this.#wish)) < 3) this.#wish = null;
   }
 
   // before: the elements come in ahead of the first one and the view moves by the room they took, so nothing on the screen moves

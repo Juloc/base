@@ -12,7 +12,7 @@
 .rl-line { display: flex; flex-wrap: wrap; gap: 0 7px; height: 1.3em; overflow: hidden; white-space: nowrap; font-weight: 600; color: color-mix(in oklab, currentColor 78%, transparent); }     /* the time wraps away whole where both do not fit: the hour stands at the left */
 .rl-at { font-variant-numeric: tabular-nums; }
 @container (max-width: 139.9px) { .rl-plate { --pic: 32px; gap: 7px; padding: 4px; } .rl-plate > .media-pic { border-radius: 8px; } .rl-title { font-size: 12px; } .rl-line { font-size: 11.5px; } }
-@container (min-width: 200px) { .rl-plate { --pic: 48px; gap: 11px; padding: 6px; } .rl-title { font-size: 14.5px; } .rl-line { font-size: 13px; } }
+@container (min-width: 200px) { .rl-plate { --pic: 48px; gap: 11px; padding: 6px; } .rl-title { font-size: 14.5px; text-wrap: balance; } .rl-line { font-size: 13px; } }
 @container (min-width: 300px) { .rl-plate { --pic: 60px; gap: 14px; padding: 7px; border-radius: var(--r-l); } .rl-words { gap: 5px; } .rl-title { font-size: 17px; } .rl-line { align-items: baseline; gap: 0 9px; height: 1.45em; font-size: 14px; } .rl-at { order: -1; color: var(--on-cat); font-size: 16px; font-weight: 750; } }
 
 /* the week of plates (ReleaseWeek with plates, class "rw plates"): one large raised card; no lines between the days, only a calm one at the start of each hour; today's column a soft tint of the accent under the filled circle of its date */
@@ -21,8 +21,8 @@
 .rw.plates .endless-items { padding-bottom: var(--s3); }
 .rw.plates .rw-day { border: 0; padding-inline: 4px; }
 .rw.plates .rw-day.today { --tint: color-mix(in oklab, var(--accent) 8%, var(--surface)); background: var(--tint); }
-.rw.plates .rw-day > .gd, .rw.plates .rw-hours > :first-child { background: var(--surface); }
-.rw.plates .rw-day > .gd { margin-inline: -4px; gap: var(--s1); padding: var(--s3) 0 var(--s2); }
+.rw.plates .rw-hours > :first-child { background: var(--surface); }
+.rw.plates .rw-day > .gd { background: var(--surface); margin-inline: -4px; gap: var(--s1); padding: var(--s3) 0 var(--s2); }
 .rw.plates .rw-day.today > .gd::before { content: ""; position: absolute; inset: var(--s1) 0 0; z-index: -1; border-radius: var(--r-l) var(--r-l) 0 0; background: var(--tint); }
 .rw.plates .gd-w { font-size: 12px; font-weight: 650; }
 .rw.plates .gd-n { width: 46px; height: 46px; font-size: 26px; font-weight: 550; }

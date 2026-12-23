@@ -147,8 +147,8 @@ internal static partial class CatalogueExamples
     private static IComponent KitReleaseShelfExample()
     {
         // show
-        MediaCard Card(string title, MediaAvailability state) => new(title, "/base/catalog") { Kind = "Series", KindAsIcon = true, Year = "S1 · E5", Availability = state };
         var monday = new DateOnly(2026, 12, 21);
+        MediaCard Card(string title, MediaAvailability state) => new(title, "/base/catalog") { Kind = "Series", KindAsIcon = true, Year = "S1 · E5", Availability = state };
         var shelf = new ReleaseShelf(new Stretch("2026-12-21", "21–27 December 2026", "21–27 Dec", "/base/catalog"), monday.AddDays(1), [
             new(monday, [("17:30", Card("The Lighthouse", MediaAvailability.Have))]), new(monday.AddDays(1), [("15:00", Card("Paper Garden", MediaAvailability.Requested)), (null, Card("Night Train", MediaAvailability.Have))]),
             .. Enumerable.Range(2, 5).Select(i => new ReleaseShelfDay(monday.AddDays(i), []))]) { NoneKey = "catalog.releases.none" };
