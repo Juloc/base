@@ -51,8 +51,8 @@ public sealed class ListRow(IComponent? lead, IComponent title, IComponent? sub,
     public IReadOnlyList<IComponent>? Extra { get; init; }
 
     /// <summary>
-    /// Something small between the text column and the end (a <see cref="Spark"/>), shown only where the row is at least 420 px wide (a container query) and left out below that: on a phone the row and its end are as without it, so
-    /// say there what it shows in words (the second line) or on the page the row leads to. null (the default): none, the markup is as before.
+    /// Something small between the text column and the end (a <see cref="Spark"/>), shown only where the row is at least 420 px wide (a container query) and left out below that. A row with one is a row of a value: the end stays beside the text at every width.
+    /// Say there what it shows in words (the second line) or on the page the row leads to. null (the default): none, the markup is as before.
     /// </summary>
     public IComponent? Mid { get; init; }
 
