@@ -72,6 +72,25 @@ public class ChartScaleTests
     }
 
     [Fact]
+    public void A_series_with_gaps_ends_and_begins_again_says_no_value_and_leaves_the_scale_alone()
+    {
+        var no = double.NaN;
+        var html = Render(Lines(Days(80, 82, no, 84, no, 83), ChartScale.Close));
+        var line = Regex.Match(html, "class=\"ch-layer ch-line [^\"]*\" data-k=\"0\" d=\"([^\"]*)\"").Groups[1].Value;
+        Assert.Equal(3, Regex.Matches(line, "M").Count);
+        Assert.Equal(2, Regex.Matches(line, "h0").Count);             // the two days alone
+        Assert.Equal(4, Regex.Matches(html, "class=\"ch-layer ch-dot").Count);
+        Assert.Equal(2, Regex.Matches(html, "<td>no value</td>").Count);
+        Assert.Contains("Weight: from 80 to 83, lowest 80, highest 84.", html);
+        Assert.Equal(YLabels(Render(Lines(Days(80, 82, 84, 83), ChartScale.Close))), YLabels(html));
+        Assert.DoesNotContain("NaN", html);
+        var none = Render(Lines(Days(no, no)));
+        Assert.Contains("Weight: no value.", none);
+        Assert.DoesNotContain("ch-line", none.Replace("ch-lines", ""));
+        Assert.DoesNotContain("NaN", none);
+    }
+
+    [Fact]
     public void One_place_no_place_and_all_equal_draw()
     {
         Assert.Contains("data-goal", Render(Lines(Days(80), ChartScale.Close, new ChartTarget(80))));
