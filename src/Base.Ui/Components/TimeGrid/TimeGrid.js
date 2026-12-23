@@ -128,7 +128,8 @@ function listen(host, grid, signal) {
       if (Math.hypot(drag.x - drag.fx, drag.y - drag.fy) < DRAG) return;
       drag.started = true;
       drag.words = h('span', { class: 'tg-ghost-t' });
-      drag.ghost = h('div', { 'aria-hidden': 'true' }, drag.words);
+      // the ghost has its cell from the start: an item without one would add a row to the grid and shrink the others
+      drag.ghost = h('div', { class: `tg-ghost tg-c-${drag.home + 2} tg-r-1 tg-s-1`, 'aria-hidden': 'true' }, drag.words);
       tg.append(drag.ghost);
       drag.block.classList.add('is-moving');
       document.body.classList.add('tg-dragging');

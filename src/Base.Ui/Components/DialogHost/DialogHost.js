@@ -6,6 +6,7 @@
 import { dialogUrl } from './DialogUrl.js';
 import { styled, onPage } from './dom.js';
 import './LeaveGuard.js';        // an edit in the dialog asks before it is closed unsaved
+import './FoldRow.js';           // a row of an entry sheet in a dialog keeps its head in step: a card brings no scripts of its own
 
 const ASK = { 'X-Base': '1', 'X-Base-Dialog': '1' };
 let host = null;

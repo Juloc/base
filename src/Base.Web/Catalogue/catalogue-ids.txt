@@ -65,6 +65,7 @@ document-view-inline
 dropdown-with-search
 el--text--t--say-and-sayat
 empty-state
+entry-rows
 episode-card
 episode-grid
 error-card
@@ -138,6 +139,7 @@ money
 monotext
 month-grid
 more-link
+move-and-new-in-a-time-grid
 notices-and-badges
 notifications
 notifications-tray
