@@ -20,7 +20,7 @@ public sealed class DocGrid(params DocTile[] tiles) : IComponent
 
 /// <summary>
 /// One document in a <see cref="DocGrid"/>: its first page whole on an A4 box (210:297, so nothing jumps), the title under it, at most two muted lines, a <see cref="Badge"/> and, after a search, a quoted snippet with the words marked.
-/// The whole tile is one link. A picture of another proportion (a long receipt) is shown whole on a quiet ground; without one, or when it cannot be loaded, the box is a quiet card with the file icon.
+/// The whole tile is one link. A picture of another proportion (a long receipt) is shown whole on a quiet ground; without one the box is a quiet card with the file icon, and so it is when the picture cannot be loaded (a small script takes it away; without script the browser draws its own mark there).
 /// The title, the lines and the hit are data and written encoded. <paramref name="href"/> and <see cref="Picture"/> are paths of THIS server (KIT-04).
 /// </summary>
 public sealed class DocTile(string href, string title) : IComponent
@@ -65,11 +65,12 @@ public sealed class DocTile(string href, string title) : IComponent
         h.Close(HtmlTag.A);
     }
 
-    // the file icon under the picture: an image with an empty alt that fails to load draws nothing, so the icon shows (no script, no broken picture)
+    // the file icon under the picture: DocPicture.js takes a picture that fails to load away, so the icon shows
     internal static void Page(ref Html h, string? picture)
     {
         Icon.Write(ref h, "file", "l");
         if (picture is null) return;
+        h.Use("c/DocPicture.js");
         h.Open(HtmlTag.Img); h.Set(Attr.Src, picture); h.Set(Attr.Alt, ""); h.Set(Attr.Width, "210"); h.Set(Attr.Height, "297"); h.Set(Attr.Of("loading"), "lazy"); h.Set(Attr.Of("decoding"), "async"); h.Close(HtmlTag.Img);
     }
 

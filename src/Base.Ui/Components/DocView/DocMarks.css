@@ -9,7 +9,8 @@ b-doc[ready] .dv-sheet > .dv-img { width: 100%; }
 
 /* two whole pages side by side: a page is at most as high as the box shows it, so two stand in a row only where both fit */
 @media (min-width: 900px) {
-  .dv-beside .dv-pages { flex-direction: row; flex-wrap: wrap; justify-content: safe center; align-content: flex-start; }
+  /* the sides close in to the room of two pages of paper, so a very wide box does not take a third into the row */
+  .dv-beside .dv-pages { flex-direction: row; flex-wrap: wrap; justify-content: safe center; align-content: flex-start; padding-inline: max(var(--s3), calc((100% - var(--dv-fit, max(20rem, calc(100dvh - 325px))) * 1.5 - var(--s3)) / 2)); }
   .dv-beside .dv-img { width: auto; height: auto; max-width: 100%; max-height: var(--dv-fit, max(20rem, calc(100dvh - 325px))); margin: 0; }
   .dv-beside .dv-sheet { margin: 0; }
   .dv-beside .dv-sheet > .dv-img { margin-inline: auto; }

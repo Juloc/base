@@ -51,7 +51,7 @@ internal static partial class CatalogueExamples
                 new El(Tag.Button, new Text("Number 0001")).Class("btn").Set(Attr.Type, "button").Set(Attr.Data("doc-mark"), "number")).Class("cluster"),
             new DocView("doc-marks", "Invoice (made up)", [new DocPage("/base/catalog/sample/doc-1.svg", 600, 849), new DocPage("/base/catalog/sample/doc-2.svg", 600, 849)])
             {
-                Marks = [new DocMark(1, 0.08f, 0.05f, 0.5f, 0.045f, "number"), new DocMark(1, 0.08f, 0.355f, 0.62f, 0.045f, "total")],
+                Marks = [new DocMark(1, 0.08f, 0.05f, 0.5f, 0.045f, "number"), new DocMark(1, 0.08f, 0.345f, 0.62f, 0.045f, "total")],
                 Beside = true,
             }).Class("stack");
         // end
