@@ -10287,6 +10287,11 @@
           "access": "init"
         },
         {
+          "name": "PhoneRound",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Rel",
           "type": "string",
           "access": "init"
@@ -15026,6 +15031,11 @@
         },
         {
           "name": "NewTab",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "PhoneRound",
           "type": "bool",
           "access": "init"
         },
