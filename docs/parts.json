@@ -15020,7 +15020,7 @@
         {
           "id": "session-bar",
           "title": "Session bar",
-          "group": "Frame",
+          "group": "Building blocks",
           "purpose": "The flat row over a remote picture or a terminal, with its menu: a sign and a word per menu."
         }
       ],
@@ -15049,7 +15049,7 @@
         {
           "id": "session-clipboard",
           "title": "Session clipboard",
-          "group": "Frame",
+          "group": "Building blocks",
           "purpose": "What was copied, with a pin and what can be done with an entry."
         }
       ],
@@ -15078,7 +15078,7 @@
         {
           "id": "session-files",
           "title": "Session files",
-          "group": "Frame",
+          "group": "Building blocks",
           "purpose": "This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send."
         }
       ],
@@ -15107,7 +15107,7 @@
         {
           "id": "session-on-a-phone",
           "title": "Session on a phone",
-          "group": "Frame",
+          "group": "Building blocks",
           "purpose": "The one row of keys at the bottom edge of a phone and the sheet directly above it, here with the machines as two columns of pictures."
         }
       ],
@@ -16211,7 +16211,7 @@
         {
           "id": "start-tiles",
           "title": "Start tiles",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below."
         }
       ],
@@ -16270,7 +16270,7 @@
         {
           "id": "start-tiles",
           "title": "Start tiles",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below."
         }
       ],
