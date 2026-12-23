@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.78 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.79 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.78 (tagged 23 Dec)
 
 - **For a writing window (all opt-in, nothing changes for other apps):** `FilePick.Field` takes files the form already has (`HeldFile`, chips with a cross, fields `{name}.keep`) and can be `bare` (label and button left out where script runs); chips show the size; the script sends `b-pick` after a choice. `WindowAction.PickField` opens a field's choice of files. `FoldCard { Quiet = true }` folds a few fields behind one accent line. `FormControl.First()` marks the field the window starts in (a text at its top). `Badge.Fit` ends a long tag in dots inside its column. The window no longer takes a click on a dialog link for leaving the page.
 - **The floating window's full screen key and its way back are two diagonal arrows** (new icons `expand` and `collapse`, `Ic.Expand`, `Ic.Collapse`), as in the approved draft, not "external link" and "copy". **`ColumnWidth.Wide` (additive, opt-in):** 12rem, and 18rem once the table is 90rem wide.
