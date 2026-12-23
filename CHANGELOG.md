@@ -4,10 +4,13 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.86 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.87 (on dev; the release will be 2.0.1)
 
 - **A person of the hub can be joined to an account the app already has (additive, decision 990; migrations `accounts/039`, `web/014`).** With a proof of the account in the browser (the base's session, or `IHubJoinProof` of a host) a sign-in with a new hub id asks one question and joins on one press; the account keeps password, second factor, role and place. `BaseAppOptions.HubAsksFirst` asks an unknown person "Do you already have an account here?" before anyone is made. A sign-in with a new hub id in an app that has accounts takes one more self-moving page (`/api/auth/hub/continue`). The account page has **Connect** and **Disconnect**.
 - **A person of the hub reaches the app's hooks (decision 989).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
+
+## 2.0.1-dev.86 (tagged 24 Dec)
+
 - **Additive: the cards of an overview (decision 986):** `RowWell` (a short list in a well with raised rows, with `Head`, `Foot`, `Empty`, `OnPhone` and `InPairs`), `PanelGrid` (two or four equal cards: one column on a phone, two in a row, four on a big screen) and `FlagLead` (a country's flag in the place of a row's round tile). No other app changes.
 - **No two machines of a list have the same mark (additive for an app that asks; changes the letters of a name with a filler word, decision 987):** `ServerMark.LabelsOf` gives the labels of a whole list; "auf", "im", "of" and the like give no letter any more ("Claude auf cubi": CC). A chosen label always stands.
 - **Small parts in the accepted drafts, each in two forms (decision 984):** `PostButton`, `QuietLink`, `SpeakButton`, `CopyText`; A is the default, an app says its own once (`Look.Forms`), a part may name its own (`Form`). New: `PostButton.Tint` (form B), `QuietLink.IconName` and `QuestionKey`, `SpeakButton.Form`, `CopyText.Form`.
