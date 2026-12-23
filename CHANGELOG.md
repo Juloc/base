@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.79 (on dev; the release will be 2.0.1)
 
 - **Fixed: a script's `new URL('./file.js', import.meta.url)` gets the file's own address, like an import.** Since every file has an address of its own, the file of a worker or an audio worklet answered 404 (Remote had no sound).
+- **New: `ServerMark` (part and `ServerMark.js`), rows of a `Table` as tiles (`Variant = ListVariant.Tiles`), decision 963.** Without script a phone now shows the quiet buttons of a row that has a row menu; a `FilterBar` without filters writes no "Filter" button.
 - **New: `FrameTabs` (additive, decision 962):** pages of the app open side by side as tabs, at the top or the left, each alive while another is in front; `c/FrameTabs.js` starts it, a page in a tab talks to it with `c/FrameTabsHost.js`.
 - **New: `BaseAppOptions.Microphone` and `KeyboardResizes` (additive, both off, decision 960).** An app that records names the microphone (only that word of the `Permissions-Policy` changes, the browser still asks the person); a page whose lower edge is worked with while a person types on a phone gets smaller instead of being covered.
 
