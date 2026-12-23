@@ -36,10 +36,10 @@ public class GeneralPartsTests
     // ---- the pager ----
 
     [Fact]
-    public void A_pager_without_a_part_is_the_plain_cursor_link_and_with_one_it_adds_the_element_and_its_script()
+    public void A_pager_goes_on_by_itself_from_the_next_page_or_a_part_and_stays_a_plain_link_only_when_told_to()
     {
         var plain = new PageUses();
-        var html = R(new Pager("/list?after=9"), plain);
+        var html = R(new Pager("/list?after=9") { Endless = false }, plain);
         Assert.Equal("<div class=\"pager\"><a class=\"btn ghost wide\" href=\"/list?after=9\" rel=\"next\">Next</a></div>", html);
         Assert.Empty(plain.Files);
         Assert.Equal("", R(new Pager(null) { Part = "/list/more" }));                       // nothing at the end, with a part too
@@ -51,9 +51,14 @@ public class GeneralPartsTests
         Assert.Equal(["c/ListBack.first.js", "c/Pager.js", "c/PagerFlow.css"], uses.Files);                        // the real link stays inside, so no script is a page of links
         NoHooks(live);
 
-        var endless = R(new Pager("/list?after=9") { Endless = true, Into = "rows" });
+        // without a word from the app it goes on by itself: the element, its script and the list it is left to find
+        var byItself = new PageUses();
+        Assert.StartsWith("<b-pager data-whole=\"table\"><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/list?after=9\" rel=\"next\">Next</a>", R(new Pager("/list?after=9"), byItself));
+        Assert.Equal(["c/ListBack.first.js", "c/Pager.js", "c/PagerFlow.css"], byItself.Files);
+
+        var endless = R(new Pager("/list?after=9") { Into = "rows" });
         Assert.StartsWith("<b-pager data-into=\"rows\" data-whole=\"rows\"><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/list?after=9\" rel=\"next\">Next</a>", endless);
-        Assert.Equal("", R(new Pager(null) { Endless = true }));
+        Assert.Equal("", R(new Pager(null)));
     }
 
     // ---- the cut text ----

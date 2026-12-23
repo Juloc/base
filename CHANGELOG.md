@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.80 (on dev; the release will be 2.0.1)
 
+- **Every pager goes on by itself (behaviour change for every app, owner 21 and 23 December, decision 879):** `Pager.Endless` is now `true` by default, so `new Pager(href)` loads the next rows while the person scrolls and shows no "Next" with script; an app changes nothing. The pager finds its list: `Into`, else the table or day list it stands in, else the list or table right before it (or the only one inside what stands before it); where it finds none it stays the plain link. **An app may delete** `Endless = true` and an `Into` that only named the table or list right before the pager; a pager that is no list's way on (older and newer of something else) says `Endless = false`. A `ListPage` with its own `Body` and `Next` goes on too. `Pager.Numbered` needs no id for a table.
+
 ## 2.0.1-dev.79 (tagged 23 Dec)
 
 - **Long lists go on by themselves (look change for every app, decided by the owner on 21 and 23 December):** with script a pager that loads in place shows no "Load more" link any more. It watches the area that scrolls around the list (not only the window), loads about 600 px ahead, goes on while the end is in view, shows a row-high "Loading …" line and, after a failure, "Could not load. Try again". Without script the real link stays.

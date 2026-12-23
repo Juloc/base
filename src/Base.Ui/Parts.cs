@@ -589,9 +589,9 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
 
 /// <summary>
 /// The way to the next rows of a list (LIST-01): a cursor in the address, never an offset. Nothing is written when there is no next page. Without script it is a real link. Endless: with <see cref="Part"/> (the address of a
-/// <see cref="Base.Ui.Part"/> that answers the next rows, as one <c>ul</c> holding the items followed by the next <see cref="Pager"/>) or with <see cref="Endless"/> (no Part: the next whole page is asked and its rows are taken),
+/// <see cref="Base.Ui.Part"/> that answers the next rows, as one <c>ul</c> holding the items followed by the next <see cref="Pager"/>) or, without one (<see cref="Endless"/>, on by default), the next whole page is asked and its rows are taken;
 /// the rows load in place when the end comes near, in the page or in the area that scrolls around the list, and with script no link is seen (<c>Pager.js</c>); a row-high line says when they are on their way, or that they could not be
-/// loaded, with "Try again". The address of the page is kept. The pager stands right after the list it extends.
+/// loaded, with "Try again". The address of the page is kept. The pager finds its list by itself: the table or day list it stands in, else the list or table right before it (or <see cref="Into"/>); where it finds none it stays the link.
 /// </summary>
 public sealed class Pager(string? nextHref) : IComponent
 {
@@ -599,9 +599,9 @@ public sealed class Pager(string? nextHref) : IComponent
 
     /// <summary>
     /// The pager of a list that knows its number of rows (<see cref="ListPlace.Of"/>): the rows go on as with <see cref="Endless"/> (or <see cref="Part"/>, asked with <c>page</c> and <c>size</c>), a jump opens <c>?page=n</c> and the rows before it come
-    /// when the person scrolls up, the address follows the page in view, and it writes the card of "Page x of y" whose key is a <see cref="PageKey"/> in the page's actions. Without script it is the links to the page before and after. <paramref name="into"/> is the id of the list, on every page of it.
+    /// when the person scrolls up, the address follows the page in view, and it writes the card of "Page x of y" whose key is a <see cref="PageKey"/> in the page's actions. Without script it is the links to the page before and after. <paramref name="into"/> is the id of the list, on every page of it; a table needs none.
     /// </summary>
-    public static Pager Numbered(ListPlace place, string into, string? part = null) => new(place.Page < place.Pages ? place.Href(place.Page + 1) : null) { Place = place, Into = into, Part = part };
+    public static Pager Numbered(ListPlace place, string? into = null, string? part = null) => new(place.Page < place.Pages ? place.Href(place.Page + 1) : null) { Place = place, Into = into, Part = part };
 
     internal ListPlace? Place { get; private init; }
 
@@ -611,14 +611,14 @@ public sealed class Pager(string? nextHref) : IComponent
     /// <summary>The address of the part that answers the next rows; null is the plain link of the cursor.</summary>
     public string? Part { get; init; }
 
-    /// <summary>Without a <see cref="Part"/>: the rows of the next whole page are added where they stand. The list is the element of the id <see cref="Into"/>, which every page of the list carries; without it, the rows of a table (the pager stands in its foot or right after it).</summary>
-    public bool Endless { get; init; }
+    /// <summary>Without a <see cref="Part"/>: the rows of the next whole page are added where they stand (default). False for a pager that is no list's way on: it stays a link.</summary>
+    public bool Endless { get; init; } = true;
 
     /// <summary>The id of the list the rows are added to, when it does not stand right before the pager (a list inside a row, a grid): 1 to 40 characters of a-z, 0-9, dash, underscore. Null is the element right before the pager.</summary>
     public string? Into { get; init; }
 
     /// <summary>The words of the link without script when there is no <see cref="Part"/>.</summary>
-    internal string LabelKey { get; init; } = "common.next";
+    internal string? LabelKey { get; init; }
 
     public void Write(ref Html h)
     {
@@ -636,7 +636,7 @@ public sealed class Pager(string? nextHref) : IComponent
         h.Open(Tag.Div); h.Class("pager"u8);
         h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Class("wide"u8); if (flows) h.Class("pager-go"u8); h.Set(Attr.Href, nextHref); h.Set(Attr.Rel, "next");
         if (Part is not null) h.Set(DataPart, Part);
-        h.T(Part is null ? LabelKey : "pager.more"); h.Close(Tag.A);
+        h.T(LabelKey ?? (Part is null ? "common.next" : "pager.more")); h.Close(Tag.A);
         if (flows) State(ref h, nextHref);
         h.Close(Tag.Div);
         if (flows) { h.Open(Tag.BListBack); h.Close(Tag.BListBack); h.Close(Tag.BPager); }
@@ -655,11 +655,11 @@ public sealed class Pager(string? nextHref) : IComponent
 
     private void WriteNumbered(ref Html h, ListPlace place)
     {
-        if (Into is null || !BottomSheet.IsId(Into)) throw new ArgumentException("A list with page numbers names its rows by their id (Into).", nameof(Into));
+        if (Into is not null && !BottomSheet.IsId(Into)) throw new ArgumentException("A list id is 1 to 40 characters of a-z, 0-9, dash, underscore.", nameof(Into));
         h.Use("c/ListBack.first.js"); h.Use("c/Pager.js"); h.Use("c/PagerFlow.css"); h.Use("c/PagerPlace.css");
         var number = System.Globalization.CultureInfo.InvariantCulture;
-        h.Open(Tag.BPager); h.Set(DataInto, Into);
-        if (Part is null) h.Set(DataWhole, Into); else h.Set(DataPart, Part);
+        h.Open(Tag.BPager); if (Into is not null) h.Set(DataInto, Into);
+        if (Part is null) h.Set(DataWhole, Into ?? "table"); else h.Set(DataPart, Part);
         h.Set(Attr.Data("page"), place.Page.ToString(number)); h.Set(Attr.Data("size"), place.Size.ToString(number)); h.Set(Attr.Data("total"), place.Total.ToString(number)); h.Set(Attr.Data("key"), place.Key);
         if (place.Cookie is { } cookie) h.Set(Attr.Data("cookie"), cookie);
         h.AttrT(Attr.Data("of"), "list.page_of"); h.AttrT(Attr.Data("range"), "list.range");
