@@ -21,6 +21,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **New: `FrameTabs` (additive, decision 962):** pages of the app open side by side as tabs, at the top or the left, each alive while another is in front; `c/FrameTabs.js` starts it, a page in a tab talks to it with `c/FrameTabsHost.js`.
 - **New: `BaseAppOptions.Microphone` and `KeyboardResizes` (additive, both off, decision 960).** An app that records names the microphone (only that word of the `Permissions-Policy` changes, the browser still asks the person); a page whose lower edge is worked with while a person types on a phone gets smaller instead of being covered.
 
+- **`RowAction.Link(..., dialog: true)` (additive, opt-in), and a row follows its title:** the icon of a row opens its dialog page over the list, as `LinkButton.Dialog` does. A click on a row whose title link is marked `data-dialog` opens that dialog too; it left the page before.
+
 ## 2.0.1-dev.78 (tagged 23 Dec)
 
 - **The tool list also says when a write stays inside (additive, decision 954; apps mark their tools).** `GoesOut = false` on a write gives `_meta.outside: false`. A write that says nothing counts as going out for the AI app (it asks the person every time), so mark every write you looked at.
