@@ -20,5 +20,8 @@ public class SelectionPillTests
         Assert.Equal(order.Order(), order);
         Assert.Matches("page-more-btn\"[^>]* hidden", html);
         Assert.Contains("flex-wrap: nowrap", Repo.Read("src", "Base.Ui", "Components", "ActionPill", "ActionPill.css"));
+        // a pill that is in the page is set up by the define itself, so all it calls stands before it (else every page with a list throws)
+        var js = Repo.Read("src", "Base.Ui", "Components", "ActionPill", "ActionPill.js");
+        Assert.True(js.IndexOf("const fitPill = ", StringComparison.Ordinal) is > 0 and var made && made < js.IndexOf("customElements.define('b-pillsel'", StringComparison.Ordinal));
     }
 }
