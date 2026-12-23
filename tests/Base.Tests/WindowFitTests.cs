@@ -63,4 +63,28 @@ public class WindowFitTests
         Assert.Contains("class=\"badge no fit\"", Render(new Badge("t.l", BadgeKind.Neutral) { Fit = true }));
         Assert.Contains("class=\"badge no\"", Render(new Badge("t.l", BadgeKind.Neutral)));
     }
+
+    [Fact]
+    public void The_full_screen_key_and_its_way_back_are_the_two_diagonal_arrows()
+    {
+        var html = Render(new FloatWindowView(new FloatWindow { Key = "d1", TitleText = "T", Body = new El(Tag.P) }, FloatState.Open) { Inline = true });
+        Assert.Matches("cw-tofull(?:(?!</button>).)*#expand", html);
+        Assert.Matches("cw-toopen(?:(?!</button>).)*#collapse", html);
+        Assert.True(IconSprite.Has(Ic.Expand) && IconSprite.Has(Ic.Collapse));
+    }
+
+    [Fact]
+    public void A_wide_column_has_its_class_and_links_its_part_file()
+    {
+        var css = File.ReadAllText(Path.Combine(Repo.Path_("src", "Base.Ui"), "Components", "Table", "TableWide.css"));
+        Assert.Contains("th.c-w-w { width: 12rem; }", css);
+        Assert.Contains("th.c-w-w { width: 18rem; }", css);
+    }
+
+    [Fact]
+    public void An_action_whose_answer_is_a_question_is_marked_for_the_dialog()
+    {
+        var window = new FloatWindow { Key = "d1", TitleText = "T", Body = new El(Tag.P), FormId = "f", Actions = [new("t.l", Ic.Trash, WindowActionKind.Quiet) { Action = "/x", Dialog = true }] };
+        Assert.Contains("formaction=\"/x\" data-dialog", Render(new FloatWindowView(window, FloatState.Open) { Inline = true }));
+    }
 }

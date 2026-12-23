@@ -3686,7 +3686,8 @@
             "Auto",
             "Narrow",
             "Medium",
-            "Small"
+            "Small",
+            "Wide"
           ]
         }
       ],
@@ -4888,6 +4889,16 @@
       "states": [],
       "members": [
         {
+          "name": "AskInstall",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Asks",
+          "type": "IReadOnlyDictionary<string, string>",
+          "access": "init"
+        },
+        {
           "name": "Battery",
           "type": "int?",
           "access": "init"
@@ -5187,6 +5198,11 @@
         {
           "name": "W",
           "type": "double",
+          "access": "init"
+        },
+        {
+          "name": "Was",
+          "type": "string",
           "access": "init"
         },
         {
@@ -8333,6 +8349,29 @@
       "constructors": []
     },
     {
+      "name": "FrameTabs",
+      "folder": "src/Base.Ui/Components/FrameTabs",
+      "purpose": "Pages of this app open side by side, each alive while another is in front: switching loads nothing.",
+      "ids": [
+        "open-pages-as-tabs"
+      ],
+      "entries": [
+        {
+          "id": "open-pages-as-tabs",
+          "title": "Open pages as tabs",
+          "group": "Frame",
+          "purpose": "Pages of this app open side by side, each alive while another is in front: switching loads nothing."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent fallback)"
+      ]
+    },
+    {
       "name": "Gallery",
       "folder": "src/Base.Ui/Components/Gallery",
       "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…",
@@ -8995,6 +9034,40 @@
       ],
       "constructors": [
         "(string oldText, string newText)"
+      ]
+    },
+    {
+      "name": "InstallAsk",
+      "folder": "src/Base.Ui/Components/InstallAsk",
+      "purpose": "Asks once whether the app shall be installed as a window of its own (decision 970).",
+      "ids": [
+        "install-question"
+      ],
+      "entries": [
+        {
+          "id": "install-question",
+          "title": "Install question",
+          "group": "Messages",
+          "purpose": "Asks once whether the app shall be installed as a window of its own (decision 970)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Still",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name)"
       ]
     },
     {
@@ -9930,6 +10003,71 @@
       "constructors": []
     },
     {
+      "name": "ListPlace",
+      "folder": "src/Base.Ui/Components/Pager",
+      "purpose": "A list that knows its number of rows says where the person is and jumps: \"Page 3 of 28\" in the page's bar on a computer and in the three dots on a phone, with…",
+      "ids": [
+        "long-list-with-page-numbers"
+      ],
+      "entries": [
+        {
+          "id": "long-list-with-page-numbers",
+          "title": "Long list with page numbers",
+          "group": "Parts with script",
+          "purpose": "A list that knows its number of rows says where the person is and jumps: \"Page 3 of 28\" in the page's bar on a computer and in the three dots on a phone, with…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "At",
+        "Of"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "From",
+          "type": "long",
+          "access": "get"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Page",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "Pages",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "Size",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "Skip",
+          "type": "long",
+          "access": "get"
+        },
+        {
+          "name": "To",
+          "type": "long",
+          "access": "get"
+        },
+        {
+          "name": "Total",
+          "type": "long",
+          "access": "get"
+        }
+      ],
+      "constructors": []
+    },
+    {
       "name": "ListRow",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…",
@@ -10059,6 +10197,11 @@
         {
           "name": "Next",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Place",
+          "type": "ListPlace",
           "access": "init"
         },
         {
@@ -12120,6 +12263,16 @@
           "access": "init"
         },
         {
+          "name": "If",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "InRow",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Kind",
           "type": "MenuKind",
           "access": "init"
@@ -12143,10 +12296,15 @@
           "name": "TextKey",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Unless",
+          "type": "string",
+          "access": "init"
         }
       ],
       "constructors": [
-        "(MenuKind Kind, string TextKey, string Target, string IconName, bool Danger, bool Current, string Text, ValueTuple<string, string>[] Fields, bool Dialog, bool Disabled, string Needs)"
+        "(MenuKind Kind, string TextKey, string Target, string IconName, bool Danger, bool Current, string Text, ValueTuple<string, string>[] Fields, bool Dialog, bool Disabled, string Needs, string If, string Unless, bool InRow)"
       ]
     },
     {
@@ -13093,6 +13251,7 @@
         "state-tiles-and-a-row-of-panels",
         "number-boxes-in-a-category-colour",
         "forms-of-the-spark-and-the-number-tile",
+        "spark-with-its-times",
         "raised-number-tiles-with-icon--tag-and-graph"
       ],
       "entries": [
@@ -13119,6 +13278,12 @@
           "title": "Forms of the spark and the number tile",
           "group": "Charts",
           "purpose": "The sparkline as a line with a dot on the last value (A) or small columns in a groove (B), in the number tile (ShowIcon) and alone with zeros, huge and tiny va…"
+        },
+        {
+          "id": "spark-with-its-times",
+          "title": "Spark with its times",
+          "group": "Charts",
+          "purpose": "A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…"
         },
         {
           "id": "raised-number-tiles-with-icon--tag-and-graph",
@@ -13185,6 +13350,11 @@
         {
           "name": "SparkLabel",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SparkMoments",
+          "type": "IReadOnlyList<SparkMoment>",
           "access": "init"
         },
         {
@@ -13383,6 +13553,29 @@
       ]
     },
     {
+      "name": "PageKey",
+      "folder": "src/Base.Ui/Components/Pager",
+      "purpose": "A list that knows its number of rows says where the person is and jumps: \"Page 3 of 28\" in the page's bar on a computer and in the three dots on a phone, with…",
+      "ids": [
+        "long-list-with-page-numbers"
+      ],
+      "entries": [
+        {
+          "id": "long-list-with-page-numbers",
+          "title": "Long list with page numbers",
+          "group": "Parts with script",
+          "purpose": "A list that knows its number of rows says where the person is and jumps: \"Page 3 of 28\" in the page's bar on a computer and in the three dots on a phone, with…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(ListPlace place)"
+      ]
+    },
+    {
       "name": "PageTitle",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "The parts of a page's head: the title alone, a title row with a round picture, the way back, a big head with a large tile and tags, and the breadcrumb for a tr…",
@@ -13411,7 +13604,8 @@
       "purpose": "The link to the next rows of a list: a cursor in the address, never an offset.",
       "ids": [
         "pager",
-        "pager-that-loads-in-place"
+        "pager-that-loads-in-place",
+        "long-list-in-an-area"
       ],
       "entries": [
         {
@@ -13424,13 +13618,27 @@
           "id": "pager-that-loads-in-place",
           "title": "Pager that loads in place",
           "group": "Parts with script",
-          "purpose": "The pager with a Part: the link stays the real link to the next rows (a cursor in the address, LIST-01), and with script the next rows load into the list when…"
+          "purpose": "The pager with a Part: without script the real link to the next rows (LIST-01); with script no link is seen and the next rows load into the list when its end c…"
+        },
+        {
+          "id": "long-list-in-an-area",
+          "title": "Long list in an area",
+          "group": "Parts with script",
+          "purpose": "A list in an area that scrolls by itself (an element with the class list-area, 400 px high; at its end the page scrolls on, and on a phone the list is in the p…"
         }
       ],
       "variants": [],
-      "factories": [],
+      "factories": [
+        "Held",
+        "Numbered"
+      ],
       "states": [],
       "members": [
+        {
+          "name": "Endless",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "Into",
           "type": "string",
@@ -15138,6 +15346,45 @@
       ]
     },
     {
+      "name": "ServerMark",
+      "folder": "src/Base.Ui/Components/ServerMark",
+      "purpose": "The mark of a machine a person keeps several of: a category colour and a label of two characters, both made from the id and the name unless the person chose th…",
+      "ids": [
+        "server-marks"
+      ],
+      "entries": [
+        {
+          "id": "server-marks",
+          "title": "Server marks",
+          "group": "Icons and marks",
+          "purpose": "The mark of a machine a person keeps several of: a category colour and a label of two characters, both made from the id and the name unless the person chose th…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Colour",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Label",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Small",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string key, string name, string sign)"
+      ]
+    },
+    {
       "name": "SettingField",
       "folder": "src/Base.Web/Settings",
       "purpose": "A setting's default can show in the empty field: PlaceholderKey is a text key, PlaceholderValue is a value of the data (encoded), such as the default itself.",
@@ -15802,7 +16049,8 @@
         "state-empty",
         "ring--meter-and-spark",
         "spark-and-meter",
-        "forms-of-the-spark-and-the-number-tile"
+        "forms-of-the-spark-and-the-number-tile",
+        "spark-with-its-times"
       ],
       "entries": [
         {
@@ -15834,6 +16082,12 @@
           "title": "Forms of the spark and the number tile",
           "group": "Charts",
           "purpose": "The sparkline as a line with a dot on the last value (A) or small columns in a groove (B), in the number tile (ShowIcon) and alone with zeros, huge and tiny va…"
+        },
+        {
+          "id": "spark-with-its-times",
+          "title": "Spark with its times",
+          "group": "Charts",
+          "purpose": "A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…"
         }
       ],
       "variants": [
@@ -15875,6 +16129,11 @@
           "access": "init"
         },
         {
+          "name": "Moments",
+          "type": "IReadOnlyList<SparkMoment>",
+          "access": "init"
+        },
+        {
           "name": "Tone",
           "type": "string",
           "access": "init"
@@ -15882,6 +16141,45 @@
       ],
       "constructors": [
         "(IReadOnlyList<double> values)"
+      ]
+    },
+    {
+      "name": "SparkMoment",
+      "folder": "src/Base.Ui/Components/Spark",
+      "purpose": "A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…",
+      "ids": [
+        "spark-with-its-times"
+      ],
+      "entries": [
+        {
+          "id": "spark-with-its-times",
+          "title": "Spark with its times",
+          "group": "Charts",
+          "purpose": "A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "At",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Span",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string At, string Value, string Span)"
       ]
     },
     {
@@ -17266,6 +17564,11 @@
           "access": "init"
         },
         {
+          "name": "Flags",
+          "type": "Func<TRow, string>",
+          "access": "init"
+        },
+        {
           "name": "Id",
           "type": "Func<TRow, Guid>",
           "access": "init"
@@ -17273,6 +17576,11 @@
         {
           "name": "Items",
           "type": "MenuItem[]",
+          "access": "init"
+        },
+        {
+          "name": "KeepColumn",
+          "type": "int",
           "access": "init"
         },
         {
@@ -20162,6 +20470,11 @@
         {
           "name": "Action",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Dialog",
+          "type": "bool",
           "access": "init"
         },
         {
