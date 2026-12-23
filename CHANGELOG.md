@@ -4,11 +4,26 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.75 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.77 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.76 (tagged 23 Dec)
+
+- **`UpdateFacts.KeepRoom` (additive, default off):** keeps the strip of the tags although none is there, so one that appears during a run moves nothing.
+- **Updates parts, small points (look changes inside them):** 10 px between picture and name on a phone; a skipped row in a narrow list says "Show" and keeps only its security tag, the name never gives way; a finished row keeps the word "up to date" at its end; facts without a tag draw no strip; in a put-back row both keys take the same form; the fade of the facts row is drawn without script.
+- **Fixed: `SearchInPage()` shows the search of a `Toolbar` too** (its row and form stayed hidden on a phone, so the field had no size).
+
+## 2.0.1-dev.75 (tagged 23 Dec)
+
+- **The updates parts on a phone (look changes inside them):** `UpdateFacts` is one row that swipes below 480 px; "Show it again" keeps its words; the pictures stay 40 px down to a 340 px list; the note line is one size up and the title of a page with facts is 26 px.
+- **Additive:** `UpdateRow.NowShort`, `UpdateList.Tag`, `PageBody.LargeHeadings()`, `SearchInPage()` (the list's search stands in the page on a phone, no search key, no "⋮" for it) and `FitBarTitle()` (a long name in the bar is one step smaller before it is cut).
 
 - **For a writing window (all opt-in, nothing changes for other apps):** `FilePick.Field` takes files the form already has (`HeldFile`, chips with a cross, fields `{name}.keep`) and can be `bare` (label and button left out where script runs); chips show the size; the script sends `b-pick` after a choice. `WindowAction.PickField` opens a field's choice of files. `FoldCard { Quiet = true }` folds a few fields behind one accent line. `FormControl.First()` marks the field the window starts in (a text at its top). `Badge.Fit` ends a long tag in dots inside its column. The window no longer takes a click on a dialog link for leaving the page.
 
 ## 2.0.1-dev.74 (tagged 23 Dec)
+
+- **Fixed: a phone bar no longer keeps room for a "⋮" it does not need.** Where the page has no "⋮" of its own and every action fits, all of them stand (a short name with a way back now keeps two actions on 375 px). A page with a search and a page with its own "⋮" behave as before.
+- **`UpdateRow.PutBack` (additive, default unchanged):** a failed row that was put back says "put back" with its symbol, and with an `ActionAddress` it keeps the first key, "Try again".
+- **An updates list that is narrow keeps name and version (look change of `UpdateRow`):** by the width of the list, not the window, the tags become symbols (the word stays as tooltip), then "Skip", then "Update" become round keys, then the tags go.
 
 ## 2.0.1-dev.73 (tagged 23 Dec)
 
