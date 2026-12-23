@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.80 (on dev; the release will be 2.0.1)
 
+- **The views of a remote session and a start with pictures are parts (additive, decision 972):** `SessionBar`, `SessionPhone` (look and class names; the app's script builds the elements) and `PictureTiles` (with `PictureTiles.HeadAction`); `FormActions` for the row of keys under a card; tokens `--warn-figure`, `--knob`, `--knob-drop`, `--thumb`, `--thumb-drop`.
 - **A desk may ask once to be installed as an app (additive, decision 970):** `DeskFrame.AskInstall` (the part `InstallAsk`), a small card at the lower right with "Install" and "Not now", only when the browser offers it, never on a phone, in a frame or in the installed window; the answer is remembered on the device.
 - **Fixed: medium and large widgets of an app on an older base were drawn small on a desk since 2.0.1-dev.78 (additive, decision 968).** The frame of a tile asks `?size=2x1&cells=4x2`: the word as it always was and the true cells (`WidgetSize.Query`); a `Widget` takes `cells` when they are there, else the old word, else cells in `size` (`WidgetSize.Asked`). Old and new desks and apps fit in every pairing; only an app that stays on dev.78 or dev.79 draws small on a newer desk, so lift those.
 - **Fixed: "Open" in a program on a phone did nothing.** The phone's desk takes no messages, but `baseDesk.open` said that it had asked. It returns false there now, so the page follows its own link in the same frame and Back leads to where it was.
