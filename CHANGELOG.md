@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.75 (on dev; the release will be 2.0.1)
 
+- **For a writing window (all opt-in, nothing changes for other apps):** `FilePick.Field` takes files the form already has (`HeldFile`, chips with a cross, fields `{name}.keep`) and can be `bare` (label and button left out where script runs); chips show the size; the script sends `b-pick` after a choice. `WindowAction.PickField` opens a field's choice of files. `FoldCard { Quiet = true }` folds a few fields behind one accent line. `FormControl.First()` marks the field the window starts in (a text at its top). `Badge.Fit` ends a long tag in dots inside its column. The window no longer takes a click on a dialog link for leaving the page.
+
 ## 2.0.1-dev.74 (tagged 23 Dec)
 
 ## 2.0.1-dev.73 (tagged 23 Dec)
