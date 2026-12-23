@@ -606,6 +606,29 @@
       ]
     },
     {
+      "name": "AppGallery",
+      "folder": "src/Base.Ui/Components/AppShelf",
+      "purpose": "The pictures of an app on its page (AppGallery): large, 16:10, side by side in a well that is swiped, scrolled or, with the focus on it, moved with the arrow k…",
+      "ids": [
+        "app-pictures"
+      ],
+      "entries": [
+        {
+          "id": "app-pictures",
+          "title": "App pictures",
+          "group": "Media",
+          "purpose": "The pictures of an app on its page (AppGallery): large, 16:10, side by side in a well that is swiped, scrolled or, with the focus on it, moved with the arrow k…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<ValueTuple<string, string>> pictures)"
+      ]
+    },
+    {
       "name": "AppGrid",
       "folder": "src/Base.Ui/Components/AppGrid",
       "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
@@ -710,6 +733,47 @@
       ],
       "constructors": [
         "(string name, string symbol)"
+      ]
+    },
+    {
+      "name": "AppShelf",
+      "folder": "src/Base.Ui/Components/AppShelf",
+      "purpose": "A shelf of a store (AppShelf): a set-in well with a title, a quiet note and the number of apps, the apps as raised rows in as many columns as fit.",
+      "ids": [
+        "app-shelf",
+        "app-shelf-large"
+      ],
+      "entries": [
+        {
+          "id": "app-shelf",
+          "title": "App shelf",
+          "group": "Media",
+          "purpose": "A shelf of a store (AppShelf): a set-in well with a title, a quiet note and the number of apps, the apps as raised rows in as many columns as fit."
+        },
+        {
+          "id": "app-shelf-large",
+          "title": "App shelf large",
+          "group": "Media",
+          "purpose": "The same shelf with Large: cards with a picture of the app at work on top (Preview, 16:10, a path of this server; the tags lie on it) and the row under it."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Large",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, IReadOnlyList<ShelfApp> apps)"
       ]
     },
     {
@@ -5839,6 +5903,11 @@
           "name": "SearchValue",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Views",
+          "type": "ViewSwitch",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -9753,7 +9822,8 @@
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary).",
       "ids": [
-        "media-hero"
+        "media-hero",
+        "media-hero-with-a-shot"
       ],
       "entries": [
         {
@@ -9761,6 +9831,12 @@
           "title": "Media hero",
           "group": "Media",
           "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary)."
+        },
+        {
+          "id": "media-hero-with-a-shot",
+          "title": "Media hero with a shot",
+          "group": "Media",
+          "purpose": "The banner of an app (MediaHero with Shot and Tone): the ground runs from one of the eight category colours (Tone 0 to 7) into a dark shade of it and the pictu…"
         }
       ],
       "variants": [],
@@ -9818,8 +9894,18 @@
           "access": "init"
         },
         {
+          "name": "Shot",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Tags",
           "type": "MediaTag[]",
+          "access": "init"
+        },
+        {
+          "name": "Tone",
+          "type": "int?",
           "access": "init"
         }
       ],
@@ -13636,6 +13722,67 @@
       ],
       "constructors": [
         "(string TitleKey, IReadOnlyList<SettingField> Fields)"
+      ]
+    },
+    {
+      "name": "ShelfApp",
+      "folder": "src/Base.Ui/Components/AppShelf",
+      "purpose": "A shelf of a store (AppShelf): a set-in well with a title, a quiet note and the number of apps, the apps as raised rows in as many columns as fit.",
+      "ids": [
+        "app-shelf",
+        "app-shelf-large"
+      ],
+      "entries": [
+        {
+          "id": "app-shelf",
+          "title": "App shelf",
+          "group": "Media",
+          "purpose": "A shelf of a store (AppShelf): a set-in well with a title, a quiet note and the number of apps, the apps as raised rows in as many columns as fit."
+        },
+        {
+          "id": "app-shelf-large",
+          "title": "App shelf large",
+          "group": "Media",
+          "purpose": "The same shelf with Large: cards with a picture of the app at work on top (Preview, 16:10, a path of this server; the tags lie on it) and the row under it."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "ImageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Preview",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Rounded",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Tags",
+          "type": "Badge[]",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string href)"
       ]
     },
     {

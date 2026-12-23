@@ -8,6 +8,9 @@ add-bar
 agenda--schedule-view
 ai-card
 app-grid-with-a-folder
+app-pictures
+app-shelf
+app-shelf-large
 appearance-card
 apply-steps-with-states
 arrow-link
@@ -131,6 +134,7 @@ media-card
 media-card-with-a-notebook-cover
 media-card-with-availability
 media-hero
+media-hero-with-a-shot
 media-item
 media-kind-bar
 media-list-bar
