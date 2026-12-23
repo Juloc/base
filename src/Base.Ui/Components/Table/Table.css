@@ -321,3 +321,8 @@ b-table.has-under .table.rich tr.t-under > td { height: auto; padding: 0 var(--s
   b-table.has-under .table.rich tr.t-under > td { display: block; width: auto; padding: 0 0 var(--s2); }
   b-table.has-under .table.rich tr.t-group > td.c-under { display: none; }
 }
+/* a phone has one level of depth (the owner, 22 Dec): the rows are raised cards, so the tray around them goes; the rows are as wide as every other card, their shadows keep the room at the sides */
+@media (max-width: 639px) {
+  .table-panel.t-explorer:not(.t-pinned) { background: none; box-shadow: none; }
+  .t-explorer:not(.t-pinned) .table-wrap { margin-inline: calc(-1 * (var(--s2) + var(--s1))); }
+}
