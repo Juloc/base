@@ -40,7 +40,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Timeline", "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader). The entries are one array of structs, written straight into the buffer. An entry may have a title or a line under it that is several texts joined by a dot (TitleParts and MetaParts: a key with values, a count, or words of the data), a title that is a link, link buttons and a part that folds open (the browser's own details element, no script); the writer allocates nothing for them, the page allocates the component of an entry that has a fold.", typeof(Timeline), typeof(TimelineEntry), typeof(TimelineAction))]
+    [Example("Lists", "Timeline", "Day headings and cards on a line, each with a round node that tells the state. An entry may have a title or a line of several texts, a title that is a link, link buttons and a part that folds open (details, no script).", typeof(Timeline), typeof(TimelineEntry), typeof(TimelineAction))]
     private static IComponent TimelineExample()
     {
         // show
