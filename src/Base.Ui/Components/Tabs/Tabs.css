@@ -43,3 +43,8 @@
 @media (max-width: 599px) {
   .tabbar.swipe { padding-inline-end: var(--s5); }
 }
+
+/* Capsule.IconsOnly: a switch of icons (tiles or list), each part a circle in the same set-in track */
+.capsule.icons { display: inline-flex; flex: none; width: auto; min-width: 0; -webkit-mask-image: none; mask-image: none; }
+.capsule.icons > .capsule-item { flex: none; width: 40px; padding: 0; justify-content: center; }
+.capsule.icons > .capsule-item > .icon { width: 20px; height: 20px; margin: 0; }
