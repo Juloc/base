@@ -171,10 +171,10 @@ public class DeskTests
         var kept = (await StateOf(kit, ann)).GetProperty("machines");
         Assert.Equal(("remote", "/s/1", "OP", 3), (kept[0].GetProperty("app").GetString(), kept[0].GetProperty("path").GetString(), kept[0].GetProperty("label").GetString(), kept[0].GetProperty("colour").GetInt32()));
 
-        // refused, nothing changes: a tile the person has not, a path to another host, a label of three, a colour out of range, a kind of its own, one machine twice, 21 machines, no list
+        // refused, nothing changes: a tile the person has not, a path to another host, a label of four, a colour out of range, a kind of its own, one machine twice, 21 machines, no list
         Assert.Equal(HttpStatusCode.BadRequest, await Send(One(app: "nosuch")));
         foreach (var path in new[] { "//evil.example/x", "https://evil.example/", "/a//b", "/a\\b", "s/1", "/a b", "/" + new string('a', 300) }) Assert.Equal(HttpStatusCode.BadRequest, await Send(One(path: path)));
-        Assert.Equal(HttpStatusCode.BadRequest, await Send(One(label: "abc")));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send(One(label: "abcd")));
         Assert.Equal(HttpStatusCode.BadRequest, await Send(One(colour: 10)));
         Assert.Equal(HttpStatusCode.BadRequest, await Send(One(kind: "other")));
         Assert.Equal(HttpStatusCode.BadRequest, await Send("[" + One()[1..^1] + "," + One()[1..^1] + "]"));
