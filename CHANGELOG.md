@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.81 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.82 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.81 (tagged 23 Dec)
 
 - **A desk may ask once to be installed as an app (additive, decision 970):** `DeskFrame.AskInstall` (the part `InstallAsk`), a small card at the lower right with "Install" and "Not now", only when the browser offers it, never on a phone, in a frame or in the installed window; the answer is remembered on the device.
 - **Fixed: medium and large widgets of an app on an older base were drawn small on a desk since 2.0.1-dev.78 (additive, decision 968).** The frame of a tile asks `?size=2x1&cells=4x2`: the word as it always was and the true cells (`WidgetSize.Query`); a `Widget` takes `cells` when they are there, else the old word, else cells in `size` (`WidgetSize.Asked`). Old and new desks and apps fit in every pairing; only an app that stays on dev.78 or dev.79 draws small on a newer desk, so lift those.
