@@ -31,7 +31,7 @@ public readonly record struct LineEntry(int Index, IReadOnlyList<string> Values)
 /// </summary>
 public sealed class LineEditor(string prefix, string labelKey, FormState state, LineColumn[] columns, IReadOnlyList<string[]> rows, int max = 300) : IComponent
 {
-    private static readonly Attr DataAdd = Attr.Data("add"), DataRemove = Attr.Data("remove"), DataSum = Attr.Data("sum"), DataHasSum = Attr.Data("has-sum"), DataFold = Attr.Data("fold"), DataOpen = Attr.Data("open"), DataColumns = Attr.Data("columns"), DataMoved = Attr.Data("moved"), DataStart = Attr.Data("start"), DataMove = Attr.Data("move"), DataSuffix = Attr.Data("suffix"), DataOrder = Attr.Data("order");
+    private static readonly Attr Expanded = Attr.Of("aria-expanded"), DataAdd = Attr.Data("add"), DataRemove = Attr.Data("remove"), DataSum = Attr.Data("sum"), DataHasSum = Attr.Data("has-sum"), DataFold = Attr.Data("fold"), DataOpen = Attr.Data("open"), DataColumns = Attr.Data("columns"), DataMoved = Attr.Data("moved"), DataStart = Attr.Data("start"), DataMove = Attr.Data("move"), DataSuffix = Attr.Data("suffix"), DataOrder = Attr.Data("order");
 
     /// <summary>How many spare rows follow the last row with content (the first is in view, the rest wait for the script); default 3, never past <c>max</c>.</summary>
     public int Spares { get; init; } = 3;
@@ -136,7 +136,7 @@ public sealed class LineEditor(string prefix, string labelKey, FormState state, 
 
         if (folds)
         {
-            h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("sm"u8); h.Class("lines-more"u8); h.Set(Attr.Type, "button"); h.Flag(DataColumns); h.Set(Attr.AriaExpanded, open ? "true" : "false");
+            h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("sm"u8); h.Class("lines-more"u8); h.Set(Attr.Type, "button"); h.Flag(DataColumns); h.Set(Expanded, open ? "true" : "false");
             h.Open(Tag.Span); h.Class("when-shut"u8); h.T("lineeditor.more"); h.Close(Tag.Span);
             h.Open(Tag.Span); h.Class("when-open"u8); h.T("lineeditor.less"); h.Close(Tag.Span);
             h.Close(Tag.Button);
