@@ -140,6 +140,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--text-xs`: 0.75rem
 - `--text-s`: 0.8125rem
 - `--text-m`: 0.9375rem
+- `--text-ml`: 1.0625rem
 - `--text-l`: 1.125rem
 - `--text-xl`: 2.125rem
 - `--text-xxl`: 2rem
@@ -249,6 +250,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--tile-warn`: oklch(0.62 0.16 75)
 - `--tile-bad`: oklch(0.6 0.2 27)
 - `--tile-info`: oklch(0.62 0.16 250)
+- `--tile-sec`: oklch(0.56 0.14 60)
 - `--sh`: var(--plate)
 
 ## Named pieces that are no material
