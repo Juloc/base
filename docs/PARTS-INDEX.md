@@ -258,6 +258,14 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `forms-of-the-ring` Forms of the ring: Ring, Chart — A groove with a raised disc (A) or a slim open ring (B), with zero, a small, a middle and a full share; a donut takes the same form.
 - `spark-with-its-times` Spark with its times: Spark, SparkMoment, NumberBox — A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…
 
+## Records and totals
+
+- `days-as-cards` Days as cards: DayList<>, DaySelectButton — DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…
+- `columns-of-cards` Columns of cards: CardColumns, CardColumn, CardGrid — CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…
+- `head-of-an-item` Head of an item: ItemHead, ItemFigure, ItemTile — ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).
+- `share-bar-with-legend` Share bar with legend: ShareBar, Share — ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.
+- `rows-with-a-chart--amount-and-fold` Rows with a chart, amount and fold: ListRow, RowAmount — ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.
+
 ## Parts with script
 
 - `dropdown-with-search` Dropdown with search: FormSelect — A real select that works without script.

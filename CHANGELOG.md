@@ -45,6 +45,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fixed, Mail's second look: the floating window makes room for the text (decision 980; larger on large screens), typed text is saved 0.8 s after the last key (was 3 s), no script error when the window changes size while a dropdown is open, and the name of a row on a phone's row menu stands at the left.** At 1440 x 900 without an open fold the window is as before.
 - **Fixed: going back to a list whose row is gone (archived or deleted from its entry) left it empty for seconds and asked page after page (decision 979).** The list shows at once, asks at most as many rows as the person had, and the next row (else the one before, else the old scroll place) stands where the gone one stood. Only the list is unseen while rows come, so a toast is seen.
 
+- **Parts for money pages (additive, decision 959; a page without the new option is as before).** `DayList.HeadAbove` (a raised card per day with its head above, also with `Dense`; days to come flat) and `DayList.DividerKey` (a line with a word between days to come and today). `DaySelectButton.IconName` (a key of the action pill and the phone's top bar). `CardColumns` with `CardColumn.PhoneOrder` and `CardGrid`. `ItemHead` is a component and takes `Figures` (`ItemFigure`) and `Tiles` (`ItemTile`). `ShareBar`. `ListRow.Slot`, `ListRow.Fold` / `Open` and `RowAmount`.
+
 ## 2.0.1-dev.81 (tagged 23 Dec)
 
 - **A desk may ask once to be installed as an app (additive, decision 970):** `DeskFrame.AskInstall` (the part `InstallAsk`), a small card at the top with "Install" and "Not now", only when the browser offers it, never on a phone, in a frame or in the installed window; the answer is remembered on the device.
