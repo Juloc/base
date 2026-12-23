@@ -10449,7 +10449,8 @@
           "values": [
             "Alert",
             "Accent",
-            "Amber"
+            "Amber",
+            "Quiet"
           ]
         },
         {
@@ -10511,7 +10512,8 @@
           "values": [
             "Alert",
             "Accent",
-            "Amber"
+            "Amber",
+            "Quiet"
           ]
         }
       ],
@@ -10569,7 +10571,8 @@
           "values": [
             "Alert",
             "Accent",
-            "Amber"
+            "Amber",
+            "Quiet"
           ]
         }
       ],
@@ -12234,6 +12237,11 @@
         {
           "name": "Also",
           "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
+          "name": "BarKey",
+          "type": "string",
           "access": "init"
         },
         {
