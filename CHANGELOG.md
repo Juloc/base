@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.72 (on dev; the release will be 2.0.1)
 
+- **Look change `MediaRow` as a sized grid:** from 600 px up a cover has exactly the width of the person's size; a wider window shows more covers, never larger ones, and only the gaps take what is left. A phone still shares its width among the cards.
 - **The details page, fourth round (drafts for the owner to choose from; decision 961):**
   - **`MediaHero.Look`:** `Wide`, `Cover`, `Panel`, three heads of a title's own page (`TitleHead.css`, `TitleHead.js`); `Banner` (the default) is as before. New `Heart`, `Ask` (`MediaAsk`: the key that asks stays after the click, pressed in and as wide, and says so) and `Sync` (`MediaSync`: another place is in step). The way back takes no height, the keys never wrap.
   - **`PageBody.HeadInPage(barText)`:** the heading stands in the page, a phone's bar has the way back and says where one is, not the app's name. `MediaBack.js` lets the bar's way back go back in the history too.

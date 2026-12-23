@@ -1234,11 +1234,14 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void A_sized_grid_fills_its_width_and_a_sized_sideways_row_keeps_the_fixed_card()
+    public void A_sized_grid_shows_more_covers_never_larger_ones_and_a_phone_fills_its_width()
     {
         var css = MediaCss();
         Assert.Contains(".media-row.sized .media-wrap > .media-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card-w), 100%), 1fr)); }", css);
         Assert.Contains(".media-row.sized .media-wrap > .media-list:has(.ranked) { grid-template-columns: repeat(auto-fill, minmax(min(var(--pair), 100%), 1fr)); }", css);
+        // from 600 px up a cover has one width and only the gaps take what is left
+        Assert.Contains(".media-row.sized .media-wrap > .media-list { grid-template-columns: repeat(auto-fill, min(var(--card-w), 100%)); justify-content: space-between; }", css);
+        Assert.Contains(".media-row.sized .media-wrap > .media-list:has(.ranked) { grid-template-columns: repeat(auto-fill, min(var(--pair), 100%)); }", css);
         Assert.Contains(".media-row.sized .media-list > li { flex: 0 0 var(--card-w); }", css);
     }
 }
