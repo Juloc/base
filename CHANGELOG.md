@@ -12,6 +12,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fixed: a table row with a labelled key has room for it (the row's "..." stood over the edge); a table in a card has air above its first and below its last row on a phone.**
 - The catalogue's examples: the buttons under a field have room, the save of the sortable list and of the settings under one form stands at the end of the form at the right.
 - **Fixed: number fields show no browser arrows; a search field is as round as every field (it was 16 px).**
+- **Fixed: the text of a notice (the problem of a form) stands level with its symbol; a key under a notice and words under a meter in a card have room.**
 
 ## 2.0.1-dev.76 (tagged 23 Dec)
 

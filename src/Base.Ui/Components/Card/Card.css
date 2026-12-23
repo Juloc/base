@@ -23,3 +23,5 @@
 .card.flush:has(> .list) > .card-head { padding: 0; }
 /* a button row under content has room above it */
 .card.stack > .form-actions { margin-top: var(--s3); }
+/* a key or a line under a notice, and words under a meter, do not stick to it */
+.card > .notice + *, .card > .meter-row + :is(p, .muted) { margin-top: var(--s3); }
