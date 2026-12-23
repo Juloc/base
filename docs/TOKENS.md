@@ -65,6 +65,11 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--on-ok-soft`: light-dark(oklch(0.4 0.14 152), oklch(0.9 0.15 152))
 - `--income`: light-dark(oklch(0.51 0.19 152), oklch(0.85 0.25 152))
 - `--warn`: light-dark(oklch(0.74 0.18 68), oklch(0.85 0.18 82))
+- `--warn-figure`: light-dark(oklch(0.5648 0.1396 55.18), oklch(0.8238 0.1408 70.17))
+- `--ses-knob`: light-dark(oklch(1 0 0), oklch(0.9386 0.0108 280.47))
+- `--ses-knob-drop`: 0 1px 3px oklch(0 0 0 / 0.333)
+- `--ses-thumb`: oklch(1 0 0)
+- `--ses-thumb-drop`: 0 1px 5px oklch(0 0 0 / 0.4)
 - `--warn-soft`: color-mix(in oklab, var(--warn) 18%, var(--surface))
 - `--on-warn-soft`: light-dark(oklch(0.42 0.13 65), oklch(0.92 0.12 85))
 - `--info`: light-dark(oklch(0.55 0.21 255), oklch(0.78 0.16 250))
@@ -83,6 +88,16 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--cat-7`: light-dark(oklch(0.84 0.19 128), oklch(0.89 0.18 128))
 - `--cat-8`: light-dark(oklch(0.68 0.19 25), oklch(0.76 0.17 25))
 - `--cat-9`: light-dark(oklch(0.70 0.11 62), oklch(0.78 0.10 65))
+- `--mark-0`: #4c7dff
+- `--mark-1`: #c0940c
+- `--mark-2`: #1fae6b
+- `--mark-3`: #d6508e
+- `--mark-4`: #14a9c9
+- `--mark-5`: #f07a1a
+- `--mark-6`: #8a5cf0
+- `--mark-7`: #6f9a1a
+- `--mark-8`: #d9534a
+- `--mark-9`: #a0703c
 - `--on-cat`: oklch(0.22 0.03 260)
 
 ## Chart colours
@@ -134,7 +149,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 
 ## Type
 
-- `--font`: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+- `--font`: "Inter Tight", "Inter Tight Arial", "Inter Tight Roboto", "Inter Tight DejaVu", system-ui, -apple-s…
 - `--font-head`: var(--font)
 - `--font-mono`: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace
 - `--text-xs`: 0.75rem
@@ -268,6 +283,9 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--ring-cell`: inset 0 0 0 2px color-mix(in oklab, var(--accent) 60%, transparent)
 - `--ring-current`: inset 0 0 0 1.5px currentColor
 - `--ring-wait`: inset 0 0 0 2px var(--surface-4)
+- `--ring-gap`: 0 0 0 2px var(--surface)
+- `--ring-in-surface`: inset 0 0 0 1.5px var(--surface)
+- `--ring-in-chosen`: inset 0 0 0 2px var(--accent)
 - `--ring-drop-pin`: inset 0 0 0 2px var(--accent-fill)
 - `--ring-key-on`: inset 0 0 0 1px color-mix(in oklab, var(--accent-ink) 30%, transparent)
 - `--edge-bar`: inset 0 1px color-mix(in oklab, var(--text) 9%, transparent)
@@ -320,6 +338,8 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--raised-swatch-on`: var(--raised-small), 0 0 0 2px var(--surface), 0 0 0 4px var(--text)
 - `--raised-small-filled`: var(--raised-small), inset 0 0 0 100vmax var(--own)
 - `--ring-own`: inset 0 0 0 1.5px var(--own)
+- `--ring-machine`: inset 0 -2px 0 var(--cat, var(--hair))
+- `--mark-shadow`: inset 0 1px 0 color-mix(in srgb, white 35%, transparent), 0 3px 7px -3px color-mix(in oklab, var(--…
 - `--cat-bar`: inset 3px 0 0 var(--cat, var(--accent))
 - `--cat-bar-focus`: var(--cat-bar), 0 0 0 3px var(--accent-soft)
 - `--raised-ticked`: var(--raised), 0 0 0 3px var(--accent)
@@ -397,6 +417,6 @@ Set only when the page has the `data-*` attribute (or the media condition) named
 - `[data-elevation="strong"]` `--m-lift`: 1.4
 - `[data-elevation="strong"]` `--m-plate-fall`: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.7), oklch(0 0 0 / 0.85))
 - `[data-elevation="strong"]` `--shadow-3`: 0 30px 80px -24px var(--glow)
-- `[data-font="inter-tight"]` `--font`: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
-- `[data-font="manrope"]` `--font`: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
-- `[data-font="plex"]` `--font`: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+- `[data-font="inter-tight"]` `--font`: "Inter Tight", "Inter Tight Arial", "Inter Tight Roboto", "Inter Tight DejaVu", system-ui, -apple-s…
+- `[data-font="manrope"]` `--font`: "Manrope", "Manrope Arial", "Manrope Roboto", "Manrope DejaVu", system-ui, -apple-system, "Segoe UI…
+- `[data-font="plex"]` `--font`: "IBM Plex Sans", "IBM Plex Sans Arial", "IBM Plex Sans Roboto", "IBM Plex Sans DejaVu", system-ui,…

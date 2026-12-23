@@ -414,11 +414,11 @@ public partial class DoorPageTests
         var step = await BeginStepAsync(kit, "jul", Password);
         var normal = (await Send(kit, Get(kit, "/sign-in/code", step))).Html;
         Assert.Contains("inputmode=\"numeric\"", normal);
-        Assert.Contains("<a class=\"quiet-link\" href=\"/sign-in/code?recovery=1\">Use a recovery code instead</a>", normal);
+        Assert.Contains("<a class=\"btn wide lg\" href=\"/sign-in/code?recovery=1\">", normal);
         var plain = (await Send(kit, Get(kit, "/sign-in/code?recovery=1&next=%2F", step))).Html;
         Assert.DoesNotContain("inputmode", plain);
         Assert.Contains("placeholder=\"Recovery code\"", plain);
-        Assert.Contains("<a class=\"quiet-link\" href=\"/sign-in/code?next=%2F\">Use the code from the app instead</a>", plain);
+        Assert.Contains("<a class=\"btn wide lg\" href=\"/sign-in/code?next=%2F\">", plain);
         Assert.Equal("1", HiddenFields(plain)["recovery"]);
         // the first step has no field for a code at all
         Assert.DoesNotContain("name=\"code\"", (await Send(kit, Get(kit, "/sign-in"))).Html);
@@ -476,7 +476,7 @@ public partial class DoorPageTests
         Assert.Contains("Stattdessen Wiederherstellungscode", deStep);
         Assert.Contains("placeholder=\"Code from the app (6 digits)\"", (await Send(kit, Get(kit, "/sign-in/code", step, "en-US,en;q=0.9"))).Html);
         // the mark of the app: its icon drawn from the same glyphs as the installed icon
-        Assert.Matches("""<span class="btile"><svg class="icon" viewbox="0 0 24 24" aria-hidden="true" focusable="false">(<(path|circle|rect)[^>]*></(path|circle|rect)>)+</svg></span>""", en);
+        Assert.Matches("""<span class="btile"><svg class="icon" viewbox="0 0 24 24" aria-hidden="true">(<(path|circle|rect)[^>]*></(path|circle|rect)>)+</svg></span>""", en);
         Assert.Contains("A small list of things to remember.", en);              // the line under the title: the description of the app
         Assert.Contains("Eine kleine Liste von Dingen, die man nicht vergessen will.", de);
     }

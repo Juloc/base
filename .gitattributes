@@ -7,3 +7,7 @@
 # (22 Dec 2026). docs/MAP.md is not one of them: its rows are changed in place. Prose and code are never in this list: there both halves could contradict each other.
 CHANGELOG.md merge=union
 docs/DECISIONS.md merge=union
+tests/Base.Tests/script-modules.txt merge=union
+tests/Base.Tests/script-fetches.txt merge=union
+# a key that is there twice stops the start of the app (Texts.cs) and its tests, so a wrong union is seen at once
+src/*/Texts/*.txt merge=union

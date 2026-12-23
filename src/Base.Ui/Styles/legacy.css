@@ -271,7 +271,6 @@ body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main 
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 b-speak { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 @media (scripting: none) { b-speak { display: none; } }     /* the server writes the button as it stays, so nothing moves after the first paint; without script it would do nothing */
-.speak.speaking { color: var(--accent-ink); }
 .speak-hint { font-size: var(--text-s); }
 
 /* ---------- form ---------- */
@@ -450,6 +449,7 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 .auth-line { margin-top: 6px; color: var(--text-2); font-size: var(--text-s); }
 .auth-form { display: flex; flex-direction: column; gap: 16px; }
 .auth-aside { display: flex; justify-content: flex-end; margin-block: -8px; }
+.auth-aside:has(> .btn, > .way-b) { flex-direction: column; justify-content: stretch; margin-block: 0; }       /* the second way (QuietLink, decision 984) is as wide as the main button */
 .auth-or { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-size: var(--text-xs); }
 .auth-or::before, .auth-or::after { content: ''; flex: 1; border-top: 1px solid var(--hair); }
 .auth-target { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-m); color: var(--on-accent-soft); background: var(--tile); }
@@ -479,7 +479,7 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 .way-fields { display: flex; flex-direction: column; gap: 16px; }
 .way-fields[hidden] { display: none; }
 .way-apply { align-self: flex-start; }
-form:has(b-passkey.ready) .way-apply { display: none; }
+@media (scripting: enabled) { form:has(b-passkey) .way-apply { display: none; } }
 b-passkey[data-mode="setup"] { display: block; }
 b-passkey[data-mode="setup"] .field-hint { margin: 0; }
 b-zonepick, .auth-pair { display: contents; }
@@ -907,8 +907,8 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 }
 
 /* ---------- categories (0.4.4, decision 87): class="cat-0" ... "cat-9" names the colour (--cat), the parts below use it ---------- */
-.cat-0 { --cat: var(--cat-0); } .cat-1 { --cat: var(--cat-1); } .cat-2 { --cat: var(--cat-2); } .cat-3 { --cat: var(--cat-3); } .cat-4 { --cat: var(--cat-4); }
-.cat-5 { --cat: var(--cat-5); } .cat-6 { --cat: var(--cat-6); } .cat-7 { --cat: var(--cat-7); } .cat-8 { --cat: var(--cat-8); } .cat-9 { --cat: var(--cat-9); }
+.cat-0 { --cat: var(--cat-0); --mc: var(--mark-0); } .cat-1 { --cat: var(--cat-1); --mc: var(--mark-1); } .cat-2 { --cat: var(--cat-2); --mc: var(--mark-2); } .cat-3 { --cat: var(--cat-3); --mc: var(--mark-3); } .cat-4 { --cat: var(--cat-4); --mc: var(--mark-4); }
+.cat-5 { --cat: var(--cat-5); --mc: var(--mark-5); } .cat-6 { --cat: var(--cat-6); --mc: var(--mark-6); } .cat-7 { --cat: var(--cat-7); --mc: var(--mark-7); } .cat-8 { --cat: var(--cat-8); --mc: var(--mark-8); } .cat-9 { --cat: var(--cat-9); --mc: var(--mark-9); }
 /* a dot before a name */
 .cat-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cat, var(--text-2)); vertical-align: middle; }
 /* the soft surface of a category and its text: a chip, a badge, an icon square (.cat-mark). The text is the colour mixed with the text colour, so it reads in both schemes */

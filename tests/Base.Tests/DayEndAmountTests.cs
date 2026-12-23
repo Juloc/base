@@ -7,7 +7,7 @@ public class DayEndAmountTests
 {
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts());
 
-    private const string Alert = "<svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#alert\"></use></svg>";
+    private const string Alert = "<svg class=\"icon\" aria-hidden=\"true\"><use href=\"/a/test/icons.svg#alert\"></use></svg>";
 
     [Fact]
     public void A_balance_is_the_amount_in_its_tone() =>

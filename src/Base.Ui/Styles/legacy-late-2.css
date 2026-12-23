@@ -819,7 +819,7 @@ a.ftile:focus-visible { outline: none; box-shadow: var(--focus-soft); }
 .row.wrap:has(> b-menu) > .g { flex: 1 1 0; min-width: 0; }
 .row > b-menu { flex: none; margin-left: auto; }
 /* ---------- 1.3.1: the eye of a password field (FormControl.Reveal, as 0.x: a ghost icon button in the input group) and the buttons of the recovery codes ---------- */
-:root:not([data-live]) .pw > .pw-eye { display: none; }                     /* without script the field is the plain password field */
+@media (scripting: none) { .pw > .pw-eye { display: none; } }     /* without script the field is the plain password field */
 .pw-eye .pw-off, .pw-eye[aria-pressed="true"] .pw-on { display: none; }
 .pw-eye[aria-pressed="true"] .pw-off { display: block; }
 .sheet-foot .btn-split > .btn:first-child { flex: 1 1 auto; min-width: min-content; }

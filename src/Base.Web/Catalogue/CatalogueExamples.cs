@@ -405,6 +405,21 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Records and totals", "Cards of an overview", "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and words when it is empty; every line ends in dots. OnPhone and InPairs say how many rows show where there is little room. PanelGrid puts two or four such cards under each other on a phone, two in a row on a computer and all four on a big screen, equal in height. FlagLead puts a country's flag in the place of a row's round tile, or its icon while the country is not known. No script.", typeof(RowWell), typeof(PanelGrid), typeof(FlagLead))]
+    private static IComponent OverviewCardsExample()
+    {
+        // show
+        static IComponent Name(string name) => new Text(name);
+        return new PanelGrid(
+            new RowWell("catalog.nav.open", [
+                new ListRow(new FlagLead("de", Ic.Shield), Name("192.0.2.14"), Name("2 hours left"), new StateTag("warn")),
+                new ListRow(new FlagLead(null, Ic.Shield), Name("198.51.100.7"), Name("5 hours left"), new StateTag("waiting"))])
+                { Foot = new LinkButton("/base/catalog", "catalog.nav.all", ButtonKind.Tonal) { IconName = Ic.Right } },
+            new RowWell("catalog.nav.done", [])
+                { Head = new NumberStrip("number.strip", new NumberBox(Ic.Check, 0, "catalog.nav.done")), Empty = new El(Tag.P, new Text("Nothing yet.")) });
+        // end
+    }
+
     [Example("Building blocks", "Raised number tiles with icon, tag and graph", "The number tiles with three opt-in options: ShowIcon draws the icon as a small round tile at the start of the first row and puts the tag (Badge) at its end; Spark (with SparkLabel for a screen reader) adds a mini graph under the second line; NumberStrip.Raised makes each tile the white raised card material, at least 14 rem wide, one column on a phone. The chosen tile takes the look of the active tab key and, as a link, says aria-current.", typeof(NumberBox), typeof(NumberStrip))]
     private static IComponent RaisedNumberTilesExample()
     {
@@ -533,6 +548,19 @@ internal static partial class CatalogueExamples
                 Badge.Neutral("catalog.badge.open"), Badge.Ok("catalog.badge.done"), Badge.Gone("catalog.badge.late"),
                 Badge.Danger("catalog.badge.failed"), Badge.Wait("catalog.badge.new"), Badge.Fail("catalog.badge.error"),
                 Badge.OfText("VPN · NL", BadgeKind.Ok)).Class("cluster")).Class("stack");
+        // end
+    }
+
+    [Example("Messages", "State of a page", "The state of a whole page in one wide line under its title: Notice.State with a bold sentence, a quiet addition and at most one button (a form, or a link button). On a phone it is a card with the button in full width.", typeof(Notice), Wide = true)]
+    private static IComponent NoticeStateExample()
+    {
+        // show
+        return new El(Tag.Div,
+            Notice.State(NoticeKind.Ok, "catalog.state.ok", "catalog.state.ok_more"),
+            Notice.State(NoticeKind.Danger, "catalog.state.bad", "catalog.state.bad_more", new Form("/base/catalog", new Button("catalog.state.retry", ButtonKind.Primary))),
+            // words of the data are a Text (encoded); a long sentence wraps
+            Notice.State(NoticeKind.Warn, new T("catalog.state.long"), new Text("backup.example.com has not answered since last night, the copies of the pictures, the documents and the database of every app are waiting on this machine until it does"),
+                new LinkButton("/base/catalog", "catalog.state.look", ButtonKind.Quiet))).Class("stack");
         // end
     }
 
@@ -738,12 +766,12 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Part that arrives later", "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with script, fetches a Part right after the page: a class like a page, one component, its own permission and counts, answered without the shell. A failure keeps the room and offers Try again. Without script its room holds a quiet card of the same height with one line and a plain link to the part's address.", typeof(Deferred), typeof(Part))]
+    [Example("Parts with script", "Part with its own address", "Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line.", typeof(Deferred), typeof(Part), Id = "part-that-arrives-later")]
     private static IComponent DeferredExample()
     {
         // show
         return new Deferred("/base/catalog/numbers", 40);
-        // a part is a class: [Part("/base/catalog/numbers", Permissions.Session)] ... Load(PageContext c) and Define() returns the component
+        // a part is a class with [Part(route, permission)]
         // end
     }
 
@@ -805,7 +833,7 @@ internal static partial class CatalogueExamples
     }
 }
 
-/// <summary>The numbers of the catalogue's deferred example: made-up counts, so the example needs no data. A part like any other: its own route, its permission, one component.</summary>
+/// <summary>The counts of the catalogue's deferred example: made up, so the example needs no data. A part like any other: its own route, its permission, one component.</summary>
 [Part("/base/catalog/numbers", Base.Service.Permissions.Session)]
 internal sealed class CatalogueNumbersPart : Part
 {
@@ -813,11 +841,7 @@ internal sealed class CatalogueNumbersPart : Part
 
     public override string? TitleKey => "catalog.title";
 
-    public override IComponent Define() =>
-        new NumberStrip("number.strip",
-            new NumberBox(Ic.Clock, 12, "catalog.nav.open", "/base/catalog?open=1"),
-            new NumberBox(Ic.Check, 5, "catalog.nav.done"),
-            new NumberBox(Ic.List, 17, "catalog.nav.all", "/base/catalog"));
+    public override IComponent Define() => new El(Tag.P, new Text("12 · 5 · 17"));      // short: the catalogue writes it into its page
 }
 
 /// <summary>Every icon of the sprite with its name, as the 24 px drawing and as the small one. A part of the catalogue, not of the kit.</summary>

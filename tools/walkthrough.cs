@@ -12,10 +12,12 @@
 // file and one unknown address at 375, 820 and 1440 px, light and dark, once with script and once with script off (PAGE-01), and reads the server time and the counts of every page from its
 // answer headers (PERF-01, PERF-02). A line of the pages file may hold "{{select ...}}": the query runs in the throwaway database (WALK_SQL is the command that runs it) and its answer stands there.
 //
-// Step 5 of 1.0 (script only where a view is live): with script on, a page is at rest only when its deferred parts (<b-deferred>) have arrived, so the layout shift includes their arrival (limit 0.05) and
-// the pictures show them; with script off the plain link of each deferred part must be there; the addresses of the parts are measured like pages (100 ms); and a short list of behaviours that only a
+// Decision 878: after a page has loaded nothing on it changes by itself. Each light view with script is first loaded with no script file at all (what stands at first paint) and then as ever; a visible element that appears or goes between the two (1.5 s after load, no
+// input) is a fault, one that only moves or resizes by more than 1 px is reported (C-10); live regions and running media are the named exceptions.
+// Step 5 of 1.0 (script only where a view is live): the pictures show the pages as they are at rest, and
+// (100 ms); and a short list of behaviours that only a
 // browser can show is driven for real (real mouse and key events): the click on a row, choosing rows and the bulk button, the dropdown with search (filter, arrows, Enter, Escape, type-ahead, the same room
-// before and after, the sheet on a phone), a deferred part that fails and is tried again, and the colour that shows at once. They are listed in the summary and a failed one is a fault.
+// before and after, the sheet on a phone), and the colour that shows at once. They are listed in the summary and a failed one is a fault.
 //
 // No package (CODE-02): the Chromium of the machine is driven over its DevTools protocol, a WebSocket of .NET. WALK_CHROME names the binary,
 // WALK_PAGES a file with more paths (one per line, "#/items/1"; "@start /path" names the page a signed-in person lands on when it is not "/", "@behaviours" asks for the behaviours of the start app's own pages), WALK_AFTER_SETUP a command that runs once the test account exists (seed data).
@@ -138,8 +140,8 @@ View? current = null;
 var scriptOn = true;
 var inflight = new ConcurrentDictionary<string, bool>();
 var openStreams = new ConcurrentDictionary<string, string>();          // the event streams of the tab that are open now (request id -> address), for the one-stream-per-tab behaviour
+var refused = new ConcurrentQueue<string>();                            // every answer of 400 or more, for a behaviour that says none may come
 long lastActivity = Stopwatch.GetTimestamp();
-var failParts = false;        // while true, a request the Fetch domain has paused is failed (the trial of a deferred part that cannot load)
 // WALK_NODESK=1 (the start app with --desk-demo, tools/check.sh and the night): an app that shows its own places as windows (DeskOptions.OwnPlaces, decision 503) leads every
 // visit from the address bar to its desk, so a wide walk would see the desk with a window instead of the page, and a behaviour that opens a page would land on the desk. With
 // it, the walk's own top-level visits carry ?nodesk=1 on the way to the server only (Fetch: the page never sees it); the desk page and the windows' frames are left as they are.
@@ -202,6 +204,8 @@ try
                 // the page that is asked for may answer with the status it is expected to (the error card of an unknown address is a 404 by design)
                 if ((int?)p["response"]?["status"] is >= 400 and var status && !((string?)p["type"] == "Document" && current is not null && status == current.Expect))
                     current?.Requests.Add(Short($"{status} {Rel((string?)p["response"]?["url"] ?? "")}"));
+                // for a behaviour that says no request may be refused
+                if ((int?)p["response"]?["status"] is >= 400 and var code) refused.Enqueue(Short($"{code} {Rel((string?)p["response"]?["url"] ?? "")}"));
                 break;
             case "Fetch.requestPaused":
                 if (keepPages && (string?)p["resourceType"] == "Document" && (string?)p["frameId"] == target && (string?)p["request"]?["method"] == "GET"
@@ -220,9 +224,7 @@ try
                         ["body"] = Convert.ToBase64String(Encoding.UTF8.GetBytes("<!doctype html><meta charset=utf-8><title>" + paused.Host + "</title><body style=\"margin:0;font:14px sans-serif;background:#fff;color:#111;min-height:100vh\"><p style=\"padding:12px\">" + paused.Host + "</p><button id=a style=\"margin:12px\">One</button> <button id=b>Two</button>")) });
                     break;
                 }
-                _ = cdp.Send(failParts ? "Fetch.failRequest" : "Fetch.continueRequest", failParts
-                    ? new JsonObject { ["requestId"] = (string)p["requestId"]!, ["errorReason"] = "Failed" }
-                    : new JsonObject { ["requestId"] = (string)p["requestId"]! });
+                _ = cdp.Send("Fetch.continueRequest", new JsonObject { ["requestId"] = (string)p["requestId"]! });
                 break;
             case "Runtime.consoleAPICalled":
                 if ((string?)p["type"] == "error")
@@ -284,9 +286,8 @@ var skippedBehaviours = new List<string>();
         if (r.Script && r.Shift > ShiftLimit) Fault($"the layout jumped while loading (shift {r.Shift:0.000}, limit {ShiftLimit:0.00}; SHELL-02; what moved: {(r.ShiftInfo.Length > 700 ? r.ShiftInfo[..700] : r.ShiftInfo)})");
         if (!r.Script && !r.Failed && !r.HasContent) Fault("the page shows nothing without script (PAGE-01)");
         if (!r.Script && !r.Failed && !r.HasTitle) Fault("the page has no title and no heading without script (PAGE-01)");
-        if (r.Script && r.DeferredPending > 0) Fault($"{r.DeferredPending} deferred part(s) had not arrived when the page was at rest (PERF-01)");
-        if (r.Script && r.DeferredFailed > 0) Fault($"{r.DeferredFailed} deferred part(s) failed to load");
-        if (!r.Script && r.DeferredNoLink > 0) Fault($"{r.DeferredNoLink} deferred part(s) show no plain link without script (PAGE-01)");
+        if (r.Changed.Count > 0) Fault($"a part appeared or went after the load (decision 878), {r.Changed.Count} element(s): {string.Join("; ", r.Changed.Take(6))}");
+        if (r.Moved.Count > 0) Fault($"moved or resized after first paint: {string.Join("; ", r.Moved.Take(6))} ({r.Moved.Count} element(s); report only)");
         foreach (var form in r.FormsWithoutSubmit.Distinct()) Fault($"the form '{form}' has no way to be sent without script (PAGE-01)");
         if (r.FillCards > 1) Fault($"{r.FillCards} cards have the accent fill, at most one per page (decision 387)");
         foreach (var x in r.Sticking.Distinct()) Fault($"sticks out: {x} px (UI-06)");
@@ -397,17 +398,11 @@ var skippedBehaviours = new List<string>();
     {
         await loaded.Task.WaitAsync(TimeSpan.FromSeconds(30));
         // at rest: nothing is being fetched and nothing was for 200 ms (10 seconds at most); a page without script has nothing that comes later.
-        // Deferred parts are waited for below by their state, so the quiet time only has to cover what a script fetches right after the load
+        // the quiet time only has to cover what a script fetches right after the load
         // (it was 500 ms, decision 536: about half the time of the whole walkthrough went to fixed waits while the machine was idle)
         var quiet = TimeSpan.FromMilliseconds(scriptOn ? quietMs : 100);
         while (Stopwatch.GetElapsedTime(began) < TimeSpan.FromSeconds(10) && !(inflight.IsEmpty && Stopwatch.GetElapsedTime(Interlocked.Read(ref lastActivity)) > quiet))
             await Task.Delay(50);
-        // a page with deferred parts is at rest only when they have arrived or have failed (the module sets data-state): their arrival is part of what is measured and shown
-        if (scriptOn)
-        {
-            var waited = Stopwatch.GetTimestamp();
-            while (Stopwatch.GetElapsedTime(waited) < TimeSpan.FromSeconds(12) && await Eval("document.querySelectorAll('b-deferred:not([data-state=\"done\"]):not([data-state=\"failed\"])').length") != "0") await Task.Delay(50);
-        }
         var ms = (int)Stopwatch.GetElapsedTime(began, Interlocked.Read(ref lastActivity)).TotalMilliseconds;
         await Drawn();
         return ms;
@@ -435,6 +430,61 @@ var skippedBehaviours = new List<string>();
         await Rest(began, 500);
     }
 
+    // the visible elements of the page with their boxes in the document; live regions, what says it is live and running media are left out (they are meant to change), and what is filled into a place that is already drawn: the row menu into the
+    // "⋮" whose dots stand from the first paint (Table.css), the column grips that are not seen before the pointer is on them, and the rows an endless list added (Pager.js marks them) with its line
+    async Task<List<Box>> Boxes()
+    {
+        var json = await Eval("""
+            (() => {
+              const LIVE = '[aria-live],[role=status],[role=alert],[role=log],[role=timer],video,audio,canvas,b-region,b-feed,b-log,b-terminal,b-job,b-steptimeline,b-wake,b-clock,.d-clock,.skeleton,.t-grip,.t-more details.menu-wrap,td.c-act details.menu-wrap,[data-paged],b-pager';
+              const out = [];
+              for (const e of document.body.querySelectorAll('*')) {
+                const tag = e.tagName.toLowerCase();
+                if (tag !== 'svg' && e.closest('svg')) continue;
+                if (e.closest(LIVE) || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+                const r = e.getBoundingClientRect();
+                if (r.width <= 1 || r.height <= 1) continue;
+                out.push([tag, tag + (e.classList.length ? '.' + [...e.classList].join('.') : ''), r.x + scrollX, r.y + scrollY, r.width, r.height]);
+              }
+              return JSON.stringify(out);
+            })()
+            """);
+        return [.. JsonNode.Parse(json)!.AsArray().Select(a => new Box((string)a![0]!, (string)a[1]!, (double)a[2]!, (double)a[3]!, (double)a[4]!, (double)a[5]!))];
+    }
+
+    async Task<List<Box>> FirstPaint(string url)
+    {
+        await cdp.Send("Network.setBlockedURLs", new JsonObject { ["urls"] = new JsonArray("*.js", "*.js?*") });
+        try { await Open(url); return await Boxes(); }
+        finally { await cdp.Send("Network.setBlockedURLs", new JsonObject { ["urls"] = new JsonArray() }); }
+    }
+
+    // what differs 1.5 s after the load from the first paint: an element that only moved or changed its size is a shift (reported only, C-10); one with no counterpart appeared, went or was swapped (a fault, decision 878)
+    async Task ChangedSince(List<Box> first, View r)
+    {
+        await Task.Delay(1300);        // Open has waited for the quiet (about 200 ms): this is 1.5 s after the load
+        var left = (await Boxes()).ToList();
+        var gone = first.ToList();
+        static bool Near(double a, double b) => Math.Abs(a - b) <= 1;
+        void Pair(Func<Box, Box, bool> same, bool moved)
+        {
+            for (var i = 0; i < gone.Count; i++)
+            {
+                var a = gone[i];
+                var at = left.FindIndex(b => b.Tag == a.Tag && same(a, b));
+                if (at < 0) continue;
+                if (moved) r.Moved.Add($"{a} -> {left[at].X:0},{left[at].Y:0} {left[at].W:0}x{left[at].H:0}");
+                left.RemoveAt(at);
+                gone.RemoveAt(i--);
+            }
+        }
+        Pair((a, b) => Near(a.X, b.X) && Near(a.Y, b.Y) && Near(a.W, b.W) && Near(a.H, b.H), moved: false);
+        Pair((a, b) => a.Name == b.Name, moved: true);
+        Pair((a, b) => (Near(a.W, b.W) && Near(a.H, b.H)) || (Near(a.X, b.X) && Near(a.Y, b.Y)), moved: true);
+        r.Changed.AddRange(gone.Select(a => "gone " + a));
+        r.Changed.AddRange(left.Select(b => "appeared " + b));
+    }
+
     async Task Visit(string page, string path, (string Name, int Width, int Height, bool Dark, int Scale) view, bool script = true, int expect = 200)
     {
         var r = new View(page, view.Name, view.Width) { Script = script, Expect = expect };
@@ -450,8 +500,12 @@ var skippedBehaviours = new List<string>();
             // a narrow window, not the browser's phone mode: in that mode Chromium reports no layout shift at all (tried with a page that jumps on purpose)
             await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = view.Width, ["height"] = view.Height, ["deviceScaleFactor"] = view.Scale, ["mobile"] = false });
             await cdp.Send("Emulation.setEmulatedMedia", new JsonObject { ["features"] = new JsonArray(new JsonObject { ["name"] = "prefers-color-scheme", ["value"] = view.Dark ? "dark" : "light" }) });
+            // decision 878: first the page without any script file (what stands at first paint: the server's HTML and the stylesheets), then as ever; light views with script only (dark has the same boxes)
+            List<Box>? first = null;
+            if (script && !view.Dark) first = await FirstPaint(address + path);
             current = r;
             r.LoadMs = await Open(address + path);
+            if (first is not null) await ChangedSince(first, r);
             var m = JsonNode.Parse(await Eval("""
                 (() => {
                   const w = window.innerWidth, d = document.documentElement;
@@ -625,12 +679,8 @@ var skippedBehaviours = new List<string>();
                   }
                   // UI-C1: rows of an explorer table are 32 to 36 px high on a wide window
                   const tall = w >= 1000 ? [...document.querySelectorAll('.t-explorer tr.t-row')].filter((tr) => tr.getBoundingClientRect().height > 0).filter((tr) => ![...tr.querySelectorAll('.c-title a, .c-title .t-text')].some((e) => e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 1.9)).map((tr) => Math.round(tr.getBoundingClientRect().height)).filter((h) => h < 32 || h > 36) : [];
-                  const parts = [...document.querySelectorAll('b-deferred')];
-                  const deferred = { total: parts.length, srcs: parts.map((e) => e.dataset.src),
-                    pending: parts.filter((e) => e.dataset.state !== 'done' && e.dataset.state !== 'failed').length, failed: parts.filter((e) => e.dataset.state === 'failed').length,
-                    noLink: parts.filter((e) => { const a = e.querySelector('a.deferred-link'); if (!a) return true; const b = a.getBoundingClientRect(); return b.width === 0 || b.height === 0; }).length };
                   return JSON.stringify({ width: Math.max(d.scrollWidth, document.body ? document.body.scrollWidth : 0), view: w, shift: window.__shift || 0, shiftInfo: (window.__shiftInfo || []).join(' | ') + ' || font: ' + performance.getEntriesByType('resource').filter((e) => e.name.includes('.woff2')).map((e) => Math.round(e.startTime) + '-' + Math.round(e.responseEnd)).join(',') + ' paint: ' + performance.getEntriesByType('paint').map((e) => e.name + '@' + Math.round(e.startTime)).join(','), tables: loose, height: Math.max(d.scrollHeight, window.innerHeight),
-                    fills, outside, clipped, textBtn, wideBy, touching, rowHeights: tall, content: main.innerText.trim().length, title: document.title.trim().length > 0 && !!heading && heading.innerText.trim().length > 0, unsent, bare, deferred });
+                    fills, outside, clipped, textBtn, wideBy, touching, rowHeights: tall, content: main.innerText.trim().length, title: document.title.trim().length > 0 && !!heading && heading.innerText.trim().length > 0, unsent, bare });
                 })()
                 """))!;
             current = null;
@@ -651,11 +701,6 @@ var skippedBehaviours = new List<string>();
             r.HasTitle = (bool)m["title"]!;
             r.FormsWithoutSubmit.AddRange(m["unsent"]!.AsArray().Select(n => (string)n!));
             r.ButtonsWithoutIcon.AddRange(m["bare"]!.AsArray().Select(n => (string)n!));
-            r.Deferred = (int)m["deferred"]!["total"]!;
-            r.DeferredPending = (int)m["deferred"]!["pending"]!;
-            r.DeferredFailed = (int)m["deferred"]!["failed"]!;
-            r.DeferredNoLink = (int)m["deferred"]!["noLink"]!;
-            r.DeferredAddresses.AddRange(m["deferred"]!["srcs"]!.AsArray().Select(n => (string)n!));
             // the picture shows the whole page: the window grows to its height first, so what is fixed to the window (the bar, the pill) stands at the end;
             // a README picture shows the window as a person sees it
             if ((pictures.Count == 0 || fullPage) && takePicture)
@@ -960,7 +1005,7 @@ var skippedBehaviours = new List<string>();
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
         if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveUnderAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); }
-        if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a deferred part) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
+        if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a filter bar) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
 
         // every view of one page, with script and without, and what the server says of it
@@ -977,9 +1022,6 @@ var skippedBehaviours = new List<string>();
             if (measure)
             {
                 await Measure(page, path, expect);
-                // the parts the page loads after itself are asked for like pages, as the loader asks (the marker header), against their own 100 ms
-                foreach (var address in results.Where(r => r.Page == page).SelectMany(r => r.DeferredAddresses).Distinct().Where(measuredParts.Add))
-                    await Measure("part " + address, address, 200, part: true);
             }
         }
     }
@@ -1633,8 +1675,9 @@ var skippedBehaviours = new List<string>();
             await Shot("pill-current-phone");
         });
 
-        // the phone bar uses its whole width with 2 to 8 places (decision 818): the places are written into the row before Dock.js runs (names of different length), at 320 and 375 px. When the least widths fit, the slots
-        // fill the inner width exactly (no empty ends); no name is cut or touches its neighbour; the key (slot minus 8 px) keeps 10 px at each side of its name; the last place can be scrolled fully into view; and the row scrolls only when they do not fit.
+        // the phone bar uses its whole width with 2 to 8 places (decision 818): the places are written into the row before Dock.js runs (names of different length), at 320 to 412 px. When the least widths fit, the slots
+        // fill the inner width exactly (no empty ends), no name is cut, the last place can be scrolled fully into view, and the row scrolls only when they do not fit. With 2 to 5 places all of them fit (decision 976: the room
+        // around a name gets smaller, to 1 px of the slot, Dock.js slotWidths) and no name touches its neighbour; with 6 to 8 every name keeps its room: the key (slot minus 8 px) 10 px at each side of the current name, 8 px between names.
         foreach (var width in new[] { 320, 360, 375, 412 })
         {
             await SetView(width, 812);
@@ -1689,8 +1732,9 @@ var skippedBehaviours = new List<string>();
                         if (fits && (bool)r["scrolls"]!) bad.Add($"{n} places fit but the row scrolls");
                         if (!fits && !(bool)r["scrolls"]!) bad.Add($"{n} places do not fit and the row does not scroll");
                         if ((int)r["cut"]! > 0) bad.Add($"{n} places: a name is cut ({r["slots"]})");
-                        if (!(bool)r["keyHolds"]!) bad.Add($"{n} places: the key of the current place has less than 10 px at each side of its name");
-                        if ((double)r["gap"]! < 8) bad.Add($"{n} places: two names are {r["gap"]} px apart");
+                        if (n <= 5 && (!fits || (bool)r["scrolls"]!)) bad.Add($"{n} places do not all stand in the row ({r["slots"]} of {r["inner"]} px)");
+                        if (n > 5 && !(bool)r["keyHolds"]!) bad.Add($"{n} places: the key of the current place has less than 10 px at each side of its name");
+                        if ((double)r["gap"]! < (n <= 5 ? 1 : 8)) bad.Add($"{n} places: two names are {r["gap"]} px apart");
                         if (!(bool)r["reach"]!) bad.Add($"{n} places: the last place cannot be scrolled fully into view");
                     }
                 }
@@ -2067,19 +2111,54 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             var (ix, iy) = await Center(icon);
             double tx = (double)g![0]! + 96 + 46, ty = (double)g[1]! + 7 * 96 + 46;
             expect(await Eval($"(() => {{ const at = document.elementFromPoint({tx.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {ty.ToString(System.Globalization.CultureInfo.InvariantCulture)}); return !at || at.closest('.d-win, .d-icons .tl') ? 'covered' : 'free'; }})()") == "free", "the cell the icon is dropped on is covered");
+            refused.Clear();
             await Mouse("mouseMoved", ix, iy);
             await Mouse("mousePressed", ix, iy);
             for (var i = 1; i <= 10; i++) { await Mouse("mouseMoved", ix + (tx - ix) * i / 10, iy + (ty - iy) * i / 10); await Task.Delay(40); }
             expect(await Until("document.querySelector('.d-cell') !== null"), "no cell is marked while the icon is over a free cell");
             await Mouse("mouseReleased", tx, ty);
             expect(await Eval("location.pathname + location.search") == "/base/catalog/desk?save=1", "the drop left the page (the browser followed the icon's link)");
-            expect(await Until($"document.querySelector('{icon}').classList.contains('ic-c1') && document.querySelector('{icon}').classList.contains('ic-r7')"), "the icon did not take the cell it was dropped on");
-            await Task.Delay(800);
-            var at1 = await Q($"(() => {{ const g = document.querySelector('.d-icons').getBoundingClientRect(), r = document.querySelector('{icon}').getBoundingClientRect(); return [Math.round((r.left - g.left) / 96), Math.round((r.top - g.top) / 96)]; }})()");
-            expect((int)at1![0]! == 1 && (int)at1[1]! == 7, $"the icon is not in the cell the classes name ({at1})");
+            // what a person sees: the icon's place on the screen, after the server answered (a refused drop reloads the page and the icon jumps back)
+            await Task.Delay(1200);
+            expect(refused.IsEmpty, "a request was refused: " + string.Join(", ", refused));
+            var (ax, ay) = await Center(icon);
+            expect(Math.Abs(ax - tx) <= 48 && Math.Abs(ay - ty) <= 48, $"the icon is not where it was dropped (dropped at {tx:0},{ty:0}, it is at {ax:0},{ay:0})");
             await Shot("desk-icon-cell");
             await Open(address + "/base/catalog/desk?save=1");
-            expect(await Until($"document.querySelector('{icon}')?.classList.contains('ic-c1') && document.querySelector('{icon}').classList.contains('ic-r7')"), "the icon is not in its cell after a reload");
+            expect(await Until($"document.querySelector('{icon}') !== null && document.querySelector('b-icons') !== null"), "the wall has no icon of mail after a reload");
+            await Task.Delay(500);
+            var (bx, by) = await Center(icon);
+            expect(Math.Abs(bx - ax) <= 2 && Math.Abs(by - ay) <= 2, $"the icon did not stay over a reload (it was at {ax:0},{ay:0}, now at {bx:0},{by:0})");
+            expect(refused.IsEmpty, "a request was refused: " + string.Join(", ", refused));
+        });
+
+        await BehaveOwn("an icon a finger lets go at the right edge of a phone's home screen stays on the page that shows, and after a reload", async expect =>
+        {
+            await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = true, ["maxTouchPoints"] = 5 });
+            await SetView(375, 812);
+            await Open(address + "/base/catalog/desk?save=1");
+            const string tile = ".launcher .l-fav a.tl[data-app=mail]";
+            expect(await Until($"document.querySelector('{tile}') !== null && document.querySelector('.launcher .l-fav.l-paged') !== null"), "the home screen has no icon of mail");
+            refused.Clear();
+            async Task Touch1(string type, double x, double y) =>
+                await cdp.Send("Input.dispatchTouchEvent", new JsonObject { ["type"] = type, ["touchPoints"] = type == "touchEnd" ? new JsonArray() : new JsonArray(new JsonObject { ["x"] = x, ["y"] = y }) });
+            var (ix, iy) = await Center(tile);
+            await Touch1("touchStart", ix, iy);
+            await Task.Delay(800);
+            await Touch1("touchMove", 300, iy + 90);
+            await Touch1("touchMove", 368, iy + 90);        // and lets go before the edge turns the page
+            await Touch1("touchEnd", 368, iy + 90);
+            await Task.Delay(1500);
+            var (ax, ay) = await Center(tile);
+            expect(ax is > 280 and < 375, $"the icon left the screen (dropped at x 368, it is at {ax:0},{ay:0})");
+            await Open(address + "/base/catalog/desk?save=1");
+            await Until($"document.querySelector('.launcher .l-fav.l-paged') !== null");
+            await Task.Delay(500);
+            var (bx, by) = await Center(tile);
+            expect(Math.Abs(bx - ax) <= 8 && Math.Abs(by - ay) <= 8, $"the icon did not stay over a reload (it was at {ax:0},{ay:0}, now at {bx:0},{by:0})");
+            expect(refused.IsEmpty, "a request was refused: " + string.Join(", ", refused));
+            await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = false, ["maxTouchPoints"] = 1 });
+            await SetView(1440, 900);
         });
 
         // the windows of the desk with real mouse, finger and key events (plan UI layer, step 1: what a style dump cannot see). The demo opens Files and To-Do side by side; with ?live=1 Files shows its
@@ -2414,29 +2493,6 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
         });
 
         await SetView(1440, 900);
-        await BehaveOwn("a deferred part that fails keeps its room and shows the failure, and Try again brings it", async expect =>
-        {
-            failParts = true;
-            await FetchOn("*/items/counts*");
-            try
-            {
-                await Open(address + "/");
-                expect(await Eval("document.querySelector('b-deferred')?.dataset.state") == "failed", "the part did not end in the failed state when its request failed");
-                var box = await Q("(() => { const b = document.querySelector('.deferred-box'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.height, b.classList.contains('failed'), b.querySelector('[role=alert]')?.textContent.length ?? 0, b.querySelector('button')?.textContent.length ?? 0]; })()");
-                expect(box is not null && Math.Abs((double)box[0]! - 80) < 1.5, $"the failed box is not 80 px tall, the height of its skeleton ({box})");
-                expect(box is not null && (bool)box[1]! && (int)box[2]! > 0 && (int)box[3]! > 0, "the failed box shows no failure text or no button");
-                await Shot("deferred-failed");
-            }
-            finally
-            {
-                failParts = false;
-                await FetchOff();
-            }
-            await Click(".deferred-box button");
-            expect(await Until("document.querySelector('b-deferred')?.dataset.state === 'done'", 8000), "Try again did not bring the part");
-            expect(await Eval("document.querySelectorAll('b-deferred .trio > *').length") == "3", "the part that came after Try again has not three number boxes");
-        });
-
         // the card of the person's own colour is where the app has put it: on a settings page of its own, or on the base's page /settings/appearance. It is looked for among the pages this walk visited;
         // an app whose pages list holds none of them skips the behaviour, and the summary names that (it is no fault of the app)
         string? appearance = null;
@@ -2784,8 +2840,8 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
                 await Task.Delay(500);
                 await ScrollFor(TableRows, 120);
                 expect(await Eval(TableRows) == "120", $"{width}: not every row came");
-                // the rows stand under their heads, as wide as these, from the first to the last
-                expect(await Eval("(() => { const heads = [...document.querySelectorAll('thead th')]; return ['1', '100'].every((at) => [...document.querySelectorAll('tbody tr.t-row')][at].getClientRects().length > 0 && heads.every((th, i) => { const td = [...document.querySelectorAll('tbody tr.t-row')][at].children[i]; return !th.offsetWidth || !td?.offsetWidth || Math.abs(td.getBoundingClientRect().left - th.getBoundingClientRect().left) < 1; })); })()") == "true", $"{width}: an added row does not stand under the heads");
+                // the rows stand under their heads, as wide as these, from the first to the last (a phone's rows are cards without a head)
+                expect(width < 640 || await Eval("(() => { const heads = [...document.querySelectorAll('thead th')]; return ['1', '100'].every((at) => [...document.querySelectorAll('tbody tr.t-row')][at].getClientRects().length > 0 && heads.every((th, i) => { const td = [...document.querySelectorAll('tbody tr.t-row')][at].children[i]; return !th.offsetWidth || !td?.offsetWidth || Math.abs(td.getBoundingClientRect().left - th.getBoundingClientRect().left) < 1; })); })()") == "true", $"{width}: an added row does not stand under the heads");
                 expect(await Eval("[...document.querySelectorAll('tbody.t-grp .t-gname')].map((e) => e.textContent).join()") == "Group 1,Group 2,Group 3", $"{width}: a group was begun twice");
                 expect(await Eval("[...document.querySelectorAll('tbody.t-grp')].map((g) => g.querySelectorAll('tr.t-row').length).join()") == "40,40,40", $"{width}: a row stands in the wrong group");
                 expect(await Eval("document.querySelectorAll('tbody tr.t-detail').length") == "120", $"{width}: the details of the rows did not come with them");
@@ -2919,7 +2975,7 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
                         await Task.Delay(1000);
                         var now = double.Parse(await Eval(RowTop), System.Globalization.CultureInfo.InvariantCulture);
                         expect(Math.Abs(now - was) <= 2, $"{width}: entry 60 stood at {was:0} px and stands at {now:0} px ({(own ? "back link" : "Back")})");
-                        expect(await Eval("document.documentElement.classList.contains('b-returning')") == "false", $"{width}: the list stayed unseen");
+                        expect(await Eval("String(!!document.querySelector('.b-returning'))") == "false", $"{width}: the list stayed unseen");
                         if (soft) expect(await Eval("String(window.__same)") == "1", $"{width}: the page was loaded anew, not changed softly");
                     }
             });
@@ -3449,6 +3505,10 @@ sealed class View(string page, string name, int width)
     public bool HasContent { get; set; } = true;
     public bool HasTitle { get; set; } = true;
     public List<string> FormsWithoutSubmit { get; } = [];
+    /// <summary>Visible elements that appeared or went between first paint and 1.5 s after the load (decision 878).</summary>
+    public List<string> Changed { get; } = [];
+    /// <summary>Those that only moved or changed their size (reported only).</summary>
+    public List<string> Moved { get; } = [];
     public List<string> ButtonsWithoutIcon { get; } = [];
     /// <summary>How many cards have the accent fill (decision 387): more than one is a fault, the fill is for the one number that matters.</summary>
     public int FillCards { get; set; }
@@ -3463,14 +3523,14 @@ sealed class View(string page, string name, int width)
     /// <summary>A tag, chip or badge with under 3 px to the text or part next to it on its line (KIT-06).</summary>
     public List<string> Touching { get; } = [];
     public List<int> BadRows { get; } = [];
-    /// <summary>The deferred parts of the page (step 5): how many, how many had not arrived when the page was at rest, how many failed, how many have no plain link, and their addresses.</summary>
-    public int Deferred { get; set; }
-    public int DeferredPending { get; set; }
-    public int DeferredFailed { get; set; }
-    public int DeferredNoLink { get; set; }
-    public List<string> DeferredAddresses { get; } = [];
     public List<string> Console { get; } = [];
     public List<string> Requests { get; } = [];
+}
+
+/// <summary>One visible element: its tag, its tag with classes (for the message) and its box.</summary>
+sealed record Box(string Tag, string Name, double X, double Y, double W, double H)
+{
+    public override string ToString() => FormattableString.Invariant($"{Name} {X:0},{Y:0} {W:0}x{H:0}");
 }
 
 /// <summary>What the server said of a page in its answer headers: the median of its server time over the warm requests, and the counts of the last one, with the budgets the page declared.</summary>

@@ -431,7 +431,7 @@ public partial class ShellTests
     }
 
     [Fact]
-    public async Task The_list_page_with_the_shell_is_still_one_call_two_trips_and_two_statements()
+    public async Task The_shell_adds_no_trip_to_the_list_page_and_its_numbers()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db);
@@ -439,7 +439,7 @@ public partial class ShellTests
         await kit.SeedItemsAsync(member.Id, 200);
 
         var list = await kit.Client.SendAsync(kit.Get("/", member.Token));
-        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(list));
+        Assert.Equal("calls=2, trips=3, statements=3, wtrips=0, wstatements=0", StartAppKit.Numbers(list));
         // the shell reads nothing of its own: a page that reads nothing is the caller statement and no more
         var form = await kit.Client.SendAsync(kit.Get("/items/new", member.Token));
         Assert.Equal("calls=0, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(form));
@@ -470,6 +470,25 @@ public partial class ShellTests
         Assert.Contains("<nav class=\"area-list\"", settings);
         Assert.DoesNotContain("nav-settings", settings);
         Assert.DoesNotContain("<nav class=\"shell-tabs", settings);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_calm_phone_bar_leaves_the_bell_and_the_settings_to_the_persons_menu(bool calm)
+    {
+        // decision 982: the keys stay in the page for a wide screen, a phone finds them as lines of the person's menu
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with { Frame = AppFrame.TopBar, CalmPhoneBar = calm });
+        await using var _ = kit;
+
+        var html = await Page(kit, "/", member);
+        Assert.Equal(calm, html.Contains("top-bar calm-phone", StringComparison.Ordinal));
+        Assert.Contains("top-gear wide-only", html);
+        var menu = html[html.IndexOf("prof-pop", StringComparison.Ordinal)..];
+        Assert.Equal(calm, menu.Contains("menu-item phone-only\" href=\"/settings\"", StringComparison.Ordinal));
+        Assert.Equal(calm, menu.Contains("menu-item phone-only\" href=\"/notifications\"", StringComparison.Ordinal));
+        Assert.DoesNotContain("phone-only\" href=\"/administration\"", menu);          // a member may not open it
     }
 
     [Theory]

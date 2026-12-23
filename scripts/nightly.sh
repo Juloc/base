@@ -18,7 +18,7 @@ set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 known="${NIGHTLY_KNOWN:-$here/nightly-known.txt}"
 marker='# baseline of the night'
-hard='px wide in a window|a table is wider than the window|: console: |: did not open|^- behaviour '
+hard='px wide in a window|a table is wider than the window|: console: |: did not open|: a part appeared or went after the load|^- behaviour '
 
 # one result: <report>/<label>.part, first line "ok <label>" or "FAIL <label>", then what to read
 record() {

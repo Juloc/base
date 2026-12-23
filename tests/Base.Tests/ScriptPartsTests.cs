@@ -121,57 +121,28 @@ public partial class ScriptPartsTests
     private static string RenderDeferred(Deferred d, PageUses? uses = null)
     {
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();
-        var h = new Html(buffer, HtmlWriterTests.Texts(("deferred.failed", "Could not load."), ("deferred.retry", "Try again"), ("deferred.open", "Show it"), ("deferred.needs_script", "Needs script")), null, null, uses);
+        var h = new Html(buffer, HtmlWriterTests.Texts(("t", "T")), null, null, uses);
         d.Write(ref h);
         return System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
 
     [Fact]
-    public void A_deferred_skeleton_has_a_fixed_height_from_the_allowed_steps_only_and_a_plain_link_without_script()
+    public void A_deferred_marks_its_place_for_the_pipeline_and_takes_only_the_heights_and_addresses_it_took()
     {
         var uses = new PageUses();
-        var html = RenderDeferred(new Deferred("/items/counts", 80, 120), uses);
-        Assert.StartsWith("<b-deferred data-src=\"/items/counts\" data-icons=\"", html);          // the file of the icons, for the mark of a failure (decision 810)
-        Assert.Contains("\" data-failed=\"Could not load.\" data-retry=\"Try again\">", html);
-        Assert.Contains("class=\"deferred-box dh-80 dhp-120\"", html);
-        Assert.Contains("<noscript><div class=\"deferred-hold dh-80 dhp-120\"><p class=\"deferred-note\">Needs script</p><a class=\"deferred-link\" href=\"/items/counts\">Show it</a></div></noscript>", html);   // without script: a quiet card of the same heights with one line and the plain link
-        Assert.Equal(["c/Deferred.js"], uses.Files);
-        Assert.DoesNotContain("style=", html);                                                 // the height is a class, an inline style is forbidden (SEC-02)
-        Assert.DoesNotMatch(@"<[^>]+\son[a-z]+=", html);
-        // the same height on a phone needs no second class
-        Assert.DoesNotContain("dhp-", RenderDeferred(new Deferred("/x", 80, 80)));
-        Assert.DoesNotContain("dhp-", RenderDeferred(new Deferred("/x", 80)));
+        Assert.Equal("<!--part:0-->", RenderDeferred(new Deferred("/items/counts", 80, 120), uses));      // no skeleton, no script: the pipeline writes the part here (DeferredInlineTests)
+        Assert.Equal("<!--part:1-->", RenderDeferred(new Deferred("/x", 80), uses));
+        Assert.Equal("<!--part:0-->", RenderDeferred(new Deferred("/items/counts", 80), uses));          // one address is loaded once
+        Assert.Equal(["/items/counts", "/x"], uses.Parts);
+        Assert.Empty(uses.Files);
 
-        // only 40, 80, ... 3200 (a part taller than a screen has a skeleton as tall, with a class of the stylesheet for each step)
         foreach (var good in new[] { 40, 80, 400, 800, 840, 2400, 3200 }) Assert.True(Deferred.IsHeight(good), good.ToString());
         foreach (var bad in new[] { 0, 20, 41, 100, 799, 3240, 3200 + 1, -40 }) Assert.False(Deferred.IsHeight(bad), bad.ToString());
         foreach (var bad in new[] { 0, 100, 3240 }) Assert.Throws<ArgumentOutOfRangeException>(() => RenderDeferred(new Deferred("/x", bad)));
         Assert.Throws<ArgumentOutOfRangeException>(() => RenderDeferred(new Deferred("/x", 80, 90)));
-        // every height the component allows has its class in the stylesheet, for the wide and for the phone
-        var css = Repo.KitCss();
-        for (var px = Deferred.Min; px <= Deferred.Max; px += Deferred.Step) { Assert.Contains($".dh-{px} {{ height: {px}px; }}", css); Assert.Contains($".dhp-{px} {{ height: {px}px; }}", css); }
-        // an address with a scheme that is not allowed cannot be written
+        // a part is an address of this server
         Assert.Throws<ArgumentException>(() => RenderDeferred(new Deferred("javascript:alert(1)", 80)));
-    }
-
-    [Fact]
-    public async Task Every_height_class_the_markup_can_use_exists_in_the_stylesheet_and_no_other()
-    {
-        await using var db = await TestDb.CreateAsync(migrate: false);
-        var (kit, member, _, _) = await StartAsync(db);
-        await using var _ = kit;
-        var page = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
-        var css = await kit.Client.GetStringAsync(Regex.Match(page, "href=\"(/a/[0-9a-f]{16}/kit\\.css)\"").Groups[1].Value);
-        var defined = Regex.Matches(css, @"\.(dh|dhp)-(\d+) \{ height: (\d+)px; \}").Select(m => (m.Groups[1].Value, int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value))).ToList();
-        Assert.All(defined, d => Assert.Equal(d.Item2, d.Item3));
-        for (var px = Deferred.Min; px <= Deferred.Max; px += Deferred.Step)
-        {
-            Assert.Contains(("dh", px, px), defined);
-            Assert.Contains(("dhp", px, px), defined);
-        }
-        Assert.Equal(2 * (Deferred.Max / Deferred.Step), defined.Count);
-        // and the page used one of them
-        Assert.Matches(@"class=""deferred-box dh-80""", page);
+        Assert.Throws<ArgumentException>(() => RenderDeferred(new Deferred("//example.com/x", 80)));
     }
 
     // ---- the head ----
@@ -188,10 +159,10 @@ public partial class ScriptPartsTests
         static string[] Scripts(string html) => [.. Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/([^\"]+)\"[^>]*></script>").Select(m => m.Groups[1].Value)];
         static string[] Styles(string html) => [.. Regex.Matches(html, "<link rel=\"stylesheet\" href=\"/a/[0-9a-f]{16}/([^\"]+)\">").Select(m => m.Groups[1].Value)];
 
-        // the list: a deferred part, an explorer table whose rows are links, open a menu (Menu.js) and a dialog over the page (DialogHost.js) and can be chosen; its own file beside it (ItemsPage.css)
+        // the list: a part with its own address, an explorer table whose rows are links, open a menu (Menu.js) and a dialog over the page (DialogHost.js) and can be chosen; its own file beside it (ItemsPage.css)
         var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
         Assert.Equal("c/LiveRegion.js", Scripts(list).First());     // a live region copies the server's markup before any other script changes it
-        Assert.Equal(["c/ActionPill.js", "c/AutoSave.js", "c/BottomSheet.js", "c/DatePicker.js", "c/Deferred.js", "c/DialogHost.js", "c/Dock.js", "c/Dropdown.js", "c/FilterBar.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
+        Assert.Equal(["c/ActionPill.js", "c/AutoSave.js", "c/BottomSheet.js", "c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/Dropdown.js", "c/FilterBar.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
         Assert.Equal(["tokens.css", "kit.css", .. KitCss.CoreParts.Select(c => c.File), "c/Profile.css", "c/TopBar.css", "c/Dock.css", "c/Toast.css", "app.css", "p/ItemsPage.css"], Styles(list));       // base, the parts the page shows (the top bar, the dock: the layer parts wins whatever the order), the app, the page itself
         // the settings: the dropdown, the colour choice (swatches.css and Color.css are styles) and the time zone picker
         var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings/appearance", member.Token)));       // the look is the area "Appearance" (decision 422)
@@ -209,7 +180,7 @@ public partial class ScriptPartsTests
             Assert.DoesNotContain("c/Deferred", html);
         }
         Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in", null))));      // the door has the kit's file for the eye (1.3.1) and no script of its own
-        // a viewer's list has the deferred part and the row links, but no choosing of rows
+        // a viewer's list has the part and the row links, but no choosing of rows
         var viewerList = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", (await kit.AddPersonAsync("Test Viewer 2", "viewer", "en")).Token)));
         Assert.DoesNotContain("has-select", viewerList);
 
@@ -223,7 +194,7 @@ public partial class ScriptPartsTests
             Assert.Equal(file.EndsWith(".js", StringComparison.Ordinal) ? "text/javascript" : "text/css", answer.Content.Headers.ContentType!.MediaType);
         }
         // a module imports the shared helper by the address of that helper's own bytes (the server writes it at start), and that address answers
-        var module = await kit.Client.GetStringAsync(Regex.Match(list, "src=\"(/a/[0-9a-f]{16}/c/Deferred\\.js)\"").Groups[1].Value);
+        var module = await kit.Client.GetStringAsync(Regex.Match(list, "src=\"(/a/[0-9a-f]{16}/c/Table\\.js)\"").Groups[1].Value);
         var helper = Regex.Match(module, "from '(/a/[0-9a-f]{16}/c/dom\\.js)'").Groups[1].Value;
         Assert.NotEmpty(helper);
         Assert.Equal(HttpStatusCode.OK, (await kit.Client.GetAsync(helper)).StatusCode);

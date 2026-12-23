@@ -194,6 +194,9 @@ public class SettingsMenuTests
         Assert.Equal(["/administration", "/settings"], Slots(await Page(kit, "/overview", admin))[^2..]);
         var onAdmin = await Page(kit, "/administration", admin);
         Assert.Matches("""<a class="tab" href="/administration" data-nav="/administration" aria-current="page">""", onAdmin);
+        // a page of the administration that lies under the settings marks the administration alone
+        var installation = await Page(kit, "/settings/installation", admin);
+        Assert.Equal("/administration", Assert.Single(Regex.Matches(installation, """<a class="tab" href="([^"]+)"[^>]*aria-current="page">""")).Groups[1].Value);
         Assert.DoesNotMatch("""<a class="tab" href="/settings" data-nav="/settings" aria-current""", onAdmin);
         // not twice: no person menu, no "⋮" line and no link in the top bar leads to them
         var head = Between(await Page(kit, "/overview", admin), "<header class=\"shell-head", "</header>");
