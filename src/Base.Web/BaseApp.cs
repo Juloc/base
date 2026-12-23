@@ -371,6 +371,7 @@ public static class BaseApp
         // the app's own opt-ins to the content policy (SEC-02, decision 450) travel in ctx.Items like the frame ancestor, so every later Apply of the same request keeps them; they come from the app's options only, never from a request
         var connectLog = services.GetRequiredService<ILoggerFactory>().CreateLogger("Base.ContentPolicy");
         var connectFailed = 0;
+        var joinCookies = services.GetRequiredService<HubJoinCookies>();
         app.Use((ctx, next) =>
         {
             if (platformFrames is not null) ctx.Items[Base.Service.SecurityHeaders.PlatformFrameKey] = platformFrames;
@@ -384,6 +385,8 @@ public static class BaseApp
                     if (Interlocked.Exchange(ref connectFailed, 1) == 0) connectLog.LogError(e, "ConnectSources threw: the content policy has no extra connect origin.");
                 }
             }
+            // a sign-in through the hub that is finished in the window a frame opened (HubJoins): the pages of the sign-in there keep the window's opener, or the frame never gets its session (decision 759)
+            if (joinCookies.InWindow(ctx.Request) && (ctx.Request.Path.StartsWithSegments("/sign-in") || ctx.Request.Path == HubPaths.Continue)) ctx.Items[Base.Service.SecurityHeaders.OpenerKey] = "unsafe-none";
             Base.Service.SecurityHeaders.Apply(ctx, embeddable ? hub.ActiveOrigin : null);
             return next(ctx);
         });

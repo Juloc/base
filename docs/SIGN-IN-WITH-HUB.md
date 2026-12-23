@@ -7,10 +7,48 @@ An app on the base can let people sign in with the central sign-in of the family
 1. The person taps "Sign in with *name of the hub*" on the sign-in page. The page asks the app (`POST /api/auth/hub/begin`), which makes a random `state`, `nonce` and PKCE verifier, stores them for ten minutes, sets a cookie that ties the flow to this browser, and answers with the address of the hub's authorize endpoint.
 2. The hub signs the person in (its own password and second factor) and sends the browser back to `/api/auth/hub/callback?code=...&state=...`.
 3. The app takes the flow (once), checks that the cookie and the state belong together, exchanges the code (client secret and PKCE verifier) and checks the ID token: signature from the hub's published keys (ES256 only), issuer, audience (this app's client id), lifetime, `nonce`, and that `sub` and `sid` are there.
-4. It finds the person by `sub` (a new person is made the first time, named after the claim) and reads the role from the claim `role`. A role this app does not list means **no access**: nobody is made, no session is given. Otherwise the app makes **its own session**, exactly as after a password, and writes the `sub` and the `sid` on it. Of the hub's tokens only the ID token is kept, on that session, as the sign-out hint.
+4. It finds the person by `sub` (a new person is made the first time, named after the claim, unless it can be joined to an account first, see below) and reads the role from the claim `role`. A role this app does not list means **no access**: nobody is made, no session is given. Otherwise the app makes **its own session**, exactly as after a password, and writes the `sub` and the `sid` on it. Of the hub's tokens only the ID token is kept, on that session, as the sign-out hint.
 5. **Sign out everywhere:** when the person's session at the hub ends (for whatever reason) the hub posts a signed logout token to `/api/auth/hub/backchannel-logout`; the app ends the sessions that carry that `sid`. When the person signs out in the app, the app goes on to the hub's `end-session` with the ID token as `id_token_hint` (kept on the session for this, gone with it) and its own address as `post_logout_redirect_uri`: the hub session ends, the other apps hear of it, and the person is back in the app.
 
-A person of the hub is **never joined to a local account by name or mail**: a hub person called like a local one becomes a second person with a numbered name. They have no password here. Their role is read again at every sign-in and cannot be changed in the app's list of people (the list shows where the person comes from). They can be blocked or deleted here; a blocked person gets no session from the hub.
+A person of the hub is **never joined to a local account by name or mail**: a hub person called like a local one becomes a second person with a numbered name. They have no password here. Their role is read again at every sign-in and cannot be changed in the app's list of people (the list shows where the person comes from). They can be blocked or deleted here; a blocked person gets no session from the hub. A new one reaches the app's `IRegistrationHook` (`JoinKind.Hub`, same transaction: a refusal makes nobody), a role the hub changes reaches `IPersonChanged`.
+
+## Joining a person of the hub to an account that exists
+
+An account of the app can be **joined** to a person of the hub (`users.hub_linked`). It then keeps its password, its second factor, its passkeys, its **role** and its place in the list (which says "Signs in with *hub*"); the hub's role only decides whether the person may come in (a role this app does not list: no access), it never raises or lowers the role, and the name is not taken over. A blocked account stays blocked, and a blocked account is not joined. The last-administrator protection (AUTH-12) is unchanged. A hub sign-out (back channel) ends the sessions made through the hub.
+
+A join needs **both**:
+
+1. **a proof of the account in this browser**: the base's own session, or, for a host that brings older accounts along, `IHubJoinProof` (below); never a name, a mail address or a parameter of the address;
+2. **a sign-in at the hub finished in this very flow** (state, flow cookie, nonce as always).
+
+Between the two waits a **pending row** (`hub_joins`): the value of a `SameSite=Strict` cookie (256 random bits, only its hash stored), ten minutes, used once, bound to the person the question names. The callback cannot see the app's cookies (the request comes from the hub), so an unknown `sub` moves on by a page of the app's own to `GET /api/auth/hub/continue`, which looks for the proof. Nobody is made while an account could be joined and before that look.
+
+What the person sees (`/sign-in/join`):
+
+- **A proof names an account with no hub id:** one question, "Connect your *hub* account "*name*" with your account "*account*"?", with **Connect** and **Another account** (which signs the account out and asks for another with the app's own sign-in; the question comes again after it). One press joins and signs in, in one transaction (the hub id free, the account active and not joined, the row used up).
+- **No proof, an app with `BaseAppOptions.HubAsksFirst`:** "Do you already have an account here?" with **I have an account** (the app's sign-in form, then the question) and **Start new** (the person is made). In a frame of the hub's desk "I have an account" opens a window of the app, where an older session is there; the window takes a single-use code with the post (never anything in an address), asks, and hands the session back to the frame as after a sign-in (decision 759).
+- **No proof, no `HubAsksFirst`:** the person is made, as before.
+
+While a row waits, the sign-in page starts nothing by itself (no silent hub, no outside provider), so it never loops.
+
+### From the settings
+
+The account page of an account of the app says whether it is connected. **Connect** (while the hub is on) asks, then starts the flow of the hub for this account only (`hub_flows.join_user`): after the hub the same question names both accounts. Only the session that asked can answer it, and a hub account that already belongs to another person here is refused (`hub.taken`; an administrator deletes the unused one first). **Disconnect** works only while the account keeps a way in (a password that signs in, with the second factor where the app asks one, or a passkey on an app that has an address for them) and ends the sessions made through the hub. A session made by the hub changes no password or authenticator of a joined account: sign in with the password for that. In a frame of the hub's desk "Connect" opens in a tab of its own.
+
+The history of the account says `hub.linked`, `hub.unlinked` and `hub.refused` with the reason.
+
+### A host that brings older accounts along
+
+```csharp
+public sealed class MyProof : Base.Web.IHubJoinProof
+{
+    // the person of the base that the HOST'S OWN session, checked now (there, not run out, not revoked, account enabled), belongs to; else null
+    public ValueTask<Guid?> PersonAsync(HttpContext context, CancellationToken ct) => ...;
+}
+services.AddSingleton<IHubJoinProof, MyProof>();   // and BaseAppOptions.HubAsksFirst = true while old accounts are not all joined
+```
+
+The answer is the whole proof: check the session completely and never answer from anything the browser merely says. It writes nothing and may be asked several times for one flow. A session of the base wins over it. It may name an imported person whose second factor is not set up yet: after the join they sign in through the hub; an import that runs out then only drops the old hash.
 
 ## What to enter in the hub
 
@@ -54,7 +92,8 @@ with what worked and what did not: [HUB-TRIAL.md](HUB-TRIAL.md).
 - **Name on the button:** read from `julos_display_name` in the hub's sign-in description (JulOS publishes it without a session), else from an anonymous `/api/about` (1.1.0).
 - **Sign-out at the hub without a hint:** the hub asks first (a form). JulOS 0.26.0 fails that form in Chromium (`Origin: null`, see the trial); with the hint the base now sends, it is not needed.
 - **Health:** when the app cannot reach the hub during a sign-in, `/api/health` says `degraded` until the next success. Nothing else changes.
-- **Not done:** silent sign-in (`prompt=none`), refresh tokens, the hub's `amr` (how the person signed in there), joining a hub person to a local account.
+- **Silent sign-in** (decisions 758, 759): a visit of the sign-in page asks the hub with `prompt=none` and shows the page without an error when nobody is signed in there.
+- **Not done:** refresh tokens, the hub's `amr` (how the person signed in there).
 
 ## Checked and not checked
 
@@ -75,4 +114,5 @@ An app on the pages of 1.0 (`AddBase`) uses the same flow and the same code; wha
 - **The button** on the sign-in page is a form that posts to `/api/auth/hub/begin` (with the next stop, `next`, a path of the app) and gets a small page that moves on to the hub by itself (not a 303: see decision 239), or a 303 back to `/sign-in?hub_error=<code>` with the words of what went wrong. It stands there only while a hub is switched on and nobody is signed in. The own form is always there.
 - **The callback** signs in, sets the session cookie and answers with a tiny page that moves on by itself (to `next`, else `/`), not with a redirect: the session cookie is `SameSite=Strict`, and a browser withholds such a cookie from a request that follows a visit from another site (a redirect does), but not from one that a page of the app starts. A failure of a sign-in is a plain redirect to `/sign-in?hub_error=<code>`.
 - **Sign-out** of a person of the hub goes on to the hub's `end-session` with the hint, as before (through the same kind of page).
+- **The continue door** `GET /api/auth/hub/continue` (when a question comes first) is one more of these endpoints; its proof is the cookie of the pending row.
 - **Which of these endpoints exist** is one list, `RawDoors` in `Base.Web`, with the proof each one answers with (the own origin, the session and its form token, the state of the flow, a signed token); a test fails for an endpoint under `/api` that is not on it.

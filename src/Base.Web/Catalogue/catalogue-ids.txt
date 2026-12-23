@@ -122,6 +122,7 @@ head-of-an-item
 hero-card-with-a-number-trio
 hero-carousel
 hint
+hub-account-question
 hub-sign-in-in-a-frame-of-another-site
 hub-sign-in-in-its-own-window
 icons

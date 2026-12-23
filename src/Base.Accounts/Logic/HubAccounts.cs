@@ -9,12 +9,37 @@ namespace Base.Accounts;
 /// The accounts side of "Sign in through the hub" (AUTH-13): the person of the centre becomes a person here, by <c>sub</c> only (never by name or mail),
 /// the role comes from the centre at every sign-in, and then the app makes its OWN session, exactly as after a password. Of the centre's token only the ID token stays, as the hint for its sign-out (AUTH-14).
 /// </summary>
-public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditStore audit, AppRoles roles, NpgsqlDataSource db, ILogger<HubAccounts> log, IRegistrationHook? hook = null, IEnumerable<IPersonChanged>? changed = null)
+public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditStore audit, AppRoles roles, NpgsqlDataSource db, AccountOptions options, ILogger<HubAccounts> log, IRegistrationHook? hook = null, IEnumerable<IPersonChanged>? changed = null)
 {
     private static readonly Error NoAccess = Error.Forbidden("hub.no_access", "The central sign-in gave no role this app knows.");
+    private static readonly Error NoWayIn = Error.Conflict("hub.way_in", "Nothing else would sign this account in.");
     private static readonly Error NoAdminYet = Error.Forbidden("hub.no_admin_yet", "No administrator exists yet, and the central sign-in did not give the role admin.");
 
-    public async Task<Result<SignedIn>> SignInAsync(HubIdentity who, string ip, string? userAgent, CancellationToken ct = default)
+    /// <summary>
+    /// What the hub's answer leads to: a session at once, or (null) a question first. A question comes when the hub's id is unknown here and there is an account it could be joined to, so nobody is made before the app has looked for a proof of one
+    /// (<see cref="HubJoins"/>). <paramref name="connect"/> is the person who asked from their own settings: the answer is theirs or nothing.
+    /// </summary>
+    public async Task<Result<SignedIn?>> ArriveAsync(HubIdentity who, Guid? connect, string ip, string? userAgent, CancellationToken ct = default)
+    {
+        if (await RefusedAsync(who, ip, ct) is { } refused) return refused;
+        var user = await users.FindByHubSubAsync(who.Sub, ct);
+        if (connect is { } asker)
+        {
+            if (user is null) return (SignedIn?)null;
+            if (user.Id != asker)
+            {
+                log.LogWarning("Central sign-in: the hub account already belongs to another account here");
+                await AuditAsync((await users.FindByIdAsync(asker, ct))?.Name ?? "hub", "hub.refused", ip, "the hub account belongs to another account here");
+                return HubJoins.Taken;
+            }
+        }
+        else if (user is null && await users.AnyJoinableAsync(ct)) return (SignedIn?)null;
+        var done = await SignInAsync(who, ip, userAgent, ct);
+        return done.Ok ? done.Value : done.Error!;
+    }
+
+    /// <summary>The gate before anything: a role this app knows, and while nobody administers it only the role admin (AUTH-09).</summary>
+    private async Task<Error?> RefusedAsync(HubIdentity who, string ip, CancellationToken ct)
     {
         if (!roles.Knows(who.Role))
         {
@@ -28,6 +53,12 @@ public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditSto
             await AuditAsync("hub", "hub.refused", ip, "no administrator yet");
             return NoAdminYet;
         }
+        return null;
+    }
+
+    public async Task<Result<SignedIn>> SignInAsync(HubIdentity who, string ip, string? userAgent, CancellationToken ct = default)
+    {
+        if (await RefusedAsync(who, ip, ct) is { } gate) return gate;
         var user = await users.FindByHubSubAsync(who.Sub, ct);
         if (user is null)
         {
@@ -72,7 +103,7 @@ public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditSto
         return new SignedIn(user.Name, user.HubLinked ? user.Roles : [who.Role!], token, 0);
     }
 
-    private static string WantedName(HubIdentity who) =>
+    public static string WantedName(HubIdentity who) =>
         PasswordPolicy.NormalizeUserName(who.Name) ?? "hub-" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(who.Sub)))[..8];
 
     /// <summary>A new person of the hub and, inside the SAME transaction, the app's own rows (<see cref="IRegistrationHook"/>): both or neither. A refusal of the hook makes nobody.</summary>
@@ -102,6 +133,46 @@ public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditSto
             if (await users.FindByHubSubAsync(who.Sub, ct) is { } same) return same;
         }
         throw new InvalidOperationException("No free name for a person of the central sign-in.");
+    }
+
+    /// <summary>Whether the account is joined to the hub, and whether it could be (an account of the app's own without a hub id).</summary>
+    public async Task<(bool Linked, bool CanConnect)> LinkAsync(Guid userId, CancellationToken ct = default) =>
+        (await db.QueryAsync("select hub_linked, hub_sub is null and oidc_sub is null and state = 'active' from users where id = $1", static r => (r.GetBoolean(0), r.GetBoolean(1)), ct, userId)).FirstOrDefault();
+
+    /// <summary>
+    /// Takes the hub away from a joined account, only while another way in stays: a password (with a second factor, where the app asks one) or a passkey. The sessions made through the hub end. The row of the person is locked while this is decided,
+    /// as when a passkey is removed, so the last two ways cannot go at the same moment.
+    /// </summary>
+    /// <param name="passkeysWork">the app has an address passkeys are bound to</param>
+    public async Task<Result> DisconnectAsync(Guid userId, bool passkeysWork, string ip, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+        string name;
+        bool linked, byPassword, confirmed;
+        await using (var cmd = conn.Cmd(tx, "select name, hub_linked, password_hash <> '' and totp_confirmed and (not no_totp or $2), totp_confirmed from users where id = $1 and state = 'active' for update", userId, options.SecondFactorOptional))
+        await using (var r = await cmd.ExecuteReaderAsync(ct))
+        {
+            if (!await r.ReadAsync(ct)) return Error.NotFound();
+            (name, linked, byPassword, confirmed) = (r.GetString(0), r.GetBoolean(1), r.GetBoolean(2), r.GetBoolean(3));
+        }
+        if (!linked) return Error.NotFound();
+        var byPasskey = false;
+        if (passkeysWork && confirmed)
+            await using (var cmd = conn.Cmd(tx, "select exists (select 1 from passkeys where user_id = $1)", userId)) byPasskey = await cmd.ExecuteScalarAsync(ct) is true;
+        if (!byPassword && !byPasskey)
+        {
+            await tx.RollbackAsync(CancellationToken.None);
+            await AuditAsync(name, "hub.refused", ip, "disconnect: no other way in");
+            return NoWayIn;
+        }
+        await conn.ExecAsync(tx, "update users set hub_sub = null, hub_linked = false where id = $1", ct, userId);
+        await conn.ExecAsync(tx, "delete from sessions where user_id = $1 and hub_sid is not null", ct, userId);
+        await conn.ExecAsync(tx, "delete from hub_joins where user_id = $1", ct, userId);
+        await audit.AddAsync(conn, tx, name, "hub.unlinked", ip, null, ct);
+        await tx.CommitAsync(ct);
+        log.LogWarning("Central sign-in: the account of {User} is no longer joined to the hub, from {Ip}", name, ip);
+        return Result.Success;
     }
 
     /// <summary>Back-channel logout: ends the sessions made for that central session. Returns how many.</summary>

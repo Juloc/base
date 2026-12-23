@@ -46,6 +46,15 @@ public sealed class SessionStore(NpgsqlDataSource db)
         return token;
     }
 
+    /// <summary>A session of a sign-in through the hub, inside a transaction of the caller (the join of an account commits with it or not at all).</summary>
+    internal async Task<string> CreateAsync(NpgsqlConnection conn, NpgsqlTransaction tx, Guid userId, string? ip, string? userAgent, string hubSid, string? hubHint, DateTimeOffset? confirmedAt, CancellationToken ct)
+    {
+        var token = SessionTokens.New();
+        await conn.ExecAsync(tx, "insert into sessions (id, hash, user_id, created_at, last_seen, rotated_at, user_agent, ip, hub_sid, hub_hint, confirmed_at, form_token, strength) values ($1, $2, $3, now(), now(), now(), $4, $5, $6, $7, $8, $9, $10)", ct,
+            Ids.New(), SessionTokens.Hash(token), userId, userAgent is { Length: > 200 } ? userAgent[..200] : userAgent, ip, hubSid, hubHint, confirmedAt, Ids.Token(32), PasskeyRules.Password);
+        return token;
+    }
+
     /// <param name="rotate">False where no new cookie can be sent back (a WebSocket handshake, a stream).</param>
     public async Task<SessionIdentity?> ResolveAsync(string token, bool rotate, CancellationToken ct = default)
     {

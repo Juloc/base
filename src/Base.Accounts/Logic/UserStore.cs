@@ -164,6 +164,10 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     public Task<UserRow?> FindByHubSubAsync(string sub, CancellationToken ct = default) =>
         db.FirstAsync($"select {Columns} from users where hub_sub = $1", Read, ct, sub);
 
+    /// <summary>Whether there is an account that a person of the hub could be: one of the app's own with no hub id yet (a blocked one too: it must never get a second, open twin).</summary>
+    public async Task<bool> AnyJoinableAsync(CancellationToken ct = default) =>
+        await db.ScalarAsync<bool>("select exists (select 1 from users where hub_sub is null and oidc_sub is null and state in ('active', 'blocked') and (totp_confirmed or imported or no_totp))", ct);
+
     /// <summary>The person of an outside provider's <c>iss</c> and <c>sub</c> (AUTH-19), or null. Never found by name or by e-mail.</summary>
     public Task<UserRow?> FindByOidcAsync(string issuer, string sub, CancellationToken ct = default) =>
         db.FirstAsync($"select {Columns} from users where oidc_issuer = $1 and oidc_sub = $2", Read, ct, issuer, sub);
