@@ -200,8 +200,18 @@ public sealed class ToolGoesOutTests
         Assert.True(JsonDocument.Parse(catalog.ByName["drop_letter"].ListJson).RootElement.GetProperty("_meta").GetProperty("foreignText").GetBoolean());
     }
 
+    [Tool] private sealed class NoteWords() : Fake<Words, None>(new(Op.Write, "a.write"));
+
     [Fact]
-    public void The_list_marks_a_tool_that_goes_out_and_one_whose_answer_holds_foreign_text_and_no_other()
+    public void A_write_that_nobody_judged_says_nothing_and_so_does_a_read_that_says_false()
+    {
+        var catalog = ToolCatalog.Build([new NoteWords(), new FetchStored()], _ => new StringReader("note_words = Notes.\nfetch_stored = Fetches.\n"));
+        foreach (var name in new[] { "note_words", "fetch_stored" })
+            Assert.False(JsonDocument.Parse(catalog.ByName[name].ListJson).RootElement.TryGetProperty("_meta", out _), name);
+    }
+
+    [Fact]
+    public void The_list_marks_a_tool_that_goes_out_one_that_says_it_stays_inside_and_one_whose_answer_holds_foreign_text()
     {
         var catalog = ToolCatalog.Build([new PostWords(), new ReadLetter(), new KeepWords()], _ => new StringReader("post_words = Posts.\nread_letter = Reads.\nkeep_words = Keeps.\n"));
         static JsonElement Listed(ToolEntry t) => JsonDocument.Parse(t.ListJson).RootElement;
@@ -217,7 +227,7 @@ public sealed class ToolGoesOutTests
         Assert.False(letter.GetProperty("annotations").GetProperty("openWorldHint").GetBoolean());
 
         var keep = Listed(catalog.ByName["keep_words"]);
-        Assert.False(keep.TryGetProperty("_meta", out _));
+        Assert.False(keep.GetProperty("_meta").GetProperty("outside").GetBoolean());          // somebody looked and said it stays inside
         Assert.False(keep.GetProperty("annotations").GetProperty("openWorldHint").GetBoolean());
     }
 

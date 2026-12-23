@@ -88,4 +88,12 @@ public class SplitViewTests
             Assert.Contains(rule, css);
         Assert.Contains("!file.EndsWith(\".first.js\"", File.ReadAllText(Repo.Path_("src", "Base.Ui", "PageDocument.cs")));
     }
+
+    [Fact]
+    public void The_view_fills_the_height_in_a_window_of_the_desktop_too()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");
+        Assert.Contains(".shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.two) { height: 100dvh; }", css);
+        Assert.DoesNotContain(".in-desk):has(", css);          // a window left out collapsed both sides to their first line
+    }
 }

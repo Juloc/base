@@ -109,6 +109,7 @@ public class CssPartsTests
         var response = new DefaultHttpContext().Response;
         PageDocument.WriteStylesHeader(response, assets, uses);
         Assert.Equal($"{assets.Url("c/Dock.css")},{assets.Url("c/TopBar.css")}", response.Headers[PageDocument.StylesHeader].ToString());       // styles only, no script, in the order of use
+        Assert.Equal(assets.Url("c/Dock.js"), response.Headers[PageDocument.ScriptsHeader].ToString());          // the modules apart, so a part the page did not hold starts when it arrives
         var none = new DefaultHttpContext().Response;
         PageDocument.WriteStylesHeader(none, assets, new PageUses());
         Assert.False(none.Headers.ContainsKey(PageDocument.StylesHeader));
@@ -124,5 +125,7 @@ public class CssPartsTests
             Assert.Matches(@"await styled\(", text);
         }
         Assert.Contains("X-Base-Styles", Repo.Read("src", "Base.Ui", "Components", "Script", "dom.js"));
+        Assert.Contains("X-Base-Scripts", Repo.Read("src", "Base.Ui", "Components", "Script", "dom.js"));
+        Assert.Contains("closest('b-swap')", Repo.Read("src", "Base.Ui", "Components", "AutoSave", "AutoSave.js"));          // a form that saves at once and swaps parts is sent by a submit
     }
 }
