@@ -255,6 +255,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Open(Tag.BDesk); h.Class("d-desk"u8);
         if (SaveTo is { } save) h.Set(DataSave, save);
         h.Set(Attr.Data("icons"), h.Icons.File); if (h.Icons.Filled) h.Set(Attr.Data("pack"), "filled");       // the marks of the machines are drawn by the script (ServerMark.js)
+        if (state.Machines is { Count: > 0 } machines) h.Set(Attr.Data("machines"), System.Text.Json.JsonSerializer.Serialize(machines, System.Text.Json.JsonSerializerOptions.Web));
         if (Base.Service.RequestChecks.IsOwnImagePath(RemoteImage)) h.Set(Attr.Data("remote-icon"), RemoteImage!);
         if (RemoteApp is { } ra && ra.Length > 0) h.Set(Attr.Data("remote-app"), ra);
         if (Asks.Count > 0) h.Set(Attr.Data("asks"), System.Text.Json.JsonSerializer.Serialize(Asks.ToDictionary(x => x.Key, x => string.Join(' ', DeskAsks.Clean(x.Value)))));
