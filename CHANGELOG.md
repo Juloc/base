@@ -4,12 +4,22 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.85 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.87 (on dev; the release will be 2.0.1)
 
-- **Small parts in the accepted drafts, each in two forms (decision 984):** `PostButton`, `QuietLink`, `SpeakButton`, `CopyText`; A is the default, an app says its own once (`Look.Forms`), a part may name its own (`Form`). New: `PostButton.Tint` (form B), `QuietLink.IconName` and `QuestionKey`, `SpeakButton.Form`, `CopyText.Form`.
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
 - **What looks different without any change in them (every app):** a sortable list is raised cards, and with script the up and down buttons give way to a grip (markup: the grip is a `button.sort-grip`); weekday chips are round keys; check chips are white keys that are tinted with a check when ticked (`cc-ok` in the markup); a gallery is cards in a grid (no longer 144 by 108 thumbnails), every picture is a link, also without `Href`, and a tap shows it large.
+## 2.0.1-dev.86 (tagged 24 Dec)
+
+- **Additive: the cards of an overview (decision 986):** `RowWell` (a short list in a well with raised rows, with `Head`, `Foot`, `Empty`, `OnPhone` and `InPairs`), `PanelGrid` (two or four equal cards: one column on a phone, two in a row, four on a big screen) and `FlagLead` (a country's flag in the place of a row's round tile). No other app changes.
+- **No two machines of a list have the same mark (additive for an app that asks; changes the letters of a name with a filler word, decision 987):** `ServerMark.LabelsOf` gives the labels of a whole list; "auf", "im", "of" and the like give no letter any more ("Claude auf cubi": CC). A chosen label always stands.
+- **Small parts in the accepted drafts, each in two forms (decision 984):** `PostButton`, `QuietLink`, `SpeakButton`, `CopyText`; A is the default, an app says its own once (`Look.Forms`), a part may name its own (`Form`). New: `PostButton.Tint` (form B), `QuietLink.IconName` and `QuestionKey`, `SpeakButton.Form`, `CopyText.Form`.
 - **What looks different without any change (every app):** a `QuietLink` is the white key at full width, no longer grey text (class `btn wide lg`, no `quiet-link`; the CSS class `.quiet-link` stays for markup an app writes itself); a `SpeakButton` is a round white key of 44 px, filled while it speaks; `CopyText` is a round set-in field with a round key; the second ways of the sign-in pages are keys with a symbol.
+- **Fixed: Tab past the last row of a menu of the taskbar (a key, a remote group, a pale mark) left the menu open with the keyboard on the page, and Escape did nothing.** Tab and Shift+Tab go round inside the menu now.
+- **The title bar of a window with a program's bar (decision 971):** the machine's mark stands for the app's picture, reloading is in the window's menu, and the window is moved by the tools' words too. A terminal's tab in the taskbar is a dark tile.
+- **`scripts/lift-apps.sh` never undoes a part an app tries before its tag (decision 988; no app changes anything):** an app whose `base/COMMIT` is not in the tag is "blocked" in the report instead of being lifted.
+
+## 2.0.1-dev.85 (tagged 23 Dec)
+
 - **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.
 
 ## 2.0.1-dev.84 (tagged 23 Dec)
@@ -59,7 +69,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.81 (tagged 23 Dec)
 
-- **A desk may ask once to be installed as an app (additive, decision 970):** `DeskFrame.AskInstall` (the part `InstallAsk`), a small card at the lower right with "Install" and "Not now", only when the browser offers it, never on a phone, in a frame or in the installed window; the answer is remembered on the device.
+- **A desk may ask once to be installed as an app (additive, decision 970):** `DeskFrame.AskInstall` (the part `InstallAsk`), a small card at the top with "Install" and "Not now", only when the browser offers it, never on a phone, in a frame or in the installed window; the answer is remembered on the device.
 - **Fixed: medium and large widgets of an app on an older base were drawn small on a desk since 2.0.1-dev.78 (additive, decision 968).** The frame of a tile asks `?size=2x1&cells=4x2`: the word as it always was and the true cells (`WidgetSize.Query`); a `Widget` takes `cells` when they are there, else the old word, else cells in `size` (`WidgetSize.Asked`). Old and new desks and apps fit in every pairing; only an app that stays on dev.78 or dev.79 draws small on a newer desk, so lift those.
 - **Fixed: "Open" in a program on a phone did nothing.** The phone's desk takes no messages, but `baseDesk.open` said that it had asked. It returns false there now, so the page follows its own link in the same frame and Back leads to where it was.
 - **Fixed: the microphone in a window (decision 966).** The desk's own origin stands in the policy too, without it a browser refuses the named program's frame as well.
