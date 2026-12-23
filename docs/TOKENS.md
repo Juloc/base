@@ -191,6 +191,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--shadow-1`: none
 - `--shadow-field`: var(--set-in)
 - `--shadow-float`: var(--plate-float)
+- `--shadow-window`: 0 0 var(--s7) var(--scrim-cover)
 - `--shadow-card`: var(--plate)
 - `--ring`: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink)
 - `--shadow-3`: 0 24px 70px -26px var(--glow)
@@ -267,6 +268,10 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--ring-cell`: inset 0 0 0 2px color-mix(in oklab, var(--accent) 60%, transparent)
 - `--ring-current`: inset 0 0 0 1.5px currentColor
 - `--ring-wait`: inset 0 0 0 2px var(--surface-4)
+- `--ring-drop-pin`: inset 0 0 0 2px var(--accent-fill)
+- `--ring-key-on`: inset 0 0 0 1px color-mix(in oklab, var(--accent-ink) 30%, transparent)
+- `--ring-group`: inset 0 0 0 1px color-mix(in oklab, var(--accent) 28%, transparent)
+- `--ring-battery`: inset 0 0 0 1.4px currentColor
 - `--ring-now`: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink)
 - `--hairline-2`: inset 0 0 0 1px var(--hair-2)
 - `--glass-line`: 0 0 0 1px var(--glass-edge)
@@ -367,6 +372,7 @@ Set only when the page has the `data-*` attribute (or the media condition) named
 - `[data-elevation="none"]` `--shadow-float`: none
 - `[data-elevation="none"]` `--shadow-card`: none
 - `[data-elevation="none"]` `--shadow-3`: none
+- `[data-elevation="none"]` `--shadow-window`: none
 - `[data-elevation="none"]` `--plate`: none
 - `[data-elevation="none"]` `--plate-float`: none
 - `[data-elevation="none"]` `--set-in`: none
