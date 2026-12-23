@@ -126,7 +126,7 @@ public class UpdatePartsTests
         foreach (var lang in new[] { "en", "de" })
             foreach (var key in new[] { "steptimeline.step.backup", "steptimeline.step.download", "steptimeline.step.install", "steptimeline.step.restart", "steptimeline.step.check", "steptimeline.steps", "steptimeline.progress", "steptimeline.part",
                 "updatehero.ready", "updatehero.ready_one", "updatehero.running", "updatehero.running_one", "updatehero.done", "updatehero.failed", "updatehero.progress",
-                "updatenotes.open", "updatenotes.whats_new", "updatenotes.kind_new", "updatenotes.kind_better", "updatenotes.kind_fixed", "updatenotes.kind_security", "updaterow.go", "updaterow.skip", "updaterow.skip_title", "updaterow.retry", "updaterow.undo", "updaterow.version", "updatefacts.security", "updatefacts.restart", "updatefacts.put_back", "updatefacts.done", "updaterow.tag_security", "updaterow.tag_restart", "updaterow.state_done", "updaterow.state_failed", "updaterow.runs", "updatelist.count", "updatelist.count_one", "updatehistory.title", "updatehistory.updated", "updatehistory.put_back" })
+                "updatenotes.open", "updatenotes.whats_new", "updatenotes.kind_new", "updatenotes.kind_better", "updatenotes.kind_fixed", "updatenotes.kind_security", "updaterow.go", "updaterow.skip", "updaterow.skip_title", "updaterow.retry", "updaterow.undo", "updaterow.undo_short", "updaterow.version", "updatefacts.security", "updatefacts.restart", "updatefacts.put_back", "updatefacts.done", "updaterow.tag_security", "updaterow.tag_restart", "updaterow.state_done", "updaterow.state_failed", "updaterow.runs", "updatelist.count", "updatelist.count_one", "updatehistory.title", "updatehistory.updated", "updatehistory.put_back" })
                 Assert.True(Real[lang].Has(key), $"{lang}: {key}");
     }
 
@@ -282,7 +282,7 @@ public class UpdatePartsTests
         var done = Render(new UpdateFacts { Done = true }, "de"); Assert.Contains("badge lg ok", done); Assert.Contains("Alles aktuell", done);
         Assert.Contains("1 zurückgesetzt", Render(new UpdateFacts { PutBack = 1 }, "de"));
         Assert.Equal("", Render(new UpdateFacts()));
-        Assert.Contains("<div class=\"ur-tagrow swipe\"><b-swipe></b-swipe></div>", Render(new UpdateFacts { Checked = "now" }));      // the row is there before a tag is
+        Assert.DoesNotContain("ur-tagrow", Render(new UpdateFacts { Checked = "now" }));      // no tag, no empty strip
     }
 
     [Fact]
@@ -337,7 +337,7 @@ public class UpdatePartsTests
         Assert.Equal(2, Count(html, "class=\"ur-brief\""));
         Assert.DoesNotContain("ur-brief", Render(new UpdateRow("x", "/x") { Now = "n" }.AsList()));
         var undo = Render(new UpdateRow("x", "/x") { Undo = true, SkipAddress = "/s" }.AsList());
-        Assert.Contains("Show it again", undo); Assert.DoesNotContain("phone-round", undo);
+        Assert.Contains("<span class=\"ur-full\">Show it again</span><span class=\"ur-cut\">Show</span>", undo); Assert.Contains("aria-label=\"Show it again\"", undo); Assert.DoesNotContain("phone-round", undo);
         var tag = Badge.OfText("Restart <needed>", BadgeKind.Info);
         var waiting = Render(new UpdateList([row]) { Title = "Home", Tag = tag });
         Assert.Contains("class=\"ur-gtag\"", waiting); Assert.Contains("Restart &lt;needed&gt;", waiting); Assert.Contains("class=\"ur-gn\"", waiting);
