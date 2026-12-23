@@ -7,17 +7,27 @@ namespace Base.Ui;
 /// </summary>
 public sealed class InstallAsk(string name) : IComponent
 {
+    /// <summary>The card in place, seen at once and without its script: for the catalogue.</summary>
+    public bool Still { get; init; }
+
     public void Write(ref Html h)
     {
+        if (Still) { Card(ref h); return; }
         h.Use("c/InstallAsk.js");
         h.Open(Tag.BInstall); h.Flag(Attr.Hidden);
         h.Open(Tag.Div); h.Class("toasts"u8);
+        Card(ref h);
+        h.Close(Tag.Div);
+        h.Close(Tag.BInstall);
+    }
+
+    private void Card(ref Html h)
+    {
         h.Open(Tag.Div); h.Class("toast"u8); h.Class("still"u8); h.Class("info"u8); h.Set(Attr.Role, "status");
         h.Open(Tag.Span); h.Class("toast-text"u8); h.T("install.ask", ("name", name)); h.Close(Tag.Span);
         Button(ref h, "yes", "primary", "install.yes");
         Button(ref h, "no", "ghost", "install.no");
-        h.Close(Tag.Div); h.Close(Tag.Div);
-        h.Close(Tag.BInstall);
+        h.Close(Tag.Div);
     }
 
     private static void Button(ref Html h, string act, string kind, string words)
