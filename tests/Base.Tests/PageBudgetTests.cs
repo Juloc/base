@@ -49,7 +49,7 @@ public partial class PageBudgetTests
 
         // 50 rows and a way to the next ones; the person's language is German
         Assert.Equal(50, Regex.Matches(html, "<tr class=\"t-row\"[ >]").Count); // 50 rows (and the head row, which has no class)
-        Assert.Matches("href=\"\\?after=[A-Za-z0-9_-]+\"", html);
+        Assert.Contains("href=\"/?page=2\" rel=\"next\"", html);
         Assert.Contains("lang=\"de\"", html);
         Assert.Matches("Item &lt;[0-9]+&gt; &amp; more", html);      // a title is encoded (the list shows no note any more, as the 0.x list did not)
         Assert.DoesNotContain("Item <", html);
@@ -61,7 +61,7 @@ public partial class PageBudgetTests
         Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
 
         // the next page costs the same
-        var next = Regex.Match(html, "href=\"(\\?after=[A-Za-z0-9_-]+)\"").Groups[1].Value;
+        var next = "?page=2";
         var second = await client.SendAsync(kit.Get("/" + next, member.Token));
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
         Assert.StartsWith("calls=2, trips=3, statements=3, ", second.Headers.GetValues("X-Base-Counts").Single());

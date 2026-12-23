@@ -1,12 +1,16 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Base.Core;
 using Base.Data;
+using Base.Service;
 using Base.Ui;
+using Microsoft.Extensions.DependencyInjection;
+using StartApp.Items;
 
 namespace Base.Tests;
 
 /// <summary>
-/// The explorer table and the side panel of the start app's list (decision 421): the sort comes from a whitelist and pages on by cursor without a miss or a repeat, the bulk form keeps its token (SEC-04), and the panel of an entry
+/// The explorer table and the side panel of the start app's list (decision 421): the sort comes from a whitelist and pages on (by number in the page, by cursor in the service) without a miss or a repeat, the bulk form keeps its token (SEC-04), and the panel of an entry
 /// is the same for the page (<c>?panel=</c>) and for its part, with the permission of the list and the owner in the statement (DATA-03).
 /// </summary>
 public class StartAppExplorerTests
@@ -33,12 +37,12 @@ public class StartAppExplorerTests
 
     private static async Task<string> Page(StartAppKit kit, string url, TestPerson who) => await StartAppKit.Html(await kit.Client.SendAsync(kit.Get(url, who.Token)));
 
-    private static string Next(string html) => WebUtility.HtmlDecode(Regex.Match(html, "<a class=\"btn ghost wide\" href=\"(\\?[^\"]+)\" rel=\"next\">").Groups[1].Value);
+    private static string Next(string html) => WebUtility.HtmlDecode(Regex.Match(html, "<a class=\"btn ghost wide pager-go\" href=\"([^\"]+)\" rel=\"next\">").Groups[1].Value);
 
     private static List<string> Titles(string html) => [.. Regex.Matches(html, "<td class=\"c-title\"><div class=\"t-name\"><span class=\"t-text\"><a href=\"/items/[0-9a-f-]{36}\">([^<]+)</a>").Select(m => WebUtility.HtmlDecode(m.Groups[1].Value))];
 
     [Fact]
-    public async Task A_sorted_list_pages_on_by_cursor_with_none_missed_and_none_twice_and_a_bad_key_is_the_default()
+    public async Task A_sorted_list_pages_on_with_none_missed_and_none_twice_and_a_bad_key_is_the_default()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, other, _) = await StartAsync(db);
@@ -57,7 +61,7 @@ public class StartAppExplorerTests
                 var next = Next(html);
                 if (next.Length == 0) break;
                 Assert.Contains(query, next);                                                          // the pager keeps the order
-                html = await Page(kit, "/" + next, member);
+                html = await Page(kit, next, member);
             }
             Assert.Equal(120, all.Count);
             Assert.Equal(120, all.Distinct().Count());                                                 // no row twice, none missed
@@ -78,7 +82,7 @@ public class StartAppExplorerTests
             byState.AddRange(Titles(stateHtml));
             var next = Next(stateHtml);
             if (next.Length == 0) break;
-            stateHtml = await Page(kit, "/" + next, member);
+            stateHtml = await Page(kit, next, member);
         }
         Assert.Equal(120, byState.Count);
         Assert.Equal(120, byState.Distinct().Count());
@@ -87,11 +91,31 @@ public class StartAppExplorerTests
         var plain = Titles(await Page(kit, "/", member));
         foreach (var bad in new[] { "sort=id", "sort=created_at", "sort=title%3Bdrop%20table%20sk_items", "sort=%27%20or%201%3D1%20--", "sort=Title" })
             Assert.Equal(plain, Titles(await Page(kit, "/?" + bad, member)));
-        Assert.Equal(50, Titles(await Page(kit, "/?sort=title&after=garbage", member)).Count);        // a cursor that is none starts again
-        var titleCursor = Next(await Page(kit, "/?sort=title&dir=asc", member));
-        var cursorOfTitle = Regex.Match(titleCursor, "after=([A-Za-z0-9_-]+)").Groups[1].Value;
-        Assert.Equal(50, Titles(await Page(kit, "/?sort=state&after=" + cursorOfTitle, member)).Count);   // the cursor of another sort is no cursor
-        Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(kit.Get("/?sort=state&dir=asc&after=" + cursorOfTitle, member.Token))).StatusCode);
+        Assert.Equal(50, Titles(await Page(kit, "/?sort=title&page=garbage", member)).Count);        // a page that is none is the first
+        Assert.Equal(20, Titles(await Page(kit, "/?sort=title&page=99", member)).Count);              // one past the end is the last
+
+        // the cursor of the service (the tools and the API page with it) goes through every sort without a miss or a repeat; one of another sort, or none, starts again
+        var services = kit.App.Services;
+        await using var scope = new RequestScope(services.GetRequiredService<DataSources>(), services.GetRequiredService<ICallerReader>(), services.GetRequiredService<ISessionGate>(), services.GetRequiredService<Permissions>());
+        var ct = TestContext.Current.CancellationToken;
+        Assert.NotNull(await scope.ResolveCallerAsync(member.Token, ct));
+        async Task<Page<ItemRow>> Read(string sort, string? after) => (await scope.Run(services.GetRequiredService<ReadItems>(), new ItemsQuery(after, 50, Sort: sort, Ascending: true), ct)).Value!.Items;
+        foreach (var sort in ReadItems.Sorts)
+        {
+            var seen = new List<Guid>();
+            string? after = null;
+            for (var pages = 0; pages < 5; pages++)
+            {
+                var read = await Read(sort, after);
+                seen.AddRange(read.Items.Select(i => i.Id));
+                if ((after = read.Next) is null) break;
+            }
+            Assert.Equal(120, seen.Distinct().Count());
+            Assert.Equal(120, seen.Count);
+        }
+        var cursorOfTitle = (await Read("title", null)).Next;
+        Assert.Equal((await Read("state", null)).Items, (await Read("state", cursorOfTitle)).Items);
+        Assert.Equal((await Read("title", null)).Items, (await Read("title", "garbage")).Items);
 
         // the header cells are plain links in the address of the list (with the search kept), the column in order says so, and the way flips on the second press
         var sorted = await Page(kit, "/?q=Row&sort=title&dir=asc", member);

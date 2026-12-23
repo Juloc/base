@@ -159,7 +159,7 @@ public class UpdatePartsTests
     public void A_skipped_row_has_only_the_way_back_and_does_not_count()
     {
         var row = new UpdateRow("Photos", "/updates/photos") { To = "1.4.0", Undo = true, Security = true, ActionAddress = "/go", SkipAddress = "/updates/photos/skip", SkipFields = [("update", "photos")] };
-        var html = Render(new UpdateList([row]) { Title = "Skipped", Symbol = "skip-next" });
+        var html = Render(new UpdateList([row]) { Title = "Skipped", Symbol = "x" });
         Assert.Contains("Show it again", html); Assert.Contains("action=\"/updates/photos/skip\"", html);
         Assert.Contains("is-skip", html); Assert.Contains("Version 1.4.0", html); Assert.Contains("Security", html);
         Assert.DoesNotContain("ur-one", html); Assert.DoesNotContain("action=\"/go\"", html); Assert.DoesNotContain("ur-gn", html);
@@ -313,6 +313,25 @@ public class UpdatePartsTests
         Assert.StartsWith("<span class=\"nav-badge count nv-accent\">", Write(MenuBadge.Of(8, MenuBadgeTone.Accent)));
         Assert.StartsWith("<span class=\"nav-badge count nv-amber\">", Write(MenuBadge.Of(8, MenuBadgeTone.Amber)));
         Assert.True(MenuBadge.Of(0, MenuBadgeTone.Amber).IsNone);
+    }
+
+    [Fact]
+    public void A_row_can_have_a_key_of_its_own_that_asks_or_posts()
+    {
+        var ask = Render(new UpdateRow("Restart needed", "/r") { From = "New kernel", Key = new("common.save", "power", "/r") }.AsList(), "de");
+        Assert.Equal(2, Count(ask, "data-dialog")); Assert.Contains("href=\"/r\"", ask); Assert.Contains("#power", ask); Assert.Contains("ur-one", ask);
+        Assert.DoesNotContain("Aktualisieren", ask); Assert.DoesNotContain("phone-round", ask); Assert.DoesNotContain("<form", ask);
+        var fix = Render(new UpdateRow("Caddy does not start", "/r") { From = "Apps are away", State = UpdateRowState.Failed, Key = new("common.save", "check"), ActionAddress = "/fix", ActionFields = [("fix", "1")] }.AsList(), "de");
+        Assert.Contains("is-fail is-own", fix); Assert.Contains("action=\"/fix\"", fix); Assert.Contains("name=\"fix\"", fix);
+        Assert.Contains("<span class=\"ur-live\" hidden>", fix); Assert.Contains("Apps are away", fix); Assert.DoesNotContain("class=\"badge", fix);
+        // it is no update: the head of the list counts the others
+        var list = Render(new UpdateList([new UpdateRow("Restart needed", "/r") { Key = new("common.save", "power", "/r") }, new UpdateRow("Finance", "/f") { To = "2" }]) { Title = "Home server" });
+        Assert.Contains("1 update<", list);
+        // without an address of either kind there is no key
+        Assert.DoesNotContain("ur-one", Render(new UpdateRow("x", "/r") { State = UpdateRowState.Failed, Key = new("common.save", "check") }.AsList()));
+        Assert.Throws<ArgumentException>(() => Render(new UpdateRow("x", "/r") { Key = new("common.save", "power", "https://example.com/") }.AsList()));
+        var done = Render(new UpdateRow("Home server is back", "/r") { State = UpdateRowState.Done, Note = "All apps run", NoBadge = true }.AsList());
+        Assert.Contains("is-ok", done); Assert.Contains("All apps run", done); Assert.DoesNotContain("class=\"badge", done);
     }
 
     [Fact]

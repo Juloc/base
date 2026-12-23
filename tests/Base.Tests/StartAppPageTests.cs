@@ -206,7 +206,7 @@ public partial class StartAppPageTests
     }
 
     [Fact]
-    public async Task The_list_comes_in_pages_by_cursor_with_the_search_and_the_filter_kept_in_the_link_to_the_next()
+    public async Task The_list_comes_in_pages_by_number_with_the_search_and_the_filter_kept_in_the_link_to_the_next()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _, _) = await StartAsync(db);
@@ -215,18 +215,18 @@ public partial class StartAppPageTests
 
         var first = await Page(kit, "/?q=Row&open=1", member);
         Assert.Equal(50, Regex.Matches(first, "<tr class=\"t-row\"[ >]").Count);
-        string Next(string html) => WebUtility.HtmlDecode(Regex.Match(html, "<a class=\"btn ghost wide\" href=\"(\\?[^\"]+)\" rel=\"next\">").Groups[1].Value);
+        string Next(string html) => WebUtility.HtmlDecode(Regex.Match(html, "<a class=\"btn ghost wide pager-go\" href=\"([^\"]+)\" rel=\"next\">").Groups[1].Value);
         var next = Next(first);
-        Assert.Matches("^\\?q=Row&state=open&after=[A-Za-z0-9_-]+$", next);
-        var second = await Page(kit, "/" + next, member);
-        var third = await Page(kit, "/" + Next(second), member);
+        Assert.Equal("/?q=Row&open=1&page=2", next);
+        var second = await Page(kit, next, member);
+        var third = await Page(kit, Next(second), member);
         Assert.Equal(50, Regex.Matches(second, "<tr class=\"t-row\"[ >]").Count);
         Assert.Equal(20, Regex.Matches(third, "<tr class=\"t-row\"[ >]").Count);
         Assert.DoesNotContain("rel=\"next\"", third);                                               // the last page has no way on
         var all = Regex.Matches(first + second + third, "Row [0-9]+").Select(m => m.Value).ToList();
         Assert.Equal(120, all.Distinct().Count());                                                  // no row twice, none missed
-        // a cursor that is none starts the list again
-        Assert.Equal(50, Regex.Matches(await Page(kit, "/?after=garbage", member), "<tr class=\"t-row\"[ >]").Count);
+        // a page that is none is the first
+        Assert.Equal(50, Regex.Matches(await Page(kit, "/?page=garbage", member), "<tr class=\"t-row\"[ >]").Count);
     }
 
     [Fact]

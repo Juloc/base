@@ -91,7 +91,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--chart-1`: light-dark(oklch(0.62 0.20 300), oklch(0.76 0.15 300))
 - `--chart-2`: light-dark(oklch(0.62 0.21 350), oklch(0.76 0.17 350))
 - `--chart-3`: light-dark(oklch(0.62 0.20 27), oklch(0.76 0.16 27))
-- `--chart-4`: light-dark(oklch(0.65 0.17 52), oklch(0.80 0.15 55))
+- `--chart-4`: var(--cat-5)
 - `--chart-5`: light-dark(oklch(0.65 0.14 85), oklch(0.86 0.15 90))
 - `--chart-6`: light-dark(oklch(0.62 0.17 150), oklch(0.80 0.17 150))
 - `--chart-7`: light-dark(oklch(0.62 0.11 205), oklch(0.82 0.11 205))
@@ -271,6 +271,8 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--ring-wait`: inset 0 0 0 2px var(--surface-4)
 - `--ring-drop-pin`: inset 0 0 0 2px var(--accent-fill)
 - `--ring-key-on`: inset 0 0 0 1px color-mix(in oklab, var(--accent-ink) 30%, transparent)
+- `--edge-bar`: inset 0 1px color-mix(in oklab, var(--text) 9%, transparent)
+- `--edge-snap`: 0 0 0 1px color-mix(in oklab, var(--text) 9%, transparent)
 - `--ring-group`: inset 0 0 0 1px color-mix(in oklab, var(--accent) 28%, transparent)
 - `--ring-battery`: inset 0 0 0 1.4px currentColor
 - `--ring-now`: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink)
