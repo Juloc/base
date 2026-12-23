@@ -191,6 +191,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--shadow-1`: none
 - `--shadow-field`: var(--set-in)
 - `--shadow-float`: var(--plate-float)
+- `--shadow-window`: 0 0 var(--s7) var(--scrim-cover)
 - `--shadow-card`: var(--plate)
 - `--ring`: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink)
 - `--shadow-3`: 0 24px 70px -26px var(--glow)
@@ -372,6 +373,7 @@ Set only when the page has the `data-*` attribute (or the media condition) named
 - `[data-elevation="none"]` `--shadow-float`: none
 - `[data-elevation="none"]` `--shadow-card`: none
 - `[data-elevation="none"]` `--shadow-3`: none
+- `[data-elevation="none"]` `--shadow-window`: none
 - `[data-elevation="none"]` `--plate`: none
 - `[data-elevation="none"]` `--plate-float`: none
 - `[data-elevation="none"]` `--set-in`: none

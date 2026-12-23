@@ -14,7 +14,6 @@
 .as-pic.sym { border-radius: 12px; background: color-mix(in oklab, var(--accent) 12%, var(--surface)); color: var(--accent-ink); font: 650 var(--text-l)/1 var(--font); }
 .as-text { flex: 1; min-width: 0; display: grid; }
 .as-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.as-top .badge { padding-block: 0; }
 .as-name { font-weight: 600; font-size: var(--text-ml); color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .as-name::after { content: ""; position: absolute; inset: 0; }      /* the whole plate opens the page; the key sits above it */
 .as-line { font-size: var(--text-m); color: var(--text-2); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }

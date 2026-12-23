@@ -71,7 +71,7 @@ public sealed class AppShelf(string title, IReadOnlyList<ShelfApp> apps) : IComp
 
     public void Write(ref Html h)
     {
-        h.Use("c/AppShelf.css");
+        h.Use("c/AppShelf.css"); h.Use("c/ShelfBadge.css");
         h.Open(Tag.Section); h.Class("card"u8); h.Class("as-well"u8); if (Large) h.Class("large"u8);
         h.Open(Tag.Div); h.Class("as-head"u8);
         h.Open(Tag.Div);

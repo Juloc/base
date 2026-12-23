@@ -232,9 +232,9 @@ internal static partial class CatalogueExamples
     {
         // show
         return new AppShelf("Family apps", [
-            new ShelfApp("Lantern", "/base/catalog") { ImageHref = "/base/app-icons/to-do.svg", Line = "Lists and reminders for the whole house", Tags = [new Badge("Update 2.3")], Action = new LinkButton("/base/catalog", "catalog.media.details") { Mini = true } },
+            new ShelfApp("Lantern", "/base/catalog") { ImageHref = "/base/app-icons/to-do.svg", Line = "Lists and reminders for the whole house", Tags = [Badge.OfText("Update 2.3")], Action = new LinkButton("/base/catalog", "catalog.media.details") { Mini = true } },
             new ShelfApp("Harbour", "/base/catalog") { ImageHref = "/base/app-icons/calendar.svg", Line = "Dates and birthdays in one view", Action = new LinkButton("/base/catalog", "catalog.media.details") { Mini = true } },
-            new ShelfApp("Quill", "/base/catalog") { Line = "A notebook without a picture of its own", Tags = [new Badge("New")], Action = new LinkButton("/base/catalog", "catalog.media.details") { Mini = true } }]) { Note = "One sign-in, one look" };
+            new ShelfApp("Quill", "/base/catalog") { Line = "A notebook without a picture of its own", Tags = [Badge.OfText("New")], Action = new LinkButton("/base/catalog", "catalog.media.details") { Mini = true } }]) { Note = "One sign-in, one look" };
         // end
     }
 
@@ -243,7 +243,7 @@ internal static partial class CatalogueExamples
     {
         // show
         return new AppShelf("Family apps", [
-            new ShelfApp("Lantern", "/base/catalog") { ImageHref = "/base/app-icons/to-do.svg", Preview = "/icon.svg", Line = "Lists and reminders for the whole house", Tags = [new Badge("Update 2.3")], Action = new LinkButton("/base/catalog", "catalog.media.details") { Mini = true } },
+            new ShelfApp("Lantern", "/base/catalog") { ImageHref = "/base/app-icons/to-do.svg", Preview = "/icon.svg", Line = "Lists and reminders for the whole house", Tags = [Badge.OfText("Update 2.3")], Action = new LinkButton("/base/catalog", "catalog.media.details") { Mini = true } },
             new ShelfApp("Harbour", "/base/catalog") { ImageHref = "/base/app-icons/calendar.svg", Line = "Dates and birthdays in one view, with the tasks of the day beside them", Action = new LinkButton("/base/catalog", "catalog.media.details") { Mini = true } }]) { Large = true };
         // end
     }
