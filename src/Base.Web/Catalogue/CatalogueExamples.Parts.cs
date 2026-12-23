@@ -333,13 +333,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Forms", "Head field", "A value in the head that is its own field; Note holds its hint and error.", typeof(HeadField))]
+    [Example("Forms", "Head field", "A value in the head that is its own field, at rest and with a wrong entry; Note holds its hint and error.", typeof(HeadField))]
     private static IComponent HeadFieldExample()
     {
         // show
         var failed = FormState.Failed(new Dictionary<string, string> { ["_form"] = "head", ["total"] = "12,5x" }, new Dictionary<string, string> { ["total"] = "invalid" }, focus: false);
         var f = new HeadField("total", "catalog.field.amount", failed) { FormId = "head", Suffix = "€" };
-        return new El(Tag.Div, new Form(Here) { Id = "head" }, new RowList(new ListRow(null, new T("catalog.hf.title"), null, f.Input)), f.Note).Class("stack");
+        var rest = new HeadField("sum", "catalog.field.amount", FormState.Empty, "12,50") { FormId = "head", Suffix = "€" };
+        return new El(Tag.Div, new Form(Here) { Id = "head" }, new RowList(new ListRow(null, new T("catalog.hf.title"), null, rest.Input)), new RowList(new ListRow(null, new T("catalog.hf.title"), null, f.Input)), f.Note).Class("stack");
         // end
     }
 
