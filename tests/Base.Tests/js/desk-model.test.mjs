@@ -127,7 +127,7 @@ test('a key says idle, minimised, active or open from its windows', () => {
 
 test('the menu of a local key: one window titled like the app has minimise, restore or bring to front and close; else a row per window', () => {
   const one = w('a', 'todo', { title: 'Todo', front: true });
-  assert.deepEqual(keyMenu([one], { name: 'Todo', pinned: true, front: one }), [{ type: 'mode', mode: 'min', ref: { session: '', id: 'a' } }, { type: 'close', ref: { session: '', id: 'a' } }, { type: 'pin', on: false }]);
+  assert.deepEqual(keyMenu([one], { name: 'Todo', pinned: true, front: one }), [{ type: 'mode', mode: 'min', ref: { session: '', id: 'a' } }, { type: 'close', ref: { session: '', id: 'a' } }, { type: 'sep' }, { type: 'pin', on: false }]);
   const min = w('a', 'todo', { title: 'Todo', min: true });
   assert.equal(keyMenu([min], { name: 'Todo' })[0].mode, 'restore');
   const back = w('a', 'todo', { title: 'Todo' });
@@ -138,7 +138,7 @@ test('the menu of a local key: one window titled like the app has minimise, rest
   assert.deepEqual(m[0], { type: 'row', ref: { session: '', id: 'a' }, title: 'Todo · shopping', min: false, current: true });
   assert.equal(m[1].min, true);
   assert.deepEqual(m[3], { type: 'pin', on: true });
-  assert.deepEqual(keyMenu([], { name: 'Todo' }).map((l) => l.type), ['open', 'pin']);
+  assert.deepEqual(keyMenu([], { name: 'Todo' }).map((l) => l.type), ['open', 'sep', 'pin']);
   assert.deepEqual(keyMenu([titled], { name: 'Todo', front: titled }).map((l) => l.type), ['row', 'sep', 'pin'], 'a single window with another title has a row');
 });
 
