@@ -296,7 +296,6 @@
   --tile-fill: light-dark(oklch(from var(--accent) 0.94 min(c, 0.05) h), oklch(from var(--accent) 0.34 min(c, 0.06) h));     /* the small symbol tile: a pale tint of the accent behind the symbol */
   --on-tile: oklch(1 0 0);                                                          /* the symbol on a state tile */
   --btn-fill: light-dark(var(--surface), oklch(0.33 0 0));                          /* the white button (secondary, Cancel) */
-  --dot-glow: 0 0 8px currentColor;                                                 /* the soft glow of the dot in a waiting or failed tag (a named piece, not a material) */
   --m-lift: 1;                                                                      /* how strong the fall of a raised part is (the elevation step "strong" raises it) */
   --tile-ok: oklch(0.62 0.16 150);     /* the tile of a state: its own colour for the fill and for the edges, never the accent */
   --tile-warn: oklch(0.62 0.16 75);

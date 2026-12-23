@@ -254,8 +254,8 @@ public class Parts7bTests
         Assert.DoesNotContain("<button", html);
         Assert.DoesNotContain("<b-feed", html);
         Assert.Equal(3, Regex.Matches(html, "<li class=\"feed-row\">").Count);
-        Assert.Contains("<span class=\"feed-dot ok\"><span class=\"sr-only\">OK</span></span>", html);     // colour is never the only signal
-        Assert.Contains("<span class=\"feed-dot danger\"><span class=\"sr-only\">Problem</span></span>", html);
+        Assert.Matches("<span class=\"feed-dot ok\"><svg class=\"icon\"[^>]*>.*?#check-circle.*?</svg><span class=\"sr-only\">OK</span></span>", html);     // colour is never the only signal
+        Assert.Matches("<span class=\"feed-dot danger\"><svg class=\"icon\"[^>]*>.*?#x-circle.*?</svg><span class=\"sr-only\">Problem</span></span>", html);
         Assert.Contains("<div class=\"feed-title-line\">Backup &lt;done&gt;</div>", html);
         Assert.Contains("<div class=\"feed-sub\">12 files &amp; more</div>", html);
         Assert.Contains("<span class=\"feed-meta\">192.0.2.1</span>", html);
@@ -300,7 +300,7 @@ public class Parts7bTests
         var html = Render(new LiveFeed("feed.empty", Items) { TitleKey = "chart.total", Stream = "/events?x=1&y=2", Max = 25 }, uses: uses);
         Assert.Equal(["c/LiveFeed.js"], uses.Files);
         Assert.StartsWith("<b-feed class=\"panel feed\" role=\"region\" aria-label=\"Nothing has happened yet.\" data-stream=\"/events?x=1&amp;y=2\" data-max=\"25\" data-waiting=\"{n} new\" data-pause=\"Pause\" data-resume=\"Resume\"", html);
-        Assert.Contains("<span class=\"live-dot\" aria-hidden=\"true\"></span>", html);
+        Assert.Matches("<span class=\"live-dot\" aria-hidden=\"true\"><svg class=\"icon\"[^>]*>.*?#activity.*?</svg></span>", html);
         Assert.Contains("class=\"btn sm quiet feed-toggle\" type=\"button\" aria-pressed=\"false\"", html);
         Assert.Equal(3, Regex.Matches(html, "<li class=\"feed-row\">").Count);
         Assert.Throws<ArgumentException>(() => Render(new LiveFeed("feed.empty", Items) { Stream = "javascript:alert(1)" }));

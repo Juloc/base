@@ -318,7 +318,7 @@ public sealed class WeekStrip(string labelKey, IReadOnlyList<StripDay> days) : I
 {
     private static readonly string[] WeekdayKeys = ["", "fmt.weekday.1", "fmt.weekday.2", "fmt.weekday.3", "fmt.weekday.4", "fmt.weekday.5", "fmt.weekday.6", "fmt.weekday.7"];
 
-    /// <summary>How many dots a day with <paramref name="due"/> things shows: none, one, two or three.</summary>
+    /// <summary>How many things of a day count for its mark: none, one, two or three and more.</summary>
     public static int Dots(int due) => Math.Clamp(due, 0, 3);
 
     public void Write(ref Html h)
@@ -332,7 +332,7 @@ public sealed class WeekStrip(string labelKey, IReadOnlyList<StripDay> days) : I
             h.Open(Tag.Span); h.Class("ws-name"u8); h.T(WeekdayKeys[Math.Clamp(d.Head.Weekday, 1, 7)]); h.Close(Tag.Span);
             h.Open(Tag.B); h.Class("ws-num"u8); h.Number(d.Head.DayOfMonth); h.Close(Tag.B);
             h.Open(Tag.Span); h.Class("ws-dots"u8); h.Set(Attr.AriaHidden, "true");
-            for (var i = 0; i < Dots(d.Due); i++) { h.Open(Tag.I); h.Close(Tag.I); }
+            if (d.Due > 0) h.Number(d.Due);      // how many are due, as a number, never as dots
             h.Close(Tag.Span);
             if (d.Due > 0) { h.Open(Tag.Span); h.Class("sr-only"u8); h.Plural("strip.due", d.Due); h.Close(Tag.Span); }
             h.Close(link ? Tag.A : Tag.Div);

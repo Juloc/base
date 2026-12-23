@@ -17,6 +17,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **The arrow of a select and the placeholder of a picture file have the shape of the new symbols `down` and `image`.**
 - **`HeadUnseen()`: on a phone the top bar shows the page's title (changes the look of every page that uses it, `ListPage` without a head too); `HeadInBar()` is now the same call; `WithoutHead()` keeps the app's name.**
 - **Fixed: search results (`/search`) are never wider than a phone's window with a long title, and their symbols keep their shape.**
+- **No dots as a state (the owner):** tags have no leading dot (a state tag has its symbol, a plain label is a word); the live feed, log, media pills, terminal state, item bar, unread notice, the filter count of the bar and the week strip show a symbol or a number (changes their look).
 
 ## 2.0.1-dev.76 (tagged 23 Dec)
 

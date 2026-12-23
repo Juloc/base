@@ -169,7 +169,7 @@ public sealed class TerminalScreen(string titleText, ConnectionState state, IRea
     {
         h.Open(Tag.Div); h.Class("term-bar"u8);
         h.Open(Tag.Span); h.Class("term-title"u8); h.Text(titleText); h.Close(Tag.Span);
-        h.Open(Tag.Span); h.Class("term-state"u8); h.Set(Attr.Role, "status"); h.Open(Tag.I); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.I); h.T(StateKeys[(int)state]); h.Close(Tag.Span);
+        h.Open(Tag.Span); h.Class("term-state"u8); h.Set(Attr.Role, "status"); Icon.WriteSmall(ref h, Ic.Refresh, "ts-wait"); Icon.WriteSmall(ref h, Ic.CheckCircle, "ts-ok"); Icon.WriteSmall(ref h, Ic.XCircle, "ts-fail"); h.T(StateKeys[(int)state]); h.Close(Tag.Span);
         h.Close(Tag.Div);
     }
 }
