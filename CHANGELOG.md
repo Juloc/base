@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.76 (on dev; the release will be 2.0.1)
 
+- **`MediaHero.Shot` in a window and on a phone:** the picture stands beside the words from 600 px and under them on a phone, no longer dimmed behind them. Only banners with a `Shot` change.
+
 ## 2.0.1-dev.75 (tagged 23 Dec)
 
 - **The updates parts on a phone (look changes inside them):** `UpdateFacts` is one row that swipes below 480 px; "Show it again" keeps its words; the pictures stay 40 px down to a 340 px list; the note line is one size up and the title of a page with facts is 26 px.
