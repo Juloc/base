@@ -1677,6 +1677,16 @@
           "access": "init"
         },
         {
+          "name": "Forms",
+          "type": "NavLink[]",
+          "access": "init"
+        },
+        {
+          "name": "PhoneSwipes",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Segments",
           "type": "NavLink[]",
           "access": "init"
@@ -4914,6 +4924,11 @@
           "access": "init"
         },
         {
+          "name": "PhoneSideways",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Rail",
           "type": "IComponent",
           "access": "init"
@@ -4926,6 +4941,11 @@
         {
           "name": "Strip",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "WheelSideways",
+          "type": "bool",
           "access": "init"
         }
       ],
@@ -8949,6 +8969,65 @@
       "constructors": []
     },
     {
+      "name": "ListPages",
+      "folder": "src/Base.Ui/Components/ListPages",
+      "purpose": "ListPages: a list goes on by itself, and \"Page 2 of 4\" (an action of the page: in the pill of a computer, in the dots of a phone) opens this sheet to go to ano…",
+      "ids": [
+        "page-of-a-long-list"
+      ],
+      "entries": [
+        {
+          "id": "page-of-a-long-list",
+          "title": "Page of a long list",
+          "group": "Media",
+          "purpose": "ListPages: a list goes on by itself, and \"Page 2 of 4\" (an action of the page: in the pill of a computer, in the dots of a phone) opens this sheet to go to ano…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "LinkButton",
+          "access": "get"
+        },
+        {
+          "name": "IsNeeded",
+          "type": "bool",
+          "access": "get"
+        },
+        {
+          "name": "Keep",
+          "type": "IReadOnlyList<ValueTuple<string, string>>",
+          "access": "init"
+        },
+        {
+          "name": "PageField",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Pages",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "Path",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sizes",
+          "type": "int[]",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(int page, int size, int total, Func<int, int, string> href)"
+      ]
+    },
+    {
       "name": "ListRow",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…",
@@ -9744,6 +9823,11 @@
           "access": "init"
         },
         {
+          "name": "Mini",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Overlay",
           "type": "string",
           "access": "init"
@@ -9811,6 +9895,50 @@
       ],
       "constructors": [
         "(string title, string href)"
+      ]
+    },
+    {
+      "name": "MediaChoice",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "MediaPlace: the phone's top bar says the page's name and under it the medium with its icon, ONE key that opens a sheet with every medium as a large icon over i…",
+      "ids": [
+        "which-medium-a-page-shows--on-a-phone"
+      ],
+      "entries": [
+        {
+          "id": "which-medium-a-page-shows--on-a-phone",
+          "title": "Which medium a page shows, on a phone",
+          "group": "Media",
+          "purpose": "MediaPlace: the phone's top bar says the page's name and under it the medium with its icon, ONE key that opens a sheet with every medium as a large icon over i…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string TextKey, string Href, string IconName, bool Current)"
       ]
     },
     {
@@ -10314,6 +10442,11 @@
           "access": "init"
         },
         {
+          "name": "Line",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Load",
           "type": "MediaLoad?",
           "access": "init"
@@ -10384,12 +10517,22 @@
           "access": "init"
         },
         {
+          "name": "State",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Text",
           "type": "string",
           "access": "init"
         },
         {
           "name": "Value",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "When",
           "type": "string",
           "access": "init"
         },
@@ -10430,6 +10573,11 @@
         {
           "name": "AllKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Beside",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -10600,6 +10748,35 @@
       ],
       "constructors": [
         "(string action, string tabsLabelKey, NavLink[] tabs)"
+      ]
+    },
+    {
+      "name": "MediaPlace",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "MediaPlace: the phone's top bar says the page's name and under it the medium with its icon, ONE key that opens a sheet with every medium as a large icon over i…",
+      "ids": [
+        "which-medium-a-page-shows--on-a-phone"
+      ],
+      "entries": [
+        {
+          "id": "which-medium-a-page-shows--on-a-phone",
+          "title": "Which medium a page shows, on a phone",
+          "group": "Media",
+          "purpose": "MediaPlace: the phone's top bar says the page's name and under it the medium with its icon, ONE key that opens a sheet with every medium as a large icon over i…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Choices",
+          "type": "IComponent",
+          "access": "get"
+        }
+      ],
+      "constructors": [
+        "(string pageKey, MediaChoice[] kinds)"
       ]
     },
     {
@@ -13303,7 +13480,16 @@
           "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "ReleaseLook",
+          "values": [
+            "Stage",
+            "Board",
+            "Shelf"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
@@ -13320,6 +13506,83 @@
       ],
       "constructors": [
         "(IComponent Card, int? Minute)"
+      ]
+    },
+    {
+      "name": "ReleaseBoard",
+      "folder": "src/Base.Ui/Components/ReleaseBoard",
+      "purpose": "A week of releases, a tray for each day, on one screen without scrolling down: what has no room stands behind \"+n more\", which leads to that day (the styleshee…",
+      "ids": [
+        "releases--a-week"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-week",
+          "title": "Releases, a week",
+          "group": "Calendar",
+          "purpose": "A week of releases, a tray for each day, on one screen without scrolling down: what has no room stands behind \"+n more\", which leads to that day (the styleshee…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ReleaseLook",
+          "values": [
+            "Stage",
+            "Board",
+            "Shelf"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(Stretch stretch, DateOnly today, IReadOnlyList<ReleaseBoardDay> days)"
+      ]
+    },
+    {
+      "name": "ReleaseBoardDay",
+      "folder": "src/Base.Ui/Components/ReleaseBoard",
+      "purpose": "A week of releases, a tray for each day, on one screen without scrolling down: what has no room stands behind \"+n more\", which leads to that day (the styleshee…",
+      "ids": [
+        "releases--a-week"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-week",
+          "title": "Releases, a week",
+          "group": "Calendar",
+          "purpose": "A week of releases, a tray for each day, on one screen without scrolling down: what has no room stands behind \"+n more\", which leads to that day (the styleshee…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Day",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Slots",
+          "type": "IReadOnlyList<ReleaseSlot>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly Day, string Href, IReadOnlyList<ReleaseSlot> Slots)"
       ]
     },
     {
@@ -13380,6 +13643,45 @@
       ]
     },
     {
+      "name": "ReleaseDayBoard",
+      "folder": "src/Base.Ui/Components/ReleaseBoard",
+      "purpose": "Everything that comes out on one day, the next day below it (a phone swipes from day to day); here parted by the time.",
+      "ids": [
+        "releases--a-day"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-day",
+          "title": "Releases, a day",
+          "group": "Calendar",
+          "purpose": "Everything that comes out on one day, the next day below it (a phone swipes from day to day); here parted by the time."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Hours",
+          "type": "IReadOnlyList<ReleaseHour>",
+          "access": "init"
+        },
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "UntimedKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(Stretch stretch, DateOnly today, ReleaseBoardDay day)"
+      ]
+    },
+    {
       "name": "ReleaseDays",
       "folder": "src/Base.Ui/Components/ReleaseWeek",
       "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
@@ -13400,6 +13702,40 @@
       "members": [],
       "constructors": [
         "(MediaRow[] days)"
+      ]
+    },
+    {
+      "name": "ReleaseHour",
+      "folder": "src/Base.Ui/Components/ReleaseBoard",
+      "purpose": "Everything that comes out on one day, the next day below it (a phone swipes from day to day); here parted by the time.",
+      "ids": [
+        "releases--a-day"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-day",
+          "title": "Releases, a day",
+          "group": "Calendar",
+          "purpose": "Everything that comes out on one day, the next day below it (a phone swipes from day to day); here parted by the time."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Slots",
+          "type": "IReadOnlyList<ReleaseSlot>",
+          "access": "init"
+        },
+        {
+          "name": "Time",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Time, IReadOnlyList<ReleaseSlot> Slots)"
       ]
     },
     {
@@ -13431,6 +13767,15 @@
             "Searching",
             "Upcoming"
           ]
+        },
+        {
+          "enum": "MediaLoad",
+          "values": [
+            "Lazy",
+            "Eager",
+            "High",
+            "Low"
+          ]
         }
       ],
       "factories": [],
@@ -13453,7 +13798,7 @@
         },
         {
           "name": "Cat",
-          "type": "int",
+          "type": "int?",
           "access": "init"
         },
         {
@@ -13502,6 +13847,11 @@
           "access": "init"
         },
         {
+          "name": "Load",
+          "type": "MediaLoad",
+          "access": "init"
+        },
+        {
           "name": "Primary",
           "type": "LinkButton",
           "access": "init"
@@ -13529,6 +13879,83 @@
       ],
       "constructors": [
         "(string Title, string Href)"
+      ]
+    },
+    {
+      "name": "ReleaseMonth",
+      "folder": "src/Base.Ui/Components/ReleaseBoard",
+      "purpose": "A month of releases with small covers: \"+n\" always says what a day does not show, and it and the day lead to that day.",
+      "ids": [
+        "releases--a-month"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-month",
+          "title": "Releases, a month",
+          "group": "Calendar",
+          "purpose": "A month of releases with small covers: \"+n\" always says what a day does not show, and it and the day lead to that day."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ReleaseLook",
+          "values": [
+            "Stage",
+            "Board",
+            "Shelf"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(Stretch stretch, DateOnly first, DateOnly today, IReadOnlyList<ReleaseMonthDay> days, ReleaseLook look, bool rows)"
+      ]
+    },
+    {
+      "name": "ReleaseMonthDay",
+      "folder": "src/Base.Ui/Components/ReleaseBoard",
+      "purpose": "A month of releases with small covers: \"+n\" always says what a day does not show, and it and the day lead to that day.",
+      "ids": [
+        "releases--a-month"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-month",
+          "title": "Releases, a month",
+          "group": "Calendar",
+          "purpose": "A month of releases with small covers: \"+n\" always says what a day does not show, and it and the day lead to that day."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Covers",
+          "type": "IReadOnlyList<ReleaseCover>",
+          "access": "init"
+        },
+        {
+          "name": "Day",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly Day, string Href, IReadOnlyList<ReleaseCover> Covers)"
       ]
     },
     {
@@ -17817,6 +18244,11 @@
         {
           "name": "DueKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Numbers",
+          "type": "bool",
           "access": "init"
         }
       ],
