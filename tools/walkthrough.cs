@@ -1633,8 +1633,9 @@ var skippedBehaviours = new List<string>();
             await Shot("pill-current-phone");
         });
 
-        // the phone bar uses its whole width with 2 to 8 places (decision 818): the places are written into the row before Dock.js runs (names of different length), at 320 and 375 px. When the least widths fit, the slots
-        // fill the inner width exactly (no empty ends); no name is cut or touches its neighbour; the key (slot minus 8 px) keeps 10 px at each side of its name; the last place can be scrolled fully into view; and the row scrolls only when they do not fit.
+        // the phone bar uses its whole width with 2 to 8 places (decision 818): the places are written into the row before Dock.js runs (names of different length), at 320 to 412 px. When the least widths fit, the slots
+        // fill the inner width exactly (no empty ends), no name is cut, the last place can be scrolled fully into view, and the row scrolls only when they do not fit. With 2 to 5 places all of them fit (decision 976: the room
+        // around a name gets smaller, to 1 px of the slot, Dock.js slotWidths) and no name touches its neighbour; with 6 to 8 every name keeps its room: the key (slot minus 8 px) 10 px at each side of the current name, 8 px between names.
         foreach (var width in new[] { 320, 360, 375, 412 })
         {
             await SetView(width, 812);
@@ -1689,8 +1690,9 @@ var skippedBehaviours = new List<string>();
                         if (fits && (bool)r["scrolls"]!) bad.Add($"{n} places fit but the row scrolls");
                         if (!fits && !(bool)r["scrolls"]!) bad.Add($"{n} places do not fit and the row does not scroll");
                         if ((int)r["cut"]! > 0) bad.Add($"{n} places: a name is cut ({r["slots"]})");
-                        if (!(bool)r["keyHolds"]!) bad.Add($"{n} places: the key of the current place has less than 10 px at each side of its name");
-                        if ((double)r["gap"]! < 8) bad.Add($"{n} places: two names are {r["gap"]} px apart");
+                        if (n <= 5 && (!fits || (bool)r["scrolls"]!)) bad.Add($"{n} places do not all stand in the row ({r["slots"]} of {r["inner"]} px)");
+                        if (n > 5 && !(bool)r["keyHolds"]!) bad.Add($"{n} places: the key of the current place has less than 10 px at each side of its name");
+                        if ((double)r["gap"]! < (n <= 5 ? 1 : 8)) bad.Add($"{n} places: two names are {r["gap"]} px apart");
                         if (!(bool)r["reach"]!) bad.Add($"{n} places: the last place cannot be scrolled fully into view");
                     }
                 }
@@ -2919,7 +2921,7 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
                         await Task.Delay(1000);
                         var now = double.Parse(await Eval(RowTop), System.Globalization.CultureInfo.InvariantCulture);
                         expect(Math.Abs(now - was) <= 2, $"{width}: entry 60 stood at {was:0} px and stands at {now:0} px ({(own ? "back link" : "Back")})");
-                        expect(await Eval("document.documentElement.classList.contains('b-returning')") == "false", $"{width}: the list stayed unseen");
+                        expect(await Eval("String(!!document.querySelector('.b-returning'))") == "false", $"{width}: the list stayed unseen");
                         if (soft) expect(await Eval("String(window.__same)") == "1", $"{width}: the page was loaded anew, not changed softly");
                     }
             });
