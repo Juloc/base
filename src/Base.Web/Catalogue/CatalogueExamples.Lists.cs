@@ -35,7 +35,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Long list in an area", "A list in an area that scrolls by itself (an element with the class list-area, 400 px high). The pager loads against the area, not the window: rows come about 600 px ahead of the end, one load at a time, a row-high line says when they are on their way or could not be loaded, and with script no link is seen.", typeof(Pager))]
+    [Example("Parts with script", "Long list in an area", "A list in an area that scrolls by itself (an element with the class list-area, 400 px high; at its end the page scrolls on, and on a phone the list is in the page). The pager loads against the area, not the window: rows come about 600 px ahead of the end, one load at a time, a row-high line says when they are on their way or could not be loaded, and with script no link is seen.", typeof(Pager))]
     private static IComponent LongAreaExample()
     {
         // show

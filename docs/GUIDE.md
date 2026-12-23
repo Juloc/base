@@ -268,7 +268,7 @@ A long list goes on by itself: with script no "Load more" link is seen, the next
 - A list of your own: `new Pager("/things?after=" + next) { Part = "/things/rows?after=" + next }` right after the list, the part answering one `ul` with the items and the next pager; or, without a part, `new Pager(href) { Endless = true, Into = "things" }` (the list with that id, on every page), and `{ Endless = true }` alone for a table (the pager in its foot or right after it). A count of your own ("25 shown") does not follow.
 - A list that knows how many rows it has: `var place = ListPlace.Of(c, "things", total)` in `Load` (page and size from the address and a cookie, bounded), read `place.Size` rows after `place.Skip`, and give the `ListSpec` `Place = place` (or, on a page of your own, `Pager.Numbered(place, "things")` and `new PageKey(place)` in the `ActionBar`). "Page 3 of 28" stands in the page's bar (computer) or in the "⋮" (phone), jumps to `?page=n`, and offers 25, 50 or 100 rows per page (per list and browser).
 - The way back needs nothing: the row a person leaves from is kept per list for the tab, and set again before the first paint.
-- An area of its own: `new El(Tag.Div, list, pager).Class("list-area")` (400 px high), or any box with `overflow-y: auto`.
+- An area of its own: `new El(Tag.Div, list, pager).Class("list-area")` (400 px high), or any box with `overflow-y: auto`. An area never swallows the page's scrolling (no `overscroll-behavior: contain`), and on a phone a list is in the page itself unless the page is one full-height area.
 
 ## A part that arrives late
 

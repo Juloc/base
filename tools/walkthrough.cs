@@ -2427,6 +2427,37 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             await Shot("endless-area");
         });
 
+        await Behave("long list, endless: an area never swallows the page's scrolling: at its end the wheel and a finger go on with the page, and on a phone the list is in the page", async expect =>
+        {
+            const string Box = "document.querySelector('#c-long-list-in-an-area .list-area')";
+            await SetView(1440, 900);
+            await Open(address + "/base/catalog?only=long-list-in-an-area");
+            for (var i = 0; i < 16 && await Eval(LongRows) != "240"; i++) { await Eval(Box + ".scrollTop = " + Box + ".scrollHeight"); await Task.Delay(250); }
+            foreach (var finger in new[] { false, true })
+            {
+                await Eval("window.scrollTo(0, 0); " + Box + ".scrollIntoView({ block: 'start' }); " + Box + ".scrollTop = " + Box + ".scrollHeight");
+                await Task.Delay(300);
+                var was = double.Parse(await Eval("String(scrollY)"), System.Globalization.CultureInfo.InvariantCulture);
+                var x = int.Parse(await Eval("String(Math.round(" + Box + ".getBoundingClientRect().x + 100))"));
+                var y = int.Parse(await Eval("String(Math.round(" + Box + ".getBoundingClientRect().y + 200))"));
+                if (finger)
+                {
+                    await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = true });
+                    await cdp.Send("Input.synthesizeScrollGesture", new JsonObject { ["x"] = x, ["y"] = y, ["yDistance"] = -250, ["gestureSourceType"] = "touch" });
+                    await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = false });
+                }
+                else await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = "mouseWheel", ["x"] = x, ["y"] = y, ["deltaX"] = 0, ["deltaY"] = 300 });
+                await Task.Delay(700);
+                var now = double.Parse(await Eval("String(scrollY)"), System.Globalization.CultureInfo.InvariantCulture);
+                expect(now > was + 50, $"{(finger ? "a finger" : "the wheel")} at the end of the area did not scroll the page on (from {was:0} to {now:0})");
+            }
+            await SetView(375, 812);
+            await Open(address + "/base/catalog?only=long-list-in-an-area");
+            expect(await Eval("getComputedStyle(" + Box + ").overflowY") == "visible", "on a phone the list is still in a box");
+            await Eval("window.scrollTo(0, document.documentElement.scrollHeight)");
+            expect(await Until(LongRows + " >= 50", 6000), "on a phone scrolling the page brought no rows");
+        });
+
         await Behave("long list, endless: a load that fails says so with 'Try again' in the same row, and trying again brings the rows (wide)", async expect =>
         {
             await SetView(1440, 900);

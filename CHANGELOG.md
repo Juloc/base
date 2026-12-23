@@ -10,7 +10,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **A `ListPage` with `Rows` and a `SplitList` with `MoreHref` are endless too** (they asked a whole page before): the next page is fetched and its rows added. `SplitList` writes an `id` on its list and its "Load more" link is now the pager's button (seen without script only).
 - **Additive: "Page x of y" for a list that knows its number:** `ListPlace.Of`, `ListSpec.Place`, `Pager.Numbered`, `PageKey`; a jump opens `?page=n`, the rows before it come on scrolling up with nothing moving, the address follows the page in view, 25/50/100 per page. LIST-01 says so (decision 879).
 - **Back to the same row:** from an entry back to a list that goes on by itself (the browser's Back, the page's back link, a soft page change) the row stands where it stood, rows added in place included, in the page and in an area.
-- **Additive:** `Pager.Endless`, the CSS class `list-area` (400 px that scroll), the texts `pager.loading`, `pager.failed`, `pager.retry`.
+- **Additive:** `Pager.Endless`, the CSS class `list-area` (400 px that scroll; the page scrolls on at its ends; in the page on a phone), the texts `pager.loading`, `pager.failed`, `pager.retry`.
 
 ## 2.0.1-dev.77 (tagged 23 Dec)
 
