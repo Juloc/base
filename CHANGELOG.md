@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.74 (on dev; the release will be 2.0.1)
 
+- **`TableMenu.PhoneOnly` (additive, opt-in, nothing changes without it):** `RowMenu = new TableMenu<R>(...) { PhoneOnly = true }` beside `Actions` shows the row's actions as icons on a wide table and as one "⋯" on a phone; the menu opens on a right click or a long press at every width.
 - **`Table.ShowActionsOnPhone` works again (fix):** the class stands on the panel, the rules asked for it on the table, so on a phone the quiet row buttons stayed hidden; also for a table whose row link opens a new tab. Apps change nothing.
 
 ## 2.0.1-dev.73 (tagged 23 Dec)

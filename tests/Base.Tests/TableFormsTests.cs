@@ -76,6 +76,14 @@ public class TableFormsTests
     }
 
     [Fact]
+    public void A_row_menu_for_a_phone_only_says_so_on_its_place_and_an_ordinary_one_does_not()
+    {
+        string Row(bool phoneOnly) => Render(new Table<R>([A], Columns, "t.empty") { Actions = static (ref Html h, R r) => h.Text("ACT"), RowMenu = new TableMenu<R>(static r => r.Id, MenuItem.Link("a.del", "/x/" + TableMenu<R>.IdMark, Ic.Trash)) { PhoneOnly = phoneOnly } });
+        Assert.Contains("ACT<span class=\"t-more t-narrow\"></span>", Row(true));
+        Assert.Contains("ACT<span class=\"t-more\"></span>", Row(false));
+    }
+
+    [Fact]
     public void Filter_chips_have_the_side_menu_look_and_plain_chips_none()
     {
         Assert.Contains("class=\"chips swipe cl-1\"", Render(new FilterChips("c.name", new CountChip("/x", "c.name", 1, true))));
