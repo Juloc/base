@@ -2,7 +2,7 @@
 b-zonechoice { display: block; }
 b-zonechoice .zfield { display: none; }
 @media (scripting: enabled) {
-  b-zonechoice .field > .select { position: absolute; width: 1px; height: 1px; min-height: 0; opacity: 0; pointer-events: none; }
+  b-zonechoice select { position: absolute; width: 1px; clip-path: inset(50%); opacity: 0; pointer-events: none; }
   b-zonechoice .zfield { display: flex; }
 }
 b-zonechoice .zrow { box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px; border-radius: 20px; color: var(--text); font: 500 var(--text-m)/1.25 var(--font); text-align: left; cursor: pointer; }
