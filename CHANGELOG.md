@@ -27,6 +27,18 @@ what apps rely on; such changes are marked **Breaking**.
 - **`UpdateRow` can have a key of its own (additive): `Key = new UpdateRowKey(textKey, icon, question)`** for a row that waits for something else than an update (a restart, an app that did not come back). With a question it opens that dialog over the page, else it posts; it keeps its words on a phone. `NoBadge` leaves out the badge of a done row.
 
 - **Additive: the state of a page in one wide line (decision 974):** `Notice.State(kind, title, detail, action)` for `Ok`, `Warn` or `Danger`: a bold sentence, a quiet addition and at most one button under the page's title; on a phone a card with the button in full width. Its CSS `NoticeState.css` is linked only by a page that has one; the plain notice is unchanged.
+## 2.0.1-dev.82 (on dev; the release will be 2.0.1)
+- **Fixed: the add key (`AddBar`) is a raised white key with room round its + (it was a faint tint, its mark almost at the edge); People's + stands in the top bar on a phone and with the page's actions on a computer, and a lone icon key in a page head no longer hangs over the margin.**
+- **`PostButton` has the look and text of every other button (changes every app's look):** default `Kind` is `Tonal` (was `Quiet`) and `Mini` is false (was true), for the static `Write` too; an app that wants a quiet small one says `Kind = ButtonKind.Quiet, Mini = true`.
+- **Fixed: a table row with a labelled key has room for it (the row's "..." stood over the edge); a table in a card has air above its first and below its last row on a phone.**
+- The catalogue's examples: the buttons under a field have room, the save of the sortable list and of the settings under one form stands at the end of the form at the right.
+- **Fixed: number fields show no browser arrows; a search field is as round as every field (it was 16 px), and beside keys as high as they are.**
+- **Fixed: the text of a notice (the problem of a form) stands level with its symbol; a key under a notice and words under a meter in a card have room.**
+- **Fixed: `CountryList` shows the base's flags (`Flag`, not the emoji a Windows computer has no picture for) and the kit's check box; a `CheckList` with an error has no red square round its rows.**
+- **The arrow of a select and the placeholder of a picture file have the shape of the new symbols `down` and `image`.**
+- **`HeadUnseen()`: on a phone the top bar shows the page's title (changes the look of every page that uses it, `ListPage` without a head too); `HeadInBar()` is now the same call; `WithoutHead()` keeps the app's name.**
+- **Fixed: search results (`/search`) are never wider than a phone's window with a long title, and their symbols keep their shape.**
+- **No dots as a state (the owner):** tags have no leading dot (a state tag has its symbol, a plain label is a word); the live feed, log, media pills, terminal state, item bar, unread notice, the filter count of the bar and the week strip show a symbol or a number (changes their look).
 
 ## 2.0.1-dev.81 (tagged 23 Dec)
 

@@ -133,7 +133,7 @@ public sealed class Badge : IComponent
         BadgeKind.No => "no", BadgeKind.Fail => "fail", BadgeKind.Info => "info", _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
-    /// <summary>An icon of the one icon file instead of the one of the kind (decision 422); the empty text takes the icon away (the dot of the kind stays).</summary>
+    /// <summary>An icon of the one icon file instead of the one of the kind (decision 422); the empty text takes the icon away (the word and the tone stay).</summary>
     public string? IconName { get; init; }
 
     /// <summary>Every badge of this kind has the same width, so a column of badges is even (decision 422).</summary>
