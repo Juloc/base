@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.86 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.87 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.86 (tagged 24 Dec)
 
 - **Additive: the cards of an overview (decision 986):** `RowWell` (a short list in a well with raised rows, with `Head`, `Foot`, `Empty`, `OnPhone` and `InPairs`), `PanelGrid` (two or four equal cards: one column on a phone, two in a row, four on a big screen) and `FlagLead` (a country's flag in the place of a row's round tile). No other app changes.
 - **No two machines of a list have the same mark (additive for an app that asks; changes the letters of a name with a filler word, decision 987):** `ServerMark.LabelsOf` gives the labels of a whole list; "auf", "im", "of" and the like give no letter any more ("Claude auf cubi": CC). A chosen label always stands.
