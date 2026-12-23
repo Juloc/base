@@ -11741,6 +11741,11 @@
       "states": [],
       "members": [
         {
+          "name": "Confirms",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Icon",
           "type": "string",
           "access": "init"
@@ -11762,7 +11767,7 @@
         }
       ],
       "constructors": [
-        "(string Text, string Path, bool Primary, string Icon)"
+        "(string Text, string Path, bool Primary, string Icon, string Confirms)"
       ]
     },
     {
