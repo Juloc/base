@@ -2326,9 +2326,14 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             await Hit($"{todoWin} .d-wc[data-act=min]");
             await Mouse("mouseMoved", 5, 5);
             await Floats(expect, floating, "minimised");
+            // pressed in the taskbar, the window comes back as it went: large
             await Hit(".d-keys a.d-dk[data-app=todo]");
             await Mouse("mouseMoved", 5, 5);
-            await Task.Delay(700);
+            expect(await Until($"document.querySelector('{todoWin}').classList.contains('st-max')"), "the window that was minimised while large did not come back large from its key in the taskbar");
+            await Flush(expect, floating, "back from the taskbar");
+            await Hit($"{todoWin} .d-wc[data-act=max]");
+            await Mouse("mouseMoved", 5, 5);
+            await Floats(expect, floating, "made small after it came back");
             await SnapLeft(expect);
             await Flush(expect, floating, "snapped to the left edge");
             await Shot("desk-bar-flush-left");
