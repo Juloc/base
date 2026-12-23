@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.84 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.85 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.84 (tagged 23 Dec)
 
 - **Additive: the state of a page in one wide line (decision 974):** `Notice.State(kind, title, detail, action)` for `Ok`, `Warn` or `Danger`: a bold sentence, a quiet addition and at most one button under the page's title; on a phone a card with the button in full width. Its CSS `NoticeState.css` is linked only by a page that has one; the plain notice is unchanged.
 - **Fixed: the add key (`AddBar`) is a raised white key with room round its + (it was a faint tint, its mark almost at the edge); People's + stands in the top bar on a phone and with the page's actions on a computer, and a lone icon key in a page head no longer hangs over the margin.**
