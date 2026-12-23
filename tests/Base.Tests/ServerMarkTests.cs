@@ -17,7 +17,7 @@ public class ServerMarkTests
         var examples = JsonSerializer.Deserialize<List<Example>>(File.ReadAllText(Js("server-mark-examples.json")), new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
         Assert.NotEmpty(examples);
         foreach (var x in examples) Assert.Equal(x.Expect, new Expected(ServerMark.ColourOf(x.Key, x.Colour), ServerMark.LabelOf(x.Name, x.Label)));
-        Assert.Equal("", ServerMark.CleanLabel("abc"));
+        Assert.Equal("", ServerMark.CleanLabel("abcd"));
         Assert.Equal("\U0001F5A5\uFE0FA", ServerMark.CleanLabel("\U0001F5A5\uFE0FA"));
     }
 
