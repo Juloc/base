@@ -826,10 +826,10 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     internal const string DialogHeader = "X-Base-Dialog", ProbeHeader = "X-Base-Probe";
     internal const string AutoSaveHeader = "X-Base-Autosave", SavedHeader = "X-Base-Saved";
 
-    /// <summary>The line on top of a printed page (decision 951): the page's name, the app and today's date. Hidden on screen; print.css shows it.</summary>
+    /// <summary>The line on top of a printed page (decision 951): the page's name, the app and today's date. Hidden on screen (elements.css); print.css shows it.</summary>
     private static void PrintHead(ref Html b, PageBody body, ShellInfo shell)
     {
-        b.Open(Tag.P); b.Class("print-head"u8); b.Flag(Attr.Hidden);
+        b.Open(Tag.P); b.Class("print-head"u8);
         if (body.TitleKey is not null || body.TitleText is not null) { b.Open(Tag.B); if (body.TitleKey is not null) b.T(body.TitleKey); else b.Text(body.TitleText!); b.Close(Tag.B); }
         b.Open(Tag.Span); b.Text(shell.AppName); b.Close(Tag.Span);
         // the date alone as text: a <time> with the second would make two answers of the same page differ

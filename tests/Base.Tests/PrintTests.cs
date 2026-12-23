@@ -25,11 +25,13 @@ public class PrintTests
         var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog", member.Token)));
 
         Assert.Matches("<link rel=\"stylesheet\" href=\"/a/[0-9a-f]{16}/print.css\" media=\"print\">", html);
-        Assert.Contains("<p class=\"print-head\" hidden>", html);
+        Assert.Contains("<p class=\"print-head\">", html);
         var css = Repo.Read("src", "Base.Ui", "Theme", "print.css");
         Assert.Contains("color-scheme: light !important", css);
         Assert.Contains("print-color-adjust: exact", css);
         Assert.Contains("@page base-wide { size: landscape;", css);
         Assert.Contains("display: table-header-group", css);
+        // the screen hides the line by a rule, not by the hidden attribute, whose !important would win over print.css
+        Assert.Contains(".print-head { display: none; }", Repo.Read("src", "Base.Ui", "Styles", "elements.css"));
     }
 }
