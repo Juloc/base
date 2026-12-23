@@ -15,7 +15,7 @@ public class MenuBadgeProviderTests
         {
             lock (Asked) Asked.Add(place.Path);
             if (Fail) throw new InvalidOperationException("broken");
-            return place.Path == "/ask" ? MenuBadge.Of(7) : MenuBadge.None;
+            return place.Path == "/timeline" ? MenuBadge.Of(7) : MenuBadge.None;
         }
     }
 
@@ -36,7 +36,7 @@ public class MenuBadgeProviderTests
         lock (memory.Asked) memory.Asked.Clear();
         var (_, guestHtml) = await kit.VisitAsync("/settings", guest);
         Assert.DoesNotContain("nav-badge", guestHtml);
-        lock (memory.Asked) Assert.DoesNotContain("/ask", memory.Asked);              // the place he may not open is never asked
+        lock (memory.Asked) Assert.DoesNotContain("/timeline", memory.Asked);              // the place he may not open is never asked
         memory.Fail = true;
         var (broken, afterFail) = await kit.VisitAsync("/settings", member);
         Assert.Equal(System.Net.HttpStatusCode.OK, broken.StatusCode);                  // a failing provider shows no badge and breaks nothing

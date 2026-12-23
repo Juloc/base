@@ -163,7 +163,7 @@ public class NotificationTests
     // ---- the bell and the page ----
 
     [Fact]
-    public async Task Every_page_of_a_signed_in_person_has_the_bell_with_the_number_of_unread_and_it_leads_to_the_page()
+    public async Task Every_page_of_a_signed_in_person_has_the_profile_with_the_number_of_unread_and_it_leads_to_the_page()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAsync(db);
@@ -171,13 +171,15 @@ public class NotificationTests
         var ct = TestContext.Current.CancellationToken;
 
         var none = await Get(kit, ann, "/");
-        Assert.Matches(@"<a[^>]*class=""[^""]*notif-line[^""]*""[^>]*href=""/notifications""", none);     // look 3D: the bell is a line of the person menu
+        Assert.Matches(@"<a class=""btn ghost icon-only pr-bell-btn"" href=""/notifications""", none);     // decision 877: the bell is its own key
+        Assert.Contains("No new notifications", none);                                   // its line is always there
         Assert.DoesNotContain("bell-count", none);                                       // nothing unread: no number
 
         await Of(kit).SendAsync(ann.Id, new NotificationDraft("a", "One"), ct);
         var second = await Of(kit).SendAsync(ann.Id, new NotificationDraft("a", "Two"), ct);
         var two = await Get(kit, ann, "/");
         Assert.Matches(@"class=""[^""]*bell-count[^""]*""[^>]*>2<", two);
+        Assert.Contains("2 new notifications", two);
         await Post(kit, ann, "/notifications", new("do", "read"), new("id", second.ToString()));
         Assert.Matches(@"class=""[^""]*bell-count[^""]*""[^>]*>1<", await Get(kit, ann, "/"));
         // a number above 99 is "99+"
@@ -197,14 +199,18 @@ public class NotificationTests
         Assert.Contains("Title &lt;b&gt;bold&lt;/b&gt;", html);                          // text, never markup (SEC-05)
         Assert.Contains("Body &amp; more", html);
         Assert.DoesNotContain("<b>bold</b>", html);
-        Assert.Matches(@"<section[^>]*class=""[^""]*notice-group", html);                // a group per app, under the app's name
-        Assert.Contains("href=\"/settings\"", html);
-        // marking and dismissing are forms with the token: the page works without script
-        Assert.Matches(@"<form[^>]*method=""post""[^>]*action=""/notifications""", html);
-        Assert.Matches(@"name=""do""[^>]*value=""read""", html);
-        Assert.Matches(@"name=""id""[^>]*value=""" + one + @"""", html);
+        Assert.Contains("data-np=\"tray\"", html);                                       // one tray; the cards are the notifications by day (decision 868)
+        Assert.Matches(@"<a class=""np-card note unread"" href=""/settings"" data-id=""" + one + @"""", html);
+        Assert.Contains("<span class=\"badge accent\">", html);                           // the tag with its icon, never a dot
+        Assert.DoesNotContain("notice-group", html);
+        // "Mark all read" is the page's key (the dock or the top bar), a form with the token; the page works without script
+        Assert.Matches(@"<form[^>]*method=""post""[^>]*action=""/notifications""[^>]*id=""read-all""|<form[^>]*id=""read-all""[^>]*action=""/notifications""", html);
+        Assert.Matches(@"name=""do""[^>]*value=""all""", html);
         Assert.Contains("name=\"_token\"", html);
         Assert.DoesNotContain("<script", Regex.Replace(html, @"<script[^>]*src=""/a/[0-9a-f]{16}/[^""]+""[^>]*></script>", ""));
+        // the tray part is the caller's own only
+        Assert.Contains("Title &lt;b&gt;bold&lt;/b&gt;", await Get(kit, ann, "/notifications/tray", part: true));
+        Assert.DoesNotContain("Title", await Get(kit, await kit.AddPersonAsync("Test Cy", "member", "en"), "/notifications/tray", part: true));
         // empty: says so
         var bob = await kit.AddPersonAsync("Test Bob", "member", "en");
         Assert.Contains("No notifications", await Get(kit, bob, "/notifications"));

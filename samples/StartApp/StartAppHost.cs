@@ -26,6 +26,7 @@ public static class StartAppHost
         Icon = "bookmark",
         // the file part (decision 407): a person keeps files, attaches them to an entry and shares one by link; the page /files is in the menu
         Files = new FilesOptions(),
+        FilePick = new FilePickOptions(),      // the one "choose a file" (decision 886): the catalogue shows its field and dialog
         // the one setting of the list: the person's own filter, which is also the default of the "open only" choice
         Settings = [SettingRule.Bool("items.hideDone", SettingScope.Person)],
         // the guided setup (decisions 796 and 797): two steps for the administrator (the second may be put off; the first is done when a second person exists, the second when the address of the site is set)
@@ -43,18 +44,15 @@ public static class StartAppHost
         ],
         // the AI of the app: the wide top bar shows the spark that leads to its page
         AiPage = "/ask",
-        // the settings: the list of areas at the left, the chosen section beside it (UI-12)
-        SettingsBeside = true,
         // the menu: the list, and the settings at the foot (and in the person menu)
         Places =
         [
             new("/overview", "nav.overview", "activity", "items.read"),
             new("/", "nav.items", "list", "items.read"),
             new("/timeline", "nav.timeline", "calendar", "items.read"),
-            new("/ask", "nav.ask", "spark", "items.read"),
             new(FilePaths.List, "nav.files", "folder", Permissions.Session),
             new("/settings", "settings.title", "sliders", Permissions.Session, Foot: true),
-            // the app's own area of the settings: it stands first among the person's areas, so a wide screen opens it (decision 830)
+            // the app's own area of the settings: it stands first among the person's areas, so a wide screen opens it (decision 859)
             new("/settings/list", "settings.list", "list", Permissions.Session, SettingsGroup: "settings.group.person", SubKey: "settings.list_sub"),
         ],
         Roles =

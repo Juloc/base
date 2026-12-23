@@ -28,7 +28,9 @@
       "purpose": "The page's actions, the same in every app (decision of 2026-12-14): a page adds an ActionBar and the frame writes it in the top bar, the page itself keeps noth…",
       "ids": [
         "action-bar",
-        "action-bar-with-selection-and-save"
+        "action-bar-with-selection-and-save",
+        "buttons-in-every-place",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -42,12 +44,29 @@
           "title": "Action bar with selection and save",
           "group": "Frame",
           "purpose": "The same ActionBar with its two extras, which the frame also puts in the top bar."
+        },
+        {
+          "id": "buttons-in-every-place",
+          "title": "Buttons in every place",
+          "group": "Actions",
+          "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "FirstIsHeadKey",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "InHeadWide",
           "type": "bool",
@@ -1054,7 +1073,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "WideOnly",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string href, string labelKey)"
       ]
@@ -1099,7 +1124,8 @@
       "purpose": "A notice stays in the page, in four tones (a danger notice is announced at once).",
       "ids": [
         "notices-and-badges",
-        "badge-with-a-text"
+        "badge-with-a-text",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -1113,6 +1139,12 @@
           "title": "Badge with a text",
           "group": "Building blocks",
           "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [
@@ -1407,7 +1439,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         }
       ],
@@ -1442,11 +1475,18 @@
     {
       "name": "Button",
       "folder": "src/Base.Ui",
-      "purpose": "A button sends its form; a link button leads somewhere.",
+      "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
+        "buttons-in-every-place",
         "buttons"
       ],
       "entries": [
+        {
+          "id": "buttons-in-every-place",
+          "title": "Buttons in every place",
+          "group": "Actions",
+          "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
         {
           "id": "buttons",
           "title": "Buttons",
@@ -1464,7 +1504,19 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
+          ]
+        },
+        {
+          "enum": "ButtonSize",
+          "values": [
+            "Normal",
+            "Small",
+            "Large",
+            "Compact",
+            "FieldHigh",
+            "BarHigh"
           ]
         }
       ],
@@ -1520,6 +1572,11 @@
           "access": "init"
         },
         {
+          "name": "Size",
+          "type": "ButtonSize",
+          "access": "init"
+        },
+        {
           "name": "Value",
           "type": "string",
           "access": "init"
@@ -1565,7 +1622,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         }
       ],
@@ -1690,7 +1748,8 @@
       "folder": "src/Base.Ui",
       "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping).",
       "ids": [
-        "capsule-and-tabs"
+        "capsule-and-tabs",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -1698,6 +1757,12 @@
           "title": "Capsule and tabs",
           "group": "Frame",
           "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping)."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],
@@ -1916,6 +1981,7 @@
         "chart-bars-horizontal",
         "chart-bars-horizontal-stacked",
         "chart-lines",
+        "chart-close-to-its-values",
         "chart-donut",
         "chart-with-legend"
       ],
@@ -1961,6 +2027,12 @@
           "title": "Chart lines",
           "group": "Charts",
           "purpose": "Several smooth lines (Kind = ChartKind.Lines), one per series, each with a dot on its places (up to 16 places) and a soft lift; the scale is the highest single…"
+        },
+        {
+          "id": "chart-close-to-its-values",
+          "title": "Chart close to its values",
+          "group": "Charts",
+          "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…"
         },
         {
           "id": "chart-donut",
@@ -2018,8 +2090,18 @@
           "access": "init"
         },
         {
+          "name": "Scale",
+          "type": "ChartScale",
+          "access": "init"
+        },
+        {
           "name": "Select",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Targets",
+          "type": "IReadOnlyList<ChartTarget>",
           "access": "init"
         },
         {
@@ -2272,6 +2354,40 @@
       ]
     },
     {
+      "name": "ChartScale",
+      "folder": "src/Base.Ui/Components/Chart",
+      "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…",
+      "ids": [
+        "chart-close-to-its-values"
+      ],
+      "entries": [
+        {
+          "id": "chart-close-to-its-values",
+          "title": "Chart close to its values",
+          "group": "Charts",
+          "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "Between"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "From",
+          "type": "double?",
+          "access": "get"
+        },
+        {
+          "name": "To",
+          "type": "double?",
+          "access": "get"
+        }
+      ],
+      "constructors": []
+    },
+    {
       "name": "ChartSelect",
       "folder": "src/Base.Ui/Components/Chart",
       "purpose": "The selector alone (ChartSelect): a set-in track with a white raised key on the chosen part, a list of plain links.",
@@ -2299,7 +2415,8 @@
       "folder": "src/Base.Ui/Components/Chart",
       "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…",
       "ids": [
-        "chart-area-stacked"
+        "chart-area-stacked",
+        "chart-close-to-its-values"
       ],
       "entries": [
         {
@@ -2307,6 +2424,12 @@
           "title": "Chart area stacked",
           "group": "Charts",
           "purpose": "Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…"
+        },
+        {
+          "id": "chart-close-to-its-values",
+          "title": "Chart close to its values",
+          "group": "Charts",
+          "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…"
         }
       ],
       "variants": [],
@@ -2315,6 +2438,11 @@
       ],
       "states": [],
       "members": [
+        {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
         {
           "name": "Colour",
           "type": "int",
@@ -2338,6 +2466,47 @@
       ],
       "constructors": [
         "(string Label, int Colour, string Tone)"
+      ]
+    },
+    {
+      "name": "ChartTarget",
+      "folder": "src/Base.Ui/Components/Chart",
+      "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…",
+      "ids": [
+        "chart-close-to-its-values"
+      ],
+      "entries": [
+        {
+          "id": "chart-close-to-its-values",
+          "title": "Chart close to its values",
+          "group": "Charts",
+          "purpose": "A course that would be a flat line from zero: a chart of lines with Scale = ChartScale.Close (round steps around the values, the numbers at the bottom and the…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "Keyed"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "Label",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "double",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(double Value, string Label)"
       ]
     },
     {
@@ -2603,7 +2772,8 @@
       "ids": [
         "chips-with-a-label-and-numbers",
         "chips",
-        "state-disabled"
+        "state-disabled",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -2623,6 +2793,12 @@
           "title": "State disabled",
           "group": "Messages",
           "purpose": "Everything that cannot be used now fades to half, shows the not-allowed cursor and takes no hover or tap, with its label still readable: buttons, fields, switc…"
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],
@@ -2870,7 +3046,8 @@
           "values": [
             "Auto",
             "Narrow",
-            "Medium"
+            "Medium",
+            "Small"
           ]
         }
       ],
@@ -2919,6 +3096,11 @@
         },
         {
           "name": "NewTab",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "OneLine",
           "type": "bool",
           "access": "init"
         },
@@ -5212,6 +5394,68 @@
       "constructors": []
     },
     {
+      "name": "FilePick",
+      "folder": "src/Base.Ui/Components/FilePick",
+      "purpose": "The one \"choose a file\" of every app (decision 886): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the…",
+      "ids": [
+        "file-pick"
+      ],
+      "entries": [
+        {
+          "id": "file-pick",
+          "title": "File pick",
+          "group": "Parts with script",
+          "purpose": "The one \"choose a file\" of every app (decision 886): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "FilePickDialog",
+      "folder": "src/Base.Ui/Components/FilePick",
+      "purpose": "The card behind FilePick.Field (the page /base/pick): the switch of the sources on top when the Files app is connected too (then also Google Drive; short names…",
+      "ids": [
+        "file-pick-dialog",
+        "file-pick"
+      ],
+      "entries": [
+        {
+          "id": "file-pick-dialog",
+          "title": "File pick dialog",
+          "group": "Dialogs",
+          "purpose": "The card behind FilePick.Field (the page /base/pick): the switch of the sources on top when the Files app is connected too (then also Google Drive; short names…"
+        },
+        {
+          "id": "file-pick",
+          "title": "File pick",
+          "group": "Parts with script",
+          "purpose": "The one \"choose a file\" of every app (decision 886): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "FilesOrigin",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "FilesUrl",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string fieldId, bool multiple, string accept)"
+      ]
+    },
+    {
       "name": "FileRow",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A file or a folder as a row with a menu of actions at its end , and the same files as tiles in a grid: the thumbnail of an image (Thumb), or the ending of the…",
@@ -5243,6 +5487,29 @@
       ],
       "constructors": [
         "(string name, string meta, bool folder, MenuItem[] actions)"
+      ]
+    },
+    {
+      "name": "FileSaveDialog",
+      "folder": "src/Base.Ui/Components/FilePick",
+      "purpose": "The card behind the menu line FilePick.SaveLine (decision 888; the page /base/pick/save): the Files app's own save page in a frame (the file, its name, the fol…",
+      "ids": [
+        "save-in-files-dialog"
+      ],
+      "entries": [
+        {
+          "id": "save-in-files-dialog",
+          "title": "Save in Files dialog",
+          "group": "Dialogs",
+          "purpose": "The card behind the menu line FilePick.SaveLine (decision 888; the page /base/pick/save): the Files app's own save page in a frame (the file, its name, the fol…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string fileRef, string name, string filesUrl, string filesOrigin, string token)"
       ]
     },
     {
@@ -5324,9 +5591,19 @@
       "states": [],
       "members": [
         {
+          "name": "Filtered",
+          "type": "bool",
+          "access": "get"
+        },
+        {
           "name": "Keep",
           "type": "IReadOnlyList<ValueTuple<string, string>>",
           "access": "init"
+        },
+        {
+          "name": "ResetHref",
+          "type": "string",
+          "access": "get"
         },
         {
           "name": "SearchLabelKey",
@@ -6197,6 +6474,11 @@
       "states": [],
       "members": [
         {
+          "name": "Autosave",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Confirms",
           "type": "string",
           "access": "init"
@@ -6207,12 +6489,27 @@
           "access": "init"
         },
         {
+          "name": "Guard",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Id",
           "type": "string",
           "access": "init"
         },
         {
           "name": "Layout",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Multipart",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Reload",
           "type": "string",
           "access": "init"
         },
@@ -6268,7 +6565,8 @@
         "form-with-fields",
         "text-suggestions",
         "two-fields--password-eye-and-a-wide-button",
-        "date--month-and-time-fields--and-a-choice-of-three"
+        "date--month-and-time-fields--and-a-choice-of-three",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -6294,6 +6592,12 @@
           "title": "Date, month and time fields, and a choice of three",
           "group": "Forms",
           "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time)."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [
@@ -6365,6 +6669,11 @@
           "name": "Model",
           "type": "T",
           "access": "get"
+        },
+        {
+          "name": "Multipart",
+          "type": "bool",
+          "access": "init"
         },
         {
           "name": "Over",
@@ -6489,7 +6798,8 @@
       "folder": "src/Base.Ui",
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
       "ids": [
-        "choices"
+        "choices",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -6497,6 +6807,12 @@
           "title": "Choices",
           "group": "Forms",
           "purpose": "A native choice, a check box, a switch, a segmented choice and a slider."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],
@@ -6513,7 +6829,8 @@
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
       "ids": [
         "choices",
-        "dropdown-with-search"
+        "dropdown-with-search",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -6527,6 +6844,12 @@
           "title": "Dropdown with search",
           "group": "Parts with script",
           "purpose": "A real select that works without script."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],
@@ -6670,7 +6993,8 @@
       "folder": "src/Base.Ui",
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
       "ids": [
-        "choices"
+        "choices",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -6678,6 +7002,12 @@
           "title": "Choices",
           "group": "Forms",
           "purpose": "A native choice, a check box, a switch, a segmented choice and a slider."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],
@@ -7239,7 +7569,7 @@
         }
       ],
       "constructors": [
-        "(string file, bool filled)"
+        "(string file, bool filled, Func<string, string> address)"
       ]
     },
     {
@@ -8099,11 +8429,18 @@
     {
       "name": "LinkButton",
       "folder": "src/Base.Ui",
-      "purpose": "A button sends its form; a link button leads somewhere.",
+      "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
+        "buttons-in-every-place",
         "buttons"
       ],
       "entries": [
+        {
+          "id": "buttons-in-every-place",
+          "title": "Buttons in every place",
+          "group": "Actions",
+          "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
         {
           "id": "buttons",
           "title": "Buttons",
@@ -8121,7 +8458,19 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
+          ]
+        },
+        {
+          "enum": "ButtonSize",
+          "values": [
+            "Normal",
+            "Small",
+            "Large",
+            "Compact",
+            "FieldHigh",
+            "BarHigh"
           ]
         }
       ],
@@ -8176,6 +8525,11 @@
         {
           "name": "Rel",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "ButtonSize",
           "access": "init"
         },
         {
@@ -8260,6 +8614,11 @@
       "states": [],
       "members": [
         {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Danger",
           "type": "bool",
           "access": "init"
@@ -8271,6 +8630,11 @@
         },
         {
           "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
           "type": "string",
           "access": "init"
         }
@@ -8593,7 +8957,16 @@
           "purpose": "Outside HTML (an HTML mail) in a frame that can do nothing: no script, no form, no origin of its own, and a content policy that the endpoint sends with it."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "LockedSize",
+          "values": [
+            "Long",
+            "Medium",
+            "Short"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
@@ -8610,6 +8983,11 @@
         {
           "name": "OutsideImages",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "LockedSize",
           "access": "init"
         },
         {
@@ -10062,7 +10440,16 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
+          ]
+        },
+        {
+          "enum": "MenuBadgeTone",
+          "values": [
+            "Alert",
+            "Accent",
+            "Amber"
           ]
         },
         {
@@ -10089,6 +10476,11 @@
           "access": "init"
         },
         {
+          "name": "KeyClasses",
+          "type": "string",
+          "access": "get"
+        },
+        {
           "name": "Kind",
           "type": "ButtonKind",
           "access": "init"
@@ -10101,7 +10493,7 @@
     {
       "name": "MenuBadge",
       "folder": "src/Base.Ui/Components/MenuBadge",
-      "purpose": "A dot, a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).",
+      "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).",
       "ids": [
         "menu-badge"
       ],
@@ -10110,10 +10502,19 @@
           "id": "menu-badge",
           "title": "Menu badge",
           "group": "Frame",
-          "purpose": "A dot, a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge)."
+          "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge)."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "MenuBadgeTone",
+          "values": [
+            "Alert",
+            "Accent",
+            "Amber"
+          ]
+        }
+      ],
       "factories": [
         "Of"
       ],
@@ -10138,8 +10539,43 @@
           "name": "IsNone",
           "type": "bool",
           "access": "get"
+        },
+        {
+          "name": "Tone",
+          "type": "MenuBadgeTone",
+          "access": "get"
         }
       ],
+      "constructors": []
+    },
+    {
+      "name": "MenuBadgeTone",
+      "folder": "src/Base.Ui/Components/MenuBadge",
+      "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).",
+      "ids": [
+        "menu-badge"
+      ],
+      "entries": [
+        {
+          "id": "menu-badge",
+          "title": "Menu badge",
+          "group": "Frame",
+          "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge)."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MenuBadgeTone",
+          "values": [
+            "Alert",
+            "Accent",
+            "Amber"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
       "constructors": []
     },
     {
@@ -10212,6 +10648,11 @@
           "access": "init"
         },
         {
+          "name": "Needs",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Target",
           "type": "string",
           "access": "init"
@@ -10228,7 +10669,7 @@
         }
       ],
       "constructors": [
-        "(MenuKind Kind, string TextKey, string Target, string IconName, bool Danger, bool Current, string Text, ValueTuple<string, string>[] Fields, bool Dialog, bool Disabled)"
+        "(MenuKind Kind, string TextKey, string Target, string IconName, bool Danger, bool Current, string Text, ValueTuple<string, string>[] Fields, bool Dialog, bool Disabled, string Needs)"
       ]
     },
     {
@@ -10725,6 +11166,29 @@
       ]
     },
     {
+      "name": "NavGroupView",
+      "folder": "src/Base.Ui/Components/NavGroup",
+      "purpose": "A place of the side menu can be the head of a group (Place.Under names it): the head has an icon, a name and a chevron, its places stand under it without icons…",
+      "ids": [
+        "side-menu-with-groups"
+      ],
+      "entries": [
+        {
+          "id": "side-menu-with-groups",
+          "title": "Side menu with groups",
+          "group": "Frame",
+          "purpose": "A place of the side menu can be the head of a group (Place.Under names it): the head has an icon, a name and a chevron, its places stand under it without icons…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(Place head, IReadOnlyList<Place> places, Place current, string id, Func<Place, MenuBadge> badge)"
+      ]
+    },
+    {
       "name": "NavLink",
       "folder": "src/Base.Ui",
       "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping).",
@@ -10771,6 +11235,29 @@
       ],
       "constructors": [
         "(string Href, string TextKey, bool Current, string IconName)"
+      ]
+    },
+    {
+      "name": "NoMatches",
+      "folder": "src/Base.Ui",
+      "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.",
+      "ids": [
+        "state-empty"
+      ],
+      "entries": [
+        {
+          "id": "state-empty",
+          "title": "State empty",
+          "group": "Messages",
+          "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string resetHref)"
       ]
     },
     {
@@ -10972,6 +11459,35 @@
       ]
     },
     {
+      "name": "NoticeTray",
+      "folder": "src/Base.Ui/Components/Profile",
+      "purpose": "The content of the notifications page: one set-in tray with raised cards.",
+      "ids": [
+        "notifications-tray"
+      ],
+      "entries": [
+        {
+          "id": "notifications-tray",
+          "title": "Notifications tray",
+          "group": "Frame",
+          "purpose": "The content of the notifications page: one set-in tray with raised cards."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Source",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<ActivityView> running, IReadOnlyList<ActivityResult> results, IReadOnlyList<NoticeEntry> entries)"
+      ]
+    },
+    {
       "name": "NumberBox",
       "folder": "src/Base.Ui/Components/NumberBox",
       "purpose": "One to four number boxes in a row: a number and a label (a text key, or a ready text with NumberBox.OfText; the icon is not drawn in the B2 look); a box with a…",
@@ -11121,6 +11637,29 @@
       "members": [],
       "constructors": [
         "(TrioItem[] items)"
+      ]
+    },
+    {
+      "name": "PageBody",
+      "folder": "src/Base.Ui",
+      "purpose": "BaseAppOptions.FrameBar: a bar of the app at the bottom of every page of its frame (a player).",
+      "ids": [
+        "bar-at-the-bottom-of-the-frame"
+      ],
+      "entries": [
+        {
+          "id": "bar-at-the-bottom-of-the-frame",
+          "title": "Bar at the bottom of the frame",
+          "group": "Frame",
+          "purpose": "BaseAppOptions.FrameBar: a bar of the app at the bottom of every page of its frame (a player)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "()"
       ]
     },
     {
@@ -11520,6 +12059,125 @@
       ]
     },
     {
+      "name": "Place",
+      "folder": "src/Base.Ui",
+      "purpose": "A place of the side menu can be the head of a group (Place.Under names it): the head has an icon, a name and a chevron, its places stand under it without icons…",
+      "ids": [
+        "side-menu-with-groups"
+      ],
+      "entries": [
+        {
+          "id": "side-menu-with-groups",
+          "title": "Side menu with groups",
+          "group": "Frame",
+          "purpose": "A place of the side menu can be the head of a group (Place.Under names it): the head has an icon, a name and a chevron, its places stand under it without icons…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Admin",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Also",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
+          "name": "Check",
+          "type": "Func<Caller, bool>",
+          "access": "init"
+        },
+        {
+          "name": "Foot",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "IsAdminArea",
+          "type": "bool",
+          "access": "get"
+        },
+        {
+          "name": "IsArea",
+          "type": "bool",
+          "access": "get"
+        },
+        {
+          "name": "MenuOnly",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "NavGroup",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NotInSettingsMenu",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Parent",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Path",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Permission",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "PhoneBar",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "SettingsGroup",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SubKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TagKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Under",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Path, string TextKey, string Icon, string Permission, IReadOnlyList<string> Also, bool Foot, bool MenuOnly, Func<Caller, bool> Check, string SettingsGroup, string SubKey)"
+      ]
+    },
+    {
       "name": "PlainTextBody",
       "folder": "src/Base.Ui/Components/LockedFrame",
       "purpose": "Outside HTML (an HTML mail) in a frame that can do nothing: no script, no form, no origin of its own, and a content policy that the endpoint sends with it.",
@@ -11574,7 +12232,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         }
       ],
@@ -11680,6 +12339,29 @@
       "members": [],
       "constructors": [
         "(Error error)"
+      ]
+    },
+    {
+      "name": "ProfileSnapshot",
+      "folder": "src/Base.Ui/Components/Profile",
+      "purpose": "The bell is its own key with the number of new notifications; the picture (a row at the foot of the side list on a computer, a key in the top bar on a phone) o…",
+      "ids": [
+        "profile"
+      ],
+      "entries": [
+        {
+          "id": "profile",
+          "title": "Profile",
+          "group": "Frame",
+          "purpose": "The bell is its own key with the number of new notifications; the picture (a row at the foot of the side list on a computer, a key in the top bar on a phone) o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(ShellInfo info, Caller caller, int unread)"
       ]
     },
     {
@@ -12464,22 +13146,34 @@
     {
       "name": "SettingsAreas",
       "folder": "src/Base.Ui",
-      "purpose": "On a phone the settings are a list of areas (icon, name, a line, an arrow) and an area is a page of its own with a way back; a wide screen has the same areas i…",
+      "purpose": "On a phone the settings are a list of areas (icon, name, a line, an arrow) and an area is a page of its own with a way back; a wide screen has the same areas,…",
       "ids": [
-        "list-of-settings-areas"
+        "list-of-settings-areas",
+        "settings-menu-entry"
       ],
       "entries": [
         {
           "id": "list-of-settings-areas",
           "title": "List of settings areas",
           "group": "Frame",
-          "purpose": "On a phone the settings are a list of areas (icon, name, a line, an arrow) and an area is a page of its own with a way back; a wide screen has the same areas i…"
+          "purpose": "On a phone the settings are a list of areas (icon, name, a line, an arrow) and an area is a page of its own with a way back; a wide screen has the same areas,…"
+        },
+        {
+          "id": "settings-menu-entry",
+          "title": "Settings menu entry",
+          "group": "Frame",
+          "purpose": "An area in the side menu that the settings and the administration swap to (decision 859): icon, name, the line under it (Place.SubKey, two lines at most) and a…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Admin",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "Parent",
           "type": "string",
@@ -12595,29 +13289,6 @@
       ]
     },
     {
-      "name": "SettingsLayout",
-      "folder": "src/Base.Ui",
-      "purpose": "The areas beside the section (UI-12); a phone shows the list, then the section with a way back.",
-      "ids": [
-        "settings-layout"
-      ],
-      "entries": [
-        {
-          "id": "settings-layout",
-          "title": "Settings layout",
-          "group": "Frame",
-          "purpose": "The areas beside the section (UI-12); a phone shows the list, then the section with a way back."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(IComponent section)"
-      ]
-    },
-    {
       "name": "SettingsSection",
       "folder": "src/Base.Web/Settings",
       "purpose": "Several cards under ONE form and no button of their own: the page's action pill saves it (a Button with FormId = SettingsForm.DefaultId).",
@@ -12669,6 +13340,40 @@
       ],
       "constructors": [
         "(string TitleKey, IReadOnlyList<SettingField> Fields)"
+      ]
+    },
+    {
+      "name": "ShellProfile",
+      "folder": "src/Base.Ui/Components/Profile",
+      "purpose": "The bell is its own key with the number of new notifications; the picture (a row at the foot of the side list on a computer, a key in the top bar on a phone) o…",
+      "ids": [
+        "profile"
+      ],
+      "entries": [
+        {
+          "id": "profile",
+          "title": "Profile",
+          "group": "Frame",
+          "purpose": "The bell is its own key with the number of new notifications; the picture (a row at the foot of the side list on a computer, a key in the top bar on a phone) o…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Phone",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, IReadOnlyList<ActivityView> running, IReadOnlyList<ActivityResult> unseen, int unread)"
       ]
     },
     {
@@ -12993,11 +13698,18 @@
     {
       "name": "SplitButton",
       "folder": "src/Base.Ui/Components/SplitButton",
-      "purpose": "The main action and a small arrow with the alternatives, which stand above it in the shape of the whole button.",
+      "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
+        "buttons-in-every-place",
         "split-button"
       ],
       "entries": [
+        {
+          "id": "buttons-in-every-place",
+          "title": "Buttons in every place",
+          "group": "Actions",
+          "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
         {
           "id": "split-button",
           "title": "Split button",
@@ -13015,7 +13727,8 @@
             "Danger",
             "QuietDanger",
             "Outline",
-            "Neutral"
+            "Neutral",
+            "Confirm"
           ]
         }
       ],
@@ -13094,6 +13807,205 @@
       ],
       "constructors": [
         "(string TextKey, string Href, string Name, string Value, string IconName, bool Danger)"
+      ]
+    },
+    {
+      "name": "SplitList",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
+      "ids": [
+        "list-and-entry-side-by-side"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry-side-by-side",
+          "title": "List and entry side by side",
+          "group": "Frame",
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "MoreHref",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string address, string labelKey, IEnumerable<SplitRow> rows)"
+      ]
+    },
+    {
+      "name": "SplitMark",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
+      "ids": [
+        "list-and-entry-side-by-side"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry-side-by-side",
+          "title": "List and entry side by side",
+          "group": "Frame",
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Icon, string LabelKey)"
+      ]
+    },
+    {
+      "name": "SplitPane",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
+      "ids": [
+        "list-and-entry-side-by-side"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry-side-by-side",
+          "title": "List and entry side by side",
+          "group": "Frame",
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Bar",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IComponent body)"
+      ]
+    },
+    {
+      "name": "SplitRow",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
+      "ids": [
+        "list-and-entry-side-by-side"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry-side-by-side",
+          "title": "List and entry side by side",
+          "group": "Frame",
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Marks",
+          "type": "IReadOnlyList<SplitMark>",
+          "access": "init"
+        },
+        {
+          "name": "Third",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Unread",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "When",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Id, string Href, string Title, string When)"
+      ]
+    },
+    {
+      "name": "SplitView",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
+      "ids": [
+        "list-and-entry-side-by-side"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry-side-by-side",
+          "title": "List and entry side by side",
+          "group": "Frame",
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(SplitPane list, SplitPane entry)"
       ]
     },
     {
@@ -13328,6 +14240,76 @@
       ],
       "constructors": [
         "(IEnumerable<JobStepDef> steps)"
+      ]
+    },
+    {
+      "name": "StepTimeline",
+      "folder": "src/Base.Ui/Components/StepTimeline",
+      "purpose": "The five fixed steps of an update (backup, download, install, restart, check) as a vertical timeline (StepTimeline with a StepTimelineView): every step is its…",
+      "ids": [
+        "step-timeline"
+      ],
+      "entries": [
+        {
+          "id": "step-timeline",
+          "title": "Step timeline",
+          "group": "Updates",
+          "purpose": "The five fixed steps of an update (backup, download, install, restart, check) as a vertical timeline (StepTimeline with a StepTimelineView): every step is its…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Live",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(StepTimelineView view, string pollAddress)"
+      ]
+    },
+    {
+      "name": "StepTimelineView",
+      "folder": "src/Base.Ui/Components/StepTimeline",
+      "purpose": "The five fixed steps of an update (backup, download, install, restart, check) as a vertical timeline (StepTimeline with a StepTimelineView): every step is its…",
+      "ids": [
+        "step-timeline"
+      ],
+      "entries": [
+        {
+          "id": "step-timeline",
+          "title": "Step timeline",
+          "group": "Updates",
+          "purpose": "The five fixed steps of an update (backup, download, install, restart, check) as a vertical timeline (StepTimeline with a StepTimelineView): every step is its…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "FromJson"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "Result",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "State",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Steps",
+          "type": "IReadOnlyList<TimelineStep>",
+          "access": "get"
+        }
+      ],
+      "constructors": [
+        "(string state, IReadOnlyList<TimelineStep> steps, string result)"
       ]
     },
     {
@@ -13601,6 +14583,7 @@
         "explorer-table",
         "table-with-card-rows",
         "state-empty",
+        "table-with-pinned-columns",
         "task-row-with-a-tick-ring"
       ],
       "entries": [
@@ -13657,6 +14640,12 @@
           "title": "State empty",
           "group": "Messages",
           "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps."
+        },
+        {
+          "id": "table-with-pinned-columns",
+          "title": "Table with pinned columns",
+          "group": "Parts with script",
+          "purpose": "For a list with many columns that must all stay (decision 941): Pinned = true on an explorer."
         },
         {
           "id": "task-row-with-a-tick-ring",
@@ -13753,6 +14742,11 @@
         {
           "name": "Panel",
           "type": "TablePanel<TRow>?",
+          "access": "init"
+        },
+        {
+          "name": "Pinned",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -14326,7 +15320,8 @@
       "folder": "src/Base.Ui",
       "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping).",
       "ids": [
-        "capsule-and-tabs"
+        "capsule-and-tabs",
+        "parts-in-every-place"
       ],
       "entries": [
         {
@@ -14334,6 +15329,12 @@
           "title": "Capsule and tabs",
           "group": "Frame",
           "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping)."
+        },
+        {
+          "id": "parts-in-every-place",
+          "title": "Parts in every place",
+          "group": "Building blocks",
+          "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
       "variants": [],
@@ -14977,6 +15978,138 @@
       ]
     },
     {
+      "name": "TimelineLine",
+      "folder": "src/Base.Ui/Components/StepTimeline",
+      "purpose": "The five fixed steps of an update (backup, download, install, restart, check) as a vertical timeline (StepTimeline with a StepTimelineView): every step is its…",
+      "ids": [
+        "step-timeline"
+      ],
+      "entries": [
+        {
+          "id": "step-timeline",
+          "title": "Step timeline",
+          "group": "Updates",
+          "purpose": "The five fixed steps of an update (backup, download, install, restart, check) as a vertical timeline (StepTimeline with a StepTimelineView): every step is its…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "State",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Text, string State)"
+      ]
+    },
+    {
+      "name": "TimelineMeter",
+      "folder": "src/Base.Ui/Components/StepTimeline",
+      "purpose": "The five fixed steps of an update (backup, download, install, restart, check) as a vertical timeline (StepTimeline with a StepTimelineView): every step is its…",
+      "ids": [
+        "step-timeline"
+      ],
+      "entries": [
+        {
+          "id": "step-timeline",
+          "title": "Step timeline",
+          "group": "Updates",
+          "purpose": "The five fixed steps of an update (backup, download, install, restart, check) as a vertical timeline (StepTimeline with a StepTimelineView): every step is its…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Done",
+          "type": "long",
+          "access": "init"
+        },
+        {
+          "name": "Total",
+          "type": "long",
+          "access": "init"
+        },
+        {
+          "name": "Unit",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(long Done, long Total, string Unit)"
+      ]
+    },
+    {
+      "name": "TimelineStep",
+      "folder": "src/Base.Ui/Components/StepTimeline",
+      "purpose": "The five fixed steps of an update (backup, download, install, restart, check) as a vertical timeline (StepTimeline with a StepTimelineView): every step is its…",
+      "ids": [
+        "step-timeline"
+      ],
+      "entries": [
+        {
+          "id": "step-timeline",
+          "title": "Step timeline",
+          "group": "Updates",
+          "purpose": "The five fixed steps of an update (backup, download, install, restart, check) as a vertical timeline (StepTimeline with a StepTimelineView): every step is its…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Lines",
+          "type": "IReadOnlyList<TimelineLine>",
+          "access": "init"
+        },
+        {
+          "name": "Meter",
+          "type": "TimelineMeter?",
+          "access": "init"
+        },
+        {
+          "name": "Seconds",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Untimed",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "What",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Key, string State, string What, IReadOnlyList<TimelineLine> Lines, int Seconds, TimelineMeter? Meter)"
+      ]
+    },
+    {
       "name": "TintDot",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…",
@@ -15113,6 +16246,11 @@
           "access": "init"
         },
         {
+          "name": "Filtered",
+          "type": "bool",
+          "access": "get"
+        },
+        {
           "name": "Filters",
           "type": "ToolbarFilter[]",
           "access": "init"
@@ -15126,6 +16264,11 @@
           "name": "Menu",
           "type": "IComponent",
           "access": "init"
+        },
+        {
+          "name": "ResetHref",
+          "type": "string",
+          "access": "get"
         },
         {
           "name": "Search",
@@ -15306,6 +16449,635 @@
       "constructors": [
         "(IComponent Number, IComponent Label, string Href)"
       ]
+    },
+    {
+      "name": "UpdateFacts",
+      "folder": "src/Base.Ui/Components/UpdateFacts",
+      "purpose": "The facts of an updates page under its title (UpdateFacts): large tags for security (amber), restart (blue) and put back (amber), one green tag when nothing wa…",
+      "ids": [
+        "update-facts"
+      ],
+      "entries": [
+        {
+          "id": "update-facts",
+          "title": "Update facts",
+          "group": "Updates",
+          "purpose": "The facts of an updates page under its title (UpdateFacts): large tags for security (amber), restart (blue) and put back (amber), one green tag when nothing wa…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Checked",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Done",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "PutBack",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Restart",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Security",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "UpdateHead",
+      "folder": "src/Base.Ui/Components/UpdateHead",
+      "purpose": "The head of the page of one update (UpdateHead): picture or symbol tile, the name large, \"from to\" and the machine, the tags (security, restart) and a ring wit…",
+      "ids": [
+        "update-head"
+      ],
+      "entries": [
+        {
+          "id": "update-head",
+          "title": "Update head",
+          "group": "Updates",
+          "purpose": "The head of the page of one update (UpdateHead): picture or symbol tile, the name large, \"from to\" and the machine, the tags (security, restart) and a ring wit…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "From",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ImageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Percent",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Restart",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "RingState",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "RingText",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Security",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Symbol",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Where",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string to)"
+      ]
+    },
+    {
+      "name": "UpdateHero",
+      "folder": "src/Base.Ui/Components/UpdateHero",
+      "purpose": "The head of an updates page: one picture with the count as a badge, the state in words, one line of why and, only while something runs, the meter of the whole…",
+      "ids": [
+        "update-hero"
+      ],
+      "entries": [
+        {
+          "id": "update-hero",
+          "title": "Update hero",
+          "group": "Updates",
+          "purpose": "The head of an updates page: one picture with the count as a badge, the state in words, one line of why and, only while something runs, the meter of the whole…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "Ready",
+        "Running",
+        "Done",
+        "Failed"
+      ],
+      "members": [
+        {
+          "name": "ImageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Now",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Percent",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Symbol",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Why",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(UpdateHeroState state, int count)"
+      ]
+    },
+    {
+      "name": "UpdateHeroState",
+      "folder": "src/Base.Ui/Components/UpdateHero",
+      "purpose": "The head of an updates page: one picture with the count as a badge, the state in words, one line of why and, only while something runs, the meter of the whole…",
+      "ids": [
+        "update-hero"
+      ],
+      "entries": [
+        {
+          "id": "update-hero",
+          "title": "Update hero",
+          "group": "Updates",
+          "purpose": "The head of an updates page: one picture with the count as a badge, the state in words, one line of why and, only while something runs, the meter of the whole…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "Ready",
+        "Running",
+        "Done",
+        "Failed"
+      ],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "UpdateHistory",
+      "folder": "src/Base.Ui/Components/UpdateHistory",
+      "purpose": "The card \"Recently\" under the lists of an updates page (UpdateHistory with UpdatePast rows): picture or symbol tile, name and version, when, in the same set-in…",
+      "ids": [
+        "update-history"
+      ],
+      "entries": [
+        {
+          "id": "update-history",
+          "title": "Update history",
+          "group": "Updates",
+          "purpose": "The card \"Recently\" under the lists of an updates page (UpdateHistory with UpdatePast rows): picture or symbol tile, name and version, when, in the same set-in…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<UpdatePast> rows)"
+      ]
+    },
+    {
+      "name": "UpdateList",
+      "folder": "src/Base.Ui/Components/UpdateRow",
+      "purpose": "The updates of one place (a machine or the apps) in a set-in well with raised rows (UpdateList with UpdateRow; on a phone only the rows are raised): picture, n…",
+      "ids": [
+        "update-list"
+      ],
+      "entries": [
+        {
+          "id": "update-list",
+          "title": "Update list",
+          "group": "Updates",
+          "purpose": "The updates of one place (a machine or the apps) in a set-in well with raised rows (UpdateList with UpdateRow; on a phone only the rows are raised): picture, n…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Subtitle",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Symbol",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<UpdateRow> rows)"
+      ]
+    },
+    {
+      "name": "UpdateNote",
+      "folder": "src/Base.Ui/Components/UpdateNote",
+      "purpose": "The quiet line under the lists of an updates page (UpdateNote): a shield and one sentence of the app about what happens before and after an update.",
+      "ids": [
+        "update-note"
+      ],
+      "entries": [
+        {
+          "id": "update-note",
+          "title": "Update note",
+          "group": "Updates",
+          "purpose": "The quiet line under the lists of an updates page (UpdateNote): a shield and one sentence of the app about what happens before and after an update."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "UpdateNoteKind",
+          "values": [
+            "Plain",
+            "New",
+            "Better",
+            "Fixed",
+            "Security"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string text)"
+      ]
+    },
+    {
+      "name": "UpdateNoteKind",
+      "folder": "src/Base.Ui/Components/UpdateNotes",
+      "purpose": "What is new in a version (UpdateNotes with UpdateNoteLine): a coloured tile per kind (new, better, fixed, security; a line without kind has a small dot), a hea…",
+      "ids": [
+        "update-notes"
+      ],
+      "entries": [
+        {
+          "id": "update-notes",
+          "title": "Update notes",
+          "group": "Updates",
+          "purpose": "What is new in a version (UpdateNotes with UpdateNoteLine): a coloured tile per kind (new, better, fixed, security; a line without kind has a small dot), a hea…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "UpdateNoteKind",
+          "values": [
+            "Plain",
+            "New",
+            "Better",
+            "Fixed",
+            "Security"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "UpdateNoteLine",
+      "folder": "src/Base.Ui/Components/UpdateNotes",
+      "purpose": "What is new in a version (UpdateNotes with UpdateNoteLine): a coloured tile per kind (new, better, fixed, security; a line without kind has a small dot), a hea…",
+      "ids": [
+        "update-notes"
+      ],
+      "entries": [
+        {
+          "id": "update-notes",
+          "title": "Update notes",
+          "group": "Updates",
+          "purpose": "What is new in a version (UpdateNotes with UpdateNoteLine): a coloured tile per kind (new, better, fixed, security; a line without kind has a small dot), a hea…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "UpdateNoteKind",
+          "values": [
+            "Plain",
+            "New",
+            "Better",
+            "Fixed",
+            "Security"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Head",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "UpdateNoteKind",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(UpdateNoteKind Kind, string Head, string Text)"
+      ]
+    },
+    {
+      "name": "UpdateNotes",
+      "folder": "src/Base.Ui/Components/UpdateNotes",
+      "purpose": "What is new in a version (UpdateNotes with UpdateNoteLine): a coloured tile per kind (new, better, fixed, security; a line without kind has a small dot), a hea…",
+      "ids": [
+        "update-notes"
+      ],
+      "entries": [
+        {
+          "id": "update-notes",
+          "title": "Update notes",
+          "group": "Updates",
+          "purpose": "What is new in a version (UpdateNotes with UpdateNoteLine): a coloured tile per kind (new, better, fixed, security; a line without kind has a small dot), a hea…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Date",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ImageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Symbol",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, IReadOnlyList<UpdateNoteLine> lines)"
+      ]
+    },
+    {
+      "name": "UpdatePast",
+      "folder": "src/Base.Ui/Components/UpdateHistory",
+      "purpose": "The card \"Recently\" under the lists of an updates page (UpdateHistory with UpdatePast rows): picture or symbol tile, name and version, when, in the same set-in…",
+      "ids": [
+        "update-history"
+      ],
+      "entries": [
+        {
+          "id": "update-history",
+          "title": "Update history",
+          "group": "Updates",
+          "purpose": "The card \"Recently\" under the lists of an updates page (UpdateHistory with UpdatePast rows): picture or symbol tile, name and version, when, in the same set-in…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ImageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "PutBack",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Symbol",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Version",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "When",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Name, string Version, string When, bool PutBack)"
+      ]
+    },
+    {
+      "name": "UpdateRow",
+      "folder": "src/Base.Ui/Components/UpdateRow",
+      "purpose": "The updates of one place (a machine or the apps) in a set-in well with raised rows (UpdateList with UpdateRow; on a phone only the rows are raised): picture, n…",
+      "ids": [
+        "update-list"
+      ],
+      "entries": [
+        {
+          "id": "update-list",
+          "title": "Update list",
+          "group": "Updates",
+          "purpose": "The updates of one place (a machine or the apps) in a set-in well with raised rows (UpdateList with UpdateRow; on a phone only the rows are raised): picture, n…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "Ready",
+        "Running",
+        "Done",
+        "Failed"
+      ],
+      "members": [
+        {
+          "name": "ActionAddress",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ActionFields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "From",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ImageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Notes",
+          "type": "UpdateNotes",
+          "access": "init"
+        },
+        {
+          "name": "Now",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Percent",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Restart",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Security",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "SizeBytes",
+          "type": "long?",
+          "access": "init"
+        },
+        {
+          "name": "SkipAddress",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SkipFields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "UpdateRowState",
+          "access": "init"
+        },
+        {
+          "name": "Step",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "StepPercent",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Symbol",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "To",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Undo",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string detailHref)"
+      ]
+    },
+    {
+      "name": "UpdateRowState",
+      "folder": "src/Base.Ui/Components/UpdateRow",
+      "purpose": "The updates of one place (a machine or the apps) in a set-in well with raised rows (UpdateList with UpdateRow; on a phone only the rows are raised): picture, n…",
+      "ids": [
+        "update-list"
+      ],
+      "entries": [
+        {
+          "id": "update-list",
+          "title": "Update list",
+          "group": "Updates",
+          "purpose": "The updates of one place (a machine or the apps) in a set-in well with raised rows (UpdateList with UpdateRow; on a phone only the rows are raised): picture, n…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "Ready",
+        "Running",
+        "Done",
+        "Failed"
+      ],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "UploadPaths",
