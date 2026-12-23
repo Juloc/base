@@ -934,3 +934,14 @@ stepstage.next = Next
 stepstage.close = Close
 stepstage.steps = Steps
 keepawake.on = Screen stays on
+dayboard.empty = Nothing planned
+dayboard.add = Add
+dayboard.open = Open day:
+dayboard.part = Day {n} of {m}
+fmt.week = Week {week}
+fmt.week_year = Week {week}/{year}
+fmt.daymonth = {day} {month}
+# the month of fmt.daymonth: its number or its short name
+fmt.daymonth_month = name
+fmt.this_week = This week
+period.week = Week

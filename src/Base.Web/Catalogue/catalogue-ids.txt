@@ -51,6 +51,9 @@ copy-text
 country-list
 date--month-and-time-fields--and-a-choice-of-three
 day-balance
+day-board
+day-board-for-the-meals-of-a-week
+day-board-with-one-day-large
 day-lead
 day-list
 day-list-without-a-date
