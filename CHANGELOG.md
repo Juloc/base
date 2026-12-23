@@ -5,6 +5,8 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.82 (on dev; the release will be 2.0.1)
+- **Small parts in the accepted drafts, each in two forms (decision 984):** `PostButton`, `QuietLink`, `SpeakButton`, `CopyText`; A is the default, an app says its own once (`Look.Forms`), a part may name its own (`Form`). New: `PostButton.Tint` (form B), `QuietLink.IconName` and `QuestionKey`, `SpeakButton.Form`, `CopyText.Form`.
+- **What looks different without any change (every app):** a `QuietLink` is the white key at full width, no longer grey text (class `btn wide lg`, no `quiet-link`; the CSS class `.quiet-link` stays for markup an app writes itself); a `SpeakButton` is a round white key of 44 px, filled while it speaks; `CopyText` is a round set-in field with a round key; the second ways of the sign-in pages are keys with a symbol.
 - **Fixed: the add key (`AddBar`) is a raised white key with room round its + (it was a faint tint, its mark almost at the edge); People's + stands in the top bar on a phone and with the page's actions on a computer, and a lone icon key in a page head no longer hangs over the margin.**
 - **`PostButton` has the look and text of every other button (changes every app's look):** default `Kind` is `Tonal` (was `Quiet`) and `Mini` is false (was true), for the static `Write` too; an app that wants a quiet small one says `Kind = ButtonKind.Quiet, Mini = true`.
 - **Fixed: a table row with a labelled key has room for it (the row's "..." stood over the edge); a table in a card has air above its first and below its last row on a phone.**
