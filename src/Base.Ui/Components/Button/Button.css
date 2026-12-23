@@ -135,3 +135,9 @@
 .btn.dgo.busy::after { border-color: var(--danger); border-top-color: transparent; }
 .btn.sm.busy::after { border-color: var(--on-accent-soft); border-top-color: transparent; width: 16px; height: 16px; }
 .btn.ghost.busy::after { border-color: var(--accent-ink); border-top-color: transparent; }
+
+/* ---------- form B of a post button (decision 984): a tinted key, the colour says what happens (accent, ok, bad) ---------- */
+.btn.f-b:is(.tone-accent, .tone-ok, .tone-bad) { --tone: var(--accent); --own: color-mix(in oklab, var(--tone) 18%, var(--surface)); --btn-ink: color-mix(in oklab, var(--tone) 55%, var(--text)); --btn-edge: var(--raised); }
+.btn.f-b.tone-ok { --tone: var(--tile-ok); }
+.btn.f-b.tone-bad { --tone: var(--tile-bad); }
+.btn.f-b:is(.tone-accent, .tone-ok, .tone-bad):active { --btn-edge: var(--raised-down); }
