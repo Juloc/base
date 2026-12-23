@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.79 (on dev; the release will be 2.0.1)
 
+- **Fixed: on a phone's home screen the swipe up from the bottom edge opens the open apps again.** The navigation bar (decision 851) lay over the strip that takes the swipe, so the gesture could not be made (`Switch.js`).
 - **A desktop may let one connected program use the microphone, sound without a press and reading the clipboard in its window (additive, decision 966):** `DeskFrame.Asks` (by app id, words of `DeskAsks`); the page's `Permissions-Policy` then names that program's origin. The word `keys` gives it Ctrl+W, Alt+Tab and the Windows key in full screen. Every window may use full screen and write the clipboard. Nothing changes for an app that names none.
 
 - **The desktop's taskbar joins the lower edge while a window is large or snapped (decision 961):** full width, square, 8 px lower, one fine edge at the top; snapped windows are square and touch. Without such a window it floats as before. No app changes anything. A large or snapped window that was minimised comes back as it went; the menu of a key always has a line before pin and round X; the apps' pictures in the bar are 40 px.
