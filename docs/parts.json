@@ -16480,6 +16480,11 @@
           "access": "init"
         },
         {
+          "name": "KeepRoom",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "PutBack",
           "type": "int",
           "access": "init"
