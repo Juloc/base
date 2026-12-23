@@ -166,7 +166,7 @@ public class SoftNavBrowserTests
         }
 
         // one command at a time: what arrives before its answer are events, of which the errors are kept
-        private async Task<JsonNode> SendAsync(string method, JsonObject? parameters = null)
+        private async Task<JsonNode> SendAsync(string method, JsonObject? parameters = null, bool leaving = false)
         {
             var id = ++_id;
             var message = new JsonObject { ["id"] = id, ["method"] = method, ["params"] = parameters ?? [] };
@@ -178,7 +178,7 @@ public class SoftNavBrowserTests
                 WebSocketReceiveResult part;
                 do { part = await _socket.ReceiveAsync(new ArraySegment<byte>(buffer), Ct); whole.Write(buffer, 0, part.Count); } while (!part.EndOfMessage);
                 var answer = JsonNode.Parse(whole.ToArray())!;
-                if ((int?)answer["id"] == id) { Assert.True(answer["error"] is null, method + ": " + answer["error"]); return answer["result"]!; }
+                if ((int?)answer["id"] == id) { if (leaving && answer["error"] is not null) return new JsonObject(); Assert.True(answer["error"] is null, method + ": " + answer["error"]); return answer["result"]!; }
                 Keep(answer);
             }
         }
@@ -194,8 +194,9 @@ public class SoftNavBrowserTests
             }
         }
 
-        private async Task<JsonNode?> EvaluateAsync(string expression) =>
-            (await SendAsync("Runtime.evaluate", new JsonObject { ["expression"] = expression, ["returnByValue"] = true, ["awaitPromise"] = true, ["userGesture"] = true }))["result"]!["value"];
+        // leaving: a page may just be going on to another one by itself; its document then answers with an error, which is no answer (null)
+        private async Task<JsonNode?> EvaluateAsync(string expression, bool leaving = false) =>
+            (await SendAsync("Runtime.evaluate", new JsonObject { ["expression"] = expression, ["returnByValue"] = true, ["awaitPromise"] = true, ["userGesture"] = true }, leaving))["result"]?["value"];
 
         public Task RunAsync(string script) => EvaluateAsync(script + "; 0");
 
@@ -207,8 +208,8 @@ public class SoftNavBrowserTests
             while (true)
             {
                 // a document that is just being left answers with an error or not at all: ask again
-                if (await EvaluateAsync($"(() => {{ try {{ return !!({condition}); }} catch {{ return false; }} }})()") is { } value && (bool)value) return;
-                Assert.True(watch.Elapsed < TimeSpan.FromSeconds(30), "waited 30 s for: " + condition + "\n" + await TextAsync("location.href + ' y=' + scrollY") + "\n" + string.Join('\n', _errors));
+                if (await EvaluateAsync($"(() => {{ try {{ return !!({condition}); }} catch {{ return false; }} }})()", leaving: true) is { } value && (bool)value) return;
+                if (watch.Elapsed > TimeSpan.FromSeconds(30)) Assert.Fail("waited 30 s for: " + condition + "\n" + await EvaluateAsync("location.href + ' y=' + scrollY", leaving: true) + "\n" + string.Join('\n', _errors));
                 await Task.Delay(100, Ct);
             }
         }
@@ -248,11 +249,11 @@ public class SoftNavBrowserTests
         public async Task LoadAsync(string path, int width)
         {
             _at = path + " at " + width;
-            await RunAsync("window.__left = 1");
+            await EvaluateAsync("window.__left = 1", leaving: true);
             await SendAsync("Page.navigate", new JsonObject { ["url"] = _kit.Origin + path });
             await UntilAsync("window.__left !== 1 && document.readyState === 'complete'");
             await Task.Delay(150, Ct);
-            await RunAsync("0");          // the events that came meanwhile are read with this answer
+            await EvaluateAsync("0", leaving: true);          // the events that came meanwhile are read with this answer
         }
 
         public void AssertNoScriptError() => Assert.True(_script.Count == 0, string.Join('\n', _script));
