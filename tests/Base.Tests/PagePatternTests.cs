@@ -147,7 +147,7 @@ public class PagePatternTests
         List(b => b.Selection = selection).Apply(page);
         var bar = Assert.Single(page.Children.OfType<ActionBar>());
         Assert.Equal("bulk-id", bar.SelectionForm);
-        Assert.Contains("form=\"bulk-id\"", HtmlWriterTests.Render((ref Html h) => bar.Write(ref h), HtmlWriterTests.Texts(("common.delete", "Delete"), ("t.new", "New thing"), ("bar.actions", "Actions"), ("bar.selected", "selected"), ("bar.clear", "Clear selection"))));
+        Assert.Contains("form=\"bulk-id\"", HtmlWriterTests.Render((ref Html h) => bar.Write(ref h), HtmlWriterTests.Texts(("common.delete", "Delete"), ("t.new", "New thing"), ("bar.actions", "Actions"), ("bar.selected", "selected"), ("bar.more", "More"), ("bar.clear", "Clear selection"))));
     }
 
     private sealed class ThingsPage : ListPage<Thing>

@@ -74,7 +74,9 @@ public class LockedFrameTests
         var head = "<base target=\"_blank\"><meta name=\"referrer\" content=\"no-referrer\">";
         var doctype = System.Text.RegularExpressions.Regex.Match(body, @"\A<!doctype[^>]*>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         Assert.StartsWith(head, body[doctype.Length..]);                                                   // first of the document (after a doctype), so a comment cannot hide it
-        Assert.Equal(html, body[(doctype.Length + head.Length)..^LockedHtml.Tail.Length].Insert(0, body[..doctype.Length]));          // nothing else of the mail was changed
+        var look = LockedHtml.Look(allowOutsideImages: false);
+        Assert.StartsWith(look, body[(doctype.Length + head.Length)..]);                                   // then the base's own small look, nothing between them
+        Assert.Equal(html, body[(doctype.Length + head.Length + look.Length)..^LockedHtml.Tail.Length].Insert(0, body[..doctype.Length]));          // nothing else of the mail was changed
         Assert.EndsWith(LockedHtml.Tail, body);
     }
 
