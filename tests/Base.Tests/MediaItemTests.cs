@@ -174,4 +174,16 @@ public class MediaItemTests
         Assert.Matches(@"\.media-item-meta \{ display: grid; grid-template-columns: minmax\(0, max-content\) auto minmax\(0, 1fr\);", css);
         Assert.Matches(@"\.media-item-facts \{[^}]*flex-wrap: wrap;[^}]*height: 1lh; overflow: hidden;", css);
     }
+
+    [Fact]
+    public void A_row_may_carry_a_state_and_a_line_of_the_pages_own_and_short_rows_stand_beside_each_other()
+    {
+        var item = new MediaItem("T", "/m") { State = new Text("waiting"), Line = new Text("asked yesterday") };
+        var html = Render(item);
+        Assert.Contains("class=\"media-item-state\">waiting<", html);
+        Assert.Contains("class=\"media-item-line\">asked yesterday<", html);
+        Assert.DoesNotContain("media-item-state", Render(new MediaItem("T", "/m") { State = new Text("waiting"), Availability = MediaAvailability.Have }));     // the availability wins
+        Assert.Contains("class=\"media-items beside\"", Render(new MediaItemList(item) { Beside = true }));
+        Assert.Contains("class=\"media-items\"", Render(new MediaItemList(item)));
+    }
 }
