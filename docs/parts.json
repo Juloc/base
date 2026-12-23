@@ -8537,7 +8537,7 @@
     {
       "name": "HeadField",
       "folder": "src/Base.Ui/Components/HeadField",
-      "purpose": "A value in the head that is its own field; Note holds its hint and error.",
+      "purpose": "A value in the head that is its own field, at rest and with a wrong entry; Note holds its hint and error.",
       "ids": [
         "head-field"
       ],
@@ -8546,7 +8546,7 @@
           "id": "head-field",
           "title": "Head field",
           "group": "Forms",
-          "purpose": "A value in the head that is its own field; Note holds its hint and error."
+          "purpose": "A value in the head that is its own field, at rest and with a wrong entry; Note holds its hint and error."
         }
       ],
       "variants": [],
@@ -10592,10 +10592,25 @@
           "purpose": "A round mark for a category or a collection: one of the ten category colours and one symbol of the app's list, each with \"none\" first, as real radio rows."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Form",
+          "type": "PartForm",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(FormState state, IReadOnlyList<string> symbols, string color, string icon)"
       ]
@@ -13974,13 +13989,18 @@
           "access": "init"
         },
         {
+          "name": "Symbol",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
           "name": "Zone",
           "type": "PartForm",
           "access": "init"
         }
       ],
       "constructors": [
-        "(PartForm Bars, PartForm Rows, PartForm Spark, PartForm Meter, PartForm Ring, AreaForm Area, PartForm Zone)"
+        "(PartForm Bars, PartForm Rows, PartForm Spark, PartForm Meter, PartForm Ring, AreaForm Area, PartForm Zone, PartForm Symbol)"
       ]
     },
     {
@@ -15804,7 +15824,7 @@
     {
       "name": "ShownOnceBox",
       "folder": "src/Base.Web/Pages",
-      "purpose": "A key or codes that are shown only once (decision 460; the look of the recovery codes): the values in a fixed-width box, Copy (with script) and Download (a pla…",
+      "purpose": "A key or codes that are shown only once (decisions 460 and 985): the value in a field, a key in one line or on a narrow box in two clean halves, Copy (with scr…",
       "ids": [
         "secret-shown-once"
       ],
@@ -15813,13 +15833,34 @@
           "id": "secret-shown-once",
           "title": "Secret shown once",
           "group": "Forms",
-          "purpose": "A key or codes that are shown only once (decision 460; the look of the recovery codes): the values in a fixed-width box, Copy (with script) and Download (a pla…"
+          "purpose": "A key or codes that are shown only once (decisions 460 and 985): the value in a field, a key in one line or on a narrow box in two clean halves, Copy (with scr…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "GoOn",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "GoOnKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IReadOnlyList<string> values, string fileName, string fileText)"
       ]
