@@ -152,6 +152,7 @@ public class OutsideGuideTests
         static OutsideProvider Google(string[] scopes, IEnumerable<string>? apis = null) => OutsideProviders.Google(scopes, "/x", (_, _) => Task.FromResult<OutsideIdentity?>(null), guideApis: apis);
         Assert.Equal(["tasks.googleapis.com"], Google([Tasks, "https://www.googleapis.com/auth/tasks.readonly"]).GuideApis);
         Assert.Equal(["calendar-json.googleapis.com", "tasks.googleapis.com"], Google(["https://www.googleapis.com/auth/calendar.events", "https://www.googleapis.com/auth/calendar", Tasks]).GuideApis);
+        Assert.Equal(["drive.googleapis.com"], Google(["https://www.googleapis.com/auth/drive.readonly", "https://www.googleapis.com/auth/drive.file"]).GuideApis);
         Assert.Empty(Google(["https://scope.example/a", "https://www.googleapis.com/auth/userinfo.email", "openid"]).GuideApis);
         Assert.Equal(["x.googleapis.com"], Google([Tasks], ["x.googleapis.com"]).GuideApis);                       // the app may name them itself
         Assert.True(Google([Tasks]).HasGuide);

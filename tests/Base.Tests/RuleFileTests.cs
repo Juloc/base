@@ -119,7 +119,7 @@ public partial class RuleFileTests
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "stream-plan.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "SettingsLayout.js" or "ChartStack.js" or "SwapPlan.js" or "SoftNavPlan.js" or "FilterBar.js" or "terminal-screen.js")))
+        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "stream-plan.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "SettingsLayout.js" or "AutoSave.js" or "LeaveGuard.js" or "ChartStack.js" or "SwapPlan.js" or "SoftNavPlan.js" or "FilterBar.js" or "terminal-screen.js" or "FilePickRules.js")))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
@@ -131,12 +131,13 @@ public partial class RuleFileTests
         Assert.DoesNotMatch(@"skip-waiting|postMessage|location\.reload|createElement|dataset", pwa);
         None(scripts, @"attachShadow", "shadow DOM: a part wraps working markup (CODE-06)");
         None(scripts, @"\bimport\s*\(|import\s[^;]*from\s+['""](?!\./)|\brequire\(|\bimportScripts\(", "an import of anything but a file beside it (CODE-06: no package, no other server)");
-        None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal));
+        None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal));
         None(scripts, @"\b(XMLHttpRequest|WebSocket|sendBeacon)\b", "a transport the parts do not use (D1: no form sent by script)");
         // the one live transport (step 7b): the live feed follows a server-sent event stream of this server, which only ever sends to the page
         // and only stream.js opens it (one connection per address for the feed and the regions of a page); it takes this origin only
         Assert.Equal(["src/Base.Ui/Components/Script/stream.js"], scripts.Where(f => File.ReadAllText(f).Contains("EventSource")).Select(Rel).ToArray());
         Assert.Contains("url.origin !== location.origin", Repo.Read("src", "Base.Ui", "Components", "Script", "stream.js"));
+        // decision 877: a settings form saves at once (AutoSave.js): the form's own body with its token, to its own address on this origin, with X-Base-Autosave; and the question before an edit is left (LeaveGuard.js) is the base's own dialog
         // a script sends nothing: the fetches are the loader of a deferred part and of the earlier days of a day list (step 7b), which ask this origin only, with a get
         // and, from the release candidate of 1.0, the report of the device's zone (Zone.js), the one script that posts: the address and the session's token the server wrote into the element, to this origin, in the background, once per tab and zone
         // and, from 2.0 (decision 390), the layout of the windows (Desk.js): the debounced post of the desk's own address (data-save, POST /api/desk) with the header X-Base, from the page of the desktop
@@ -150,10 +151,13 @@ public partial class RuleFileTests
         // and, from 2.0.1 (the data selector of a chart, Chart.js): a get of the selector link's own address (this origin only, same-origin credentials), the chart of the answer put in place of the old one
         // and, from 2.0.1 (decision 731), the form that posts in the background and swaps named parts (Swap.js): the form's own body with its token, to this origin, the answer read as a page (never a second post)
         // and, from 2.0.1 (decision 785), the panel of a job with steps (JobPanel.js): a get of the app's own poll part of this origin, from its last seq, again after a gap
+        // and, from 2.0.1 (the update timeline, StepTimeline.js): a get of the poll address the server wrote into the element (a path of this server) every 2 seconds while an update runs; it writes class names and text only
         // and, from 2.0.1 (decision 841), the live terminal (LiveTerminal.js): the open, output, input, size and close addresses the app wrote into the element (paths of this server, checked again), with the header X-Base
         // and, from 2.0 (decision 403), the switch of the phone push (Push.js): it posts to the three doors of the push of this origin with the header X-Base, because the browser's PushManager is script
         // and the soft page change of a frame with a bar (SoftNav.js): a get of the address the person goes to, this origin only, the answer read as a page
-        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/Chart/Chart.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/DeskIcons.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/DialogHost/DialogHost.js", "src/Base.Ui/Components/JobPanel/JobPanel.js", "src/Base.Ui/Components/Launcher/Home.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/LiveTerminal/LiveTerminal.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Pager/Pager.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Push/Push.js", "src/Base.Ui/Components/SoftNav/SoftNav.js", "src/Base.Ui/Components/Swap/Swap.js", "src/Base.Ui/Components/Table/Table.js", "src/Base.Ui/Components/WakeAsk/WakeAsk.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        // and, from decision 930, the floating window (FloatWindow.js): a post of its state and of the app's own form, paths of this origin that the server wrote
+        // and, from 2.0.1 (decisions 888 and 889), the file pick (FilePick.js): the post of the save slot to /base/files/save (the session's token in the body), this origin only, with the header X-Base
+        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/AutoSave/AutoSave.js", "src/Base.Ui/Components/Chart/Chart.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/DeskIcons.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/DialogHost/DialogHost.js", "src/Base.Ui/Components/FilePick/FilePick.js", "src/Base.Ui/Components/FloatWindow/FloatWindow.js", "src/Base.Ui/Components/JobPanel/JobPanel.js", "src/Base.Ui/Components/Launcher/Home.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/LiveTerminal/LiveTerminal.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Pager/Pager.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Push/Push.js", "src/Base.Ui/Components/SoftNav/SoftNav.js", "src/Base.Ui/Components/StepTimeline/StepTimeline.js", "src/Base.Ui/Components/Swap/Swap.js", "src/Base.Ui/Components/Table/Table.js", "src/Base.Ui/Components/WakeAsk/WakeAsk.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         // and, from 2.0 (decision 483), the dialog over the page (DialogHost.js): a get of a dialog page and the post of its form, this origin only (DialogUrl.js), with the headers X-Base and X-Base-Dialog; only the card is taken from the answer
         // and, from 2.0.1 (decision 734), the progress of a wake (WakeAsk.js): a get of the status address the server wrote into the element (a path of this server) every 3 seconds while the dialog is open; it writes text only
         var pushScript = Repo.Read("src", "Base.Ui", "Components", "Push", "Push.js");
@@ -374,8 +378,8 @@ public partial class RuleFileTests
     public void No_browser_dialogs_and_only_the_dialog_host_opens_a_modal()
     {
         None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(", "a dialog of the browser (DIALOG-01)");
-        // a dialog is a page first (the confirm page); the one script that opens a modal is DialogHost.js (decision 483), which fetches the page's card from the same origin; the blocking kind has its darker scrim in the look
-        None(Scripts(), @"\.showModal\(", "a modal dialog opened by script other than the dialog host (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal));
+        // a dialog is a page first (the confirm page); the scripts that open a modal are LeaveGuard.js (decision 877, the server wrote its card) and DialogHost.js (decision 483), which fetches the page's card from the same origin; the blocking kind has its darker scrim in the look
+        None(Scripts(), @"\.showModal\(", "a modal dialog opened by script other than the dialog host or the question before an edit is left (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal));
         Assert.Matches(@"\.sheet\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.KitCss());
     }
 
@@ -606,7 +610,7 @@ public partial class RuleFileTests
                 @"new(?: Error)?\(\s*ErrorKind\.\w+,\s*""([a-z_.]+)""",                                // new Error(ErrorKind.X, "code", ...)
                 @"\?\s*""([a-z_.]+)""\s*:\s*""([a-z_.]+)""\s*,",                                        // a choice between two codes
                 @"string code = ""([a-z_.]+)""",                                                       // the defaults of Error.NotFound() and friends
-                @"(?<!Head|Marked|Hidden)Field\(""\w+"",\s*""([a-z_.]+)""",                                           // Field("user", "code", ...); not new HeadField, MarkedField(name, labelKey, ...) or HiddenField(name, value)
+                @"(?<!Head|Marked|Hidden|FilePick\.)Field\(""\w+"",\s*""([a-z_.]+)""",                                           // Field("user", "code", ...); not new HeadField, MarkedField(name, labelKey, ...) or HiddenField(name, value)
                 @"return ""(password\.[a-z_]+)""",                                                     // the password policy
             })
                 foreach (Match m in Regex.Matches(text, pattern))

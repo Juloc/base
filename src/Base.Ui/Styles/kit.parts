@@ -15,6 +15,7 @@ Components/DatePicker/DatePicker.css
 Components/Dropdown/Dropdown.css
 Components/FilterBar/FilterBar.css
 Components/FileDrop/FileDrop.css
+Components/FilePick/FilePick.css
 Components/FoldCard/FoldCard.css
 Components/LiveFeed/LiveFeed.css
 Components/LiveTerminal/LiveTerminal.css
@@ -59,6 +60,7 @@ Components/Card/Card.css
 Styles/legacy-button.css
 Components/States/States.css
 Components/SettingsLayout/SettingsLayout.css
+Components/AutoSave/AutoSave.css
 Components/HeadField/HeadField.css
 Components/WidgetGrid/WidgetGrid.css
 Components/MoreLink/MoreLink.css
@@ -86,3 +88,4 @@ Components/MediaPlayer/MediaPlayer.css
 Components/FileLines/FileLines.css
 Components/EmbeddedPage/EmbeddedPage.css
 Components/CalendarBar/CalendarBar.css
+Components/FloatWindow/FloatWindow.css

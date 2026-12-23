@@ -1,4 +1,4 @@
-# A setting of the list is saved and holds on the next visit (with "Hide what is done" on, a ticked entry leaves the list); then it is set back.
+# A setting of the list saves at once (decision 877, no save button) and holds on the next visit (with "Hide what is done" on, a ticked entry leaves the list); then it is set back.
 open /items/new
 fill Title = Ticked ${run}
 press Add
@@ -9,13 +9,11 @@ open /
 expect text Ticked ${run}
 open /settings/list
 fill Hide what is doneApplies on every device you are signed in on. = yes
-press Save
-expect text List settings saved.
+expect text Saved
 open /
 expect no text Ticked ${run}
 open /settings/list
 fill Hide what is doneApplies on every device you are signed in on. = no
-press Save
-expect text List settings saved.
+expect text Saved
 open /
 expect text Ticked ${run}

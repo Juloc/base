@@ -146,7 +146,8 @@ public class SettingsMenuTests
         var list = Between(settings, "<nav class=\"area-list\"", "</nav>");
         Assert.Contains("href=\"/settings/appearance\"", list);
         Assert.Contains("Hell oder dunkel, Farbe, Sprache", list);                                  // the same line as the side menu's
-        Assert.Contains("nav-signout", list);
+        Assert.DoesNotContain("nav-signout", list);       // the sign-out stands in the profile popover (decision 877)
+        Assert.Contains("class=\"grp-title\"", list);
         Assert.Matches(""""data-first="/[a-z/-]+"""", list);                                         // a wide screen goes to the first area (decision 859), the script decides by the width
         Assert.Contains("SettingsLayout.js", settings);
         var first = Regex.Match(list, """"data-first="([^"]+)"""").Groups[1].Value;
@@ -263,7 +264,6 @@ public class SettingsMenuTests
         // a form that is unchanged has no visible key: the dock is not drawn then (the rule is in the part's CSS, which the kit file carries)
         var dock = Repo.Read("src", "Base.Ui", "Components", "ActionPill", "ActionPill.css");
         Assert.Contains(".actions-dock:not(.selecting):has(> .dock-acts > .top-change.unchanged:only-child) { display: none; }", dock);
-        Assert.Contains("top-change", await Page(kit, "/settings/list", member));
         // the side list is a little wider, so the lines under the names do not wrap at every word
         Assert.Contains("--side-w: 280px;", Repo.Read("src", "Base.Ui", "Kit", "tokens.css"));
     }

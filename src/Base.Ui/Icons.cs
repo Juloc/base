@@ -10,7 +10,7 @@ namespace Base.Ui;
 /// Where the icon file lies and which pack the app uses (KIT-01). The app names its pack once, as <c>&lt;html data-icons&gt;</c> did in 0.x; every icon of every page is then drawn from
 /// that pack and the two are never mixed on a page.
 /// </summary>
-public sealed class IconSet(string file, bool filled, string? small = null)
+public sealed class IconSet(string file, bool filled, Func<string, string>? address = null)
 {
     /// <summary>For a part written without an app around it (a test): the plain pack, from a made-up address.</summary>
     public static readonly IconSet Default = new("/a/test/icons.svg", false);
@@ -19,13 +19,16 @@ public sealed class IconSet(string file, bool filled, string? small = null)
     public string File => file;
 
     /// <summary>The address of the sprite of the small drawing (<c>icons-16.svg</c>, for an icon of 18 px or less, decision 925).</summary>
-    public string Small { get; } = small ?? file[..(file.LastIndexOf('/') + 1)] + "icons-16.svg";
+    public string Small { get; } = address?.Invoke("icons-16.svg") ?? file[..(file.LastIndexOf('/') + 1)] + "icons-16.svg";
 
-    /// <summary>The address of another file of the base under the same build id (<c>flags/de.svg</c>): the icon file's folder.</summary>
-    internal string Asset(string path) => file[..(file.LastIndexOf('/') + 1)] + path;
+    /// <summary>The address of another file of the base (<c>flags/de.svg</c>). Every file is served under the hash of its own bytes, so the app's <see cref="Assets.Url"/> gives it; without one (a test) it is the icon file's folder.</summary>
+    internal string Asset(string path) => address?.Invoke(path) ?? file[..(file.LastIndexOf('/') + 1)] + path;
 
     /// <summary>The filled pack of 0.x. The set "Relief" has one motif per name (decision 925), so it changes the class <c>filled</c> only, and the <c>-filled</c> symbol of an app's own icon.</summary>
     public bool Filled => filled;
+
+    /// <summary>The same addresses in the named pack.</summary>
+    internal IconSet As(bool pack) => new(file, pack, address);
 }
 
 /// <summary>
@@ -303,7 +306,7 @@ public static class Ic
         = "repeat", Rewind = "rewind", Rotate = "rotate", Save = "save", Scale = "scale", Scan = "scan", Server = "server", Settings = "settings", Shuffle = "shuffle", SkipBack = "skip-back",
         SkipNext = "skip-next", Snowflake = "snowflake", Steps = "steps", Stop = "stop", Table = "table", Target = "target", Thermometer = "thermometer", Timer = "timer", TrendDown = "trend-down",
         TrendUp = "trend-up", Trophy = "trophy", Tv = "tv", Undo = "undo", Update = "update", UserPlus = "user-plus", Users = "users", VolumeOff = "volume-off", WifiOff = "wifi-off", Window =
-        "window";
+        "window", Bug = "bug", Heart = "heart", HeartLine = "heart-line", StarLine = "star-line", BookmarkLine = "bookmark-line";
 }
 
 /// <summary>
@@ -330,7 +333,7 @@ public sealed class Icon(string name, string? cls = null) : IComponent
     {
         h.Open(Tag.Svg); h.Class("icon"u8); if (filled) h.Class("filled"u8); if (cls is not null) h.Class(cls);
         h.Set(Attr.AriaHidden, "true"); h.Set(Attr.Focusable, "false");
-        h.Open(Tag.Use); h.IconHref(new IconSet(h.Icons.File, filled, h.Icons.Small), name); h.Close(Tag.Use);
+        h.Open(Tag.Use); h.IconHref(h.Icons.As(filled), name); h.Close(Tag.Use);
         h.Close(Tag.Svg);
     }
 

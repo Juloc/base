@@ -107,8 +107,8 @@ public class ConnectionsPageTests
         Assert.DoesNotContain("/hub/remove", html);
         Assert.DoesNotContain("/ai/remove", html);
         // nothing needs script: the page has the registration of the worker and the module of the dropdown that improves the two choices (the selects work without it), never an inline script, a handler or a style
-        Assert.Equal(5, System.Text.RegularExpressions.Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/(pwa|c/Dock|c/Dropdown|c/Notify|c/Zone)\\.js\"").Count);
-        Assert.Equal(5, System.Text.RegularExpressions.Regex.Matches(html, "<script").Count);
+        Assert.Equal(6, System.Text.RegularExpressions.Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/(pwa|c/AutoSave|c/Dock|c/Dropdown|c/Notify|c/Zone)\\.js\"").Count);
+        Assert.Equal(6, System.Text.RegularExpressions.Regex.Matches(html, "<script").Count);      // AutoSave.js: the light or dark switch of the profile popover
         Assert.DoesNotMatch(@"\son[a-z]+\s*=|\sstyle\s*=", html);
         // no note about confirming first: a secret is confirmed by the press of its Save button (AUTH-15)
         Assert.DoesNotContain("first confirm that it is you", text);

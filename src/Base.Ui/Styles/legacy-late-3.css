@@ -5,11 +5,8 @@
 .nav-label { padding: var(--s4) var(--s3) var(--s1); color: var(--text-2); font: 600 var(--text-s)/1.4 var(--font); letter-spacing: 0; text-transform: none; }     /* the same heading look as a card's (.ct) */
 .nav-back { margin-bottom: var(--s1); color: var(--text); font-weight: 600; }
 .nav-settings { flex: 1 1 auto; }
-.area-list > .nav-label:first-child { padding-top: var(--s2); }
 .nav-item > .nav-tag { margin-left: auto; flex: none; }
 .area-text > b > .nav-tag { margin-left: var(--s2); vertical-align: middle; font-weight: 600; }
-.area-item:hover { background: var(--surface-2); }
-.area-item > .icon { margin-left: auto; color: var(--text-2); }
 .cat-demo .area-list { display: flex; }     /* nearly solid: a row behind it must not show through the words */
 b-pillsel.pill-sel { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s1); min-width: 0; }     /* more actions than room: the pill wraps to a second row, never cut or sticking out (UI-06) */
 b-pillsel.pill-sel[hidden] { display: none; }

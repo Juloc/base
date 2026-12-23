@@ -161,13 +161,19 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public string Icon { get; init; } = "grid";
 
     /// <summary>
-    /// Opt-in to the designed JulOS icons: the id of the app's set (for example <c>"finance"</c>; ids: julos, ai, to-do, school, mail, calendar, caddy, docker, pages, jularr, remote, nas, receipts,
+    /// Opt-in to the designed JulOS icons: the id of the app's set (for example <c>"finance"</c>; ids: julos, ai, to-do, school, mail, calendar, caddy, docker, pages, jularr, remote, nas, hosts, receipts,
     /// salary, purchases, products, photos, cookbook, health, life, meter, home, renovate, piano, kata, finance, files, paper, icon-studio). Default null: the icon is drawn from <see cref="Icon"/> as before.
     /// With an id the base serves that set at <c>/icon.svg</c>, <c>/icon-maskable.svg</c>, <c>/icon-192.png</c>, <c>/icon-512.png</c>, <c>/icon-maskable-512.png</c> and <c>/apple-touch-icon.png</c>, plus the small favicons
     /// <c>/favicon.svg</c>, <c>/favicon-32.png</c> and <c>/favicon.ico</c>, and the pages link them. Only the app's own set is embedded: the app's <c>Directory.Build.props</c> must name the same id,
     /// <c>&lt;BaseAppIcon&gt;finance&lt;/BaseAppIcon&gt;</c>; an id that is not embedded stops the start. A file of the same name in the app's <c>wwwroot</c> still wins.
     /// </summary>
     public string? AppIcon { get; init; }
+
+    /// <summary>
+    /// Opt-in: serve the pictures of the family's apps at <c>/base/app-pictures/{id}.svg</c> for a page that lists other apps (<see cref="Base.Web.AppPictures.Href"/>). Only the sets embedded by the MSBuild property
+    /// <c>BaseAppIcon</c> answer (name several: <c>&lt;BaseAppIcon&gt;hosts;finance;mail&lt;/BaseAppIcon&gt;</c>). Anonymous like the app's own icons. Default false.
+    /// </summary>
+    public bool AppPictures { get; init; }
 
     /// <summary>
     /// The places of the app's menu (SHELL-01): path, text key, icon, permission. A place the signed-in person may not open is not shown; the place with <c>Foot</c> is the
@@ -314,6 +320,12 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public FilesOptions? Files { get; init; }
 
     /// <summary>
+    /// The one "choose a file" of the family (decision 886): the field <c>FilePick.Field</c>, its dialog page <c>/base/pick</c> and <see cref="PickedFiles"/> that reads what was chosen. Null (the default): the page and the doors are not there; <c>FilePick.Field</c> then
+    /// is a plain file input that still works (PAGE-01). The source Files is shown only when the app is connected to the Files app.
+    /// </summary>
+    public FilePickOptions? FilePick { get; init; }
+
+    /// <summary>
     /// What the app tells a hosting platform (decision 782, CONTRACT-05): its numbers (<see cref="PlatformOptions.State"/>), its buttons (<see cref="PlatformOptions.Actions"/>) and the settings the platform may change (<see cref="PlatformOptions.Configure"/>). Every app answers <c>GET /api</c> and, with the platform's key in
     /// <c>MAT_API_KEY</c>, <c>/api/state</c>, <c>/api/connections</c> and <c>/api/actions/{id}</c> from what it already declares; this adds the rest. Null (the default): empty lists. <c>/api/configure</c> is there only while <see cref="PlatformOptions.Configure"/> has entries.
     /// </summary>
@@ -325,6 +337,9 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// </summary>
     public IReadOnlyList<SetupStep>? Setup { get; init; }
 }
+
+/// <summary>What an app that uses the file pick says about it (<see cref="BaseAppOptions.FilePick"/>).</summary>
+public sealed record FilePickOptions;
 
 /// <summary>What an app that uses the file part says about it (<see cref="BaseAppOptions.Files"/>).</summary>
 /// <param name="Share">Whether a person may share a file by link (the public door <c>/f/&lt;token&gt;</c>). Default true; false leaves that door and its pages out, the app's files are only for signed-in owners.</param>

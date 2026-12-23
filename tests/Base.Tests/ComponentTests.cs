@@ -80,13 +80,13 @@ public partial class ComponentTests
         // a place of the menu with an icon the base does not have stops the start
         Assert.Throws<ArgumentException>(() => IconSprite.Require("no-such-icon"));
         Assert.Throws<ArgumentException>(() => new ShellInfo("App", new Glyph("<path d=\"M0 0\"/>"), [new Place("/", "t.a", "no-such-icon", "x")], false));
-        var small = new Html(new System.Buffers.ArrayBufferWriter<byte>(), T(), icons: new IconSet("/a/x1/icons.svg", false, "/a/y2/icons-16.svg"));
+        var small = new Html(new System.Buffers.ArrayBufferWriter<byte>(), T(), icons: new IconSet("/a/x1/icons.svg", false, path => "/a/y2/" + path));
         Assert.Equal("/a/y2/icons-16.svg", small.Icons.Small);
         Assert.Equal("/a/x1/icons-16.svg", new IconSet("/a/x1/icons.svg", false).Small);
     }
 
     // every name of the icon file before the set "Relief" (decision 925): the base's and every app's page still says them
-    private const string NamesBefore = "activity alert archive arrow-down arrow-up arrows bag bang bank bell bolt book bookmark bot brand-github brand-instagram brand-whatsapp briefcase bus calendar car card cart chart check check-all check-circle child circle clipboard clock cloud coffee coin coins copy cpu database debt disk down download draft drop edit external eye eye-off file filter flame folder fork forward fuel gamepad gift globe grid headphones heart help home house-loan image inbox info key keyboard laptop left link list lock logout mail manga memory menu minus monitor moon more music novel paperclip parking pause paw phone piggy pill plane play plug plus power receipt refresh refund reply reply-all right safe school scissors search send share shield shield-user shirt sidebar sliders sort spark star subtitles sun tag terminal ticket trash up upload user video volume wallet wifi x x-circle zoom-in zoom-out";
+    private const string NamesBefore = "activity alert archive arrow-down arrow-up arrows bag bang bank bell bolt book bookmark bot brand-github brand-instagram brand-whatsapp briefcase bus calendar car card cart chart check check-all check-circle child circle clipboard clock cloud coffee coin coins copy cpu database debt disk down download draft drop edit external eye eye-off file filter flame folder fork forward fuel gamepad gift globe grid headphones heart help home house-loan image inbox info key keyboard laptop left link list lock logout mail manga memory menu minus monitor moon more music novel paperclip parking pause paw phone piggy pill plane play plug plus power receipt refresh refund reply reply-all right safe school scissors search send share shield shield-user shirt sidebar sliders sort spark star subtitles sun tag terminal ticket trash up upload user video volume wallet wifi x x-circle zoom-in zoom-out bug skip-next trend-up";
 
     [Fact]
     public void Every_old_name_also_as_filled_and_every_constant_is_in_both_files()
@@ -393,6 +393,15 @@ public partial class ComponentTests
     }
 
     [Fact]
+    public void A_select_with_a_plain_label_writes_it_encoded_and_looks_up_no_text()
+    {
+        var html = Render(new FormSelect("p", "", FormState.Empty, [new("a", "t.a")]) { PlainLabel = "<b>\"Task\"</b>", Dropdown = true, LabelInside = true }, ("dropdown.search", "Search"), ("dropdown.nothing", "Nothing"));
+        Assert.Contains("for=\"f-p\">&lt;b&gt;&quot;Task&quot;&lt;/b&gt;</label>", html);
+        Assert.Contains("data-prefix=\"&lt;b&gt;&quot;Task&quot;&lt;/b&gt;\"", html);
+        Assert.DoesNotContain("<b>", html);
+    }
+
+    [Fact]
     public void A_select_a_check_box_a_switch_and_a_segmented_choice_are_real_controls_in_the_markup_of_0x()
     {
         var select = Render(new FormSelect("lang", "t.label", FormState.Empty, [new("de", "t.a"), new("en", "t.b")], "en"));
@@ -543,6 +552,22 @@ public partial class ComponentTests
         Assert.Contains("<div class=\"t-sub-m\"><span>before</span><span>after</span></div>", System.Text.Encoding.UTF8.GetString(plain.WrittenSpan));
     }
 
+    [Fact]
+    public void Each_fixed_width_of_a_column_has_its_class_and_its_rule()
+    {
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, T(), "TOK");
+        Column<Row>[] columns = [Col("t.a", "A"), Col("t.b", "B") with { Width = ColumnWidth.Small }, Col("t.label", "C") with { Width = ColumnWidth.Narrow }, Col("t.hint", "D") with { Width = ColumnWidth.Medium }];
+        new Table<Row>([new Row(Guid.NewGuid(), "Alpha", 1, false)], columns, "t.empty") { LabelKey = "t.label" }.Write(ref h);
+        var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+        var css = Repo.KitCss();
+        foreach (var name in new[] { "c-w-s", "c-w-n", "c-w-m" })
+        {
+            Assert.Contains(name, html);
+            Assert.Contains($".t-explorer .table.rich th.{name} {{ width: ", css);
+        }
+    }
+
     private static string PhoneLine(Column<Row>[] columns)
     {
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();
@@ -566,6 +591,13 @@ public partial class ComponentTests
             Col("t.hint", "D") with { PhoneOrder = 1 },
         ];
         Assert.Equal("<div class=\"t-sub-m\"><span>D</span><span>B</span></div><div class=\"t-sub-m t-own\"><span>C</span></div>", PhoneLine(columns));
+    }
+
+    [Fact]
+    public void OneLine_keeps_an_own_line_to_one_line()
+    {
+        Column<Row>[] columns = [Col("t.a", "A"), Col("t.b", "B") with { OwnLine = true, OneLine = true }, Col("t.hint", "D")];
+        Assert.Equal("<div class=\"t-sub-m t-own t-one\"><span>B</span></div><div class=\"t-sub-m\"><span>D</span></div>", PhoneLine(columns));
     }
 
     [Fact]

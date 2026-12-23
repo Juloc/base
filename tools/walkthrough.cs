@@ -1,6 +1,6 @@
 #:project ../src/Base.Accounts
 #:property PublishAot=false
-// The fixed walkthrough of an app (TEST-04): opens the door and every place of the menu at 375, 820 and 1440 px (phone and wide also dark),
+// The fixed walkthrough of an app (TEST-04): opens the door and every place of the menu at 375, 820, 1440 and 2560 px (all but 2560 also dark),
 // saves a picture of each and reports what can be measured: a page wider than its window, a table that scrolls the page, layout that jumps
 // while loading, errors in the console, failed requests and the load time. Run by walkthrough.sh against a throwaway instance; never against
 // an installation with real data.
@@ -20,7 +20,7 @@
 // No package (CODE-02): the Chromium of the machine is driven over its DevTools protocol, a WebSocket of .NET. WALK_CHROME names the binary,
 // WALK_PAGES a file with more paths (one per line, "#/items/1"; "@start /path" names the page a signed-in person lands on when it is not "/", "@behaviours" asks for the behaviours of the start app's own pages), WALK_AFTER_SETUP a command that runs once the test account exists (seed data).
 // WALK_PICTURES (0.5.1, DOC-04) turns it into the maker of the README pictures: "name=path name=path" are the pages, each taken at 375 px
-// (sharp, twice the pixels) and 1440 px, light and dark, as the window shows it, in English, named <name>-<phone|wide>-<light|dark>.png;
+// (sharp, twice the pixels) and 1440 px, light and dark, and at 2560 px, light, as the window shows it, in English, named <name>-<phone|wide|big>-<light|dark>.png;
 // the door is not taken. WALK_FULLPAGE=1 makes each picture the whole page (up to 6000 px high, 8000 for pictures), not only the window. WALK_ACCENT=#rrggbb sets a person's colour on every picture. The checks still run and are reported.
 // WALK_STYLES=<folder> (walkthrough.sh --styles <folder>, tools/style-diff.sh) turns it into the maker of the style dump: after the account is made the normal walk is skipped and, for
 // every case at 375 and 1440 px, light and dark, with reduced motion, fonts loaded and the browser's clock fixed, it writes <folder>/<case>-<phone|wide>-<light|dark>.txt: one line per element
@@ -127,8 +127,8 @@ var styleDir = Environment.GetEnvironmentVariable("WALK_STYLES") is { Length: > 
 // WALK_WIDE=<px> (with WALK_PICTURES): the width of the wide pictures, 1440 by default
 var PicWide = int.TryParse(Environment.GetEnvironmentVariable("WALK_WIDE"), out var picWide) && picWide is >= 600 and <= 3000 ? picWide : 1440;
 var views = pictures.Count > 0
-    ? new (string Name, int Width, int Height, bool Dark, int Scale)[] { ("phone-light", 375, 812, false, 2), ("phone-dark", 375, 812, true, 2), ("wide-light", PicWide, 900, false, 1), ("wide-dark", PicWide, 900, true, 1) }
-    : [("phone", 375, 812, false, 1), ("phone-dark", 375, 812, true, 1), ("tablet", 820, 1180, false, 1), ("tablet-dark", 820, 1180, true, 1), ("wide", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1)];
+    ? new (string Name, int Width, int Height, bool Dark, int Scale)[] { ("phone-light", 375, 812, false, 2), ("phone-dark", 375, 812, true, 2), ("wide-light", PicWide, 900, false, 1), ("wide-dark", PicWide, 900, true, 1), ("big-light", 2560, 1440, false, 1) }
+    : [("phone", 375, 812, false, 1), ("phone-dark", 375, 812, true, 1), ("tablet", 820, 1180, false, 1), ("tablet-dark", 820, 1180, true, 1), ("wide", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1), ("big", 2560, 1440, false, 1)];     // big: the owner's screen (WQHD, 22 Dec 2026), where a page shows whether it uses the room
 var timings = new List<Timing>();
 var measuredParts = new HashSet<string>();
 var behaviours = new List<(string Name, string? Fault)>();
@@ -820,9 +820,9 @@ var skippedBehaviours = new List<string>();
         await Cases(cases);
 
         // part 3, signed out again: the sign-in and an address nobody answers
-        await SetView(375, 900, false);                              // the list of the settings' areas ends with the sign-out on a phone (the wide frame has the profile row instead)
+        await SetView(375, 900, false);                              // the sign-out stands in the profile popover (decision 877)
         await Open(address + "/settings");
-        await Navigate("document.querySelector('form[action=\"/sign-out\"] button').click()");
+        await Navigate("document.querySelector('#prof-pop form[action=\"/sign-out\"] button').click()");
         await Cases([("door-sign-in", Page("/sign-in")), ("door-unknown-address", Page("/this-address-is-not-a-page"))]);
         return null;
     }
@@ -893,10 +893,10 @@ var skippedBehaviours = new List<string>();
             recovery.AddRange(JsonNode.Parse(await Eval("JSON.stringify([...document.querySelectorAll('.codes span')].map((e) => e.textContent.trim()))"))!.AsArray().Select(n => (string)n!));
             if (!await AfterSetup()) return "The step after the setup failed (WALK_AFTER_SETUP).";
 
-            // the door with an account: sign out through the form that ends the settings menu (decision 423), walk it, and sign in again through its two forms (decision 417): name and password, then a recovery code (the second factor was set on the account page above)
+            // the door with an account: sign out through the form in the profile popover (decisions 423 and 877), walk it, and sign in again through its two forms (decision 417): name and password, then a recovery code (the second factor was set on the account page above)
             await SetView(375, 900, false);
             await Open(address + "/settings");
-            await Navigate("document.querySelector('form[action=\"/sign-out\"] button').click()");
+            await Navigate("document.querySelector('#prof-pop form[action=\"/sign-out\"] button').click()");
             if (pictures.Count == 0 && recovery.Count > 0) await WalkAsync("sign-in", "/sign-in");
             await Open(address + "/sign-in");
             await Behave("the sign-in, step 1: the password has an eye and there is no code input", expect => DoorFields(expect, "the sign-in", password: true, code: false, codes: false));
@@ -971,7 +971,7 @@ var skippedBehaviours = new List<string>();
             // without script only the light views: what is checked there (text, a title, a way to send each form, the width) is the same in dark,
             // and its pictures were light anyway (decision 536)
             foreach (var script in scripts)
-                foreach (var view in views.Where(v => script || !v.Dark)) await Visit(page, path, view, script, expect);
+                foreach (var view in views.Where(v => script || !v.Dark && v.Name != "big")) await Visit(page, path, view, script, expect);
             await cdp.Send("Emulation.setScriptExecutionDisabled", new JsonObject { ["value"] = false });
             scriptOn = true;
             if (measure)
@@ -1218,8 +1218,8 @@ var skippedBehaviours = new List<string>();
             await SetView(1100, 800);
             await Open(address + "/people");
             // the add button is not a dialog link in the base; marked as one here, as an app's would be
-            // (and the dialog script loaded, which a page loads only when it has a dialog link)
-            await Eval("window.__walkMark = 1; [...document.querySelectorAll('a[href=\"/people/new\"]')].forEach(a => a.setAttribute('data-dialog', '')); const u = [...document.scripts].map(x => x.src).find(x => /\\/a\\/[^/]+\\//.test(x)); import(u.replace(/(\\/a\\/[^/]+\\/).*/, '$1c/DialogHost.js')).then(() => window.__walkDialog = 1)");
+            // (and the dialog script loaded, which a page loads only when it has a dialog link; every file has an address of its own, decision 862, so it is read from the form's page)
+            await Eval("window.__walkMark = 1; [...document.querySelectorAll('a[href=\"/people/new\"]')].forEach(a => a.setAttribute('data-dialog', '')); fetch('/people/new').then(r => r.text()).then(t => import(t.match(/\\/a\\/[^\"]+\\/c\\/DialogHost\\.js/)[0])).then(() => window.__walkDialog = 1)");
             await Until("window.__walkDialog === 1", 3000);
             await Eval("[...document.querySelectorAll('a[href=\"/people/new\"]')].find(a => a.checkVisibility())?.click()");
             expect(await Until("document.querySelector('dialog.blocking[open] [name=name]') !== null", 4000), "done: the add dialog did not open over the people page: " + await Eval("location.pathname + ' ' + document.querySelectorAll('a[href=\"/people/new\"]').length + ' ' + [...document.querySelectorAll('dialog')].map(d => d.className).join(';')"));
@@ -1674,8 +1674,8 @@ var skippedBehaviours = new List<string>();
 
         // the bell stands at the top right of the page on a wide screen; the guided-setup banner above the page head keeps room for it (fixed: the bell lay over the banner's right end)
         var noBanner = new List<int>();
-        // the bell is gone from the head of a wide screen (look 3D, no top bar there): the count of the notifications stands on the person's button (the row at the foot of the side list); that button is what is checked now
-        await Behave("the person's button with the notification count on a wide screen does not touch the setup banner or anything in it, nor the ⋮ of the page head (900 and 1440 px)", async expect =>
+        // the bell and the picture of a wide screen stand in the row at the foot of the side list (decision 877): that row is what is checked
+        await Behave("the profile row (picture and bell) on a wide screen does not touch the setup banner or anything in it, nor the ⋮ of the page head (900 and 1440 px)", async expect =>
         {
             foreach (var w in new[] { 900, 1440 })
             {
@@ -1683,7 +1683,7 @@ var skippedBehaviours = new List<string>();
                 await Open(address + startPath);
                 var r = await Q("""
                     (() => {
-                      const bell = [...document.querySelectorAll('.person-button, .shell-head .head-bell')].find(e => e.getBoundingClientRect().width > 0), banner = document.querySelector('.shell-main > .setup-banner');
+                      const bell = [...document.querySelectorAll('.side .person-row, .shell-head .mb-av')].find(e => e.getBoundingClientRect().width > 0), banner = document.querySelector('.shell-main > .setup-banner');
                       if (!bell) return { bell: false, banner: !!banner };
                       const box = e => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
                       const hit = (x, y) => x.l < y.r && y.l < x.r && x.t < y.b && y.t < x.b;
@@ -1692,16 +1692,16 @@ var skippedBehaviours = new List<string>();
                       return { bell: true, banner: !!banner, inside, more };
                     })()
                     """);
-                expect(r?["bell"]?.GetValue<bool>() == true, $"{w} px: the page has no person button or bell on show");
+                expect(r?["bell"]?.GetValue<bool>() == true, $"{w} px: the page has no profile row or picture on show");
                 // an app without guided steps shows no setup banner: then only the ⋮ of the page head is checked
                 if (r?["banner"]?.GetValue<bool>() != true) noBanner.Add(w);
                 if (r?["inside"] is not JsonArray inside) continue;
-                expect(inside.Count == 0, $"{w} px: the person's button (bell) lies over the setup banner ({string.Join(", ", inside.Select(x => x?.ToString()))})");
-                expect(r["more"]!.GetValue<int>() == 0, $"{w} px: the person's button (bell) lies over a button of the page head (the ⋮)");
+                expect(inside.Count == 0, $"{w} px: the profile row lies over the setup banner ({string.Join(", ", inside.Select(x => x?.ToString()))})");
+                expect(r["more"]!.GetValue<int>() == 0, $"{w} px: the profile row lies over a button of the page head (the ⋮)");
             }
             await SetView(1440, 900);
         });
-        if (noBanner.Count > 0) skippedBehaviours.Add($"Skipped in part: the person's button against the setup banner at {string.Join(" and ", noBanner)} px (the instance shows no setup banner); the ⋮ of the page head was checked.");
+        if (noBanner.Count > 0) skippedBehaviours.Add($"Skipped in part: the profile row against the setup banner at {string.Join(" and ", noBanner)} px (the instance shows no setup banner); the ⋮ of the page head was checked.");
 
         await BehaveOwn("a click anywhere on a row opens the entry's own page (wide)", async expect =>
         {
@@ -2240,7 +2240,8 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             expect(await Eval(Accent()) == "#aa11bb" && await Eval("document.querySelectorAll('input[name=accent]:checked').length") == "0", "the free colour did not show at once or left a swatch chosen");
             await Click("input[name=accent][value='#1e6fd9']");
             expect(await Eval(Accent()) == "#1e6fd9" && await Eval("document.querySelector('input[name=accent_custom]').value") == await Eval("document.querySelector('input[name=accent_custom_was]').value"), "a swatch chosen after the free colour did not put the free colour back");
-            expect(await Eval("location.pathname") == appearance.Split('?')[0], "choosing a colour left the page (nothing is sent by script)");
+            expect(await Eval("location.pathname") == appearance.Split('?')[0], "choosing a colour left the page");
+            await Click("input[name=accent][value='']");        // the test account keeps the app's colour for the pictures that follow
         });
 
         // ---- step 7b: the chart, the day list, the category picker and the file drop of the catalogue (the live feed needs a stream of an app; its markup is tested, not walked) ----
@@ -2639,7 +2640,7 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
                 : 'button, a[href], summary, input[type=submit], input[type=button], input[type=reset], input[type=image], [role=button], [role=link], [role=menuitem], [role=tab]';
               D.querySelectorAll('[data-flow-target]').forEach((e) => e.removeAttribute('data-flow-target'));
               const seen = [...D.querySelectorAll(what)].filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert]'));
-              const wants = wanted.split(' | ').map((w) => norm(w).toLowerCase());     // "More | Menu": the name differs between a phone and a wide screen
+              const wants = wanted.split(' | ').map((w) => (/\S\*$/.test(w.trim()) ? norm(w) + '*' : norm(w)).toLowerCase());     // "More | Menu": the name differs between a phone and a wide screen
               // a "*" in a name stands for any text ("* Open": the count tile "12 Open", whose number changes)
               const same = (n, w) => w.includes('*') ? new RegExp('^' + w.split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$').test(n) : n === w;
               const hits = seen.filter((e) => wants.some((w) => same(nameOf(e).toLowerCase(), w)));

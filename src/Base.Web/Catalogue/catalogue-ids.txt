@@ -27,6 +27,7 @@ chart-bars
 chart-bars-horizontal
 chart-bars-horizontal-stacked
 chart-bars-stacked
+chart-close-to-its-values
 chart-data-selector
 chart-donut
 chart-lines
@@ -73,6 +74,8 @@ facts
 field--help-and-button-in-one-line
 file-drop
 file-lines
+file-pick
+file-pick-dialog
 file-rows-and-file-tiles
 filter-bar
 filter-chips-with-counts
@@ -80,6 +83,7 @@ filter-dialog
 filter-sheet
 flag
 flash
+floating-window
 folding-card
 foot-bar-of-a-step-flow
 form-dialog
@@ -102,6 +106,7 @@ job-with-steps
 language-flags
 learning-card
 line-editor
+list-and-entry-side-by-side
 list-as-tiles
 list-of-settings-areas
 list-page
@@ -163,6 +168,7 @@ result-box
 result-card
 ring--meter-and-spark
 rows-with-meters--links-and-tags
+save-in-files-dialog
 search-results-and-sources
 secret-shown-once
 settings-group
@@ -193,6 +199,7 @@ state-loading
 state-tag
 state-tiles-and-a-row-of-panels
 step-card
+step-timeline
 suggestion-card
 table
 table-as-a-tree
@@ -203,6 +210,7 @@ table-with-card-rows
 table-with-detail
 table-with-details-under-the-row
 table-with-groups
+table-with-pinned-columns
 table-with-row-keys
 table-with-tinted-rows
 task-row-with-a-tick-ring
@@ -226,6 +234,13 @@ twelve-months
 twelve-months-of-a-year
 two-fields--password-eye-and-a-wide-button
 two-forms-on-a-page
+update-facts
+update-head
+update-hero
+update-history
+update-list
+update-note
+update-notes
 values-box-and-number-trio
 values-box-and-quiet-line
 video

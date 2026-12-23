@@ -140,6 +140,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--text-xs`: 0.75rem
 - `--text-s`: 0.8125rem
 - `--text-m`: 0.9375rem
+- `--text-ml`: 1.0625rem
 - `--text-l`: 1.125rem
 - `--text-xl`: 2.125rem
 - `--text-xxl`: 2rem
@@ -249,6 +250,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--tile-warn`: oklch(0.62 0.16 75)
 - `--tile-bad`: oklch(0.6 0.2 27)
 - `--tile-info`: oklch(0.62 0.16 250)
+- `--tile-sec`: oklch(0.56 0.14 60)
 - `--sh`: var(--plate)
 
 ## Named pieces that are no material
@@ -314,8 +316,17 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--ring-own`: inset 0 0 0 1.5px var(--own)
 - `--cat-bar`: inset 3px 0 0 var(--cat, var(--accent))
 - `--cat-bar-focus`: var(--cat-bar), 0 0 0 3px var(--accent-soft)
+- `--raised-ticked`: var(--raised), 0 0 0 3px var(--accent)
+- `--raised-current`: inset 0 0 0 2px var(--accent), var(--raised)
+- `--glass-line`: inset 0 0 0 1px var(--glass-ring)
+- `--glass-key`: var(--glass-line), var(--glass-lift)
 - `--ring-pick`: 0 0 0 calc(3px / var(--k)) var(--accent-ink), var(--lift-3)
 - `--raised-tag`: var(--ring-tone), var(--raised-small)
+- `--raised-step-glow`: var(--raised), 0 0 0 5px color-mix(in oklab, var(--accent) 16%, transparent)
+- `--raised-step-run`: var(--raised), inset 0 0 0 1.5px color-mix(in oklab, var(--accent) 45%, transparent)
+- `--raised-step-fail`: var(--raised), inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent)
+- `--raised-result-ok`: var(--raised-small), inset 0 0 0 1.5px color-mix(in oklab, var(--tile-ok) 55%, transparent)
+- `--raised-result-fail`: var(--raised-small), inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent)
 - `--spring`: linear(0, 0.2 7%, 0.55 15%, 0.84 25%, 1.03 38%, 1.045 47%, 1.02 60%, 0.997 76%, 1)
 - `--t-seam-end1`: inset 0 calc(var(--t-gap) * -1) var(--surface)
 - `--t-seam-top`: inset 0 var(--t-gap) var(--t-behind)
@@ -370,6 +381,11 @@ Set only when the page has the `data-*` attribute (or the media condition) named
 - `[data-elevation="none"]` `--raised-swatch`: 0 0 0 2px var(--surface), 0 0 0 3px var(--line-strong)
 - `[data-elevation="none"]` `--raised-swatch-on`: 0 0 0 2px var(--surface), 0 0 0 4px var(--text)
 - `[data-elevation="none"]` `--raised-small-filled`: inset 0 0 0 100vmax var(--own)
+- `[data-elevation="none"]` `--raised-step-glow`: 0 0 0 5px color-mix(in oklab, var(--accent) 16%, transparent)
+- `[data-elevation="none"]` `--raised-step-run`: inset 0 0 0 1.5px color-mix(in oklab, var(--accent) 45%, transparent)
+- `[data-elevation="none"]` `--raised-step-fail`: inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent)
+- `[data-elevation="none"]` `--raised-result-ok`: inset 0 0 0 1.5px color-mix(in oklab, var(--tile-ok) 55%, transparent)
+- `[data-elevation="none"]` `--raised-result-fail`: inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent)
 - `[data-elevation="soft"]` `--shadow-1`: none
 - `[data-elevation="strong"]` `--m-lift`: 1.4
 - `[data-elevation="strong"]` `--m-plate-fall`: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.7), oklch(0 0 0 / 0.85))

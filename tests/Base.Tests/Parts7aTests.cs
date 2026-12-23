@@ -644,6 +644,15 @@ public partial class Parts7aTests
         NoScriptHooks(timeline);
     }
 
+    [Fact]
+    public void A_link_with_OwnWindow_keeps_its_opener_and_only_for_an_address_of_this_server()
+    {
+        Assert.Contains("href=\"/pick?app=x\" target=\"_blank\" rel=\"opener\"", R(new LinkButton("/pick?app=x", "t.b", ButtonKind.Primary) { OwnWindow = true, Rel = "next" }));
+        foreach (var away in new[] { "https://example.com/", "//example.com/", "/\\example.com/", "pick" })
+            Assert.Throws<ArgumentException>(() => R(new LinkButton(away, "t.b", ButtonKind.Primary) { OwnWindow = true }));
+        Assert.Throws<ArgumentException>(() => R(new LinkButton("/pick", "t.b", ButtonKind.Primary) { OwnWindow = true, NewTab = true }));
+    }
+
     // ---- post button ----
 
     [Fact]
