@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.87 (on dev; the release will be 2.0.1)
 
+- **Fixed: the side menu could be pushed left and right when a group was open (decision 991; apps change nothing).** The tray of the open group stood 4 px past the list. It has that room now and the list scrolls up and down only.
+- **Additive: `Place.GroupKey` puts a quiet round key beside a group's heading in the side list** (path, name, icon), for example "Mailboxes" beside "Accounts".
+
 ## 2.0.1-dev.86 (tagged 24 Dec)
 
 - **Additive: the cards of an overview (decision 986):** `RowWell` (a short list in a well with raised rows, with `Head`, `Foot`, `Empty`, `OnPhone` and `InPairs`), `PanelGrid` (two or four equal cards: one column on a phone, two in a row, four on a big screen) and `FlagLead` (a country's flag in the place of a row's round tile). No other app changes.
