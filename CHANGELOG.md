@@ -6,10 +6,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.78 (on dev; the release will be 2.0.1)
 
-## 2.0.1-dev.77 (tagged 23 Dec)
-
 - **New part `PageStrip(labelKey, pages)`, `FileDrop.Tile` and `LineColumn.More` (additive, nothing breaks; decision 955):** the pictures of one paper in their order, each shown whole, with keys to move it forward and take it out and a tile that adds one; columns of the line editor that are seldom needed stand behind "More columns" where there is no room for all of them (under 900 px of its own width).
 - **`LineEditor` on a phone takes two lines a row, and the original of `DocView` uses the height of the window (nothing breaks):** the summed amount stands beside the name instead of alone on a third line, numbers keep room for their decimals, and a card up to 703 px wide folds this way too (between 600 and 664 px the row buttons fell onto a line of their own); a choice is 24 px wider on a computer. Its CSS is a file of its own, linked only by a page with a line editor. A save that is refused shows the rows in the order the person left them; before, a moved row went back to its old place. `DocView` inline is as high as the window leaves (at least 70 %).
+
+## 2.0.1-dev.77 (tagged 23 Dec)
+
 - **New optional module `Base.Paperless` (additive, nothing breaks, decision 916): a read-only Paperless reader.** One address per installation (admin), one sealed token per person, searches by document type and text for the kinds the app declares, a preview, import by the job queue through `IPaperlessConsumer`, services (tools: read state, fetch now, retry one) and, in `Base.Ui`, `PaperlessCard`, `PaperlessConnectForm`, `PaperlessSearchForm` with texts `paperless.*`. One document that cannot be read or takes too long never blocks a search. `IPaperlessSource` also works alone (list, document, file info, download with SHA-256, names). An app without it builds none of it; see the guide section "Reading documents from Paperless".
 - **`PersonTexts` (additive):** the words of a notification in the person's language, for a worker or a finished job that has no request: `ForAsync(person)` and `Plain(set, key, ("name", value))`. Moved here from Mail, which can drop its own.
 - **Lists on a phone have one level of depth (look change for every app, owner 22 Dec):** the raised rows of an explorer table stand on the page, the tray around them is gone below 640 px; a table with pinned columns keeps its ground.
