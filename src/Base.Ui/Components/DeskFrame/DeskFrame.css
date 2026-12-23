@@ -69,7 +69,7 @@ button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, v
 .d-icons .tl.pick, .d-icons .tl.drop-on { background: color-mix(in oklab, var(--accent) 32%, transparent); }
 /* the one menu of all wall icons (decision 554): no size and no place of its own, the list opens at the pointer (DeskIcons.js); without script it stays hidden */
 .d-icon-menu { position: absolute; top: 0; left: 0; width: 0; height: 0; }
-.d-icon-menu:not(:defined) { display: none; }
+@media (scripting: none) { .d-icon-menu { display: none; } }
 .d-icon-menu [hidden] { display: none; }
 .d-big { display: flex; flex-direction: column; gap: 4px; }
 .d-big > b { font: 300 44px/1 var(--font-head); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
@@ -87,7 +87,7 @@ button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, v
 .wg-link > span { color: var(--text-2); font-size: var(--text-s); }
 .wg-grip { display: none; position: absolute; top: 6px; left: 6px; z-index: 2; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; color: var(--text); background: var(--g-strong); box-shadow: var(--g-edge); cursor: grab; opacity: 0; touch-action: none; }
 .wg-grip .icon { width: 14px; height: 14px; }
-b-widgets:defined .wg-grip { display: grid; place-items: center; }
+@media (scripting: enabled) { b-widgets .wg-grip { display: grid; place-items: center; } }
 .wg:hover .wg-grip, .wg-grip:focus-visible { opacity: 1; }
 .wg.dragging { opacity: 0.6; z-index: 5; }
 .wg:has(.menu-wrap[open]) { z-index: 6; }                 /* the open menu reaches over the tiles beside it (each tile is a stacking context of its own) */
@@ -134,13 +134,13 @@ html:has(.wg-page), body:has(.wg-page) { background: transparent; }
 .d-demo h2 { margin: 0 0 8px; font: 500 var(--text-l)/1.2 var(--font-head); letter-spacing: -0.015em; }
 /* the windows with script (Desk.js, decision 390): the controls, the edges, the snap preview and the program in its frame. Without script none of it shows. */
 .d-wctl { display: none; order: 9; margin-left: 4px; border-radius: 0 14px 0 0; overflow: hidden; }
-b-desk:defined .d-wctl { display: flex; }
+@media (scripting: enabled) { b-desk .d-wctl { display: flex; } }
 .d-wc { display: grid; place-items: center; width: 46px; height: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .d-wc:hover, .d-wc:focus-visible { background: var(--surface-3); outline: none; }
 .d-wc .icon { width: 16px; height: 16px; }
 .d-wc.max i { width: 10px; height: 10px; border-radius: 2px; box-shadow: var(--ring-current); }
 .d-wc.close:hover, .d-wc.close:focus-visible { background: var(--danger); color: var(--on-danger); }
-b-desk:defined .d-wbar { cursor: grab; }
+@media (scripting: enabled) { b-desk .d-wbar { cursor: grab; } }
 .d-wbar:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
 b-desk.dragging, b-desk.dragging * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 b-desk.dragging iframe { pointer-events: none; }
@@ -222,9 +222,9 @@ b-desk.dragging iframe { pointer-events: none; }
 /* the context menu: the Menu inside <b-context> is the "⋯" at the corner of its host; with script it is hidden until the keyboard reaches it and opens at the pointer instead (ContextMenu.js) */
 b-context { display: block; position: relative; }
 b-context > b-menu > .menu-wrap { position: absolute; top: 0; right: 0; z-index: 2; }
-b-context:defined > b-menu > .menu-wrap:not([open]) > summary:not(:focus-visible) { opacity: 0; pointer-events: none; }
-b-context:defined > b-menu > .menu-wrap:not([open]) { pointer-events: none; }     /* the closed, hidden menu is no target either (its key took a height of its own with the round keys, and the box over a launcher tile caught the tap on the app); the key itself still takes a tap once the keyboard shows it */
-b-context:defined > b-menu > .menu-wrap:not([open]) > summary:focus-visible { pointer-events: auto; }
+@media (scripting: enabled) { b-context > b-menu > .menu-wrap:not([open]) > summary:not(:focus-visible) { opacity: 0; pointer-events: none; } }
+@media (scripting: enabled) { b-context > b-menu > .menu-wrap:not([open]) { pointer-events: none; } }     /* the closed, hidden menu is no target either (its key took a height of its own with the round keys, and the box over a launcher tile caught the tap on the app); the key itself still takes a tap once the keyboard shows it */
+@media (scripting: enabled) { b-context > b-menu > .menu-wrap:not([open]) > summary:focus-visible { pointer-events: auto; } }
 .menu-wrap > .menu.at-pointer { position: fixed; inset: auto; margin: 0; z-index: 60; }
 .d-tile .tl { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .d-tile > .tl { width: 100%; }
@@ -300,7 +300,7 @@ b-home .l-remove.drop { background: color-mix(in oklab, var(--danger, var(--acce
  * on the body catches every press: the program behind it never sees one. No line anywhere: the ring of a chosen window is a shadow, the caption is the window's own title bar made large again (size / scale) and without its ground. */
 .d-switch { display: contents; }
 .d-sw-btn { display: none; }
-b-switch:defined ~ .d-dock .d-sw-btn { display: inline-flex; }
+@media (scripting: enabled) { b-switch ~ .d-dock .d-sw-btn { display: inline-flex; } }
 .d-over-empty, .d-clear, .d-homebar { display: none; }
 .d-altab { display: none; position: absolute; left: 50%; translate: -50% 0; top: 52px; z-index: 30; gap: 8px; max-width: calc(100% - 32px); padding: 14px; border-radius: 30px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-3); overflow-x: auto; scrollbar-width: none; }
 .d-desk.sw-strip .d-altab { display: flex; }

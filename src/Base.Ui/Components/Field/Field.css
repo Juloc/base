@@ -70,12 +70,6 @@
 .dd-button { border: 1px solid CanvasText; }
 }
 
-/* from Components/Passkey/Passkey.css */
-@media (scripting: enabled) {
-
-b-passkey > .input[hidden] { display: inline-flex; visibility: hidden; }
-}
-
 /* from Components/DatePicker/DatePicker.css */
 .bd-button { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); width: 100%; min-height: var(--input-h); text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
 b-date[data-range] > .input { flex: 1 1 0; min-width: 0; }
@@ -193,7 +187,7 @@ form.line > .field { flex: 1 1 auto; min-width: 0; }
 
 /* 8. Caddy 7: a page that keeps its title on a phone (PageBody.KeepTitle): the title and the sub stay in the page, the bar's own title steps aside */
 /* Docker F4: the native select kept its room for the chevron but a later rule's background shorthand took the glyph away; it is drawn again (a mid grey that reads on light and dark) */
-.select:not(.dd-native) { background-image: var(--select-arrow-dd); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; padding-right: calc(var(--s6) + var(--s3)); }
+.select { background-image: var(--select-arrow-dd); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; padding-right: calc(var(--s6) + var(--s3)); }
 
 /* from Components/SettingsLayout/SettingsLayout.css */
 /* ---------- decision 423: one way back, the person is a link to the settings, the bell in the head, the sign-out last (UI-RULES B3 to B7, D5) ---------- */

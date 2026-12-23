@@ -491,7 +491,7 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 .way-fields { display: flex; flex-direction: column; gap: 16px; }
 .way-fields[hidden] { display: none; }
 .way-apply { align-self: flex-start; }
-form:has(b-passkey.ready) .way-apply { display: none; }
+@media (scripting: enabled) { form:has(b-passkey) .way-apply { display: none; } }
 b-passkey[data-mode="setup"] { display: block; }
 b-passkey[data-mode="setup"] .field-hint { margin: 0; }
 b-zonepick, .auth-pair { display: contents; }

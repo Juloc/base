@@ -59,8 +59,7 @@ document.addEventListener('click', (e) => {
   if (st) { const s = st.parentElement, n = s.querySelector('b'), bs = s.querySelectorAll(':scope > button'); if (!n) return; const v = Math.max(5, (parseInt(n.textContent) || 0) + (st === bs[0] ? -5 : 5)); n.replaceChildren(); const sp = document.createElement('span'); sp.textContent = String(v); n.append(sp); }
 });
 
-// The eye of a password field (.pw, FormControl.Reveal): a plain button that turns the field to text and back. The button stays hidden until this script has marked the page (data-live on the root), so without script the field is the plain password field.
-onPage(() => document.documentElement.setAttribute('data-live', ''));     // on the page, not on each field: a field that comes later (a dialog fetched over the page) has its eye too
+// The eye of a password field (.pw, FormControl.Reveal): a plain button that turns the field to text and back. The stylesheet draws it only with script, from the first paint, so without script the field is the plain password field.
 document.addEventListener('click', (e) => {
   const eye = e.target instanceof Element ? e.target.closest('.pw-eye') : null;
   const input = eye ? document.getElementById(eye.getAttribute('aria-controls') || '') : null;
