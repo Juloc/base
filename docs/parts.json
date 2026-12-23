@@ -5043,6 +5043,21 @@
           "access": "init"
         },
         {
+          "name": "KindIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "MenuItems",
+          "type": "MenuItem[]",
+          "access": "init"
+        },
+        {
+          "name": "Number",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "PlayHref",
           "type": "string",
           "access": "init"
@@ -5102,7 +5117,8 @@
           "enum": "EpisodeLayout",
           "values": [
             "Tiles",
-            "List"
+            "List",
+            "Rows"
           ]
         }
       ],
@@ -5146,6 +5162,16 @@
         {
           "name": "Blocks",
           "type": "Chips",
+          "access": "init"
+        },
+        {
+          "name": "Parts",
+          "type": "SeasonTabs",
+          "access": "init"
+        },
+        {
+          "name": "Seasons",
+          "type": "SeasonTabs",
           "access": "init"
         }
       ],
@@ -5338,6 +5364,11 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Cells",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "TwoColumns",
           "type": "bool",
@@ -9747,6 +9778,73 @@
       ]
     },
     {
+      "name": "MediaCredit",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…",
+      "ids": [
+        "title-tabs"
+      ],
+      "entries": [
+        {
+          "id": "title-tabs",
+          "title": "Title tabs",
+          "group": "Media",
+          "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Role",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Name, string Role, string Image, string Href)"
+      ]
+    },
+    {
+      "name": "MediaCredits",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…",
+      "ids": [
+        "title-tabs"
+      ],
+      "entries": [
+        {
+          "id": "title-tabs",
+          "title": "Title tabs",
+          "group": "Media",
+          "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(MediaCredit[] people)"
+      ]
+    },
+    {
       "name": "MediaDot",
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary).",
@@ -9887,6 +9985,11 @@
           "access": "init"
         },
         {
+          "name": "Byline",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Compact",
           "type": "bool",
           "access": "init"
@@ -9904,6 +10007,11 @@
         {
           "name": "Load",
           "type": "MediaLoad?",
+          "access": "init"
+        },
+        {
+          "name": "MenuItems",
+          "type": "MenuItem[]",
           "access": "init"
         },
         {
@@ -9957,8 +10065,23 @@
           "access": "init"
         },
         {
+          "name": "SquarePoster",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "SwapParts",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
           "name": "Tags",
           "type": "MediaTag[]",
+          "access": "init"
+        },
+        {
+          "name": "TextLast",
+          "type": "bool",
           "access": "init"
         }
       ],
@@ -10890,7 +11013,8 @@
             "Link",
             "Post",
             "Separator",
-            "Heading"
+            "Heading",
+            "Submit"
           ]
         }
       ],
@@ -10915,6 +11039,16 @@
         {
           "name": "Kind",
           "type": "ButtonKind",
+          "access": "init"
+        },
+        {
+          "name": "RowName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ShowLabel",
+          "type": "bool",
           "access": "init"
         }
       ],
@@ -10988,7 +11122,8 @@
             "Link",
             "Post",
             "Separator",
-            "Heading"
+            "Heading",
+            "Submit"
           ]
         }
       ],
@@ -10996,7 +11131,8 @@
         "Heading",
         "Link",
         "Post",
-        "Separator"
+        "Separator",
+        "Submit"
       ],
       "states": [],
       "members": [
@@ -11026,6 +11162,11 @@
           "access": "init"
         },
         {
+          "name": "FormId",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "IconName",
           "type": "string",
           "access": "init"
@@ -11036,8 +11177,18 @@
           "access": "init"
         },
         {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Needs",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NewTab",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -11054,10 +11205,15 @@
           "name": "TextKey",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
         }
       ],
       "constructors": [
-        "(MenuKind Kind, string TextKey, string Target, string IconName, bool Danger, bool Current, string Text, ValueTuple<string, string>[] Fields, bool Dialog, bool Disabled, string Needs)"
+        "(MenuKind Kind, string TextKey, string Target, string IconName, bool Danger, bool Current, string Text, ValueTuple<string, string>[] Fields, bool Dialog, bool Disabled, string Needs, string FormId, string Name, string Value, bool NewTab)"
       ]
     },
     {
@@ -11082,7 +11238,8 @@
             "Link",
             "Post",
             "Separator",
-            "Heading"
+            "Heading",
+            "Submit"
           ]
         }
       ],
@@ -13582,6 +13739,103 @@
       ]
     },
     {
+      "name": "SeasonTab",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…",
+      "ids": [
+        "title-tabs"
+      ],
+      "entries": [
+        {
+          "id": "title-tabs",
+          "title": "Title tabs",
+          "group": "Media",
+          "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Done",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Of",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Short",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Href, string Name, bool Current, int Done, int Of, string Short, string Note)"
+      ]
+    },
+    {
+      "name": "SeasonTabs",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…",
+      "ids": [
+        "title-tabs"
+      ],
+      "entries": [
+        {
+          "id": "title-tabs",
+          "title": "Title tabs",
+          "group": "Media",
+          "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "EpisodeWord",
+          "values": [
+            "Seen",
+            "Read",
+            "Heard"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Word",
+          "type": "EpisodeWord",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey, SeasonTab[] items)"
+      ]
+    },
+    {
       "name": "SettingField",
       "folder": "src/Base.Web/Settings",
       "purpose": "A setting's default can show in the empty field: PlaceholderKey is a text key, PlaceholderValue is a value of the data (encoded), such as the default itself.",
@@ -15125,6 +15379,35 @@
       "members": [],
       "constructors": [
         "(string key)"
+      ]
+    },
+    {
+      "name": "TabPanel",
+      "folder": "src/Base.Ui/Components/Tabs",
+      "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…",
+      "ids": [
+        "title-tabs"
+      ],
+      "entries": [
+        {
+          "id": "title-tabs",
+          "title": "Title tabs",
+          "group": "Media",
+          "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(Tabs tabs, IComponent[] children)"
       ]
     },
     {
