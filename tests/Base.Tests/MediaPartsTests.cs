@@ -717,10 +717,10 @@ public class MediaPartsTests
     public void The_row_is_one_row_at_every_width_and_every_meter_width_the_parts_write_has_its_rule_in_the_kit()
     {
         var css = MediaCss();
-        // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole), a phone's details facts and the head over the episodes wrap too, nothing else
+        // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole), the facts of a banner (the same), a phone's details facts and the head over the episodes wrap too, nothing else
         var plain = System.Text.RegularExpressions.Regex.Replace(css, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var wrapping = System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]+)\{[^}]*flex-wrap: wrap").Select(m => m.Groups[1].Value.Trim()).ToArray();
-        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-keys", ".episode-head", "@media (min-width: 600px)", ".media-item-facts"], wrapping);      // the head over the episodes: on a phone the view stands under the seasons
+        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-hero.compact .media-facts", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-keys", ".episode-head", "@media (min-width: 600px)", ".media-item-facts"], wrapping);      // the head over the episodes: on a phone the view stands under the seasons
         Assert.Contains(".media-wrap > .media-list { display: flex; flex-wrap: wrap;", css);
         Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
         var kit = Repo.AllCss();
