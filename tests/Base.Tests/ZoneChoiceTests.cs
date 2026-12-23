@@ -57,8 +57,8 @@ public class ZoneChoiceTests
     [Fact]
     public void A_name_that_is_not_on_the_list_stays_chosen_and_a_city_is_written_as_the_language_says_it()
     {
-        var html = Render(new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero), new ZoneChoice("zone", "settings.zone", FormState.Empty, "Asia/Calcutta"));
-        Assert.Contains("<option value=\"Asia/Calcutta\" selected", html);
+        var html = Render(new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero), new ZoneChoice("zone", "settings.zone", FormState.Empty, "Etc/GMT-3"));
+        Assert.Contains("<option value=\"Etc/GMT-3\" selected", html);
         Assert.Contains(">Wien (UTC", html);
         Assert.Equal("UTC\u22123", ZoneChoice.Offset(-180));
         Assert.Equal("UTC+5:30", ZoneChoice.Offset(330));

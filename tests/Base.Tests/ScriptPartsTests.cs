@@ -192,10 +192,10 @@ public partial class ScriptPartsTests
         var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
         Assert.Equal("c/LiveRegion.js", Scripts(list).First());     // a live region copies the server's markup before any other script changes it
         Assert.Equal(["c/ActionPill.js", "c/AutoSave.js", "c/BottomSheet.js", "c/DatePicker.js", "c/Deferred.js", "c/DialogHost.js", "c/Dock.js", "c/Dropdown.js", "c/FilterBar.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
-        Assert.Equal(["tokens.css", "kit.css", .. KitCss.CoreParts.Select(c => c.File), "c/Profile.css", "c/TopBar.css", "c/Dock.css", "app.css", "p/ItemsPage.css"], Styles(list));       // base, the parts the page shows (the top bar, the dock: the layer parts wins whatever the order), the app, the page itself
-        // the settings: the dropdown and the colour choice (swatches.css and Color.css are styles)
+        Assert.Equal(["tokens.css", "kit.css", .. KitCss.CoreParts.Select(c => c.File), "c/Profile.css", "c/TopBar.css", "c/Dock.css", "c/Toast.css", "app.css", "p/ItemsPage.css"], Styles(list));       // base, the parts the page shows (the top bar, the dock: the layer parts wins whatever the order), the app, the page itself
+        // the settings: the dropdown, the colour choice (swatches.css and Color.css are styles) and the time zone picker
         var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings/appearance", member.Token)));       // the look is the area "Appearance" (decision 422)
-        Assert.Equal(["c/AutoSave.js", "c/Color.js", "c/Dock.js", "c/Dropdown.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));
+        Assert.Equal(["c/AutoSave.js", "c/Color.js", "c/Dock.js", "c/Dropdown.js", "c/Notify.js", "c/Zone.js", "c/ZoneChoice.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));
         Assert.DoesNotContain("p/ItemsPage", settings);                                              // another page's own file is not linked
         // pages whose parts need no script ship none but the registration of the worker (the app is installable, step 6a)
         foreach (var url in new[] { "/items/new", $"/items/{id}", $"/items/{id}/edit", "/about" })

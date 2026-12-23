@@ -108,7 +108,7 @@ public class MarkChoiceTests
     {
         var html = Render(new MarkChoice(FormState.Empty, Symbols, "3", "key"));
         Assert.Contains("name=\"color\"", html);
-        Assert.Contains("name=\"icon\" value=\"\" aria-label=\"None\"><span class=\"swatch-dot swatch-symbol\"></span>", html);
+        Assert.Contains("name=\"icon\" value=\"\" aria-label=\"None\"><span class=\"swatch-dot swatch-symbol none\"></span>", html);
         Assert.Contains(">Colour</span>", html);
     }
 
