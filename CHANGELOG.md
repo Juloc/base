@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.85 (tagged 23 Dec)
 
+- **No two machines of a list have the same mark (additive for an app that asks; changes the letters of a name with a filler word, decision 987):** `ServerMark.LabelsOf` gives the labels of a whole list; "auf", "im", "of" and the like give no letter any more ("Claude auf cubi": CC). A chosen label always stands.
 - **Fixed: the phone bar marked two places on a page of the administration under `/settings`** (installation, connections, people): now only the administration.
 
 ## 2.0.1-dev.84 (tagged 23 Dec)
