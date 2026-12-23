@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.77 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.78 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.77 (tagged 23 Dec)
 
 - **New optional module `Base.Paperless` (additive, nothing breaks, decision 916): a read-only Paperless reader.** One address per installation (admin), one sealed token per person, searches by document type and text for the kinds the app declares, a preview, import by the job queue through `IPaperlessConsumer`, services (tools: read state, fetch now, retry one) and, in `Base.Ui`, `PaperlessCard`, `PaperlessConnectForm`, `PaperlessSearchForm` with texts `paperless.*`. One document that cannot be read or takes too long never blocks a search. `IPaperlessSource` also works alone (list, document, file info, download with SHA-256, names). An app without it builds none of it; see the guide section "Reading documents from Paperless".
 - **`PersonTexts` (additive):** the words of a notification in the person's language, for a worker or a finished job that has no request: `ForAsync(person)` and `Plain(set, key, ("name", value))`. Moved here from Mail, which can drop its own.
