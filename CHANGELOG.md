@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.96 (on dev; the release will be 2.0.1)
 
+- **Look change for every app (decision 1037): everything that can be pressed answers the mouse.** White, filled and tinted keys, chips, raised rows, number tiles and the chart legend change their ground under the mouse (new tokens `--over-*`: a white plate takes 10 % of the accent's hue at one lightness (a key with red words 10 % of the red), a tinted key 12 % of its own word colour, a solid key 9 % black or white, whichever its fill has room for; with a near black or a pale accent the answer is as clear as with violet), never their size or place, and nothing stays lit after a tap. A number tile keeps the colour of its number under the mouse. Keys pressed with the mouse now go down, also the ghost and quiet ones and chips, which stayed still.
+
 ## 2.0.1-dev.95 (tagged 24 Dec)
 - **Fixed (speed): the read connection of the pages dropped the `Options` of the connection string.** An app that turns the JIT compiler of PostgreSQL off (`Options=-c jit=off`) had it on for every page. Both are sent now; the read connection still refuses every write.
 - **Fixed: a `JobKey` in a place of one width (two places of an app shelf or an updates list) is as large as the plain key beside it** (words, weight, height, the sign of the round key); the sentence after a fault stands beside the key on a shelf card and takes its own line elsewhere (decision 1038).
@@ -15,7 +17,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fixed: a `MediaHero` with a window or a category ground (`Tone`), and a carousel of such banners, keeps its own look** (facts as glass pills, a low pill under the slides, small glass keys, its measures); the media look of dev.93 stays with every other banner (decision 1038).
 - **The all-day row of a phone's week (calendar only):** a plate of one day is one line with a soft end; only a bar over several days has two.
 
-- **Look change for every app (decision 1037): everything that can be pressed answers the mouse.** White, filled and tinted keys, chips, raised rows, number tiles and the chart legend change their ground under the mouse (new tokens `--over-*`: a white plate takes 10 % of the accent's hue at one lightness (a key with red words 10 % of the red), a tinted key 12 % of its own word colour, a solid key 9 % black or white, whichever its fill has room for; with a near black or a pale accent the answer is as clear as with violet), never their size or place, and nothing stays lit after a tap. A number tile keeps the colour of its number under the mouse. Keys pressed with the mouse now go down, also the ghost and quiet ones and chips, which stayed still.
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
 - **Fixed: a card in a dialog over the page that names its field with `autofocus`** started in its first field instead (after a step was added to a task, the cursor stood in the title). The field it names has the cursor now.
