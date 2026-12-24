@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
 
+- **Additive: the fields of a short entry (decision 1039).** `EntryLayout`, `EntryGrid`, `ScoreField`, `ScoreSet`, `EntryChecks`, `EntryFoot`: what one has seen, when and how good it was, with a slider per score and their average.
+- **Fixed: a dropdown with several choices (`FormSelect` with `Multiple` and `Dropdown`) was twice as high as the fields beside it** outside a filter.
+
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
 - **Fixed: a card in a dialog over the page that names its field with `autofocus`** started in its first field instead (after a step was added to a task, the cursor stood in the title). The field it names has the cursor now.
@@ -33,9 +36,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **Calendar polish (decision 1026):** a 45-minute block shows its title whole (the time below it or gone); blocks side by side stand 2 px apart; a 15-minute block's icons are not cut; a page with a `CalendarBar` starts its date row where the draft has it (no extra room for the unseen heading); the month on a phone and a tablet fills the height.
 - **Contrast (decision 1026):** text on every category fill is at least 4.5:1 in light and dark, tested by numbers; the hover of a calendar's plate gets lighter instead of darker.
 - **Calendar month like Google (decision 1026):** `MonthChip.Time` (a dot, the time, the title, no fill) and `MonthChip.Span` (one bar over several days, one lane per week, title once per week; square ends where it goes on). Visible for every coloured month grid: every chip has one height (lanes), phone chips 10 px instead of 9 px, past days 45 percent of the colour, days of the neighbouring months paler by their fill instead of faded out as a whole. A day shows as many lines as fit whole, also on a phone, and "+n" counts the rest.
-
-- **Additive: the fields of a short entry (decision 1039).** `EntryLayout`, `EntryGrid`, `ScoreField`, `ScoreSet`, `EntryChecks`, `EntryFoot`: what one has seen, when and how good it was, with a slider per score and their average.
-- **Fixed: a dropdown with several choices (`FormSelect` with `Multiple` and `Dropdown`) was twice as high as the fields beside it** outside a filter.
 
 ## 2.0.1-dev.93 (tagged 24 Dec)
 
@@ -180,7 +180,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **The marks of a list read better (changes some letters; decision 987):** a machine whose whole name is the label has it also when an older one would take it ("dev" is DEV, "dev-ssh" DS, in any order), and a label that would repeat takes another letter of the name before a number.
 - **A person of the hub can be joined to an account the app already has (additive, decision 1002; migrations `accounts/039`, `web/014`).** With a proof of the account in the browser (the base's session, or `IHubJoinProof` of a host) a sign-in with a new hub id asks one question and joins on one press; the account keeps password, second factor, role and place. `BaseAppOptions.HubAsksFirst` asks an unknown person "Do you already have an account here?" before anyone is made. A sign-in with a new hub id in an app that has accounts takes one more self-moving page (`/api/auth/hub/continue`). The account page has **Connect** and **Disconnect**. A session the hub made sets up no passkey; a joined account counts only at the hub it was joined at; the hub's or the app's sign-out ends a sign-in that waits. **Breaking** only for code that calls `ReadHasPassword`: it answers `PasswordFacts` now.
 - **A person of the hub reaches the app's hooks (decision 1001).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
-
 
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
