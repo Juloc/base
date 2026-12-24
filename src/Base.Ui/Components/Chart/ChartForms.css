@@ -124,8 +124,8 @@
 .ch-cols.ch-stack .ch-bar:not(:has(~ .ch-bar:not(.ch-off))) { border-radius: var(--r) var(--r) 0 0; }
 .ch-cols.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar):not(:has(~ .ch-bar:not(.ch-off))) { border-radius: var(--r) var(--r) var(--r2) var(--r2); }
 /* ---------- form B: the bar stands as a raised fill in a set-in groove ---------- */
-.ch-cols.f-b .ch-col { align-items: stretch; padding-block: 8px 6px; }
-.ch-cols.f-b .ch-track { position: relative; display: flex; flex-direction: column-reverse; flex: 1 1 0; min-width: 0; padding: 3px; border-radius: var(--r-full); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+.ch-cols.f-b .ch-col { align-items: stretch; }      /* the grooves are as high as the plot, so a fill and its guide number share one scale */
+.ch-cols.f-b .ch-track { position: relative; display: flex; flex-direction: column-reverse; flex: 1 1 0; min-width: 0; padding: clamp(1px, 12cqw, 3px); border-radius: var(--r-full); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
 .ch-cols.f-b .ch-bar { flex: 0 0 auto; width: 100%; min-height: 16px; border-radius: var(--r-full); }
 .ch-cols.f-b .ch-bar.ch-zero { min-height: 0; }
 .ch-cols.f-b .ch-track.ch-off > .ch-bar { visibility: hidden; }
@@ -133,7 +133,6 @@
 .ch-cols.f-b.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar) { border-radius: 0 0 var(--r-full) var(--r-full); min-height: 10px; }
 .ch-cols.f-b.ch-stack .ch-bar:not(:has(~ .ch-bar:not(.ch-off))) { border-radius: var(--r-full) var(--r-full) 0 0; min-height: 10px; }
 .ch-cols.f-b.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar):not(:has(~ .ch-bar:not(.ch-off))) { border-radius: var(--r-full); }
-.ch-cols.f-b.ch-goals .ch-col { padding-block: 0; }      /* with a target line the fill and the line share one scale */
 .ch-plot.ch-bare::before { content: none; }
 .ch-cols .ch-track.ch-peak > .ch-bar { --ch-c: var(--chart-4); }      /* the highest column, where the page asks (decision 1012) */
 .ch-body.ch-bars .ch-plot { max-height: max(240px, var(--ch-h, 190px)); }      /* however tall the card, a column chart is not stretched without end */
@@ -361,7 +360,7 @@
 .ch-straight > .ch-legend-p { justify-content: flex-start; }
 /* a ring and its chips side by side only where the CARD is wide enough (never by the window) */
 @container (min-width: 440px) {
-  .ch-donut:not(.ch-straight) { grid-template-columns: auto minmax(0, 1fr); gap: var(--s5); }
+  .ch-donut:not(.ch-straight) { grid-template-columns: 148px minmax(0, 1fr); gap: var(--s5); }
   .ch-donut:not(.ch-straight) > .ch-legend-p { justify-content: flex-start; justify-self: stretch; }
 }
 @media (max-width: 599px) { .ch-ring { width: min(132px, 100%); } }
