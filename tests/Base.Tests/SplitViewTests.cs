@@ -60,6 +60,14 @@ public class SplitViewTests
     }
 
     [Fact]
+    public void A_narrow_form_stands_beside_the_panes_and_only_with_a_list()
+    {
+        var html = R(new SplitView(new SplitPane(new Text("the list")), new SplitPane(new Text("the entry"))) { Narrow = new Text("the small form") });
+        Assert.StartsWith("<div class=\"split-view two has-narrow\"><div class=\"split-narrow\">the small form</div>", html);
+        Assert.DoesNotContain("small form", R(new SplitView(null, new SplitPane(new Text("the entry"))) { Narrow = new Text("the small form") }));
+    }
+
+    [Fact]
     public void Ids_and_anchors_are_encoded_and_the_rows_are_plain_links()
     {
         var html = R(View([new SplitRow("a b\"<", "/mail/1?q=1", "Ann", "x"), new SplitRow("2", "/mail/2#own", "Bea", "y")]));
