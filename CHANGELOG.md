@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.89 (on dev; the release will be 2.0.1)
 
 - **Additive: a grouped task list and an optional day and time (decision 997):** `GroupColumns` with `ColumnGroup` (groups of raised rows side by side from 900 px, one under another on a phone, folding that is remembered, a quiet `Foot`), `TaskRow`, `TickCell.Mark`, `Calm` and `Dialog`, and `WhenPick` (element `b-whenpick`, `WhenPick.TryRead`, `el.suggest`, `el.reset`, event `whenpick`). No other app changes; texts `whenpick.*`.
+- **Fixed: a date field inside a dialog.** Its calendar stood behind the dialog and could not be pressed; it now opens in the top layer inside the dialog, as the dropdown's list does. Nothing changes on a page.
 
 ## 2.0.1-dev.88
 
