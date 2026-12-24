@@ -23,7 +23,7 @@ public sealed class DateRange(string fromName, string toName, string labelKey, s
     /// <summary>The label stands inside the field ("Due: any") instead of above it: with script the field writes it before its value and the label element is only for a screen reader; without script the label stays above.</summary>
     public bool LabelInside { get; init; }
 
-    /// <summary>A field of a filter bar: the name before the days or not, and the symbol in front.</summary>
+    /// <summary>A field of a filter bar: the symbol in front, the name instead of "any" while nothing is chosen.</summary>
     internal FieldWords? Words { get; init; }
 
     internal static void OpenPicker(ref Html h, string emptyKey, bool range)
@@ -68,7 +68,7 @@ public sealed class DateRange(string fromName, string toName, string labelKey, s
         var (text, none) = Say(h.Texts, from, to, range, h.Plain(emptyKey));
         h.Open(Tag.Button); h.Class("input"u8); h.Class("bd-button"u8); h.Set(Attr.Type, "button");     // the dialog attributes come with the script (DatePicker.js)
         if (id is not null) FieldFrame.Described(ref h, id, hintKey, error);
-        if (label is not null && !none) { var full = label + ": " + text; h.Set(Attr.Title, full); h.Set(Attr.AriaLabel, full); }
+        if (label is not null) { var full = none ? label : label + ": " + text; h.Set(Attr.Title, full); h.Set(Attr.AriaLabel, full); }
         if (iconName is not null) { h.Open(Tag.Span); h.Class("fb-sign"u8); Icon.WriteSmall(ref h, iconName); h.Close(Tag.Span); }
         h.Open(Tag.Span); h.Class("bd-value"u8); if (none) h.Class("none"u8);
         if (prefix is not null)
@@ -87,14 +87,14 @@ public sealed class DateRange(string fromName, string toName, string labelKey, s
         var id = Id ?? "f-" + fromName;
         FieldFrame.Begin(ref h, null);
         h.Open(Tag.Label); if (LabelInside) h.Class("in-label"u8); h.Set(Attr.For, id); h.T(labelKey); h.Close(Tag.Label);
-        // in a filter bar without the name before the days, the empty field says the name itself
-        var named = Words is not { Named: false };
-        var emptyKey = named ? "datepicker.any" : labelKey;
+        // in a filter bar the symbol says the field, and the empty field its own name
+        var emptyKey = Words is null ? "datepicker.any" : labelKey;
+        var prefix = LabelInside && Words is null;
         OpenPicker(ref h, emptyKey, true);
-        if (LabelInside && named) h.AttrT(DataPrefix, labelKey);
+        if (prefix) h.AttrT(DataPrefix, labelKey);
         var words = Words is not null ? h.Plain(labelKey) : null;
         if (words is not null) h.Set(DataLabel, words);
-        WriteButton(ref h, from, to, true, emptyKey, LabelInside && named ? h.Plain(labelKey) : null, null, null, null, words, Words?.IconName);
+        WriteButton(ref h, from, to, true, emptyKey, prefix ? h.Plain(labelKey) : null, null, null, null, words, Words?.IconName);
         h.Open(Tag.Input); h.Class("input"u8); h.Set(Attr.Id, id); h.Set(Attr.NameOf, fromName); h.Set(Attr.Type, "date"); h.Set(Attr.Value, from); h.AttrT(Attr.AriaLabel, "filterbar.range_from"); h.Close(Tag.Input);
         h.Open(Tag.Span); h.Class("bd-dash"u8); h.Set(Attr.AriaHidden, "true"); h.Text("–"); h.Close(Tag.Span);
         h.Open(Tag.Input); h.Class("input"u8); h.Set(Attr.Id, id + "-to"); h.Set(Attr.NameOf, toName); h.Set(Attr.Type, "date"); h.Set(Attr.Value, to); h.AttrT(Attr.AriaLabel, "filterbar.range_to"); h.Close(Tag.Input);

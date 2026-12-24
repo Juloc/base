@@ -59,19 +59,19 @@ class BDropdown extends HTMLElement {
     return first.length <= NAMES_FIT ? first : word(this, 'chosen').replace('{n}', String(names.length));
   }
 
-  // a filter of a FilterBar (data-fit): the names that fit ("Mia, Ben, +3") or the field's name while nothing is chosen; the whole text is the title and what a screen reader hears. The same as FormSelect writes it
+  // a filter of a FilterBar (data-fit): the names that fit ("Mia, Ben, +3") or the field's name while nothing is chosen; the title and what a screen reader hears always name the field. The same as FormSelect writes it
   #paintWords() {
-    const select = this.#select, multi = this.#multi, label = this.dataset.label, prefix = this.dataset.prefix;
+    const select = this.#select, label = this.dataset.label;
     let options = [...select.selectedOptions];
-    if (multi) options = options.sort((a, b) => a.dataset.n - b.dataset.n);
+    if (this.#multi) options = options.sort((a, b) => a.dataset.n - b.dataset.n);
     else if (select.value === this.dataset.neutral) options = [];
     const names = options.map((o) => o.textContent);
-    const [head, tail] = names.length ? fitNames(names, Number(this.dataset.fit)) : [prefix ? word(this, 'any') : label, ''];
-    this.#valueEl.replaceChildren(...(prefix ? [h('span', { class: 'dd-prefix', text: prefix + ': ' })] : []), h('span', { class: 'dd-v', text: head }), ...(tail ? [h('span', { class: 'dd-n', text: tail })] : []));
+    const [head, tail] = names.length ? fitNames(names, Number(this.dataset.fit)) : [label, ''];
+    this.#valueEl.replaceChildren(h('span', { class: 'dd-v', text: head }), ...(tail ? [h('span', { class: 'dd-n', text: tail })] : []));
     this.#valueEl.classList.remove('two');
     this.#valueEl.classList.toggle('none', !names.length);
-    const full = names.length ? label + ': ' + names.join(', ') : '';
-    for (const name of ['title', 'aria-label']) if (full) this.#button.setAttribute(name, full); else this.#button.removeAttribute(name);
+    const full = names.length ? label + ': ' + names.join(', ') : label;
+    for (const name of ['title', 'aria-label']) this.#button.setAttribute(name, full);
   }
 
   #paint() {

@@ -1565,6 +1565,7 @@ catalog.filterbar.only_due = Only with a due date
 catalog.filterbar.created = Created
 catalog.filterbar.week = This week
 catalog.filterbar.older = Older
+catalog.filterbar.person = Person
 deskdemo.places = Places
 deskdemo.mine = My files
 deskdemo.recent = Recent

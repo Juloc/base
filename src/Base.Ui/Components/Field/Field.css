@@ -85,11 +85,11 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 .fb-form .field, .fb-stack .field { gap: var(--s1); justify-content: center; min-height: var(--input-h); }
 
 
-/* a field of the bar says its words (FilterBar.Words): ONE fixed width, so nothing moves when something is chosen (FilterBar.WordsFit counts the characters that fit it) */
-.fb-filters > :is(.field, .fb-f) { flex: none; width: 10.5rem; min-width: 0; max-width: none; }
-.fb-filters > .field:has(.check) { flex: none; min-width: 0; max-width: none; }
-/* a range of days needs more: one fixed width of its own, wide enough for two days with their years */
-.fb-filters > :is(.field, .fb-f):has(b-date[data-range]) { width: 14.25rem; }
+/* a field of the bar says its symbol and the chosen names: ONE fixed width, so nothing moves when something is chosen (FilterBar.WordsFit counts the characters that fit it; FilterBar.cs adds the widths up) */
+.fb-filters > :is(.field, .fb-f) { flex: none; width: 11rem; min-width: 0; max-width: none; }
+.fb-filters > :is(.field:has(.check), .fb-c) { flex: none; width: auto; min-width: 0; max-width: none; }
+/* a range of days needs more: one fixed width of its own, wide enough to read two days with their years whole */
+.fb-filters > :is(.field, .fb-f):has(b-date[data-range]) { width: 16.5rem; }
 /* every pixel of the fixed width goes to the words */
 .fb-row > .fb-filters > .fb-f :is(.dd-button, .bd-button):is(.dd-button, .bd-button) { gap: var(--s1); padding-right: var(--s2); }
 /* with the filter's symbol in front of the days there is no second calendar at the end, and the cross keeps its room */

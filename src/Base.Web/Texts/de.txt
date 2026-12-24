@@ -1565,6 +1565,7 @@ catalog.filterbar.only_due = Nur mit Fälligkeit
 catalog.filterbar.created = Erstellt
 catalog.filterbar.week = Diese Woche
 catalog.filterbar.older = Älter
+catalog.filterbar.person = Person
 deskdemo.places = Orte
 deskdemo.mine = Meine Dateien
 deskdemo.recent = Zuletzt

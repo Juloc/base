@@ -434,7 +434,7 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
     /// <summary>A label that is plain text (a name the app gives or another app told, not a text of a catalogue): written escaped instead of looking up <c>labelKey</c>, like <see cref="FormCheck.PlainLabel"/>. Never markup (SEC-05).</summary>
     public string? PlainLabel { get; init; }
 
-    /// <summary>A field of a filter bar (<see cref="FilterBar.Words"/>): the field says which names are chosen, as many as fit.</summary>
+    /// <summary>A field of a filter bar (<see cref="FilterBar"/>): the field says its symbol and which names are chosen, as many as fit, or its own name.</summary>
     internal FieldWords? Words { get; init; }
 
     // several choices: what is chosen stands at the top of the list (also without script), the rest keeps its order; a list in groups keeps its order
@@ -486,20 +486,19 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
         h.Close(Tag.Button);
     }
 
-    // the button of a filter bar's field, the same as Dropdown.js (#paintWords): the names that fit, or the field's name while nothing is chosen; the whole text is the title and what a screen reader hears
+    // the button of a filter bar's field, the same as Dropdown.js (#paintWords): the symbol, then the names that fit, or the field's name while nothing is chosen; the title and what a screen reader hears always name the field
     private void WriteWords(ref Html h, FieldWords words, string id, string chosen)
     {
         var label = PlainLabel ?? h.Plain(labelKey);
         List<string> names = [];
         foreach (var c in choices)
             if (Multiple ? Chosen is not null && Chosen.Contains(c.Value) : c.Value == chosen && chosen != words.Neutral) names.Add(c.Text ?? h.Plain(c.TextKey));
-        var (head, tail) = names.Count > 0 ? FitNames.Fit(names, words.Fit) : (words.Named ? h.Plain("dropdown.any") : label, "");
-        h.Open(Tag.Button); h.Class("dd-button"u8); h.Set(Attr.Type, "button");
-        if (names.Count > 0) { var full = label + ": " + string.Join(", ", names); h.Set(Attr.Title, full); h.Set(Attr.AriaLabel, full); }
+        var (head, tail) = names.Count > 0 ? FitNames.Fit(names, words.Fit) : (label, "");
+        var full = names.Count > 0 ? label + ": " + string.Join(", ", names) : label;
+        h.Open(Tag.Button); h.Class("dd-button"u8); h.Set(Attr.Type, "button"); h.Set(Attr.Title, full); h.Set(Attr.AriaLabel, full);
         FieldFrame.Described(ref h, id, _hintKey, null);
-        if (words.IconName is { } icon) { h.Open(Tag.Span); h.Class("fb-sign"u8); Icon.WriteSmall(ref h, icon); h.Close(Tag.Span); }
+        h.Open(Tag.Span); h.Class("fb-sign"u8); Icon.WriteSmall(ref h, words.IconName); h.Close(Tag.Span);
         h.Open(Tag.Span); h.Class("dd-value"u8); if (names.Count == 0) h.Class("none"u8);
-        if (words.Named) { h.Open(Tag.Span); h.Class("dd-prefix"u8); h.Text(label + ": "); h.Close(Tag.Span); }
         h.Open(Tag.Span); h.Class("dd-v"u8); h.Text(head); h.Close(Tag.Span);
         if (tail.Length > 0) { h.Open(Tag.Span); h.Class("dd-n"u8); h.Text(tail); h.Close(Tag.Span); }
         h.Close(Tag.Span);
@@ -519,17 +518,17 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
         {
             h.Use("c/Dropdown.js");
             h.Open(Tag.BDropdown); h.Class("dd"u8); h.Set(DataIcons, h.Icons.File);
-            if (LabelInside && Words is not { Named: false }) { if (PlainLabel is null) h.AttrT(DataPrefix, labelKey); else h.Set(DataPrefix, PlainLabel); }
+            if (LabelInside && Words is null) { if (PlainLabel is null) h.AttrT(DataPrefix, labelKey); else h.Set(DataPrefix, PlainLabel); }
             if (Words is { } w)
             {
                 if (PlainLabel is null) h.AttrT(DataLabel, labelKey); else h.Set(DataLabel, PlainLabel);
                 h.Set(DataFit, w.Fit.ToString(System.Globalization.CultureInfo.InvariantCulture));
-                if (!Multiple) { h.Set(DataNeutral, w.Neutral); h.AttrT(DataAny, "dropdown.any"); }
+                if (!Multiple) h.Set(DataNeutral, w.Neutral);
             }
             if (h.Icons.Filled) h.Set(DataPack, "filled");
             if (Search) h.Flag(DataSearch);
             h.AttrT(DataSearchLabel, "dropdown.search"); h.AttrT(DataNothing, "dropdown.nothing");
-            if (Multiple) { h.AttrT(DataAny, "dropdown.any"); h.AttrT(DataChosen, "dropdown.chosen"); }
+            if (Multiple && Words is null) { h.AttrT(DataAny, "dropdown.any"); h.AttrT(DataChosen, "dropdown.chosen"); }
             if (Words is { } words) WriteWords(ref h, words, id, chosen); else WriteButton(ref h, id, chosen, error);
         }
         h.Open(Tag.Select); h.Class("select"u8); h.Set(Attr.Id, id); h.Set(Attr.NameOf, name);

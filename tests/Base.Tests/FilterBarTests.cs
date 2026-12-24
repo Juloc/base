@@ -81,10 +81,10 @@ public class FilterBarTests
         var strip = html[..html.IndexOf("filter-sheet", html.IndexOf("class=\"fb-chips\"", StringComparison.Ordinal), StringComparison.Ordinal)];
         Assert.DoesNotContain("field-label", strip);                      // no label text above the search
         Assert.Contains("class=\"in-label\"", strip);                     // the real label stays for a screen reader
-        Assert.Contains("data-prefix=", strip);                           // the field writes the name before its value
+        Assert.Contains("class=\"fb-sign\"", strip);                       // the field says itself with its symbol
         var sheet = html[strip.Length..];
         Assert.Contains("class=\"in-label\"", sheet);                  // the phone's sheet says the same words
-        Assert.Contains("data-prefix=", sheet);
+        Assert.Contains("class=\"fb-sign\"", sheet);
     }
 
     [Fact]
@@ -111,8 +111,8 @@ public class FilterBarTests
     public void An_active_filter_shows_its_value_and_an_x_that_drops_only_it_and_keeps_the_rest()
     {
         var html = Render(Bar(Filters(state: "open", from: "2026-12-01", only: true), q: "a b"));
-        Assert.Contains("State: Open", html);
-        Assert.Contains("Due: 01.12.2026 – …", html);                    // the chip says what the field says
+        Assert.Contains("<span class=\"sr-only\">State: Open</span><span aria-hidden=\"true\">Open</span>", html);
+        Assert.Contains("<span class=\"sr-only\">Due: 01.12.2026 – …</span><span aria-hidden=\"true\">01.12.2026 – …</span>", html);      // the chip says what the field says
         // the x of the state filter: the address without it (the neutral value is written), the search, the sort and the other filters stay
         Assert.Contains("href=\"/?sort=title&amp;dir=asc&amp;q=a%20b&amp;state=all&amp;due_from=2026-12-01&amp;due=1\"", html);
     }
@@ -130,8 +130,8 @@ public class FilterBarTests
         Assert.Contains("<option value=\"week\" data-n=\"0\">This week</option>", html);
         Assert.Contains("method=\"get\"", html);
         var chosen = Render(Bar(Filters(week: true, to: "2026-12-31")));
-        Assert.Contains("Due: … – 31.12.2026", chosen);
-        Assert.Contains("Created: This week", chosen);
+        Assert.Contains("title=\"Due: … – 31.12.2026\"", chosen);
+        Assert.Contains("title=\"Created: This week\"", chosen);
     }
 
     [Fact]
@@ -140,8 +140,7 @@ public class FilterBarTests
         var two = FilterItem.Multi("created", "f.cr", [new("week", "f.wk", true), new("month", "f.wk", true), new("older", "f.wk", false)]);
         var html = Render(Bar([two]));
         Assert.Contains("<b-dropdown class=\"dd\"", html);
-        Assert.Contains("data-any=\"any\"", html);
-        Assert.Contains("data-chosen=\"{n} chosen\"", html);
+        Assert.Contains("data-fit=\"16\"", html);
         Assert.Contains("name=\"created\" multiple", html);
         Assert.Contains("<option value=\"week\" selected data-n=", html);
         Assert.Contains("<option value=\"month\" selected data-n=", html);
@@ -162,7 +161,7 @@ public class FilterBarTests
         Assert.Contains("name=\"state\" multiple", select);                       // the native select multiple is the value of the form: one pair per chosen value in the address
         Assert.True(select.IndexOf("value=\"done\" selected", StringComparison.Ordinal) < select.IndexOf("value=\"late\" selected", StringComparison.Ordinal));
         Assert.True(select.IndexOf("value=\"late\" selected", StringComparison.Ordinal) < select.IndexOf("value=\"open\"", StringComparison.Ordinal), "the chosen options stand first");
-        Assert.Contains("State: All, This week", html);                              // the strip says what is chosen
+        Assert.Contains("title=\"State: All, This week\"", html);                              // the strip says what is chosen
         Assert.Contains("href=\"/?sort=title&amp;dir=asc\"", html);                  // its x is the address without it
         Assert.Contains("href=\"/?state=done&amp;state=late\"", Render(new FilterBar("s", "/", [item, FilterItem.Range("due_from", "due_to", "f.due", "2026-12-01", "")])));   // the other filters' links repeat the parameter
     }
@@ -217,10 +216,96 @@ public class FilterBarTests
     public void The_dropdowns_and_the_date_field_are_written_finished_so_nothing_changes_when_the_script_starts()
     {
         var html = Render(Bar(Filters(state: "open", from: "2026-12-01", to: "2026-12-09", week: true)));
-        Assert.Contains("<button class=\"dd-button\" type=\"button\" title=\"State: Open\" aria-label=\"State: Open\"><span class=\"dd-value\"><span class=\"dd-prefix\">State: </span><span class=\"dd-v\">Open</span></span>", html);
-        Assert.Contains("<span class=\"bd-prefix\">Due: </span><span class=\"bd-v\">1.–9.12.2026</span>", html);       // the test reads German: a day as 19.12.2026, as DatePicker.js writes it
-        Assert.Contains("<span class=\"dd-prefix\">Created: </span><span class=\"dd-v\">This week</span>", html);
+        Assert.Contains("<button class=\"dd-button\" type=\"button\" title=\"State: Open\" aria-label=\"State: Open\"><span class=\"fb-sign\">", html);
+        Assert.Contains("<span class=\"dd-value\"><span class=\"dd-v\">Open</span></span>", html);
+        Assert.Contains("<span class=\"bd-value\">1.–9.12.2026</span>", html);       // the test reads German: a day as 19.12.2026, as DatePicker.js writes it
+        Assert.Contains("<span class=\"dd-v\">This week</span>", html);
+        Assert.DoesNotContain("data-prefix", html);
         Assert.DoesNotContain("data-auto", html);
+    }
+
+    [Theory]
+    [InlineData(FilterKind.Range, "from", "calendar")]
+    [InlineData(FilterKind.Toggle, "person", "check")]
+    [InlineData(FilterKind.Multi, "person", "user")]
+    [InlineData(FilterKind.Select, "Assignee", "user")]
+    [InlineData(FilterKind.Select, "month", "calendar")]
+    [InlineData(FilterKind.Multi, "created", "calendar")]
+    [InlineData(FilterKind.Multi, "area", "list")]
+    [InlineData(FilterKind.Select, "state", "list")]
+    public void A_filter_without_a_symbol_of_its_own_gets_one_by_what_it_is(FilterKind kind, string name, string icon)
+    {
+        var item = kind switch
+        {
+            FilterKind.Range => FilterItem.Range(name, name + "_to", "f.due", "", ""),
+            FilterKind.Toggle => FilterItem.Toggle(name, "f.only", false),
+            FilterKind.Multi => FilterItem.Multi(name, "f.cr", []),
+            _ => FilterItem.Select(name, "f.state", [], ""),
+        };
+        Assert.Equal(icon, item.IconName);
+        Assert.Equal(Ic.MapPin, item.Sign(Ic.MapPin).IconName);      // the page's own symbol wins
+    }
+
+    private static string Button(string html) => System.Text.RegularExpressions.Regex.Match(html, "<button class=\"(dd|input bd)-button\".*?</button>").Value;
+
+    [Theory]
+    [InlineData(0, "none\"><span class=\"dd-v\">Created</span></span>", "Created")]
+    [InlineData(1, "\"><span class=\"dd-v\">Mia</span></span>", "Created: Mia")]
+    [InlineData(2, "\"><span class=\"dd-v\">Mia, Ben</span></span>", "Created: Mia, Ben")]
+    [InlineData(6, "\"><span class=\"dd-v\">Mia, Ben</span><span class=\"dd-n\">, +4</span></span>", "Created: Mia, Ben, Lea, Tom, Ida, Max")]
+    public void A_field_says_its_symbol_and_the_chosen_names_and_its_own_name_while_nothing_is_chosen(int count, string value, string said)
+    {
+        string[] names = ["Mia", "Ben", "Lea", "Tom", "Ida", "Max"];
+        var item = FilterItem.Multi("person", "f.cr", [.. names.Select((n, i) => new CheckRow(n, null, i < count, Text: n))]);
+        var button = Button(Render(Bar([item])));
+        Assert.Contains("title=\"" + said + "\" aria-label=\"" + said + "\"", button);
+        Assert.Contains("class=\"fb-sign\"", button);
+        Assert.Contains("#user", button);
+        Assert.Contains("<span class=\"dd-value" + (value.StartsWith("none", StringComparison.Ordinal) ? " " : "") + value, button);
+        Assert.DoesNotContain("any", button);
+    }
+
+    [Fact]
+    public void A_range_and_a_single_choice_without_a_value_say_their_name()
+    {
+        var html = Render(Bar(Filters()[..2]));
+        Assert.Contains("<span class=\"dd-v\">State</span>", html);
+        Assert.Contains("title=\"Due\" aria-label=\"Due\"", html);
+        Assert.Contains("<span class=\"bd-value none\">Due</span>", html);
+    }
+
+    [Fact]
+    public void A_long_period_is_written_whole_in_the_field_and_the_chip()
+    {
+        var html = Render(Bar(Filters(from: "2026-12-01", to: "2027-01-31")));
+        Assert.Contains("<span class=\"bd-value\">01.12.2026 – 31.01.2027</span>", html);
+        Assert.Contains("aria-hidden=\"true\">01.12.2026 – 31.01.2027</span>", html);
+        Assert.DoesNotContain("…", Button(html[html.IndexOf("<b-date", StringComparison.Ordinal)..]));
+    }
+
+    [Fact]
+    public void A_name_from_the_data_is_escaped_in_the_field_the_title_and_the_chip()
+    {
+        var item = FilterItem.Multi("person", "f.cr", [new CheckRow("a", null, true, Text: "<i>\"Mia\"</i>")]);
+        var html = Render(Bar([item]));
+        Assert.DoesNotContain("<i>", html);
+        Assert.Contains("title=\"Created: &lt;i&gt;", html);
+        Assert.Contains("<span class=\"dd-v\">&lt;i&gt;", html);
+    }
+
+    [Fact]
+    public void The_filters_that_do_not_fit_the_bar_hide_from_the_end_and_the_key_and_their_chips_come_with_them()
+    {
+        var html = Render(Bar(Filters(week: true)));
+        var row = html[..html.IndexOf("class=\"fb-chips\"", StringComparison.Ordinal)];
+        var hidden = System.Text.RegularExpressions.Regex.Matches(row, "class=\"fb-[fc] fbn-(\\d+)\"").Select(m => int.Parse(m.Groups[1].Value)).ToArray();
+        Assert.True(hidden.Length >= 3);
+        Assert.Equal(hidden.Order(), hidden);                                   // never a later one in the line while an earlier one hides
+        Assert.Contains("fb-open fbk-" + hidden[^1], row);                      // the key shows as soon as the last one does not fit
+        Assert.Contains("list-bar-chip fbn-" + hidden[^1], html);               // the chip of the last filter shows when its field hides
+        var css = File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", "FilterBar", "FilterBar.css"]));
+        foreach (var step in Enumerable.Range(11, 23).Select(i => i * 4)) Assert.Contains(".fbn-" + step, css);
+        Assert.DoesNotContain("fbn-", html[html.IndexOf("class=\"fb-stack\"", StringComparison.Ordinal)..]);      // the sheet holds them all
     }
 
     [Theory]
@@ -231,10 +316,8 @@ public class FilterBarTests
         Assert.Equal(expected, FormSelect.ChosenText(names, "any", "{n} chosen"));
 
     [Fact]
-    public void A_bar_with_at_most_two_filters_is_marked_to_stay_in_the_line_and_a_bar_with_only_a_search_has_no_apply_and_no_filter_key()
+    public void A_bar_with_only_a_search_has_no_apply_and_no_filter_key()
     {
-        Assert.Contains("class=\"fb-form few\"", Render(Bar(Filters()[..2])));
-        Assert.Contains("class=\"fb-form\"", Render(Bar(Filters()[..3])));
         var search = Render(Bar([]));
         Assert.DoesNotContain("fb-open", search);
         Assert.DoesNotContain("type=\"submit\"", search);

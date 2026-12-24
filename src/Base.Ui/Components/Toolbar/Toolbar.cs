@@ -14,6 +14,8 @@ public readonly record struct ToolbarChip(string Text, string RemoveHref, string
 
     /// <summary>A symbol in front of the words.</summary>
     public string? IconName { get; init; }
+
+    internal string? Class { get; init; }
 }
 
 /// <summary>
@@ -93,7 +95,7 @@ public sealed class Toolbar(string labelKey, string action) : IComponent, IFilte
             for (var i = 0; i < chips.Length; i++)
             {
                 ref readonly var c = ref chips[i];
-                h.Gap(); h.Open(Tag.Span); h.Class("chip"u8); h.Class("on"u8); h.Class("list-bar-chip"u8); h.Set(Attr.Role, "listitem");
+                h.Gap(); h.Open(Tag.Span); h.Class("chip"u8); h.Class("on"u8); h.Class("list-bar-chip"u8); if (c.Class is { } more) h.Class(more); h.Set(Attr.Role, "listitem");
                 var words = c.Full ?? c.Text;
                 var shortened = c.Full is not null && c.Full != c.Text;
                 if (shortened) h.Set(Attr.Title, c.Full!);
