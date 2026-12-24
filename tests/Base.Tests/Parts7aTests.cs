@@ -449,12 +449,12 @@ public partial class Parts7aTests
     [Fact]
     public void A_spark_is_decoration_without_a_label_and_an_image_with_one()
     {
-        var plain = R(new Spark([1, 2, 3]));
+        var plain = R(new Spark([1, 2, 3]) { Form = PartForm.A });
         Assert.StartsWith("<svg class=\"spark\" viewbox=\"0 0 100 32\" preserveaspectratio=\"none\" aria-hidden=\"true\">", plain);
         Assert.Contains("<path class=\"sp-area\" d=\"M0 ", plain);
         Assert.Contains("<path class=\"sp-line\" d=\"M0 ", plain);
         Assert.DoesNotContain("<title>", plain);
-        var named = R(new Spark([1, 2, 3]) { Label = "Requests <24h>: 1 to 3", Tone = "danger", Cat = 4 });
+        var named = R(new Spark([1, 2, 3]) { Form = PartForm.A, Label = "Requests <24h>: 1 to 3", Tone = "danger", Cat = 4 });
         Assert.Contains("class=\"spark danger cat-4\"", named);
         Assert.Contains("role=\"img\" aria-label=\"Requests &lt;24h&gt;: 1 to 3\"", named);
         Assert.Contains("<title>Requests &lt;24h&gt;: 1 to 3</title>", named);
@@ -596,7 +596,7 @@ public partial class Parts7aTests
         Assert.Contains("aria-valuetext=\"3 left of 10\"", meter);
         Assert.Contains("<span class=\"meter-text\">3 left of 10</span>", meter);
         Assert.DoesNotContain("plain", meter);
-        var spark = R(new Spark([1, 2]) { LabelKey = "t.b", Label = "plain" });
+        var spark = R(new Spark([1, 2]) { Form = PartForm.A, LabelKey = "t.b", Label = "plain" });
         Assert.Contains("role=\"img\" aria-label=\"Beta\"", spark);
         Assert.Contains("<title>Beta</title>", spark);
         Assert.DoesNotContain("plain", spark);
@@ -974,7 +974,7 @@ public partial class Parts7aTests
         Assert.DoesNotContain("cat-", plain);
         var html = R(new NumberStrip("t.label", new NumberBox(Ic.Moon, 7, "t.a") { ShowIcon = true, Cat = 6, Spark = [1, 2] }));
         Assert.Contains("<div class=\"has-icon cat-6\">", html);
-        Assert.Contains("<svg class=\"spark cat-6\"", html);
+        Assert.Contains("<span class=\"spark f-b cat-6\"", html);
         Assert.Throws<ArgumentOutOfRangeException>(() => R(new NumberStrip("t.label", new NumberBox(Ic.Moon, 7, "t.a") { Cat = 10 })));
     }
 
@@ -986,7 +986,7 @@ public partial class Parts7aTests
         Assert.DoesNotContain("cat-", plain);
         var html = R(new CheckList("k", "t.label", FormState.Empty, [new("a", "t.a", Icon: Ic.Moon, End: "9") { Cat = 3, Spark = [1, 2] }]));
         Assert.Contains("<label class=\"check pick cat-3\">", html);
-        Assert.Matches("<span class=\"pick-spark\"><svg class=\"spark cat-3\"[^>]*aria-hidden=\"true\"", html);
+        Assert.Matches("<span class=\"pick-spark\"><span class=\"spark f-b cat-3\"[^>]*aria-hidden=\"true\"", html);
         Assert.True(html.IndexOf("pick-spark", StringComparison.Ordinal) < html.IndexOf(">9<", StringComparison.Ordinal));
         Assert.Contains("class=\"check pick\"", R(new CheckList("k", "t.label", FormState.Empty, [new("a", "t.a") { Spark = [1] }])));
     }

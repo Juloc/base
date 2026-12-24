@@ -114,6 +114,7 @@ form-dialog
 form-keys
 form-with-fields
 forms-of-an-area
+forms-of-the-chart-of-parts
 forms-of-the-choice-chips
 forms-of-the-columns
 forms-of-the-copy-text

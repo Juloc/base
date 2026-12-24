@@ -2725,7 +2725,8 @@
         "forms-of-the-columns",
         "forms-of-the-horizontal-bars",
         "forms-of-an-area",
-        "forms-of-the-ring"
+        "forms-of-the-ring",
+        "forms-of-the-chart-of-parts"
       ],
       "entries": [
         {
@@ -2786,7 +2787,7 @@
           "id": "chart-donut",
           "title": "Chart donut",
           "group": "Charts",
-          "purpose": "A ring (Kind = ChartKind.Donut): each series is a raised slice of its total over the places, on a set-in track, the sum in the middle and a legend with the val…"
+          "purpose": "A whole in parts (Kind = ChartKind.Donut): each series is a part with its total over the places, the sum and a legend of chips with value and share; its three…"
         },
         {
           "id": "chart-with-legend",
@@ -2817,6 +2818,12 @@
           "title": "Forms of the ring",
           "group": "Charts",
           "purpose": "A groove with a raised disc (A) or a slim open ring (B), with zero, a small, a middle and a full share; a donut takes the same form."
+        },
+        {
+          "id": "forms-of-the-chart-of-parts",
+          "title": "Forms of the chart of parts",
+          "group": "Records and totals",
+          "purpose": "A whole in parts (Kind = ChartKind.Donut) in its two forms (Parts, decision 1012): one straight groove, the standard, and a ring in a groove with a raised disc…"
         }
       ],
       "variants": [
@@ -2839,6 +2846,13 @@
             "BarsHorizontalStacked",
             "Lines",
             "Donut"
+          ]
+        },
+        {
+          "enum": "ChartParts",
+          "values": [
+            "Groove",
+            "Ring"
           ]
         },
         {
@@ -2886,6 +2900,16 @@
         {
           "name": "Kind",
           "type": "ChartKind",
+          "access": "init"
+        },
+        {
+          "name": "MarkHighest",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Parts",
+          "type": "ChartParts",
           "access": "init"
         },
         {
@@ -3009,7 +3033,7 @@
           "id": "chart-donut",
           "title": "Chart donut",
           "group": "Charts",
-          "purpose": "A ring (Kind = ChartKind.Donut): each series is a raised slice of its total over the places, on a set-in track, the sum in the middle and a legend with the val…"
+          "purpose": "A whole in parts (Kind = ChartKind.Donut): each series is a part with its total over the places, the sum and a legend of chips with value and share; its three…"
         }
       ],
       "variants": [
@@ -3047,6 +3071,35 @@
         }
       ],
       "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "ChartParts",
+      "folder": "src/Base.Ui/Components/Chart",
+      "purpose": "A whole in parts (Kind = ChartKind.Donut) in its two forms (Parts, decision 1012): one straight groove, the standard, and a ring in a groove with a raised disc…",
+      "ids": [
+        "forms-of-the-chart-of-parts"
+      ],
+      "entries": [
+        {
+          "id": "forms-of-the-chart-of-parts",
+          "title": "Forms of the chart of parts",
+          "group": "Records and totals",
+          "purpose": "A whole in parts (Kind = ChartKind.Donut) in its two forms (Parts, decision 1012): one straight groove, the standard, and a ring in a groove with a raised disc…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ChartParts",
+          "values": [
+            "Groove",
+            "Ring"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [],
