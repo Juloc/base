@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.91 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.90 (tagged 24 Dec)
 
 - **A line to drag between list and entry (decision 1008):** `SplitView.Divider = SplitDivider.Side | Below`. A focusable `role="separator"`: drag, arrow keys 16 px (with Shift 64), Home and End, double click or Enter for the default; the list keeps 320 px and the entry 480 px (200 px each with the entry below), the size is remembered per device and arrangement and is there in the first paint; `Below` needs 700 px of height. Without it (every caller so far) nothing changes; without script no line is shown.
 - **Fixed: the list of a `SplitView` jumped to its opened row** when the pane had tabs or another part with a current entry above the rows.
