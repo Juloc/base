@@ -11409,6 +11409,8 @@
         "media-card",
         "media-card-with-availability",
         "media-card-with-a-notebook-cover",
+        "media-card-with-a-square-cover",
+        "media-card-of-a-title-the-library-lacks",
         "top-ten-row"
       ],
       "entries": [
@@ -11429,6 +11431,18 @@
           "title": "Media card with a notebook cover",
           "group": "Media",
           "purpose": "The same card with Shape = MediaShape.Notebook: the picture is 3:4 (a notebook's cover) instead of the poster's 2:3; everything else is the card's (plate, menu…"
+        },
+        {
+          "id": "media-card-with-a-square-cover",
+          "title": "Media card with a square cover",
+          "group": "Media",
+          "purpose": "The same card with Shape = MediaShape.Square: the picture is 1:1 (an album's or audiobook's cover), in a row and in a grid (MediaRow with Wrap); everything els…"
+        },
+        {
+          "id": "media-card-of-a-title-the-library-lacks",
+          "title": "Media card of a title the library lacks",
+          "group": "Media",
+          "purpose": "Dimmed = true shows the picture alone at 55 percent (the quiet tile's icon too); the keys and tags on it stay full."
         },
         {
           "id": "top-ten-row",
@@ -11455,7 +11469,8 @@
           "enum": "MediaShape",
           "values": [
             "Poster",
-            "Notebook"
+            "Notebook",
+            "Square"
           ]
         }
       ],
@@ -11490,6 +11505,11 @@
         {
           "name": "CoverPost",
           "type": "MediaPost",
+          "access": "init"
+        },
+        {
+          "name": "Dimmed",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -12398,7 +12418,8 @@
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "The same card with Shape = MediaShape.Notebook: the picture is 3:4 (a notebook's cover) instead of the poster's 2:3; everything else is the card's (plate, menu…",
       "ids": [
-        "media-card-with-a-notebook-cover"
+        "media-card-with-a-notebook-cover",
+        "media-card-with-a-square-cover"
       ],
       "entries": [
         {
@@ -12406,6 +12427,12 @@
           "title": "Media card with a notebook cover",
           "group": "Media",
           "purpose": "The same card with Shape = MediaShape.Notebook: the picture is 3:4 (a notebook's cover) instead of the poster's 2:3; everything else is the card's (plate, menu…"
+        },
+        {
+          "id": "media-card-with-a-square-cover",
+          "title": "Media card with a square cover",
+          "group": "Media",
+          "purpose": "The same card with Shape = MediaShape.Square: the picture is 1:1 (an album's or audiobook's cover), in a row and in a grid (MediaRow with Wrap); everything els…"
         }
       ],
       "variants": [
@@ -12413,7 +12440,8 @@
           "enum": "MediaShape",
           "values": [
             "Poster",
-            "Notebook"
+            "Notebook",
+            "Square"
           ]
         }
       ],

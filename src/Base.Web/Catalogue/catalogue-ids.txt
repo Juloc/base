@@ -166,7 +166,9 @@ mark-choice
 mark-of-an-app
 marked-field
 media-card
+media-card-of-a-title-the-library-lacks
 media-card-with-a-notebook-cover
+media-card-with-a-square-cover
 media-card-with-availability
 media-hero
 media-hero-with-a-shot
