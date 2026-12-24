@@ -6726,6 +6726,109 @@
       ]
     },
     {
+      "name": "EntryChecks",
+      "folder": "src/Base.Ui/Components/EntryFields",
+      "purpose": "A short entry as the editor of a list has it (decision 1039): EntryLayout puts the short fields (EntryGrid), the note, the scores, the lists (EntryChecks) and…",
+      "ids": [
+        "entry-fields"
+      ],
+      "entries": [
+        {
+          "id": "entry-fields",
+          "title": "Entry fields",
+          "group": "Media",
+          "purpose": "A short entry as the editor of a list has it (decision 1039): EntryLayout puts the short fields (EntryGrid), the note, the scores, the lists (EntryChecks) and…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string labelKey, IComponent[] checks)"
+      ]
+    },
+    {
+      "name": "EntryFoot",
+      "folder": "src/Base.Ui/Components/EntryFields",
+      "purpose": "A short entry as the editor of a list has it (decision 1039): EntryLayout puts the short fields (EntryGrid), the note, the scores, the lists (EntryChecks) and…",
+      "ids": [
+        "entry-fields"
+      ],
+      "entries": [
+        {
+          "id": "entry-fields",
+          "title": "Entry fields",
+          "group": "Media",
+          "purpose": "A short entry as the editor of a list has it (decision 1039): EntryLayout puts the short fields (EntryGrid), the note, the scores, the lists (EntryChecks) and…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent words, IComponent[] keys)"
+      ]
+    },
+    {
+      "name": "EntryGrid",
+      "folder": "src/Base.Ui/Components/EntryFields",
+      "purpose": "A short entry as the editor of a list has it (decision 1039): EntryLayout puts the short fields (EntryGrid), the note, the scores, the lists (EntryChecks) and…",
+      "ids": [
+        "entry-fields"
+      ],
+      "entries": [
+        {
+          "id": "entry-fields",
+          "title": "Entry fields",
+          "group": "Media",
+          "purpose": "A short entry as the editor of a list has it (decision 1039): EntryLayout puts the short fields (EntryGrid), the note, the scores, the lists (EntryChecks) and…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Columns",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "OnPhone",
+          "type": "int[]",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IComponent[] fields)"
+      ]
+    },
+    {
+      "name": "EntryLayout",
+      "folder": "src/Base.Ui/Components/EntryFields",
+      "purpose": "A short entry as the editor of a list has it (decision 1039): EntryLayout puts the short fields (EntryGrid), the note, the scores, the lists (EntryChecks) and…",
+      "ids": [
+        "entry-fields"
+      ],
+      "entries": [
+        {
+          "id": "entry-fields",
+          "title": "Entry fields",
+          "group": "Media",
+          "purpose": "A short entry as the editor of a list has it (decision 1039): EntryLayout puts the short fields (EntryGrid), the note, the scores, the lists (EntryChecks) and…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent fields, IComponent note, IComponent scores, IComponent lists, IComponent foot)"
+      ]
+    },
+    {
       "name": "EpisodeCard",
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge…",
@@ -14596,7 +14699,8 @@
           "values": [
             "Auto",
             "Narrow",
-            "Bar"
+            "Bar",
+            "Words"
           ]
         },
         {
@@ -14709,7 +14813,8 @@
           "values": [
             "Auto",
             "Narrow",
-            "Bar"
+            "Bar",
+            "Words"
           ]
         }
       ],
@@ -18802,6 +18907,73 @@
       "members": [],
       "constructors": [
         "(string key, string momentName, DateTimeOffset moment, ValueTuple<string, string>[] values)"
+      ]
+    },
+    {
+      "name": "ScoreField",
+      "folder": "src/Base.Ui/Components/EntryFields",
+      "purpose": "A short entry as the editor of a list has it (decision 1039): EntryLayout puts the short fields (EntryGrid), the note, the scores, the lists (EntryChecks) and…",
+      "ids": [
+        "entry-fields"
+      ],
+      "entries": [
+        {
+          "id": "entry-fields",
+          "title": "Entry fields",
+          "group": "Media",
+          "purpose": "A short entry as the editor of a list has it (decision 1039): EntryLayout puts the short fields (EntryGrid), the note, the scores, the lists (EntryChecks) and…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Label",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Own",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "OwnName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Pull",
+          "type": "decimal?",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, FormState state, decimal max, decimal step, decimal? start)"
+      ]
+    },
+    {
+      "name": "ScoreSet",
+      "folder": "src/Base.Ui/Components/EntryFields",
+      "purpose": "A short entry as the editor of a list has it (decision 1039): EntryLayout puts the short fields (EntryGrid), the note, the scores, the lists (EntryChecks) and…",
+      "ids": [
+        "entry-fields"
+      ],
+      "entries": [
+        {
+          "id": "entry-fields",
+          "title": "Entry fields",
+          "group": "Media",
+          "purpose": "A short entry as the editor of a list has it (decision 1039): EntryLayout puts the short fields (EntryGrid), the note, the scores, the lists (EntryChecks) and…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] children)"
       ]
     },
     {

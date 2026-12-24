@@ -438,7 +438,7 @@ public partial class RuleFileTests
         var styles = Repo.KitCss();
         var dock = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.css");           // the bar's whole look is in its own file (decision 862)
         Assert.Matches(@"\.pill \{[^}]*position:\s*fixed[^}]*max-width:\s*calc\(100vw - 24px\)[^}]*border-radius:\s*var\(--r-btn\)", dock);   // one fixed, round box (the look's button radius), never wider than the screen
-        Assert.Matches(@"\.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", dock); Assert.Matches(@"\.pill \.tab \{[^}]*flex:\s*1 1 0;\s*min-width:\s*var\(--slot", dock);                       // the places share the row from 0, each at least --slot (Dock.js raises it to the name), every place is in the row
+        Assert.Matches(@"\.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", dock); Assert.Matches(@"\.pill \.tab \{[^}]*flex:\s*1 1 0;\s*min-width:\s*max-content", dock);       // the places share the row, none narrower than its name (the stylesheet alone)
         var scroller = string.Concat(Regex.Matches(dock, @"\.tabs-scroll\s*\{[^}]*\}").Select(m => m.Value));     // the edges stand under @supports, in a rule of their own
         Assert.DoesNotContain("scroll-snap", scroller);                                                    // a swipe is free
         Assert.Contains("mask-image", scroller);                                                           // the soft edges follow the row's own scroll place

@@ -177,34 +177,29 @@ public class SettingsMenuTests
         // a page of an area's own (a person's page, a sub area) goes back to its own parent
         Assert.Matches("""<a class="[^"]*" href="/settings/connections"[^>]*aria-label""", await Page(kit, "/settings/connect", admin));
 
-        // no person menu: the profile is one link; the settings and the administration are places (the side list, the bottom bar of a phone)
+        // no person menu: the profile is one link; the settings and the administration are places of the side list and, on a phone, lines of the profile's menu
         Assert.DoesNotContain("foot-menu", settings);
     }
 
     [Fact]
-    public async Task The_bar_of_a_phone_ends_with_the_administration_for_an_administrator_and_the_settings_and_has_them_nowhere_else()
+    public async Task On_a_phone_the_administration_and_the_settings_are_lines_of_the_profiles_menu_and_no_places_of_the_bar()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, admin) = await StartAsync(db);
         await using var _ = kit;
-        static string[] Slots(string html)
+        static string Bar(string html)
         {
             var pill = html[html.IndexOf("<nav class=\"shell-tabs", StringComparison.Ordinal)..];
-            return [.. Regex.Matches(pill[..pill.IndexOf("</nav>", StringComparison.Ordinal)], "<a class=\"tab\" href=\"([^\"]+)\"").Select(m => m.Groups[1].Value)];
+            return pill[..pill.IndexOf("</nav>", StringComparison.Ordinal)];
         }
-        Assert.Equal(["/settings"], Slots(await Page(kit, "/overview", member))[^1..]);
-        Assert.DoesNotContain("/administration", Slots(await Page(kit, "/overview", member)));       // only for whoever may open an area of it
-        Assert.Equal(["/administration", "/settings"], Slots(await Page(kit, "/overview", admin))[^2..]);
-        var onAdmin = await Page(kit, "/administration", admin);
-        Assert.Matches("""<a class="tab" href="/administration" data-nav="/administration" aria-current="page">""", onAdmin);
-        // a page of the administration that lies under the settings marks the administration alone
-        var installation = await Page(kit, "/settings/installation", admin);
-        Assert.Equal("/administration", Assert.Single(Regex.Matches(installation, """<a class="tab" href="([^"]+)"[^>]*aria-current="page">""")).Groups[1].Value);
-        Assert.DoesNotMatch("""<a class="tab" href="/settings" data-nav="/settings" aria-current""", onAdmin);
-        // not twice: no person menu, no "⋮" line and no link in the top bar leads to them
-        var head = Between(await Page(kit, "/overview", admin), "<header class=\"shell-head", "</header>");
-        Assert.DoesNotContain("href=\"/settings\"", head);
-        Assert.DoesNotContain("href=\"/administration\"", head);
+        var mine = await Page(kit, "/overview", member);
+        var theirs = await Page(kit, "/overview", admin);
+        foreach (var page in new[] { mine, theirs }) { Assert.DoesNotContain("href=\"/settings\"", Bar(page)); Assert.DoesNotContain("href=\"/administration\"", Bar(page)); }
+        // the menu: the administration only for whoever may open an area of it, then the settings, each for a phone only
+        Assert.Contains("<a class=\"menu-item phone-only\" href=\"/settings\"", mine);
+        Assert.DoesNotContain("href=\"/administration\"", Between(mine, "id=\"prof-pop\"", "</form>"));
+        var menu = Between(theirs, "id=\"prof-pop\"", "</form>");
+        Assert.True(menu.IndexOf("href=\"/administration\"", StringComparison.Ordinal) is var at && at >= 0 && at < menu.IndexOf("href=\"/settings\"", StringComparison.Ordinal), menu);
     }
 
     [Fact]

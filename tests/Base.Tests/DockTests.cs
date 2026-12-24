@@ -1,27 +1,15 @@
 namespace Base.Tests;
 
-/// <summary>The phone's bar of places (<c>Dock.js</c>): how wide each slot is at least, one pure function, run in node.</summary>
+/// <summary>The phone's bar of places (decision 1028): the stylesheet sizes the places, the script only brings the chosen one into sight.</summary>
 public class DockTests
 {
     [Fact]
-    public async Task Up_to_five_places_stand_in_the_phones_bar_with_their_whole_names()
+    public void The_stylesheet_sizes_the_places_of_the_phones_bar_and_the_script_writes_no_width()
     {
-        var node = new[] { "/usr/bin/node", "/usr/local/bin/node" }.FirstOrDefault(File.Exists);
-        Assert.SkipWhen(node is null, "node is not installed here");
-        var dir = Directory.CreateTempSubdirectory("base-dock-");
-        try
-        {
-            File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Dock", "Dock.js"), Path.Combine(dir.FullName, "Dock.mjs"));
-            File.WriteAllText(Path.Combine(dir.FullName, "package.json"), """{ "type": "module" }""");
-            File.WriteAllText(Path.Combine(dir.FullName, "dom.js"), "export const onPage = () => {};\n");       // the page wiring is not run here
-            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "dock-slots.test.mjs"), Path.Combine(dir.FullName, "dock-slots.test.mjs"));
-            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "dock-slots.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
-            using var proc = System.Diagnostics.Process.Start(start)!;
-            var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
-            var error = await proc.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
-            await proc.WaitForExitAsync(TestContext.Current.CancellationToken);
-            Assert.True(proc.ExitCode == 0, string.Join('\n', output.Split('\n').Where(l => l.Contains("not ok") || l.Contains("Error") || l.Contains("expected") || l.Contains("actual")).Take(20)) + error);
-        }
-        finally { dir.Delete(true); }
+        var css = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.css");
+        Assert.Matches(@"\.tab:nth-child\(6\)\) > \.tab \{ flex: 0 0 calc\(\(100vw - 40px\) / 4\.5\)", css);      // from six places four and a half are in sight
+        var script = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.js");
+        Assert.DoesNotContain(".style.", script);
+        Assert.Contains("scrollLeft", script);
     }
 }
