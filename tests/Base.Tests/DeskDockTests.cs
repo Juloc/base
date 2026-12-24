@@ -47,10 +47,11 @@ public class DeskDockTests
         Assert.DoesNotContain("insertAdjacentHTML", desk);
         Assert.DoesNotContain("DOMParser", desk);
         Assert.DoesNotContain("createContextualFragment", desk);
-        Assert.Single(Regex.Matches(desk, @"addEventListener\('message'"));                    // ONE listener
+        Assert.Single(Regex.Matches(desk, @"(?<!port\.)addEventListener\('message'"));         // ONE listener on the window (the port of a page of its own server is that page's alone, decision 1049)
         Assert.Contains("acceptOpen(e, ", desk);
         Assert.Contains("f.contentWindow === e.source", desk);
-        Assert.Single(Regex.Matches(desk, @"postMessage\("));                                  // the desk answers only through #tell (decision 902): to the window's own frame, at that window's origin, never '*'
+        Assert.Equal(2, Regex.Matches(desk, @"postMessage\(").Count);                          // the desk talks to a frame only through #tell (decision 902): to the window's own frame, at that window's origin, never '*'
+        Assert.Contains("port.postMessage(yes);", desk);                                       // and it answers a page of its own server (decision 1049) with true or false over the port that page sent
         Assert.Contains("frame.contentWindow.postMessage(message, origin)", desk);
         Assert.DoesNotMatch(@"'d-wtool'[^;]*' (pill|text)'", desk);                             // the bar's classes are the desk's own: '.pill' is the floating pill of the actions and took the session pill out of the title bar
         Assert.DoesNotContain("base.dock", desk);                                              // the pills are gone: base.dock messages are never read
