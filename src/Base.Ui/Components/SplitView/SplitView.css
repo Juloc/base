@@ -55,6 +55,10 @@
 .split-divider:not([hidden]) { position: relative; z-index: 1; touch-action: none; min-width: 0; min-height: 0; outline: none; }
 .split-divider::before { content: ""; position: absolute; border-radius: 2px; background: var(--line); }
 .split-divider:hover::before, .split-divider:focus-visible::before, .split-view.dragging > .split-divider::before { background: var(--accent); }
+/* at rest a small grip in the middle says that the line can be moved; it lies flat for "below" */
+.split-view > .split-divider:not([hidden])::after { content: ""; position: absolute; border-radius: 2px; background: var(--line-strong); width: 4px; height: 44px; left: calc(50% - 2px); top: calc(50% - 22px); }
+.split-view.below > .split-divider:not([hidden])::after { width: 44px; height: 4px; left: calc(50% - 22px); top: calc(50% - 2px); }
+.split-divider:hover::after, .split-divider:focus-visible::after, .split-view.dragging > .split-divider::after { background: var(--accent-ink); }
 
 /* the entry below the list: from 1280 px of width and 700 px of height; else the entry alone, an ordinary page */
 @media (min-width: 1280px) and (min-height: 700px) {
