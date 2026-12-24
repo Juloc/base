@@ -97,7 +97,13 @@ public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditSto
                 user = user with { Name = wanted };
             }
         }
-        var token = await sessions.CreateAsync(user.Id, ip, userAgent, ct, hubSid: who.Sid, hubHint: who.Hint, confirmedAt: who.AuthTime);
+        var token = await sessions.CreateViaHubAsync(user.Id, who.Sub, ip, userAgent, who.Sid, who.Hint, who.AuthTime, ct);
+        if (token is null)
+        {
+            log.LogWarning("Central sign-in refused: {User} is joined to another hub, or was disconnected or blocked at this moment", user.Name);
+            await AuditAsync(user.Name, "hub.refused", ip, "joined at another hub, disconnected or blocked");
+            return user.HubLinked ? HubJoins.Taken : HubJoins.Gone;
+        }
         await AuditAsync(user.Name, "hub.login", ip);
         log.LogInformation("Signed in through the central sign-in: {User} from {Ip}", user.Name, ip);
         return new SignedIn(user.Name, user.HubLinked ? user.Roles : [who.Role!], token, 0);
@@ -135,9 +141,9 @@ public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditSto
         throw new InvalidOperationException("No free name for a person of the central sign-in.");
     }
 
-    /// <summary>Whether the account is joined to the hub, and whether it could be (an account of the app's own without a hub id).</summary>
-    public async Task<(bool Linked, bool CanConnect)> LinkAsync(Guid userId, CancellationToken ct = default) =>
-        (await db.QueryAsync("select hub_linked, hub_sub is null and oidc_sub is null and state = 'active' from users where id = $1", static r => (r.GetBoolean(0), r.GetBoolean(1)), ct, userId)).FirstOrDefault();
+    /// <summary>Whether the account is joined to the hub (and then the name of the hub person it is joined to), and whether it could be (an account of the app's own without a hub id).</summary>
+    public async Task<(bool Linked, bool CanConnect, string? Person)> LinkAsync(Guid userId, CancellationToken ct = default) =>
+        (await db.QueryAsync("select hub_linked, hub_sub is null and oidc_sub is null and state = 'active', hub_name from users where id = $1", static r => (r.GetBoolean(0), r.GetBoolean(1), r.TextOrNull(2)), ct, userId)).FirstOrDefault();
 
     /// <summary>
     /// Takes the hub away from a joined account, only while another way in stays: a password (with a second factor, where the app asks one) or a passkey. The sessions made through the hub end. The row of the person is locked while this is decided,
@@ -166,7 +172,7 @@ public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditSto
             await AuditAsync(name, "hub.refused", ip, "disconnect: no other way in");
             return NoWayIn;
         }
-        await conn.ExecAsync(tx, "update users set hub_sub = null, hub_linked = false where id = $1", ct, userId);
+        await conn.ExecAsync(tx, "update users set hub_sub = null, hub_linked = false, hub_name = null, hub_issuer = null where id = $1", ct, userId);
         await conn.ExecAsync(tx, "delete from sessions where user_id = $1 and hub_sid is not null", ct, userId);
         await conn.ExecAsync(tx, "delete from hub_joins where user_id = $1", ct, userId);
         await audit.AddAsync(conn, tx, name, "hub.unlinked", ip, null, ct);
@@ -175,9 +181,11 @@ public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditSto
         return Result.Success;
     }
 
-    /// <summary>Back-channel logout: ends the sessions made for that central session. Returns how many.</summary>
+    /// <summary>Back-channel logout: ends the sessions made for that central session, and the sign-ins of it that still wait for a press. Returns how many sessions.</summary>
     public async Task<int> EndSessionsAsync(string? sid, string? sub, CancellationToken ct = default)
     {
+        // a sign-in that waits for a press is over with the hub's session. The rows first, then the sessions: a join pressed at this moment holds its row, so this waits for it and the session it made is ended below
+        await db.ExecAsync("delete from hub_joins where sid = $1::text or sub = $2::text", ct, sid, sub);
         var ended = await sessions.DeleteByHubAsync(sid, sub, ct);
         if (ended > 0 && sub is not null && await users.FindByHubSubAsync(sub, ct) is { } user) await AuditAsync(user.Name, "hub.logout", null, ended.ToString());
         log.LogInformation("Back-channel logout: {Count} session(s) ended", ended);

@@ -161,10 +161,27 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     public Task<int> SetRoleByHubAsync(Guid id, string role, CancellationToken ct = default) =>
         db.ExecAsync("update users set roles = $2 where id = $1", ct, id, new[] { role });
 
+    /// <summary>The address of the hub the app is connected to (the issuer of its tokens), as a part of a statement.</summary>
+    internal const string CurrentHubSql = "(select value #>> '{}' from instance_settings where key = 'hub.url')";
+
+    /// <summary>
+    /// Whether the <c>hub_sub</c> of the person <c>u</c> may be matched with what the hub says: an account that was JOINED counts only at the hub it was joined at, because another hub may give the same id to somebody else.
+    /// A person the hub made has no password and no data of before, and is matched by the id as ever.
+    /// </summary>
+    internal const string AtThisHubSql = "(not u.hub_linked or u.hub_issuer = " + CurrentHubSql + ")";
+
+    /// <summary>The person of this <c>sub</c> at the hub the app is connected to now (<see cref="AtThisHubSql"/>): what a message of the hub about a person is answered from.</summary>
+    public Task<UserRow?> FindByHubSubHereAsync(string sub, CancellationToken ct = default) =>
+        db.FirstAsync($"select {Columns} from users u where u.hub_sub = $1 and {AtThisHubSql}", Read, ct, sub);
+
+    /// <summary>The person who holds this <c>sub</c>, at whichever hub: for "is the id taken". Before a session or an answer to the hub, <see cref="AtThisHubSql"/> has to hold too.</summary>
     public Task<UserRow?> FindByHubSubAsync(string sub, CancellationToken ct = default) =>
         db.FirstAsync($"select {Columns} from users where hub_sub = $1", Read, ct, sub);
 
-    /// <summary>Whether there is an account that a person of the hub could be: one of the app's own with no hub id yet (a blocked one too: it must never get a second, open twin).</summary>
+    /// <summary>
+    /// Whether there is an account that a person of the hub could be: one of the app's own with no hub id yet. Blocked ones count, so that a proof which names one is refused instead of making a new person; without such a proof nothing connects a new person of the hub
+    /// with a blocked account, and they get an account of their own (to keep somebody out, block them at the hub as well).
+    /// </summary>
     public async Task<bool> AnyJoinableAsync(CancellationToken ct = default) =>
         await db.ScalarAsync<bool>("select exists (select 1 from users where hub_sub is null and oidc_sub is null and state in ('active', 'blocked') and (totp_confirmed or imported or no_totp))", ct);
 

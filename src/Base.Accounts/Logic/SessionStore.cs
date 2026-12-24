@@ -46,6 +46,18 @@ public sealed class SessionStore(NpgsqlDataSource db)
         return token;
     }
 
+    /// <summary>
+    /// The session of a sign-in through the hub, made only while the person still is that person of the hub: active, still with this <c>sub</c>, and, for a joined account, at the hub it was joined at (<see cref="UserStore.AtThisHubSql"/>). The row of the person is
+    /// locked for it, so a disconnect or a block at the same moment either comes first (then there is no session: null) or afterwards (then it ends this one).
+    /// </summary>
+    public Task<string?> CreateViaHubAsync(Guid userId, string hubSub, string? ip, string? userAgent, string hubSid, string? hubHint, DateTimeOffset? confirmedAt, CancellationToken ct = default) =>
+        db.InTransactionAsync<string?>(async (conn, tx) =>
+        {
+            await using (var held = conn.Cmd(tx, $"select 1 from users u where u.id = $1 and u.hub_sub = $2 and u.state = 'active' and {UserStore.AtThisHubSql} for share of u", userId, hubSub))
+                if (await held.ExecuteScalarAsync(ct) is null) return null;
+            return await CreateAsync(conn, tx, userId, ip, userAgent, hubSid, hubHint, confirmedAt, ct);
+        }, ct);
+
     /// <summary>A session of a sign-in through the hub, inside a transaction of the caller (the join of an account commits with it or not at all).</summary>
     internal async Task<string> CreateAsync(NpgsqlConnection conn, NpgsqlTransaction tx, Guid userId, string? ip, string? userAgent, string hubSid, string? hubHint, DateTimeOffset? confirmedAt, CancellationToken ct)
     {
@@ -126,11 +138,11 @@ public sealed class SessionStore(NpgsqlDataSource db)
     public Task<int> DeleteAllOfAsync(Guid userId, CancellationToken ct = default) => db.ExecAsync("delete from sessions where user_id = $1", ct, userId);
 
     /// <summary>
-    /// The back-channel logout of the central sign-in: ends the sessions that were made for this central session (<paramref name="sid"/>) of this person
+    /// The back-channel logout of the central sign-in: ends the sessions that the hub made (never one of a password or a passkey of a joined account) for this central session (<paramref name="sid"/>) of this person
     /// (<paramref name="sub"/>). With only one of the two, that one decides; a sid that belongs to another person ends nothing.
     /// </summary>
     public Task<int> DeleteByHubAsync(string? sid, string? sub, CancellationToken ct = default) =>
-        db.ExecAsync("delete from sessions s using users u where u.id = s.user_id and u.hub_sub is not null and ($1::text is null or s.hub_sid = $1) and ($2::text is null or u.hub_sub = $2) and ($1::text is not null or $2::text is not null)", ct, sid, sub);
+        db.ExecAsync("delete from sessions s using users u where u.id = s.user_id and s.hub_sid is not null and u.hub_sub is not null and ($1::text is null or s.hub_sid = $1) and ($2::text is null or u.hub_sub = $2) and ($1::text is not null or $2::text is not null)", ct, sid, sub);
 
     /// <summary>
     /// The back-channel logout of the outside provider (AUTH-19): ends the sessions made for that provider's session (<paramref name="sid"/>) and/or person (<paramref name="sub"/>) of this <paramref name="issuer"/>. With only one of the two, that one decides.

@@ -49,7 +49,10 @@ internal sealed class HubLinkPage(ReadHubLink read, DisconnectHub disconnect, Re
         var problem = Form.Problem ?? (_problem is null ? null : new Error(ErrorKind.Invalid, _problem, ""));
         if (_state.Linked)
         {
-            page.Title("hub.unlink_title").AddDialog(new ConfirmDialog("hub.unlink_title", [new Muted(new HubSay("hub.unlink_text", _hub))], "hub.unlink", Address, "/account", problem: problem)
+            var said = new List<IComponent>();
+            if (_state.Person is { Length: > 0 } person) said.Add(new Muted(new Say("hub.linked_to", ("person", person))));
+            said.Add(new Muted(new HubSay("hub.unlink_text", _hub)));
+            page.Title("hub.unlink_title").AddDialog(new ConfirmDialog("hub.unlink_title", [.. said], "hub.unlink", Address, "/account", problem: problem)
             { Fields = [new HiddenField("do", "unlink")] });
             return;
         }

@@ -705,4 +705,186 @@ public partial class HubPageTests
         var tokenless = await browser.PostAsync("/account/hub", null, ("do", "link"));
         Assert.Equal(HttpStatusCode.Forbidden, tokenless.Status);
     }
+
+    // ---- what the review found ----
+
+    /// <summary>A joined account as the join leaves it: the hub's id and the address of the hub it was joined at.</summary>
+    private static Task<int> LinkAsync(World w, Guid user, string sub) => w.Db.ExecAsync("update users set hub_sub = $2, hub_linked = true, hub_issuer = $3 where id = $1", user, sub, w.Hub.Url);
+
+    private static async Task JoinOwnerAsync(World w, Tab browser) => await browser.ConnectAsync(await browser.HubAsync("sub-owner", "admin", "mimi"));
+
+    [Theory]
+    [InlineData("sid-9", "sub-new")]
+    [InlineData("sid-9", null)]
+    [InlineData(null, "sub-new")]
+    public async Task The_hub_s_sign_out_ends_a_sign_in_that_waits(string? sid, string? sub)
+    {
+        await using var w = await World.CreateAsync(asksFirst: true);
+        var browser = new Tab(w);
+        var choice = await browser.HubAsync("sub-new", "member", "nina", "sid-9");
+        Assert.True(choice.IsChoice, choice.Body);
+
+        Assert.Equal(HttpStatusCode.OK, (await w.BackChannelAsync(w.Hub.LogoutToken(sid, sub))).StatusCode);
+        Assert.Equal(0, await w.CountAsync("select count(*) from hub_joins"));
+        await browser.PostAsync(JoinPage, choice, ("step", "new"));
+        Assert.False(browser.SignedIn);
+        Assert.Equal(1, await w.CountAsync("select count(*) from users"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_sign_out_of_the_app_ends_the_sign_in_that_waits_in_that_browser(bool asADevice)
+    {
+        await using var w = await World.CreateAsync();
+        var browser = new Tab(w).With(w.Admin.Who);
+        var question = await browser.HubAsync("sub-owner", "admin", "mimi");
+        Assert.True(question.IsQuestion, question.Body);
+
+        if (asADevice)
+        {
+            var end = $"/account/devices/{await w.Db.ScalarAsync<Guid>("select id from sessions where user_id = $1", w.Admin.Who.Id)}/end";
+            await browser.PostAsync(end, await browser.GetAsync(end));
+        }
+        else await browser.PostAsync("/sign-out", question);
+        Assert.False(browser.SignedIn);
+        Assert.Equal(0, await w.CountAsync("select count(*) from hub_joins"));
+        Assert.DoesNotContain(JoinCookie, browser.Jar.Keys);
+    }
+
+    [Fact]
+    public async Task A_session_the_hub_made_sets_up_no_passkey_for_a_joined_account()
+    {
+        await using var w = await World.CreateAsync();
+        var browser = new Tab(w).With(w.Admin.Who);
+        await JoinOwnerAsync(w, browser);
+        w.Kit.App.Services.GetRequiredService<PasskeySite>().Apply("\"http://localhost:8080\"");
+        var passkeys = w.Kit.App.Services.GetRequiredService<PasskeyService>();
+        var id = w.Admin.Who.Id;
+
+        var viaHub = new SessionIdentity(id, "root", ["admin"], "", null, await w.Db.ScalarAsync<Guid>("select id from sessions where hub_sid = 'sid-1'"), "sid-1");
+        Assert.Equal("passkey.local_only", (await passkeys.BeginRegistrationAsync(viaHub, TestAccounts.Ip, Ct)).Error?.Code);
+        Assert.Equal("passkey.local_only", (await passkeys.FinishRegistrationAsync(viaHub, new PasskeyAnswer("{}", "key"), TestAccounts.Ip, Ct)).Error?.Code);
+        var page = await browser.GetAsync("/account");
+        Assert.Contains("id=\"passkeys\"", page.Body);
+        Assert.DoesNotContain("data-mode=\"add\"", page.Body);
+
+        // the same account in a session of its own may
+        var own = await w.Kit.AddDeviceAsync(id);
+        var mine = new SessionIdentity(id, "root", ["admin"], "", null, await w.Db.ScalarAsync<Guid>("select id from sessions where hash = $1", SessionTokens.Hash(own.Token)), null);
+        Assert.True((await passkeys.BeginRegistrationAsync(mine, TestAccounts.Ip, Ct)).Ok);
+        Assert.Contains("data-mode=\"add\"", (await new Tab(w).With(own).GetAsync("/account")).Body);
+    }
+
+    [Fact]
+    public async Task The_person_sees_whose_hub_account_is_joined_and_that_a_password_change_keeps_it()
+    {
+        await using var w = await World.CreateAsync();
+        var mia = await w.Kit.AddRealPersonAsync("mia", "member");
+        var before = await new Tab(w).With(mia.Who).GetAsync("/account/password");
+        Assert.DoesNotContain("stays connected", StartAppKit.Plain(before.Body));
+
+        var browser = new Tab(w).With(w.Admin.Who);
+        await JoinOwnerAsync(w, browser);
+        Assert.Equal("mimi", await w.Db.ScalarAsync<string>("select detail from account_audit where event = 'hub.linked'"));
+        Assert.Contains("Connected account: mimi", StartAppKit.Plain((await browser.GetAsync("/account")).Body));
+        Assert.Contains("Connected account: mimi", StartAppKit.Plain((await browser.GetAsync("/account/hub")).Body));
+
+        var own = new Tab(w).With(await w.Kit.AddDeviceAsync(w.Admin.Who.Id));
+        var password = await own.GetAsync("/account/password");
+        Assert.Contains("stays connected", StartAppKit.Plain(password.Body));
+        Assert.Contains("href=\"/account/hub\"", password.Body);
+
+        // the name comes from outside: it is written as text
+        await w.Db.ExecAsync("update users set hub_name = '<b>x' where id = $1", w.Admin.Who.Id);
+        var account = await own.GetAsync("/account");
+        Assert.Contains("&lt;b&gt;x", account.Body);
+        Assert.DoesNotContain("<b>x", account.Body);
+    }
+
+    [Fact]
+    public async Task A_logout_of_the_hub_that_names_only_the_person_leaves_the_sessions_of_the_password()
+    {
+        await using var w = await World.CreateAsync();
+        var browser = new Tab(w).With(w.Admin.Who);
+        await JoinOwnerAsync(w, browser);
+        var viaHub = browser.Jar[StartAppKit.Cookie];
+        var own = await w.Kit.AddDeviceAsync(w.Admin.Who.Id);
+
+        Assert.Equal(HttpStatusCode.OK, (await w.BackChannelAsync(w.Hub.LogoutToken(null, "sub-owner"))).StatusCode);
+        Assert.False(await w.AliveAsync(viaHub));
+        Assert.True(await w.AliveAsync(own.Token));
+    }
+
+    [Fact]
+    public async Task A_disconnect_at_the_same_moment_as_a_sign_in_through_the_hub_leaves_no_session_of_the_hub()
+    {
+        await using var w = await World.CreateAsync();
+        var mia = await w.Kit.AddRealPersonAsync("mia", "member");
+        await LinkAsync(w, mia.Who.Id, "sub-mia");
+        await using var conn = await w.Db.Data.OpenConnectionAsync(Ct);
+        await using var tx = await conn.BeginTransactionAsync(Ct);
+        // the disconnect holds the row of the person, as DisconnectAsync does
+        await conn.ExecAsync(tx, "select 1 from users where id = $1 for update", Ct, mia.Who.Id);
+        var signIn = w.Kit.App.Services.GetRequiredService<HubAccounts>().SignInAsync(new HubIdentity("sub-mia", "sid-1", "mia", "member"), TestAccounts.Ip, "test agent", Ct);
+        // wait until the sign-in stands at the row (it read the person before, as joined)
+        for (var i = 0; i < 200 && await w.CountAsync("select count(*) from pg_stat_activity where wait_event_type = 'Lock' and (query like '%for share of u%' or query like 'insert into sessions%')") == 0; i++) await Task.Delay(50, Ct);
+        Assert.False(signIn.IsCompleted);
+        await conn.ExecAsync(tx, "update users set hub_sub = null, hub_linked = false, hub_issuer = null where id = $1", Ct, mia.Who.Id);
+        await tx.CommitAsync(Ct);
+
+        Assert.False((await signIn).Ok);
+        Assert.Equal(0, await w.CountAsync("select count(*) from sessions where hub_sid is not null"));
+    }
+
+    [Fact]
+    public async Task A_window_mark_is_left_only_for_a_row_that_is_there()
+    {
+        await using var w = await World.CreateAsync(asksFirst: true);
+        var browser = new Tab(w);
+        await browser.HubAsync("sub-new", "member", "nina");
+        var choice = await browser.GetAsync(JoinPage, InFrame);
+        var code = choice.Field("code");
+        await w.Db.ExecAsync("delete from hub_joins");
+
+        var posted = await browser.PostAsync(JoinPage, choice, ("step", "window"), ("code", code), ("next", WindowPath));
+        Assert.DoesNotContain(posted.Response.Headers.TryGetValues("Set-Cookie", out var set) ? set : [], c => c.StartsWith("startapp_hubjoinwin=1", StringComparison.Ordinal));
+
+        // a mark that outlived its row opens no sign-in page
+        var marked = new Tab(w);
+        marked.Jar["startapp_hubjoinwin"] = "1";
+        Assert.Equal("same-origin", (await marked.GetAsync("/sign-in")).Opener);
+    }
+
+    [Fact]
+    public async Task A_joined_account_counts_only_at_the_hub_it_was_joined_at()
+    {
+        await using var w = await World.CreateAsync();
+        var mia = await w.Kit.AddRealPersonAsync("mia", "member");
+        var browser = new Tab(w).With(mia.Who);
+        await browser.ConnectAsync(await browser.HubAsync("sub-mia", "member", "mia"));
+        var owner = new Tab(w).With(w.Admin.Who);
+        var waiting = await owner.HubAsync("sub-owner", "admin", "mimi", "sid-2");
+        Assert.True(waiting.IsQuestion, waiting.Body);
+        var users = w.Kit.App.Services.GetRequiredService<UserStore>();
+        var people = w.Kit.App.Services.GetRequiredService<HubPeople>();
+        Assert.Equal("sub-mia", await people.SubOfAsync(mia.Who.Id, Ct));
+
+        // the installation is pointed at another hub, which uses the same ids
+        await using var first = w.Hub;
+        w.Hub = await TestHub.StartAsync();
+        await w.ConfigureAsync();
+
+        var stranger = new Tab(w);
+        var refused = await stranger.HubAsync("sub-mia", "member", "somebody", "sid-3");
+        Assert.Equal("/sign-in?hub_error=hub.taken", refused.Target);
+        Assert.False(stranger.SignedIn);
+        Assert.Null(await people.SubOfAsync(mia.Who.Id, Ct));
+        Assert.DoesNotContain(await people.ActiveAsync(Ct), p => p.UserId == mia.Who.Id);
+        Assert.Null(await users.FindByHubSubHereAsync("sub-mia", Ct));
+
+        // the question the first hub's sign-in left behind is nothing any more
+        await owner.ConnectAsync(waiting);
+        Assert.Equal("", await SubOfAsync(w, w.Admin.Who.Id));
+    }
 }

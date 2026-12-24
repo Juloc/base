@@ -14,7 +14,11 @@ A person of the hub is **never joined to a local account by name or mail**: a hu
 
 ## Joining a person of the hub to an account that exists
 
-An account of the app can be **joined** to a person of the hub (`users.hub_linked`). It then keeps its password, its second factor, its passkeys, its **role** and its place in the list (which says "Signs in with *hub*"); the hub's role only decides whether the person may come in (a role this app does not list: no access), it never raises or lowers the role, and the name is not taken over. A blocked account stays blocked, and a blocked account is not joined. The last-administrator protection (AUTH-12) is unchanged. A hub sign-out (back channel) ends the sessions made through the hub.
+An account of the app can be **joined** to a person of the hub (`users.hub_linked`). It then keeps its password, its second factor, its passkeys, its **role** and its place in the list (which says "Signs in with *hub*"); the hub's role only decides whether the person may come in (a role this app does not list: no access), it never raises or lowers the role, and the name is not taken over. A blocked account stays blocked, and a blocked account is not joined. The last-administrator protection (AUTH-12) is unchanged. A hub sign-out (back channel) ends the sessions made through the hub, never one of a password or a passkey. A blocked account that was never joined does not stop its owner from getting a new account through the hub when nothing proves the old one: to keep somebody out, block them at the hub as well.
+
+A joined account counts only at **the hub it was joined at**: after the app is connected to another address, the old hub id signs nobody into that account (`hub.taken`), also when the new hub uses the same id. The person signs in with their password, disconnects and connects again. People the hub made are matched by the id as before. An app's own statements on `users.hub_sub` do not check this.
+
+A session the hub made sets up no passkey, as it changes no password or authenticator. A password change does not end the connection (the password page says so); **Disconnect** does. The account page names the hub person it is connected to.
 
 A join needs **both**:
 
@@ -29,7 +33,7 @@ What the person sees (`/sign-in/join`):
 - **No proof, an app with `BaseAppOptions.HubAsksFirst`:** "Do you already have an account here?" with **I have an account** (the app's sign-in form, then the question) and **Start new** (the person is made). In a frame of the hub's desk "I have an account" opens a window of the app, where an older session is there; the window takes a single-use code with the post (never anything in an address), asks, and hands the session back to the frame as after a sign-in (decision 759).
 - **No proof, no `HubAsksFirst`:** the person is made, as before.
 
-While a row waits, the sign-in page starts nothing by itself (no silent hub, no outside provider), so it never loops.
+A waiting row ends with the hub's sign-out and with a sign-out of the app. While a row waits, the sign-in page starts nothing by itself (no silent hub, no outside provider), so it never loops.
 
 ### From the settings
 

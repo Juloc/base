@@ -5,7 +5,7 @@ using Npgsql;
 namespace Base.Accounts;
 
 /// <summary>What a sign-in through the hub left behind while it waits for one press (migration 039). <see cref="UserId"/> is the account the question named last; with <see cref="Connect"/> it is the account that asked from its own settings.</summary>
-public sealed record HubPending(string Sub, string Sid, string Role, string Name, string? Hint, DateTimeOffset? AuthTime, Guid? UserId, bool Connect, bool HaveAccount, string? Back)
+public sealed record HubPending(string Sub, string Sid, string Role, string Name, string? Hint, DateTimeOffset? AuthTime, Guid? UserId, bool Connect, bool HaveAccount, string? Back, string Issuer)
 {
     public HubIdentity Identity => new(Sub, Sid, Name, Role, Hint, AuthTime);
 }
@@ -18,39 +18,39 @@ public sealed class HubJoinStore(NpgsqlDataSource db, SecretBox box, TimeProvide
 {
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
 
-    private const string Columns = "id, sub, sid, role, name, hint, auth_time, user_id, connect, have_account, back";
+    private const string Columns = "id, sub, sid, role, name, hint, auth_time, user_id, connect, have_account, back, issuer";
 
     private static bool Fits(string? value) => value is { Length: > 0 and <= 100 };
 
-    /// <summary>A new row and the value for the browser's cookie.</summary>
-    public async Task<string> CreateAsync(HubIdentity who, string name, Guid? connect, string? back, CancellationToken ct = default)
+    /// <summary>A new row and the value for the browser's cookie. <paramref name="issuer"/> is the address of the hub that vouched.</summary>
+    public async Task<string> CreateAsync(HubIdentity who, string issuer, string name, Guid? connect, string? back, CancellationToken ct = default)
     {
         var id = Ids.New();
         var token = SessionTokens.New();
         var now = clock.GetUtcNow();
         await db.ExecAsync("delete from hub_joins where expires_at < $1", ct, now);
-        await db.ExecAsync("insert into hub_joins (id, token_hash, sub, sid, role, name, hint, auth_time, user_id, connect, back, expires_at) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)", ct,
-            id, SessionTokens.Hash(token), who.Sub, who.Sid, who.Role, name, who.Hint is null ? null : Convert.ToBase64String(box.Encrypt(who.Hint, id)), who.AuthTime, connect, connect is not null, back, now + Lifetime);
+        await db.ExecAsync("insert into hub_joins (id, token_hash, sub, sid, role, name, hint, auth_time, user_id, connect, back, expires_at, issuer) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)", ct,
+            id, SessionTokens.Hash(token), who.Sub, who.Sid, who.Role, name, who.Hint is null ? null : Convert.ToBase64String(box.Encrypt(who.Hint, id)), who.AuthTime, connect, connect is not null, back, now + Lifetime, issuer);
         return token;
     }
 
     private HubPending Read(NpgsqlDataReader r) =>
         new(r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.TextOrNull(5) is { } hint ? box.Decrypt(Convert.FromBase64String(hint), r.GetGuid(0)) : null,
-            r.IsDBNull(6) ? null : r.Time(6), r.IsDBNull(7) ? null : r.GetGuid(7), r.GetBoolean(8), r.GetBoolean(9), r.TextOrNull(10));
+            r.IsDBNull(6) ? null : r.Time(6), r.IsDBNull(7) ? null : r.GetGuid(7), r.GetBoolean(8), r.GetBoolean(9), r.TextOrNull(10), r.GetString(11));
 
-    /// <summary>The row of this cookie, or null when there is none, it is used, or it ran out. Takes nothing.</summary>
+    /// <summary>The row of this cookie, or null when there is none, it is used, it ran out, or the app is connected to another hub now. Takes nothing.</summary>
     public async Task<HubPending?> FindAsync(string? token, CancellationToken ct = default) =>
-        !Fits(token) ? null : await db.FirstAsync($"select {Columns} from hub_joins where token_hash = $1 and expires_at >= $2", Read, ct, SessionTokens.Hash(token!), clock.GetUtcNow());
+        !Fits(token) ? null : await db.FirstAsync($"select {Columns} from hub_joins where token_hash = $1 and expires_at >= $2 and issuer = {UserStore.CurrentHubSql}", Read, ct, SessionTokens.Hash(token!), clock.GetUtcNow());
 
     /// <summary>Takes the row (it is gone afterwards, whatever follows), or null as <see cref="FindAsync"/>.</summary>
     public async Task<HubPending?> TakeAsync(string? token, CancellationToken ct = default) =>
-        !Fits(token) ? null : await db.FirstAsync($"delete from hub_joins where token_hash = $1 and expires_at >= $2 returning {Columns}", Read, ct, SessionTokens.Hash(token!), clock.GetUtcNow());
+        !Fits(token) ? null : await db.FirstAsync($"delete from hub_joins where token_hash = $1 and expires_at >= $2 and issuer = {UserStore.CurrentHubSql} returning {Columns}", Read, ct, SessionTokens.Hash(token!), clock.GetUtcNow());
 
     /// <summary>The same inside a transaction of the caller: a second take of the same row waits for this one and then finds nothing.</summary>
     internal async Task<HubPending?> TakeAsync(NpgsqlConnection conn, NpgsqlTransaction tx, string? token, CancellationToken ct)
     {
         if (!Fits(token)) return null;
-        await using var cmd = conn.Cmd(tx, $"delete from hub_joins where token_hash = $1 and expires_at >= $2 returning {Columns}", SessionTokens.Hash(token!), clock.GetUtcNow());
+        await using var cmd = conn.Cmd(tx, $"delete from hub_joins where token_hash = $1 and expires_at >= $2 and issuer = {UserStore.CurrentHubSql} returning {Columns}", SessionTokens.Hash(token!), clock.GetUtcNow());
         await using var r = await cmd.ExecuteReaderAsync(ct);
         return await r.ReadAsync(ct) ? Read(r) : null;
     }

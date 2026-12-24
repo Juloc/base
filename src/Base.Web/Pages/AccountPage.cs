@@ -23,7 +23,7 @@ internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse r
     private FileUse? _files;
     private string _name = "", _role = "";
     private bool _viaHub, _viaOidc, _local, _noAuthenticator, _hasPassword = true, _hubLinked, _canConnect;
-    private string _hub = "";
+    private string _hub = "", _hubPerson = "";
 
     private static readonly Column<AuditEntry>[] HistoryColumns =
     [
@@ -57,6 +57,7 @@ internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse r
         _hasPassword = account.Value.HasPassword;
         _hubLinked = account.Value.HubLinked;
         _canConnect = account.Value.CanConnectHub;
+        _hubPerson = account.Value.HubPerson ?? "";
         _hub = hubSettings.ActiveName ?? "";          // kept in memory while the hub is on: no read, no service call
         // the space of the file part (decision 407): one more read, only for an app that has it
         if (options.Files is not null)
@@ -92,15 +93,15 @@ internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse r
         }
         // the hub: connected (and the way to disconnect), or the way to connect while the hub is on (docs/SIGN-IN-WITH-HUB.md)
         if (_hubLinked)
-            rows.Add(new ListRow(new Lead(Ic.Globe), new HubSay("hub.link_row", _hub), null, new LinkButton("/account/hub", "hub.unlink", ButtonKind.Outline)));
+            rows.Add(new ListRow(new Lead(Ic.Globe), new HubSay("hub.link_row", _hub), _hubPerson.Length > 0 ? new Say("hub.linked_to", ("person", _hubPerson)) : null, new LinkButton("/account/hub", "hub.unlink", ButtonKind.Outline)));
         else if (_canConnect && _hub.Length > 0)
             rows.Add(new ListRow(new Lead(Ic.Globe), new Text(_hub), new T("hub.link_none"), new LinkButton("/account/hub", "hub.link", ButtonKind.Outline)));
         // an administrator whose password is all there is: a notice, never a block (decision 789)
-        if (_local && AdminHint.Applies([_role], _hasPassword, _passkeys.Count > 0, !_noAuthenticator))
+        if (_local && !_viaHub && AdminHint.Applies([_role], _hasPassword, _passkeys.Count > 0, !_noAuthenticator))
             page.Add(new Card(null, Notice.Warn("account.admin_hint"), new LinkButton("#passkeys", "account.admin_hint_add", ButtonKind.Outline) { IconName = Ic.Key }));
         page.Add(new HeadedCard("account.security", null, new RowList([.. rows])));
         // passkeys are for the accounts of this app: a person of the hub signs in and confirms there (AUTH-17)
-        if (_local) page.Add(new PasskeysCard(_passkeys, passkeySite.Available, options.BaseApp.HasFlag(BasePageSet.Settings)));
+        if (_local) page.Add(new PasskeysCard(_passkeys, passkeySite.Available, options.BaseApp.HasFlag(BasePageSet.Settings), canAdd: !_viaHub));
         // the phone push is for every signed-in person, also one of the hub (decision 403): the subscription is of the person's id here
         var pushAvailable = PushAvailability.Of(passkeySite, options, env);
         if (PushCard.Shown(_push, pushAvailable)) page.Add(new PushCard(_push, pushAvailable, passkeySite.Available));

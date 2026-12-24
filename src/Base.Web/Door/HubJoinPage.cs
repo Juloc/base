@@ -66,7 +66,8 @@ internal sealed class HubJoinPage(ReadHubJoin read, PressHubJoin press, ReadHubO
             if (HubDoors.IsFrameWindow(back)) { HubDoors.MarkFrameFlow(ctx); SecurityHeaders.KeepOpener(ctx); }
             return PageResult.SignedIn(back, signed.Token);
         }
-        if (step == HubJoinStep.Window)
+        // only when the window really took the row: a row that is gone leaves no mark behind
+        if (result.Value.Window)
         {
             cookies.MarkWindow(ctx);
             SecurityHeaders.KeepOpener(ctx);

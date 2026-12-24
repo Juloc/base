@@ -138,7 +138,7 @@ public sealed class HubSignIn(HubSettingsStore settings, HubDirectory directory,
             return new HubResult(null, flow);
         }
         // a question comes first: what the hub said waits in a row that only this browser can go on with. The proof of an account is looked for on the next page: its cookie is SameSite=Strict and does not come with a request from the hub
-        var token = await joins.CreateAsync(who, HubAccounts.WantedName(who), flow.JoinUser, flow.Back, ctx.RequestAborted);
+        var token = await joins.CreateAsync(who, cfg.Url!, HubAccounts.WantedName(who), flow.JoinUser, flow.Back, ctx.RequestAborted);
         var joinCookies = new HubJoinCookies(new Base.Service.AppId(app.Id));
         joinCookies.Write(ctx, token);
         if (HubDoors.IsFrameWindow(SafePath(flow.Back))) joinCookies.MarkWindow(ctx);

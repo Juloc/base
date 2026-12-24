@@ -17,6 +17,18 @@ public sealed class ReadHubJoin(HubJoins joins, BaseAppOptions options) : Servic
     protected override async ValueTask<Result<HubLook>> Run(Call<HubJoinAsk> c) => await joins.LookAsync(c.In.Token, c.In.Session, c.In.Host, options.HubAsksFirst, c.Ct);
 }
 
+/// <summary>A sign-out of the app ends the sign-in through the hub that waits in this browser: the value of its cookie names the row. Public, as the row's own proof is that value.</summary>
+public sealed class DropHubJoin(HubJoins joins) : Service<string, None>
+{
+    public override ServiceInfo Info => ServiceInfo.Public(Op.Execute);
+
+    protected override async ValueTask<Result<None>> Run(Call<string> c)
+    {
+        await joins.DropAsync(c.In, c.Ct);
+        return new None();
+    }
+}
+
 /// <summary>The presses of the question's page.</summary>
 public enum HubJoinStep
 {
@@ -35,8 +47,8 @@ public enum HubJoinStep
 /// <summary>One press. <see cref="Shown"/> is the account the page showed (compared, never used to find one), <see cref="Replaced"/> the session of this browser that a new one replaces, <see cref="Back"/> where the window of a frame goes on to.</summary>
 public sealed record HubJoinPress(HubJoinStep Step, string? Token, Guid? Session, Guid? Host, Guid Shown = default, Guid? Replaced = null, string? Code = null, string? Back = null);
 
-/// <summary>A session (join, new), a code (code), or neither: the page goes on to the next step.</summary>
-public sealed record HubJoinDone(SignedIn? Signed = null, string? Code = null);
+/// <summary>A session (join, new), a code (code), the window took the row (window), or none of it: the page goes on to the next step.</summary>
+public sealed record HubJoinDone(SignedIn? Signed = null, string? Code = null, bool Window = false);
 
 /// <summary>The presses of the question (AUTH-13): public for the same reason as <see cref="ReadHubJoin"/>. The checks are those of the logic, in one transaction for the join.</summary>
 public sealed class PressHubJoin(HubJoins joins, HubSettingsStore settings, BaseAppOptions options, RateLimit limit) : Service<HubJoinPress, HubJoinDone>
@@ -64,8 +76,7 @@ public sealed class PressHubJoin(HubJoins joins, HubSettingsStore settings, Base
             case HubJoinStep.Code:
                 return new HubJoinDone(Code: await joins.IssueWindowAsync(p.Token, c.Ct));
             default:
-                await joins.RedeemWindowAsync(p.Token, p.Code, p.Back, c.Ct);
-                return new HubJoinDone();
+                return new HubJoinDone(Window: await joins.RedeemWindowAsync(p.Token, p.Code, p.Back, c.Ct));
         }
     }
 

@@ -386,7 +386,7 @@ public static class BaseApp
                 }
             }
             // a sign-in through the hub that is finished in the window a frame opened (HubJoins): the pages of the sign-in there keep the window's opener, or the frame never gets its session (decision 759)
-            if (joinCookies.InWindow(ctx.Request) && (ctx.Request.Path.StartsWithSegments("/sign-in") || ctx.Request.Path == HubPaths.Continue)) ctx.Items[Base.Service.SecurityHeaders.OpenerKey] = "unsafe-none";
+            if (joinCookies.InWindow(ctx.Request) && joinCookies.Read(ctx.Request) is not null && (ctx.Request.Path.StartsWithSegments("/sign-in") || ctx.Request.Path == HubPaths.Continue)) ctx.Items[Base.Service.SecurityHeaders.OpenerKey] = "unsafe-none";
             Base.Service.SecurityHeaders.Apply(ctx, embeddable ? hub.ActiveOrigin : null);
             return next(ctx);
         });

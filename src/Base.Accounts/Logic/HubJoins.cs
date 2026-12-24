@@ -71,6 +71,9 @@ public sealed class HubJoins(HubJoinStore store, UserStore users, HubAccounts ac
     /// <summary>The window takes the hand-over (once, and only with the cookie of the same browser).</summary>
     public Task<bool> RedeemWindowAsync(string? token, string? code, string? back, CancellationToken ct = default) => store.RedeemWindowAsync(token, code, back, ct);
 
+    /// <summary>Forgets the waiting sign-in of this browser (the person signed out of the app).</summary>
+    public Task DropAsync(string? token, CancellationToken ct = default) => store.DropAsync(token, ct);
+
     /// <summary>Records a refusal that <see cref="LookAsync"/> answered and drops the row.</summary>
     public async Task RefuseAsync(string? token, HubLook look, string ip, CancellationToken ct = default)
     {
@@ -98,13 +101,13 @@ public sealed class HubJoins(HubJoinStore store, UserStore users, HubAccounts ac
             name = account?.Name;
             if (account is null) why = Gone;
             else if (!roles.Knows(row.Role) || (row.Role != Base.Service.Permissions.AdminRole && await users.CountActiveAdminsAsync(ct) == 0)) why = NoAccess;
-            else if (await conn.ExecAsync(tx, "update users set hub_sub = $2, hub_linked = true where id = $1 and state = 'active' and hub_sub is null and oidc_sub is null", ct, account.Id, row.Sub) != 1)
+            else if (await conn.ExecAsync(tx, "update users set hub_sub = $2, hub_linked = true, hub_name = $3, hub_issuer = $4 where id = $1 and state = 'active' and hub_sub is null and oidc_sub is null", ct, account.Id, row.Sub, row.Name, row.Issuer) != 1)
                 why = account.State != PersonState.Active ? NoAccess : Taken;
             else
             {
                 var session = await sessions.CreateAsync(conn, tx, account.Id, ip, userAgent, row.Sid, row.Hint, row.AuthTime, ct);
                 if (replaced is { } old) await conn.ExecAsync(tx, "delete from sessions where id = $1 and user_id = $2", ct, old, account.Id);
-                await audit.AddAsync(conn, tx, account.Name, "hub.linked", ip, null, ct);
+                await audit.AddAsync(conn, tx, account.Name, "hub.linked", ip, row.Name, ct);       // whose hub account: a name from outside, normalised and short (HubAccounts.WantedName)
                 await tx.CommitAsync(ct);
                 log.LogWarning("Central sign-in: the account of {User} is now joined to the hub, from {Ip}", account.Name, ip);
                 return new SignedIn(account.Name, account.Roles, session, 0);
