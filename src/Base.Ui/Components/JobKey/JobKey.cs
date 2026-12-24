@@ -114,7 +114,6 @@ public sealed class JobKey(string action, string labelKey) : IComponent
         h.Use("c/JobKey.js");
         h.Use("c/JobKey.css");
         h.Use("c/JobKeys.css");
-        h.Use("c/Ring.css");                      // dial-p-N: the share of the fill and of the ring, as a class (SEC-02)
         if (Question is not null) h.Use("c/DialogHost.js");
         var s = State;
         var say = Id is null ? null : Id + "-say";

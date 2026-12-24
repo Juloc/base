@@ -1,4 +1,4 @@
-// <b-job-key>: a key that starts a job and shows it in itself (decision 995, PAGE-01, SEC-04). The server wrote a POST form that works without script. With script a press posts the form's own body with its token to this origin, the
+// <b-jobkey>: a key that starts a job and shows it in itself (decision 995, PAGE-01, SEC-04). The server wrote a POST form that works without script. With script a press posts the form's own body with its token to this origin, the
 // answer is read as a page (as Swap.js does), and the key with this id and the named parts take over what the server wrote; only attributes, class names and texts of the nodes that are there are written. While the job is not over the key asks
 // its source when the stream names its region, and every second only while the stream is lost or there is none; one request per source address at a time, whatever the number of keys. A server that is away is asked again quietly.
 import { styled } from './dom.js';
@@ -42,7 +42,7 @@ function changed(doc, names) {
 
 // the keys of the answer first (in place), then the parts that differ
 function takeOver(doc, names, from) {
-  for (const fresh of doc.querySelectorAll('b-job-key[id]')) {
+  for (const fresh of doc.querySelectorAll('b-jobkey[id]')) {
     const old = document.getElementById(fresh.id);
     if (old instanceof BJobKey && !old.posting) old.take(fresh, !names);
   }
@@ -216,4 +216,4 @@ class BJobKey extends HTMLElement {
   }
 }
 
-customElements.define('b-job-key', BJobKey);
+customElements.define('b-jobkey', BJobKey);

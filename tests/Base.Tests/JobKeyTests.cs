@@ -37,7 +37,7 @@ public partial class JobKeyTests
         foreach (var (name, state) in All)
         {
             var html = Render(state);
-            Assert.StartsWith("<b-job-key class=\"jk\" id=\"job-x\" data-state=\"" + name + "\"", html);
+            Assert.StartsWith("<b-jobkey class=\"jk\" id=\"job-x\" data-state=\"" + name + "\"", html);
             Assert.Contains("tok-123", html);
             Assert.Contains("value=\"a&lt;b&gt;&quot;\"", html);
             Assert.Contains("aria-live=\"polite\"", html);
