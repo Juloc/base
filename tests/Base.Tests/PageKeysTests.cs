@@ -13,7 +13,7 @@ public class PageKeysTests
     [Fact]
     public void Each_key_is_a_link_or_names_its_control_and_the_sheet_lists_the_keys_in_words()
     {
-        var html = Render(new PageKeys(PageKey.Go("t", "t.today", "/c?day=1&v=d"), PageKey.Press("c", "t.new", "new-entry"), PageKey.Go("left", "t.today", "/c")));
+        var html = Render(new PageKeys(Shortcut.Go("t", "t.today", "/c?day=1&v=d"), Shortcut.Press("c", "t.new", "new-entry"), Shortcut.Go("left", "t.today", "/c")));
 
         Assert.Contains("<b-keys hidden><a data-key=\"t\" href=\"/c?day=1&amp;v=d\"></a><span data-key=\"c\" data-press=\"new-entry\"></span>", html);
         Assert.Contains("<a data-help href=\"#page-keys\"></a></b-keys>", html);
@@ -30,13 +30,13 @@ public class PageKeysTests
     [InlineData("1")]
     [InlineData("?")]
     [InlineData("enter")]
-    public void A_key_is_one_letter_or_an_arrow(string key) => Assert.Throws<ArgumentException>(() => PageKey.Go(key, "t.today", "/c"));
+    public void A_key_is_one_letter_or_an_arrow(string key) => Assert.Throws<ArgumentException>(() => Shortcut.Go(key, "t.today", "/c"));
 
     [Fact]
     public void A_key_named_twice_and_an_address_elsewhere_are_refused()
     {
-        Assert.Throws<ArgumentException>(() => Render(new PageKeys(PageKey.Go("t", "t.today", "/c"), PageKey.Go("t", "t.new", "/n"))));
-        Assert.ThrowsAny<Exception>(() => Render(new PageKeys(PageKey.Go("t", "t.today", "javascript:alert(1)"))));
+        Assert.Throws<ArgumentException>(() => Render(new PageKeys(Shortcut.Go("t", "t.today", "/c"), Shortcut.Go("t", "t.new", "/n"))));
+        Assert.ThrowsAny<Exception>(() => Render(new PageKeys(Shortcut.Go("t", "t.today", "javascript:alert(1)"))));
     }
 
     [Fact]
