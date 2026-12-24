@@ -30,6 +30,7 @@ ProgramBar.js
 ServerMark.js
 SettingsLayout.js
 SoftNavPlan.js
+SplitDivider.first.js
 SwapPlan.js
 dom.js
 menu-at.js
