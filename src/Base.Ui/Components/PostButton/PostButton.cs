@@ -134,7 +134,7 @@ public sealed class PostButton(string action, string labelKey) : IComponent
     {
         h.Open(Tag.Button); ButtonLook.Classes(ref h, kind, iconOnly, false); if (mini) h.Class("sm"u8);
         Tinted(ref h, kind, form, tint);
-        if (phoneRound) h.Class("phone-round"u8);
+        if (phoneRound) { h.Class("phone-round"u8); h.Use("c/RowKeys.css"); }
         if (!iconOnly && (phoneRound || titleKey is not null || shortKey is not null)) { h.AttrT(Attr.AriaLabel, titleKey ?? labelKey); h.AttrT(Attr.Title, titleKey ?? labelKey); }
         h.Set(Attr.Type, "submit");
         if (name is not null) { h.Set(Attr.NameOf, name); h.Set(Attr.Value, value ?? ""); }
