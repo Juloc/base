@@ -57,6 +57,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `speak-button` Speak button: SpeakButton — A quiet icon button that speaks a text with the voice of the device in a given language (a word to learn).
 - `quiet-link` Quiet link: QuietLink — A link that looks like a quiet text button (a second way at the door, a way on without a form).
 - `context-menu` Context menu: ContextMenu — The Menu of an app tile, a dock item, a window's title bar or the desktop, opened where the person points (decision 389 part 5): a right click, a long press on…
+- `connect-an-outside-account` Connect an outside account: OutsideConnectForm, OutsideWindow, OutsideWindowDone — The button that connects Google (decision 1054): the form of POST /outside/{provider}/connect.
+- `finish-a-connect` Finish a connect: OutsideFinish — The last step of a connect on the app's landing page (decision 1054): it says that the account is being connected and presses its own button, a post with the s…
 - `period-stepper` Period stepper: PeriodStepper, Period, PeriodKind — A period you step through, with the kind (month, quarter, year) chosen in a small menu on its name.
 - `menu` Menu: Menu, MenuItem, MenuKind — A small menu at a button.
 - `split-button` Split button: SplitButton, SplitChoice — The main action and a small arrow with the alternatives, which stand above it in the shape of the whole button.
@@ -222,6 +224,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `install-question` Install question: InstallAsk — Asks once whether the app shall be installed as a window of its own (decision 970).
 - `toast-with-undo` Toast with Undo: Toast, HintAction — A toast in place, with one action at its end.
 - `locked-frame` Locked frame: LockedFrame, PlainTextBody — Outside HTML (an HTML mail) in a frame that can do nothing: no script, no form, no origin of its own, and a content policy that the endpoint sends with it.
+- `what-is-missing-to-connect` What is missing to connect: OutsideMissing, OutsideWay, OutsideWayKind — One sentence and one key for what stands before a connect (decision 1054, ReadOutsideWay): the right at the hub (the key to allow it for who holds the settings…
 - `flash` Flash: Flash — An event in place: the content lights up briefly when the page is shown, then fades.
 - `state-loading` State loading: Button — Whatever waits looks the same: a button shows its spinner, a place that waits for content is a skeleton (never a pulsing line of text or a bare spinner), and a…
 - `state-empty` State empty: EmptyState, NoMatches, Table<>, LiveFeed, Chart, Spark — Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.

@@ -117,8 +117,9 @@ public class OutsideWindowTests
         var (res, html) = await FramePostAsync(w);
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.DoesNotContain("http-equiv=\"refresh\"", html);
-        var link = System.Text.RegularExpressions.Regex.Match(html, "<a [^>]*href=\"(https://accounts\\.google\\.com/[^\"]*)\"[^>]*>");
+        var link = System.Text.RegularExpressions.Regex.Match(html, "<a [^>]*href=\"(https://[^\"]*)\"[^>]*>");
         Assert.True(link.Success, html);
+        Assert.Equal("accounts.google.com", new Uri(WebUtility.HtmlDecode(link.Groups[1].Value)).Host);
         Assert.Contains("target=\"_blank\"", link.Value);
         Assert.Contains("noopener", link.Value);
         var state = System.Web.HttpUtility.ParseQueryString(new Uri(WebUtility.HtmlDecode(link.Groups[1].Value)).Query)["state"]!;
@@ -141,7 +142,7 @@ public class OutsideWindowTests
         var (res, html) = await FramePostAsync(w, cookie: "startapp_fsid=" + w.Anna.Token);
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains("href=\"/settings/google\"", html);
-        Assert.DoesNotContain("accounts.google.com", html);
+        Assert.DoesNotContain("google.com", html);
         Assert.Equal(0, await w.Count("select count(*) from outside_flows"));
     }
 

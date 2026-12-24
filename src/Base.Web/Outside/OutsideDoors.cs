@@ -96,7 +96,8 @@ internal static class OutsideDoors
             // a start that was refused for a reason the person can act on, or the hub not taking it (decision 892): the page the person lands on says so once, in words
             if (begun.Error!.Code is "outside.hub_unreachable" or "outside.too_many" or "outside.account_gone")
                 ctx.Response.Cookies.Append(Cookies.HintName(ctx.RequestServices.GetRequiredService<AppId>(), request.IsHttps), HintCookie.Encode("err." + begun.Error.Code, [], null), Cookies.Options(request, TimeSpan.FromSeconds(30)));
-            return new GoOnResult(End(p, begun.Error.Code == "outside.no_client" ? "noclient" : "failed", window));
+            var word = begun.Error.Code == "outside.no_client" ? "noclient" : "failed";
+            return new GoOnResult(End(p, word, window));
         }
 
         // the person goes to the provider's host and to no other (decision 363); a refusal is a mistake of the app's configuration: a 500 and a line with host and path, never the query
@@ -110,7 +111,12 @@ internal static class OutsideDoors
             return Results.Empty;
         }
         ctx.Response.Cookies.Append(CookieName(ctx, p), window ? begun.Value.State + WindowMark : begun.Value.State, FlowOptions(request, OutsideRules.FlowLifetime));
-        if (framed) { await OpenInTabAsync(ctx, p, to!.AbsoluteUri, p.Name == OutsideProviders.GoogleName ? "outside.open_google" : "outside.open", caller); return Results.Empty; }
+        if (framed)
+        {
+            var label = p.Name == OutsideProviders.GoogleName ? "outside.open_google" : "outside.open";
+            await OpenInTabAsync(ctx, p, to!.AbsoluteUri, label, caller);
+            return Results.Empty;
+        }
         return new GoOnResult(to!.AbsoluteUri);
     }
 
@@ -142,7 +148,8 @@ internal static class OutsideDoors
         if (!sameBrowser || q.ContainsKey("error") || code.Length is 0 or > 2048)
         {
             await store.SpendFlowAsync(hash, ctx.RequestAborted);
-            return new GoOnResult(End(p, sameBrowser && q.ContainsKey("error") ? "denied" : "failed", window));      // the provider's own words are never passed on, only a fixed one
+            var word = sameBrowser && q.ContainsKey("error") ? "denied" : "failed";          // the provider's own words are never passed on, only a fixed one
+            return new GoOnResult(End(p, word, window));
         }
         // a second look at the same state finds the code set already: that spends the flow too, so a replay (or a prefetch) never leaves one waiting
         if (!await store.SetFlowCodeAsync(p.Name, hash, code, ctx.RequestAborted)) { await store.SpendFlowAsync(hash, ctx.RequestAborted); return new GoOnResult(End(p, "failed", window)); }

@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.105 (on dev; the release will be 2.0.1)
 
+- **Additive: connecting Google with one press, also inside a desk's frame (decision 1054).** New parts `OutsideConnectForm(provider, wordKey)`, `OutsideFinish(postPath)`, `OutsideMissing(way, provider)` and the service `ReadOutsideWay`; the pages `/outside/window` and `/settings/outside/{provider}/allow`; the landing
+  page can also get `result=allowed`. An app that uses none of them changes in one thing only: a connect form that is sent inside a frame now answers with a button that opens a new tab (before: Google refused to be framed). A right taken and granted again at the hub is asked for at once.
 - **Fix: whole-day entries stood one day too early in the week, three days and the day when an ad blocker was on.** The label "all day" had the class `ad-label`, blockers hide that, and the
   first day slid into the column of the hours. The classes of the row are `wd-*` now (before: `ad-*`), the first day is pinned to its column, and a test keeps names an ad blocker hides out of the kit.
 
