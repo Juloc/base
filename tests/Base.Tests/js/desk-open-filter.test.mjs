@@ -206,6 +206,6 @@ test('the signs of a load are known; a field the desk does not know is dropped, 
   for (const icon of ['cpu', 'memory', 'disk', 'plug']) assert.equal(barOf({ icon }).tools[0].icon, icon);
   const unknown = barOf({ icon: 'no-such-picture' });
   assert.ok(unknown && !('icon' in unknown.tools[0]), 'an unknown picture costs only the picture');
-  const got = barOf({ frobnicate: 'x', style: 'color:red', className: 'd-wgo', html: '<b>', url: 'https://example.org/' });
+  const got = barOf({ frobnicate: 'x', style: 'color:red', className: 'd-wgo', html: '<b>', url: 'https://example.com/x' });
   assert.deepEqual(got.tools[0], { id: 'a', label: 'A', text: '', chevron: false, pill: false });
 });

@@ -64,5 +64,5 @@
 .d-wbar.d-noname > .d-wtools > .d-wses:has(> .mk) > .d-wword { display: none; }
 
 /* a main button in a colour of the fixed row (cat-0 to cat-9, --mc): taken deeper, so its white words read in light and dark (4.5:1 and more) */
-.d-wtools[data-program] > .d-wgo.d-wcol, .d-wtools[data-program] .capsule > .d-wgo.d-wcol { background: color-mix(in oklab, var(--mc) 80%, black); color: #fff; }
-.d-wtools[data-program] > .d-wgo.d-wcol:is(:hover, :focus-visible), .d-wtools[data-program] .capsule > .d-wgo.d-wcol:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--mc) 70%, black); color: #fff; }
+.d-wtools[data-program] > .d-wgo.d-wcol, .d-wtools[data-program] .capsule > .d-wgo.d-wcol { background: color-mix(in oklab, var(--mc) 80%, black); color: white; }
+.d-wtools[data-program] > .d-wgo.d-wcol:is(:hover, :focus-visible), .d-wtools[data-program] .capsule > .d-wgo.d-wcol:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--mc) 70%, black); color: white; }
