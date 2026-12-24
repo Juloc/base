@@ -209,3 +209,10 @@ b-marked.marked-field { display: block; min-width: 0; }
 /* the search of a filter bar is round like the keys beside it on every width (the owner, 23 Dec): their corner in a wide bar, the full round beside the round keys of the phone (FilterBar.css, container fb) */
 .fbar .fb-form .fb-search .list-bar-search .input { height: var(--input-h); min-height: var(--input-h); border-radius: var(--r-btn); }
 @container fb (max-width: 639px) { .fbar .fb-form .fb-row .fb-search .list-bar-search .input { border-radius: var(--r-full); } }
+
+/* a finger: an iPhone zooms the page when a field with text under 16 px gets the focus, and does not zoom back. So the words in a field are 16 px there; its height is a minimum and stays, and the words of an
+ * empty search stay small. A field that is larger on purpose (a code, the value in a head) and an app's own rule keep their size */
+@media (pointer: coarse) {
+  :root:root:root:root :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], .code, .head-field-input), select, textarea, [contenteditable]:not([contenteditable="false"]), .mf-mirror, .dd-button:not(.fb-form *), .bd-button:not(.fb-form *)) { font-size: 1rem; }
+  .fb-form .list-bar-search .input::placeholder { font-size: var(--text-s); }
+}

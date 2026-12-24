@@ -1004,7 +1004,7 @@ var skippedBehaviours = new List<string>();
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
-        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); }
+        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveFieldsAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); }
         if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a filter bar) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
 
@@ -1125,6 +1125,43 @@ var skippedBehaviours = new List<string>();
     }
 
     // BaseAppOptions.AppTouch (decision 991), only when the app under the walk has it (WALK_APP_ARGS=--app-touch for the start app): a finger's pinch and double tap do not zoom, a paragraph can be selected and a title cannot, scrolling and sorting work
+    // an iPhone zooms into a field with text under 16 px: with a finger the words in every field are 16 px, and nothing gets higher or lower by it
+    async Task BehaveFieldsAsync()
+    {
+        await Behave("fields with a finger: the words are at least 16 px, and fields, search bars and keys keep their height (375 px)", async expect =>
+        {
+            const string Fields = "input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button]), select, textarea, [contenteditable]:not([contenteditable=false])";
+            const string Sizes = "JSON.stringify([...document.querySelectorAll('" + Fields + ", .btn, .dd-button, .bd-button')].filter((e) => e.offsetHeight).map((e) => [(e.name || e.id || e.className || e.tagName).toString().slice(0, 40), e.offsetHeight, e.matches('" + Fields + "') ? parseFloat(getComputedStyle(e).fontSize) : 99]))";
+            var asked = 0;
+            foreach (var path in new[] { "/", "/items/new", "/settings/appearance", "/settings/installation", "/base/catalog?only=form-with-fields", "/base/catalog?only=toolbar", "/base/catalog?only=category-picker" })
+            {
+                await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = false });
+                await SetView(375, 812);
+                await Open(address + path);
+                await Task.Delay(400);
+                var mouse = JsonNode.Parse(await Eval(Sizes))!.AsArray();
+                await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = true, ["maxTouchPoints"] = 5 });
+                try
+                {
+                    await Open(address + path);
+                    await Task.Delay(400);
+                    expect(await Eval("matchMedia('(pointer: coarse)').matches") == "true", "the browser does not say it has a finger");
+                    var finger = JsonNode.Parse(await Eval(Sizes))!.AsArray();
+                    await Shot("fields-finger-" + path.Trim('/').Replace('/', '-').Replace("?only=", "-"));
+                    expect(mouse.Count == finger.Count, $"{path}: {mouse.Count} fields and keys with a mouse, {finger.Count} with a finger");
+                    for (var i = 0; i < Math.Min(mouse.Count, finger.Count); i++)
+                    {
+                        asked++;
+                        expect((double)finger[i]![2]! >= 16, $"{path}: {finger[i]![0]} has text of {finger[i]![2]} px");
+                        expect(Math.Abs((double)finger[i]![1]! - (double)mouse[i]![1]!) <= 1, $"{path}: {finger[i]![0]} is {finger[i]![1]} px high, {mouse[i]![1]} with a mouse");
+                    }
+                }
+                finally { await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = false }); }
+            }
+            expect(asked > 20, $"only {asked} fields and keys were seen");
+        });
+    }
+
     async Task BehaveAppTouchAsync()
     {
         await SetView(375, 812);
