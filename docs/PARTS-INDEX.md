@@ -68,6 +68,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Forms
 
+- `optional-day-and-time` Optional day and time: WhenPick — WhenPick: Today, Tomorrow and Weekend (the next Saturday), then the day (the base's calendar) and the time (the browser's own clock field), each with a small x.
 - `form-with-fields` Form with fields: Form, FormControl, ControlKind, HiddenField — A form the browser sends itself: post, and a hidden field with the session's token (SEC-04).
 - `code-field` Code field: ControlKind — ControlKind.Code (decision 840) is a multi-line field for code, a config file or a command: a textarea like Multiline, in the fixed-width face, 8 rows, with sp…
 - `field--help-and-button-in-one-line` Field, help and button in one line: InfoTip — A form with Layout = "line": the field takes the room and its button is exactly as high, top and bottom level (UI-RULES D7).
@@ -114,6 +115,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Lists
 
+- `grouped-columns-of-task-rows` Grouped columns of task rows: GroupColumns, ColumnGroup, TaskRow, TickCell — GroupColumns: groups of raised rows.
 - `table` Table: Table<>, Column<>, ColumnFrom, RowAction, RowKind — A table over rows.
 - `table-with-row-keys` Table with row keys: RowAction — The switch column and row buttons for rows that are named, not numbered: the address is made of a fixed start, a short text key (letters, digits, dashes; a rul…
 - `table-with-a-long-first-line` Table with a long first line: RowAction, RowKind — The main action of a row is its icon on a phone (its text stays for a screen reader and as the title of the button), so the first line keeps its room; a first…

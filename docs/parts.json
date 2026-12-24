@@ -3963,6 +3963,80 @@
       "constructors": []
     },
     {
+      "name": "ColumnGroup",
+      "folder": "src/Base.Ui/Components/GroupColumns",
+      "purpose": "GroupColumns: groups of raised rows.",
+      "ids": [
+        "grouped-columns-of-task-rows"
+      ],
+      "entries": [
+        {
+          "id": "grouped-columns-of-task-rows",
+          "title": "Grouped columns of task rows",
+          "group": "Lists",
+          "purpose": "GroupColumns: groups of raised rows."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Add",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Count",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Danger",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "EmptyKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Open",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Rows",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "get"
+        },
+        {
+          "name": "Sub",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "IComponent",
+          "access": "get"
+        }
+      ],
+      "constructors": [
+        "(string key, IComponent title, IReadOnlyList<IComponent> rows)"
+      ]
+    },
+    {
       "name": "ColumnPriority",
       "folder": "src/Base.Ui/Components/Table",
       "purpose": "Opt-in per column, nothing changes for a table that does not set it: KeepWide on the first column keeps the title at 14rem or more however many fixed-width col…",
@@ -8796,6 +8870,35 @@
       "members": [],
       "constructors": [
         "(Object object, IntPtr method)"
+      ]
+    },
+    {
+      "name": "GroupColumns",
+      "folder": "src/Base.Ui/Components/GroupColumns",
+      "purpose": "GroupColumns: groups of raised rows.",
+      "ids": [
+        "grouped-columns-of-task-rows"
+      ],
+      "entries": [
+        {
+          "id": "grouped-columns-of-task-rows",
+          "title": "Grouped columns of task rows",
+          "group": "Lists",
+          "purpose": "GroupColumns: groups of raised rows."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Foot",
+          "type": "ColumnGroup",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey, IReadOnlyList<ColumnGroup> groups)"
       ]
     },
     {
@@ -19115,6 +19218,29 @@
       ]
     },
     {
+      "name": "TaskRow",
+      "folder": "src/Base.Ui/Components/GroupColumns",
+      "purpose": "GroupColumns: groups of raised rows.",
+      "ids": [
+        "grouped-columns-of-task-rows"
+      ],
+      "entries": [
+        {
+          "id": "grouped-columns-of-task-rows",
+          "title": "Grouped columns of task rows",
+          "group": "Lists",
+          "purpose": "GroupColumns: groups of raised rows."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(TickCell cell, IComponent end)"
+      ]
+    },
+    {
       "name": "TasksCard",
       "folder": "src/Base.Ui/Components/Glance",
       "purpose": "What a phone's home shows at a glance, as parts an app only fills with data (decision 852): GlanceCard is the big time, the date and \"Up next\" with the next ap…",
@@ -19274,11 +19400,18 @@
     {
       "name": "TickCell",
       "folder": "src/Base.Ui/Components/TickCell",
-      "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…",
+      "purpose": "GroupColumns: groups of raised rows.",
       "ids": [
+        "grouped-columns-of-task-rows",
         "task-row-with-a-tick-ring"
       ],
       "entries": [
+        {
+          "id": "grouped-columns-of-task-rows",
+          "title": "Grouped columns of task rows",
+          "group": "Lists",
+          "purpose": "GroupColumns: groups of raised rows."
+        },
         {
           "id": "task-row-with-a-tick-ring",
           "title": "Task row with a tick ring",
@@ -19305,7 +19438,17 @@
           "access": "init"
         },
         {
+          "name": "Calm",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Compact",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Dialog",
           "type": "bool",
           "access": "init"
         },
@@ -19327,6 +19470,11 @@
         {
           "name": "Fields",
           "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
+          "type": "string",
           "access": "init"
         },
         {
@@ -21396,6 +21544,45 @@
       ],
       "constructors": [
         "(string name, string labelKey, IReadOnlyCollection<int> chosen, bool sundayFirst)"
+      ]
+    },
+    {
+      "name": "WhenPick",
+      "folder": "src/Base.Ui/Components/WhenPick",
+      "purpose": "WhenPick: Today, Tomorrow and Weekend (the next Saturday), then the day (the base's calendar) and the time (the browser's own clock field), each with a small x.",
+      "ids": [
+        "optional-day-and-time"
+      ],
+      "entries": [
+        {
+          "id": "optional-day-and-time",
+          "title": "Optional day and time",
+          "group": "Forms",
+          "purpose": "WhenPick: Today, Tomorrow and Weekend (the next Saturday), then the day (the base's calendar) and the time (the browser's own clock field), each with a small x."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "DayName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TimeName",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly? day, TimeOnly? time)"
       ]
     },
     {
