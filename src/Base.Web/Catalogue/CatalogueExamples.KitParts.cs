@@ -197,7 +197,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Forms", "Large amount", "The amount a form is about: a large field with its figures at the end and the currency beside it, and a phone shows the keys for figures.", typeof(FormControl))]
+    [Example("Records and totals", "Large amount", "The amount a form is about: a large field with its figures at the end and the currency beside it, and a phone shows the keys for figures.", typeof(FormControl))]
     private static IComponent LargeAmountExample()
     {
         // show
