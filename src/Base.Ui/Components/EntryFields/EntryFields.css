@@ -44,7 +44,6 @@ b-scores { display: block; container: entry / inline-size; min-width: 0; }
   .score-field.pulled { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr) 4.5rem; align-items: center; column-gap: var(--s3); }
   .pulled > .score-pull { order: 0; }
   .pulled > .score-head > label { color: var(--text); font-size: var(--text-s); overflow-wrap: anywhere; }
-  .pulled > .input { text-align: center; }
   .pulled > :not(.score-head, .score-pull, .input) { grid-column: 1 / -1; }
 }
 @media (scripting: none) { .score-pull { display: none; } }

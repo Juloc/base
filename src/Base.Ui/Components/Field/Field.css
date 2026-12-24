@@ -223,5 +223,5 @@ b-marked.marked-field { display: block; min-width: 0; }
 .score-field .input { font-variant-numeric: tabular-nums; }
 @container entry (max-width: 33.99rem) {
   .entry-grid :is(.input, .dd-button, .select) { padding-inline: 10px; }
-  .pulled > .input { padding-inline: var(--s2); }
+  .pulled > .input { padding-inline: var(--s2); text-align: center; }
 }
