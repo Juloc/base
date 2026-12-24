@@ -62,6 +62,8 @@
 .d-wtools.d-nowords > .capsule { gap: 0; }
 .d-wtools[data-program].d-nowords > .capsule > .d-wsign.capsule-item { width: 40px; padding: 0; }
 .d-wbar.d-noname > .d-wtools > .d-wses:has(> .mk) > .d-wword { display: none; }
+/* the last resort: the set-in bar gives way and swipes inside its shape (.swipe and b-swipe: the soft edge of Swipe.js); a key brought into view stands clear of the edge */
+.d-wtools.d-scroll[data-program] > .capsule { flex: 0 1 auto; width: auto; min-width: 44px; overflow: auto hidden; touch-action: pan-x; scroll-padding-inline: 30px; }
 
 /* a main button in a colour of the fixed row (cat-0 to cat-9, --mc): taken deeper, so its white words read in light and dark (4.5:1 and more) */
 .d-wtools[data-program] > .d-wgo.d-wcol, .d-wtools[data-program] .capsule > .d-wgo.d-wcol { background: color-mix(in oklab, var(--mc) 80%, black); color: white; }

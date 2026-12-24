@@ -79,6 +79,23 @@ function paint(b, t, desk) {
   arrange(b, inside);
 }
 
+// a set-in bar that had to swipe: the arrows go from key to key and bring the hidden one into view, and a mouse wheel moves it (a finger swipes it, the Tab key scrolls it by itself)
+function arrows(e) {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || !e.target.classList?.contains('capsule-item')) return;
+  const keys = [...e.target.parentElement.querySelectorAll(':scope > .capsule-item:not(.d-gone)')];
+  const next = keys[keys.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1)];
+  e.preventDefault();
+  e.stopPropagation();
+  next?.focus();
+  next?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function wheel(e) {
+  const row = e.target.closest?.('.capsule.swipe');
+  if (!row || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  e.preventDefault();
+  row.scrollLeft += e.deltaY;
+}
+
 const told = new WeakMap();      // box -> what fitting needs: the tools of the last message by their key
 /** draws <tools> in the title bar of <win>; none: the plain title again. <press>: a press on a tool */
 export function programBar(win, tools, desk, press) {
@@ -103,6 +120,8 @@ export function programBar(win, tools, desk, press) {
     box.setAttribute('role', 'toolbar');
     (grow ?? bar.querySelector(':scope > .d-wctl'))?.before(box);
     box.addEventListener('click', press);
+    box.addEventListener('keydown', arrows);
+    box.addEventListener('wheel', wheel, { passive: false });
     sizes.observe(box);
   }
   setAttr(box, 'aria-label', title?.textContent ?? '');
@@ -138,7 +157,7 @@ export function programBar(win, tools, desk, press) {
     }
     run.buttons.push(b);
   }
-  for (const r of runs) arrange(r.node, r.buttons);
+  for (const r of runs) arrange(r.node, [...r.buttons, ...r.node.querySelectorAll(':scope > b-swipe')]);
   arrange(box, top);
   if (held && document.activeElement !== focused) [...byKey.keys()].find((b) => b.dataset.tool === held)?.focus();
   const state = told.get(box);
@@ -152,7 +171,8 @@ export function fitTools(box) {
   if (!state || !bar || !box.getClientRects().length) return;      // a window that is not shown keeps what it had
   if (state.ladder) { ladder(box, state, bar); return; }
   box.classList.remove('d-few', 'd-fewer', 'd-under', 'd-nowords', 'd-nobars');
-  for (const n of box.querySelectorAll('.d-gone')) n.classList.remove('d-gone');
+  box.classList.remove('d-scroll');
+  for (const n of box.querySelectorAll('.d-gone, .swipe')) n.classList.remove('d-gone', 'swipe');
   bar.classList.remove('d-noname');
   if (!state.named) state.title?.classList.remove('sr-only');
   box.classList.add('d-measure');      // the name keeps its width while we look, else it would be cut before a word goes
@@ -165,17 +185,22 @@ export function fitTools(box) {
 }
 
 // The one order of a bar with tray, meter or give (decision 1047, agreed with the program): the meters' bars go under their numbers, then the tools with give 1, give 2 ... leave, then all words of the set-in bar at once (the
-// pictures stay), then the bars of the meters, last the name, whole or gone (the mark stays). With more room the same way back.
+// pictures stay), then the bars of the meters, then the name, whole or gone (the mark stays), last every value at the end that is left. A set-in bar that still does not fit swipes inside its shape (the kit's Swipe.js, a soft
+// edge where more follows): no menu is ever cut without a way to it. With more room the same way back.
 function ladder(box, state, bar) {
   const all = [...state.byKey];
   const gives = [...new Set(all.map(([, t]) => t.give).filter((g) => g !== undefined))].sort((a, b) => a - b);
   const meters = all.some(([, t]) => t.meter !== undefined);
   const named = !state.named ? !!state.title : all.some(([, t]) => t.mark && t.pill && t.text);
-  const steps = [...(meters ? ['under'] : []), ...gives, ...(all.some(([b]) => b.classList.contains('d-wsign')) ? ['words'] : []), ...(meters ? ['bars'] : []), ...(named ? ['name'] : [])];
+  const value = (t) => t.end && !t.tray && !t.go && (t.meter !== undefined || !!t.text);
+  const steps = [...(meters ? ['under'] : []), ...gives, ...(all.some(([b]) => b.classList.contains('d-wsign')) ? ['words'] : []), ...(meters ? ['bars'] : []), ...(named ? ['name'] : []), ...(all.some(([, t]) => value(t)) ? ['values'] : [])];
+  const rows = [...box.querySelectorAll(':scope > .capsule')], at = rows.map((r) => r.scrollLeft);      // where a swiped bar stood: it is set back after the measuring
   box.classList.remove('d-few', 'd-fewer');
   const apply = (on) => {
-    for (const [b, t] of all) b.classList.toggle('d-gone', t.give !== undefined && on.has(t.give));
-    for (const r of box.querySelectorAll(':scope > .capsule')) r.classList.toggle('d-gone', !r.querySelector(':scope > :not(.d-gone)'));
+    box.classList.remove('d-scroll');
+    for (const r of rows) r.classList.remove('swipe');
+    for (const [b, t] of all) b.classList.toggle('d-gone', (t.give !== undefined && on.has(t.give)) || (on.has('values') && value(t)));
+    for (const r of rows) r.classList.toggle('d-gone', !r.querySelector(':scope > .capsule-item:not(.d-gone)'));
     box.classList.toggle('d-under', on.has('under'));
     box.classList.toggle('d-nowords', on.has('words'));
     box.classList.toggle('d-nobars', on.has('bars'));
@@ -198,6 +223,14 @@ function ladder(box, state, bar) {
     if (fits(had && state.under ? SLACK : 0)) { on.delete('under'); under = false; }
   }
   apply(on);
+  if (!fits(0)) {
+    box.classList.add('d-scroll');
+    rows.forEach((r, i) => {
+      r.classList.add('swipe');
+      if (!r.querySelector(':scope > b-swipe')) r.append(el('b-swipe'));
+      r.scrollLeft = at[i];
+    });
+  }
   state.level = level;
   state.under = under;
 }
