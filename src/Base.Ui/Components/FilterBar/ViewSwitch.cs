@@ -60,6 +60,7 @@ public sealed class ViewSwitch
 
     internal void Write(ref Html h, Func<string, string> address)
     {
+        if (AsMenu || HideBelow > 0) h.Use("c/ViewMenu.css");
         if (AsMenu) { WriteMenu(ref h, address); return; }
         h.Open(Tag.Div); h.Class("view-switch"u8); Hiding(ref h); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "viewswitch.label");
         foreach (var c in Choices)

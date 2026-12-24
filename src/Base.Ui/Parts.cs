@@ -492,6 +492,7 @@ public sealed class ActionBar(string? textKey, string? iconName, params ICompone
         {
             if (bar.Place != ActionPlace.Under) throw new InvalidOperationException("ActionBar.Here is the place of a bar with Place = ActionPlace.Under.");
             if (!bar.Registered) throw new InvalidOperationException("A bar with Place = ActionPlace.Under is added to the page too (page.Add(bar)).");
+            h.Use("c/PillPlace.css");
             bar.Dock?.WriteDock(ref h, ShellFrame.PageMorePage, under: true);
         }
     }
