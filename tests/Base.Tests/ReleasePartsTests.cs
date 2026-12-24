@@ -67,6 +67,8 @@ public class ReleasePartsTests
         Assert.Matches("/t/B.*</div><div class=\"rc-now\">Now 20:00</div></section>", Render(new ReleaseDay(day, Monday) { Now = new(20, 0) }));
         Assert.DoesNotContain("rc-now", Render(new ReleaseDay(day, Monday.AddDays(1)) { Now = new(17, 5) }));
         Assert.Contains("Today W1 21 M12", html);
+        Assert.Contains("rc-few", html);
+        Assert.DoesNotContain("rc-few", Render(new ReleaseDay(Date(Monday, [.. Enumerable.Range(1, ReleaseDay.Few + 1).Select(i => Card("T" + i))]), Monday)));
         Assert.Contains("Tomorrow W1 21 M12", Render(new ReleaseDay(day, Monday.AddDays(-1))));
     }
 
