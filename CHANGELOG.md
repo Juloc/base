@@ -6,6 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.107 (on dev; the release will be 2.0.1)
 
+- **Changed look, desk on a PC (decision 1051):** the house (start button) stands directly before the keys of the apps, in the middle of the taskbar, and the start menu opens centred above it. The phone is unchanged.
+- **Additive: every desk window has "open in a new tab" beside reload (decision 1051)**, a real link with the address of the window menu's line. **Fix:** the script wrote that address onto the menu's "Reload" line instead.
+- **Fix: a `⋯` menu closes when its line opened an app as a window** (it stayed open behind the new window; only popover menus closed).
+
 ## 2.0.1-dev.106 (tagged 25 Dec)
 
 - **Fixed: an installed app opened from the home screen of a phone showed the sign-in although the person was signed in (decision 1052).** The browser calls such a start a visit from another site and withholds the session cookie. Every page that needs a session now goes once over a page of ours then, in every app and without a change in them; a visit without a session still ends at the sign-in. `PageContext.FromOutside` tells a page of such a visit; `AutoStart` presses nothing by itself then.
@@ -15,10 +19,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Fix: whole-day entries stood one day too early in the week, three days and the day when an ad blocker was on.** The label "all day" had the class `ad-label`, blockers hide that, and the
   first day slid into the column of the hours. The classes of the row are `wd-*` now (before: `ad-*`), the first day is pinned to its column, and a test keeps names an ad blocker hides out of the kit.
-
-- **Changed look, desk on a PC (decision 1051):** the house (start button) stands directly before the keys of the apps, in the middle of the taskbar, and the start menu opens centred above it. The phone is unchanged.
-- **Additive: every desk window has "open in a new tab" beside reload (decision 1051)**, a real link with the address of the window menu's line. **Fix:** the script wrote that address onto the menu's "Reload" line instead.
-- **Fix: a `⋯` menu closes when its line opened an app as a window** (it stayed open behind the new window; only popover menus closed).
 
 ## 2.0.1-dev.104 (tagged 24 Dec)
 
