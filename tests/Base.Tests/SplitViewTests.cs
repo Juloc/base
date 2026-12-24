@@ -8,7 +8,7 @@ namespace Base.Tests;
 /// <summary>The list beside its opened entry (<see cref="SplitView"/>, <see cref="SplitList"/>, decision 929): the markup of both sides, the chosen row, the entry alone, ids and anchors, and the size of a page of 50 rows.</summary>
 public class SplitViewTests
 {
-    private static readonly (string, string)[] Words = [("t.list", "Inbox"), ("split.unread", "Unread"), ("pager.more", "Load more"), ("pager.loading", "Loading"), ("pager.failed", "Could not load."), ("pager.retry", "Try again"), ("t.att", "Attachment")];
+    private static readonly (string, string)[] Words = [("t.list", "Inbox"), ("split.unread", "Unread"), ("pager.more", "Load more"), ("common.next", "Next"), ("pager.loading", "Loading"), ("pager.failed", "Could not load."), ("pager.retry", "Try again"), ("t.att", "Attachment")];
 
     private static string R(IComponent c)
     {
@@ -57,6 +57,23 @@ public class SplitViewTests
         new SplitView(null, new SplitPane(new Text("the mail"))).Write(ref h);
         Assert.Equal("<div class=\"split-view\"><div class=\"split-pane split-entry\"><div class=\"split-scroll\">the mail</div></div></div>", Encoding.UTF8.GetString(buffer.WrittenSpan));
         Assert.DoesNotContain("c/SplitList.first.js", uses.Files);
+    }
+
+    [Fact]
+    public void A_narrow_form_stands_beside_the_panes_and_only_with_a_list()
+    {
+        var html = R(new SplitView(new SplitPane(new Text("the list")), new SplitPane(new Text("the entry"))) { Narrow = new Text("the small form") });
+        Assert.StartsWith("<div class=\"split-view two has-narrow\"><div class=\"split-narrow\">the small form</div>", html);
+        Assert.DoesNotContain("small form", R(new SplitView(null, new SplitPane(new Text("the entry"))) { Narrow = new Text("the small form") }));
+    }
+
+    [Fact]
+    public void A_heading_can_be_a_swapped_part_and_a_list_can_keep_its_place()
+    {
+        var html = R(new SplitView(new SplitPane(new Pager("/a?after=1") { Back = "agenda:1", Keep = true, Into = "days" }), new SplitPane(new Text("x")) { Title = "Yoga", TitlePart = "head" }));
+        Assert.Contains("<div class=\"split-title\" aria-hidden=\"true\" data-swap=\"head\">Yoga</div>", html);
+        Assert.Contains("<b-pager data-back=\"agenda:1\" data-keep=\"\" data-into=\"days\"", html);
+        Assert.DoesNotContain("data-keep", R(new Pager("/a?after=1")));
     }
 
     [Fact]
@@ -172,15 +189,15 @@ public class SplitViewTests
     {
         SplitPane List() => new(new Text("list")) { Title = "Inbox" };
         var none = new SplitPane(new Text("choose one"));
-        var page = new SplitView(List(), none) { Narrow = SplitNarrow.List };
+        var page = new SplitView(List(), none) { Alone = SplitAlone.List };
         Assert.StartsWith("<div class=\"split-view two narrow-list\">", Whole(page));
         Assert.Equal(PageMarks.SplitTitle, ((IMarksFrame)page).Marks);
         Assert.Equal(PageMarks.SplitTitle, ((IMarksFrame)new SplitView(List(), none) { Look = SplitLook.Open }).Marks);
         Assert.Equal(PageMarks.None, ((IMarksFrame)new SplitView(List(), none)).Marks);          // as before
-        Assert.Equal(PageMarks.None, ((IMarksFrame)new SplitView(List(), none) { Narrow = SplitNarrow.List, Divider = SplitDivider.Below }).Marks);          // the stylesheet's :has() does it there
+        Assert.Equal(PageMarks.None, ((IMarksFrame)new SplitView(List(), none) { Alone = SplitAlone.List, Divider = SplitDivider.Below }).Marks);          // the stylesheet's :has() does it there
         // the entry is not shown on a narrow screen: its line says nothing to the frame
-        Assert.Equal(PageMarks.SplitTitle, ((IMarksFrame)new SplitView(List(), new SplitPane(new Text("m")) { Title = "Re", Line = new Text("l") }) { Narrow = SplitNarrow.List }).Marks);
-        Assert.Equal("<div class=\"split-view\"><div class=\"split-pane split-entry\"><div class=\"split-scroll\">m</div></div></div>", Whole(new SplitView(null, new SplitPane(new Text("m"))) { Narrow = SplitNarrow.List }));
+        Assert.Equal(PageMarks.SplitTitle, ((IMarksFrame)new SplitView(List(), new SplitPane(new Text("m")) { Title = "Re", Line = new Text("l") }) { Alone = SplitAlone.List }).Marks);
+        Assert.Equal("<div class=\"split-view\"><div class=\"split-pane split-entry\"><div class=\"split-scroll\">m</div></div></div>", Whole(new SplitView(null, new SplitPane(new Text("m"))) { Alone = SplitAlone.List }));
     }
 
     [Fact]
