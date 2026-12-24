@@ -121,6 +121,7 @@ public static class BaseApp
         services.AddSingleton<LiveHub>();                // the live channel (step 7d): topics in this process
         services.AddSingleton(sp => ActivityLive.Wire(new ActivityList(), sp.GetRequiredService<LiveHub>()));      // what the app runs: the ring at the person button (decision 775), told over the person's own live stream
         services.AddSingleton<LiveStreams>();
+        services.AddSingleton<Base.Web.Catalogue.CatalogueJobs>();      // the made-up jobs of the catalogue's job keys (decision 995): in memory, bounded
         services.AddSingleton<Base.Web.Notifications.QuietHoursReader>();      // the quiet hours of a person for code without a request (decision 783)
         services.AddSingleton<Base.Web.Notifications.Notifier>();      // what an app's code calls to tell a person something (decision 399)
         services.AddScoped<Base.Ui.INoticeAnswers, Base.Web.Notifications.NoticeAnswers>();      // a button of a notification was answered (decision 949)
@@ -510,6 +511,7 @@ public static class BaseApp
         if (options.Files is { } files) endpoints.MapFileDoors(files);       // POST /files/upload, GET /files/{id} and, with Share, GET /f/{token}; only for an app that sets Files (RawDoors.Files)
         if (options.Desk?.AppIcons is not null) Base.Web.Desk.DeskIconDoor.MapDeskIconDoor(endpoints);       // GET /desk/icons/{id}.png, only for a host that sets DeskOptions.AppIcons (RawDoors.Desk)
         endpoints.MapLiveStream(Base.Ui.NotifyHost.Stream, Permissions.Session, caller => Base.Web.Notifications.Notifier.Topic(caller.UserId));      // the bell and the toast (decision 399): the person's own topic
+        endpoints.MapLiveStream(Base.Web.Catalogue.CatalogueJobs.Stream, Permissions.Session, caller => Base.Web.Catalogue.CatalogueJobs.Topic(caller.UserId));      // the catalogue's job keys (decision 995)
         endpoints.MapServiceEndpoints();      // the JSON door of a service that something other than a page calls ([ServiceEndpoint]); every address is on the list a test compares (RawDoors, ServiceEndpoints.Declared)
         var assets = app.Services.GetRequiredService<Assets>();
         var glyph = app.Services.GetRequiredService<DoorBrand>().Markup;

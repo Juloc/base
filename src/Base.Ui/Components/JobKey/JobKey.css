@@ -1,6 +1,6 @@
 /* The key of a job (JobKey.cs, decision 995): the form and the link of a done job stand in one cell, and all words of all states lie on each other in one cell, so the widest sets the width and no state moves anything.
    The look of the key itself is Components/Button/JobKeys.css. */
-.jk { display: inline-grid; position: relative; vertical-align: middle; grid-template-columns: max-content; }
+.jk { display: inline-grid; inline-size: max-content; position: relative; vertical-align: middle; grid-template-columns: max-content; }
 .jk > .jk-form { display: contents; }
 .jk :is(.jk-key, .jk-link) { grid-area: 1 / 1; }
 .jk .jk-words { display: grid; justify-items: center; align-items: center; position: relative; font-variant-numeric: tabular-nums; }

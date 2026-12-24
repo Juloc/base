@@ -1005,7 +1005,7 @@ var skippedBehaviours = new List<string>();
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
-        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveFieldsAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); }
+        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveFieldsAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); await BehaveJobKeyAsync(); }
         if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a filter bar) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
 
@@ -1123,6 +1123,175 @@ var skippedBehaviours = new List<string>();
         if (r is null) return;
         expect((double)r["low"]! <= (double)r["top"]! + 0.5, $"{where}: the foot covers the end of the body (the lowest element ends at {(double)r["low"]!:0} px, the foot starts at {(double)r["top"]!:0} px)");
         expect((double)r["bottom"]! <= (double)r["vh"]! + 0.5, $"{where}: the foot reaches below the window");
+    }
+
+    // the key of a job (decision 995) on the catalogue's live sample (/base/catalog/jobs: made-up jobs that really run) and on its picture page of the states
+    async Task BehaveJobKeyAsync()
+    {
+        const string Page = "/base/catalog/jobs";
+        const string Watch = "window.__es = []; window.__f = []; (() => { const E = window.EventSource; if (E) window.EventSource = class extends E { constructor(u, o) { super(u, o); __es.push(String(u)); } }; const f = window.fetch; window.fetch = (u, o) => { const rec = { u: String(u), t: performance.now(), end: 0 }; __f.push(rec); return f(u, o).finally(() => { rec.end = performance.now(); }); }; })();";
+        const string Places = "JSON.stringify([...document.querySelectorAll('b-jobkey, b-jobkey .jk-key, .as-app, b-region, [data-swap=job-count]')].map((e) => { const b = e.getBoundingClientRect(); return [Math.round(b.x + scrollX), Math.round(b.y + scrollY), Math.round(b.width), Math.round(b.height)].join(' '); }))";
+        static string Key(string job) => $"document.querySelector('#cat-job-{job}')";
+        static string State(string job) => Key(job) + "?.dataset.state";
+        Task<string> Press(string job) => Eval($"(() => {{ const k = {Key(job)}, b = k.querySelector('.jk-key'); b.focus(); b.click(); return k.dataset.state; }})()");
+        async Task Fresh(int width)
+        {
+            await SetView(width, 900);
+            await Open(address + Page);
+            await Eval("fetch(location.pathname, { method: 'POST', body: new URLSearchParams(new FormData(document.querySelector('input[value=reset]').form)) }).then(() => true)");
+            await Task.Delay(1000);     // a job that ran ends its ticker
+            await Open(address + Page);
+        }
+        var watch = await cdp.Send("Page.addScriptToEvaluateOnNewDocument", new JsonObject { ["source"] = Watch });
+        try
+        {
+            await Behave("job key: a press says starting at once, then the percent, then done with its link, with no navigation and nothing moving (375 and 1440)", async expect =>
+            {
+                foreach (var width in new[] { 375, 1440 })
+                {
+                    await Fresh(width);
+                    await Eval("window.__mark = 1");
+                    var before = await Eval(Places);
+                    expect(await Press("a") == "starting", $"{width}: the key did not say starting at the press");
+                    await Shot($"jobkey-{width}-starting");
+                    expect(await Until(Key("a") + ".querySelector('.jk-key').getAttribute('aria-valuenow') > 0", 8000), $"{width}: no percent came");
+                    await Shot($"jobkey-{width}-running");
+                    var moved = "";
+                    for (var i = 0; i < 40 && await Eval(State("a")) != "done"; i++)
+                    {
+                        if (await Eval(Places) is var now && now != before) moved = now;
+                        await Task.Delay(250);
+                    }
+                    expect(await Eval(State("a")) == "done", $"{width}: the job did not end as done");
+                    expect(await Eval($"!!{Key("a")}.querySelector('.jk-link[href]') && getComputedStyle({Key("a")}.querySelector('.jk-link')).visibility === 'visible'") == "true", $"{width}: no link where the key was");
+                    expect(await Until("document.querySelector('[data-swap=job-count]').textContent.includes('1')", 5000), $"{width}: the count of the page did not follow");
+                    await Shot($"jobkey-{width}-done");
+                    var after = await Eval(Places);
+                    expect(moved == "" && after == before, $"{width}: something moved: {before} then {(moved == "" ? after : moved)}");
+                    expect(await Eval("window.__mark === 1") == "true", $"{width}: the page was loaded again");
+                }
+            });
+            await Behave("job key: a fault stands under the key, try again starts it anew, nothing moves", async expect =>
+            {
+                foreach (var width in new[] { 375, 1440 })
+                {
+                    await Fresh(width);
+                    await Eval("window.__mark = 1");
+                    var before = await Eval(Places);
+                    await Press("c");
+                    expect(await Until(State("c") + " === 'failed'", 8000), $"{width}: the job did not fail");
+                    expect(await Eval($"{Key("c")}.querySelector('.jk-say').textContent.length > 0 && {Key("c")}.querySelector('.jk-say').getBoundingClientRect().height > 10") == "true", $"{width}: the sentence of the fault is not seen");
+                    expect(await Eval($"(() => {{ const s = {Key("c")}.querySelector('.jk-say').getBoundingClientRect(); return s.left >= 0 && s.right <= innerWidth; }})()") == "true", $"{width}: the sentence of the fault reaches out of the window");
+                    expect(await Eval(Places) == before, $"{width}: the fault moved something");
+                    await Shot($"jobkey-{width}-failed");
+                    await Press("c");
+                    expect(await Until(State("c") + " === 'done'", 12000), $"{width}: try again did not end as done: " + await Eval(State("c")));
+                    expect(await Eval("window.__mark === 1") == "true", $"{width}: the page was loaded again");
+                }
+            });
+            await Behave("job key: two at once over one connection, one request for one piece of news, and an unknown share shows its ring", async expect =>
+            {
+                await Fresh(1440);
+                await Press("a");
+                await Press("b");
+                expect(await Until(State("a") + " === 'running' && " + State("b") + " === 'running'", 4000), "the two did not run together");
+                await Task.Delay(1200);
+                expect(await Eval($"getComputedStyle({Key("b")}.querySelector('.jk-ring')).display !== 'none'") == "true", "no ring for an unknown share");
+                await Shot("jobkey-two-at-once");
+                expect(await Until(State("a") + " === 'done' && " + State("b") + " === 'done'", 12000), "the two did not both end");
+                expect(await Eval("__es.filter((u) => u.includes('catalog-jobs')).length") == "1", "connections: " + await Eval("JSON.stringify(__es)"));
+                var asks = (await Q("__f.filter((r) => r.u.includes('/jobs/part')).map((r) => [r.t, r.end])"))!.AsArray();
+                expect(asks.Count is > 0 and <= 14, $"{asks.Count} requests for two jobs of 5 s");
+                for (var i = 1; i < asks.Count; i++) expect((double)asks[i]![0]! >= (double)asks[i - 1]![1]!, "two requests to the source ran side by side");
+            });
+            await Behave("job key: a page opened while the job runs shows it at once and goes on", async expect =>
+            {
+                await Fresh(1440);
+                await Press("a");
+                expect(await Until(State("a") + " === 'running'", 4000), "the job did not start");
+                await Open(address + Page);
+                expect(await Eval(State("a")) == "running", "the new page does not show the running job: " + await Eval(State("a")));
+                expect(await Until(State("a") + " === 'done'", 9000), "the new page did not follow to the end");
+            });
+            await Behave("job key: inside a live region written anew every 2 seconds it keeps its node and focus, does not start over and is not asked twice", async expect =>
+            {
+                await Fresh(1440);
+                await Eval($"window.__node = {Key("region")}");
+                await Press("region");
+                await Eval("window.__seen = []; setInterval(() => { const k = document.querySelector('#cat-job-region'); __seen.push([k.dataset.state, Number(k.querySelector('.jk-key').getAttribute('aria-valuenow') || 0), k === __node, document.activeElement === k.querySelector('.jk-key'), document.querySelector('b-region p').textContent]); }, 100); true");
+                expect(await Until(State("region") + " === 'done'", 16000), "the key in the region did not get to done: " + await Eval(State("region")));
+                var seen = (await Q("__seen"))!.AsArray();
+                expect(seen.All(x => (bool)x![2]!), "the key was replaced by another node");
+                expect(seen.Where(x => (string)x![0]! != "done").All(x => (bool)x![3]!), "the focus was lost");
+                expect(seen.Select(x => (string)x![4]!).Distinct().Count() >= 3, "the region was not written anew");
+                var states = string.Join(' ', seen.Select(x => (string)x![0]!).Aggregate(new List<string>(), (l, s) => { if (l.Count == 0 || l[^1] != s) l.Add(s); return l; }));
+                expect(states is "starting running done" or "running done", "the states went " + states);
+                var shares = seen.Where(x => (string)x![0]! == "running").Select(x => (int)x![1]!).ToList();
+                expect(shares.Zip(shares.Skip(1)).All(p => p.Second >= p.First), "the share went back: " + string.Join(' ', shares.Distinct()));
+                var asks = (await Q("__f.filter((r) => r.u.includes('/jobs/region')).map((r) => [r.t, r.end])"))!.AsArray();
+                expect(asks.Count <= 8, $"the region was asked {asks.Count} times");
+                await Shot("jobkey-region");
+            });
+            await Behave("job key: after yes in the confirm dialog the dialog closes, the page stays and the key goes on", async expect =>
+            {
+                foreach (var width in new[] { 375, 1440 })
+                {
+                    await Fresh(width);
+                    await Eval("window.__mark = 1");
+                    await Click("#cat-job-ask a.jk-key");
+                    expect(await Until("document.querySelector('dialog[open]')", 5000), $"{width}: no dialog opened");
+                    await Shot($"jobkey-{width}-ask");
+                    await Click("dialog[open] .sheet-foot button");
+                    expect(await Until("!document.querySelector('dialog[open]') && ['running', 'done'].includes(" + State("ask") + ")", 6000), $"{width}: the key did not go on: " + await Eval(State("ask")));
+                    expect(await Until(State("ask") + " === 'done'", 9000), $"{width}: the job did not end");
+                    expect(await Eval("window.__mark === 1") == "true", $"{width}: the page was loaded again");
+                }
+            });
+            await Behave("job key: a source that is away for 20 seconds shows no fault and the key goes on afterwards", async expect =>
+            {
+                await Fresh(1440);
+                await Eval("window.__mark = 1");
+                await Press("slow");
+                expect(await Until(Key("slow") + ".querySelector('.jk-key').getAttribute('aria-valuenow') > 0", 6000), "the slow job did not run");
+                await Eval("fetch(location.pathname, { method: 'POST', body: new URLSearchParams(new FormData(document.querySelector('input[value=gone]').form)) }).then(() => true)");
+                await Task.Delay(3000);
+                var held = await Eval(Key("slow") + ".querySelector('.jk-key').getAttribute('aria-valuenow')");
+                await Task.Delay(12000);
+                expect(await Eval(Key("slow") + ".querySelector('.jk-key').getAttribute('aria-valuenow')") == held && await Eval(State("slow")) == "running", "the last state did not stay");
+                expect(await Eval($"{Key("slow")}.classList.contains('jk-gone') || {Key("slow")}.querySelector('.jk-say').textContent.length > 0") == "false", "a fault or a word showed within 15 seconds");
+                await Shot("jobkey-source-away");
+                expect(await Until(State("slow") + " === 'done'", 35000), "the key did not come back: " + await Eval(State("slow")));
+                expect(await Eval("window.__mark === 1") == "true", "the page was loaded again");
+            });
+            await Behave("job key: without script the post leads back and the page shows the job", async expect =>
+            {
+                await Fresh(1440);
+                await cdp.Send("Emulation.setScriptExecutionDisabled", new JsonObject { ["value"] = true });
+                try
+                {
+                    await Open(address + Page);
+                    await Click("#cat-job-a .jk-key", navigates: true);
+                    expect(await Eval("location.pathname") == Page && await Eval(State("a")) == "running", "the post did not lead back to a running key: " + await Eval("location.pathname") + " " + await Eval(State("a")));
+                    await Shot("jobkey-without-script");
+                    expect(await Until(State("a") + " === 'done'", 12000), "the page did not refresh to the end");
+                }
+                finally { await cdp.Send("Emulation.setScriptExecutionDisabled", new JsonObject { ["value"] = false }); }
+            });
+            await Behave("job key: pictures of every state, 375 and 1440, light and dark", async expect =>
+            {
+                foreach (var (width, dark) in new[] { (375, false), (375, true), (1440, false), (1440, true) })
+                {
+                    await SetView(width, 1300, dark);
+                    await Open(address + "/base/catalog?only=job-key");
+                    expect(await Eval("document.querySelectorAll('b-jobkey').length") == "19", "the states are not all there");
+                    expect(await Eval("document.documentElement.scrollWidth <= innerWidth") == "true", $"{width}: the page is wider than the window");
+                    await Eval("void document.querySelector('b-jobkey').scrollIntoView({ block: 'start' })");
+                    await Shot($"jobkey-states-{width}{(dark ? "-dark" : "")}");
+                }
+                await SetView(1440, 900);
+            });
+        }
+        finally { await cdp.Send("Page.removeScriptToEvaluateOnNewDocument", new JsonObject { ["identifier"] = (string)watch!["identifier"]! }); }
     }
 
     // an iPhone zooms into a field with text under 16 px: with a finger the words in every field are 16 px, and nothing gets higher or lower by it
