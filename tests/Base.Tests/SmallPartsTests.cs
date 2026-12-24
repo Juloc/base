@@ -36,6 +36,17 @@ public class SmallPartsTests
         Assert.True(assets.Has("kit.css"));
     }
 
+    [Theory]
+    [InlineData("https://devices.example.com/k/m4Tz.ics", "https://<wbr>devices.<wbr>example.<wbr>com/<wbr>k/<wbr>m4Tz.<wbr>ics")]
+    [InlineData("a_b-c<d>/", "a_<wbr>b-<wbr>c&lt;d&gt;/")]
+    public void A_copy_text_breaks_at_the_ends_of_its_pieces_and_what_is_copied_is_the_text_itself(string text, string shown)
+    {
+        var html = Render(new CopyText(text));
+        Assert.Contains("<code class=\"secret copy-text\">" + shown + "</code>", html);
+        // the script copies the element's text, so without its wbr it is the text, character for character
+        Assert.Equal(text, System.Net.WebUtility.HtmlDecode(shown.Replace("<wbr>", "", StringComparison.Ordinal)));
+    }
+
     [Fact]
     public void A_dialog_of_size_l_holds_two_columns_in_the_order_they_are_given()
     {
