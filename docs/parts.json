@@ -770,6 +770,11 @@
           "name": "Note",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "TwoPlaces",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -3213,7 +3218,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value.",
       "ids": [
-        "check-chips"
+        "check-chips",
+        "forms-of-the-choice-chips"
       ],
       "entries": [
         {
@@ -3221,6 +3227,12 @@
           "title": "Check chips",
           "group": "Forms",
           "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value."
+        },
+        {
+          "id": "forms-of-the-choice-chips",
+          "title": "Forms of the choice chips",
+          "group": "Forms",
+          "purpose": "Choices from data in form A (a key with its symbol, tinted with a ring and a check when ticked) and form B (tiles with a symbol and a box)."
         }
       ],
       "variants": [],
@@ -3230,6 +3242,11 @@
         {
           "name": "Cat",
           "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
+          "type": "string",
           "access": "init"
         },
         {
@@ -3252,7 +3269,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value.",
       "ids": [
-        "check-chips"
+        "check-chips",
+        "forms-of-the-choice-chips"
       ],
       "entries": [
         {
@@ -3260,15 +3278,35 @@
           "title": "Check chips",
           "group": "Forms",
           "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value."
+        },
+        {
+          "id": "forms-of-the-choice-chips",
+          "title": "Forms of the choice chips",
+          "group": "Forms",
+          "purpose": "Choices from data in form A (a key with its symbol, tinted with a ring and a check when ticked) and form B (tiles with a symbol and a box)."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
         {
           "name": "FieldLabelKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Form",
+          "type": "PartForm",
           "access": "init"
         },
         {
@@ -3444,6 +3482,11 @@
           "access": "init"
         },
         {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
+        {
           "name": "Count",
           "type": "int?",
           "access": "init"
@@ -3485,7 +3528,7 @@
         }
       ],
       "constructors": [
-        "(string Href, string TextKey, bool On, string Text, string IconName, bool Add, int? Count, bool Disabled, string Tone)"
+        "(string Href, string TextKey, bool On, string Text, string IconName, bool Add, int? Count, bool Disabled, string Tone, int? Cat)"
       ]
     },
     {
@@ -8570,7 +8613,8 @@
       "folder": "src/Base.Ui/Components/Gallery",
       "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…",
       "ids": [
-        "gallery"
+        "gallery",
+        "forms-of-the-gallery"
       ],
       "entries": [
         {
@@ -8578,12 +8622,33 @@
           "title": "Gallery",
           "group": "Icons and marks",
           "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…"
+        },
+        {
+          "id": "forms-of-the-gallery",
+          "title": "Forms of the gallery",
+          "group": "Icons and marks",
+          "purpose": "Pictures in form A (cards, a tap shows one large) and form B (one large picture with arrows and previews, a swipe on a phone)."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Form",
+          "type": "PartForm",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(GalleryItem[] items)"
       ]
@@ -8593,7 +8658,8 @@
       "folder": "src/Base.Ui/Components/Gallery",
       "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…",
       "ids": [
-        "gallery"
+        "gallery",
+        "forms-of-the-gallery"
       ],
       "entries": [
         {
@@ -8601,6 +8667,12 @@
           "title": "Gallery",
           "group": "Icons and marks",
           "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…"
+        },
+        {
+          "id": "forms-of-the-gallery",
+          "title": "Forms of the gallery",
+          "group": "Icons and marks",
+          "purpose": "Pictures in form A (cards, a tap shows one large) and form B (one large picture with arrows and previews, a swipe on a phone)."
         }
       ],
       "variants": [],
@@ -8614,6 +8686,11 @@
         },
         {
           "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
           "type": "string",
           "access": "init"
         },
@@ -10284,6 +10361,11 @@
           "access": "init"
         },
         {
+          "name": "PhoneRound",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Rel",
           "type": "string",
           "access": "init"
@@ -11407,6 +11489,16 @@
         {
           "name": "Image",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Menu",
+          "type": "MenuItem[]",
           "access": "init"
         },
         {
@@ -14282,6 +14374,10 @@
         "forms-of-the-quiet-link",
         "forms-of-the-speak-button",
         "forms-of-the-copy-text",
+        "forms-of-the-sortable-list",
+        "forms-of-the-weekday-chips",
+        "forms-of-the-choice-chips",
+        "forms-of-the-gallery",
         "forms-of-the-columns",
         "forms-of-the-horizontal-bars"
       ],
@@ -14309,6 +14405,30 @@
           "title": "Forms of the copy text",
           "group": "Forms",
           "purpose": "Text to copy in form A (a round set-in field with a round key) and form B (the text above, the key with its word at full width)."
+        },
+        {
+          "id": "forms-of-the-sortable-list",
+          "title": "Forms of the sortable list",
+          "group": "Forms",
+          "purpose": "A list the person puts in order: form A every row a raised card with a hollow where the dragged one lands, form B one set-in surface with numbers where only th…"
+        },
+        {
+          "id": "forms-of-the-weekday-chips",
+          "title": "Forms of the weekday chips",
+          "group": "Forms",
+          "purpose": "The days of the week in form A (seven round keys, white is off) and form B (one set-in track, neighbouring days grow together)."
+        },
+        {
+          "id": "forms-of-the-choice-chips",
+          "title": "Forms of the choice chips",
+          "group": "Forms",
+          "purpose": "Choices from data in form A (a key with its symbol, tinted with a ring and a check when ticked) and form B (tiles with a symbol and a box)."
+        },
+        {
+          "id": "forms-of-the-gallery",
+          "title": "Forms of the gallery",
+          "group": "Icons and marks",
+          "purpose": "Pictures in form A (cards, a tap shows one large) and form B (one large picture with arrows and previews, a swipe on a phone)."
         },
         {
           "id": "forms-of-the-columns",
@@ -14393,7 +14513,17 @@
           "access": "init"
         },
         {
+          "name": "Chips",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
           "name": "Copy",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "Gallery",
           "type": "PartForm",
           "access": "init"
         },
@@ -14423,6 +14553,11 @@
           "access": "init"
         },
         {
+          "name": "Sortable",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
           "name": "Spark",
           "type": "PartForm",
           "access": "init"
@@ -14431,10 +14566,15 @@
           "name": "Speak",
           "type": "PartForm",
           "access": "init"
+        },
+        {
+          "name": "Weekdays",
+          "type": "PartForm",
+          "access": "init"
         }
       ],
       "constructors": [
-        "(PartForm Bars, PartForm Rows, PartForm Spark, PartForm Meter, PartForm Ring, AreaForm Area, PartForm PostButton, PartForm QuietLink, PartForm Speak, PartForm Copy)"
+        "(PartForm Bars, PartForm Rows, PartForm Spark, PartForm Meter, PartForm Ring, AreaForm Area, PartForm PostButton, PartForm QuietLink, PartForm Speak, PartForm Copy, PartForm Sortable, PartForm Weekdays, PartForm Chips, PartForm Gallery)"
       ]
     },
     {
@@ -14760,6 +14900,11 @@
           "access": "init"
         },
         {
+          "name": "AdminHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Also",
           "type": "IReadOnlyList<string>",
           "access": "init"
@@ -14842,6 +14987,11 @@
         {
           "name": "SettingsGroup",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SideList",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -15003,6 +15153,11 @@
         },
         {
           "name": "NewTab",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "PhoneRound",
           "type": "bool",
           "access": "init"
         },
@@ -16539,6 +16694,11 @@
           "access": "init"
         },
         {
+          "name": "More",
+          "type": "Menu",
+          "access": "init"
+        },
+        {
           "name": "Preview",
           "type": "string",
           "access": "init"
@@ -16776,7 +16936,8 @@
       "folder": "src/Base.Ui/Components/SortableList",
       "purpose": "A list the person puts in order and switches on and off, inside the page's own form.",
       "ids": [
-        "sortable-list"
+        "sortable-list",
+        "forms-of-the-sortable-list"
       ],
       "entries": [
         {
@@ -16784,12 +16945,33 @@
           "title": "Sortable list",
           "group": "Forms",
           "purpose": "A list the person puts in order and switches on and off, inside the page's own form."
+        },
+        {
+          "id": "forms-of-the-sortable-list",
+          "title": "Forms of the sortable list",
+          "group": "Forms",
+          "purpose": "A list the person puts in order: form A every row a raised card with a hollow where the dragged one lands, form B one set-in surface with numbers where only th…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Form",
+          "type": "PartForm",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string orderName, string shownName, string moveName, string labelKey, SortItem[] items)"
       ]
@@ -19551,6 +19733,11 @@
           "access": "init"
         },
         {
+          "name": "ImageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Meta",
           "type": "string",
           "access": "init"
@@ -19719,6 +19906,11 @@
         },
         {
           "name": "State",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
           "type": "string",
           "access": "init"
         },
@@ -20712,6 +20904,11 @@
           "access": "init"
         },
         {
+          "name": "Confirms",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "From",
           "type": "string",
           "access": "init"
@@ -20729,6 +20926,11 @@
         {
           "name": "Key",
           "type": "UpdateRowKey",
+          "access": "init"
+        },
+        {
+          "name": "More",
+          "type": "Menu",
           "access": "init"
         },
         {
@@ -20754,6 +20956,11 @@
         {
           "name": "NowShort",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Open",
+          "type": "LinkButton",
           "access": "init"
         },
         {
@@ -20814,6 +21021,11 @@
         {
           "name": "To",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TwoPlaces",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -21138,7 +21350,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "The days of the week as chips you tick: a checkbox each, posted as a repeated field with 1 (Monday) to 7 (Sunday).",
       "ids": [
-        "weekday-chips"
+        "weekday-chips",
+        "forms-of-the-weekday-chips"
       ],
       "entries": [
         {
@@ -21146,15 +21359,35 @@
           "title": "Weekday chips",
           "group": "Forms",
           "purpose": "The days of the week as chips you tick: a checkbox each, posted as a repeated field with 1 (Monday) to 7 (Sunday)."
+        },
+        {
+          "id": "forms-of-the-weekday-chips",
+          "title": "Forms of the weekday chips",
+          "group": "Forms",
+          "purpose": "The days of the week in form A (seven round keys, white is off) and form B (one set-in track, neighbouring days grow together)."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
         {
           "name": "FieldLabelKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Form",
+          "type": "PartForm",
           "access": "init"
         },
         {

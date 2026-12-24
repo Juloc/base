@@ -4,10 +4,20 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.87 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
-- **A person of the hub can be joined to an account the app already has (additive, decision 990; migrations `accounts/039`, `web/014`).** With a proof of the account in the browser (the base's session, or `IHubJoinProof` of a host) a sign-in with a new hub id asks one question and joins on one press; the account keeps password, second factor, role and place. `BaseAppOptions.HubAsksFirst` asks an unknown person "Do you already have an account here?" before anyone is made. A sign-in with a new hub id in an app that has accounts takes one more self-moving page (`/api/auth/hub/continue`). The account page has **Connect** and **Disconnect**.
-- **A person of the hub reaches the app's hooks (decision 989).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
+- **A person of the hub can be joined to an account the app already has (additive, decision 994; migrations `accounts/039`, `web/014`).** With a proof of the account in the browser (the base's session, or `IHubJoinProof` of a host) a sign-in with a new hub id asks one question and joins on one press; the account keeps password, second factor, role and place. `BaseAppOptions.HubAsksFirst` asks an unknown person "Do you already have an account here?" before anyone is made. A sign-in with a new hub id in an app that has accounts takes one more self-moving page (`/api/auth/hub/continue`). The account page has **Connect** and **Disconnect**.
+- **A person of the hub reaches the app's hooks (decision 993).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
+
+## 2.0.1-dev.87 (tagged 24 Dec)
+
+- **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
+- **What looks different without any change in them (every app):** a sortable list is raised cards, and with script the up and down buttons give way to a grip (markup: the grip is a `button.sort-grip`); weekday chips are round keys; check chips are white keys that are tinted with a check when ticked (`cc-ok` in the markup); a gallery is cards in a grid (no longer 144 by 108 thumbnails), every picture is a link, also without `Href`, and a tap shows it large.
+- **Less HTML in every row:** an icon no longer carries `focusable="false"` (only Internet Explorer needed it); a list of 50 rows is about 4 kB smaller, which more than makes up for the pager that goes on by itself and the drawn ring. A test of an app that compares an icon's markup word for word leaves the attribute out.
+- **The bar of a session has a place for the load of the machine (additive, decision 989):** `.xload` in the PC row, `.ldb` three small columns (a phone's row of keys, a narrow bar), `.ldl` the sizes as rows of `Meter`. The app's script fills it; nothing changes without it.
+- A place can have its own side list (`Place.SideList`); chips with a category colour; a round search in the filter bar; a shelf's title above its well; `UpdateRow` with a link key and a "⋮"; a "⋮" on `MediaHero`; a `StepTimeline` with titled steps (decision 956).
+- **Fixed: the app pictures were blurred on an iPhone, with cut-off shadows (decision 992):** Safari there computes an SVG filter at one pixel per point. The shadows of all family pictures (`icon.svg`, `favicon.svg`, `icon-maskable.svg`) are now drawn as faint layers without a filter; they look the same elsewhere. Addresses and markup are unchanged; the PNG files too.
+
 
 ## 2.0.1-dev.86 (tagged 24 Dec)
 

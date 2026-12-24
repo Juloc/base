@@ -108,6 +108,9 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `choice-tiles-of-kinds` Choice tiles of kinds: ChoiceTiles, Tile — Up to twelve small tiles with an icon in its category colour over the name, the chosen one raised: what kind of thing is being added.
 - `shown-when` Shown when: ShownWhen — A block of fields that shows only while a chosen radio, segmented, tile or select option (or a ticked box) is picked, with no script: the controls mark their o…
 - `forms-of-the-copy-text` Forms of the copy text: CopyText, PartForm — Text to copy in form A (a round set-in field with a round key) and form B (the text above, the key with its word at full width).
+- `forms-of-the-sortable-list` Forms of the sortable list: SortableList, PartForm — A list the person puts in order: form A every row a raised card with a hollow where the dragged one lands, form B one set-in surface with numbers where only th…
+- `forms-of-the-weekday-chips` Forms of the weekday chips: WeekdayChips, PartForm — The days of the week in form A (seven round keys, white is off) and form B (one set-in track, neighbouring days grow together).
+- `forms-of-the-choice-chips` Forms of the choice chips: CheckChips, CheckChip, PartForm — Choices from data in form A (a key with its symbol, tinted with a ring and a check when ticked) and form B (tiles with a symbol and a box).
 
 ## Lists
 
@@ -240,6 +243,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `sound` Sound: MediaPlayer — A sound of THIS server in the browser's own player (decision 884): <audio controls preload="metadata"> at the width of its box, with a Download link inside.
 - `avatar` Avatar: Avatar, AvatarSize — A round mark for who or what a row is about: a symbol on the soft colour of a category, or the first letter of a name.
 - `ring--meter-and-spark` Ring, meter and spark: Ring, Meter, Spark — A ring with a number inside (days left, a share; its words may be a text key of the person's language with {value} and {max} in it, as a label or a spark may b…
+- `forms-of-the-gallery` Forms of the gallery: Gallery, GalleryItem, PartForm — Pictures in form A (cards, a tap shows one large) and form B (one large picture with arrows and previews, a swipe on a phone).
 
 ## Charts
 
