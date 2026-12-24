@@ -9,7 +9,7 @@ public class ReleasePartsTests
     private static readonly (string, string)[] Words =
     [
         ("releases.more", "+{n} more"), ("month.more", "+{n}"), ("releases.during", "During"), ("releases.now", "Now {time}"), ("releases.untimed", "no time"), ("releases.day_name", "{weekday} {day} {month}"), ("releases.day_today", "Today {weekday} {day} {month}"),
-        ("releases.day_tomorrow", "Tomorrow {weekday} {day} {month}"), ("releases.none_day", "No day"), ("releases.none_week", "No week"), ("releases.none_month", "No month"), ("releases.week_label", "Week"), ("releases.count.one", "{n} release"), ("releases.count.other", "{n} releases"),
+        ("releases.list_today", "Today {weekday}"), ("releases.day_tomorrow", "Tomorrow {weekday} {day} {month}"), ("releases.none_day", "No day"), ("releases.none_week", "No week"), ("releases.none_month", "No month"), ("releases.week_label", "Week"), ("releases.count.one", "{n} release"), ("releases.count.other", "{n} releases"),
         ("media.avail.have", "Here"), ("media.state.have", "Here"),
         .. Enumerable.Range(1, 7).Select(i => ("fmt.weekday." + i, "D" + i)), .. Enumerable.Range(0, 7).Select(i => ("day.wd." + i, "W" + i)), .. Enumerable.Range(1, 12).Select(i => ("day.mon." + i, "M" + i)),
     ];
@@ -76,10 +76,13 @@ public class ReleasePartsTests
         var month = Enumerable.Range(0, 31).Select(i => new DateOnly(2026, 12, 1).AddDays(i)).Select(d => d.Day == 4 ? Date(d, [.. Enumerable.Range(1, 5).Select(i => Card("T" + i, 10 + i))]) : Date(d)).ToArray();
         var html = Render(new ReleaseMonthBoard(month, Monday, month[3].Day));
         Assert.Equal(3, Count(html, "class=\"rc-tz\""));
-        Assert.Contains("<small>+2 more</small>", html); Assert.Contains("<small>+4</small>", html);
+        Assert.Contains("<small>+2 more</small>", html); Assert.Contains("rc-pick rc-q4", html); Assert.Contains("<small aria-hidden=\"true\">5</small>", html);
         Assert.Contains("rc-ta rc-c2", html);                                                     // 1 December 2026 is a Tuesday
-        Assert.Contains("href=\"/day/4\"", html); Assert.Contains("href=\"/pick/4\"", html);
+        Assert.Contains("href=\"/day/4\"", html); Assert.Equal(5, Count(html, "class=\"rc-card\""));       // on a phone every release, below the board
+        Assert.Equal(31, Count(html, "href=\"#day-2026-12-04\"")); Assert.Equal(1, Count(html, "id=\"day-2026-12-04\""));       // an empty day leads to the next with a release, after the last one back to it
         Assert.DoesNotContain("No month", html);
+        var depths = Render(new ReleaseMonthBoard([Date(month[0].Day, [.. Enumerable.Range(1, 8).Select(i => Card("A" + i))]), Date(month[1].Day, Card("B")), Date(month[2].Day, Card("C"), Card("D"), Card("E"))], Monday, Monday));
+        Assert.Matches("rc-q4.*rc-q1.*rc-q2", depths);                                            // against the fullest day
         Assert.Contains("No month", Render(new ReleaseMonthBoard([.. month.Select(d => Date(d.Day))], Monday, month[0].Day)));
     }
 
@@ -90,7 +93,8 @@ public class ReleasePartsTests
         var week = Render(new ReleaseHours([Date(Monday, card), .. Week()[1..]], Monday, Monday));
         var day = Render(new ReleaseDay(Date(Monday, card), Monday) { Week = Week() });
         var month = Render(new ReleaseMonthBoard([Date(Monday, card)], Monday, Monday));
-        Assert.Equal(2, Count(week, "class=\"rc-card\"")); Assert.Equal(1, Count(day, "class=\"rc-card\"")); Assert.Equal(1, Count(month, "class=\"rc-card\""));
+        Assert.Equal(2 * (1 + Week()[1..].Sum(d => d.Releases.Count)), Count(week, "class=\"rc-card\"")); Assert.Equal(1, Count(day, "class=\"rc-card\"")); Assert.Equal(1, Count(month, "class=\"rc-card\""));
+        Assert.Matches("class=\"rc-tz\".*?rc-name.*?rc-sign.*?rc-time\">10:00.*?rc-line\">&lt;i&gt;.*?</a>", month);       // the month's tile says what the card says
         foreach (var html in new[] { week, day, month, Render(card) })
         {
             Assert.DoesNotContain("<b>\"x", html); Assert.DoesNotContain("<i>", html); Assert.DoesNotContain("x=<", html); Assert.DoesNotContain("style=", html);

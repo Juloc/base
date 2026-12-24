@@ -14242,13 +14242,7 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [
-        {
-          "name": "Now",
-          "type": "TimeOnly?",
-          "access": "init"
-        }
-      ],
+      "members": [],
       "constructors": [
         "(IReadOnlyList<ReleaseDate> week, DateOnly today, DateOnly chosen)"
       ]
@@ -14271,13 +14265,7 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [
-        {
-          "name": "Now",
-          "type": "TimeOnly?",
-          "access": "init"
-        }
-      ],
+      "members": [],
       "constructors": [
         "(IReadOnlyList<ReleaseDate> month, DateOnly today, DateOnly chosen)"
       ]
@@ -14300,7 +14288,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Jump",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IReadOnlyList<ReleaseDate> week, DateOnly chosen, DateOnly today)"
       ]
