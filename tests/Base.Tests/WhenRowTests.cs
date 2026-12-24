@@ -32,11 +32,11 @@ public sealed class WhenRowTests
         Assert.DoesNotContain("required", html);                                      // a hidden field must never block the send
         Assert.True(html.IndexOf("class=\"field-error\"", StringComparison.Ordinal) > html.IndexOf("name=\"end\"", StringComparison.Ordinal));
         Assert.Contains("<span>To: The end must be after the start.</span>", html);
-        // the day stands on the button before any script, short, with its chevron
+        // the day stands on the button before any script, short (these texts count as German: a dot after the day)
         Assert.Contains("bd-button", html);
-        Assert.Contains(">Tue, 22 Dec", html);          // with the year when the test runs in another one
-        Assert.Equal("Tue, 22 Dec", DateRange.ShortDay(HtmlWriterTests.Texts(), new DateOnly(2026, 12, 22), 2026));
-        Assert.Equal("Fri, 1 Jan 2027", DateRange.ShortDay(HtmlWriterTests.Texts(), new DateOnly(2027, 1, 1), 2026));
+        Assert.Contains(">Tue, 22. Dec", html);          // with the year when the test runs in another one
+        Assert.Equal("Tue, 22. Dec", DateRange.ShortDay(HtmlWriterTests.Texts(), new DateOnly(2026, 12, 22), 2026));
+        Assert.Equal("Fri, 1. Jan 2027", DateRange.ShortDay(HtmlWriterTests.Texts(), new DateOnly(2027, 1, 1), 2026));
         Assert.DoesNotContain("name=\"days\"", Markup(new WhenRow(FormState.New()) { WithSeveralDays = false, WithAllDay = false }, out _));
     }
 
