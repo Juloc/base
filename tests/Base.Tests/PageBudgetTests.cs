@@ -40,7 +40,7 @@ public partial class PageBudgetTests
         Assert.Equal("text/html; charset=utf-8", response.Content.Headers.ContentType?.ToString());
         var m = Counts().Match(response.Headers.GetValues("X-Base-Counts").Single());
         Assert.True(m.Success, "X-Base-Counts is missing or malformed");
-        Assert.Equal("calls=1, trips=2, statements=2", $"calls={m.Groups[1]}, trips={m.Groups[2]}, statements={m.Groups[3]}");
+        Assert.Equal("calls=2, trips=3, statements=3", $"calls={m.Groups[1]}, trips={m.Groups[2]}, statements={m.Groups[3]}");
         var html = await response.Content.ReadAsStringAsync();
         Assert.Equal(System.Text.Encoding.UTF8.GetByteCount(html), int.Parse(m.Groups[4].Value));
         Assert.InRange(int.Parse(m.Groups[4].Value), 1, 100_000);
@@ -55,7 +55,7 @@ public partial class PageBudgetTests
         Assert.DoesNotContain("Item <", html);
 
         // no script, no inline style, no handler (SEC-02, PAGE-01 of the design)
-        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/)", html);        // a script is a module file under the build id, never inline (the list has a deferred part and a table with script)
+        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/)", html);        // a script is a module file under the build id, never inline (the list has a table with script)
         Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotMatch(@"\sstyle\s*=", html);
         Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
@@ -64,7 +64,7 @@ public partial class PageBudgetTests
         var next = "?page=2";
         var second = await client.SendAsync(kit.Get("/" + next, member.Token));
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
-        Assert.StartsWith("calls=1, trips=2, statements=2, ", second.Headers.GetValues("X-Base-Counts").Single());
+        Assert.StartsWith("calls=2, trips=3, statements=3, ", second.Headers.GetValues("X-Base-Counts").Single());
         Assert.Equal(50, Regex.Matches(await second.Content.ReadAsStringAsync(), "<tr class=\"t-row\"[ >]").Count);
     }
 
@@ -145,7 +145,7 @@ public partial class PageBudgetTests
 
         // and the page itself still costs what it did, with the new row in it
         var page = await kit.Client.SendAsync(kit.Get("/", member.Token));
-        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(page));
+        Assert.Equal("calls=2, trips=3, statements=3, wtrips=0, wstatements=0", StartAppKit.Numbers(page));      // the list writes its numbers with the page (Deferred): their call and trip
         Assert.Contains("Buy milk", await page.Content.ReadAsStringAsync());
     }
 
@@ -194,13 +194,14 @@ public partial class PageBudgetTests
         var table = asked.Select(a => $"{a.Name.Replace(id.ToString(), "ID")} => {a.Counts}").ToArray();
         TestContext.Current.SendDiagnosticMessage(string.Join("\n", table));
         const string Read = "calls=1, trips=2, statements=2, wtrips=0, wstatements=0";          // the caller, then the page's one batch
+        const string List = "calls=2, trips=3, statements=3, wtrips=0, wstatements=0";          // the list and the numbers it writes with the page (Deferred, decision 878)
         const string Nothing = "calls=0, trips=1, statements=1, wtrips=0, wstatements=0";        // a page that reads nothing of its own: the caller only
         const string Ai = "calls=1, trips=2, statements=4, wtrips=0, wstatements=0";             // the AI state: the hub's rows, the person's two settings and the calls of today in ONE batch (1.0 step 7d: a real read), after the caller
         const string Write = "calls=1, trips=1, statements=1, wtrips=3, wstatements=2";          // the check of the session, the statement, the commit (BEGIN travels with the first)
         string[] expected =
         [
-            "GET / => " + Read, "GET /?q=Item&open=1 => " + Read, "GET /?after=garbage&open=0 => " + Read, "GET /items/new => " + Nothing,
-            "GET /items/ID => calls=2, trips=3, statements=5, wtrips=0, wstatements=0", "GET /items/ID/edit => " + Read, "GET /settings => " + Nothing, "GET /settings/list => calls=1, trips=2, statements=2, wtrips=0, wstatements=0", "GET /about => " + Nothing, "GET /items/counts => " + Read, "GET /ask => " + Ai, "GET /settings/ai => " + Ai, "GET /overview => calls=2, trips=3, statements=3, wtrips=0, wstatements=0", "GET /items/import => " + Nothing, "GET /items/import?done=3 => " + Nothing,           // the settings page: the AI card's state (one batch, one trip); the list setting is the page of its own area (one trip). The part: the caller, then its one statement (the list page itself keeps its two trips: the counting moved here)
+            "GET / => " + List, "GET /?q=Item&open=1 => " + List, "GET /?after=garbage&open=0 => " + List, "GET /items/new => " + Nothing,
+            "GET /items/ID => calls=2, trips=3, statements=5, wtrips=0, wstatements=0", "GET /items/ID/edit => " + Read, "GET /settings => " + Nothing, "GET /settings/list => calls=1, trips=2, statements=2, wtrips=0, wstatements=0", "GET /about => " + Nothing, "GET /items/counts => " + Read, "GET /ask => " + Ai, "GET /settings/ai => " + Ai, "GET /overview => calls=2, trips=3, statements=3, wtrips=0, wstatements=0", "GET /items/import => " + Nothing, "GET /items/import?done=3 => " + Nothing,           // the settings page: the AI card's state (one batch, one trip); the list setting is the page of its own area (one trip). The part: the caller, then its one statement (the list page writes it too: one call and one trip more)
             "POST /items/new => " + Write, "POST /items/import => " + Write, "POST /items/ID/edit => " + Write, "POST /items/ID/done => " + Write,
             "POST /settings/appearance => " + Write, "POST /settings/appearance => calls=1, trips=1, statements=1, wtrips=4, wstatements=3", "POST /settings/list => " + Write, "POST /preferences => " + Write, "POST /items/ID/trash => " + Write,
         ];
