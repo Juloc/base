@@ -149,6 +149,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `words-of-time` Words of time: ClockText, Moment — A time of day, a date with its time, and a count with its noun (one or other, from the texts).
 - `small-bars` Small bars: Bars — The bars of the last minutes: one per value, the oldest first, the running one marked and named.
 - `meter-with-a-threshold-mark` Meter with a threshold mark: Meter — A meter with a thin mark at a value (a limit, where the colour turns).
+- `meter-in-one-line` Meter in one line: Meter, MeterSize — The words at the left and the bar right of them in fixed columns (Meter with Inline), so the bars of several rows stand under one another; at most 32 px high.
 - `apply-steps-with-states` Apply steps with states: ApplySteps, ApplyStep, ApplyState — The steps of a change that is applied to something live: check, apply, verify, roll back.
 - `week-square-year-grid` Week-square year grid: YearGrid — A year as one square for each week, in five shades by how much there was that week (a habit kept, a backup made), the week of today ringed.
 - `file-rows-and-file-tiles` File rows and file tiles: FileRow, FileTile, FileGrid — A file or a folder as a row with a menu of actions at its end , and the same files as tiles in a grid: the thumbnail of an image (Thumb), or the ending of the…
