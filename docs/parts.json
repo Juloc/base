@@ -10263,6 +10263,7 @@
       "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
         "buttons-in-every-place",
+        "a-key-that-is-off",
         "buttons"
       ],
       "entries": [
@@ -10271,6 +10272,12 @@
           "title": "Buttons in every place",
           "group": "Actions",
           "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
+        {
+          "id": "a-key-that-is-off",
+          "title": "A key that is off",
+          "group": "Actions",
+          "purpose": "A LinkButton with OffKey stands in its place but cannot be used now: a disabled button, its tooltip says why (the text of the key)."
         },
         {
           "id": "buttons",
@@ -10346,6 +10353,11 @@
         {
           "name": "NewTab",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "OffKey",
+          "type": "string",
           "access": "init"
         },
         {
