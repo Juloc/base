@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
 
+- **Look change for every app (decision 1037): everything that can be pressed answers the mouse.** White, filled and tinted keys, chips, raised rows, number tiles and the chart legend change their ground under the mouse (new tokens `--over-*`: a white plate takes 10 % of the accent's hue at one lightness (a key with red words 10 % of the red), a tinted key 12 % of its own word colour, a solid key 9 % black or white, whichever its fill has room for; with a near black or a pale accent the answer is as clear as with violet), never their size or place, and nothing stays lit after a tap. A number tile keeps the colour of its number under the mouse. Keys pressed with the mouse now go down, also the ghost and quiet ones and chips, which stayed still.
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
 - **Fixed: a card in a dialog over the page that names its field with `autofocus`** started in its first field instead (after a step was added to a task, the cursor stood in the title). The field it names has the cursor now.
@@ -34,7 +35,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **Contrast (decision 1026):** text on every category fill is at least 4.5:1 in light and dark, tested by numbers; the hover of a calendar's plate gets lighter instead of darker.
 - **Calendar month like Google (decision 1026):** `MonthChip.Time` (a dot, the time, the title, no fill) and `MonthChip.Span` (one bar over several days, one lane per week, title once per week; square ends where it goes on). Visible for every coloured month grid: every chip has one height (lanes), phone chips 10 px instead of 9 px, past days 45 percent of the colour, days of the neighbouring months paler by their fill instead of faded out as a whole. A day shows as many lines as fit whole, also on a phone, and "+n" counts the rest.
 
-- **Look change for every app (decision 1037): everything that can be pressed answers the mouse.** White, filled and tinted keys, chips, raised rows, number tiles and the chart legend change their ground under the mouse (new tokens `--over-*`: a white plate takes 10 % of the accent's hue at one lightness (a key with red words 10 % of the red), a tinted key 12 % of its own word colour, a solid key 9 % black or white, whichever its fill has room for; with a near black or a pale accent the answer is as clear as with violet), never their size or place, and nothing stays lit after a tap. A number tile keeps the colour of its number under the mouse. Keys pressed with the mouse now go down, also the ghost and quiet ones and chips, which stayed still.
 ## 2.0.1-dev.93 (tagged 24 Dec)
 
 - **Fixed: the "⋮" of a plain row in a `RowWell` was cut off by its row;** the open menu lies over the next rows now, as in the list of updates.
