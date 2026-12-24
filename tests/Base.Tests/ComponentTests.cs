@@ -309,7 +309,10 @@ public partial class ComponentTests
     [Fact]
     public void The_hint_after_an_action_is_a_status_region_and_an_unknown_key_writes_nothing()
     {
-        Assert.Equal("<div class=\"toasts\" role=\"region\" aria-live=\"polite\" aria-label=\"Messages\"><div class=\"toast ok hint\" role=\"status\"><span class=\"toast-text\">Beta</span></div></div>", Render(new Hint("t.b")));
+        var hint = Render(new Hint("t.b"));
+        Assert.StartsWith("<div class=\"toasts\" role=\"region\" aria-live=\"polite\" aria-label=\"Messages\"><div class=\"toast ok hint\" role=\"status\"><span class=\"toast-sign ringed\" aria-hidden=\"true\"><span class=\"toast-st\">", hint);
+        Assert.Contains("<circle class=\"rest\"", hint);                                    // the time left runs round the sign
+        Assert.EndsWith("<span class=\"toast-text\">Beta</span></div></div>", hint);
         Assert.Equal("", Render(new Hint("no.such.key")));
         Assert.Equal("", Render(new Hint(null)));
     }
@@ -429,8 +432,8 @@ public partial class ComponentTests
     public void The_colour_choice_has_the_app_colour_the_presets_and_a_free_colour_and_reads_the_answer_without_script()
     {
         var plain = Render(new ColorChoice("t.label", "t.hint", FormState.Empty, ""));
-        Assert.Contains("<label class=\"swatch-pick\" title=\"App colour\"><input type=\"radio\" name=\"accent\" value=\"\" aria-label=\"App colour\" checked><span class=\"swatch-dot app\"></span></label>", plain);
-        Assert.Contains("<label class=\"swatch-pick\" title=\"#1e6fd9\"><input type=\"radio\" name=\"accent\" value=\"#1e6fd9\" aria-label=\"#1e6fd9\"><span class=\"swatch-dot sw-1e6fd9\"></span></label>", plain);
+        Assert.Contains("<label class=\"swatch-pick\" title=\"App colour\"><input type=\"radio\" name=\"accent\" value=\"\" aria-label=\"App colour\" checked><span class=\"swatch-dot app\"><svg class=\"icon pick-tick\"", plain);
+        Assert.Contains("<label class=\"swatch-pick\" title=\"#1e6fd9\"><input type=\"radio\" name=\"accent\" value=\"#1e6fd9\" aria-label=\"#1e6fd9\"><span class=\"swatch-dot sw-1e6fd9\"><svg class=\"icon pick-tick\"", plain);
         Assert.Contains("<input type=\"color\" name=\"accent_custom\" value=\"#888888\" aria-label=\"Own colour\">", plain);
         Assert.Contains("<input type=\"hidden\" name=\"accent_custom_was\" value=\"#888888\">", plain);
         var preset = Render(new ColorChoice("t.label", "t.hint", FormState.Empty, "#2e7d32"));

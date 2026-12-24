@@ -533,6 +533,21 @@ public class HubAiTests
     }
 
     [Fact]
+    public async Task A_joined_account_has_the_hub_s_derived_id_only_at_the_hub_it_was_joined_at()
+    {
+        const string sub = "hub-person-0001";
+        await using var w = await World.CreateAsync();
+        await w.Db.ExecAsync("""insert into instance_settings (key, value) values ('hub.url', '"https://hub.example.com"'::jsonb) on conflict (key) do update set value = excluded.value""");
+        // joined at another address: the id of the hub's person is not this account's here, it gets a random one of its own
+        await w.Db.ExecAsync("update users set hub_sub = $2, hub_linked = true, hub_issuer = 'https://old.example.com' where id = $1", w.AdminId, sub);
+        Assert.True((await w.AskAsync()).Ok);
+        Assert.Matches("^[0-9a-f]{32}$", w.Hub.Chats.Last().Headers[HubAi.PersonHeader]);
+        await w.Db.ExecAsync("update users set hub_issuer = 'https://hub.example.com' where id = $1", w.AdminId);
+        Assert.True((await w.AskAsync()).Ok);
+        Assert.Equal(HubAi.DerivedPerson(sub), w.Hub.Chats.Last().Headers[HubAi.PersonHeader]);
+    }
+
+    [Fact]
     public async Task Another_subject_has_another_derived_id()
     {
         Assert.NotEqual(HubAi.DerivedPerson("hub-person-0001"), HubAi.DerivedPerson("hub-person-0002"));
