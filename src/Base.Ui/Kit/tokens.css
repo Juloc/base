@@ -254,7 +254,7 @@
   --side-w: 280px;
   --head-h: 56px;
   --bar-h: 72px;                 /* the top bar of a wide screen: room for a title, a set-in search and the actions */
-  --pill-h: 64px;                /* the pill of a phone: one floating box, the page leaves room for it */
+  --pill-h: 74px;                /* the pill of a phone: one floating box, the page leaves room for it */
   --input-h: 44px;               /* fields and dropdowns: as high as a finger needs (B2: was 46) */
   --row-h: 64px;                 /* the least height of a list row: the density of the look sets it (data-density, at the end of this file) */
   --pad-card: 12px 22px 14px;     /* the padding of a card: the density sets it too */

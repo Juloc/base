@@ -22,7 +22,12 @@
 @media (prefers-reduced-motion: reduce) { .btn.jk-key .jk-ring { animation: none; } .btn.jk-key .jk-fill { transition: none; } }
 /* the key as an action of a page's bar (decision 1027; its place and width: JobKey.css): the size of the key there */
 .dock-acts > .jk-bar .btn:is(.jk-key, .jk-link) { height: 46px; min-height: 0; border-radius: var(--r-btn); }
-.menu > .jk-bar .btn:is(.jk-key, .jk-link) { width: 100%; }
+/* in a menu (the "⋮") the key is a line like the others: the sign at the left, the word, no raised key; running, the quiet fill behind the line and the percent at its end */
+.menu > .jk-bar .btn:is(.jk-key, .jk-link) { width: 100%; justify-content: flex-start; min-height: var(--control-h); padding: 0 var(--s3); border-radius: var(--hl-r); background: none; box-shadow: none; --btn-edge: none; font: inherit; }
+.menu > .jk-bar .jk-words { flex: 1; justify-items: stretch; }
+.menu > .jk-bar .jk-l { justify-content: flex-start; gap: var(--s3); }
+.menu > .jk-bar .jk-l > .icon { width: 16px; height: 16px; color: var(--text-2); }
+.menu > .jk-bar .jk-pct { margin-inline-start: auto; }
 @media (max-width: 899px) {
   .top-acts > .jk-bar:not(.round) .btn:is(.jk-key, .jk-link) { width: 40px; height: 40px; }
 }
