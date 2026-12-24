@@ -58,7 +58,15 @@
           "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "ActionPlace",
+          "values": [
+            "Dock",
+            "Under"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
@@ -68,6 +76,11 @@
           "access": "init"
         },
         {
+          "name": "Here",
+          "type": "IComponent",
+          "access": "get"
+        },
+        {
           "name": "InHeadWide",
           "type": "bool",
           "access": "init"
@@ -75,6 +88,11 @@
         {
           "name": "Pill",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Place",
+          "type": "ActionPlace",
           "access": "init"
         },
         {
@@ -96,6 +114,35 @@
       "constructors": [
         "(string textKey, string iconName, IComponent[] actions)"
       ]
+    },
+    {
+      "name": "ActionPlace",
+      "folder": "src/Base.Ui",
+      "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…",
+      "ids": [
+        "list-and-entry--the-open-look"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry--the-open-look",
+          "title": "List and entry, the open look",
+          "group": "Frame",
+          "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ActionPlace",
+          "values": [
+            "Dock",
+            "Under"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "AddBar",
@@ -18034,6 +18081,55 @@
       ]
     },
     {
+      "name": "RowGestures",
+      "folder": "src/Base.Ui/Components/RowGestures",
+      "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…",
+      "ids": [
+        "list-and-entry--the-open-look"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry--the-open-look",
+          "title": "List and entry, the open look",
+          "group": "Frame",
+          "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ActionName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "FormId",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Left",
+          "type": "SwipeAction?",
+          "access": "init"
+        },
+        {
+          "name": "Right",
+          "type": "SwipeAction?",
+          "access": "init"
+        },
+        {
+          "name": "TickName",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string formId)"
+      ]
+    },
+    {
       "name": "RowGroup",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Rows in groups: a small title and its rows in one block, the groups parted by space only.",
@@ -19770,6 +19866,11 @@
       "states": [],
       "members": [
         {
+          "name": "Gestures",
+          "type": "RowGestures",
+          "access": "init"
+        },
+        {
           "name": "MoreHref",
           "type": "string",
           "access": "init"
@@ -19778,6 +19879,35 @@
       "constructors": [
         "(string address, string labelKey, IEnumerable<SplitRow> rows)"
       ]
+    },
+    {
+      "name": "SplitLook",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…",
+      "ids": [
+        "list-and-entry--the-open-look"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry--the-open-look",
+          "title": "List and entry, the open look",
+          "group": "Frame",
+          "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "SplitLook",
+          "values": [
+            "Card",
+            "Open"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "SplitMark",
@@ -19814,6 +19944,35 @@
       ]
     },
     {
+      "name": "SplitNarrow",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…",
+      "ids": [
+        "list-and-entry--the-open-look"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry--the-open-look",
+          "title": "List and entry, the open look",
+          "group": "Frame",
+          "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "SplitNarrow",
+          "values": [
+            "Entry",
+            "List"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "SplitPane",
       "folder": "src/Base.Ui/Components/SplitView",
       "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
@@ -19834,6 +19993,11 @@
       "members": [
         {
           "name": "Bar",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Line",
           "type": "IComponent",
           "access": "init"
         },
@@ -19874,6 +20038,11 @@
         {
           "name": "Current",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Group",
+          "type": "Words?",
           "access": "init"
         },
         {
@@ -19948,6 +20117,20 @@
             "Side",
             "Below"
           ]
+        },
+        {
+          "enum": "SplitLook",
+          "values": [
+            "Card",
+            "Open"
+          ]
+        },
+        {
+          "enum": "SplitNarrow",
+          "values": [
+            "Entry",
+            "List"
+          ]
         }
       ],
       "factories": [],
@@ -19956,6 +20139,16 @@
         {
           "name": "Divider",
           "type": "SplitDivider?",
+          "access": "init"
+        },
+        {
+          "name": "Look",
+          "type": "SplitLook",
+          "access": "init"
+        },
+        {
+          "name": "Narrow",
+          "type": "SplitNarrow",
           "access": "init"
         }
       ],
@@ -20667,6 +20860,58 @@
       ]
     },
     {
+      "name": "SwipeAction",
+      "folder": "src/Base.Ui/Components/RowGestures",
+      "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…",
+      "ids": [
+        "list-and-entry--the-open-look"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry--the-open-look",
+          "title": "List and entry, the open look",
+          "group": "Frame",
+          "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "SwipeTone",
+          "values": [
+            "Accent",
+            "Danger"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tone",
+          "type": "SwipeTone",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Value, string TextKey, SwipeTone Tone, string IconName)"
+      ]
+    },
+    {
       "name": "SwipeNav",
       "folder": "src/Base.Ui/Components/SwipeNav",
       "purpose": "On a touch screen a swipe to the left opens the next page, to the right the previous one.",
@@ -20688,6 +20933,35 @@
       "constructors": [
         "(string previousHref, string nextHref, IComponent[] area)"
       ]
+    },
+    {
+      "name": "SwipeTone",
+      "folder": "src/Base.Ui/Components/RowGestures",
+      "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…",
+      "ids": [
+        "list-and-entry--the-open-look"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry--the-open-look",
+          "title": "List and entry, the open look",
+          "group": "Frame",
+          "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "SwipeTone",
+          "values": [
+            "Accent",
+            "Danger"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "SyncLine",
