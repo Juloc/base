@@ -14680,6 +14680,11 @@
       "states": [],
       "members": [
         {
+          "name": "Back",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Endless",
           "type": "bool",
           "access": "init"
@@ -14687,6 +14692,11 @@
         {
           "name": "Into",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Keep",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -18142,6 +18152,11 @@
         },
         {
           "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitlePart",
           "type": "string",
           "access": "init"
         }
