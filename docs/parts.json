@@ -770,6 +770,11 @@
           "name": "Note",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "TwoPlaces",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -3477,6 +3482,11 @@
           "access": "init"
         },
         {
+          "name": "Cat",
+          "type": "int?",
+          "access": "init"
+        },
+        {
           "name": "Count",
           "type": "int?",
           "access": "init"
@@ -3518,7 +3528,7 @@
         }
       ],
       "constructors": [
-        "(string Href, string TextKey, bool On, string Text, string IconName, bool Add, int? Count, bool Disabled, string Tone)"
+        "(string Href, string TextKey, bool On, string Text, string IconName, bool Add, int? Count, bool Disabled, string Tone, int? Cat)"
       ]
     },
     {
@@ -10349,6 +10359,11 @@
           "access": "init"
         },
         {
+          "name": "PhoneRound",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Rel",
           "type": "string",
           "access": "init"
@@ -11487,6 +11502,16 @@
         {
           "name": "Image",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Menu",
+          "type": "MenuItem[]",
           "access": "init"
         },
         {
@@ -14898,6 +14923,11 @@
           "access": "init"
         },
         {
+          "name": "AdminHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Also",
           "type": "IReadOnlyList<string>",
           "access": "init"
@@ -14980,6 +15010,11 @@
         {
           "name": "SettingsGroup",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SideList",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -15141,6 +15176,11 @@
         },
         {
           "name": "NewTab",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "PhoneRound",
           "type": "bool",
           "access": "init"
         },
@@ -16674,6 +16714,11 @@
         {
           "name": "Line",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "More",
+          "type": "Menu",
           "access": "init"
         },
         {
@@ -19732,6 +19777,11 @@
           "access": "init"
         },
         {
+          "name": "ImageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Meta",
           "type": "string",
           "access": "init"
@@ -19900,6 +19950,11 @@
         },
         {
           "name": "State",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
           "type": "string",
           "access": "init"
         },
@@ -20903,6 +20958,11 @@
           "access": "init"
         },
         {
+          "name": "Confirms",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "From",
           "type": "string",
           "access": "init"
@@ -20920,6 +20980,11 @@
         {
           "name": "Key",
           "type": "UpdateRowKey",
+          "access": "init"
+        },
+        {
+          "name": "More",
+          "type": "Menu",
           "access": "init"
         },
         {
@@ -20945,6 +21010,11 @@
         {
           "name": "NowShort",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Open",
+          "type": "LinkButton",
           "access": "init"
         },
         {
@@ -21005,6 +21075,11 @@
         {
           "name": "To",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TwoPlaces",
+          "type": "bool",
           "access": "init"
         },
         {
