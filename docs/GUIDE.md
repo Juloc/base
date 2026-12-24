@@ -1615,3 +1615,16 @@ var text = IcsWriter.Write(events, new IcsWriteOptions("-//Example//Calendar//EN
 - **Limits** (`IcsLimits`, every file comes from outside): 10 MB a file (more: `Refused`, nothing read), 5000 events, 64 KB a line after unfolding (a longer X- or ATTACH line is left out, another one loses its event), 8000 characters a description, 500 a title or location, 500 used properties an event, 1000 EXDATE and 1000 RDATE dates, 20 alarms, 50 categories, 200 zone names, years 1900 to 2200. A broken event is left out and counted; the rest is read; the reader does not throw for what a file says.
 - **Writing.** CRLF, folded at 75 octets without splitting a character, escaped; a VTIMEZONE from .NET's zone data for each zone used; times in UTC, with TZID, floating or as dates, as their `IcsTime.Kind` says (`IcsTime.Date`, `.Utc`, `.Zoned`, `.Floating`). The rule's UNTIL is written in the kind of the start. Attendees and organizers are neither read nor written.
 - `IcsText.Clean(text, max)` is the cleaning of outside text (control and turning characters gone, cut without splitting a character); use it for other outside text too.
+
+## A key that shows its job (`JobKey`)
+
+The page writes `new JobKey("/apps/x/update", "apps.update") { Id = "job-x", State = state, Source = "/parts/jobs", Stream = "/api/live/jobs", Region = "jobs", Parts = ["head-count"] }`; the app says where the job is with `JobKeyState` (`Ready`, `Waiting`, `Running(percent)`, `Done(href: ...)`, `RolledBack()`, `Failed("err.key")`, `Locked("key")`).
+
+- **The post** answers as ever with a redirect to the page. The job is `Waiting` or `Running` from that moment on, else the key shows ready again.
+- **The part** at `Source` writes the same keys (same `Id`) for all jobs of the page, and may write `SwapPart`s with them (a version, a count). Give all keys the same `Source` and `Stream`.
+- **The stream**: the app publishes `hub.PublishRegion(topic, "jobs")` when a job moves.
+- **In a `LiveRegion`** that writes the state itself, leave `Source`, `Stream` and `Region` of the key unset.
+- **A confirm dialog**: `Question = "/apps/x/update/ask"`; the page stays after "yes".
+- **`Parts`** are taken from the answer of the post, and read from the page once when a job ends; the counts of the menu go along.
+- **A row**: `PhoneRound = true`. A total: `Counts = true` and `Running(percent, step: 3, of: 7)`.
+- **Without script** the form posts and the page leads back; a page that must follow adds `NoScriptRefresh` while something runs.
