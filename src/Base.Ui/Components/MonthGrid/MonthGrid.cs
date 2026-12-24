@@ -13,6 +13,9 @@ public readonly record struct MonthChip(string Text, bool Muted = false, int? Ca
 
     /// <summary>The key of an entry over several days: the page gives the same chip (same key) on each of its days, and the grid draws one bar over them, in one lane, its title once in each week. A bar has no time of its own.</summary>
     public string? Span { get; init; }
+
+    /// <summary>The category colour (0 to 9) of the calendar, as a stripe at the left of the bar (before the dot of a timed entry) when the entry's own colour (<see cref="Cat"/>) differs; null: no stripe.</summary>
+    public int? Edge { get; init; }
 }
 
 /// <summary>
@@ -102,6 +105,7 @@ public sealed class MonthGrid(string labelKey, Period month, DateOnly today, IRe
         if (extra is not null) { h.Class("mg-x"u8); h.Class(extra); }
         if (chip.Cat is { } cat) { h.Class(PartWords.Category(cat)); if (chip.Muted) h.Class("past"u8); }
         else if (chip.Muted) h.Class("muted"u8);
+        TimeGrid.EdgeClass(ref h, chip.Edge);
         if (chip.Span is not null)
         {
             h.Class("mg-bar"u8); if (width > 1) h.Class(WidthClasses[width]); if (cutLeft) h.Class("mg-cl"u8); if (cutRight) h.Class("mg-cr"u8);

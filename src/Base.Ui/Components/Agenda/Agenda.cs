@@ -7,6 +7,9 @@ public readonly record struct AgendaEntry(string Title, string When, int Cat = 0
 {
     /// <summary>The page behind <see cref="Href"/> opens as a dialog over this one (<see cref="LinkButton.Dialog"/>); without script it is a page of its own.</summary>
     public bool Dialog { get; init; }
+
+    /// <summary>The category colour (0 to 9) of the calendar the entry is in, as a stripe at the left of its plate or line, when the entry's own colour (<see cref="Cat"/>) differs; null: no stripe.</summary>
+    public int? Edge { get; init; }
 }
 
 /// <summary>One day of an <see cref="Agenda"/>: the day, its entries in the order to show and, perhaps, the page of the day (the weekday and date at the left are then a link).</summary>
@@ -43,7 +46,7 @@ public sealed class Agenda(string labelKey, DateOnly today, IReadOnlyList<Agenda
             h.Open(Tag.Div); h.Class("se-list"u8);
             foreach (var e in d.Entries)
             {
-                h.Open(e.Href is null ? Tag.Div : Tag.A); h.Class("se"u8); h.Class(PartWords.Category(e.Cat)); TimeGrid.StateClass(ref h, e.State);
+                h.Open(e.Href is null ? Tag.Div : Tag.A); h.Class("se"u8); h.Class(PartWords.Category(e.Cat)); TimeGrid.StateClass(ref h, e.State); TimeGrid.EdgeClass(ref h, e.Edge);
                 if (e.Href is not null) h.Set(Attr.Href, e.Href);
                 if (e is { Href: not null, Dialog: true }) TimeGrid.OpensDialog(ref h);
                 h.Open(Tag.B); TimeGrid.Marks(ref h, e.Mark, e.State); h.Text(e.Title); TimeGrid.StateWord(ref h, e.State); h.Close(Tag.B);

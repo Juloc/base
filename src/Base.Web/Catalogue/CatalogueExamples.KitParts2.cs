@@ -100,10 +100,10 @@ internal static partial class CatalogueExamples
                 new StripDay(days[0]) { Done = true }, new StripDay(days[1]) { Done = true }, new StripDay(days[2]), new StripDay(days[3], Chosen: true) { Done = true },
                 new StripDay(days[4]), new StripDay(days[5]), new StripDay(days[6])]),
             new WeekGrid("catalog.kp2.week", days, [
-                (0, new TimeBlock("Stand-up", 9 * 60, 30, 0)), (1, new TimeBlock("Review", 10 * 60, 90, 6)), (2, new TimeBlock("Lunch", 12 * 60, 60, 2)),
+                (0, new TimeBlock("Stand-up", 9 * 60, 30, 0)), (1, new TimeBlock("Review", 10 * 60, 90, 6) { Edge = 0 }), (2, new TimeBlock("Lunch", 12 * 60, 60, 2)),
                 (2, new TimeBlock("Mail check", 9 * 60 + 15, 15, 4)), (2, new TimeBlock("Pay rent", 9 * 60 + 30, 15, 1)),
                 (3, new TimeBlock("Planning", 9 * 60 + 30, 120, 4)), (3, new TimeBlock("Call", 10 * 60, 45, 3)), (4, new TimeBlock("Release", 14 * 60, 90, 5)), (5, new TimeBlock("Run", 8 * 60 + 30, 60, 1, State: BlockState.Done))])
-            { FromHour = 8, ToHour = 16, Now = 11 * 60, AllDay = [[new("Conference in the north", 6) { Span = "c", Before = true }], [new("Conference in the north", 6) { Span = "c" }, new("Recycling collection", 7)], [new("Holiday", 1), new("Conference in the north", 6) { Span = "c" }, new("Birthday of Mia", 3), new("Delivery window", 4), new("Rent due", 9)],
+            { FromHour = 8, ToHour = 16, Now = 11 * 60, AllDay = [[new("Conference in the north", 6) { Span = "c", Before = true }], [new("Conference in the north", 6) { Span = "c" }, new("Recycling collection", 7)], [new("Holiday", 1), new("Conference in the north", 6) { Span = "c" }, new("Birthday of Mia", 3) { Edge = 0 }, new("Delivery window", 4), new("Rent due", 9)],
                     [new AllDayItem("Pay the invoice", 0) { TickAction = Here, TickFields = [("id", "7")] }], [new("Winter break for the school", 2) { Span = "w" }], [new("Winter break for the school", 2) { Span = "w" }], [new("Winter break for the school", 2) { Span = "w", After = true }]], AllDayMoreHref = d => "/base/catalog?day=" + d },
             new WeekGrid("catalog.kp2.week", [days[2], days[3], days[4]], [
                 (0, new TimeBlock("Lunch", 12 * 60, 60, 2)), (1, new TimeBlock("Planning", 9 * 60 + 30, 120, 4, Mark: "spark")), (2, new TimeBlock("Release", 14 * 60, 90, 5))])

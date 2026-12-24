@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
 
 - **All-day row (decision 1026):** `AllDayItem.Span` (one bar over its days, `Before`/`After` for square ends) and `WeekGrid.AllDayMoreHref` (three lines, two on a phone, "+n" leads to the day; without it every entry is written, as before). Visible in every time grid: all-day plates fill their column (a day: the whole width, one below the other), one height, titles fade instead of "…", at least 12 px (11 px and two lines in a phone's week).
+- **Calendar stripe (decision 1026):** `Edge` on `TimeBlock`, `AllDayItem`, `MonthChip`, `AgendaEntry` (the calendar's colour as a stripe in the shape). Nothing changes without it.
 - **Calendar month like Google (decision 1026):** `MonthChip.Time` (a dot, the time, the title, no fill) and `MonthChip.Span` (one bar over several days, one lane per week, title once per week; square ends where it goes on). Visible for every coloured month grid: every chip has one height (lanes), phone chips 10 px instead of 9 px, past days 45 percent of the colour, days of the neighbouring months paler by their fill instead of faded out as a whole.
 
 - **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).

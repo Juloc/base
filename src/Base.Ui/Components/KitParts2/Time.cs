@@ -10,6 +10,9 @@ namespace Base.Ui;
 /// </summary>
 public readonly record struct TimeBlock(string Title, int Start, int Minutes, int Cat = 0, string? Href = null, BlockState State = BlockState.Normal, string? Mark = null, string? Sub = null)
 {
+    /// <summary>The category colour (0 to 9) of the calendar the entry is in, as a stripe at the left of its shape, when the entry's own colour (<see cref="Cat"/>) differs; null: no stripe.</summary>
+    public int? Edge { get; init; }
+
     /// <summary>A mouse may move and stretch this block (decision 947); null (the default): it stays put.</summary>
     public BlockMove? Move { get; init; }
 
@@ -36,6 +39,9 @@ public readonly record struct AllDayItem(string Title, int Cat = 0, string? Href
 {
     /// <summary>The page behind <see cref="Href"/> opens as a dialog over this one (<see cref="LinkButton.Dialog"/>); without script it is a page of its own.</summary>
     public bool Dialog { get; init; }
+
+    /// <summary>The category colour (0 to 9) of the calendar the entry is in, as a stripe at the left of its shape, when the entry's own colour (<see cref="Cat"/>) differs; null: no stripe.</summary>
+    public int? Edge { get; init; }
 
     /// <summary>The address the tick posts to (a path of this server); null: no tick, the item is a plate.</summary>
     public string? TickAction { get; init; }
@@ -120,6 +126,15 @@ public static class TimeGrid
     internal static string RowClass(int row) => Rows[Math.Clamp(row, 1, MaxRows)];
     internal static string SpanClass(int span) => Spans[Math.Clamp(span, 1, MaxRows)];
 
+    private static readonly string[] EdgeClasses = [.. Enumerable.Range(0, 10).Select(i => "edge-" + i.ToString(CultureInfo.InvariantCulture))];
+
+    /// <summary>The classes of a calendar's stripe on an entry (<c>edged edge-N</c>, the colours in the base styles).</summary>
+    internal static void EdgeClass(ref Html h, int? edge)
+    {
+        if (edge is not { } e) return;
+        h.Class("edged"u8); h.Class(EdgeClasses[((e % 10) + 10) % 10]);
+    }
+
     private static readonly string[] ColumnClasses = [.. Enumerable.Range(0, 9).Select(i => "tg-c-" + i.ToString(CultureInfo.InvariantCulture))];
     internal static string ColumnClass(int column) => ColumnClasses[Math.Clamp(column, 1, 8)];
 
@@ -183,7 +198,7 @@ public static class TimeGrid
     {
         var row = Row(block.Start, from, to);
         h.Open(block.Href is null ? Tag.Div : Tag.A); h.Class("tg-block"u8); h.Class(PartWords.Category(block.Cat)); h.Class(ColumnClass(column)); h.Class(RowClass(row)); h.Class(SpanClass(Span(block.Minutes, row, from, to)));
-        StateClass(ref h, block.State);
+        StateClass(ref h, block.State); EdgeClass(ref h, block.Edge);
         if (lanes > 1) h.Class(LaneClass(lane, lanes));
         if (block.Href is not null) h.Set(Attr.Href, block.Href);
         if (block is { Href: not null, Dialog: true }) OpensDialog(ref h);
@@ -295,7 +310,7 @@ public static class TimeGrid
     {
         if (item.TickAction is { } action)
         {
-            h.Open(Tag.Div); h.Class("ad-chip"u8); h.Class("ad-task"u8); if (item.Done) h.Class("is-done"u8); Lane(ref h, item, width, over);
+            h.Open(Tag.Div); h.Class("ad-chip"u8); h.Class("ad-task"u8); if (item.Done) h.Class("is-done"u8); Lane(ref h, item, width, over); TimeGrid.EdgeClass(ref h, item.Edge);
             Form.Begin(ref h, action, "ad-form");
             if (item.TickFields is { } fields)
                 foreach (var f in fields) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, f.Name); h.Set(Attr.Value, f.Value); }
@@ -312,7 +327,7 @@ public static class TimeGrid
             h.Close(Tag.Div);
             return;
         }
-        h.Open(item.Href is null ? Tag.Div : Tag.A); h.Class("ad-chip"u8); h.Class(PartWords.Category(item.Cat)); Lane(ref h, item, width, over);
+        h.Open(item.Href is null ? Tag.Div : Tag.A); h.Class("ad-chip"u8); h.Class(PartWords.Category(item.Cat)); Lane(ref h, item, width, over); TimeGrid.EdgeClass(ref h, item.Edge);
         if (item.Href is not null) h.Set(Attr.Href, item.Href);
         if (item is { Href: not null, Dialog: true }) TimeGrid.OpensDialog(ref h);
         h.Open(Tag.Span); h.Class("ad-t"u8); h.Text(item.Title); h.Close(Tag.Span);

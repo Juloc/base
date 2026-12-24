@@ -51,7 +51,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Calendar", "Month with bars and times", "An entry with a time is a dot, the time and the title; one without is a bar over the day. An entry over several days is one bar: the same chip with a Span key on each day, one lane in each week, the title once per week. Past days are a little quieter, the days of the neighbouring months paler. A phone leaves the times out.", typeof(MonthGrid), typeof(MonthChip), Wide = true)]
+    [Example("Calendar", "Month with bars and times", "An entry with a time is a dot, the time and the title; one without is a bar over the day. An entry over several days is one bar: the same chip with a Span key on each day, one lane in each week, the title once per week. Past days are a little quieter, the days of the neighbouring months paler. A phone leaves the times out. Edge puts the colour of the calendar as a stripe at the left.", typeof(MonthGrid), typeof(MonthChip), Wide = true)]
     private static IComponent KitMonthLanesExample()
     {
         // show
@@ -72,6 +72,8 @@ internal static partial class CatalogueExamples
         Add(18, new("Pay the invoice", false, 5));
         Add(18, new("Run", false, 2) { Time = "17:00" });
         Add(31, new("New year's eve", false, 9));
+        Add(10, new("Parents' evening", false, 3) { Edge = 0 });
+        Add(10, new("Physio", false, 2) { Time = "16:00", Edge = 5 });
         return new Card(null, new MonthGrid("catalog.month.lanes", month, new DateOnly(2026, 12, 17),
             days.ToDictionary(d => d.Key, d => new MonthDay(d.Value.Count, d.Value, "/base/catalog?day=" + d.Key.ToString("yyyy-MM-dd")))) { MaxChips = 3, Neighbours = true });
         // end

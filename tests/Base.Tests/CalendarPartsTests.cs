@@ -232,4 +232,16 @@ public class CalendarPartsTests
         Assert.DoesNotContain("ad-more", every);
         Assert.DoesNotContain("ad-x", every);
     }
+
+    [Fact]
+    public void A_calendars_stripe_is_two_classes_on_every_shape_and_nothing_without_it()
+    {
+        var day = new DateOnly(2026, 12, 2);
+        var rail = Render(new DayRail("l", [new TimeBlock("A", 600, 60, 1) { Edge = 3 }]) { AllDay = [new AllDayItem("B", 1) { Edge = 13 }] });
+        Assert.Contains("tg-block cat-1 ", rail); Assert.Equal(2, Count(rail, "edged edge-3"));
+        var month = Render(new MonthGrid("l", Period.Of(PeriodKind.Month, day), day, new Dictionary<DateOnly, MonthDay> { [day] = new(1, [new("C", Cat: 1) { Edge = 3 }]) }));
+        Assert.Contains("mg-chip cat-1 edged edge-3", month);
+        Assert.Contains("se cat-1 edged edge-3", Render(new Agenda("l", day, [new AgendaDay(day, [new AgendaEntry("D", "9:00", 1) { Edge = 3 }])])));
+        Assert.DoesNotContain("edged", Render(new DayRail("l", [new TimeBlock("A", 600, 60, 1)]) { AllDay = [new AllDayItem("B", 1)] }));
+    }
 }
