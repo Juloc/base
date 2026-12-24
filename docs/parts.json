@@ -11275,8 +11275,23 @@
           "access": "init"
         },
         {
+          "name": "LoadKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NoteKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "OutsideImages",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "ReplacedBy",
+          "type": "string",
           "access": "init"
         },
         {
@@ -11901,6 +11916,11 @@
         {
           "name": "Primary",
           "type": "LinkButton",
+          "access": "init"
+        },
+        {
+          "name": "PrimaryKey",
+          "type": "IComponent",
           "access": "init"
         },
         {
@@ -21671,6 +21691,11 @@
         {
           "name": "Confirms",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Do",
+          "type": "IComponent",
           "access": "init"
         },
         {
