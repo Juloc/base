@@ -4,7 +4,18 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.92 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.91 (tagged 24 Dec)
+- **Fixed: the bell of an unread card lay on the first letter of the app's name** (the desk's panel and the phone's sheet): the cards have a strip at the left for it, read and unread ones with the same text edge.
+- **Fixed (AUTH-12):** an administrator can be blocked, lowered or deleted whenever another one can sign in; before, one without a confirmed authenticator was refused although another administrator existed. An imported administrator whose import is still valid now counts as one who can sign in. `UserStore.CountOtherActiveAdminsAsync`.
+- **Additive (the import):** `PeopleImport.ImportAsync` with the app's own write in the same transaction and a reference, `FindAsync`, `ReplacePasswordAsync`; `BaseAppOptions.AfterMigrations`. A replaced password marks the person as imported again until the first sign-in with it; only for an imported person is an old hash read, as before. It replaces only the password of a person an import made, never of one of the hub or an outside provider, and gives one to a person without a password only when asked. An import that runs out keeps the last administrator who can sign in.
+- **Fixed: a filter field after the back key, and a tap beside the list on a phone.** The kept page showed the choice made last over a list that did not have it; the fields now take back what the address says. On a phone the tap that closes a list or calendar also closed the filter sheet under it and dropped the choice just made; the ground behind the list now takes the whole tap (`Dropdown`, `DatePicker`).
+- **A filter of a `FilterBar` is said by its symbol and the chosen names (look change for every app with a filter bar):** "[person] Mia, Ben, +3", as many names as fit; while nothing is chosen the symbol and the filter's own name, never "any". A screen reader and the tooltip always get the name. `FilterItem.Sign(icon)` sets the symbol, else the base takes one by what the filter is (calendar, check, person, list). The fields have one fixed width, a range of days a wider one in which two days with their years are read whole. The row no longer wraps and the search is wider: the filters that do not fit the bar's width stand behind "Filter" from the end, decided by the server's widths and the stylesheet, so nothing moves after load. An app has nothing to change.
+- `UpdateHero` keeps its height on a phone: while updates run its meter stands in the place of the second line, so the rows below do not move.
+- **Fixed: in a low window the mark of a machine without a picture was cut at its lower edge** (`StartTiles`).
+
+## 2.0.1-dev.90 (tagged 24 Dec)
 
 - **Look change for every app: tabs on a phone.** Tabs that all fit (`Tabs`, `Capsule`) share the whole width equally; a soft edge stands only on a side where something is really left, the bottom bar shows none in a browser that cannot follow its scroll place.
 - **Fixed: the sentence after a failed job stays inside a shelf card with two places** (`AppShelf.TwoPlaces`), and the select tick of a table bar stands level with the filter key also when chips stand under it.
