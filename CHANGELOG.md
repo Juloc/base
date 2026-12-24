@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.103 (on dev; the release will be 2.0.1)
 
+- **Additive: `DayMarks` (decision 1050):** rows by up to seven days with round signs one can tick (done, planned, skipped, missed, nothing, does not fit), for routines, habits and medicines. A tap swaps only its row; works without script.
+
 ## 2.0.1-dev.102 (tagged 24 Dec)
 
 - **Additive: `DeskFrame.NoticeKeys` (decision 1048):** the panel over the clock has "Mark all read", "Clear all" and "All notifications" as three keys under the list, in place of the head and the link below. Off by default.
