@@ -9,6 +9,9 @@ what apps rely on; such changes are marked **Breaking**.
 - **The bar of a session (`SessionBar`, used by Remote only):** the menus in one set-in bar, the kit's signs in their two tones, processor, memory and disk as sizes with bars.
 - **Additive: a meter in one line (decision 1032):** `Meter { Inline = true }` writes the words at the left and the bar right of them in fixed columns (at most 32 px high), with `InlineSize` (`Auto`, `Narrow`, `Bar`), `WarnAt` and `DangerAt` in percent, and `new Meter((double?)null, max)` for no value (empty bar and a dash). The full words stand in `title` and the accessible name; in the second line of a phone's table row only the words stand. A script changes it by `data-value` and `data-text` on the element `b-meter`. Other meters are unchanged; `Tag.BMeter` is new.
 - The most CSS a page of the shell may link is 625 000 bytes (it was 610 100): the branches of 24 Dec together come to about 611 000. A budget is told, it holds nothing up (C-10); `CssPartsTests` still names the number.
+## 2.0.1-dev.97 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.96 (tagged 24 Dec)
 
 - **Fixed: the sentence of a fault beside a round `JobKey` stays on one line** (on a phone's list it broke letter by letter).
 - **Fixed: the store's banner (`MediaHero` with `Tone`) has the thin ring of its glass again;** its pills and keys had taken the desk's tokens of the same name.
