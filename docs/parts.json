@@ -287,6 +287,11 @@
           "access": "init"
         },
         {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Href",
           "type": "string",
           "access": "init"
@@ -428,6 +433,11 @@
         {
           "name": "Cat",
           "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Dialog",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -7960,6 +7970,16 @@
           "access": "init"
         },
         {
+          "name": "End",
+          "type": "IComponent[]",
+          "access": "init"
+        },
+        {
+          "name": "Fixed",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Icon",
           "type": "string",
           "access": "init"
@@ -13138,6 +13158,11 @@
           "access": "init"
         },
         {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Kind",
           "type": "MenuKind",
           "access": "init"
@@ -13574,6 +13599,11 @@
         {
           "name": "MaxChips",
           "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Neighbours",
+          "type": "bool",
           "access": "init"
         }
       ],
@@ -14446,6 +14476,29 @@
       "members": [],
       "constructors": [
         "(ListPlace place)"
+      ]
+    },
+    {
+      "name": "PageKeys",
+      "folder": "src/Base.Ui/Components/PageKeys",
+      "purpose": "A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog).",
+      "ids": [
+        "keyboard-shortcuts"
+      ],
+      "entries": [
+        {
+          "id": "keyboard-shortcuts",
+          "title": "Keyboard shortcuts",
+          "group": "Calendar",
+          "purpose": "A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(Shortcut[] keys)"
       ]
     },
     {
@@ -15595,6 +15648,59 @@
       ],
       "constructors": [
         "(string action, string labelKey)"
+      ]
+    },
+    {
+      "name": "PrintButton",
+      "folder": "src/Base.Ui/Components/PrintButton",
+      "purpose": "Opens the browser's print: paper or a PDF, A4 or Letter.",
+      "ids": [
+        "print-button"
+      ],
+      "entries": [
+        {
+          "id": "print-button",
+          "title": "Print button",
+          "group": "Calendar",
+          "purpose": "Opens the browser's print: paper or a PDF, A4 or Letter."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ButtonKind",
+          "values": [
+            "Tonal",
+            "Primary",
+            "Quiet",
+            "Danger",
+            "QuietDanger",
+            "Outline",
+            "Neutral",
+            "Confirm"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "ButtonKind",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey)"
       ]
     },
     {
@@ -17172,6 +17278,56 @@
       "constructors": [
         "(string name, IReadOnlyList<ActivityView> running, IReadOnlyList<ActivityResult> unseen, int unread)"
       ]
+    },
+    {
+      "name": "Shortcut",
+      "folder": "src/Base.Ui/Components/PageKeys",
+      "purpose": "A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog).",
+      "ids": [
+        "keyboard-shortcuts"
+      ],
+      "entries": [
+        {
+          "id": "keyboard-shortcuts",
+          "title": "Keyboard shortcuts",
+          "group": "Calendar",
+          "purpose": "A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog)."
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "Go",
+        "Press"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "Control",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "get"
+        }
+      ],
+      "constructors": []
     },
     {
       "name": "ShownOnceBox",
@@ -20139,6 +20295,11 @@
           "access": "init"
         },
         {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Href",
           "type": "string",
           "access": "init"
@@ -22086,6 +22247,80 @@
       ],
       "constructors": [
         "(DateOnly? day, TimeOnly? time)"
+      ]
+    },
+    {
+      "name": "WhenRow",
+      "folder": "src/Base.Ui/Components/WhenRow",
+      "purpose": "The day and the two times of something with a start and an end in one line; All day and Several days are lines of their own with the switch at the right.",
+      "ids": [
+        "day--from-and-to"
+      ],
+      "entries": [
+        {
+          "id": "day--from-and-to",
+          "title": "Day, from and to",
+          "group": "Calendar",
+          "purpose": "The day and the two times of something with a start and an end in one line; All day and Several days are lines of their own with the switch at the right."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AllDay",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Autofocus",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Date",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "From",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LastDay",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Names",
+          "type": "WhenNames",
+          "access": "init"
+        },
+        {
+          "name": "SeveralDays",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "To",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "WithAllDay",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "WithSeveralDays",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(FormState state)"
       ]
     },
     {
