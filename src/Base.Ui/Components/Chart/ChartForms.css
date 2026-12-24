@@ -352,9 +352,9 @@
 .ch-groove > .ch-part:first-child { border-start-start-radius: var(--r-full); border-end-start-radius: var(--r-full); }
 .ch-groove > .ch-part:last-child { border-start-end-radius: var(--r-full); border-end-end-radius: var(--r-full); }
 /* the legend: the chips of the other charts, with the number and the quiet share; a word never breaks */
-.ch-legend-p { justify-content: center; margin: 0; min-width: 0; }
-.ch-legend-p .ch-key { max-width: 100%; }
-.ch-legend-p .ch-key-n { min-width: 0; overflow-wrap: break-word; }
+.ch-legend-p { justify-content: center; justify-self: stretch; margin: 0; min-width: 0; }
+.ch-legend-p .ch-key { flex-wrap: wrap; max-width: 100%; border-radius: calc(16px * var(--r-k)); }      /* a long name keeps its words: the number goes to the next line first */
+.ch-legend-p .ch-key-n { min-width: 0; max-width: calc(100% - 20px); overflow-wrap: break-word; hyphens: auto; }      /* beside its dot; only a word longer than the card breaks */
 .ch-legend-p .ch-key strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ch-legend-p .ch-key-p { white-space: nowrap; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .ch-straight > .ch-legend-p { justify-content: flex-start; }
