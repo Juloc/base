@@ -15,7 +15,7 @@ public partial class BarJobKeyTests
 
     private static JobKey Key(string id, ButtonKind kind, JobKeyState? state = null) => new("/go", id == "a" ? "t.a" : "t.b") { Id = id, Kind = kind, State = state ?? JobKeyState.Ready };
 
-    private static bool Filled(string key) => Regex.IsMatch(key, "class=\"[^\"]*\\bprimary\\b[^\"]*jk-key");
+    private static bool Filled(string key) => key.Contains("class=\"btn go jk-key", StringComparison.Ordinal);
 
     // every place a frame writes: the top bar with its popover, the dock, and the two kinds of lines of a phone's "⋮"
     private static string Everywhere(params IComponent[] actions)
@@ -55,7 +55,7 @@ public partial class BarJobKeyTests
     {
         var keys = Keys().Matches(Everywhere(Key("a", ButtonKind.Primary), Key("b", ButtonKind.Primary))).ToList();
         Assert.All(keys.Where(m => m.Groups[3].Value == "a"), m => Assert.True(Filled(m.Value), m.Groups[2].Value));
-        Assert.All(keys.Where(m => m.Groups[3].Value == "b"), m => { Assert.False(Filled(m.Value), m.Groups[2].Value); Assert.Matches("class=\"[^\"]*\\btonal\\b[^\"]*jk-key", m.Value); });
+        Assert.All(keys.Where(m => m.Groups[3].Value == "b"), m => { Assert.False(Filled(m.Value), m.Groups[2].Value); Assert.Contains("class=\"btn jk-key", m.Value); });
         Assert.All(keys.Where(m => m.Groups[3].Value == "a" && m.Groups[2].Value == "a-top-acts"), m => Assert.Contains("top-main", m.Groups[1].Value));
     }
 
@@ -76,7 +76,7 @@ public partial class BarJobKeyTests
         var html = HtmlWriterTests.Render((ref Html h) => new ActionBar(null, null, Key("b", ButtonKind.Quiet)).Write(ref h), Texts);
         Assert.Contains("id=\"b\"", html);
         Assert.DoesNotContain("data-job", html);
-        Assert.Matches("class=\"[^\"]*\\btonal\\b[^\"]*jk-key", html);
+        Assert.Contains("class=\"btn jk-key", html);      // tonal
         Assert.Throws<InvalidOperationException>(() => HtmlWriterTests.Render((ref Html h) => new ActionBar(null, null, new JobKey("/go", "t.a")).Write(ref h), Texts));
     }
 
