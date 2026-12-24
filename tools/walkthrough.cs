@@ -1006,7 +1006,7 @@ var skippedBehaviours = new List<string>();
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
-        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveFieldsAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveFilterChipAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); await BehaveJobKeyAsync(); await BehaveRowAirAsync(); await BehaveTabsFitAsync(); }
+        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveFieldsAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveFilterChipAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); await BehaveJobKeyAsync(); await BehaveRowAirAsync(); await BehaveTabsFitAsync(); await BehaveFilterBackAsync(); }
         if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a filter bar) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
 
@@ -1124,6 +1124,40 @@ var skippedBehaviours = new List<string>();
         if (r is null) return;
         expect((double)r["low"]! <= (double)r["top"]! + 0.5, $"{where}: the foot covers the end of the body (the lowest element ends at {(double)r["low"]!:0} px, the foot starts at {(double)r["top"]!:0} px)");
         expect((double)r["bottom"]! <= (double)r["vh"]! + 0.5, $"{where}: the foot reaches below the window");
+    }
+
+    // the filters of the start app's list: what the back key brings says what the address says, and on a phone a tap beside the open list keeps the choice
+    async Task BehaveFilterBackAsync()
+    {
+        await BehaveOwn("after the back key the filter fields say what the address says, and on a phone a tap beside the open list keeps the choice (1440 and 375 px)", async expect =>
+        {
+            const string Said = "[...document.querySelector('.fb-form select[name=state]').selectedOptions].map((o) => o.value).join()";
+            const string Asked = "new URLSearchParams(location.search).getAll('state').join()";
+            async Task Tap(double x, double y)
+            {
+                foreach (var type in new[] { "mouseMoved", "mousePressed", "mouseReleased" })
+                    await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = type, ["x"] = x, ["y"] = y, ["button"] = type == "mouseMoved" ? "none" : "left", ["clickCount"] = type == "mouseMoved" ? 0 : 1 });
+                await Task.Delay(150);
+            }
+            await SetView(1440, 900);
+            await Open(address + "/");
+            await Click(".fb-row b-dropdown:has(select[name=state]) .dd-button");
+            await Click(".dd-list .dd-option");
+            await Press("Escape");
+            expect(await Until("location.search.includes('state=')"), "choosing a state did not filter the list");
+            await Navigate("history.back()");
+            await Task.Delay(500);
+            expect(await Eval(Said) == await Eval(Asked), $"after the back key the field says '{await Eval(Said)}' and the address '{await Eval(Asked)}'");
+
+            await SetView(375, 812);
+            await Open(address + "/");
+            await Click(".fb-open");
+            await Task.Delay(700);      // the sheet rises
+            await Click("#filter-sheet b-dropdown:has(select[name=state]) .dd-button");
+            await Click(".dd-list .dd-option");
+            await Tap(20, 20);
+            expect(await Until("location.search.includes('state=')"), "a tap beside the open list lost the choice");
+        });
     }
 
     // tabs on a phone (the catalogue's capsule and tab bar, filled with two, three and nine tabs): tabs that fit share the whole bar and nothing is pale; with more tabs than fit only the side where something is left is soft
