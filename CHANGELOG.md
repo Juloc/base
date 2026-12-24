@@ -29,6 +29,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Additive: forms of `SplitView` and `SplitList` (decision 1035).** `SplitView.Look = SplitLook.Open` (rows without a card, start width 40 %, dense rows, larger title), `SplitPane.Line` (one quiet line under the entry's title), `SplitView.Alone = SplitAlone.List` (a narrow window shows the list) and `SplitRow.Group` (a heading before a group's first row). Without them nothing changes.
 - **Additive: `ViewSwitch.AsMenu` and `HideBelow`, `RowGestures` (`SplitList.Gestures`), `ActionBar.Place = ActionPlace.Under` with `ActionBar.Here` (decision 1042).** Without them nothing changes.
 
+- **Tooling: `scripts/name-clash.sh` also finds a new text name of the base that an app has too** (the app would not start: "exists twice"), and it searches the branch `dev` of an app, which is lifted next. It runs before every tag (`night-tag.sh`).
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
 - **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).
