@@ -19,6 +19,9 @@ what apps rely on; such changes are marked **Breaking**.
 - **The all-day row of a phone's week (calendar only):** a plate of one day is one line with a soft end; only a bar over several days has two.
 
 - **Fixed: a page sometimes stood empty for seconds before it came (decision 1043).** The browser waited for the app's service worker, which it had stopped and had to start again. Now it takes the files from its own cache and asks the server for a page at once; the worker only answers when there is no network. Apps change nothing; the first visit after the update still has the old worker.
+- **Additive: forms of `SplitView` and `SplitList` (decision 1035).** `SplitView.Look = SplitLook.Open` (rows without a card, start width 40 %, dense rows, larger title), `SplitPane.Line` (one quiet line under the entry's title), `SplitView.Alone = SplitAlone.List` (a narrow window shows the list) and `SplitRow.Group` (a heading before a group's first row). Without them nothing changes.
+- **Additive: `ViewSwitch.AsMenu` and `HideBelow`, `RowGestures` (`SplitList.Gestures`), `ActionBar.Place = ActionPlace.Under` with `ActionBar.Here` (decision 1042).** Without them nothing changes.
+
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
 - **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).

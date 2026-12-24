@@ -101,7 +101,7 @@ public class SplitViewTests
     public void Only_the_first_script_is_classic_and_the_parts_own_css_holds_the_rules()
     {
         var css = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");          // a file of its own: only a page with a SplitView links it
-        foreach (var rule in new[] { ".split-side { display: none; }", "@media (min-width: 1280px)", "body:has(.split-view.two) .actions-dock { max-width: 720px; }", "grid-template-columns: clamp(360px, 34%, 620px) minmax(0, 1fr)" })
+        foreach (var rule in new[] { ".split-side { display: none; }", "@media (min-width: 1280px)", "body:has(.split-view.two) .actions-dock { max-width: 720px; }", "grid-template-columns: clamp(360px, var(--split-start, 34%), 620px) minmax(0, 1fr)" })
             Assert.Contains(rule, css);
         Assert.Contains("!file.EndsWith(\".first.js\"", File.ReadAllText(Repo.Path_("src", "Base.Ui", "PageDocument.cs")));
     }
@@ -146,7 +146,7 @@ public class SplitViewTests
     public void The_limits_of_the_divider_are_the_same_in_the_stylesheet_and_the_script()
     {
         var css = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");
-        Assert.Contains("clamp(320px, var(--split-side, clamp(360px, 34%, 620px)), max(320px, 100% - 480px - var(--s5)))", css);
+        Assert.Contains("clamp(320px, var(--split-side, clamp(360px, var(--split-start, 34%), 620px)), max(320px, 100% - 480px - var(--s5)))", css);
         Assert.Contains("clamp(200px, var(--split-below, 40%), max(200px, 100% - 200px - var(--s5)))", css);
         Assert.Contains("@media (min-width: 1280px) and (min-height: 700px)", css);
         Assert.Contains("const LEAST = { side: [320, 480], below: [200, 200] };", Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitDivider.js"));
@@ -165,5 +165,109 @@ public class SplitViewTests
     {
         var css = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");
         Assert.Contains(".shell:has(.split-view.two) .shell-main > .page-head .page-back { display: none; }", css[css.IndexOf("@media (min-width: 1280px)", StringComparison.Ordinal)..]);
+    }
+
+    private static string Whole(IComponent c, PageUses? uses = null)
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts([("t.today", "Today"), ("t.old", "Older"), ("bar.actions", "Actions"), ("bar.more", "More"), ("filterbar.title", "Filter"), ("filterbar.apply", "Apply"), ("viewswitch.label", "View"), ("common.search", "Search")]), "tok", null, uses);
+        c.Write(ref h);
+        return Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    [Fact]
+    public void The_forms_write_their_classes_the_line_and_the_frames_marks()
+    {
+        var view = new SplitView(new SplitPane(new Text("list")) { Title = "Inbox" }, new SplitPane(new Text("mail")) { Title = "Re", Line = new Text("4 <mails>") }) { Look = SplitLook.Open };
+        Assert.Equal("<div class=\"split-view two split-open\"><section class=\"split-pane split-side\" aria-label=\"Inbox\"><h2 class=\"split-title\">Inbox</h2><div class=\"split-scroll\">list</div></section>"
+            + "<div class=\"split-pane split-entry split-lined\"><div class=\"split-title\" aria-hidden=\"true\">Re</div><div class=\"split-scroll\"><div class=\"split-line\">4 &lt;mails&gt;</div>mail</div></div></div>", Whole(view));
+        Assert.Equal(PageMarks.SplitTitle | PageMarks.SplitLine, ((IMarksFrame)view).Marks);
+    }
+
+    [Fact]
+    public void A_list_page_names_its_column_and_shows_the_list_where_there_is_room_for_one()
+    {
+        SplitPane List() => new(new Text("list")) { Title = "Inbox" };
+        var none = new SplitPane(new Text("choose one"));
+        var page = new SplitView(List(), none) { Alone = SplitAlone.List };
+        Assert.StartsWith("<div class=\"split-view two narrow-list\">", Whole(page));
+        Assert.Equal(PageMarks.SplitTitle, ((IMarksFrame)page).Marks);
+        Assert.Equal(PageMarks.SplitTitle, ((IMarksFrame)new SplitView(List(), none) { Look = SplitLook.Open }).Marks);
+        Assert.Equal(PageMarks.None, ((IMarksFrame)new SplitView(List(), none)).Marks);          // as before
+        Assert.Equal(PageMarks.None, ((IMarksFrame)new SplitView(List(), none) { Alone = SplitAlone.List, Divider = SplitDivider.Below }).Marks);          // the stylesheet's :has() does it there
+        // the entry is not shown on a narrow screen: its line says nothing to the frame
+        Assert.Equal(PageMarks.SplitTitle, ((IMarksFrame)new SplitView(List(), new SplitPane(new Text("m")) { Title = "Re", Line = new Text("l") }) { Alone = SplitAlone.List }).Marks);
+        Assert.Equal("<div class=\"split-view\"><div class=\"split-pane split-entry\"><div class=\"split-scroll\">m</div></div></div>", Whole(new SplitView(null, new SplitPane(new Text("m"))) { Alone = SplitAlone.List }));
+    }
+
+    [Fact]
+    public void A_group_is_a_heading_item_before_its_first_row_only()
+    {
+        SplitRow Row(string id, Base.Ui.Words? group) => new(id, "/mail/" + id, "Ann", "x") { Group = group };
+        var html = Whole(new SplitList("/mail", "t.today", [Row("1", Base.Ui.Words.Key("t.today")), Row("2", Base.Ui.Words.Key("t.today")), Row("3", Base.Ui.Words.Data("May <2026>")), Row("4", Base.Ui.Words.Data("May <2026>")), Row("5", null), Row("6", Base.Ui.Words.Key("t.old"))]));
+        Assert.Equal(["Today", "May &lt;2026&gt;", "Older"], Regex.Matches(html, "<li class=\"split-group\"><h3>(.*?)</h3></li>").Select(m => m.Groups[1].Value));
+        Assert.Matches("<li class=\"split-group\"><h3>Today</h3></li><li id=\"row-1\">", html);
+        Assert.DoesNotContain("split-group", Whole(new SplitList("/mail", "t.today", [Row("1", null)])));
+    }
+
+    [Fact]
+    public void The_next_rows_do_not_begin_the_heading_that_stands_last_again() =>
+        Assert.Contains("rows[0]?.matches('li.split-group')", Repo.Read("src", "Base.Ui", "Components", "Pager", "Pager.js"));
+
+    [Fact]
+    public void A_row_that_cannot_be_chosen_has_no_box_and_the_rows_id_is_the_lists()
+    {
+        var html = Whole(new SplitList("/mail", "t.today", [new("7", "/mail/7", "Ann", "x"), new("8", "/mail/8", "Bea", "x") { Choosable = false }]) { Gestures = new RowGestures("sel") });
+        Assert.Contains("value=\"7\" form=\"sel\"", html);
+        Assert.DoesNotContain("value=\"8\"", html);
+        Assert.Contains("<ul class=\"list card split-list\" id=\"" + SplitList.RowsId("/mail") + "\"", html);
+    }
+
+    [Fact]
+    public void Gestures_give_every_row_a_box_of_the_form_and_write_the_grounds_in_templates()
+    {
+        var uses = new PageUses();
+        var list = new SplitList("/mail", "t.today", [new("7", "/mail/7", "Ann <x>", "x")])
+        {
+            Gestures = new RowGestures("sel") { Right = new("archive", "t.today"), Left = new("trash", "t.old", SwipeTone.Danger) },
+        };
+        var html = Whole(list, uses);
+        Assert.Contains(" data-gestures data-swipes>", html);
+        Assert.Contains("<li id=\"row-7\"><input type=\"checkbox\" class=\"rg-tick\" name=\"m\" value=\"7\" form=\"sel\" aria-label=\"Ann &lt;x&gt;\"><a class=\"row wrap\"", html);
+        Assert.Matches("</ul><b-rowgestures data-list=\"rows-[0-9a-f]{12}\" data-form=\"sel\" data-act=\"do\" hidden(=\"\")?>"
+            + "<template data-side=\"right\" data-value=\"archive\"><span class=\"rg-under rg-right rg-accent\" aria-hidden=\"true\"><span>Today</span></span></template>"
+            + "<template data-side=\"left\" data-value=\"trash\"><span class=\"rg-under rg-left rg-danger\" aria-hidden=\"true\"><span>Older</span></span></template></b-rowgestures>", html);
+        Assert.Contains("c/RowGestures.js", uses.Files);
+        var plain = Whole(new SplitList("/mail", "t.today", [new("7", "/mail/7", "Ann", "x")]));
+        Assert.DoesNotContain("gestures", plain);
+        Assert.DoesNotContain("checkbox", plain);
+    }
+
+    [Fact]
+    public void A_view_switch_as_a_menu_is_one_key_with_the_present_sign_and_a_check_at_the_present_view()
+    {
+        ViewSwitch Views(bool menu, int below = 0) => new("way", "below", new("right", "t.today", Ic.PaneRight), new("below", "t.old", Ic.PaneBelow)) { AsMenu = menu, HideBelow = below };
+        string Bar(ViewSwitch v) => Whole(new FilterBar("t.today", "/mail", []) { Views = v });
+        var html = Bar(Views(true, 1280));
+        Assert.Contains("<div class=\"view-menu view-from-1280\"><b-menu>", html);
+        Assert.Matches("<summary class=\"btn[^\"]*field-h[^\"]*\"[^>]*><svg[^>]*><use href=\"[^\"]*#pane-below\"", html);
+        Assert.Matches("<a class=\"menu-item\" href=\"/mail\\?way=below\" aria-current=\"true\"><svg.*?</svg><span class=\"grow\">Older</span><svg[^>]*><use href=\"[^\"]*#check\"", html);
+        Assert.DoesNotContain("view-switch", html);
+        Assert.Contains("<div class=\"view-switch\" role=\"group\"", Bar(Views(false)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Views(true, 800));
+    }
+
+    [Fact]
+    public void A_bar_under_writes_the_dock_where_the_app_puts_it_and_only_when_it_is_added_to_the_page()
+    {
+        var bar = new ActionBar(null, null, new LinkButton("/mail/new", "t.today", ButtonKind.Primary), new Button("t.old", ButtonKind.QuietDanger)) { Pill = true, Place = ActionPlace.Under };
+        Assert.Throws<InvalidOperationException>(() => Whole(bar.Here));
+        Assert.Throws<InvalidOperationException>(() => Whole(new ActionBar(null, null).Here));
+        bar.Registered = true;
+        Assert.Equal("", Whole(bar.Here));          // no dock in this frame: the head and the top bar have the keys
+        bar.Dock = PageActions.Of([bar]);
+        var html = Whole(bar.Here);
+        Assert.StartsWith("<div class=\"action-bar float-bar action-pill actions-dock under\"", html);
+        Assert.Contains("bar-del", html);          // the red delete key stands as in the frame's dock
     }
 }
