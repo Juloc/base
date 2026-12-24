@@ -246,7 +246,9 @@ class BDropdown extends HTMLElement {
     list.addEventListener('mousedown', (e) => { if (!e.target.closest('.dd-search')) e.preventDefault(); });
     optionsEl.addEventListener('click', (e) => { const el = e.target.closest('.dd-option'); this.#choose(this.#items.find((i) => i.el === el)); });
     optionsEl.addEventListener('pointermove', (e) => { const el = e.target.closest('.dd-option'), item = this.#items.find((i) => i.el === el); if (item && item !== this.#items[this.#active]) this.#setActive(item, false); });
-    const outside = (e) => { if (!list.contains(e.target) && !this.#button.contains(e.target)) this.#close(false); };
+    // on a phone the ground behind the list takes the whole press: gone at pointerdown, the click would fall on what lies under it (the filter sheet's own ground, which closes it and with it the choice just made)
+    const outside = (e) => { if (e.target !== scrim && !list.contains(e.target) && !this.#button.contains(e.target)) this.#close(false); };
+    scrim?.addEventListener('click', () => this.#close(false));
     const reposition = (e) => { if (!(e?.target instanceof Node && list.contains(e.target))) this.#place(); };      // a resize comes from the window, which is no node
     document.addEventListener('pointerdown', outside, true);
     addEventListener('resize', reposition); addEventListener('scroll', reposition, true);

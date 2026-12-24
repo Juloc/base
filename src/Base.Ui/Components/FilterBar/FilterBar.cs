@@ -241,7 +241,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         var needs = Needs(ref h);
         h.Open(Tag.Div); h.Class("fbar"u8); if (Strip) h.Class("strip"u8);
         Form.Begin(ref h, path, "fb-form", get: true);
-        h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, labelKey);
+        h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, labelKey); h.Set(Attr.Autocomplete, "off");      // the fields say what the address says, never what the browser remembers (FilterBar.js)
         Carried(ref h);
         OpenRow(ref h, needs);
         h.Open(Tag.Div); h.Class("fb-chips"u8); Toolbar.WriteChips(ref h, ActiveChips(ref h, needs)); h.Close(Tag.Div);
@@ -332,6 +332,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         public void Write(ref Html h)
         {
             Form.Begin(ref h, bar.Path, "fb-stack", get: true);
+            h.Set(Attr.Autocomplete, "off");
             bar.Carried(ref h);
             if (bar.SearchValue.Length > 0) Hidden(ref h, bar.SearchName, bar.SearchValue);
             foreach (var f in bar.Filters) bar.Control(ref h, f, prefix);

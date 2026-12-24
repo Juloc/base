@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
 
+- **Fixed: a filter field after the back key, and a tap beside the list on a phone.** The kept page showed the choice made last over a list that did not have it; the fields now take back what the address says. On a phone the tap that closes a list or calendar also closed the filter sheet under it and dropped the choice just made; the ground behind the list now takes the whole tap (`Dropdown`, `DatePicker`).
 - **A filter of a `FilterBar` is said by its symbol and the chosen names (look change for every app with a filter bar):** "[person] Mia, Ben, +3", as many names as fit; while nothing is chosen the symbol and the filter's own name, never "any". A screen reader and the tooltip always get the name. `FilterItem.Sign(icon)` sets the symbol, else the base takes one by what the filter is (calendar, check, person, list). The fields have one fixed width, a range of days a wider one in which two days with their years are read whole. The row no longer wraps and the search is wider: the filters that do not fit the bar's width stand behind "Filter" from the end, decided by the server's widths and the stylesheet, so nothing moves after load. An app has nothing to change.
 
 ## 2.0.1-dev.89 (tagged 24 Dec)
