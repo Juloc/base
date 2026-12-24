@@ -5279,7 +5279,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Small",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string labelKey, IReadOnlyList<DayHead> days, IReadOnlyList<MarkRow> rows)"
       ]
@@ -12537,7 +12543,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "WideOnly",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IComponent[] main, IComponent[] side)"
       ]
@@ -12702,6 +12714,11 @@
         {
           "name": "Under",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "WideHref",
+          "type": "string",
           "access": "init"
         }
       ],
@@ -21939,7 +21956,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "AfterDialog",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string name, IComponent[] children)"
       ]
