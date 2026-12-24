@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.108 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.109 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.108 (tagged 25 Dec)
 
 - **Additive (decision 1053): a save in a window need not load the page again.** `new SwapPart(name, ...) { AfterDialog = true }` marks what a window over the page may change; `DialogHost.js` then swaps these parts and shows the toast. A page that marks nothing loads as before.
 - **Additive (decision 1053):** `MainSide.WideOnly` (a side column only from 2000 px of window), `MarkRow.WideHref` (the row's way there) and `DayMarks.Small` (weeks as small signs in a window).
