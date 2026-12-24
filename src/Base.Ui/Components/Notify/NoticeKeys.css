@@ -1,0 +1,9 @@
+/* the keys under the list of the desk's panel (decision 1048): one plate as the cards above it, three equal shares; the keys are StackKey.css */
+.notice-keys { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: var(--s2); padding: 7px; border-radius: var(--r-l); --own: var(--surface); background: var(--own); box-shadow: var(--plate); }
+.notice-keys form { display: contents; }
+/* a phone: only the list scrolls, the bar stands at the foot above the grip */
+@media (max-width: 599px) {
+  .d-notices:has(.notice-keys) > .notice-panel { flex: 1 1 0; min-height: 260px; display: flex; flex-direction: column; }
+  .d-notices:has(.notice-keys) .notice-list { flex: 0 1 auto; min-height: 0; align-content: start; margin: var(--s3) calc(-1 * var(--s3)) 0; padding: 0 var(--s3) var(--s1); overflow-y: auto; overscroll-behavior: contain; }
+  .d-notices .notice-keys { margin-top: auto; }
+}

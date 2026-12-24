@@ -614,6 +614,17 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Messages", "Notification keys", "The panel over the clock of an app that turns on DeskFrame.NoticeKeys (decision 1048): no head; under the list one plate with \"Mark all read\", \"Clear all\" and \"All notifications\". With nothing unread the first key is off, with no notification both posting keys are off; the plate keeps its place and height. On a phone it stands at the foot and only the list scrolls.", typeof(NoticeList), typeof(DeskFrame))]
+    private static IComponent NoticeKeysExample()
+    {
+        // show
+        var now = new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero);
+        NoticeEntry[] unread = [new(2, "Todo", "The backup is late", "It has not run since yesterday evening.", null, "warn", now.AddHours(-3), false)];
+        NoticeEntry[] read = [unread[0] with { Read = true }];
+        return new El(Tag.Div, new NoticeList(unread, "/base/catalog") { Keys = true }, new NoticeList(read, "/base/catalog") { Keys = true }, new NoticeList([], "/base/catalog") { Keys = true }).Class("stack");
+        // end
+    }
+
     [Example("Messages", "State tag", "The state of an entry in a list: a soft tag with an icon, so the colour is never the only sign. Five states with their icon (active, attention, blocked, hidden, waiting); the words and the icon can be replaced.", typeof(StateTag))]
     private static IComponent StateTagExample()
     {
