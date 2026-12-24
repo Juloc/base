@@ -6,14 +6,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
 
-## 2.0.1-dev.89 (tagged 24 Dec)
-
-- **Additive: a grouped task list and an optional day and time (decision 997):** `GroupColumns` with `ColumnGroup` (groups of raised rows side by side from 900 px, one under another on a phone, folding that is remembered, a quiet `Foot`), `TaskRow`, `TickCell.Mark`, `Calm` and `Dialog`, and `WhenPick` (element `b-whenpick`, `WhenPick.TryRead`, `el.suggest`, `el.reset`, event `whenpick`). No other app changes; texts `whenpick.*`.
-- **Fixed: a date field inside a dialog.** Its calendar stood behind the dialog and could not be pressed; it now opens in the top layer inside the dialog, as the dropdown's list does. Nothing changes on a page.
-- **Additive: tabs beside the title, the strip of a list that is no table, the body of an opened task (decision 1004):** `TaskSheet` with `TaskFact` and `TaskStep` (steps as compact lines, facts as keys in a set-in box); `PageBody.HeadTabs(Capsule)` (on a phone the first line, full width), `FilterBar.Strip` (a set-in tray; below 900 px the search and the filters are keys of the top bar, the filters with their number). No other page changes.
-
-## 2.0.1-dev.88
-
 - **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).
 - **`Shortcut.Dialog` and `PrintButton` in a page's "⋮" (additive):** a key may open a dialog page over the page; a print button among the actions is a line of the menu.
 - **`TimeBlock.Dialog`, `AllDayItem.Dialog`, `AgendaEntry.Dialog` (additive, off by default):** the entry's page opens as a dialog over the calendar, as `LinkButton.Dialog` does.
@@ -26,6 +18,15 @@ what apps rely on; such changes are marked **Breaking**.
 - **`FoldRow` (decision 958):** `Fixed` rows with `End` for what cannot be changed; the first field of an opened row no longer shows the row's own label a second time (it stays for screen readers).
 - **Keyboard shortcuts of a page (additive, opt-in, decision 950):** `PageKeys(Shortcut.Go("t", textKey, "/today"), Shortcut.Press("c", textKey, "control-id"))`, `?` lists them, `PageKeys.Entry()` puts the list into a menu, `MenuItem { Key = "c" }` shows the key at its end. The person turns them off in that list (setting `page_keys`).
 - **Pages print cleanly (additive; changes only the printed page, decision 951):** every page links `print.css` for paper (no menu, bars or buttons, one line on top, black on white, a calendar's grids fitted to one page); new part `PrintButton`; new symbol `printer`.
+
+## 2.0.1-dev.89 (tagged 24 Dec)
+
+- **Additive: a grouped task list and an optional day and time (decision 997):** `GroupColumns` with `ColumnGroup` (groups of raised rows side by side from 900 px, one under another on a phone, folding that is remembered, a quiet `Foot`), `TaskRow`, `TickCell.Mark`, `Calm` and `Dialog`, and `WhenPick` (element `b-whenpick`, `WhenPick.TryRead`, `el.suggest`, `el.reset`, event `whenpick`). No other app changes; texts `whenpick.*`.
+- **Fixed: a date field inside a dialog.** Its calendar stood behind the dialog and could not be pressed; it now opens in the top layer inside the dialog, as the dropdown's list does. Nothing changes on a page.
+- **Additive: tabs beside the title, the strip of a list that is no table, the body of an opened task (decision 1004):** `TaskSheet` with `TaskFact` and `TaskStep` (steps as compact lines, facts as keys in a set-in box); `PageBody.HeadTabs(Capsule)` (on a phone the first line, full width), `FilterBar.Strip` (a set-in tray; below 900 px the search and the filters are keys of the top bar, the filters with their number). No other page changes.
+
+## 2.0.1-dev.88
+
 - **Additive: `JobKey`, a key that starts its job and shows it in itself (decision 995):** ready, waiting, running (percent or a ring), done or the link to the result, taken back, failed with "try again", locked; one width in every state. With script it posts in the background and takes over the key and named parts from the answer; it follows the app's stream, or a `LiveRegion` around it updates it in place. After a confirm dialog the page stays. `LiveRegion` keeps the node and the focus of such a key and lets it take over its own state. The catalogue has a live sample at `/base/catalog/jobs` with made-up jobs: a new page, two parts and the stream `/api/live/catalog-jobs` in every app, behind a session, in memory and bounded.
 - **Additive: a sortable list says which row was moved (decision 1005):** after every move that changed the order (arrow keys, buttons, letting go of a drag) `<b-sortable>` dispatches a bubbling `sorted` event, `detail { key, before }` (the row's `data-key` and the one now following it, null at the end); saving with the form is unchanged. A row without a number moves without an error.
 - **Additive: a media card can show a square cover and dim its picture (decision 1006):** `MediaCard.Shape = MediaShape.Square` (1:1) and `MediaCard.Dimmed` (the picture alone at 55 percent; keys and tags stay full). The default is unchanged.
