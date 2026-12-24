@@ -91,7 +91,6 @@ internal static partial class CatalogueExamples
             FilterItem.Range("from", "to", "catalog.filterbar.due", "2026-12-01", "2027-01-15"),
             FilterItem.Multi("person", "catalog.filterbar.person", [new("mia", "", Text: "Mia"), new("ben", "", Text: "Ben"), new("lea", "", Text: "Lea"), new("tom", "", Text: "Tom"), new("ida", "", Text: "Ida")], ["mia", "ben", "lea", "tom", "ida"]),
             FilterItem.Toggle("due", "catalog.filterbar.only_due", false),
-            FilterItem.Multi("created", "catalog.filterbar.created", [new("week", "catalog.filterbar.week", true), new("older", "catalog.filterbar.older")]),
         ])
         {
             SearchPlaceholderKey = "catalog.p7a.toolbar.search",
