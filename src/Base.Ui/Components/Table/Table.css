@@ -357,5 +357,3 @@ b-table.has-under .table.rich tr.t-under > td { height: auto; padding: 0 var(--s
 @media (scripting: enabled) { .table-panel.v-tiles:has(template.t-menu) .table.rich tr.t-row .t-acts .btn.quiet { display: none; } }
 @media (scripting: none) { .table-panel.v-tiles .table.rich tr.t-row .t-acts .btn.quiet { display: inline-flex; } }
 @media (min-width: 700px) { .table-panel.v-tiles .table.rich tbody { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--s3); } }
-/* a category dot before the title of a row: a little air, the space alone let it stick */
-.table.rich td a > .tint-dot { margin-inline-end: 4px; }
