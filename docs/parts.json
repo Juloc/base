@@ -482,6 +482,11 @@
           "access": "init"
         },
         {
+          "name": "Early",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Edge",
           "type": "int?",
           "access": "init"
