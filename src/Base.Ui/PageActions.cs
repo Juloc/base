@@ -159,7 +159,9 @@ internal sealed class PageActions
             h.Open(Tag.BChanged); h.Set(Attr.DataSelectForm, _watched!); h.Close(Tag.BChanged);
             h.Close(Tag.Span);
         }
-        if (_main is not null) Slot(ref h, _main, _fit.TryGetValue(_main, out var mc) ? act + " top-main top-key " + mc : act + " top-main", cls);
+        // the main action has its word on a computer everywhere, also in the menu frame's head, whose other keys are round icons (decision 1015)
+        var mainAct = dock ? act : "top-act";
+        if (_main is not null) Slot(ref h, _main, _fit.TryGetValue(_main, out var mc) ? mainAct + " top-main top-key " + mc : mainAct + " top-main", cls);
         if (_head is not null) { if (dock) Slot(ref h, _head, act, cls); else IconOnly(ref h, _head, _fit.TryGetValue(_head, out var hc) ? act + " top-key " + hc : act, cls); }       // a phone: an icon in the bar; a computer: a key in the dock
         if (fit is not null)
             foreach (var a in _rest)

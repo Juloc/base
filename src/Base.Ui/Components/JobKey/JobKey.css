@@ -46,7 +46,6 @@
 .jk-bar:is(.round, .jk-icon) { width: var(--touch); grid-template-columns: minmax(0, 1fr); container: jk / inline-size; }
 .top-acts > .jk-bar.top-x { display: none; }
 .dock-acts > .jk-bar .jk-say { inset-block: auto calc(100% + 4px); }      /* the dock is at the foot of the page: the sentence of a fault stands above it */
-.actions-dock.short .dock-acts > .jk-bar { width: 50px; grid-template-columns: minmax(0, 1fr); container: jk / inline-size; }
 /* moved into the "more" menu: a line of the menu that goes on running */
 .menu > .jk-bar { width: 100%; grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 899px) {
