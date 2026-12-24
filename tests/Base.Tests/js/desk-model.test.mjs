@@ -1,7 +1,7 @@
 // The taskbar's model (decision 819): the strokes of a key, the rows of the window list, what the X closes, and what is dropped as stale. Run by DeskTaskbarTests in node on a copy of DeskModel.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, startPlace, WALL_ROW, keyState, keyMenu, mergeOrder, moveTo, sortValid, edgeScroll, sortIndex, dropIndex, menuTab, longestPlace } from './DeskModel.js';
+import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, startPlace, WALL_ROW, keyState, keyMenu, mergeOrder, moveTo, sortValid, edgeScroll, sortIndex, dropIndex, menuTab, longestPlace, keyInput, nextOf, windowMenu, peekKey, peekWidth } from './DeskModel.js';
 
 const w = (id, app, over = {}) => ({ session: '', id, app, title: 'T' + id, min: false, front: false, ...over });
 
@@ -161,4 +161,73 @@ test('a window no link opened takes the picture of the longest place that holds 
   assert.equal(longestPlace('/settings', places), 3);
   assert.equal(longestPlace('/storex', places), -1);
   assert.equal(longestPlace('/other', places), -1);
+});
+
+// ---- the inputs on an app's key (decision 993): every cell of the table of the taskbar ----
+
+const none = { count: 0 }, one = { count: 1 }, oneFront = { count: 1, front: true }, many = { count: 3 }, manyFront = { count: 3, front: true };
+const table = [
+  // input                                            no window   one (behind) one (in front) several   several (one in front)
+  ['click', { kind: 'click' },                        'launch',   'front',     'minimise',    'peek',    'peek'],
+  ['hover (mouse)', { kind: 'hover' },                'none',     'peek',      'peek',        'peek',    'peek'],
+  ['hover (finger)', { kind: 'hover', mouse: false }, 'none',     'none',      'none',        'none',    'none'],
+  ['tap', { kind: 'click', mouse: false },            'launch',   'front',     'minimise',    'peek',    'peek'],
+  ['middle click', { kind: 'middle' },                'launch',   'new',       'new',         'new',     'new'],
+  ['Shift+click', { kind: 'click', shift: true },     'launch',   'new',       'new',         'new',     'new'],
+  ['Ctrl+click', { kind: 'click', ctrl: true },       'launch',   'front',     'front',       'next',    'next'],
+  ['right click', { kind: 'context' },                'menu',     'menu',      'menu',        'menu',    'menu'],
+  ['long press', { kind: 'longpress', mouse: false }, 'menu',     'menu',      'menu',        'menu',    'menu'],
+  ['Shift+right click', { kind: 'context', shift: true }, 'menu', 'winmenu',   'winmenu',     'winmenu', 'winmenu'],
+];
+
+test('the table of inputs: every input on a key with none, one or several windows', () => {
+  for (const [name, event, ...cells] of table) {
+    [none, one, oneFront, many, manyFront].forEach((state, i) => assert.equal(keyInput(event, state), cells[i], name + ', ' + JSON.stringify(state)));
+  }
+});
+
+test('the preview and the inputs: a second click closes what a click opened, a click keeps what hovering opened, a neighbour takes over at once', () => {
+  assert.equal(keyInput({ kind: 'click' }, { ...many, peek: 'click' }), 'unpeek');
+  assert.equal(keyInput({ kind: 'click' }, { ...many, peek: 'hover' }), 'peek');
+  assert.equal(keyInput({ kind: 'click' }, { ...many, other: true }), 'peek');
+  assert.equal(keyInput({ kind: 'click' }, { ...oneFront, peek: 'hover' }), 'minimise');
+  assert.equal(keyInput({ kind: 'hover' }, { ...many, peek: 'hover' }), 'none');
+  assert.equal(keyInput({ kind: 'hover' }, { ...one, other: true }), 'peek');
+  assert.equal(keyInput({ kind: 'hover' }, { ...none, other: true }), 'unpeek');
+});
+
+test('Ctrl+click goes round the windows of the app', () => {
+  const l = ['a', 'b', 'c'];
+  assert.equal(nextOf(l, 'a'), 'b');
+  assert.equal(nextOf(l, 'c'), 'a');
+  assert.equal(nextOf(l, null), 'a');
+  assert.equal(nextOf([], null), null);
+});
+
+test('the menu of the windows: restore, minimise, close, for all when there are several, and a line that would change nothing is off', () => {
+  assert.deepEqual(windowMenu([{ min: false }]).map((l) => [l.act, l.many, l.off]), [['restore', false, true], ['min', false, false], ['close', false, false]]);
+  assert.equal(windowMenu([{ big: true }])[0].off, false);
+  assert.deepEqual(windowMenu([{ min: true }, { min: false, big: true }]).map((l) => [l.many, l.off]), [[true, false], [true, false], [true, false]]);
+  assert.equal(windowMenu([{}, { big: true }])[0].off, true);
+  assert.equal(windowMenu([{ min: true }, { min: true }])[1].off, true);
+});
+
+test('the keys of the preview go round, choose, close one card and leave', () => {
+  assert.deepEqual(peekKey('ArrowRight', 2, 3), { act: 'move', to: 0 });
+  assert.deepEqual(peekKey('ArrowLeft', 0, 3), { act: 'move', to: 2 });
+  assert.deepEqual(peekKey('ArrowLeft', -1, 3), { act: 'move', to: 2 });
+  assert.deepEqual(peekKey('ArrowDown', -1, 3), { act: 'move', to: 0 });
+  assert.deepEqual(peekKey('End', 0, 3), { act: 'move', to: 2 });
+  assert.deepEqual(peekKey('Enter', 1, 3), { act: 'choose' });
+  assert.equal(peekKey('Enter', -1, 3), null);
+  assert.deepEqual(peekKey('Delete', 1, 3), { act: 'close' });
+  assert.deepEqual(peekKey('Escape', -1, 0), { act: 'leave' });
+  assert.equal(peekKey('a', 0, 3), null);
+});
+
+test('the cards are 220 wide, smaller down to 150, then a list', () => {
+  assert.equal(peekWidth(2, 1400), 220);
+  assert.equal(peekWidth(8, 1400), 168);
+  assert.equal(peekWidth(10, 1400), 0);
+  assert.equal(peekWidth(10, 2500), 220);
 });

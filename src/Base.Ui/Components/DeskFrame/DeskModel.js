@@ -155,6 +155,65 @@ export function dropIndex(x, boxes, omit = -1) {
 /** Tab in a list or menu of the taskbar goes round inside it, so the keyboard never leaves it open behind: the row to focus when the browser's own step would leave, else -1 (the browser steps). <at> is -1 on the list itself. */
 export const menuTab = (count, at, back) => (!count ? -1 : back ? (at <= 0 ? count - 1 : -1) : at === count - 1 ? 0 : -1);
 
+// ---- what a press of an app's key does (decision 993): the taskbar's keys behave as in Windows ----
+
+/**
+ * The action of one input on the key of an app (not on the keys of the remote groups, not on a phone).
+ *   event = { kind: 'click' | 'hover' | 'middle' | 'context' | 'longpress', shift, ctrl, mouse }   a click from the keyboard or a finger is a click; mouse is false for a finger or a pen
+ *   state = { count, front, peek: 'hover' | 'click' | null, other }   count: the windows of the key; front: one of them is the front window; peek: how the preview of THIS key was opened; other: the preview of another key is open
+ * The answer: launch (no window yet: open the app), front, minimise, next (the next window of the app), new (another window), peek (show the preview, or keep it open), unpeek, menu (the key's menu), winmenu (the menu of its windows), none.
+ */
+export function keyInput({ kind, shift = false, ctrl = false, mouse = true }, { count, front = false, peek = null, other = false }) {
+  if (kind === 'hover') {
+    if (!mouse) return 'none';
+    if (!count) return other ? 'unpeek' : 'none';
+    return peek ? 'none' : 'peek';
+  }
+  if (kind === 'context') return shift && count ? 'winmenu' : 'menu';
+  if (kind === 'longpress') return 'menu';
+  if (!count) return 'launch';
+  if (kind === 'middle' || shift) return 'new';
+  if (ctrl) return count === 1 ? 'front' : 'next';
+  if (count === 1) return front ? 'minimise' : 'front';
+  return peek === 'click' ? 'unpeek' : 'peek';
+}
+
+/** the window Ctrl+click goes to: the one after the front window in the list, the first when none of them is in front */
+export const nextOf = (list, front) => (list.length ? list[(list.indexOf(front) + 1) % list.length] : null);
+
+/**
+ * The menu of Shift+right click: what acts on the windows of a key. One window: restore, minimise, close; several: all of them. `off` is a line that would change nothing.
+ * list: [{ min, big }] — big is a window that is maximised or snapped (restore gives it its own place back).
+ */
+export function windowMenu(list) {
+  const many = list.length > 1;
+  return [
+    { act: 'restore', many, off: !list.some((e) => e.min || (!many && e.big)) },
+    { act: 'min', many, off: list.every((e) => e.min) },
+    { act: 'close', many, off: !list.length },
+  ];
+}
+
+/** a key in the open preview: { act: 'move', to } | 'choose' | 'close' | 'leave', null when the preview has nothing to do with it; at is the chosen card (-1: none yet) */
+export function peekKey(key, at, count) {
+  if (key === 'Escape') return { act: 'leave' };
+  if (!count) return null;
+  const move = (to) => ({ act: 'move', to: (to + count) % count });
+  if (key === 'ArrowRight' || key === 'ArrowDown') return move(at + 1);
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return move(at < 0 ? count - 1 : at - 1);
+  if (key === 'Home') return move(0);
+  if (key === 'End') return move(count - 1);
+  if ((key === 'Enter' || key === ' ') && at >= 0) return { act: 'choose' };
+  if (key === 'Delete' && at >= 0) return { act: 'close' };
+  return null;
+}
+
+/** how wide the cards of the preview are when `count` of them stand side by side in `room` px: 220, smaller down to 150, then 0: a list of picture and title instead */
+export function peekWidth(count, room, gap = 8) {
+  const w = Math.floor((room - gap * (count - 1)) / Math.max(1, count));
+  return w >= 150 ? Math.min(220, w) : 0;
+}
+
 // which of <places> (paths of this server, with or without query) holds <path>: the longest one that is the path or a folder of it; "/" holds nothing. -1: none
 export function longestPlace(path, places) {
   const at = String(path).split(/[?#]/)[0];
