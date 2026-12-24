@@ -19,6 +19,12 @@ public sealed record SplitRow(string Id, string Href, string Title, string When)
 
     /// <summary>The row whose entry is shown beside the list.</summary>
     public bool Current { get; init; }
+
+    /// <summary>
+    /// The group the row belongs to (a day: <c>Words.Key("mail.today")</c>). Its name is written as a heading in an item of its own before the first row of the group; give every row of the group the same. It is not drawn while the list stands
+    /// beside or above an entry. A following page of <see cref="SplitList.MoreHref"/> does not begin the heading that stands last a second time.
+    /// </summary>
+    public Words? Group { get; init; }
 }
 
 /// <summary>
@@ -37,7 +43,13 @@ public sealed class SplitList(string address, string labelKey, IEnumerable<Split
     {
         h.Use("c/SplitList.first.js");
         h.Open(Tag.Ul); h.Class("list"u8); h.Class("card"u8); h.Class("split-list"u8); h.Set(Attr.Id, RowsId(address)); h.AttrT(Attr.AriaLabel, labelKey);
-        foreach (var r in rows) Row(ref h, r);
+        Words? group = null;
+        foreach (var r in rows)
+        {
+            if (r.Group is { } next && !(group is { } last && last.Same(next))) Heading(ref h, next);
+            group = r.Group;
+            Row(ref h, r);
+        }
         h.Close(Tag.Ul);
         new Pager(MoreHref) { Into = RowsId(address), Back = address, LabelKey = "pager.more" }.Write(ref h);
         // after the rows: when the parser makes this element, every row is there and the place can be set before anything is painted
@@ -46,6 +58,13 @@ public sealed class SplitList(string address, string labelKey, IEnumerable<Split
 
     // two lists of one page have two addresses, so two ids; the same on every page of one list
     private static string RowsId(string address) => "rows-" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(address)))[..12];
+
+    private static void Heading(ref Html h, Words words)
+    {
+        h.Open(Tag.Li); h.Class("split-group"u8);
+        h.Open(Tag.H3); words.Write(ref h); h.Close(Tag.H3);
+        h.Close(Tag.Li);
+    }
 
     private static void Row(ref Html h, SplitRow r)
     {

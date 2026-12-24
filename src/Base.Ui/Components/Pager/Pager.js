@@ -36,6 +36,8 @@ const groupKey = (el) => el.dataset.day ?? (el.matches('tbody.t-grp') ? el.query
 const entries = (group) => (group.dataset.day ? [...group.querySelector('.day-rows').children] : [...group.querySelectorAll(':scope > tr:not(.t-group)')]);
 
 function join(list, rows, before) {
+  // a list with headings between its rows (SplitList groups): the heading that stands last is not begun again
+  if (!before && rows[0]?.matches('li.split-group') && [...list.querySelectorAll(':scope > li.split-group')].at(-1)?.textContent === rows[0].textContent) rows.shift();
   const groups = list.querySelectorAll(':scope > section.day, :scope > tbody.t-grp');
   const here = groups[before ? 0 : groups.length - 1];
   const at = before ? rows.length - 1 : 0;
