@@ -144,8 +144,8 @@
 /* two icon keys and the keys with words in one row of a phone (owner, 24 Dec: the words keep their icons). Only when the row is really too narrow an icon goes: first the first key's (cancel), then the last one's (save). A key that is
    narrower than its icon and its word puts the word on a second line of its own full height, and the first line, the icon, lies above the clipped edge; a word is never cut and never breaks. No script measures. */
 @media (max-width: 599px) {
-  .sheet-foot:has(> .sheet-foot-start > :nth-child(2)) { --foot-gap: 8px; --foot-pad: 10px; }
-  .sheet-foot:has(> .sheet-foot-start > :nth-child(2)), .sheet-foot-start:has(> :nth-child(2)), .sheet-foot-start:has(> :nth-child(2)) + .sheet-foot-end { gap: var(--foot-gap); }
+  .sheet-foot:has(> .sheet-foot-start > :nth-child(2)) { --foot-gap: 8px; --foot-pad: 10px; gap: var(--foot-gap); }
+  .sheet-foot-start:has(> :nth-child(2)), .sheet-foot-start:has(> :nth-child(2)) + .sheet-foot-end { gap: var(--foot-gap); }
   .sheet-foot-start:has(> :nth-child(2)) + .sheet-foot-end > .btn:not(.icon-only) { flex: 0 1 auto; flex-wrap: wrap; align-content: flex-end; min-width: min-content; height: var(--touch, 44px); padding: 0 var(--foot-pad); gap: 0 6px; line-height: var(--touch, 44px); white-space: nowrap; overflow: clip; }
   .sheet-foot-start:has(> :nth-child(2)) + .sheet-foot-end > .btn:not(.icon-only, :last-child) { flex-shrink: 9999; }
 }
