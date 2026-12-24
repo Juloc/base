@@ -36,6 +36,9 @@ public sealed class SplitList(string address, string labelKey, IEnumerable<Split
     /// <summary>The page with the next rows of this list (a cursor in its address). Its rows are added by scrolling (<see cref="Pager.Endless"/>); without script it is a link that loads that page.</summary>
     public string? MoreHref { get; init; }
 
+    /// <summary>Swipe, long press and Ctrl/Shift click on the rows; every row then holds a check box of the gestures' form (<see cref="RowGestures"/>). Null (the default): none, the markup is as before.</summary>
+    public RowGestures? Gestures { get; init; }
+
     /// <summary>The anchor of a row, for a page that leads back to it (<c>page.Back($"/mail#{SplitList.Anchor(id)}")</c>, with <c>RowList</c> rows that have this <see cref="ListRow.Id"/>).</summary>
     public static string Anchor(string id) => "row-" + id;
 
@@ -43,14 +46,16 @@ public sealed class SplitList(string address, string labelKey, IEnumerable<Split
     {
         h.Use("c/SplitList.first.js");
         h.Open(Tag.Ul); h.Class("list"u8); h.Class("card"u8); h.Class("split-list"u8); h.Set(Attr.Id, RowsId(address)); h.AttrT(Attr.AriaLabel, labelKey);
+        if (Gestures is not null) { h.Flag(Attr.Data("gestures")); h.Flag(Attr.Data("swipes")); }     // data-swipes: the page's own swipe (SwipeNav) leaves these rows alone
         Words? group = null;
         foreach (var r in rows)
         {
             if (r.Group is { } next && !(group is { } last && last.Same(next))) Heading(ref h, next);
             group = r.Group;
-            Row(ref h, r);
+            Row(ref h, r, Gestures);
         }
         h.Close(Tag.Ul);
+        Gestures?.Write(ref h, RowsId(address));
         new Pager(MoreHref) { Into = RowsId(address), Back = address, LabelKey = "pager.more" }.Write(ref h);
         // after the rows: when the parser makes this element, every row is there and the place can be set before anything is painted
         h.Open(Tag.BSplitList); h.Set(Attr.Data("list"), address); h.Close(Tag.BSplitList);
@@ -66,13 +71,21 @@ public sealed class SplitList(string address, string labelKey, IEnumerable<Split
         h.Close(Tag.Li);
     }
 
-    private static void Row(ref Html h, SplitRow r)
+    private sealed class Tick(SplitRow r, RowGestures gestures) : IComponent
+    {
+        public void Write(ref Html h)
+        {
+            h.Open(Tag.Input); h.Set(Attr.Type, "checkbox"); h.Class("rg-tick"u8); h.Set(Attr.NameOf, gestures.TickName); h.Set(Attr.Value, r.Id); h.Set(Attr.FormId, gestures.FormId); h.Set(Attr.AriaLabel, r.Title);
+        }
+    }
+
+    private static void Row(ref Html h, SplitRow r, RowGestures? gestures)
     {
         var anchor = Anchor(r.Id);
         var href = r.Href.Contains('#') ? r.Href : r.Href + "#" + Uri.EscapeDataString(anchor);
         new ListRow(r.Lead, new Head(r), r.Line is null ? null : new Plain(r.Line))
         {
-            Href = href, Id = anchor, Current = r.Current, Extra = r.Third is null ? null : [new Third(r.Third)],
+            Href = href, Id = anchor, Before = gestures is null ? null : new Tick(r, gestures), Current = r.Current, Extra = r.Third is null ? null : [new Third(r.Third)],
         }.Write(ref h);
     }
 
