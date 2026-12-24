@@ -45,6 +45,97 @@ public class LegacyImportTests
     // ---- the import ----
 
     [Fact]
+    public async Task The_apps_own_write_commits_with_the_person_or_not_at_all_and_the_person_is_found_again_without_the_name()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db);
+        var legacy = TestAccounts.LegacyHash(Old);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => a.Import.ImportAsync("ada", legacy, "member", false, "account-1", (_, _, _) => throw new InvalidOperationException("the app's write failed")));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from users"));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from user_settings"));
+
+        var written = Guid.Empty;
+        var made = await a.Import.ImportAsync("ada", legacy, "member", false, "account-1", async (tx, id, ct) =>
+        {
+            written = id;
+            await tx.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'app.mark', 'true')", ct, id);
+        });
+        Assert.True(made.Ok, made.Error?.Code);
+        Assert.Equal(made.Value, written);
+        Assert.Equal(2L, await db.ScalarAsync<long>("select count(*) from user_settings"));
+
+        Assert.Equal(made.Value, await a.Import.FindAsync("account-1", null));
+        Assert.Equal(made.Value, await a.Import.FindAsync("account-2", legacy));                       // still holds that very hash
+        Assert.Null(await a.Import.FindAsync("account-2", TestAccounts.LegacyHash(Old)));                // another hash of the same password
+        Assert.Null(await a.Import.FindAsync("ada", null));                                              // never by the name
+    }
+
+    [Fact]
+    public async Task A_replaced_old_password_ends_the_sessions_and_is_the_one_that_signs_in()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (a, id) = await ImportedAsync(db, secondFactorOptional: true);
+        const string Later = "password changed in the other system";
+        Assert.True((await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip)).Ok);
+        Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from sessions"));
+
+        Assert.True(await a.Import.ReplacePasswordAsync(id, TestAccounts.LegacyHash(Later)));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from sessions"));
+        Assert.False((await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip)).Ok);
+        var signedIn = await a.Service.BeginLoginAsync("ada", Later, TestAccounts.Ip);
+        Assert.True(signedIn.Ok, signedIn.Error?.Code);
+        Assert.NotNull(signedIn.Value.Done);
+        var after = (await a.Users.FindByIdAsync(id))!;
+        Assert.StartsWith("argon2id$", after.PasswordHash);
+        Assert.False(after.Imported);
+
+        Assert.False(await a.Import.ReplacePasswordAsync(id, "not a hash"));
+        Assert.False(await a.Import.ReplacePasswordAsync(Guid.NewGuid(), TestAccounts.LegacyHash(Later)));
+    }
+
+    [Fact]
+    public async Task An_old_password_replaces_only_that_of_a_person_of_an_import()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (a, ada) = await ImportedAsync(db, secondFactorOptional: true);
+        var legacy = TestAccounts.LegacyHash("password changed in the other system");
+        await ConfirmedAsync(a, "local");
+        var local = (await a.Users.FindByNameAsync("local"))!.Id;
+        Assert.False(await a.Import.ReplacePasswordAsync(local, legacy));
+
+        // of the hub or of an outside provider: no password comes to them, whatever the caller asks for
+        await db.ExecAsync("update users set hub_sub = 'made-up-hub-person' where id = $1", ada);
+        Assert.False(await a.Import.ReplacePasswordAsync(ada, legacy, alsoWithoutPassword: true));
+        await db.ExecAsync("update users set hub_sub = null, oidc_issuer = 'https://example.com', oidc_sub = 'made-up-outside-person' where id = $1", ada);
+        Assert.False(await a.Import.ReplacePasswordAsync(ada, legacy, alsoWithoutPassword: true));
+
+        // a passkey alone: only when the caller says so
+        await db.ExecAsync("update users set oidc_issuer = null, oidc_sub = null, password_hash = '' where id = $1", ada);
+        Assert.False(await a.Import.ReplacePasswordAsync(ada, legacy));
+        Assert.True(await a.Import.ReplacePasswordAsync(ada, legacy, alsoWithoutPassword: true));
+    }
+
+    [Fact]
+    public async Task A_person_with_an_authenticator_keeps_it_when_the_old_password_is_replaced()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (a, bob) = await ImportedAsync(db, "bob");
+        var setup = await BeginAsync(a, "bob");
+        var secret = setup.Secret;
+        var stepToken = await StepOfAsync(a, "bob");
+        Assert.True((await a.Service.FinishImportSetupAsync(stepToken, a.Code(secret), TestAccounts.Ip, "agent")).Ok);
+        a.NextStep();
+        const string Later = "password changed in the other system";
+
+        Assert.True(await a.Import.ReplacePasswordAsync(bob, TestAccounts.LegacyHash(Later)));
+        var begun = await a.Service.BeginLoginAsync("bob", Later, TestAccounts.Ip);
+        Assert.True(begun.Ok, begun.Error?.Code);
+        Assert.Null(begun.Value.Done);                                                                    // the code is still asked
+        Assert.True((await a.Service.FinishLoginAsync(begun.Value.StepToken, a.Code(secret), TestAccounts.Ip, "agent")).Ok);
+    }
+
+    [Fact]
     public async Task The_import_maps_name_role_and_blocked_and_keeps_the_old_hash_with_its_prefix()
     {
         await using var db = await TestDb.CreateAsync();
@@ -213,6 +304,23 @@ public class LegacyImportTests
     }
 
     // ---- an import that is not finished expires ----
+
+    [Fact]
+    public async Task The_sweep_keeps_an_administrator_while_no_other_one_can_sign_in()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (a, ada) = await ImportedAsync(db, role: "admin", secondFactorOptional: true);
+        var bea = (await a.Import.ImportAsync("bea", TestAccounts.LegacyHash(Old), "admin", blocked: false)).Value;
+        a.Clock.Advance(TimeSpan.FromDays(31));
+
+        Assert.Equal(0, await a.Users.ExpireImportsAsync(a.Clock.GetUtcNow() - TimeSpan.FromDays(30)));       // nobody else could invite either of them
+        Assert.True((await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip)).Ok);
+
+        // one of them has signed in and counts: now the other one can expire
+        Assert.Equal(1, await a.Users.ExpireImportsAsync(a.Clock.GetUtcNow() - TimeSpan.FromDays(30)));
+        Assert.Equal(PersonState.Invited, (await a.Users.FindByIdAsync(bea))!.State);
+        Assert.Equal(PersonState.Active, (await a.Users.FindByIdAsync(ada))!.State);
+    }
 
     [Fact]
     public async Task An_import_works_inside_its_window_and_is_refused_like_a_wrong_password_after_it_and_the_person_is_listed_for_an_invitation()

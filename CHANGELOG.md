@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.92 (on dev; the release will be 2.0.1)
 
 - **Look change for every app (decision 1037): everything that can be pressed answers the mouse.** White, filled and tinted keys, chips, raised rows, number tiles and the chart legend change their ground under the mouse (new tokens `--over-*`), never their size or place, and nothing stays lit after a tap. Keys pressed with the mouse now go down, also the ghost and quiet ones and chips, which stayed still.
 - **Look change for every app: tabs on a phone.** Tabs that all fit (`Tabs`, `Capsule`) share the whole width equally; a soft edge stands only on a side where something is really left, the bottom bar shows none in a browser that cannot follow its scroll place.
@@ -12,6 +12,18 @@ what apps rely on; such changes are marked **Breaking**.
 - **Additive: `PhoneRound` works on the key of an ordinary `ListRow`** (a round icon key on a phone), and `PageHost.MadeFiles()` gives a host `swatches.css` and `zone-flags.css`.
 - **Look change for every app (decision 1011): air inside rows.** The person's row in the side list, the lines of session files and menus, the launcher tiles and a frame tab without a close key keep at least 8 px at their sides; a row or table row that leads nowhere no longer changes under the pointer, and the row hover is only there with a pointer (`hover: hover`).
 - **Fixed: a tab bar or chips that fit on a phone no longer show a faded right end;** the undo key of a toast, of an update row and of "What my AI did" has the undo sign; the `coin` sign carries no currency (the name stays).
+
+## 2.0.1-dev.91 (tagged 24 Dec)
+- **Fixed: the bell of an unread card lay on the first letter of the app's name** (the desk's panel and the phone's sheet): the cards have a strip at the left for it, read and unread ones with the same text edge.
+- **Fixed (AUTH-12):** an administrator can be blocked, lowered or deleted whenever another one can sign in; before, one without a confirmed authenticator was refused although another administrator existed. An imported administrator whose import is still valid now counts as one who can sign in. `UserStore.CountOtherActiveAdminsAsync`.
+- **Additive (the import):** `PeopleImport.ImportAsync` with the app's own write in the same transaction and a reference, `FindAsync`, `ReplacePasswordAsync`; `BaseAppOptions.AfterMigrations`. A replaced password marks the person as imported again until the first sign-in with it; only for an imported person is an old hash read, as before. It replaces only the password of a person an import made, never of one of the hub or an outside provider, and gives one to a person without a password only when asked. An import that runs out keeps the last administrator who can sign in.
+- **Fixed: a filter field after the back key, and a tap beside the list on a phone.** The kept page showed the choice made last over a list that did not have it; the fields now take back what the address says. On a phone the tap that closes a list or calendar also closed the filter sheet under it and dropped the choice just made; the ground behind the list now takes the whole tap (`Dropdown`, `DatePicker`).
+- **A filter of a `FilterBar` is said by its symbol and the chosen names (look change for every app with a filter bar):** "[person] Mia, Ben, +3", as many names as fit; while nothing is chosen the symbol and the filter's own name, never "any". A screen reader and the tooltip always get the name. `FilterItem.Sign(icon)` sets the symbol, else the base takes one by what the filter is (calendar, check, person, list). The fields have one fixed width, a range of days a wider one in which two days with their years are read whole. The row no longer wraps and the search is wider: the filters that do not fit the bar's width stand behind "Filter" from the end, decided by the server's widths and the stylesheet, so nothing moves after load. An app has nothing to change.
+- `UpdateHero` keeps its height on a phone: while updates run its meter stands in the place of the second line, so the rows below do not move.
+- **Fixed: in a low window the mark of a machine without a picture was cut at its lower edge** (`StartTiles`).
+
+## 2.0.1-dev.90 (tagged 24 Dec)
+
 - **Fixed: the notifications of the desk could not be scrolled, so older ones were out of reach.** The cards now scroll under a head and above the calendar, with a thin scrollbar, and keep their place when one is taken away. The centre and the phone's sheet show the newest 100 (were 30).
 - **The notifications have one head with "Mark all read" and "Clear all" (changes every app's look):** `NoticeList` writes the title "Notifications" and the two keys before `.notice-list` (not inside it any more), always visible on the desk and on the phone; "Mark all read" only while something is unread, nothing for an empty list. Before, the desk showed neither and the phone had "Clear all" at the foot. The hidden `h2` of `DeskFrame`'s panel is gone.
 - **Additive: `MediaHero.PrimaryKey`:** a key of its own (a `JobKey`) in the place of a banner's first key, so a job runs and ends in the banner.
@@ -49,7 +61,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **The marks of a list read better (changes some letters; decision 987):** a machine whose whole name is the label has it also when an older one would take it ("dev" is DEV, "dev-ssh" DS, in any order), and a label that would repeat takes another letter of the name before a number.
 - **A person of the hub can be joined to an account the app already has (additive, decision 1002; migrations `accounts/039`, `web/014`).** With a proof of the account in the browser (the base's session, or `IHubJoinProof` of a host) a sign-in with a new hub id asks one question and joins on one press; the account keeps password, second factor, role and place. `BaseAppOptions.HubAsksFirst` asks an unknown person "Do you already have an account here?" before anyone is made. A sign-in with a new hub id in an app that has accounts takes one more self-moving page (`/api/auth/hub/continue`). The account page has **Connect** and **Disconnect**. A session the hub made sets up no passkey; a joined account counts only at the hub it was joined at; the hub's or the app's sign-out ends a sign-in that waits. **Breaking** only for code that calls `ReadHasPassword`: it answers `PasswordFacts` now.
 - **A person of the hub reaches the app's hooks (decision 1001).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
-
 
 ## 2.0.1-dev.87 (tagged 24 Dec)
 

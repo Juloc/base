@@ -431,14 +431,14 @@ public partial class RuleFileTests
     [Fact]
     public void The_phone_menu_is_one_floating_pill_of_all_places()
     {
-        // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, static edge fades, and nothing else (the page's actions stand in the top bar)
+        // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, edge fades where something is left, and nothing else (the page's actions stand in the top bar)
         var styles = Repo.KitCss();
         var dock = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.css");           // the bar's whole look is in its own file (decision 862)
         Assert.Matches(@"\.pill \{[^}]*position:\s*fixed[^}]*max-width:\s*calc\(100vw - 24px\)[^}]*border-radius:\s*var\(--r-btn\)", dock);   // one fixed, round box (the look's button radius), never wider than the screen
         Assert.Matches(@"\.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", dock); Assert.Matches(@"\.pill \.tab \{[^}]*flex:\s*1 1 0;\s*min-width:\s*var\(--slot", dock);                       // the places share the row from 0, each at least --slot (Dock.js raises it to the name), every place is in the row
-        var scroller = Regex.Match(dock, @"\.tabs-scroll\s*\{[^}]*\}").Value;
+        var scroller = string.Concat(Regex.Matches(dock, @"\.tabs-scroll\s*\{[^}]*\}").Select(m => m.Value));     // the edges stand under @supports, in a rule of their own
         Assert.DoesNotContain("scroll-snap", scroller);                                                    // a swipe is free
-        Assert.Contains("mask-image", scroller);                                                           // the soft edges are static
+        Assert.Contains("mask-image", scroller);                                                           // the soft edges follow the row's own scroll place
         Assert.Matches(@"\.shell-main\s*\{[^}]*calc\(var\(--pill-h\)", styles);                          // the room under the page comes from the pill's height
         Assert.DoesNotMatch(@"\.shell-tabs\s*\{[^}]*(border-top|position:\s*fixed)", dock);              // the flat bar of 1.0 is gone
         var shell = Repo.Read("src", "Base.Ui", "Shell.cs");
