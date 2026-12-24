@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.91 (on dev; the release will be 2.0.1)
 
+- **Fixed: a `JobKey` whose page no longer writes it takes over the named parts (decision 995).** When a job ended and the fresh page has a plain link in the key's place, the parts of `data-parts` and the counts of the menu stayed as they were while it ran.
 ## 2.0.1-dev.90 (tagged 24 Dec)
 
 - **Fixed: the notifications of the desk could not be scrolled, so older ones were out of reach.** The cards now scroll under a head and above the calendar, with a thin scrollbar, and keep their place when one is taken away. The centre and the phone's sheet show the newest 100 (were 30).
