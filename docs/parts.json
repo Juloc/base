@@ -17325,6 +17325,35 @@
       ]
     },
     {
+      "name": "SplitDivider",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
+      "ids": [
+        "list-and-entry-side-by-side"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry-side-by-side",
+          "title": "List and entry side by side",
+          "group": "Frame",
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "SplitDivider",
+          "values": [
+            "Side",
+            "Below"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "SplitList",
       "folder": "src/Base.Ui/Components/SplitView",
       "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
@@ -17515,10 +17544,24 @@
           "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "SplitDivider",
+          "values": [
+            "Side",
+            "Below"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Divider",
+          "type": "SplitDivider?",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(SplitPane list, SplitPane entry)"
       ]
