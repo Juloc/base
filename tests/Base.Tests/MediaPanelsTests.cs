@@ -30,6 +30,14 @@ public class MediaPanelsTests
     }
 
     [Fact]
+    public void Two_columns_can_close_in_one_line_and_an_overview_shows_its_people_in_one_row()
+    {
+        var html = Render(new PanelCols([new MediaPeople(new PeopleGroup("media.play", Ic.Users, new MediaCredit("Ada", "The captain"))) { OneRow = true }], [new Text("facts")]) { Level = true });
+        Assert.Contains("class=\"panel-cols-grid level\"", html);
+        Assert.Contains("class=\"media-people faces one-row\"", html);
+    }
+
+    [Fact]
     public void A_thing_one_can_take_has_one_key_and_says_whether_it_is_here()
     {
         var html = Render(new TakeGrid(new TakeCard("E <b>") { Availability = MediaAvailability.Have, Progress = 32, ProgressText = "32 %", Key = new LinkButton("/Read/1", "media.play", true), Current = true }, new TakeCard("B") { Availability = MediaAvailability.Missing }));
