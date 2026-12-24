@@ -9,6 +9,7 @@ DeskKeys.js
 DeskLayouts.js
 DeskModel.js
 DeskOpenFilter.js
+DeskPeek.js
 DeskSort.js
 DialogHost.js
 DialogUrl.js

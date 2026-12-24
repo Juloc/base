@@ -14,6 +14,7 @@ import { frameName } from './PhoneBack.js';
 import { dragGesture } from './Drag.js';
 import { frontOf, groupEntries, strokes, resolve, closeTarget, startPlace, keyState, keyMenu, mergeOrder, dropIndex, menuTab, longestPlace } from './DeskModel.js';
 import { DeskGroupsView } from './DeskGroupsView.js';
+import { DeskPeek } from './DeskPeek.js';
 import { sortRow } from './DeskSort.js';
 import { ZONES, zoneAt, snapStep } from './DeskLayouts.js';
 import { resolveBindings, matchBinding, isTextTarget } from './DeskKeys.js';
@@ -117,6 +118,7 @@ class BDesk extends HTMLElement {
   #lastOpen = new WeakMap();    // window -> the time of its last request for a window (a flood of requests costs nothing more)
   #allKeys = new FrameKeys({ keyboard: navigator.keyboard, tell: (win, message) => this.#tell(win, message) });      // the keys of the program in front in full screen (base.desk.keys)
   #frames = new FrameSessions();      // the sessions programs told from their frames (base.desk.session), each bound to its window: only that frame is asked about it
+  #peek = null;                 // the preview over an app's key and what the inputs on a key do (DeskPeek.js, decision 993)
   #groups = null;               // the remote groups of the taskbar (DeskGroupsView.js, decision 969)
 
   get #all() { return [...this.querySelectorAll('.d-work > .d-win')]; }
@@ -144,6 +146,8 @@ class BDesk extends HTMLElement {
     if (matchMedia(PHONE).matches) for (const win of this.#all.slice(0, Math.max(0, this.#all.length - PHONE_MAX))) win.remove();
     for (const win of this.#all) this.#adopt(win);
     this.#groups ??= new DeskGroupsView(this, this.#ports(), new Map(Object.entries(savedOrder().remote)));
+    this.#peek ??= new DeskPeek(this, this.#peekPorts());
+    this.#peek.start();
     this.#picker = this.querySelector('.d-snaps');
     this.#places = this.dataset.places ?? '';
     this.#deskPath = this.dataset.deskPath ?? '';
@@ -179,6 +183,7 @@ class BDesk extends HTMLElement {
     removeEventListener('pagehide', this.#leave);
     removeEventListener('message', this.#message);
     this.#allKeys.end();
+    this.#peek?.stop();
     removeEventListener('resize', this.#resized);
     clearTimeout(this.#timer);
     clearTimeout(this.#pickTimer);
@@ -508,6 +513,7 @@ class BDesk extends HTMLElement {
     if (bar) this.#groups.draw(bar);
     this.#arrange();
     this.#refreshPop();
+    this.#peek?.refresh();
     this.#overflow();
   }
 
@@ -670,22 +676,6 @@ class BDesk extends HTMLElement {
     return row;
   }
 
-  // a row of the list a click opens: the picture (an app's icon, or, with the number of the session as `hue`, the small screen of a session; two looks alternate), the title, whether it is active, open or minimised, a tick for the active one
-  #choice(picture, title, state, ref, cur, hue = null) {
-    const template = this.querySelector('template#d-choicetpl');
-    const b = template ? document.importNode(template.content.firstElementChild, true) : null;
-    if (!b) return null;
-    b.dataset.sid = ref.session;
-    b.dataset.wid = ref.id;
-    b.classList.toggle('cur', cur);
-    const slot = b.querySelector('.wch-i');
-    if (hue !== null) { slot.classList.add('screen'); slot.classList.toggle('alt', hue % 2 === 1); }
-    slot.append(picture);
-    b.querySelector('.wch-t > b').textContent = title;
-    b.querySelector('.wch-s').textContent = state;
-    return b;
-  }
-
   // a line of a menu: an icon (or a picture) and a word; what it does is its data-act
   #line(act, icon, text, data = {}) {
     const template = this.querySelector('template#d-linetpl');
@@ -716,7 +706,6 @@ class BDesk extends HTMLElement {
     return own ? own.cloneNode(true) : this.#remoteIcon();
   }
 
-  #stateWord(e, front) { return e.min ? this.#word('min') : e === front ? this.#word('active') : this.#word('open'); }
 
   // what the list or menu of `pf` shows now, from what exists now; null when there is nothing to show any more (the list is gone)
   #popNodes(pf, entries, front) {
@@ -725,10 +714,6 @@ class BDesk extends HTMLElement {
     if (pf.kind === 'catalog') return this.#groups.catalog(pf.session);
     const list = this.#entriesOf(item, entries);
     const name = item.dataset.name ?? '';
-    if (pf.kind === 'list') {
-      if (list.length < 2) return null;
-      return [this.#title(name), ...list.map((e) => this.#choice(this.#keyPicture(item), e.title, this.#stateWord(e, front), { session: e.session, id: e.id }, e === front)).filter(Boolean)];
-    }
     const plan = keyMenu(list, { name, pinned: !item.hasAttribute('data-extra'), front });
     const out = [this.#head(this.#keyPicture(item), name)];
     for (const l of plan) {
@@ -749,6 +734,7 @@ class BDesk extends HTMLElement {
 
   #openPop(kind, item, more = {}) {
     this.#closePicker();
+    this.#peek.close();
     this.#popFor = { kind, item, ...more };
     this.#refreshPop(true);
   }
@@ -769,7 +755,7 @@ class BDesk extends HTMLElement {
       this.append(this.#pop);
     }
     const focused = this.#pop.contains(document.activeElement);
-    this.#pop.dataset.kind = pf.kind === 'list' ? 'list' : 'menu';
+    this.#pop.dataset.kind = 'menu';
     this.#pop.setAttribute('aria-label', pf.item.dataset.name || this.#word('remote'));
     this.#pop.hidden = false;
     this.#pop.replaceChildren(...nodes);
@@ -788,18 +774,28 @@ class BDesk extends HTMLElement {
     this.#popFor = null;
   }
 
-  // a click on the key of an app that has windows: one window comes to the front, or goes to the taskbar when it is in front already; several: their list. False: the app has no window, the link opens one.
-  #taskbar(item, kbd = false) {
-    const list = this.#entriesOf(item, this.#entries());
-    if (!list.length) return item.dataset.app === this.dataset.remoteApp && this.#openRemote(item);
-    if (list.length === 1) {
-      const e = list[0];
-      this.#closePop();
-      if (e.front) this.#minimise(e.win); else this.#focus(e.win);
-      return true;
-    }
-    this.#popToggle('list', item, { kbd });
-    return true;
+  // what the preview of a key needs of the desk (DeskPeek.js); `another` is "new window": an app that can have only one (an own program, a place of this server) shows the one it has
+  #peekPorts() {
+    return {
+      entries: (item) => this.#entriesOf(item, this.#entries()), picture: (item) => this.#keyPicture(item), icon: (name) => this.#icon(name), word: (key, vars) => this.#word(key, vars),
+      focus: (win) => this.#focus(win), minimise: (win) => this.#minimise(win), close: (win) => this.#close(win),
+      menu: (item, kind) => this.#popToggle(kind, item), closeMenu: () => this.#closePop(), menuOpen: () => !!this.#pop && !this.#pop.hidden,
+      open: (item) => this.#openKey(item), another: (item) => this.#another(item),
+    };
+  }
+
+  // the app of a key opens: a new window of the Remote app, its window, its place, else a tab of its own
+  #openKey(item) {
+    if (item.dataset.app === this.dataset.remoteApp && this.#openRemote(item)) return;
+    if (item.hasAttribute('data-frame') ? this.#open(item) : this.#places && this.openPlace(item)) return;
+    window.open(item.href, '_blank', 'noopener');
+  }
+
+  #another(item) {
+    const app = item.dataset.app, tile = this.#tile(app) ?? item;
+    const only = this.#windowsOf(app).find((w) => w.hasAttribute('data-own') || (this.#places && w.dataset.app === this.#places));
+    if (only) { this.#focus(only); return; }
+    if (!tile.hasAttribute('data-frame') || !this.#make(app, item.dataset.name || nameOf(tile), absolute(tile.getAttribute('href') ?? ''), tile.querySelector('.ico'))) window.open(tile.href, '_blank', 'noopener');
   }
 
   // the host starts a program of a session (only while the session is there)
@@ -850,7 +846,7 @@ class BDesk extends HTMLElement {
     if (act.startsWith('g-')) { this.#groups.act(act, btn.dataset, pf.item); return; }
     if (act === 'launch') { this.#launch(btn.dataset.sid ?? '', btn.dataset.app ?? ''); return; }
     if (act === 'pin') { const item = pf.item; const on = item.hasAttribute('data-extra'); this.#closePop(); this.#pin(item, on); return; }
-    if (act === 'open') { const item = pf.item; this.#closePop(); if (!(item.dataset.app === this.dataset.remoteApp && this.#openRemote(item)) && !this.#open(item)) window.open(item.href, '_blank', 'noopener'); return; }
+    if (act === 'open') { const item = pf.item; this.#closePop(); this.#openKey(item); return; }
     const entries = this.#entries();
     const ref = { session: sid, id: wid };
     const target = act === 'close' ? closeTarget(entries, ref) : resolve(entries, ref);
@@ -875,7 +871,7 @@ class BDesk extends HTMLElement {
       item, bar, desk: this,
       items: () => (program ? [...bar.children] : key.classList.contains('d-gpin') ? [item] : [...bar.querySelectorAll(':scope > b-context.d-item, :scope > .d-gr')].filter((n) => n.checkVisibility())),
       name: program ? (n) => n.dataset.wid : barName,
-      onStart: () => this.#closePop(),
+      onStart: () => { this.#closePop(); this.#peek.close(); },
       onTap: () => this.#keyMenu(key),
       onDrop: (names) => {
         if (program) this.#groups.sorted(session, names); else this.#order = names;
@@ -886,15 +882,17 @@ class BDesk extends HTMLElement {
     });
   }
 
-  // the middle button closes a program of a group, or the session of its mark
+  // the middle button closes a program of a group or the session of its mark; on an app's key it opens a new window
   #middle = (e) => {
-    const b = e.button === 1 ? e.target.closest?.('.d-keys .d-gk') : null;
-    if (b) { e.preventDefault(); this.#groups.middle(b); }
+    const b = e.button === 1 ? e.target.closest?.('.d-keys .d-gk, .d-keys a.d-dk[data-app]') : null;
+    if (!b) return;
+    e.preventDefault();
+    if (b.classList.contains('d-gk')) this.#groups.middle(b); else this.#peek.press(b, { kind: 'middle' });
   };
 
-  #noScroll = (e) => { if (e.button === 1 && e.target.closest?.('.d-keys .d-gk')) e.preventDefault(); };      // no autoscroll of the bar under the middle button
+  #noScroll = (e) => { if (e.button === 1 && e.target.closest?.('.d-keys .d-gk, .d-keys a.d-dk[data-app]')) e.preventDefault(); };      // no autoscroll of the bar under the middle button
 
-  // hovering opens nothing on the taskbar (the owner, 22 Dec); only the layouts under the maximise button show while the pointer rests there
+  // only the layouts under the maximise button (the preview over an app's key is DeskPeek.js)
   #over = (e) => {
     if (e.pointerType === 'touch') return;
     const max = e.target.closest?.('.d-wc[data-act="max"]');
@@ -1363,7 +1361,7 @@ class BDesk extends HTMLElement {
     const gk = e.target.closest?.('.d-keys .d-gk');
     if (gk && e.button === 0) { e.preventDefault(); this.#groups.press(gk); return; }
     const tb = e.target.closest?.('.d-keys a.d-dk[data-app]');
-    if (tb && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && this.#taskbar(tb, e.detail === 0)) { e.preventDefault(); return; }
+    if (tb && e.button === 0 && !e.altKey && this.#peek.press(tb, { kind: 'click', shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, mouse: e.pointerType !== 'touch' && e.pointerType !== 'pen' }, e.detail === 0)) { e.preventDefault(); return; }
     const act = e.target.closest('[data-act]');
     const win = e.target.closest('.d-work > .d-win');
     if (act && win) {
@@ -1408,7 +1406,7 @@ class BDesk extends HTMLElement {
   // a right click on the maximise button shows the layouts (the same picker as the hover, for a person with a mouse who does not wait)
   #ctx = (e) => {
     const key = e.target.closest?.('.d-keys a.d-dk[data-app], .d-keys .d-gk');
-    if (key && !this.#switching) { e.preventDefault(); e.stopPropagation(); this.#keyMenu(key); return; }      // the key's own menu, not the menu host's
+    if (key && !this.#switching) { e.preventDefault(); e.stopPropagation(); if (key.classList.contains('d-gk')) this.#keyMenu(key); else this.#peek.press(key, { kind: 'context', shift: e.shiftKey }); return; }      // the key's own menu, not the menu host's
     if (this.#pop && !this.#pop.hidden && !e.target.closest?.('.d-wlist')) this.#closePop();
     const max = e.target.closest?.('.d-wc[data-act="max"]');
     if (!max || this.#switching) return;

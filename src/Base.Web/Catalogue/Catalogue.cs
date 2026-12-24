@@ -377,6 +377,8 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog text
     private bool _many, _noNotices;
     private string? _open, _local;
     private bool _save;
+    private int _peek;
+    private string _origin = "";
     private IReadOnlyList<DeskIcon> _icons = [];
 
     /// <summary><c>?empty=1</c>: a desk with no favourites, pins or widgets (the phone's home then shows every app). <c>?live=1</c>: the two example windows show their programs in frames (the example addresses, so a walkthrough or a test routes them); by default they show their text, because the example hosts do not exist.</summary>
@@ -387,6 +389,8 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog text
         _set = texts.For(c.Caller?.Language, c.Request.Headers.AcceptLanguage);       // the demo speaks the person's language (decision 850)
         _noNotices = c.Caller is { Unread: 0 };      // the demo panel shows made-up notices only to a person who has none of their own
         Query(c);
+        _peek = int.TryParse(c.Query("peek"), out var peek) ? Math.Clamp(peek, 0, 12) : 0;
+        _origin = c.Request.Scheme + "://" + c.Request.Host;
     }
 
     private void Query(PageContext c) { _q = c.Query("q"); _live = c.Query("live") == "1"; _widgets = c.Query("widgets") == "1"; _empty = c.Query("empty") == "1"; _open = c.Query("open"); _many = c.Query("many") == "1"; _local = DeskFrames.Normalize(c.Query("frame")) is { } o && o.StartsWith("http://", StringComparison.Ordinal) ? o : null; }
@@ -401,6 +405,15 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog text
         string[] titles = ["Todo \u00b7 school", "Todo \u00b7 a list with a very long title that has to be cut somewhere", "Todo \u00b7 holidays"];
         for (var i = 0; i < titles.Length; i++)
             yield return new DeskWin(Apps[0], new DeskWindow("todo", Path + "?n=" + (i + 2), 0.28 + i * 0.03, 0.3 + i * 0.04, 0.5, 0.5, "normal"), new El(Tag.Div, new El(Tag.H2, new Text(titles[i])), new Text("A window of the same app.")).Class("d-demo")) { Title = titles[i] };
+    }
+
+    /// <summary><c>?peek=N</c> (decision 993): N windows of one app that shows the probe page of this server, the first six with a running animation, to try the preview over its key on the taskbar.</summary>
+    private IEnumerable<DeskWin> Probes()
+    {
+        if (_peek == 0) yield break;
+        var app = new AppEntry("probe", "Probe", "/icon.svg", _origin + CatalogueProbePage.Path, Symbol: "monitor");
+        for (var i = 1; i <= _peek; i++)
+            yield return new DeskWin(app, new DeskWindow("probe", _origin + CatalogueProbePage.Path + "?n=" + i + (i <= 6 ? "&a=1" : ""), 0.04 + i % 5 * 0.09, 0.14 + i % 4 * 0.09, 0.4, 0.45, "normal"), new El(Tag.Div)) { Live = true, Title = "Probe " + i };
     }
 
     public override void Define(PageBody page)
@@ -418,13 +431,13 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, TextCatalog text
             Query = _q,
             SaveTo = _save ? "/api/desk" : null,
             SearchAt = options.Desk is null ? null : Base.Web.Desk.DeskPaths.Search,       // an app with a desk has the search of every source (decision 398)
-            Frames = _local is null ? Framed : [.. Framed, _local],       // ?frame=http://localhost:PORT: a program of this machine, for a look at windows of another origin (only this machine is taken)
+            Frames = [.. Framed, .. _local is null ? [] : new[] { _local }, .. _peek == 0 ? [] : new[] { _origin }],       // ?frame=http://localhost:PORT: a program of this machine, for a look at windows of another origin (only this machine is taken)
             Places = All[8],       // decision 502: with DeskOptions.OwnPlaces its own pages open as windows
             Open = _open,
             OwnApps = [new DeskWin(Apps[8], new DeskWindow("remote", "https://remote.example.com/", 0.1, 0.1, 0.7, 0.75, "normal"), DeskDemoWindows.Remote()) { Own = true, Bar = DeskDemoWindows.RemoteBar() }, new DeskWin(Apps[9], new DeskWindow("updates", DeskDemoWindows.UpdatesOrigin, 0.2, 0.12, 0.45, 0.7, "normal"), DeskDemoWindows.Updates()) { Own = true }],
-            Windows = [new DeskWin(Apps[2], state.Windows[0], DeskDemoWindows.Files()) { Live = _live, Own = !_live }, new DeskWin(Apps[0], state.Windows[1], DeskDemoWindows.Todo()) { Own = true, Focus = true, Title = _many ? "Todo \u00b7 shopping" : null }, .. ManyMore(state.Windows[1])],
+            Windows = [new DeskWin(Apps[2], state.Windows[0], DeskDemoWindows.Files()) { Live = _live, Own = !_live }, new DeskWin(Apps[0], state.Windows[1], DeskDemoWindows.Todo()) { Own = true, Focus = true, Title = _many ? "Todo \u00b7 shopping" : null }, .. ManyMore(state.Windows[1]), .. Probes()],
             WidgetCatalog = _empty ? [] : WidgetsDemo.All, WidgetsOpen = _widgets,
-            Status = new DeskDemoRemote(),       // the pretend remote host (no made-up battery or load: a real host shows what it has)
+            Status = new DeskDemoRemote(_peek > 0 ? Word("deskdemo.peek") : null),       // the pretend remote host (no made-up battery or load: a real host shows what it has)
             Updates = new DeskUpdates("updates", DeskDemoWindows.UpdatesOrigin, 3) { Image = AppIcons.FamilyPath("julos") },
             StartImage = AppIcons.FamilyPath("julos"),       // the start button is the JulOS picture
             RemoteImage = AppIcons.FamilyPath("remote"),
@@ -481,15 +494,36 @@ internal static class WidgetsDemo
 }
 
 /// <summary>The pretend remote sessions of the demo desk (Remote app): an element whose script tells the desk two machines and a terminal with windows and answers its own asks the way a remote host would. It tells the desk its sessions only while a Remote window is open. Only for a look at the taskbar with a remote app.</summary>
-internal sealed class DeskDemoRemote : IComponent
+internal sealed class DeskDemoRemote(string? peekWord = null) : IComponent
 {
     public void Write(ref Html h)
     {
         h.Use("c/DeskDemo.css");
         h.Use("c/DeskDemo.js");
         h.Open(Tag.BDeskDemo);
+        if (peekWord is not null) h.Set(Attr.Data("peek-word"), peekWord);       // the demo's switch between the two looks of the preview (decision 993)
         h.Set(Attr.Data("sessions"), "{\"office\":{\"name\":\"Office PC\",\"path\":\"/s/office\",\"mark\":{\"colour\":0},\"programs\":[{\"app\":\"files\"},{\"app\":\"mail\"},{\"app\":\"calendar\"},{\"app\":\"todo\"},{\"app\":\"docker\"}],\"windows\":[{\"id\":\"1\",\"app\":\"mail\",\"title\":\"Inbox\"},{\"id\":\"2\",\"app\":\"mail\",\"title\":\"Draft: trip plan\"},{\"id\":\"3\",\"app\":\"files\",\"title\":\"Projects\"}]},\"laptop\":{\"name\":\"Laptop\",\"path\":\"/s/laptop\",\"mark\":{\"colour\":4},\"programs\":[{\"app\":\"files\"},{\"app\":\"mail\"},{\"app\":\"calendar\"}],\"windows\":[{\"id\":\"1\",\"app\":\"mail\",\"title\":\"Inbox (laptop)\"}]},\"server\":{\"name\":\"Server\",\"path\":\"/s/server\",\"mark\":{\"colour\":7,\"label\":\"SV\",\"kind\":\"terminal\"},\"programs\":[],\"windows\":[{\"id\":\"1\",\"app\":\"terminal\",\"title\":\"shell\"},{\"id\":\"2\",\"app\":\"terminal\",\"title\":\"htop\"}]}}");
         h.Close(Tag.BDeskDemo);
+    }
+}
+
+/// <summary>The page a window of the demo desk frames to look at the preview of the taskbar (decision 993): it counts how often it was loaded and what it heard (resize, focus, blur), and with <c>?a=1</c> runs an animation.</summary>
+[Page(CatalogueProbePage.Path, Permissions.Session)]
+internal sealed class CatalogueProbePage : Page
+{
+    public const string Path = "/base/catalog/peek-probe";       // not under the desk's own path: its windows would belong to the key of the app that shows the desk
+
+    public override ValueTask Load(PageContext c) => ValueTask.CompletedTask;
+
+    public override void Define(PageBody page) => page.Title("catalog.title").Add(new Probe());
+
+    private sealed class Probe : IComponent
+    {
+        public void Write(ref Html h)
+        {
+            h.Use("c/DeskDemo.css"); h.Use("c/DeskDemo.js");
+            h.Open(Tag.BPeekProbe); h.Close(Tag.BPeekProbe);
+        }
     }
 }
 

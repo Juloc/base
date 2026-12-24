@@ -1622,6 +1622,7 @@ deskdemo.app.photos = Fotos
 deskdemo.app.catalog = Katalog
 deskdemo.app.local = Lokale App
 deskdemo.remote = Büro-PC
+deskdemo.peek = Vorschau
 deskdemo.q.dark = Dunkel
 deskdemo.q.dnd = Nicht stören
 deskdemo.q.ai = KI

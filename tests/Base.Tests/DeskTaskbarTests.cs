@@ -80,13 +80,17 @@ public class DeskTaskbarTests
     }
 
     [Fact]
-    public void Nothing_on_the_taskbar_opens_by_hovering_and_the_key_menu_has_no_window_lines()
+    public void The_inputs_on_an_app_key_go_through_the_table_and_a_preview_never_moves_or_focuses_a_window()
     {
         var desk = Read("Desk.js");
         var over = desk[desk.IndexOf("#over = (e)", StringComparison.Ordinal)..];
         over = over[..over.IndexOf("#out = (e)", StringComparison.Ordinal)];
-        Assert.DoesNotContain("d-keys", over);                                  // hovering a key opens no list
-        Assert.DoesNotContain("#pointerover", desk);
+        Assert.DoesNotContain("d-keys", over);                                  // the preview over a key is DeskPeek.js (decision 993)
+        var peek = Read("DeskPeek.js");
+        Assert.Contains("keyInput(event, {", peek);
+        Assert.DoesNotMatch(@"(append|prepend|insertBefore|replaceChild|after|before)\((e\.win|p\.win|win)", peek);      // a window that moves in the document loads its frame again
+        Assert.DoesNotMatch(@"win(dow)?\.focus\(", peek);
+        Assert.Contains("if (!p.win.contains(document.activeElement)) p.win.inert = true;", peek);                     // inert on the window that has the focus would blur its program
         var menus = Read("DeskMenus.cs");
         foreach (var gone in new[] { "#layouts", "#max", "#min", "#full" }) Assert.DoesNotContain($"\"{gone}\"", menus[menus.IndexOf("DockItem(", StringComparison.Ordinal)..menus.IndexOf("The desktop's own menu", StringComparison.Ordinal)]);
     }

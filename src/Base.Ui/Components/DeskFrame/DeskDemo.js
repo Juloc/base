@@ -16,6 +16,7 @@ class BDeskDemo extends HTMLElement {
     this.#desk = this.closest('b-desk');
     try { this.#sessions = JSON.parse(this.dataset.sessions ?? '{}'); } catch { this.#sessions = {}; }      // the words are the server's (I18N-01)
     if (!this.#desk) return;
+    this.#switch();
     this.#desk.addEventListener('desk-remote', this.#ask);
     this.#desk.addEventListener('click', this.#click);
     queueMicrotask(() => {
@@ -25,6 +26,35 @@ class BDeskDemo extends HTMLElement {
       this.#watch.observe(work, { childList: true });
       this.#sync();
     });
+  }
+
+  // the demo's switch between the two looks of the preview over an app's key (decision 993), kept in this browser; only with data-peek-word (?peek=)
+  #switch() {
+    const word = this.dataset.peekWord;
+    if (!word || this.#desk.querySelector('.d-pkswitch')) return;
+    const box = document.createElement('div');
+    box.className = 'd-pkswitch';
+    const name = document.createElement('span');
+    name.textContent = word;
+    box.append(name);
+    const set = (v) => {
+      this.#desk.dataset.peek = v;
+      for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === v));
+      try { localStorage.setItem('base.demo.peek', v); } catch { /* nothing kept */ }
+    };
+    for (const v of ['a', 'b']) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn';
+      b.dataset.v = v;
+      b.textContent = v.toUpperCase();
+      b.addEventListener('click', () => set(v));
+      box.append(b);
+    }
+    this.#desk.append(box);
+    let kept = null;
+    try { kept = localStorage.getItem('base.demo.peek'); } catch { /* nothing kept */ }
+    set(kept === 'b' ? 'b' : 'a');
   }
 
   disconnectedCallback() {
@@ -216,5 +246,55 @@ class BDeskUpdates extends HTMLElement {
   }
 }
 
+// <b-peekprobe>: the framed page of the demo desk's preview probe (decision 993). It says how often it was loaded (kept per window number in this tab) and how many resize, focus and blur it heard; with ?a=1 bars move all the time.
+class BPeekProbe extends HTMLElement {
+  #frame = 0;
+  #on = [];
+
+  connectedCallback() {
+    const query = new URLSearchParams(location.search);
+    const n = query.get('n') ?? '0';
+    document.title = 'Probe ' + n;
+    let loads = 1;
+    try { loads = Number(sessionStorage.getItem('pk-load-' + n) ?? 0) + 1; sessionStorage.setItem('pk-load-' + n, String(loads)); } catch { /* a frame that keeps nothing counts one */ }
+    const seen = { loads, resize: 0, focus: 0, blur: 0 };
+    const out = document.createElement('p');
+    out.className = 'pk-probe';
+    const say = () => { out.textContent = Object.entries(seen).map(([k, v]) => k + ' ' + v).join(' · '); Object.assign(this.dataset, seen); };
+    for (const kind of ['resize', 'focus', 'blur']) {
+      const heard = () => { seen[kind]++; say(); };
+      addEventListener(kind, heard);
+      this.#on.push([kind, heard]);
+    }
+    const input = document.createElement('input');
+    input.setAttribute('aria-label', 'Probe');
+    this.replaceChildren(out, input);
+    say();
+    if (query.get('a') !== '1') return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'pk-anim';
+    canvas.width = 480;
+    canvas.height = 200;
+    this.append(canvas);
+    const g = canvas.getContext('2d');
+    const draw = (t) => {
+      g.clearRect(0, 0, 480, 200);
+      for (let i = 0; i < 40; i++) {
+        g.fillStyle = `hsl(${(i * 9 + t / 20) % 360} 70% 55%)`;
+        const h = 100 + 90 * Math.sin(t / 300 + i / 3);
+        g.fillRect(i * 12, 200 - h, 10, h);
+      }
+      this.#frame = requestAnimationFrame(draw);
+    };
+    this.#frame = requestAnimationFrame(draw);
+  }
+
+  disconnectedCallback() {
+    cancelAnimationFrame(this.#frame);
+    for (const [kind, f] of this.#on) removeEventListener(kind, f);
+  }
+}
+
+customElements.define('b-peekprobe', BPeekProbe);
 customElements.define('b-deskdemo', BDeskDemo);
 customElements.define('b-deskupdates', BDeskUpdates);
