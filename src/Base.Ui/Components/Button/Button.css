@@ -125,7 +125,8 @@
 }
 
 /* ---------- states ---------- */
-/* under the mouse (decision 1037) */
+/* under the mouse (decision 1037), only where there is one to hover with, so nothing stays lit after a tap: a solid key is a shade darker (dark: lighter), a tinted one takes more of its word colour, a white one takes a trace of the accent,
+   a key without a fill gets a soft ground. No movement and no size; pressing moves every kind down. A disabled or busy key takes no pointer at all (below). */
 @media (hover: hover) {
   .btn:where(:not(.ghost:not(.dgo, .solid), .quiet, .bare, .link, .screen)):hover { background: var(--over-plate); }
   .btn:is(.go, .strong, .solid, .speaking):hover, b-copy.copied > .btn.copy-btn:hover { background: var(--over-filled); }
