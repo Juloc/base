@@ -92,6 +92,18 @@ public class NeedsListTests
     }
 
     [Fact]
+    public void A_row_can_lead_somewhere_and_have_a_picture_of_its_own_until_it_is_done()
+    {
+        var need = new Need("x", Ic.Alert, "Title") { Href = "/x?a=1&b=\"2", Lead = new El(Tag.I, new Text("pic")) };
+        var html = Render(new NeedsList([need]));
+        Assert.Contains("<a class=\"nl-to\" href=\"/x?a=1&amp;b=&quot;2\">Title</a>", html);
+        Assert.Contains("<i>pic</i>", html);
+        Assert.DoesNotContain("nl-sign", html);
+        Assert.Contains("nl-sign nl-done", Render(new NeedsList([need with { Done = true }])));
+        Assert.DoesNotContain("nl-to", Render(new NeedsList([new Need("y", Ic.Alert, "Title")])));
+    }
+
+    [Fact]
     public void A_title_and_a_line_are_written_encoded_and_an_id_is_checked()
     {
         var html = Render(new NeedsList([new Need("x", Ic.Alert, "<b>Title</b>", "a & <i>b</i>")]));

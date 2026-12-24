@@ -1,4 +1,4 @@
-// <b-needs>: the list of what needs the person (NeedsList.cs). The server wrote it and everything works without this script. It does two things only. It gives the words of all keys one column, as wide as the longest of them.
+// <b-needs>: the list of what needs the person (NeedsList.cs). The server wrote it and everything works without this script. It does two things only. It gives the words of all keys of a list one column, as wide as the longest of them (not in the two columns, where a key has its word in its middle).
 // And when the list changes (a post swaps the part, a LiveRegion writes it again, in place or as a new element) a row that left fades, the others glide to their places and a new one comes in; nothing moves for a person who asked for no motion.
 // It remembers where the rows stood, measured from its own corner, so the scroll place does not count; an element that replaces another of the same id takes that over.
 import { SLIDE, still } from './glide.js';
@@ -68,6 +68,7 @@ class BNeeds extends HTMLElement {
   }
 
   #words() {
+    if (this.classList.contains('nl-columns')) return;
     const range = document.createRange();
     let widest = 0;
     for (const key of this.querySelectorAll('.nl-keys .btn:not(.jk-key, .jk-link)')) {

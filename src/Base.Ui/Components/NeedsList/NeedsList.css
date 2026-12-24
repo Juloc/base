@@ -10,7 +10,12 @@ ul.nl-tray { gap: 8px; padding: 8px; border-radius: calc(26px * var(--r-k)); bac
 .nl-sign.nl-done { --nl-sign: var(--tile-ok); --nl-on: var(--on-tile); }
 .nl .row > .g { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .nl .row .rn { overflow: visible; white-space: normal; overflow-wrap: anywhere; font-size: var(--text-m); font-weight: 650; line-height: 1.25; letter-spacing: normal; }
-.nl .row .rm { font-size: var(--text-s); line-height: 1.5; }
+.nl .row .rm { font-size: var(--text-s); line-height: 1.45; }
+/* a row that leads somewhere: the title is the link, its area is the whole row under the keys */
+.nl li > .row:has(.nl-to) { position: relative; }
+.nl-to { color: inherit; text-decoration: none; }
+.nl-to::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.nl .row:has(.nl-to) > .nl-keys { position: relative; z-index: 1; }
 /* the two keys: one size; under the words over the whole width, at the end where the row has room */
 .nl-keys { flex: 0 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 8px; min-width: 0; }
 .nl-keys form { display: contents; }
@@ -21,6 +26,7 @@ b-needs.nl-columns { container: needs-box / inline-size; }
 .nl-lanes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
 .nl-lane { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; min-width: 0; container: needs / inline-size; }
 .nl-lanes > .nl-know { margin-top: -10px; }
+.nl-lanes > .nl-know:only-child { margin-top: 10px; }
 @container needs-box (min-width: 900px) {
   .nl-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .nl-two > .nl-know { grid-column: 1 / -1; }

@@ -21,6 +21,12 @@ public sealed record Need(string Id, string Icon, string Title, string? Line = n
 {
     public NeedStep Step { get; init; }
 
+    /// <summary>Where the row leads (a page or a dialog of this app): the title is the link, pressed anywhere in the row beside its keys. null: the row leads nowhere.</summary>
+    public string? Href { get; init; }
+
+    /// <summary>What stands in place of the sign (the picture of a merchant, the tile of a category); 38 px high. null: the sign (<see cref="Icon"/>). A row that is <see cref="Done"/> shows the sign.</summary>
+    public IComponent? Lead { get; init; }
+
     /// <summary>The key that helps (the left one).</summary>
     public IComponent? First { get; init; }
 
@@ -35,10 +41,15 @@ public sealed record Need(string Id, string Icon, string Title, string? Line = n
 internal sealed class NeedRow(string listId, Need need, bool keys) : IComponent
 {
     public void Write(ref Html h) =>
-        new ListRow(new Sign(need), new Text(need.Title), need.Line is null ? null : new Text(need.Line), keys && (need.First ?? need.Second) is not null ? [new Keys(need)] : [])
+        new ListRow(need is { Lead: { } lead, Done: false } ? lead : new Sign(need), need.Href is { } to ? new Link(to, need.Title) : new Text(need.Title), need.Line is null ? null : new Text(need.Line), keys && (need.First ?? need.Second) is not null ? [new Keys(need)] : [])
         {
             Id = listId + "-" + need.Id,
         }.Write(ref h);
+
+    private sealed class Link(string to, string title) : IComponent
+    {
+        public void Write(ref Html h) { h.Open(Tag.A); h.Class("nl-to"u8); h.Set(Attr.Href, to); h.Text(title); h.Close(Tag.A); }
+    }
 
     private sealed class Sign(Need need) : IComponent
     {

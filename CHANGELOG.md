@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
 
-- **Additive: `NeedsList`, what needs the person (decision 1033):** rows (`Need`) with a sign, two lines and up to two keys of one size, as a list with its count, two rows and "Show all", or as two columns "Now" and "Soon" (`Lanes`). With script an answered row fades and the others glide, also after a swapped part or in a `LiveRegion`. Texts `needs.*`; `Tag.BNeeds` is new. `SortableList` takes its way of moving a row from `glide.js`; nothing else looks or behaves differently.
+- **Additive: `NeedsList`, what needs the person (decision 1033):** rows (`Need`) with a sign, two lines and up to two keys of one size, as a list with its count, two rows and "Show all", or as two columns "Now" and "Soon" (`Lanes`). A row may lead somewhere (`Need.Href`) and have its own picture (`Need.Lead`). With script an answered row fades and the others glide, also after a swapped part or in a `LiveRegion`. Texts `needs.*`; `Tag.BNeeds` is new. `SortableList` takes its way of moving a row from `glide.js`; nothing else looks or behaves differently.
 
 ## 2.0.1-dev.92 (tagged 24 Dec)
 
