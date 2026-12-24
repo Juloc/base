@@ -160,4 +160,52 @@ public class GroupColumnsTests
         Span<char> b = stackalloc char[Format.BufferSize];
         Assert.Equal(said, new string(b[..Format.Column(b, new DateOnly(2026, 12, 24), Real[language].Format)]));
     }
+
+    [Fact]
+    public void A_choice_that_may_be_empty_marks_nothing_and_has_a_plain_none_without_script()
+    {
+        var (html, files) = Render(new FormSegmented("what", "catalog.nav.open", FormState.Empty, [new("a", "", null, "A"), new("b", "", null, "B")]) { NoneKey = "markchoice.none" });
+        Assert.Contains("<b-maybe><div class=\"mini\"", html);
+        Assert.Contains("<label class=\"maybe-none\"><input type=\"radio\" name=\"what\" value=\"\" checked>", html);
+        Assert.Contains("c/MaybeChoice.js", files);
+        Assert.DoesNotContain("value=\"\" checked", Render(new FormSegmented("what", "catalog.nav.open", FormState.Empty, [new("a", "", null, "A"), new("b", "", null, "B")], "b") { NoneKey = "markchoice.none" }).Html);
+        var plain = Render(new FormSegmented("what", "catalog.nav.open", FormState.Empty, [new("a", "", null, "A"), new("b", "", null, "B")]));
+        Assert.DoesNotContain("maybe", plain.Html);
+        Assert.DoesNotContain("c/MaybeChoice.js", plain.Files);
+    }
+
+    [Fact]
+    public void A_folding_card_can_hold_a_choice_under_its_name_and_a_way_of_a_window_loads_into_it()
+    {
+        var card = Render(new FoldCard("catalog.nav.open", new Text("BODY")) { Under = new Text("UNDER") });
+        Assert.Contains("fold-toggle has-under", card.Html);
+        Assert.Contains("<div class=\"fold-under\">UNDER</div></summary>", card.Html);
+        Assert.Contains("c/FoldUnder.css", card.Files);
+        Assert.DoesNotContain("fold-under", Render(new FoldCard("catalog.nav.open", new Text("BODY"))).Html);
+        var ways = Render(new Capsule("catalog.nav.open", new NavLink("/w?a", "catalog.nav.open", true) { Dialog = true }, new NavLink("/w?b", "catalog.nav.open")));
+        Assert.Contains("href=\"/w?a\" aria-current=\"page\" data-dialog>", ways.Html);
+        Assert.Contains("c/DialogHost.js", ways.Files);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(ways.Html, "data-dialog"));
+    }
+
+    [Fact]
+    public void The_foot_of_a_sheet_has_its_one_key_wide_and_may_say_what_it_does()
+    {
+        var one = Render(new DialogCard("catalog.nav.open", "/b", [], [], [new Text("KEY")]) { AsSheet = true, FootLine = new Text("two of three") }).Html;
+        Assert.Contains("<div class=\"sheet-foot one-key with-line\"><div class=\"sheet-foot-line\">two of three</div>", one);
+        Assert.DoesNotContain("one-key", Render(new DialogCard("catalog.nav.open", "/b", [], [new Text("DEL")], [new Text("KEY")]) { AsSheet = true }).Html);
+        Assert.DoesNotContain("one-key", Render(new DialogCard("catalog.nav.open", "/b", [], [], [new Text("KEY")])).Html);
+    }
+
+    [Fact]
+    public void One_at_a_time_writes_its_words_escaped_its_keys_and_no_form()
+    {
+        var (html, files) = Render(new OneAtATime("Dry <tent>", new Text("9 months"), [new Text("K1"), new Text("K2")]) { Note = "<b>", At = new Text("1 of 2"), Under = [new Text("SKIP")] });
+        Assert.Contains("<h2 class=\"oa-title\">Dry &lt;tent&gt;</h2>", html);
+        Assert.Contains("<p class=\"oa-note\">&lt;b&gt;</p>", html);
+        Assert.Contains("<div class=\"big-keys\">K1K2</div><div class=\"oa-under\">SKIP</div>", html);
+        Assert.DoesNotContain("<form", html);
+        Assert.Contains("c/BigKeys.css", files);
+        Assert.DoesNotContain("oa-note", Render(new OneAtATime("x", new Text("y"), [])).Html);
+    }
 }

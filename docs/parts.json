@@ -5837,6 +5837,11 @@
           "access": "init"
         },
         {
+          "name": "FootLine",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Over",
           "type": "bool",
           "access": "init"
@@ -8676,7 +8681,8 @@
       "folder": "src/Base.Ui/Components/FoldCard",
       "purpose": "A card whose head opens its body.",
       "ids": [
-        "folding-card"
+        "folding-card",
+        "a-choice-for-all-of-a-card"
       ],
       "entries": [
         {
@@ -8684,6 +8690,12 @@
           "title": "Folding card",
           "group": "Lists",
           "purpose": "A card whose head opens its body."
+        },
+        {
+          "id": "a-choice-for-all-of-a-card",
+          "title": "A choice for all of a card",
+          "group": "Records and totals",
+          "purpose": "FoldCard.Under with a FormSegmented that may be empty (NoneKey): the name and the number of the card, under them one choice for everything it holds, seen folde…"
         }
       ],
       "variants": [],
@@ -8738,6 +8750,11 @@
         {
           "name": "TitleText",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Under",
+          "type": "IComponent",
           "access": "init"
         },
         {
@@ -9288,6 +9305,7 @@
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
       "ids": [
         "choices",
+        "a-choice-for-all-of-a-card",
         "parts-in-every-place"
       ],
       "entries": [
@@ -9296,6 +9314,12 @@
           "title": "Choices",
           "group": "Forms",
           "purpose": "A native choice, a check box, a switch, a segmented choice and a slider."
+        },
+        {
+          "id": "a-choice-for-all-of-a-card",
+          "title": "A choice for all of a card",
+          "group": "Records and totals",
+          "purpose": "FoldCard.Under with a FormSegmented that may be empty (NoneKey): the name and the number of the card, under them one choice for everything it holds, seen folde…"
         },
         {
           "id": "parts-in-every-place",
@@ -9307,7 +9331,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string name, string labelKey, FormState state, Choice[] choices, string start)"
       ]
@@ -15337,6 +15367,11 @@
           "access": "init"
         },
         {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Href",
           "type": "string",
           "access": "init"
@@ -16099,6 +16134,50 @@
       "members": [],
       "constructors": [
         "(TrioItem[] items)"
+      ]
+    },
+    {
+      "name": "OneAtATime",
+      "folder": "src/Base.Ui/Components/OneAtATime",
+      "purpose": "OneAtATime: one thing of many, large, with the few things one can do with it.",
+      "ids": [
+        "one-at-a-time"
+      ],
+      "entries": [
+        {
+          "id": "one-at-a-time",
+          "title": "One at a time",
+          "group": "Records and totals",
+          "purpose": "OneAtATime: one thing of many, large, with the few things one can do with it."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "At",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Meter",
+          "type": "Meter",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Under",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, IComponent facts, IReadOnlyList<IComponent> keys)"
       ]
     },
     {
