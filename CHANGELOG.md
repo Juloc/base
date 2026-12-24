@@ -6,10 +6,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
 
-## 2.0.1-dev.89 (tagged 24 Dec)
-
 - **Fixed: the notifications of the desk could not be scrolled, so older ones were out of reach.** The cards now scroll under a head and above the calendar, with a thin scrollbar, and keep their place when one is taken away. The centre and the phone's sheet show the newest 100 (were 30).
 - **The notifications have one head with "Mark all read" and "Clear all" (changes every app's look):** `NoticeList` writes the title "Notifications" and the two keys before `.notice-list` (not inside it any more), always visible on the desk and on the phone; "Mark all read" only while something is unread, nothing for an empty list. Before, the desk showed neither and the phone had "Clear all" at the foot. The hidden `h2` of `DeskFrame`'s panel is gone.
+
+## 2.0.1-dev.89 (tagged 24 Dec)
+
 - **Additive: a grouped task list and an optional day and time (decision 997):** `GroupColumns` with `ColumnGroup` (groups of raised rows side by side from 900 px, one under another on a phone, folding that is remembered, a quiet `Foot`), `TaskRow`, `TickCell.Mark`, `Calm` and `Dialog`, and `WhenPick` (element `b-whenpick`, `WhenPick.TryRead`, `el.suggest`, `el.reset`, event `whenpick`). No other app changes; texts `whenpick.*`.
 - **Fixed: a date field inside a dialog.** Its calendar stood behind the dialog and could not be pressed; it now opens in the top layer inside the dialog, as the dropdown's list does. Nothing changes on a page.
 - **Additive: tabs beside the title, the strip of a list that is no table, the body of an opened task (decision 1004):** `TaskSheet` with `TaskFact` and `TaskStep` (steps as compact lines, facts as keys in a set-in box); `PageBody.HeadTabs(Capsule)` (on a phone the first line, full width), `FilterBar.Strip` (a set-in tray; below 900 px the search and the filters are keys of the top bar, the filters with their number). No other page changes.
