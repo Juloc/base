@@ -98,10 +98,11 @@ internal sealed class CatalogueMailSplitPage : Page
             MoreHref = shown < Total ? "/base/catalog/mail-split?after=" + shown + way : null,
             Gestures = new RowGestures(Select) { Right = new SwipeAction("archive", "catalog.split.archive"), Left = new SwipeAction("delete", "catalog.split.delete", SwipeTone.Danger, Ic.Trash) },
         };
+        var arrangement = _below ? "below" : "right";
         var bar = new FilterBar("catalog.split.list", "/base/catalog/mail-split", [FilterItem.Toggle("unread", "catalog.split.unread_only", false)])
         {
             SearchPlaceholderKey = "common.search",
-            Views = new ViewSwitch("way", _below ? "below" : "right", new("right", "catalog.split.way_right", Ic.PaneRight), new("below", "catalog.split.way_below", Ic.PaneBelow), new("off", "catalog.split.way_off", Ic.PaneOff)) { AsMenu = true, HideBelow = 1280 },
+            Views = new ViewSwitch("way", arrangement, new("right", "catalog.split.way_right", Ic.PaneRight), new("below", "catalog.split.way_below", Ic.PaneBelow), new("off", "catalog.split.way_off", Ic.PaneOff)) { AsMenu = true, HideBelow = 1280 },
         };
         if (_entry == 0) page.Title("catalog.split.list");
         else page.TitleOf(Subject(_entry)).Back(list);
