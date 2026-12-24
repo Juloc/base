@@ -11884,6 +11884,11 @@
           "access": "init"
         },
         {
+          "name": "PrimaryKey",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Progress",
           "type": "MediaHeroProgress",
           "access": "init"
