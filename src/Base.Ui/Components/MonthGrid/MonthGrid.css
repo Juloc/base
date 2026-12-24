@@ -61,10 +61,12 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 .mgrid.cats .mg-cell.out .mg-chip.mg-timed { color: var(--text-2); background: none; }
 .mgrid.cats .mg-cell.out .mg-dot { opacity: 0.65; }
 .mgrid .mg-chip.mg-x, .mgrid .mg-more ~ .mg-more { display: none; }
+.mgrid.cats { --mg-weeks: 5; }
+.mgrid.cats:has(tbody tr:nth-child(6)) { --mg-weeks: 6; }
+.mgrid.cats:not(:has(tbody tr:nth-child(5))) { --mg-weeks: 4; }
+/* a phone and a tablet: the weeks fill what the window leaves below the head and above the bar at the bottom (--mg-free-s), never lower than their own content */
+@media (max-width: 899px) { .mgrid.cats .mg-cell { height: calc((100dvh - var(--mg-free-s, 215px)) / var(--mg-weeks)); } }
 @media (min-width: 900px) {
-  .mgrid.cats { --mg-weeks: 5; }
-  .mgrid.cats:has(tbody tr:nth-child(6)) { --mg-weeks: 6; }
-  .mgrid.cats:not(:has(tbody tr:nth-child(5))) { --mg-weeks: 4; }
   .mgrid.cats .mg-cell { height: calc((100dvh - var(--mg-free, 280px)) / var(--mg-weeks)); }
 }
 /* on a tall one a day shows as many chips as fit whole: the grid writes up to ten and a "+n" for each count, the height of the day picks (no script) */
