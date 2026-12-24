@@ -5,6 +5,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.91 (on dev; the release will be 2.0.1)
+- **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).
+- **A dialog's foot with two icon keys and two worded keys on a phone:** the worded keys stand without their icons, so no word runs over the key's edge.
+- **Look change for every app: the icon keys of a dialog's foot (delete, copy) are round, 44 px and alike** (on a wide screen they were slim pills, one with a surface and one without). Delete is red and stands apart from the key beside it.
 - **`Shortcut.Dialog` and `PrintButton` in a page's "⋮" (additive):** a key may open a dialog page over the page; a print button among the actions is a line of the menu.
 - **`TimeBlock.Dialog`, `AllDayItem.Dialog`, `AgendaEntry.Dialog` (additive, off by default):** the entry's page opens as a dialog over the calendar, as `LinkButton.Dialog` does.
 - **`MonthGrid.Neighbours` (additive, off by default):** the days of the neighbouring months in the first and last week show their entries, paler, and are links; `MonthGrid.Weeks(month)` names the days the page has to pass.
