@@ -876,7 +876,7 @@ class BDesk extends HTMLElement {
     if (!item || !bar) return;
     const session = key.dataset.sid;
     sortRow(e, {
-      item, bar, desk: this,
+      item, bar, desk: this, room: program ? null : bar.closest('.d-dock'),
       items: () => (program ? [...bar.children] : key.classList.contains('d-gpin') ? [item] : [...bar.querySelectorAll(':scope > b-context.d-item, :scope > .d-gr')].filter((n) => n.checkVisibility())),
       name: program ? (n) => n.dataset.wid : barName,
       onStart: () => this.#closePop(),

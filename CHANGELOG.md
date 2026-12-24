@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.105 (on dev; the release will be 2.0.1)
 
+- **Changed look, desk on a PC (decision 1051):** the house (start button) stands directly before the keys of the apps, in the middle of the taskbar, and the start menu opens centred above it. The phone is unchanged.
+
 ## 2.0.1-dev.104 (tagged 24 Dec)
 
 - **Additive: `JobKeyState.Done(..., inDesk:)` (decision 1049):** the "Open" a done job leaves behind opens the app as a window of the desk too.
