@@ -15,7 +15,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Calendar", "Calendar list", "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for one that needs attention, a \"⋮\" to its settings and a last line to add one. A row is a small form, so it works without script; with script only the row and the parts named in SwapParts change (here the catalogue keeps no choice, so the row comes back as it was).", typeof(CalendarList), typeof(CalendarGroup), typeof(CalendarRow), typeof(CalendarColour))]
+    [Example("Calendar", "Calendar list", "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for one that needs attention, its settings on a \"⋮\" that comes on hover or keyboard focus, on a right click and on a long press (CalendarRow.Menu for more entries), and a last line to add one. A row is a small form, so it works without script; with script only the row and the parts named in SwapParts change (here the catalogue keeps no choice, so the row comes back as it was).", typeof(CalendarList), typeof(CalendarGroup), typeof(CalendarRow), typeof(CalendarColour))]
     private static IComponent KitCalendarListExample()
     {
         // show
