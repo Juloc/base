@@ -20,9 +20,3 @@
 
 /* from Components/SortableList/SortableList.css */
 .sortable .switch { flex: none; min-height: 0; }
-
-/* ---- under the mouse (decision 1037): the track takes the trace a white plate takes, a track that is on goes a shade on, as a solid key; a switch that is off takes no answer ---- */
-@media (hover: hover) {
-  .switch:not(:disabled, [aria-disabled="true"], :has(input:disabled)):hover .sw { --own: var(--switch-off); background: var(--over-plate); }
-  .switch:not(:disabled, [aria-disabled="true"], :has(input:disabled)):hover :is(input:checked + .sw), .switch[aria-checked="true"]:not(:disabled, [aria-disabled="true"]):hover > .sw { --own: var(--switch-on); background: var(--over-filled); }
-}
