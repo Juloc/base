@@ -123,4 +123,11 @@ public class SwapTests
         }
         finally { dir.Delete(true); }
     }
+
+    [Fact]
+    public void A_part_a_window_may_change_says_so_and_brings_the_script()
+    {
+        Assert.Contains("data-swap=\"grid\" data-swap-dialog>", Render(new SwapPart("grid") { AfterDialog = true }));
+        Assert.DoesNotContain("data-swap-dialog", Render(new SwapPart("grid")));
+    }
 }
