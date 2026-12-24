@@ -4,7 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.96 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.97 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.96 (tagged 24 Dec)
+
+- **Fixed: the sentence of a fault beside a round `JobKey` stays on one line** (on a phone's list it broke letter by letter).
+- **Fixed: the store's banner (`MediaHero` with `Tone`) has the thin ring of its glass again;** its pills and keys had taken the desk's tokens of the same name.
 
 - **Additive: `NeedsList`, what needs the person (decision 1033):** rows (`Need`) with a sign, two lines and up to two keys of one size, as a list with its count, two rows and "Show all", or as two columns "Now" and "Soon" (`Lanes`). A row may lead somewhere (`Need.Href`) and have its own picture (`Need.Lead`). With script an answered row fades and the others glide, also after a swapped part or in a `LiveRegion`. Texts `needs.*`; `Tag.BNeeds` is new. `SortableList` takes its way of moving a row from `glide.js`; nothing else looks or behaves differently.
 - **Additive: a meter in one line (decision 1032):** `Meter { Inline = true }` writes the words at the left and the bar right of them in fixed columns (at most 32 px high), with `InlineSize` (`Auto`, `Narrow`, `Bar`), `WarnAt` and `DangerAt` in percent, and `new Meter((double?)null, max)` for no value (empty bar and a dash). The full words stand in `title` and the accessible name; in the second line of a phone's table row only the words stand. A script changes it by `data-value` and `data-text` on the element `b-meter`. Other meters are unchanged; `Tag.BMeter` is new. `MeterSize.Words` always says the words, also in a narrow bar.
