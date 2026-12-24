@@ -144,14 +144,16 @@ internal static partial class CatalogueExamples
     private static IComponent KitAgendaExample()
     {
         // show
-        return new Agenda("catalog.agenda.label", new DateOnly(2026, 12, 3), [
+        AgendaDay[] days = [
             new AgendaDay(new DateOnly(2026, 12, 3), [
                 new AgendaEntry("Holiday", "all day", 1),
                 new AgendaEntry("Stand-up", "08:30–09:00", 0, "/base/catalog", State: BlockState.Done),
                 new AgendaEntry("Backup window", "13:30–15:00", 5, "/base/catalog", Mark: "spark"),
                 new AgendaEntry("Sam", "16:00–17:00 · busy", 9, State: BlockState.Busy)], "/base/catalog"),
-            new AgendaDay(new DateOnly(2026, 12, 24), [new AgendaEntry("Family dinner", "16:00–19:00", 3, "/base/catalog")], "/base/catalog"),
-            new AgendaDay(new DateOnly(2027, 1, 1), [new AgendaEntry("New year", "all day", 6), new AgendaEntry("Run", "10:00–10:45", 2, State: BlockState.Skipped)], "/base/catalog")]);
+            new AgendaDay(new DateOnly(2026, 12, 24), [new AgendaEntry("Family dinner with everyone", "16:00–19:00", 3, "/base/catalog") { Place = "Community hall, Example Road 2", Selected = true, Edge = 0 }], "/base/catalog"),
+            new AgendaDay(new DateOnly(2027, 1, 1), [new AgendaEntry("New year", "all day", 6), new AgendaEntry("Run", "10:00–10:45", 2, State: BlockState.Skipped) { Place = "City park" }], "/base/catalog")];
+        var today = new DateOnly(2026, 12, 3);
+        return new El(Tag.Div, new Agenda("catalog.agenda.label", today, days), new Agenda("catalog.agenda.label", today, days) { Narrow = true }).Class("stack");
         // end
     }
 

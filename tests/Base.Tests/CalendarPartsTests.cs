@@ -253,4 +253,22 @@ public class CalendarPartsTests
         Assert.Contains("<span class=\"sr-only\">On Dentist</span></em>", html);
         Assert.Equal(1, Count(html, "alerted"));
     }
+
+    [Fact]
+    public void An_agenda_has_a_narrow_form_a_place_of_its_own_and_a_piece_that_goes_on()
+    {
+        var day = new DateOnly(2026, 12, 2);
+        AgendaDay[] days = [new(day, [new AgendaEntry("A", "10:00", 1, "/a") { Place = "Hall", Selected = true }]), new(new(2027, 1, 1), [new AgendaEntry("B", "all day", 2)])];
+        var wide = Render(new Agenda("l", day, days));
+        Assert.Contains("aria-current=\"true\"", wide);
+        Assert.Contains("<span>10:00</span><span class=\"se-place\">Hall</span>", wide);
+        var narrow = Render(new Agenda("l", day, days) { Narrow = true });
+        Assert.Contains("class=\"card sched narrow\"", narrow);
+        Assert.Contains("<span>10:00 · Hall</span>", narrow);
+        var more = Render(new Agenda("l", day, days) { After = new DateOnly(2026, 12, 31) });
+        Assert.DoesNotContain("<section", more);
+        Assert.DoesNotContain("Month12", more);                                                   // the month already shown has no heading again
+        Assert.Contains("<h2 class=\"sm-title\">Month1 2027</h2>", more);
+        Assert.StartsWith("<div class=\"srow\">", more);
+    }
 }
