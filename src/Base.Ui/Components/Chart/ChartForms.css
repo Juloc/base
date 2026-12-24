@@ -105,20 +105,27 @@
 
 /* ---------- vertical bars, form A: raised plates, strong colour, no outline, no glow ---------- */
 .ch-cols { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-.ch-col { display: flex; align-items: flex-end; justify-content: center; gap: 4px; min-width: 0; padding: 0 2px; }
+/* the width goes with the place (decision 1012): 54 % of the slot, at least 8, at most 56 px, two series side by side share it (20 px at least, so each keeps 8) */
+.ch-col { display: flex; align-items: flex-end; justify-content: center; gap: 4px; min-width: 0; padding-inline: max(1px, (100% - clamp(8px, 54%, 56px)) / 2); container-type: inline-size; }
+.ch-col:has(> :nth-child(2)) { padding-inline: max(1px, (100% - clamp(20px, 54%, 56px)) / 2); }
+.ch-col:has(> :nth-child(3)) { gap: 2px; padding-inline: max(1px, 8%); }      /* three or more series take more of the slot, or they would be sticks */
 .ch-track { display: contents; }
-.ch-bar { display: block; flex: 0 1 20px; min-width: 0; height: calc(var(--v) * 1%); min-height: 6px; border-radius: 7px 7px 3px 3px; --own: var(--ch-c); background: var(--own); box-shadow: var(--raised-small); }
+/* the roundings follow the width (cqw: the columns of one slot together) */
+.ch-col .ch-bar { --r: clamp(3px, 30cqw, 14px); --r2: calc(var(--r) * 0.45); }
+.ch-col:has(> :nth-child(2)) .ch-bar { --r: clamp(3px, 14cqw, 12px); }
+.ch-col:has(> :nth-child(3)) .ch-bar { --r: clamp(2px, 8cqw, 8px); }
+.ch-bar { display: block; flex: 1 1 0; min-width: 0; height: calc(var(--v) * 1%); min-height: 6px; border-radius: var(--r) var(--r) var(--r2) var(--r2); --own: var(--ch-c); background: var(--own); box-shadow: var(--raised-small); }
 .ch-bar.ch-zero { min-height: 0; box-shadow: none; }
 .ch-track.ch-off > .ch-bar { visibility: hidden; }      /* a hidden series keeps its place */
 /* stacked: only the very top is round, the joints between the pieces are straight (the owner, 22 Dec); a hidden piece is skipped */
-.ch-cols.ch-stack .ch-track { display: flex; flex-direction: column-reverse; flex: 0 1 20px; height: 100%; min-width: 0; }
+.ch-cols.ch-stack .ch-track { display: flex; flex-direction: column-reverse; flex: 1 1 0; height: 100%; min-width: 0; }
 .ch-cols.ch-stack .ch-bar { flex: 0 0 auto; width: 100%; min-height: 2px; border-radius: 0; }
-.ch-cols.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar) { border-radius: 0 0 3px 3px; }
-.ch-cols.ch-stack .ch-bar:not(:has(~ .ch-bar:not(.ch-off))) { border-radius: 7px 7px 0 0; }
-.ch-cols.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar):not(:has(~ .ch-bar:not(.ch-off))) { border-radius: 7px 7px 3px 3px; }
+.ch-cols.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar) { border-radius: 0 0 var(--r2) var(--r2); }
+.ch-cols.ch-stack .ch-bar:not(:has(~ .ch-bar:not(.ch-off))) { border-radius: var(--r) var(--r) 0 0; }
+.ch-cols.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar):not(:has(~ .ch-bar:not(.ch-off))) { border-radius: var(--r) var(--r) var(--r2) var(--r2); }
 /* ---------- form B: the bar stands as a raised fill in a set-in groove ---------- */
-.ch-cols.f-b .ch-col { align-items: stretch; padding: 8px 3px 6px; }
-.ch-cols.f-b .ch-track { position: relative; display: flex; flex-direction: column-reverse; flex: 0 1 26px; min-width: 0; padding: 3px; border-radius: var(--r-full); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+.ch-cols.f-b .ch-col { align-items: stretch; padding-block: 8px 6px; }
+.ch-cols.f-b .ch-track { position: relative; display: flex; flex-direction: column-reverse; flex: 1 1 0; min-width: 0; padding: 3px; border-radius: var(--r-full); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
 .ch-cols.f-b .ch-bar { flex: 0 0 auto; width: 100%; min-height: 16px; border-radius: var(--r-full); }
 .ch-cols.f-b .ch-bar.ch-zero { min-height: 0; }
 .ch-cols.f-b .ch-track.ch-off > .ch-bar { visibility: hidden; }
@@ -128,6 +135,108 @@
 .ch-cols.f-b.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar):not(:has(~ .ch-bar:not(.ch-off))) { border-radius: var(--r-full); }
 .ch-cols.f-b.ch-goals .ch-col { padding-block: 0; }      /* with a target line the fill and the line share one scale */
 .ch-plot.ch-bare::before { content: none; }
+.ch-body.ch-bars .ch-plot { max-height: max(240px, var(--ch-h, 190px)); }      /* however tall the card, a column chart is not stretched without end */
+/* the number of a guide of a column chart, at its whole percent from the floor */
+.ch-y > .ch-y-1 { top: 99%; }
+.ch-y > .ch-y-2 { top: 98%; }
+.ch-y > .ch-y-3 { top: 97%; }
+.ch-y > .ch-y-4 { top: 96%; }
+.ch-y > .ch-y-5 { top: 95%; }
+.ch-y > .ch-y-6 { top: 94%; }
+.ch-y > .ch-y-7 { top: 93%; }
+.ch-y > .ch-y-8 { top: 92%; }
+.ch-y > .ch-y-9 { top: 91%; }
+.ch-y > .ch-y-10 { top: 90%; }
+.ch-y > .ch-y-11 { top: 89%; }
+.ch-y > .ch-y-12 { top: 88%; }
+.ch-y > .ch-y-13 { top: 87%; }
+.ch-y > .ch-y-14 { top: 86%; }
+.ch-y > .ch-y-15 { top: 85%; }
+.ch-y > .ch-y-16 { top: 84%; }
+.ch-y > .ch-y-17 { top: 83%; }
+.ch-y > .ch-y-18 { top: 82%; }
+.ch-y > .ch-y-19 { top: 81%; }
+.ch-y > .ch-y-20 { top: 80%; }
+.ch-y > .ch-y-21 { top: 79%; }
+.ch-y > .ch-y-22 { top: 78%; }
+.ch-y > .ch-y-23 { top: 77%; }
+.ch-y > .ch-y-24 { top: 76%; }
+.ch-y > .ch-y-25 { top: 75%; }
+.ch-y > .ch-y-26 { top: 74%; }
+.ch-y > .ch-y-27 { top: 73%; }
+.ch-y > .ch-y-28 { top: 72%; }
+.ch-y > .ch-y-29 { top: 71%; }
+.ch-y > .ch-y-30 { top: 70%; }
+.ch-y > .ch-y-31 { top: 69%; }
+.ch-y > .ch-y-32 { top: 68%; }
+.ch-y > .ch-y-33 { top: 67%; }
+.ch-y > .ch-y-34 { top: 66%; }
+.ch-y > .ch-y-35 { top: 65%; }
+.ch-y > .ch-y-36 { top: 64%; }
+.ch-y > .ch-y-37 { top: 63%; }
+.ch-y > .ch-y-38 { top: 62%; }
+.ch-y > .ch-y-39 { top: 61%; }
+.ch-y > .ch-y-40 { top: 60%; }
+.ch-y > .ch-y-41 { top: 59%; }
+.ch-y > .ch-y-42 { top: 58%; }
+.ch-y > .ch-y-43 { top: 57%; }
+.ch-y > .ch-y-44 { top: 56%; }
+.ch-y > .ch-y-45 { top: 55%; }
+.ch-y > .ch-y-46 { top: 54%; }
+.ch-y > .ch-y-47 { top: 53%; }
+.ch-y > .ch-y-48 { top: 52%; }
+.ch-y > .ch-y-49 { top: 51%; }
+.ch-y > .ch-y-50 { top: 50%; }
+.ch-y > .ch-y-51 { top: 49%; }
+.ch-y > .ch-y-52 { top: 48%; }
+.ch-y > .ch-y-53 { top: 47%; }
+.ch-y > .ch-y-54 { top: 46%; }
+.ch-y > .ch-y-55 { top: 45%; }
+.ch-y > .ch-y-56 { top: 44%; }
+.ch-y > .ch-y-57 { top: 43%; }
+.ch-y > .ch-y-58 { top: 42%; }
+.ch-y > .ch-y-59 { top: 41%; }
+.ch-y > .ch-y-60 { top: 40%; }
+.ch-y > .ch-y-61 { top: 39%; }
+.ch-y > .ch-y-62 { top: 38%; }
+.ch-y > .ch-y-63 { top: 37%; }
+.ch-y > .ch-y-64 { top: 36%; }
+.ch-y > .ch-y-65 { top: 35%; }
+.ch-y > .ch-y-66 { top: 34%; }
+.ch-y > .ch-y-67 { top: 33%; }
+.ch-y > .ch-y-68 { top: 32%; }
+.ch-y > .ch-y-69 { top: 31%; }
+.ch-y > .ch-y-70 { top: 30%; }
+.ch-y > .ch-y-71 { top: 29%; }
+.ch-y > .ch-y-72 { top: 28%; }
+.ch-y > .ch-y-73 { top: 27%; }
+.ch-y > .ch-y-74 { top: 26%; }
+.ch-y > .ch-y-75 { top: 25%; }
+.ch-y > .ch-y-76 { top: 24%; }
+.ch-y > .ch-y-77 { top: 23%; }
+.ch-y > .ch-y-78 { top: 22%; }
+.ch-y > .ch-y-79 { top: 21%; }
+.ch-y > .ch-y-80 { top: 20%; }
+.ch-y > .ch-y-81 { top: 19%; }
+.ch-y > .ch-y-82 { top: 18%; }
+.ch-y > .ch-y-83 { top: 17%; }
+.ch-y > .ch-y-84 { top: 16%; }
+.ch-y > .ch-y-85 { top: 15%; }
+.ch-y > .ch-y-86 { top: 14%; }
+.ch-y > .ch-y-87 { top: 13%; }
+.ch-y > .ch-y-88 { top: 12%; }
+.ch-y > .ch-y-89 { top: 11%; }
+.ch-y > .ch-y-90 { top: 10%; }
+.ch-y > .ch-y-91 { top: 9%; }
+.ch-y > .ch-y-92 { top: 8%; }
+.ch-y > .ch-y-93 { top: 7%; }
+.ch-y > .ch-y-94 { top: 6%; }
+.ch-y > .ch-y-95 { top: 5%; }
+.ch-y > .ch-y-96 { top: 4%; }
+.ch-y > .ch-y-97 { top: 3%; }
+.ch-y > .ch-y-98 { top: 2%; }
+.ch-y > .ch-y-99 { top: 1%; }
+.ch-y > .ch-y-100 { top: 0%; }
 
 /* ---------- horizontal bars, form A: names in a column, raised bars with the value at their end, in the set-in plot ---------- */
 .ch-body.ch-bars-h { padding-left: 0; }

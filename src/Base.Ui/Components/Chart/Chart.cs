@@ -198,6 +198,28 @@ public static class ChartMath
         return (group * slot + (slot - width) / 2 + bar * size, size);
     }
 
+    /// <summary>A column is 54 % as wide as its slot, at least 8 and at most 56 px (decision 1012); two series side by side share it. <c>ChartForms.css</c> writes the same numbers.</summary>
+    public const double ColumnShare = 0.54, ColumnMin = 8, ColumnMax = 56;
+
+    /// <summary>The width in px of the column (or of the columns together) in a slot <paramref name="slot"/> px wide.</summary>
+    public static double ColumnWidth(double slot) => Math.Clamp(slot * ColumnShare, ColumnMin, ColumnMax);
+
+    /// <summary>The top of a chart of columns: just above the highest value (8 % of the plot stays air), so the grooves of form B are never mostly empty. It is no round number; <see cref="ColumnGuides"/> are. A chart of nothing has 0 to 4.</summary>
+    public static double ColumnTop(double value) => value > 0 ? value / 0.92 : 4;
+
+    /// <summary>The guide lines of a chart of columns: the multiples of one round step (whole for counts) up to <paramref name="top"/>, about four of them.</summary>
+    public static double[] ColumnGuides(double top, bool whole)
+    {
+        var raw = top / 4;
+        var e = Math.Pow(10, Math.Floor(Math.Log10(raw)));
+        var step = 0.0;
+        for (; step == 0; e *= 10)
+            foreach (var m in Steps)
+                if (m * e >= raw * (1 - 1e-9) && (!whole || (m * e >= 1 && Math.Abs(m * e - Math.Round(m * e)) <= 1e-9))) { step = m * e; break; }
+        var count = (int)Math.Floor(top / step + 1e-9);
+        return Enumerable.Range(1, count).Select(k => k * step).ToArray();
+    }
+
     /// <summary>The length of a bar along the value axis, in the 0 to 100 of the plot (a value below zero has none, one above the top is cut at it).</summary>
     public static double BarLength(double value, double top) => value > 0 ? Math.Min(100, value / top * 100) : 0;
 
@@ -407,7 +429,9 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         foreach (var t in targets) { if (t.Value > topSum) topSum = t.Value; whole &= Math.Abs(t.Value - Math.Round(t.Value)) <= 1e-9; }
         var from = 0.0;
         double top;
-        if (Scale is null || n == 0) top = ChartMath.TopWithRoom(topSum, whole);
+        var columns = Kind is ChartKind.Bars or ChartKind.BarsStacked;
+        if (columns) top = ChartMath.ColumnTop(topSum);
+        else if (Scale is null || n == 0) top = ChartMath.TopWithRoom(topSum, whole);
         else
         {
             (from, top) = ScaleOf(Scale, targets, whole);
@@ -417,6 +441,8 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
                 format = v => ChartMath.Format(v, lang, decimals);
             }
         }
+
+        var guides = columns && n > 0 ? ChartMath.ColumnGuides(top, whole) : null;       // the guides of columns stand at round values, the top is just above the highest one
 
         h.Use("c/Chart.js");
         h.Use("c/ChartForms.css");
@@ -470,6 +496,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
                 foreach (var v in points[i].Values) { sum += v; widest = Math.Max(widest, format(v).Length); }
                 if (stacked) widest = Math.Max(widest, format(sum).Length);
             }
+        else if (guides is not null) foreach (var g in guides) widest = Math.Max(widest, format(g).Length);
         else for (var g = 1; g <= 3; g++) widest = Math.Max(widest, format(Scale is null ? top * g * 25 / 100 : from + (top - from) * g / 4).Length);
         if (Scale is not null) widest = Math.Max(widest, Math.Max(format(from).Length, format(top).Length));
         var isArea = Kind == ChartKind.Area;
@@ -487,14 +514,20 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         else
         {
             h.Open(Tag.Div); h.Class("ch-y"u8); h.Set(Attr.AriaHidden, "true");
-            for (int g = Scale is null ? 25 : 0, last = Scale is null ? 75 : 100; g <= last; g += 25) { h.Open(Tag.Span); h.Class("ch-y-" + g); h.Text(format(Scale is null ? top * g / 100 : from + (top - from) * g / 100)); h.Close(Tag.Span); }
+            if (guides is not null)
+                foreach (var g in guides) { h.Open(Tag.Span); h.Class(YAt[(int)Math.Round(g / top * 100)]); h.Text(format(g)); h.Close(Tag.Span); }
+            else
+                for (int g = Scale is null ? 25 : 0, last = Scale is null ? 75 : 100; g <= last; g += 25) { h.Open(Tag.Span); h.Class("ch-y-" + g); h.Text(format(Scale is null ? top * g / 100 : from + (top - from) * g / 100)); h.Close(Tag.Span); }
             h.Close(Tag.Div);
             if (!formB)
             {
                 h.Open(Tag.Svg); h.Class("ch-svg"u8); h.Set(Attr.Viewbox, "0 0 100 100"); h.Set(PreserveAspectRatio, "none"); h.Set(Attr.AriaHidden, "true");
                 // what Chart.js needs to stack a plate again when a layer is hidden (decision 534): the top of the scale and the radius of the plate's shoulders
                 if (isArea && area == AreaForm.Plate) { h.Set(DataTop, top.ToString("R", CultureInfo.InvariantCulture)); h.Set(DataRadius, ChartMath.Num(ShoulderY)); }
-                for (var g = 25; g <= 75; g += 25) { h.Open(Tag.Path); h.Class("ch-guide"u8); h.Set(Attr.D, "M0 " + (100 - g) + "H100"); h.Close(Tag.Path); }
+                foreach (var g in guides is null ? [25, 50, 75] : guides.Select(v => (int)Math.Round(v / top * 100)))
+                {
+                    h.Open(Tag.Path); h.Class("ch-guide"u8); h.Set(Attr.D, "M0 " + (100 - g) + "H100"); h.Close(Tag.Path);
+                }
                 if (lines) WriteLines(ref h, from, top, n);
                 h.Close(Tag.Svg);
             }
@@ -543,6 +576,8 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         Select?.Write(ref h);
         h.Close(Tag.Figure);
     }
+
+    private static readonly string[] YAt = PartWords.Steps("ch-y");
 
     private static readonly Attr PreserveAspectRatio = Attr.Of("preserveaspectratio"), DataSeries = Attr.Data("s"), DataTitle = Attr.Data("title"), DataTotal = Attr.Data("total"), DataKey = Attr.Data("k"), DataValues = Attr.Data("v"), DataTop = Attr.Data("top");
 
