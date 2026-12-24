@@ -283,10 +283,11 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--tile-fill`: light-dark(oklch(from var(--accent) 0.94 min(c, 0.05) h), oklch(from var(--accent) 0.34 min(c, 0.06…
 - `--on-tile`: oklch(1 0 0)
 - `--btn-fill`: light-dark(var(--surface), oklch(0.33 0 0))
-- `--over-row`: color-mix(in oklab, var(--accent) 10%, var(--key-fill))
+- `--over-tint`: light-dark(oklch(from var(--accent) 0.55 c h), oklch(from var(--accent) 0.7 c h))
+- `--over-soft`: light-dark(oklch(from var(--accent-base) 0.55 min(c, 0.15) h / 0.11), oklch(from var(--accent-base)…
+- `--over-row`: color-mix(in oklab, var(--over-tint) 10%, var(--key-fill))
 - `--over-icon`: color-mix(in oklab, var(--text) 8%, transparent)
 - `--over-danger-ink`: color-mix(in oklab, var(--danger) 80%, var(--text))
-- `--over-shade`: light-dark(oklch(0 0 0), oklch(1 0 0))
 - `--m-lift`: 1
 - `--tile-ok`: oklch(0.62 0.16 150)
 - `--tile-warn`: oklch(0.62 0.16 75)
@@ -378,8 +379,10 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--raised-step-fail`: var(--raised), inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent)
 - `--raised-result-ok`: var(--raised-small), inset 0 0 0 1.5px color-mix(in oklab, var(--tile-ok) 55%, transparent)
 - `--raised-result-fail`: var(--raised-small), inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent)
-- `--over-plate`: color-mix(in oklab, var(--accent) 10%, var(--own))
+- `--over-plate`: color-mix(in oklab, var(--over-tint) 10%, var(--own))
 - `--over-danger-plate`: color-mix(in oklab, var(--danger) 10%, var(--own))
+- `--over-shade`: light-dark(oklch(from var(--own) clamp(0, (0.45 - l) * 1000, 1) 0 0), oklch(from var(--own) clamp(0…
+- `--over-ink`: light-dark(oklch(from var(--btn-ink) min(l, 0.46) c h), var(--btn-ink))
 - `--over-filled`: color-mix(in oklab, var(--over-shade) 9%, var(--own))
 - `--over-tinted`: color-mix(in oklab, var(--btn-ink) 12%, var(--own))
 - `--spring`: linear(0, 0.2 7%, 0.55 15%, 0.84 25%, 1.03 38%, 1.045 47%, 1.02 60%, 0.997 76%, 1)

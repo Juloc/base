@@ -124,11 +124,11 @@
 @media (hover: hover) {
   .btn:where(:not(.ghost:not(.dgo, .solid), .quiet, .bare, .link, .screen)):hover { background: var(--over-plate); }
   .btn:is(.go, .strong, .solid, .speaking):hover, b-copy.copied > .btn.copy-btn:hover { background: var(--over-filled); }
-  .btn.f-b:is(.tone-accent, .tone-ok, .tone-bad):hover { background: var(--over-tinted); }
-  .btn.ghost:where(:not(.dgo, .solid)):hover { --own: var(--accent-soft); }
+  .btn.f-b:is(.tone-accent, .tone-ok, .tone-bad):hover { background: var(--over-tinted); color: var(--over-ink); }
+  .btn.ghost:where(:not(.dgo, .solid)):hover { --own: var(--over-soft); }
   .btn.ghost.icon-only:where(:not(.dgo, .solid)):hover { --own: var(--over-icon); }
   .btn.outline.icon-only:hover { --btn-ink: var(--text); }
-  .btn.quiet:hover { --own: var(--accent-soft); --btn-ink: var(--text); }
+  .btn.quiet:hover { --own: var(--over-soft); --btn-ink: var(--text); }
   .btn.quiet.icon-only:hover { --own: var(--over-icon); }
   .btn.bare:hover { --own: var(--over-icon); }
   .btn.screen:hover { --own: var(--screen-key-hover); }
@@ -166,7 +166,7 @@ b-copy.copied > .btn.copy-btn { --own: var(--tile-ok); --btn-ink: var(--on-tile)
 .rs2 .phmsg .ph-line > .btn { height: 32px; min-height: 32px; padding: 0 12px; font-size: 13px; }
 .rs2 .mdock .btn { min-height: 44px; height: auto; }
 .rs2 .rs-panel.sp-menu .btn.togl { justify-content: flex-start; gap: 11px; height: auto; min-height: 34px; padding: 0 10px; border: 0; border-radius: 10px; background: none; box-shadow: none; font-weight: 550; font-size: 14px; }
-@media (hover: hover) { .rs2 .rs-panel.sp-menu .btn.togl:hover { background: var(--accent-soft); } }
+@media (hover: hover) { .rs2 .rs-panel.sp-menu .btn.togl:hover { background: var(--over-soft); } }
 .st-add .btn { height: 36px; min-height: 36px; padding: 0 16px 0 12px; font-size: 14.5px; }
 @media (max-width: 700px) { .st-add .btn { height: 40px; min-height: 40px; padding: 0; font-size: 0; } }
 /* the flat keys of the bar when the system is dark and the person chose no scheme (the button's dark look sits in a media query then) */
