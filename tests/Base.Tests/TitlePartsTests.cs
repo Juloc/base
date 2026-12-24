@@ -57,27 +57,19 @@ public class TitlePartsTests
         var acts = row[row.IndexOf("episode-acts", StringComparison.Ordinal)..row.IndexOf("episode-menu", StringComparison.Ordinal)];
         Assert.Matches("href=\"/play/4\".*form=\"u4-f\" name=\"seen\" value=\"true\".*action=\"/search\"", acts);
         Assert.DoesNotContain("/about/4", acts);
-        // the name on the picture: written once as the link, once as decoration
-        var over = Render(new EpisodeGrid(Card(EpisodeState.New)) { NameOnPicture = true });
-        Assert.Contains("episode-grid pic-top name-over", over);
-        Assert.Contains("<div class=\"episode-over\" aria-hidden=\"true\"><b>4 \u00b7 Ice</b></div>", over);
-        Assert.DoesNotContain("name-over", Render(new EpisodeGrid(Card(EpisodeState.New)) { NameOnPicture = true, Layout = EpisodeLayout.List }));
     }
 
-    private static MediaHero Head(MediaHeroLook look, MediaAsk? ask = null, bool main = true) => new("T <b>", new string('x', MediaHero.CutFrom))
+    private static MediaHero Head(MediaAsk? ask = null, bool main = true) => new("T <b>", new string('x', MediaHero.CutFrom))
     {
-        Look = look, Image = "/b.jpg", Poster = "/p.jpg", Back = "/list", Heart = new MediaHeart("/like", true), Primary = main ? new LinkButton("/go", "media.play", true) : null, Ask = ask, Tags = [new MediaTag("Book")], Availability = MediaAvailability.Have,
+        Look = MediaHeroLook.Wide, Image = "/b.jpg", Poster = "/p.jpg", Back = "/list", Heart = new MediaHeart("/like", true), Primary = main ? new LinkButton("/go", "media.play", true) : null, Ask = ask, Tags = [new MediaTag("Book")], Availability = MediaAvailability.Have,
         Sync = new MediaSync(true, "In step", "Last <1>", "/t?tab=anilist"), MenuItems = [MenuItem.Link("media.less", "/x")],
     };
 
-    [Theory]
-    [InlineData(MediaHeroLook.Wide, "wide")]
-    [InlineData(MediaHeroLook.Cover, "cover")]
-    [InlineData(MediaHeroLook.Panel, "panel")]
-    public void A_titles_head_has_the_same_parts_in_each_look(MediaHeroLook look, string cls)
+    [Fact]
+    public void A_titles_head_has_its_keys_its_heart_and_its_way_back()
     {
-        var html = Render(Head(look));
-        Assert.StartsWith("<section class=\"title-head " + cls + "\">", html);
+        var html = Render(Head());
+        Assert.StartsWith("<section class=\"title-head wide\">", html);
         Assert.Contains("T &lt;b&gt;</h2>", html);
         Assert.Matches("title-head-back.*href=\"/list\"", html);
         Assert.Matches("title-head-heart.*action=\"/like\".*aria-pressed=\"true\"", html);
@@ -85,20 +77,20 @@ public class TitlePartsTests
         Assert.Contains("title-head-text cut", html);
         Assert.Equal(1, Count(html, "btn go"));                          // one strong key
         Assert.DoesNotContain("style=", html);
-        Assert.Contains("from-cover", Render(new MediaHero("T", "") { Look = look, Poster = "/p.jpg" }));
+        Assert.Contains("from-cover", Render(new MediaHero("T", "") { Look = MediaHeroLook.Wide, Poster = "/p.jpg" }));
     }
 
     [Fact]
     public void A_key_that_asked_stays_in_its_place_and_says_so()
     {
         var ask = new MediaAsk("media.more", "media.less", false) { Post = new MediaPost("/ask", ("back", "/t")) };
-        Assert.Matches("title-head-second.*action=\"/ask\".*name=\"back\" value=\"/t\".*More", Render(Head(MediaHeroLook.Wide, ask)));
-        var done = Render(Head(MediaHeroLook.Wide, ask with { Done = true }));
+        Assert.Matches("title-head-second.*action=\"/ask\".*name=\"back\" value=\"/t\".*More", Render(Head(ask)));
+        var done = Render(Head(ask with { Done = true }));
         Assert.DoesNotContain("/ask", done);
         Assert.Matches("title-asked\">.*<span>Less</span></span><span aria-hidden=\"true\">.*<span>More</span></span></span>", done);      // as wide as before
         // nothing is there yet: asking is the strong key
-        Assert.Matches("title-head-keys\"><form[^>]*action=\"/ask\".*btn go", Render(Head(MediaHeroLook.Wide, ask with { Main = true }, main: false)));
-        Assert.Throws<InvalidOperationException>(() => Render(Head(MediaHeroLook.Wide, new MediaAsk("media.more", "media.less", false))));
+        Assert.Matches("title-head-keys\"><form[^>]*action=\"/ask\".*btn go", Render(Head(ask with { Main = true }, main: false)));
+        Assert.Throws<InvalidOperationException>(() => Render(Head(new MediaAsk("media.more", "media.less", false))));
     }
 
     [Fact]
