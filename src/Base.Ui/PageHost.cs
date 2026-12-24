@@ -287,12 +287,21 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var caller = await ResolveAsync(ctx, scope, renew: RequestChecks.IsTopLevelNavigation(ctx.Request));
         if (caller is null && !info.IsPublic)
         {
-            if (info.BounceCrossSite && await BounceAsync(ctx, scope, t0)) return;
-            ToSignIn(ctx, info.BounceCrossSite);
+            // a visit from another site carries no cookie even of a signed-in person: once over a page of ours, then it does (decision 1052)
+            if ((info.BounceCrossSite || (!isPart && RequestChecks.IsVisitFromAnotherSite(ctx.Request))) && await BounceAsync(ctx, scope, t0)) return;
+            ToSignIn(ctx);
             return;
         }
         if (caller is not null && !info.IsPublic && !scope.Allows(info.Permission)) { await Plain(ctx, Error.Forbidden(), caller); return; }
         var t1 = Stopwatch.GetTimestamp();
+
+        // the person is known after the bounce: the page is shown under its own address, without the mark (a page that asked for the bounce itself takes the marked address)
+        if (caller is not null && !info.IsPublic && !info.BounceCrossSite && ctx.Request.Query.ContainsKey(PageAttribute.BounceMark)
+            && RequestChecks.LocalOrNull(ctx.Request.Path.ToUriComponent() + WithoutBounceMark(ctx.Request)) is { } plain)
+        {
+            SeeOther(ctx, scope, plain, t0, t1);
+            return;
+        }
 
         // a place of an app that shows its places as windows (decision 503): a visit from the address bar of a signed-in person leads to the desk with that window open; a page in a window (a frame), a tool and a door get the page
         if (caller is not null && ctx.RequestServices.GetService<DeskFrames>()?.DeskPath is { } deskRoute && !info.IsPublic && !info.PostOnly && !info.NeverFramed && !info.IsWorkspace && DeskPlaces.IsTopLevelVisit(ctx.Request) && OwnPlaces(ctx)
@@ -507,6 +516,9 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         }
         catch (BadHttpRequestException e) when (e.StatusCode == StatusCodes.Status413PayloadTooLarge) { await Plain(ctx, TooLarge); return; }
         catch (Exception e) when (e is BadHttpRequestException or InvalidDataException) { await Plain(ctx, Error.Invalid("invalid", "The form could not be read.")); return; }
+
+        // the sign-in form of a person who has a session after all (the browser had withheld its cookie when the form was drawn): nothing of it is used, they go on
+        if (caller is not null && info.SignedOutOnly) { SeeOther(ctx, scope, RequestChecks.LocalOrNull(form.Get("next")) ?? "/", t0, t1); return; }
 
         // SEC-04 (c): the header of a script, or the session's token in the form. A page without a session (a public one) has no token to hold.
         if (caller is not null && request.Headers[RequestChecks.Header] != "1" && !RequestChecks.TokenEquals(form.Get(RequestChecks.TokenField), caller.FormToken))
@@ -898,13 +910,14 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         return true;
     }
 
-    private static void ToSignIn(HttpContext ctx, bool dropBounceMark = false)
+    private static string WithoutBounceMark(HttpRequest request) => !request.Query.ContainsKey(PageAttribute.BounceMark)
+        ? request.QueryString.ToUriComponent()
+        : QueryString.Create(request.Query.Where(q => q.Key != PageAttribute.BounceMark)).ToUriComponent();
+
+    private static void ToSignIn(HttpContext ctx)
     {
         // where to come back to: this page and its query; only a path of this server (an odd request path is dropped, never passed on)
-        var query = ctx.Request.QueryString.ToUriComponent();
-        if (dropBounceMark && ctx.Request.Query.ContainsKey(PageAttribute.BounceMark))
-            query = QueryString.Create(ctx.Request.Query.Where(q => q.Key != PageAttribute.BounceMark)).ToUriComponent();
-        var next = RequestChecks.LocalOrNull(ctx.Request.Path.ToUriComponent() + query);
+        var next = RequestChecks.LocalOrNull(ctx.Request.Path.ToUriComponent() + WithoutBounceMark(ctx.Request));
         ctx.Response.StatusCode = StatusCodes.Status303SeeOther;
         ctx.Response.Headers.Location = next is null ? "/sign-in" : "/sign-in?next=" + Uri.EscapeDataString(next);
         ctx.Response.Headers.CacheControl = "no-store";

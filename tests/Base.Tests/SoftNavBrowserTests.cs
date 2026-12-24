@@ -13,7 +13,7 @@ namespace Base.Tests;
 /// The soft page change in a real browser (decision 880): back and forward return to the same list at the same place, and a browser without the Navigation API or without <c>moveBefore</c> still works. The app is the
 /// start app with the catalogue's demo bar, listening on a free port of this machine; the browser is the headless Chromium of the machine (<c>WALK_CHROME</c>, as the walkthrough finds it), and without one the tests skip.
 /// </summary>
-public class SoftNavBrowserTests
+public partial class SoftNavBrowserTests
 {
     private const string Demo = "/base/catalog/bar";
     private const string Second = "a[href=\"/base/catalog/bar?p=2\"]";
@@ -342,7 +342,7 @@ public class SoftNavBrowserTests
     }
 
     // one signed-in tab of a headless Chromium on the running app, spoken to by the DevTools protocol
-    private sealed class Page : IAsyncDisposable
+    private sealed partial class Page : IAsyncDisposable
     {
         private readonly ClientWebSocket _socket = new();
         private readonly List<string> _errors = [], _script = [];

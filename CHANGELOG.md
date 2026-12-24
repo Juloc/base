@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.105 (on dev; the release will be 2.0.1)
 
+- **Fixed: an installed app opened from the home screen of a phone showed the sign-in although the person was signed in (decision 1052).** The browser calls such a start a visit from another site and withholds the session cookie. Every page that needs a session now goes once over a page of ours then, in every app and without a change in them; a visit without a session still ends at the sign-in.
+- **Fixed: the sign-in form answered 403 to a person who was signed in after all.** It goes on to where they wanted to go; what was typed is not used. `PageAttribute.SignedOutOnly` says so for a page.
+
 ## 2.0.1-dev.104 (tagged 24 Dec)
 
 - **Additive: `JobKeyState.Done(..., inDesk:)` (decision 1049):** the "Open" a done job leaves behind opens the app as a window of the desk too.
