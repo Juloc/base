@@ -4,14 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.94 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
 
 - **Additive: forms of `SplitView` and `SplitList` (decision 1035).** `SplitView.Look = SplitLook.Open` (rows without a card, start width 40 %, dense rows, larger title), `SplitPane.Line` (one quiet line under the entry's title), `SplitView.Alone = SplitAlone.List` (a narrow window shows the list) and `SplitRow.Group` (a heading before a group's first row). Without them nothing changes.
 - **Additive: `ViewSwitch.AsMenu` and `HideBelow`, `RowGestures` (`SplitList.Gestures`), `ActionBar.Place = ActionPlace.Under` with `ActionBar.Here` (decision 1042).** Without them nothing changes.
-
-## 2.0.1-dev.93 (tagged 24 Dec)
-
-## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
 
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
@@ -131,7 +127,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fixed: a `JobKey` whose page no longer writes it takes over the named parts (decision 995).** When a job ended and the fresh page has a plain link in the key's place, the parts of `data-parts` and the counts of the menu stayed as they were while it ran.
 - **A browser gets `/favicon.ico` in every app:** an app without designed icons answers it with its drawn icon as PNG (an app's own file in the web root still wins). Before it was 404.
 - **`SharedSuffixes` knows `blob.core.windows.net` and `web.core.windows.net`:** two Azure storage accounts are not one owner.
-
 
 ## 2.0.1-dev.91 (tagged 24 Dec)
 - **Fixed: the bell of an unread card lay on the first letter of the app's name** (the desk's panel and the phone's sheet): the cards have a strip at the left for it, read and unread ones with the same text edge.
