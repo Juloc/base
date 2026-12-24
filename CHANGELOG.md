@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
+- **Additive: an app can have a name per language (decision 994).** `BaseAppOptions.LocalName = new Localized("Machines", "Rechner")`; `NameFor(lang)`. Every place where a person reads the app's name then shows the one of the page's language (head, menu, title, door, invitation, recovery codes, notifications, widgets, manifest, platform document) and `/api/about` gets the field `names`. `Name` stays the one name (authenticator, passkeys, logs, tool door, connect). An app that sets nothing changes in nothing. A host that writes `NoticeEntry` or `WidgetEntry` of its own with the app's name uses `options.NameFor(language)`.
+
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
