@@ -153,7 +153,7 @@ public class SplitViewTests
     private static string Whole(IComponent c, PageUses? uses = null)
     {
         var buffer = new ArrayBufferWriter<byte>();
-        var h = new Html(buffer, HtmlWriterTests.Texts([("t.today", "Today"), ("t.old", "Older")]), "tok", null, uses);
+        var h = new Html(buffer, HtmlWriterTests.Texts([("t.today", "Today"), ("t.old", "Older"), ("bar.actions", "Actions"), ("bar.more", "More"), ("filterbar.title", "Filter"), ("filterbar.apply", "Apply"), ("viewswitch.label", "View"), ("common.search", "Search")]), "tok", null, uses);
         c.Write(ref h);
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
@@ -196,4 +196,52 @@ public class SplitViewTests
     [Fact]
     public void The_next_rows_do_not_begin_the_heading_that_stands_last_again() =>
         Assert.Contains("rows[0]?.matches('li.split-group')", Repo.Read("src", "Base.Ui", "Components", "Pager", "Pager.js"));
+
+    [Fact]
+    public void Gestures_give_every_row_a_box_of_the_form_and_write_the_grounds_in_templates()
+    {
+        var uses = new PageUses();
+        var list = new SplitList("/mail", "t.today", [new("7", "/mail/7", "Ann <x>", "x")])
+        {
+            Gestures = new RowGestures("sel") { Right = new("archive", "t.today"), Left = new("trash", "t.old", SwipeTone.Danger) },
+        };
+        var html = Whole(list, uses);
+        Assert.Contains(" data-gestures data-swipes>", html);
+        Assert.Contains("<li id=\"row-7\"><input type=\"checkbox\" class=\"rg-tick\" name=\"m\" value=\"7\" form=\"sel\" aria-label=\"Ann &lt;x&gt;\"><a class=\"row wrap\"", html);
+        Assert.Matches("</ul><b-rowgestures data-list=\"rows-[0-9a-f]{12}\" data-form=\"sel\" data-act=\"do\" hidden(=\"\")?>"
+            + "<template data-side=\"right\" data-value=\"archive\"><span class=\"rg-under rg-right rg-accent\" aria-hidden=\"true\"><span>Today</span></span></template>"
+            + "<template data-side=\"left\" data-value=\"trash\"><span class=\"rg-under rg-left rg-danger\" aria-hidden=\"true\"><span>Older</span></span></template></b-rowgestures>", html);
+        Assert.Contains("c/RowGestures.js", uses.Files);
+        var plain = Whole(new SplitList("/mail", "t.today", [new("7", "/mail/7", "Ann", "x")]));
+        Assert.DoesNotContain("gestures", plain);
+        Assert.DoesNotContain("checkbox", plain);
+    }
+
+    [Fact]
+    public void A_view_switch_as_a_menu_is_one_key_with_the_present_sign_and_a_check_at_the_present_view()
+    {
+        ViewSwitch Views(bool menu, int below = 0) => new("way", "below", new("right", "t.today", Ic.PaneRight), new("below", "t.old", Ic.PaneBelow)) { AsMenu = menu, HideBelow = below };
+        string Bar(ViewSwitch v) => Whole(new FilterBar("t.today", "/mail", []) { Views = v });
+        var html = Bar(Views(true, 1280));
+        Assert.Contains("<div class=\"view-menu view-from-1280\"><b-menu>", html);
+        Assert.Matches("<summary class=\"btn[^\"]*field-h[^\"]*\"[^>]*><svg[^>]*><use href=\"[^\"]*#pane-below\"", html);
+        Assert.Matches("<a class=\"menu-item\" href=\"/mail\\?way=below\" aria-current=\"true\"><svg.*?</svg><span class=\"grow\">Older</span><svg[^>]*><use href=\"[^\"]*#check\"", html);
+        Assert.DoesNotContain("view-switch", html);
+        Assert.Contains("<div class=\"view-switch\" role=\"group\"", Bar(Views(false)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Views(true, 800));
+    }
+
+    [Fact]
+    public void A_bar_under_writes_the_dock_where_the_app_puts_it_and_only_when_it_is_added_to_the_page()
+    {
+        var bar = new ActionBar(null, null, new LinkButton("/mail/new", "t.today", ButtonKind.Primary), new Button("t.old", ButtonKind.QuietDanger)) { Pill = true, Place = ActionPlace.Under };
+        Assert.Throws<InvalidOperationException>(() => Whole(bar.Here));
+        Assert.Throws<InvalidOperationException>(() => Whole(new ActionBar(null, null).Here));
+        bar.Registered = true;
+        Assert.Equal("", Whole(bar.Here));          // no dock in this frame: the head and the top bar have the keys
+        bar.Dock = PageActions.Of([bar]);
+        var html = Whole(bar.Here);
+        Assert.StartsWith("<div class=\"action-bar float-bar action-pill actions-dock under\"", html);
+        Assert.Contains("bar-del", html);          // the red delete key stands as in the frame's dock
+    }
 }
