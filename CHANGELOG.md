@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.98 (on dev; the release will be 2.0.1)
 
+- **Additive: `MeterSize.Words`** (an inline `Meter` that always says the words, also in a narrow bar); the list form of `NeedsList` has the measures of its design (7 px inside, 6 px between, radius 24).
+
 ## 2.0.1-dev.97 (tagged 24 Dec)
 
 - **A key of a set-in bar answers the pointer (look change for every app with `Capsule` or `Tabs`, decision 1036):** a light plate under the pointer, pressed, open and keyboard told apart; token `--over-set-in`.

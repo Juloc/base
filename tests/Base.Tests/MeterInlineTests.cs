@@ -12,6 +12,7 @@ public class MeterInlineTests
     [InlineData(MeterSize.Auto, "meter-row meter-inline")]
     [InlineData(MeterSize.Narrow, "meter-row meter-inline meter-narrow")]
     [InlineData(MeterSize.Bar, "meter-row meter-inline meter-upright")]
+    [InlineData(MeterSize.Words, "meter-row meter-inline meter-words")]
     public void Each_width_has_the_same_markup_and_its_own_class(MeterSize size, string classes)
     {
         var html = Render(new Meter(62, 100) { Inline = true, InlineSize = size, Text = "62 of 100", Form = PartForm.A });

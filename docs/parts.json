@@ -14596,7 +14596,8 @@
           "values": [
             "Auto",
             "Narrow",
-            "Bar"
+            "Bar",
+            "Words"
           ]
         },
         {
@@ -14709,7 +14710,8 @@
           "values": [
             "Auto",
             "Narrow",
-            "Bar"
+            "Bar",
+            "Words"
           ]
         }
       ],
