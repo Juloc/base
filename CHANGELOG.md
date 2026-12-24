@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.89 (on a branch)
 
+- **Additive: `SecretBox.EncryptBytes` and `DecryptBytes` (decision 1007):** seal and open bytes (a file an app keeps on disk) with the same AES-GCM path and binding to an owner id.
 - **A browser gets `/favicon.ico` in every app:** an app without designed icons answers it with its drawn icon as PNG (an app's own file in the web root still wins). Before it was 404.
 - **`SharedSuffixes` knows `blob.core.windows.net` and `web.core.windows.net`:** two Azure storage accounts are not one owner.
 
