@@ -16001,6 +16001,11 @@
           "access": "init"
         },
         {
+          "name": "SparkMax",
+          "type": "double?",
+          "access": "init"
+        },
+        {
           "name": "SparkMoments",
           "type": "IReadOnlyList<SparkMoment>",
           "access": "init"
@@ -20228,6 +20233,11 @@
         {
           "name": "LabelKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Max",
+          "type": "double?",
           "access": "init"
         },
         {
