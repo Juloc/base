@@ -304,7 +304,7 @@ public sealed class ItemCountsPart(CountItems count) : Part { /* Load calls the 
 page.Add(new Deferred("/items/counts", 80));      // the height is no longer used; it stays so that apps compile
 ```
 
-**The filter bar** (`FilterBar`): with at most two filters they stand in the line from 640 px of the bar's width on, else from 900; narrower, "Filter" opens a sheet; under 640 px the bar is one line (search, a round "Filter" key with the count, the table's round "Select" key). `HasSearch = false` leaves the search out; a bar with only a search has no "Apply". "Apply" exists only without script.
+**The filter bar** (`FilterBar`): with at most two filters they stand in the line from 640 px of the bar's width on, else from 900; narrower, "Filter" opens a sheet; under 640 px the bar is one line (search, a round "Filter" key with the count, the table's round "Select" key). `HasSearch = false` leaves the search out; a bar with only a search has no "Apply". "Apply" exists only without script. A field says what is chosen in ONE fixed width (`Words`): `Named` "Person: Mia, +3" (empty "Person: any"), `Plain` "Mia, Ben, +3" (empty "Person"), `Sign` the same behind the icon given with `FilterItem.Sign` (without one as `Named`); counted in characters (`FitNames`), never measured.
 
 ## The window that floats over a page (decision 930)
 

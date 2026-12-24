@@ -3,6 +3,13 @@ namespace Base.Ui;
 /// <summary>The kinds of filter a <see cref="FilterBar"/> holds: a choice from a list (a dropdown), a range of two dates, a yes or no, and several choices from a list of check boxes.</summary>
 public enum FilterKind { Select, Range, Toggle, Multi }
 
+/// <summary>How a filter of a <see cref="FilterBar"/> says what is chosen: the names alone ("Mia, Ben, +3"; empty "Person"), the filter's name before them ("Person: Mia, +4"; empty "Person: any"),
+/// or its symbol before them (<see cref="FilterItem.IconName"/>; a filter without one reads as <see cref="Named"/>).</summary>
+public enum FilterWords { Plain, Named, Sign }
+
+/// <summary>What a field of a filter bar needs to say its words: its name before them or not, how many characters the chosen names get, the value of a single choice that filters nothing, and the symbol in front.</summary>
+internal sealed record FieldWords(bool Named, int Fit, string Neutral = "", string? IconName = null);
+
 /// <summary>
 /// One filter of a <see cref="FilterBar"/>: its kind, its name(s) in the address, its words (a text key) and what is chosen now (the page reads that from its own address). Made with the four factories; a filter
 /// is <see cref="Active"/> when something is chosen that changes the list.
@@ -18,6 +25,12 @@ public sealed class FilterItem
     public string Value { get; private init; } = "";
     public string Value2 { get; private init; } = "";
     public bool On { get; private init; }
+
+    /// <summary>The symbol of the filter for <see cref="FilterWords.Sign"/> (an <see cref="Ic"/> name), set with <see cref="Sign"/>.</summary>
+    public string? IconName { get; private set; }
+
+    /// <summary>The same filter with its symbol.</summary>
+    public FilterItem Sign(string iconName) { IconName = iconName; return this; }
 
     /// <summary>For a <see cref="FilterKind.Select"/>: the value that means "no filter" ("all"); the value of the address once the filter is taken off. Empty: the filter is dropped from the address.</summary>
     public string Neutral { get; private init; } = "";
@@ -72,7 +85,7 @@ public sealed class FilterItem
 /// The bar above a list with real filters (decision of 19 Dec, from the owner: "a filter can be a combobox, a check box, a date and so on"): ONE row that holds the search field first, then the controls (a choice, a range of
 /// two dates, a yes or no, several choices in a dropdown with check boxes) and "Apply". It is a form with method get, so every filter lives in the address, a reload shows the same list and it works without
 /// script (PAGE-01); each link (the x of an active filter) is the address without it and keeps <see cref="Keep"/> (a sort and so on). The controls are the kit's own (<see cref="FormSelect"/>, <see cref="FormControl"/>
-/// with a date, <see cref="FormCheck"/>), white and raised on the page (no row behind them); every control says what it is inside itself ("State: All", "Due: any", the search by its placeholder; a screen reader keeps a real, visually hidden label; the phone's sheet keeps the labels above). The controls shrink to a smallest width each; when even those do not fit the width
+/// with a date, <see cref="FormCheck"/>), white and raised on the page (no row behind them); every control says what it is inside itself (<see cref="Words"/>: "State: Open", "Due: any", the search by its placeholder; a screen reader keeps a real, visually hidden label; the phone's sheet says the same words). The controls have one fixed width, so nothing moves when something is chosen; the row wraps when they need more. When the bar is narrower than
 /// of the bar itself (a container query on the bar, so a side panel counts too) the row becomes the phone mode: the search stays, the controls hide behind one "Filter (n)" button that opens a bottom sheet with the same
 /// controls, and the active filters show as chips under the bar. With script every change applies at once (<c>FilterBar.js</c>: a choice, a date, the box, a list of choices when it closes, the search after a pause
 /// of 400 ms or Enter); "Apply" exists only without script (the stylesheet draws it there, the form is the same GET form). With at most two filters they stand in the line from 640 px on (else from 900). Under 640 px of its own width the bar is one line:
@@ -92,6 +105,22 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
 
     internal string Path => path;
     internal FilterItem[] Filters => filters;
+
+    /// <summary>How the fields and the chips say what is chosen.</summary>
+    public FilterWords Words { get; init; } = FilterWords.Named;
+
+    /// <summary>The characters that fit a field of the bar beside its symbols (the width of <c>.fb-row .fb-f</c> in FilterBar.css); the server and the script count with it.</summary>
+    internal const int WordsFit = 20;
+
+    private FieldWords WordsOf(FilterItem f, string label, string neutral = "")
+    {
+        var sign = Words == FilterWords.Sign && f.IconName is not null;
+        var named = !sign && Words != FilterWords.Plain;
+        return new(named, Math.Max(6, WordsFit - (named ? label.Length + 2 : sign ? 4 : 0)), neutral, sign ? f.IconName : null);
+    }
+
+    // a single choice without a neutral value: while the address says nothing, the first choice is what the browser shows, and it is not "chosen"
+    private static string NeutralOf(FilterItem f) => f.Neutral.Length > 0 || f.Value.Length > 0 || f.Choices.Length == 0 ? f.Neutral : f.Choices[0].Value;
 
     public string SearchName { get; init; } = "q";
     public string SearchValue { get; init; } = "";
@@ -138,31 +167,40 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
 
     private static void Hidden(ref Html h, string name, string value) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, value); }
 
-    /// <summary>The words of an active filter ("State: Open", "Due: From 2026-12-01", "Created: This week, Older"), plain; the writer encodes them.</summary>
-    private static string Words(ref Html h, FilterItem f)
+    /// <summary>The chip of an active filter: the words of its field ("Mia, Ben, +3"), the whole text for hover and screen reader, plain; the writer encodes them.</summary>
+    private ToolbarChip Chip(ref Html h, FilterItem f)
     {
         var label = h.Plain(f.LabelKey);
+        var words = WordsOf(f, label);
+        var prefix = words.Named ? label + ": " : "";
+        string shown, full;
         switch (f.Kind)
         {
-            case FilterKind.Select:
-                foreach (var c in f.Choices) if (c.Value == f.Value) return label + ": " + (c.Text ?? h.Plain(c.TextKey));
-                return label + ": " + f.Value;
             case FilterKind.Range:
-                var range = f.Value.Length > 0 && f.Value2.Length > 0 ? f.Value + " – " + f.Value2
-                    : f.Value.Length > 0 ? h.Plain("filterbar.from").Replace("{v}", f.Value, StringComparison.Ordinal) : h.Plain("filterbar.until").Replace("{v}", f.Value2, StringComparison.Ordinal);
-                return label + ": " + range;
-            case FilterKind.Toggle: return label;
+                var range = DateRange.Say(h.Texts, f.Value, f.Value2, true, "").Text;
+                shown = prefix + range; full = label + ": " + range;
+                break;
+            case FilterKind.Toggle: shown = full = label; break;
             default:
-                var words = new List<string>(f.Rows.Length);
-                foreach (var r in f.Rows) if (r.On) words.Add(r.Text ?? h.Plain(r.TextKey!));
-                return label + ": " + string.Join(", ", words);
+                var names = new List<string>(f.Rows.Length);
+                if (f.Kind == FilterKind.Multi) { foreach (var r in f.Rows) if (r.On) names.Add(r.Text ?? h.Plain(r.TextKey!)); }
+                else
+                {
+                    var one = f.Value;
+                    foreach (var c in f.Choices) if (c.Value == f.Value) one = c.Text ?? h.Plain(c.TextKey);
+                    names.Add(one);
+                }
+                var (head, tail) = FitNames.Fit(names, words.Fit);
+                shown = prefix + head + tail; full = label + ": " + string.Join(", ", names);
+                break;
         }
+        return new ToolbarChip(shown, Address(f)) { Full = full, IconName = words.IconName };
     }
 
     private ToolbarChip[] ActiveChips(ref Html h)
     {
         var chips = new List<ToolbarChip>(filters.Length);
-        foreach (var f in filters) if (f.Active) chips.Add(new ToolbarChip(Words(ref h, f), Address(f)));
+        foreach (var f in filters) if (f.Active) chips.Add(Chip(ref h, f));
         return [.. chips];
     }
 
@@ -215,7 +253,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         {
             OpenButton(ref h, "#" + SheetId);
             h.Open(Tag.Div); h.Class("fb-filters"u8);
-            foreach (var f in filters) Control(ref h, f, "fb-", inside: true);
+            foreach (var f in filters) Control(ref h, f, "fb-");
             h.Open(Tag.Div); h.Class("fb-actions"u8);
             new Button("filterbar.apply", ButtonKind.Primary) { Size = ButtonSize.FieldHigh }.Write(ref h);
             h.Close(Tag.Div);
@@ -235,18 +273,18 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     }
 
     /// <summary>The control of one filter, in the kit's own parts; <paramref name="prefix"/> keeps the ids apart when the bar, the sheet and the panel hold the same filter.</summary>
-    private void Control(ref Html h, FilterItem f, string prefix, bool inside = false)
+    private void Control(ref Html h, FilterItem f, string prefix)
     {
         var wrap = f.Kind != FilterKind.Toggle;
         if (wrap) { h.Open(Tag.Div); h.Class("fb-f"u8); }
         switch (f.Kind)
         {
             case FilterKind.Select:
-                new FormSelect(f.Name, f.LabelKey, FormState.Empty, f.Choices, f.Value.Length > 0 ? f.Value : f.Neutral) { Dropdown = true, Id = prefix + f.Name, LabelInside = inside }.Write(ref h);
+                new FormSelect(f.Name, f.LabelKey, FormState.Empty, f.Choices, f.Value.Length > 0 ? f.Value : f.Neutral) { Dropdown = true, Id = prefix + f.Name, LabelInside = true, Words = WordsOf(f, h.Plain(f.LabelKey), NeutralOf(f)) }.Write(ref h);
                 break;
             case FilterKind.Range:
                 // ONE field with ONE calendar (DateRange): "Due" above "[any]"; it writes the two names of the address (due_from, due_to) as ISO days; without script two date fields
-                new DateRange(f.Name, f.Name2, f.LabelKey, f.Value, f.Value2) { Id = prefix + f.Name, LabelInside = inside }.Write(ref h);
+                new DateRange(f.Name, f.Name2, f.LabelKey, f.Value, f.Value2) { Id = prefix + f.Name, LabelInside = true, Words = WordsOf(f, h.Plain(f.LabelKey)) }.Write(ref h);
                 break;
             case FilterKind.Toggle:
                 new FormCheck(f.Name, f.LabelKey, FormState.Empty, f.On).Write(ref h);
@@ -256,7 +294,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
                 var choices = new Choice[f.Rows.Length];
                 var chosen = new List<string>(f.Rows.Length);
                 for (var i = 0; i < f.Rows.Length; i++) { choices[i] = new Choice(f.Rows[i].Value, f.Rows[i].TextKey ?? "", Text: f.Rows[i].Text); if (f.Rows[i].On) chosen.Add(f.Rows[i].Value); }
-                new FormSelect(f.Name, f.LabelKey, FormState.Empty, choices) { Dropdown = true, Search = choices.Length >= SearchFrom, Multiple = true, Chosen = chosen, Id = prefix + f.Name, LabelInside = inside }.Write(ref h);
+                new FormSelect(f.Name, f.LabelKey, FormState.Empty, choices) { Dropdown = true, Search = choices.Length >= SearchFrom, Multiple = true, Chosen = chosen, Id = prefix + f.Name, LabelInside = true, Words = WordsOf(f, h.Plain(f.LabelKey)) }.Write(ref h);
                 break;
         }
         if (wrap) { if (f.Active) Clear(ref h, Address(f), f.LabelKey); h.Close(Tag.Div); }

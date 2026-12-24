@@ -7,7 +7,14 @@ public readonly record struct ToolbarFilter(string Href, string TextKey, string?
 /// An active filter shown as a chip: its words (data) and the address without it. With <paramref name="TextKey"/> the chip says a text of the page instead (<c>"From {date}"</c>), with <paramref name="Values"/> (each encoded) in its places;
 /// <paramref name="Text"/> then stays unused (pass <c>""</c>).
 /// </summary>
-public readonly record struct ToolbarChip(string Text, string RemoveHref, string? TextKey = null, (string Name, string Value)[]? Values = null);
+public readonly record struct ToolbarChip(string Text, string RemoveHref, string? TextKey = null, (string Name, string Value)[]? Values = null)
+{
+    /// <summary>The whole text behind a shortened <see cref="Text"/>: the tooltip, what a screen reader hears and what the remove key names.</summary>
+    public string? Full { get; init; }
+
+    /// <summary>A symbol in front of the words.</summary>
+    public string? IconName { get; init; }
+}
 
 /// <summary>
 /// The bar above a list (<c>toolbar()</c> of 0.x): a search field, filter buttons, an optional menu, and the active filters as chips that can be taken off. It is a form that only asks: method get, so what is typed
@@ -87,8 +94,13 @@ public sealed class Toolbar(string labelKey, string action) : IComponent, IFilte
             {
                 ref readonly var c = ref chips[i];
                 h.Gap(); h.Open(Tag.Span); h.Class("chip"u8); h.Class("on"u8); h.Class("list-bar-chip"u8); h.Set(Attr.Role, "listitem");
-                var words = c.Text;
+                var words = c.Full ?? c.Text;
+                var shortened = c.Full is not null && c.Full != c.Text;
+                if (shortened) h.Set(Attr.Title, c.Full!);
+                if (c.IconName is { } icon) Icon.WriteSmall(ref h, icon);
+                if (shortened) { h.Open(Tag.Span); h.Class("sr-only"u8); h.Text(c.Full!); h.Close(Tag.Span); }
                 h.Open(Tag.Span);
+                if (shortened) h.Set(Attr.AriaHidden, "true");
                 if (c.TextKey is null) h.Text(c.Text);
                 else if (c.Values is { Length: > 0 } values)
                 {

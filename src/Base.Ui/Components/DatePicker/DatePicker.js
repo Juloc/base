@@ -93,6 +93,10 @@ class BDate extends HTMLElement {
     if (this.#to) {
       const s = parse(this.#input.value), e = parse(this.#to.value);
       this.#fill(s || e ? this.#rangeText(s, e) : word(this, 'empty'));
+      if (this.dataset.label) {                                    // a field of a filter bar: the whole text is the title and what a screen reader hears
+        const button = this.#valueEl.parentElement, full = s || e ? this.dataset.label + ': ' + this.#rangeText(s, e) : '';
+        for (const name of ['title', 'aria-label']) if (full) button.setAttribute(name, full); else button.removeAttribute(name);
+      }
       this.#valueEl.classList.toggle('none', !s && !e);
       return;
     }
