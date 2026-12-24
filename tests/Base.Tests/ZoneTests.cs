@@ -157,7 +157,7 @@ public class ZoneTests
     }
 
     [Fact]
-    public async Task A_page_shows_its_times_in_the_zone_the_person_chose_and_the_card_offers_the_short_list_and_as_this_device()
+    public async Task A_page_shows_its_times_in_the_zone_the_person_chose_and_the_card_offers_every_zone_and_as_this_device()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member) = await StartAsync(db);
@@ -168,24 +168,24 @@ public class ZoneTests
         // nothing chosen, nothing told, no installation zone: UTC
         Assert.Contains("<time datetime=\"2026-11-30T13:05:00Z\">30 Nov 2026, 13:05</time>", await Page(kit, url, member));
 
-        // the appearance card shows "as this device" chosen and the zones of the list, in words a person reads
+        // the appearance card shows "as this device" chosen and every zone of the system, in words a person reads
         var card = await Page(kit, "/settings/appearance", member);
         Assert.Matches("<option value=\"device\" selected>As this device</option>", card);
-        Assert.Contains("<option value=\"America/Sao_Paulo\">America/Sao Paulo</option>", card);
-        Assert.Equal(Zones.Offered.Count + 1, Regex.Matches(Regex.Match(card, "<select class=\"select\" id=\"f-zone\".*?</select>", RegexOptions.Singleline).Value, "<option ").Count);
+        Assert.Matches("<option value=\"America/Sao_Paulo\" data-c=\"br\" data-o=\"-180\">S.{1,8}o Paulo \\(UTC.{1,8}3\\)</option>", card);
+        Assert.Equal(Zones.All.Count + 2, Regex.Matches(Regex.Match(card, "<select class=\"select\" id=\"f-zone\".*?</select>", RegexOptions.Singleline).Value, "<option ").Count);
 
         // choose Tokyo: the time is nine hours on, in the first byte of the answer after the save; "as this device" is no stored row
         Assert.Equal(HttpStatusCode.SeeOther, (await Post(kit, "/settings/appearance", member, [.. Appearance, ("zone", "Asia/Tokyo")])).StatusCode);
         Assert.Contains("<time datetime=\"2026-11-30T13:05:00Z\">30 Nov 2026, 22:05</time>", await Page(kit, url, member));
-        Assert.Contains("<option value=\"Asia/Tokyo\" selected>", await Page(kit, "/settings/appearance", member));
+        Assert.Matches("<option value=\"Asia/Tokyo\" selected[ >]", await Page(kit, "/settings/appearance", member));
         Assert.Equal(["\"Asia/Tokyo\""], await ValuesAsync(db, member, "zone"));
         await Post(kit, "/settings/appearance", member, [.. Appearance, ("zone", "device")]);
         Assert.Empty(await ValuesAsync(db, member, "zone"));
         Assert.Contains(">30 Nov 2026, 13:05</time>", await Page(kit, url, member));
 
-        // a name that is not on the list is refused, like any value a form was forged with; an old card without the field leaves the zone alone
+        // a name the system does not know is refused, like any value a form was forged with; an old card without the field leaves the zone alone
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await Post(kit, "/settings/appearance", member, [.. Appearance, ("zone", "Mars/Olympus")])).StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await Post(kit, "/settings/appearance", member, [.. Appearance, ("zone", "Europe/Paris")])).StatusCode);     // a real zone, but not one of the list
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await Post(kit, "/settings/appearance", member, [.. Appearance, ("zone", "../etc/passwd")])).StatusCode);
         await Post(kit, "/settings/appearance", member, [.. Appearance, ("zone", "Europe/Berlin")]);
         await Post(kit, "/settings/appearance", member, Appearance);
         Assert.Equal(["\"Europe/Berlin\""], await ValuesAsync(db, member, "zone"));
