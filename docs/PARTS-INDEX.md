@@ -292,6 +292,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `rows-with-a-chart--amount-and-fold` Rows with a chart, amount and fold: ListRow, RowAmount — ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.
 - `forms-of-the-chart-of-parts` Forms of the chart of parts: Chart, ChartParts — A whole in parts (Kind = ChartKind.Donut) in its two forms (Parts, decision 1012): one straight groove, the standard, and a ring in a groove with a raised disc…
 - `large-amount` Large amount: FormControl — The amount a form is about: a large field with its figures at the end and the currency beside it, and a phone shows the keys for figures.
+- `needs-columns` What needs you, in two columns: NeedsList, Need, NeedStep — NeedsList with Lanes: what presses now and what comes soon side by side from 900 px of its own width, now first below that.
+- `needs-list` What needs you, as a list: NeedsList, Need — NeedsList as a list: a heading with the count of what is open, the first two rows (Rows) and "Show all", which is a link.
 
 ## Parts with script
 
