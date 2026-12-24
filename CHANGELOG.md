@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.72 (on dev; the release will be 2.0.1)
 
+- **Additive: headings in the administration's menu:** an area of the administration may name a `Place.NavGroup`; the side menu and the phone's list then write it as a small heading over the areas that share it. Without one nothing changes.
 - **What stands under the head of a title (additive, `Components/MediaPanels`; decision 957):** `PanelPart` (a heading with a link, a switch or a note), `PanelCols` (a wide and a narrower column), `FactGroups` (facts in groups with an icon, as plates or as one sheet) with `RatingValue`,
   `MediaPeople` (large round faces with the crew as lines, or lines; `OneRow`), `PersonHead`, `TakeCard` / `TakeGrid` (an edition, a version, a platform: cover, facts, how far, ONE key), `VolumeShelf` (volumes as covers or rows, one opens in place) with `PanelHead` and `PanelCard`,
   `NextEpisodes`, `PanelCols` with `Level` (both columns close in one line), `TrackList` (slim rows with heart and menu), `SyncLine` / `SyncTable`, `OwnTiles` / `OwnTile` / `OwnValue` / `PressRow`, the fields `FormStepper` and `FormPick`, `InviteCard`.
