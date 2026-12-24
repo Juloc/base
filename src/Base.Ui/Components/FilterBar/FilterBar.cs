@@ -143,6 +143,9 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     /// <summary>The switch between forms of this list, at the end of the row (opt-in). The bar keeps its value in every link and in the form, so it is not in <see cref="Keep"/>.</summary>
     public ViewSwitch? Views { get; init; }
 
+    /// <summary>The address the links of <see cref="Views"/> lead to, when it is not the list's own (a page that shows an entry beside the list asks for the arrangement under the entry). Null (the default): the list's address.</summary>
+    public string? ViewsAddress { get; init; }
+
     /// <summary>
     /// The bar as the strip of a list that is no table (opt-in): on a computer a set-in tray with white raised controls, as the strip of an explorer table. Below 900 px the row is not in the page: the search and the filters are two keys of the
     /// phone's top bar (the page's own child, so the frame finds it), the search opens under the bar and the filters open their sheet, with the number of the active ones at the key.
@@ -299,7 +302,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
             h.Close(Tag.Div);
             OpenButton(ref h, "#" + SheetId, needs[^1]);
         }
-        Views?.Write(ref h, value => Address(view: value));
+        Views?.Write(ref h, value => ViewsAddress is { } own ? Views.With(own, value) : Address(view: value));
         h.Close(Tag.Div);
     }
 

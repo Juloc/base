@@ -185,6 +185,32 @@ public class SplitViewTests
     }
 
     [Fact]
+    public void A_part_at_the_end_of_the_title_line_is_written_beside_the_title_and_linked_only_then()
+    {
+        var uses = new PageUses();
+        var view = new SplitView(null, new SplitPane(new Text("mail")) { Title = "Re", TitleEnd = new Text("end") });
+        Assert.Equal("<div class=\"split-view\"><div class=\"split-pane split-entry split-ended\"><div class=\"split-title\" aria-hidden=\"true\">Re</div><div class=\"split-end\">end</div><div class=\"split-scroll\">mail</div></div></div>", Whole(view, uses));
+        Assert.Contains("c/SplitEnd.css", uses.Files);
+        Assert.Equal(PageMarks.SplitLine, ((IMarksFrame)view).Marks);
+        var plain = new PageUses();
+        Whole(new SplitView(null, new SplitPane(new Text("mail")) { Title = "Re" }), plain);
+        Assert.DoesNotContain("c/SplitEnd.css", plain.Files);
+    }
+
+    [Fact]
+    public void A_view_switch_stands_on_its_own_with_its_own_address_and_a_bar_may_lead_its_switch_elsewhere()
+    {
+        var views = new ViewSwitch("way", "off", new("right", "t.today", Ic.PaneRight), new("off", "t.old", Ic.PaneOff));
+        var alone = Whole(views.At("/mail/7?way=off&q=a#top"));
+        Assert.StartsWith("<div class=\"view-switch\" role=\"group\"", alone);
+        Assert.Contains("href=\"/mail/7?q=a&amp;way=right#top\"", alone);
+        Assert.Contains("href=\"/mail/7?way=off\" ", Whole(views.At("/mail/7")));
+        var bar = Whole(new FilterBar("t.today", "/mail", []) { Views = views, ViewsAddress = "/mail/7" });
+        Assert.Contains("href=\"/mail/7?way=right\"", bar);
+        Assert.Contains("action=\"/mail\"", bar);
+    }
+
+    [Fact]
     public void A_list_page_names_its_column_and_shows_the_list_where_there_is_room_for_one()
     {
         SplitPane List() => new(new Text("list")) { Title = "Inbox" };
