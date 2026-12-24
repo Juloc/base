@@ -28,8 +28,11 @@
 /* the key as an action of a page's bar (decision 1027; its place and width: JobKey.css): the size of the key there */
 .dock-acts > .jk-bar .btn:is(.jk-key, .jk-link) { height: 46px; min-height: 0; border-radius: var(--r-btn); }
 .menu > .jk-bar .btn:is(.jk-key, .jk-link) { width: 100%; }
+/* the bar in place (a window of the desk): the large key of the floating bar */
+.float-bar > .jk-bar .btn:is(.jk-key, .jk-link) { height: 46px; min-height: 46px; }
+.float-bar > .jk-bar .jk-l > .icon { width: 16px; height: 16px; }
 @media (max-width: 899px) {
-  .top-acts > .jk-bar:not(.round) .btn:is(.jk-key, .jk-link) { width: 40px; height: 40px; }
+  .top-acts > .jk-bar:not(.round) .btn:is(.jk-key, .jk-link) { width: 40px; height: 40px; min-height: 40px; }
 }
 /* the worded key in the place of a row's own key on a narrow list (UpdateRow.css): small words, a small sign and little room beside them, so "Jetzt neu starten" stands on one line in 10.25rem */
 @container ur-list (max-width: 559px) {
