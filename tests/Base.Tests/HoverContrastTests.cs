@@ -54,6 +54,9 @@ public class HoverContrastTests
             "--tile-bad: oklch(0.6 0.2 27);",
         }) Assert.Contains(written, tokens);
 
+        // the darker red word belongs to the white key only: on the solid red key (.btn.dgo.solid) it would be red on red
+        Assert.Contains(".btn.dgo:where(:not(.solid, .go, .strong)):hover", Repo.Read("src", "Base.Ui", "Components", "Button", "Button.css"));
+
         const double hue = 286;
         var surface = dark ? Lch(0.185, 0.016, hue) : Lch(1, 0, 0);
         var btn = dark ? Lch(0.33, 0, 0) : surface;

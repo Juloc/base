@@ -132,7 +132,7 @@
   .btn.bare:hover { --own: var(--over-icon); }
   .btn.screen:hover { --own: var(--screen-key-hover); }
   .btn.link:hover { text-decoration: underline; }
-  .btn.dgo:hover, .btn.quiet.danger-ink:hover { --btn-ink: var(--over-danger-ink); }
+  .btn.dgo:where(:not(.solid, .go, .strong)):hover, .btn.quiet.danger-ink:hover { --btn-ink: var(--over-danger-ink); }
 }
 .btn:active { transform: translateY(1px); --btn-edge: var(--raised-down); }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

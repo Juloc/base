@@ -124,7 +124,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .choice:hover { border-color: transparent; }
 @media (hover: hover) {
   .choice:hover { background: var(--over-plate); }
-  .choice:has(input:checked):hover { background: var(--over-filled); }
+  .choice:has(input:checked):hover { background: var(--over-plate); }     /* not darker: its words are the accent's ink on the soft accent, and a shade less would drop them under 4.5:1 */
 }
 .choice:active { transform: translateY(1px); }
 .choice:has(input:checked) { border-color: transparent; --own: var(--accent-soft); box-shadow: var(--raised-chosen); background: var(--own); }
