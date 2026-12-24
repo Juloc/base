@@ -166,9 +166,9 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
 
     /// <summary>
     /// Whether the <c>hub_sub</c> of the person <c>u</c> may be matched with what the hub says: an account that was JOINED counts only at the hub it was joined at, because another hub may give the same id to somebody else.
-    /// A person the hub made has no password and no data of before, and is matched by the id as ever.
+    /// A person the hub made has no password and no data of before, and is matched by the id as ever. Public: the web module's statements that hand the id on use the same condition (the AI's person id).
     /// </summary>
-    internal const string AtThisHubSql = "(not u.hub_linked or u.hub_issuer = " + CurrentHubSql + ")";
+    public const string AtThisHubSql = "(not u.hub_linked or u.hub_issuer = " + CurrentHubSql + ")";
 
     /// <summary>The person of this <c>sub</c> at the hub the app is connected to now (<see cref="AtThisHubSql"/>): what a message of the hub about a person is answered from.</summary>
     public Task<UserRow?> FindByHubSubHereAsync(string sub, CancellationToken ct = default) =>
