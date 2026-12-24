@@ -60,4 +60,17 @@ public class KitCssTests
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(tokens, @"@layer legacy, parts, app;"));
         Assert.DoesNotContain("@layer", System.Text.RegularExpressions.Regex.Replace(Repo.KitCss(), @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline).Replace("@layer legacy {", ""));       // a part is not layered by itself: the one wrapper is the layer
     }
+
+    /// <summary>
+    /// An ad blocker hides elements by their class: <c>ad-label</c> stood for "all day" and took the first column of the week with it, so every whole-day entry stood one day too early (24 Dec 2026).
+    /// No class of ours may look like an advertisement.
+    /// </summary>
+    [Fact]
+    public void No_class_looks_like_an_advertisement_to_an_ad_blocker()
+    {
+        var bad = new System.Text.RegularExpressions.Regex(@"\.(ads?|adbox|advert\w*|sponsor\w*|promo\w*|banner|affiliate|popunder)(-[a-z0-9-]+)?(?![\w-])");
+        var hits = Directory.EnumerateFiles(Ui(), "*.css", SearchOption.AllDirectories).Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar) && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
+            .SelectMany(f => bad.Matches(System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(f), @"/\*[\s\S]*?\*/", "")).Select(m => Path.GetFileName(f) + ": " + m.Value)).Distinct().ToList();
+        Assert.True(hits.Count == 0, "an ad blocker would hide these: " + string.Join(", ", hits));
+    }
 }

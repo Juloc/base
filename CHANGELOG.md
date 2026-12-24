@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.105 (on dev; the release will be 2.0.1)
 
+- **Fix: whole-day entries stood one day too early in the week, three days and the day when an ad blocker was on.** The label "all day" had the class `ad-label`, blockers hide that, and the
+  first day slid into the column of the hours. The classes of the row are `wd-*` now (before: `ad-*`), the first day is pinned to its column, and a test keeps names an ad blocker hides out of the kit.
+
 ## 2.0.1-dev.104 (tagged 24 Dec)
 
 - **Additive: `JobKeyState.Done(..., inDesk:)` (decision 1049):** the "Open" a done job leaves behind opens the app as a window of the desk too.
