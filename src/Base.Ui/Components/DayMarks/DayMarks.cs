@@ -201,7 +201,7 @@ public sealed class DayMarks(string labelKey, IReadOnlyList<DayHead> days, IRead
     {
         h.Open(href is null ? Tag.Span : Tag.A); h.Class("dm-who"u8); if (width is not null) h.Class(width);
         if (href is not null) { h.Set(Attr.Href, href); if (dialog) { h.Use("c/DialogHost.js"); h.Flag(Attr.DataDialog); } }
-        if (row.Selected) h.Set(Attr.AriaCurrent, "true");
+        if (row.Selected && width != "dm-not-wide") h.Set(Attr.AriaCurrent, "true");          // beside a panel it is the way to the panel that is current
         if (row.Icon is { } icon) { h.Open(Tag.Span); h.Class("dm-sym"u8); h.Set(Attr.AriaHidden, "true"); Icon.WriteSmall(ref h, icon); h.Close(Tag.Span); }
         h.Open(Tag.Span); h.Class("dm-words"u8);
         h.Open(Tag.B); h.Text(row.Title); h.Close(Tag.B);

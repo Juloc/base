@@ -10,7 +10,7 @@
 .dm-name { display: flex; align-items: center; min-width: 0; padding: 4px var(--s2) 4px 0; }
 .dm-who { display: flex; align-items: center; gap: var(--s2); width: 100%; min-width: 0; min-height: 44px; border-radius: var(--r-s); color: var(--text); text-decoration: none; }
 .dm-who:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.dm-row.sel .dm-who { background: var(--surface-2); }
+.dm-row.sel .dm-who:not(.dm-not-wide) { background: var(--surface-2); }
 .dm-sym { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-s); background: var(--cat); color: var(--on-cat); box-shadow: var(--raised-small); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .dm-sym .icon { width: 18px; height: 18px; }
 .dm-words { display: flex; flex-direction: column; min-width: 0; }
