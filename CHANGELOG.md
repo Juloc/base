@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.100 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.101 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.100 (tagged 24 Dec)
 
 - **The page of all notifications opens again when there is more than one page.** The key "Older" had no text (`notif.older`), so the page ended in an error in every app.
 
