@@ -92,7 +92,7 @@ public class SplitViewTests
     [Theory]
     [InlineData(SplitDivider.Side, "two", "side", "vertical", "Width of the list")]
     [InlineData(SplitDivider.Below, "below", "below", "horizontal", "Height of the list")]
-    public void With_a_divider_a_hidden_separator_stands_between_the_two_and_the_scripts_are_asked_for(SplitDivider way, string look, string arrange, string orientation, string name)
+    public void With_a_divider_a_separator_stands_between_the_two_and_the_scripts_are_asked_for(SplitDivider way, string look, string arrange, string orientation, string name)
     {
         var view = new SplitView(new SplitPane(new Text("list")), new SplitPane(new Text("entry"))) { Divider = way };
         var uses = new PageUses();
@@ -100,7 +100,7 @@ public class SplitViewTests
         var h = new Html(buffer, HtmlWriterTests.Texts([("split.resize_side", "Width of the list"), ("split.resize_below", "Height of the list")]), "tok", null, uses);
         view.Write(ref h);
         Assert.Equal($"<div class=\"split-view {look} resizable\"><section class=\"split-pane split-side\"><div class=\"split-scroll\">list</div></section>"
-            + $"<b-splitdivider class=\"split-divider\" role=\"separator\" tabindex=\"0\" aria-orientation=\"{orientation}\" aria-label=\"{name}\" data-arrange=\"{arrange}\" hidden></b-splitdivider>"
+            + $"<b-splitdivider class=\"split-divider\" role=\"separator\" tabindex=\"0\" aria-orientation=\"{orientation}\" aria-label=\"{name}\" data-arrange=\"{arrange}\"></b-splitdivider>"
             + "<div class=\"split-pane split-entry\"><div class=\"split-scroll\">entry</div></div></div>", Encoding.UTF8.GetString(buffer.WrittenSpan));
         Assert.Contains("c/SplitDivider.first.js", uses.Files);          // before the first paint
         Assert.Contains("c/SplitDivider.js", uses.Files);

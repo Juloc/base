@@ -1,4 +1,4 @@
-// <b-splitdivider>: the line between the list and the entry of a SplitView (CODE-06). The element stands between the two panes, hidden until this script runs. Dragging writes the size as --split-side or --split-below on the
+// <b-splitdivider>: the line between the list and the entry of a SplitView (CODE-06). The element stands between the two panes, drawn with the page (without script the stylesheet leaves it out). Dragging writes the size as --split-side or --split-below on the
 // root (the stylesheet holds it in its limits), and keeps it in this browser; SplitDivider.first.js sets it again before the first paint. Arrow keys 16 px, with Shift 64 px, Home and End to the limits, double click or Enter for the default.
 const LEAST = { side: [320, 480], below: [200, 200] };     // [list, entry] in px, as in SplitView.css
 const STEP = 16;
@@ -13,7 +13,6 @@ class BSplitDivider extends HTMLElement {
     this.#way = this.dataset.arrange === 'below' ? 'below' : 'side';
     // on a page that came by a soft navigation the script before the first paint did not run
     this.#restore();
-    this.removeAttribute('hidden');
     this.addEventListener('pointerdown', this.#down);
     this.addEventListener('pointermove', this.#move);
     this.addEventListener('pointerup', this.#up);

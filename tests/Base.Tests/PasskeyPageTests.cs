@@ -7,7 +7,7 @@ namespace Base.Tests;
 
 /// <summary>
 /// The pages around passkeys (AUTH-17, PAGE-01): the sign-in page, the account page with its list, the pages that rename and remove one (a plain press) and the setting of the address. Everything but the ceremony itself works
-/// without script, so these read and post plain forms; what needs script (the buttons of the ceremony) is written hidden and shown by the script. Throwaway values only.
+/// without script, so these read and post plain forms; what needs script (the buttons of the ceremony) is written there and left out by the stylesheet without script. Throwaway values only.
 /// </summary>
 public partial class PasskeyPageTests
 {
@@ -34,7 +34,7 @@ public partial class PasskeyPageTests
         var (_, html) = await on.Kit.VisitAsync("/sign-in", null);
         Assert.Matches(@"<b-passkey\b[^>]*data-mode=""signin""", html);
         Assert.Contains("Sign in with a passkey", StartAppKit.Plain(html));
-        Assert.Matches(@"(?s)<b-passkey\b.*?<button[^>]*\bhidden\b", html);              // without script the button is not shown: the password way is the page
+        Assert.DoesNotMatch(@"(?s)<b-passkey\b.*?<button[^>]*\shidden\b.*?</b-passkey>", html);       // there from the first paint; without script the stylesheet leaves it out
         Assert.Contains("Passkey.js", html);                                              // the one script of the ceremony, linked because the page used the part
         Assert.Matches(@"autocomplete=""username webauthn""", html);                      // the passkeys the browser offers in the field of the user name (conditional UI)
         Assert.Contains("action=\"/sign-in\"", html);                                     // the password form is all there as before

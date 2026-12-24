@@ -56,7 +56,6 @@ public sealed class SplitView(SplitPane? list, SplitPane entry) : IComponent, IM
             h.Set(Attr.Of("aria-orientation"), way == SplitDivider.Side ? "vertical" : "horizontal");
             h.AttrT(Attr.AriaLabel, way == SplitDivider.Side ? "split.resize_side" : "split.resize_below");
             h.Set(Attr.Data("arrange"), way == SplitDivider.Side ? "side" : "below");
-            h.Flag(Attr.Hidden);
             h.Close(Tag.BSplitDivider);
         }
         h.Open(Tag.Div); h.Class("split-pane"u8); h.Class("split-entry"u8);

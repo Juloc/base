@@ -231,6 +231,11 @@ public class GeneralPartsTests
         Assert.DoesNotMatch("value=\"en\".*chip-sep.*value=\"de\"", html.Replace("value=\"de\"", "value=\"de\"")[..html.IndexOf("value=\"de\"", StringComparison.Ordinal)]);
     }
 
+    // the event of SortableList.js, run on a made-up page in node (moved by key, button and drag, not moved, first and last place, a row without a number)
+    [Fact]
+    public async Task The_sortable_list_says_sorted_once_for_a_move_that_changed_the_order() =>
+        await NodeRun.Test("sortable-list.test.mjs", TestContext.Current.CancellationToken, "SortableList/SortableList.js");
+
     [Fact]
     public void A_pager_can_name_the_list_it_extends()
     {

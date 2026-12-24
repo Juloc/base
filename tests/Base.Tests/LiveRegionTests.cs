@@ -36,6 +36,28 @@ public class LiveRegionTests
     }
 
     [Fact]
+    public void A_region_of_readings_says_so_in_one_attribute_and_only_when_it_follows_a_stream()
+    {
+        // decision 998
+        var html = Render(new LiveRegion("load", "/parts/load", "/api/live/load", new Text("7 %")) { Readings = true });
+        Assert.Equal("<b-region class=\"live-region\" data-region=\"load\" data-src=\"/parts/load\" data-stream=\"/api/live/load\" data-readings=\"1\">7 %</b-region>", html);
+        Assert.Equal(html.Replace(" data-readings=\"1\"", ""), Render(new LiveRegion("load", "/parts/load", "/api/live/load", new Text("7 %"))));
+        Assert.Equal("<b-region class=\"live-region\">7 %</b-region>", Render(new LiveRegion("load", "/parts/load", null, new Text("7 %")) { Readings = true }));
+    }
+
+    [Fact]
+    public void The_script_of_a_region_of_readings_does_not_glow_and_asks_only_while_the_page_is_visible()
+    {
+        // decision 998; what it does in a browser is walked (walkthrough.cs, "live region")
+        var js = new StreamReader(typeof(Page).Assembly.GetManifestResourceStream("assets/c/LiveRegion.js")!).ReadToEnd();
+        Assert.Contains("if (!('readings' in this.dataset)) for (const el of this.#glowing) this.#glow(el);", js);         // glow without the option only
+        Assert.Contains("if ('readings' in this.dataset && document.hidden) return;", js);                                  // hidden asks nothing
+        Assert.Contains("#seen = () => { if (!document.hidden) this.refresh(); };", js);                                    // visible again: one ask, no event needed
+        Assert.Contains("if ('readings' in this.dataset) document.addEventListener('visibilitychange', this.#seen);", js);
+        Assert.Contains("document.removeEventListener('visibilitychange', this.#seen);", js);
+    }
+
+    [Fact]
     public void The_page_keeps_one_connection_per_stream_for_its_feed_and_its_regions()
     {
         var assets = new Assets(typeof(Page).Assembly);
@@ -151,9 +173,27 @@ public class LiveRegionTests
     {
         // decision 460 (the recovery codes' look, public for JulOS's recovery key)
         var html = Render(new ShownOnceBox(["RK-<1>"], "recovery-key.txt", "App\nRK-<1>\n"));
-        Assert.Contains("<div class=\"codes one\"><span>RK-&lt;1&gt;</span></div>", html);
-        Assert.Contains("class=\"btn ghost rc-copy\"", html);
+        Assert.Contains("<div class=\"codes one long\"><span>RK-&lt;1&gt;</span></div>", html);
+        Assert.Contains("class=\"btn go rc-copy\"", html);
         Assert.Contains("download=\"recovery-key.txt\" href=\"data:text/plain;charset=utf-8,App%0ARK-%3C1%3E%0A\"", html);
         Assert.Throws<ArgumentException>(() => Render(new ShownOnceBox(["x"], "../x.txt", "x")));
+
+        // decision 985: a key in two whole halves, encoded; its text stays the key; no address holds it but the download's own data, and the way on carries nothing
+        var key = "RK-7Q4M-2XWD-9FHC-K3TB-8NVA-6PJE-5L<G";
+        var kept = Render(new ShownOnceBox([key], "recovery-key.txt", "App\n" + key + "\n") { GoOn = "/setup/steps" });
+        Assert.Contains("<span class=\"kh\">RK-7Q4M-2XWD-9FHC-</span><span class=\"kh\">K3TB-8NVA-6PJE-5L&lt;G</span>", kept);
+        Assert.DoesNotContain("5L<G", kept);
+        Assert.Matches("<form class=\"rc-go\" method=\"get\" action=\"/setup/steps\"><label class=\"check\"><input class=\"rc-ack\" type=\"checkbox\" required>", kept);
+        var form = kept[kept.IndexOf("<form", StringComparison.Ordinal)..];
+        Assert.DoesNotContain("name=", form);                 // nothing of the page goes into the address
+        Assert.DoesNotContain("K3TB", form);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(kept, "href=\"[^\"]*K3TB"));
+        Assert.Contains("href=\"data:text/plain", kept);
+        Assert.Throws<ArgumentException>(() => Render(new ShownOnceBox(["x"], "x.txt", "x") { GoOn = "https://example.com/" }));
+        Assert.Throws<ArgumentException>(() => Render(new ShownOnceBox(["x"], "x.txt", "x") { GoOn = "/next?key=1" }));
+        // the script writes the clipboard and ticks the box, and touches no address and no storage
+        var script = Repo.Read("src", "Base.Ui", "Kit", "kit.js");
+        var part = script[script.IndexOf("// A secret shown once", StringComparison.Ordinal)..script.IndexOf("// A picture of an app icon", StringComparison.Ordinal)];
+        Assert.DoesNotMatch(@"location|history\.|Storage|fetch\(|console\.", part);
     }
 }

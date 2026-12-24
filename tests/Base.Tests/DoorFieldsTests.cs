@@ -12,7 +12,7 @@ public partial class DoorFieldsTests
 {
     private const string Password = TestAccounts.Password;
 
-    [GeneratedRegex("""<a class="btn ghost rc-download" download="([^"]*)" href="data:text/plain;charset=utf-8,([^"]*)">""")]
+    [GeneratedRegex("""<a class="btn rc-download" download="([^"]*)" href="data:text/plain;charset=utf-8,([^"]*)">""")]
     private static partial Regex Download();
 
     private static string[] FileLines(string html)

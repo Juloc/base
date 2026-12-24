@@ -167,6 +167,7 @@ public class OutsideGuideTests
         Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync("/settings/outside/other/setup", w.Anna)).Response.StatusCode);
         var (page, html) = await w.Kit.VisitAsync(Guide, w.Anna);
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        html = html.Replace("<wbr>", "");      // the return address as a person copies it
         Assert.Contains("https://console.cloud.google.com/projectcreate", html);
         Assert.Contains("https://console.cloud.google.com/apis/library/tasks.googleapis.com", html);
         Assert.Contains("https://console.cloud.google.com/apis/library/calendar-json.googleapis.com", html);
@@ -216,7 +217,7 @@ public class OutsideGuideTests
         Assert.True((await w.SaveFileAsync(w.Anna, Good("""["https://app.example.com/outside/google/callback"]"""))).Ok);
         var (_, warn) = await w.Kit.VisitAsync(Guide, w.Anna);
         Assert.Contains("notice warn", warn);
-        Assert.Contains("http://localhost/outside/google/callback", warn);
+        Assert.Contains("http://localhost/outside/google/callback", warn.Replace("<wbr>", ""));
         // and the two cards that fix it come back: the client at Google and the drop of the new file
         Assert.Contains("id=\"og-4\"", warn);
         Assert.Contains("id=\"og-5\"", warn);
