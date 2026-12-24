@@ -6649,11 +6649,6 @@
           "access": "init"
         },
         {
-          "name": "NameOnPicture",
-          "type": "bool",
-          "access": "init"
-        },
-        {
           "name": "Poster",
           "type": "bool",
           "access": "init"
@@ -10937,35 +10932,6 @@
       ]
     },
     {
-      "name": "LeadEpisode",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "OverKey",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(EpisodeCard card, IComponent[] keys)"
-      ]
-    },
-    {
       "name": "LearnCard",
       "folder": "src/Base.Ui/Components/Learn",
       "purpose": "A card to learn from (lifted from Kata): the front, a dashed cut and the back once the page says it is revealed (without script a link to the same page with a…",
@@ -12616,7 +12582,7 @@
           "id": "title-head",
           "title": "Title head",
           "group": "Media",
-          "purpose": "The head of a title's own page, three looks of one markup (MediaHero.Look): Wide (the picture is the head, the words at the left, the poster raised at the righ…"
+          "purpose": "The head of a title's own page (MediaHero.Look Wide): the picture is the head, the words at the left, the poster raised at the right."
         },
         {
           "id": "media-hero-with-a-shot",
@@ -12644,9 +12610,7 @@
           "enum": "MediaHeroLook",
           "values": [
             "Banner",
-            "Wide",
-            "Cover",
-            "Panel"
+            "Wide"
           ]
         },
         {
@@ -13322,7 +13286,6 @@
         {
           "enum": "PeopleLook",
           "values": [
-            "Portraits",
             "Faces",
             "Lines"
           ]
@@ -14901,13 +14864,7 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [
-        {
-          "name": "Side",
-          "type": "bool",
-          "access": "init"
-        }
-      ],
+      "members": [],
       "constructors": [
         "(EpisodeCard[] cards)"
       ]
@@ -15754,12 +15711,12 @@
       "states": [],
       "members": [
         {
-          "name": "Broad",
+          "name": "Even",
           "type": "bool",
           "access": "init"
         },
         {
-          "name": "Even",
+          "name": "Level",
           "type": "bool",
           "access": "init"
         }
@@ -21529,75 +21486,6 @@
       ]
     },
     {
-      "name": "TakeChoice",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Current",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Href",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Image",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "KindIcon",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Missing",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Name",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Note",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Sources",
-          "type": "MediaSource[]",
-          "access": "init"
-        },
-        {
-          "name": "Sub",
-          "type": "IComponent",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string Href, string Name, bool Current)"
-      ]
-    },
-    {
       "name": "TakeGrid",
       "folder": "src/Base.Ui/Components/MediaPanels",
       "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
@@ -21618,35 +21506,6 @@
       "members": [],
       "constructors": [
         "(TakeCard[] cards)"
-      ]
-    },
-    {
-      "name": "TakePicker",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Under",
-          "type": "IComponent",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string labelKey, TakeChoice[] choices, IComponent[] shown)"
       ]
     },
     {
