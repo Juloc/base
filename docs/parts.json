@@ -14555,7 +14555,8 @@
         "meter-with-a-threshold-mark",
         "ring--meter-and-spark",
         "spark-and-meter",
-        "forms-of-the-meter"
+        "forms-of-the-meter",
+        "meter-in-one-line"
       ],
       "entries": [
         {
@@ -14581,9 +14582,23 @@
           "title": "Forms of the meter",
           "group": "Charts",
           "purpose": "A raised fill in a set-in track (A) or twenty segments (B), with a mark at a limit, zero, almost nothing, full and a long name."
+        },
+        {
+          "id": "meter-in-one-line",
+          "title": "Meter in one line",
+          "group": "Charts",
+          "purpose": "Words and bar in one line (Meter with Inline): WarnAt and DangerAt pick the tone, null is a dash, InlineSize the narrow or upright form."
         }
       ],
       "variants": [
+        {
+          "enum": "MeterSize",
+          "values": [
+            "Auto",
+            "Narrow",
+            "Bar"
+          ]
+        },
         {
           "enum": "PartForm",
           "values": [
@@ -14607,8 +14622,23 @@
           "access": "init"
         },
         {
+          "name": "DangerAt",
+          "type": "double?",
+          "access": "init"
+        },
+        {
           "name": "Form",
           "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "Inline",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "InlineSize",
+          "type": "MeterSize",
           "access": "init"
         },
         {
@@ -14645,12 +14675,48 @@
           "name": "Tone",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "WarnAt",
+          "type": "double?",
+          "access": "init"
         }
       ],
       "constructors": [
         "(double value, double max)",
+        "(double? value, double max)",
         "(int value, int max)"
       ]
+    },
+    {
+      "name": "MeterSize",
+      "folder": "src/Base.Ui/Components/Meter",
+      "purpose": "Words and bar in one line (Meter with Inline): WarnAt and DangerAt pick the tone, null is a dash, InlineSize the narrow or upright form.",
+      "ids": [
+        "meter-in-one-line"
+      ],
+      "entries": [
+        {
+          "id": "meter-in-one-line",
+          "title": "Meter in one line",
+          "group": "Charts",
+          "purpose": "Words and bar in one line (Meter with Inline): WarnAt and DangerAt pick the tone, null is a dash, InlineSize the narrow or upright form."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MeterSize",
+          "values": [
+            "Auto",
+            "Narrow",
+            "Bar"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "MiniMonth",

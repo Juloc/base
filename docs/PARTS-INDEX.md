@@ -278,6 +278,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `forms-of-the-meter` Forms of the meter: Meter — A raised fill in a set-in track (A) or twenty segments (B), with a mark at a limit, zero, almost nothing, full and a long name.
 - `forms-of-the-ring` Forms of the ring: Ring, Chart — A groove with a raised disc (A) or a slim open ring (B), with zero, a small, a middle and a full share; a donut takes the same form.
 - `spark-with-its-times` Spark with its times: Spark, SparkMoment, NumberBox — A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…
+- `meter-in-one-line` Meter in one line: Meter, MeterSize — Words and bar in one line (Meter with Inline): WarnAt and DangerAt pick the tone, null is a dash, InlineSize the narrow or upright form.
 
 ## Records and totals
 
