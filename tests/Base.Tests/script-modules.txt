@@ -39,7 +39,6 @@ SwapPlan.js
 WhenPickPlan.js
 dom.js
 menu-at.js
-page-read.js
 pwa.js
 selection-bar.js
 stream-plan.js

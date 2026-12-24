@@ -101,10 +101,10 @@ internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse r
             page.Add(new Card(null, Notice.Warn("account.admin_hint"), new LinkButton("#passkeys", "account.admin_hint_add", ButtonKind.Outline) { IconName = Ic.Key }));
         page.Add(new HeadedCard("account.security", null, new RowList([.. rows])));
         // passkeys are for the accounts of this app: a person of the hub signs in and confirms there (AUTH-17)
-        if (_local) page.Add(new SwapPart("passkeys", new PasskeysCard(_passkeys, passkeySite.Available, options.BaseApp.HasFlag(BasePageSet.Settings), canAdd: !_viaHub)));     // Passkey.js exchanges this part after a new one
+        if (_local) page.Add(new PasskeysCard(_passkeys, passkeySite.Available, options.BaseApp.HasFlag(BasePageSet.Settings), canAdd: !_viaHub));
         // the phone push is for every signed-in person, also one of the hub (decision 403): the subscription is of the person's id here
         var pushAvailable = PushAvailability.Of(passkeySite, options, env);
-        if (PushCard.Shown(_push, pushAvailable)) page.Add(new SwapPart("push", new PushCard(_push, pushAvailable, passkeySite.Available)));     // Push.js too
+        if (PushCard.Shown(_push, pushAvailable)) page.Add(new PushCard(_push, pushAvailable, passkeySite.Available));
 
         if (_files is { } files) page.Add(new Base.Web.Files.FilesCard(files));
 
