@@ -140,6 +140,37 @@ public class SoftNavBrowserTests
         page.AssertNoScriptError();
     }
 
+    /// <summary>The open look (decision 1035): the list's title, bar and first row stand at the same place with and without an opened entry, beside and below, and the list's side has nothing past it at 320 px.</summary>
+    [Fact]
+    public async Task The_open_look_keeps_the_list_where_it_is_with_and_without_an_entry()
+    {
+        const string Where = "['.split-side > .split-title', '.split-side > .split-bar', '.split-side .split-list a.row'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(' '); }).join(' | ')";
+        const string Over = "String((() => { const box = document.querySelector('.split-side > .split-scroll'); return box.scrollWidth - box.clientWidth; })())";
+        await using var page = await Page.OpenAsync(role: "admin");
+        foreach (var width in new[] { 1440, 2560 })
+        {
+            await page.WidthAsync(width);
+            foreach (var way in new[] { "", "&below=1" })
+            {
+                await page.LoadAsync("/base/catalog/mail-split?m=0" + way, width);
+                var alone = await page.TextAsync(Where);
+                await page.LoadAsync("/base/catalog/mail-split?m=3" + way, width);
+                Assert.Equal(alone, await page.TextAsync(Where));
+            }
+        }
+        await page.WidthAsync(1440);
+        await page.LoadAsync("/base/catalog/mail-split?m=3", 1440);
+        await page.RunAsync("document.documentElement.style.setProperty('--split-side', '320px')");
+        Assert.Equal("320", await page.TextAsync("String(Math.round(document.querySelector('.split-side').getBoundingClientRect().width))"));
+        Assert.Equal("0", await page.TextAsync(Over));
+        await page.WidthAsync(320);
+        await page.LoadAsync("/base/catalog/mail-split", 320);
+        Assert.True(await page.IsAsync("document.querySelector('.split-side').offsetHeight > 0 && document.querySelector('.split-entry').offsetHeight === 0"), "the list's page shows the list");
+        Assert.True(await page.IsAsync("document.documentElement.scrollWidth <= innerWidth"));
+        Assert.Equal("0", await page.TextAsync(Over));
+        page.AssertNoScriptError();
+    }
+
     /// <summary>Back to a list whose row is gone (archived or deleted from its entry): the list is there at once, no rows are asked beyond what the person had, and nothing goes on loading by itself.</summary>
     [Fact]
     public async Task Back_to_a_list_whose_row_is_gone_shows_it_at_once_and_loads_nothing_more()
