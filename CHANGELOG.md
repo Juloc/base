@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.94 (on dev; the release will be 2.0.1)
 
+- **Fixed: a card in a dialog over the page that names its field with `autofocus`** started in its first field instead (after a step was added to a task, the cursor stood in the title). The field it names has the cursor now.
+- `MarkedField.Grows`: a long hint stays on one line.
+
 ## 2.0.1-dev.93 (tagged 24 Dec)
 
 - **Fixed: the "⋮" of a plain row in a `RowWell` was cut off by its row;** the open menu lies over the next rows now, as in the list of updates.
