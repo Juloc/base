@@ -138,7 +138,7 @@ public class FilterDialogTests
         Assert.Contains(".side .nav-foot { flex: none; }", css);
         Assert.Contains("position: sticky; top: 0; height: 100dvh;", css);                // as high as the window
         var kit = Repo.AllCss();
-        Assert.Contains(".side .nav:not(.nav-foot) { flex: 1 1 auto; min-height: 0; overflow-y: auto;", kit);
+        Assert.Contains(".side .nav:not(.nav-foot) { flex: 1 1 auto; min-height: 0; margin-inline: -4px; padding-inline: 4px; overflow: hidden auto;", kit);
     }
 
     [Fact]
