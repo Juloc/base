@@ -93,12 +93,12 @@ public class TableFormsTests
     [Fact]
     public void An_explorers_select_column_header_is_a_key_that_holds_the_select_all_box()
     {
-        // owner, 19 Dec: the header's check box stands on the same raised key as the labels (Table.js puts the box into .t-hl); a plain table keeps its bare cell
+        // owner, 19 Dec: the header's check box stands on the same raised key as the labels; the server writes it there (decision 878), Table.js only wires it
         TableSelection<R> selection = new("/bulk", "id", static (ref Html h, R r) => h.SetValue(Attr.Value, r.Id), new BulkAction("a.del", "delete", Ic.Check));
         var explorer = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, Selection = selection });
-        Assert.Contains("<th class=\"c-sel\" scope=\"col\"><span class=\"t-hl\"><span class=\"sr-only\">Select this row</span></span></th>", explorer);
+        Assert.Matches("<th class=\"c-sel\" scope=\"col\"><span class=\"t-hl\"><span class=\"sr-only\">Select this row</span><input class=\"t-check t-all\" type=\"checkbox\" aria-label=\"[^\"]+\"></span></th>", explorer);
         var plain = Render(new Table<R>([A], Columns, "t.empty") { Selection = selection });
-        Assert.Contains("<th class=\"c-sel\" scope=\"col\"><span class=\"sr-only\">Select this row</span></th>", plain);
+        Assert.Matches("<th class=\"c-sel\" scope=\"col\"><span class=\"sr-only\">Select this row</span><input class=\"t-check t-all\" type=\"checkbox\" aria-label=\"[^\"]+\"></th>", plain);
     }
 
     [Fact]

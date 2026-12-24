@@ -19,12 +19,12 @@ public class SmallPartsTests
     }
 
     [Fact]
-    public void A_copy_text_is_the_text_itself_encoded_with_a_hidden_button_that_only_script_shows()
+    public void A_copy_text_is_the_text_itself_encoded_with_a_button_that_is_drawn_only_with_script()
     {
         var html = Render(new CopyText("a <key> & more"));
         Assert.StartsWith("<b-copy class=\"copy\" data-icons=\"", html);
         Assert.Contains("<code class=\"secret copy-text\">a &lt;key&gt; &amp; more</code>", html);                 // the text is in the page, selectable, encoded
-        Assert.Contains("class=\"btn icon-only copy-btn\" type=\"button\" aria-label=\"Copy\" title=\"Copy\" hidden>", html);
+        Assert.Contains("class=\"btn icon-only copy-btn\" type=\"button\" aria-label=\"Copy\" title=\"Copy\">", html);                 // drawn with script from the first paint (Copy.css), not without
         Assert.Contains("data-done=\"Copied\"", html);
         Assert.Contains("data-failed=\"Copying is not possible here. The text is selected.\"", html);
         Assert.DoesNotMatch(@"\sstyle\s*=", html);

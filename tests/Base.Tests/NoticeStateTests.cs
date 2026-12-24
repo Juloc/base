@@ -45,7 +45,7 @@ public class NoticeStateTests
     [Fact]
     public void The_plain_notice_is_written_as_before()
     {
-        Assert.Equal("<div class=\"notice ok\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#check-circle\"></use></svg><div class=\"notice-text\">x</div></div>", Render(Notice.Ok(new Text("x"))));
+        Assert.Equal("<div class=\"notice ok\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/a/test/icons-16.svg#check-circle\"></use></svg><div class=\"notice-text\">x</div></div>", Render(Notice.Ok(new Text("x"))));
         Assert.DoesNotContain("notice-state", Render(Notice.Danger("t.a")));
     }
 }

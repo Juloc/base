@@ -8,7 +8,7 @@ public class BadgeTests
 {
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts([("t.a", "Active")]));
 
-    private static string Icon(string name) => "<svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons-16.svg#" + name + "\"></use></svg>";
+    private static string Icon(string name) => "<svg class=\"icon\" aria-hidden=\"true\"><use href=\"/a/test/icons-16.svg#" + name + "\"></use></svg>";
 
     [Theory]
     [InlineData("ok", "ok", "check-circle")]

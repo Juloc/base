@@ -162,7 +162,7 @@ public partial class RuleFileTests
         Assert.Equal(["src/Base.Ui/Components/Script/stream.js"], scripts.Where(f => File.ReadAllText(f).Contains("EventSource")).Select(Rel).ToArray());
         Assert.Contains("url.origin !== location.origin", Repo.Read("src", "Base.Ui", "Components", "Script", "stream.js"));
         // decision 877: a settings form saves at once (AutoSave.js): the form's own body with its token, to its own address on this origin, with X-Base-Autosave; and the question before an edit is left (LeaveGuard.js) is the base's own dialog
-        // a script sends nothing: the fetches are the loader of a deferred part and of the earlier days of a day list (step 7b), which ask this origin only, with a get
+        // a script sends nothing: the fetches are of the earlier days of a day list (step 7b), which ask this origin only, with a get
         // and, from the release candidate of 1.0, the report of the device's zone (Zone.js), the one script that posts: the address and the session's token the server wrote into the element, to this origin, in the background, once per tab and zone
         // and, from 2.0 (decision 390), the layout of the windows (Desk.js): the debounced post of the desk's own address (data-save, POST /api/desk) with the header X-Base, from the page of the desktop
         // and, from 2.0 (decision 392), the folders of the app grid (Grid.js): the debounced post of the desk's own address (data-save, POST /api/desk) with the header X-Base, only the kinds folders and order, from the page of the desktop
@@ -199,7 +199,7 @@ public partial class RuleFileTests
         Assert.Contains("this.dataset", zoneScript);                                                    // the address, the field and the token are what the server wrote into the element, never the script's own
         Assert.Contains("credentials: 'same-origin'", zoneScript);
         Assert.DoesNotMatch(@"document\.cookie|localStorage|XMLHttpRequest|sendBeacon", zoneScript);   // no cookie, nothing kept beyond the tab
-        foreach (var loader in new[] { "Deferred", "DayList", "LiveRegion" })
+        foreach (var loader in new[] { "DayList", "LiveRegion" })
         {
             Assert.Contains("address.origin !== location.origin", Repo.Read("src", "Base.Ui", "Components", loader, loader + ".js"));
             Assert.DoesNotContain("method:", Repo.Read("src", "Base.Ui", "Components", loader, loader + ".js"));              // a get

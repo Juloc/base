@@ -516,7 +516,7 @@
     {
       "name": "AppEntry",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -525,7 +525,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -585,7 +585,7 @@
     {
       "name": "AppFolder",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -594,7 +594,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -631,7 +631,7 @@
     {
       "name": "AppGrid",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -640,7 +640,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -685,7 +685,7 @@
     {
       "name": "AppIcon",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -694,7 +694,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -779,7 +779,7 @@
     {
       "name": "AppTile",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -788,7 +788,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -843,7 +843,7 @@
         }
       ],
       "constructors": [
-        "(FormState state, string scheme, string language, string accent, string next, string zone, string density)"
+        "(FormState state, string scheme, string language, string accent, string next, string zone, string density, string deviceZone)"
       ]
     },
     {
@@ -1427,7 +1427,7 @@
     {
       "name": "BarButton",
       "folder": "src/Base.Ui/Components/ItemBar",
-      "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…",
+      "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…",
       "ids": [
         "item-bar-over-the-pages-of-one-thing"
       ],
@@ -1436,7 +1436,7 @@
           "id": "item-bar-over-the-pages-of-one-thing",
           "title": "Item bar over the pages of one thing",
           "group": "Lists",
-          "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…"
+          "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…"
         }
       ],
       "variants": [],
@@ -1466,7 +1466,7 @@
     {
       "name": "BarFact",
       "folder": "src/Base.Ui/Components/ItemBar",
-      "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…",
+      "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…",
       "ids": [
         "item-bar-over-the-pages-of-one-thing"
       ],
@@ -1475,7 +1475,7 @@
           "id": "item-bar-over-the-pages-of-one-thing",
           "title": "Item bar over the pages of one thing",
           "group": "Lists",
-          "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…"
+          "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…"
         }
       ],
       "variants": [],
@@ -1791,7 +1791,8 @@
       "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
         "buttons-in-every-place",
-        "buttons"
+        "buttons",
+        "state-loading"
       ],
       "entries": [
         {
@@ -1805,6 +1806,12 @@
           "title": "Buttons",
           "group": "Actions",
           "purpose": "A button sends its form; a link button leads somewhere."
+        },
+        {
+          "id": "state-loading",
+          "title": "State loading",
+          "group": "Messages",
+          "purpose": "Whatever waits looks the same: a button shows its spinner, a place that waits for content is a skeleton (never a pulsing line of text or a bare spinner), and a…"
         }
       ],
       "variants": [
@@ -2499,7 +2506,7 @@
     {
       "name": "CategoryPicker",
       "folder": "src/Base.Ui/Components/CategoryPicker",
-      "purpose": "A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last a…",
+      "purpose": "A page: search, the latest used as chips, then the tree, No category first and New category last.",
       "ids": [
         "category-picker"
       ],
@@ -2508,7 +2515,7 @@
           "id": "category-picker",
           "title": "Category picker",
           "group": "Parts with script",
-          "purpose": "A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last a…"
+          "purpose": "A page: search, the latest used as chips, then the tree, No category first and New category last."
         }
       ],
       "variants": [],
@@ -3206,7 +3213,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value.",
       "ids": [
-        "check-chips"
+        "check-chips",
+        "forms-of-the-choice-chips"
       ],
       "entries": [
         {
@@ -3214,6 +3222,12 @@
           "title": "Check chips",
           "group": "Forms",
           "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value."
+        },
+        {
+          "id": "forms-of-the-choice-chips",
+          "title": "Forms of the choice chips",
+          "group": "Forms",
+          "purpose": "Choices from data in form A (a key with its symbol, tinted with a ring and a check when ticked) and form B (tiles with a symbol and a box)."
         }
       ],
       "variants": [],
@@ -3223,6 +3237,11 @@
         {
           "name": "Cat",
           "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
+          "type": "string",
           "access": "init"
         },
         {
@@ -3245,7 +3264,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value.",
       "ids": [
-        "check-chips"
+        "check-chips",
+        "forms-of-the-choice-chips"
       ],
       "entries": [
         {
@@ -3253,15 +3273,35 @@
           "title": "Check chips",
           "group": "Forms",
           "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value."
+        },
+        {
+          "id": "forms-of-the-choice-chips",
+          "title": "Forms of the choice chips",
+          "group": "Forms",
+          "purpose": "Choices from data in form A (a key with its symbol, tinted with a ring and a check when ticked) and form B (tiles with a symbol and a box)."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
         {
           "name": "FieldLabelKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Form",
+          "type": "PartForm",
           "access": "init"
         },
         {
@@ -4450,7 +4490,7 @@
     {
       "name": "DateRange",
       "folder": "src/Base.Ui/Components/DatePicker",
-      "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
+      "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices.",
       "ids": [
         "filter-bar"
       ],
@@ -4459,7 +4499,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
+          "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices."
         }
       ],
       "variants": [],
@@ -4864,23 +4904,16 @@
     {
       "name": "Deferred",
       "folder": "src/Base.Ui/Components/Deferred",
-      "purpose": "Whatever waits looks the same: a button shows its spinner, a place that waits for content is a skeleton (never a pulsing line of text or a bare spinner), and a…",
+      "purpose": "Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line.",
       "ids": [
-        "state-loading",
         "part-that-arrives-later"
       ],
       "entries": [
         {
-          "id": "state-loading",
-          "title": "State loading",
-          "group": "Messages",
-          "purpose": "Whatever waits looks the same: a button shows its spinner, a place that waits for content is a skeleton (never a pulsing line of text or a bare spinner), and a…"
-        },
-        {
           "id": "part-that-arrives-later",
-          "title": "Part that arrives later",
+          "title": "Part with its own address",
           "group": "Parts with script",
-          "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…"
+          "purpose": "Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line."
         }
       ],
       "variants": [],
@@ -4974,7 +5007,7 @@
     {
       "name": "DeskFolder",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -4983,7 +5016,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -5157,7 +5190,7 @@
     {
       "name": "DeskState",
       "folder": "src/Base.Ui/Components/AppGrid",
-      "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…",
+      "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name.",
       "ids": [
         "app-grid-with-a-folder"
       ],
@@ -5166,7 +5199,7 @@
           "id": "app-grid-with-a-folder",
           "title": "App grid with a folder",
           "group": "Lists",
-          "purpose": "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts wit…"
+          "purpose": "The apps of a desktop (decision 389, KIT-04): a search that is a GET form filtered on the server, the favourites on top, then folders and apps by name."
         }
       ],
       "variants": [],
@@ -6883,7 +6916,7 @@
     {
       "name": "FilterBar",
       "folder": "src/Base.Ui/Components/FilterBar",
-      "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
+      "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices.",
       "ids": [
         "filter-bar"
       ],
@@ -6892,7 +6925,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
+          "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices."
         }
       ],
       "variants": [],
@@ -6903,6 +6936,11 @@
           "name": "Filtered",
           "type": "bool",
           "access": "get"
+        },
+        {
+          "name": "HasSearch",
+          "type": "bool",
+          "access": "init"
         },
         {
           "name": "Keep",
@@ -6970,7 +7008,7 @@
     {
       "name": "FilterGroup",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id).",
+      "purpose": "The filters of a list in a bottom sheet a link opens: groups of chips and number ranges, one choice or several; Apply sends a GET form, Reset leads to the unfi…",
       "ids": [
         "filter-sheet"
       ],
@@ -6979,7 +7017,7 @@
           "id": "filter-sheet",
           "title": "Filter sheet",
           "group": "Dialogs",
-          "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id)."
+          "purpose": "The filters of a list in a bottom sheet a link opens: groups of chips and number ranges, one choice or several; Apply sends a GET form, Reset leads to the unfi…"
         }
       ],
       "variants": [],
@@ -7034,7 +7072,7 @@
     {
       "name": "FilterItem",
       "folder": "src/Base.Ui/Components/FilterBar",
-      "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
+      "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices.",
       "ids": [
         "filter-bar"
       ],
@@ -7043,7 +7081,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
+          "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices."
         }
       ],
       "variants": [
@@ -7128,7 +7166,7 @@
     {
       "name": "FilterKind",
       "folder": "src/Base.Ui/Components/FilterBar",
-      "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
+      "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices.",
       "ids": [
         "filter-bar"
       ],
@@ -7137,7 +7175,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
+          "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices."
         }
       ],
       "variants": [
@@ -7159,7 +7197,7 @@
     {
       "name": "FilterOption",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id).",
+      "purpose": "The filters of a list in a bottom sheet a link opens: groups of chips and number ranges, one choice or several; Apply sends a GET form, Reset leads to the unfi…",
       "ids": [
         "filter-sheet"
       ],
@@ -7168,7 +7206,7 @@
           "id": "filter-sheet",
           "title": "Filter sheet",
           "group": "Dialogs",
-          "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id)."
+          "purpose": "The filters of a list in a bottom sheet a link opens: groups of chips and number ranges, one choice or several; Apply sends a GET form, Reset leads to the unfi…"
         }
       ],
       "variants": [],
@@ -7213,7 +7251,7 @@
     {
       "name": "FilterRange",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\").",
+      "purpose": "The filter of a media list as ONE wide dialog (full height on a phone).",
       "ids": [
         "filter-dialog"
       ],
@@ -7222,7 +7260,7 @@
           "id": "filter-dialog",
           "title": "Filter dialog",
           "group": "Dialogs",
-          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\")."
+          "purpose": "The filter of a media list as ONE wide dialog (full height on a phone)."
         }
       ],
       "variants": [],
@@ -7272,7 +7310,7 @@
     {
       "name": "FilterRow",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\").",
+      "purpose": "The filter of a media list as ONE wide dialog (full height on a phone).",
       "ids": [
         "filter-dialog"
       ],
@@ -7281,7 +7319,7 @@
           "id": "filter-dialog",
           "title": "Filter dialog",
           "group": "Dialogs",
-          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\")."
+          "purpose": "The filter of a media list as ONE wide dialog (full height on a phone)."
         }
       ],
       "variants": [],
@@ -7295,7 +7333,7 @@
     {
       "name": "FilterSection",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\").",
+      "purpose": "The filter of a media list as ONE wide dialog (full height on a phone).",
       "ids": [
         "filter-dialog"
       ],
@@ -7304,7 +7342,7 @@
           "id": "filter-dialog",
           "title": "Filter dialog",
           "group": "Dialogs",
-          "purpose": "The filter of a media list as ONE wide dialog (a full-height sheet on a phone), titled with words of the data (TitleText, \"Filter · Anime\")."
+          "purpose": "The filter of a media list as ONE wide dialog (full height on a phone)."
         }
       ],
       "variants": [],
@@ -7349,7 +7387,7 @@
     {
       "name": "FilterSheet",
       "folder": "src/Base.Ui/Components/FilterSheet",
-      "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id).",
+      "purpose": "The filters of a list in a bottom sheet a link opens: groups of chips and number ranges, one choice or several; Apply sends a GET form, Reset leads to the unfi…",
       "ids": [
         "filter-sheet"
       ],
@@ -7358,7 +7396,7 @@
           "id": "filter-sheet",
           "title": "Filter sheet",
           "group": "Dialogs",
-          "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id)."
+          "purpose": "The filters of a list in a bottom sheet a link opens: groups of chips and number ranges, one choice or several; Apply sends a GET form, Reset leads to the unfi…"
         }
       ],
       "variants": [],
@@ -8563,7 +8601,8 @@
       "folder": "src/Base.Ui/Components/Gallery",
       "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…",
       "ids": [
-        "gallery"
+        "gallery",
+        "forms-of-the-gallery"
       ],
       "entries": [
         {
@@ -8571,12 +8610,33 @@
           "title": "Gallery",
           "group": "Icons and marks",
           "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…"
+        },
+        {
+          "id": "forms-of-the-gallery",
+          "title": "Forms of the gallery",
+          "group": "Icons and marks",
+          "purpose": "Pictures in form A (cards, a tap shows one large) and form B (one large picture with arrows and previews, a swipe on a phone)."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Form",
+          "type": "PartForm",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(GalleryItem[] items)"
       ]
@@ -8586,7 +8646,8 @@
       "folder": "src/Base.Ui/Components/Gallery",
       "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…",
       "ids": [
-        "gallery"
+        "gallery",
+        "forms-of-the-gallery"
       ],
       "entries": [
         {
@@ -8594,6 +8655,12 @@
           "title": "Gallery",
           "group": "Icons and marks",
           "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…"
+        },
+        {
+          "id": "forms-of-the-gallery",
+          "title": "Forms of the gallery",
+          "group": "Icons and marks",
+          "purpose": "Pictures in form A (cards, a tap shows one large) and form B (one large picture with arrows and previews, a swipe on a phone)."
         }
       ],
       "variants": [],
@@ -8607,6 +8674,11 @@
         },
         {
           "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
           "type": "string",
           "access": "init"
         },
@@ -8724,7 +8796,7 @@
     {
       "name": "HeadField",
       "folder": "src/Base.Ui/Components/HeadField",
-      "purpose": "A value in the head that is its own field; Note holds its hint and error.",
+      "purpose": "A value in the head that is its own field, at rest and with a wrong entry; Note holds its hint and error.",
       "ids": [
         "head-field"
       ],
@@ -8733,7 +8805,7 @@
           "id": "head-field",
           "title": "Head field",
           "group": "Forms",
-          "purpose": "A value in the head that is its own field; Note holds its hint and error."
+          "purpose": "A value in the head that is its own field, at rest and with a wrong entry; Note holds its hint and error."
         }
       ],
       "variants": [],
@@ -8832,7 +8904,7 @@
     {
       "name": "HeroCarousel",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are p…",
+      "purpose": "Media heroes side by side in a scroller that snaps: a swipe, the arrow keys, and arrows and dots that are plain links, so every slide is reachable without scri…",
       "ids": [
         "hero-carousel"
       ],
@@ -8841,7 +8913,7 @@
           "id": "hero-carousel",
           "title": "Hero carousel",
           "group": "Media",
-          "purpose": "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are p…"
+          "purpose": "Media heroes side by side in a scroller that snaps: a swipe, the arrow keys, and arrows and dots that are plain links, so every slide is reachable without scri…"
         }
       ],
       "variants": [],
@@ -9281,7 +9353,7 @@
     {
       "name": "ItemBar",
       "folder": "src/Base.Ui/Components/ItemBar",
-      "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…",
+      "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…",
       "ids": [
         "item-bar-over-the-pages-of-one-thing"
       ],
@@ -9290,7 +9362,7 @@
           "id": "item-bar-over-the-pages-of-one-thing",
           "title": "Item bar over the pages of one thing",
           "group": "Lists",
-          "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…"
+          "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…"
         }
       ],
       "variants": [],
@@ -10958,10 +11030,25 @@
           "purpose": "A round mark for a category or a collection: one of the ten category colours and one symbol of the app's list, each with \"none\" first, as real radio rows."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Form",
+          "type": "PartForm",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(FormState state, IReadOnlyList<string> symbols, string color, string icon)"
       ]
@@ -11023,7 +11110,7 @@
     {
       "name": "Markup",
       "folder": "src/Base.Ui/Components/Markup",
-      "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…",
+      "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…",
       "ids": [
         "item-bar-over-the-pages-of-one-thing"
       ],
@@ -11032,7 +11119,7 @@
           "id": "item-bar-over-the-pages-of-one-thing",
           "title": "Item bar over the pages of one thing",
           "group": "Lists",
-          "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…"
+          "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…"
         }
       ],
       "variants": [],
@@ -11046,7 +11133,7 @@
     {
       "name": "MediaAvailability",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…",
+      "purpose": "The availability on the cover: a round tag at the top left with a ring that shows how much is there: in the library, partly there (AvailabilityCount or Availab…",
       "ids": [
         "media-card-with-availability"
       ],
@@ -11055,7 +11142,7 @@
           "id": "media-card-with-availability",
           "title": "Media card with availability",
           "group": "Media",
-          "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…"
+          "purpose": "The availability on the cover: a round tag at the top left with a ring that shows how much is there: in the library, partly there (AvailabilityCount or Availab…"
         }
       ],
       "variants": [
@@ -11099,7 +11186,7 @@
           "id": "media-card-with-availability",
           "title": "Media card with availability",
           "group": "Media",
-          "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…"
+          "purpose": "The availability on the cover: a round tag at the top left with a ring that shows how much is there: in the library, partly there (AvailabilityCount or Availab…"
         },
         {
           "id": "media-card-with-a-notebook-cover",
@@ -11902,7 +11989,7 @@
     {
       "name": "MediaPost",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…",
+      "purpose": "The availability on the cover: a round tag at the top left with a ring that shows how much is there: in the library, partly there (AvailabilityCount or Availab…",
       "ids": [
         "media-card-with-availability",
         "media-item"
@@ -11912,7 +11999,7 @@
           "id": "media-card-with-availability",
           "title": "Media card with availability",
           "group": "Media",
-          "purpose": "The availability on the cover: a round tag at the top left, tinted like the kit's badges, with a ring round it (the arc is how much is there): green with a che…"
+          "purpose": "The availability on the cover: a round tag at the top left with a ring that shows how much is there: in the library, partly there (AvailabilityCount or Availab…"
         },
         {
           "id": "media-item",
@@ -11992,7 +12079,7 @@
     {
       "name": "MediaRow",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and…",
+      "purpose": "A title, the link See all and, with script, two round arrows that scroll the row by a page (without script the row scrolls by hand), then ONE row of cards that…",
       "ids": [
         "media-row",
         "top-ten-row"
@@ -12002,7 +12089,7 @@
           "id": "media-row",
           "title": "Media row",
           "group": "Media",
-          "purpose": "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and…"
+          "purpose": "A title, the link See all and, with script, two round arrows that scroll the row by a page (without script the row scrolls by hand), then ONE row of cards that…"
         },
         {
           "id": "top-ten-row",
@@ -14233,16 +14320,16 @@
     {
       "name": "Part",
       "folder": "src/Base.Data",
-      "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…",
+      "purpose": "Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line.",
       "ids": [
         "part-that-arrives-later"
       ],
       "entries": [
         {
           "id": "part-that-arrives-later",
-          "title": "Part that arrives later",
+          "title": "Part with its own address",
           "group": "Parts with script",
-          "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…"
+          "purpose": "Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line."
         }
       ],
       "variants": [
@@ -14275,6 +14362,10 @@
         "forms-of-the-quiet-link",
         "forms-of-the-speak-button",
         "forms-of-the-copy-text",
+        "forms-of-the-sortable-list",
+        "forms-of-the-weekday-chips",
+        "forms-of-the-choice-chips",
+        "forms-of-the-gallery",
         "forms-of-the-columns",
         "forms-of-the-horizontal-bars"
       ],
@@ -14302,6 +14393,30 @@
           "title": "Forms of the copy text",
           "group": "Forms",
           "purpose": "Text to copy in form A (a round set-in field with a round key) and form B (the text above, the key with its word at full width)."
+        },
+        {
+          "id": "forms-of-the-sortable-list",
+          "title": "Forms of the sortable list",
+          "group": "Forms",
+          "purpose": "A list the person puts in order: form A every row a raised card with a hollow where the dragged one lands, form B one set-in surface with numbers where only th…"
+        },
+        {
+          "id": "forms-of-the-weekday-chips",
+          "title": "Forms of the weekday chips",
+          "group": "Forms",
+          "purpose": "The days of the week in form A (seven round keys, white is off) and form B (one set-in track, neighbouring days grow together)."
+        },
+        {
+          "id": "forms-of-the-choice-chips",
+          "title": "Forms of the choice chips",
+          "group": "Forms",
+          "purpose": "Choices from data in form A (a key with its symbol, tinted with a ring and a check when ticked) and form B (tiles with a symbol and a box)."
+        },
+        {
+          "id": "forms-of-the-gallery",
+          "title": "Forms of the gallery",
+          "group": "Icons and marks",
+          "purpose": "Pictures in form A (cards, a tap shows one large) and form B (one large picture with arrows and previews, a swipe on a phone)."
         },
         {
           "id": "forms-of-the-columns",
@@ -14386,7 +14501,17 @@
           "access": "init"
         },
         {
+          "name": "Chips",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
           "name": "Copy",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "Gallery",
           "type": "PartForm",
           "access": "init"
         },
@@ -14416,6 +14541,11 @@
           "access": "init"
         },
         {
+          "name": "Sortable",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
           "name": "Spark",
           "type": "PartForm",
           "access": "init"
@@ -14424,10 +14554,25 @@
           "name": "Speak",
           "type": "PartForm",
           "access": "init"
+        },
+        {
+          "name": "Symbol",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "Weekdays",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "Zone",
+          "type": "PartForm",
+          "access": "init"
         }
       ],
       "constructors": [
-        "(PartForm Bars, PartForm Rows, PartForm Spark, PartForm Meter, PartForm Ring, AreaForm Area, PartForm PostButton, PartForm QuietLink, PartForm Speak, PartForm Copy)"
+        "(PartForm Bars, PartForm Rows, PartForm Spark, PartForm Meter, PartForm Ring, AreaForm Area, PartForm PostButton, PartForm QuietLink, PartForm Speak, PartForm Copy, PartForm Sortable, PartForm Weekdays, PartForm Chips, PartForm Gallery, PartForm Zone, PartForm Symbol)"
       ]
     },
     {
@@ -14682,7 +14827,7 @@
     {
       "name": "PickerItem",
       "folder": "src/Base.Ui/Components/CategoryPicker",
-      "purpose": "A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last a…",
+      "purpose": "A page: search, the latest used as chips, then the tree, No category first and New category last.",
       "ids": [
         "category-picker"
       ],
@@ -14691,7 +14836,7 @@
           "id": "category-picker",
           "title": "Category picker",
           "group": "Parts with script",
-          "purpose": "A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last a…"
+          "purpose": "A page: search, the latest used as chips, then the tree, No category first and New category last."
         }
       ],
       "variants": [],
@@ -15086,7 +15231,7 @@
     {
       "name": "PushSwitch",
       "folder": "src/Base.Ui/Components/Push",
-      "purpose": "The switch \"Push on this device\" of the account page (decision 403): it asks the browser for the permission and makes the subscription for the phone push, then…",
+      "purpose": "The switch Push on this device of the account page (decision 403): it asks the browser for permission and tells the app.",
       "ids": [
         "push-switch"
       ],
@@ -15095,7 +15240,7 @@
           "id": "push-switch",
           "title": "Push switch",
           "group": "Forms",
-          "purpose": "The switch \"Push on this device\" of the account page (decision 403): it asks the browser for the permission and makes the subscription for the phone push, then…"
+          "purpose": "The switch Push on this device of the account page (decision 403): it asks the browser for permission and tells the app."
         }
       ],
       "variants": [],
@@ -16588,7 +16733,7 @@
     {
       "name": "ShownOnceBox",
       "folder": "src/Base.Web/Pages",
-      "purpose": "A key or codes that are shown only once (decision 460; the look of the recovery codes): the values in a fixed-width box, Copy (with script) and Download (a pla…",
+      "purpose": "A key or codes that are shown only once (decisions 460 and 985): the value in a field, a key in one line or on a narrow box in two clean halves, Copy (with scr…",
       "ids": [
         "secret-shown-once"
       ],
@@ -16597,13 +16742,34 @@
           "id": "secret-shown-once",
           "title": "Secret shown once",
           "group": "Forms",
-          "purpose": "A key or codes that are shown only once (decision 460; the look of the recovery codes): the values in a fixed-width box, Copy (with script) and Download (a pla…"
+          "purpose": "A key or codes that are shown only once (decisions 460 and 985): the value in a field, a key in one line or on a narrow box in two clean halves, Copy (with scr…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "GoOn",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "GoOnKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IReadOnlyList<string> values, string fileName, string fileText)"
       ]
@@ -16769,7 +16935,8 @@
       "folder": "src/Base.Ui/Components/SortableList",
       "purpose": "A list the person puts in order and switches on and off, inside the page's own form.",
       "ids": [
-        "sortable-list"
+        "sortable-list",
+        "forms-of-the-sortable-list"
       ],
       "entries": [
         {
@@ -16777,12 +16944,33 @@
           "title": "Sortable list",
           "group": "Forms",
           "purpose": "A list the person puts in order and switches on and off, inside the page's own form."
+        },
+        {
+          "id": "forms-of-the-sortable-list",
+          "title": "Forms of the sortable list",
+          "group": "Forms",
+          "purpose": "A list the person puts in order: form A every row a raised card with a hollow where the dragged one lands, form B one set-in surface with numbers where only th…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Form",
+          "type": "PartForm",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string orderName, string shownName, string moveName, string labelKey, SortItem[] items)"
       ]
@@ -17486,7 +17674,7 @@
     {
       "name": "StateTag",
       "folder": "src/Base.Ui",
-      "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…",
+      "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…",
       "ids": [
         "explorer-table",
         "state-tag"
@@ -17496,7 +17684,7 @@
           "id": "explorer-table",
           "title": "Explorer table",
           "group": "Lists",
-          "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+          "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…"
         },
         {
           "id": "state-tag",
@@ -18076,7 +18264,7 @@
           "id": "explorer-table",
           "title": "Explorer table",
           "group": "Lists",
-          "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+          "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…"
         },
         {
           "id": "table-with-card-rows",
@@ -18440,7 +18628,7 @@
     {
       "name": "TableMenu<>",
       "folder": "src/Base.Ui/Components/Table",
-      "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…",
+      "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…",
       "ids": [
         "explorer-table"
       ],
@@ -18449,7 +18637,7 @@
           "id": "explorer-table",
           "title": "Explorer table",
           "group": "Lists",
-          "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+          "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…"
         }
       ],
       "variants": [],
@@ -18494,7 +18682,7 @@
     {
       "name": "TablePanel<>",
       "folder": "src/Base.Ui/Components/Table",
-      "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…",
+      "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…",
       "ids": [
         "explorer-table",
         "table-with-details-under-the-row"
@@ -18504,7 +18692,7 @@
           "id": "explorer-table",
           "title": "Explorer table",
           "group": "Lists",
-          "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+          "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…"
         },
         {
           "id": "table-with-details-under-the-row",
@@ -18621,7 +18809,7 @@
     {
       "name": "TableSort",
       "folder": "src/Base.Ui/Components/Table",
-      "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…",
+      "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…",
       "ids": [
         "explorer-table"
       ],
@@ -18630,7 +18818,7 @@
           "id": "explorer-table",
           "title": "Explorer table",
           "group": "Lists",
-          "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+          "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…"
         }
       ],
       "variants": [],
@@ -18660,7 +18848,7 @@
     {
       "name": "TableStatus",
       "folder": "src/Base.Ui/Components/Table",
-      "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…",
+      "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…",
       "ids": [
         "explorer-table"
       ],
@@ -18669,7 +18857,7 @@
           "id": "explorer-table",
           "title": "Explorer table",
           "group": "Lists",
-          "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+          "purpose": "The table as a file explorer (decisions 421, 423): a card with ONE bar on top (search, filter chips that swipe on a phone, Select on a phone, a status with one…"
         }
       ],
       "variants": [],
@@ -19405,7 +19593,7 @@
     {
       "name": "Timeline",
       "folder": "src/Base.Ui/Components/Timeline",
-      "purpose": "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader).",
+      "purpose": "Day headings and cards on a line, each with a round node that tells the state.",
       "ids": [
         "timeline"
       ],
@@ -19414,7 +19602,7 @@
           "id": "timeline",
           "title": "Timeline",
           "group": "Lists",
-          "purpose": "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader)."
+          "purpose": "Day headings and cards on a line, each with a round node that tells the state."
         }
       ],
       "variants": [],
@@ -19428,7 +19616,7 @@
     {
       "name": "TimelineAction",
       "folder": "src/Base.Ui/Components/Timeline",
-      "purpose": "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader).",
+      "purpose": "Day headings and cards on a line, each with a round node that tells the state.",
       "ids": [
         "timeline"
       ],
@@ -19437,7 +19625,7 @@
           "id": "timeline",
           "title": "Timeline",
           "group": "Lists",
-          "purpose": "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader)."
+          "purpose": "Day headings and cards on a line, each with a round node that tells the state."
         }
       ],
       "variants": [],
@@ -19472,7 +19660,7 @@
     {
       "name": "TimelineEntry",
       "folder": "src/Base.Ui/Components/Timeline",
-      "purpose": "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader).",
+      "purpose": "Day headings and cards on a line, each with a round node that tells the state.",
       "ids": [
         "timeline"
       ],
@@ -19481,7 +19669,7 @@
           "id": "timeline",
           "title": "Timeline",
           "group": "Lists",
-          "purpose": "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader)."
+          "purpose": "Day headings and cards on a line, each with a round node that tells the state."
         }
       ],
       "variants": [],
@@ -19801,6 +19989,16 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Detail",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
         {
           "name": "Tone",
           "type": "string",
@@ -21131,7 +21329,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "The days of the week as chips you tick: a checkbox each, posted as a repeated field with 1 (Monday) to 7 (Sunday).",
       "ids": [
-        "weekday-chips"
+        "weekday-chips",
+        "forms-of-the-weekday-chips"
       ],
       "entries": [
         {
@@ -21139,15 +21338,35 @@
           "title": "Weekday chips",
           "group": "Forms",
           "purpose": "The days of the week as chips you tick: a checkbox each, posted as a repeated field with 1 (Monday) to 7 (Sunday)."
+        },
+        {
+          "id": "forms-of-the-weekday-chips",
+          "title": "Forms of the weekday chips",
+          "group": "Forms",
+          "purpose": "The days of the week in form A (seven round keys, white is off) and form B (one set-in track, neighbouring days grow together)."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
         {
           "name": "FieldLabelKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Form",
+          "type": "PartForm",
           "access": "init"
         },
         {
@@ -21716,9 +21935,62 @@
       "constructors": []
     },
     {
+      "name": "ZoneChoice",
+      "folder": "src/Base.Ui/Components/ZoneChoice",
+      "purpose": "Every zone of the system, each once, grouped by part of the world, with flag, city, offset and the time there; search, arrow keys and Enter; under the field on…",
+      "ids": [
+        "time-zone-picker"
+      ],
+      "entries": [
+        {
+          "id": "time-zone-picker",
+          "title": "Time zone picker",
+          "group": "Forms",
+          "purpose": "Every zone of the system, each once, grouped by part of the world, with flag, city, offset and the time there; search, arrow keys and Enter; under the field on…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "PartForm",
+          "values": [
+            "App",
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "DeviceZone",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Form",
+          "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "HintKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "WithDevice",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, FormState state, string start)"
+      ]
+    },
+    {
       "name": "ZonePick",
       "folder": "src/Base.Ui/Components/ZonePick",
-      "purpose": "A select of the zones a person is likely to need, and with script the zone of the browser chosen and named under it (\"Europe/Berlin detected.",
+      "purpose": "The time zone picker of the welcome step, and with script the zone of the browser chosen and named under it (\"Europe/Berlin detected.",
       "ids": [
         "time-zone-pick"
       ],
@@ -21727,7 +21999,7 @@
           "id": "time-zone-pick",
           "title": "Time zone pick",
           "group": "Forms",
-          "purpose": "A select of the zones a person is likely to need, and with script the zone of the browser chosen and named under it (\"Europe/Berlin detected."
+          "purpose": "The time zone picker of the welcome step, and with script the zone of the browser chosen and named under it (\"Europe/Berlin detected."
         }
       ],
       "variants": [],
