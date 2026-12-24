@@ -83,6 +83,8 @@ public class KitPartsTests
         Assert.DoesNotContain("\n.avatar { background: var(--tile);", css);
         var tile = css.IndexOf("\n.dot:not(.nav-badge):where(:not(.btn)) {", StringComparison.Ordinal);
         Assert.True(tile > 0, "the tile rule of the lead");
+        // the symbol of a category wears its colour, on a lead and on an avatar alike (decision 1029); a letter stays dark
+        Assert.Contains(".avatar.cat-soft:has(> .icon) {", css);
         Assert.True(css.IndexOf("\n.dot.cat-soft:not(.nav-badge) {", StringComparison.Ordinal) > tile, "the category rule of the lead stands after its tile rule and is more specific");
     }
 
