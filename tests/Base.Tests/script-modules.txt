@@ -22,6 +22,7 @@ FrameTabs.js
 FrameTabsHost.js
 FrameTabsModel.js
 GridMove.js
+GroupColumns.js
 LeaveGuard.js
 Meter.js
 PhoneBack.js
@@ -31,6 +32,7 @@ ServerMark.js
 SettingsLayout.js
 SoftNavPlan.js
 SwapPlan.js
+WhenPickPlan.js
 dom.js
 menu-at.js
 pwa.js
