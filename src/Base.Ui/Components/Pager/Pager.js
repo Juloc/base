@@ -281,10 +281,14 @@ class BPager extends HTMLElement {
 
   // rows above: the row that was first stays where it is
   #prepend(list, rows) {
-    const anchor = list.firstElementChild;
+    // a list with headings between its rows (SplitList groups): the heading that stood first goes when the rows above it end in the same group
+    const first = list.firstElementChild;
+    const double = first?.matches('li.split-group') && rows.findLast((row) => row.matches('li.split-group'))?.textContent === first.textContent ? first : null;
+    const anchor = double ? double.nextElementSibling : first;
     const box = window.baseList.scrollerOf(list);
     const was = anchor?.getBoundingClientRect().top ?? 0;
     list.prepend(...rows);
+    double?.remove();
     if (!anchor) return;
     const by = anchor.getBoundingClientRect().top - was;
     if (box) box.scrollTop += by; else scrollBy({ top: by, behavior: 'instant' });

@@ -198,6 +198,15 @@ public class SplitViewTests
         Assert.Contains("rows[0]?.matches('li.split-group')", Repo.Read("src", "Base.Ui", "Components", "Pager", "Pager.js"));
 
     [Fact]
+    public void A_row_that_cannot_be_chosen_has_no_box_and_the_rows_id_is_the_lists()
+    {
+        var html = Whole(new SplitList("/mail", "t.today", [new("7", "/mail/7", "Ann", "x"), new("8", "/mail/8", "Bea", "x") { Choosable = false }]) { Gestures = new RowGestures("sel") });
+        Assert.Contains("value=\"7\" form=\"sel\"", html);
+        Assert.DoesNotContain("value=\"8\"", html);
+        Assert.Contains("<ul class=\"list card split-list\" id=\"" + SplitList.RowsId("/mail") + "\"", html);
+    }
+
+    [Fact]
     public void Gestures_give_every_row_a_box_of_the_form_and_write_the_grounds_in_templates()
     {
         var uses = new PageUses();

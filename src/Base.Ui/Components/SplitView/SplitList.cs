@@ -22,9 +22,12 @@ public sealed record SplitRow(string Id, string Href, string Title, string When)
 
     /// <summary>
     /// The group the row belongs to (a day: <c>Words.Key("mail.today")</c>). Its name is written as a heading in an item of its own before the first row of the group; give every row of the group the same. It is not drawn while the list stands
-    /// beside or above an entry. A following page of <see cref="SplitList.MoreHref"/> does not begin the heading that stands last a second time.
+    /// beside or above an entry. Further rows of a <see cref="Pager"/>, below or above, do not begin a heading a second time.
     /// </summary>
     public Words? Group { get; init; }
+
+    /// <summary>Whether the row can be chosen and swiped (<see cref="SplitList.Gestures"/>); false: it has no check box and only opens.</summary>
+    public bool Choosable { get; init; } = true;
 }
 
 /// <summary>
@@ -61,8 +64,8 @@ public sealed class SplitList(string address, string labelKey, IEnumerable<Split
         h.Open(Tag.BSplitList); h.Set(Attr.Data("list"), address); h.Close(Tag.BSplitList);
     }
 
-    // two lists of one page have two addresses, so two ids; the same on every page of one list
-    private static string RowsId(string address) => "rows-" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(address)))[..12];
+    /// <summary>The id of the rows of the list at <paramref name="address"/>, for a pager of its own beside it (<see cref="Pager.Numbered"/>): two lists of one page have two addresses, so two ids; the same on every page of one list.</summary>
+    public static string RowsId(string address) => "rows-" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(address)))[..12];
 
     private static void Heading(ref Html h, Words words)
     {
@@ -85,7 +88,7 @@ public sealed class SplitList(string address, string labelKey, IEnumerable<Split
         var href = r.Href.Contains('#') ? r.Href : r.Href + "#" + Uri.EscapeDataString(anchor);
         new ListRow(r.Lead, new Head(r), r.Line is null ? null : new Plain(r.Line))
         {
-            Href = href, Id = anchor, Before = gestures is null ? null : new Tick(r, gestures), Current = r.Current, Extra = r.Third is null ? null : [new Third(r.Third)],
+            Href = href, Id = anchor, Before = gestures is null || !r.Choosable ? null : new Tick(r, gestures), Current = r.Current, Extra = r.Third is null ? null : [new Third(r.Third)],
         }.Write(ref h);
     }
 

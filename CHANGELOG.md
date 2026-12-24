@@ -7,7 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.94 (on dev; the release will be 2.0.1)
 
 - **Additive: forms of `SplitView` and `SplitList` (decision 1035).** `SplitView.Look = SplitLook.Open` (rows without a card, start width 40 %, dense rows, larger title), `SplitPane.Line` (one quiet line under the entry's title), `SplitView.Narrow = SplitNarrow.List` (a narrow window shows the list) and `SplitRow.Group` (a heading before a group's first row). Without them nothing changes.
-- **Additive: `ViewSwitch.AsMenu` and `HideBelow`, `RowGestures` (`SplitList.Gestures`), `ActionBar.Place = ActionPlace.Under` with `ActionBar.Here` (decision 1036).** Without them nothing changes.
+- **Additive: `ViewSwitch.AsMenu` and `HideBelow`, `RowGestures` (`SplitList.Gestures`), `ActionBar.Place = ActionPlace.Under` with `ActionBar.Here` (decision 1042).** Without them nothing changes.
 
 ## 2.0.1-dev.93 (tagged 24 Dec)
 
