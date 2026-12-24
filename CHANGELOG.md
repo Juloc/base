@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
 
-- **Additive: an updates list acts in place (decision 1025):** `UpdateList.SwapParts` makes the rows' posts (skip, show again, a row's own key) run in the background and exchange the named parts; `UpdateRow.Do` may now stand in the place of a row's `Key`. Without them the markup is unchanged. On a narrow list a `Do` in the place of a `Key` keeps its words and width; a `JobKey` shows "x of y" from two jobs on.
+- **Additive: an updates list acts in place (decision 1025):** `UpdateList.SwapParts` makes the rows' posts (skip, show again, a row's own key) run in the background and exchange the named parts; `UpdateRow.Do` may now stand in the place of a row's `Key`. Without them the markup is unchanged. On a narrow list a `Do` in the place of a `Key` keeps its words, small, in 9.25rem; a `JobKey` shows "x of y" from two jobs on.
 
 ## 2.0.1-dev.89 (tagged 24 Dec)
 
