@@ -10,6 +10,9 @@
 /items/{{select id from sk_items order by id limit 1}}/edit
 /about
 /base/catalog
+/base/catalog?group=calendar
+/base/catalog/calendar
+/base/catalog/calendar?count=25&long=1
 # the catalogue's demo desk: a whole desktop shell (SHELL-03), the launcher on a phone
 /base/catalog/desk
 # the media parts together, as an app's start page has them, and the list view

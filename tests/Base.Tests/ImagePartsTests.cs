@@ -28,7 +28,7 @@ public class ImagePartsTests
         Assert.Throws<ArgumentException>(() => new AppIcon("/", "App", null, path));
         Assert.Throws<ArgumentException>(() => Render(new AppLead("App") { Image = path }));
         // data from a store never makes the desk fail: a bad ImageHref of an entry is dropped and the symbol or letter is drawn
-        var html = Render(new AppTile(new AppEntry("a", "App", "/icon.svg", "/", Symbol: "check", ImageHref: path)));
+        var html = Render(new AppTile(new AppEntry("a", "App", "/a:b.svg", "/", Symbol: "check", ImageHref: path)));
         Assert.DoesNotContain("<img", html);
         Assert.DoesNotContain("has-img", html);
         Assert.Contains("<svg", html);
@@ -37,11 +37,39 @@ public class ImagePartsTests
     }
 
     [Fact]
+    public void An_app_icon_draws_the_apps_own_local_picture_when_it_has_no_image_href_and_the_symbol_without_one()
+    {
+        var html = Render(new AppIcon(new AppEntry("a", "Todo", "/desk/icons/todo.png", "/todo")));
+        Assert.Contains("<span class=\"ico themed has-img\"", html);
+        Assert.Contains("<img class=\"ico-img\" src=\"/desk/icons/todo.png\" alt=\"\" width=\"128\" height=\"128\"", html);
+        // ImageHref wins over IconHref
+        Assert.Contains("src=\"/p.webp\"", Render(new AppIcon(new AppEntry("a", "Todo", "/desk/icons/todo.png", "/todo", ImageHref: "/p.webp"))));
+        // an entry WITH a known symbol keeps it unless it has its own ImageHref (the places of a host share one IconHref)
+        var place = Render(new AppIcon(new AppEntry("settings", "Settings", "/icon.svg", "/settings", Symbol: "check")));
+        Assert.DoesNotContain("<img", place);
+        Assert.Contains("<svg", place);
+        Assert.Contains("src=\"/base/app-icons/mail.svg\"", Render(new AppIcon(new AppEntry("m", "Mail", "/icon.svg", "/m", Symbol: "check", ImageHref: "/base/app-icons/mail.svg"))));
+        // no picture of this server: the symbol (or letter) is the fallback
+        var none = Render(new AppIcon(new AppEntry("a", "Todo", "/x", "/todo", Symbol: "check") with { IconHref = "/a/../b.svg" }));
+        Assert.DoesNotContain("<img", none);
+        Assert.Contains("<svg", none);
+    }
+
+    [Theory]
+    [InlineData("https://other.example/icon.png")]
+    [InlineData("//other.example/icon.png")]
+    [InlineData("javascript:alert(1)")]
+    public void An_icon_href_of_another_origin_is_never_drawn_as_a_picture(string href)
+    {
+        Assert.Throws<ArgumentException>(() => new AppIcon(new AppEntry("a", "Todo", href, "/todo")));
+    }
+
+    [Fact]
     public void An_image_href_that_is_too_long_or_has_a_colon_is_dropped_and_the_letter_is_drawn()
     {
         foreach (var bad in new[] { "/" + new string('a', 300) + ".png", "/a:b.png" })
         {
-            var html = Render(new AppIcon(new AppEntry("a", "Todo", "/icon.svg", "/todo", ImageHref: bad)));
+            var html = Render(new AppIcon(new AppEntry("a", "Todo", "/a:b.svg", "/todo", ImageHref: bad)));
             Assert.DoesNotContain("<img", html);
             Assert.Contains(">T<", html);
         }
@@ -71,7 +99,7 @@ public class ImagePartsTests
         Assert.Contains("<span class=\"ico themed has-img\" aria-hidden=\"true\">", html);
         Assert.Contains("<svg", html);          // the symbol is still there, under the picture
         Assert.Contains("<img class=\"ico-img\" src=\"/store/icons/todo.webp\" alt=\"\" width=\"128\" height=\"128\" loading=\"lazy\" decoding=\"async\"", html);
-        var plain = Render(new AppTile(new AppEntry("a", "Todo", "/icon.svg", "/todo", Symbol: "check")));
+        var plain = Render(new AppTile(new AppEntry("a", "Todo", "/a:b.svg", "/todo", Symbol: "check")));
         Assert.DoesNotContain("<img", plain);
         Assert.DoesNotContain("has-img", plain);
         Assert.Contains("<img", Render(new AppIcon(new AppEntry("a", "Todo", "/icon.svg", "/todo", ImageHref: "/p.webp"))));
@@ -87,13 +115,13 @@ public class ImagePartsTests
     }
 
     [Fact]
-    public void The_gallery_draws_thumbnails_with_plain_text_captions_and_links_only_when_asked()
+    public void The_gallery_draws_thumbnails_with_plain_text_captions_and_every_card_is_a_link()
     {
-        var html = Render(new Gallery(new GalleryItem("/s/1.webp", "A <b>caption</b>", "/s/1-full.webp"), new GalleryItem("/s/2.webp", "Two")));
+        var html = HtmlWriterTests.Render((ref Html h) => new Gallery(new GalleryItem("/s/1.webp", "A <b>caption</b>", "/s/1-full.webp"), new GalleryItem("/s/2.webp", "Two")).Write(ref h), HtmlWriterTests.Texts(("gallery.big", "Big"), ("gallery.prev", "Prev"), ("gallery.next", "Next"), ("common.close", "Close")));
         Assert.Contains("<ul class=\"gallery\">", html);
-        Assert.Contains("<a class=\"gal-item\" href=\"/s/1-full.webp\"><img class=\"gal-img\" src=\"/s/1.webp\" alt=\"\" width=\"144\" height=\"108\" loading=\"lazy\" decoding=\"async\"", html);
-        Assert.Contains("<span class=\"gal-cap\">A &lt;b&gt;caption&lt;/b&gt;</span>", html);
-        Assert.Contains("<div class=\"gal-item\"><img class=\"gal-img\" src=\"/s/2.webp\"", html);
+        Assert.Contains("<a class=\"gal-item\" href=\"/s/1-full.webp\"><img class=\"gal-img\" src=\"/s/1.webp\" alt=\"\" width=\"320\" height=\"200\" loading=\"lazy\" decoding=\"async\"", html);
+        Assert.Contains("<span class=\"gal-cap\"><span>A &lt;b&gt;caption&lt;/b&gt;</span></span>", html);
+        Assert.Contains("<a class=\"gal-item\" href=\"/s/2.webp\"><img class=\"gal-img\" src=\"/s/2.webp\"", html);       // without a full picture the card shows its own
         Assert.Equal("", Render(new Gallery()));
     }
 

@@ -33,6 +33,6 @@ public class ItemBarTests
         Assert.DoesNotContain("<script>", html);
         Assert.DoesNotContain("<b>", html);
         Assert.Contains("&lt;script&gt;", html);
-        Assert.Contains("<span class=\"ib-live\"><i></i>Live</span>", html);
+        Assert.Matches("<span class=\"ib-live\"><svg class=\"icon\"[^>]*>.*?#activity.*?</svg>Live</span>", html);
     }
 }

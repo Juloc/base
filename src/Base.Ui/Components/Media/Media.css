@@ -113,6 +113,27 @@ b-picture { display: none; }
   .media-hero.has-image:not(.compact):dir(rtl)::before { background: linear-gradient(to left, var(--scrim-cover), var(--scrim-cover) 70%, transparent), linear-gradient(to left, var(--scrim-cover), transparent 90%); }
 }
 
+/* a banner with a window (MediaHero.Shot and Tone): the ground runs from the category colour into a dark shade of it (the cover scrim laid over it twice), the white words read on it in both schemes; wide, the picture is a window at the right, inside the banner with a margin; on a phone it stands under the words, cut at the bottom edge */
+.media-hero.has-shot { --hs-dir: to right; background: linear-gradient(var(--hs-dir), color-mix(in oklab, var(--scrim-cover) 75%, transparent), var(--scrim-cover)), linear-gradient(var(--hs-dir), transparent, color-mix(in oklab, var(--scrim-cover) 50%, transparent)), var(--hs-tone); }
+.media-hero.has-shot:dir(rtl) { --hs-dir: to left; }
+.media-hero.tone-0 { --hs-tone: var(--cat-0); } .media-hero.tone-1 { --hs-tone: var(--cat-1); } .media-hero.tone-2 { --hs-tone: var(--cat-2); } .media-hero.tone-3 { --hs-tone: var(--cat-3); }
+.media-hero.tone-4 { --hs-tone: var(--cat-4); } .media-hero.tone-5 { --hs-tone: var(--cat-5); } .media-hero.tone-6 { --hs-tone: var(--cat-6); } .media-hero.tone-7 { --hs-tone: var(--cat-7); }
+.media-hero.has-shot > .media-bg > img { object-position: left top; }
+@media (max-width: 899px) { .media-hero-back.wide-only { display: none; } }
+.media-hero.has-shot > .media-bg { inset: auto var(--s4) 0; height: clamp(120px, 40vw, 190px); overflow: hidden; border-radius: var(--r-l) var(--r-l) 0 0; box-shadow: var(--shadow-window); }
+.card.media-hero.has-shot.has-shot { align-items: flex-start; padding-block-end: calc(clamp(120px, 40vw, 190px) + var(--s4)); }
+.card.media-hero.has-shot.has-shot::before { content: none; }     /* the window stands beside or under the words: nothing to darken */
+@media (min-width: 600px) {
+  .media-hero.has-shot > .media-bg { inset: var(--s4); inset-inline-start: 50%; height: auto; border-radius: var(--r-l); }
+  .card.media-hero.has-menu.has-shot:not(.has-mark) > .media-bg { border-radius: var(--r-l); }     /* the window stands whole inside the banner, its own round corners */
+  .card.media-hero.has-shot.has-shot { align-items: center; padding-block-end: var(--s7); }
+  .card.media-hero.has-shot.has-shot > .stack { max-width: 46%; }     /* stronger than the details head with a poster (max-width: none) */
+}
+@media (min-width: 900px) {
+  .media-hero.has-shot > .media-bg { inset-inline-start: 44%; }
+  .card.media-hero.has-shot.has-shot > .stack { max-width: 40%; }
+}
+
 /* a row with a picture (EpisodeCard, ContinueReading): the kit's list row, its lead the plate of the poster or the still, small */
 .row > .media-pic { flex: 0 0 calc(var(--media-w) / 2); border-radius: var(--r-m); }
 .row > .media-pic::after { border-radius: var(--r-m); }
@@ -123,6 +144,15 @@ b-picture { display: none; }
 .media-preview > .media-pic { border-radius: var(--r-l); }
 .media-preview > .media-pic::after { border-radius: var(--r-l); }
 
+/* a mark (MediaHero.Mark): the picture whole on the same ground, never stretched or cut; on a phone under the words, wide at the right */
+.media-hero.has-shot.has-mark > .media-bg { inset: auto var(--s4) var(--s4); height: 120px; display: flex; justify-content: flex-end; overflow: visible; border-radius: 0; box-shadow: none; }
+.media-hero.has-shot.has-mark > .media-bg > img { width: 120px; height: 120px; object-fit: contain; object-position: center; }
+.card.media-hero.has-shot.has-mark.has-shot { padding-block-end: calc(120px + var(--s5)); }
+@media (min-width: 600px) {
+  .media-hero.has-shot.has-mark > .media-bg { inset: 0 var(--s7) 0 auto; height: auto; align-items: center; }
+  .media-hero.has-shot.has-mark > .media-bg > img { width: 160px; height: 160px; }
+  .card.media-hero.has-shot.has-mark.has-shot { padding-block-end: var(--s7); }
+}
 /* the carousel: the slides in a scroller that snaps; padding keeps the plates' shadows inside it; the links under it work without script; no smooth scroll in the CSS (a plain link jumps; HeroCarousel.js is smooth only unless the person prefers less motion) */
 .hero-carousel { display: grid; gap: 0; position: relative; }
 .hero-slides { position: relative; display: flex; gap: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 0; scrollbar-width: none; }
@@ -512,5 +542,10 @@ a.media-tag:hover { text-decoration: underline; text-underline-offset: 3px; }
 @container (min-width: 270px) {
   :root .media-card.slim .media-plate.card { grid-template-columns: 76px minmax(0, 1fr); --tool: 32px; }
 }
+/* the banner's "⋮" (decision 956): a glass key at the top right, its menu over the banner's edge */
+.media-hero-more { position: absolute; z-index: 3; top: var(--s2); inset-inline-end: var(--s2); }
+.card.media-hero.has-menu { overflow: visible; }
+.card.media-hero.has-menu > .media-bg { overflow: hidden; border-radius: inherit; }
+.card.media-hero.has-menu::before { border-radius: inherit; }
 /* the sign on a small cover of a month (MonthDay.Covers): the same sign, 16 px */
 .mg-cover > .media-mark { --mark: 16px; position: absolute; top: 2px; inset-inline-start: 2px; max-width: none; }

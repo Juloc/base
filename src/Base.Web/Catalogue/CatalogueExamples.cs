@@ -136,7 +136,7 @@ internal static partial class CatalogueExamples
 
     // ---- Actions ----
 
-    [Example("Actions", "Buttons", "A button sends its form; a link button leads somewhere. Every kind, with an icon, icon only (the label stays for a screen reader), wide (the door) and a link that opens in a new tab (NewTab: with rel noopener noreferrer), and the small size of a row: LinkButton.Mini (default false, full size) and PostButton.Mini (default true), for a small icon link beside a small post button.", typeof(Button), typeof(LinkButton), typeof(PostButton), typeof(ButtonKind))]
+    [Example("Actions", "Buttons", "A button sends its form; a link button leads somewhere. Every kind, with an icon, icon only (the label stays for a screen reader), wide (the door) and a link that opens in a new tab (NewTab: with rel noopener noreferrer), and the small size of a row: LinkButton.Mini and PostButton.Mini (both default false, full size), for a small icon link beside a small post button.", typeof(Button), typeof(LinkButton), typeof(PostButton), typeof(ButtonKind))]
     private static IComponent ButtonsExample()
     {
         // show
@@ -404,6 +404,21 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Records and totals", "Cards of an overview", "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and words when it is empty; every line ends in dots. OnPhone and InPairs say how many rows show where there is little room. PanelGrid puts two or four such cards under each other on a phone, two in a row on a computer and all four on a big screen, equal in height. FlagLead puts a country's flag in the place of a row's round tile, or its icon while the country is not known. No script.", typeof(RowWell), typeof(PanelGrid), typeof(FlagLead))]
+    private static IComponent OverviewCardsExample()
+    {
+        // show
+        static IComponent Name(string name) => new Text(name);
+        return new PanelGrid(
+            new RowWell("catalog.nav.open", [
+                new ListRow(new FlagLead("de", Ic.Shield), Name("192.0.2.14"), Name("2 hours left"), new StateTag("warn")),
+                new ListRow(new FlagLead(null, Ic.Shield), Name("198.51.100.7"), Name("5 hours left"), new StateTag("waiting"))])
+                { Foot = new LinkButton("/base/catalog", "catalog.nav.all", ButtonKind.Tonal) { IconName = Ic.Right } },
+            new RowWell("catalog.nav.done", [])
+                { Head = new NumberStrip("number.strip", new NumberBox(Ic.Check, 0, "catalog.nav.done")), Empty = new El(Tag.P, new Text("Nothing yet.")) });
+        // end
+    }
+
     [Example("Building blocks", "Raised number tiles with icon, tag and graph", "The number tiles with three opt-in options: ShowIcon draws the icon as a small round tile at the start of the first row and puts the tag (Badge) at its end; Spark (with SparkLabel for a screen reader) adds a mini graph under the second line; NumberStrip.Raised makes each tile the white raised card material, at least 14 rem wide, one column on a phone. The chosen tile takes the look of the active tab key and, as a link, says aria-current.", typeof(NumberBox), typeof(NumberStrip))]
     private static IComponent RaisedNumberTilesExample()
     {
@@ -535,6 +550,19 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Messages", "State of a page", "The state of a whole page in one wide line under its title: Notice.State with a bold sentence, a quiet addition and at most one button (a form, or a link button). On a phone it is a card with the button in full width.", typeof(Notice), Wide = true)]
+    private static IComponent NoticeStateExample()
+    {
+        // show
+        return new El(Tag.Div,
+            Notice.State(NoticeKind.Ok, "catalog.state.ok", "catalog.state.ok_more"),
+            Notice.State(NoticeKind.Danger, "catalog.state.bad", "catalog.state.bad_more", new Form("/base/catalog", new Button("catalog.state.retry", ButtonKind.Primary))),
+            // words of the data are a Text (encoded); a long sentence wraps
+            Notice.State(NoticeKind.Warn, new T("catalog.state.long"), new Text("backup.example.com has not answered since last night, the copies of the pictures, the documents and the database of every app are waiting on this machine until it does"),
+                new LinkButton("/base/catalog", "catalog.state.look", ButtonKind.Quiet))).Class("stack");
+        // end
+    }
+
     [Example("Frame", "Search results and sources", "The search of the desk (SHELL-03, decision 398): a field (a GET form, so it works without script), the hits grouped by source, and the form that switches the sources of the person. The live panel of the desk fetches the same groups from the server.", typeof(SearchField), typeof(SearchResults), typeof(SearchSourceForm))]
     private static IComponent SearchExample()
     {
@@ -563,6 +591,17 @@ internal static partial class CatalogueExamples
             new(1, "Calendar", "The calendar could not be read", "", "https://calendar.example/status", "danger", now.AddDays(-1), true),
         };
         return new El(Tag.Div, new NoticeList(entries, "/base/catalog"), new El(Tag.Div, new NoticeToast(entries[0])).Class("toast-demo")).Class("stack");
+        // end
+    }
+
+    [Example("Messages", "Notification buttons", "An app's own notification may carry up to two buttons (decision 949): each is a form of its own that posts to a page of the app with the session's token, in the list of the bell, the centre of the desk, the sheet of the phone and the toast. A card with buttons is not a link as a whole; its title is.", typeof(NoticeAction))]
+    private static IComponent NoticeButtonsExample()
+    {
+        // show
+        var now = new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero);
+        var ask = new NoticeEntry(7, "Remote", "Test Ann asks to use this computer", "For 30 minutes, to install an update.", "/base/catalog", "info", now.AddMinutes(-2), false,
+            [new("Allow", "/base/catalog", true, Ic.Check), new("Refuse", "/base/catalog", false, Ic.X)]);
+        return new El(Tag.Div, new NoticeList([ask], "/base/catalog") { Bulk = false }, new NoticeTray([], [], [ask]), new El(Tag.Div, new NoticeToast(ask)).Class("toast-demo")).Class("stack");
         // end
     }
 

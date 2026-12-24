@@ -65,6 +65,11 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--on-ok-soft`: light-dark(oklch(0.4 0.14 152), oklch(0.9 0.15 152))
 - `--income`: light-dark(oklch(0.51 0.19 152), oklch(0.85 0.25 152))
 - `--warn`: light-dark(oklch(0.74 0.18 68), oklch(0.85 0.18 82))
+- `--warn-figure`: light-dark(oklch(0.5648 0.1396 55.18), oklch(0.8238 0.1408 70.17))
+- `--ses-knob`: light-dark(oklch(1 0 0), oklch(0.9386 0.0108 280.47))
+- `--ses-knob-drop`: 0 1px 3px oklch(0 0 0 / 0.333)
+- `--ses-thumb`: oklch(1 0 0)
+- `--ses-thumb-drop`: 0 1px 5px oklch(0 0 0 / 0.4)
 - `--warn-soft`: color-mix(in oklab, var(--warn) 18%, var(--surface))
 - `--have`: oklch(0.84 0.14 152)
 - `--on-have`: oklch(0.32 0.075 155)
@@ -94,6 +99,16 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--cat-7`: light-dark(oklch(0.84 0.19 128), oklch(0.89 0.18 128))
 - `--cat-8`: light-dark(oklch(0.68 0.19 25), oklch(0.76 0.17 25))
 - `--cat-9`: light-dark(oklch(0.70 0.11 62), oklch(0.78 0.10 65))
+- `--mark-0`: #4c7dff
+- `--mark-1`: #c0940c
+- `--mark-2`: #1fae6b
+- `--mark-3`: #d6508e
+- `--mark-4`: #14a9c9
+- `--mark-5`: #f07a1a
+- `--mark-6`: #8a5cf0
+- `--mark-7`: #6f9a1a
+- `--mark-8`: #d9534a
+- `--mark-9`: #a0703c
 - `--on-cat`: oklch(0.22 0.03 260)
 
 ## Chart colours
@@ -102,7 +117,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--chart-1`: light-dark(oklch(0.62 0.20 300), oklch(0.76 0.15 300))
 - `--chart-2`: light-dark(oklch(0.62 0.21 350), oklch(0.76 0.17 350))
 - `--chart-3`: light-dark(oklch(0.62 0.20 27), oklch(0.76 0.16 27))
-- `--chart-4`: light-dark(oklch(0.65 0.17 52), oklch(0.80 0.15 55))
+- `--chart-4`: var(--cat-5)
 - `--chart-5`: light-dark(oklch(0.65 0.14 85), oklch(0.86 0.15 90))
 - `--chart-6`: light-dark(oklch(0.62 0.17 150), oklch(0.80 0.17 150))
 - `--chart-7`: light-dark(oklch(0.62 0.11 205), oklch(0.82 0.11 205))
@@ -151,6 +166,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--text-xs`: 0.75rem
 - `--text-s`: 0.8125rem
 - `--text-m`: 0.9375rem
+- `--text-ml`: 1.0625rem
 - `--text-l`: 1.125rem
 - `--text-xl`: 2.125rem
 - `--text-xxl`: 2rem
@@ -201,6 +217,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--shadow-1`: none
 - `--shadow-field`: var(--set-in)
 - `--shadow-float`: var(--plate-float)
+- `--shadow-window`: 0 0 var(--s7) var(--scrim-cover)
 - `--shadow-card`: var(--plate)
 - `--ring`: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink)
 - `--shadow-3`: 0 24px 70px -26px var(--glow)
@@ -267,12 +284,12 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--tile-fill`: light-dark(oklch(from var(--accent) 0.94 min(c, 0.05) h), oklch(from var(--accent) 0.34 min(c, 0.06…
 - `--on-tile`: oklch(1 0 0)
 - `--btn-fill`: light-dark(var(--surface), oklch(0.33 0 0))
-- `--dot-glow`: 0 0 8px currentColor
 - `--m-lift`: 1
 - `--tile-ok`: oklch(0.62 0.16 150)
 - `--tile-warn`: oklch(0.62 0.16 75)
 - `--tile-bad`: oklch(0.6 0.2 27)
 - `--tile-info`: oklch(0.62 0.16 250)
+- `--tile-sec`: oklch(0.56 0.14 60)
 - `--sh`: var(--plate)
 
 ## Named pieces that are no material
@@ -290,6 +307,15 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--ring-cell`: inset 0 0 0 2px color-mix(in oklab, var(--accent) 60%, transparent)
 - `--ring-current`: inset 0 0 0 1.5px currentColor
 - `--ring-wait`: inset 0 0 0 2px var(--surface-4)
+- `--ring-gap`: 0 0 0 2px var(--surface)
+- `--ring-in-surface`: inset 0 0 0 1.5px var(--surface)
+- `--ring-in-chosen`: inset 0 0 0 2px var(--accent)
+- `--ring-drop-pin`: inset 0 0 0 2px var(--accent-fill)
+- `--ring-key-on`: inset 0 0 0 1px color-mix(in oklab, var(--accent-ink) 30%, transparent)
+- `--edge-bar`: inset 0 1px color-mix(in oklab, var(--text) 9%, transparent)
+- `--edge-snap`: 0 0 0 1px color-mix(in oklab, var(--text) 9%, transparent)
+- `--ring-group`: inset 0 0 0 1px color-mix(in oklab, var(--accent) 28%, transparent)
+- `--ring-battery`: inset 0 0 0 1.4px currentColor
 - `--ring-now`: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink)
 - `--hairline-2`: inset 0 0 0 1px var(--hair-2)
 - `--glass-line`: 0 0 0 1px var(--glass-edge)
@@ -336,12 +362,19 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--raised-swatch-on`: var(--raised-small), 0 0 0 2px var(--surface), 0 0 0 4px var(--text)
 - `--raised-small-filled`: var(--raised-small), inset 0 0 0 100vmax var(--own)
 - `--ring-own`: inset 0 0 0 1.5px var(--own)
+- `--ring-machine`: inset 0 -2px 0 var(--cat, var(--hair))
+- `--mark-shadow`: inset 0 1px 0 color-mix(in srgb, white 35%, transparent), 0 3px 7px -3px color-mix(in oklab, var(--…
 - `--cat-bar`: inset 3px 0 0 var(--cat, var(--accent))
 - `--cat-bar-focus`: var(--cat-bar), 0 0 0 3px var(--accent-soft)
 - `--raised-ticked`: var(--raised), 0 0 0 3px var(--accent)
 - `--raised-current`: inset 0 0 0 2px var(--accent), var(--raised)
 - `--ring-pick`: 0 0 0 calc(3px / var(--k)) var(--accent-ink), var(--lift-3)
 - `--raised-tag`: var(--ring-tone), var(--raised-small)
+- `--raised-step-glow`: var(--raised), 0 0 0 5px color-mix(in oklab, var(--accent) 16%, transparent)
+- `--raised-step-run`: var(--raised), inset 0 0 0 1.5px color-mix(in oklab, var(--accent) 45%, transparent)
+- `--raised-step-fail`: var(--raised), inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent)
+- `--raised-result-ok`: var(--raised-small), inset 0 0 0 1.5px color-mix(in oklab, var(--tile-ok) 55%, transparent)
+- `--raised-result-fail`: var(--raised-small), inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent)
 - `--spring`: linear(0, 0.2 7%, 0.55 15%, 0.84 25%, 1.03 38%, 1.045 47%, 1.02 60%, 0.997 76%, 1)
 - `--t-seam-end1`: inset 0 calc(var(--t-gap) * -1) var(--surface)
 - `--t-seam-top`: inset 0 var(--t-gap) var(--t-behind)
@@ -383,6 +416,7 @@ Set only when the page has the `data-*` attribute (or the media condition) named
 - `[data-elevation="none"]` `--shadow-float`: none
 - `[data-elevation="none"]` `--shadow-card`: none
 - `[data-elevation="none"]` `--shadow-3`: none
+- `[data-elevation="none"]` `--shadow-window`: none
 - `[data-elevation="none"]` `--plate`: none
 - `[data-elevation="none"]` `--plate-float`: none
 - `[data-elevation="none"]` `--set-in`: none
@@ -399,6 +433,11 @@ Set only when the page has the `data-*` attribute (or the media condition) named
 - `[data-elevation="none"]` `--raised-swatch`: 0 0 0 2px var(--surface), 0 0 0 3px var(--line-strong)
 - `[data-elevation="none"]` `--raised-swatch-on`: 0 0 0 2px var(--surface), 0 0 0 4px var(--text)
 - `[data-elevation="none"]` `--raised-small-filled`: inset 0 0 0 100vmax var(--own)
+- `[data-elevation="none"]` `--raised-step-glow`: 0 0 0 5px color-mix(in oklab, var(--accent) 16%, transparent)
+- `[data-elevation="none"]` `--raised-step-run`: inset 0 0 0 1.5px color-mix(in oklab, var(--accent) 45%, transparent)
+- `[data-elevation="none"]` `--raised-step-fail`: inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent)
+- `[data-elevation="none"]` `--raised-result-ok`: inset 0 0 0 1.5px color-mix(in oklab, var(--tile-ok) 55%, transparent)
+- `[data-elevation="none"]` `--raised-result-fail`: inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent)
 - `[data-elevation="soft"]` `--shadow-1`: none
 - `[data-elevation="strong"]` `--m-lift`: 1.4
 - `[data-elevation="strong"]` `--m-plate-fall`: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.7), oklch(0 0 0 / 0.85))

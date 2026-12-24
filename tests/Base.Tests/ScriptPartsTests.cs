@@ -106,7 +106,7 @@ public partial class ScriptPartsTests
         var html = await response.Content.ReadAsStringAsync();
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("<html", html);
-        Assert.Contains("<div class=\"shell\">", html);                                       // the shell around the part: it works as a link without script
+        Assert.Contains("<div class=\"shell", html);                                       // the shell around the part: it works as a link without script
         Assert.Contains("class=\"trio\"", html);
         Assert.Contains("<title>", html);
         Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(response));

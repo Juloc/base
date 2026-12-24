@@ -30,13 +30,12 @@ public class ChartChipTests
     }
 
     [Fact]
-    public void A_horizontal_chart_with_wide_numbers_writes_only_nought_the_middle_and_the_top_under_the_plot()
+    public void A_horizontal_chart_writes_the_value_at_the_end_of_every_bar_and_no_axis()
     {
         var html = Render(new Chart("h", [new("A")], [new ChartPoint("x", [30000]), new ChartPoint("y", [12000])]) { Kind = ChartKind.BarsHorizontal });
-        var axis = html[html.IndexOf("ch-axis")..html.IndexOf("</div>", html.IndexOf("ch-axis"))];
-        Assert.Equal(3, axis.Split("<span").Length - 1);
-        Assert.DoesNotContain("ch-x-25", axis);
-        var small = Render(new Chart("s", [new("A")], [new ChartPoint("x", [30]), new ChartPoint("y", [12])]) { Kind = ChartKind.BarsHorizontal });
-        Assert.Contains("ch-x-25", small);
+        Assert.DoesNotContain("ch-axis", html);
+        Assert.Contains("<b>30,000</b>", html);
+        Assert.Contains("<b>12,000</b>", html);
+        Assert.Contains("class=\"ch-rows ch-yw-6", html);       // the room for the widest value is a class
     }
 }

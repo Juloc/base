@@ -60,6 +60,17 @@ public partial class RuleFileTests
     }
 
     [Fact]
+    public void The_paperless_module_is_referenced_only_by_the_tests_and_an_app_that_opts_in()
+    {
+        // decision 916: as Base.Ocr; it names no package of its own
+        var projects = Files(["src", "samples"], "*.csproj").Where(f => Path.GetFileName(f) != "Base.Paperless.csproj").ToArray();
+        Assert.DoesNotContain(projects, f => File.ReadAllText(f).Contains("Base.Paperless", StringComparison.Ordinal));
+        Assert.DoesNotContain("<PackageReference", File.ReadAllText(Repo.Path_("src/Base.Paperless/Base.Paperless.csproj")));
+        Assert.Matches(@"\[ ""\$\(basename ""\$m""\)"" = Base\.Paperless \] \|\|", File.ReadAllText(Repo.Path_("scripts/new-app.sh")));
+        Assert.DoesNotContain("Base.Paperless", File.ReadAllText(Repo.Path_("templates/app/app.slnx")));
+    }
+
+    [Fact]
     public void Only_the_allowed_packages_are_referenced()
     {
         // CODE-02: what an app may reference; the base itself uses the first four and the two of the thumbnails (NetVips, FILE-06) (DuckDB is for apps that keep logs and statistics). Fido2 is the WebAuthn library of the passkeys (AUTH-17, CODE-03); its own dependencies (NSec and
@@ -114,12 +125,23 @@ public partial class RuleFileTests
     // the styles of the app and its pages; tokens.css and kit.css are the look itself (the colours and the classes of every component), moved here unchanged from ui/ (kit.css is generated from Base.Ui/Styles/)
     private static IEnumerable<string> PartStyles() => Files(["src"], "*.css").Where(f => Path.GetFileName(f) is not ("tokens.css" or "kit.css") && !f.Replace('\\', '/').Contains("/Base.Ui/Styles/"));    // Styles/ holds the sources of kit.css (Styles/kit.parts)
 
+    // a list in a file of its own, one name a line (# is a comment): two branches that each add a name do not collide (.gitattributes); the order in the file says nothing, a name twice is a fault
+    private static string[] Listed(string file)
+    {
+        var names = File.ReadLines(Repo.Path_("tests", "Base.Tests", file)).Select(l => l.Trim()).Where(l => l.Length > 0 && l[0] != '#').Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(names.Distinct(), names);
+        return names;
+    }
+
     [Fact]
     public void The_scripts_of_the_server_pages_are_custom_elements_without_shadow_dom_that_import_only_files_beside_them()
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "stream-plan.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "SettingsLayout.js" or "AutoSave.js" or "LeaveGuard.js" or "ChartStack.js" or "SwapPlan.js" or "SoftNavPlan.js" or "FilterBar.js" or "terminal-screen.js" or "FilePickRules.js")))
+        // decisions 962 and 963: FrameTabs and ServerMark are started by the app's own page script (which pages may be a tab only the app knows), so they are modules, no elements of a page
+        var modules = Listed("script-modules.txt");
+        Assert.Empty(modules.Except(scripts.Select(f => Path.GetFileName(f)!)));           // a name whose file is gone leaves the list
+        foreach (var file in scripts.Where(f => !modules.Contains(Path.GetFileName(f))))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
@@ -131,7 +153,9 @@ public partial class RuleFileTests
         Assert.DoesNotMatch(@"skip-waiting|postMessage|location\.reload|createElement|dataset", pwa);
         None(scripts, @"attachShadow", "shadow DOM: a part wraps working markup (CODE-06)");
         None(scripts, @"\bimport\s*\(|import\s[^;]*from\s+['""](?!\./)|\brequire\(|\bimportScripts\(", "an import of anything but a file beside it (CODE-06: no package, no other server)");
-        None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal));
+        None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal) || f.EndsWith("InstallAsk.js", StringComparison.Ordinal));
+        // InstallAsk.js (decision 970) opens the browser's own install question with the event's prompt(), after a press; no window.prompt, alert or confirm
+        Assert.Equal(["this.#offer?.prompt("], System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(scripts.Single(f => Path.GetFileName(f) == "InstallAsk.js")), @"[\w.#?]*\b(alert|confirm|prompt)\s*\(").Select(m => m.Value).ToArray());
         None(scripts, @"\b(XMLHttpRequest|WebSocket|sendBeacon)\b", "a transport the parts do not use (D1: no form sent by script)");
         // the one live transport (step 7b): the live feed follows a server-sent event stream of this server, which only ever sends to the page
         // and only stream.js opens it (one connection per address for the feed and the regions of a page); it takes this origin only
@@ -144,13 +168,14 @@ public partial class RuleFileTests
         // and, from 2.0 (decision 392), the folders of the app grid (Grid.js): the debounced post of the desk's own address (data-save, POST /api/desk) with the header X-Base, only the kinds folders and order, from the page of the desktop
         // and, from 2.0 (decision 469), the home screen of a phone (Home.js): the post of the desk's own address (data-save, POST /api/desk) with the header X-Base, only the kinds home and folder, from the page of the desktop
         // and, from 2.0.1 (decision 554), the folder made by dragging a wall icon onto another (DeskIcons.js): the post of the desk's own address (data-save, POST /api/desk) with the header X-Base, only the kind folder, from the page of the desktop
-        // and, from 2.0 (decision 402), the order of the widget tiles (Widgets.js): the debounced post of the desk's own address (data-save, POST /api/desk) with the header X-Base, only the kind widgets, from the page of the desktop
+        // and, from 2.0 (decision 402), the layout of the free grid (GridMove.js, decision 900) and the widget tiles (Widgets.js): the post of the desk's own address (data-save, POST /api/desk) with the header X-Base, the kinds icons and widget, from the page of the desktop
         // and, from 2.0 (decision 398), the live search of the desk (Search.js): a get of the part /desk/search/results with the header X-Base-Part and the typed words, put in by the one fragment()
         // and, from 2.0, the passkey ceremony (Passkey.js, AUTH-17): it posts to the six doors of the passkeys of this origin with the header X-Base, because the browser's WebAuthn API is script
         // and, from 2.0 (decision 421), the side panel of a table (Table.js): a get of the row's own panel part (data-panel, this origin only) with the header X-Base-Part, put in by the one fragment()
         // and, from 2.0.1 (the data selector of a chart, Chart.js): a get of the selector link's own address (this origin only, same-origin credentials), the chart of the answer put in place of the old one
         // and, from 2.0.1 (decision 731), the form that posts in the background and swaps named parts (Swap.js): the form's own body with its token, to this origin, the answer read as a page (never a second post)
         // and, from 2.0.1 (decision 785), the panel of a job with steps (JobPanel.js): a get of the app's own poll part of this origin, from its last seq, again after a gap
+        // and, from 2.0.1 (the update timeline, StepTimeline.js): a get of the poll address the server wrote into the element (a path of this server) every 2 seconds while an update runs; it writes class names and text only
         // and, from 2.0.1 (decision 841), the live terminal (LiveTerminal.js): the open, output, input, size and close addresses the app wrote into the element (paths of this server, checked again), with the header X-Base
         // and, from 2.0 (decision 403), the switch of the phone push (Push.js): it posts to the three doors of the push of this origin with the header X-Base, because the browser's PushManager is script
         // and the soft page change of a frame with a bar (SoftNav.js): a get of the address the person goes to, this origin only, the answer read as a page
@@ -159,7 +184,7 @@ public partial class RuleFileTests
         // and, from 2.0.1 (decision 924), the size of the media cards (MediaView.js): on release a post of one number to the path of this server the app named (data-action, MediaView.SaveTo) with the session's token, so the app can keep it with the account
         // and, from decision 937, the view without an end (Endless.js): a get of the stretch before or after from the part the server named (data-before, data-after), this origin only, with the header X-Base-Part, put in by the one fragment()
         // and, from decision 946, the tabs joined to what they show (TabPanel.js): a get of the page's own path (another tab, a season), this origin only, the answer read as a page
-        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/AutoSave/AutoSave.js", "src/Base.Ui/Components/Chart/Chart.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/DeskIcons.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/DialogHost/DialogHost.js", "src/Base.Ui/Components/Endless/Endless.js", "src/Base.Ui/Components/FilePick/FilePick.js", "src/Base.Ui/Components/FloatWindow/FloatWindow.js", "src/Base.Ui/Components/JobPanel/JobPanel.js", "src/Base.Ui/Components/Launcher/Home.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/LiveTerminal/LiveTerminal.js", "src/Base.Ui/Components/Media/MediaView.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Pager/Pager.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Push/Push.js", "src/Base.Ui/Components/SoftNav/SoftNav.js", "src/Base.Ui/Components/Swap/Swap.js", "src/Base.Ui/Components/Table/Table.js", "src/Base.Ui/Components/Tabs/TabPanel.js", "src/Base.Ui/Components/WakeAsk/WakeAsk.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        Assert.Equal(Listed("script-fetches.txt"), scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         // and, from 2.0 (decision 483), the dialog over the page (DialogHost.js): a get of a dialog page and the post of its form, this origin only (DialogUrl.js), with the headers X-Base and X-Base-Dialog; only the card is taken from the answer
         // and, from 2.0.1 (decision 734), the progress of a wake (WakeAsk.js): a get of the status address the server wrote into the element (a path of this server) every 3 seconds while the dialog is open; it writes text only
         var pushScript = Repo.Read("src", "Base.Ui", "Components", "Push", "Push.js");

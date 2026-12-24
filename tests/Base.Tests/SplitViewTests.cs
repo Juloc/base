@@ -8,7 +8,7 @@ namespace Base.Tests;
 /// <summary>The list beside its opened entry (<see cref="SplitView"/>, <see cref="SplitList"/>, decision 929): the markup of both sides, the chosen row, the entry alone, ids and anchors, and the size of a page of 50 rows.</summary>
 public class SplitViewTests
 {
-    private static readonly (string, string)[] Words = [("t.list", "Inbox"), ("split.unread", "Unread"), ("pager.more", "Load more"), ("t.att", "Attachment")];
+    private static readonly (string, string)[] Words = [("t.list", "Inbox"), ("split.unread", "Unread"), ("pager.more", "Load more"), ("pager.loading", "Loading"), ("pager.failed", "Could not load."), ("pager.retry", "Try again"), ("t.att", "Attachment")];
 
     private static string R(IComponent c)
     {
@@ -26,9 +26,9 @@ public class SplitViewTests
     public void Both_sides_have_their_heading_bar_and_scrolling_body()
     {
         var html = R(View([new SplitRow("1", "/mail/1", "Ann", "18:37")], more: "/mail?after=1"));
-        Assert.StartsWith("<div class=\"split-view two\"><section class=\"split-pane split-side\" aria-label=\"Inbox\"><h2 class=\"split-title\">Inbox</h2><div class=\"split-bar\">search</div><div class=\"split-scroll\"><ul class=\"list card split-list\" aria-label=\"Inbox\">", html);
+        Assert.Matches("^<div class=\"split-view two\"><section class=\"split-pane split-side\" aria-label=\"Inbox\"><h2 class=\"split-title\">Inbox</h2><div class=\"split-bar\">search</div><div class=\"split-scroll\"><ul class=\"list card split-list\" id=\"rows-[0-9a-f]{12}\" aria-label=\"Inbox\">", html);
         Assert.Contains("<div class=\"split-pane split-entry\"><div class=\"split-title\" aria-hidden=\"true\">Re &lt;x&gt;</div><div class=\"split-scroll\">the mail</div></div></div>", html);
-        Assert.Contains("<a href=\"/mail?after=1\">Load more", html);
+        Assert.Matches("<b-pager data-back=\"/mail\\?f=a&amp;b=1\" data-into=\"(rows-[0-9a-f]{12})\" data-whole=\"\\1\"><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/mail\\?after=1\" rel=\"next\">Load more</a>", html);
         Assert.Contains("<b-splitlist data-list=\"/mail?f=a&amp;b=1\"></b-splitlist></div>", html);      // after the rows and the "more" link, inside the scrolling body
     }
 
@@ -84,8 +84,23 @@ public class SplitViewTests
     public void Only_the_first_script_is_classic_and_the_parts_own_css_holds_the_rules()
     {
         var css = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");          // a file of its own: only a page with a SplitView links it
-        foreach (var rule in new[] { ".split-side { display: none; }", "@media (min-width: 1280px)", "grid-template-columns: clamp(360px, 34%, 620px) minmax(0, 1fr)" })
+        foreach (var rule in new[] { ".split-side { display: none; }", "@media (min-width: 1280px)", "body:has(.split-view.two) .actions-dock { max-width: 720px; }", "grid-template-columns: clamp(360px, 34%, 620px) minmax(0, 1fr)" })
             Assert.Contains(rule, css);
         Assert.Contains("!file.EndsWith(\".first.js\"", File.ReadAllText(Repo.Path_("src", "Base.Ui", "PageDocument.cs")));
+    }
+
+    [Fact]
+    public void The_view_fills_the_height_in_a_window_of_the_desktop_too()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");
+        Assert.Contains(".shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.two) { height: 100dvh; }", css);
+        Assert.DoesNotContain(".in-desk):has(", css);          // a window left out collapsed both sides to their first line
+    }
+
+    [Fact]
+    public void Beside_the_list_the_pages_way_back_is_not_drawn_so_it_cannot_be_focused_either()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");
+        Assert.Contains(".shell:has(.split-view.two) .shell-main > .page-head .page-back { display: none; }", css[css.IndexOf("@media (min-width: 1280px)", StringComparison.Ordinal)..]);
     }
 }

@@ -8,7 +8,8 @@
 # notrailer after the repo (no Co-Authored-By trailer in that app's commit).
 # Per app: a fresh clone (git clone --filter=blob:none) into ${XDG_CACHE_HOME:-~/.cache}/base-lift/<tag>/<repo>, never an existing local folder.
 # Skipped with a reason: no branch dev, no base/MANIFEST, another major than the tag, already at the tag (base/VERSION and base/COMMIT are the tag's; a copy taken from dev before the tag was set carries the same number and is lifted), a private repository (check-gh needs a public one).
-# blocked: base files edited: sync-base.sh refused, the app changed files in base/ (move the change into the base first). Then: the branch
+# blocked: base files edited: sync-base.sh refused, the app changed files in base/ (move the change into the base first); or the app's copy (base/COMMIT)
+# comes from a commit the tag does not hold, a branch of the base that is not merged yet: the lift would undo it (decision 988). Then: the branch
 # base-lift/<tag> from origin/dev, sync-base.sh --tag, one commit "Base <tag>", check-gh. Green: when origin/dev is still an ancestor, push the branch
 # to dev (a fast-forward, never forced) and delete the remote branch; when dev moved, merge origin/dev once, check again, try again. A conflict or a red run
 # is "red": the remote branch stays and the run URL is recorded. --dry-run does the clone, the skips and the sync only, pushes nothing, writes no report.
@@ -99,6 +100,11 @@ lift_one() {
     # the number alone does not say it: a copy taken from dev with --head has the number of the coming tag, but another commit
     if [ "$(tr -d '[:space:]' < base/COMMIT 2>/dev/null)" = "$tagcommit" ]; then status=skipped; reason="already at $tag"; finish; return; fi
     old="$old (untagged copy)"
+  fi
+  # a copy of a base branch that the tag does not hold (an app that tries a part before its tag): the lift would take that part away again without a word
+  local copy; copy="$(tr -d '[:space:]' < base/COMMIT 2>/dev/null)"
+  if [ -n "$copy" ] && ! git -C "$here" merge-base --is-ancestor "$copy" "$tagcommit" 2>/dev/null; then
+    status=blocked; reason="base copy of ${copy:0:8}, which is not in $tag: merge that branch into the base first, or lift by hand"; finish; return
   fi
   git checkout -q -b "base-lift/$tag" origin/dev
   # a lift branch of an earlier run of this tag is this script's own: it is made anew (its pull request, if any, closes with it)
