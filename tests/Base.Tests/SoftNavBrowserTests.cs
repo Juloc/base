@@ -140,6 +140,90 @@ public class SoftNavBrowserTests
         page.AssertNoScriptError();
     }
 
+    /// <summary>The open look (decision 1035): the list's title, bar and first row stand at the same place with and without an opened entry, beside and below, and the list's side has nothing past it at 320 px.</summary>
+    [Fact]
+    public async Task The_open_look_keeps_the_list_where_it_is_with_and_without_an_entry()
+    {
+        const string Where = "['.split-side > .split-title', '.split-side > .split-bar', '.split-side .split-list a.row'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(' '); }).join(' | ')";
+        const string Over = "String((() => { const box = document.querySelector('.split-side > .split-scroll'); return box.scrollWidth - box.clientWidth; })())";
+        await using var page = await Page.OpenAsync(role: "admin");
+        foreach (var width in new[] { 1440, 2560 })
+        {
+            await page.WidthAsync(width);
+            foreach (var way in new[] { "", "&below=1" })
+            {
+                await page.LoadAsync("/base/catalog/mail-split?m=0" + way, width);
+                var alone = await page.TextAsync(Where);
+                await page.LoadAsync("/base/catalog/mail-split?m=3" + way, width);
+                Assert.Equal(alone, await page.TextAsync(Where));
+            }
+        }
+        await page.WidthAsync(1440);
+        await page.LoadAsync("/base/catalog/mail-split?m=3", 1440);
+        await page.RunAsync("document.documentElement.style.setProperty('--split-side', '320px')");
+        Assert.Equal("320", await page.TextAsync("String(Math.round(document.querySelector('.split-side').getBoundingClientRect().width))"));
+        Assert.Equal("0", await page.TextAsync(Over));
+        await page.WidthAsync(320);
+        await page.LoadAsync("/base/catalog/mail-split", 320);
+        Assert.True(await page.IsAsync("document.querySelector('.split-side').offsetHeight > 0 && document.querySelector('.split-entry').offsetHeight === 0"), "the list's page shows the list");
+        Assert.True(await page.IsAsync("document.documentElement.scrollWidth <= innerWidth"));
+        Assert.Equal("0", await page.TextAsync(Over));
+        page.AssertNoScriptError();
+    }
+
+    /// <summary>A swipe on a row with a finger (<c>RowGestures</c>): far enough it sends the selection form with the action and that row, a short pull goes back, a finger from the window's edge does nothing and the list still scrolls up and down.</summary>
+    [Fact]
+    public async Task A_swipe_sends_the_selection_form_and_leaves_the_edge_and_scrolling_alone()
+    {
+        const string Row = "document.querySelector('.split-list li:has(> .rg-tick)')";
+        const string Moved = "String(" + Row + ".querySelector('.row').style.translate) + '|' + location.search";
+        await using var page = await Page.OpenAsync(role: "admin");
+        await page.WidthAsync(375);
+        await page.TouchAsync();
+        await page.LoadAsync("/base/catalog/mail-split", 375);
+        await page.UntilAsync("customElements.get('b-rowgestures')");
+        var y = int.Parse(await page.TextAsync($"String(Math.round({Row}.getBoundingClientRect().y + {Row}.offsetHeight / 2))"), System.Globalization.CultureInfo.InvariantCulture);
+        await page.SwipeAsync(200, y, 60, 0, slow: true);          // a short, slow pull: the row goes back
+        await page.UntilAsync($"!{Row}.classList.contains('rg-swiping')");
+        Assert.Equal("|", await page.TextAsync(Moved));
+        await page.SwipeAsync(10, y, 300, 0);          // from the edge: the browser's own gesture
+        Assert.Equal("|", await page.TextAsync(Moved));
+        await page.SwipeAsync(200, y + 200, 0, -300);          // up: the page scrolls
+        await page.UntilAsync("scrollY > 100");
+        Assert.True(await page.IsAsync("!document.querySelector('.rg-swiping') && !document.querySelector('.rg-tick:checked')"));
+        // the fling of that finger goes on for a moment: a new page, so the rows stand where they stood
+        await page.LoadAsync("/base/catalog/mail-split", 375);
+        await page.UntilAsync("customElements.get('b-rowgestures') && scrollY === 0");
+        await page.SwipeAsync(60, y, 260, 0);
+        await page.UntilAsync("location.search.startsWith('?did=')");
+        Assert.Equal("?did=archive&rows=m1", await page.TextAsync("location.search"));
+        page.AssertNoScriptError();
+    }
+
+    /// <summary>The keys under the newest mail (<c>ActionPlace.Under</c>): written where the app put them, at the bottom of the column while that place lies further down; on a phone the top bar holds them and the pill is not drawn.</summary>
+    [Fact]
+    public async Task The_pill_under_the_newest_mail_sticks_to_the_bottom_of_its_column()
+    {
+        const string Dock = "document.querySelector('.actions-dock.under')";
+        const string Entry = "document.querySelector('.split-entry > .split-scroll')";
+        await using var page = await Page.OpenAsync(role: "admin");
+        await page.WidthAsync(1440);
+        await page.LoadAsync("/base/catalog/mail-split?m=3&long=1", 1440);
+        await page.UntilAsync($"{Dock}.offsetHeight > 0");
+        Assert.Equal("1", await page.TextAsync("String(document.querySelectorAll('.actions-dock').length)"));
+        var below = $"String(Math.round({Entry}.getBoundingClientRect().bottom - {Dock}.getBoundingClientRect().bottom))";
+        Assert.InRange(int.Parse(await page.TextAsync(below), System.Globalization.CultureInfo.InvariantCulture), 0, 40);
+        Assert.True(await page.IsAsync($"{Dock}.getBoundingClientRect().top < {Dock}.previousElementSibling.getBoundingClientRect().bottom"), "it lies over the long mail");
+        await page.RunAsync($"{Entry}.scrollTop = {Entry}.scrollHeight");
+        await page.UntilAsync($"{Dock}.getBoundingClientRect().top >= {Dock}.previousElementSibling.getBoundingClientRect().bottom - 1 && {Dock}.getBoundingClientRect().bottom <= {Dock}.nextElementSibling.getBoundingClientRect().top + 1");
+        await page.LoadAsync("/base/catalog/mail-split?m=3", 1440);          // a short mail: right under it
+        Assert.True(await page.IsAsync($"Math.abs({Dock}.getBoundingClientRect().top - {Dock}.previousElementSibling.getBoundingClientRect().bottom) <= 32"));
+        await page.WidthAsync(375);
+        await page.LoadAsync("/base/catalog/mail-split?m=3", 375);
+        Assert.True(await page.IsAsync($"{Dock}.offsetHeight === 0 && document.querySelector('.shell-head .top-acts') !== null"));
+        page.AssertNoScriptError();
+    }
+
     /// <summary>Back to a list whose row is gone (archived or deleted from its entry): the list is there at once, no rows are asked beyond what the person had, and nothing goes on loading by itself.</summary>
     [Fact]
     public async Task Back_to_a_list_whose_row_is_gone_shows_it_at_once_and_loads_nothing_more()
@@ -370,6 +454,22 @@ public class SoftNavBrowserTests
             await Mouse("mouseMoved", at[0] + x / 2, at[1] + y / 2);
             await Mouse("mouseMoved", at[0] + x, at[1] + y);
             await Mouse("mouseReleased", at[0] + x, at[1] + y);
+        }
+
+        public Task TouchAsync() => SendAsync("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = true, ["maxTouchPoints"] = 1 });
+
+        /// <summary>A finger that goes from a point by so many pixels in a few steps; slow: it takes long enough that the pull is no flick.</summary>
+        public async Task SwipeAsync(int x, int y, int byX, int byY, bool slow = false)
+        {
+            Task Touch(string type, params (int X, int Y)[] at) => SendAsync("Input.dispatchTouchEvent", new JsonObject { ["type"] = type, ["touchPoints"] = new JsonArray([.. at.Select(p => (JsonNode)new JsonObject { ["x"] = p.X, ["y"] = p.Y })]) });
+            await Touch("touchStart", (x, y));
+            for (var i = 1; i <= 6; i++)
+            {
+                if (slow) await Task.Delay(50, Ct);
+                await Touch("touchMove", (x + byX * i / 6, y + byY * i / 6));
+            }
+            await Touch("touchEnd");
+            await Task.Delay(100, Ct);
         }
 
         public Task ClickAsync(string selector) => RunAsync($"document.querySelector('{selector}').click()");

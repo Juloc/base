@@ -154,6 +154,7 @@ language-flags
 large-amount
 learning-card
 line-editor
+list-and-entry--the-open-look
 list-and-entry-side-by-side
 list-as-tiles
 list-of-settings-areas
@@ -195,6 +196,8 @@ month-grid
 month-with-bars-and-times
 more-link
 move-and-new-in-a-time-grid
+needs-columns
+needs-list
 notices-and-badges
 notification-buttons
 notifications

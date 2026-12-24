@@ -9,6 +9,9 @@
 # shallow clone in ${XDG_CACHE_HOME:-~/.cache}/base-name-clash/<owner>/<repo> (git clone --depth 1, then fetch --depth 1 and reset to HEAD), through the
 # machine's git credentials, so private repositories work. One git grep per app for all names: (class|record|struct|enum|interface) Name in *.cs,
 # not under base/ (an app's vendored copy). GitHub code search was not used: it missed a public repository.
+# The same for new TEXT names (src/**/Texts/en.txt): a key the base adds and an app already has stops the app at its start ("exists twice", 24 Dec: install.sub in
+# docker-app), unless the line above it in the app says '#! override'. A text clash is written "text <key>: owner/repo path".
+# The branch dev of an app is searched when it has one, else its default branch: dev is what is lifted next.
 # Output: "Name: owner/repo path" per clash, "not checked: owner/repo" for an app that cannot be fetched (no clash), last line
 # "name clash: none (<n> new names)" or "name clash: <k> (names)". Exit 0 no clash, 1 clashes, 2 cannot run (no app could be checked).
 # For tests: NAME_CLASH_REMOTE_BASE (default: the host of gh; the clone URL is <it>/<owner>/<repo>.git), NAME_CLASH_CACHE (the clone folder).
@@ -40,11 +43,17 @@ names() { # ref: the public type names under src/ at that ref
   git -C "$here" grep -hoE "$decl" "$1" -- src 2>/dev/null | sed -E 's/^.*[[:space:]]([A-Za-z_][A-Za-z0-9_]*)$/\1/' | sort -u
 }
 new=(); mapfile -t new < <(comm -13 <(names "$from") <(names HEAD))
-n="${#new[@]}"
+texts() { # ref: the text keys of the base at that ref
+  local f; while IFS= read -r f; do git -C "$here" show "$1:$f" 2>/dev/null; done < <(git -C "$here" ls-tree -r --name-only "$1" -- src 2>/dev/null | grep -E '/Texts/en\.txt$') \
+    | grep -oE '^[a-z0-9][a-z0-9._-]*[[:space:]]*=' | sed -E 's/[[:space:]]*=$//' | sort -u
+}
+newtexts="$(comm -13 <(texts "$from") <(texts HEAD))"
+n=$((${#new[@]} + $(grep -c . <<< "$newtexts")))
 
 [ "$n" -gt 0 ] || { echo "name clash: none (0 new names)"; exit 0; }
 clashes=(); lines=(); checked=0
-if [ "$n" -gt 0 ]; then
+re=""
+if [ "${#new[@]}" -gt 0 ]; then
   alt="$(IFS='|'; echo "${new[*]}")"
   re="(class|record|struct|enum|interface)[[:space:]]+($alt)\b"
 fi
@@ -52,13 +61,22 @@ for repo in "${repos[@]}"; do
   [ "${repo#*/}" != base ] || continue
   dir="$cache/$repo"
   if [ -d "$dir/.git" ]; then
-    git -C "$dir" fetch -q --depth 1 origin HEAD 2>/dev/null && git -C "$dir" reset -q --hard FETCH_HEAD 2>/dev/null || dir=""
+    { git -C "$dir" fetch -q --depth 1 origin dev 2>/dev/null || git -C "$dir" fetch -q --depth 1 origin HEAD 2>/dev/null; } && git -C "$dir" reset -q --hard FETCH_HEAD 2>/dev/null || dir=""
   else
-    mkdir -p "$(dirname "$dir")" && rm -rf "$dir" && git clone -q --depth 1 --no-tags "$remote_base/$repo.git" "$dir" 2>/dev/null || { rm -rf "$dir"; dir=""; }
+    mkdir -p "$(dirname "$dir")" && rm -rf "$dir" && { git clone -q --depth 1 --no-tags -b dev "$remote_base/$repo.git" "$dir" 2>/dev/null || git clone -q --depth 1 --no-tags "$remote_base/$repo.git" "$dir" 2>/dev/null; } || { rm -rf "$dir"; dir=""; }
   fi
   if [ -z "$dir" ]; then echo "not checked: $repo"; continue; fi
   checked=$((checked + 1))
-  [ "$n" -gt 0 ] || continue
+  # the keys of the app's own texts that no '#! override' stands above
+  if [ -n "$newtexts" ]; then
+    while IFS= read -r path; do
+      while IFS= read -r key; do lines+=("text $key: $repo $path"); done < <(comm -12 <(printf '%s\n' "$newtexts") <(awk '
+        /^#! override/ { over = 1; next }
+        /^[a-z0-9][a-z0-9._-]*[ \t]*=/ { key = $0; sub(/[ \t]*=.*/, "", key); if (!over) print key }
+        { over = 0 }' "$dir/$path" | sort -u))
+    done < <(git -C "$dir" ls-files -- '*/Texts/en.txt' ':(exclude)base/' 2>/dev/null)
+  fi
+  [ -n "$re" ] || continue
   while IFS=: read -r path _ hit; do
     name="$(sed -E 's/^.*[[:space:]]([A-Za-z_][A-Za-z0-9_]*)$/\1/' <<< "$hit")"
     lines+=("$name: $repo $path")
