@@ -74,6 +74,12 @@ public class FramedSessionTests
         foreach (var (site, dest, mode) in new[] { ("cross-site", "document", "navigate"), ("cross-site", "empty", "cors"), ("cross-site", "image", "no-cors"), ("same-site", "document", "navigate"), ("same-site", "empty", "cors") })
         {
             var r = await SendAsync(kit, Frame(kit, "/account", framed, site, dest, mode));
+            if ((site, dest) == ("cross-site", "document"))
+            {
+                // a plain visit from another site goes once over a page of ours (decision 1052): the framed cookie does not count on the second visit either
+                Assert.Contains("url=/account?_bounced=2", await r.Content.ReadAsStringAsync());
+                r = await SendAsync(kit, Frame(kit, "/account?_bounced=2", framed, "same-origin", dest, mode));
+            }
             Assert.True(r.StatusCode == HttpStatusCode.SeeOther && r.Headers.Location!.OriginalString.StartsWith("/sign-in"), $"{site} {dest}: {r.StatusCode}");
         }
         var silent = await SendAsync(kit, Frame(kit, "/account", framed, null, null, null));
