@@ -36,6 +36,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **A person of the hub reaches the app's hooks (decision 1001).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
 
 - **Additive: a part of the app in a row of the updates list (decision 999):** `UpdateRow.Do` takes any component in the place of the first key; it stays in every state, and the row draws no percent, state badge or "put back" tag beside it. Rows without it are unchanged.
+- **Additive: an app can have a name per language (decision 994).** `BaseAppOptions.LocalName = new Localized("Machines", "Rechner")`; `NameFor(lang)`. Every place where a person reads the app's name then shows the one of the page's language (head, menu, title, door, invitation, recovery codes, notifications, widgets, manifest, platform document) and `/api/about` gets the field `names`. `Name` stays the one name (authenticator, passkeys, logs, tool door, connect). An app that sets nothing changes in nothing. A host that writes `NoticeEntry` or `WidgetEntry` of its own with the app's name uses `options.NameFor(language)`.
 
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
