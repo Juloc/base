@@ -725,7 +725,7 @@ class BTable extends HTMLElement {
   #closeCols() { const m = this.#cols; this.#cols = null; if (m) setTimeout(() => m.remove()); }
 
   #closeBar() {
-    if (this.#bar) { this.#bar.remove(); this.#bar = null; this.#text = null; }
+    if (this.#bar) { this.#bar.remove(); this.#bar = null; }
     if (!this.classList.contains('selecting')) document.removeEventListener('keydown', this.#onKey);
   }
 }
