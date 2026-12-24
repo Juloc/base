@@ -403,6 +403,15 @@ public class UpdatePartsTests
     }
 
     [Fact]
+    public void A_key_in_the_place_of_a_rows_own_key_keeps_its_words_on_a_narrow_list()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Components", "UpdateRow", "UpdateRow.css");
+        Assert.Contains(".ur-row.has-do:not(.is-own) .ur-slot { width: var(--touch); }", css);
+        Assert.DoesNotContain(".ur-row.has-do .ur-slot { width: var(--touch); }", css);
+        Assert.Contains(".ur-row.has-do .ur-slot { width: 10.5rem;", css);       // the one width for the words, in every state
+    }
+
+    [Fact]
     public void A_list_with_parts_to_swap_wraps_its_rows_and_one_without_is_as_before()
     {
         var mine = new JobKey("/go", "common.save") { PhoneRound = true };
