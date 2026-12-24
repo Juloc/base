@@ -18242,7 +18242,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Narrow",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(SplitPane list, SplitPane entry)"
       ]
