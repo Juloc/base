@@ -36,7 +36,9 @@ b-groupcols { display: none; }
 @media (min-width: 900px) {
   .gcols { flex-direction: row; align-items: flex-start; overflow-x: auto; padding-bottom: 4px; }
   .gcols > .card.ur-group.gc-group { flex: 1 1 270px; min-width: 270px; max-width: 560px; }
-  .gcols > .card.ur-group.gc-group:has(> .gc-fold:not([open])) { flex: 0 0 170px; min-width: 170px; }
+  /* a folded column is as narrow as its head; its quiet words give way, the title stays */
+  .gcols > .card.ur-group.gc-group:has(> .gc-fold:not([open])) { container-type: normal; flex: 0 0 auto; min-width: 170px; max-width: 270px; }
+  .gcols .gc-fold:not([open]) > .gc-head > .gc-sub { display: none; }
   /* what stands under the columns is quiet: a small title, the count beside it */
   .gc-foot .gc-title { font-size: var(--text-m); font-weight: 600; color: var(--text-2); }
   .gc-foot .gc-count { margin-left: 0; }
