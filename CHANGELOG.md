@@ -4,7 +4,19 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.96 (on dev; the release will be 2.0.1)
+
+- **Fixed: the sentence of a fault beside a round `JobKey` stays on one line** (on a phone's list it broke letter by letter).
+- **Fixed: the store's banner (`MediaHero` with `Tone`) has the thin ring of its glass again;** its pills and keys had taken the desk's tokens of the same name.
+
+## 2.0.1-dev.95 (tagged 24 Dec)
+- **Fixed (speed): the read connection of the pages dropped the `Options` of the connection string.** An app that turns the JIT compiler of PostgreSQL off (`Options=-c jit=off`) had it on for every page. Both are sent now; the read connection still refuses every write.
+- **Fixed: a `JobKey` in a place of one width (two places of an app shelf or an updates list) is as large as the plain key beside it** (words, weight, height, the sign of the round key); the sentence after a fault stands beside the key on a shelf card and takes its own line elsewhere (decision 1038).
+- **Additive: `AppShelf.OneColumn` and `AppShelf.Menus`** (rows one below the other at every width, each may end in its "⋮" without a key).
+- **Fixed: a `MediaHero` with `MenuWideOnly` keeps the room a banner with a way back has,** so its words stand where they stood when the way back was hidden by the app.
+- **Fixed: the security history never shows an event's code;** an event without words reads "Another security event", and every event base writes has words.
+- **Fixed: a `MediaHero` with a window or a category ground (`Tone`), and a carousel of such banners, keeps its own look** (facts as glass pills, a low pill under the slides, small glass keys, its measures); the media look of dev.93 stays with every other banner (decision 1038).
+- **The all-day row of a phone's week (calendar only):** a plate of one day is one line with a soft end; only a bar over several days has two.
 
 - **Additive: forms of `SplitView` and `SplitList` (decision 1035).** `SplitView.Look = SplitLook.Open` (rows without a card, start width 40 %, dense rows, larger title), `SplitPane.Line` (one quiet line under the entry's title), `SplitView.Alone = SplitAlone.List` (a narrow window shows the list) and `SplitRow.Group` (a heading before a group's first row). Without them nothing changes.
 - **Additive: `ViewSwitch.AsMenu` and `HideBelow`, `RowGestures` (`SplitList.Gestures`), `ActionBar.Place = ActionPlace.Under` with `ActionBar.Here` (decision 1042).** Without them nothing changes.
