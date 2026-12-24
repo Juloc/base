@@ -96,4 +96,68 @@ public class GroupColumnsTests
         Assert.Contains("c/TaskSheet.css", files);
         Assert.Contains("c/DialogHost.js", files);
     }
+
+    [Fact]
+    public void Columns_that_scroll_for_themselves_say_so_and_the_others_are_what_they_were()
+    {
+        var (html, files) = Render(new GroupColumns("catalog.nav.open", []) { Fill = true });
+        Assert.Contains("<div class=\"gcols-box fill\">", html);
+        Assert.Contains("c/GroupFill.css", files);
+        var plain = Render(new GroupColumns("catalog.nav.open", []));
+        Assert.DoesNotContain("fill", plain.Html);
+        Assert.DoesNotContain("c/GroupFill.css", plain.Files);
+    }
+
+    [Fact]
+    public void A_task_with_acts_and_words_has_its_keys_above_and_fields_that_save_themselves()
+    {
+        var (html, files) = Render(new TaskSheet([TaskSheet.Heading("catalog.nav.open"), TaskSheet.NewStep("/w", "title", "catalog.nav.open", 200, focus: true, ("do", "add"))], [new TaskFact(Ic.Calendar, "whenpick.day_label", new Text("Mon")) { Danger = true }])
+        {
+            Acts = [new Text("DONE")], LastAct = new Text("GONE"),
+            Title = new TaskWords("/w", "value", "Pay <x>", "catalog.nav.open", 200) { Fields = [("do", "title")] },
+            Note = new TaskWords("/w", "value", "", "catalog.nav.open", 2000),
+        });
+        Assert.Contains("<div class=\"task-sheet words\" data-rest=\"\"><div class=\"ts-acts\">DONE<span class=\"ts-last\">GONE</span></div>", html);
+        Assert.Contains("<form class=\"ts-edit\" method=\"post\" action=\"/w\" data-autosave=\"\">", html);
+        Assert.Contains("maxlength=\"200\"", html);
+        Assert.Contains(">Pay &lt;x&gt;</textarea>", html);
+        Assert.Contains("class=\"ts-note\"", html);
+        Assert.Contains(" autofocus></form>", html);
+        Assert.Contains("ts-value late-text", html);
+        Assert.Contains("c/TaskSheet.js", files);
+        Assert.Contains("c/AutoSave.js", files);
+    }
+
+    [Fact]
+    public void A_choice_at_once_is_a_key_per_row_that_posts_its_value()
+    {
+        var (html, files) = Render(new CheckList("day", "whenpick.day_label", FormState.Empty, [new("0", null, true, "Today"), new("1", null, false, "<Tomorrow>")]) { AtOnce = true });
+        Assert.Contains("<button class=\"once-row\" type=\"submit\" name=\"day\" value=\"0\" aria-current=\"true\"><span>Today</span><svg", html);
+        Assert.Contains("value=\"1\"><span>&lt;Tomorrow&gt;</span></button>", html);
+        Assert.DoesNotContain("<input", html);
+        Assert.Contains("c/CheckAtOnce.css", files);
+    }
+
+    [Fact]
+    public void A_dialog_as_a_sheet_has_no_empty_foot_and_its_cross_may_go_back()
+    {
+        var html = Render(new DialogCard("catalog.nav.open", "/back", [new Text("x")], [], []) { AsSheet = true, CrossGoesBack = true }).Html;
+        Assert.Contains("like-sheet", html);
+        Assert.DoesNotContain("sheet-foot", html);
+        Assert.Contains("href=\"/back\"", html);
+        Assert.Contains("data-dialog", html);
+        var plain = Render(new DialogCard("catalog.nav.open", "/back", [new Text("x")], [], [])).Html;
+        Assert.Contains("sheet-foot", plain);
+        Assert.DoesNotContain("data-dialog", plain);
+        Assert.Contains("sheet-foot", Render(new DialogCard("catalog.nav.open", "/back", [], [], [new Text("k")]) { AsSheet = true }).Html);
+    }
+
+    [Theory]
+    [InlineData("de", "Do, 24. Dez")]
+    [InlineData("en", "Thu, 24 Dec")]
+    public void The_day_beside_a_column_has_no_full_stops_after_names_and_no_year(string language, string said)
+    {
+        Span<char> b = stackalloc char[Format.BufferSize];
+        Assert.Equal(said, new string(b[..Format.Column(b, new DateOnly(2026, 12, 24), Real[language].Format)]));
+    }
 }
