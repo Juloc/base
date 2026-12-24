@@ -680,6 +680,17 @@ catalog.p7d.set.level_high = Hoch
 # step 7b: the examples of the chart, the feed, the day list, the picker, the side panel and the file drop
 catalog.live.chart.title = Ausgaben je Monat
 catalog.live.chart.rent = Miete
+catalog.live.jobkey.update = Aktualisieren
+catalog.live.jobkey.all = Alle aktualisieren
+catalog.live.jobkey.locked = Erst wenn das andere Update fertig ist
+catalog.jobs.title = Job-Tasten, live
+catalog.jobs.count = {n} Aufgaben fertig
+catalog.jobs.beat = Neu geschrieben bei {n}
+catalog.jobs.ask = Jetzt aktualisieren?
+catalog.jobs.ask_text = Die Seite bleibt; die Taste läuft weiter.
+catalog.jobs.gone = Quelle 20 s weg
+catalog.jobs.reset = Von vorn
+catalog.jobs.failed = Der Download ist abgebrochen.
 catalog.live.feed.label = Letzte Ereignisse
 catalog.live.feed.title = Aktivität
 catalog.live.log.label = Protokoll des Containers

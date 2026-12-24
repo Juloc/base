@@ -680,6 +680,17 @@ catalog.p7d.set.level_high = High
 # step 7b: the examples of the chart, the feed, the day list, the picker, the side panel and the file drop
 catalog.live.chart.title = Spending by month
 catalog.live.chart.rent = Rent
+catalog.live.jobkey.update = Update
+catalog.live.jobkey.all = Update all
+catalog.live.jobkey.locked = Only when the other update has ended
+catalog.jobs.title = Job keys, live
+catalog.jobs.count = {n} jobs done
+catalog.jobs.beat = Rewritten at {n}
+catalog.jobs.ask = Update now?
+catalog.jobs.ask_text = The page stays; the key goes on.
+catalog.jobs.gone = Source away for 20 s
+catalog.jobs.reset = Start over
+catalog.jobs.failed = The download broke off.
 catalog.live.feed.label = Recent events
 catalog.live.feed.title = Activity
 catalog.live.log.label = Log of the container

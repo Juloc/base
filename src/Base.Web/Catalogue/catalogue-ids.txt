@@ -139,6 +139,7 @@ inline-change
 install-question
 item-bar-over-the-pages-of-one-thing
 item-page
+job-key
 job-panel
 job-with-steps
 language-flags
