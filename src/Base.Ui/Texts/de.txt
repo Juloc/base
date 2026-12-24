@@ -766,6 +766,16 @@ shell.head_more = Menü
 shell.more = Mehr
 bar.live = Live
 # the job panel (decision 679): the words of a long job on its page; the steps (job.step.*) are the app's
+jobkey.waiting = Wartet
+jobkey.starting = Startet
+jobkey.running = Läuft
+jobkey.done = Fertig
+jobkey.open = Öffnen
+jobkey.retry = Erneut versuchen
+jobkey.back = Zurückgesetzt
+jobkey.percent = {n} %
+jobkey.of = {n} von {total}
+jobkey.lost = Der Server antwortet noch nicht
 jobpanel.done = Fertig.
 jobpanel.go_on = Weiter
 jobpanel.retry = Erneut versuchen
