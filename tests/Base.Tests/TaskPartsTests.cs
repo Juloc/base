@@ -89,7 +89,7 @@ public class TaskPartsTests
     // ---- the one continuous taskbar (step b) ----
 
     [Fact]
-    public void The_taskbar_is_one_bar_start_and_search_at_the_left_the_keys_in_the_middle_and_the_tray_at_the_right()
+    public void The_taskbar_is_one_bar_start_search_and_keys_in_one_group_and_the_tray_at_the_right()
     {
         AppEntry[] apps = [new("todo", "Todo", "/icon.svg", "/base/catalog"), new("notes", "Notes", "/icon.svg", "/base/catalog")];
         var html = Render(new DeskDock(apps, "/base/catalog") { Lead = new Inline(static (ref Html h) => { h.Open(Tag.Button); h.Class("d-sk"u8); h.Close(Tag.Button); }), Tray = new Inline(static (ref Html h) => { h.Open(Tag.Span); h.Class("d-tray"u8); h.Close(Tag.Span); }) });
