@@ -178,7 +178,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `entry-rows` Entry rows: FoldRow, FoldRows — The slim foldable rows of an entry form: an icon or a colour mark, a small label, the current value and a chevron; a tap opens the fields.
 - `day--from-and-to` Day, from and to: WhenRow — The day and the two times of something with a start and an end in one line; All day and Several days are lines of their own with the switch at the right.
 - `move-and-new-in-a-time-grid` Move and new in a time grid: SlotHref, BlockMove, BlockTimes — A tap on an empty time opens the new entry at that half hour as a dialog (SlotHref).
-- `keyboard-shortcuts` Keyboard shortcuts: PageKeys, PageKey — A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog).
+- `keyboard-shortcuts` Keyboard shortcuts: PageKeys, Shortcut — A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog).
 - `print-button` Print button: PrintButton — Opens the browser's print: paper or a PDF, A4 or Letter.
 - `small-month` Small month: MiniMonth — A small month beside a calendar: back and forward, seven columns of round days, today filled, the shown week marked softly, a dot where something is.
 - `calendar-list` Calendar list: CalendarList, CalendarGroup, CalendarRow, CalendarColour — Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…
