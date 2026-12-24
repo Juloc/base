@@ -16879,6 +16879,11 @@
           "access": "get"
         },
         {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Href",
           "type": "string",
           "access": "get"
