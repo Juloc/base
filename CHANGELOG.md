@@ -4,7 +4,16 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.91 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.90 (tagged 24 Dec)
+
+- **Fixed: the notifications of the desk could not be scrolled, so older ones were out of reach.** The cards now scroll under a head and above the calendar, with a thin scrollbar, and keep their place when one is taken away. The centre and the phone's sheet show the newest 100 (were 30).
+- **The notifications have one head with "Mark all read" and "Clear all" (changes every app's look):** `NoticeList` writes the title "Notifications" and the two keys before `.notice-list` (not inside it any more), always visible on the desk and on the phone; "Mark all read" only while something is unread, nothing for an empty list. Before, the desk showed neither and the phone had "Clear all" at the foot. The hidden `h2` of `DeskFrame`'s panel is gone.
+- **Additive: `MediaHero.PrimaryKey`:** a key of its own (a `JobKey`) in the place of a banner's first key, so a job runs and ends in the banner.
+- **Additive: a part of the app in a row of the updates list (decision 999):** `UpdateRow.Do` takes any component in the place of the first key; it stays in every state, and the row draws no percent, state badge or "put back" tag beside it. Rows without it are unchanged.
+- **Additive: an app can have a name per language (decision 994).** `BaseAppOptions.LocalName = new Localized("Machines", "Rechner")`; `NameFor(lang)`. Every place where a person reads the app's name then shows the one of the page's language (head, menu, title, door, invitation, recovery codes, notifications, widgets, manifest, platform document) and `/api/about` gets the field `names`. `Name` stays the one name (authenticator, passkeys, logs, tool door, connect). An app that sets nothing changes in nothing. A host that writes `NoticeEntry` or `WidgetEntry` of its own with the app's name uses `options.NameFor(language)`.
+- **Additive: pictures from outside, fetched by the server (decision 1000):** `Base.Web.Net.OutsidePictures` (`IOutsidePictures`; the app registers it) fetches the pictures a stranger's document names under strict limits (3 MB each, 6 MB a call; nothing without `site.address`), for the app to put into the document as `data:`. `SharedSuffixes` says when two host names have one owner. In a frame narrower than 640 px a mail's pictures shrink to its width (every app that shows mails). `LockedHtml.Answer(html, mark, pictures)` writes pictures into the answer a piece at a time. `OutboundRules.Refused` (default null) refuses named addresses on top. `LockedFrame` takes `ReplacedBy` (a second address that replaces the first frame once loaded; without script only that one), `NoteKey` and `LoadKey`. Existing callers change nothing; the content policy of `LockedHtml` is unchanged.
 
 - **Additive: a `JobKey` can be an action of the page's bar (decision 1027):** in `ActionBar` wherever a button or link stands (top bar, dock, "⋮"), filled only as the main action, one width in every state; it needs an `Id`. A bar without one is unchanged. The catalogue's job page has one.
 
@@ -38,6 +47,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **The marks of a list read better (changes some letters; decision 987):** a machine whose whole name is the label has it also when an older one would take it ("dev" is DEV, "dev-ssh" DS, in any order), and a label that would repeat takes another letter of the name before a number.
 - **A person of the hub can be joined to an account the app already has (additive, decision 1002; migrations `accounts/039`, `web/014`).** With a proof of the account in the browser (the base's session, or `IHubJoinProof` of a host) a sign-in with a new hub id asks one question and joins on one press; the account keeps password, second factor, role and place. `BaseAppOptions.HubAsksFirst` asks an unknown person "Do you already have an account here?" before anyone is made. A sign-in with a new hub id in an app that has accounts takes one more self-moving page (`/api/auth/hub/continue`). The account page has **Connect** and **Disconnect**. A session the hub made sets up no passkey; a joined account counts only at the hub it was joined at; the hub's or the app's sign-out ends a sign-in that waits. **Breaking** only for code that calls `ReadHasPassword`: it answers `PasswordFacts` now.
 - **A person of the hub reaches the app's hooks (decision 1001).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
+
 
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
