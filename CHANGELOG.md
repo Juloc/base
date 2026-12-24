@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
+- **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).
 - **`Shortcut.Dialog` and `PrintButton` in a page's "⋮" (additive):** a key may open a dialog page over the page; a print button among the actions is a line of the menu.
 - **`TimeBlock.Dialog`, `AllDayItem.Dialog`, `AgendaEntry.Dialog` (additive, off by default):** the entry's page opens as a dialog over the calendar, as `LinkButton.Dialog` does.
 - **A dialog's foot with two icon keys and two worded keys on a phone:** the worded keys stand without their icons, so no word runs over the key's edge.
