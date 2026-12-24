@@ -579,6 +579,9 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
     /// <summary>A round icon key on a narrow list, as <see cref="PostButton.PhoneRound"/>.</summary>
     public bool PhoneRound { get; init; }
 
+    /// <summary>The key stands in its place but cannot be used now: written as a disabled button with this text (a key: why) as its tooltip, and no address. Null (the default): a link as ever.</summary>
+    public string? OffKey { get; init; }
+
     /// <summary>The address is a hand-back address of a native app (<see cref="PageResult.HandBack"/>, decision 587): its custom scheme is written as it is, which the check of an address would refuse. Only that page sets it.</summary>
     internal bool NativeApp { get; init; }
 
@@ -609,6 +612,16 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
     /// <summary>The link as the top bar writes it (<see cref="PageActions"/>); see <see cref="Button.WriteSlot"/>.</summary>
     internal void WriteSlot(ref Html h, bool iconOnly, string? extra, bool slot = false, bool menu = false, ButtonKind? as_ = null)
     {
+        if (OffKey is { } why)
+        {
+            h.Open(Tag.Button);
+            if (menu) ButtonLook.MenuClasses(ref h, kind); else { ButtonLook.Classes(ref h, as_ ?? kind, iconOnly, Wide); if (!Wide) ButtonLook.SizeClass(ref h, Size); if (Mini) h.Class("sm"u8); if (PhoneRound) h.Class("phone-round"u8); }
+            if (extra is not null) h.Class(extra);
+            h.Set(Attr.Type, "button"); h.Flag(Attr.Disabled); h.AttrT(Attr.Title, why);
+            if (menu) ButtonLook.MenuInside(ref h, labelKey, IconName, Words); else ButtonLook.Inside(ref h, labelKey, IconName, iconOnly, Words, slot);
+            h.Close(Tag.Button);
+            return;
+        }
         h.Open(Tag.A); if (Id is not null) h.Set(Attr.Id, Id);
         if (menu) { ButtonLook.MenuClasses(ref h, kind); if (extra is not null) h.Class(extra); } else { ButtonLook.Classes(ref h, as_ ?? kind, iconOnly, Wide); if (!Wide) ButtonLook.SizeClass(ref h, Size); if (extra is not null) h.Class(extra); if (Mini) h.Class("sm"u8); if (PhoneRound) h.Class("phone-round"u8); } if (NativeApp) h.SetHandBack(Attr.Href, href); else h.Set(Attr.Href, href); if (NewTab) h.NewTab();
         if (OwnWindow)
@@ -749,9 +762,12 @@ public sealed class PageHead(string? titleKey, string? titleText, string? subKey
     /// <summary>The way back leads to the list of the settings or of the administration (decision 859): a wide screen has "Back" in its swapped side menu, so the stylesheet hides this one there.</summary>
     internal bool BackIsList { get; init; }
 
+    /// <summary>The page's tabs, right beside the title (<see cref="PageBody.HeadTabs"/>).</summary>
+    internal IComponent? Tabs { get; init; }
+
     public void Write(ref Html h)
     {
-        h.Open(Tag.Div); h.Class("page-head"u8); if (keepOnPhone) h.Class("keep-title"u8);
+        h.Open(Tag.Div); h.Class("page-head"u8); if (keepOnPhone) h.Class("keep-title"u8); if (Tabs is not null) h.Class("with-tabs"u8);
         if (back is not null)
         {
             h.Open(Tag.Span); h.Class("page-back"u8); if (BackIsList) h.Class("page-back-list"u8);
@@ -763,6 +779,7 @@ public sealed class PageHead(string? titleKey, string? titleText, string? subKey
         if (subKey is not null) { h.Open(Tag.P); h.Class("page-sub"u8); h.T(subKey); h.Close(Tag.P); }
         else if (subText is not null) { h.Open(Tag.P); h.Class("page-sub"u8); h.Text(subText); h.Close(Tag.P); }
         h.Close(Tag.Div);
+        if (Tabs is not null) { h.Open(Tag.Div); h.Class("page-actions"u8); h.Class("page-tabs"u8); Tabs.Write(ref h); h.Close(Tag.Div); }     // of the class of the actions: a phone keeps a head that holds them
         // the actions of a bar that opted in (ActionBar.InHeadWide): at the right of the title on a computer, in the round button above the pill on a phone (P1, P6)
         Acts?.WriteButtons(ref h, ShellFrame.PageMorePage, "page-acts");
         if (wide is { Count: > 0 }) { h.Open(Tag.Div); h.Class("page-actions-wide"u8); foreach (var a in wide) a.Write(ref h); h.Close(Tag.Div); }

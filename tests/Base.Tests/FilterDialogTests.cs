@@ -133,11 +133,11 @@ public class FilterDialogTests
     public void The_wide_side_list_scrolls_its_places_and_keeps_its_foot_in_the_window()
     {
         var css = Css("src", "Base.Ui", "Styles", "legacy.css");
-        Assert.Contains(".side .nav:not(.nav-foot) { flex: 1 1 auto; min-height: 0; overflow-y: auto;", css);
+        Assert.Contains(".side .nav:not(.nav-foot) { flex: 1 1 auto; min-height: 0; margin-inline: -4px; padding-inline: 4px; overflow: hidden auto;", css);
         Assert.Contains(".side .nav-foot { flex: none; }", css);
         Assert.Contains("position: sticky; top: 0; height: 100dvh;", css);                // as high as the window
         var kit = Repo.AllCss();
-        Assert.Contains(".side .nav:not(.nav-foot) { flex: 1 1 auto; min-height: 0; overflow-y: auto;", kit);
+        Assert.Contains(".side .nav:not(.nav-foot) { flex: 1 1 auto; min-height: 0; margin-inline: -4px; padding-inline: 4px; overflow: hidden auto;", kit);
     }
 
     [Fact]

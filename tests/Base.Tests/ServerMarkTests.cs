@@ -27,12 +27,15 @@ public class ServerMarkTests
         static string Of(params string[] names) => string.Join(' ', ServerMark.LabelsOf([.. names.Select(n => (n, (string?)null))]));
         Assert.Equal("DEV DS", Of("dev", "dev-ssh"));
         Assert.Equal("DEV DD", Of("dev", "Dev-Desktop"));
+        // the machine that is called like the label has it, whoever came first; another letter comes before a number
+        Assert.Equal("DS DEV", Of("dev-ssh", "dev"));
+        Assert.Equal("DEV DV", Of("dev", "devon"));
         Assert.Equal("CC CP CH", Of("Claude auf cubi", "Claude auf pve", "Claude auf haus"));
         Assert.Equal("SER SE2 SE3", Of("server1", "server2", "server3"));
-        Assert.Equal("NAS NA2 NA3", Of("nas", "NAS", "nas"));
+        Assert.Equal("NAS NS NA2", Of("nas", "NAS", "nas"));
         Assert.Equal("? ?2", Of("---", "***"));
         // what a person chose stands, also twice; a made one makes room for it
-        Assert.Equal(["DE2", "DEV", "dev"], ServerMark.LabelsOf([("dev", null), ("other", "DEV"), ("third", "dev")]));
+        Assert.Equal(["DV", "DEV", "dev"], ServerMark.LabelsOf([("dev", null), ("other", "DEV"), ("third", "dev")]));
         // many of one name still differ
         var many = ServerMark.LabelsOf([.. Enumerable.Repeat(("box", (string?)null), 60)]);
         Assert.Equal(60, many.Distinct(StringComparer.OrdinalIgnoreCase).Count());

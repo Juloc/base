@@ -36,6 +36,28 @@ public class LiveRegionTests
     }
 
     [Fact]
+    public void A_region_of_readings_says_so_in_one_attribute_and_only_when_it_follows_a_stream()
+    {
+        // decision 998
+        var html = Render(new LiveRegion("load", "/parts/load", "/api/live/load", new Text("7 %")) { Readings = true });
+        Assert.Equal("<b-region class=\"live-region\" data-region=\"load\" data-src=\"/parts/load\" data-stream=\"/api/live/load\" data-readings=\"1\">7 %</b-region>", html);
+        Assert.Equal(html.Replace(" data-readings=\"1\"", ""), Render(new LiveRegion("load", "/parts/load", "/api/live/load", new Text("7 %"))));
+        Assert.Equal("<b-region class=\"live-region\">7 %</b-region>", Render(new LiveRegion("load", "/parts/load", null, new Text("7 %")) { Readings = true }));
+    }
+
+    [Fact]
+    public void The_script_of_a_region_of_readings_does_not_glow_and_asks_only_while_the_page_is_visible()
+    {
+        // decision 998; what it does in a browser is walked (walkthrough.cs, "live region")
+        var js = new StreamReader(typeof(Page).Assembly.GetManifestResourceStream("assets/c/LiveRegion.js")!).ReadToEnd();
+        Assert.Contains("if (!('readings' in this.dataset)) for (const el of this.#glowing) this.#glow(el);", js);         // glow without the option only
+        Assert.Contains("if ('readings' in this.dataset && document.hidden) return;", js);                                  // hidden asks nothing
+        Assert.Contains("#seen = () => { if (!document.hidden) this.refresh(); };", js);                                    // visible again: one ask, no event needed
+        Assert.Contains("if ('readings' in this.dataset) document.addEventListener('visibilitychange', this.#seen);", js);
+        Assert.Contains("document.removeEventListener('visibilitychange', this.#seen);", js);
+    }
+
+    [Fact]
     public void The_page_keeps_one_connection_per_stream_for_its_feed_and_its_regions()
     {
         var assets = new Assets(typeof(Page).Assembly);

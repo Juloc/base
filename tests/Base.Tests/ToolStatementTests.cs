@@ -97,6 +97,16 @@ public sealed class ToolStatementTests
 
     private static string Reason(Reply r) => r.Error.GetProperty("data").GetProperty("reason").GetString()!;
 
+    [Fact]
+    public async Task A_joined_account_is_the_person_of_a_statement_only_at_the_hub_it_was_joined_at()
+    {
+        await using var w = await World.CreateAsync();
+        await w.Db.ExecAsync("update users set hub_linked = true, hub_issuer = 'https://old.example' where id = $1", w.Mia.Id);
+        Assert.Equal("not_found", (await w.CallAsync("read_items", new { })).ErrorCode);
+        await w.Db.ExecAsync("update users set hub_issuer = $1 where id = $2", w.Hub.Url, w.Mia.Id);
+        Assert.False(World.Result(await w.CallAsync("read_items", new { })).IsError);
+    }
+
     // ---- a right statement ----
 
     [Fact]

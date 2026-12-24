@@ -3,7 +3,9 @@ using System.Net.WebSockets;
 using System.Reflection;
 using System.Text;
 using System.Text.Json.Nodes;
+using Base.Service;
 using Base.Ui;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Base.Tests;
 
@@ -141,6 +143,45 @@ public class SoftNavBrowserTests
         page.AssertNoScriptError();
     }
 
+    private sealed class LongMenus : IPersonMenu
+    {
+        private const string Long = "a.very.long.name.of.a.person@subdomain.example.com";
+
+        public IReadOnlyList<MenuFold> For(Caller caller) => [new("a1", Ic.User, [new MenuEntry("/timeline/a1", null, Long), new MenuEntry("/timeline/b1", "nav.items")], Text: Long)
+            { Badge = MenuBadge.Of(1234, MenuBadgeTone.Quiet), Inner = new MenuFold("a1-f", Ic.Folder, [new MenuEntry("/timeline/f1", null, Long + Long) { Badge = MenuBadge.Of(1234, MenuBadgeTone.Quiet) }], null, Long) }];
+    }
+
+    /// <summary>The side menu scrolls up and down only: with an account of 50 letters, its group and the folders in it open or closed, and under the settings (decision 991). On a phone nothing stands out of the page.</summary>
+    [Fact]
+    public async Task The_menu_never_scrolls_sideways_however_long_a_name_is()
+    {
+        await using var page = await Page.OpenAsync(role: "admin", configure: b => b.Services.AddSingleton<IPersonMenu>(new LongMenus()),
+            options: o => o with { Places = [.. o.Places.Select(p => p.Path == "/timeline" ? p with { PersonMenu = true, NavGroup = "nav.items", GroupKey = ("/settings", "settings.title", Ic.Sliders) } : p)] });
+        const string Out = "[...document.querySelectorAll('.side, .side *')].filter((e) => { const was = e.scrollLeft; e.scrollLeft = 50; const moved = e.scrollLeft > 0; e.scrollLeft = was; return moved && !/hidden|clip/.test(getComputedStyle(e).overflowX); }).map((e) => e.className).join(', ')";
+        foreach (var width in new[] { 900, 1280, 2560 })
+        {
+            await page.WidthAsync(width);
+            foreach (var route in new[] { "/", "/settings" })
+            {
+                await page.LoadAsync(route, width);
+                Assert.Equal("", await page.TextAsync(Out));
+                if (route != "/") continue;
+                await page.RunAsync("document.querySelector('.side .pm > .ng-head').click()");
+                await page.UntilAsync("document.querySelector('.side .pm.open')");
+                Assert.Equal("", await page.TextAsync(Out));
+                await page.RunAsync("document.querySelector('.side .pm .pm > .ng-head').click()");
+                await page.UntilAsync("document.querySelector('.side .pm .pm.open')");
+                Assert.Equal("", await page.TextAsync(Out));
+                Assert.Equal("true", await page.TextAsync("String([...document.querySelectorAll('.side .pm-name')].every((n) => getComputedStyle(n).textOverflow === 'ellipsis'))"));
+                Assert.Equal("1", await page.TextAsync("String(document.querySelectorAll('.side .nav-label.with-key a[href=\"/settings\"]').length)"));
+            }
+        }
+        await page.WidthAsync(375);
+        await page.LoadAsync("/", 375);
+        Assert.Equal("true", await page.TextAsync("String(document.documentElement.scrollWidth <= innerWidth)"));
+        page.AssertNoScriptError();
+    }
+
     // one signed-in tab of a headless Chromium on the running app, spoken to by the DevTools protocol
     private sealed class Page : IAsyncDisposable
     {
@@ -158,15 +199,15 @@ public class SoftNavBrowserTests
         private static string? Chrome() => new[] { Environment.GetEnvironmentVariable("WALK_CHROME"), "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
             @"C:\Program Files\Google\Chrome\Application\chrome.exe", @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" }.FirstOrDefault(p => p is not null && File.Exists(p));
 
-        public static async Task<Page> OpenAsync(string before = "", string role = "viewer")
+        public static async Task<Page> OpenAsync(string before = "", string role = "viewer", Action<Microsoft.AspNetCore.Builder.WebApplicationBuilder>? configure = null, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null)
         {
             var chrome = Chrome();
             Assert.SkipWhen(chrome is null, "no Chromium on this machine (WALK_CHROME names one)");
             var page = new Page { _db = await TestDb.CreateAsync(migrate: false) };
             try
             {
-                page._kit = await StartAppKit.StartAsync(page._db, listen: true,
-                    options: o => o with { FrameBar = () => new Base.Web.Catalogue.FrameBarDemo(), SecondFactor = Base.Accounts.SecondFactorMode.Optional });
+                page._kit = await StartAppKit.StartAsync(page._db, listen: true, configure: configure,
+                    options: o => (options ?? (x => x))(o) with { FrameBar = () => new Base.Web.Catalogue.FrameBarDemo(), SecondFactor = Base.Accounts.SecondFactorMode.Optional });
                 var person = await page._kit.AddPersonAsync("Test Viewer", role, "en");
                 await page.StartAsync(chrome!);
                 foreach (var domain in new[] { "Page", "Runtime", "Log", "Network" }) await page.SendAsync(domain + ".enable");

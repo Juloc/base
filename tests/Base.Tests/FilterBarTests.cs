@@ -283,4 +283,27 @@ public class FilterBarTests
         Assert.DoesNotContain("filter=2", html);
         Assert.DoesNotContain("fb-3", html);
     }
+
+    [Fact]
+    public void A_strip_gives_the_phones_bar_one_key_with_the_number_of_active_filters_and_a_plain_bar_stays_as_it_was()
+    {
+        var strip = new FilterBar("s", "/", Filters(state: "open", week: true)) { Strip = true };
+        var html = Render(strip);
+        Assert.Contains("class=\"fbar strip\"", html);
+        var key = Assert.Single(strip.PhoneKeys().Filters);
+        Assert.Equal("#filter-sheet", key.Href);
+        Assert.Contains("id=\"filter-sheet\"", html);
+        Assert.Equal(2, key.Count);
+        Assert.Empty(new FilterBar("s", "/", []) { Strip = true }.PhoneKeys().Filters);
+        Assert.Contains("class=\"fbar\"", Render(Bar(Filters())));
+    }
+
+    [Fact]
+    public void Tabs_beside_the_title_are_in_the_head_right_after_it()
+    {
+        var html = Render(new PageHead(null, "Today", null, null, null, []) { Tabs = new Text("TABS") });
+        Assert.Contains("class=\"page-head with-tabs\"", html);
+        Assert.Contains("</h1></div><div class=\"page-actions page-tabs\">TABS</div>", html);
+        Assert.DoesNotContain("page-tabs", Render(new PageHead(null, "Today", null, null, null, [])));
+    }
 }
