@@ -803,7 +803,7 @@ class BDesk extends HTMLElement {
       entries: (item) => this.#entriesOf(item, this.#entries()), picture: (item) => this.#keyPicture(item), icon: (name) => this.#icon(name), word: (key, vars) => this.#word(key, vars),
       focus: (win) => this.#focus(win), minimise: (win) => this.#minimise(win), close: (win) => this.#close(win), enter: (win) => this.#enter(win),
       menu: (item, kind) => this.#popToggle(kind, item), closeMenu: () => this.#closePop(), menuOpen: () => !!this.#pop && !this.#pop.hidden,
-      open: (item) => this.#openKey(item), another: (item) => this.#another(item),
+      open: (item) => this.#openKey(item), another: (item) => this.#another(item), openRemote: (item) => item.dataset.app === this.dataset.remoteApp && this.#openRemote(item),
     };
   }
 

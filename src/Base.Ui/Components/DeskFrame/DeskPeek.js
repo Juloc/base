@@ -86,7 +86,7 @@ export class DeskPeek {
     if (action === 'unpeek') return true;
     if (action === 'menu' || action === 'winmenu') this.#ports.menu(item, action === 'menu' ? 'menu' : 'win');
     else if (action === 'launch') {
-      if (event.kind === 'click' && !event.shift && !event.ctrl) return false;
+      if (event.kind === 'click' && !event.shift && !event.ctrl) return this.#ports.openRemote(item);      // every window of the Remote app shows a session: a new one; else the link
       this.#ports.open(item);
     } else if (action === 'new') this.#ports.another(item);
     else if (action === 'minimise') this.#ports.minimise(list[0].win);
