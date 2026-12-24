@@ -117,4 +117,14 @@ public class BarFitTests
         var fit = new BarFit(2, "Debian-System", back: true) { Alone = 2, NoSearch = true, Small = true };
         Assert.True(Alone(fit.Key(2)) <= 375, fit.Key(2));
     }
+
+    [Fact]
+    public void A_part_in_place_of_the_name_asks_for_its_own_room_and_the_keys_give_way()
+    {
+        // the calendar's date and view: at 375 px the main action stands, everything else is behind the "⋮"
+        var fit = new BarFit(2, "Kalender", back: false, slot: 190);
+        Assert.True(BarFit.Step(fit.MainWidth) <= 375);
+        Assert.True(fit.Width(5) > 430);
+        Assert.True(new BarFit(2, "Kalender", back: false).Width(5) <= 375);
+    }
 }
