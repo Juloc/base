@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.101 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.102 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.101 (tagged 24 Dec)
 
 - **Additive: `Spark.Max` and `NumberBox.SparkMax`:** the top of the scale, 100 for a share, so 67 % is two thirds high also when it never changes. Without it the highest value is the top, as before.
 
