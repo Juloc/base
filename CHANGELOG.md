@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.107 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.108 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.107 (tagged 25 Dec)
 
 - **Changed look, desk on a PC (decision 1051):** the house (start button) stands directly before the keys of the apps, in the middle of the taskbar, and the start menu opens centred above it. The phone is unchanged.
 - **Additive: every desk window has "open in a new tab" beside reload (decision 1051)**, a real link with the address of the window menu's line. **Fix:** the script wrote that address onto the menu's "Reload" line instead.
