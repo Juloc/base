@@ -6938,7 +6938,16 @@
           "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "FilterWords",
+          "values": [
+            "Plain",
+            "Named",
+            "Sign"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
@@ -6985,6 +6994,11 @@
         {
           "name": "Views",
           "type": "ViewSwitch",
+          "access": "init"
+        },
+        {
+          "name": "Words",
+          "type": "FilterWords",
           "access": "init"
         }
       ],
@@ -7121,6 +7135,11 @@
         {
           "name": "Choices",
           "type": "Choice[]",
+          "access": "get"
+        },
+        {
+          "name": "IconName",
+          "type": "string",
           "access": "get"
         },
         {
@@ -20193,6 +20212,16 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Full",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
         {
           "name": "RemoveHref",
           "type": "string",

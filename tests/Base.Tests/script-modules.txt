@@ -17,6 +17,7 @@ Dock.js
 Drag.js
 FilePickRules.js
 FilterBar.js
+FitNames.js
 FrameKeys.js
 FrameSessions.js
 FrameTabs.js
