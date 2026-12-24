@@ -175,6 +175,7 @@ public partial class RuleFileTests
         // and, from 2.0.1 (the data selector of a chart, Chart.js): a get of the selector link's own address (this origin only, same-origin credentials), the chart of the answer put in place of the old one
         // and, from 2.0.1 (decision 731), the form that posts in the background and swaps named parts (Swap.js): the form's own body with its token, to this origin, the answer read as a page (never a second post)
         // and, from 2.0.1 (decision 785), the panel of a job with steps (JobPanel.js): a get of the app's own poll part of this origin, from its last seq, again after a gap
+        // and, from decision 995, the key of a job (JobKey.js): the form's own body with its token to this origin, and a get of the source or the page the server wrote (this origin only), of which attributes, class names and texts are taken over
         // and, from 2.0.1 (the update timeline, StepTimeline.js): a get of the poll address the server wrote into the element (a path of this server) every 2 seconds while an update runs; it writes class names and text only
         // and, from 2.0.1 (decision 841), the live terminal (LiveTerminal.js): the open, output, input, size and close addresses the app wrote into the element (paths of this server, checked again), with the header X-Base
         // and, from 2.0 (decision 403), the switch of the phone push (Push.js): it posts to the three doors of the push of this origin with the header X-Base, because the browser's PushManager is script
