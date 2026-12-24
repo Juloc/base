@@ -224,6 +224,17 @@ public class SplitViewTests
     }
 
     [Fact]
+    public void Only_the_open_look_links_the_cards_by_day()
+    {
+        var open = new PageUses();
+        Whole(new SplitView(null, new SplitPane(new Text("l"))) { Look = SplitLook.Open }, open);
+        Assert.Contains("c/SplitDays.css", open.Files);
+        var card = new PageUses();
+        Whole(new SplitView(null, new SplitPane(new Text("l"))), card);
+        Assert.DoesNotContain("c/SplitDays.css", card.Files);
+    }
+
+    [Fact]
     public void A_list_page_names_its_column_and_shows_the_list_where_there_is_room_for_one()
     {
         SplitPane List() => new(new Text("list")) { Title = "Inbox" };

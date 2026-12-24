@@ -16,7 +16,8 @@ public enum SplitLook
     Card,
     /// <summary>
     /// The list without a card from 1280 px of window: the list's name, its bar and the ground of the rows begin at the same x and nothing reaches past the column. The list starts at 40 % (its limits stay), the entry's title is 22 px
-    /// (26 from 900 px of window, 30 from 1900), the rows are dense (larger from 1900 px) and the entry's text has no measure of its own.
+    /// (26 from 900 px of window, 30 from 1900), the rows are dense (larger from 1900 px) and the entry's text has no measure of its own. Where the list stands alone and has <see cref="SplitRow.Group"/>s,
+    /// each group is a card of its own under its name from 900 px; below that one card and no names.
     /// </summary>
     Open,
 }
@@ -98,6 +99,7 @@ public sealed class SplitView(SplitPane? list, SplitPane entry) : IComponent, IM
     public void Write(ref Html h)
     {
         h.Use("c/SplitView.css");
+        if (Look == SplitLook.Open) h.Use("c/SplitDays.css");
         if (entry.TitleEnd is not null) h.Use("c/SplitEnd.css");
         var narrow = list is null ? null : Narrow;
         var divider = list is null ? null : Divider;
