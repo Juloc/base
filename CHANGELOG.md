@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.96 (on dev; the release will be 2.0.1)
 
+- **Additive: `FilterBar.KeyWord` (decision 1045):** the one key of a folded bar says "Filter" on a computer.
 - **Fixed: the sentence of a fault beside a round `JobKey` stays on one line** (on a phone's list it broke letter by letter).
 - **Fixed: the store's banner (`MediaHero` with `Tone`) has the thin ring of its glass again;** its pills and keys had taken the desk's tokens of the same name.
 

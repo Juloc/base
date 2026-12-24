@@ -149,6 +149,11 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     /// </summary>
     public bool Strip { get; init; }
 
+    /// <summary>
+    /// Where the bar is folded to its one key (narrower than 640 px of its own) and the window has 900 px or more, the key says "Filter" beside its sign (from 280 px of bar on). A phone keeps the round sign. Off (the default): the round sign everywhere.
+    /// </summary>
+    public bool KeyWord { get; init; }
+
     /// <summary>What the phone's bar shows of a strip: the key that opens the sheet of the filters, with the number of the active ones (the search key is the frame's own).</summary>
     internal Toolbar PhoneKeys() => new(labelKey, path) { Filters = filters.Length == 0 ? [] : [new ToolbarFilter("#" + SheetId, "filterbar.title", Ic.Sliders, ActiveCount())] };
 
@@ -238,8 +243,9 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         if (Views is not null) foreach (var (n, _) in Keep) if (n == Views.Name) throw new InvalidOperationException($"'{n}' is the name of the view switch: the bar keeps it itself, leave it out of Keep.");
         h.Use("c/FilterBar.js");
         if (Strip) h.Use("c/FilterStrip.css");
+        if (KeyWord) h.Use("c/FilterKeyWord.css");
         var needs = Needs(ref h);
-        h.Open(Tag.Div); h.Class("fbar"u8); if (Strip) h.Class("strip"u8);
+        h.Open(Tag.Div); h.Class("fbar"u8); if (Strip) h.Class("strip"u8); if (KeyWord) h.Class("key-word"u8);
         Form.Begin(ref h, path, "fb-form", get: true);
         h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, labelKey); h.Set(Attr.Autocomplete, "off");      // the fields say what the address says, never what the browser remembers (FilterBar.js)
         Carried(ref h);
