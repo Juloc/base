@@ -12,6 +12,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Additive: `ActionBar.IconsWhenNarrow` (decision 1045):** a pill in the content shows signs alone where its column has no room for the words.
 - **`SplitLook.Open` draws a card per day where the list stands alone (decision 1045);** below 900 px one card without day names.
 - **Fixed: a `SplitList` outside a `SplitView` had no stylesheet (decision 1045).**
+- **Additive: `LinkButton.Below` (0 or 1280, decision 1045).**
 
 ## 2.0.1-dev.97 (tagged 24 Dec)
 
@@ -31,7 +32,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.96 (tagged 24 Dec)
 
-- **Additive: `LinkButton.Below` (0 or 1280, decision 1045).**
 - **Fixed: the sentence of a fault beside a round `JobKey` stays on one line** (on a phone's list it broke letter by letter).
 - **Fixed: the store's banner (`MediaHero` with `Tone`) has the thin ring of its glass again;** its pills and keys had taken the desk's tokens of the same name.
 
