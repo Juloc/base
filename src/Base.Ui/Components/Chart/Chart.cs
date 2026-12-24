@@ -150,13 +150,19 @@ public static class ChartMath
     }
 
     /// <summary>
-    /// Which points of a line or area chart get an axis label: from the first, at one even step, so the labels are evenly spaced (12 points: every 3rd; 7 points: every 2nd), at most <see cref="Chart.MaxLabels"/>.
+    /// Which points of a line or area chart get an axis label: from the first, at one even step (12 points: every 3rd; 7 points: every 2nd), at most <see cref="Chart.MaxLabels"/>,
+    /// and always the last one, today mostly: beside the one before it when at least half a step lies between, else in its place.
     /// </summary>
     public static int[] AxisIndices(int n)
     {
         if (n <= 1) return n == 1 ? [0] : [];
         var step = (n - 1 + Chart.MaxLabels - 2) / (Chart.MaxLabels - 1);
-        return Enumerable.Range(0, (n - 1) / step + 1).Select(k => k * step).ToArray();
+        var at = Enumerable.Range(0, (n - 1) / step + 1).Select(k => k * step).ToList();
+        var left = n - 1 - at[^1];
+        if (left == 0) return [.. at];
+        if (left * 2 < step) at.RemoveAt(at.Count - 1);
+        at.Add(n - 1);
+        return [.. at];
     }
 
     private static readonly double[] Steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
@@ -623,7 +629,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
                 h.Open(Tag.Span);
                 h.Class("ch-x-" + (n == 1 ? 50 : (int)Math.Round((double)i / (n - 1) * 100)));
                 if (at.Length > 1) { if (k == 0) h.Class("first"u8); else if (i == n - 1) h.Class("last"u8); }      // one label stands in the middle
-                if (at.Length > (every ? 6 : 3) && k % 2 == 1) h.Class("ch-opt"u8);                                               // a phone drops every second one: still even
+                if (at.Length > (every ? 6 : 3) && (every ? (at.Length - 1 - k) % 2 == 1 : i != n - 1 && (k % 2 == 1 || k == at.Length - 2))) h.Class("ch-opt"u8);                                               // a narrow card drops every second one, never the last
                 h.Text(points[i].Label);
                 h.Close(Tag.Span);
             }
