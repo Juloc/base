@@ -177,7 +177,7 @@ internal sealed class CatalogueJobsPage(CatalogueJobs jobs) : Page
         page.Title("catalog.jobs.title");
         if (_ask)
         {
-            page.Add(new ConfirmDialog("catalog.jobs.ask", [new Muted("catalog.jobs.ask_text"), new HiddenField("job", "ask")], "catalog.live.jobkey.update", CatalogueJobs.Path, CatalogueJobs.Path, danger: false, icon: Ic.Refresh));
+            page.Add(new ConfirmDialog("catalog.jobs.ask", [new Muted("catalog.jobs.ask_text")], "catalog.live.jobkey.update", CatalogueJobs.Path, CatalogueJobs.Path, danger: false, icon: Ic.Refresh) { Fields = [new HiddenField("job", "ask")] });
             return;
         }
         var app = new ShelfApp("Notes", "/base/catalog") { Line = "example.com", Action = jobs.Row(_who) };

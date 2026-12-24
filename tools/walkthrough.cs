@@ -1220,6 +1220,7 @@ var skippedBehaviours = new List<string>();
                 await Press("region");
                 await Eval("window.__seen = []; setInterval(() => { const k = document.querySelector('#cat-job-region'); __seen.push([k.dataset.state, Number(k.querySelector('.jk-key').getAttribute('aria-valuenow') || 0), k === __node, document.activeElement === k.querySelector('.jk-key'), document.querySelector('b-region p').textContent]); }, 100); true");
                 expect(await Until(State("region") + " === 'done'", 16000), "the key in the region did not get to done: " + await Eval(State("region")));
+                await Task.Delay(400);
                 var seen = (await Q("__seen"))!.AsArray();
                 expect(seen.All(x => (bool)x![2]!), "the key was replaced by another node");
                 expect(seen.Where(x => (string)x![0]! != "done").All(x => (bool)x![3]!), "the focus was lost");

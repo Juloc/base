@@ -187,9 +187,20 @@ public sealed class JobKey(string action, string labelKey) : IComponent
         Label(ref h, "jk-back", "refund", s.Name == "back" && s.TextKey is { } back ? back : "jobkey.back");
         Label(ref h, "jk-failed", Ic.Refresh, "jobkey.retry", "jobkey.again");
         Label(ref h, "jk-locked", Ic.Lock, labelKey);
-        foreach (var step in Steps) Label(ref h, "jk-reserve", IconName, step);
+        // the widest a running key can be, whatever it says now: each of its words with "100 %" (and "99 of 99")
+        Reserve(ref h, RunningKey);
+        foreach (var step in Steps) Reserve(ref h, step);
         h.Close(Tag.Span);
         h.Close(asLink ? Tag.A : Tag.Button);
+    }
+
+    private void Reserve(ref Html h, string words)
+    {
+        h.Open(Tag.Span); h.Class("jk-l"u8); h.Class("jk-reserve"u8);
+        h.Open(Tag.Span); h.Class("jk-text"u8); h.T(words); h.Close(Tag.Span);
+        h.Open(Tag.Span); h.Class("jk-pct"u8); h.T("jobkey.percent", ("n", "100")); h.Close(Tag.Span);
+        if (Counts) { h.Open(Tag.Span); h.Class("jk-of"u8); h.T("jobkey.of", ("n", "99"), ("total", "99")); h.Close(Tag.Span); }
+        h.Close(Tag.Span);
     }
 
     private static void Label(ref Html h, string cls, string icon, string key, string? shortKey = null)
