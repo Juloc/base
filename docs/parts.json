@@ -287,6 +287,11 @@
           "access": "init"
         },
         {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Href",
           "type": "string",
           "access": "init"
@@ -428,6 +433,11 @@
         {
           "name": "Cat",
           "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Dialog",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -7267,6 +7277,11 @@
           "access": "get"
         },
         {
+          "name": "IconName",
+          "type": "string",
+          "access": "get"
+        },
+        {
           "name": "Kind",
           "type": "FilterKind",
           "access": "get"
@@ -8009,6 +8024,16 @@
         {
           "name": "EmptyKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "End",
+          "type": "IComponent[]",
+          "access": "init"
+        },
+        {
+          "name": "Fixed",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -11312,8 +11337,23 @@
           "access": "init"
         },
         {
+          "name": "LoadKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NoteKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "OutsideImages",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "ReplacedBy",
+          "type": "string",
           "access": "init"
         },
         {
@@ -11938,6 +11978,11 @@
         {
           "name": "Primary",
           "type": "LinkButton",
+          "access": "init"
+        },
+        {
+          "name": "PrimaryKey",
+          "type": "IComponent",
           "access": "init"
         },
         {
@@ -13170,6 +13215,11 @@
           "access": "init"
         },
         {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Kind",
           "type": "MenuKind",
           "access": "init"
@@ -13606,6 +13656,11 @@
         {
           "name": "MaxChips",
           "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Neighbours",
+          "type": "bool",
           "access": "init"
         }
       ],
@@ -14478,6 +14533,29 @@
       "members": [],
       "constructors": [
         "(ListPlace place)"
+      ]
+    },
+    {
+      "name": "PageKeys",
+      "folder": "src/Base.Ui/Components/PageKeys",
+      "purpose": "A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog).",
+      "ids": [
+        "keyboard-shortcuts"
+      ],
+      "entries": [
+        {
+          "id": "keyboard-shortcuts",
+          "title": "Keyboard shortcuts",
+          "group": "Calendar",
+          "purpose": "A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(Shortcut[] keys)"
       ]
     },
     {
@@ -15627,6 +15705,59 @@
       ],
       "constructors": [
         "(string action, string labelKey)"
+      ]
+    },
+    {
+      "name": "PrintButton",
+      "folder": "src/Base.Ui/Components/PrintButton",
+      "purpose": "Opens the browser's print: paper or a PDF, A4 or Letter.",
+      "ids": [
+        "print-button"
+      ],
+      "entries": [
+        {
+          "id": "print-button",
+          "title": "Print button",
+          "group": "Calendar",
+          "purpose": "Opens the browser's print: paper or a PDF, A4 or Letter."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ButtonKind",
+          "values": [
+            "Tonal",
+            "Primary",
+            "Quiet",
+            "Danger",
+            "QuietDanger",
+            "Outline",
+            "Neutral",
+            "Confirm"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "ButtonKind",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey)"
       ]
     },
     {
@@ -17206,6 +17337,56 @@
       ]
     },
     {
+      "name": "Shortcut",
+      "folder": "src/Base.Ui/Components/PageKeys",
+      "purpose": "A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog).",
+      "ids": [
+        "keyboard-shortcuts"
+      ],
+      "entries": [
+        {
+          "id": "keyboard-shortcuts",
+          "title": "Keyboard shortcuts",
+          "group": "Calendar",
+          "purpose": "A page names its keys and what each presses: an address, or a control of the page by its id (its normal click, so a dialog link opens its dialog)."
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "Go",
+        "Press"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "Control",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "get"
+        }
+      ],
+      "constructors": []
+    },
+    {
       "name": "ShownOnceBox",
       "folder": "src/Base.Web/Pages",
       "purpose": "A key or codes that are shown only once (decisions 460 and 985): the value in a field, a key in one line or on a narrow box in two clean halves, Copy (with scr…",
@@ -17806,6 +17987,35 @@
       ]
     },
     {
+      "name": "SplitDivider",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
+      "ids": [
+        "list-and-entry-side-by-side"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry-side-by-side",
+          "title": "List and entry side by side",
+          "group": "Frame",
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "SplitDivider",
+          "values": [
+            "Side",
+            "Below"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "SplitList",
       "folder": "src/Base.Ui/Components/SplitView",
       "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
@@ -17996,10 +18206,24 @@
           "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "SplitDivider",
+          "values": [
+            "Side",
+            "Below"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Divider",
+          "type": "SplitDivider?",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(SplitPane list, SplitPane entry)"
       ]
@@ -20171,6 +20395,11 @@
           "access": "init"
         },
         {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Href",
           "type": "string",
           "access": "init"
@@ -20800,6 +21029,16 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Full",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
         {
           "name": "RemoveHref",
           "type": "string",
@@ -21570,6 +21809,11 @@
           "access": "init"
         },
         {
+          "name": "Do",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "From",
           "type": "string",
           "access": "init"
@@ -22103,6 +22347,80 @@
       ],
       "constructors": [
         "(DateOnly? day, TimeOnly? time)"
+      ]
+    },
+    {
+      "name": "WhenRow",
+      "folder": "src/Base.Ui/Components/WhenRow",
+      "purpose": "The day and the two times of something with a start and an end in one line; All day and Several days are lines of their own with the switch at the right.",
+      "ids": [
+        "day--from-and-to"
+      ],
+      "entries": [
+        {
+          "id": "day--from-and-to",
+          "title": "Day, from and to",
+          "group": "Calendar",
+          "purpose": "The day and the two times of something with a start and an end in one line; All day and Several days are lines of their own with the switch at the right."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AllDay",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Autofocus",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Date",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "From",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LastDay",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Names",
+          "type": "WhenNames",
+          "access": "init"
+        },
+        {
+          "name": "SeveralDays",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "To",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "WithAllDay",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "WithSeveralDays",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(FormState state)"
       ]
     },
     {

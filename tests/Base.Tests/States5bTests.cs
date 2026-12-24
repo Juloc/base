@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Buffers;
 using System.Text;
 using Base.Ui;
@@ -68,6 +69,35 @@ public class States5bTests
         DeskPanel.Write(ref h, 0);
         var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
         Assert.Contains("<div class=\"notice-loading\" role=\"status\" hidden><span class=\"sr-only\">Loading</span><span class=\"skeleton title\"", html);
+    }
+
+    [Fact]
+    public void The_head_of_the_notices_stands_once_before_the_list_with_its_keys_and_an_empty_list_has_none()
+    {
+        static string Show(params NoticeEntry[] entries)
+        {
+            var buffer = new ArrayBufferWriter<byte>();
+            var h = new Html(buffer, HtmlWriterTests.Texts(("notif.title", "Head"), ("notif.read_all_short", "Read all"), ("notif.clear", "Clear all"), ("notif.mark_read", "Read"),
+                ("notif.dismiss", "Dismiss"), ("notif.unread", "unread"), ("notif.none", "None"), ("notif.none_text", "Nothing")), "token");
+            new NoticeList(entries, "/notifications").Write(ref h);
+            return Encoding.UTF8.GetString(buffer.WrittenSpan);
+        }
+        static NoticeEntry Entry(long id, bool read) => new(id, "App", "Title", "", null, "info", DateTimeOffset.UnixEpoch, read);
+
+        var unread = Show(Entry(1, false), Entry(2, false));
+        Assert.Single(Regex.Matches(unread, "class=\"notice-bulk\""));
+        Assert.Single(Regex.Matches(unread, ">Head</h2>"));
+        Assert.Single(Regex.Matches(unread, "value=\"all\""));
+        Assert.Single(Regex.Matches(unread, "value=\"clear\""));
+        Assert.True(unread.IndexOf("notice-bulk", StringComparison.Ordinal) < unread.IndexOf("notice-list", StringComparison.Ordinal));       // outside what scrolls
+
+        var read = Show(Entry(1, true));
+        Assert.DoesNotContain("value=\"all\"", read);
+        Assert.Single(Regex.Matches(read, "value=\"clear\""));
+
+        var none = Show();
+        Assert.DoesNotContain("notice-bulk", none);
+        Assert.DoesNotContain("<form", none);
     }
 
     [Fact]

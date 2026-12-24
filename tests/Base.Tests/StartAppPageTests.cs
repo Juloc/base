@@ -200,7 +200,7 @@ public partial class StartAppPageTests
         Assert.Contains("State: Open", byDefault);
         Assert.Contains("Water plants", await Page(kit, "/?open=0", member));                     // the page's own choice wins over the setting
         // a search keeps the choice of the page
-        Assert.Contains("<option value=\"done\" selected>", await Page(kit, "/?open=0&q=a", member));
+        Assert.Contains("<option value=\"done\" selected data-n=", await Page(kit, "/?open=0&q=a", member));
         // a long search is cut, and a text with odd characters is only a text
         Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(kit.Get("/?q=" + new string('a', 500) + "%27%22%3Cb%3E%5C", member.Token))).StatusCode);
     }
