@@ -97,6 +97,47 @@ public class SoftNavBrowserTests
         page.AssertNoScriptError();
     }
 
+    /// <summary>The line between the list and the entry: dragged and moved by keys, held in its limits, remembered, and there again after a reload before anything else (decision 1008).</summary>
+    [Theory]
+    [InlineData("side", "ArrowLeft", "ArrowRight", 320, 480)]
+    [InlineData("below", "ArrowUp", "ArrowDown", 200, 200)]
+    public async Task The_divider_is_dragged_moved_by_keys_and_remembered(string way, string back, string on, int least, int other)
+    {
+        const string Divider = "document.querySelector('.split-divider')";
+        await using var page = await Page.OpenAsync(role: "admin");
+        await page.WidthAsync(1440);
+        await page.LoadAsync("/base/catalog/long-split?divider=" + way, 1440);
+        await page.UntilAsync($"{Divider} && !{Divider}.hidden && {Divider}.getAttribute('aria-valuenow')");
+        var now = $"String(Math.round(document.querySelector('.split-side').getBoundingClientRect().{(way == "side" ? "width" : "height")}))";
+        async Task<int> Now() => int.Parse(await page.TextAsync(now), System.Globalization.CultureInfo.InvariantCulture);
+        Task Key(string key, bool shift = false) => page.RunAsync($"{Divider}.dispatchEvent(new KeyboardEvent('keydown', {{ key: '{key}', shiftKey: {(shift ? "true" : "false")}, bubbles: true, cancelable: true }}))");
+        var start = await Now();
+        await Key(on);
+        Assert.Equal(start + 16, await Now());
+        await Key(back, shift: true);
+        Assert.Equal(Math.Max(least, start + 16 - 64), await Now());
+        await Key("Home");
+        Assert.Equal(least, await Now());
+        await Key("End");
+        var most = await Now();
+        Assert.Equal(await page.TextAsync($"{Divider}.getAttribute('aria-valuemax')"), most.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Assert.True(await page.IsAsync($"document.querySelector('.split-entry').getBoundingClientRect().{(way == "side" ? "width" : "height")} >= {other - 1}"));
+        await Key("Enter");
+        Assert.Equal(start, await Now());
+        await page.DragAsync(".split-divider", way == "side" ? 100 : 0, way == "side" ? 0 : 60);
+        var kept = await Now();
+        Assert.InRange(kept, start + (way == "side" ? 98 : 58), start + (way == "side" ? 102 : 62));
+        await page.LoadAsync("/base/catalog/long-split?divider=" + way, 1440);
+        Assert.Equal(kept, await Now());
+        await page.WidthAsync(1280);          // a smaller window: the limits hold and the kept size stays
+        await page.UntilAsync($"Number({Divider}.getAttribute('aria-valuemax')) >= Number({Divider}.getAttribute('aria-valuenow'))");
+        Assert.Equal(kept.ToString(System.Globalization.CultureInfo.InvariantCulture), await page.TextAsync($"localStorage.getItem('base.split.size.{way}')"));
+        await page.RunAsync($"{Divider}.dispatchEvent(new MouseEvent('dblclick', {{ bubbles: true }}))");
+        Assert.Equal("null", await page.TextAsync($"String(localStorage.getItem('base.split.size.{way}'))"));
+        Assert.True(await page.IsAsync("document.documentElement.scrollWidth <= innerWidth"));
+        page.AssertNoScriptError();
+    }
+
     /// <summary>Back to a list whose row is gone (archived or deleted from its entry): the list is there at once, no rows are asked beyond what the person had, and nothing goes on loading by itself.</summary>
     [Fact]
     public async Task Back_to_a_list_whose_row_is_gone_shows_it_at_once_and_loads_nothing_more()
@@ -275,6 +316,19 @@ public class SoftNavBrowserTests
             await RunAsync($"scrollTo({{ top: {place}, behavior: 'instant' }})");
             await UntilAsync($"Math.abs(scrollY - {place}) <= 2");
             await Task.Delay(300, Ct);        // the browser notes the place of an entry a moment after it was reached
+        }
+
+        public async Task<bool> IsAsync(string condition) => (bool)(await EvaluateAsync(condition))!;
+
+        /// <summary>A real drag of the mouse from the middle of the element by so many pixels.</summary>
+        public async Task DragAsync(string selector, int x, int y)
+        {
+            var at = (await TextAsync($"(() => {{ const r = document.querySelector('{selector}').getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2); }})()")).Split(' ').Select(n => int.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            Task Mouse(string type, int px, int py) => SendAsync("Input.dispatchMouseEvent", new JsonObject { ["type"] = type, ["x"] = px, ["y"] = py, ["button"] = "left", ["buttons"] = type == "mouseReleased" ? 0 : 1, ["clickCount"] = 1 });
+            await Mouse("mousePressed", at[0], at[1]);
+            await Mouse("mouseMoved", at[0] + x / 2, at[1] + y / 2);
+            await Mouse("mouseMoved", at[0] + x, at[1] + y);
+            await Mouse("mouseReleased", at[0] + x, at[1] + y);
         }
 
         public Task ClickAsync(string selector) => RunAsync($"document.querySelector('{selector}').click()");

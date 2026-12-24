@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
+- **A line to drag between list and entry (decision 1008):** `SplitView.Divider = SplitDivider.Side | Below`. A focusable `role="separator"`: drag, arrow keys 16 px (with Shift 64), Home and End, double click or Enter for the default; the list keeps 320 px and the entry 480 px (200 px each with the entry below), the size is remembered per device and arrangement and is there in the first paint; `Below` needs 700 px of height. Without it (every caller so far) nothing changes; without script no line is shown.
+
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.

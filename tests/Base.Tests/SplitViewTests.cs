@@ -89,6 +89,47 @@ public class SplitViewTests
         Assert.Contains("!file.EndsWith(\".first.js\"", File.ReadAllText(Repo.Path_("src", "Base.Ui", "PageDocument.cs")));
     }
 
+    [Theory]
+    [InlineData(SplitDivider.Side, "two", "side", "vertical", "Width of the list")]
+    [InlineData(SplitDivider.Below, "below", "below", "horizontal", "Height of the list")]
+    public void With_a_divider_a_hidden_separator_stands_between_the_two_and_the_scripts_are_asked_for(SplitDivider way, string look, string arrange, string orientation, string name)
+    {
+        var view = new SplitView(new SplitPane(new Text("list")), new SplitPane(new Text("entry"))) { Divider = way };
+        var uses = new PageUses();
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts([("split.resize_side", "Width of the list"), ("split.resize_below", "Height of the list")]), "tok", null, uses);
+        view.Write(ref h);
+        Assert.Equal($"<div class=\"split-view {look} resizable\"><section class=\"split-pane split-side\"><div class=\"split-scroll\">list</div></section>"
+            + $"<b-splitdivider class=\"split-divider\" role=\"separator\" tabindex=\"0\" aria-orientation=\"{orientation}\" aria-label=\"{name}\" data-arrange=\"{arrange}\" hidden></b-splitdivider>"
+            + "<div class=\"split-pane split-entry\"><div class=\"split-scroll\">entry</div></div></div>", Encoding.UTF8.GetString(buffer.WrittenSpan));
+        Assert.Contains("c/SplitDivider.first.js", uses.Files);          // before the first paint
+        Assert.Contains("c/SplitDivider.js", uses.Files);
+    }
+
+    [Fact]
+    public void Without_a_divider_or_without_a_list_nothing_changes()
+    {
+        var uses = new PageUses();
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(Words), "tok", null, uses);
+        new SplitView(new SplitPane(new Text("list")), new SplitPane(new Text("entry"))).Write(ref h);
+        Assert.Equal("<div class=\"split-view two\"><section class=\"split-pane split-side\"><div class=\"split-scroll\">list</div></section><div class=\"split-pane split-entry\"><div class=\"split-scroll\">entry</div></div></div>",
+            Encoding.UTF8.GetString(buffer.WrittenSpan));
+        Assert.DoesNotContain(uses.Files, f => f.Contains("SplitDivider", StringComparison.Ordinal));
+        new SplitView(null, new SplitPane(new Text("entry"))) { Divider = SplitDivider.Side }.Write(ref h);
+        Assert.DoesNotContain(uses.Files, f => f.Contains("SplitDivider", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_limits_of_the_divider_are_the_same_in_the_stylesheet_and_the_script()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");
+        Assert.Contains("clamp(320px, var(--split-side, clamp(360px, 34%, 620px)), max(320px, 100% - 480px - var(--s5)))", css);
+        Assert.Contains("clamp(200px, var(--split-below, 40%), max(200px, 100% - 200px - var(--s5)))", css);
+        Assert.Contains("@media (min-width: 1280px) and (min-height: 700px)", css);
+        Assert.Contains("const LEAST = { side: [320, 480], below: [200, 200] };", Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitDivider.js"));
+    }
+
     [Fact]
     public void The_view_fills_the_height_in_a_window_of_the_desktop_too()
     {
