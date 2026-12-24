@@ -1245,3 +1245,7 @@ daymarks.skipped = skipped
 daymarks.missed = missed
 daymarks.none = nothing planned
 daymarks.conflict = does not fit
+
+outside.window_title = Done
+outside.window_line = The app goes on from here.
+outside.window_go = Continue

@@ -213,3 +213,7 @@ daymarks.skipped = dilewati
 daymarks.missed = terlewat
 daymarks.none = tidak ada rencana
 daymarks.conflict = tidak muat
+
+outside.window_title = Selesai
+outside.window_line = Aplikasi melanjutkan dari sini.
+outside.window_go = Lanjutkan
