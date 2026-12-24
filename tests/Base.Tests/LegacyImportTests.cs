@@ -45,6 +45,72 @@ public class LegacyImportTests
     // ---- the import ----
 
     [Fact]
+    public async Task The_apps_own_write_commits_with_the_person_or_not_at_all_and_the_person_is_found_again_without_the_name()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db);
+        var legacy = TestAccounts.LegacyHash(Old);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => a.Import.ImportAsync("ada", legacy, "member", false, "account-1", (_, _, _) => throw new InvalidOperationException("the app's write failed")));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from users"));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from user_settings"));
+
+        var written = Guid.Empty;
+        var made = await a.Import.ImportAsync("ada", legacy, "member", false, "account-1", async (tx, id, ct) =>
+        {
+            written = id;
+            await tx.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'app.mark', 'true')", ct, id);
+        });
+        Assert.True(made.Ok, made.Error?.Code);
+        Assert.Equal(made.Value, written);
+        Assert.Equal(2L, await db.ScalarAsync<long>("select count(*) from user_settings"));
+
+        Assert.Equal(made.Value, await a.Import.FindAsync("account-1", null));
+        Assert.Equal(made.Value, await a.Import.FindAsync("account-2", legacy));                       // still holds that very hash
+        Assert.Null(await a.Import.FindAsync("account-2", TestAccounts.LegacyHash(Old)));                // another hash of the same password
+        Assert.Null(await a.Import.FindAsync("ada", null));                                              // never by the name
+    }
+
+    [Fact]
+    public async Task A_replaced_old_password_ends_the_sessions_and_is_the_one_that_signs_in()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (a, id) = await ImportedAsync(db, secondFactorOptional: true);
+        const string Later = "password changed in the other system";
+        Assert.True((await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip)).Ok);
+        Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from sessions"));
+
+        Assert.True(await a.Import.ReplacePasswordAsync(id, TestAccounts.LegacyHash(Later)));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from sessions"));
+        Assert.False((await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip)).Ok);
+        var signedIn = await a.Service.BeginLoginAsync("ada", Later, TestAccounts.Ip);
+        Assert.True(signedIn.Ok, signedIn.Error?.Code);
+        Assert.NotNull(signedIn.Value.Done);
+        var after = (await a.Users.FindByIdAsync(id))!;
+        Assert.StartsWith("argon2id$", after.PasswordHash);
+        Assert.False(after.Imported);
+
+        Assert.False(await a.Import.ReplacePasswordAsync(id, "not a hash"));
+        Assert.False(await a.Import.ReplacePasswordAsync(Guid.NewGuid(), TestAccounts.LegacyHash(Later)));
+    }
+
+    [Fact]
+    public async Task A_person_with_an_authenticator_keeps_it_when_the_old_password_is_replaced()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db);
+        var secret = await ConfirmedAsync(a, "bob");
+        var bob = (await a.Users.FindByNameAsync("bob"))!.Id;
+        const string Later = "password changed in the other system";
+
+        Assert.True(await a.Import.ReplacePasswordAsync(bob, TestAccounts.LegacyHash(Later)));
+        var begun = await a.Service.BeginLoginAsync("bob", Later, TestAccounts.Ip);
+        Assert.True(begun.Ok, begun.Error?.Code);
+        Assert.Null(begun.Value.Done);                                                                    // the code is still asked
+        Assert.True((await a.Service.FinishLoginAsync(begun.Value.StepToken, a.Code(secret), TestAccounts.Ip, "agent")).Ok);
+    }
+
+    [Fact]
     public async Task The_import_maps_name_role_and_blocked_and_keeps_the_old_hash_with_its_prefix()
     {
         await using var db = await TestDb.CreateAsync();

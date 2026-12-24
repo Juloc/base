@@ -145,14 +145,21 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
 
     public Task SetRolesAsync(Guid id, string[] roles, CancellationToken ct = default) => db.ExecAsync("update users set roles = $2 where id = $1", ct, id, roles);
 
+    /// <summary>Who counts as an administrator that can sign in: active, and confirmed, from outside, or imported (who signs in with the old password).</summary>
+    private const string SigningAdmin = "state = 'active' and 'admin' = any(roles) and (totp_confirmed or outside or imported)";
+
+    /// <summary>The administrators other than <paramref name="id"/> who can sign in. Zero: the person must keep the role, stay unblocked and stay (AUTH-12).</summary>
+    public Task<long> CountOtherActiveAdminsAsync(Guid id, CancellationToken ct = default) =>
+        db.ScalarAsync<long>($"select count(*) from users where id <> $1 and {SigningAdmin}", ct, id);
+
     /// <summary>
     /// Changes the one role of a person, unless that would leave the app without an active administrator (AUTH-12): the one place for every way a role changes
     /// (an administrator's change and the sign-in through the hub). The check and the change are one statement. False: the role was not changed.
     /// </summary>
     public async Task<bool> TrySetRoleAsync(Guid id, string role, CancellationToken ct = default) =>
         await db.ExecAsync(
-            "update users set roles = $2 where id = $1 and not (state = 'active' and 'admin' = any(roles) and (totp_confirmed or outside) and $3 <> 'admin' " +
-            "and (select count(*) from users where state = 'active' and 'admin' = any(roles) and (totp_confirmed or outside)) <= 1)", ct, id, new[] { role }, role) == 1;
+            $"update users set roles = $2 where id = $1 and not ({SigningAdmin} and $3 <> 'admin' " +
+            $"and not exists (select 1 from users where id <> $1 and {SigningAdmin}))", ct, id, new[] { role }, role) == 1;
 
     /// <summary>
     /// Sets the one role of a person WITHOUT the guard of <see cref="TrySetRoleAsync"/>: only for the sign-in through the hub, which always decides the role, also for the last administrator (decision 384, AUTH-12).
@@ -189,7 +196,8 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     public Task SetPasswordAsync(Guid id, string passwordHash, bool endSessions, CancellationToken ct = default, Guid? keepSession = null) =>
         db.InTransactionAsync(async (conn, tx) =>
         {
-            await conn.ExecAsync(tx, "update users set password_hash = $2 where id = $1", ct, id, passwordHash);
+            // a password set here ends the old one of an import; a person who still has to set the authenticator up stays imported
+            await conn.ExecAsync(tx, "update users set password_hash = $2, imported = imported and not totp_confirmed, imported_at = case when totp_confirmed then null else imported_at end where id = $1", ct, id, passwordHash);
             if (endSessions)
             {
                 await conn.ExecAsync(tx, "delete from sessions where user_id = $1 and ($2::uuid is null or id <> $2)", ct, id, keepSession);
@@ -309,16 +317,44 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     /// A person who comes over from another system with the old password hash (decision 757): <paramref name="legacyHash"/> is the text <see cref="LegacyHashes.Store"/> made. The person is active (or blocked) with the flag "imported" and a placeholder authenticator key nobody can use;
     /// the first sign-in with the old password replaces the hash by Argon2id and sets the second factor up. Null when the name is taken (the unique index decides). Only <see cref="PeopleImport"/> calls it: the name, the role and the hash are checked there.
     /// </summary>
-    internal async Task<Guid?> CreateImportedAsync(string name, string legacyHash, string role, bool blocked, DateTimeOffset at, CancellationToken ct = default)
+    internal async Task<Guid?> CreateImportedAsync(string name, string legacyHash, string role, bool blocked, DateTimeOffset at, string? reference,
+        Func<NpgsqlConnection, NpgsqlTransaction, Guid, CancellationToken, Task> also, CancellationToken ct = default)
     {
         var id = Ids.New();
         try
         {
-            await db.ExecAsync("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles, state, imported, imported_at) values ($1, $2, $3, $4, false, $5, $6, true, $7)", ct,
-                id, name, legacyHash, Seal(id, Totp.NewSecret()), new[] { role }, blocked ? PersonState.Blocked : PersonState.Active, at);
+            await db.InTransactionAsync(async (conn, tx) =>
+            {
+                await conn.ExecAsync(tx, "insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles, state, imported, imported_at) values ($1, $2, $3, $4, false, $5, $6, true, $7)", ct,
+                    id, name, legacyHash, Seal(id, Totp.NewSecret()), new[] { role }, blocked ? PersonState.Blocked : PersonState.Active, at);
+                if (reference is not null) await conn.ExecAsync(tx, "insert into user_settings (user_id, key, value) values ($1, $2, to_jsonb($3::text))", ct, id, ImportReferenceKey, reference);
+                await also(conn, tx, id, ct);
+            }, ct);
         }
-        catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation) { return null; }
+        catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation && e.TableName == "users") { return null; }
         return id;
+    }
+
+    /// <summary>An old hash in the place of the password of a person who signs in already (or is blocked): the person is marked imported again, the sessions and remembered devices end. False for anybody else.</summary>
+    internal Task<bool> ReplaceWithOldHashAsync(Guid id, string legacyHash, DateTimeOffset at, CancellationToken ct) =>
+        db.InTransactionAsync(async (conn, tx) =>
+        {
+            if (await conn.ExecAsync(tx, "update users set password_hash = $2, imported = true, imported_at = $3 where id = $1 and state in ('active', 'blocked')", ct, id, legacyHash, at) != 1) return false;
+            await conn.ExecAsync(tx, "delete from sessions where user_id = $1", ct, id);
+            await conn.ExecAsync(tx, "delete from remembered_devices where user_id = $1", ct, id);
+            return true;
+        }, ct);
+
+    /// <summary>The setting of an imported person that keeps what the importing app named it by.</summary>
+    private const string ImportReferenceKey = "import.reference";
+
+    /// <summary>The one person an import made for this reference, or who still holds exactly this old hash. Null when there is none, or more than one.</summary>
+    internal async Task<Guid?> FindImportedAsync(string reference, string legacyHash, CancellationToken ct)
+    {
+        var found = await db.QueryAsync(
+            "select u.id from users u left join user_settings s on s.user_id = u.id and s.key = $3 where s.value = to_jsonb($1::text) or (u.imported and u.password_hash = $2) limit 2",
+            r => r.GetGuid(0), ct, reference, legacyHash, ImportReferenceKey);
+        return found.Count == 1 ? found[0] : null;
     }
 
     /// <summary>A new authenticator key and new recovery codes for an imported person whose second factor is not set up (the sign-in with the old password shows them once). Nothing counts before <see cref="ConfirmImportedAsync"/>. False when the person is not such a person (any more).</summary>

@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
+- **Fixed (AUTH-12):** an administrator can be blocked, lowered or deleted whenever another one can sign in; before, one without a confirmed authenticator was refused although another administrator existed. An imported administrator whose import is still valid now counts as one who can sign in. `UserStore.CountOtherActiveAdminsAsync`.
+- **Additive (the import):** `PeopleImport.ImportAsync` with the app's own write in the same transaction and a reference, `FindAsync`, `ReplacePasswordAsync`; `BaseAppOptions.AfterMigrations`. A replaced password marks the person as imported again until the first sign-in with it; only for an imported person is an old hash read, as before.
+
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
