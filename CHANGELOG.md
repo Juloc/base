@@ -4,7 +4,35 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.97 (on dev; the release will be 2.0.1)
+
+- **A key of a set-in bar answers the pointer (look change for every app with `Capsule` or `Tabs`, decision 1036):** a light plate under the pointer, pressed, open and keyboard told apart; token `--over-set-in`.
+- **The bar of a session (`SessionBar`, used by Remote only):** the menus in one set-in bar, the kit's signs in their two tones, processor, memory and disk as sizes with bars.
+- **Additive: a meter in one line (decision 1032):** `Meter { Inline = true }` writes the words at the left and the bar right of them in fixed columns (at most 32 px high), with `InlineSize` (`Auto`, `Narrow`, `Bar`), `WarnAt` and `DangerAt` in percent, and `new Meter((double?)null, max)` for no value (empty bar and a dash). The full words stand in `title` and the accessible name; in the second line of a phone's table row only the words stand. A script changes it by `data-value` and `data-text` on the element `b-meter`. Other meters are unchanged; `Tag.BMeter` is new.
+- The most CSS a page of the shell may link is 625 000 bytes (it was 610 100): the branches of 24 Dec together come to about 611 000. A budget is told, it holds nothing up (C-10); `CssPartsTests` still names the number.
+- **Additive: `NeedsList`, what needs the person (decision 1033):** rows (`Need`) with a sign, two lines and up to two keys of one size, as a list with its count, two rows and "Show all", or as two columns "Now" and "Soon" (`Lanes`). A row may lead somewhere (`Need.Href`) and have its own picture (`Need.Lead`). With script an answered row fades and the others glide, also after a swapped part or in a `LiveRegion`. Texts `needs.*`; `Tag.BNeeds` is new. `SortableList` takes its way of moving a row from `glide.js`; nothing else looks or behaves differently.
+- **Fixed: a page sometimes stood empty for seconds before it came (decision 1043).** The browser waited for the app's service worker, which it had stopped and had to start again. Now it takes the files from its own cache and asks the server for a page at once; the worker only answers when there is no network. Apps change nothing; the first visit after the update still has the old worker.
+- **Additive: forms of `SplitView` and `SplitList` (decision 1035).** `SplitView.Look = SplitLook.Open` (rows without a card, start width 40 %, dense rows, larger title), `SplitPane.Line` (one quiet line under the entry's title), `SplitView.Alone = SplitAlone.List` (a narrow window shows the list) and `SplitRow.Group` (a heading before a group's first row). Without them nothing changes.
+- **Additive: `ViewSwitch.AsMenu` and `HideBelow`, `RowGestures` (`SplitList.Gestures`), `ActionBar.Place = ActionPlace.Under` with `ActionBar.Here` (decision 1042).** Without them nothing changes.
+- **Tooling: `scripts/name-clash.sh` also finds a new text name of the base that an app has too** (the app would not start: "exists twice"), and it searches the branch `dev` of an app, which is lifted next. It runs before every tag (`night-tag.sh`).
+- **Fixed: the calendar of a date field in the middle of a low window** (a dialog on a computer) was cut at the upper edge; it stays inside the window now.
+- **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).
+- **A dialog's foot with two icon keys and two worded keys on a phone:** all four stand in one line, 8 px apart, the words keep their icons (owner, 24 Dec). Where the row is really too narrow (360 px in German) the first key loses its icon, then the last one; a word is never cut and never breaks. The browser decides by the room, no script.
+- **Look change for every app: the icon keys of a dialog's foot (delete, copy) are round, 44 px and alike** (on a wide screen they were slim pills, one with a surface and one without). Delete is red; on a wide screen it stands apart from the key beside it.
+
+## 2.0.1-dev.96 (tagged 24 Dec)
+
+- **Fixed: the sentence of a fault beside a round `JobKey` stays on one line** (on a phone's list it broke letter by letter).
+- **Fixed: the store's banner (`MediaHero` with `Tone`) has the thin ring of its glass again;** its pills and keys had taken the desk's tokens of the same name.
+
+## 2.0.1-dev.95 (tagged 24 Dec)
+- **Fixed (speed): the read connection of the pages dropped the `Options` of the connection string.** An app that turns the JIT compiler of PostgreSQL off (`Options=-c jit=off`) had it on for every page. Both are sent now; the read connection still refuses every write.
+- **Fixed: a `JobKey` in a place of one width (two places of an app shelf or an updates list) is as large as the plain key beside it** (words, weight, height, the sign of the round key); the sentence after a fault stands beside the key on a shelf card and takes its own line elsewhere (decision 1038).
+- **Additive: `AppShelf.OneColumn` and `AppShelf.Menus`** (rows one below the other at every width, each may end in its "⋮" without a key).
+- **Fixed: a `MediaHero` with `MenuWideOnly` keeps the room a banner with a way back has,** so its words stand where they stood when the way back was hidden by the app.
+- **Fixed: the security history never shows an event's code;** an event without words reads "Another security event", and every event base writes has words.
+- **Fixed: a `MediaHero` with a window or a category ground (`Tone`), and a carousel of such banners, keeps its own look** (facts as glass pills, a low pill under the slides, small glass keys, its measures); the media look of dev.93 stays with every other banner (decision 1038).
+- **The all-day row of a phone's week (calendar only):** a plate of one day is one line with a soft end; only a bar over several days has two.
 
 - **Additive: the fields of a short entry (decision 1039).** `EntryLayout`, `EntryGrid`, `ScoreField`, `ScoreSet`, `EntryChecks`, `EntryFoot`: what one has seen, when and how good it was, with a slider per score and their average.
 - **Fixed: a dropdown with several choices (`FormSelect` with `Multiple` and `Dropdown`) was twice as high as the fields beside it** outside a filter.
