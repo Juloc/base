@@ -4,11 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.96 (on dev; the release will be 2.0.1)
 - **A key of a set-in bar answers the pointer (look change for every app with `Capsule` or `Tabs`, decision 1036):** a light plate under the pointer, pressed, open and keyboard told apart; token `--over-set-in`.
 - **The bar of a session (`SessionBar`, used by Remote only):** the menus in one set-in bar, the kit's signs in their two tones, processor, memory and disk as sizes with bars.
 - **Additive: a meter in one line (decision 1032):** `Meter { Inline = true }` writes the words at the left and the bar right of them in fixed columns (at most 32 px high), with `InlineSize` (`Auto`, `Narrow`, `Bar`), `WarnAt` and `DangerAt` in percent, and `new Meter((double?)null, max)` for no value (empty bar and a dash). The full words stand in `title` and the accessible name; in the second line of a phone's table row only the words stand. A script changes it by `data-value` and `data-text` on the element `b-meter`. Other meters are unchanged; `Tag.BMeter` is new.
-## 2.0.1-dev.96 (on dev; the release will be 2.0.1)
+- The most CSS a page of the shell may link is 625 000 bytes (it was 610 100): the branches of 24 Dec together come to about 611 000. A budget is told, it holds nothing up (C-10); `CssPartsTests` still names the number.
 
 ## 2.0.1-dev.95 (tagged 24 Dec)
 - **Fixed (speed): the read connection of the pages dropped the `Options` of the connection string.** An app that turns the JIT compiler of PostgreSQL off (`Options=-c jit=off`) had it on for every page. Both are sent now; the read connection still refuses every write.
@@ -190,7 +190,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **The marks of a list read better (changes some letters; decision 987):** a machine whose whole name is the label has it also when an older one would take it ("dev" is DEV, "dev-ssh" DS, in any order), and a label that would repeat takes another letter of the name before a number.
 - **A person of the hub can be joined to an account the app already has (additive, decision 1002; migrations `accounts/039`, `web/014`).** With a proof of the account in the browser (the base's session, or `IHubJoinProof` of a host) a sign-in with a new hub id asks one question and joins on one press; the account keeps password, second factor, role and place. `BaseAppOptions.HubAsksFirst` asks an unknown person "Do you already have an account here?" before anyone is made. A sign-in with a new hub id in an app that has accounts takes one more self-moving page (`/api/auth/hub/continue`). The account page has **Connect** and **Disconnect**. A session the hub made sets up no passkey; a joined account counts only at the hub it was joined at; the hub's or the app's sign-out ends a sign-in that waits. **Breaking** only for code that calls `ReadHasPassword`: it answers `PasswordFacts` now.
 - **A person of the hub reaches the app's hooks (decision 1001).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
-
 
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
