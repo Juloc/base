@@ -147,6 +147,7 @@ job-key
 job-panel
 job-with-steps
 language-flags
+large-amount
 learning-card
 line-editor
 list-and-entry-side-by-side
