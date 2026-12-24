@@ -22,11 +22,6 @@
 /* the menus: one set-in bar, a sign and a word each */
 .rs2 .pcrow .xwds.capsule { display: flex; flex: none; align-self: center; width: max-content; min-width: 0; max-width: none; margin: 0; overflow: visible; }
 .rs2 .pcrow .xwd.capsule-item { position: relative; flex: none; min-width: 0; min-height: 0; height: 32px; padding: 0 12px; border: 0; font: 600 13px/1.4 var(--font); }
-.rs2 .pcrow .xwd.capsule-item { cursor: pointer; transition: background 0.14s, box-shadow 0.14s, transform 0.08s; }
-@media (hover: hover) { .rs2 .pcrow .xwd.capsule-item:hover { background: var(--over-set-in); color: var(--text); } }
-.rs2 .pcrow .xwd.capsule-item[aria-expanded="true"] { background: var(--key-fill); box-shadow: var(--raised); color: var(--accent-ink); }
-.rs2 .pcrow .xwd.capsule-item:active { background: var(--key-fill); box-shadow: var(--raised-down); transform: translateY(1px); }
-.rs2 .pcrow .xwd.capsule-item:focus-visible { outline-offset: -2px; }
 .rs2 .pcrow .xwd .xi { width: 19px; height: 19px; color: var(--accent-ink); }
 .rs2 .pcrow .xwd.held > span { color: var(--accent-ink); }
 .rs2 .xwd .pc { position: absolute; left: 12px; bottom: 2px; width: var(--v, 0); max-width: calc(100% - 24px); height: 3px; border-radius: 9px; background: var(--accent); }
