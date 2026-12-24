@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.94 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
 - **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).
 - **A dialog's foot with two icon keys and two worded keys on a phone:** all four stand in one line, 8 px apart, the words keep their icons (owner, 24 Dec). Where the row is really too narrow (360 px in German) the first key loses its icon, then the last one; a word is never cut and never breaks. The browser decides by the room, no script.
