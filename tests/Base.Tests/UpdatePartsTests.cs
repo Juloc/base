@@ -407,7 +407,7 @@ public class UpdatePartsTests
     {
         var css = Repo.Read("src", "Base.Ui", "Components", "UpdateRow", "UpdateRow.css");
         Assert.Contains(".ur-row.has-do:not(.is-own) .ur-slot { width: var(--touch); }", css);
-        Assert.Contains(".ur-row.has-do.is-own .ur-slot { width: 9.25rem; }", css);      // narrower than on a wide list: the name keeps its room
+        Assert.Contains(".ur-row.has-do.is-own .ur-slot { width: 10.25rem; }", css);      // narrower than on a wide list: the name keeps its room
         var keys = Repo.Read("src", "Base.Ui", "Components", "Button", "JobKeys.css");
         Assert.Contains(".ur-row.has-do.is-own .jk .btn:is(.jk-key, .jk-link) { font-size: var(--text-s); padding-inline: 6px; }", keys);
         Assert.DoesNotContain(".ur-row.has-do .ur-slot { width: var(--touch); }", css);
