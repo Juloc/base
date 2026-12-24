@@ -3414,13 +3414,20 @@
     {
       "name": "CheckList",
       "folder": "src/Base.Ui/Components/CheckList",
-      "purpose": "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…",
+      "purpose": "CheckList.AtOnce: rows that post their value with one press, the chosen one has a check at its end; no box and no save key.",
       "ids": [
+        "one-press-chooses",
         "check-list",
         "check-list-with-colours-and-sparks",
         "single-choice-list"
       ],
       "entries": [
+        {
+          "id": "one-press-chooses",
+          "title": "One press chooses",
+          "group": "Forms",
+          "purpose": "CheckList.AtOnce: rows that post their value with one press, the chosen one has a check at its end; no box and no save key."
+        },
         {
           "id": "check-list",
           "title": "Check list",
@@ -3444,6 +3451,11 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "AtOnce",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "Id",
           "type": "string",
@@ -4947,6 +4959,11 @@
           "name": "Undated",
           "type": "Func<TRow, bool>",
           "access": "init"
+        },
+        {
+          "name": "WithDate",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -5603,6 +5620,16 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "AsSheet",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "CrossGoesBack",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "Over",
           "type": "bool",
@@ -9470,6 +9497,11 @@
       "states": [],
       "members": [
         {
+          "name": "Fill",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Foot",
           "type": "ColumnGroup",
           "access": "init"
@@ -12075,6 +12107,11 @@
           "access": "init"
         },
         {
+          "name": "Grows",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Id",
           "type": "string",
           "access": "init"
@@ -12097,6 +12134,11 @@
         {
           "name": "Rows",
           "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Send",
+          "type": "IComponent",
           "access": "init"
         }
       ],
@@ -21752,6 +21794,11 @@
       "states": [],
       "members": [
         {
+          "name": "Danger",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Dialog",
           "type": "bool",
           "access": "init"
@@ -21934,7 +21981,28 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Acts",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
+          "name": "LastAct",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "TaskWords",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "TaskWords",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IReadOnlyList<IComponent> main, IReadOnlyList<TaskFact> facts)"
       ]

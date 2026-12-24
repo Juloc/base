@@ -69,6 +69,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Forms
 
+- `one-press-chooses` One press chooses: CheckList — CheckList.AtOnce: rows that post their value with one press, the chosen one has a check at its end; no box and no save key.
 - `form-with-fields` Form with fields: Form, FormControl, ControlKind, HiddenField — A form the browser sends itself: post, and a hidden field with the session's token (SEC-04).
 - `code-field` Code field: ControlKind — ControlKind.Code (decision 840) is a multi-line field for code, a config file or a command: a textarea like Multiline, in the fixed-width face, 8 rows, with sp…
 - `field--help-and-button-in-one-line` Field, help and button in one line: InfoTip — A form with Layout = "line": the field takes the room and its button is exactly as high, top and bottom level (UI-RULES D7).
