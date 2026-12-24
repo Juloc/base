@@ -1,0 +1,14 @@
+[
+  { "names": [], "fit": 20, "head": "", "tail": "" },
+  { "names": ["Mia"], "fit": 20, "head": "Mia", "tail": "" },
+  { "names": ["Mia", "Ben"], "fit": 20, "head": "Mia, Ben", "tail": "" },
+  { "names": ["Mia", "Ben", "Lea", "Tom", "Ida"], "fit": 12, "head": "Mia, Ben", "tail": ", +3" },
+  { "names": ["Mia", "Ben", "Lea", "Tom", "Ida"], "fit": 20, "head": "Mia, Ben, Lea", "tail": ", +2" },
+  { "names": ["Mia", "Ben", "Lea"], "fit": 13, "head": "Mia, Ben, Lea", "tail": "" },
+  { "names": ["Mia", "Ben", "Lea"], "fit": 12, "head": "Mia, Ben", "tail": ", +1" },
+  { "names": ["Garten und Balkon draußen"], "fit": 12, "head": "Garten und…", "tail": "" },
+  { "names": ["Küche"], "fit": 5, "head": "Küche", "tail": "" },
+  { "names": ["Wocheneinkauf", "Mia"], "fit": 10, "head": "Woche…", "tail": ", +1" },
+  { "names": ["Abc", "Def"], "fit": 2, "head": "A…", "tail": ", +1" },
+  { "names": ["ab😀cd"], "fit": 4, "head": "ab…", "tail": "" }
+]
