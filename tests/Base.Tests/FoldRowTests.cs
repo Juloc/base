@@ -59,4 +59,14 @@ public sealed class FoldRowTests
         Assert.Contains("<div class=\"sheet-cols late\">", Render(new DialogCols([], []) { LateColumns = true }));
         Assert.Contains("<div class=\"sheet-cols\">", Render(new DialogCols([], [])));
     }
+
+    [Fact]
+    public void A_fixed_row_has_no_chevron_and_takes_an_action_at_its_end()
+    {
+        var html = Render(new FoldRow("time.allday") { Fixed = true, Icon = Ic.Bell, Value = "10 min before", End = [new El(Tag.Button)] });
+        Assert.DoesNotContain("<details", html);
+        Assert.DoesNotContain("fr-c", html);
+        Assert.Contains("fr-fixed", html);
+        Assert.True(html.IndexOf("<button", StringComparison.Ordinal) > html.IndexOf("10 min before", StringComparison.Ordinal));
+    }
 }

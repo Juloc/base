@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Base.Accounts;
 using Base.Ui;
 using StartApp.Items;
 
@@ -63,7 +64,7 @@ public partial class ShellTests
         var html = await Page(kit, "/timeline", member);
         Assert.DoesNotContain("class=\"action-bar", html);                       // no bar of its own in the page
         Assert.DoesNotContain("pill-act", html);                                  // nothing floats above the pill
-        Assert.Matches("""<header class="shell-head[^"]*">.*<div class="top-acts" role="group"[^>]*><a class="btn go top-act round top-main[^"]*" href="/items/new[^"]*"[^>]*><svg[^>]*>.*?</svg><span class="act-label">[^<]+</span></a>""", html);
+        Assert.Matches("""<header class="shell-head[^"]*">.*<div class="top-acts" role="group"[^>]*><a class="btn go top-act top-main[^"]*" href="/items/new[^"]*"[^>]*><svg[^>]*>.*?</svg><span class="act-label">[^<]+</span></a>""", html);
         Assert.Contains("class=\"page-acts\"", html);                            // a computer: the same in the page's own head
     }
 
@@ -556,5 +557,31 @@ public partial class ShellTests
         Assert.DoesNotContain("nav-tag", adminList);
         Assert.DoesNotContain("href=\"/settings/installation\"", await Page(kit, "/settings", admin));
         Assert.DoesNotContain("nav-tag", await Page(kit, "/settings", member));
+    }
+
+    [Fact]
+    public async Task The_administration_has_headings_when_its_places_name_a_group()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, _) = await StartAsync(db, o => o with
+        {
+            Places = [.. o.Places,
+                new Place("/admin/one", "items.title", Ic.Star, BasePermissions.Settings, SettingsGroup: Place.AdminGroup),
+                new Place("/admin/two", "items.title", Ic.Star, BasePermissions.Settings, SettingsGroup: Place.AdminGroup) { NavGroup = "people.title" },
+                new Place("/admin/three", "items.title", Ic.Star, BasePermissions.Settings, SettingsGroup: Place.AdminGroup) { NavGroup = "people.title" }],
+        });
+        await using var _ = kit;
+        var admin = await kit.AddPersonAsync("Test Admin", "admin");
+
+        // the phone's list: one title for the two places of the group, none over the place without one
+        var list = Regex.Match(await Page(kit, "/administration", admin), """<nav class="area-list".*?</nav>""", RegexOptions.Singleline).Value;
+        Assert.Single(Regex.Matches(list, "grp-title"));
+        Assert.True(list.IndexOf("/admin/one", StringComparison.Ordinal) < list.IndexOf("grp-title", StringComparison.Ordinal));
+        Assert.True(list.IndexOf("grp-title", StringComparison.Ordinal) < list.IndexOf("/admin/two", StringComparison.Ordinal));
+
+        // the side menu of a wide screen has the same
+        var side = Regex.Match(await Page(kit, "/settings/installation", admin), """<nav class="nav nav-settings".*?</nav>""", RegexOptions.Singleline).Value;
+        Assert.Single(Regex.Matches(side, "nav-label"));
+        Assert.True(side.IndexOf("nav-label", StringComparison.Ordinal) < side.IndexOf("/admin/two", StringComparison.Ordinal));
     }
 }

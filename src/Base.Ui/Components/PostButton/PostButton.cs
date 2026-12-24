@@ -57,13 +57,16 @@ public sealed class PostButton(string action, string labelKey) : IComponent
     /// <summary>A shorter label a narrow list shows in place of the words (<c>ur-cut</c> beside <c>ur-full</c>, UpdateRow.css); the full words stay the tooltip and what a screen reader hears.</summary>
     internal string? ShortKey { get; init; }
 
-    public void Write(ref Html h)
+    public void Write(ref Html h) => Write(ref h, Kind, IconOnly);
+
+    // the same key drawn in a kind of the caller's choosing (the delete key of a page's bar, PageActions)
+    internal void Write(ref Html h, ButtonKind kind, bool iconOnly)
     {
-        if (ConfirmHref is not null) { Link(ref h, ConfirmHref, labelKey, Kind, Mini, IconName, IconOnly, NewTab, Form, Tint); return; }
+        if (ConfirmHref is not null) { Link(ref h, ConfirmHref, labelKey, kind, Mini, IconName, iconOnly, NewTab, Form, Tint); return; }
         Base.Ui.Form.Begin(ref h, action, "", newTab: NewTab);
         if (Confirms is { } purpose) Base.Ui.Form.WriteConfirms(ref h, purpose);
         foreach (var f in Fields) Hidden(ref h, f.Name, f.Value);
-        Button(ref h, labelKey, Kind, Mini, IconName, IconOnly, Name, Value, PhoneRound, TitleKey, ShortKey, Text, Form, Tint);
+        Button(ref h, labelKey, kind, Mini, IconName, iconOnly, Name, Value, PhoneRound, TitleKey, ShortKey, Text, Form, Tint);
         h.Close(Tag.Form);
     }
 
