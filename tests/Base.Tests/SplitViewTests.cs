@@ -235,6 +235,14 @@ public class SplitViewTests
     }
 
     [Fact]
+    public void A_list_outside_a_split_view_links_its_own_stylesheet()
+    {
+        var uses = new PageUses();
+        Whole(new SplitList("/mail", "t.today", [new("1", "/mail/1", "Ann", "x")]), uses);
+        Assert.Contains("c/SplitView.css", uses.Files);
+    }
+
+    [Fact]
     public void A_list_page_names_its_column_and_shows_the_list_where_there_is_room_for_one()
     {
         SplitPane List() => new(new Text("list")) { Title = "Inbox" };
