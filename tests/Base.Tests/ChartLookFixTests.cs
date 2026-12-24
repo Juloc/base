@@ -49,23 +49,27 @@ public class ChartLookFixTests
     }
 
     [Theory]
-    [InlineData(12, new[] { 0, 3, 6, 9 })]
+    [InlineData(12, new[] { 0, 3, 6, 9, 11 })]
     [InlineData(7, new[] { 0, 2, 4, 6 })]
-    [InlineData(30, new[] { 0, 8, 16, 24 })]
+    [InlineData(30, new[] { 0, 8, 16, 24, 29 })]
+    [InlineData(26, new[] { 0, 7, 14, 21, 25 })]
+    [InlineData(23, new[] { 0, 6, 12, 18, 22 })]
+    [InlineData(18, new[] { 0, 5, 10, 17 })]
+    [InlineData(14, new[] { 0, 4, 8, 13 })]
     [InlineData(5, new[] { 0, 1, 2, 3, 4 })]
     [InlineData(1, new[] { 0 })]
-    public void Axis_labels_sit_at_an_even_step(int n, int[] expected)
+    public void Axis_labels_sit_at_an_even_step_and_the_last_is_always_there(int n, int[] expected)
     {
         var got = ChartMath.AxisIndices(n);
         Assert.Equal(expected, got);
-        for (var k = 2; k < got.Length; k++) Assert.Equal(got[1] - got[0], got[k] - got[k - 1]);
+        for (var k = 2; k < got.Length - 1; k++) Assert.Equal(got[1] - got[0], got[k] - got[k - 1]);
     }
 
     [Fact]
-    public void The_axis_of_a_line_chart_of_twelve_months_labels_every_third_point()
+    public void The_axis_of_a_line_chart_of_twelve_months_labels_all_of_them()
     {
         var html = Render(new Chart("e", [new("A"), new("B")], Points(12)) { Kind = ChartKind.Lines });
-        foreach (var l in new[] { "P0", "P3", "P6", "P9" }) Assert.Contains(">" + l + "<", html.Substring(html.IndexOf("ch-axis", StringComparison.Ordinal)));
-        Assert.DoesNotContain("<span class=\"ch-x-100 last\">P11", html);
+        foreach (var l in new[] { "P0", "P1", "P6", "P11" }) Assert.Contains(">" + l + "<", html.Substring(html.IndexOf("ch-axis", StringComparison.Ordinal)));
+        Assert.Contains("<span class=\"ch-x-100 last\">P11", html);
     }
 }
