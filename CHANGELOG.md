@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
 
+- **Fixed: three faults of the filter bar.** A click beside an open list of filters on a computer only closes it and takes the choice over; it opened the row under it and the choice was lost. On a phone "Select" stands in the line of the search, also with active filters, and the chips use the whole width, with a soft edge only where something is left.
 ## 2.0.1-dev.92 (tagged 24 Dec)
 
 - **`Shortcut.Dialog` and `PrintButton` in a page's "⋮" (additive):** a key may open a dialog page over the page; a print button among the actions is a line of the menu.
