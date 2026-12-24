@@ -11,6 +11,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Less HTML in every row:** an icon no longer carries `focusable="false"` (only Internet Explorer needed it); a list of 50 rows is about 4 kB smaller, which more than makes up for the pager that goes on by itself and the drawn ring. A test of an app that compares an icon's markup word for word leaves the attribute out.
 - **The bar of a session has a place for the load of the machine (additive, decision 989):** `.xload` in the PC row, `.ldb` three small columns (a phone's row of keys, a narrow bar), `.ldl` the sizes as rows of `Meter`. The app's script fills it; nothing changes without it.
 - A place can have its own side list (`Place.SideList`); chips with a category colour; a round search in the filter bar; a shelf's title above its well; `UpdateRow` with a link key and a "⋮"; a "⋮" on `MediaHero`; a `StepTimeline` with titled steps (decision 956).
+- **Fixed: the app pictures were blurred on an iPhone, with cut-off shadows (decision 992):** Safari there computes an SVG filter at one pixel per point. The shadows of all family pictures (`icon.svg`, `favicon.svg`, `icon-maskable.svg`) are now drawn as faint layers without a filter; they look the same elsewhere. Addresses and markup are unchanged; the PNG files too.
 
 ## 2.0.1-dev.86 (tagged 24 Dec)
 
