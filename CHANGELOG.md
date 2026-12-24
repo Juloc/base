@@ -9,6 +9,9 @@ what apps rely on; such changes are marked **Breaking**.
 - **Additive: `MeterSize.Words`** (an inline `Meter` that always says the words, also in a narrow bar); the list form of `NeedsList` has the measures of its design (7 px inside, 6 px between, radius 24).
 - **Additive: the fields of a short entry (decision 1039).** `EntryLayout`, `EntryGrid`, `ScoreField`, `ScoreSet`, `EntryChecks`, `EntryFoot`: what one has seen, when and how good it was, with a slider per score and their average.
 - **Fixed: a dropdown with several choices (`FormSelect` with `Multiple` and `Dropdown`) was twice as high as the fields beside it** outside a filter.
+- **Look change for every app (decision 1028): the phone's bottom bar.** A white key stands round the sign of the chosen place with its name in the accent below; the bar is the window less 16 px (440 px at most), up to five places share it, from six on four and a half are in sight; one form of the number at the sign's upper right corner (quiet numbers silent, no "needs attention"). On a phone the administration and the settings are no places of the bar any more: they are lines of the profile's menu, and the red number that hangs on them stands at the profile picture. No script sizes the places. A job key inside the three dots is a line like the others. The profile's menu has no line "Account" any more: its head line leads there and names it to a screen reader.
+- **Look change for every app (decision 1037): everything that can be pressed answers the mouse.** White, filled and tinted keys, chips, raised rows, number tiles and the chart legend change their ground under the mouse (new tokens `--over-*`: a white plate takes 10 % of the accent's hue at one lightness (a key with red words 10 % of the red), a tinted key 12 % of its own word colour, a solid key 9 % black or white, whichever its fill has room for; with a near black or a pale accent the answer is as clear as with violet), never their size or place, and nothing stays lit after a tap. A number tile keeps the colour of its number under the mouse. Keys pressed with the mouse now go down, also the ghost and quiet ones and chips, which stayed still.
+- **Fixed: the same job run again within a minute shows its end again (`JobPanel`).** The catalogue has a page with one job (`/base/catalog/jobs/panel`).
 
 ## 2.0.1-dev.97 (tagged 24 Dec)
 
@@ -26,14 +29,10 @@ what apps rely on; such changes are marked **Breaking**.
 - **A dialog's foot with two icon keys and two worded keys on a phone:** all four stand in one line, 8 px apart, the words keep their icons (owner, 24 Dec). Where the row is really too narrow (360 px in German) the first key loses its icon, then the last one; a word is never cut and never breaks. The browser decides by the room, no script.
 - **Look change for every app: the icon keys of a dialog's foot (delete, copy) are round, 44 px and alike** (on a wide screen they were slim pills, one with a surface and one without). Delete is red; on a wide screen it stands apart from the key beside it.
 
-- **Look change for every app (decision 1028): the phone's bottom bar.** A white key stands round the sign of the chosen place with its name in the accent below; the bar is the window less 16 px (440 px at most), up to five places share it, from six on four and a half are in sight; one form of the number at the sign's upper right corner (quiet numbers silent, no "needs attention"). On a phone the administration and the settings are no places of the bar any more: they are lines of the profile's menu, and the red number that hangs on them stands at the profile picture. No script sizes the places. A job key inside the three dots is a line like the others. The profile's menu has no line "Account" any more: its head line leads there and names it to a screen reader.
-
 ## 2.0.1-dev.96 (tagged 24 Dec)
 
 - **Fixed: the sentence of a fault beside a round `JobKey` stays on one line** (on a phone's list it broke letter by letter).
 - **Fixed: the store's banner (`MediaHero` with `Tone`) has the thin ring of its glass again;** its pills and keys had taken the desk's tokens of the same name.
-
-- **Look change for every app (decision 1037): everything that can be pressed answers the mouse.** White, filled and tinted keys, chips, raised rows, number tiles and the chart legend change their ground under the mouse (new tokens `--over-*`: a white plate takes 10 % of the accent's hue at one lightness (a key with red words 10 % of the red), a tinted key 12 % of its own word colour, a solid key 9 % black or white, whichever its fill has room for; with a near black or a pale accent the answer is as clear as with violet), never their size or place, and nothing stays lit after a tap. A number tile keeps the colour of its number under the mouse. Keys pressed with the mouse now go down, also the ghost and quiet ones and chips, which stayed still.
 
 ## 2.0.1-dev.95 (tagged 24 Dec)
 - **Fixed (speed): the read connection of the pages dropped the `Options` of the connection string.** An app that turns the JIT compiler of PostgreSQL off (`Options=-c jit=off`) had it on for every page. Both are sent now; the read connection still refuses every write.
@@ -43,8 +42,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fixed: the security history never shows an event's code;** an event without words reads "Another security event", and every event base writes has words.
 - **Fixed: a `MediaHero` with a window or a category ground (`Tone`), and a carousel of such banners, keeps its own look** (facts as glass pills, a low pill under the slides, small glass keys, its measures); the media look of dev.93 stays with every other banner (decision 1038).
 - **The all-day row of a phone's week (calendar only):** a plate of one day is one line with a soft end; only a bar over several days has two.
-
-- **Fixed: the same job run again within a minute shows its end again (`JobPanel`).** The catalogue has a page with one job (`/base/catalog/jobs/panel`).
 
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
@@ -76,7 +73,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.93 (tagged 24 Dec)
 
-- **Fixed: three faults of the filter bar.** A click beside an open list of filters on a computer only closes it and takes the choice over; it opened the row under it and the choice was lost. On a phone "Select" stands in the line of the search, also with active filters, and the chips use the whole width, with a soft edge only where something is left.
 - **Fixed: the "⋮" of a plain row in a `RowWell` was cut off by its row;** the open menu lies over the next rows now, as in the list of updates.
 - **Additive: grouped columns and an opened task as an approved draft wants them (decision 1031).** `GroupColumns.Fill`: from 900 px the page is as high as the window, each group scrolls its own rows, the foot stays in sight and the groups run to the window's edge; where the reader is survives a swap and a reload. `TaskSheet.Acts`, `LastAct`, `Title`, `Note` (`TaskWords`: fields that look like text and save when one leaves them), `TaskSheet.Heading` and `NewStep`, `TaskFact.Danger`. `MarkedField.Grows` (one line that grows) and `Send` (the key beside it). `CheckList.AtOnce`: one press chooses and sends. `DialogCard.AsSheet` (the shape of a `BottomSheet`, no empty foot) and `CrossGoesBack`. `Format.Column` and `h.ColumnDate(day)`: "Thu, 24 Dec". Text `fmt.column`.
 - **A page with `HeadTabs` has a larger title and less space round it, and on a phone the search opens above the tabs** (only To-Do uses it). The "+" of a `ColumnGroup` is 20 px.
@@ -218,6 +214,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **The marks of a list read better (changes some letters; decision 987):** a machine whose whole name is the label has it also when an older one would take it ("dev" is DEV, "dev-ssh" DS, in any order), and a label that would repeat takes another letter of the name before a number.
 - **A person of the hub can be joined to an account the app already has (additive, decision 1002; migrations `accounts/039`, `web/014`).** With a proof of the account in the browser (the base's session, or `IHubJoinProof` of a host) a sign-in with a new hub id asks one question and joins on one press; the account keeps password, second factor, role and place. `BaseAppOptions.HubAsksFirst` asks an unknown person "Do you already have an account here?" before anyone is made. A sign-in with a new hub id in an app that has accounts takes one more self-moving page (`/api/auth/hub/continue`). The account page has **Connect** and **Disconnect**. A session the hub made sets up no passkey; a joined account counts only at the hub it was joined at; the hub's or the app's sign-out ends a sign-in that waits. **Breaking** only for code that calls `ReadHasPassword`: it answers `PasswordFacts` now.
 - **A person of the hub reaches the app's hooks (decision 1001).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
+
 
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
