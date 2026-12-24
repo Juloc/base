@@ -282,7 +282,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `head-of-an-item` Head of an item: ItemHead, ItemFigure, ItemTile — ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).
 - `share-bar-with-legend` Share bar with legend: ShareBar, Share — ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.
 - `rows-with-a-chart--amount-and-fold` Rows with a chart, amount and fold: ListRow, RowAmount — ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.
-- `forms-of-the-chart-of-parts` Forms of the chart of parts: Chart, ChartParts — A whole in parts (Kind = ChartKind.Donut) in its three looks (Parts, decision 1012): a ring in a groove with a raised disc, an open ring with a cap on every pa…
+- `forms-of-the-chart-of-parts` Forms of the chart of parts: Chart, ChartParts — A whole in parts (Kind = ChartKind.Donut) in its two forms (Parts, decision 1012): one straight groove, the standard, and a ring in a groove with a raised disc…
 
 ## Parts with script
 

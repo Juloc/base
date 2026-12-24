@@ -2731,7 +2731,7 @@
           "id": "forms-of-the-chart-of-parts",
           "title": "Forms of the chart of parts",
           "group": "Records and totals",
-          "purpose": "A whole in parts (Kind = ChartKind.Donut) in its three looks (Parts, decision 1012): a ring in a groove with a raised disc, an open ring with a cap on every pa…"
+          "purpose": "A whole in parts (Kind = ChartKind.Donut) in its two forms (Parts, decision 1012): one straight groove, the standard, and a ring in a groove with a raised disc…"
         }
       ],
       "variants": [
@@ -2759,10 +2759,8 @@
         {
           "enum": "ChartParts",
           "values": [
-            "App",
-            "Ring",
-            "OpenRing",
-            "Groove"
+            "Groove",
+            "Ring"
           ]
         },
         {
@@ -2989,7 +2987,7 @@
     {
       "name": "ChartParts",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "A whole in parts (Kind = ChartKind.Donut) in its three looks (Parts, decision 1012): a ring in a groove with a raised disc, an open ring with a cap on every pa…",
+      "purpose": "A whole in parts (Kind = ChartKind.Donut) in its two forms (Parts, decision 1012): one straight groove, the standard, and a ring in a groove with a raised disc…",
       "ids": [
         "forms-of-the-chart-of-parts"
       ],
@@ -2998,17 +2996,15 @@
           "id": "forms-of-the-chart-of-parts",
           "title": "Forms of the chart of parts",
           "group": "Records and totals",
-          "purpose": "A whole in parts (Kind = ChartKind.Donut) in its three looks (Parts, decision 1012): a ring in a groove with a raised disc, an open ring with a cap on every pa…"
+          "purpose": "A whole in parts (Kind = ChartKind.Donut) in its two forms (Parts, decision 1012): one straight groove, the standard, and a ring in a groove with a raised disc…"
         }
       ],
       "variants": [
         {
           "enum": "ChartParts",
           "values": [
-            "App",
-            "Ring",
-            "OpenRing",
-            "Groove"
+            "Groove",
+            "Ring"
           ]
         }
       ],
