@@ -23,7 +23,6 @@ internal sealed class MediaStill(string? image, bool backdrop, string icon) : IC
         h.Open(Tag.Div); h.Class("media-pic"u8); if (backdrop) h.Class("backdrop"u8); h.Set(Attr.AriaHidden, "true");
         if (image is not null) MediaPicture.Write(ref h, image, Load, Sources, Room);
         else Icon.Write(ref h, icon, "l");
-        if (progress is { } p) { h.Open(Tag.Span); h.Class("episode-bar"u8); new Meter(p, 100) { Bare = true, Form = PartForm.A, LabelKey = "media.progress" }.Write(ref h); h.Close(Tag.Span); }
         h.Close(Tag.Div);
     }
 }
