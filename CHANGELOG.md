@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.91 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.92 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.91 (tagged 24 Dec)
 - **Fixed: the bell of an unread card lay on the first letter of the app's name** (the desk's panel and the phone's sheet): the cards have a strip at the left for it, read and unread ones with the same text edge.
 - **Fixed (AUTH-12):** an administrator can be blocked, lowered or deleted whenever another one can sign in; before, one without a confirmed authenticator was refused although another administrator existed. An imported administrator whose import is still valid now counts as one who can sign in. `UserStore.CountOtherActiveAdminsAsync`.
 - **Additive (the import):** `PeopleImport.ImportAsync` with the app's own write in the same transaction and a reference, `FindAsync`, `ReplacePasswordAsync`; `BaseAppOptions.AfterMigrations`. A replaced password marks the person as imported again until the first sign-in with it; only for an imported person is an old hash read, as before. It replaces only the password of a person an import made, never of one of the hub or an outside provider, and gives one to a person without a password only when asked. An import that runs out keeps the last administrator who can sign in.
