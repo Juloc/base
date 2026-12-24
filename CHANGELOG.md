@@ -23,6 +23,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **A sign for "restart" (additive):** `Ic.Restart` (`restart`): one circle arrow closed around a short power bar, so that it is not taken for `refresh` (two arrows, an update) or for `skip-back` (the previous title). An app that has an own symbol `restart` keeps it.
 - **Additive: a live region for readings (decision 998):** `LiveRegion { Readings = true }` for numbers that change every few seconds: nothing glows, nothing is asked while the page is hidden, one ask as soon as it is visible again, digits of one width. No other app changes.
 
+- **The marks of a list read better (changes some letters; decision 987):** a machine whose whole name is the label has it also when an older one would take it ("dev" is DEV, "dev-ssh" DS, in any order), and a label that would repeat takes another letter of the name before a number.
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
