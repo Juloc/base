@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.87 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.87 (tagged 24 Dec)
 
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
 - **What looks different without any change in them (every app):** a sortable list is raised cards, and with script the up and down buttons give way to a grip (markup: the grip is a `button.sort-grip`); weekday chips are round keys; check chips are white keys that are tinted with a check when ticked (`cc-ok` in the markup); a gallery is cards in a grid (no longer 144 by 108 thumbnails), every picture is a link, also without `Href`, and a tap shows it large.
