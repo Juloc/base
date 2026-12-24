@@ -1682,6 +1682,11 @@
           "access": "init"
         },
         {
+          "name": "Keys",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "PhoneSwipes",
           "type": "bool",
           "access": "init"
@@ -1699,6 +1704,29 @@
       ],
       "constructors": [
         "(string todayHref, string previousHref, string nextHref, string dateLong, string dateShort, string dateHref, string viewKey, MenuItem[] views)"
+      ]
+    },
+    {
+      "name": "CalendarToggle",
+      "folder": "src/Base.Ui/Components/CalendarBar",
+      "purpose": "The one-line bar of a calendar: Today, back, forward, the date (which opens a date choice, here as a dialog) and a menu of views.",
+      "ids": [
+        "calendar-bar"
+      ],
+      "entries": [
+        {
+          "id": "calendar-bar",
+          "title": "Calendar bar",
+          "group": "Calendar",
+          "purpose": "The one-line bar of a calendar: Today, back, forward, the date (which opens a date choice, here as a dialog) and a menu of views."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string href, string labelKey, string icon, bool on)"
       ]
     },
     {
@@ -4887,16 +4915,16 @@
     {
       "name": "Endless",
       "folder": "src/Base.Ui/Components/Endless",
-      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore).",
       "ids": [
-        "week-of-releases"
+        "view-without-an-end"
       ],
       "entries": [
         {
-          "id": "week-of-releases",
-          "title": "Week of releases",
+          "id": "view-without-an-end",
+          "title": "View without an end",
           "group": "Calendar",
-          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+          "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore)."
         }
       ],
       "variants": [],
@@ -4956,16 +4984,16 @@
     {
       "name": "EndlessItem",
       "folder": "src/Base.Ui/Components/Endless",
-      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore).",
       "ids": [
-        "week-of-releases"
+        "view-without-an-end"
       ],
       "entries": [
         {
-          "id": "week-of-releases",
-          "title": "Week of releases",
+          "id": "view-without-an-end",
+          "title": "View without an end",
           "group": "Calendar",
-          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+          "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore)."
         }
       ],
       "variants": [],
@@ -4979,16 +5007,16 @@
     {
       "name": "EndlessMore",
       "folder": "src/Base.Ui/Components/Endless",
-      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore).",
       "ids": [
-        "week-of-releases"
+        "view-without-an-end"
       ],
       "entries": [
         {
-          "id": "week-of-releases",
-          "title": "Week of releases",
+          "id": "view-without-an-end",
+          "title": "View without an end",
           "group": "Calendar",
-          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+          "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore)."
         }
       ],
       "variants": [],
@@ -5399,90 +5427,6 @@
       "members": [],
       "constructors": [
         "(TextCatalog texts, Assets assets, ShellInfo shell, AppId app)"
-      ]
-    },
-    {
-      "name": "FactGroup",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [
-        {
-          "enum": "FactGroupsLook",
-          "values": [
-            "Tiles",
-            "Sheet"
-          ]
-        }
-      ],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Icon",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Lines",
-          "type": "ValueTuple<string, IComponent>[]",
-          "access": "init"
-        },
-        {
-          "name": "TitleKey",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string Icon, string TitleKey, ValueTuple<string, IComponent>[] Lines)"
-      ]
-    },
-    {
-      "name": "FactGroups",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [
-        {
-          "enum": "FactGroupsLook",
-          "values": [
-            "Tiles",
-            "Sheet"
-          ]
-        }
-      ],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Look",
-          "type": "FactGroupsLook",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(FactGroup[] groups)"
       ]
     },
     {
@@ -7215,29 +7159,6 @@
       ]
     },
     {
-      "name": "FormPick",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
-      "ids": [
-        "own-entry"
-      ],
-      "entries": [
-        {
-          "id": "own-entry",
-          "title": "Own entry",
-          "group": "Media",
-          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(string name, string labelKey, FormState state, ValueTuple<string, string>[] choices, string start)"
-      ]
-    },
-    {
       "name": "FormRange",
       "folder": "src/Base.Ui/Components/FormRange",
       "purpose": "A range from and to: a set-in track with the chosen span in the accent colour and two knobs, and under it two number fields (From, To) that post under their ow…",
@@ -7460,35 +7381,6 @@
         }
       ],
       "constructors": []
-    },
-    {
-      "name": "FormStepper",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
-      "ids": [
-        "own-entry"
-      ],
-      "entries": [
-        {
-          "id": "own-entry",
-          "title": "Own entry",
-          "group": "Media",
-          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "After",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string name, string labelKey, FormState state, int min, int max, int start)"
-      ]
     },
     {
       "name": "FormSwitch",
@@ -8179,29 +8071,6 @@
       "constructors": []
     },
     {
-      "name": "InviteCard",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
-      "ids": [
-        "own-entry"
-      ],
-      "entries": [
-        {
-          "id": "own-entry",
-          "title": "Own entry",
-          "group": "Media",
-          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(string icon, string titleKey, string textKey, IComponent[] keys)"
-      ]
-    },
-    {
       "name": "ItemBar",
       "folder": "src/Base.Ui/Components/ItemBar",
       "purpose": "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page fo…",
@@ -8763,35 +8632,6 @@
       "members": [],
       "constructors": [
         "(string icon, string tone)"
-      ]
-    },
-    {
-      "name": "LeadEpisode",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "OverKey",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(EpisodeCard card, IComponent[] keys)"
       ]
     },
     {
@@ -10011,11 +9851,6 @@
           "access": "init"
         },
         {
-          "name": "Mini",
-          "type": "bool",
-          "access": "init"
-        },
-        {
           "name": "Overlay",
           "type": "string",
           "access": "init"
@@ -10936,54 +10771,6 @@
       ],
       "constructors": [
         "(string action, string tabsLabelKey, NavLink[] tabs)"
-      ]
-    },
-    {
-      "name": "MediaPeople",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [
-        {
-          "enum": "PeopleLook",
-          "values": [
-            "Portraits",
-            "Faces",
-            "Lines"
-          ]
-        }
-      ],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Look",
-          "type": "PeopleLook",
-          "access": "init"
-        },
-        {
-          "name": "OneRow",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "TwoRows",
-          "type": "bool",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(PeopleGroup[] groups)"
       ]
     },
     {
@@ -12278,35 +12065,6 @@
       ]
     },
     {
-      "name": "NextEpisodes",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Side",
-          "type": "bool",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(EpisodeCard[] cards)"
-      ]
-    },
-    {
       "name": "NoMatches",
       "folder": "src/Base.Ui",
       "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.",
@@ -12709,75 +12467,6 @@
       ]
     },
     {
-      "name": "OwnTile",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
-      "ids": [
-        "own-entry"
-      ],
-      "entries": [
-        {
-          "id": "own-entry",
-          "title": "Own entry",
-          "group": "Media",
-          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(string icon, string titleKey, IComponent[] children)"
-      ]
-    },
-    {
-      "name": "OwnTiles",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
-      "ids": [
-        "own-entry"
-      ],
-      "entries": [
-        {
-          "id": "own-entry",
-          "title": "Own entry",
-          "group": "Media",
-          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(OwnTile[] tiles)"
-      ]
-    },
-    {
-      "name": "OwnValue",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
-      "ids": [
-        "own-entry"
-      ],
-      "entries": [
-        {
-          "id": "own-entry",
-          "title": "Own entry",
-          "group": "Media",
-          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(string value, string after, ValueTuple<int, int>? bar)"
-      ]
-    },
-    {
       "name": "PageBody",
       "folder": "src/Base.Ui",
       "purpose": "BaseAppOptions.FrameBar: a bar of the app at the bottom of every page of its frame (a player).",
@@ -12895,136 +12584,6 @@
       ]
     },
     {
-      "name": "PanelCard",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(IComponent[] children)"
-      ]
-    },
-    {
-      "name": "PanelCols",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Broad",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Even",
-          "type": "bool",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(IComponent[] main, IComponent[] side)"
-      ]
-    },
-    {
-      "name": "PanelHead",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Progress",
-          "type": "ValueTuple<string, int>?",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string title, string facts, string about, IComponent[] keys)"
-      ]
-    },
-    {
-      "name": "PanelPart",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "MoreHref",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "MoreKey",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Note",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Side",
-          "type": "IComponent",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string titleKey, IComponent[] children)"
-      ]
-    },
-    {
       "name": "PanelRow",
       "folder": "src/Base.Ui/Components/NumberBox",
       "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…",
@@ -13126,45 +12685,6 @@
       ],
       "constructors": [
         "(PasskeyMode mode)"
-      ]
-    },
-    {
-      "name": "PeopleGroup",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Icon",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "People",
-          "type": "MediaCredit[]",
-          "access": "init"
-        },
-        {
-          "name": "TitleKey",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string TitleKey, string Icon, MediaCredit[] People)"
       ]
     },
     {
@@ -13314,35 +12834,6 @@
       ],
       "constructors": [
         "(string path, Period current)"
-      ]
-    },
-    {
-      "name": "PersonHead",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Back",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string name, string image, IComponent sub)"
       ]
     },
     {
@@ -13639,35 +13130,6 @@
       ],
       "constructors": [
         "(string action, string labelKey)"
-      ]
-    },
-    {
-      "name": "PressRow",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
-      "ids": [
-        "own-entry"
-      ],
-      "entries": [
-        {
-          "id": "own-entry",
-          "title": "Own entry",
-          "group": "Media",
-          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Narrow",
-          "type": "bool",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string name, string labelKey, string chosen, ValueTuple<string, string>[] choices)"
       ]
     },
     {
@@ -14027,75 +13489,9 @@
       ]
     },
     {
-      "name": "RatingValue",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(string value, string from)"
-      ]
-    },
-    {
-      "name": "Release",
-      "folder": "src/Base.Ui/Components/ReleaseWeek",
-      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
-      "ids": [
-        "week-of-releases"
-      ],
-      "entries": [
-        {
-          "id": "week-of-releases",
-          "title": "Week of releases",
-          "group": "Calendar",
-          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
-        }
-      ],
-      "variants": [
-        {
-          "enum": "ReleaseLook",
-          "values": [
-            "Stage",
-            "Board",
-            "Shelf"
-          ]
-        }
-      ],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Card",
-          "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "Minute",
-          "type": "int?",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(IComponent Card, int? Minute)"
-      ]
-    },
-    {
-      "name": "ReleaseBoard",
-      "folder": "src/Base.Ui/Components/ReleaseBoard",
-      "purpose": "A week of releases, a tray for each day, on one screen without scrolling down: what has no room stands behind \"+n more\", which leads to that day (the styleshee…",
+      "name": "ReleaseCard",
+      "folder": "src/Base.Ui/Components/ReleaseCalendar",
+      "purpose": "A week of releases as a board: those without a time first, then one row per hour, so the same time stands at the same height on every day; a cell shows three c…",
       "ids": [
         "releases--a-week"
       ],
@@ -14104,237 +13500,7 @@
           "id": "releases--a-week",
           "title": "Releases, a week",
           "group": "Calendar",
-          "purpose": "A week of releases, a tray for each day, on one screen without scrolling down: what has no room stands behind \"+n more\", which leads to that day (the styleshee…"
-        }
-      ],
-      "variants": [
-        {
-          "enum": "ReleaseLook",
-          "values": [
-            "Stage",
-            "Board",
-            "Shelf"
-          ]
-        }
-      ],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "NoneKey",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(Stretch stretch, DateOnly today, IReadOnlyList<ReleaseBoardDay> days)"
-      ]
-    },
-    {
-      "name": "ReleaseBoardDay",
-      "folder": "src/Base.Ui/Components/ReleaseBoard",
-      "purpose": "A week of releases, a tray for each day, on one screen without scrolling down: what has no room stands behind \"+n more\", which leads to that day (the styleshee…",
-      "ids": [
-        "releases--a-week"
-      ],
-      "entries": [
-        {
-          "id": "releases--a-week",
-          "title": "Releases, a week",
-          "group": "Calendar",
-          "purpose": "A week of releases, a tray for each day, on one screen without scrolling down: what has no room stands behind \"+n more\", which leads to that day (the styleshee…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Day",
-          "type": "DateOnly",
-          "access": "init"
-        },
-        {
-          "name": "Href",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Slots",
-          "type": "IReadOnlyList<ReleaseSlot>",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(DateOnly Day, string Href, IReadOnlyList<ReleaseSlot> Slots)"
-      ]
-    },
-    {
-      "name": "ReleaseCards",
-      "folder": "src/Base.Ui/Components/ReleaseWeek",
-      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
-      "ids": [
-        "week-of-releases"
-      ],
-      "entries": [
-        {
-          "id": "week-of-releases",
-          "title": "Week of releases",
-          "group": "Calendar",
-          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(MediaCard[] cards)"
-      ]
-    },
-    {
-      "name": "ReleaseDay",
-      "folder": "src/Base.Ui/Components/ReleaseWeek",
-      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
-      "ids": [
-        "week-of-releases"
-      ],
-      "entries": [
-        {
-          "id": "week-of-releases",
-          "title": "Week of releases",
-          "group": "Calendar",
-          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Day",
-          "type": "DateOnly",
-          "access": "init"
-        },
-        {
-          "name": "Releases",
-          "type": "IReadOnlyList<Release>",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(DateOnly Day, IReadOnlyList<Release> Releases)"
-      ]
-    },
-    {
-      "name": "ReleaseDayBoard",
-      "folder": "src/Base.Ui/Components/ReleaseBoard",
-      "purpose": "Everything that comes out on one day, the next day below it (a phone swipes from day to day); here parted by the time.",
-      "ids": [
-        "releases--a-day"
-      ],
-      "entries": [
-        {
-          "id": "releases--a-day",
-          "title": "Releases, a day",
-          "group": "Calendar",
-          "purpose": "Everything that comes out on one day, the next day below it (a phone swipes from day to day); here parted by the time."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Hours",
-          "type": "IReadOnlyList<ReleaseHour>",
-          "access": "init"
-        },
-        {
-          "name": "NoneKey",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "UntimedKey",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(Stretch stretch, DateOnly today, ReleaseBoardDay day)"
-      ]
-    },
-    {
-      "name": "ReleaseDays",
-      "folder": "src/Base.Ui/Components/ReleaseWeek",
-      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
-      "ids": [
-        "week-of-releases"
-      ],
-      "entries": [
-        {
-          "id": "week-of-releases",
-          "title": "Week of releases",
-          "group": "Calendar",
-          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(MediaRow[] days)"
-      ]
-    },
-    {
-      "name": "ReleaseHour",
-      "folder": "src/Base.Ui/Components/ReleaseBoard",
-      "purpose": "Everything that comes out on one day, the next day below it (a phone swipes from day to day); here parted by the time.",
-      "ids": [
-        "releases--a-day"
-      ],
-      "entries": [
-        {
-          "id": "releases--a-day",
-          "title": "Releases, a day",
-          "group": "Calendar",
-          "purpose": "Everything that comes out on one day, the next day below it (a phone swipes from day to day); here parted by the time."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Slots",
-          "type": "IReadOnlyList<ReleaseSlot>",
-          "access": "init"
-        },
-        {
-          "name": "Time",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string Time, IReadOnlyList<ReleaseSlot> Slots)"
-      ]
-    },
-    {
-      "name": "ReleaseItem",
-      "folder": "src/Base.Ui/Components/ReleaseLooks",
-      "purpose": "A draft of the week of releases as in a calendar app: each release is a coloured plate in the colour of its medium with a small cover, the title and what comes…",
-      "ids": [
-        "week-of-releases--plates"
-      ],
-      "entries": [
-        {
-          "id": "week-of-releases--plates",
-          "title": "Week of releases, plates",
-          "group": "Calendar",
-          "purpose": "A draft of the week of releases as in a calendar app: each release is a coloured plate in the colour of its medium with a small cover, the title and what comes…"
+          "purpose": "A week of releases as a board: those without a time first, then one row per hour, so the same time stands at the same height on every day; a cell shows three c…"
         }
       ],
       "variants": [
@@ -14351,72 +13517,18 @@
             "Searching",
             "Upcoming"
           ]
-        },
-        {
-          "enum": "MediaLoad",
-          "values": [
-            "Lazy",
-            "Eager",
-            "High",
-            "Low"
-          ]
         }
       ],
       "factories": [],
       "states": [],
       "members": [
         {
-          "name": "Availability",
-          "type": "MediaAvailability",
-          "access": "init"
-        },
-        {
-          "name": "Backdrop",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "BackdropSources",
-          "type": "MediaSource[]",
-          "access": "init"
-        },
-        {
-          "name": "Cat",
-          "type": "int?",
-          "access": "init"
-        },
-        {
-          "name": "Cover",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "CoverSources",
-          "type": "MediaSource[]",
-          "access": "init"
-        },
-        {
-          "name": "DayWords",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Heart",
-          "type": "MediaHeart",
-          "access": "init"
-        },
-        {
           "name": "Href",
           "type": "string",
           "access": "init"
         },
         {
-          "name": "Id",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Kind",
+          "name": "Image",
           "type": "string",
           "access": "init"
         },
@@ -14426,37 +13538,22 @@
           "access": "init"
         },
         {
-          "name": "Languages",
-          "type": "LanguageFlag[]",
+          "name": "Line",
+          "type": "string",
           "access": "init"
         },
         {
-          "name": "Load",
-          "type": "MediaLoad",
-          "access": "init"
-        },
-        {
-          "name": "Primary",
-          "type": "LinkButton",
-          "access": "init"
-        },
-        {
-          "name": "PrimaryPost",
-          "type": "PostButton",
+          "name": "State",
+          "type": "MediaAvailability",
           "access": "init"
         },
         {
           "name": "Time",
-          "type": "string",
+          "type": "TimeOnly?",
           "access": "init"
         },
         {
           "name": "Title",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Unit",
           "type": "string",
           "access": "init"
         }
@@ -14466,67 +13563,24 @@
       ]
     },
     {
-      "name": "ReleaseMonth",
-      "folder": "src/Base.Ui/Components/ReleaseBoard",
-      "purpose": "A month of releases with small covers: \"+n\" always says what a day does not show, and it and the day lead to that day.",
+      "name": "ReleaseDate",
+      "folder": "src/Base.Ui/Components/ReleaseCalendar",
+      "purpose": "A week of releases as a board: those without a time first, then one row per hour, so the same time stands at the same height on every day; a cell shows three c…",
       "ids": [
-        "releases--a-month"
+        "releases--a-week"
       ],
       "entries": [
         {
-          "id": "releases--a-month",
-          "title": "Releases, a month",
+          "id": "releases--a-week",
+          "title": "Releases, a week",
           "group": "Calendar",
-          "purpose": "A month of releases with small covers: \"+n\" always says what a day does not show, and it and the day lead to that day."
-        }
-      ],
-      "variants": [
-        {
-          "enum": "ReleaseLook",
-          "values": [
-            "Stage",
-            "Board",
-            "Shelf"
-          ]
-        }
-      ],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "NoneKey",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(Stretch stretch, DateOnly first, DateOnly today, IReadOnlyList<ReleaseMonthDay> days, ReleaseLook look, bool rows)"
-      ]
-    },
-    {
-      "name": "ReleaseMonthDay",
-      "folder": "src/Base.Ui/Components/ReleaseBoard",
-      "purpose": "A month of releases with small covers: \"+n\" always says what a day does not show, and it and the day lead to that day.",
-      "ids": [
-        "releases--a-month"
-      ],
-      "entries": [
-        {
-          "id": "releases--a-month",
-          "title": "Releases, a month",
-          "group": "Calendar",
-          "purpose": "A month of releases with small covers: \"+n\" always says what a day does not show, and it and the day lead to that day."
+          "purpose": "A week of releases as a board: those without a time first, then one row per hour, so the same time stands at the same height on every day; a cell shows three c…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
-        {
-          "name": "Covers",
-          "type": "IReadOnlyList<ReleaseCover>",
-          "access": "init"
-        },
         {
           "name": "Day",
           "type": "DateOnly",
@@ -14536,221 +13590,135 @@
           "name": "Href",
           "type": "string",
           "access": "init"
-        }
-      ],
-      "constructors": [
-        "(DateOnly Day, string Href, IReadOnlyList<ReleaseCover> Covers)"
-      ]
-    },
-    {
-      "name": "ReleasePlate",
-      "folder": "src/Base.Ui/Components/ReleaseLooks",
-      "purpose": "A draft of the week of releases as in a calendar app: each release is a coloured plate in the colour of its medium with a small cover, the title and what comes…",
-      "ids": [
-        "week-of-releases--plates"
-      ],
-      "entries": [
-        {
-          "id": "week-of-releases--plates",
-          "title": "Week of releases, plates",
-          "group": "Calendar",
-          "purpose": "A draft of the week of releases as in a calendar app: each release is a coloured plate in the colour of its medium with a small cover, the title and what comes…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(ReleaseItem item)"
-      ]
-    },
-    {
-      "name": "ReleaseProgram",
-      "folder": "src/Base.Ui/Components/ReleaseLooks",
-      "purpose": "A draft of the week of releases as the programme of a cinema: the days one under the other, the day large at the left, wide tiles like small banners at the rig…",
-      "ids": [
-        "week-of-releases--programme"
-      ],
-      "entries": [
-        {
-          "id": "week-of-releases--programme",
-          "title": "Week of releases, programme",
-          "group": "Calendar",
-          "purpose": "A draft of the week of releases as the programme of a cinema: the days one under the other, the day large at the left, wide tiles like small banners at the rig…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "NoneKey",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(DateOnly today, IReadOnlyList<ReleaseProgramDay> days)"
-      ]
-    },
-    {
-      "name": "ReleaseProgramDay",
-      "folder": "src/Base.Ui/Components/ReleaseLooks",
-      "purpose": "A draft of the week of releases as the programme of a cinema: the days one under the other, the day large at the left, wide tiles like small banners at the rig…",
-      "ids": [
-        "week-of-releases--programme"
-      ],
-      "entries": [
-        {
-          "id": "week-of-releases--programme",
-          "title": "Week of releases, programme",
-          "group": "Calendar",
-          "purpose": "A draft of the week of releases as the programme of a cinema: the days one under the other, the day large at the left, wide tiles like small banners at the rig…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Day",
-          "type": "DateOnly",
-          "access": "init"
         },
         {
-          "name": "Items",
-          "type": "IReadOnlyList<ReleaseItem>",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(DateOnly Day, IReadOnlyList<ReleaseItem> Items)"
-      ]
-    },
-    {
-      "name": "ReleaseShelf",
-      "folder": "src/Base.Ui/Components/ReleaseLooks",
-      "purpose": "A draft of the week of releases as seven trays side by side with the library's own cards in them, sorted by the time, which stands as a tab on the upper edge o…",
-      "ids": [
-        "week-of-releases--shelf"
-      ],
-      "entries": [
-        {
-          "id": "week-of-releases--shelf",
-          "title": "Week of releases, shelf",
-          "group": "Calendar",
-          "purpose": "A draft of the week of releases as seven trays side by side with the library's own cards in them, sorted by the time, which stands as a tab on the upper edge o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "NoneKey",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(Stretch stretch, DateOnly today, IReadOnlyList<ReleaseShelfDay> days)"
-      ]
-    },
-    {
-      "name": "ReleaseShelfDay",
-      "folder": "src/Base.Ui/Components/ReleaseLooks",
-      "purpose": "A draft of the week of releases as seven trays side by side with the library's own cards in them, sorted by the time, which stands as a tab on the upper edge o…",
-      "ids": [
-        "week-of-releases--shelf"
-      ],
-      "entries": [
-        {
-          "id": "week-of-releases--shelf",
-          "title": "Week of releases, shelf",
-          "group": "Calendar",
-          "purpose": "A draft of the week of releases as seven trays side by side with the library's own cards in them, sorted by the time, which stands as a tab on the upper edge o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Cards",
-          "type": "IReadOnlyList<ValueTuple<string, MediaCard>>",
-          "access": "init"
-        },
-        {
-          "name": "Day",
-          "type": "DateOnly",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(DateOnly Day, IReadOnlyList<ValueTuple<string, MediaCard>> Cards)"
-      ]
-    },
-    {
-      "name": "ReleaseTile",
-      "folder": "src/Base.Ui/Components/ReleaseLooks",
-      "purpose": "A draft of the week of releases as the programme of a cinema: the days one under the other, the day large at the left, wide tiles like small banners at the rig…",
-      "ids": [
-        "week-of-releases--programme"
-      ],
-      "entries": [
-        {
-          "id": "week-of-releases--programme",
-          "title": "Week of releases, programme",
-          "group": "Calendar",
-          "purpose": "A draft of the week of releases as the programme of a cinema: the days one under the other, the day large at the left, wide tiles like small banners at the rig…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(ReleaseItem item)"
-      ]
-    },
-    {
-      "name": "ReleaseWeek",
-      "folder": "src/Base.Ui/Components/ReleaseWeek",
-      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
-      "ids": [
-        "week-of-releases"
-      ],
-      "entries": [
-        {
-          "id": "week-of-releases",
-          "title": "Week of releases",
-          "group": "Calendar",
-          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "NoneKey",
+          "name": "PickHref",
           "type": "string",
           "access": "init"
         },
+        {
+          "name": "Releases",
+          "type": "IReadOnlyList<ReleaseCard>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly Day, IReadOnlyList<ReleaseCard> Releases)"
+      ]
+    },
+    {
+      "name": "ReleaseDay",
+      "folder": "src/Base.Ui/Components/ReleaseCalendar",
+      "purpose": "Everything that comes out on one day: what has no time in a tray on top, then the hours in their order, with the line of now on today.",
+      "ids": [
+        "releases--a-day"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-day",
+          "title": "Releases, a day",
+          "group": "Calendar",
+          "purpose": "Everything that comes out on one day: what has no time in a tray on top, then the hours in their order, with the line of now on today."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
         {
           "name": "Now",
-          "type": "int?",
+          "type": "TimeOnly?",
           "access": "init"
         },
         {
-          "name": "Plates",
-          "type": "bool",
+          "name": "Week",
+          "type": "IReadOnlyList<ReleaseDate>",
           "access": "init"
         }
       ],
       "constructors": [
-        "(Stretch stretch, DateOnly today, IReadOnlyList<ReleaseDay> days)"
+        "(ReleaseDate date, DateOnly today)"
+      ]
+    },
+    {
+      "name": "ReleaseHours",
+      "folder": "src/Base.Ui/Components/ReleaseCalendar",
+      "purpose": "A week of releases as a board: those without a time first, then one row per hour, so the same time stands at the same height on every day; a cell shows three c…",
+      "ids": [
+        "releases--a-week"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-week",
+          "title": "Releases, a week",
+          "group": "Calendar",
+          "purpose": "A week of releases as a board: those without a time first, then one row per hour, so the same time stands at the same height on every day; a cell shows three c…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Now",
+          "type": "TimeOnly?",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<ReleaseDate> week, DateOnly today, DateOnly chosen)"
+      ]
+    },
+    {
+      "name": "ReleaseMonthBoard",
+      "folder": "src/Base.Ui/Components/ReleaseCalendar",
+      "purpose": "A month of releases: raised days on a set-in board with up to three small tiles each and \"+n more\"; on a phone the first cover of a day, and the chosen day bel…",
+      "ids": [
+        "releases--a-month"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-month",
+          "title": "Releases, a month",
+          "group": "Calendar",
+          "purpose": "A month of releases: raised days on a set-in board with up to three small tiles each and \"+n more\"; on a phone the first cover of a day, and the chosen day bel…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Now",
+          "type": "TimeOnly?",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<ReleaseDate> month, DateOnly today, DateOnly chosen)"
+      ]
+    },
+    {
+      "name": "ReleaseStrip",
+      "folder": "src/Base.Ui/Components/ReleaseCalendar",
+      "purpose": "A week of releases as a board: those without a time first, then one row per hour, so the same time stands at the same height on every day; a cell shows three c…",
+      "ids": [
+        "releases--a-week"
+      ],
+      "entries": [
+        {
+          "id": "releases--a-week",
+          "title": "Releases, a week",
+          "group": "Calendar",
+          "purpose": "A week of releases as a board: those without a time first, then one row per hour, so the same time stands at the same height on every day; a cell shows three c…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<ReleaseDate> week, DateOnly chosen, DateOnly today)"
       ]
     },
     {
@@ -16467,16 +15435,16 @@
     {
       "name": "Stretch",
       "folder": "src/Base.Ui/Components/Endless",
-      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore).",
       "ids": [
-        "week-of-releases"
+        "view-without-an-end"
       ],
       "entries": [
         {
-          "id": "week-of-releases",
-          "title": "Week of releases",
+          "id": "view-without-an-end",
+          "title": "View without an end",
           "group": "Calendar",
-          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+          "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore)."
         }
       ],
       "variants": [],
@@ -16703,17 +15671,17 @@
     },
     {
       "name": "SwapCard",
-      "folder": "src/Base.Ui/Components/ReleaseWeek",
-      "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore).",
       "ids": [
-        "week-of-releases"
+        "view-without-an-end"
       ],
       "entries": [
         {
-          "id": "week-of-releases",
-          "title": "Week of releases",
+          "id": "view-without-an-end",
+          "title": "View without an end",
           "group": "Calendar",
-          "purpose": "A view that goes on without an end (Endless), here sideways with the days of a calendar of releases: a release with a time stands in its hour, one without in t…"
+          "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore)."
         }
       ],
       "variants": [],
@@ -16745,105 +15713,6 @@
       "members": [],
       "constructors": [
         "(string name, IComponent[] children)"
-      ]
-    },
-    {
-      "name": "SyncLine",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
-      "ids": [
-        "own-entry"
-      ],
-      "entries": [
-        {
-          "id": "own-entry",
-          "title": "Own entry",
-          "group": "Media",
-          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
-        }
-      ],
-      "variants": [
-        {
-          "enum": "SyncMood",
-          "values": [
-            "InStep",
-            "OnItsWay",
-            "Attention"
-          ]
-        }
-      ],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(SyncMood mood, IComponent title, IComponent sub, IComponent[] keys)"
-      ]
-    },
-    {
-      "name": "SyncRow",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
-      "ids": [
-        "own-entry"
-      ],
-      "entries": [
-        {
-          "id": "own-entry",
-          "title": "Own entry",
-          "group": "Media",
-          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Here",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "KeyText",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Same",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "There",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string KeyText, string Here, string There, bool Same)"
-      ]
-    },
-    {
-      "name": "SyncTable",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
-      "ids": [
-        "own-entry"
-      ],
-      "entries": [
-        {
-          "id": "own-entry",
-          "title": "Own entry",
-          "group": "Media",
-          "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(string hereName, string thereName, SyncRow[] rows)"
       ]
     },
     {
@@ -17688,231 +16557,6 @@
       ],
       "constructors": [
         "(string labelKey, NavLink[] items)"
-      ]
-    },
-    {
-      "name": "TakeCard",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [
-        {
-          "enum": "MediaAvailability",
-          "values": [
-            "None",
-            "Have",
-            "Downloading",
-            "Requested",
-            "Requestable",
-            "Missing",
-            "Partial",
-            "Searching",
-            "Upcoming"
-          ]
-        }
-      ],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Availability",
-          "type": "MediaAvailability",
-          "access": "init"
-        },
-        {
-          "name": "Current",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Id",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Image",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Key",
-          "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "KindIcon",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Lines",
-          "type": "ValueTuple<string, IComponent>[]",
-          "access": "init"
-        },
-        {
-          "name": "Progress",
-          "type": "int?",
-          "access": "init"
-        },
-        {
-          "name": "ProgressText",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Sources",
-          "type": "MediaSource[]",
-          "access": "init"
-        },
-        {
-          "name": "Square",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Sub",
-          "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "Wide",
-          "type": "bool",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string title)"
-      ]
-    },
-    {
-      "name": "TakeChoice",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Current",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Href",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Image",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "KindIcon",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Missing",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Name",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Note",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Sources",
-          "type": "MediaSource[]",
-          "access": "init"
-        },
-        {
-          "name": "Sub",
-          "type": "IComponent",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string Href, string Name, bool Current)"
-      ]
-    },
-    {
-      "name": "TakeGrid",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(TakeCard[] cards)"
-      ]
-    },
-    {
-      "name": "TakePicker",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Under",
-          "type": "IComponent",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string labelKey, TakeChoice[] choices, IComponent[] shown)"
       ]
     },
     {
@@ -18816,103 +17460,6 @@
       ]
     },
     {
-      "name": "Track",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "Artists",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Current",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Heart",
-          "type": "MediaHeart",
-          "access": "init"
-        },
-        {
-          "name": "Href",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Id",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Length",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "MenuItems",
-          "type": "MenuItem[]",
-          "access": "init"
-        },
-        {
-          "name": "Name",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Note",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Number",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string Number, string Name, string Href, string Length)"
-      ]
-    },
-    {
-      "name": "TrackList",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
-      "ids": [
-        "title-panels"
-      ],
-      "entries": [
-        {
-          "id": "title-panels",
-          "title": "Title panels",
-          "group": "Media",
-          "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(Track[] tracks)"
-      ]
-    },
-    {
       "name": "TriState",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time).",
@@ -19045,133 +17592,6 @@
       ],
       "constructors": [
         "(ValueLine[] lines)"
-      ]
-    },
-    {
-      "name": "Volume",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "The volumes of a manga as covers or (List) as rows.",
-      "ids": [
-        "volume-shelf"
-      ],
-      "entries": [
-        {
-          "id": "volume-shelf",
-          "title": "Volume shelf",
-          "group": "Media",
-          "purpose": "The volumes of a manga as covers or (List) as rows."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [
-        "New",
-        "Seen",
-        "Missing"
-      ],
-      "members": [
-        {
-          "name": "Aired",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "HereText",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Href",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Id",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Image",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "KindIcon",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Name",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Note",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Open",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Panel",
-          "type": "IComponent[]",
-          "access": "init"
-        },
-        {
-          "name": "Progress",
-          "type": "int?",
-          "access": "init"
-        },
-        {
-          "name": "Sources",
-          "type": "MediaSource[]",
-          "access": "init"
-        },
-        {
-          "name": "State",
-          "type": "EpisodeState",
-          "access": "init"
-        },
-        {
-          "name": "Title",
-          "type": "string",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string Name, string Href)"
-      ]
-    },
-    {
-      "name": "VolumeShelf",
-      "folder": "src/Base.Ui/Components/MediaPanels",
-      "purpose": "The volumes of a manga as covers or (List) as rows.",
-      "ids": [
-        "volume-shelf"
-      ],
-      "entries": [
-        {
-          "id": "volume-shelf",
-          "title": "Volume shelf",
-          "group": "Media",
-          "purpose": "The volumes of a manga as covers or (List) as rows."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "List",
-          "type": "bool",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(Volume[] volumes)"
       ]
     },
     {

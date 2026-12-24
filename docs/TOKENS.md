@@ -68,6 +68,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--warn-soft`: color-mix(in oklab, var(--warn) 18%, var(--surface))
 - `--have`: oklch(0.84 0.14 152)
 - `--on-have`: oklch(0.32 0.075 155)
+- `--sign-gone`: oklch(0.55 0 0)
 - `--partly`: oklch(0.82 0.165 77)
 - `--on-partly`: oklch(0.31 0.075 62)
 - `--like`: oklch(0.65 0.215 14)
