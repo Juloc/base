@@ -8529,23 +8529,23 @@
     {
       "name": "FoldCard",
       "folder": "src/Base.Ui/Components/FoldCard",
-      "purpose": "FoldCard.Under with a FormSegmented that may be empty (NoneKey): the name and the number of the card, under them one choice for everything it holds, seen folde…",
+      "purpose": "A card whose head opens its body.",
       "ids": [
-        "a-choice-for-all-of-a-card",
-        "folding-card"
+        "folding-card",
+        "a-choice-for-all-of-a-card"
       ],
       "entries": [
-        {
-          "id": "a-choice-for-all-of-a-card",
-          "title": "A choice for all of a card",
-          "group": "Forms",
-          "purpose": "FoldCard.Under with a FormSegmented that may be empty (NoneKey): the name and the number of the card, under them one choice for everything it holds, seen folde…"
-        },
         {
           "id": "folding-card",
           "title": "Folding card",
           "group": "Lists",
           "purpose": "A card whose head opens its body."
+        },
+        {
+          "id": "a-choice-for-all-of-a-card",
+          "title": "A choice for all of a card",
+          "group": "Records and totals",
+          "purpose": "FoldCard.Under with a FormSegmented that may be empty (NoneKey): the name and the number of the card, under them one choice for everything it holds, seen folde…"
         }
       ],
       "variants": [],
@@ -9152,24 +9152,24 @@
     {
       "name": "FormSegmented",
       "folder": "src/Base.Ui",
-      "purpose": "FoldCard.Under with a FormSegmented that may be empty (NoneKey): the name and the number of the card, under them one choice for everything it holds, seen folde…",
+      "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
       "ids": [
-        "a-choice-for-all-of-a-card",
         "choices",
+        "a-choice-for-all-of-a-card",
         "parts-in-every-place"
       ],
       "entries": [
-        {
-          "id": "a-choice-for-all-of-a-card",
-          "title": "A choice for all of a card",
-          "group": "Forms",
-          "purpose": "FoldCard.Under with a FormSegmented that may be empty (NoneKey): the name and the number of the card, under them one choice for everything it holds, seen folde…"
-        },
         {
           "id": "choices",
           "title": "Choices",
           "group": "Forms",
           "purpose": "A native choice, a check box, a switch, a segmented choice and a slider."
+        },
+        {
+          "id": "a-choice-for-all-of-a-card",
+          "title": "A choice for all of a card",
+          "group": "Records and totals",
+          "purpose": "FoldCard.Under with a FormSegmented that may be empty (NoneKey): the name and the number of the card, under them one choice for everything it holds, seen folde…"
         },
         {
           "id": "parts-in-every-place",
