@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
+- **Additive: a part of the app in a row of the updates list (decision 999):** `UpdateRow.Do` takes any component in the place of the first key; it stays in every state, and the row draws no percent, state badge or "put back" tag beside it. Rows without it are unchanged.
+
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
