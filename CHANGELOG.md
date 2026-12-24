@@ -4,6 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.89 (on a branch)
+
+- **A browser gets `/favicon.ico` in every app:** an app without designed icons answers it with its drawn icon as PNG (an app's own file in the web root still wins). Before it was 404.
+- **`SharedSuffixes` knows `blob.core.windows.net` and `web.core.windows.net`:** two Azure storage accounts are not one owner.
+
 ## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
 - **Additive: pictures from outside, fetched by the server (decision 1000):** `Base.Web.Net.OutsidePictures` (`IOutsidePictures`; the app registers it) fetches the pictures a stranger's document names under strict limits (3 MB each, 6 MB a call; nothing without `site.address`), for the app to put into the document as `data:`. `SharedSuffixes` says when two host names have one owner. In a frame narrower than 640 px a mail's pictures shrink to its width (every app that shows mails). `LockedHtml.Answer(html, mark, pictures)` writes pictures into the answer a piece at a time. `OutboundRules.Refused` (default null) refuses named addresses on top. `LockedFrame` takes `ReplacedBy` (a second address that replaces the first frame once loaded; without script only that one), `NoteKey` and `LoadKey`. Existing callers change nothing; the content policy of `LockedHtml` is unchanged.
