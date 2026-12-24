@@ -20089,6 +20089,11 @@
       "states": [],
       "members": [
         {
+          "name": "Choosable",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Current",
           "type": "bool",
           "access": "init"
