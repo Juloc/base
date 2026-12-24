@@ -207,7 +207,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--side-w`: 280px
 - `--head-h`: 56px
 - `--bar-h`: 72px
-- `--pill-h`: 64px
+- `--pill-h`: 74px
 - `--input-h`: 44px
 - `--row-h`: 64px
 - `--pad-card`: 12px 22px 14px
