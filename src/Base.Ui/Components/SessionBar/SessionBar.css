@@ -43,6 +43,7 @@
 .rs2 .xld .meter-inline > .meter-pct { display: none; }
 .rs2 .xld .meter-inline > .meter { flex: none; width: 52px; }
 .rs2 .pcrow.no-names .xldn, .rs2 .pcrow.no-disk .xld[data-load="disk"], .rs2 .pcrow.no-ram .xld[data-load="ram"] { display: none; }
+.rs2 .pcrow.said .xload { display: none; }          /* a message of the session has the place for as long as it stands */
 .rs2 .pcrow.no-names .xld { grid-template-columns: 19px auto; }
 .rs2 .pcrow.under .xld .meter-row.meter-inline { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 12px; line-height: 1.2; }
 .rs2 .pcrow.under .xld .meter-inline > .meter-text { width: auto; text-align: left; }
@@ -55,6 +56,7 @@
 .rs2 .ldb i.red { --c: var(--danger); }
 .rs2 .is-old { opacity: .45; }
 .rs2 .ldl { display: grid; gap: 14px; min-width: 250px; padding: 10px 12px 14px; }          /* the exact sizes: rows of Meter */
+.rs2 .ldl .meter-head { align-items: center; }
 .rs2 .ldl .meter-label { display: inline-flex; align-items: center; gap: 8px; }
 .rs2 .ldl .meter-label .xi { width: 19px; height: 19px; color: var(--m-c); }
 :where(.pcrow) .xsig { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }

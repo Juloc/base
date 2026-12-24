@@ -5,7 +5,7 @@ namespace Base.Ui;
 /// sizes with their bars, full screen and the end. Each menu is a popup under its word, the switch of the machine a grid of tiles with their pictures. The app's script builds the elements (it holds the session); this part is their look and the contract of
 /// their class names: <c>.rs-top.pcrow</c> with <c>.xname</c>, <c>.xwds.capsule</c> of <c>.xwd.capsule-item</c> (the open one <c>aria-expanded="true"</c>), <c>.msgwrap</c>, <c>.xload</c> of <c>.xld[data-load=cpu|ram|disk]</c> (a sign, <c>.xldn</c> the name, an
 /// inline <see cref="Meter"/>; <c>.ldb</c> are the three small columns of a phone, <c>.ldl</c> the rows with the sizes), <c>.xst</c> and <c>.xctl</c>; <c>.xpop</c> holding <c>.xmn</c> (rows <c>.mr</c>, choices <c>.xseg</c>, sliders <c>.msl</c>) or <c>.xsw</c>;
-/// all inside a root <c>.rs2</c>. The script makes a narrow row fit with classes on the row, one after the other: <c>no-names</c>, <c>under</c> (the bar under its size), <c>no-disk</c>, <c>no-ram</c>, <c>signs</c>, <c>tight</c>, <c>no-meter</c>, <c>no-title</c>.
+/// all inside a root <c>.rs2</c>. The script makes a narrow row fit with classes on the row, one after the other: <c>no-names</c>, <c>under</c> (the bar under its size), <c>no-disk</c>, <c>no-ram</c>, <c>signs</c>, <c>tight</c>, <c>no-meter</c>, <c>no-title</c>; <c>said</c> gives a message the place of the load.
 /// </summary>
 public sealed class SessionBar : IComponent
 {
