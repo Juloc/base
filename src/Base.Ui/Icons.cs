@@ -301,7 +301,7 @@ public static class Ic
     public const string ArrowLeft = "arrow-left", ArrowRight = "arrow-right", Ban = "ban", Barcode = "barcode", Bed = "bed", Branch = "branch", Bulb = "bulb", Calculator = "calculator", Camera = "camera", Cards =
         "cards", Cast = "cast", Chat = "chat", ChefHat = "chef-hat", Code = "code", Container = "container", Contrast = "contrast", Crop = "crop", Cursor = "cursor", Eraser = "eraser", FastForward =
         "fast-forward", FilePlus = "file-plus", Film = "film", Flag = "flag", FolderOpen = "folder-open", FolderPlus = "folder-plus", Fullscreen = "fullscreen", FullscreenExit = "fullscreen-exit",
-        Gauge = "gauge", Grip = "grip", HeartLine = "heart-line", History = "history", Layers = "layers", Library = "library", MailOpen = "mail-open", MapPin = "map-pin", Metronome = "metronome", Mic = "mic", MicOff =
+        Gauge = "gauge", Grip = "grip", History = "history", Layers = "layers", Library = "library", MailOpen = "mail-open", MapPin = "map-pin", Metronome = "metronome", Mic = "mic", MicOff =
         "mic-off", MoreVertical = "more-vertical", Network = "network", Package = "package", Palette = "palette", Percent = "percent", Pin = "pin", Print = "print", Qr = "qr", Redo = "redo", Repeat
         = "repeat", Rewind = "rewind", Rotate = "rotate", Save = "save", Scale = "scale", Scan = "scan", Server = "server", Settings = "settings", Shuffle = "shuffle", SkipBack = "skip-back",
         SkipNext = "skip-next", Snowflake = "snowflake", Steps = "steps", Stop = "stop", Table = "table", Target = "target", Thermometer = "thermometer", Timer = "timer", TrendDown = "trend-down",
