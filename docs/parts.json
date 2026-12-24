@@ -81,6 +81,11 @@
           "access": "get"
         },
         {
+          "name": "IconsWhenNarrow",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "InHeadWide",
           "type": "bool",
           "access": "init"
@@ -7869,6 +7874,16 @@
           "access": "init"
         },
         {
+          "name": "KeyWord",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "PhoneOnAsk",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "ResetHref",
           "type": "string",
           "access": "get"
@@ -7901,6 +7916,11 @@
         {
           "name": "Views",
           "type": "ViewSwitch",
+          "access": "init"
+        },
+        {
+          "name": "ViewsAddress",
+          "type": "string",
           "access": "init"
         }
       ],
@@ -11588,6 +11608,11 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Below",
+          "type": "int",
+          "access": "init"
+        },
         {
           "name": "Data",
           "type": "ValueTuple<string, string>[]",
@@ -20726,6 +20751,11 @@
         {
           "name": "Title",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleEnd",
+          "type": "IComponent",
           "access": "init"
         },
         {

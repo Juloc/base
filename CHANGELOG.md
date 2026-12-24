@@ -17,6 +17,14 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Additive: the forms of a window that tidies many things at once (decision 1044).** `NavLink.Dialog` (a `Capsule` whose ways load into the open dialog), `FormSegmented.NoneKey` (nothing chosen at first, a second press takes the choice back; element `b-maybe`), `FoldCard.Under` (a choice over the full width in the head), `DialogCard.FootLine` (a quiet sentence over the foot's keys). In a sheet (`AsSheet`) a foot with one key alone has it over the full width. `OneAtATime`: one thing of many, large, with a few big keys.
 
+- **Additive: `FilterBar.KeyWord` (decision 1045):** the one key of a folded bar says "Filter" on a computer.
+- **Additive: `FilterBar.PhoneOnAsk` (decision 1045):** below 900 px the bar is seen only when the search key asks for it, or while a search or a filter is on.
+- **Additive: `SplitPane.TitleEnd`, `ViewSwitch.At(address)`, `FilterBar.ViewsAddress` (decision 1045).**
+- **Additive: `ActionBar.IconsWhenNarrow` (decision 1045):** a pill in the content shows signs alone where its column has no room for the words.
+- **`SplitLook.Open` draws a card per day where the list stands alone (decision 1045);** below 900 px one card without day names.
+- **Fixed: a `SplitList` outside a `SplitView` had no stylesheet (decision 1045).**
+- **Additive: `LinkButton.Below` (0 or 1280, decision 1045).**
+
 ## 2.0.1-dev.97 (tagged 24 Dec)
 
 - **A key of a set-in bar answers the pointer (look change for every app with `Capsule` or `Tabs`, decision 1036):** a light plate under the pointer, pressed, open and keyboard told apart; token `--over-set-in`.
