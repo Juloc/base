@@ -1125,14 +1125,18 @@ class BDesk extends HTMLElement {
     return true;
   }
 
-  // as a click on the tile, then the asked address if the window shows another one
+  // as a click on the tile: an open window of the app only comes to the front (what the person does in it stays), a new one shows the asked address
   #openApp(tile, { url, title }) {
-    const same = this.#windowsOf(tile.dataset.app).find((w) => absolute(w.dataset.href ?? '') === url);
-    if (same) this.#focus(same); else if (!this.openLink(tile)) return;
-    const win = this.#windowsOf(tile.dataset.app).find((w) => w.classList.contains('focus'));
-    if (!win) return;
-    if (!same && !win.hasAttribute('data-own') && absolute(win.dataset.href ?? '') !== url) this.#showAt(win, url);
-    if (title) this.#retitle(win, title);
+    const open = this.#windowsOf(tile.dataset.app);
+    const have = open.find((w) => absolute(w.dataset.href ?? '') === url) ?? open.at(-1);
+    if (have) this.#focus(have);
+    else {
+      if (!this.openLink(tile)) return;
+      const win = this.#windowsOf(tile.dataset.app)[0];
+      if (!win) return;
+      if (!win.hasAttribute('data-own') && absolute(win.dataset.href ?? '') !== url) this.#showAt(win, url);
+      if (title) this.#retitle(win, title);
+    }
     if (matchMedia(PHONE).matches) this.classList.add('sw-app');
   }
 

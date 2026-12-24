@@ -4,6 +4,8 @@
 /* a phone: only the list scrolls, the bar stands at the foot above the grip */
 @media (max-width: 599px) {
   .d-notices:has(.notice-keys) > .notice-panel { flex: 1 1 0; min-height: 260px; display: flex; flex-direction: column; }
-  .d-notices:has(.notice-keys) .notice-list { flex: 0 1 auto; min-height: 0; align-content: start; margin: var(--s3) calc(-1 * var(--s3)) 0; padding: 0 var(--s3) var(--s1); overflow-y: auto; overscroll-behavior: contain; }
-  .d-notices .notice-keys { margin-top: auto; margin-bottom: var(--s2); }      /* its lower edge and shadow stay clear of the grip */
+  .d-notices:has(.notice-keys) .notice-list { flex: 0 1 auto; min-height: 0; align-content: start; margin: var(--s3) calc(-1 * var(--s3)) var(--s2); padding: 0 var(--s3) var(--s1); overflow-y: auto; overscroll-behavior: contain; }
+  .d-notices .notice-keys { margin-block: auto var(--s2); }      /* its lower edge and shadow stay clear of the grip */
 }
+/* a computer has room for a larger word */
+@media (min-width: 600px) { .notice-keys .stack-key { font-size: var(--text-s); line-height: 16px; } }
