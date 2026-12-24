@@ -28,10 +28,12 @@ export function selectionBar(host, buttons, clear) {
       more.hidden = false;
     }
   };
-  addEventListener('resize', fit);
+  let frame = 0;
+  const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); };      // after the browser has laid the new size out
+  addEventListener('resize', again);
 
   return {
     say(words) { text.textContent = words; fit(); },
-    remove() { removeEventListener('resize', fit); bar.remove(); },
+    remove() { removeEventListener('resize', again); cancelAnimationFrame(frame); bar.remove(); },
   };
 }
