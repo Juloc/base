@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.98 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.99 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.98 (tagged 24 Dec)
 
 - **Additive: `MeterSize.Words`** (an inline `Meter` that always says the words, also in a narrow bar); the list form of `NeedsList` has the measures of its design (7 px inside, 6 px between, radius 24).
 - **Additive: the fields of a short entry (decision 1039).** `EntryLayout`, `EntryGrid`, `ScoreField`, `ScoreSet`, `EntryChecks`, `EntryFoot`: what one has seen, when and how good it was, with a slider per score and their average.
