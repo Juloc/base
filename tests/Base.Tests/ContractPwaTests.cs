@@ -142,7 +142,7 @@ public class ContractPwaTests
     }
 
     [Fact]
-    public async Task The_worker_keeps_only_the_files_under_the_build_id_and_the_offline_page_and_never_a_page()
+    public async Task The_worker_keeps_only_the_offline_page_and_its_files_never_a_page_and_nothing_waits_for_it()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db);
@@ -162,16 +162,20 @@ public class ContractPwaTests
         Assert.Contains("const FILES = '/a/';", worker);
         Assert.Contains("keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))", worker);
         // what it keeps at its install: the page without a network and the look under the build id, nothing else
-        Assert.Contains($"const PRECACHE = ['/offline.html', '{tokensUrl}', '{kitUrl}', {string.Join(", ", coreUrls.Select(u => $"'{u}'"))}];", worker);
-        // it writes to the cache in one place only, in the branch of the files under the build id; a page (a navigation) is asked from the network and answered with the offline page, never kept
-        Assert.Single(Regex.Matches(worker, @"\.put\("));
+        Assert.Contains($"const PRECACHE = ['/offline.html', '{tokensUrl}?offline', '{kitUrl}?offline', {string.Join(", ", coreUrls.Select(u => $"'{u}?offline'"))}];", worker);
+        // nothing waits for its start (decision 1043): the browser takes the files under the build id from its own cache and asks the server for a page at once, side by side with the worker
+        Assert.Contains("{ condition: { urlPattern: { pathname: '/a/*', search: '' }, requestMethod: 'GET' }, source: 'network' }", worker);
+        Assert.Contains("{ condition: { requestMode: 'navigate', requestMethod: 'GET' }, source: 'race-network-and-fetch-handler' }", worker);
+        Assert.Contains("e.addRoutes(ROUTES)", worker[worker.IndexOf("addEventListener('install'", StringComparison.Ordinal)..worker.IndexOf("addEventListener('activate'", StringComparison.Ordinal)]);
+        // it never writes an answer to the cache; of the files it answers only those of the page without a network
+        Assert.DoesNotContain(".put(", worker);
         var filesBranch = worker[worker.IndexOf("if (url.pathname.startsWith(FILES))", StringComparison.Ordinal)..worker.IndexOf("// a page: always from the network", StringComparison.Ordinal)];
-        Assert.Contains(".put(", filesBranch);
+        Assert.Contains("if (url.search === '?offline') e.respondWith(", filesBranch);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(filesBranch, "respondWith"));
         var pageBranch = worker[worker.IndexOf("if (req.mode === 'navigate')", StringComparison.Ordinal)..];
-        Assert.DoesNotContain(".put(", pageBranch);
         Assert.Contains("caches.match(OFFLINE)", pageBranch);
-        // navigation preload (decision 744): turned on when the worker takes over, and a page takes the preloaded answer first, then the network
-        Assert.Contains("self.registration.navigationPreload.enable()", worker[worker.IndexOf("addEventListener('activate'", StringComparison.Ordinal)..worker.IndexOf("addEventListener('fetch'", StringComparison.Ordinal)]);
+        // navigation preload (decision 744) only where the browser has no static routes, else it would ask the server twice; a page takes the preloaded answer first, then the network
+        Assert.Contains("(routed ? ahead.disable() : ahead.enable())", worker[worker.IndexOf("addEventListener('activate'", StringComparison.Ordinal)..worker.IndexOf("addEventListener('fetch'", StringComparison.Ordinal)]);
         Assert.Contains("Promise.resolve(e.preloadResponse).then((pre) => pre || fetch(req))", pageBranch);
         Assert.DoesNotContain("caches.match('/')", worker);                      // no kept start page
         Assert.DoesNotMatch(@"isShell|SHELL", worker);                           // none of the 0.x list of kept paths
@@ -196,7 +200,7 @@ public class ContractPwaTests
         var html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.DoesNotContain("<script", html);
         Assert.DoesNotMatch(@"\sstyle\s*=|\son[a-z]+\s*=", html);
-        Assert.Matches("<link rel=\"stylesheet\" href=\"/a/[0-9a-f]{16}/tokens\\.css\">", html);
+        Assert.Matches("<link rel=\"stylesheet\" href=\"/a/[0-9a-f]{16}/tokens\\.css\\?offline\">", html);
         Assert.Contains("Keine Verbindung", html);
         Assert.Contains("No connection", html);
         Assert.Contains("<svg", html);                                           // the mark of the app, drawn in place: no further file
