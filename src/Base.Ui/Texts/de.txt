@@ -1254,3 +1254,5 @@ outside.open_line = In diesem Fenster geht das nicht. Weiter geht es in einem ne
 outside.open_google = Google öffnen
 outside.open = Dienst öffnen
 outside.new_tab = In neuem Tab öffnen
+outside.finishing = {name} wird verbunden …
+outside.finish = {name} verbinden

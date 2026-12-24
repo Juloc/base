@@ -222,3 +222,5 @@ outside.open_line = Ini tidak bisa di dalam jendela ini. Lanjutkan di tab baru.
 outside.open_google = Buka Google
 outside.open = Buka layanan
 outside.new_tab = Buka di tab baru
+outside.finishing = Menghubungkan {name} …
+outside.finish = Hubungkan {name}

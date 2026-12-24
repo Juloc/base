@@ -1254,3 +1254,5 @@ outside.open_line = This does not work inside this window. It goes on in a new t
 outside.open_google = Open Google
 outside.open = Open the service
 outside.new_tab = Open in a new tab
+outside.finishing = Connecting {name} …
+outside.finish = Connect {name}
