@@ -8,7 +8,7 @@ namespace Base.Tests;
 /// <summary>The list beside its opened entry (<see cref="SplitView"/>, <see cref="SplitList"/>, decision 929): the markup of both sides, the chosen row, the entry alone, ids and anchors, and the size of a page of 50 rows.</summary>
 public class SplitViewTests
 {
-    private static readonly (string, string)[] Words = [("t.list", "Inbox"), ("split.unread", "Unread"), ("pager.more", "Load more"), ("pager.loading", "Loading"), ("pager.failed", "Could not load."), ("pager.retry", "Try again"), ("t.att", "Attachment")];
+    private static readonly (string, string)[] Words = [("t.list", "Inbox"), ("split.unread", "Unread"), ("pager.more", "Load more"), ("common.next", "Next"), ("pager.loading", "Loading"), ("pager.failed", "Could not load."), ("pager.retry", "Try again"), ("t.att", "Attachment")];
 
     private static string R(IComponent c)
     {
@@ -65,6 +65,15 @@ public class SplitViewTests
         var html = R(new SplitView(new SplitPane(new Text("the list")), new SplitPane(new Text("the entry"))) { Narrow = new Text("the small form") });
         Assert.StartsWith("<div class=\"split-view two has-narrow\"><div class=\"split-narrow\">the small form</div>", html);
         Assert.DoesNotContain("small form", R(new SplitView(null, new SplitPane(new Text("the entry"))) { Narrow = new Text("the small form") }));
+    }
+
+    [Fact]
+    public void A_heading_can_be_a_swapped_part_and_a_list_can_keep_its_place()
+    {
+        var html = R(new SplitView(new SplitPane(new Pager("/a?after=1") { Back = "agenda:1", Keep = true, Into = "days" }), new SplitPane(new Text("x")) { Title = "Yoga", TitlePart = "head" }));
+        Assert.Contains("<div class=\"split-title\" aria-hidden=\"true\" data-swap=\"head\">Yoga</div>", html);
+        Assert.Contains("<b-pager data-back=\"agenda:1\" data-keep=\"\" data-into=\"days\"", html);
+        Assert.DoesNotContain("data-keep", R(new Pager("/a?after=1")));
     }
 
     [Fact]
