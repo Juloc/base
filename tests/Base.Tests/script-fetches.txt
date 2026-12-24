@@ -3,7 +3,6 @@ src/Base.Ui/Components/AppGrid/Grid.js
 src/Base.Ui/Components/AutoSave/AutoSave.js
 src/Base.Ui/Components/Chart/Chart.js
 src/Base.Ui/Components/DayList/DayList.js
-src/Base.Ui/Components/Deferred/Deferred.js
 src/Base.Ui/Components/DeskFrame/Desk.js
 src/Base.Ui/Components/DeskFrame/DeskIcons.js
 src/Base.Ui/Components/DeskFrame/GridMove.js
@@ -13,6 +12,7 @@ src/Base.Ui/Components/DeskUpdates/DeskUpdates.js
 src/Base.Ui/Components/DialogHost/DialogHost.js
 src/Base.Ui/Components/FilePick/FilePick.js
 src/Base.Ui/Components/FloatWindow/FloatWindow.js
+src/Base.Ui/Components/JobKey/JobKey.js
 src/Base.Ui/Components/JobPanel/JobPanel.js
 src/Base.Ui/Components/Launcher/Home.js
 src/Base.Ui/Components/LiveRegion/LiveRegion.js

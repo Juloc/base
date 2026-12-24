@@ -24,12 +24,18 @@ public class WhenPickTests
         new(new FormCollection(fields.ToDictionary(f => f.Name, f => new StringValues(f.Value))));
 
     [Fact]
-    public void Two_native_inputs_under_their_names_and_the_script_parts_hidden()
+    public void Two_native_inputs_under_their_names_and_everything_written_as_the_script_leaves_it()
     {
         var (html, files) = Render(new WhenPick(new DateOnly(2026, 12, 24), new TimeOnly(18, 5)) { DayName = "remind_day", TimeName = "remind_time" });
         Assert.Contains("name=\"remind_day\" type=\"date\" value=\"2026-12-24\"", html);
         Assert.Contains("name=\"remind_time\" type=\"time\" value=\"18:05\"", html);
-        Assert.Contains("<div class=\"chips wraps wp-quick\" role=\"group\" aria-label=\"Quick choice\" hidden>", html);
+        Assert.Contains("<div class=\"chips wraps wp-quick\" role=\"group\" aria-label=\"Quick choice\">", html);
+        Assert.Contains("bd-button", html);                                       // the date picker only wires the button the server wrote
+        Assert.Contains("24 Dec 2026", html);
+        Assert.DoesNotContain("aria-label=\"Clear the day\" hidden", html);
+        var empty = Render(new WhenPick()).Html;
+        Assert.Contains("<span class=\"bd-value none\">Date</span>", empty);
+        Assert.Contains("aria-label=\"Clear the day\" hidden", empty);
         Assert.Contains("data-empty=\"Date\"", html);
         Assert.Contains("c/WhenPick.js", files);
         Assert.True(files.ToList().IndexOf("c/DatePicker.js") < files.ToList().IndexOf("c/WhenPick.js"));
