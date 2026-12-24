@@ -402,6 +402,9 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
     /// <summary>The form of bars, horizontal bars and the donut (which takes the ring's form), decision 953: <c>App</c> (default) reads <see cref="Look.Forms"/>.</summary>
     public PartForm Form { get; init; } = PartForm.App;
 
+    /// <summary>The highest column of a chart of columns with one series is orange (decision 1012); off unless the page asks.</summary>
+    public bool MarkHighest { get; init; }
+
     /// <summary>The look of a chart of parts (<see cref="ChartKind.Donut"/>): see <see cref="ChartParts"/>.</summary>
     public ChartParts Parts { get; init; } = ChartParts.App;
 
@@ -444,7 +447,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
                 var shortDate = new string(b[..Base.Ui.Format.ShortDate(b, day, today, spec)]);
                 made[i] = p with { Label = label, TitleValues = p.TitleValues ?? (p.TitleKey is not null ? [("date", shortDate)] : null), Day = null };
             }
-            new Chart(id, series, made) { TitleKey = TitleKey, Actions = Actions, Format = Format, Kind = Kind, Height = Height, Select = Select, Empty = Empty, Scale = Scale, Targets = Targets, Form = Form, AreaForm = AreaForm, Parts = Parts }.Write(ref h);
+            new Chart(id, series, made) { TitleKey = TitleKey, Actions = Actions, Format = Format, Kind = Kind, Height = Height, Select = Select, Empty = Empty, Scale = Scale, Targets = Targets, Form = Form, AreaForm = AreaForm, Parts = Parts, MarkHighest = MarkHighest }.Write(ref h);
             return;
         }
         if (series.Count == 0) throw new ArgumentException("A chart has at least one series.", nameof(series));
@@ -472,7 +475,8 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         var stacked = Kind is ChartKind.BarsStacked or ChartKind.BarsHorizontalStacked || (Kind == ChartKind.Area && area != AreaForm.Band);      // a band draws every series on its own
         var lines = Kind == ChartKind.Lines;
         var horizontal = Kind is ChartKind.BarsHorizontal or ChartKind.BarsHorizontalStacked;
-        var formB = (horizontal ? PartForms.Of(Form, h.Forms.Rows) : PartForms.Of(Form, h.Forms.Bars)) == PartForm.B && bars;
+        // one series stands in grooves, several side by side are plates (decision 1012), unless the app or the chart says else
+        var formB = bars && PartForms.Of(Form, horizontal ? h.Forms.Rows : h.Forms.Bars, series.Count == 1 ? PartForm.B : PartForm.A) == PartForm.B;
         for (var i = 0; i < n; i++) { var sum = 0.0; foreach (var v in points[i].Values) { if (!stacked) { if (v > sum) sum = v; } else sum += v; } if (sum > topSum) topSum = sum; }
         foreach (var t in targets) { if (t.Value > topSum) topSum = t.Value; whole &= Math.Abs(t.Value - Math.Round(t.Value)) <= 1e-9; }
         var from = 0.0;
@@ -798,15 +802,18 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         if (formB) h.Class("f-b"u8);
         if (goals) h.Class("ch-goals"u8);
         h.Set(Attr.AriaHidden, "true");
+        var highest = -1;
+        if (MarkHighest && !dense && series.Count == 1)
+            for (var i = 0; i < n; i++) if (points[i].Values[0] > 0 && (highest < 0 || points[i].Values[0] > points[highest].Values[0])) highest = i;
         for (var i = 0; i < n; i++)
         {
             h.Open(Tag.Span); h.Class("ch-col"u8);
-            if (stacked) { h.Open(Tag.Span); h.Class("ch-track"u8); WriteSegments(ref h, points[i].Values, top); h.Close(Tag.Span); }
+            if (stacked) { h.Open(Tag.Span); h.Class("ch-track"u8); if (i == highest) h.Class("ch-peak"u8); WriteSegments(ref h, points[i].Values, top); h.Close(Tag.Span); }
             else
                 for (var s = 0; s < series.Count; s++)
                 {
                     var v = points[i].Values[s];
-                    h.Open(Tag.Span); h.Class("ch-track"u8); h.Class("ch-layer"u8); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
+                    h.Open(Tag.Span); h.Class("ch-track"u8); h.Class("ch-layer"u8); if (i == highest) h.Class("ch-peak"u8); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
                     h.Open(Tag.I); h.Class("ch-bar"u8); h.Class(SeriesClass(s)); h.Class(Share[Percent(v, top)]); if (!(v > 0)) h.Class("ch-zero"u8); h.Close(Tag.I);
                     h.Close(Tag.Span);
                 }

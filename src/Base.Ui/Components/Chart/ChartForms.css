@@ -135,6 +135,7 @@
 .ch-cols.f-b.ch-stack .ch-bar:not(.ch-bar:not(.ch-off) ~ .ch-bar):not(:has(~ .ch-bar:not(.ch-off))) { border-radius: var(--r-full); }
 .ch-cols.f-b.ch-goals .ch-col { padding-block: 0; }      /* with a target line the fill and the line share one scale */
 .ch-plot.ch-bare::before { content: none; }
+.ch-cols .ch-track.ch-peak > .ch-bar { --ch-c: var(--chart-4); }      /* the highest column, where the page asks (decision 1012) */
 .ch-body.ch-bars .ch-plot { max-height: max(240px, var(--ch-h, 190px)); }      /* however tall the card, a column chart is not stretched without end */
 /* the number of a guide of a column chart, at its whole percent from the floor */
 .ch-y > .ch-y-1 { top: 99%; }

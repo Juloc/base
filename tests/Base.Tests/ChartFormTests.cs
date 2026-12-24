@@ -69,8 +69,8 @@ public class ChartFormTests
     [Fact]
     public void Spark_meter_ring_and_donut_follow_the_app_and_their_own_form()
     {
-        Assert.Contains("class=\"sp-dot\"", Render(new Spark([1, 2, 3])));
-        Assert.Contains("class=\"spark f-b\"", Render(new Spark([1, 2, 3]), AllB));
+        Assert.Contains("class=\"spark f-b\"", Render(new Spark([1, 2, 3])));                  // columns in a groove unless said else (decision 1012)
+        Assert.Contains("class=\"sp-dot\"", Render(new Spark([1, 2, 3]), new PartForms(Spark: PartForm.A)));
         Assert.DoesNotContain("f-b", Render(new Spark([1, 2, 3]) { Form = PartForm.A }, AllB));
 
         var meter = Render(new Meter(62, 100));

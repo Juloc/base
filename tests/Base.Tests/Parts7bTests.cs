@@ -177,9 +177,9 @@ public class Parts7bTests
     }
 
     [Theory]
-    [InlineData(ChartKind.Bars, "ch-bars", false)]
-    [InlineData(ChartKind.BarsHorizontal, "ch-bars-h", true)]
-    public void A_bar_chart_writes_one_bar_per_value_scaled_by_the_highest_single_value_and_works_without_script(ChartKind kind, string cls, bool horizontal)
+    [InlineData(ChartKind.Bars, "ch-bars", false, "ch-v-92")]      // columns: the scale ends just above the highest value (decision 1012)
+    [InlineData(ChartKind.BarsHorizontal, "ch-bars-h", true, "ch-v-80")]
+    public void A_bar_chart_writes_one_bar_per_value_scaled_by_the_highest_single_value_and_works_without_script(ChartKind kind, string cls, bool horizontal, string longest)
     {
         var html = Render(new Chart("cb", [new("A", 1), new("B")], [new ChartPoint("x", [30, 40]), new ChartPoint("y", [0, 80])]) { Kind = kind });
         Assert.Contains(cls, html);
@@ -187,7 +187,7 @@ public class Parts7bTests
         Assert.DoesNotContain("<path class=\"ch-layer", html);              // no area layer
         Assert.DoesNotContain("data-total", html);                          // a sum of bars means nothing
         Assert.Equal(horizontal, html.Contains("class=\"ch-rows"));
-        Assert.Contains("ch-v-80", html);                                    // 80 is the highest value, the scale tops at 100 (8 % room above it): the longest bar stays clear of the edge
+        Assert.Contains(longest, html);                                       // 80 is the highest value: the longest bar stays clear of the edge (rows: the scale tops at 100)
         Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
     }
 

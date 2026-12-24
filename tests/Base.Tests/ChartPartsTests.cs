@@ -69,6 +69,30 @@ public class ChartPartsTests
     }
 
     [Theory]
+    [InlineData(ChartKind.Bars)]
+    [InlineData(ChartKind.BarsStacked)]
+    [InlineData(ChartKind.BarsHorizontal)]
+    [InlineData(ChartKind.BarsHorizontalStacked)]
+    public void One_series_stands_in_grooves_and_several_are_plates_unless_said_else(ChartKind kind)
+    {
+        Chart Of(int series, PartForm form = PartForm.App) =>
+            new("c", Enumerable.Range(0, series).Select(i => new ChartSeries("S" + i)).ToArray(), [new ChartPoint("x", Enumerable.Range(1, series).Select(i => (double)i).ToArray())]) { Kind = kind, Form = form };
+        Assert.Contains("f-b", Render(Of(1)));
+        Assert.DoesNotContain("f-b", Render(Of(2)));
+        Assert.DoesNotContain("f-b", Render(Of(1, PartForm.A)));
+        Assert.DoesNotContain("f-b", Render(Of(1), new PartForms(Bars: PartForm.A, Rows: PartForm.A)));
+        Assert.Contains("f-b", Render(Of(2, PartForm.B)));
+    }
+
+    [Fact]
+    public void Only_a_chart_that_asks_marks_its_highest_column()
+    {
+        Chart Of(bool mark) => new("c", [new("S")], [new ChartPoint("a", [1]), new ChartPoint("b", [3]), new ChartPoint("c", [3])]) { Kind = ChartKind.Bars, MarkHighest = mark };
+        Assert.DoesNotContain("ch-peak", Render(Of(false)));
+        Assert.Equal(1, Count(Render(Of(true)), "ch-peak"));
+    }
+
+    [Theory]
     [InlineData(10, 8)]
     [InlineData(48, 25.92)]
     [InlineData(400, 56)]

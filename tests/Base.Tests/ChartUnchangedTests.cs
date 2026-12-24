@@ -6,7 +6,7 @@ using Base.Ui;
 
 namespace Base.Tests;
 
-/// <summary>A chart that sets no scale, target or category colour writes byte for byte what it wrote before them (decision 922); only the sentence of a chart of lines has other words. The hashes of every kind but Lines were taken again with the drawn forms of decision 953 (the marks are written differently); Lines has the hash it had. Columns have the guides and the scale of decision 1012.</summary>
+/// <summary>A chart that sets no scale, target or category colour writes byte for byte what it wrote before them (decision 922); only the sentence of a chart of lines has other words. The hashes of every kind but Lines were taken again with the drawn forms of decision 953 (the marks are written differently); Lines has the hash it had. Columns have the guides and the scale, the donut the parts of decision 1012.</summary>
 public class ChartUnchangedTests
 {
     private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(typeof(Page).Assembly, typeof(Base.Web.Catalogue.Catalogue).Assembly);
@@ -18,7 +18,7 @@ public class ChartUnchangedTests
     [InlineData(ChartKind.BarsStacked, "a03abcd598acd25bd92441adcfee1c31")]
     [InlineData(ChartKind.BarsHorizontalStacked, "a891ecfc7a6cd6e6f8ffd60b497b38f8")]
     [InlineData(ChartKind.Lines, "adda8f0484713a4a95c126573544ce9e")]
-    [InlineData(ChartKind.Donut, "7dc736633ec7f549abdcd7328d4f19aa")]
+    [InlineData(ChartKind.Donut, "0f094fa5230913fd5c0cf7c54f4b18f0")]
     public void A_chart_without_the_new_settings_is_written_as_before(ChartKind kind, string hash)
     {
         var buffer = new ArrayBufferWriter<byte>();
