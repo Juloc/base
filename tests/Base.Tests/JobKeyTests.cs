@@ -37,7 +37,7 @@ public partial class JobKeyTests
         foreach (var (name, state) in All)
         {
             var html = Render(state);
-            Assert.StartsWith("<b-job-key class=\"jk\" id=\"job-x\" data-state=\"" + name + "\"", html);
+            Assert.StartsWith("<b-jobkey class=\"jk\" id=\"job-x\" data-state=\"" + name + "\"", html);
             Assert.Contains("tok-123", html);
             Assert.Contains("value=\"a&lt;b&gt;&quot;\"", html);
             Assert.Contains("aria-live=\"polite\"", html);
@@ -65,6 +65,9 @@ public partial class JobKeyTests
         Assert.Contains("Something went wrong. Please try again.</span>", failed);
         Assert.Contains("title=\"Only when the other update has ended\"", Render(JobKeyState.Locked("catalog.live.jobkey.locked")));
         Assert.Contains("href=\"/apps/x\"", Render(JobKeyState.Done(href: "/apps/x")));
+        var tab = Render(JobKeyState.Done(href: "/apps/x", newTab: true));
+        Assert.Contains("href=\"/apps/x\" target=\"_blank\" rel=\"noopener noreferrer\"", tab);
+        Assert.DoesNotContain("_blank", Render(JobKeyState.Done(href: "/apps/x")));
         Assert.Contains("3 of 7", Render(JobKeyState.Running(38, step: 3, of: 7), k => new JobKey("/all", "catalog.live.jobkey.all") { Counts = true, State = k.State }));
     }
 

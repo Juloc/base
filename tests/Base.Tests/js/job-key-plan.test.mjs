@@ -1,4 +1,4 @@
-// What <b-job-key> decides without a page (decision 995).
+// What <b-jobkey> decides without a page (decision 995).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { asks, pressable, retryMs, announces, ended, GONE_AFTER_MS, GONE_RETRY_MS } from './JobKeyPlan.mjs';

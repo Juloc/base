@@ -1618,7 +1618,7 @@ var text = IcsWriter.Write(events, new IcsWriteOptions("-//Example//Calendar//EN
 
 ## A key that shows its job (`JobKey`)
 
-The page writes `new JobKey("/apps/x/update", "apps.update") { Id = "job-x", State = state, Source = "/parts/jobs", Stream = "/api/live/jobs", Region = "jobs", Parts = ["head-count"] }`; the app says where the job is with `JobKeyState` (`Ready`, `Waiting`, `Running(percent)`, `Done(href: ...)`, `RolledBack()`, `Failed("err.key")`, `Locked("key")`).
+The page writes `new JobKey("/apps/x/update", "apps.update") { Id = "job-x", State = state, Source = "/parts/jobs", Stream = "/api/live/jobs", Region = "jobs", Parts = ["head-count"] }`; the app says where the job is with `JobKeyState` (`Ready`, `Waiting`, `Running(percent)`, `Done(href: ..., newTab: true)`, `RolledBack()`, `Failed("err.key")`, `Locked("key")`).
 
 - **The post** answers as ever with a redirect to the page. The job is `Waiting` or `Running` from that moment on, else the key shows ready again.
 - **The part** at `Source` writes the same keys (same `Id`) for all jobs of the page, and may write `SwapPart`s with them (a version, a count). Give all keys the same `Source` and `Stream`.
