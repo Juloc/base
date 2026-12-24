@@ -183,8 +183,8 @@ public partial class RuleFileTests
         // and, from decision 930, the floating window (FloatWindow.js): a post of its state and of the app's own form, paths of this origin that the server wrote
         // and, from 2.0.1 (decisions 888 and 889), the file pick (FilePick.js): the post of the save slot to /base/files/save (the session's token in the body), this origin only, with the header X-Base
         // and, from 2.0.1 (decision 924), the size of the media cards (MediaView.js): on release a post of one number to the path of this server the app named (data-action, MediaView.SaveTo) with the session's token, so the app can keep it with the account
-        // and, from decision 937, the view without an end (Endless.js): a get of the stretch before or after from the part the server named (data-before, data-after), this origin only, with the header X-Base-Part, put in by the one fragment()
-        // and, from decision 946, the tabs joined to what they show (TabPanel.js): a get of the page's own path (another tab, a season), this origin only, the answer read as a page
+        // and, from decision 1017, the view without an end (Endless.js): a get of the stretch before or after from the part the server named (data-before, data-after), this origin only, with the header X-Base-Part, put in by the one fragment()
+        // and, from decision 1021, the tabs joined to what they show (TabPanel.js): a get of the page's own path (another tab, a season), this origin only, the answer read as a page
         Assert.Equal(Listed("script-fetches.txt"), scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         // and, from 2.0 (decision 483), the dialog over the page (DialogHost.js): a get of a dialog page and the post of its form, this origin only (DialogUrl.js), with the headers X-Base and X-Base-Dialog; only the card is taken from the answer
         // and, from 2.0.1 (decision 734), the progress of a wake (WakeAsk.js): a get of the status address the server wrote into the element (a path of this server) every 3 seconds while the dialog is open; it writes text only

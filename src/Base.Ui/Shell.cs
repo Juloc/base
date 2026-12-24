@@ -63,7 +63,7 @@ public sealed record Place(string Path, string TextKey, string Icon, string Perm
     public bool ShowIcon { get; init; }
 
     /// <summary>
-    /// Opt-in for the head of a group (decision 942): a click on the closed head always leads to a page instead of only folding the group open, and it keeps the place of the group the person is in: from <c>/discover/films</c> the head
+    /// Opt-in for the head of a group (decision 1018): a click on the closed head always leads to a page instead of only folding the group open, and it keeps the place of the group the person is in: from <c>/discover/films</c> the head
     /// <c>/library</c> leads to <c>/library/films</c> when it has that place, else to its first place. For groups with the same places under each (one list per medium). False: the head opens and closes, as decision 876 says.
     /// </summary>
     public bool KeepsPlace { get; init; }
