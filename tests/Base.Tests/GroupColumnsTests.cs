@@ -117,10 +117,10 @@ public class GroupColumnsTests
             Title = new TaskWords("/w", "value", "Pay <x>", "catalog.nav.open", 200) { Fields = [("do", "title")] },
             Note = new TaskWords("/w", "value", "", "catalog.nav.open", 2000),
         });
-        Assert.Contains("<div class=\"task-sheet words\" data-rest=\"\"><div class=\"ts-acts\">DONE<span class=\"ts-last\">GONE</span></div>", html);
+        Assert.Contains("<b-tasksheet class=\"task-sheet words\" data-rest=\"\"><div class=\"ts-acts\">DONE<span class=\"ts-last\">GONE</span></div>", html);
         Assert.Contains("<form class=\"ts-edit\" method=\"post\" action=\"/w\" data-autosave=\"\">", html);
         Assert.Contains("maxlength=\"200\"", html);
-        Assert.Contains(">Pay &lt;x&gt;</textarea>", html);
+        Assert.Contains(">\nPay &lt;x&gt;</textarea>", html);
         Assert.Contains("class=\"ts-note\"", html);
         Assert.Contains(" autofocus></form>", html);
         Assert.Contains("ts-value late-text", html);
