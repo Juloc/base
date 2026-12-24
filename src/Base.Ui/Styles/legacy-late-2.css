@@ -63,6 +63,8 @@ a.row:hover > .chev { transform: translateX(3px); }
 
 /* ---- the slider (class "rng", kit.js keeps --p, the share in percent): the filled part is the colour (without the script the bar is the soft track); the knob is white with a soft shadow of the colour and a slight dent
  * in its centre; at rest and in use it looks the same, only a soft ring in the colour shows the focus on the knob ---- */
+.pt-0 { --pt: 0; } .pt-1 { --pt: 1; } .pt-2 { --pt: 2; } .pt-3 { --pt: 3; } .pt-4 { --pt: 4; } .pt-5 { --pt: 5; } .pt-6 { --pt: 6; } .pt-7 { --pt: 7; } .pt-8 { --pt: 8; } .pt-9 { --pt: 9; } .pt-10 { --pt: 10; }     /* a whole percent as its tens and its ones (PercentClass) */
+.po-0 { --po: 0; } .po-1 { --po: 1; } .po-2 { --po: 2; } .po-3 { --po: 3; } .po-4 { --po: 4; } .po-5 { --po: 5; } .po-6 { --po: 6; } .po-7 { --po: 7; } .po-8 { --po: 8; } .po-9 { --po: 9; }
 .rng {
   -webkit-appearance: none;
   appearance: none;
@@ -75,7 +77,7 @@ a.row:hover > .chev { transform: translateX(3px); }
   border-radius: 4px;
   outline: none;
   cursor: pointer;
-  --p: 0%;
+  --p: calc((var(--pt, 0) * 10 + var(--po, 0)) * 1%);
   background: linear-gradient(90deg, var(--accent) var(--p), var(--accent-soft) var(--p));
   transition: box-shadow 0.25s, background 0.25s, transform 0.25s var(--spring);
 }
