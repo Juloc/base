@@ -4,7 +4,24 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.92 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.92 (tagged 24 Dec)
+
+- **`Shortcut.Dialog` and `PrintButton` in a page's "⋮" (additive):** a key may open a dialog page over the page; a print button among the actions is a line of the menu.
+- **`TimeBlock.Dialog`, `AllDayItem.Dialog`, `AgendaEntry.Dialog` (additive, off by default):** the entry's page opens as a dialog over the calendar, as `LinkButton.Dialog` does.
+- **`MonthGrid.Neighbours` (additive, off by default):** the days of the neighbouring months in the first and last week show their entries, paler, and are links; `MonthGrid.Weeks(month)` names the days the page has to pass.
+- **The date in a phone's calendar bar is always one line (`CalendarBar.InTopBar`):** the bar counts the room of the date and the view instead of the page's name, so the page's further actions stand behind the "⋮" on a phone; the same for every view.
+- **New: `WhenRow` (additive, decision 958): day, from and to in one line, the end follows the start.** The day reads "Tue, 22 Dec" and opens the date picker; times are typed ("1830", "18:30", "18"); "All day" and "Several days" are lines with a switch; past midnight the last day follows; errors stand below the whole line. The server reads it with `WhenRow.TryRead` (codes `required`, `invalid`, `end_not_after_start`). Texts `whenrow.*`, `form.error.end_not_after_start`, `Tag.BWhen`, catalogue example "Day, from and to", `WhenRowTests`.
+- **Fixed: a date in a dialog was a dead button** (since the server writes the button of the date picker, a dialog had no script for it): `DialogHost.js` brings `DatePicker.js`.
+- **`FoldRow` (decision 958):** `Fixed` rows with `End` for what cannot be changed; the first field of an opened row no longer shows the row's own label a second time (it stays for screen readers).
+- **Keyboard shortcuts of a page (additive, opt-in, decision 950):** `PageKeys(Shortcut.Go("t", textKey, "/today"), Shortcut.Press("c", textKey, "control-id"))`, `?` lists them, `PageKeys.Entry()` puts the list into a menu, `MenuItem { Key = "c" }` shows the key at its end. The person turns them off in that list (setting `page_keys`).
+- **Pages print cleanly (additive; changes only the printed page, decision 951):** every page links `print.css` for paper (no menu, bars or buttons, one line on top, black on white, a calendar's grids fitted to one page); new part `PrintButton`; new symbol `printer`.
+- **Additive: headings in the administration's menu:** an area of the administration may name a `Place.NavGroup`; the side menu and the phone's list then write it as a small heading over the areas that share it. Without one nothing changes.
+- **Fixed: in a window of the desk and on the desk of a phone a floating bar stood over the middle of the page (changes the placing in every app with a desk):** it stands at the lower edge and in the middle of the content, right of a window's side list, and the room at the end of the page follows. Pages outside a window are unchanged. `SettingsWindow.css` names the side list's width `--win-side-w`.
+- **Fixed: a `JobKey` whose page no longer writes it takes over the named parts (decision 995).** When a job ended and the fresh page has a plain link in the key's place, the parts of `data-parts` and the counts of the menu stayed as they were while it ran.
+- **A browser gets `/favicon.ico` in every app:** an app without designed icons answers it with its drawn icon as PNG (an app's own file in the web root still wins). Before it was 404.
+- **`SharedSuffixes` knows `blob.core.windows.net` and `web.core.windows.net`:** two Azure storage accounts are not one owner.
 
 ## 2.0.1-dev.91 (tagged 24 Dec)
 - **Fixed: the bell of an unread card lay on the first letter of the app's name** (the desk's panel and the phone's sheet): the cards have a strip at the left for it, read and unread ones with the same text edge.
@@ -17,6 +34,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.90 (tagged 24 Dec)
 
+- **A line to drag between list and entry (decision 1008):** `SplitView.Divider = SplitDivider.Side | Below`. A focusable `role="separator"`: drag, arrow keys 16 px (with Shift 64), Home and End, double click or Enter for the default; the list keeps 320 px and the entry 480 px (200 px each with the entry below), the size is remembered per device and arrangement and is there in the first paint; `Below` needs 700 px of height. Without it (every caller so far) nothing changes; without script no line is shown.
+- **Fixed: the list of a `SplitView` jumped to its opened row** when the pane had tabs or another part with a current entry above the rows.
+- **Fixed: on a phone the fields of the floating window moved down** when "Saved" appeared; its line has its room from the start.
+- **Icons `pane-right`, `pane-below`, `pane-off` (`Ic.PaneRight`, `Ic.PaneBelow`, `Ic.PaneOff`):** where a reading pane stands (decision 1008).
 - **Fixed: the notifications of the desk could not be scrolled, so older ones were out of reach.** The cards now scroll under a head and above the calendar, with a thin scrollbar, and keep their place when one is taken away. The centre and the phone's sheet show the newest 100 (were 30).
 - **The notifications have one head with "Mark all read" and "Clear all" (changes every app's look):** `NoticeList` writes the title "Notifications" and the two keys before `.notice-list` (not inside it any more), always visible on the desk and on the phone; "Mark all read" only while something is unread, nothing for an empty list. Before, the desk showed neither and the phone had "Clear all" at the foot. The hidden `h2` of `DeskFrame`'s panel is gone.
 - **Additive: `MediaHero.PrimaryKey`:** a key of its own (a `JobKey`) in the place of a banner's first key, so a job runs and ends in the banner.
