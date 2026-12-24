@@ -12,7 +12,7 @@
 // file and one unknown address at 375, 820 and 1440 px, light and dark, once with script and once with script off (PAGE-01), and reads the server time and the counts of every page from its
 // answer headers (PERF-01, PERF-02). A line of the pages file may hold "{{select ...}}": the query runs in the throwaway database (WALK_SQL is the command that runs it) and its answer stands there.
 //
-// Decision 878: after a page has loaded nothing on it changes by itself. Each light view with script is first loaded with no script file at all (what stands at first paint) and then as ever; a visible element that appears or goes between the two (1.5 s after load, no
+// Decision 878: after a page has loaded nothing on it changes by itself. Each light view of a phone and of a computer with script is first loaded with no script file at all (what stands at first paint) and then as ever; a visible element that appears or goes between the two (1.5 s after load, no
 // input) is a fault, one that only moves or resizes by more than 1 px is reported (C-10); live regions and running media are the named exceptions.
 // Step 5 of 1.0 (script only where a view is live): the pictures show the pages as they are at rest, and
 // (100 ms); and a short list of behaviours that only a
@@ -502,7 +502,8 @@ var skippedBehaviours = new List<string>();
             await cdp.Send("Emulation.setEmulatedMedia", new JsonObject { ["features"] = new JsonArray(new JsonObject { ["name"] = "prefers-color-scheme", ["value"] = view.Dark ? "dark" : "light" }) });
             // decision 878: first the page without any script file (what stands at first paint: the server's HTML and the stylesheets), then as ever; light views with script only (dark has the same boxes)
             List<Box>? first = null;
-            if (script && !view.Dark) first = await FirstPaint(address + path);
+            // at two widths, the phone and the computer: asking it at all four made the walk a quarter of an hour longer and found the same
+            if (script && !view.Dark && view.Width is (375 or 1440)) first = await FirstPaint(address + path);
             current = r;
             r.LoadMs = await Open(address + path);
             if (first is not null) await ChangedSince(first, r);
