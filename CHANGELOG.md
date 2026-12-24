@@ -4,8 +4,6 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.92 (on dev; the release will be 2.0.1)
-
 ## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
 - **A key of a set-in bar answers the pointer (look change for every app with `Capsule` or `Tabs`, decision 1036):** a light plate under the pointer, pressed, open and keyboard told apart; token `--over-set-in`.
 - **The bar of a session (`SessionBar`, used by Remote only):** the menus in one set-in bar, the kit's signs in their two tones, processor, memory and disk as sizes with bars.
