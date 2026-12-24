@@ -166,7 +166,7 @@ b-desk:defined .d-wctl { display: flex; }
 .d-wc .icon { width: 16px; height: 16px; }
 .d-wc.max i { width: 10px; height: 10px; border-radius: 2px; box-shadow: var(--ring-current); }
 .d-wc.close:hover, .d-wc.close:focus-visible { background: var(--danger); color: var(--on-danger); }
-.d-wbar.d-wmc > .d-wctl > .d-wopen { display: none; }      /* a program's own bar leaves it out as it leaves out reload; the window menu has both (decision 1051) */
+.d-wbar.d-wmc > .d-wctl > .d-wopen, .d-win.d-narrow .d-wopen { display: none; }      /* a program's own bar leaves it out as it leaves out reload, a narrow window so that its title stays; the window menu has it (decision 1051) */
 b-desk:defined .d-wbar { cursor: grab; touch-action: none; }      /* a finger drags the window by a long press (Drag.js), so the bar does not scroll */
 .d-wbar:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
 b-desk.dragging, b-desk.dragging * { cursor: grabbing; user-select: none; -webkit-user-select: none; }

@@ -273,8 +273,12 @@ class BDesk extends HTMLElement {
       }
     }
     this.#apartAt(win, win.querySelector('.d-wbar a.d-wopen')?.getAttribute('href'));
+    this.#sizes.observe(win);
     if (this.#state(win) !== 'min') this.#live(win);
   }
+
+  // a narrow window leaves the sign for a new tab out before its title is cut to nothing (decision 1051); the menu keeps the line
+  #sizes = new ResizeObserver((all) => { for (const e of all) e.target.classList.toggle('d-narrow', e.contentRect.width < 340); });
 
   // the address for a tab of its own stands twice in a title bar, on the sign beside reload and on the menu's line (the menu's other links are the '#' ones the script answers): both are set here
   #apartAt(win, href) {

@@ -78,6 +78,9 @@ public class DeskWindowsTests
     private static async Task<string> Seen(StartAppKit kit, TestPerson who, string? device) =>
         WithoutTemplates(await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/probe-frames", who.Token, extraCookie: device is null ? null : "startapp_dev=" + device), TestContext.Current.CancellationToken)));
 
+    [Fact]
+    public Task A_chosen_line_that_opens_a_window_closes_its_menu_popover_or_details() => NodeRun.Test("open-in-desk.test.mjs", TestContext.Current.CancellationToken, "OpenInDesk.js");
+
     // ---- the sign for a tab of its own (decision 1051) ----
 
     [Theory]

@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Changed look, desk on a PC (decision 1051):** the house (start button) stands directly before the keys of the apps, in the middle of the taskbar, and the start menu opens centred above it. The phone is unchanged.
 - **Additive: every desk window has "open in a new tab" beside reload (decision 1051)**, a real link with the address of the window menu's line. **Fix:** the script wrote that address onto the menu's "Reload" line instead.
+- **Fix: a `⋯` menu closes when its line opened an app as a window** (it stayed open behind the new window; only popover menus closed).
 
 ## 2.0.1-dev.104 (tagged 24 Dec)
 
