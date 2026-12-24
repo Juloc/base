@@ -3973,7 +3973,7 @@
         {
           "id": "grouped-columns-of-task-rows",
           "title": "Grouped columns of task rows",
-          "group": "Lists",
+          "group": "Records and totals",
           "purpose": "GroupColumns: groups of raised rows."
         }
       ],
@@ -8883,7 +8883,7 @@
         {
           "id": "grouped-columns-of-task-rows",
           "title": "Grouped columns of task rows",
-          "group": "Lists",
+          "group": "Records and totals",
           "purpose": "GroupColumns: groups of raised rows."
         }
       ],
@@ -19228,7 +19228,7 @@
         {
           "id": "grouped-columns-of-task-rows",
           "title": "Grouped columns of task rows",
-          "group": "Lists",
+          "group": "Records and totals",
           "purpose": "GroupColumns: groups of raised rows."
         }
       ],
@@ -19409,7 +19409,7 @@
         {
           "id": "grouped-columns-of-task-rows",
           "title": "Grouped columns of task rows",
-          "group": "Lists",
+          "group": "Records and totals",
           "purpose": "GroupColumns: groups of raised rows."
         },
         {
@@ -21557,7 +21557,7 @@
         {
           "id": "optional-day-and-time",
           "title": "Optional day and time",
-          "group": "Forms",
+          "group": "Parts with script",
           "purpose": "WhenPick: Today, Tomorrow and Weekend (the next Saturday), then the day (the base's calendar) and the time (the browser's own clock field), each with a small x."
         }
       ],
