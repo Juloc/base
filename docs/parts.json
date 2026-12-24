@@ -822,7 +822,8 @@
       "purpose": "A shelf of a store (AppShelf): a set-in well with a title, a quiet note and the number of apps, the apps as raised rows in as many columns as fit.",
       "ids": [
         "app-shelf",
-        "app-shelf-large"
+        "app-shelf-large",
+        "app-shelf-in-one-column"
       ],
       "entries": [
         {
@@ -836,6 +837,12 @@
           "title": "App shelf large",
           "group": "Media",
           "purpose": "The same shelf with Large: cards with a picture of the app at work on top (Preview, 16:10, a path of this server; the tags lie on it) and the row under it."
+        },
+        {
+          "id": "app-shelf-in-one-column",
+          "title": "App shelf in one column",
+          "group": "Media",
+          "purpose": "The same shelf as a list to read down: OneColumn (one row below the other at every width) and Menus (every row ends in its own \"⋮\"; no place is held for a key)."
         }
       ],
       "variants": [],
@@ -848,8 +855,18 @@
           "access": "init"
         },
         {
+          "name": "Menus",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Note",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "OneColumn",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -19170,7 +19187,8 @@
       "purpose": "A shelf of a store (AppShelf): a set-in well with a title, a quiet note and the number of apps, the apps as raised rows in as many columns as fit.",
       "ids": [
         "app-shelf",
-        "app-shelf-large"
+        "app-shelf-large",
+        "app-shelf-in-one-column"
       ],
       "entries": [
         {
@@ -19184,6 +19202,12 @@
           "title": "App shelf large",
           "group": "Media",
           "purpose": "The same shelf with Large: cards with a picture of the app at work on top (Preview, 16:10, a path of this server; the tags lie on it) and the row under it."
+        },
+        {
+          "id": "app-shelf-in-one-column",
+          "title": "App shelf in one column",
+          "group": "Media",
+          "purpose": "The same shelf as a list to read down: OneColumn (one row below the other at every width) and Menus (every row ends in its own \"⋮\"; no place is held for a key)."
         }
       ],
       "variants": [],
