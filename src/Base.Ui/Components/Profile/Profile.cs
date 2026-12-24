@@ -189,7 +189,8 @@ internal static class Profile
     {
         h.Use("c/Profile.css");
         h.Open(Tag.Div); h.Class("menu"u8); h.Class("prof-pop"u8); h.Set(Attr.Id, PopoverId); h.Set(Attr.Popover, "auto"); h.Set(Attr.Role, "dialog"); h.AttrT(Attr.AriaLabel, "profile.dialog");
-        h.Open(Tag.A); h.Class("menu-item"u8); h.Class("pop-me"u8); h.Set(Attr.Href, AccountAt);
+        h.Open(Tag.A); h.Class("menu-item"u8); h.Class("pop-me"u8); h.Set(Attr.Href, AccountAt);      // the head line is the one way to the account: it says so to a screen reader
+        h.Set(Attr.AriaLabel, string.Join(", ", new[] { name, role, Raw(ref h, "profile.account") }.Where(w => w.Length > 0)));
         Avatar(ref h, name, null);
         h.Open(Tag.Span); h.Class("pr-text"u8);
         h.Open(Tag.Span); h.Class("pr-name"u8); h.Text(name); h.Close(Tag.Span);
@@ -213,7 +214,6 @@ internal static class Profile
         }
         h.Open(Tag.Div); h.Class("menu-sep"u8); h.Close(Tag.Div);
         foreach (var (href, icon, key, badge) in bar ?? []) Entry(ref h, href, icon, key, cls: "phone-only", badge: badge);
-        Entry(ref h, AccountAt, Ic.User, "profile.account");
         Theme(ref h, theme, next);
         h.Open(Tag.Div); h.Class("menu-sep"u8); h.Close(Tag.Div);
         Form.Begin(ref h, "/sign-out", "");

@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
 
-- **Look change for every app (decision 1028): the phone's bottom bar.** A white key stands round the sign of the chosen place with its name in the accent below; the bar is the window less 16 px (440 px at most), up to five places share it, from six on four and a half are in sight; one form of the number at the sign's upper right corner (quiet numbers silent, no "needs attention"). On a phone the administration and the settings are no places of the bar any more: they are lines of the profile's menu, and the red number that hangs on them stands at the profile picture. No script sizes the places. A job key inside the three dots is a line like the others.
+- **Look change for every app (decision 1028): the phone's bottom bar.** A white key stands round the sign of the chosen place with its name in the accent below; the bar is the window less 16 px (440 px at most), up to five places share it, from six on four and a half are in sight; one form of the number at the sign's upper right corner (quiet numbers silent, no "needs attention"). On a phone the administration and the settings are no places of the bar any more: they are lines of the profile's menu, and the red number that hangs on them stands at the profile picture. No script sizes the places. A job key inside the three dots is a line like the others. The profile's menu has no line "Account" any more: its head line leads there and names it to a screen reader.
 
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.

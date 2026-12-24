@@ -36,6 +36,8 @@ public class ProfileTests
         var pop = Popover(html);
         Assert.Contains("popover=\"auto\"", pop);
         foreach (var entry in new[] { "href=\"/account\"", "href=\"/activities\"", "action=\"/preferences\"", "action=\"/sign-out\"" }) Assert.Contains(entry, pop);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(pop, "href=\"/account\""));      // the head line alone leads to the account
+        Assert.Matches("<a class=\"menu-item pop-me\" href=\"/account\" aria-label=\"[^\"]+, (Account|Konto)\">", pop);
         Assert.Contains("All actions", pop);
         Assert.Equal(3, Regex.Matches(pop, "type=\"radio\" name=\"scheme\"").Count);
         Assert.Matches("<form [^>]*data-autosave=", pop);
