@@ -2623,8 +2623,8 @@
         "forms-of-the-columns",
         "forms-of-the-horizontal-bars",
         "forms-of-an-area",
-        "forms-of-the-chart-of-parts",
-        "forms-of-the-ring"
+        "forms-of-the-ring",
+        "forms-of-the-chart-of-parts"
       ],
       "entries": [
         {
@@ -2712,16 +2712,16 @@
           "purpose": "The area chart, the default kind, as Plate (default), Band and dense Columns: one series with a target line, and three stacked (a band draws every series on it…"
         },
         {
-          "id": "forms-of-the-chart-of-parts",
-          "title": "Forms of the chart of parts",
-          "group": "Charts",
-          "purpose": "A whole in parts (Kind = ChartKind.Donut) in its three looks (Parts, decision 1012): a ring in a groove with a raised disc, an open ring with a cap on every pa…"
-        },
-        {
           "id": "forms-of-the-ring",
           "title": "Forms of the ring",
           "group": "Charts",
           "purpose": "A groove with a raised disc (A) or a slim open ring (B), with zero, a small, a middle and a full share; a donut takes the same form."
+        },
+        {
+          "id": "forms-of-the-chart-of-parts",
+          "title": "Forms of the chart of parts",
+          "group": "Records and totals",
+          "purpose": "A whole in parts (Kind = ChartKind.Donut) in its three looks (Parts, decision 1012): a ring in a groove with a raised disc, an open ring with a cap on every pa…"
         }
       ],
       "variants": [
@@ -2987,7 +2987,7 @@
         {
           "id": "forms-of-the-chart-of-parts",
           "title": "Forms of the chart of parts",
-          "group": "Charts",
+          "group": "Records and totals",
           "purpose": "A whole in parts (Kind = ChartKind.Donut) in its three looks (Parts, decision 1012): a ring in a groove with a raised disc, an open ring with a cap on every pa…"
         }
       ],
