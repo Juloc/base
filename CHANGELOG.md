@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
+
+- **The keys of the apps on the taskbar behave as in Windows, with live previews of the windows (decision 993):** a click on a key with several windows opens pictures of them (before: a list of titles); resting the mouse opens them too (before: nothing); middle click and Shift+click open another window, Ctrl+click goes to the next one (before: the browser's own, a new tab); Shift+right click opens the menu of the windows. The remote groups and the phone are unchanged. No app has to change anything; a host that draws its own taskbar test against the old list (`.d-wlist[data-kind="list"]`) finds `.d-peek`.
+
 ## 2.0.1-dev.87 (on dev; the release will be 2.0.1)
 
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
