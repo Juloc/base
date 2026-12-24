@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.87 (on dev; the release will be 2.0.1)
 
+- **Additive: a floating window that is shown as its bar unless this browser brought it up (`FloatWindow.ShrunkUnlessAsked`)**; on a phone it covers the screen only on the page it was brought up on. For a window kept on the server, which follows the person to every device. Off by default: no app changes.
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
 - **What looks different without any change in them (every app):** a sortable list is raised cards, and with script the up and down buttons give way to a grip (markup: the grip is a `button.sort-grip`); weekday chips are round keys; check chips are white keys that are tinted with a check when ticked (`cc-ok` in the markup); a gallery is cards in a grid (no longer 144 by 108 thumbnails), every picture is a link, also without `Href`, and a tap shows it large.
 - **Less HTML in every row:** an icon no longer carries `focusable="false"` (only Internet Explorer needed it); a list of 50 rows is about 4 kB smaller, which more than makes up for the pager that goes on by itself and the drawn ring. A test of an app that compares an icon's markup word for word leaves the attribute out.
