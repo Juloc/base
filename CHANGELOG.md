@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.94 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.93 (tagged 24 Dec)
 
 - **Look change for every app (decision 1037): everything that can be pressed answers the mouse.** White, filled and tinted keys, chips, raised rows, number tiles and the chart legend change their ground under the mouse (new tokens `--over-*`: a white plate takes 10 % of the accent (a key with red words 10 % of the red), a tinted key 12 % of its own word colour, a solid key 9 % black, in dark white), never their size or place, and nothing stays lit after a tap. A number tile keeps the colour of its number under the mouse. Keys pressed with the mouse now go down, also the ghost and quiet ones and chips, which stayed still.
 - **Fixed: the "⋮" of a plain row in a `RowWell` was cut off by its row;** the open menu lies over the next rows now, as in the list of updates.
