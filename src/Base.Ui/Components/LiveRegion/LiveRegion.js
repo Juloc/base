@@ -103,6 +103,7 @@ class BRegion extends HTMLElement {
     if (!this.#server) {
       this.#server = document.implementation.createHTMLDocument('').importNode(this, true);
       this.#pair(this.#server, this);
+      for (const node of this.#server.querySelectorAll('noscript')) node.remove();       // an answer has none (dom.js), so it is no difference; the page keeps its own
     }
     this.addEventListener('dragstart', this.#drag);
     this.addEventListener('dragend', this.#drag);

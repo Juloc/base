@@ -47,9 +47,9 @@ public class FilterDialogTests
         Assert.Contains("class=\"filter-form filter-sections\"", html);
         Assert.Contains("method=\"get\"", html);
         Assert.Contains("<input type=\"hidden\" name=\"sort\" value=\"new\">", html);
-        // the list of the groups: buttons (a link to a place in the sheet would close it), hidden until the script shows it
+        // the list of the groups: buttons (a link to a place in the sheet would close it), written shown; without script the stylesheet leaves it out
         var nav = html[html.IndexOf("<nav class=\"filter-nav\"", StringComparison.Ordinal)..html.IndexOf("class=\"filter-main\"", StringComparison.Ordinal)];
-        Assert.Contains(" hidden", nav);
+        Assert.DoesNotContain(" hidden", nav);
         Assert.Equal(5, nav.Split("class=\"filter-nav-item\"").Length - 1);
         Assert.Contains("data-to=\"fd-avail\"", nav);
         Assert.DoesNotContain("<a ", nav);
@@ -108,10 +108,9 @@ public class FilterDialogTests
         Assert.Contains("width: min(920px, calc(100vw - 48px))", css);
         Assert.Contains(".qa-card:has(.filter-sections) { height: calc(100dvh - var(--s5)); max-height: none; }", css);        // a phone: a full-height sheet
         Assert.Contains("grid-template-areas: \"nav\" \"main\" \"foot\"", css);                                      // a phone: the list a row on top
-        Assert.Contains(".filter-nav[hidden] { display: none; }", css);
-        Assert.Contains("b-filter[data-tri] .chip-pair > .chip-not { display: none; }", css);
+        Assert.Contains("@media (scripting: none) { .filter-nav { display: none; }", css);     // the list of the groups is written by the server and only a page without script leaves it out
+        Assert.Contains("@media (scripting: enabled) { b-filter .chip-pair > .chip-not { display: none; } }", css);
         var js = Css("src", "Base.Ui", "Components", "FilterSheet", "FilterSheet.js");
-        Assert.Contains("nav.hidden = false;", js);
         Assert.Contains("main.scrollTo(", js);
         Assert.Contains("prefers-reduced-motion", js);
         Assert.Contains("aria-current", js);

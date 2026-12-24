@@ -5,7 +5,7 @@ using Base.Ui;
 namespace StartApp.Items;
 
 /// <summary>
-/// The three number boxes of the list (open, done, all), as a part that arrives after the page (<see cref="Deferred"/>): a call of its own and a trip of its own, so the page itself keeps its two trips.
+/// The three number boxes of the list (open, done, all), as a part with an address of its own, written into the page with it (<see cref="Deferred"/>) and fetched again by the live region: a call of its own and a trip of its own.
 /// Two of the boxes lead to the list as the filter shows it.
 /// </summary>
 [Part("/items/counts", "items.read")]

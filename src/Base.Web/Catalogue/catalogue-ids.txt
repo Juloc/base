@@ -292,6 +292,7 @@ tick-button
 tiles-with-app-icons
 time-rail
 time-zone-pick
+time-zone-picker
 timeline
 title--back-link-and-big-head
 toast-with-undo

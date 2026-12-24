@@ -193,7 +193,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Category picker", "A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last as a link. Every row is a real radio button (one choice) or check box (several) in a plain form, so it works without script; the search is a plain GET, and its answer is the flat list of matches with the parent in grey (the second one). With script the tree narrows as you type, a single choice is finished by choosing, a root ticks its children and can be folded. The latest used come from the app, not from the browser.", typeof(CategoryPicker), typeof(PickerItem))]
+    [Example("Parts with script", "Category picker", "A page: search, the latest used as chips, then the tree, No category first and New category last. Rows are real radio buttons or check boxes in a plain form, the search a plain GET with a flat list of matches. With script the tree narrows as you type, one choice finishes by choosing and a root can be folded.", typeof(CategoryPicker), typeof(PickerItem))]
     private static IComponent CategoryPickerExample()
     {
         // show

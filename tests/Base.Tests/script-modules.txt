@@ -1,5 +1,6 @@
 # Scripts of the parts that are modules, no custom element of a page (RuleFileTests). One file name a line, sorted; put a new one where it belongs.
 Anchored.js
+AppTouch.js
 AutoSave.js
 ChartStack.js
 DeskGrid.js
@@ -34,6 +35,7 @@ SwapPlan.js
 dom.js
 menu-at.js
 pwa.js
+selection-bar.js
 stream-plan.js
 stream.js
 terminal-screen.js

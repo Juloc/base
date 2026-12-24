@@ -151,9 +151,27 @@ public class LiveRegionTests
     {
         // decision 460 (the recovery codes' look, public for JulOS's recovery key)
         var html = Render(new ShownOnceBox(["RK-<1>"], "recovery-key.txt", "App\nRK-<1>\n"));
-        Assert.Contains("<div class=\"codes one\"><span>RK-&lt;1&gt;</span></div>", html);
-        Assert.Contains("class=\"btn ghost rc-copy\"", html);
+        Assert.Contains("<div class=\"codes one long\"><span>RK-&lt;1&gt;</span></div>", html);
+        Assert.Contains("class=\"btn go rc-copy\"", html);
         Assert.Contains("download=\"recovery-key.txt\" href=\"data:text/plain;charset=utf-8,App%0ARK-%3C1%3E%0A\"", html);
         Assert.Throws<ArgumentException>(() => Render(new ShownOnceBox(["x"], "../x.txt", "x")));
+
+        // decision 985: a key in two whole halves, encoded; its text stays the key; no address holds it but the download's own data, and the way on carries nothing
+        var key = "RK-7Q4M-2XWD-9FHC-K3TB-8NVA-6PJE-5L<G";
+        var kept = Render(new ShownOnceBox([key], "recovery-key.txt", "App\n" + key + "\n") { GoOn = "/setup/steps" });
+        Assert.Contains("<span class=\"kh\">RK-7Q4M-2XWD-9FHC-</span><span class=\"kh\">K3TB-8NVA-6PJE-5L&lt;G</span>", kept);
+        Assert.DoesNotContain("5L<G", kept);
+        Assert.Matches("<form class=\"rc-go\" method=\"get\" action=\"/setup/steps\"><label class=\"check\"><input class=\"rc-ack\" type=\"checkbox\" required>", kept);
+        var form = kept[kept.IndexOf("<form", StringComparison.Ordinal)..];
+        Assert.DoesNotContain("name=", form);                 // nothing of the page goes into the address
+        Assert.DoesNotContain("K3TB", form);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(kept, "href=\"[^\"]*K3TB"));
+        Assert.Contains("href=\"data:text/plain", kept);
+        Assert.Throws<ArgumentException>(() => Render(new ShownOnceBox(["x"], "x.txt", "x") { GoOn = "https://example.com/" }));
+        Assert.Throws<ArgumentException>(() => Render(new ShownOnceBox(["x"], "x.txt", "x") { GoOn = "/next?key=1" }));
+        // the script writes the clipboard and ticks the box, and touches no address and no storage
+        var script = Repo.Read("src", "Base.Ui", "Kit", "kit.js");
+        var part = script[script.IndexOf("// A secret shown once", StringComparison.Ordinal)..script.IndexOf("// A picture of an app icon", StringComparison.Ordinal)];
+        Assert.DoesNotMatch(@"location|history\.|Storage|fetch\(|console\.", part);
     }
 }

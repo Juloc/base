@@ -3,7 +3,6 @@ src/Base.Ui/Components/AppGrid/Grid.js
 src/Base.Ui/Components/AutoSave/AutoSave.js
 src/Base.Ui/Components/Chart/Chart.js
 src/Base.Ui/Components/DayList/DayList.js
-src/Base.Ui/Components/Deferred/Deferred.js
 src/Base.Ui/Components/DeskFrame/Desk.js
 src/Base.Ui/Components/DeskFrame/DeskIcons.js
 src/Base.Ui/Components/DeskFrame/GridMove.js
