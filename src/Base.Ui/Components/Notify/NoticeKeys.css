@@ -10,4 +10,4 @@
   .d-notices .notice-keys { margin-block: auto var(--s2); }      /* its lower edge and shadow stay clear of the grip */
 }
 /* a computer has room for a larger word */
-@media (min-width: 600px) { .notice-keys .stack-key { font-size: var(--text-s); line-height: 16px; } }
+@media (min-width: 600px) { .notice-keys .btn.stack-key { font-size: var(--text-s); line-height: 16px; } }
