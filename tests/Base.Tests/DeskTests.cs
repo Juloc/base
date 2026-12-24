@@ -155,6 +155,37 @@ public class DeskTests
         Assert.Equal(["todo"], Strings(await StateOf(kit, ann), "favourites"));
     }
 
+    [Fact]
+    public async Task Pinned_machines_are_checked_by_the_server_and_read_back()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { Desk = new DeskOptions { Apps = _ => [new("remote", "Remote", "/icon.svg", "/")] }, Connect = StartAppHost.ConnectDemo },
+            map: app => app.MapPages(t => t == typeof(DeskProbePage), typeof(DeskTests).Assembly));
+        var ann = await kit.AddPersonAsync("Test Ann", "member", "en");
+        var ct = TestContext.Current.CancellationToken;
+        async Task<HttpStatusCode> Send(string machines) => (await kit.Client.SendAsync(Change(kit, ann, "{\"kind\":\"machines\",\"machines\":" + machines + "}"), ct)).StatusCode;
+        static string One(string app = "remote", string path = "/s/1", string label = "OP", int colour = 3, string kind = "desktop") =>
+            JsonSerializer.Serialize(new[] { new { app, path, name = "Office PC", colour, label, kind } });
+
+        Assert.Equal(HttpStatusCode.NoContent, await Send(One()));
+        var kept = (await StateOf(kit, ann)).GetProperty("machines");
+        Assert.Equal(("remote", "/s/1", "OP", 3), (kept[0].GetProperty("app").GetString(), kept[0].GetProperty("path").GetString(), kept[0].GetProperty("label").GetString(), kept[0].GetProperty("colour").GetInt32()));
+
+        // refused, nothing changes: a tile the person has not, a path to another host, a label of four, a colour out of range, a kind of its own, one machine twice, 21 machines, no list
+        Assert.Equal(HttpStatusCode.BadRequest, await Send(One(app: "nosuch")));
+        foreach (var path in new[] { "//evil.example/x", "https://evil.example/", "/a//b", "/a\\b", "s/1", "/a b", "/" + new string('a', 300) }) Assert.Equal(HttpStatusCode.BadRequest, await Send(One(path: path)));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send(One(label: "abcd")));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send(One(colour: 10)));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send(One(kind: "other")));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("[" + One()[1..^1] + "," + One()[1..^1] + "]"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send(Many(21, i => One(path: "/s/" + i)[1..^1])));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("null"));
+        Assert.Equal(1, (await StateOf(kit, ann)).GetProperty("machines").GetArrayLength());
+        Assert.Equal(HttpStatusCode.NoContent, await Send(Many(20, i => One(path: "/s/" + i)[1..^1])));
+        Assert.Equal(HttpStatusCode.NoContent, await Send("[]"));
+        Assert.Equal(0, (await StateOf(kit, ann)).GetProperty("machines").GetArrayLength());
+    }
+
     private static string WinOf(string state) => "[{\"device\":\"AAAAAAAAAAAAAAAAAAAAAA\",\"windows\":[{\"app\":\"todo\",\"href\":\"/\",\"x\":0.1,\"y\":0.1,\"w\":0.5,\"h\":0.5,\"state\":\"" + state + "\"}]}]";
 
     [Theory]
@@ -164,13 +195,21 @@ public class DeskTests
     public void A_window_may_be_snapped_to_a_half_a_third_or_a_quarter(string state) => Assert.NotNull(Normalize("desk.windows", WinOf(state)));
 
     [Theory]
+    [InlineData("min\",\"was\":\"max", true)]          // a large window in the taskbar: it comes back large, after a reload too
+    [InlineData("min\",\"was\":\"l23", true)]
+    [InlineData("max\",\"was\":\"tl", false)]          // only a minimised window was something else
+    [InlineData("min\",\"was\":\"normal", false)]
+    [InlineData("min\",\"was\":\"third4", false)]      // not a place: left out, the window stays
+    public void A_minimised_window_keeps_what_it_was(string state, bool kept) => Assert.Equal(kept, Normalize("desk.windows", WinOf(state))!.Contains("\"was\"", StringComparison.Ordinal));
+
+    [Theory]
     [InlineData("third4"), InlineData("zone:thirds:1"), InlineData("TL"), InlineData("top"), InlineData(""), InlineData("tl tr")]
     public void A_state_that_is_no_place_of_the_work_area_is_refused(string state) => Assert.Null(Normalize("desk.windows", WinOf(state)));
 
     [Fact]
     public void The_normalisers_accept_a_good_value_and_write_it_again_and_refuse_junk_and_over_limits()
     {
-        Assert.Equal(["desk.arranged", "desk.dock", "desk.favourites", "desk.folders", "desk.icons", "desk.known", "desk.pinned", "desk.sources", "desk.widgets", "desk.windows"], DeskRules.All.Select(r => r.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(["desk.arranged", "desk.dock", "desk.favourites", "desk.folders", "desk.icons", "desk.known", "desk.machines", "desk.pinned", "desk.sources", "desk.widgets", "desk.windows"], DeskRules.All.Select(r => r.Key).Order(StringComparer.Ordinal));
         Assert.All(DeskRules.All, r => Assert.Equal(SettingScope.Person, r.Scope));
 
         // the dock: three sides

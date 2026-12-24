@@ -11,8 +11,8 @@ public class GeneralPartsTests
 {
     private static readonly (string, string)[] Words =
     [
-        ("t.label", "Label"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("pager.more", "Load more"), ("common.next", "Next"), ("common.close", "Close"), ("common.save", "Save"),
-        ("more.more", "more"), ("more.less", "less"), ("sort.up", "Move up"), ("sort.down", "Move down"), ("sort.shown", "Shown:"), ("sort.moved", "Moved to {n}"),
+        ("t.label", "Label"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("pager.more", "Load more"), ("pager.loading", "Loading"), ("pager.failed", "Could not load."), ("pager.retry", "Try again"), ("common.next", "Next"), ("common.close", "Close"), ("common.save", "Save"),
+        ("more.more", "more"), ("more.less", "less"), ("sort.up", "Move up"), ("sort.down", "Move down"), ("sort.shown", "Shown:"), ("sort.grip", "Move:"), ("sort.drop", "Drop at {n}"), ("sort.moved", "Moved to {n}"),
         ("filtersheet.apply", "Apply"), ("filtersheet.reset", "Reset"), ("filtersheet.count", "{n} shown"), ("filtersheet.from", "From"), ("filtersheet.quick", "Quick picks"), ("filtersheet.without", "Without {name}"), ("filtersheet.to", "To"), ("t.sheet", "Filters"), ("t.all", "All"),
     ];
 
@@ -36,19 +36,45 @@ public class GeneralPartsTests
     // ---- the pager ----
 
     [Fact]
-    public void A_pager_without_a_part_is_the_plain_cursor_link_and_with_one_it_adds_the_element_and_its_script()
+    public void A_held_pager_is_the_card_of_the_page_number_alone_with_no_link_and_no_rows()
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, Texts.Load(typeof(Page).Assembly)["en"]);
+        Pager.Held(ListPlace.At("files", 3, 50, 1384, "/files")).Write(ref h);
+        var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.StartsWith("<b-pager data-held data-page=\"3\" data-size=\"50\" data-total=\"1384\" data-key=\"files\"", html);
+        Assert.Contains("pg-pop", html);
+        Assert.Contains("id=\"pg-files\"", html);          // the sheet the key of a phone opens
+        Assert.DoesNotContain("rel=\"next\"", html);
+        Assert.DoesNotContain("b-listback", html);
+        Assert.DoesNotContain("data-whole", html);
+        NoHooks(html);
+    }
+
+    [Fact]
+    public void A_pager_goes_on_by_itself_from_the_next_page_or_a_part_and_stays_a_plain_link_only_when_told_to()
     {
         var plain = new PageUses();
-        var html = R(new Pager("/list?after=9"), plain);
+        var html = R(new Pager("/list?after=9") { Endless = false }, plain);
         Assert.Equal("<div class=\"pager\"><a class=\"btn ghost wide\" href=\"/list?after=9\" rel=\"next\">Next</a></div>", html);
         Assert.Empty(plain.Files);
         Assert.Equal("", R(new Pager(null) { Part = "/list/more" }));                       // nothing at the end, with a part too
 
         var uses = new PageUses();
         var live = R(new Pager("/list?after=9") { Part = "/list/more?after=9" }, uses);
-        Assert.StartsWith("<b-pager><div class=\"pager\"><a class=\"btn ghost wide\" href=\"/list?after=9\" rel=\"next\" data-part=\"/list/more?after=9\">Load more</a></div></b-pager>", live);
-        Assert.Equal(["c/Pager.js"], uses.Files);                                           // the real link stays inside, so no script is a page of links
+        Assert.StartsWith("<b-pager><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/list?after=9\" rel=\"next\" data-part=\"/list/more?after=9\">Load more</a>", live);
+        Assert.Contains("<a class=\"pager-retry\" href=\"/list?after=9\">Try again</a>", live);
+        Assert.Equal(["c/ListBack.first.js", "c/Pager.js", "c/PagerFlow.css"], uses.Files);                        // the real link stays inside, so no script is a page of links
         NoHooks(live);
+
+        // without a word from the app it goes on by itself: the element, its script and the list it is left to find
+        var byItself = new PageUses();
+        Assert.StartsWith("<b-pager data-whole=\"table\"><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/list?after=9\" rel=\"next\">Next</a>", R(new Pager("/list?after=9"), byItself));
+        Assert.Equal(["c/ListBack.first.js", "c/Pager.js", "c/PagerFlow.css"], byItself.Files);
+
+        var endless = R(new Pager("/list?after=9") { Into = "rows" });
+        Assert.StartsWith("<b-pager data-into=\"rows\" data-whole=\"rows\"><div class=\"pager\"><a class=\"btn ghost wide pager-go\" href=\"/list?after=9\" rel=\"next\">Next</a>", endless);
+        Assert.Equal("", R(new Pager(null)));
     }
 
     // ---- the cut text ----
@@ -89,7 +115,7 @@ public class GeneralPartsTests
         Assert.Matches("<button[^>]*name=\"move\" value=\"a:up\"[^>]*disabled", html);
         Assert.Matches("<button[^>]*name=\"move\" value=\"b:down\"[^>]*disabled", html);
         Assert.DoesNotMatch("<button[^>]*value=\"a:down\"[^>]*disabled", html);
-        Assert.Contains("class=\"sort-grip\" aria-hidden=\"true\"", html);
+        Assert.Contains("<button class=\"sort-grip\" type=\"button\" data-swipes>", html);
         Assert.Equal(["c/SortableList.js"], uses.Files);
         // Enter in a field sends the page's save, never a move: a nameless submit button stands before every move button
         var firstSubmit = html.IndexOf("type=\"submit\"", StringComparison.Ordinal);

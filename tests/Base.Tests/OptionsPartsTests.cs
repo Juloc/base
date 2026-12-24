@@ -36,7 +36,8 @@ public class OptionsPartsTests
     {
         Assert.Contains("<a class=\"btn ghost icon-only sm\" href=\"/x\"", R(new LinkButton("/x", "t.b", ButtonKind.Quiet) { IconOnly = true, Mini = true }));
         Assert.DoesNotContain(" sm", R(new LinkButton("/x", "t.b", ButtonKind.Quiet)));
-        Assert.Contains("class=\"btn ghost sm\"", R(new PostButton("/x", "t.b"), "tok"));
+        Assert.Contains("class=\"btn\"", R(new PostButton("/x", "t.b"), "tok"));      // the usual white key of full size, as every other button
+        Assert.Contains("class=\"btn ghost sm\"", R(new PostButton("/x", "t.b") { Kind = ButtonKind.Quiet, Mini = true }, "tok"));
     }
 
     [Fact]
@@ -74,7 +75,7 @@ public class OptionsPartsTests
     {
         var html = R(new SpeakButton("sa\"ya <b>", "id-ID"));
         Assert.Contains("<b-speak>", html);
-        Assert.Contains("<button class=\"btn ghost icon-only sm speak\" type=\"button\" data-speak=", html);
+        Assert.Contains("<button class=\"btn icon-only speak\" type=\"button\" data-speak=", html);
         Assert.Contains("data-speak=\"sa&quot;ya &lt;b&gt;\"", html);
         Assert.Contains("data-lang=\"id-ID\"", html);
         Assert.Contains("data-rate=\"1\"", html);

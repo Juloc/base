@@ -1,7 +1,7 @@
 // The rules of the free grid (decision 900): place() pushes what a drop covers to the nearest free cells of its size, same page first, then the next; settle() is the default arrangement. Run by DeskGridTests in node on a copy of DeskGrid.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { place, settle, overlaps, clamp } from './DeskGrid.js';
+import { place, settle, overlaps, clamp, sizeQuery } from './DeskGrid.js';
 
 const it = (id, col, row, w = 1, h = 1, kind = 'app', page = 0) => ({ id, page, col, row, w, h, kind });
 const at = (list, id) => { const i = list.find((x) => x.id === id); return [i.page, i.col, i.row]; };
@@ -78,4 +78,8 @@ test('an item that already has a cell keeps it; one that would overlap is placed
   assert.deepEqual(at(r, 'a'), [0, 1, 1]);
   assert.ok(clean(r));
   assert.equal(r.length, 3);
+});
+
+test('a widget is asked for in the word an old app knows and in its cells', () => {
+  assert.deepEqual([[2, 2], [4, 2], [4, 4], [3, 1], [6, 5]].map(([w, h]) => sizeQuery(w, h)), ['?size=1x1&cells=2x2', '?size=2x1&cells=4x2', '?size=2x2&cells=4x4', '?size=1x1&cells=3x1', '?size=2x2&cells=6x5']);
 });

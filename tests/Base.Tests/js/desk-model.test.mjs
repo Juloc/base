@@ -1,7 +1,7 @@
 // The taskbar's model (decision 819): the strokes of a key, the rows of the window list, what the X closes, and what is dropped as stale. Run by DeskTaskbarTests in node on a copy of DeskModel.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, dropStale, startPlace, WALL_ROW, sessionsOf, activeSession, groupKeys, sessionRows, sessionTarget, keyState, keyMenu, remoteMenu, sessionKeys, mergeOrder, moveTo, sortValid, edgeScroll, sortIndex, dropIndex } from './DeskModel.js';
+import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, startPlace, WALL_ROW, keyState, keyMenu, mergeOrder, moveTo, sortValid, edgeScroll, sortIndex, dropIndex, menuTab, longestPlace } from './DeskModel.js';
 
 const w = (id, app, over = {}) => ({ session: '', id, app, title: 'T' + id, min: false, front: false, ...over });
 
@@ -70,13 +70,6 @@ test('a row made for a session that changed is stale: it resolves to nothing', (
   assert.equal(closeTarget(after, ref), null);
 });
 
-test('entries of a session that is not live and windows a session no longer lists are dropped, the desk\'s own stay', () => {
-  const entries = [w('a', 'x'), { session: 's1', id: '1', app: 'x' }, { session: 's1', id: '2', app: 'x' }, { session: 'gone', id: '1', app: 'x' }];
-  const live = new Map([['s1', new Set(['1'])]]);
-  assert.deepEqual(dropStale(entries, live).map((e) => e.session + '/' + e.id), ['/a', 's1/1']);
-  assert.deepEqual(dropStale(entries, new Map()).map((e) => e.session + '/' + e.id), ['/a']);
-});
-
 test('a new window opens under the wall row, cascades, and stays inside the work area', () => {
   const first = startPlace(0, 816);
   assert.ok(Math.abs(first.y * 816 - WALL_ROW) < 1, 'the first window starts at the end of the row');
@@ -88,35 +81,6 @@ test('a new window opens under the wall row, cascades, and stays inside the work
 
 const r = (session, id, app, over = {}) => w(id, app, { session, ...over });
 
-test('the remote group shows one session: the front window\'s, else the last active one while it has a window, else the first', () => {
-  const e = [w('l', 'todo', { front: true }), r('office', '1', 'mail'), r('office', '2', 'files'), r('laptop', '1', 'mail')];
-  assert.equal(activeSession(e, ''), 'office');                 // a local window is in front, no session before: the first one
-  assert.equal(activeSession(e, 'laptop'), 'laptop');           // a local app in front keeps the last session in the group
-  assert.equal(activeSession(e, 'gone'), 'office');             // a session that has no window any more is not kept
-  const f = [r('office', '1', 'mail'), r('laptop', '1', 'mail', { front: true })];
-  assert.equal(activeSession(f, 'office'), 'laptop');           // the front window wins over the last one
-  assert.equal(activeSession([w('l', 'todo')], 'office'), '');  // no session: no group
-});
-
-test('the keys of the group are the programs of the active session only, in the order first seen, each with its windows', () => {
-  const e = [r('office', '1', 'mail'), r('laptop', '1', 'mail'), r('office', '2', 'files'), r('office', '3', 'mail'), w('l', 'todo')];
-  const k = groupKeys(e, 'office');
-  assert.deepEqual(k.map((x) => x.app), ['mail', 'files']);
-  assert.deepEqual(k[0].list.map((x) => x.id), ['1', '3']);
-  assert.deepEqual(groupKeys(e, 'laptop').map((x) => x.app), ['mail']);
-  assert.deepEqual(groupKeys(e, ''), []);
-});
-
-test('the session rows list every session, also one that is minimised; a click brings back the window that was last in front', () => {
-  const e = [r('office', '1', 'mail', { min: true }), r('office', '2', 'files', { min: true }), r('laptop', '1', 'mail'), r('laptop', '2', 'files', { min: true })];
-  assert.deepEqual(sessionRows(e, 'laptop'), [{ session: 'office', current: false, front: false, min: true }, { session: 'laptop', current: true, front: false, min: false }]);
-  assert.equal(sessionTarget(e, 'office', '2').id, '2');        // the one that was last in front
-  assert.equal(sessionTarget(e, 'laptop', 'x').id, '1');        // it is gone: the first that is not minimised
-  assert.equal(sessionTarget(e, 'office', '').id, '1');         // all minimised: the first
-  assert.equal(sessionTarget(e, 'nobody', '1'), null);          // a session that is gone has no target
-  assert.equal(sessionsOf(e).size, 2);
-});
-
 test('a key says idle, minimised, active or open from its windows', () => {
   const a = w('a', 'x', { front: true }), b = w('b', 'x'), c = w('c', 'y', { min: true });
   assert.deepEqual(keyState([], a), { state: 'idle', count: 0 });
@@ -127,7 +91,7 @@ test('a key says idle, minimised, active or open from its windows', () => {
 
 test('the menu of a local key: one window titled like the app has minimise, restore or bring to front and close; else a row per window', () => {
   const one = w('a', 'todo', { title: 'Todo', front: true });
-  assert.deepEqual(keyMenu([one], { name: 'Todo', pinned: true, front: one }), [{ type: 'mode', mode: 'min', ref: { session: '', id: 'a' } }, { type: 'close', ref: { session: '', id: 'a' } }, { type: 'pin', on: false }]);
+  assert.deepEqual(keyMenu([one], { name: 'Todo', pinned: true, front: one }), [{ type: 'mode', mode: 'min', ref: { session: '', id: 'a' } }, { type: 'close', ref: { session: '', id: 'a' } }, { type: 'sep' }, { type: 'pin', on: false }]);
   const min = w('a', 'todo', { title: 'Todo', min: true });
   assert.equal(keyMenu([min], { name: 'Todo' })[0].mode, 'restore');
   const back = w('a', 'todo', { title: 'Todo' });
@@ -138,32 +102,8 @@ test('the menu of a local key: one window titled like the app has minimise, rest
   assert.deepEqual(m[0], { type: 'row', ref: { session: '', id: 'a' }, title: 'Todo · shopping', min: false, current: true });
   assert.equal(m[1].min, true);
   assert.deepEqual(m[3], { type: 'pin', on: true });
-  assert.deepEqual(keyMenu([], { name: 'Todo' }).map((l) => l.type), ['open', 'pin']);
+  assert.deepEqual(keyMenu([], { name: 'Todo' }).map((l) => l.type), ['open', 'sep', 'pin']);
   assert.deepEqual(keyMenu([titled], { name: 'Todo', front: titled }).map((l) => l.type), ['row', 'sep', 'pin'], 'a single window with another title has a row');
-});
-
-test('the menu of a remote program: rows with their session in the refs, new window under them, open when it has none, never the one-window shortcut', () => {
-  const r = [w('r1', 'notes', { session: 'office', title: 'Notes' })];
-  const m = keyMenu(r, { name: 'Notes', remote: true, pinned: true });
-  assert.deepEqual(m.map((l) => l.type), ['row', 'sep', 'new', 'pin']);
-  assert.deepEqual(m[0].ref, { session: 'office', id: 'r1' });
-  assert.deepEqual(keyMenu([], { name: 'Notes', remote: true }).map((l) => l.type), ['open', 'pin']);
-});
-
-test('the menu of the remote key lists the sessions, the programs of the active one and pin', () => {
-  const rows_ = [{ session: 'office', front: true }, { session: 'laptop', front: false }];
-  assert.deepEqual(remoteMenu(rows_, { pinned: false, programs: true }), [{ type: 'session', session: 'office', current: true }, { type: 'session', session: 'laptop', current: false }, { type: 'sep' }, { type: 'programs' }, { type: 'pin', on: true }]);
-  assert.deepEqual(remoteMenu(rows_, { pinned: true }).map((l) => l.type), ['session', 'session', 'sep', 'pin']);
-});
-
-test('the keys of a session: pins first, programs that run, the saved order wins, a pinned program that does not run has no windows', () => {
-  const e = [w('a', 'files', { session: 'office' }), w('b', 'mail', { session: 'laptop' }), w('c', 'notes', { session: 'office' })];
-  const k = sessionKeys(e, 'office', ['term', 'files']);
-  assert.deepEqual(k.map((x) => x.app), ['term', 'files', 'notes']);
-  assert.deepEqual(k.map((x) => x.list.length), [0, 1, 1]);
-  assert.deepEqual(k.map((x) => x.pinned), [true, true, false]);
-  assert.deepEqual(sessionKeys(e, 'office', ['term', 'files'], ['notes', 'files']).map((x) => x.app), ['notes', 'term', 'files']);
-  assert.deepEqual(sessionKeys(e, '', ['term']), []);
 });
 
 test('the saved order keeps what the person arranged and puts a new key where it came', () => {
@@ -201,4 +141,24 @@ test('a drop counts only near the bar, the bar scrolls at its ends, a key passes
   assert.equal(dropIndex(10, boxes), 0);
   assert.equal(dropIndex(70, boxes), 2);
   assert.equal(dropIndex(70, boxes, 0), 1, 'the key itself does not count');
+});
+
+test('Tab goes round inside a menu of the taskbar', () => {
+  assert.equal(menuTab(3, 2, false), 0, 'past the last row: the first');
+  assert.equal(menuTab(3, 0, true), 2, 'before the first row: the last');
+  assert.equal(menuTab(3, -1, true), 2, 'back from the menu itself: the last');
+  assert.equal(menuTab(3, -1, false), -1, 'the browser steps from the menu into it');
+  assert.equal(menuTab(3, 1, false), -1);
+  assert.equal(menuTab(3, 1, true), -1);
+  assert.equal(menuTab(0, -1, false), -1);
+});
+
+test('a window no link opened takes the picture of the longest place that holds its path, never of the start page', () => {
+  const places = ['/', '/store', '/store/installed', '/settings?tab=1', null];
+  assert.equal(longestPlace('/store', places), 1);
+  assert.equal(longestPlace('/store/installed?x=1', places), 2);
+  assert.equal(longestPlace('/store/todo/install', places), 1);
+  assert.equal(longestPlace('/settings', places), 3);
+  assert.equal(longestPlace('/storex', places), -1);
+  assert.equal(longestPlace('/other', places), -1);
 });

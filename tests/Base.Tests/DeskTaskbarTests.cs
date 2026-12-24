@@ -12,6 +12,10 @@ public class DeskTaskbarTests
         await NodeRun.Test("desk-model.test.mjs", TestContext.Current.CancellationToken, "DeskModel.js");
 
     [Fact]
+    public async Task The_remote_groups_live_fold_and_pin_as_the_model_says() =>
+        await NodeRun.Test("desk-groups.test.mjs", TestContext.Current.CancellationToken, "DeskGroups.js", "DeskModel.js", "DeskOpenFilter.js", "ServerMark/ServerMark.js", "Script/dom.js");
+
+    [Fact]
     public async Task The_six_layouts_fill_the_work_area_and_the_keys_never_take_a_key_of_the_browser() =>
         await NodeRun.Test("desk-layouts-keys.test.mjs", TestContext.Current.CancellationToken, "DeskLayouts.js", "DeskKeys.js");
 
@@ -40,6 +44,16 @@ public class DeskTaskbarTests
     }
 
     [Fact]
+    public void The_bar_joins_the_lower_edge_for_every_state_that_fills_or_snaps_a_window()
+    {
+        var css = Read("DeskFlush.css");
+        foreach (var state in Base.Ui.DeskWindow.States.Where(x => x is not "normal" and not "min")) Assert.Matches(@"\.d-desk:has\([^{]*\.st-" + state + @"\b[^{]*\{ --bar-m: 0px;", css);          // decision 961: a state that is left out would keep the bar floating
+        Assert.DoesNotContain("st-min", css);
+        Assert.Contains("--bar-room: calc(var(--bar-now) + 2 * var(--bar-m))", Read("DeskFrame.css"));          // the work area and the menus follow the bar
+        Assert.Contains("h.Use(\"c/DeskFrame.css\"); h.Use(\"c/DeskFlush.css\");", Read("DeskFrame.cs"));
+    }
+
+    [Fact]
     public void The_desk_binds_no_browser_key_and_leaves_text_fields_alone()
     {
         var desk = Read("Desk.js");
@@ -61,7 +75,7 @@ public class DeskTaskbarTests
         var closeBranch = rowAct[rowAct.IndexOf("const target = act === 'close'", StringComparison.Ordinal)..];
         closeBranch = closeBranch[..closeBranch.IndexOf("this.#closePop();", StringComparison.Ordinal)];
         Assert.DoesNotContain("#focus(", closeBranch);                          // the X closes without switching to the window
-        Assert.Contains("this.#askRemote('close', w)", rowAct);
+        Assert.Contains("this.#close(w.win)", rowAct);
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(desk, @"postMessage\("));      // the one answer to a frame (#tell, decision 902); a remote row of the host still goes out as the desk-remote event
     }
 
@@ -81,8 +95,10 @@ public class DeskTaskbarTests
     public void A_stale_row_or_line_does_nothing_because_every_action_is_found_again_by_session_and_window_id()
     {
         var desk = Read("Desk.js");
-        Assert.Contains("this.#remote.has(session)", desk[desk.IndexOf("#launch(session, app)", StringComparison.Ordinal)..]);      // a program is started only while its session is there
-        Assert.Contains("if (this.#remote.has(sid)) this.#askRemote('end'", desk);
+        Assert.Contains("this.#groups.sessions.has(session)", desk[desk.IndexOf("#launch(session, app)", StringComparison.Ordinal)..]);      // a program is started only while its session is there
+        var groups = Read("DeskGroupsView.js");          // a line of a group's menu finds its session and window again (decision 969)
+        Assert.Contains("if (!s) { this.#ports.render(); return; }", groups);
+        Assert.Contains("if (!w) { this.#ports.render(); return; }", groups);
         Assert.Contains("const target = act === 'close' ? closeTarget(entries, ref) : resolve(entries, ref);", desk);
         Assert.Contains("if (!target) { this.#dock(); return; }", desk);
     }

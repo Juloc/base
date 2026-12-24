@@ -38,7 +38,7 @@ public partial class ShellTests
         await using var _ = kit;
 
         var html = await Page(kit, "/", member);
-        foreach (var part in new[] { "<div class=\"shell\">", "<aside class=\"side\">", "<header class=\"shell-head\">", "<main class=\"shell-main\" id=\"main\" tabindex=\"-1\">", "<nav class=\"shell-tabs", "class=\"tabs-scroll\"", "class=\"skip\" href=\"#main\"" })
+        foreach (var part in new[] { "<div class=\"shell", "<aside class=\"side\">", "<header class=\"shell-head\">", "<main class=\"shell-main\" id=\"main\" tabindex=\"-1\">", "<nav class=\"shell-tabs", "class=\"tabs-scroll\"", "class=\"skip\" href=\"#main\"" })
             Assert.Contains(part, html);
         // the page head: one title (h1), a second line
         Assert.Single(Regex.Matches(html, "<h1 "));
@@ -184,6 +184,10 @@ public partial class ShellTests
         Assert.DoesNotContain("page-acts", on);                              // not also in the page's head
         Assert.DoesNotContain("sel-only", on);                               // no second bar
         Assert.Contains("top-acts", on);                                     // a phone keeps the top bar
+        // the dock stands at the end of the document: the frame says it on its first element, so the first paint has no head row that the dock takes away again
+        Assert.Contains("<div class=\"shell docked docked-acts docked-bulk", on);
+        Assert.True(on.IndexOf("class=\"shell docked", StringComparison.Ordinal) < on.IndexOf("actions-dock", StringComparison.Ordinal));
+        Assert.Equal(on.Contains("list-bar-search\"", StringComparison.Ordinal), on.Contains(" with-search", StringComparison.Ordinal));
 
         await using var db2 = await TestDb.CreateAsync(migrate: false);
         var (off, member2, _) = await StartAsync(db2, o => o with { ActionsDock = false });
@@ -193,6 +197,10 @@ public partial class ShellTests
         Assert.DoesNotContain("actions-dock", plain);
         Assert.Contains("page-acts", plain);
         Assert.Contains("sel-only", plain);
+        Assert.Contains("<div class=\"shell docked-bulk", plain);             // the selection bar alone is no dock
+        // no stylesheet asks with :has() for the dock: it is written after the page (a :has() rule would move the first paint)
+        foreach (var css in new[] { "Components/TopBar/TopBar.css", "Components/ActionPill/ActionPill.css", "Components/SplitView/SplitView.css", "Styles/legacy-late-3.css" })
+            Assert.DoesNotContain(":has(.actions-dock", Repo.Read(["src", "Base.Ui", .. css.Split('/')]));
     }
 
     [Fact]
@@ -446,7 +454,7 @@ public partial class ShellTests
         await using var _ = kit;
 
         var html = await Page(kit, "/", member);
-        Assert.Contains("<div class=\"shell topbar\">", html);
+        Assert.Contains("<div class=\"shell topbar", html);
         Assert.Contains("top-bar", html);
         Assert.Contains("class=\"top-slot\"", html);
         Assert.Contains("top-gear phone-only\" href=\"/settings\"", html);       // decision 440: a phone's gear opens the list of areas, a wide screen's the first area
@@ -462,6 +470,25 @@ public partial class ShellTests
         Assert.Contains("<nav class=\"area-list\"", settings);
         Assert.DoesNotContain("nav-settings", settings);
         Assert.DoesNotContain("<nav class=\"shell-tabs", settings);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_calm_phone_bar_leaves_the_bell_and_the_settings_to_the_persons_menu(bool calm)
+    {
+        // decision 982: the keys stay in the page for a wide screen, a phone finds them as lines of the person's menu
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with { Frame = AppFrame.TopBar, CalmPhoneBar = calm });
+        await using var _ = kit;
+
+        var html = await Page(kit, "/", member);
+        Assert.Equal(calm, html.Contains("top-bar calm-phone", StringComparison.Ordinal));
+        Assert.Contains("top-gear wide-only", html);
+        var menu = html[html.IndexOf("prof-pop", StringComparison.Ordinal)..];
+        Assert.Equal(calm, menu.Contains("menu-item phone-only\" href=\"/settings\"", StringComparison.Ordinal));
+        Assert.Equal(calm, menu.Contains("menu-item phone-only\" href=\"/notifications\"", StringComparison.Ordinal));
+        Assert.DoesNotContain("phone-only\" href=\"/administration\"", menu);          // a member may not open it
     }
 
     [Theory]

@@ -1,0 +1,18 @@
+[
+  {"key": "00000000-0000-7000-8000-000000000001", "name": "Test-Desktop", "colour": null, "label": "", "expect": {"colour": 9, "label": "TES"}},
+  {"key": "00000000-0000-7000-8000-000000000002", "name": "nas", "colour": null, "label": "", "expect": {"colour": 2, "label": "NAS"}},
+  {"key": "00000000-0000-7000-8000-000000000003", "name": "Server 12", "colour": null, "label": "", "expect": {"colour": 1, "label": "S1"}},
+  {"key": "00000000-0000-7000-8000-000000000004", "name": "x", "colour": null, "label": "", "expect": {"colour": 6, "label": "X"}},
+  {"key": "00000000-0000-7000-8000-000000000005", "name": "Büro PC", "colour": 7, "label": "", "expect": {"colour": 7, "label": "BP"}},
+  {"key": "00000000-0000-7000-8000-000000000006", "name": "öl-kammer 2", "colour": null, "label": "", "expect": {"colour": 8, "label": "Ö2"}},
+  {"key": "00000000-0000-7000-8000-000000000007", "name": "---", "colour": null, "label": "", "expect": {"colour": 7, "label": "?"}},
+  {"key": "00000000-0000-7000-8000-000000000008", "name": "Web server", "colour": 0, "label": "ws", "expect": {"colour": 0, "label": "ws"}},
+  {"key": "00000000-0000-7000-8000-000000000009", "name": "Mac mini", "colour": null, "label": "MAC", "expect": {"colour": 7, "label": "MAC"}},
+  {"key": "00000000-0000-7000-8000-00000000000a", "name": "Claude · Box", "colour": 12, "label": "", "expect": {"colour": 9, "label": "CB"}},
+  {"key": "00000000-0000-7000-8000-00000000000c", "name": "Mac mini", "colour": 3, "label": "MACS", "expect": {"colour": 3, "label": "MM"}},
+  {"key": "00000000-0000-7000-8000-00000000000b", "name": "straße", "colour": null, "label": "", "expect": {"colour": 2, "label": "STR"}},
+  {"key": "00000000-0000-7000-8000-000000000001", "name": "Claude auf cubi", "colour": 1, "label": "", "expect": {"colour": 1, "label": "CC"}},
+  {"key": "00000000-0000-7000-8000-000000000001", "name": "PC im Büro", "colour": 1, "label": "", "expect": {"colour": 1, "label": "PB"}},
+  {"key": "00000000-0000-7000-8000-000000000001", "name": "Für Auf", "colour": 1, "label": "", "expect": {"colour": 1, "label": "FA"}},
+  {"key": "00000000-0000-7000-8000-000000000001", "name": "Dev-Desktop", "colour": 1, "label": "", "expect": {"colour": 1, "label": "DEV"}}
+]

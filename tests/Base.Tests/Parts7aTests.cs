@@ -450,7 +450,7 @@ public partial class Parts7aTests
     public void A_spark_is_decoration_without_a_label_and_an_image_with_one()
     {
         var plain = R(new Spark([1, 2, 3]));
-        Assert.StartsWith("<svg class=\"spark\" viewbox=\"0 0 100 32\" preserveaspectratio=\"none\" focusable=\"false\" aria-hidden=\"true\">", plain);
+        Assert.StartsWith("<svg class=\"spark\" viewbox=\"0 0 100 32\" preserveaspectratio=\"none\" aria-hidden=\"true\">", plain);
         Assert.Contains("<path class=\"sp-area\" d=\"M0 ", plain);
         Assert.Contains("<path class=\"sp-line\" d=\"M0 ", plain);
         Assert.DoesNotContain("<title>", plain);
@@ -645,6 +645,22 @@ public partial class Parts7aTests
     }
 
     [Fact]
+    public void A_row_icon_may_open_its_page_as_a_dialog_and_does_not_by_itself()
+    {
+        string Row(bool dialog)
+        {
+            var buffer = new ArrayBufferWriter<byte>();
+            var h = new Html(buffer, HtmlWriterTests.Texts(Words));
+            RowAction.Link(ref h, "/items/", "one", "/edit", "t.b", Ic.Edit, dialog: dialog);
+            return Encoding.UTF8.GetString(buffer.WrittenSpan);
+        }
+        Assert.Contains("href=\"/items/one/edit\" data-dialog", Row(true));
+        Assert.DoesNotContain("data-dialog", Row(false));
+        // a click beside the title goes the title's way: a dialog when its link is one
+        Assert.Contains("else if (link.hasAttribute('data-dialog')) link.click();", Repo.Read("src", "Base.Ui", "Components", "Table", "Table.js"));
+    }
+
+    [Fact]
     public void A_link_with_OwnWindow_keeps_its_opener_and_only_for_an_address_of_this_server()
     {
         Assert.Contains("href=\"/pick?app=x\" target=\"_blank\" rel=\"opener\"", R(new LinkButton("/pick?app=x", "t.b", ButtonKind.Primary) { OwnWindow = true, Rel = "next" }));
@@ -677,13 +693,13 @@ public partial class Parts7aTests
         Assert.Contains("value=\"tok\"", html);
         Assert.Contains("<input type=\"hidden\" name=\"id\" value=\"&lt;1&gt;\">", html);
         Assert.Contains("name=\"next\" value=\"/list?a=1&amp;b=2\"", html);
-        Assert.Contains("<button class=\"btn sm\" type=\"submit\" name=\"do\" value=\"x&quot;y\">", html);
+        Assert.Contains("<button class=\"btn\" type=\"submit\" name=\"do\" value=\"x&quot;y\">", html);
         Assert.EndsWith("Alpha &lt;&amp;&gt;</button></form>", html);
         // a step that cannot be undone leads to the page that asks: a link, no form, no token
         var ask = R(new PostButton("/items/1/forget", "t.b") { ConfirmHref = "/items/1/forget-ask", Kind = ButtonKind.QuietDanger, IconOnly = true, IconName = Ic.Trash }, token: "tok");
         Assert.DoesNotContain("<form", ask);
         Assert.DoesNotContain("tok", ask);
-        Assert.Contains("<a class=\"btn ghost dgo icon-only sm\" href=\"/items/1/forget-ask\" aria-label=\"Beta\" title=\"Beta\">", ask);
+        Assert.Contains("<a class=\"btn ghost dgo icon-only\" href=\"/items/1/forget-ask\" aria-label=\"Beta\" title=\"Beta\">", ask);
         Assert.Throws<ArgumentException>(() => R(new PostButton("javascript:alert(1)", "t.a")));
         Assert.Throws<ArgumentException>(() => R(new PostButton("/x", "t.a") { ConfirmHref = "javascript:alert(1)" }));
         NoScriptHooks(html + ask);
@@ -1001,6 +1017,6 @@ public partial class Parts7aTests
         new Meter(1, 2).Write(ref h);
         new Menu("t.label", MenuItem.Link("t.a", "/x")).Write(ref h);
         new FoldCard("t.a").Write(ref h);
-        Assert.Equal(["c/Meter.css", "c/Menu.js"], uses.Files);       // the meter names its bar; the ring is the kit's
+        Assert.Equal(["c/RingForm.css", "c/Meter.css", "c/Menu.js"], uses.Files);       // the ring and the meter name their looks; the share classes of the ring are the kit's
     }
 }
