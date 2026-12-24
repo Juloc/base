@@ -45,6 +45,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `profile` Profile: ShellProfile, ProfileSnapshot — The bell is its own key with the number of new notifications; the picture (a row at the foot of the side list on a computer, a key in the top bar on a phone) o…
 - `notifications-tray` Notifications tray: NoticeTray — The content of the notifications page: one set-in tray with raised cards.
 - `list-and-entry-side-by-side` List and entry side by side: SplitView, SplitPane, SplitList, SplitRow, SplitMark, SplitDivider — The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…
+- `list-and-entry--the-open-look` List and entry, the open look: SplitLook, SplitAlone, RowGestures, SwipeAction, SwipeTone, ActionPlace — <c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…
 - `main-and-side-column` Main and side column: MainSide — A page of a main column with a side column (a list with its numbers): the side column is 320 px beside the main one when the content itself is 1000 px wide or…
 - `card-variants` Card variants: CardVariant — Soft is the card as it was (a light ground on a soft shadow), Flat the quiet fill without a shadow, Open no ground at all (title and content), Fill the accent…
 
@@ -277,6 +278,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `forms-of-the-meter` Forms of the meter: Meter — A raised fill in a set-in track (A) or twenty segments (B), with a mark at a limit, zero, almost nothing, full and a long name.
 - `forms-of-the-ring` Forms of the ring: Ring, Chart — A groove with a raised disc (A) or a slim open ring (B), with zero, a small, a middle and a full share; a donut takes the same form.
 - `spark-with-its-times` Spark with its times: Spark, SparkMoment, NumberBox — A spark that is given one SparkMoment per value names the first, middle and last time under it; a mouse, a finger or the arrow keys show the time and the value…
+- `meter-in-one-line` Meter in one line: Meter, MeterSize — Words and bar in one line (Meter with Inline): WarnAt and DangerAt pick the tone, null is a dash, InlineSize the narrow or upright form.
 
 ## Records and totals
 
@@ -291,6 +293,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `rows-with-a-chart--amount-and-fold` Rows with a chart, amount and fold: ListRow, RowAmount — ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.
 - `forms-of-the-chart-of-parts` Forms of the chart of parts: Chart, ChartParts — A whole in parts (Kind = ChartKind.Donut) in its two forms (Parts, decision 1012): one straight groove, the standard, and a ring in a groove with a raised disc…
 - `large-amount` Large amount: FormControl — The amount a form is about: a large field with its figures at the end and the currency beside it, and a phone shows the keys for figures.
+- `needs-columns` What needs you, in two columns: NeedsList, Need, NeedStep — NeedsList with Lanes: what presses now and what comes soon side by side from 900 px of its own width, now first below that.
+- `needs-list` What needs you, as a list: NeedsList, Need — NeedsList as a list: a heading with the count of what is open, the first two rows (Rows) and "Show all", which is a link.
 
 ## Parts with script
 

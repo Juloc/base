@@ -58,7 +58,15 @@
           "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "ActionPlace",
+          "values": [
+            "Dock",
+            "Under"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
@@ -68,6 +76,11 @@
           "access": "init"
         },
         {
+          "name": "Here",
+          "type": "IComponent",
+          "access": "get"
+        },
+        {
           "name": "InHeadWide",
           "type": "bool",
           "access": "init"
@@ -75,6 +88,11 @@
         {
           "name": "Pill",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Place",
+          "type": "ActionPlace",
           "access": "init"
         },
         {
@@ -96,6 +114,35 @@
       "constructors": [
         "(string textKey, string iconName, IComponent[] actions)"
       ]
+    },
+    {
+      "name": "ActionPlace",
+      "folder": "src/Base.Ui",
+      "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…",
+      "ids": [
+        "list-and-entry--the-open-look"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry--the-open-look",
+          "title": "List and entry, the open look",
+          "group": "Frame",
+          "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ActionPlace",
+          "values": [
+            "Dock",
+            "Under"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "AddBar",
@@ -14538,7 +14585,8 @@
         "meter-with-a-threshold-mark",
         "ring--meter-and-spark",
         "spark-and-meter",
-        "forms-of-the-meter"
+        "forms-of-the-meter",
+        "meter-in-one-line"
       ],
       "entries": [
         {
@@ -14564,9 +14612,23 @@
           "title": "Forms of the meter",
           "group": "Charts",
           "purpose": "A raised fill in a set-in track (A) or twenty segments (B), with a mark at a limit, zero, almost nothing, full and a long name."
+        },
+        {
+          "id": "meter-in-one-line",
+          "title": "Meter in one line",
+          "group": "Charts",
+          "purpose": "Words and bar in one line (Meter with Inline): WarnAt and DangerAt pick the tone, null is a dash, InlineSize the narrow or upright form."
         }
       ],
       "variants": [
+        {
+          "enum": "MeterSize",
+          "values": [
+            "Auto",
+            "Narrow",
+            "Bar"
+          ]
+        },
         {
           "enum": "PartForm",
           "values": [
@@ -14590,8 +14652,23 @@
           "access": "init"
         },
         {
+          "name": "DangerAt",
+          "type": "double?",
+          "access": "init"
+        },
+        {
           "name": "Form",
           "type": "PartForm",
+          "access": "init"
+        },
+        {
+          "name": "Inline",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "InlineSize",
+          "type": "MeterSize",
           "access": "init"
         },
         {
@@ -14628,12 +14705,48 @@
           "name": "Tone",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "WarnAt",
+          "type": "double?",
+          "access": "init"
         }
       ],
       "constructors": [
         "(double value, double max)",
+        "(double? value, double max)",
         "(int value, int max)"
       ]
+    },
+    {
+      "name": "MeterSize",
+      "folder": "src/Base.Ui/Components/Meter",
+      "purpose": "Words and bar in one line (Meter with Inline): WarnAt and DangerAt pick the tone, null is a dash, InlineSize the narrow or upright form.",
+      "ids": [
+        "meter-in-one-line"
+      ],
+      "entries": [
+        {
+          "id": "meter-in-one-line",
+          "title": "Meter in one line",
+          "group": "Charts",
+          "purpose": "Words and bar in one line (Meter with Inline): WarnAt and DangerAt pick the tone, null is a dash, InlineSize the narrow or upright form."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MeterSize",
+          "values": [
+            "Auto",
+            "Narrow",
+            "Bar"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "MiniMonth",
@@ -15176,6 +15289,194 @@
       ],
       "constructors": [
         "(string Href, string TextKey, bool Current, string IconName)"
+      ]
+    },
+    {
+      "name": "Need",
+      "folder": "src/Base.Ui/Components/NeedsList",
+      "purpose": "NeedsList with Lanes: what presses now and what comes soon side by side from 900 px of its own width, now first below that.",
+      "ids": [
+        "needs-columns",
+        "needs-list"
+      ],
+      "entries": [
+        {
+          "id": "needs-columns",
+          "title": "What needs you, in two columns",
+          "group": "Records and totals",
+          "purpose": "NeedsList with Lanes: what presses now and what comes soon side by side from 900 px of its own width, now first below that."
+        },
+        {
+          "id": "needs-list",
+          "title": "What needs you, as a list",
+          "group": "Records and totals",
+          "purpose": "NeedsList as a list: a heading with the count of what is open, the first two rows (Rows) and \"Show all\", which is a link."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "NeedStep",
+          "values": [
+            "None",
+            "Now",
+            "Soon",
+            "Note"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Done",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "First",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Second",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Step",
+          "type": "NeedStep",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Id, string Icon, string Title, string Line)"
+      ]
+    },
+    {
+      "name": "NeedStep",
+      "folder": "src/Base.Ui/Components/NeedsList",
+      "purpose": "NeedsList with Lanes: what presses now and what comes soon side by side from 900 px of its own width, now first below that.",
+      "ids": [
+        "needs-columns"
+      ],
+      "entries": [
+        {
+          "id": "needs-columns",
+          "title": "What needs you, in two columns",
+          "group": "Records and totals",
+          "purpose": "NeedsList with Lanes: what presses now and what comes soon side by side from 900 px of its own width, now first below that."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "NeedStep",
+          "values": [
+            "None",
+            "Now",
+            "Soon",
+            "Note"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "NeedsList",
+      "folder": "src/Base.Ui/Components/NeedsList",
+      "purpose": "NeedsList with Lanes: what presses now and what comes soon side by side from 900 px of its own width, now first below that.",
+      "ids": [
+        "needs-columns",
+        "needs-list"
+      ],
+      "entries": [
+        {
+          "id": "needs-columns",
+          "title": "What needs you, in two columns",
+          "group": "Records and totals",
+          "purpose": "NeedsList with Lanes: what presses now and what comes soon side by side from 900 px of its own width, now first below that."
+        },
+        {
+          "id": "needs-list",
+          "title": "What needs you, as a list",
+          "group": "Records and totals",
+          "purpose": "NeedsList as a list: a heading with the count of what is open, the first two rows (Rows) and \"Show all\", which is a link."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "All",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Headless",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Lanes",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "MoreHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Rows",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<Need> needs)"
       ]
     },
     {
@@ -18279,6 +18580,55 @@
       ]
     },
     {
+      "name": "RowGestures",
+      "folder": "src/Base.Ui/Components/RowGestures",
+      "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…",
+      "ids": [
+        "list-and-entry--the-open-look"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry--the-open-look",
+          "title": "List and entry, the open look",
+          "group": "Frame",
+          "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ActionName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "FormId",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Left",
+          "type": "SwipeAction?",
+          "access": "init"
+        },
+        {
+          "name": "Right",
+          "type": "SwipeAction?",
+          "access": "init"
+        },
+        {
+          "name": "TickName",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string formId)"
+      ]
+    },
+    {
       "name": "RowGroup",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Rows in groups: a small title and its rows in one block, the groups parted by space only.",
@@ -19860,6 +20210,35 @@
       ]
     },
     {
+      "name": "SplitAlone",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…",
+      "ids": [
+        "list-and-entry--the-open-look"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry--the-open-look",
+          "title": "List and entry, the open look",
+          "group": "Frame",
+          "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "SplitAlone",
+          "values": [
+            "Entry",
+            "List"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "SplitButton",
       "folder": "src/Base.Ui/Components/SplitButton",
       "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
@@ -20022,6 +20401,11 @@
       "states": [],
       "members": [
         {
+          "name": "Gestures",
+          "type": "RowGestures",
+          "access": "init"
+        },
+        {
           "name": "MoreHref",
           "type": "string",
           "access": "init"
@@ -20030,6 +20414,35 @@
       "constructors": [
         "(string address, string labelKey, IEnumerable<SplitRow> rows)"
       ]
+    },
+    {
+      "name": "SplitLook",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…",
+      "ids": [
+        "list-and-entry--the-open-look"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry--the-open-look",
+          "title": "List and entry, the open look",
+          "group": "Frame",
+          "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "SplitLook",
+          "values": [
+            "Card",
+            "Open"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "SplitMark",
@@ -20090,6 +20503,11 @@
           "access": "init"
         },
         {
+          "name": "Line",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Title",
           "type": "string",
           "access": "init"
@@ -20129,8 +20547,18 @@
       "states": [],
       "members": [
         {
+          "name": "Choosable",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Current",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Group",
+          "type": "Words?",
           "access": "init"
         },
         {
@@ -20200,10 +20628,24 @@
       ],
       "variants": [
         {
+          "enum": "SplitAlone",
+          "values": [
+            "Entry",
+            "List"
+          ]
+        },
+        {
           "enum": "SplitDivider",
           "values": [
             "Side",
             "Below"
+          ]
+        },
+        {
+          "enum": "SplitLook",
+          "values": [
+            "Card",
+            "Open"
           ]
         }
       ],
@@ -20211,8 +20653,18 @@
       "states": [],
       "members": [
         {
+          "name": "Alone",
+          "type": "SplitAlone",
+          "access": "init"
+        },
+        {
           "name": "Divider",
           "type": "SplitDivider?",
+          "access": "init"
+        },
+        {
+          "name": "Look",
+          "type": "SplitLook",
           "access": "init"
         },
         {
@@ -20929,6 +21381,58 @@
       ]
     },
     {
+      "name": "SwipeAction",
+      "folder": "src/Base.Ui/Components/RowGestures",
+      "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…",
+      "ids": [
+        "list-and-entry--the-open-look"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry--the-open-look",
+          "title": "List and entry, the open look",
+          "group": "Frame",
+          "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "SwipeTone",
+          "values": [
+            "Accent",
+            "Danger"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tone",
+          "type": "SwipeTone",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Value, string TextKey, SwipeTone Tone, string IconName)"
+      ]
+    },
+    {
       "name": "SwipeNav",
       "folder": "src/Base.Ui/Components/SwipeNav",
       "purpose": "On a touch screen a swipe to the left opens the next page, to the right the previous one.",
@@ -20950,6 +21454,35 @@
       "constructors": [
         "(string previousHref, string nextHref, IComponent[] area)"
       ]
+    },
+    {
+      "name": "SwipeTone",
+      "folder": "src/Base.Ui/Components/RowGestures",
+      "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…",
+      "ids": [
+        "list-and-entry--the-open-look"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry--the-open-look",
+          "title": "List and entry, the open look",
+          "group": "Frame",
+          "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "SwipeTone",
+          "values": [
+            "Accent",
+            "Danger"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "SyncLine",

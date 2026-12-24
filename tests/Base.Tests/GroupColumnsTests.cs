@@ -196,4 +196,16 @@ public class GroupColumnsTests
         Assert.DoesNotContain("one-key", Render(new DialogCard("catalog.nav.open", "/b", [], [new Text("DEL")], [new Text("KEY")]) { AsSheet = true }).Html);
         Assert.DoesNotContain("one-key", Render(new DialogCard("catalog.nav.open", "/b", [], [], [new Text("KEY")])).Html);
     }
+
+    [Fact]
+    public void One_at_a_time_writes_its_words_escaped_its_keys_and_no_form()
+    {
+        var (html, files) = Render(new OneAtATime("Dry <tent>", new Text("9 months"), [new Text("K1"), new Text("K2")]) { Note = "<b>", At = new Text("1 of 2"), Under = [new Text("SKIP")] });
+        Assert.Contains("<h2 class=\"oa-title\">Dry &lt;tent&gt;</h2>", html);
+        Assert.Contains("<p class=\"oa-note\">&lt;b&gt;</p>", html);
+        Assert.Contains("<div class=\"big-keys\">K1K2</div><div class=\"oa-under\">SKIP</div>", html);
+        Assert.DoesNotContain("<form", html);
+        Assert.Contains("c/BigKeys.css", files);
+        Assert.DoesNotContain("oa-note", Render(new OneAtATime("x", new Text("y"), [])).Html);
+    }
 }

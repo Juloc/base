@@ -4,9 +4,25 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.97 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.98 (on dev; the release will be 2.0.1)
 
-- **Additive: the forms of a window that tidies many things at once (decision 1044).** `NavLink.Dialog` (a `Capsule` whose ways load into the open dialog), `FormSegmented.NoneKey` (nothing chosen at first, a second press takes the choice back; element `b-maybe`), `FoldCard.Under` (a choice over the full width in the head), `DialogCard.FootLine` (a quiet sentence over the foot's keys). In a sheet (`AsSheet`) a foot with one key alone has it over the full width.
+- **Additive: the forms of a window that tidies many things at once (decision 1044).** `NavLink.Dialog` (a `Capsule` whose ways load into the open dialog), `FormSegmented.NoneKey` (nothing chosen at first, a second press takes the choice back; element `b-maybe`), `FoldCard.Under` (a choice over the full width in the head), `DialogCard.FootLine` (a quiet sentence over the foot's keys). In a sheet (`AsSheet`) a foot with one key alone has it over the full width. `OneAtATime`: one thing of many, large, with a few big keys.
+
+## 2.0.1-dev.97 (tagged 24 Dec)
+
+- **A key of a set-in bar answers the pointer (look change for every app with `Capsule` or `Tabs`, decision 1036):** a light plate under the pointer, pressed, open and keyboard told apart; token `--over-set-in`.
+- **The bar of a session (`SessionBar`, used by Remote only):** the menus in one set-in bar, the kit's signs in their two tones, processor, memory and disk as sizes with bars.
+- **Additive: a meter in one line (decision 1032):** `Meter { Inline = true }` writes the words at the left and the bar right of them in fixed columns (at most 32 px high), with `InlineSize` (`Auto`, `Narrow`, `Bar`), `WarnAt` and `DangerAt` in percent, and `new Meter((double?)null, max)` for no value (empty bar and a dash). The full words stand in `title` and the accessible name; in the second line of a phone's table row only the words stand. A script changes it by `data-value` and `data-text` on the element `b-meter`. Other meters are unchanged; `Tag.BMeter` is new.
+- The most CSS a page of the shell may link is 625 000 bytes (it was 610 100): the branches of 24 Dec together come to about 611 000. A budget is told, it holds nothing up (C-10); `CssPartsTests` still names the number.
+- **Additive: `NeedsList`, what needs the person (decision 1033):** rows (`Need`) with a sign, two lines and up to two keys of one size, as a list with its count, two rows and "Show all", or as two columns "Now" and "Soon" (`Lanes`). A row may lead somewhere (`Need.Href`) and have its own picture (`Need.Lead`). With script an answered row fades and the others glide, also after a swapped part or in a `LiveRegion`. Texts `needs.*`; `Tag.BNeeds` is new. `SortableList` takes its way of moving a row from `glide.js`; nothing else looks or behaves differently.
+- **Fixed: a page sometimes stood empty for seconds before it came (decision 1043).** The browser waited for the app's service worker, which it had stopped and had to start again. Now it takes the files from its own cache and asks the server for a page at once; the worker only answers when there is no network. Apps change nothing; the first visit after the update still has the old worker.
+- **Additive: forms of `SplitView` and `SplitList` (decision 1035).** `SplitView.Look = SplitLook.Open` (rows without a card, start width 40 %, dense rows, larger title), `SplitPane.Line` (one quiet line under the entry's title), `SplitView.Alone = SplitAlone.List` (a narrow window shows the list) and `SplitRow.Group` (a heading before a group's first row). Without them nothing changes.
+- **Additive: `ViewSwitch.AsMenu` and `HideBelow`, `RowGestures` (`SplitList.Gestures`), `ActionBar.Place = ActionPlace.Under` with `ActionBar.Here` (decision 1042).** Without them nothing changes.
+- **Tooling: `scripts/name-clash.sh` also finds a new text name of the base that an app has too** (the app would not start: "exists twice"), and it searches the branch `dev` of an app, which is lifted next. It runs before every tag (`night-tag.sh`).
+- **Fixed: the calendar of a date field in the middle of a low window** (a dialog on a computer) was cut at the upper edge; it stays inside the window now.
+- **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).
+- **A dialog's foot with two icon keys and two worded keys on a phone:** all four stand in one line, 8 px apart, the words keep their icons (owner, 24 Dec). Where the row is really too narrow (360 px in German) the first key loses its icon, then the last one; a word is never cut and never breaks. The browser decides by the room, no script.
+- **Look change for every app: the icon keys of a dialog's foot (delete, copy) are round, 44 px and alike** (on a wide screen they were slim pills, one with a surface and one without). Delete is red; on a wide screen it stands apart from the key beside it.
 
 ## 2.0.1-dev.96 (tagged 24 Dec)
 
@@ -24,9 +40,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
-- **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).
-- **A dialog's foot with two icon keys and two worded keys on a phone:** all four stand in one line, 8 px apart, the words keep their icons (owner, 24 Dec). Where the row is really too narrow (360 px in German) the first key loses its icon, then the last one; a word is never cut and never breaks. The browser decides by the room, no script.
-- **Look change for every app: the icon keys of a dialog's foot (delete, copy) are round, 44 px and alike** (on a wide screen they were slim pills, one with a surface and one without). Delete is red; on a wide screen it stands apart from the key beside it.
 - **Fixed: a card in a dialog over the page that names its field with `autofocus`** started in its first field instead (after a step was added to a task, the cursor stood in the title). The field it names has the cursor now.
 - `MarkedField.Grows`: a long hint stays on one line.
 - **Fixed: three faults of the filter bar.** A click beside an open list of filters on a computer only closes it and takes the choice over; it opened the row under it and the choice was lost. On a phone "Select" stands in the line of the search, also with active filters, and the chips use the whole width, with a soft edge only where something is left.
