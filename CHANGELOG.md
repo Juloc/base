@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
 
+- **Fixed: the "⋮" of a plain row in a `RowWell` was cut off by its row;** the open menu lies over the next rows now, as in the list of updates.
+
 ## 2.0.1-dev.92 (tagged 24 Dec)
 
 - **`Shortcut.Dialog` and `PrintButton` in a page's "⋮" (additive):** a key may open a dialog page over the page; a print button among the actions is a line of the menu.
