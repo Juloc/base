@@ -4,7 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.92 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
+
+- **Additive: `NeedsList`, what needs the person (decision 1033):** rows (`Need`) with a sign, two lines and up to two keys of one size, as a list with its count, two rows and "Show all", or as two columns "Now" and "Soon" (`Lanes`). With script an answered row fades and the others glide, also after a swapped part or in a `LiveRegion`. Texts `needs.*`; `Tag.BNeeds` is new. `SortableList` takes its way of moving a row from `glide.js`; nothing else looks or behaves differently.
+
+## 2.0.1-dev.92 (tagged 24 Dec)
 
 - **Additive: a meter in one line (decision 1032):** `Meter { Inline = true }` writes the words at the left and the bar right of them in fixed columns (at most 32 px high), with `InlineSize` (`Auto`, `Narrow`, `Bar`), `WarnAt` and `DangerAt` in percent, and `new Meter((double?)null, max)` for no value (empty bar and a dash). The full words stand in `title` and the accessible name; in the second line of a phone's table row only the words stand. A script changes it by `data-value` and `data-text` on the element `b-meter`. Other meters are unchanged; `Tag.BMeter` is new.
 

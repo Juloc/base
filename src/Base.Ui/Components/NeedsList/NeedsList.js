@@ -101,7 +101,7 @@ class BNeeds extends HTMLElement {
     Object.assign(ghost.style, { left: was.x + 'px', top: was.y + 'px', width: was.width + 'px' });
     this.append(ghost);
     const gone = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: 'forwards' });
-    gone.onfinish = gone.oncancel = () => ghost.remove();
+    gone.finished.catch(() => {}).then(() => ghost.remove());
   }
 }
 
