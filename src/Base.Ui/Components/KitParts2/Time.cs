@@ -45,6 +45,15 @@ public readonly record struct AllDayItem(string Title, int Cat = 0, string? Href
 
     /// <summary>The task is done: the tick is filled and posts the wish to open it again.</summary>
     public bool Done { get; init; }
+
+    /// <summary>The key of an entry over several days: the page gives the item with the same key on each of its days, and a <see cref="WeekGrid"/> draws one bar over them, in one lane.</summary>
+    public string? Span { get; init; }
+
+    /// <summary>The bar began before the first day of the grid, so its start is square.</summary>
+    public bool Before { get; init; }
+
+    /// <summary>The bar goes on after the last day of the grid, so its end is square.</summary>
+    public bool After { get; init; }
 }
 
 /// <summary>The pure part of the time grids: where a block stands, how high it is, which blocks share a column (<c>tg</c>). The grid has one row for each quarter of an hour; a page writes no style, so a place is a class.</summary>
@@ -218,29 +227,75 @@ public static class TimeGrid
         h.Open(Tag.Span); h.Class("sr-only"u8); h.Text(" ("); h.T(key); h.Text(")"); h.Close(Tag.Span);
     }
 
-    /// <summary>The all-day row: the label in the gutter and, for each day, a cell of small plates and task chips. Nothing is written when no day has an item.</summary>
-    internal static void AllDayRow(ref Html h, IReadOnlyList<IReadOnlyList<AllDayItem>>? perDay, int days)
+    // the rows of the all-day row where a way to the rest is given: three on a wide screen, two on a phone; what has no room is counted in "+n"
+    private const int WideRows = 3, PhoneRows = 2;
+    private static readonly string[] BarClasses = [.. Enumerable.Range(0, 8).Select(i => "ad-w" + i.ToString(CultureInfo.InvariantCulture))];
+
+    /// <summary>
+    /// The all-day row: the label in the gutter and, for each day, a cell of small plates and task chips, one below the other. Entries with the same <see cref="AllDayItem.Span"/> on days that follow each other are one bar
+    /// (<see cref="SpanLanes"/>). With <paramref name="more"/> the row holds at most three lines (two on a phone) and "+n" leads to the day; without it every entry is written. Nothing is written when no day has an item.
+    /// </summary>
+    internal static void AllDayRow(ref Html h, IReadOnlyList<IReadOnlyList<AllDayItem>>? perDay, int days, Func<int, string>? more = null)
     {
         if (perDay is null || days < 1) return;
         var any = false;
         for (var d = 0; d < Math.Min(days, perDay.Count) && !any; d++) any = perDay[d] is { Count: > 0 };
         if (!any) return;
+        IReadOnlyList<AllDayItem> Of(int d) => d < perDay.Count && perDay[d] is { } items ? items : [];
+        var lanes = SpanLanes.Place([.. Enumerable.Range(0, days).Select(d => (IReadOnlyList<string?>)[.. Of(d).Select(i => i.Span)])]);
         h.Open(Tag.Div); h.Class("ad"u8);
         h.Open(Tag.Span); h.Class("ad-label"u8); h.T("time.allday"); h.Close(Tag.Span);
         for (var d = 0; d < days; d++)
         {
             h.Open(Tag.Div); h.Class("ad-cell"u8);
-            if (d < perDay.Count && perDay[d] is { } items) foreach (var item in items) AllDayChip(ref h, item);
+            var hiddenWide = 0; var hiddenPhone = 0;
+            for (var lane = 0; lane < lanes[d].Length; lane++)
+            {
+                var (index, width) = lanes[d][lane];
+                string? over = null;
+                if (more is not null)
+                {
+                    if (lane >= WideRows) over = "ad-x"; else if (lane >= PhoneRows) over = "ad-p";
+                    if (index >= 0) { if (lane >= WideRows) hiddenWide++; if (lane >= PhoneRows) hiddenPhone++; }
+                }
+                if (index < 0 || width == 0)
+                {
+                    h.Open(Tag.Div); h.Class("ad-chip"u8); h.Class("ad-gap"u8); if (over is not null) h.Class(over);
+                    if (index < 0) h.Set(Attr.AriaHidden, "true");
+                    else { h.Open(Tag.Span); h.Class("sr-only"u8); h.Text(Of(d)[index].Title); h.Close(Tag.Span); }
+                    h.Close(Tag.Div);
+                }
+                else AllDayChip(ref h, Of(d)[index], width, over);
+            }
+            if (more is not null)
+            {
+                More(ref h, more, d, hiddenWide, "ad-more-w"u8);
+                More(ref h, more, d, hiddenPhone, "ad-more-p"u8);
+            }
             h.Close(Tag.Div);
         }
         h.Close(Tag.Div);
     }
 
-    private static void AllDayChip(ref Html h, in AllDayItem item)
+    private static void More(ref Html h, Func<int, string> href, int day, int n, ReadOnlySpan<byte> cls)
+    {
+        if (n < 1) return;
+        h.Open(Tag.A); h.Class("ad-more"u8); h.Class(cls); h.Set(Attr.Href, href(day)); h.AttrT(Attr.AriaLabel, "time.more", ("n", n)); h.T("month.more", ("n", n)); h.Close(Tag.A);
+    }
+
+    // the classes of a plate that is a bar and of one in a line that has no room
+    private static void Lane(ref Html h, in AllDayItem item, int width, string? over)
+    {
+        if (over is not null) h.Class(over);
+        if (item.Span is null) return;
+        h.Class("ad-bar"u8); if (width > 1) h.Class(BarClasses[Math.Min(width, 7)]); if (item.Before) h.Class("ad-cl"u8); if (item.After) h.Class("ad-cr"u8);
+    }
+
+    private static void AllDayChip(ref Html h, in AllDayItem item, int width, string? over)
     {
         if (item.TickAction is { } action)
         {
-            h.Open(Tag.Div); h.Class("ad-chip"u8); h.Class("ad-task"u8); if (item.Done) h.Class("is-done"u8);
+            h.Open(Tag.Div); h.Class("ad-chip"u8); h.Class("ad-task"u8); if (item.Done) h.Class("is-done"u8); Lane(ref h, item, width, over);
             Form.Begin(ref h, action, "ad-form");
             if (item.TickFields is { } fields)
                 foreach (var f in fields) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, f.Name); h.Set(Attr.Value, f.Value); }
@@ -257,7 +312,7 @@ public static class TimeGrid
             h.Close(Tag.Div);
             return;
         }
-        h.Open(item.Href is null ? Tag.Div : Tag.A); h.Class("ad-chip"u8); h.Class(PartWords.Category(item.Cat));
+        h.Open(item.Href is null ? Tag.Div : Tag.A); h.Class("ad-chip"u8); h.Class(PartWords.Category(item.Cat)); Lane(ref h, item, width, over);
         if (item.Href is not null) h.Set(Attr.Href, item.Href);
         if (item is { Href: not null, Dialog: true }) TimeGrid.OpensDialog(ref h);
         h.Open(Tag.Span); h.Class("ad-t"u8); h.Text(item.Title); h.Close(Tag.Span);
@@ -340,6 +395,9 @@ public sealed class WeekGrid(string labelKey, IReadOnlyList<DayHead> days, IRead
     /// <summary>The all-day items of each day, in the order of <c>days</c> (a day without any: an empty list or none); null: no row.</summary>
     public IReadOnlyList<IReadOnlyList<AllDayItem>>? AllDay { get; init; }
 
+    /// <summary>The address of a day (its index in <c>days</c>) when its all-day entries have no room: the row then holds three lines (two on a phone) and "+n" leads there. Null: every entry is written.</summary>
+    public Func<int, string>? AllDayMoreHref { get; init; }
+
     /// <summary>A tap on an empty time opens this address as a dialog (decision 947); null: nothing happens.</summary>
     public SlotHref? SlotHref { get; init; }
 
@@ -362,7 +420,7 @@ public sealed class WeekGrid(string labelKey, IReadOnlyList<DayHead> days, IRead
             h.Close(d.Href is null ? Tag.Div : Tag.A);
         }
         h.Close(Tag.Div);
-        TimeGrid.AllDayRow(ref h, AllDay, n);
+        TimeGrid.AllDayRow(ref h, AllDay, n, AllDayMoreHref);
         h.Open(Tag.Div); h.Class("tg"u8); h.Class(n == 1 ? "tg-day" : "tg-week"); h.Class(TimeGrid.RowsClass(rows));
         TimeGrid.Rail(ref h, from, to);
         var movable = blocks.Any(static b => b.Block.Move is not null);

@@ -11,7 +11,7 @@ public class CalendarPartsTests
     private static readonly (string, string)[] Words =
     [
         ("l", "L"), ("time.allday", "all day"), ("time.tick", "Tick {title}"), ("time.untick", "Untick {title}"), ("time.done", "done"), ("time.skipped", "skipped"), ("time.busy", "busy"),
-        ("year.busy", "has entries"), ("month.more", "+{n}"), ("month.entries.one", "{n} entry"), ("month.entries.other", "{n} entries"),
+        ("year.busy", "has entries"), ("month.more", "+{n}"), ("time.more", "{n} more"), ("month.entries.one", "{n} entry"), ("month.entries.other", "{n} entries"),
         .. Enumerable.Range(1, 7).Select(i => ("fmt.weekday." + i, "D" + i)), .. Enumerable.Range(1, 7).Select(i => ("year.wd." + i, "w" + i)),
         .. Enumerable.Range(1, 12).Select(i => ("day.mon." + i, "Month" + i)),
     ];
@@ -213,5 +213,23 @@ public class CalendarPartsTests
         Assert.Contains("<span class=\"mg-chip cat-3 mg-timed\"><i class=\"mg-dot\" aria-hidden=\"true\"></i><span class=\"mg-time\">08:30</span> <span class=\"mg-text\">Dentist</span></span>", html);
         var more = Render(new MonthGrid("l", month, new DateOnly(2026, 12, 2), new Dictionary<DateOnly, MonthDay> { [new(2026, 12, 7)] = new(5, [trip, new("a", Cat: 1), new("b", Cat: 1)], "/7") }) { MaxChips = 2 });
         Assert.Contains("+3", more);
+    }
+
+    [Fact]
+    public void All_day_entries_over_several_days_are_one_bar_and_what_has_no_room_is_counted_and_leads_to_the_day()
+    {
+        var days = new[] { new DayHead(1, 21), new DayHead(2, 22), new DayHead(3, 23) };
+        var trip = new AllDayItem("Trip", 2, "/trip") { Span = "t" };
+        IReadOnlyList<IReadOnlyList<AllDayItem>> all = [[trip], [new("B", 1), new("C", 3), new("D", 4), trip], []];
+        var html = Render(new WeekGrid("l", days, []) { AllDay = all, AllDayMoreHref = d => "/day/" + d });
+        Assert.Contains("<a class=\"ad-chip cat-2 ad-bar ad-w2\" href=\"/trip\"><span class=\"ad-t\">Trip</span></a>", html);
+        Assert.Contains("<div class=\"ad-chip ad-gap\"><span class=\"sr-only\">Trip</span></div>", html);
+        Assert.Contains("<div class=\"ad-chip cat-3 ad-p\">", html);                             // the third line: not on a phone
+        Assert.Contains("<div class=\"ad-chip cat-4 ad-x\">", html);                             // the fourth: nowhere
+        Assert.Contains("class=\"ad-more ad-more-w\" href=\"/day/1\" aria-label=\"1 more\">+1</a>", html);
+        Assert.Contains("class=\"ad-more ad-more-p\" href=\"/day/1\" aria-label=\"2 more\">+2</a>", html);
+        var every = Render(new WeekGrid("l", days, []) { AllDay = all });
+        Assert.DoesNotContain("ad-more", every);
+        Assert.DoesNotContain("ad-x", every);
     }
 }

@@ -19,9 +19,20 @@ a.gd:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .calgrid .ad { align-items: start; padding: 6px 0 8px; margin-bottom: 4px; border-bottom: 1px solid var(--hair-2); }
 .ad-label { align-self: center; color: var(--text-3); font: 500 10px/1.1 var(--font); text-align: right; padding-right: 6px; hyphens: manual; }
 .ad-cell { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
-.calgrid.tg-cols-1 .ad-cell { flex-direction: row; flex-wrap: wrap; gap: 4px; }
-.ad-chip { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 24px; padding: 2px 8px; border-radius: 8px; color: var(--text); font: 500 12px/1.25 var(--font); text-decoration: none; }
-.ad-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; text-decoration: none; }
+/* plates fill their column (1 px to its edge), one below the other, each a line of the same height, so the lines of the days stand level; a title fades out at the end of its plate (no "…") */
+.ad-chip { display: flex; flex: none; align-items: center; gap: 6px; box-sizing: border-box; min-width: 0; height: 24px; margin-inline: 1px; padding: 2px 6px; border-radius: 8px; color: var(--text); font: 500 12px/1.25 var(--font); text-decoration: none; }
+.ad-t { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; color: inherit; text-decoration: none; -webkit-mask-image: linear-gradient(to right, black calc(100% - 10px), transparent); mask-image: linear-gradient(to right, black calc(100% - 10px), transparent); }
+.ad-gap { padding: 0; }
+/* a bar over several days is drawn by its first day and reaches over the next ones (the columns are 4 px apart); a square end says it goes on outside the week */
+.ad-bar { --n: 1; --el: 0px; --er: 0px; position: relative; z-index: 1; align-self: flex-start; width: calc(var(--n) * 100% + (var(--n) - 1) * 4px - 2px + var(--el) + var(--er)); margin-left: calc(1px - var(--el)); }
+.ad-bar.ad-w2 { --n: 2; } .ad-bar.ad-w3 { --n: 3; } .ad-bar.ad-w4 { --n: 4; } .ad-bar.ad-w5 { --n: 5; } .ad-bar.ad-w6 { --n: 6; } .ad-bar.ad-w7 { --n: 7; }
+.ad-chip.ad-bar.ad-cl { --el: 1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.ad-chip.ad-bar.ad-cr { --er: 1px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.ad-more { align-self: flex-start; margin-inline: 1px; padding: 0 6px; border-radius: 6px; color: var(--text-2); font: 600 11px/16px var(--font); text-decoration: none; }
+a.ad-more:hover { background: var(--surface-2); }
+.ad-more:focus-visible { outline: 2px solid var(--accent); }
+.ad-chip.ad-x, .ad-more-p { display: none; }
+@media (max-width: 899px) { .ad-chip.ad-p, .ad-more-w { display: none; } .ad-more-p { display: block; } }
 .ad-task { background: var(--surface); box-shadow: var(--raised-small); }
 .ad-task.is-done .ad-t { color: var(--text-2); text-decoration: line-through; }
 a.ad-t:hover { text-decoration: underline; }
@@ -71,13 +82,14 @@ a.tg-block.is-done:hover, a.tg-block.is-skipped:hover { --fill: color-mix(in okl
   .calgrid .tg-hour { padding-right: 4px; font-size: 10px; }
   .gd-n { width: 34px; height: 34px; font-size: 18px; }
   .calgrid.tg-cols-7 .gd-n { width: 28px; height: 28px; font-size: 14px; }
-  .calgrid.tg-cols-7 .ad-chip { padding: 1px var(--s1); font-size: 9.5px; min-height: 18px; border-radius: 5px; }
+  /* several narrow columns: two lines, hyphenated by the browser */
+  .calgrid:not(.tg-cols-1) .ad-chip { height: 30px; padding: 1px 3px; font-size: 11px; line-height: 13px; border-radius: 5px; }
+  .calgrid:not(.tg-cols-1) .ad-t { max-height: 26px; white-space: normal; hyphens: auto; overflow-wrap: anywhere; -webkit-mask-image: none; mask-image: none; }
   .calgrid.tg-cols-7 .tg-block { margin: 1px 0; padding-inline: 2px; border-radius: 5px; }
   .calgrid.tg-cols-7 .tg-block > b { font-size: 9.5px; }
   .calgrid.tg-cols-3 .tg-block > span { display: none; }
   .calgrid.tg-cols-3 .tg-block > b { font-size: 11.5px; }
   .calgrid .ad-label { font-size: 9px; padding-right: var(--s1); }
-  .calgrid.tg-cols-3 .ad-chip { font-size: 11px; padding: 2px var(--s1); }
 }
 /* a computer's screen (decision 909): the hours grow with the window (the rows count as 12 px each until the free height is known: size containment). The grid is at least as high as the window less what stands above and below it (--tg-free, the head of the page and the action pill); the rows share what the
    head of the days and the all-day row leave, a quarter of an hour from 12 px to at most 24 px. A low window keeps 12 px, and so does everything narrower than 900 px */
