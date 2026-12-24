@@ -6,6 +6,8 @@
 .d-pk-card { border-radius: 14px; cursor: pointer; }
 .d-peek[data-mode="cards"] > .d-pk-card { width: var(--pk-cw); padding: 6px; }
 .d-pk-card:hover, .d-pk-card.sel { background: color-mix(in oklab, var(--text) 9%, transparent); }
+.d-pk-card:focus { outline: none; }
+.d-pk-card:focus-visible { box-shadow: var(--ring-pick); }
 .d-pk-head { display: flex; align-items: center; gap: 7px; height: 28px; margin-bottom: 4px; }
 .d-pk-head .ico { --i: 18px; flex: none; }
 .d-pk-head > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--text-xs)/1.3 var(--font); }

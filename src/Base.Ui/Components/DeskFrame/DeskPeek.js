@@ -106,6 +106,7 @@ export class DeskPeek {
     this.close();
     this.#item = item;
     this.#by = by;
+    item.setAttribute('aria-expanded', 'true');
     this.#draw();
   }
 
@@ -122,6 +123,7 @@ export class DeskPeek {
     this.#item = this.#by = null;
     this.#list = [];
     this.#desk.classList.remove('pk-open');
+    item.removeAttribute('aria-expanded');
     if (back && keyboard && item.isConnected) item.focus({ preventScroll: true });
   };
 
@@ -145,6 +147,7 @@ export class DeskPeek {
     if (!this.#panel) {
       this.#panel = document.createElement('div');
       this.#panel.className = 'd-peek';
+      this.#panel.setAttribute('role', 'listbox');
       this.#panel.addEventListener('click', this.#click);
       this.#panel.addEventListener('auxclick', this.#aux);
       this.#panel.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); });
@@ -155,14 +158,26 @@ export class DeskPeek {
     const desk = this.#desk.getBoundingClientRect();
     const width = peekWidth(list.length, desk.width - 32 - list.length * 12);
     this.#panel.dataset.mode = width ? 'cards' : 'list';
+    this.#panel.setAttribute('aria-label', [this.#item.dataset.name, list.length > 1 ? this.#ports.word('many', { n: String(list.length) }) : ''].filter(Boolean).join(' · '));      // what a screen reader calls it
+    this.#panel.setAttribute('aria-orientation', width ? 'horizontal' : 'vertical');
     this.#panel.style.setProperty('--pk-cw', (width || 220) + 'px');
     this.#panel.style.setProperty('--pk-ch', Math.round((width || 220) * RATIO) + 'px');
-    this.#panel.replaceChildren(...list.map((e) => (width ? this.#card(e) : this.#line(e))));
+    this.#panel.replaceChildren(...list.map((e) => this.#option(width ? this.#card(e) : this.#line(e), e)));
     const key = this.#item.getBoundingClientRect();
     const w = this.#panel.offsetWidth;
     this.#panel.style.left = Math.round(Math.max(8, Math.min(Number.isFinite(stands) ? stands : key.left - desk.left + key.width / 2 - w / 2, desk.width - w - 8))) + 'px';
     if (width) this.#pictures();
     if (at >= 0 || this.#by === 'key') this.#choose(Math.max(0, Math.min(at, list.length - 1)));
+  }
+
+  // a card or a line as an option of the list: its name is the title (and that it is minimised), Delete closes it
+  #option(el, e) {
+    el.setAttribute('role', 'option');
+    el.setAttribute('aria-selected', 'false');
+    el.setAttribute('aria-label', e.min ? e.title + ' · ' + this.#ports.word('min') : e.title);
+    el.setAttribute('aria-keyshortcuts', 'Delete');
+    el.tabIndex = -1;
+    return el;
   }
 
   #card(e) {
@@ -175,6 +190,8 @@ export class DeskPeek {
     const x = document.createElement('button');
     x.type = 'button';
     x.className = 'd-pk-x';
+    x.tabIndex = -1;
+    x.setAttribute('aria-label', this.#ports.word('closeNamed', { name: e.title }));
     x.append(this.#ports.icon('x'));
     head.append(this.#ports.picture(this.#item), title, x);
     const slot = document.createElement('div');
@@ -285,8 +302,10 @@ export class DeskPeek {
 
   #chosen() { return this.#panel ? [...this.#panel.children].findIndex((c) => c.classList.contains('sel')) : -1; }
 
+  // the chosen card; from the keyboard it has the focus, so a screen reader says it (the mouse and the finger move no focus)
   #choose(index) {
-    [...this.#panel.children].forEach((c, i) => c.classList.toggle('sel', i === index));
+    [...this.#panel.children].forEach((c, i) => { c.classList.toggle('sel', i === index); c.setAttribute('aria-selected', String(i === index)); });
+    if (this.#by === 'key') this.#panel.children[index]?.focus({ preventScroll: true });
     this.#mark(index);
   }
 
@@ -298,9 +317,11 @@ export class DeskPeek {
   // ---- on a card ----
 
   #pick(index) {
-    const e = this.#list[index];
+    const e = this.#list[index], keyboard = this.#by === 'key';
     this.close();
-    if (e?.win.isConnected) this.#ports.focus(e.win);
+    if (!e?.win.isConnected) return;
+    this.#ports.focus(e.win);
+    if (keyboard) this.#ports.enter(e.win);      // the keyboard goes into the window it chose
   }
 
   // closes exactly this window; the others stay as they are and the preview stays for them
@@ -375,6 +396,7 @@ export class DeskPeek {
 
   #keys = (e) => {
     if (!this.#item || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Tab') { if (this.#by === 'key') this.close({ back: true }); return; }      // Tab leaves the list: it goes on from the key
     if (e.key !== 'Escape' && isTextTarget(e.target)) return;
     if ((e.key === 'Enter' || e.key === ' ') && !this.#panel.contains(e.target) && this.#chosen() < 0) return;
     const act = peekKey(e.key, this.#chosen(), this.#list.length);
