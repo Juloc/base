@@ -185,6 +185,64 @@ public class SplitViewTests
     }
 
     [Fact]
+    public void A_part_at_the_end_of_the_title_line_is_written_beside_the_title_and_linked_only_then()
+    {
+        var uses = new PageUses();
+        var view = new SplitView(null, new SplitPane(new Text("mail")) { Title = "Re", TitleEnd = new Text("end") });
+        Assert.Equal("<div class=\"split-view\"><div class=\"split-pane split-entry split-ended\"><div class=\"split-title\" aria-hidden=\"true\">Re</div><div class=\"split-end\">end</div><div class=\"split-scroll\">mail</div></div></div>", Whole(view, uses));
+        Assert.Contains("c/SplitEnd.css", uses.Files);
+        Assert.Equal(PageMarks.SplitLine, ((IMarksFrame)view).Marks);
+        var plain = new PageUses();
+        Whole(new SplitView(null, new SplitPane(new Text("mail")) { Title = "Re" }), plain);
+        Assert.DoesNotContain("c/SplitEnd.css", plain.Files);
+    }
+
+    [Fact]
+    public void A_view_switch_stands_on_its_own_with_its_own_address_and_a_bar_may_lead_its_switch_elsewhere()
+    {
+        var views = new ViewSwitch("way", "off", new("right", "t.today", Ic.PaneRight), new("off", "t.old", Ic.PaneOff));
+        var alone = Whole(views.At("/mail/7?way=off&q=a#top"));
+        Assert.StartsWith("<div class=\"view-switch\" role=\"group\"", alone);
+        Assert.Contains("href=\"/mail/7?q=a&amp;way=right#top\"", alone);
+        Assert.Contains("href=\"/mail/7?way=off\" ", Whole(views.At("/mail/7")));
+        var bar = Whole(new FilterBar("t.today", "/mail", []) { Views = views, ViewsAddress = "/mail/7" });
+        Assert.Contains("href=\"/mail/7?way=right\"", bar);
+        Assert.Contains("action=\"/mail\"", bar);
+    }
+
+    [Fact]
+    public void A_key_that_stands_only_below_1280_says_so_and_links_the_rule()
+    {
+        var uses = new PageUses();
+        var html = Whole(new LinkButton("/x", "t.today", ButtonKind.Quiet) { IconName = Ic.Left, Below = 1280 }, uses);
+        Assert.StartsWith("<a class=\"btn ghost below-1280\" href=\"/x\">", html);
+        Assert.Contains("c/OnlyAt.css", uses.Files);
+        var none = new PageUses();
+        Assert.StartsWith("<a class=\"btn ghost\" href=\"/x\">", Whole(new LinkButton("/x", "t.today", ButtonKind.Quiet) { IconName = Ic.Left }, none));
+        Assert.DoesNotContain("c/OnlyAt.css", none.Files);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LinkButton("/x", "t.today") { Below = 900 });
+    }
+
+    [Fact]
+    public void Only_the_open_look_links_the_cards_by_day()
+    {
+        var open = new PageUses();
+        Whole(new SplitView(null, new SplitPane(new Text("l"))) { Look = SplitLook.Open }, open);
+        Assert.Contains("c/SplitDays.css", open.Files);
+        var card = new PageUses();
+        Whole(new SplitView(null, new SplitPane(new Text("l"))), card);
+        Assert.DoesNotContain("c/SplitDays.css", card.Files);
+    }
+
+    [Fact]
+    public void A_list_outside_a_split_view_links_its_own_stylesheet()
+    {
+        var uses = new PageUses();
+        Whole(new SplitList("/mail", "t.today", [new("1", "/mail/1", "Ann", "x")]), uses);
+        Assert.Contains("c/SplitView.css", uses.Files);
+    }
+
+    [Fact]
     public void A_list_page_names_its_column_and_shows_the_list_where_there_is_room_for_one()
     {
         SplitPane List() => new(new Text("list")) { Title = "Inbox" };
@@ -269,5 +327,28 @@ public class SplitViewTests
         var html = Whole(bar.Here);
         Assert.StartsWith("<div class=\"action-bar float-bar action-pill actions-dock under\"", html);
         Assert.Contains("bar-del", html);          // the red delete key stands as in the frame's dock
+        Assert.DoesNotContain("pill-", html);
+    }
+
+    [Fact]
+    public void A_pill_with_signs_when_narrow_stands_in_its_column_with_the_step_its_words_need()
+    {
+        ActionBar Bar(bool icons, int keys) => new(null, null, [new LinkButton("/r", "t.today", ButtonKind.Primary) { IconName = Ic.Reply },
+            .. Enumerable.Range(0, keys).Select(i => (IComponent)new LinkButton("/k" + i, "t.old", ButtonKind.Quiet) { IconName = Ic.Archive, IconOnly = i == 0 }),
+            new Button("t.old", ButtonKind.QuietDanger) { IconName = Ic.Trash }]) { Pill = true, Place = ActionPlace.Under, IconsWhenNarrow = icons };
+        string Write(ActionBar bar, PageUses uses) { bar.Registered = true; bar.Dock = PageActions.Of([bar]); return Whole(bar.Here, uses); }
+        var uses = new PageUses();
+        var html = Write(Bar(true, 5), uses);
+        // 18 + reply 112 + one sign 54 + four keys 4 x 112 + delete 122 = 754, the next step of 40
+        Assert.StartsWith("<div class=\"pill-col\"><div class=\"action-bar float-bar action-pill actions-dock under pill-icons pn-760\"", html);
+        Assert.Contains("c/PillIcons.css", uses.Files);
+        Assert.Matches("<a class=\"btn go top-act dock-act top-main\" href=\"/r\" title=\"Today\">", html);
+        Assert.Contains("class=\"btn ghost top-act dock-act pill-icon\" href=\"/k0\"", html);
+        Assert.Contains("<span class=\"act-label\">Older</span>", html);          // the name stays for a screen reader
+        var none = new PageUses();
+        var plain = Write(Bar(false, 5), none);
+        Assert.DoesNotContain("pill-", plain);
+        Assert.DoesNotContain("title=\"Today\"", plain);
+        Assert.DoesNotContain("c/PillIcons.css", none.Files);
     }
 }

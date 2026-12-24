@@ -4,15 +4,31 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.98 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.100 (on dev; the release will be 2.0.1)
 
 - **Additive: `Spark.Max` and `NumberBox.SparkMax`:** the top of the scale, 100 for a share, so 67 % is two thirds high also when it never changes. Without it the highest value is the top, as before.
+- **The page of all notifications opens again when there is more than one page.** The key "Older" had no text (`notif.older`), so the page ended in an error in every app.
+
+## 2.0.1-dev.99 (tagged 24 Dec)
+
+## 2.0.1-dev.98 (tagged 24 Dec)
+
 - **Additive: `MeterSize.Words`** (an inline `Meter` that always says the words, also in a narrow bar); the list form of `NeedsList` has the measures of its design (7 px inside, 6 px between, radius 24).
 - **Additive: the fields of a short entry (decision 1039).** `EntryLayout`, `EntryGrid`, `ScoreField`, `ScoreSet`, `EntryChecks`, `EntryFoot`: what one has seen, when and how good it was, with a slider per score and their average.
 - **Fixed: a dropdown with several choices (`FormSelect` with `Multiple` and `Dropdown`) was twice as high as the fields beside it** outside a filter.
 - **Look change for every app (decision 1028): the phone's bottom bar.** A white key stands round the sign of the chosen place with its name in the accent below; the bar is the window less 16 px (440 px at most), up to five places share it, from six on four and a half are in sight; one form of the number at the sign's upper right corner (quiet numbers silent, no "needs attention"). On a phone the administration and the settings are no places of the bar any more: they are lines of the profile's menu, and the red number that hangs on them stands at the profile picture. No script sizes the places. A job key inside the three dots is a line like the others. The profile's menu has no line "Account" any more: its head line leads there and names it to a screen reader.
 - **Look change for every app (decision 1037): everything that can be pressed answers the mouse.** White, filled and tinted keys, chips, raised rows, number tiles and the chart legend change their ground under the mouse (new tokens `--over-*`: a white plate takes 10 % of the accent's hue at one lightness (a key with red words 10 % of the red), a tinted key 12 % of its own word colour, a solid key 9 % black or white, whichever its fill has room for; with a near black or a pale accent the answer is as clear as with violet), never their size or place, and nothing stays lit after a tap. A number tile keeps the colour of its number under the mouse. Keys pressed with the mouse now go down, also the ghost and quiet ones and chips, which stayed still.
 - **Fixed: the same job run again within a minute shows its end again (`JobPanel`).** The catalogue has a page with one job (`/base/catalog/jobs/panel`).
+
+- **Additive: the forms of a window that tidies many things at once (decision 1044).** `NavLink.Dialog` (a `Capsule` whose ways load into the open dialog), `FormSegmented.NoneKey` (nothing chosen at first, a second press takes the choice back; element `b-maybe`), `FoldCard.Under` (a choice over the full width in the head), `DialogCard.FootLine` (a quiet sentence over the foot's keys). In a sheet (`AsSheet`) a foot with one key alone has it over the full width. `OneAtATime`: one thing of many, large, with a few big keys.
+
+- **Additive: `FilterBar.KeyWord` (decision 1045):** the one key of a folded bar says "Filter" on a computer.
+- **Additive: `FilterBar.PhoneOnAsk` (decision 1045):** below 900 px the bar is seen only when the search key asks for it, or while a search or a filter is on.
+- **Additive: `SplitPane.TitleEnd`, `ViewSwitch.At(address)`, `FilterBar.ViewsAddress` (decision 1045).**
+- **Additive: `ActionBar.IconsWhenNarrow` (decision 1045):** a pill in the content shows signs alone where its column has no room for the words.
+- **`SplitLook.Open` draws a card per day where the list stands alone (decision 1045);** below 900 px one card without day names.
+- **Fixed: a `SplitList` outside a `SplitView` had no stylesheet (decision 1045).**
+- **Additive: `LinkButton.Below` (0 or 1280, decision 1045).**
 
 ## 2.0.1-dev.97 (tagged 24 Dec)
 
@@ -215,7 +231,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **The marks of a list read better (changes some letters; decision 987):** a machine whose whole name is the label has it also when an older one would take it ("dev" is DEV, "dev-ssh" DS, in any order), and a label that would repeat takes another letter of the name before a number.
 - **A person of the hub can be joined to an account the app already has (additive, decision 1002; migrations `accounts/039`, `web/014`).** With a proof of the account in the browser (the base's session, or `IHubJoinProof` of a host) a sign-in with a new hub id asks one question and joins on one press; the account keeps password, second factor, role and place. `BaseAppOptions.HubAsksFirst` asks an unknown person "Do you already have an account here?" before anyone is made. A sign-in with a new hub id in an app that has accounts takes one more self-moving page (`/api/auth/hub/continue`). The account page has **Connect** and **Disconnect**. A session the hub made sets up no passkey; a joined account counts only at the hub it was joined at; the hub's or the app's sign-out ends a sign-in that waits. **Breaking** only for code that calls `ReadHasPassword`: it answers `PasswordFacts` now.
 - **A person of the hub reaches the app's hooks (decision 1001).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
-
 
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
@@ -431,6 +446,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **App icons are the apps' own 3D pictures everywhere (owner, 21 Dec, "Ja, 3D-Icons überall"; decision 843, KIT-04; look only, nothing breaks):** `AppIcon(AppEntry)` draws `ImageHref`, else `IconHref` (a local path only, SEC-02) as an `img` that is the tile, with no grey plate or shadow behind it; the symbol or letter stays the fallback (a failed load restores it with script). Wall, dock, launcher, window title and store tiles share the part. An entry with a known `Symbol` keeps it unless it has its own `ImageHref`. New: `GET /base/app-icons/<name>.svg` serves the family's 3D pictures (public, nosniff); the catalogue desk uses them.
 - **The desktop of the owner's reference (decision 850; look and one new part, nothing breaks; `DeskDock.Lead` is no longer written by `DeskFrame`):** a floating rounded taskbar with a margin all round (start, keys, the new `Tray` part), no search field and no person button in the bar (both in the start menu), the wall's icons in one centred row along the top (cells the person set stay), windows with a 36 px title row, a 20 px radius, split / minimise / maximise / close and flush content. New `Tray`, `TrayData`, `TrayApp`, `TrayText` (`Compact` for a phone's status bar).
 - **`LanguageFlags` names (fix, additive):** the 13 listed languages that had a flag but no name now have `langname.*` texts in en and de (ro, bg, sk, hr, sr, sl, et, lv, lt, is, ms, nb, nn); a tag with a region ("pt-BR", "pt_br") is looked up by its language for the name as it already was for the flag (`LanguageFlags.Primary`).
+
 ## 2.0.1-dev.71 (tagged 22 Dec)
 
 - **`PageBody.HeadInBar()` and `BackLink { WideOnly = true }` (additive, default unchanged):** a page whose title stands in the phone's bar only (no page head, no wide-screen title, an unseen `h1`), and a way back in the page that only wide screens show. `UpdateHistory` has its own text `updatehistory.put_back`.
@@ -654,6 +670,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Multi-choice dropdown (owner, 19 Dec: "Created should rather be a multi-select dropdown"):** `FormSelect.Multiple` and `FormSelect.Chosen` (a `select multiple`; `Dropdown.js` draws a check box per entry, a choice toggles it and the list stays open; the field says "any", the chosen names, or "n chosen"); the filter bar's `FilterKind.Multi` is now ONE such field instead of a list of check boxes, with the same names in the address (`created=week&created=month`). New texts `dropdown.any`, `dropdown.chosen`. Without script the browser's own list box works.
 - **Date picker (owner, 19 Dec: "the date picker is not our style but default HTML"; new `Components/DatePicker`, element `b-date`):** every `ControlKind.Date` field is the picker with script. The field shows the day in the page's language (`<html lang>`, never the browser's: de 19.12.2026, en 19 Dec 2026) with a calendar icon; it opens a month calendar (popover, a sheet from below on a phone) built from the month grid's classes (`.mgrid.pick`): month name, previous and next, weekdays, today soft, the chosen day the accent key; keys: arrows, Page keys, Home and End, Enter, Escape (the focus goes back). The input stays the form's value (ISO `yyyy-mm-dd`, same name and id semantics) as a hidden field; without script the native field works. New texts `datepicker.prev|next|clear|empty`, `Tag.BDate`, `Attr.Multiple`. **Look change for every app with a date field.** The month and time fields keep the browser's own pickers.
 - **Filter bar (owner, 19 Dec; new part `FilterBar`, temporary looks `fb-1` to `fb-3`):** real filters beside the search (a choice in a dropdown, a range of dates, a check box, a list of check boxes) in the address (method get, no script needed); `Toolbar` shares its search field and chips with it; `FormSelect.Id`, `CheckList.Id` and `PageContext.QueryAll` are new. **Breaking (look, all apps):** the explorer table has ONE look (no panel round it, a raised header row filled with the side menu background, `--side-fill`); `Table.TableLook`, `Chips.ChipLook` and `FilterChips.ChipLook` are gone (FilterChips are always the side-menu look).
+
 ## 2.0.1-dev.67 (on feat/desk-taskbar; the release will be 2.0.1)
 - **The desktop's taskbar parts (decision 817, the owner's desk of 19 Dec; look change for every app with a desk).** New shared parts in the Kit, each with a catalogue entry: `RoundClose` (the small round icon-only X, a 44 px hit area, an accessible name "Close {name}"), `AnchoredPopover` (a popover that opens at its button, `Anchored.js` puts it above or under and keeps it in the window), `WindowRow` (the row of the window list: the title activates, the round X closes only that window, the active window's row is coloured; no tick, no app head, no "\u22ee"), `TaskKey` (the key of an app: one accent stroke per open window of the active app, at most five, a short grey stroke for an app in the background, a number only for notices) and `Drag.js`, the ONE drag helper (slop, a long press of a finger, no text selection, Escape cancels, one write a frame; the window drag of `Desk.js` uses it now, a finger drags a window by a long press and a long press without moving opens its menu). The key of the taskbar is 44 px with the look's rounding and the accent tint when active. New texts `desk.close_named`, `desk.minimised`, `desk.zone_l23|r23|max`, `desk.layouts`, `desk.fullscreen`, `desk.clock`, `desk.calendar`.
 
@@ -1430,6 +1447,7 @@ The release of everything under the 2.0.0-dev headings below: the family's new l
 - *`scripts/check-app.sh` knows `Vendor/` (decision 435, renumbered from a second 432).* A vendored browser library (decision 420) is a layer folder of its own, and its scripts are left out of SEC-05. `VERSION` is back in step (a merge had set it to dev.40 after dev.44; dev.45 and dev.46 are the other thread's).
 
 **What breaks:** nothing (new parts only).
+
 ## 2.0.0-dev.46 (on dev; the release will be 2.0.0)
 
 - Row actions of an explorer table stand in fixed places (UI-19, decision 434): `RowAction.Gap(ref h)` writes the empty place of an action a row lacks (one small icon button wide, hidden on a phone with the quiet buttons), and the action cell no longer wraps. A group head's `Actions` line up with the rows' places (a Gap before them).

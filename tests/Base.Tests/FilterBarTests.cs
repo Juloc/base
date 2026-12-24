@@ -58,6 +58,30 @@ public class FilterBarTests
     }
 
     [Fact]
+    public void With_KeyWord_the_bar_carries_its_class_and_stylesheet_and_nothing_else_changes()
+    {
+        var plain = Render(Bar(Filters()));
+        var uses = new PageUses();
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, Texts, "form-token", null, uses);
+        new FilterBar("s", "/", Filters()) { Keep = [("sort", "title"), ("dir", "asc")], KeyWord = true }.Write(ref h);
+        var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.Contains("c/FilterKeyWord.css", uses.Files);
+        Assert.Equal(plain.Replace("<div class=\"fbar\">", "<div class=\"fbar key-word\">"), html);
+    }
+
+    [Fact]
+    public void With_PhoneOnAsk_the_bar_says_so_asks_at_its_search_and_is_kept_while_something_is_on()
+    {
+        var quiet = Render(new FilterBar("s", "/", []) { PhoneOnAsk = true });
+        Assert.StartsWith("<div class=\"fbar on-ask\"><form class=\"fb-form\" method=\"get\" action=\"/#list-bar-search\"", quiet);
+        Assert.StartsWith("<div class=\"fbar on-ask kept\">", Render(new FilterBar("s", "/", []) { PhoneOnAsk = true, SearchValue = "a" }));
+        Assert.StartsWith("<div class=\"fbar on-ask kept\">", Render(new FilterBar("s", "/", Filters(state: "open")) { PhoneOnAsk = true }));
+        Assert.DoesNotContain("on-ask", Render(new FilterBar("s", "/", []) { PhoneOnAsk = true, HasSearch = false }));
+        Assert.DoesNotContain("#list-bar-search", Render(Bar(Filters())));
+    }
+
+    [Fact]
     public void There_is_one_look_and_the_search_is_written_inside_the_row_before_the_filters()
     {
         var html = Render(Bar(Filters(), q: "abc"));

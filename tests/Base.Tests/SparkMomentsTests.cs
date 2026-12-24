@@ -72,10 +72,10 @@ public class SparkMomentsTests
     [Fact]
     public void A_top_of_the_scale_makes_a_share_as_high_as_it_is()
     {
-        Assert.Contains("<i class=\"sp-v100\"></i><i class=\"sp-v100\"></i>", Render(new Spark([67, 67]) { Form = PartForm.B }).Html);
-        Assert.Contains("<i class=\"sp-v67\"></i><i class=\"sp-v67\"></i>", Render(new Spark([67, 67]) { Form = PartForm.B, Max = 100 }).Html);
-        Assert.Contains("<i class=\"sp-v50\"></i><i class=\"sp-v100\"></i>", Render(new Spark([100, 200]) { Form = PartForm.B, Max = 100 }).Html);
+        Assert.Contains("<i class=\"sp-v-100\"></i><i class=\"sp-v-100\"></i>", Render(new Spark([67, 67]) { Form = PartForm.B }).Html);
+        Assert.Contains("<i class=\"sp-v-67\"></i><i class=\"sp-v-67\"></i>", Render(new Spark([67, 67]) { Form = PartForm.B, Max = 100 }).Html);
+        Assert.Contains("<i class=\"sp-v-50\"></i><i class=\"sp-v-100\"></i>", Render(new Spark([100, 200]) { Form = PartForm.B, Max = 100 }).Html);
         Assert.Contains("d=\"M0 17 L100 17\"", Render(new Spark([50, 50]) { Form = PartForm.A, Max = 100 }).Html);
-        Assert.Contains("sp-v42", Render(new NumberBox("cpu", 1, "chart.total") { Spark = [42, 42], SparkForm = PartForm.B, SparkMax = 100 }).Html);
+        Assert.Contains("sp-v-42", Render(new NumberBox("cpu", 1, "chart.total") { Spark = [42, 42], SparkForm = PartForm.B, SparkMax = 100 }).Html);
     }
 }
