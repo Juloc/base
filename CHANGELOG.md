@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
+- **What looks different without any change in them (every app with a filter of several choices):** its key says its name alone while nothing is chosen ("Person", not "Person: any"), the one choice ("Person: Mia") or how many ("Area: 2"; the names are the tooltip). A field with its label above it says its words as before.
+
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.

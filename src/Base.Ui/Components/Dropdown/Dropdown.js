@@ -57,6 +57,13 @@ class BDropdown extends HTMLElement {
   #paint() {
     if (this.#multi) {                                            // "any", the names ("Open, Done"), "Open +2" when they do not fit, "n chosen" when even that does not
       const names = [...this.#select.selectedOptions].map((o) => o.textContent);
+      if (this.dataset.prefix) {                                  // the name stands inside the key (a filter): the name alone while nothing is chosen, "Area: Garden" for one, "Area: 2" for more (the names are its tooltip)
+        this.#valueEl.replaceChildren(h('span', { class: 'dd-prefix', text: this.dataset.prefix + (names.length ? ': ' : '') }), ...(names.length ? [h('span', { class: 'dd-v', text: names.length === 1 ? names[0] : String(names.length) })] : []));
+        this.#valueEl.classList.remove('two');
+        this.#valueEl.classList.toggle('none', !names.length);
+        this.#button.title = names.length > 1 ? names.join(', ') : '';
+        return;
+      }
       this.#fill(names.length ? names.join(', ') : word(this, 'any'));
       this.#valueEl.classList.remove('two');
       this.#valueEl.classList.toggle('none', !names.length);
