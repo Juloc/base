@@ -35,6 +35,9 @@ what apps rely on; such changes are marked **Breaking**.
 - A place can have its own side list (`Place.SideList`); chips with a category colour; a round search in the filter bar; a shelf's title above its well; `UpdateRow` with a link key and a "⋮"; a "⋮" on `MediaHero`; a `StepTimeline` with titled steps (decision 956).
 - **Fixed: the app pictures were blurred on an iPhone, with cut-off shadows (decision 992):** Safari there computes an SVG filter at one pixel per point. The shadows of all family pictures (`icon.svg`, `favicon.svg`, `icon-maskable.svg`) are now drawn as faint layers without a filter; they look the same elsewhere. Addresses and markup are unchanged; the PNG files too.
 
+- **Fixed: the side menu could be pushed left and right when a group was open (decision 991; apps change nothing).** The tray of the open group stood 4 px past the list. It has that room now and the list scrolls up and down only.
+- **Additive: `Place.GroupKey` puts a quiet round key beside a group's heading in the side list** (path, name, icon), for example "Mailboxes" beside "Accounts".
+
 ## 2.0.1-dev.86 (tagged 24 Dec)
 
 - **Additive: the cards of an overview (decision 986):** `RowWell` (a short list in a well with raised rows, with `Head`, `Foot`, `Empty`, `OnPhone` and `InPairs`), `PanelGrid` (two or four equal cards: one column on a phone, two in a row, four on a big screen) and `FlagLead` (a country's flag in the place of a row's round tile). No other app changes.

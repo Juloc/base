@@ -69,6 +69,12 @@ public sealed record Place(string Path, string TextKey, string Icon, string Perm
     public string? BarKey { get; init; }
 
     /// <summary>
+    /// A quiet round key at the right of the heading this place starts (<see cref="NavGroup"/>) in the side list, for example "add or change an account" beside "Accounts" (decision 991): a path of this app and the key of its name.
+    /// It is a link like the entries, so the page behind it checks who may open it. Null (the default): the heading stands alone. A phone has no side list: give its page the same way.
+    /// </summary>
+    public (string Path, string TextKey, string Icon)? GroupKey { get; init; }
+
+    /// <summary>
     /// The person's own entries stand here (decision 946, <see cref="IPersonMenu"/>): on a wide screen the side menu shows the person's groups in place of this entry; a phone's bar shows this place, and its page lists the groups
     /// (<see cref="PersonMenuList"/>). A person without a group sees the place as an ordinary entry. One place of an app at most; it is no head and stands under none.
     /// </summary>
@@ -661,7 +667,12 @@ internal static class ShellFrame
                     if (!Visible(scope, p) || p.MenuOnly || p.IsArea || p.Foot || p.Under is not null) continue;      // a place under a head is written with its group (decision 876)
                     var subs = NavGroups.IsHead(info.Places, p) ? GroupPlaces(info, scope, p) : null;
                     if (subs is { Count: 0 }) continue;       // a head with no place the person may open is not shown
-                    if (p.NavGroup is not null && p.NavGroup != navGroup) { h.Open(Tag.Div); h.Class("nav-label"u8); h.T(p.NavGroup); h.Close(Tag.Div); }
+                    if (p.NavGroup is not null && p.NavGroup != navGroup)
+                    {
+                        h.Open(Tag.Div); h.Class("nav-label"u8); if (p.GroupKey is not null) h.Class("with-key"u8); h.T(p.NavGroup);
+                        if (p.GroupKey is { } key) new LinkButton(key.Path, key.TextKey, ButtonKind.Quiet) { IconOnly = true, IconName = key.Icon, Mini = true }.Write(ref h);
+                        h.Close(Tag.Div);
+                    }
                     navGroup = p.NavGroup;
                     // the person's own groups stand in place of this entry (decision 946); without any the entry itself
                     if (p.PersonMenu && PersonMenus.Of(info, caller) is { Count: > 0 } folds) { new PersonMenuNav(folds, PersonMenus.Current(folds, place) is null ? path : place).Write(ref h); continue; }

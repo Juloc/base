@@ -15178,6 +15178,11 @@
           "access": "init"
         },
         {
+          "name": "GroupKey",
+          "type": "ValueTuple<string, string, string>?",
+          "access": "init"
+        },
+        {
           "name": "Icon",
           "type": "string",
           "access": "init"
