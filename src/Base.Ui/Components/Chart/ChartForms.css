@@ -346,12 +346,9 @@
 .ch-donut { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--s4); align-items: center; }
 /* the tones are strong here, not the dark ones of a text: the green, orange and red of the columns */
 .ch-parts .ch-sok { --ch-c: var(--chart-6); } .ch-parts .ch-swarn { --ch-c: var(--chart-4); } .ch-parts .ch-sdanger { --ch-c: var(--chart-3); }
-.ch-ring { position: relative; aspect-ratio: 1; width: min(148px, 100%); }
-.ch-ring { border-radius: 50%; background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
-.ch-ring svg { position: relative; z-index: 1; width: 100%; height: 100%; overflow: visible; }
-.ch-seg { fill: none; stroke-width: 12; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transform-box: view-box; }
-.ch-seg { stroke: var(--ch-c, var(--accent)); }
-.ch-ring svg { filter: drop-shadow(0 1px 1px var(--chart-shade)); }
+.ch-ring { position: relative; aspect-ratio: 1; width: min(148px, 100%); border-radius: 50%; background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+.ch-ring svg { position: relative; z-index: 1; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 1px var(--chart-shade)); }
+.ch-seg { fill: none; stroke: var(--ch-c, var(--accent)); stroke-width: 12; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transform-box: view-box; }
 .ch-ring .ch-seg.ch-track { stroke: none; }
 .ch-ring-c { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.15; }
 .ch-ring .ch-ring-c { inset: 16%; border-radius: 50%; --own: var(--key-fill); background: var(--own); box-shadow: var(--raised-small); }
