@@ -36,6 +36,7 @@ public class MediaHeroMenuTests
         Assert.DoesNotContain("wide-only", Render(Hero(false)));
         Assert.Contains("menu-wide", Render(Hero(true)));          // it keeps the room of a banner with a way back
         Assert.DoesNotContain("menu-wide", Render(Hero(false)));
+        Assert.Contains("menu-wide", Render(new MediaHero("Title", "Text") { MenuWideOnly = true }));          // also when there is nothing in the menu now
     }
 
     [Fact]

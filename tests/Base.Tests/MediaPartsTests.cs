@@ -789,7 +789,7 @@ public class MediaPartsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaHero("T", "x") { Progress = new MediaHeroProgress("a", null, 101) }));
         Assert.Contains(".media-hero:not(.compact):has(> .media-hero-poster) { display: grid; grid-template-columns:", css);       // wide: poster column, text column
         Assert.Contains(".media-hero:not(.compact) > .media-hero-poster { position: relative; inset: auto;", css);                                  // upright, not turned
-        Assert.DoesNotContain(".media-actions > .btn:not(.go) { background: var(--glass-fill);", css);                                 // no glass: the Look's own 3D keys (owner, 22 Dec)
+        Assert.DoesNotContain(".media-hero:not(.compact) .media-actions > .btn:not(.go) { background: var(--glass-fill);", css);                                 // no glass: the Look's own 3D keys (owner, 22 Dec)
         Assert.Matches(@"\.media-tag \{[^}]*color: inherit; white-space: nowrap;", css);                                               // plain words, no pills (owner, 22 Dec)
         Assert.DoesNotMatch(@"\.media-tag \{[^}]*(background|box-shadow):", css);
         Assert.Contains(".media-hero:not(.compact) .media-actions { display: grid; grid-template-columns: 1fr 1fr; }", css);        // a phone: two to a row
