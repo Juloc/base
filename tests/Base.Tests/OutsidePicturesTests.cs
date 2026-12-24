@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using Base.Web.Net;
+using Microsoft.Extensions.Logging;
 
 namespace Base.Tests;
 
@@ -176,13 +177,62 @@ public class OutsidePicturesTests
     }
 
     [Fact]
-    public async Task Without_a_public_address_nothing_extra_is_refused_and_one_that_cannot_be_looked_up_fetches_nothing()
+    public async Task Without_a_public_address_or_one_that_cannot_be_looked_up_nothing_is_fetched()
     {
-        Assert.NotNull((await Fetch(["https://mail.home.test/x"], _ => Picture(), own: null)).Got["https://mail.home.test/x"]);
-        var run = await Fetch(["https://img.example.com/x"], _ => Picture(), host => host == Own ? [] : [ThePublic]);
+        var run = await Fetch(["https://img.example.com/x"], _ => Picture(), own: null);
+        Assert.Empty(run.Asked);
+        Assert.Empty(run.Got);
+        run = await Fetch(["https://img.example.com/x"], _ => Picture(), host => host == Own ? [] : [ThePublic]);
         Assert.Empty(run.Asked);
         Assert.Empty(run.Got);
         Assert.NotNull((await Fetch(["https://img.example.com/x"], _ => Picture(), host => host == Own ? [Elsewhere] : [ThePublic])).Got["https://img.example.com/x"]);
+    }
+
+    private sealed class Lines : ILogger
+    {
+        public readonly List<string> Said = [];
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) => Said.Add(formatter(state, exception));
+    }
+
+    [Fact]
+    public async Task The_missing_address_is_said_in_the_log_once()
+    {
+        var log = new Lines();
+        using var fetcher = new OutsidePictures(() => null, log: log);
+        await fetcher.FetchAsync(["https://img.example.com/x"], 1000, default);
+        await fetcher.FetchAsync(["https://img.example.com/x"], 1000, default);
+        Assert.Contains("site.address", Assert.Single(log.Said));
+    }
+
+    [Fact]
+    public async Task No_more_than_twenty_four_name_lookups_are_under_way_even_after_their_pictures_were_given_up()
+    {
+        var started = 0;
+        var never = new TaskCompletionSource<IPAddress[]>();
+        using var fetcher = new OutsidePictures(() => Own, time: TimeSpan.FromMilliseconds(100), lookup: host =>
+        {
+            if (host == Own) return Task.FromResult<IPAddress[]>([TheOwn]);
+            Interlocked.Increment(ref started);
+            return never.Task;
+        });
+        for (var round = 0; round < 3; round++)
+            await fetcher.FetchAsync([.. Enumerable.Range(0, 30).Select(i => "https://" + "img" + round + "-" + i + ".example.com/x")], 1000, default);
+        Assert.Equal(OutsidePictures.InAll, started);
+        never.SetResult([]);
+    }
+
+    [Fact]
+    public void Names_under_a_shared_suffix_belong_together_only_as_parent_and_child()
+    {
+        Assert.False(SharedSuffixes.SameOwner("evil.me.uk", "victim.me.uk"));
+        Assert.False(SharedSuffixes.SameOwner("evil.onmicrosoft.com", "victim.onmicrosoft.com"));
+        Assert.False(SharedSuffixes.SameOwner("evil.github.io", "github.io"));
+        Assert.False(SharedSuffixes.SameOwner("a.s3.amazonaws.com", "b.s3.amazonaws.com"));
+        Assert.True(SharedSuffixes.SameOwner("news.shop.co.uk", "shop.co.uk"));
+        Assert.True(SharedSuffixes.SameOwner("click.example.com", "news.example.com"));
+        Assert.False(OutsidePictures.IsOwnDomain("other.github.io", "mail.github.io"));
     }
 
     [Theory]
