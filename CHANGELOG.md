@@ -30,6 +30,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **Additive: `ViewSwitch.AsMenu` and `HideBelow`, `RowGestures` (`SplitList.Gestures`), `ActionBar.Place = ActionPlace.Under` with `ActionBar.Here` (decision 1042).** Without them nothing changes.
 
 - **Tooling: `scripts/name-clash.sh` also finds a new text name of the base that an app has too** (the app would not start: "exists twice"), and it searches the branch `dev` of an app, which is lifted next. It runs before every tag (`night-tag.sh`).
+- **Fixed: the calendar of a date field in the middle of a low window** (a dialog on a computer) was cut at the upper edge; it stays inside the window now.
+
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
 - **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).
