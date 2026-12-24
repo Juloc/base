@@ -10921,8 +10921,23 @@
           "access": "init"
         },
         {
+          "name": "LoadKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NoteKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "OutsideImages",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "ReplacedBy",
+          "type": "string",
           "access": "init"
         },
         {

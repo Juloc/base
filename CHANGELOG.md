@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
+- **Additive: pictures from outside, fetched by the server (decision 1000):** `Base.Web.Net.OutsidePictures` (`IOutsidePictures`; the app registers it) fetches the pictures a stranger's document names under strict limits, for the app to put into the document as `data:`. `OutboundRules.Refused` (default null) refuses named addresses on top. `LockedFrame` takes `ReplacedBy` (a second address that replaces the first frame once loaded; without script only that one), `NoteKey` and `LoadKey`. Existing callers change nothing; the content policy of `LockedHtml` is unchanged.
+
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.

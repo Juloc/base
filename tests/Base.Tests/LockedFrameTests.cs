@@ -227,6 +227,40 @@ public class LockedFrameTests
     public void A_frame_shows_only_an_endpoint_of_the_app_itself(string src) =>
         Assert.Throws<ArgumentException>(() => Render(new LockedFrame(src)));
 
+    [Fact]
+    public void A_second_address_is_loaded_by_a_script_and_without_script_it_is_the_only_one()
+    {
+        var html = Render(new LockedFrame("/mail/1/body") { ReplacedBy = "/mail/1/body?pictures=1", Size = LockedSize.Short });
+        var swap = System.Text.RegularExpressions.Regex.Match(html, "<b-locked [^>]*>").Value;
+        Assert.Contains("data-first=\"/mail/1/body\"", swap);
+        Assert.Contains("data-then=\"/mail/1/body?pictures=1\"", swap);
+        Assert.Contains("data-sandbox=\"allow-popups allow-popups-to-escape-sandbox\"", swap);
+        Assert.Contains("locked-short", swap);
+        var frame = Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<iframe [^>]*>")).Value;          // one frame in the markup: the second, inside noscript
+        Assert.Contains("src=\"/mail/1/body?pictures=1\"", frame);
+        Assert.Contains("sandbox=\"allow-popups allow-popups-to-escape-sandbox\"", frame);
+        Assert.Contains("<noscript><iframe", html);
+        Assert.DoesNotContain("<script", html);
+    }
+
+    [Fact]
+    public void A_second_address_changes_nothing_of_the_policy_and_is_a_path_of_the_app()
+    {
+        // the second answer is served by the same class as the first: the content policy of the frame is exactly the one of every mail
+        Assert.Equal(PolicyWithoutImages, LockedHtml.Policy(false));
+        Assert.DoesNotContain("images=1", Render(new LockedFrame("/mail/1/body") { ReplacedBy = "/mail/1/body?pictures=1" }));
+        Assert.Throws<ArgumentException>(() => Render(new LockedFrame("/mail/1/body") { ReplacedBy = "https://example.com/x" }));
+    }
+
+    [Fact]
+    public void The_notice_takes_the_apps_own_words()
+    {
+        var html = HtmlWriterTests.Render((ref Html h) => new LockedFrame("/x") { LoadImagesHref = "/y", NoteKey = "a.note", LoadKey = "a.show" }.Write(ref h),
+            HtmlWriterTests.Texts([("locked.title", "t"), ("a.note", "This mail looks suspicious."), ("a.show", "Show pictures")]));
+        Assert.Contains("This mail looks suspicious.", html);
+        Assert.Contains("Show pictures", html);
+    }
+
     // ---- the plain-text variant ----
 
     [Fact]
