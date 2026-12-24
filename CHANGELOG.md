@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
 
+- **Calendar month like Google (decision 1026):** `MonthChip.Time` (a dot, the time, the title, no fill) and `MonthChip.Span` (one bar over several days, one lane per week, title once per week; square ends where it goes on). Visible for every coloured month grid: every chip has one height (lanes), phone chips 10 px instead of 9 px, past days 45 percent of the colour, days of the neighbouring months paler by their fill instead of faded out as a whole.
+
 - **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).
 - **`Shortcut.Dialog` and `PrintButton` in a page's "⋮" (additive):** a key may open a dialog page over the page; a print button among the actions is a line of the menu.
 - **`TimeBlock.Dialog`, `AllDayItem.Dialog`, `AgendaEntry.Dialog` (additive, off by default):** the entry's page opens as a dialog over the calendar, as `LinkButton.Dialog` does.

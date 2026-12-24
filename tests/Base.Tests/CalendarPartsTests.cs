@@ -179,4 +179,39 @@ public class CalendarPartsTests
         Assert.DoesNotContain("mg-x", plain);                                                        // a grid without colours writes what it always wrote
         Assert.Contains("<span class=\"mg-more\">+1</span>", plain);
     }
+
+    [Fact]
+    public void Lanes_give_longer_and_earlier_bars_the_upper_lanes_and_single_entries_the_free_ones()
+    {
+        static string Show(string?[][] days) => string.Join(" | ", SpanLanes.Place(days).Select(d => string.Join(",", d.Select(c => c.Item < 0 ? "-" : c.Item + "x" + c.Days))));
+        Assert.Equal("", Show([[]]));
+        Assert.Equal("0x1,1x1", Show([[null, null]]));                                            // singles keep the page's order
+        Assert.Equal("1x2,0x1 | 0x0", Show([[null, "a"], ["a"]]));                                // the bar goes above the single entry of its first day
+        Assert.Equal("0x2,1x2 | 1x0,0x0", Show([["a", "b"], ["b", "a"]]));                        // as long and as early: the page's order of the first day
+        Assert.Equal("0x3 | 1x0,0x1 | 0x0", Show([["a"], [null, "a"], ["a"]]));
+        Assert.Equal("0x2 | 0x0,1x2 | -,0x0 | 0x1", Show([["a"], ["a", "b"], ["b"], [null]]));    // lane 0 of the third day stays free: the second bar keeps its lane
+        Assert.Equal("0x1,1x1", Show([["a", "a"]]));                                              // a key twice on a day: the second is single
+        Assert.Equal("0x1 |  | 0x1", Show([["a"], [], ["a"]]));                                   // a day without the key ends the bar
+    }
+
+    [Fact]
+    public void A_month_draws_a_bar_once_per_week_in_one_lane_and_a_timed_entry_as_a_dot_a_time_and_a_title()
+    {
+        var month = Period.Of(PeriodKind.Month, new DateOnly(2026, 12, 5));
+        var trip = new MonthChip("Trip", Cat: 2) { Span = "t" };
+        var days = new Dictionary<DateOnly, MonthDay>
+        {
+            [new(2026, 12, 5)] = new(1, [trip], "/5"),
+            [new(2026, 12, 6)] = new(1, [trip], "/6"),
+            [new(2026, 12, 7)] = new(2, [new MonthChip("Dentist", Cat: 3) { Time = "08:30" }, trip], "/7"),
+        };
+        var html = Render(new MonthGrid("l", month, new DateOnly(2026, 12, 2), days) { MaxChips = 3 });
+        Assert.Contains("class=\"mgrid cats spans\"", html);
+        Assert.Contains("<span class=\"mg-chip cat-2 mg-bar mg-w2 mg-cr\">Trip</span>", html);          // Saturday and Sunday, goes on
+        Assert.Contains("<span class=\"mg-chip cat-2 mg-bar mg-cl\">Trip</span>", html);                // Monday starts the next week's bar
+        Assert.Contains("<span class=\"mg-chip mg-gap mg-tail\"><span class=\"sr-only\">Trip</span></span>", html);
+        Assert.Contains("<span class=\"mg-chip cat-3 mg-timed\"><i class=\"mg-dot\" aria-hidden=\"true\"></i><span class=\"mg-time\">08:30</span> <span class=\"mg-text\">Dentist</span></span>", html);
+        var more = Render(new MonthGrid("l", month, new DateOnly(2026, 12, 2), new Dictionary<DateOnly, MonthDay> { [new(2026, 12, 7)] = new(5, [trip, new("a", Cat: 1), new("b", Cat: 1)], "/7") }) { MaxChips = 2 });
+        Assert.Contains("+3", more);
+    }
 }
