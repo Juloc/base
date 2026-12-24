@@ -43,14 +43,3 @@
 @media (max-width: 599px) {
   .tabbar.swipe { padding-inline-end: var(--s5); }
 }
-
-/* form B of a set-in bar (decision 1036, class lit on the bar; Look.Forms SetIn, or its own Form): what a key does is seen at once. Under the pointer a light plate, pressed it goes down, chosen or open it is the raised key, the keyboard has its line.
- * No state changes a size. A bar a script builds takes the same classes: .capsule.lit with buttons .capsule-item, the open one aria-expanded="true". */
-.lit > :is(.capsule-item, .tabbar-item) { cursor: pointer; transition: background 0.14s, box-shadow 0.14s, transform 0.08s; }
-@media (hover: hover) {
-  .lit > :is(.capsule-item, .tabbar-item):hover { background: color-mix(in oklab, var(--key-fill) 62%, transparent); color: var(--text); }
-}
-.lit > :is(.capsule-item, .tabbar-item):is([aria-current="page"], [aria-selected="true"], [aria-expanded="true"]) { background: var(--key-fill); box-shadow: var(--raised); color: var(--accent-ink); }
-.lit > :is(.capsule-item, .tabbar-item):active { background: var(--key-fill); box-shadow: var(--raised-down); transform: translateY(1px); }
-.lit > :is(.capsule-item, .tabbar-item):focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
-@media (prefers-reduced-motion: reduce) { .lit > :is(.capsule-item, .tabbar-item) { transition: none; } }

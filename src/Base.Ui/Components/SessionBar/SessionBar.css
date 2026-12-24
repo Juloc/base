@@ -1,4 +1,4 @@
-/* The bar of a session on a PC and its menus (SessionBar.cs, decision 972): one flat row (52 px on a page of its own; the desk's title bar draws its own), the menus in one set-in bar (.capsule.lit, decision 1036), menus 318 px wide (the clipboard 400, the files 640). The app's script builds what stands in it;
+/* The bar of a session on a PC and its menus (SessionBar.cs, decision 972): one flat row (52 px on a page of its own; the desk's title bar draws its own), the menus in one set-in bar (.capsule, decision 1036), menus 318 px wide (the clipboard 400, the files 640). The app's script builds what stands in it;
  * the class names are the contract. Linked after the app's own stylesheet and in no layer (KitCss.AfterApp): it wins over the app's frame rules of a session as it did when it stood at the end of that stylesheet.
  * A rule for a class that the phone view knows too (.xmn, .mr, .msl ...) is held inside its own place (:where(.xpop) adds no weight), so nothing of one part reaches the other. The look of its buttons with .btn is in Button.css. */
 .rs2 :is(.pcrow, .xpop) button:not(.capsule-item) { font: inherit; color: inherit; border: 0; background: none; margin: 0; box-shadow: none; cursor: pointer; }
@@ -14,7 +14,7 @@
 .rs2 .pcrow .xname { display: flex; flex: none; align-items: center; gap: 8px; height: 36px; min-width: 0; padding: 0 10px 0 6px; border-radius: 999px; }
 .rs2 .pcrow .xname b { font-weight: 650; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .rs2 .pcrow .xname .mk { margin: 0; }
-/* the states, as the set-in bar has them (Tabs.css, .lit): over, pressed, open, the keyboard's line above */
+/* every state is seen: over, pressed, open; the keyboard's line stands above */
 .rs2 .pcrow :is(.xname, .xload, .xst, .xctl .xib) { transition: background 0.14s, box-shadow 0.14s, transform 0.08s; }
 @media (hover: hover) { .rs2 .pcrow :is(.xname, .xload, .xst, .xctl .xib):hover { background: var(--accent-soft); } .rs2 .pcrow .xctl .close:hover { background: var(--danger-soft); } }
 .rs2 .pcrow :is(.xname, .xload, .xst)[aria-expanded="true"] { background: var(--key-fill); box-shadow: var(--raised); }
@@ -22,6 +22,11 @@
 /* the menus: one set-in bar, a sign and a word each */
 .rs2 .pcrow .xwds.capsule { display: flex; flex: none; width: max-content; min-width: 0; max-width: none; margin: 0; overflow: visible; }
 .rs2 .pcrow .xwd.capsule-item { position: relative; flex: none; min-width: 0; min-height: 0; height: 32px; padding: 0 12px; border: 0; font: 600 13px/1.4 var(--font); }
+.rs2 .pcrow .xwd.capsule-item { cursor: pointer; transition: background 0.14s, box-shadow 0.14s, transform 0.08s; }
+@media (hover: hover) { .rs2 .pcrow .xwd.capsule-item:hover { background: var(--over-set-in); color: var(--text); } }
+.rs2 .pcrow .xwd.capsule-item[aria-expanded="true"] { background: var(--key-fill); box-shadow: var(--raised); color: var(--accent-ink); }
+.rs2 .pcrow .xwd.capsule-item:active { background: var(--key-fill); box-shadow: var(--raised-down); transform: translateY(1px); }
+.rs2 .pcrow .xwd.capsule-item:focus-visible { outline-offset: -2px; }
 .rs2 .pcrow .xwd .xi { width: 19px; height: 19px; color: var(--accent-ink); }
 .rs2 .pcrow .xwd.held > span { color: var(--accent-ink); }
 .rs2 .xwd .pc { position: absolute; left: 12px; bottom: 2px; width: var(--v, 0); max-width: calc(100% - 24px); height: 3px; border-radius: 9px; background: var(--accent); }

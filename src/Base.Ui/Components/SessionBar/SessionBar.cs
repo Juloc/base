@@ -1,9 +1,9 @@
 namespace Base.Ui;
 
 /// <summary>
-/// The bar of a session on a PC and its menus (decisions 972 and 1036): one flat row of 52 px over a remote picture or a terminal: the machine, the menus in one set-in bar (a sign and a word each, form B of a set-in bar), the load of the machine as
+/// The bar of a session on a PC and its menus (decisions 972 and 1036): one flat row of 52 px over a remote picture or a terminal: the machine, the menus in one set-in bar (a sign and a word each), the load of the machine as
 /// sizes with their bars, full screen and the end. Each menu is a popup under its word, the switch of the machine a grid of tiles with their pictures. The app's script builds the elements (it holds the session); this part is their look and the contract of
-/// their class names: <c>.rs-top.pcrow</c> with <c>.xname</c>, <c>.xwds.capsule.lit</c> of <c>.xwd.capsule-item</c> (the open one <c>aria-expanded="true"</c>), <c>.msgwrap</c>, <c>.xload</c> of <c>.xld[data-load=cpu|ram|disk]</c> (a sign, <c>.xldn</c> the name, an
+/// their class names: <c>.rs-top.pcrow</c> with <c>.xname</c>, <c>.xwds.capsule</c> of <c>.xwd.capsule-item</c> (the open one <c>aria-expanded="true"</c>), <c>.msgwrap</c>, <c>.xload</c> of <c>.xld[data-load=cpu|ram|disk]</c> (a sign, <c>.xldn</c> the name, an
 /// inline <see cref="Meter"/>; <c>.ldb</c> are the three small columns of a phone, <c>.ldl</c> the rows with the sizes), <c>.xst</c> and <c>.xctl</c>; <c>.xpop</c> holding <c>.xmn</c> (rows <c>.mr</c>, choices <c>.xseg</c>, sliders <c>.msl</c>) or <c>.xsw</c>;
 /// all inside a root <c>.rs2</c>. The script makes a narrow row fit with classes on the row, one after the other: <c>no-names</c>, <c>under</c> (the bar under its size), <c>no-disk</c>, <c>no-ram</c>, <c>signs</c>, <c>tight</c>, <c>no-meter</c>, <c>no-title</c>.
 /// </summary>
@@ -23,7 +23,7 @@ public sealed class SessionBar : IComponent
         h.Open(Tag.Div); h.Class("rs2"u8); h.Class("ses-sample"u8);
         h.Open(Tag.Header); h.Class("rs-top"u8); h.Class("pcrow"u8);
         h.Open(Tag.Button); h.Set(Attr.Type, "button"); h.Class("xname"u8); ServerMark.Write(ref h, "01", "Test-Desktop", "monitor"); h.Open(Tag.B); h.Text("Test-Desktop"); h.Close(Tag.B); h.Close(Tag.Button);
-        h.Open(Tag.Div); h.Class("xwds"u8); h.Class("capsule"u8); h.Class("lit"u8);
+        h.Open(Tag.Div); h.Class("xwds"u8); h.Class("capsule"u8);
         foreach (var (icon, word) in ((string, string)[])[("plug", "Connection"), ("monitor", "Screen"), ("folder", "Files")])
         {
             h.Open(Tag.Button); h.Set(Attr.Type, "button"); h.Class("xwd"u8); h.Class("capsule-item"u8); if (word == "Screen") h.Set(Expanded, "true"); Icon.Write(ref h, icon, "xi"); h.Open(Tag.Span); h.Text(word); h.Close(Tag.Span); h.Close(Tag.Button);
