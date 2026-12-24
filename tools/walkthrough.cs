@@ -1006,7 +1006,7 @@ var skippedBehaviours = new List<string>();
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
-        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveFieldsAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveFilterChipAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); await BehaveJobKeyAsync(); }
+        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveFieldsAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveFilterChipAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); await BehaveJobKeyAsync(); await BehaveRowAirAsync(); }
         if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a filter bar) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
 
@@ -1124,6 +1124,90 @@ var skippedBehaviours = new List<string>();
         if (r is null) return;
         expect((double)r["low"]! <= (double)r["top"]! + 0.5, $"{where}: the foot covers the end of the body (the lowest element ends at {(double)r["low"]!:0} px, the foot starts at {(double)r["top"]!:0} px)");
         expect((double)r["bottom"]! <= (double)r["vh"]! + 0.5, $"{where}: the foot reaches below the window");
+    }
+
+    // the air inside a chosen or hovered row (decision 1011): on the catalogue's samples of lists, at phone and wide width, each row is hovered and chosen, and what stands in its painted box keeps
+    // at least 6 px to the left and the right edge; a row that cannot be pressed does not change under the pointer. One row per kind and sample.
+    async Task BehaveRowAirAsync()
+    {
+        await BehaveOwn("a row's background keeps air around what stands in it, and a row that cannot be pressed does not answer the pointer (375 and 1440 px)", async expect =>
+        {
+            const string Air = """
+            window.__air = (() => {
+              const ROWS = '.row, .menu-item, .dd-option, .nav-item, .side > a, .area-item, .tabbar-item, .capsule-item, .crow, .cp-row, .check.pick, .choice, tr.t-row, .day-row, .pm-row, .cr, .mr, .mo, .ff, .fl-row, .ftile, .tl, .frame-tab, .pr-open, .doc-rr, .wrow, .wch, .d-ml, .d-sf, .cl-row, .cl-h, .np-card, .filter-nav-item, li > a, li > button, li > label';
+              const paint = (c) => !c || c === 'transparent' || /[\/,]\s*0\)$/.test(c) ? 0 : 1;
+              const fills = (el) => (el.tagName === 'TR' ? [el, ...el.cells] : [el]).map((e) => { const s = getComputedStyle(e); return (paint(s.backgroundColor) ? s.backgroundColor : '') + (s.backgroundImage.includes('gradient') ? 'g' : ''); }).join('');
+              const seen = (e) => { for (let n = e; n; n = n.parentElement) { const s = getComputedStyle(n); if (s.display === 'none' || s.opacity === '0' || s.clipPath.startsWith('inset(50%')) return false; } return getComputedStyle(e).visibility === 'visible'; };
+              // what a person sees in the row: words, signs, fields (a check box as large as it is drawn, not as large as its touch target); no menu that lies over it
+              function content(row) {
+                const boxes = [], range = document.createRange();
+                const add = (r, from, cut = 0) => { if (r.width <= 1 || r.height <= 1) return;
+                  let left = r.left + cut, right = r.right - cut;
+                  for (let n = from; n && n !== row; n = n.parentElement) if (getComputedStyle(n).overflowX !== 'visible') { const b = n.getBoundingClientRect(); left = Math.max(left, b.left); right = Math.min(right, b.right); }
+                  if (right > left) boxes.push({ left, right }); };
+                const walk = (node) => { for (const c of node.childNodes) {
+                  if (c.nodeType === 3) { if (c.textContent.trim() && seen(node)) { range.selectNodeContents(c); for (const r of range.getClientRects()) add(r, node); } }
+                  else if (c.nodeType === 1 && !c.matches('.menu, .dd-list, .dd-panel, [popover]')) {
+                    if (/^(svg|img|input|select)$/i.test(c.tagName)) { if (seen(c)) add(c.getBoundingClientRect(), node, c.tagName === 'INPUT' ? Math.max(0, parseFloat(getComputedStyle(c, '::before').left) || 0) : 0); }
+                    else walk(c); } } };
+                walk(row);
+                return boxes;
+              }
+              function box(el) { if (el.tagName === 'TR' && getComputedStyle(el).display === 'table-row') { const c = [...el.cells].filter((x) => x.getBoundingClientRect().width > 0); return { left: c[0].getBoundingClientRect().left, right: c[c.length - 1].getBoundingClientRect().right }; } return el.getBoundingClientRect(); }
+              const sig = (el) => { const n = (e) => e ? e.tagName.toLowerCase() + [...e.classList].filter((c) => !/^(on|selected|sel|active|opened|off|cat-\d)$/.test(c)).map((c) => '.' + c).join('') : ''; return n(el.parentElement?.closest('[class]')) + ' > ' + n(el); };
+              const pressable = (el) => el.matches('a, button, label, summary, .link, [tabindex], :has(.ur-name)') || (el.tagName === 'TR' && el.matches('.clickable, .selecting *, :has(td.c-title a[href], .t-fold-in, .t-under-btn)'));
+              const at = (i) => document.querySelector(`[data-air="${i}"]`);
+              function list() { const taken = new Set(), out = [];
+                document.querySelectorAll('.menu[hidden], .dd-list[hidden]').forEach((m) => m.hidden = false);
+                for (const el of document.querySelectorAll(ROWS)) { const r = el.getBoundingClientRect(); if (r.width < 90 || r.height < 20 || !seen(el) || !el.textContent.trim()) continue; const s = sig(el); if (taken.has(s)) continue; taken.add(s); el.dataset.air = out.length; out.push({ i: out.length, sig: s, plain: (el.matches('.row, tr.t-row')) && !pressable(el) }); }
+                return out; }
+              function measure(i) { const el = at(i); el.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch {} }); if (!fills(el)) return null; const c = content(el); if (!c.length) return null; const b = box(el); return [Math.round(Math.min(...c.map((x) => x.left)) - b.left), Math.round(b.right - Math.max(...c.map((x) => x.right)))]; }
+              function fill(i) { const el = at(i); el.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch {} }); return fills(el); }
+              // as if it were the chosen one: marked and ticked, measured, put back
+              function chosen(i) { const el = at(i), tick = el.querySelector('input[type=checkbox], input[type=radio]'), was = tick?.checked, before = ['aria-selected', 'aria-current'].map((n) => [n, el.getAttribute(n)]);
+                if (tick) tick.checked = true; el.setAttribute('aria-selected', 'true'); el.setAttribute('aria-current', el.matches('a') ? 'page' : 'true');
+                const m = measure(i); if (tick) tick.checked = was; for (const [n, v] of before) v === null ? el.removeAttribute(n) : el.setAttribute(n, v); return m; }
+              return { list, measure, fill, chosen };
+            })();
+            """;
+            string[] samples = ["list-and-entry-side-by-side", "actions-that-fit-their-card--and-the-keys-at-a-row-s-end", "list-of-settings-areas", "profile", "side-menu", "explorer-table", "table-with-details-under-the-row", "table-with-groups", "file-lines", "country-list", "check-list-with-colours-and-sparks", "single-choice-list", "continue-reading", "update-list", "session-files", "cards-of-an-overview", "open-pages-as-tabs", "search-results-and-sources", "dropdown-with-search", "menu-with-the-person-s-own-entries"];
+            await cdp.Send("DOM.enable", new JsonObject());
+            await cdp.Send("CSS.enable", new JsonObject());
+            var faults = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            var seen = 0;
+            foreach (var width in new[] { 375, 1440 })
+                foreach (var sample in samples)
+                {
+                    await SetView(width, width < 600 ? 812 : 900);
+                    await Open(address + "/base/catalog?only=" + sample);
+                    await Eval(Air);
+                    foreach (var row in (await Q("__air.list()"))!.AsArray())
+                    {
+                        var i = (int)row!["i"]!;
+                        // a sample that draws itself again drops the node between the two calls: that row is asked once more, then left out
+                        for (var again = 0; again < 2; again++)
+                            try
+                            {
+                                var root = (await cdp.Send("DOM.getDocument", new JsonObject { ["depth"] = 1 }))!["root"]!["nodeId"]!.GetValue<int>();
+                                var node = (await cdp.Send("DOM.querySelector", new JsonObject { ["nodeId"] = root, ["selector"] = $"[data-air=\"{i}\"]" }))!["nodeId"]!.GetValue<int>();
+                                var rest = await Eval($"__air.fill({i})");
+                                await cdp.Send("CSS.forcePseudoState", new JsonObject { ["nodeId"] = node, ["forcedPseudoClasses"] = new JsonArray("hover") });
+                                var hovered = await Q($"__air.measure({i})");
+                                var under = await Eval($"__air.fill({i})");
+                                await cdp.Send("CSS.forcePseudoState", new JsonObject { ["nodeId"] = node, ["forcedPseudoClasses"] = new JsonArray() });
+                                foreach (var (state, sides) in new[] { ("hovered", hovered), ("chosen", await Q($"__air.chosen({i})")) })
+                                    if (sides is JsonArray two && Math.Min((int)two[0]!, (int)two[1]!) < 6) faults[$"{row["sig"]} {state}"] = $"{two[0]}/{two[1]} px in {sample} at {width}";
+                                if ((bool)row["plain"]! && rest != under) faults[$"{row["sig"]}"] = $"cannot be pressed and changes under the pointer, in {sample} at {width}";
+                                seen++;
+                                break;
+                            }
+                            catch (Exception e) when (e.Message.Contains("find node", StringComparison.Ordinal)) { }
+                    }
+                }
+            await cdp.Send("CSS.disable", new JsonObject());
+            expect(seen > 100, $"only {seen} rows were looked at: the samples have changed");
+            expect(faults.Count == 0, string.Join("; ", faults.Select(f => $"{f.Key}: {f.Value}")));
+        });
     }
 
     // the key of a job (decision 995) on the catalogue's live sample (/base/catalog/jobs: made-up jobs that really run) and on its picture page of the states
