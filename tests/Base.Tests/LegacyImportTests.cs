@@ -95,12 +95,37 @@ public class LegacyImportTests
     }
 
     [Fact]
+    public async Task An_old_password_replaces_only_that_of_a_person_of_an_import()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (a, ada) = await ImportedAsync(db, secondFactorOptional: true);
+        var legacy = TestAccounts.LegacyHash("password changed in the other system");
+        await ConfirmedAsync(a, "local");
+        var local = (await a.Users.FindByNameAsync("local"))!.Id;
+        Assert.False(await a.Import.ReplacePasswordAsync(local, legacy));
+
+        // of the hub or of an outside provider: no password comes to them, whatever the caller asks for
+        await db.ExecAsync("update users set hub_sub = 'made-up-hub-person' where id = $1", ada);
+        Assert.False(await a.Import.ReplacePasswordAsync(ada, legacy, alsoWithoutPassword: true));
+        await db.ExecAsync("update users set hub_sub = null, oidc_issuer = 'https://example.com', oidc_sub = 'made-up-outside-person' where id = $1", ada);
+        Assert.False(await a.Import.ReplacePasswordAsync(ada, legacy, alsoWithoutPassword: true));
+
+        // a passkey alone: only when the caller says so
+        await db.ExecAsync("update users set oidc_issuer = null, oidc_sub = null, password_hash = '' where id = $1", ada);
+        Assert.False(await a.Import.ReplacePasswordAsync(ada, legacy));
+        Assert.True(await a.Import.ReplacePasswordAsync(ada, legacy, alsoWithoutPassword: true));
+    }
+
+    [Fact]
     public async Task A_person_with_an_authenticator_keeps_it_when_the_old_password_is_replaced()
     {
         await using var db = await TestDb.CreateAsync();
-        var a = new TestAccounts(db);
-        var secret = await ConfirmedAsync(a, "bob");
-        var bob = (await a.Users.FindByNameAsync("bob"))!.Id;
+        var (a, bob) = await ImportedAsync(db, "bob");
+        var setup = await BeginAsync(a, "bob");
+        var secret = setup.Secret;
+        var stepToken = await StepOfAsync(a, "bob");
+        Assert.True((await a.Service.FinishImportSetupAsync(stepToken, a.Code(secret), TestAccounts.Ip, "agent")).Ok);
+        a.NextStep();
         const string Later = "password changed in the other system";
 
         Assert.True(await a.Import.ReplacePasswordAsync(bob, TestAccounts.LegacyHash(Later)));
