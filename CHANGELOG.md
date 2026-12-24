@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.108 (on dev; the release will be 2.0.1)
 
+- **Additive (decision 1053): a save in a window need not load the page again.** `new SwapPart(name, ...) { AfterDialog = true }` marks what a window over the page may change; `DialogHost.js` then swaps these parts and shows the toast. A page that marks nothing loads as before.
+- **Additive (decision 1053):** `MainSide.WideOnly` (a side column only from 2000 px of window), `MarkRow.WideHref` (the row's way there) and `DayMarks.Small` (weeks as small signs in a window).
+
 ## 2.0.1-dev.107 (tagged 25 Dec)
 
 - **Changed look, desk on a PC (decision 1051):** the house (start button) stands directly before the keys of the apps, in the middle of the taskbar, and the start menu opens centred above it. The phone is unchanged.
@@ -16,9 +19,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Fixed: an installed app opened from the home screen of a phone showed the sign-in although the person was signed in (decision 1052).** The browser calls such a start a visit from another site and withholds the session cookie. Every page that needs a session now goes once over a page of ours then, in every app and without a change in them; a visit without a session still ends at the sign-in. `PageContext.FromOutside` tells a page of such a visit; `AutoStart` presses nothing by itself then.
 - **Fixed: the sign-in form answered 403 to a person who was signed in after all.** It goes on to where they wanted to go and says that they were signed in already; what was typed is not used. `PageAttribute.SignedOutOnly` says so for a page.
-
-- **Additive (decision 1053): a save in a window need not load the page again.** `new SwapPart(name, ...) { AfterDialog = true }` marks what a window over the page may change; `DialogHost.js` then swaps these parts and shows the toast. A page that marks nothing loads as before.
-- **Additive (decision 1053):** `MainSide.WideOnly` (a side column only from 2000 px of window), `MarkRow.WideHref` (the row's way there) and `DayMarks.Small` (weeks as small signs in a window).
 
 ## 2.0.1-dev.105 (tagged 24 Dec)
 
