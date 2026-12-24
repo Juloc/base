@@ -4,7 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.96 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.97 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.96 (tagged 24 Dec)
+
+- **Fixed: the sentence of a fault beside a round `JobKey` stays on one line** (on a phone's list it broke letter by letter).
+- **Fixed: the store's banner (`MediaHero` with `Tone`) has the thin ring of its glass again;** its pills and keys had taken the desk's tokens of the same name.
 
 - **Look change for every app (decision 1028): the phone's bottom bar.** A white key stands round the sign of the chosen place with its name in the accent below; the bar is the window less 16 px (440 px at most), up to five places share it, from six on four and a half are in sight; one form of the number at the sign's upper right corner (quiet numbers silent, no "needs attention"). On a phone the administration and the settings are no places of the bar any more: they are lines of the profile's menu, and the red number that hangs on them stands at the profile picture. No script sizes the places. A job key inside the three dots is a line like the others. The profile's menu has no line "Account" any more: its head line leads there and names it to a screen reader.
 
