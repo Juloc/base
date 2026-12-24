@@ -12,7 +12,7 @@ import { programBar } from './ProgramBar.js';
 import { FrameSessions } from './FrameSessions.js';
 import { frameName } from './PhoneBack.js';
 import { dragGesture } from './Drag.js';
-import { frontOf, groupEntries, strokes, resolve, closeTarget, startPlace, keyState, keyMenu, mergeOrder, dropIndex, menuTab, longestPlace } from './DeskModel.js';
+import { frontOf, groupEntries, strokes, resolve, closeTarget, startPlace, keyState, keyMenu, windowMenu, mergeOrder, dropIndex, menuTab, longestPlace } from './DeskModel.js';
 import { DeskGroupsView } from './DeskGroupsView.js';
 import { DeskPeek } from './DeskPeek.js';
 import { sortRow } from './DeskSort.js';
@@ -714,8 +714,9 @@ class BDesk extends HTMLElement {
     if (pf.kind === 'catalog') return this.#groups.catalog(pf.session);
     const list = this.#entriesOf(item, entries);
     const name = item.dataset.name ?? '';
-    const plan = keyMenu(list, { name, pinned: !item.hasAttribute('data-extra'), front });
     const out = [this.#head(this.#keyPicture(item), name)];
+    if (pf.kind === 'win') return list.length ? [...out, ...this.#windowLines(list)] : null;
+    const plan = keyMenu(list, { name, pinned: !item.hasAttribute('data-extra'), front });
     for (const l of plan) {
       if (l.type === 'mode') out.push(this.#line(l.mode === 'min' ? 'min' : 'activate', l.mode === 'min' ? 'minus' : 'restore', this.#word(l.mode === 'min' ? 'minimise' : l.mode === 'restore' ? 'restore' : 'front'), { sid: l.ref.session, wid: l.ref.id }));
       else if (l.type === 'close') out.push(this.#line('close', 'x', this.#word('closeWin'), { sid: l.ref.session, wid: l.ref.id }));
@@ -725,6 +726,28 @@ class BDesk extends HTMLElement {
       else if (l.type === 'pin') out.push(this.#line('pin', l.on ? 'pin' : 'pin-off', this.#word(l.on ? 'pin' : 'unpin')));
     }
     return out;
+  }
+
+  // the menu of Shift+right click (decision 993): what acts on the key's windows, all of them when there are several
+  #windowLines(list) {
+    const words = { restore: ['restore', 'restoreAll', 'restore'], min: ['minimise', 'minimiseAll', 'minus'], close: ['closeWin', 'closeAll', 'x'] };
+    return windowMenu(list.map((e) => ({ min: e.min, big: !e.min && this.#state(e.win) !== 'normal' }))).map((l) => {
+      const b = this.#line('w-' + l.act, words[l.act][2], this.#word(words[l.act][l.many ? 1 : 0]));
+      b.disabled = l.off;
+      return b;
+    });
+  }
+
+  // the windows are found again now, so one that went meanwhile is not touched; the window in front goes last
+  #windowsAct(act, item) {
+    const list = this.#entriesOf(item, this.#entries()).sort((a, b) => (parseInt(a.win.style.zIndex, 10) || Z0) - (parseInt(b.win.style.zIndex, 10) || Z0));
+    this.#closePop();
+    for (const e of list) {
+      if (act === 'w-close') this.#close(e.win);
+      else if (act === 'w-min') { if (!e.min) this.#minimise(e.win); }
+      else if (e.min) this.#focus(e.win);
+      else if (list.length === 1) { this.#setState(e.win, 'normal'); this.#focus(e.win); }
+    }
   }
 
   #popToggle(kind, item, more = {}) {
@@ -765,7 +788,7 @@ class BDesk extends HTMLElement {
       const w = this.#pop.offsetWidth;
       this.#pop.style.left = Math.round(clamp(at.left - desk.left + at.width / 2 - w / 2, 8, desk.width - w - 8)) + 'px';
     }
-    if (focused || (place && pf.kbd)) this.#pop.querySelector('button')?.focus({ preventScroll: true });      // a person at the keyboard lands on the first row; a pointer leaves the focus where the key's menu can still be closed by Escape
+    if (focused || (place && pf.kbd)) this.#pop.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });      // a person at the keyboard lands on the first row; a pointer leaves the focus where the key's menu can still be closed by Escape
     else if (place) this.#pop.focus({ preventScroll: true });
   }
 
@@ -844,6 +867,7 @@ class BDesk extends HTMLElement {
     const pf = this.#popFor;
     if (!pf) return;
     if (act.startsWith('g-')) { this.#groups.act(act, btn.dataset, pf.item); return; }
+    if (act.startsWith('w-')) { this.#windowsAct(act, pf.item); return; }
     if (act === 'launch') { this.#launch(btn.dataset.sid ?? '', btn.dataset.app ?? ''); return; }
     if (act === 'pin') { const item = pf.item; const on = item.hasAttribute('data-extra'); this.#closePop(); this.#pin(item, on); return; }
     if (act === 'open') { const item = pf.item; this.#closePop(); this.#openKey(item); return; }

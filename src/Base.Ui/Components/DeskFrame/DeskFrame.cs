@@ -449,7 +449,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     {
         h.Open(Tag.Template); h.Set(Attr.Id, "d-words");
         foreach (var (word, key) in new[] { ("active", "desk.tb_active"), ("open", "desk.tb_open"), ("min", "desk.minimised"), ("minimise", "desk.minimize"), ("restore", "desk.tb_restore"),
-            ("front", "desk.tb_front"), ("closeWin", "desk.tb_close_window"), ("openApp", "desk.open"), ("pin", "desk.pin"), ("unpin", "desk.unpin"), ("start", "desk.tb_start"), ("pinned", "desk.tb_pinned"), ("again", "desk.tb_again"), ("cad", "desk.tb_cad"), ("disconnect", "desk.tb_disconnect") })
+            ("front", "desk.tb_front"), ("closeWin", "desk.tb_close_window"), ("openApp", "desk.open"), ("pin", "desk.pin"), ("unpin", "desk.unpin"), ("start", "desk.tb_start"), ("pinned", "desk.tb_pinned"), ("again", "desk.tb_again"), ("cad", "desk.tb_cad"), ("disconnect", "desk.tb_disconnect"), ("restoreAll", "desk.tb_restore_all"), ("minimiseAll", "desk.tb_minimize_all"), ("closeAll", "desk.tb_close_all") })
         { h.Open(Tag.I); h.Set(Attr.Data("w"), word); h.T(key); h.Close(Tag.I); }
         foreach (var (word, key, arg) in new[] { ("programs", "desk.tb_programs", "name"), ("closeNamed", "desk.close_named", "name"), ("many", "desk.tb_many", "n") })
         { h.Open(Tag.I); h.Set(Attr.Data("w"), word); h.T(key, arg, "{" + arg + "}"); h.Close(Tag.I); }
