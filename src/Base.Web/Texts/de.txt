@@ -1887,3 +1887,7 @@ catalog.del.long.1 = Änderungen speichern
 catalog.del.long.2 = Zahlungserinnerungen verschicken
 catalog.del.long.3 = Sicherheitskopie herunterladen
 catalog.del.long.4 = Benachrichtigungseinstellungen
+catalog.task.steps = Schritte
+catalog.task.new_step = Schritt dazu
+catalog.task.title = Titel
+catalog.task.note = Notiz

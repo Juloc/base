@@ -26,6 +26,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **A dialog's foot with two icon keys and two worded keys on a phone:** all four stand in one line, 8 px apart, the words keep their icons (owner, 24 Dec). Where the row is really too narrow (360 px in German) the first key loses its icon, then the last one; a word is never cut and never breaks. The browser decides by the room, no script.
 - **Look change for every app: the icon keys of a dialog's foot (delete, copy) are round, 44 px and alike** (on a wide screen they were slim pills, one with a surface and one without). Delete is red; on a wide screen it stands apart from the key beside it.
 
+- **Look change for every app (decision 1028): the phone's bottom bar.** A white key stands round the sign of the chosen place with its name in the accent below; the bar is the window less 16 px (440 px at most), up to five places share it, from six on four and a half are in sight; one form of the number at the sign's upper right corner (quiet numbers silent, no "needs attention"). On a phone the administration and the settings are no places of the bar any more: they are lines of the profile's menu, and the red number that hangs on them stands at the profile picture. No script sizes the places. A job key inside the three dots is a line like the others. The profile's menu has no line "Account" any more: its head line leads there and names it to a screen reader.
+
 ## 2.0.1-dev.96 (tagged 24 Dec)
 
 - **Fixed: the sentence of a fault beside a round `JobKey` stays on one line** (on a phone's list it broke letter by letter).
@@ -70,6 +72,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.93 (tagged 24 Dec)
 
+- **Fixed: three faults of the filter bar.** A click beside an open list of filters on a computer only closes it and takes the choice over; it opened the row under it and the choice was lost. On a phone "Select" stands in the line of the search, also with active filters, and the chips use the whole width, with a soft edge only where something is left.
 - **Fixed: the "⋮" of a plain row in a `RowWell` was cut off by its row;** the open menu lies over the next rows now, as in the list of updates.
 - **Additive: grouped columns and an opened task as an approved draft wants them (decision 1031).** `GroupColumns.Fill`: from 900 px the page is as high as the window, each group scrolls its own rows, the foot stays in sight and the groups run to the window's edge; where the reader is survives a swap and a reload. `TaskSheet.Acts`, `LastAct`, `Title`, `Note` (`TaskWords`: fields that look like text and save when one leaves them), `TaskSheet.Heading` and `NewStep`, `TaskFact.Danger`. `MarkedField.Grows` (one line that grows) and `Send` (the key beside it). `CheckList.AtOnce`: one press chooses and sends. `DialogCard.AsSheet` (the shape of a `BottomSheet`, no empty foot) and `CrossGoesBack`. `Format.Column` and `h.ColumnDate(day)`: "Thu, 24 Dec". Text `fmt.column`.
 - **A page with `HeadTabs` has a larger title and less space round it, and on a phone the search opens above the tabs** (only To-Do uses it). The "+" of a `ColumnGroup` is 20 px.

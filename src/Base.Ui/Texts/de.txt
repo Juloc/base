@@ -36,7 +36,6 @@ bar.actions = Aktionen
 bar.more = Mehr
 shell.settings_find = Einstellung suchen
 shell.settings_nav = Einstellungen
-shell.admin_tab = Verwaltung
 shell.admin = Verwaltung
 shell.admin_nav = Verwaltung
 shell.back_nav = Zurück
