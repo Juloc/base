@@ -155,7 +155,7 @@ public sealed class MediaHero(string title, string text) : IComponent
     /// <summary>The "⋮" of the banner (decision 956): the actions of the thing it is about that are not buttons (repair, remove), as a glass key at the top right; empty writes none.</summary>
     public MenuItem[] Menu { get; init; } = [];
 
-    /// <summary>The "⋮" of <see cref="Menu"/> only from 900 px: for a page whose phone bar holds the same lines in its own "⋮" (<see cref="PageBody.HeadMenu"/>), so a phone shows one.</summary>
+    /// <summary>The "⋮" of <see cref="Menu"/> only from 900 px: for a page whose phone bar holds the same lines in its own "⋮" (<see cref="PageBody.HeadMenu"/>), so a phone shows one. Such a banner keeps the room at its top that a banner with <see cref="Back"/> has, so its words stand at the same height whether the way back is drawn in it or not.</summary>
     public bool MenuWideOnly { get; init; }
 
     /// <summary>The address of the poster drawn at the right of the banner (decoration, empty alt: the buttons lead on); null for none.</summary>
@@ -186,7 +186,7 @@ public sealed class MediaHero(string title, string text) : IComponent
         if (Tone is < 0 or > 7) throw new ArgumentOutOfRangeException(nameof(Tone), "A tone is a category colour from 0 to 7.");
         if (Shot is not null && !Base.Service.RequestChecks.IsOwnImagePath(Shot)) throw new ArgumentException("The picture is a path of this server (KIT-04).", nameof(Shot));
         var picture = Shot ?? Mark ?? Image;
-        h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("media-hero"u8); if (picture is not null) h.Class("has-image"u8); if (Tone is { } tone) { h.Class("has-shot"u8); h.Class("tone-" + tone.ToString(System.Globalization.CultureInfo.InvariantCulture)); } if (Mark is not null) h.Class("has-mark"u8); if (Compact) h.Class("compact"u8); if (Back is not null) h.Class("has-back"u8); if (Menu.Length > 0) h.Class("has-menu"u8);
+        h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("media-hero"u8); if (picture is not null) h.Class("has-image"u8); if (Tone is { } tone) { h.Class("has-shot"u8); h.Class("tone-" + tone.ToString(System.Globalization.CultureInfo.InvariantCulture)); } if (Mark is not null) h.Class("has-mark"u8); if (Compact) h.Class("compact"u8); if (Back is not null) h.Class("has-back"u8); if (Menu.Length > 0) h.Class("has-menu"u8); if (Menu.Length > 0 && MenuWideOnly) h.Class("menu-wide"u8);
         if (picture is not null)
         {
             h.Open(Tag.Div); h.Class("media-bg"u8); h.Set(Attr.AriaHidden, "true");

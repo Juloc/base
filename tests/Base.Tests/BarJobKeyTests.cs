@@ -96,7 +96,7 @@ public partial class BarJobKeyTests
         Assert.Contains("asCopy(fresh, this)", script);
         Assert.Contains("b-jobkey.jk-bar:not(.top-main)", Repo.Read("src", "Base.Ui", "Components", "ActionPill", "ActionPill.js"));
         var css = Repo.Read("src", "Base.Ui", "Components", "JobKey", "JobKey.css");
-        Assert.Contains(".dock-acts > .jk-bar .jk-say { inset-block: auto calc(100% + 4px); }", css);
+        Assert.Contains(".dock-acts > .jk-bar .jk-say { inset: auto 0 calc(100% + 4px) auto; }", css);
         Assert.Contains(".shell-head .top-acts > .jk-bar.top-key { display: var(--k, inline-grid); }", css);
     }
 }
