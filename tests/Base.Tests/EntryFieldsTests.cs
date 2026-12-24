@@ -28,6 +28,15 @@ public class EntryFieldsTests
         Assert.DoesNotContain("type=\"range\"", Total(true));
     }
 
+    [Fact]
+    public void Every_part_closes_what_it_opens()
+    {
+        var html = Render(new ScoreSet(new EntryLayout(new EntryGrid(new ScoreField("t", "x.score", FormState.Empty, 10, 0.1m, null) { OwnName = "own" }, new ScoreField("s", "x.score", FormState.Empty, 10, 0.1m, null)) { OnPhone = [1, 0] },
+            new Text("n"), new Text("s"), new EntryChecks("x.lists", new FormCheck("c", "x.box", FormState.Empty)), new EntryFoot(new Text("w"), new Text("k")))));
+        foreach (var tag in new[] { "div", "span", "p", "label", "button", "b-scores" })
+            Assert.Equal(System.Text.RegularExpressions.Regex.Count(html, $"<{tag}[ >]"), System.Text.RegularExpressions.Regex.Count(html, $"</{tag}>"));
+    }
+
     [Theory]
     [InlineData("8,2", 8.2)]
     [InlineData("8.2", 8.2)]
