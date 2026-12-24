@@ -78,6 +78,9 @@ public partial class JobKeyTests
         var tab = Render(JobKeyState.Done(href: "/apps/x", newTab: true));
         Assert.Contains("href=\"/apps/x\" target=\"_blank\" rel=\"noopener noreferrer\"", tab);
         Assert.DoesNotContain("_blank", Render(JobKeyState.Done(href: "/apps/x")));
+        Assert.DoesNotContain("data-in-desk", tab);
+        Assert.Contains("href=\"/apps/x\" target=\"_blank\" rel=\"noopener noreferrer\" data-in-desk=\"https://app.example.com/\"", Render(JobKeyState.Done(href: "/apps/x", newTab: true, inDesk: "https://app.example.com/")));      // decision 1049
+        Assert.Throws<ArgumentException>(() => Render(JobKeyState.Done(href: "/apps/x", inDesk: "javascript:alert(1)")));
         Assert.Contains("3 of 7", Render(JobKeyState.Running(38, step: 3, of: 7), k => new JobKey("/all", "catalog.live.jobkey.all") { Counts = true, State = k.State }));
     }
 
