@@ -75,7 +75,7 @@ public partial class BarJobKeyTests
     {
         var html = HtmlWriterTests.Render((ref Html h) => new ActionBar(null, null, Key("b", ButtonKind.Quiet)).Write(ref h), Texts);
         Assert.Contains("id=\"b\"", html);
-        Assert.DoesNotContain("data-job", html);
+        Assert.Contains("data-job=\"b\"", html);      // an answer's plain key keeps the classes of the bar only for a key that names its job
         Assert.Contains("class=\"btn jk-key", html);      // tonal
         Assert.Throws<InvalidOperationException>(() => HtmlWriterTests.Render((ref Html h) => new ActionBar(null, null, new JobKey("/go", "t.a")).Write(ref h), Texts));
     }
