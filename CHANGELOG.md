@@ -4,11 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.91 (on dev; the release will be 2.0.1)
-- **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).
-- **A dialog's foot with two icon keys and two worded keys on a phone:** the worded keys stand without their icons, so no word runs over the key's edge.
-- **Look change for every app: the icon keys of a dialog's foot (delete, copy) are round, 44 px and alike** (on a wide screen they were slim pills, one with a surface and one without). Delete is red and stands apart from the key beside it.
 ## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
+
+- **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).
+- **A dialog's foot with two icon keys and two worded keys on a phone:** all four stand in one line, 8 px apart, the words keep their icons (owner, 24 Dec). Where the row is really too narrow (360 px in German) the first key loses its icon, then the last one; a word is never cut and never breaks. The browser decides by the room, no script.
+- **Look change for every app: the icon keys of a dialog's foot (delete, copy) are round, 44 px and alike** (on a wide screen they were slim pills, one with a surface and one without). Delete is red; on a wide screen it stands apart from the key beside it.
 
 ## 2.0.1-dev.92 (tagged 24 Dec)
 
