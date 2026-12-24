@@ -23,6 +23,7 @@ FrameTabs.js
 FrameTabsHost.js
 FrameTabsModel.js
 GridMove.js
+GroupColumns.js
 JobKeyPlan.js
 LeaveGuard.js
 Meter.js
@@ -33,6 +34,7 @@ ServerMark.js
 SettingsLayout.js
 SoftNavPlan.js
 SwapPlan.js
+WhenPickPlan.js
 dom.js
 menu-at.js
 pwa.js

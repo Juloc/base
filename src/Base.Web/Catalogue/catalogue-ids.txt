@@ -6,6 +6,7 @@ actions-that-fit-their-card--and-the-keys-at-a-row-s-end
 add-bar
 agenda--schedule-view
 ai-card
+an-opened-task
 app-grid-with-a-folder
 app-pictures
 app-shelf
@@ -127,6 +128,7 @@ forms-of-the-speak-button
 forms-of-the-weekday-chips
 gallery
 glance-parts
+grouped-columns-of-task-rows
 grouped-list
 head-field
 head-of-an-item
@@ -197,6 +199,7 @@ number-boxes-in-a-category-colour
 number-trio-with-a-tone
 only-wide-and-only-phone
 open-pages-as-tabs
+optional-day-and-time
 page-head
 page-head-with-two-actions
 page-inside-another-app-s-dialog

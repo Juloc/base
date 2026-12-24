@@ -274,6 +274,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Records and totals
 
+- `grouped-columns-of-task-rows` Grouped columns of task rows: GroupColumns, ColumnGroup, TaskRow, TickCell — GroupColumns: groups of raised rows.
+- `an-opened-task` An opened task: TaskSheet, TaskFact, TaskStep — TaskSheet: the body of an opened task.
 - `cards-of-an-overview` Cards of an overview: RowWell, PanelGrid, FlagLead — RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…
 - `days-as-cards` Days as cards: DayList<>, DaySelectButton — DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…
 - `columns-of-cards` Columns of cards: CardColumns, CardColumn, CardGrid — CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…
@@ -283,6 +285,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Parts with script
 
+- `optional-day-and-time` Optional day and time: WhenPick — WhenPick: Today, Tomorrow and Weekend (the next Saturday), then the day (the base's calendar) and the time (the browser's own clock field), each with a small x.
 - `dropdown-with-search` Dropdown with search: FormSelect — A real select that works without script.
 - `part-that-arrives-later` Part with its own address: Deferred, Part — Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line.
 - `choosing-rows` Choosing rows: TableSelection<>, BulkAction — A Table with Selection: without script every row has a check box in one form beside the table, and the actions are buttons under it.
