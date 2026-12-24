@@ -10843,7 +10843,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Readings",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string name, string address, string stream, IComponent[] inner)"
       ]
