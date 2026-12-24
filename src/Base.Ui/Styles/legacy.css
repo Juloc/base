@@ -156,7 +156,7 @@ body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main 
     position: sticky; top: 0; height: 100dvh; width: var(--side-w); flex: none; display: flex; flex-direction: column; gap: var(--s3);
     padding: var(--s4) var(--s3); background: var(--glass-strong); backdrop-filter: var(--blur-bar); -webkit-backdrop-filter: var(--blur-bar); border-right: 1px solid var(--glass-edge); overflow-y: auto;
   }
-  .side .nav:not(.nav-foot) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }     /* the side list is as high as the window: the places in the middle scroll, the brand above and the foot (settings, person) below stay in view */
+  .side .nav:not(.nav-foot) { flex: 1 1 auto; min-height: 0; margin-inline: -4px; padding-inline: 4px; overflow: hidden auto; overscroll-behavior: contain; }     /* the side list is as high as the window: the places in the middle scroll, the brand above and the foot (settings, person) below stay in view; it never scrolls sideways: the tray of an open group reaches 4 px past the entries and has that room here (decision 991) */
   .side .nav-foot { flex: none; }
   .page-back { display: block; }
   body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-bottom: calc(var(--s7) + 72px); }
@@ -627,6 +627,7 @@ body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { disp
 
 /* timeline */
 .timeline { display: flex; flex-direction: column; max-width: 760px; }
+.timeline.wide { max-width: none; }
 .timeline-heading { margin: var(--s5) 0 var(--s3) 52px; font: 700 var(--text-s)/1 var(--font); color: var(--text-2); }
 .timeline-day:first-child .timeline-heading { margin-top: 0; }
 .timeline-items { list-style: none; margin: 0; padding: 0; }

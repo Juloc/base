@@ -1144,7 +1144,8 @@
       "folder": "src/Base.Ui",
       "purpose": "The card of the door, public for an app's own pages a visitor sees without the shell (\"signed in, go on\", \"refused\"): the mark of the app, a title, one line, t…",
       "ids": [
-        "auth-card"
+        "auth-card",
+        "hub-account-question"
       ],
       "entries": [
         {
@@ -1152,6 +1153,12 @@
           "title": "Auth card",
           "group": "Messages",
           "purpose": "The card of the door, public for an app's own pages a visitor sees without the shell (\"signed in, go on\", \"refused\"): the mark of the app, a title, one line, t…"
+        },
+        {
+          "id": "hub-account-question",
+          "title": "Hub account question",
+          "group": "Messages",
+          "purpose": "The two questions of a sign-in through the hub for a person the app does not know yet (/sign-in/join): connect with the account the browser proves, or \"do you…"
         }
       ],
       "variants": [],
@@ -7636,6 +7643,11 @@
           "access": "init"
         },
         {
+          "name": "ShrunkUnlessAsked",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Subtitle",
           "type": "string",
           "access": "init"
@@ -9794,6 +9806,197 @@
       ]
     },
     {
+      "name": "JobKey",
+      "folder": "src/Base.Ui/Components/JobKey",
+      "purpose": "A key that starts a job and shows it in itself (JobKey, decision 995): ready, waiting, running with or without a percent, done (or the link to the result), tak…",
+      "ids": [
+        "job-key"
+      ],
+      "entries": [
+        {
+          "id": "job-key",
+          "title": "Job key",
+          "group": "Parts with script",
+          "purpose": "A key that starts a job and shows it in itself (JobKey, decision 995): ready, waiting, running with or without a percent, done (or the link to the result), tak…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ButtonKind",
+          "values": [
+            "Tonal",
+            "Primary",
+            "Quiet",
+            "Danger",
+            "QuietDanger",
+            "Outline",
+            "Neutral",
+            "Confirm"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Confirms",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Counts",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "DoneKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "ButtonKind",
+          "access": "init"
+        },
+        {
+          "name": "OpenKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Parts",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
+          "name": "PhoneRound",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Question",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Region",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "RunningKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Source",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "JobKeyState",
+          "access": "init"
+        },
+        {
+          "name": "Steps",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
+          "name": "Stream",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string action, string labelKey)"
+      ]
+    },
+    {
+      "name": "JobKeyState",
+      "folder": "src/Base.Ui/Components/JobKey",
+      "purpose": "A key that starts a job and shows it in itself (JobKey, decision 995): ready, waiting, running with or without a percent, done (or the link to the result), tak…",
+      "ids": [
+        "job-key"
+      ],
+      "entries": [
+        {
+          "id": "job-key",
+          "title": "Job key",
+          "group": "Parts with script",
+          "purpose": "A key that starts a job and shows it in itself (JobKey, decision 995): ready, waiting, running with or without a percent, done (or the link to the result), tak…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "Done",
+        "Failed",
+        "Locked",
+        "RolledBack",
+        "Running"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "NewTab",
+          "type": "bool",
+          "access": "get"
+        },
+        {
+          "name": "Of",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "Percent",
+          "type": "int?",
+          "access": "get"
+        },
+        {
+          "name": "Step",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Values",
+          "type": "ValueTuple<string, string>[]",
+          "access": "get"
+        }
+      ],
+      "constructors": []
+    },
+    {
       "name": "JobPanel",
       "folder": "src/Base.Ui/Components/JobPanel",
       "purpose": "What a long job looks like on its page: the step in words, n of m with a bar, the way on when it is done, the reason and \"try again\" when it failed, and a way…",
@@ -10288,6 +10491,7 @@
       "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
         "buttons-in-every-place",
+        "a-key-that-is-off",
         "buttons"
       ],
       "entries": [
@@ -10296,6 +10500,12 @@
           "title": "Buttons in every place",
           "group": "Actions",
           "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
+        {
+          "id": "a-key-that-is-off",
+          "title": "A key that is off",
+          "group": "Actions",
+          "purpose": "A LinkButton with OffKey stands in its place but cannot be used now: a disabled button, its tooltip says why (the text of the key)."
         },
         {
           "id": "buttons",
@@ -10371,6 +10581,11 @@
         {
           "name": "NewTab",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "OffKey",
+          "type": "string",
           "access": "init"
         },
         {
@@ -10868,7 +11083,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Readings",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string name, string address, string stream, IComponent[] inner)"
       ]
@@ -11208,6 +11429,8 @@
         "media-card",
         "media-card-with-availability",
         "media-card-with-a-notebook-cover",
+        "media-card-with-a-square-cover",
+        "media-card-of-a-title-the-library-lacks",
         "top-ten-row"
       ],
       "entries": [
@@ -11228,6 +11451,18 @@
           "title": "Media card with a notebook cover",
           "group": "Media",
           "purpose": "The same card with Shape = MediaShape.Notebook: the picture is 3:4 (a notebook's cover) instead of the poster's 2:3; everything else is the card's (plate, menu…"
+        },
+        {
+          "id": "media-card-with-a-square-cover",
+          "title": "Media card with a square cover",
+          "group": "Media",
+          "purpose": "The same card with Shape = MediaShape.Square: the picture is 1:1 (an album's or audiobook's cover), in a row and in a grid (MediaRow with Wrap); everything els…"
+        },
+        {
+          "id": "media-card-of-a-title-the-library-lacks",
+          "title": "Media card of a title the library lacks",
+          "group": "Media",
+          "purpose": "Dimmed = true shows the picture alone at 55 percent (the quiet tile's icon too); the keys and tags on it stay full."
         },
         {
           "id": "top-ten-row",
@@ -11254,7 +11489,8 @@
           "enum": "MediaShape",
           "values": [
             "Poster",
-            "Notebook"
+            "Notebook",
+            "Square"
           ]
         }
       ],
@@ -11289,6 +11525,11 @@
         {
           "name": "CoverPost",
           "type": "MediaPost",
+          "access": "init"
+        },
+        {
+          "name": "Dimmed",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -11532,6 +11773,11 @@
         {
           "name": "Menu",
           "type": "MenuItem[]",
+          "access": "init"
+        },
+        {
+          "name": "MenuWideOnly",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -12192,7 +12438,8 @@
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "The same card with Shape = MediaShape.Notebook: the picture is 3:4 (a notebook's cover) instead of the poster's 2:3; everything else is the card's (plate, menu…",
       "ids": [
-        "media-card-with-a-notebook-cover"
+        "media-card-with-a-notebook-cover",
+        "media-card-with-a-square-cover"
       ],
       "entries": [
         {
@@ -12200,6 +12447,12 @@
           "title": "Media card with a notebook cover",
           "group": "Media",
           "purpose": "The same card with Shape = MediaShape.Notebook: the picture is 3:4 (a notebook's cover) instead of the poster's 2:3; everything else is the card's (plate, menu…"
+        },
+        {
+          "id": "media-card-with-a-square-cover",
+          "title": "Media card with a square cover",
+          "group": "Media",
+          "purpose": "The same card with Shape = MediaShape.Square: the picture is 1:1 (an album's or audiobook's cover), in a row and in a grid (MediaRow with Wrap); everything els…"
         }
       ],
       "variants": [
@@ -12207,7 +12460,8 @@
           "enum": "MediaShape",
           "values": [
             "Poster",
-            "Notebook"
+            "Notebook",
+            "Square"
           ]
         }
       ],
@@ -14211,7 +14465,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Two",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IComponent[] panels)"
       ]
@@ -15003,6 +15263,11 @@
         {
           "name": "Foot",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "GroupKey",
+          "type": "ValueTuple<string, string, string>?",
           "access": "init"
         },
         {
@@ -19814,7 +20079,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Wide",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string labelKey, IReadOnlyList<TimelineEntry> entries)"
       ]

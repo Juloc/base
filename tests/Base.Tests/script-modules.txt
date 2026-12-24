@@ -23,6 +23,7 @@ FrameTabs.js
 FrameTabsHost.js
 FrameTabsModel.js
 GridMove.js
+JobKeyPlan.js
 LeaveGuard.js
 Meter.js
 PhoneBack.js
