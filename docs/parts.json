@@ -16032,6 +16032,50 @@
       ]
     },
     {
+      "name": "OneAtATime",
+      "folder": "src/Base.Ui/Components/OneAtATime",
+      "purpose": "OneAtATime: one thing of many, large, with the few things one can do with it.",
+      "ids": [
+        "one-at-a-time"
+      ],
+      "entries": [
+        {
+          "id": "one-at-a-time",
+          "title": "One at a time",
+          "group": "Records and totals",
+          "purpose": "OneAtATime: one thing of many, large, with the few things one can do with it."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "At",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Meter",
+          "type": "Meter",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Under",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, IComponent facts, IReadOnlyList<IComponent> keys)"
+      ]
+    },
+    {
       "name": "OnlyPhone",
       "folder": "src/Base.Ui/Components/OnlyAt",
       "purpose": "Content that shows on a wide screen only, and content that shows on a phone only (the shell's own breakpoint, 900 px), with no script; what is not shown is not…",
