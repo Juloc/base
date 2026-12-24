@@ -89,4 +89,11 @@ public class PageKeysTests
         }
         finally { dir.Delete(true); }
     }
+
+    [Fact]
+    public void A_key_opens_a_dialog_page_over_the_page_only_when_it_says_so()
+    {
+        Assert.Contains("data-dialog", Render(new PageKeys(Shortcut.Go("c", "t.new", "/n") with { Dialog = true })));
+        Assert.DoesNotContain("data-dialog", Render(new PageKeys(Shortcut.Go("c", "t.new", "/n"))));
+    }
 }
