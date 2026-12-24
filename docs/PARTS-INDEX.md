@@ -280,6 +280,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `head-of-an-item` Head of an item: ItemHead, ItemFigure, ItemTile — ItemHead with Figures (one large amount, or up to three labelled figures) and Tiles (facts with an icon tile).
 - `share-bar-with-legend` Share bar with legend: ShareBar, Share — ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.
 - `rows-with-a-chart--amount-and-fold` Rows with a chart, amount and fold: ListRow, RowAmount — ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.
+- `needs-columns` What needs you, in two columns: NeedsList, Need, NeedStep — NeedsList with Lanes: what presses now and what comes soon side by side from 900 px of its own width, now first below that.
+- `needs-list` What needs you, as a list: NeedsList, Need — NeedsList as a list: a heading with the count of what is open, the first two rows (Rows) and "Show all", which is a link.
 
 ## Parts with script
 
