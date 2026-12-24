@@ -91,6 +91,7 @@ public class ReleasePartsTests
         var day = Render(new ReleaseDay(Date(Monday, card), Monday) { Week = Week() });
         var month = Render(new ReleaseMonthBoard([Date(Monday, card)], Monday, Monday));
         Assert.Equal(2, Count(week, "class=\"rc-card\"")); Assert.Equal(1, Count(day, "class=\"rc-card\"")); Assert.Equal(1, Count(month, "class=\"rc-card\""));
+        Assert.Matches("class=\"rc-tz\".*?rc-name.*?rc-sign.*?rc-time\">10:00.*?rc-line\">&lt;i&gt;.*?</a>", month);       // the month's tile says what the card says
         foreach (var html in new[] { week, day, month, Render(card) })
         {
             Assert.DoesNotContain("<b>\"x", html); Assert.DoesNotContain("<i>", html); Assert.DoesNotContain("x=<", html); Assert.DoesNotContain("style=", html);
