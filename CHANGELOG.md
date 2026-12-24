@@ -34,6 +34,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.90 (tagged 24 Dec)
 
+- **A line to drag between list and entry (decision 1008):** `SplitView.Divider = SplitDivider.Side | Below`. A focusable `role="separator"`: drag, arrow keys 16 px (with Shift 64), Home and End, double click or Enter for the default; the list keeps 320 px and the entry 480 px (200 px each with the entry below), the size is remembered per device and arrangement and is there in the first paint; `Below` needs 700 px of height. Without it (every caller so far) nothing changes; without script no line is shown.
+- **Fixed: the list of a `SplitView` jumped to its opened row** when the pane had tabs or another part with a current entry above the rows.
+- **Fixed: on a phone the fields of the floating window moved down** when "Saved" appeared; its line has its room from the start.
+- **Icons `pane-right`, `pane-below`, `pane-off` (`Ic.PaneRight`, `Ic.PaneBelow`, `Ic.PaneOff`):** where a reading pane stands (decision 1008).
 - **Fixed: the notifications of the desk could not be scrolled, so older ones were out of reach.** The cards now scroll under a head and above the calendar, with a thin scrollbar, and keep their place when one is taken away. The centre and the phone's sheet show the newest 100 (were 30).
 - **The notifications have one head with "Mark all read" and "Clear all" (changes every app's look):** `NoticeList` writes the title "Notifications" and the two keys before `.notice-list` (not inside it any more), always visible on the desk and on the phone; "Mark all read" only while something is unread, nothing for an empty list. Before, the desk showed neither and the phone had "Clear all" at the foot. The hidden `h2` of `DeskFrame`'s panel is gone.
 - **Additive: `MediaHero.PrimaryKey`:** a key of its own (a `JobKey`) in the place of a banner's first key, so a job runs and ends in the banner.
