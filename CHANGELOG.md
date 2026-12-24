@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.91 (on dev; the release will be 2.0.1)
 
+- **Fixed: in a window of the desk and on the desk of a phone a floating bar stood over the middle of the page (changes the placing in every app with a desk):** it stands at the lower edge and in the middle of the content, right of a window's side list, and the room at the end of the page follows. Pages outside a window are unchanged. `SettingsWindow.css` names the side list's width `--win-side-w`.
+
 ## 2.0.1-dev.90 (tagged 24 Dec)
 
 - **Fixed: the notifications of the desk could not be scrolled, so older ones were out of reach.** The cards now scroll under a head and above the calendar, with a thin scrollbar, and keep their place when one is taken away. The centre and the phone's sheet show the newest 100 (were 30).
