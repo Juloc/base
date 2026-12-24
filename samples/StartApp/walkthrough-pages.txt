@@ -50,6 +50,8 @@
 /settings/connect/00000000-0000-7000-8000-0000000000d1/unlink
 /settings/connect/00000000-0000-7000-8000-0000000000d2/forget
 /base/catalog?only=part-that-arrives-later
+# the two questions of a sign-in through the hub (join, or start new): the walk has no hub, so their cards are pictured from the catalogue
+/base/catalog?only=hub-account-question
 # access tokens (1.3): the list with a live, a read-only, an ended and a taken-back token; the form; the question before one is taken back
 /settings/access-tokens
 /settings/access-tokens/new
