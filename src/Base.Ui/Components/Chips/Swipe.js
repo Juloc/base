@@ -5,7 +5,7 @@ class BSwipe extends HTMLElement {
   #row = null;
   #mark = () => {
     const row = this.#row;
-    const max = row.scrollWidth - row.clientWidth;
+    const max = row.scrollWidth - row.clientWidth - (parseFloat(getComputedStyle(row).paddingRight) || 0);     // the room at the end is not a cut item
     row.classList.toggle('more-left', row.scrollLeft > 2);
     row.classList.toggle('more-right', max > 2 && row.scrollLeft < max - 2);
   };
