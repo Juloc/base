@@ -15,6 +15,7 @@ b-groupcols { display: none; }
 .gc-head > :is(.gc-title, .gc-sub) + .gc-chev { margin-left: auto; }
 .gc-fold:not([open]) > .gc-head > .gc-chev { rotate: -90deg; }
 .gc-add { position: absolute; top: 8px; right: 8px; height: 40px; display: flex; align-items: center; }
+.gc-add .btn > .icon { width: 20px; height: 20px; }
 .ur-list.gc-list { margin: 6px 0 0; }
 .ur-list > li.gc-none { padding: var(--s2) var(--s3) var(--s3); color: var(--text-2); font-size: var(--text-m); }
 /* a task: the raised row; the link lies over the whole row, the ring over the link */
