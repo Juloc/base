@@ -3,7 +3,8 @@
  * the row or the sheet (:where(.psh) adds no weight), so nothing of one part reaches the other. The look of its buttons with .btn is in Button.css. */
 .rs2.rs-phone > .rs-top, .rs2.rs-phone > .term-tabs { display: none; }
 .rs2.rs-phone > .rs-bot { background: var(--surface); border: 0; padding: 0; }
-.rs2 :where(.prow, .psh) .xi { flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.rs2 :where(.prow, .psh) .xi { flex: none; width: 19px; height: 19px; }
+.rs2 :where(.prow, .psh) .xi:not(.icon) { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .rs2 .prow button, .rs2 .psh button { font: inherit; color: inherit; border: 0; background: none; box-shadow: none; min-width: 0; translate: none; transform: none; padding: 0; margin: 0; cursor: pointer; }
 .rs2 :is(.prow, .psh) button:where(:not(.mdock .btn)) { min-height: 0; }     /* a key of a docked panel keeps its size for a finger (Button.css) */
 .rs2 .prow { position: relative; display: flex; align-items: center; height: calc(38px + env(safe-area-inset-bottom)); padding: 0 2px calc(4px + env(safe-area-inset-bottom)) 3px; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }

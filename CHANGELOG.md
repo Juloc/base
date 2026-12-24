@@ -5,6 +5,8 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.92 (on dev; the release will be 2.0.1)
+- **Additive: a set-in bar can show every state (decision 1036):** `Look.Forms` with `SetIn: PartForm.B`, or `Form = PartForm.B` on a single `Capsule` or `Tabs`: a light plate under the pointer, pressed, open and keyboard told apart. Off by default.
+- **The bar of a session (`SessionBar`, used by Remote only):** the menus in one set-in bar, the kit's signs in their two tones, processor, memory and disk as sizes with bars.
 
 - **Additive: a meter in one line (decision 1032):** `Meter { Inline = true }` writes the words at the left and the bar right of them in fixed columns (at most 32 px high), with `InlineSize` (`Auto`, `Narrow`, `Bar`), `WarnAt` and `DangerAt` in percent, and `new Meter((double?)null, max)` for no value (empty bar and a dash). The full words stand in `title` and the accessible name; in the second line of a phone's table row only the words stand. A script changes it by `data-value` and `data-text` on the element `b-meter`. Other meters are unchanged; `Tag.BMeter` is new.
 

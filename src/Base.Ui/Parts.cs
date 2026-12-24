@@ -381,12 +381,16 @@ public readonly record struct NavLink(string Href, string TextKey, bool Current 
 /// <summary>
 /// A bar of links to places or states (<c>capsule()</c> of 0.x): plain links, the current one marked with <c>aria-current</c> and drawn as the filled pill. The page decides which is current, from
 /// its own query or path, so it works without script and shows the same after a reload.
+/// Two forms (decision 1036, <see cref="PartForms.SetIn"/>): in B the key under the pointer gets a light plate and a pressed one goes down; in A (the default) only the word under the pointer darkens.
 /// </summary>
 public sealed class Capsule(string labelKey, params NavLink[] items) : IComponent
 {
+    /// <summary>The form of this bar: <see cref="PartForm.App"/> (the default) is what <see cref="Look.Forms"/> says.</summary>
+    public PartForm Form { get; init; }
+
     public void Write(ref Html h)
     {
-        h.Use("c/Swipe.js"); h.Open(Tag.Nav); h.Class("capsule"u8); h.Class("swipe"u8); h.AttrT(Attr.AriaLabel, labelKey);
+        h.Use("c/Swipe.js"); h.Open(Tag.Nav); h.Class("capsule"u8); h.Class("swipe"u8); if (PartForms.Of(Form, h.Forms.SetIn) == PartForm.B) h.Class("lit"u8); h.AttrT(Attr.AriaLabel, labelKey);
         foreach (var i in items)
         {
             h.Open(Tag.A); h.Class("capsule-item"u8); h.Set(Attr.Href, i.Href); if (i.Current) h.Set(Attr.AriaCurrent, "page");
@@ -405,6 +409,9 @@ public sealed class Capsule(string labelKey, params NavLink[] items) : IComponen
 /// </summary>
 public sealed class Tabs(string labelKey, params NavLink[] items) : IComponent
 {
+    /// <summary>The form of this bar (decision 1036), as <see cref="Capsule.Form"/>: <see cref="PartForm.App"/> (the default) is what <see cref="Look.Forms"/> says.</summary>
+    public PartForm Form { get; init; }
+
     public bool Small { get; init; }
 
     /// <summary>The tabs wrap onto a second line on a phone instead of swiping sideways, and a tab is never wider than the row (class <c>wraps</c>, no swipe class, no script). false (the default): the row swipes, as before.</summary>
@@ -413,7 +420,7 @@ public sealed class Tabs(string labelKey, params NavLink[] items) : IComponent
     public void Write(ref Html h)
     {
         if (!Wrap) h.Use("c/Swipe.js");
-        h.Open(Tag.Nav); h.Class("tabbar"u8); h.Class(Wrap ? "wraps"u8 : "swipe"u8); if (Small) h.Class("s"u8); h.AttrT(Attr.AriaLabel, labelKey);
+        h.Open(Tag.Nav); h.Class("tabbar"u8); h.Class(Wrap ? "wraps"u8 : "swipe"u8); if (Small) h.Class("s"u8); if (PartForms.Of(Form, h.Forms.SetIn) == PartForm.B) h.Class("lit"u8); h.AttrT(Attr.AriaLabel, labelKey);
         foreach (var i in items)
         {
             h.Open(Tag.A); h.Class("tabbar-item"u8); h.Set(Attr.Href, i.Href);

@@ -40,7 +40,7 @@ public enum AreaForm { App, Plate, Band, Columns }
 public sealed record PartForms(PartForm Bars = PartForm.A, PartForm Rows = PartForm.A, PartForm Spark = PartForm.A, PartForm Meter = PartForm.A, PartForm Ring = PartForm.A, AreaForm Area = AreaForm.Plate,
     PartForm PostButton = PartForm.A, PartForm QuietLink = PartForm.A, PartForm Speak = PartForm.A, PartForm Copy = PartForm.A,
     PartForm Sortable = PartForm.A, PartForm Weekdays = PartForm.A, PartForm Chips = PartForm.A, PartForm Gallery = PartForm.A,
-    PartForm Zone = PartForm.A, PartForm Symbol = PartForm.A)
+    PartForm Zone = PartForm.A, PartForm Symbol = PartForm.A, PartForm SetIn = PartForm.A)
 {
     public static PartForms Default { get; } = new();
 
