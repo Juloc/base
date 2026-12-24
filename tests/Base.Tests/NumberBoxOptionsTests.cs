@@ -35,7 +35,7 @@ public class NumberBoxOptionsTests
         Assert.DoesNotContain("number-spark", R(new NumberBox("clock", 1, "t.name")));
         Assert.DoesNotContain("number-spark", R(new NumberBox("clock", 1, "t.name") { Spark = [] }));
         var html = R(new NumberBox("clock", 1, "t.name") { Sub = "s", Spark = [1, 3, 2], SparkLabel = "Speed <x>" });
-        Assert.Contains("number-spark", html); Assert.Contains("class=\"spark\"", html); Assert.Contains("Speed &lt;x&gt;", html);
+        Assert.Contains("number-spark", html); Assert.Contains("class=\"spark f-b\"", html); Assert.Contains("Speed &lt;x&gt;", html);
         Assert.True(html.IndexOf("number-sub", StringComparison.Ordinal) < html.IndexOf("number-spark", StringComparison.Ordinal));
     }
 
