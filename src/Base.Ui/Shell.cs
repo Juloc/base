@@ -133,6 +133,9 @@ public sealed class ShellInfo
     /// <summary>The page gets smaller when the keyboard of a phone opens (<c>BaseAppOptions.KeyboardResizes</c>).</summary>
     public bool KeyboardResizes { get; init; }
 
+    /// <summary>The page behaves like an installed app on a phone (<c>BaseAppOptions.AppTouch</c>).</summary>
+    public bool AppTouch { get; init; }
+
     /// <summary>The app serves designed icons (<c>BaseAppOptions.AppIcon</c>): its pages also link <c>/favicon.svg</c>, <c>/favicon-32.png</c> and <c>/favicon.ico</c>.</summary>
     public bool DesignedIcons { get; init; }
 
@@ -337,11 +340,12 @@ internal static class ShellFrame
     /// <summary>
     /// The list of areas of one side, for the phone (it has no side menu) and for a wide screen without script: the settings areas (<paramref name="admin"/> false) or the administration areas the person may open, each with icon, name, its line and an arrow.
     /// On the list of the top level a wide screen goes to the first area (decision 859, as 830 did): the server writes it as <c>data-first</c> and <c>SettingsLayout.js</c> decides by the width. A <paramref name="parent"/> lists the sub areas of that area.
+    /// Until it is there the list is not drawn (SettingsLayout.css), so nothing flashes. A page of the guided setup (<paramref name="stay"/>) keeps the list, with the step above it, at every width.
     /// </summary>
-    internal static void AreaList(ref Html h, ShellInfo info, RequestScope scope, string? parent = null, Place? here = null, bool admin = false, bool inDesk = false)
+    internal static void AreaList(ref Html h, ShellInfo info, RequestScope scope, string? parent = null, Place? here = null, bool admin = false, bool inDesk = false, bool stay = false)
     {
         h.Open(Tag.Nav); h.Class("area-list"u8); h.AttrT(Attr.AriaLabel, admin ? "shell.admin_nav" : "shell.settings_nav");
-        if (parent is null && info.Frame == AppFrame.Menu && FirstArea(info, scope, admin) is { } first) { h.Set(Attr.Data("first"), first); h.Use("c/SettingsLayout.js"); }
+        if (parent is null && !stay && info.Frame == AppFrame.Menu && FirstArea(info, scope, admin) is { } first) { h.Set(Attr.Data("first"), first); h.Use("c/SettingsLayout.js"); }
         string? group = null;
         var open = false;
         foreach (var p in info.Places)
