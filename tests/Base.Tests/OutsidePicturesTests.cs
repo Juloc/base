@@ -224,13 +224,28 @@ public class OutsidePicturesTests
     }
 
     [Fact]
-    public void Names_under_a_shared_suffix_belong_together_only_as_parent_and_child()
+    public async Task The_own_name_is_looked_up_although_strangers_names_fill_every_slot()
+    {
+        var never = new TaskCompletionSource<IPAddress[]>();
+        using var fetcher = new OutsidePictures(() => Own, rules => new Net((r, _) => Task.FromResult<HttpResponseMessage?>(r.RequestUri!.Host == "img.example.com" ? Picture() : null), OutsidePictures.Handler(rules), []),
+            TimeSpan.FromMilliseconds(500), host => host == Own ? Task.FromResult<IPAddress[]>([TheOwn]) : never.Task);
+        await fetcher.FetchAsync([.. Enumerable.Range(0, 30).Select(i => "https://" + "slow" + i + ".example.com/x")], 1000, default);
+        var got = await fetcher.FetchAsync(["https://img.example.com/x"], 1000, default);
+        Assert.NotNull(got["https://img.example.com/x"]);
+        never.SetResult([]);
+    }
+
+    [Fact]
+    public void The_owner_is_the_label_before_the_shared_suffix()
     {
         Assert.False(SharedSuffixes.SameOwner("evil.me.uk", "victim.me.uk"));
         Assert.False(SharedSuffixes.SameOwner("evil.onmicrosoft.com", "victim.onmicrosoft.com"));
         Assert.False(SharedSuffixes.SameOwner("evil.github.io", "github.io"));
         Assert.False(SharedSuffixes.SameOwner("a.s3.amazonaws.com", "b.s3.amazonaws.com"));
         Assert.True(SharedSuffixes.SameOwner("news.shop.co.uk", "shop.co.uk"));
+        Assert.True(SharedSuffixes.SameOwner("news.shop.co.uk", "www.shop.co.uk"));
+        Assert.True(SharedSuffixes.SameOwner("a.x.github.io", "b.x.github.io"));
+        Assert.False(SharedSuffixes.SameOwner("a.github.io", "b.github.io"));
         Assert.True(SharedSuffixes.SameOwner("click.example.com", "news.example.com"));
         Assert.False(OutsidePictures.IsOwnDomain("other.github.io", "mail.github.io"));
     }

@@ -184,14 +184,26 @@ public class LockedFrameTests
         new Random(1).NextBytes(data);
         var ctx = new DefaultHttpContext();
         ctx.Response.Body = new MemoryStream();
-        var html = "<p>Grüße</p><img src=\"m-7;\"><img src=\"m-0;\"><img src=\"m-0;\"> m- m-x m-9; end";
-        await LockedHtml.Answer(html.Replace("m-7;", "m-1;"), "m-", [new Base.Web.Net.OutsidePicture(data, "image/png"), new Base.Web.Net.OutsidePicture([1], "image/gif")]).ExecuteAsync(ctx);
+        var html = "<p>Grüße</p><img src=\"mark-of-a-whole-test-7;\"><img src=\"mark-of-a-whole-test-0;\"><img src=\"mark-of-a-whole-test-0;\"> mark-of-a-whole-test- mark-of-a-whole-test-x mark-of-a-whole-test-9; end";
+        await LockedHtml.Answer(html.Replace("mark-of-a-whole-test-7;", "mark-of-a-whole-test-1;"), "mark-of-a-whole-test-", [new Base.Web.Net.OutsidePicture(data, "image/png"), new Base.Web.Net.OutsidePicture([1], "image/gif")]).ExecuteAsync(ctx);
         var bytes = ((MemoryStream)ctx.Response.Body).ToArray();
         var png = "data:image/png;base64," + Convert.ToBase64String(data);
-        var expected = LockedHtml.Prepare(html.Replace("m-7;", "data:image/gif;base64,AQ==").Replace("m-0;", png));
+        var expected = LockedHtml.Prepare(html.Replace("mark-of-a-whole-test-7;", "data:image/gif;base64,AQ==").Replace("mark-of-a-whole-test-0;", png));
         Assert.Equal(expected, Encoding.UTF8.GetString(bytes));
         Assert.Equal(bytes.Length, ctx.Response.ContentLength);
         Assert.Equal(PolicyWithoutImages, ctx.Response.Headers.ContentSecurityPolicy.Single());
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("m-")]
+    public void An_empty_or_short_mark_for_pictures_is_refused(string mark) => Assert.Throws<ArgumentException>(() => LockedHtml.Answer("<p>x</p>", mark, []));
+
+    [Fact]
+    public void A_narrow_frame_keeps_a_wide_picture_inside_and_the_policy_stays()
+    {
+        Assert.Contains("@media (max-width:640px){img{max-width:100%!important;height:auto!important}}", LockedHtml.Prepare("<img width=600>"));
+        Assert.Equal(PolicyWithoutImages, LockedHtml.Policy(false));
     }
 
     // ---- the component ----
