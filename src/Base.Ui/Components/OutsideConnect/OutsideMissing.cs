@@ -30,7 +30,7 @@ public sealed class OutsideMissing(OutsideWay way, string provider) : IComponent
         var (text, key) = way.Kind switch
         {
             OutsideWayKind.NeedsHubRight => ("outside.need_right", way.MayAllow ? new LinkButton("/settings/outside/" + Uri.EscapeDataString(provider) + "/allow", "outside.allow", ButtonKind.Primary) : null),
-            OutsideWayKind.HubHasNone => ("outside.hub_none", way.HubUrl is { } url ? new LinkButton(url, "outside.open_hub", ButtonKind.Primary) { NewTab = true } : null),
+            OutsideWayKind.HubHasNone => ("outside.hub_none", way.HubUrl is { } url ? new LinkButton(url.TrimEnd('/') + "/settings/google", "outside.open_hub", ButtonKind.Primary) { NewTab = true } : null),          // the hub's own page of its Google client,
             _ => ("outside.not_set_up", way.MayAllow && way.GuidePath is { } guide ? new LinkButton(guide, "outside.guide", ButtonKind.Primary) : null),
         };
         var parts = new List<IComponent> { new El(Tag.P, new Say(text, ("name", name))) };

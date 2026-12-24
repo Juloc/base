@@ -98,7 +98,7 @@ public class OutsideWayTests
         Assert.DoesNotContain("<a ", html);
         Assert.Contains("Ask the admin", html);
         html = Render(new OutsideWay(OutsideWayKind.HubHasNone, false, "Hub", "https://hub.example.com"));
-        Assert.Contains("href=\"https://hub.example.com\"", html);
+        Assert.Contains("href=\"https://hub.example.com/settings/google\"", html);
         Assert.Contains("target=\"_blank\"", html);
         html = Render(new OutsideWay(OutsideWayKind.NoHub, true, GuidePath: "/settings/outside/google/setup"));
         Assert.Contains("href=\"/settings/outside/google/setup\"", html);

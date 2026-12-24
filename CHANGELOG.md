@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.108 (on dev; the release will be 2.0.1)
 
+- **Additive: connecting Google with one press, also inside a desk's frame (decision 1054).** New parts `OutsideConnectForm(provider, wordKey)`, `OutsideFinish(postPath)`, `OutsideMissing(way, provider)` and the service `ReadOutsideWay`; the pages `/outside/window` and `/settings/outside/{provider}/allow`; the landing
+  page can also get `result=allowed`. An app that uses none of them changes in one thing only: a connect form that is sent inside a frame now answers with a button that opens a new tab (before: Google refused to be framed). A right taken and granted again at the hub is asked for at once.
 - **Additive (decision 1053): a save in a window need not load the page again.** `new SwapPart(name, ...) { AfterDialog = true }` marks what a window over the page may change; `DialogHost.js` then swaps these parts and shows the toast. A page that marks nothing loads as before.
 - **Additive (decision 1053):** `MainSide.WideOnly` (a side column only from 2000 px of window), `MarkRow.WideHref` (the row's way there) and `DayMarks.Small` (weeks as small signs in a window).
 
@@ -22,8 +24,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.105 (tagged 24 Dec)
 
-- **Additive: connecting Google with one press, also inside a desk's frame (decision 1054).** New parts `OutsideConnectForm(provider, wordKey)`, `OutsideFinish(postPath)`, `OutsideMissing(way, provider)` and the service `ReadOutsideWay`; the pages `/outside/window` and `/settings/outside/{provider}/allow`; the landing
-  page can also get `result=allowed`. An app that uses none of them changes in one thing only: a connect form that is sent inside a frame now answers with a button that opens a new tab (before: Google refused to be framed). A right taken and granted again at the hub is asked for at once.
 - **Fix: whole-day entries stood one day too early in the week, three days and the day when an ad blocker was on.** The label "all day" had the class `ad-label`, blockers hide that, and the
   first day slid into the column of the hours. The classes of the row are `wd-*` now (before: `ad-*`), the first day is pinned to its column, and a test keeps names an ad blocker hides out of the kit.
 
