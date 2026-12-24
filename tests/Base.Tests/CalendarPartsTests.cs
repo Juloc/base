@@ -11,7 +11,7 @@ public class CalendarPartsTests
     private static readonly (string, string)[] Words =
     [
         ("l", "L"), ("time.allday", "all day"), ("time.tick", "Tick {title}"), ("time.untick", "Untick {title}"), ("time.done", "done"), ("time.skipped", "skipped"), ("time.busy", "busy"),
-        ("year.busy", "has entries"), ("month.more", "+{n}"), ("time.more", "{n} more"), ("month.entries.one", "{n} entry"), ("month.entries.other", "{n} entries"),
+        ("year.busy", "has entries"), ("month.more", "+{n}"), ("time.more", "{n} more"), ("clash", "On {other}"), ("month.entries.one", "{n} entry"), ("month.entries.other", "{n} entries"),
         .. Enumerable.Range(1, 7).Select(i => ("fmt.weekday." + i, "D" + i)), .. Enumerable.Range(1, 7).Select(i => ("year.wd." + i, "w" + i)),
         .. Enumerable.Range(1, 12).Select(i => ("day.mon." + i, "Month" + i)),
     ];
@@ -243,5 +243,14 @@ public class CalendarPartsTests
         Assert.Contains("mg-chip cat-1 edged edge-3", month);
         Assert.Contains("se cat-1 edged edge-3", Render(new Agenda("l", day, [new AgendaDay(day, [new AgendaEntry("D", "9:00", 1) { Edge = 3 }])])));
         Assert.DoesNotContain("edged", Render(new DayRail("l", [new TimeBlock("A", 600, 60, 1)]) { AllDay = [new AllDayItem("B", 1)] }));
+    }
+
+    [Fact]
+    public void A_clash_is_a_sign_with_its_words_in_the_tooltip_and_for_a_screen_reader()
+    {
+        var html = Render(new DayRail("l", [new TimeBlock("A", 600, 60) { Alert = new("clash", ("other", "Dentist")) }, new TimeBlock("B", 700, 60)]));
+        Assert.Equal(1, Count(html, "class=\"tg-alert\" title=\"On Dentist\""));
+        Assert.Contains("<span class=\"sr-only\">On Dentist</span></em>", html);
+        Assert.Equal(1, Count(html, "alerted"));
     }
 }

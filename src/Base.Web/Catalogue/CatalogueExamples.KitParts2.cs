@@ -87,7 +87,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Calendar", "Week grid and weekday strip", "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the accent; an all-day row, where an entry over several days (Span) is one bar and, with AllDayMoreHref, \"+n\" leads to the day; a line where it is now), and the strip of the days of one week with a dot for each thing that is due (at most three) and the day chosen, or, where the app marks a day as done, a check in place of the dots; a day with an address is a link, so the choice lives in the address.", typeof(WeekGrid), typeof(DayHead), typeof(AllDayItem), typeof(WeekStrip), typeof(StripDay))]
+    [Example("Calendar", "Week grid and weekday strip", "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the accent; an all-day row, where an entry over several days (Span) is one bar and, with AllDayMoreHref, \"+n\" leads to the day; a line where it is now), and the strip of the days of one week with a dot for each thing that is due (at most three) and the day chosen, or, where the app marks a day as done, a check in place of the dots; a day with an address is a link, so the choice lives in the address.", typeof(WeekGrid), typeof(DayHead), typeof(AllDayItem), typeof(WeekStrip), typeof(StripDay), typeof(BlockAlert))]
     private static IComponent KitWeekExample()
     {
         // show
@@ -102,7 +102,7 @@ internal static partial class CatalogueExamples
             new WeekGrid("catalog.kp2.week", days, [
                 (0, new TimeBlock("Stand-up", 9 * 60, 30, 0)), (1, new TimeBlock("Review", 10 * 60, 90, 6) { Edge = 0 }), (2, new TimeBlock("Lunch", 12 * 60, 60, 2)),
                 (2, new TimeBlock("Mail check", 9 * 60 + 15, 15, 4)), (2, new TimeBlock("Pay rent", 9 * 60 + 30, 15, 1)),
-                (3, new TimeBlock("Planning", 9 * 60 + 30, 120, 4)), (3, new TimeBlock("Call", 10 * 60, 45, 3)), (4, new TimeBlock("Release", 14 * 60, 90, 5)), (5, new TimeBlock("Run", 8 * 60 + 30, 60, 1, State: BlockState.Done))])
+                (3, new TimeBlock("Planning", 9 * 60 + 30, 120, 4) { Alert = new("catalog.kp2.clash", ("other", "Call")) }), (3, new TimeBlock("Call", 10 * 60, 45, 3)), (4, new TimeBlock("Release", 14 * 60, 90, 5)), (5, new TimeBlock("Run", 8 * 60 + 30, 60, 1, State: BlockState.Done))])
             { FromHour = 8, ToHour = 16, Now = 11 * 60, AllDay = [[new("Conference in the north", 6) { Span = "c", Before = true }], [new("Conference in the north", 6) { Span = "c" }, new("Recycling collection", 7)], [new("Holiday", 1), new("Conference in the north", 6) { Span = "c" }, new("Birthday of Mia", 3) { Edge = 0 }, new("Delivery window", 4), new("Rent due", 9)],
                     [new AllDayItem("Pay the invoice", 0) { TickAction = Here, TickFields = [("id", "7")] }], [new("Winter break for the school", 2) { Span = "w" }], [new("Winter break for the school", 2) { Span = "w" }], [new("Winter break for the school", 2) { Span = "w", After = true }]], AllDayMoreHref = d => "/base/catalog?day=" + d },
             new WeekGrid("catalog.kp2.week", [days[2], days[3], days[4]], [

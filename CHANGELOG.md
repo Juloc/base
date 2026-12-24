@@ -10,6 +10,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Calendar stripe (decision 1026):** `Edge` on `TimeBlock`, `AllDayItem`, `MonthChip`, `AgendaEntry` (the calendar's colour as a stripe in the shape). Nothing changes without it.
 - **Calendar list without dots (decision 1026):** the "⋮" of a calendar or group shows only on hover and keyboard focus; a right click, a long press and the Menu key open a menu (`CalendarRow.Menu`, default: the settings). A page says where the settings are; visible for every `CalendarList`.
 - **Dots in colours (decision 1026):** `YearMonths.Colours` and `MiniMonth.Colours` (up to three dots of the entries' colours). The set of days stays.
+- **Clash sign (decision 1026):** `TimeBlock.Alert` (`BlockAlert`: text key and values) puts a small warning at the top right of a block. Nothing without it.
 - **Calendar month like Google (decision 1026):** `MonthChip.Time` (a dot, the time, the title, no fill) and `MonthChip.Span` (one bar over several days, one lane per week, title once per week; square ends where it goes on). Visible for every coloured month grid: every chip has one height (lanes), phone chips 10 px instead of 9 px, past days 45 percent of the colour, days of the neighbouring months paler by their fill instead of faded out as a whole.
 
 - **On a touch screen a dialog focuses a field only when it says `autofocus`** (before: always the first field, and the keyboard covered a card one only wanted to read).

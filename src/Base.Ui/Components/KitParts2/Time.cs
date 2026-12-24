@@ -13,12 +13,18 @@ public readonly record struct TimeBlock(string Title, int Start, int Minutes, in
     /// <summary>The category colour (0 to 9) of the calendar the entry is in, as a stripe at the left of its shape, when the entry's own colour (<see cref="Cat"/>) differs; null: no stripe.</summary>
     public int? Edge { get; init; }
 
+    /// <summary>A small warning sign at the top right of the block, its words in the tooltip; the title keeps its place. Null: none.</summary>
+    public BlockAlert? Alert { get; init; }
+
     /// <summary>A mouse may move and stretch this block (decision 947); null (the default): it stays put.</summary>
     public BlockMove? Move { get; init; }
 
     /// <summary>The page behind <see cref="Href"/> opens as a dialog over this one (<see cref="LinkButton.Dialog"/>); without script it is a page of its own.</summary>
     public bool Dialog { get; init; }
 }
+
+/// <summary>Something is wrong with a <see cref="TimeBlock"/> (it lies on another appointment): the words, for the tooltip and a screen reader.</summary>
+public sealed record BlockAlert(string TextKey, params (string Name, string Value)[] Values);
 
 /// <summary>What became of a <see cref="TimeBlock"/> or an <see cref="AgendaEntry"/>: it stands (normal), is done, was skipped, or is time that someone else holds (busy).</summary>
 public enum BlockState { Normal, Done, Skipped, Busy }
@@ -198,7 +204,7 @@ public static class TimeGrid
     {
         var row = Row(block.Start, from, to);
         h.Open(block.Href is null ? Tag.Div : Tag.A); h.Class("tg-block"u8); h.Class(PartWords.Category(block.Cat)); h.Class(ColumnClass(column)); h.Class(RowClass(row)); h.Class(SpanClass(Span(block.Minutes, row, from, to)));
-        StateClass(ref h, block.State); EdgeClass(ref h, block.Edge);
+        StateClass(ref h, block.State); EdgeClass(ref h, block.Edge); if (block.Alert is not null) h.Class("alerted"u8);
         if (lanes > 1) h.Class(LaneClass(lane, lanes));
         if (block.Href is not null) h.Set(Attr.Href, block.Href);
         if (block is { Href: not null, Dialog: true }) OpensDialog(ref h);
@@ -211,6 +217,13 @@ public static class TimeGrid
         // the end is an element of its own: a narrow block drops it, then the whole time, so a time is never cut (TimeGrid.css)
         h.Open(Tag.Span); h.Open(Tag.I); h.Text(Clock(block.Start)); h.Open(Tag.I); h.Text("–"); h.Text(Clock(block.Start + block.Minutes)); h.Close(Tag.I); h.Close(Tag.I);
         if (block.Sub is { Length: > 0 } sub) { h.Open(Tag.Small); h.Text(" · "); h.Text(sub); h.Close(Tag.Small); } h.Close(Tag.Span);
+        if (block.Alert is { } alert)
+        {
+            h.Open(Tag.Em); h.Class("tg-alert"u8); h.AttrT(Attr.Title, alert.TextKey, alert.Values);
+            Icon.WriteSmall(ref h, Ic.Alert);
+            h.Open(Tag.Span); h.Class("sr-only"u8); h.T(alert.TextKey, alert.Values); h.Close(Tag.Span);
+            h.Close(Tag.Em);
+        }
         h.Close(block.Href is null ? Tag.Div : Tag.A);
     }
 
