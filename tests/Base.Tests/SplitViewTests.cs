@@ -120,6 +120,11 @@ public class SplitViewTests
         Assert.DoesNotContain(uses.Files, f => f.Contains("SplitDivider", StringComparison.Ordinal));
     }
 
+    /// <summary>A pane may hold other parts above the rows with a current entry of their own (tabs): the place is kept for the row of the list, never for those.</summary>
+    [Fact]
+    public void The_place_of_the_list_is_measured_at_its_own_current_row() =>
+        Assert.Contains("box.querySelector('.split-list [aria-current]')", Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitList.first.js"));
+
     [Fact]
     public void The_limits_of_the_divider_are_the_same_in_the_stylesheet_and_the_script()
     {
