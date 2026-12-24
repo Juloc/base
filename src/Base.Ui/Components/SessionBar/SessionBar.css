@@ -20,7 +20,7 @@
 .rs2 .pcrow :is(.xname, .xload, .xst)[aria-expanded="true"] { background: var(--key-fill); box-shadow: var(--raised); }
 .rs2 .pcrow :is(.xname, .xload, .xst, .xctl .xib):active { background: var(--key-fill); box-shadow: var(--raised-down); transform: translateY(1px); }
 /* the menus: one set-in bar, a sign and a word each */
-.rs2 .pcrow .xwds.capsule { display: flex; flex: none; width: max-content; min-width: 0; max-width: none; margin: 0; overflow: visible; }
+.rs2 .pcrow .xwds.capsule { display: flex; flex: none; align-self: center; width: max-content; min-width: 0; max-width: none; margin: 0; overflow: visible; }
 .rs2 .pcrow .xwd.capsule-item { position: relative; flex: none; min-width: 0; min-height: 0; height: 32px; padding: 0 12px; border: 0; font: 600 13px/1.4 var(--font); }
 .rs2 .pcrow .xwd.capsule-item { cursor: pointer; transition: background 0.14s, box-shadow 0.14s, transform 0.08s; }
 @media (hover: hover) { .rs2 .pcrow .xwd.capsule-item:hover { background: var(--over-set-in); color: var(--text); } }
