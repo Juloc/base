@@ -23,6 +23,7 @@ FrameSessions.js
 FrameTabs.js
 FrameTabsHost.js
 FrameTabsModel.js
+glide.js
 GridMove.js
 GroupColumns.js
 JobKeyPlan.js

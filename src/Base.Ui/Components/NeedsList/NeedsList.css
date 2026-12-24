@@ -78,3 +78,6 @@ b-needs.nl-listform { display: grid; grid-template-columns: minmax(0, 1fr); gap:
 b-needs.nl-listform .nl-tray > li > .row { padding: 10px 12px; }
 b-needs.nl-listform .nl-keys .btn { height: 40px; padding-inline: 6px; }
 @media (max-width: 899px) { b-needs.nl-listform .nl-keys .btn { height: var(--touch); } }
+/* the row that left, while it fades at its old place (NeedsList.js) */
+.nl .nl-ghost { position: absolute; z-index: 1; pointer-events: none; }
+.nl .nl-ghost > .nl-tray { padding: 0; background: none; box-shadow: none; }

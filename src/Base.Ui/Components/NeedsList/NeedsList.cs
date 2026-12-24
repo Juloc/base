@@ -50,6 +50,7 @@ public sealed class NeedsList(IReadOnlyList<Need> needs) : IComponent
     {
         Check();
         h.Use("c/NeedsList.css");
+        h.Use("c/NeedsList.js");
         h.Open(Tag.BNeeds); h.Class("nl"u8); h.Class(Lanes ? "nl-columns" : "nl-listform"); h.Set(Attr.Id, Id);
         if (Lanes) Columns(ref h); else List(ref h);
         h.Close(Tag.BNeeds);
