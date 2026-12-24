@@ -57,7 +57,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Forms", "A choice for all of a card", "FoldCard.Under with a FormSegmented that may be empty (NoneKey): the name and the number of the card, under them one choice for everything it holds, seen folded and open. Nothing is chosen at first and a second press takes the choice back; without script a plain radio button 'none' does. Rows inside (CheckList) leave single ones out.", typeof(FoldCard), typeof(FormSegmented))]
+    [Example("Records and totals", "A choice for all of a card", "FoldCard.Under with a FormSegmented that may be empty (NoneKey): the name and the number of the card, under them one choice for everything it holds, seen folded and open. Nothing is chosen at first and a second press takes the choice back; without script a plain radio button 'none' does. Rows inside (CheckList) leave single ones out.", typeof(FoldCard), typeof(FormSegmented))]
     private static IComponent ChoiceForACardExample()
     {
         // show
