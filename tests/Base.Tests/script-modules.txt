@@ -36,6 +36,7 @@ SwapPlan.js
 dom.js
 menu-at.js
 pwa.js
+selection-bar.js
 stream-plan.js
 stream.js
 terminal-screen.js

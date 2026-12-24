@@ -17,7 +17,7 @@ public class TableFormsTests
     ];
 
     private static TextSet Texts => HtmlWriterTests.Texts(("c.name", "Name"), ("c.more", "More"), ("t.empty", "Nothing"), ("table.actions", "Actions"), ("table.active", "Active"), ("table.details", "Show the details"),
-        ("table.select_row", "Select this row"), ("table.resize", "Resize"), ("table.row_menu", "More"), ("table.select", "Select"), ("table.done", "Done"), ("table.selected", "{n} selected"), ("table.clear", "Clear"), ("table.select_all", "All"), ("a.del", "Delete"), ("table.columns", "Columns"), ("table.changed", "The list has changed."), ("table.changed_show", "Show"));
+        ("table.select_row", "Select this row"), ("table.resize", "Resize"), ("table.row_menu", "More"), ("table.select", "Select"), ("table.done", "Done"), ("table.selected", "{n} selected"), ("table.clear", "Clear"), ("bar.more", "More"), ("table.select_all", "All"), ("a.del", "Delete"), ("table.columns", "Columns"), ("table.changed", "The list has changed."), ("table.changed_show", "Show"));
 
     private static string Render(IComponent c)
     {

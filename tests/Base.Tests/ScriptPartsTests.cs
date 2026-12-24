@@ -225,7 +225,7 @@ public partial class ScriptPartsTests
         var uses = new PageUses();
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();
         var h = new Html(buffer, HtmlWriterTests.Texts(("t.title", "Title"), ("t.empty", "None"), ("t.delete", "Delete"), ("table.select", "Select"), ("table.select_row", "Select this row"), ("table.selected", "{n} selected"),
-            ("table.done", "Done"), ("table.clear", "Clear"), ("table.select_all", "All"), ("table.actions", "Actions")), "tok", null, uses);
+            ("table.done", "Done"), ("table.clear", "Clear"), ("bar.more", "More"), ("table.select_all", "All"), ("table.actions", "Actions")), "tok", null, uses);
         table.Write(ref h);
         var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
 
