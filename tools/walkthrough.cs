@@ -1004,7 +1004,7 @@ var skippedBehaviours = new List<string>();
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
-        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveFieldsAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); }
+        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveFieldsAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveFilterChipAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); }
         if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a filter bar) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
 
@@ -1233,6 +1233,34 @@ var skippedBehaviours = new List<string>();
                 for (var i = 1; i <= 8; i++) await Fingers("touchMove", (gx, gy + (ty - gy + 20) * i / 8));
                 await Fingers("touchEnd"); await Task.Delay(500);
                 expect(await Eval(Order) != before, "a finger did not move a row of a sortable list by its grip");
+            }
+            finally
+            {
+                await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = false });
+                await SetView(1440, 900);
+            }
+        });
+    }
+
+    // an active filter is a chip with an X in the table's bar; on a phone the X takes a finger on 44 px and nothing of the chip lies over it
+    async Task BehaveFilterChipAsync()
+    {
+        await BehaveOwn("a finger taps the X of an active filter chip in a table's bar, on 44 px around it, and the filter is gone (375 px)", async expect =>
+        {
+            const string X = ".t-explorer .table-bar .list-bar-chip .chip-x";
+            await SetView(375, 812);
+            await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = true, ["maxTouchPoints"] = 5 });
+            try
+            {
+                await Open(address + "/?state=open");
+                var (x, y) = await Center(X);
+                await Task.Delay(300);
+                (x, y) = await Center(X);
+                foreach (var (dx, dy) in new[] { (0, 0), (-21, 0), (21, 0), (0, -21), (0, 21) })
+                    expect(await Eval($"!!document.elementFromPoint({x + dx}, {y + dy})?.closest('.chip-x')") == "true", $"{dx}/{dy} px from the middle of the X something else takes the tap");
+                await cdp.Send("Input.dispatchTouchEvent", new JsonObject { ["type"] = "touchStart", ["touchPoints"] = new JsonArray(new JsonObject { ["x"] = x, ["y"] = y }) });
+                await cdp.Send("Input.dispatchTouchEvent", new JsonObject { ["type"] = "touchEnd", ["touchPoints"] = new JsonArray() });
+                expect(await Until("!location.search.includes('state=open') && !document.querySelector('.list-bar-chip')"), "the tap on the X did not take the filter away");
             }
             finally
             {
