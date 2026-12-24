@@ -7621,6 +7621,11 @@
           "access": "init"
         },
         {
+          "name": "ShrunkUnlessAsked",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Subtitle",
           "type": "string",
           "access": "init"
