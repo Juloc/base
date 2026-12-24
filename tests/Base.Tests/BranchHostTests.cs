@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using Base.Accounts;
 using System.Net;
 using Base.Core;
 using Base.Data;
@@ -23,7 +25,8 @@ public class BranchHostTests
     private const string Plain = "/old/plain", Broken = "/old/broken";
 
     /// <summary>The start app as a host that serves it beside two pages of its own; <paramref name="branch"/> false leaves base's middleware out.</summary>
-    private static async Task<(WebApplication App, HttpClient Client)> HostAsync(TestDb db, bool branch = true, Func<BaseAppOptions, BaseAppOptions>? options = null)
+    private static async Task<(WebApplication App, HttpClient Client)> HostAsync(TestDb db, bool branch = true, Func<BaseAppOptions, BaseAppOptions>? options = null,
+        Action<WebApplication>? built = null, TestLogs? logs = null)
     {
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { ApplicationName = typeof(StartAppHost).Assembly.GetName().Name });
         builder.Configuration["BASE_DB"] = db.ConnectionString;
@@ -32,7 +35,9 @@ public class BranchHostTests
         builder.WebHost.UseTestServer();
         var appOptions = StartAppHost.Options with { Setup = null };
         builder.AddBase((options ?? (o => o))(appOptions));
+        if (logs is not null) builder.Logging.AddProvider(logs);
         var app = builder.Build();
+        built?.Invoke(app);
         if (branch) app.UseWhen(BaseApp.IsBaseRequest, b => b.UseBase());
         app.MapGet(Plain, () => "old");
         app.MapGet(Broken, string () => throw new InvalidOperationException("the host's own fault"));
@@ -50,6 +55,22 @@ public class BranchHostTests
     }
 
     private static bool Has(HttpResponseMessage response, string header) => response.Headers.Contains(header);
+
+    [Fact]
+    public async Task The_apps_step_after_the_migrations_runs_before_the_first_setup_is_offered()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var logs = new TestLogs();
+        WebApplication? host = null;
+        var (app, _) = await HostAsync(db, logs: logs, built: a => host = a, options: o => o with
+        {
+            AfterMigrations = async () => Assert.True((await host!.Services.GetRequiredService<PeopleImport>()
+                .ImportAsync("ada", TestAccounts.LegacyHash("old password from the other system"), "admin", blocked: false)).Ok),
+        });
+        await using var _ = app;
+
+        Assert.DoesNotContain("FIRST SETUP", logs.All, StringComparison.Ordinal);
+    }
 
     [Fact]
     public async Task The_hosts_own_endpoint_gets_no_header_of_base_and_its_exception_passes_base_by()

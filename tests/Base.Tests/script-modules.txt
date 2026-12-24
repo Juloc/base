@@ -17,6 +17,7 @@ Dock.js
 Drag.js
 FilePickRules.js
 FilterBar.js
+FitNames.js
 FrameKeys.js
 FrameSessions.js
 FrameTabs.js
@@ -33,6 +34,7 @@ ProgramBar.js
 ServerMark.js
 SettingsLayout.js
 SoftNavPlan.js
+SplitDivider.first.js
 SwapPlan.js
 WhenPickPlan.js
 dom.js
