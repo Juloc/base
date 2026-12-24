@@ -181,14 +181,14 @@ public class ConnectAskTests
 
         public static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-        public static async Task<World> CreateAsync(ConnectOptions? connect = null, string[]? hubScopes = null)
+        public static async Task<World> CreateAsync(ConnectOptions? connect = null, string[]? hubScopes = null, bool outside = false)
         {
             var gdb = await TestDb.CreateAsync(migrate: false);
             var g = await StartAppKit.StartAsync(gdb, options: o => o with { Connect = connect ?? HubLike() });
             g.UseOrigin(Granter);
             var net = new Net(g.App.GetTestServer().CreateHandler());
             var adb = await TestDb.CreateAsync(migrate: false);
-            var a = await StartAppKit.StartAsync(adb, options: hubScopes is null ? null : o => o with { HubScopes = hubScopes }, configure: b => b.Services.AddSingleton(new ConnectClient(net)));
+            var a = await StartAppKit.StartAsync(adb, options: outside ? o => o with { Outside = new OutsideOptions([OutsideDoorTests.Provider()]) } : hubScopes is null ? null : o => o with { HubScopes = hubScopes }, configure: b => b.Services.AddSingleton(new ConnectClient(net)));
             a.UseOrigin(Asker);
             return new World { GDb = gdb, ADb = adb, G = g, A = a, Net = net, GAdmin = await g.AddRealPersonAsync("root", "admin"), AAdmin = await a.AddRealPersonAsync("boss", "admin") };
         }
@@ -279,6 +279,74 @@ public class ConnectAskTests
             await ADb.DisposeAsync();
             await GDb.DisposeAsync();
         }
+    }
+
+    // ---- allow Google at the hub (decision 1054) ----
+
+    private static ConnectOptions GoogleHub() => HubLike() with { Scopes = [.. HubLike().Scopes, new("google", "connect.scope.demo")] };
+
+    private const string Allow = "/settings/outside/google/allow";
+
+    /// <summary>A hub connected without Google, then the press on "Allow in JulOS" and the way back.</summary>
+    private static async Task<(World World, Uri Back, HttpResponseMessage Pressed)> AllowedAsync(params (string, string)[] more)
+    {
+        var w = await World.CreateAsync(GoogleHub(), outside: true);
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["signin"]));
+        var (response, html) = await w.PressAsync(Allow, "connect.ask", more);
+        var consent = World.GoneOn(response, html);
+        Assert.Equal(("localhost", 5001, "/connect"), (consent.Host, consent.Port, consent.AbsolutePath));
+        Assert.Equal("signin,google,report", World.Q(consent, "want"));
+        return (w, await w.AllowAsync(consent, "signin", "google"), response);
+    }
+
+    [Fact]
+    public async Task Allow_asks_the_stored_hub_for_what_it_had_plus_google_and_comes_back_to_the_landing_page()
+    {
+        var (w, back, pressed) = await AllowedAsync();
+        await using var _ = w;
+        var (value, header) = StartAppKit.SetCookie(pressed, "startapp_allowfor");
+        Assert.Equal("google", value);                                                       // a name, never an address
+        Assert.Contains("samesite=strict", header, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("httponly", header, StringComparison.OrdinalIgnoreCase);
+        var response = await w.A.Client.SendAsync(w.A.Get(back.PathAndQuery, w.AAdmin.Who.Token, null, "startapp_allowfor=google"), World.Ct);
+        Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
+        Assert.Equal("/settings/google?outside=google&result=allowed", StartAppKit.Location(response));
+        Assert.Equal("", StartAppKit.SetCookie(response, "startapp_allowfor").Value);
+        Assert.Contains("google", (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!.Scopes);
+    }
+
+    [Fact]
+    public async Task Allow_in_a_window_ends_on_the_window_page()
+    {
+        var (w, back, pressed) = await AllowedAsync(("window", "1"));
+        await using var _ = w;
+        Assert.Equal("google.w", StartAppKit.SetCookie(pressed, "startapp_allowfor").Value);
+        var response = await w.A.Client.SendAsync(w.A.Get(back.PathAndQuery, w.AAdmin.Who.Token, null, "startapp_allowfor=google.w"), World.Ct);
+        Assert.Equal("/outside/window?outside=google&result=allowed", StartAppKit.Location(response));
+    }
+
+    [Fact]
+    public async Task A_cookie_that_names_no_provider_leads_nowhere_else()
+    {
+        var (w, back, _) = await AllowedAsync();
+        await using var __ = w;
+        var response = await w.A.Client.SendAsync(w.A.Get(back.PathAndQuery, w.AAdmin.Who.Token, null, "startapp_allowfor=https://evil.example"), World.Ct);
+        Assert.Equal("/settings/connect?r=ok", StartAppKit.Location(response));
+    }
+
+    [Fact]
+    public async Task Allow_keeps_the_step_up_proof_and_the_settings_permission()
+    {
+        await using var w = await World.CreateAsync(GoogleHub(), outside: true);
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["signin"]));
+        var (response, html) = await w.A.SendFormAsync(Allow, w.AAdmin.Who);                    // no press that names the step
+        Assert.DoesNotContain("http-equiv=\"refresh\"", html);
+        Assert.Equal(0, await w.AsksAsync());
+        var page = await w.A.VisitAsync(Allow, w.AAdmin.Who);
+        Assert.Contains("value=\"connect.ask\"", page.Html);
+        Assert.Contains("<b-outwindow", page.Html);
+        var viewer = await w.A.AddRealPersonAsync("vera", "viewer");
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.A.VisitAsync(Allow, viewer.Who)).Response.StatusCode);
     }
 
     // ---- the whole way ----

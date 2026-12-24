@@ -1263,3 +1263,5 @@ outside.hub_none = JulOS hat gerade keinen Zugang zu {name}.
 outside.open_hub = JulOS öffnen
 outside.not_set_up = {name} ist noch nicht eingerichtet.
 outside.guide = Anleitung öffnen
+outside.allow_title = In JulOS erlauben
+outside.allow_text = Danach darf diese App den Google-Zugang von JulOS nutzen. Bestätigt wird das in JulOS.
