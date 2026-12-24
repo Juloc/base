@@ -4,16 +4,13 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.94 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
 
 - **Fixed: a `JobKey` in a place of one width (two places of an app shelf or an updates list) is as large as the plain key beside it** (words, weight, height, the sign of the round key); the sentence after a fault stands beside the key on a shelf card and takes its own line elsewhere (decision 1038).
 - **Additive: `AppShelf.OneColumn` and `AppShelf.Menus`** (rows one below the other at every width, each may end in its "⋮" without a key).
 - **Fixed: a `MediaHero` with `MenuWideOnly` keeps the room a banner with a way back has,** so its words stand where they stood when the way back was hidden by the app.
 - **Fixed: the security history never shows an event's code;** an event without words reads "Another security event", and every event base writes has words.
 - **Fixed: a `MediaHero` with a window or a category ground (`Tone`), and a carousel of such banners, keeps its own look** (facts as glass pills, a low pill under the slides, small glass keys, its measures); the media look of dev.93 stays with every other banner (decision 1038).
-
-## 2.0.1-dev.93 (tagged 24 Dec)
-## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
 
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
