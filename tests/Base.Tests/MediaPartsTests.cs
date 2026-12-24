@@ -75,9 +75,10 @@ public class MediaPartsTests
     {
         var on = Render(new MediaCard("T", "/m") { Heart = new MediaHeart("/like", true) });
         var off = Render(new MediaCard("T", "/m") { Heart = new MediaHeart("/like", false) });
-        Assert.Contains("#heart\"", on);
-        Assert.Contains("#heart-line\"", off);
-        Assert.DoesNotContain("#heart-line", on);
+        // both drawings are written; aria-pressed shows one of them (MediaHeart.css), so a script changes that word only
+        Assert.Matches("aria-pressed=\"true\".*?heart-off.*?#heart-line\".*?heart-on.*?#heart\"", on);
+        Assert.Matches("aria-pressed=\"false\".*?heart-off.*?#heart-line\".*?heart-on.*?#heart\"", off);
+        Assert.Contains(".media-heart [aria-pressed=\"false\"] > .heart-on, .media-heart [aria-pressed=\"true\"] > .heart-off { display: none; }", MediaCss());
     }
 
     [Fact]
