@@ -289,6 +289,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `share-bar-with-legend` Share bar with legend: ShareBar, Share — ShareBar: the total large, one bar cut into the parts in their category colours, a legend with every value, and figures under it.
 - `rows-with-a-chart--amount-and-fold` Rows with a chart, amount and fold: ListRow, RowAmount — ListRow.Slot holds a small chart or meter: beside the text on a wide row, under it on a narrow one, the amount (RowAmount) stays at the right.
 - `forms-of-the-chart-of-parts` Forms of the chart of parts: Chart, ChartParts — A whole in parts (Kind = ChartKind.Donut) in its two forms (Parts, decision 1012): one straight groove, the standard, and a ring in a groove with a raised disc…
+- `large-amount` Large amount: FormControl — The amount a form is about: a large field with its figures at the end and the currency beside it, and a phone shows the keys for figures.
 
 ## Parts with script
 
