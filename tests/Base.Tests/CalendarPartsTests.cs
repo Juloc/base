@@ -271,4 +271,22 @@ public class CalendarPartsTests
         Assert.Contains("<h2 class=\"sm-title\">Month1 2027</h2>", more);
         Assert.StartsWith("<div class=\"srow\">", more);
     }
+
+    [Fact]
+    public void A_block_that_began_before_the_grid_ends_where_it_ends_and_an_entry_of_the_night_is_a_pale_plate()
+    {
+        var html = Render(new DayRail("l", [new TimeBlock("A", 4 * 60, 4 * 60)]) { FromHour = 7, ToHour = 20, AllDay = [new AllDayItem("Night until 06:00", 2, "/n") { Early = true }] });
+        Assert.Matches("tg-block cat-0 tg-c-2 tg-r-1 tg-s-4[ \"]", html);          // 04:00 to 08:00 on a grid from 07:00: one hour is left
+        Assert.Contains("ad-chip ad-early cat-2", html);
+    }
+
+    [Fact]
+    public void The_calendars_bar_stands_at_the_same_height_in_the_split_view()
+    {
+        var split = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");
+        var top = Repo.Read("src", "Base.Ui", "Components", "TopBar", "TopBar.css");
+        Assert.Contains(".shell:not(.topbar, .in-desk) > .shell-body > .shell-main { padding-top: var(--s2); }", top);
+        var room = split.IndexOf(".shell-main:has(> .page > .calbar) { padding-top: var(--s2); }", StringComparison.Ordinal);
+        Assert.True(room > split.IndexOf("> .shell-main { display: flex; flex-direction: column; min-height: 0; padding-top: var(--s5)", StringComparison.Ordinal), "the calendar's rule has to follow the split view's own");
+    }
 }

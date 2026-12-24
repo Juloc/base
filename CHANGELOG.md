@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
 
+- **The calendar's bar stands at the same height in the split view as in the other views** (it was 19 px lower).
+- **`AllDayItem.Early` (additive):** an entry of the night before the grid's first hour as a pale plate above the hours, so a day opens at the person's time. A block that began before the grid no longer runs on past its end.
+- **Fixed: on a phone a long word of an all-day entry broke in the middle ("Verei nsfes").** Two lines break only between words, a word too long fades out.
 - **All-day row (decision 1026):** `AllDayItem.Span` (one bar over its days, `Before`/`After` for square ends) and `WeekGrid.AllDayMoreHref` (three lines, two on a phone, "+n" leads to the day; without it every entry is written, as before). Visible in every time grid: all-day plates fill their column (a day: the whole width, one below the other), one height, titles fade instead of "…", at least 12 px (11 px and two lines in a phone's week).
 - **Calendar stripe (decision 1026):** `Edge` on `TimeBlock`, `AllDayItem`, `MonthChip`, `AgendaEntry` (the calendar's colour as a stripe in the shape). Nothing changes without it.
 - **Calendar list without dots (decision 1026):** the "⋮" of a calendar or group shows only on hover and keyboard focus; a right click, a long press and the Menu key open a menu (`CalendarRow.Menu`, default: the settings). A page says where the settings are; visible for every `CalendarList`. The long press also works where the list stands in a sheet (the view sheet of a phone).
