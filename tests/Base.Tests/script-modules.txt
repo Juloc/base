@@ -23,12 +23,12 @@ FrameSessions.js
 FrameTabs.js
 FrameTabsHost.js
 FrameTabsModel.js
-glide.js
 GridMove.js
 GroupColumns.js
 JobKeyPlan.js
 LeaveGuard.js
 Meter.js
+OpenInDesk.js
 PhoneBack.js
 PhoneStatus.js
 ProgramBar.js
@@ -39,6 +39,7 @@ SplitDivider.first.js
 SwapPlan.js
 WhenPickPlan.js
 dom.js
+glide.js
 menu-at.js
 pwa.js
 selection-bar.js

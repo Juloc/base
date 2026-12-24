@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.100 (on dev; the release will be 2.0.1)
 
+- **Additive: `DeskFrame.NoticeKeys` (decision 1048):** the panel over the clock has "Mark all read", "Clear all" and "All notifications" as three keys under the list, in place of the head and the link below. Off by default.
+- **Additive: `LinkButton.InDesk` and `MenuItem.InDesk` (decision 1049):** in a window of the desk, a page of the desk's server opens an app of the desk as a window; everywhere else the link is unchanged. Off by default.
 - **The page of all notifications opens again when there is more than one page.** The key "Older" had no text (`notif.older`), so the page ended in an error in every app.
 
 ## 2.0.1-dev.99 (tagged 24 Dec)

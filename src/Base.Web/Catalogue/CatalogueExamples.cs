@@ -625,6 +625,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Messages", "Open an app in the desk", "For a page of the desk's own server in a window of the desk (decision 1049): a plain click on such a link opens the app of its address as a window, as a click on its tile does. Outside the desk, with a modifier or for an address the desk has no tile for, it opens a new tab.", typeof(LinkButton), typeof(MenuItem))]
+    private static IComponent InDeskExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new LinkButton("https://calendar.example.com/month", "catalog.nav.open", ButtonKind.Tonal) { NewTab = true, InDesk = true },
+            new Menu("bar.more", MenuItem.Link(null, "https://notes.example.com/", Ic.External, text: "notes.example.com") with { NewTab = true, InDesk = true })).Class("row");
+        // end
+    }
+
     [Example("Messages", "State tag", "The state of an entry in a list: a soft tag with an icon, so the colour is never the only sign. Five states with their icon (active, attention, blocked, hidden, waiting); the words and the icon can be replaced.", typeof(StateTag))]
     private static IComponent StateTagExample()
     {

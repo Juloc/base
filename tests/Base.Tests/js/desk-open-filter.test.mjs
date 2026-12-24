@@ -160,3 +160,18 @@ test('programs: names stay text, only a small PNG is a picture, the list is capp
   for (const programs of ['x', [{ app: '../x' }], [{ app: 'a' }, { app: 'a' }], [{ app: 'a', name: 1 }], Array.from({ length: 81 }, (_, i) => ({ app: 'a' + i }))]) assert.equal(told({ programs }), null, JSON.stringify(programs).slice(0, 40));
   assert.equal(told({ programs: Array.from({ length: 80 }, (_, i) => ({ app: 'a' + i })) }).programs.length, 80);
 });
+
+// ---- a page of the desk's own server asks for an app of the desk (decision 1049) ----
+const DESK = 'https://desk.example.com';
+const TILES = { origin: DESK, apps: [{ id: 'notes', href: 'https://notes.example.com/' }, { id: 'mail', href: 'https://mail.example.com/' }] };
+const app = (url, origin = DESK) => acceptOpen({ data: { t: 'base.desk.app', url, title: '' }, origin, source: frame }, frame, origin, TILES);
+
+test('an app is asked for: only the desk origin asks, only an address of a tile is taken', () => {
+  assert.equal(app('https://notes.example.com/n/1', 'https://notes.example.com'), null);      // a foreign origin asks
+  assert.equal(app('https://evil.example.com/'), null);      // the desk's own origin, an unknown address
+  assert.equal(app('/n/1'), null);
+  assert.equal(app('javascript:alert(1)'), null);
+  assert.equal(app('https://' + 'u@notes.example.com/'), null);
+  assert.deepEqual(app('https://notes.example.com/n/1'), { kind: 'app', app: 'notes', url: 'https://notes.example.com/n/1', title: '' });
+  assert.equal(acceptOpen({ data: { t: 'base.desk.app', url: 'https://notes.example.com/' }, origin: DESK, source: frame }, frame, DESK), null);      // without the tiles nothing
+});
