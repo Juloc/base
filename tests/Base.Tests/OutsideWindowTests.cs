@@ -101,6 +101,50 @@ public class OutsideWindowTests
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
     }
 
+    private static async Task<(HttpResponseMessage Response, string Html)> FramePostAsync(World w, string cookie = "", string dest = "iframe")
+    {
+        var r = w.Kit.Post("/outside/google/connect", cookie.Length == 0 ? w.Anna : null, w.Anna.FormToken, new Dictionary<string, string>());
+        if (cookie.Length > 0) r.Headers.Add("Cookie", cookie);
+        r.Headers.Add("Sec-Fetch-Dest", dest);
+        var res = await w.Kit.Client.SendAsync(r, Ct);
+        return (res, await res.Content.ReadAsStringAsync(Ct));
+    }
+
+    [Fact]
+    public async Task A_form_sent_inside_a_frame_is_answered_with_one_button_that_opens_a_new_tab()
+    {
+        await using var w = await World.CreateAsync();
+        var (res, html) = await FramePostAsync(w);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.DoesNotContain("http-equiv=\"refresh\"", html);
+        var link = System.Text.RegularExpressions.Regex.Match(html, "<a [^>]*href=\"(https://accounts\\.google\\.com/[^\"]*)\"[^>]*>");
+        Assert.True(link.Success, html);
+        Assert.Contains("target=\"_blank\"", link.Value);
+        Assert.Contains("noopener", link.Value);
+        var state = System.Web.HttpUtility.ParseQueryString(new Uri(WebUtility.HtmlDecode(link.Groups[1].Value)).Query)["state"]!;
+        Assert.Equal(state, StartAppKit.SetCookie(res, OutsideDoorTests.FlowCookie).Value);       // no window mark: the tab ends on the landing page
+        Assert.Equal(1, await w.Count("select count(*) from outside_flows"));
+    }
+
+    [Fact]
+    public async Task A_form_sent_at_top_level_moves_on_as_before()
+    {
+        await using var w = await World.CreateAsync();
+        var (res, html) = await FramePostAsync(w, dest: "document");
+        Assert.Equal("accounts.google.com", World.GoneOn(res, html).Host);
+    }
+
+    [Fact]
+    public async Task The_frame_of_another_site_with_its_own_session_is_sent_to_the_app_in_a_new_tab_and_starts_nothing()
+    {
+        await using var w = await World.CreateAsync();
+        var (res, html) = await FramePostAsync(w, cookie: "startapp_fsid=" + w.Anna.Token);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("href=\"/settings/google\"", html);
+        Assert.DoesNotContain("accounts.google.com", html);
+        Assert.Equal(0, await w.Count("select count(*) from outside_flows"));
+    }
+
     [Fact]
     public void The_scripts_messages_are_fixed_words_and_the_address_is_the_servers()
     {

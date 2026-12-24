@@ -4,6 +4,7 @@ using Base.Accounts;
 using Base.Core;
 using Base.Service;
 using Base.Ui;
+using Base.Web.Door;
 using Microsoft.AspNetCore.Http.Features;
 
 namespace Base.Web;
@@ -78,6 +79,12 @@ internal static class OutsideDoors
         if (!RequestChecks.TokenEquals(HubDoors.OneOf(form, RequestChecks.TokenField), caller.FormToken)) { if (window) return new GoOnResult(p.ReturnPath); await HubDoors.Refuse(ctx, caller); return Results.Empty; }
         if (!scope.Allows(p.Permission)) { await HubDoors.Refuse(ctx, caller); return Results.Empty; }
 
+        // a form that was sent inside a frame (a page without the part, or no script): the provider is never framed, so the answer is a page with one button that opens a new tab (decision 1054)
+        var framed = !window && request.Headers.TryGetValue("Sec-Fetch-Dest", out var dest) && dest.ToString() == "iframe";
+        var app = ctx.RequestServices.GetRequiredService<AppId>();
+        // the session of a cross-site frame is its own (partitioned): a new tab has not got it, so the tab is the app itself, where the person presses once
+        if (framed && Cookies.ReadSession(app, request).Framed) { await OpenInTabAsync(ctx, p, p.ReturnPath, "outside.new_tab", caller); return Results.Empty; }
+
         // what the start is for (decision 912): nothing, one more account, or one account again (with a larger set of permissions when named). A value that is not one of these is not a start
         var (account, more) = (HubDoors.OneOf(form, "account"), HubDoors.OneOf(form, "more"));
         Guid? again = Guid.TryParse(account, out var id) ? id : null;
@@ -103,7 +110,16 @@ internal static class OutsideDoors
             return Results.Empty;
         }
         ctx.Response.Cookies.Append(CookieName(ctx, p), window ? begun.Value.State + WindowMark : begun.Value.State, FlowOptions(request, OutsideRules.FlowLifetime));
+        if (framed) { await OpenInTabAsync(ctx, p, to!.AbsoluteUri, p.Name == OutsideProviders.GoogleName ? "outside.open_google" : "outside.open", caller); return Results.Empty; }
         return new GoOnResult(to!.AbsoluteUri);
+    }
+
+    /// <summary>The small page of a start inside a frame: one link that opens a new tab (no handle on this page), to an address the server made (the provider's, or the app's landing page).</summary>
+    private static Task OpenInTabAsync(HttpContext ctx, OutsideProvider p, string href, string label, Caller caller)
+    {
+        var card = new AuthCard(ctx.RequestServices.GetRequiredService<DoorBrand>().Mark, "outside.open_title", new T("outside.open_line"), null, 0, 0,
+            new LinkButton(href, label, ButtonKind.Primary) { NewTab = true, Wide = true });
+        return ctx.RequestServices.GetRequiredService<ErrorPages>().WriteCardAsync(ctx, StatusCodes.Status200OK, "outside.open_title", card, caller);
     }
 
     // ---- callback ----
