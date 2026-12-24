@@ -47,3 +47,21 @@ test('on a phone the page opens its own link: open says false and sends nothing'
   assert.equal(baseDesk.open('/session/7', 'x'), true);
   assert.equal(sent[0].url, 'https://remote.example/session/7');
 });
+
+test('a desk without zoom: the program takes the class and the two files once, the stylesheet first, and only from the desk (decision 991)', async () => {
+  const on = {}, classes = new Set(), head = [], parent = { postMessage: () => {} };
+  const document = {
+    querySelector: () => ({ content: 'https://os.example' }),
+    createElement: (tag) => ({ tag }),
+    documentElement: { classList: { contains: (c) => classes.has(c), add: (c) => classes.add(c) } },
+    head: { prepend: (e) => head.unshift(e), append: (e) => head.push(e) },
+  };
+  Object.assign(globalThis, { parent, addEventListener: (t, f) => { on[t] = f; }, document });
+  await import('./dock.mjs?nozoom');
+  const ask = (origin) => on.message({ source: parent, origin, data: { t: 'base.desk.nozoom' } });
+  ask('https://else.example'); assert.equal(head.length, 0);
+  ask('https://os.example'); ask('https://os.example');
+  assert.deepEqual([...classes], ['app-nozoom']);
+  assert.deepEqual(head.map((e) => e.tag), ['link', 'script']);
+  assert.match(head[0].href, /c\/AppTouch\.css$/);
+});

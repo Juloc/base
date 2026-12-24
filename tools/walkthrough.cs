@@ -1085,13 +1085,13 @@ var skippedBehaviours = new List<string>();
         expect((double)r["bottom"]! <= (double)r["vh"]! + 0.5, $"{where}: the foot reaches below the window");
     }
 
-    // BaseAppOptions.AppTouch (decision 991), only when the app under the walk has it (WALK_APP_ARGS=--app-touch for the start app): a finger's pinch and double tap do not zoom, a long press selects a paragraph and not a title, the page scrolls
+    // BaseAppOptions.AppTouch (decision 991), only when the app under the walk has it (WALK_APP_ARGS=--app-touch for the start app): a finger's pinch and double tap do not zoom, a paragraph can be selected and a title cannot, scrolling and sorting work
     async Task BehaveAppTouchAsync()
     {
         await SetView(375, 812);
         await Open(address + "/settings");
         if (await Eval("document.documentElement.classList.contains('app-touch')") != "true") return;
-        await Behave("app touch: no pinch and no double tap zoom, a long press selects a paragraph and not a title, the page scrolls with a finger", async expect =>
+        await Behave("app touch: no pinch and no double tap zoom, a paragraph can be selected and a title cannot, and scrolling and sorting work with a finger", async expect =>
         {
             await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = 375, ["height"] = 812, ["deviceScaleFactor"] = 2, ["mobile"] = true });
             await cdp.Send("Emulation.setTouchEmulationEnabled", new JsonObject { ["enabled"] = true, ["maxTouchPoints"] = 5 });
@@ -1100,12 +1100,23 @@ var skippedBehaviours = new List<string>();
                 await Open(address + "/base/catalog");
                 Task Fingers(string type, params (double X, double Y)[] points) => cdp.Send("Input.dispatchTouchEvent", new JsonObject { ["type"] = type, ["touchPoints"] = new JsonArray([.. points.Select((p, i) => (JsonNode)new JsonObject { ["x"] = p.X, ["y"] = p.Y, ["id"] = i })]) });
                 async Task<double> Scale() => (double)(await Q("visualViewport.scale"))!;
-                async Task Hold(string mark)
+                // one finger dragging, as a person scrolls (synthesizeScrollGesture moves nothing in headless Chromium)
+                async Task Swipe(double x, double y, double dx, double dy)
+                {
+                    await Fingers("touchStart", (x, y));
+                    for (var i = 1; i <= 10; i++) { await Fingers("touchMove", (x + dx * i, y + dy * i)); await Task.Delay(16); }
+                    await Fingers("touchEnd"); await Task.Delay(400);
+                }
+                // headless Chromium has no long press that selects (only a phone's touch selection does): a triple click asks the same question of user-select
+                async Task Pick(string mark)
                 {
                     var (x, y) = await Center(mark);
                     await Task.Delay(300);
                     await Eval("getSelection().removeAllRanges()");
-                    await Fingers("touchStart", (x, y)); await Task.Delay(900); await Fingers("touchEnd"); await Task.Delay(200);
+                    for (var n = 1; n <= 3; n++)
+                        foreach (var type in new[] { "mousePressed", "mouseReleased" })
+                            await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = type, ["x"] = x, ["y"] = y, ["button"] = "left", ["clickCount"] = n });
+                    await Task.Delay(200);
                 }
                 await Fingers("touchStart", (160, 400), (215, 400));
                 for (var i = 1; i <= 10; i++) await Fingers("touchMove", (160 - i * 12, 400), (215 + i * 12, 400));
@@ -1115,16 +1126,37 @@ var skippedBehaviours = new List<string>();
                 await Task.Delay(500);
                 expect(await Scale() == 1, $"a double tap zoomed the page to {await Scale()}");
                 await Open(address + "/base/catalog");
-                await Eval("(() => { const seen = (e) => e.getClientRects().length && !e.closest('a, button, summary, label, nav') && e.textContent.trim().length > 20; document.querySelector('h1')?.setAttribute('data-walk', 'title'); [...document.querySelectorAll('main p')].find(seen)?.setAttribute('data-walk', 'text'); })()");
-                await Hold("[data-walk='title']");
-                expect(await Eval("String(getSelection())") == "", "a long press on a title selected it");
-                await Hold("[data-walk='text']");
-                expect(await Eval("String(getSelection()).trim().length > 0") == "true", "a long press on a paragraph selected nothing");
-                await Eval("getSelection().removeAllRanges(); window.scrollTo(0, 0)");
-                await cdp.Send("Input.synthesizeScrollGesture", new JsonObject { ["x"] = 187, ["y"] = 600, ["yDistance"] = -400, ["gestureSourceType"] = "touch" });
+                await Eval("(() => { const seen = (e) => e.getClientRects().length && !e.closest('a, button, summary, label, nav') && e.textContent.trim().length > 20; document.querySelector('h1')?.setAttribute('data-walk', 'title'); [...document.querySelectorAll('main p')].find((e) => { if (!seen(e)) return false; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); })?.setAttribute('data-walk', 'text'); })()");
+                await Pick("[data-walk='title']");
+                expect(await Eval("String(getSelection()).trim()") == "", "a title can be selected");
+                await Pick("[data-walk='text']");
+                expect(await Eval("String(getSelection()).trim().length > 0") == "true", "a paragraph cannot be selected");
+                await Open(address + "/base/catalog?only=desktop-shell--dock--window--launcher");
+                expect((double)(await Q("document.documentElement.scrollHeight - innerHeight"))! > 200, "the page to scroll is not long enough");
+                await Swipe(187, 600, 0, -30);
                 await Task.Delay(400);
                 expect((double)(await Q("window.scrollY"))! > 100, "the page did not scroll with a finger");
                 await Shot("app-touch");
+                // a row that goes sideways still goes sideways under a finger
+                await Open(address + "/base/catalog?only=filter-chips-with-counts");
+                await Eval("(() => { const row = [...document.querySelectorAll('main *')].find((e) => e.scrollWidth > e.clientWidth + 40 && /auto|scroll/.test(getComputedStyle(e).overflowX)); row?.setAttribute('data-walk', 'row'); })()");
+                var (rx, ry) = await Center("[data-walk='row']");
+                await Task.Delay(300);
+                await Swipe(rx, ry, -15, 0);
+                await Task.Delay(400);
+                expect((double)(await Q("document.querySelector('[data-walk=row]').scrollLeft"))! > 20, "a sideways row did not scroll with a finger");
+                // sorting by the grip with a finger
+                await Open(address + "/base/catalog?only=sortable-list");
+                const string Order = "[...document.querySelectorAll('b-sortable-list .sort-grip, .sortable .sort-grip')].map((g) => g.closest('li, .row, tr')?.textContent.trim().replace(/\\s+/g, ' ')).join('|')";
+                var before = await Eval(Order);
+                var (gx, gy) = await Center(".sortable .sort-grip");
+                await Task.Delay(300);
+                // Center scrolls to what it asks for, so the second grip is measured where it stands, without another scroll
+                var ty = (double)(await Q("document.querySelectorAll('.sortable .sort-grip')[1].getBoundingClientRect().y + 22"))!;
+                await Fingers("touchStart", (gx, gy));
+                for (var i = 1; i <= 8; i++) await Fingers("touchMove", (gx, gy + (ty - gy + 20) * i / 8));
+                await Fingers("touchEnd"); await Task.Delay(500);
+                expect(await Eval(Order) != before, "a finger did not move a row of a sortable list by its grip");
             }
             finally
             {

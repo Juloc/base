@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Base.Tests;
 
@@ -55,6 +56,11 @@ public class AppTouchTests
             Assert.Contains("@layer apptouch", sheet);
             Assert.DoesNotContain("@layer parts", sheet);
         }
+        // dock.js names the same files by their versioned addresses, for a program whose desk asks for no zoom
+        var assets = kit.App.Services.GetRequiredService<Base.Ui.Assets>();
+        var helper = await kit.Client.GetStringAsync(assets.Url("dock.js"), ct);
+        Assert.Contains("new URL('" + assets.Url("c/AppTouch.css") + "', import.meta.url)", helper);
+        Assert.Contains("new URL('" + assets.Url("c/AppTouch.js") + "', import.meta.url)", helper);
         // taking the additions out gives a page without any trace: the switch adds, it changes nothing else
         var bare = Regex.Replace(error, @"<link rel=""stylesheet"" href=""/a/[^/""]+/c/AppTouch\.css"">|<script type=""module"" src=""/a/[^/""]+/c/AppTouch\.js""></script>", "")
             .Replace("<html class=\"app-touch\" ", "<html ").Replace(", maximum-scale=1, user-scalable=no", "");
