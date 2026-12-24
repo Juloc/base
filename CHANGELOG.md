@@ -8,6 +8,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.101 (tagged 24 Dec)
 
+- **Additive: `DeskFrame.NoticeKeys` (decision 1048):** the panel over the clock has "Mark all read", "Clear all" and "All notifications" as three keys under the list, in place of the head and the link below. Off by default.
+- **Additive: `LinkButton.InDesk` and `MenuItem.InDesk` (decision 1049):** in a window of the desk, a page of the desk's server opens an app of the desk as a window; everywhere else the link is unchanged. Off by default.
 - **Additive: `Spark.Max` and `NumberBox.SparkMax`:** the top of the scale, 100 for a share, so 67 % is two thirds high also when it never changes. Without it the highest value is the top, as before.
 
 ## 2.0.1-dev.100 (tagged 24 Dec)

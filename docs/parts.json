@@ -5447,7 +5447,8 @@
       "folder": "src/Base.Ui/Components/DeskFrame",
       "purpose": "The desktop shell of a page with Workspace.Desktop (SHELL-03, decision 389; the whole thing is at /base/catalog/desk).",
       "ids": [
-        "desktop-shell--dock--window--launcher"
+        "desktop-shell--dock--window--launcher",
+        "notification-keys"
       ],
       "entries": [
         {
@@ -5455,6 +5456,12 @@
           "title": "Desktop shell: dock, window, launcher",
           "group": "Frame",
           "purpose": "The desktop shell of a page with Workspace.Desktop (SHELL-03, decision 389; the whole thing is at /base/catalog/desk)."
+        },
+        {
+          "id": "notification-keys",
+          "title": "Notification keys",
+          "group": "Messages",
+          "purpose": "The panel over the clock of an app that turns on DeskFrame.NoticeKeys (decision 1048): no head; under the list one plate with \"Mark all read\", \"Clear all\" and…"
         }
       ],
       "variants": [],
@@ -5494,6 +5501,11 @@
         {
           "name": "NoticeCount",
           "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "NoticeKeys",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -11557,7 +11569,8 @@
       "ids": [
         "buttons-in-every-place",
         "a-key-that-is-off",
-        "buttons"
+        "buttons",
+        "open-an-app-in-the-desk"
       ],
       "entries": [
         {
@@ -11577,6 +11590,12 @@
           "title": "Buttons",
           "group": "Actions",
           "purpose": "A button sends its form; a link button leads somewhere."
+        },
+        {
+          "id": "open-an-app-in-the-desk",
+          "title": "Open an app in the desk",
+          "group": "Messages",
+          "purpose": "For a page of the desk's own server in a window of the desk (decision 1049): a plain click on such a link opens the app of its address as a window, as a click…"
         }
       ],
       "variants": [
@@ -11636,6 +11655,11 @@
         {
           "name": "Id",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "InDesk",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -14542,7 +14566,8 @@
       "folder": "src/Base.Ui/Components/Menu",
       "purpose": "A small menu at a button.",
       "ids": [
-        "menu"
+        "menu",
+        "open-an-app-in-the-desk"
       ],
       "entries": [
         {
@@ -14550,6 +14575,12 @@
           "title": "Menu",
           "group": "Actions",
           "purpose": "A small menu at a button."
+        },
+        {
+          "id": "open-an-app-in-the-desk",
+          "title": "Open an app in the desk",
+          "group": "Messages",
+          "purpose": "For a page of the desk's own server in a window of the desk (decision 1049): a plain click on such a link opens the app of its address as a window, as a click…"
         }
       ],
       "variants": [
@@ -14611,6 +14642,11 @@
         {
           "name": "If",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "InDesk",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -15868,7 +15904,8 @@
       "folder": "src/Base.Ui/Components/Notify",
       "purpose": "What the bell opens, the centre of the desk and the page of the notifications: the entries grouped by app (on a phone as joined cards), newest first, an unread…",
       "ids": [
-        "notifications"
+        "notifications",
+        "notification-keys"
       ],
       "entries": [
         {
@@ -15876,6 +15913,12 @@
           "title": "Notifications",
           "group": "Messages",
           "purpose": "What the bell opens, the centre of the desk and the page of the notifications: the entries grouped by app (on a phone as joined cards), newest first, an unread…"
+        },
+        {
+          "id": "notification-keys",
+          "title": "Notification keys",
+          "group": "Messages",
+          "purpose": "The panel over the clock of an app that turns on DeskFrame.NoticeKeys (decision 1048): no head; under the list one plate with \"Mark all read\", \"Clear all\" and…"
         }
       ],
       "variants": [],
@@ -15884,6 +15927,11 @@
       "members": [
         {
           "name": "Bulk",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Keys",
           "type": "bool",
           "access": "init"
         }
