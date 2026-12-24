@@ -144,14 +144,17 @@ public class Parts7bTests
     }
 
     [Fact]
-    public void A_charts_axis_has_up_to_five_evenly_spaced_labels_and_every_second_one_leaves_a_phone()
+    public void A_charts_axis_names_all_of_twelve_short_labels_and_a_narrow_card_keeps_every_second_and_the_last()
     {
         var html = Render(Sample(12));
         var axis = Regex.Match(html, "<div class=\"ch-axis\".*?</div>").Value;
-        Assert.Equal(4, Regex.Matches(axis, "<span").Count);
-        Assert.Contains("class=\"ch-x-0 first\">M1<", axis);
-        Assert.Equal(2, Regex.Matches(axis, "ch-opt").Count);               // a phone keeps M1 and M7
-        Assert.Equal(["M1", "M4", "M7", "M10"], Regex.Matches(axis, @">(M\d+)<").Select(m => m.Groups[1].Value).ToArray());
+        Assert.Equal(12, Regex.Matches(axis, "<span").Count);
+        Assert.Contains("class=\"ch-x-0 first ch-opt\">M1<", axis);
+        Assert.Equal(6, Regex.Matches(axis, "ch-opt").Count);               // a narrow card keeps M2, M4 ... M12
+        Assert.Contains("class=\"ch-x-100 last\">M12<", axis);
+        // more than twelve: at one even step, and always the last one
+        var month = Regex.Match(Render(Sample(30)), "<div class=\"ch-axis\".*?</div>").Value;
+        Assert.Equal(["M1", "M9", "M17", "M25", "M30"], Regex.Matches(month, @">(M\d+)<").Select(m => m.Groups[1].Value).ToArray());
         // a short chart shows all its labels and drops none
         var few = Regex.Match(Render(Sample(3)), "<div class=\"ch-axis\".*?</div>").Value;
         Assert.Equal(3, Regex.Matches(few, "<span").Count);
@@ -177,9 +180,9 @@ public class Parts7bTests
     }
 
     [Theory]
-    [InlineData(ChartKind.Bars, "ch-bars", false)]
-    [InlineData(ChartKind.BarsHorizontal, "ch-bars-h", true)]
-    public void A_bar_chart_writes_one_bar_per_value_scaled_by_the_highest_single_value_and_works_without_script(ChartKind kind, string cls, bool horizontal)
+    [InlineData(ChartKind.Bars, "ch-bars", false, "ch-v-92")]      // columns: the scale ends just above the highest value (decision 1012)
+    [InlineData(ChartKind.BarsHorizontal, "ch-bars-h", true, "ch-v-80")]
+    public void A_bar_chart_writes_one_bar_per_value_scaled_by_the_highest_single_value_and_works_without_script(ChartKind kind, string cls, bool horizontal, string longest)
     {
         var html = Render(new Chart("cb", [new("A", 1), new("B")], [new ChartPoint("x", [30, 40]), new ChartPoint("y", [0, 80])]) { Kind = kind });
         Assert.Contains(cls, html);
@@ -187,7 +190,7 @@ public class Parts7bTests
         Assert.DoesNotContain("<path class=\"ch-layer", html);              // no area layer
         Assert.DoesNotContain("data-total", html);                          // a sum of bars means nothing
         Assert.Equal(horizontal, html.Contains("class=\"ch-rows"));
-        Assert.Contains("ch-v-80", html);                                    // 80 is the highest value, the scale tops at 100 (8 % room above it): the longest bar stays clear of the edge
+        Assert.Contains(longest, html);                                       // 80 is the highest value: the longest bar stays clear of the edge (rows: the scale tops at 100)
         Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
     }
 
