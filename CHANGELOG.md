@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.96 (on dev; the release will be 2.0.1)
 
+- **Additive: the forms of a window that tidies many things at once (decision 1044).** `NavLink.Dialog` (a `Capsule` whose ways load into the open dialog), `FormSegmented.NoneKey` (nothing chosen at first, a second press takes the choice back; element `b-maybe`), `FoldCard.Under` (a choice over the full width in the head), `DialogCard.FootLine` (a quiet sentence over the foot's keys). In a sheet (`AsSheet`) a foot with one key alone has it over the full width.
+
 ## 2.0.1-dev.95 (tagged 24 Dec)
 - **Fixed (speed): the read connection of the pages dropped the `Options` of the connection string.** An app that turns the JIT compiler of PostgreSQL off (`Options=-c jit=off`) had it on for every page. Both are sent now; the read connection still refuses every write.
 - **Fixed: a `JobKey` in a place of one width (two places of an app shelf or an updates list) is as large as the plain key beside it** (words, weight, height, the sign of the round key); the sentence after a fault stands beside the key on a shelf card and takes its own line elsewhere (decision 1038).
