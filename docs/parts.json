@@ -287,6 +287,11 @@
           "access": "init"
         },
         {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Href",
           "type": "string",
           "access": "init"
@@ -428,6 +433,11 @@
         {
           "name": "Cat",
           "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Dialog",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -19657,6 +19667,11 @@
         {
           "name": "Cat",
           "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Dialog",
+          "type": "bool",
           "access": "init"
         },
         {
