@@ -15,7 +15,12 @@
   .page-head.with-tabs > .page-tabs { flex: 1 1 100%; }
   .page-tabs > .capsule.swipe { width: 100%; padding-inline-end: 3px; --fade-r: 0px; }
   .page-tabs > .capsule > .capsule-item { flex: 1 1 0; }
-  .shell.head-tabs > .shell-body > .shell-main > .page-head.with-tabs { min-height: 0; margin: 0 0 10px; padding: 0; }
+  /* one line after another, 10 px apart, from 10 px under the bar; the search of the bar (FilterBar.Strip) opens above the tabs */
+  .shell.head-tabs > .shell-body > .shell-main { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
+  .shell.head-tabs > .shell-body > .shell-main > .page-head.with-tabs { min-height: 0; margin: 0; padding: 0; gap: 0; }
+  .shell.head-tabs .page-tabs > .capsule.capsule { margin: 0; }
+  .shell.head-tabs > .shell-body > .shell-main > .page { display: contents; }
+  .shell.head-tabs .fbar.strip > .fb-form { order: -1; }
 }
 /* a phone: the list's search is a line of the page, not a key of the bar */
 @media (max-width: 899px) {
