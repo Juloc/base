@@ -10,6 +10,7 @@ src/Base.Ui/Components/DeskFrame/Widgets.js
 src/Base.Ui/Components/DeskSearch/Search.js
 src/Base.Ui/Components/DeskUpdates/DeskUpdates.js
 src/Base.Ui/Components/DialogHost/DialogHost.js
+src/Base.Ui/Components/Endless/Endless.js
 src/Base.Ui/Components/FilePick/FilePick.js
 src/Base.Ui/Components/FloatWindow/FloatWindow.js
 src/Base.Ui/Components/JobKey/JobKey.js
@@ -17,6 +18,7 @@ src/Base.Ui/Components/JobPanel/JobPanel.js
 src/Base.Ui/Components/Launcher/Home.js
 src/Base.Ui/Components/LiveRegion/LiveRegion.js
 src/Base.Ui/Components/LiveTerminal/LiveTerminal.js
+src/Base.Ui/Components/Media/MediaView.js
 src/Base.Ui/Components/Notify/Notify.js
 src/Base.Ui/Components/Pager/Pager.js
 src/Base.Ui/Components/Passkey/Passkey.js
@@ -25,5 +27,6 @@ src/Base.Ui/Components/SoftNav/SoftNav.js
 src/Base.Ui/Components/StepTimeline/StepTimeline.js
 src/Base.Ui/Components/Swap/Swap.js
 src/Base.Ui/Components/Table/Table.js
+src/Base.Ui/Components/Tabs/TabPanel.js
 src/Base.Ui/Components/WakeAsk/WakeAsk.js
 src/Base.Ui/Components/Zone/Zone.js
