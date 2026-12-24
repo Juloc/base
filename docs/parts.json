@@ -4862,6 +4862,11 @@
           "name": "Undated",
           "type": "Func<TRow, bool>",
           "access": "init"
+        },
+        {
+          "name": "WithDate",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
