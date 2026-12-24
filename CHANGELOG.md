@@ -5,6 +5,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
+- **Fixed (speed): the read connection of the pages dropped the `Options` of the connection string.** An app that turns the JIT compiler of PostgreSQL off (`Options=-c jit=off`) had it on for every page. Both are sent now; the read connection still refuses every write.
 
 - **Fixed: a `JobKey` in a place of one width (two places of an app shelf or an updates list) is as large as the plain key beside it** (words, weight, height, the sign of the round key); the sentence after a fault stands beside the key on a shelf card and takes its own line elsewhere (decision 1038).
 - **Additive: `AppShelf.OneColumn` and `AppShelf.Menus`** (rows one below the other at every width, each may end in its "⋮" without a key).
