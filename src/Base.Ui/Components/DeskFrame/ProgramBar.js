@@ -113,8 +113,8 @@ export function programBar(win, tools, desk, press) {
   bar.classList.toggle('d-wfit', ladder);
 
   const pills = tools.filter((t) => t.pill), rest = tools.filter((t) => !t.pill && !t.end), end = tools.filter((t) => !t.pill && t.end);
-  // a program that names no numbers for the end keeps the older order: its tools stand at the right
-  const order = end.length || of ? [...pills, ...rest, null, ...end] : [...pills, null, ...rest];
+  // beside the window's title all tools stand at the right; a program that names no numbers for the end keeps the older order, its tools at the right too
+  const order = !named ? [null, ...rest, ...end] : end.length || of ? [...pills, ...rest, null, ...end] : [...pills, null, ...rest];
 
   const keys = new Map([...box.querySelectorAll('button.d-wtool')].map((b) => [b.dataset.tool, b]));
   const groups = [...box.querySelectorAll(':scope > .capsule')];

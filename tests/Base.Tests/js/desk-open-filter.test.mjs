@@ -203,7 +203,9 @@ test('colour: 0 to 9, only on a tool with go', () => {
 });
 
 test('the signs of a load are known; a field the desk does not know is dropped, never the bar', () => {
-  for (const icon of ['cpu', 'memory', 'disk']) assert.equal(barOf({ icon }).tools[0].icon, icon);
+  for (const icon of ['cpu', 'memory', 'disk', 'plug']) assert.equal(barOf({ icon }).tools[0].icon, icon);
+  const unknown = barOf({ icon: 'no-such-picture' });
+  assert.ok(unknown && !('icon' in unknown.tools[0]), 'an unknown picture costs only the picture');
   const got = barOf({ frobnicate: 'x', style: 'color:red', className: 'd-wgo', html: '<b>', url: 'https://example.org/' });
   assert.deepEqual(got.tools[0], { id: 'a', label: 'A', text: '', chevron: false, pill: false });
 });

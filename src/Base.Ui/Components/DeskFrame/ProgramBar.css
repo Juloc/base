@@ -36,6 +36,8 @@
 .d-wtools.d-few > .d-wend:not(:has(.d-wic)) { display: none; }
 
 /* ---- a bar with a set-in bar, meters and a fixed order of shortening (decision 1047, ProgramBar.js): the set-in bar is the kit's own (.capsule, Tabs.css), here only its place and measures; the bar of a meter is the kit's inline meter ---- */
+.d-win:has(> .d-wbar.d-wfit) { --win-bar: 46px; }      /* the approved measures of such a bar in a window: 46 px, the set-in bar 36, the mark 28 */
+.d-wfit > .d-wtools[data-program] .mk { --s: 28px; }
 .d-wbar.d-measure > b, .d-wbar.d-wfit > b { flex: none; }      /* a name is whole or away, never cut */
 .d-wtools[data-program] > .capsule { display: flex; flex: none; align-self: center; width: max-content; min-width: 0; max-width: none; margin: 0 6px; overflow: visible; }
 .d-wtools[data-program] > .capsule > .d-wtool.capsule-item { flex: none; gap: 6px; min-height: 0; height: 30px; padding: 0 12px; border: 0; font: 600 13px/1.4 var(--font); }
@@ -49,7 +51,7 @@
 .d-wtools[data-program] b-meter.meter-inline > .meter-pct { display: none; }
 .d-wtools[data-program] b-meter.meter-inline > .meter { flex: none; width: 52px; }
 .d-wtools.d-under b-meter.meter-row.meter-inline { flex-direction: column; align-items: stretch; gap: 3px; font-size: 12px; line-height: 1.2; }
-.d-wtools.d-under b-meter.meter-inline > .meter-text { text-align: left; }
+.d-wtools.d-under b-meter.meter-inline > .meter-text { min-width: 56px; text-align: left; }      /* under its number the bar is at least this wide: taking it away later still makes room */
 .d-wtools.d-under b-meter.meter-inline > .meter { width: auto; height: 7px; }
 .d-wtools.d-nobars b-meter.meter-inline > .meter { display: none; }
 .d-wmeter:is(.d-w-warn, :has(> b-meter.warn)) > .d-wic > .icon { color: var(--warn); }
