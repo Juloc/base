@@ -21,7 +21,8 @@ g -C "$repo" init -q -b main; g -C "$repo" add -A; g -C "$repo" commit -q -m old
 printf 'namespace Base.Ui;\npublic sealed class ItemHead { }\npublic record FooSpec<T>(T Value);\ninternal class Hidden { }\n' > "$repo/src/Base.Ui/New.cs"
 # a working-tree file that is not committed must not count
 printf 'public class Stray { }\n' > "$repo/src/Base.Ui/Stray.cs"
-g -C "$repo" add src/Base.Ui/New.cs; g -C "$repo" commit -q -m new
+mkdir -p "$repo/src/Base.Ui/Texts"; printf '# texts\ninstall.sub = A window of its own\nmenu.more = More\nonly.base = Base\n' > "$repo/src/Base.Ui/Texts/en.txt"
+g -C "$repo" add src/Base.Ui/New.cs src/Base.Ui/Texts/en.txt; g -C "$repo" commit -q -m new
 N="$repo/scripts/name-clash.sh"
 printf '# apps\nowner/base\nowner/todo notrailer\nowner/finance\n' > "$tmp/apps.txt"
 
@@ -34,7 +35,10 @@ mkapp() { # name, then "path=content" pairs
   g -C "$w" init -q -b main; g -C "$w" add -A; g -C "$w" commit -q -m app; g -C "$w" remote add origin "$remote/owner/$name.git"; g -C "$w" push -q origin main
 }
 mkapp todo "src/Todo/Components/ItemCells.cs=internal sealed class ItemHead : IComponent { }" "src/Use.cs=// the ItemHead component, used here: <ItemHead />" "base/src/Base.Ui/FooSpec.cs=public record FooSpec<T>(T V);"
-mkapp finance "base/src/Base.Ui/ItemHead.cs=public sealed class ItemHead { }" "src/Finance.cs=var x = new ItemHead();"
+mkapp finance "base/src/Base.Ui/ItemHead.cs=public sealed class ItemHead { }" "src/Finance.cs=var x = new ItemHead();" "src/Finance/Texts/en.txt=install.sub = Under the page
+#! override
+menu.more = Even more
+own.key = Own" "base/src/Base.Ui/Texts/en.txt=only.base = Base"
 mkapp stranger "src/ItemHead.cs=public class ItemHead { }"
 git init -q --bare -b main "$remote/owner/gone.git"   # empty: cannot be fetched at HEAD
 printf '# apps\nowner/base\nowner/todo notrailer\nowner/finance\nowner/missing\n' > "$tmp/apps.txt"
@@ -44,8 +48,13 @@ echo "a clash"
 out="$("$N" --list "$tmp/apps.txt" 2>&1)"; rc=$?
 check "exit 1" test "$rc" -eq 1
 check "the one clash is named with repo and path" has "ItemHead: owner/todo src/Todo/Components/ItemCells.cs" "$out"
-check "exactly one clash line" test "$(grep -c '^[A-Za-z]*: owner/' <<< "$out")" -eq 1
-check "last line counts one clash" test "$(tail -n1 <<< "$out")" = "name clash: 1 (ItemHead)"
+check "exactly one clash of a type" test "$(grep -c '^[A-Za-z]*: owner/' <<< "$out")" -eq 1
+check "a text the app has too is named with its file" has "text install.sub: owner/finance src/Finance/Texts/en.txt" "$out"
+check "a text the app replaces on purpose and one only under base/ are no clash" test "$(grep -c '^text ' <<< "$out")" -eq 1
+check "last line counts both" test "$(tail -n1 <<< "$out")" = "name clash: 2 (ItemHead, text install.sub)"
+g -C "$tmp/seed-finance" checkout -q -b dev; sed -i 's/^install.sub/install.page_sub/' "$tmp/seed-finance/src/Finance/Texts/en.txt"; g -C "$tmp/seed-finance" commit -qam fix; g -C "$tmp/seed-finance" push -q origin dev
+out="$("$N" --list "$tmp/apps.txt" 2>&1)"
+check "the branch dev counts, not the default one" test "$(grep -c '^text ' <<< "$out")" -eq 0
 check "an app that cannot be fetched is listed, not a clash" has "not checked: owner/missing" "$out"
 check "the base itself and the unlisted repo are not searched" bash -c '[ ! -d "$1/owner/base" ] && [ ! -d "$1/owner/stranger" ]' _ "$tmp/cache"
 check "a name only under base/ (FooSpec) is no clash" bash -c '! grep -q "^FooSpec" <<< "$1"' _ "$out"

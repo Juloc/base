@@ -910,6 +910,7 @@ public sealed class DialogCard(string titleKey, string closeHref, IComponent[] b
         h.Close(Tag.Div);
         if (!AsSheet || start.Length + end.Length > 0)
         {
+        if (start.Length > 0) h.Use("c/DialogFoot.css");
             h.Open(Tag.Div); h.Class("sheet-foot"u8);
             if (start.Length > 0) { h.Open(Tag.Div); h.Class("sheet-foot-start"u8); foreach (var s in start) SheetFoot.Key(ref h, s, start: true); h.Close(Tag.Div); }
             h.Open(Tag.Div); h.Class("sheet-foot-end"u8); foreach (var e in end) SheetFoot.Key(ref h, e, start: false); h.Close(Tag.Div);

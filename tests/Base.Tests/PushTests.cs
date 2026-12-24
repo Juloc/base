@@ -620,7 +620,7 @@ public class PushTests
         Assert.Contains("x.origin === self.location.origin ? x.pathname + x.search + x.hash : LIST", worker);    // the link is followed only on this origin
         Assert.Contains("const APP = \"Start App\";", worker);                                              // the name of the app, as JSON text
         Assert.DoesNotContain("/api", worker);                                                              // the worker still names no door and keeps no answer of the API (SEC-08)
-        Assert.Single(Regex.Matches(worker, @"\.put\("));                                         // and still writes the cache in one place only
+        Assert.DoesNotContain(".put(", worker);                                         // and still writes no answer to the cache
         Assert.DoesNotContain("importScripts", worker);
     }
 
