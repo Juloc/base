@@ -119,11 +119,12 @@
 }
 
 /* ---------- states ---------- */
-/* under the mouse (decision 1037), only where there is one to hover with, so nothing stays lit after a tap: a filled or tinted key is a shade darker (dark: lighter), a white one takes a trace of the accent,
+/* under the mouse (decision 1037), only where there is one to hover with, so nothing stays lit after a tap: a solid key is a shade darker (dark: lighter), a tinted one takes more of its word colour, a white one takes a trace of the accent,
    a key without a fill gets a soft ground. No movement and no size; pressing moves every kind down. A disabled or busy key takes no pointer at all (below). */
 @media (hover: hover) {
   .btn:where(:not(.ghost:not(.dgo, .solid), .quiet, .bare, .link, .screen)):hover { background: var(--over-plate); }
-  .btn:is(.go, .strong, .solid, .speaking):hover, .btn.f-b:is(.tone-accent, .tone-ok, .tone-bad):hover, b-copy.copied > .btn.copy-btn:hover { background: var(--over-filled); }
+  .btn:is(.go, .strong, .solid, .speaking):hover, b-copy.copied > .btn.copy-btn:hover { background: var(--over-filled); }
+  .btn.f-b:is(.tone-accent, .tone-ok, .tone-bad):hover { background: var(--over-tinted); }
   .btn.ghost:where(:not(.dgo, .solid)):hover { --own: var(--accent-soft); }
   .btn.ghost.icon-only:where(:not(.dgo, .solid)):hover { --own: var(--over-icon); }
   .btn.outline.icon-only:hover { --btn-ink: var(--text); }
@@ -132,7 +133,8 @@
   .btn.bare:hover { --own: var(--over-icon); }
   .btn.screen:hover { --own: var(--screen-key-hover); }
   .btn.link:hover { text-decoration: underline; }
-  .btn.dgo:where(:not(.solid, .go, .strong)):hover, .btn.quiet.danger-ink:hover { --btn-ink: var(--over-danger-ink); }
+  .btn.dgo:where(:not(.solid, .go, .strong)):hover { background: var(--over-danger-plate); --btn-ink: var(--over-danger-ink); }
+  .btn.quiet.danger-ink:hover { --btn-ink: var(--over-danger-ink); }
 }
 .btn:active { transform: translateY(1px); --btn-edge: var(--raised-down); }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

@@ -341,10 +341,10 @@
   --on-tile: oklch(1 0 0);                                                          /* the symbol on a state tile */
   --btn-fill: light-dark(var(--surface), oklch(0.33 0 0));                          /* the white button (secondary, Cancel) */
   /* UNDER THE MOUSE (decision 1037): every pressable thing answers, from these tokens and those of the block "RAISED, resolved per element" below, only inside @media (hover: hover). No state moves or changes a size. */
-  --over-row: color-mix(in oklab, var(--accent) 6%, var(--key-fill));              /* a raised row of a white key whose fill another token names (the explorer table) */
+  --over-row: color-mix(in oklab, var(--accent) 10%, var(--key-fill));             /* a raised row of a white key whose fill another token names (the explorer table) */
   --over-icon: color-mix(in oklab, var(--text) 8%, transparent);                   /* a key without a fill: a round soft ground */
   --over-danger-ink: color-mix(in oklab, var(--danger) 80%, var(--text));          /* red words on a hovered white key: the plate takes some of their contrast, the word gets it back */
-  --over-shade: light-dark(oklch(0 0 0), oklch(1 0 0));                            /* what a filled or tinted key is mixed with: darker in light, lighter in dark */
+  --over-shade: light-dark(oklch(0 0 0), oklch(1 0 0));                            /* what a solid key is mixed with: darker in light, lighter in dark */
   --m-lift: 1;                                                                      /* how strong the fall of a raised part is (the elevation step "strong" raises it) */
   --tile-ok: oklch(0.62 0.16 150);     /* the tile of a state: its own colour for the fill and for the edges, never the accent */
   --tile-warn: oklch(0.62 0.16 75);
@@ -441,8 +441,10 @@
   --raised-step-fail: var(--raised), inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent);
   --raised-result-ok: var(--raised-small), inset 0 0 0 1.5px color-mix(in oklab, var(--tile-ok) 55%, transparent);
   --raised-result-fail: var(--raised-small), inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent);
-  --over-plate: color-mix(in oklab, var(--accent) 6%, var(--own));                  /* under the mouse, a white raised plate: its own fill with a trace of the accent */
-  --over-filled: color-mix(in oklab, var(--over-shade) 9%, var(--own));             /* under the mouse, a filled or tinted key: its own fill, a shade darker (dark: lighter) */
+  --over-plate: color-mix(in oklab, var(--accent) 10%, var(--own));                 /* under the mouse, a white raised plate: its own fill with a trace of the accent */
+  --over-danger-plate: color-mix(in oklab, var(--danger) 10%, var(--own));          /* under the mouse, a white key with red words (.btn.dgo): a trace of the red, not of the accent */
+  --over-filled: color-mix(in oklab, var(--over-shade) 9%, var(--own));             /* under the mouse, a solid key: its own fill, a shade darker (dark: lighter) */
+  --over-tinted: color-mix(in oklab, var(--btn-ink) 12%, var(--own));               /* under the mouse, a tinted key: a little more of its own word colour (--btn-ink), so the hue stays; darker in light, lighter in dark by itself */
 }
 
 @supports (transition-timing-function: linear(0, 1)) {
