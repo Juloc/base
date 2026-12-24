@@ -218,3 +218,10 @@ b-marked.marked-field { display: block; min-width: 0; }
   :root:root:root:root :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], .code, .head-field-input), select, textarea, [contenteditable]:not([contenteditable="false"]), .mf-mirror, .dd-button:not(.fb-form *), .bd-button:not(.fb-form *)) { font-size: 1rem; }
   .fb-form .list-bar-search .input::placeholder { font-size: var(--text-s); }
 }
+
+/* the fields of a short entry (EntryFields): digits of one width, and closer edges where two stand beside each other on a phone or the number is beside its slider */
+.score-field .input { font-variant-numeric: tabular-nums; }
+@container entry (max-width: 33.99rem) {
+  .entry-grid :is(.input, .dd-button, .select) { padding-inline: 10px; }
+  .pulled > .input { padding-inline: var(--s2); }
+}

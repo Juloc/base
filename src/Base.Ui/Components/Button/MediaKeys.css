@@ -66,3 +66,4 @@
 /* the "⋮" of a banner (decision 956): the glass of its way back */
 .media-hero-more summary.btn { border-radius: var(--r-full); background: var(--glass-fill); color: var(--on-scrim); box-shadow: var(--glass-key); backdrop-filter: blur(10px); }
 .media-hero.has-menu:not(.has-image) .media-hero-more summary.btn { background: var(--btn-fill); color: var(--text); box-shadow: var(--raised); }
+.entry-grid b-stepper > .btn { width: calc(var(--input-h) - 6px); min-width: 0; height: calc(var(--input-h) - 6px); min-height: 0; }     /* the two keys of a count inside a field's height (EntryFields) */
