@@ -6,8 +6,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.92 (on dev; the release will be 2.0.1)
 
-## 2.0.1-dev.91 (tagged 24 Dec)
-## 2.0.1-dev.91 (on dev; the release will be 2.0.1)
 - **`Shortcut.Dialog` and `PrintButton` in a page's "⋮" (additive):** a key may open a dialog page over the page; a print button among the actions is a line of the menu.
 - **`TimeBlock.Dialog`, `AllDayItem.Dialog`, `AgendaEntry.Dialog` (additive, off by default):** the entry's page opens as a dialog over the calendar, as `LinkButton.Dialog` does.
 - **`MonthGrid.Neighbours` (additive, off by default):** the days of the neighbouring months in the first and last week show their entries, paler, and are links; `MonthGrid.Weeks(month)` names the days the page has to pass.
@@ -18,6 +16,12 @@ what apps rely on; such changes are marked **Breaking**.
 - **Keyboard shortcuts of a page (additive, opt-in, decision 950):** `PageKeys(Shortcut.Go("t", textKey, "/today"), Shortcut.Press("c", textKey, "control-id"))`, `?` lists them, `PageKeys.Entry()` puts the list into a menu, `MenuItem { Key = "c" }` shows the key at its end. The person turns them off in that list (setting `page_keys`).
 - **Pages print cleanly (additive; changes only the printed page, decision 951):** every page links `print.css` for paper (no menu, bars or buttons, one line on top, black on white, a calendar's grids fitted to one page); new part `PrintButton`; new symbol `printer`.
 - **Additive: headings in the administration's menu:** an area of the administration may name a `Place.NavGroup`; the side menu and the phone's list then write it as a small heading over the areas that share it. Without one nothing changes.
+- **Fixed: in a window of the desk and on the desk of a phone a floating bar stood over the middle of the page (changes the placing in every app with a desk):** it stands at the lower edge and in the middle of the content, right of a window's side list, and the room at the end of the page follows. Pages outside a window are unchanged. `SettingsWindow.css` names the side list's width `--win-side-w`.
+- **Fixed: a `JobKey` whose page no longer writes it takes over the named parts (decision 995).** When a job ended and the fresh page has a plain link in the key's place, the parts of `data-parts` and the counts of the menu stayed as they were while it ran.
+- **A browser gets `/favicon.ico` in every app:** an app without designed icons answers it with its drawn icon as PNG (an app's own file in the web root still wins). Before it was 404.
+- **`SharedSuffixes` knows `blob.core.windows.net` and `web.core.windows.net`:** two Azure storage accounts are not one owner.
+
+## 2.0.1-dev.91 (tagged 24 Dec)
 - **Fixed: the bell of an unread card lay on the first letter of the app's name** (the desk's panel and the phone's sheet): the cards have a strip at the left for it, read and unread ones with the same text edge.
 - **Fixed (AUTH-12):** an administrator can be blocked, lowered or deleted whenever another one can sign in; before, one without a confirmed authenticator was refused although another administrator existed. An imported administrator whose import is still valid now counts as one who can sign in. `UserStore.CountOtherActiveAdminsAsync`.
 - **Additive (the import):** `PeopleImport.ImportAsync` with the app's own write in the same transaction and a reference, `FindAsync`, `ReplacePasswordAsync`; `BaseAppOptions.AfterMigrations`. A replaced password marks the person as imported again until the first sign-in with it; only for an imported person is an old hash read, as before. It replaces only the password of a person an import made, never of one of the hub or an outside provider, and gives one to a person without a password only when asked. An import that runs out keeps the last administrator who can sign in.
@@ -25,12 +29,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **A filter of a `FilterBar` is said by its symbol and the chosen names (look change for every app with a filter bar):** "[person] Mia, Ben, +3", as many names as fit; while nothing is chosen the symbol and the filter's own name, never "any". A screen reader and the tooltip always get the name. `FilterItem.Sign(icon)` sets the symbol, else the base takes one by what the filter is (calendar, check, person, list). The fields have one fixed width, a range of days a wider one in which two days with their years are read whole. The row no longer wraps and the search is wider: the filters that do not fit the bar's width stand behind "Filter" from the end, decided by the server's widths and the stylesheet, so nothing moves after load. An app has nothing to change.
 - `UpdateHero` keeps its height on a phone: while updates run its meter stands in the place of the second line, so the rows below do not move.
 - **Fixed: in a low window the mark of a machine without a picture was cut at its lower edge** (`StartTiles`).
-
-- **Fixed: in a window of the desk and on the desk of a phone a floating bar stood over the middle of the page (changes the placing in every app with a desk):** it stands at the lower edge and in the middle of the content, right of a window's side list, and the room at the end of the page follows. Pages outside a window are unchanged. `SettingsWindow.css` names the side list's width `--win-side-w`.
-
-- **Fixed: a `JobKey` whose page no longer writes it takes over the named parts (decision 995).** When a job ended and the fresh page has a plain link in the key's place, the parts of `data-parts` and the counts of the menu stayed as they were while it ran.
-- **A browser gets `/favicon.ico` in every app:** an app without designed icons answers it with its drawn icon as PNG (an app's own file in the web root still wins). Before it was 404.
-- **`SharedSuffixes` knows `blob.core.windows.net` and `web.core.windows.net`:** two Azure storage accounts are not one owner.
 
 ## 2.0.1-dev.90 (tagged 24 Dec)
 
