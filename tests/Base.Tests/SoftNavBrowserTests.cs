@@ -213,14 +213,48 @@ public class SoftNavBrowserTests
         Assert.Equal("1", await page.TextAsync("String(document.querySelectorAll('.actions-dock').length)"));
         var below = $"String(Math.round({Entry}.getBoundingClientRect().bottom - {Dock}.getBoundingClientRect().bottom))";
         Assert.InRange(int.Parse(await page.TextAsync(below), System.Globalization.CultureInfo.InvariantCulture), 0, 40);
-        Assert.True(await page.IsAsync($"{Dock}.getBoundingClientRect().top < {Dock}.previousElementSibling.getBoundingClientRect().bottom"), "it lies over the long mail");
+        const string Column = Dock + ".parentElement";          // the box that sticks (IconsWhenNarrow)
+        Assert.True(await page.IsAsync($"{Dock}.getBoundingClientRect().top < {Column}.previousElementSibling.getBoundingClientRect().bottom"), "it lies over the long mail");
         await page.RunAsync($"{Entry}.scrollTop = {Entry}.scrollHeight");
-        await page.UntilAsync($"{Dock}.getBoundingClientRect().top >= {Dock}.previousElementSibling.getBoundingClientRect().bottom - 1 && {Dock}.getBoundingClientRect().bottom <= {Dock}.nextElementSibling.getBoundingClientRect().top + 1");
+        await page.UntilAsync($"{Dock}.getBoundingClientRect().top >= {Column}.previousElementSibling.getBoundingClientRect().bottom - 1 && {Dock}.getBoundingClientRect().bottom <= {Column}.nextElementSibling.getBoundingClientRect().top + 1");
         await page.LoadAsync("/base/catalog/mail-split?m=3", 1440);          // a short mail: right under it
-        Assert.True(await page.IsAsync($"Math.abs({Dock}.getBoundingClientRect().top - {Dock}.previousElementSibling.getBoundingClientRect().bottom) <= 32"));
+        Assert.True(await page.IsAsync($"Math.abs({Dock}.getBoundingClientRect().top - {Column}.previousElementSibling.getBoundingClientRect().bottom) <= 32"));
         await page.WidthAsync(375);
         await page.LoadAsync("/base/catalog/mail-split?m=3", 375);
         Assert.True(await page.IsAsync($"{Dock}.offsetHeight === 0 && document.querySelector('.shell-head .top-acts') !== null"));
+        page.AssertNoScriptError();
+    }
+
+    /// <summary>The forms of decision 1045 in a browser: the pill in a narrow column shows its signs with every key in the line, and on a phone the bar is seen only when the search key asks, the way back closes it and no row moves.</summary>
+    [Fact]
+    public async Task The_pill_shows_signs_in_its_column_and_the_phones_bar_opens_on_asking()
+    {
+        const string Dock = "document.querySelector('.actions-dock.under')";
+        const string Keys = Dock + ".querySelectorAll('.dock-acts > .btn.dock-act:not(.page-more-btn, .bar-del, .below-1280)')";
+        await using var page = await Page.OpenAsync(role: "admin");
+        await page.WidthAsync(1440);
+        await page.LoadAsync("/base/catalog/mail-split?m=3", 1440);
+        await page.UntilAsync($"{Dock}.offsetHeight > 0");
+        Assert.InRange(int.Parse(await page.TextAsync($"String({Dock}.parentElement.clientWidth)"), System.Globalization.CultureInfo.InvariantCulture), 520, 760);
+        Assert.Equal("6", await page.TextAsync($"String({Keys}.length)"));
+        Assert.True(await page.IsAsync($"[...{Keys}].every(k => k.offsetWidth === 50 && k.querySelector('.act-label').offsetWidth <= 1 && k.title)"), "signs alone, with their names as tooltips");
+        Assert.True(await page.IsAsync($"{Dock}.querySelector('.bar-del .act-label').offsetWidth > 20"), "delete keeps its word");
+        Assert.True(await page.IsAsync($"![...{Dock}.querySelectorAll('.act-menu > [data-moved]')].some(k => getComputedStyle(k).display !== 'none')"));
+        Assert.True(await page.IsAsync($"[...{Dock}.querySelectorAll('.below-1280')].every(k => getComputedStyle(k).display === 'none')"));
+
+        const string Form = "document.querySelector('.fbar.on-ask > .fb-form')";
+        const string Row = "document.querySelector('.split-list a.row').getBoundingClientRect().top";
+        const string Search = "document.querySelector('.shell-head > .top-search')";
+        await page.WidthAsync(390);
+        await page.LoadAsync("/base/catalog/mail-split", 390);
+        await page.UntilAsync($"getComputedStyle({Form}).display === 'none' && getComputedStyle({Search}).display !== 'none'");
+        var top = await page.TextAsync($"String({Row})");
+        await page.ClickAsync(".shell-head > .top-search");
+        await page.UntilAsync($"getComputedStyle({Form}).display !== 'none' && getComputedStyle({Search}).display === 'none'");
+        Assert.Equal(top, await page.TextAsync($"String({Row})"));
+        await page.RunAsync("history.back()");
+        await page.UntilAsync($"getComputedStyle({Form}).display === 'none' && getComputedStyle({Search}).display !== 'none'");
+        Assert.Equal(top, await page.TextAsync($"String({Row})"));
         page.AssertNoScriptError();
     }
 

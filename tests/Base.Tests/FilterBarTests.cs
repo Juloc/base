@@ -74,10 +74,10 @@ public class FilterBarTests
     public void With_PhoneOnAsk_the_bar_says_so_asks_at_its_search_and_is_kept_while_something_is_on()
     {
         var quiet = Render(new FilterBar("s", "/", []) { PhoneOnAsk = true });
-        Assert.StartsWith("<div class=\"fbar ask\"><form class=\"fb-form\" method=\"get\" action=\"/#list-bar-search\"", quiet);
-        Assert.StartsWith("<div class=\"fbar ask kept\">", Render(new FilterBar("s", "/", []) { PhoneOnAsk = true, SearchValue = "a" }));
-        Assert.StartsWith("<div class=\"fbar ask kept\">", Render(new FilterBar("s", "/", Filters(state: "open")) { PhoneOnAsk = true }));
-        Assert.DoesNotContain("ask", Render(new FilterBar("s", "/", []) { PhoneOnAsk = true, HasSearch = false }));
+        Assert.StartsWith("<div class=\"fbar on-ask\"><form class=\"fb-form\" method=\"get\" action=\"/#list-bar-search\"", quiet);
+        Assert.StartsWith("<div class=\"fbar on-ask kept\">", Render(new FilterBar("s", "/", []) { PhoneOnAsk = true, SearchValue = "a" }));
+        Assert.StartsWith("<div class=\"fbar on-ask kept\">", Render(new FilterBar("s", "/", Filters(state: "open")) { PhoneOnAsk = true }));
+        Assert.DoesNotContain("on-ask", Render(new FilterBar("s", "/", []) { PhoneOnAsk = true, HasSearch = false }));
         Assert.DoesNotContain("#list-bar-search", Render(Bar(Filters())));
     }
 

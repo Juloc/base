@@ -3,7 +3,7 @@
 .pill-col { display: none; }
 @media (min-width: 900px) {
   .pill-col { display: block; position: sticky; bottom: 16px; z-index: 20; margin-top: var(--s3); container: pill / inline-size; }
-  .pill-col > .action-bar.actions-dock.under { position: relative; inset: auto; margin: 0 auto; }
+  .pill-col > .action-bar.actions-dock.under.under { position: relative; inset: auto; max-width: none; margin: 0 auto; }
   .actions-dock.pill-icons .btn.dock-act.bar-del { margin-left: var(--s2); }
   .actions-dock.pill-icons .btn.dock-act.pill-icon { width: 50px; gap: 0; padding: 0; justify-content: center; }
   .actions-dock.pill-icons .btn.dock-act.pill-icon > .act-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

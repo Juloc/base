@@ -339,7 +339,7 @@ public class SplitViewTests
         string Write(ActionBar bar, PageUses uses) { bar.Registered = true; bar.Dock = PageActions.Of([bar]); return Whole(bar.Here, uses); }
         var uses = new PageUses();
         var html = Write(Bar(true, 5), uses);
-        // 18 + reply 110 + one sign 54 + four keys 4 x 110 + delete 120 = 742, the next step of 40
+        // 18 + reply 112 + one sign 54 + four keys 4 x 112 + delete 122 = 754, the next step of 40
         Assert.StartsWith("<div class=\"pill-col\"><div class=\"action-bar float-bar action-pill actions-dock under pill-icons pn-760\"", html);
         Assert.Contains("c/PillIcons.css", uses.Files);
         Assert.Matches("<a class=\"btn go top-act dock-act top-main\" href=\"/r\" title=\"Today\">", html);

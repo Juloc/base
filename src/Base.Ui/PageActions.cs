@@ -219,8 +219,8 @@ internal sealed class PageActions
         h.Close(Tag.Div);
     }
 
-    // the widths of the pill's keys in px (Button.css: 66 for the sign and the paddings of a key, then its letters), a little generous so the words never overflow into the "⋮" where signs would have fitted; PillIcons.css has one rule per step
-    private const int KeySign = 50, KeyRoom = 66, Letter = 8, KeyGap = 4, PillEdges = 18, StepFirst = 320, StepSize = 40, StepLast = 1600;
+    // the widths of the pill's keys in px (Button.css: 68 for the sign and the paddings of a key, then its letters), a little generous so the words never overflow into the "⋮" where signs would have fitted; PillIcons.css has one rule per step
+    private const int KeySign = 50, KeyRoom = 68, Letter = 8, KeyGap = 4, PillEdges = 18, StepFirst = 320, StepSize = 40, StepLast = 1600;
     private static readonly string[] WordSteps = [.. Enumerable.Range(0, (StepLast - StepFirst) / StepSize + 1).Select(i => "pn-" + (StepFirst + i * StepSize).ToString(CultureInfo.InvariantCulture))];
 
     /// <summary>The column width, rounded up to a step, from which on every key of the pill has its word.</summary>

@@ -258,7 +258,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         if (KeyWord) h.Use("c/FilterKeyWord.css");
         if (Asks) h.Use("c/FilterAsk.css");
         var needs = Needs(ref h);
-        h.Open(Tag.Div); h.Class("fbar"u8); if (Strip) h.Class("strip"u8); if (KeyWord) h.Class("key-word"u8); if (Asks) h.Class("ask"u8); if (Asks && Filtered) h.Class("kept"u8);
+        h.Open(Tag.Div); h.Class("fbar"u8); if (Strip) h.Class("strip"u8); if (KeyWord) h.Class("key-word"u8); if (Asks) h.Class("on-ask"u8); if (Asks && Filtered) h.Class("kept"u8);
         Form.Begin(ref h, Asks ? path + "#list-bar-search" : path, "fb-form", get: true);
         h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, labelKey); h.Set(Attr.Autocomplete, "off");      // the fields say what the address says, never what the browser remembers (FilterBar.js)
         Carried(ref h);

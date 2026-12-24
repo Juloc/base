@@ -7,7 +7,7 @@ namespace Base.Tests;
 /// <summary>The forms of decision 1045 are switched on by the page that wants them: without the new properties a <see cref="FilterBar"/>, an <see cref="ActionBar"/>, a <see cref="SplitView"/>, a <see cref="SplitList"/> and a <see cref="LinkButton"/> write none of their classes and link none of their files.</summary>
 public class MailFormsDefaultTests
 {
-    private static readonly string[] Classes = ["key-word", "fbar ask", "kept", "#list-bar-search", "split-end", "pill-col", "pill-icons", "pn-", "below-1280"];
+    private static readonly string[] Classes = ["key-word", "fbar on-ask", "kept", "#list-bar-search", "split-end", "pill-col", "pill-icons", "pn-", "below-1280"];
     private static readonly string[] Files = ["c/FilterKeyWord.css", "c/FilterAsk.css", "c/SplitEnd.css", "c/PillIcons.css", "c/OnlyAt.css"];
 
     private static string Write(IComponent c, PageUses uses)

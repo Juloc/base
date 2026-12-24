@@ -118,6 +118,7 @@ internal sealed class CatalogueMailSplitPage : Page
             :
             [
                 new LinkButton(list, "catalog.split.reply", ButtonKind.Primary) { IconName = Ic.Reply }, Go("catalog.split.reply_all", Ic.ReplyAll, _entry), Go("catalog.split.forward", Ic.Forward, _entry), Key("archive", "catalog.split.archive", Ic.Archive),
+                Key("unread", "catalog.split.mark_unread", Ic.EyeOff), Key("move", "catalog.split.move", Ic.Folder),
                 Go("catalog.split.previous", Ic.Left, Math.Max(1, _entry - 1), _off ? 0 : 1280), Go("catalog.split.next", Ic.Right, Math.Min(Total, _entry + 1), _off ? 0 : 1280), Key("delete", "catalog.split.delete", Ic.Trash, ButtonKind.QuietDanger),
             ])
         {
