@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
+- **A sign for "restart" (additive):** `Ic.Restart` (`restart`): one circle arrow closed around a short power bar, so that it is not taken for `refresh` (two arrows, an update) or for `skip-back` (the previous title). An app that has an own symbol `restart` keeps it.
+
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
