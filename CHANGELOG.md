@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
 
+- **Tooling: `scripts/name-clash.sh` also finds a new text name of the base that an app has too** (the app would not start: "exists twice"), and it searches the branch `dev` of an app, which is lifted next. It runs before every tag (`night-tag.sh`).
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
 - **Fixed: a card in a dialog over the page that names its field with `autofocus`** started in its first field instead (after a step was added to a task, the cursor stood in the title). The field it names has the cursor now.
