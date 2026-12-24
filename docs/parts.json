@@ -7210,6 +7210,11 @@
           "access": "get"
         },
         {
+          "name": "IconName",
+          "type": "string",
+          "access": "get"
+        },
+        {
           "name": "Kind",
           "type": "FilterKind",
           "access": "get"
@@ -20763,6 +20768,16 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Full",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
         {
           "name": "RemoveHref",
           "type": "string",
