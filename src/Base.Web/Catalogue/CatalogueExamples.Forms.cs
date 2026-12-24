@@ -106,7 +106,7 @@ internal static partial class CatalogueExamples
         return new PanelRow((1, Of(ChartParts.Ring)), (1, Of(ChartParts.OpenRing)), (1, Of(ChartParts.Groove)));
     }
 
-    [Example("Charts", "Forms of the chart of parts", "A whole in parts (Kind = ChartKind.Donut) in its three looks (Parts, decision 1012): a ring in a groove with a raised disc, an open ring with a cap on every part, and one straight groove; one legend of chips. With two, three and five parts, a part of 1 %, a part of nothing and long names.", typeof(Chart), typeof(ChartParts), Wide = true)]
+    [Example("Records and totals", "Forms of the chart of parts", "A whole in parts (Kind = ChartKind.Donut) in its three looks (Parts, decision 1012): a ring in a groove with a raised disc, an open ring with a cap on every part, and one straight groove; one legend of chips. With two, three and five parts, a part of 1 %, a part of nothing and long names.", typeof(Chart), typeof(ChartParts), Wide = true)]
     private static IComponent FormPartsExample() =>
         // show
         new El(Tag.Div,
