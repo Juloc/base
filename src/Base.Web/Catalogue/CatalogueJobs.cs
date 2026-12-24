@@ -239,7 +239,7 @@ internal sealed class CatalogueJobPanelPage(CatalogueJobs jobs) : Page
     {
         page.Title("catalog.jobs.panel");
         if (_job is null) { page.Add(new PostButton(CatalogueJobs.PanelPage, "catalog.live.jobkey.update")); return; }
-        page.Add(JobPanel.Region(CatalogueJobs.RegionPanel, CatalogueJobs.PanelPart, CatalogueJobs.Stream, _job, CatalogueJobs.PanelPage, CatalogueJobs.PanelPage));
+        page.Add(new LiveRegion(CatalogueJobs.RegionPanel, CatalogueJobs.PanelPart, CatalogueJobs.Stream, CatalogueJobs.Panel(_job)));
         if (_job.Value.State == "done")
             page.Add(new El(Tag.Div, new El(Tag.P, new T("catalog.jobs.result")), new PostButton(CatalogueJobs.PanelPage, "catalog.jobs.reset") { Fields = [("job", "reset")] }).Class("stack").Set(Attr.Id, "job-result"));
     }
