@@ -154,6 +154,15 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     /// </summary>
     public bool KeyWord { get; init; }
 
+    /// <summary>
+    /// Below 900 px of window the bar is not seen until the search key of the top bar (or its "Search" line behind the three dots) opens it: the address takes <c>#list-bar-search</c>, so the way back closes it again. It opens over the list, no row
+    /// moves. While a search or a filter is on it stands in its place as ever, and the top bar has no search key while the bar is seen. The form asks at <c>path#list-bar-search</c>, so it is still open after a search. Without script the same.
+    /// Not for a bar without a search field, a <see cref="Strip"/> (which does this itself) or a page with <see cref="PageBody.SearchInPage"/>, which has no key that opens it.
+    /// </summary>
+    public bool PhoneOnAsk { get; init; }
+
+    private bool Asks => PhoneOnAsk && HasSearch && !Strip;
+
     /// <summary>What the phone's bar shows of a strip: the key that opens the sheet of the filters, with the number of the active ones (the search key is the frame's own).</summary>
     internal Toolbar PhoneKeys() => new(labelKey, path) { Filters = filters.Length == 0 ? [] : [new ToolbarFilter("#" + SheetId, "filterbar.title", Ic.Sliders, ActiveCount())] };
 
@@ -244,9 +253,10 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         h.Use("c/FilterBar.js");
         if (Strip) h.Use("c/FilterStrip.css");
         if (KeyWord) h.Use("c/FilterKeyWord.css");
+        if (Asks) h.Use("c/FilterAsk.css");
         var needs = Needs(ref h);
-        h.Open(Tag.Div); h.Class("fbar"u8); if (Strip) h.Class("strip"u8); if (KeyWord) h.Class("key-word"u8);
-        Form.Begin(ref h, path, "fb-form", get: true);
+        h.Open(Tag.Div); h.Class("fbar"u8); if (Strip) h.Class("strip"u8); if (KeyWord) h.Class("key-word"u8); if (Asks) h.Class("ask"u8); if (Asks && Filtered) h.Class("kept"u8);
+        Form.Begin(ref h, Asks ? path + "#list-bar-search" : path, "fb-form", get: true);
         h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, labelKey); h.Set(Attr.Autocomplete, "off");      // the fields say what the address says, never what the browser remembers (FilterBar.js)
         Carried(ref h);
         OpenRow(ref h, needs);

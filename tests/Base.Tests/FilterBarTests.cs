@@ -71,6 +71,17 @@ public class FilterBarTests
     }
 
     [Fact]
+    public void With_PhoneOnAsk_the_bar_says_so_asks_at_its_search_and_is_kept_while_something_is_on()
+    {
+        var quiet = Render(new FilterBar("s", "/", []) { PhoneOnAsk = true });
+        Assert.StartsWith("<div class=\"fbar ask\"><form class=\"fb-form\" method=\"get\" action=\"/#list-bar-search\"", quiet);
+        Assert.StartsWith("<div class=\"fbar ask kept\">", Render(new FilterBar("s", "/", []) { PhoneOnAsk = true, SearchValue = "a" }));
+        Assert.StartsWith("<div class=\"fbar ask kept\">", Render(new FilterBar("s", "/", Filters(state: "open")) { PhoneOnAsk = true }));
+        Assert.DoesNotContain("ask", Render(new FilterBar("s", "/", []) { PhoneOnAsk = true, HasSearch = false }));
+        Assert.DoesNotContain("#list-bar-search", Render(Bar(Filters())));
+    }
+
+    [Fact]
     public void There_is_one_look_and_the_search_is_written_inside_the_row_before_the_filters()
     {
         var html = Render(Bar(Filters(), q: "abc"));

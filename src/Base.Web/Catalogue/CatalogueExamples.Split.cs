@@ -102,6 +102,8 @@ internal sealed class CatalogueMailSplitPage : Page
         var bar = new FilterBar("catalog.split.list", "/base/catalog/mail-split", [FilterItem.Toggle("unread", "catalog.split.unread_only", false)])
         {
             SearchPlaceholderKey = "common.search",
+            KeyWord = true,
+            PhoneOnAsk = true,
             Views = new ViewSwitch("way", arrangement, new("right", "catalog.split.way_right", Ic.PaneRight), new("below", "catalog.split.way_below", Ic.PaneBelow), new("off", "catalog.split.way_off", Ic.PaneOff)) { AsMenu = true, HideBelow = 1280 },
         };
         if (_entry == 0) page.Title("catalog.split.list");
