@@ -18,7 +18,7 @@ internal static class NeedsPlan
 }
 
 /// <summary>
-/// "Braucht dich": what needs the person, each with up to two keys of one size. As two columns (<see cref="Lanes"/>): "Now" then "Soon" side by side from 900 px of its own width, "Now" first below that; an empty column gives its width to the other,
+/// "Braucht dich": what needs the person, each with up to two keys of one size. In two forms. As a list (the default): a heading with the count of what is open, the first <see cref="Rows"/> rows and "Show all", one look for every row; an empty list says so. As two columns (<see cref="Lanes"/>): "Now" then "Soon" side by side from 900 px of its own width, "Now" first below that; an empty column gives its width to the other,
 /// whose keys then stand at the end of the row; "Now" always shows all (closer from six), "Soon" as <see cref="NeedsPlan.Shown"/> says; the counts are of what is still open; what is only good to know (<see cref="NeedStep.Note"/>) is a quiet line
 /// without keys under the shorter column, last when they are one under the other. The part always writes its element, so a page can wrap it in a <see cref="SwapPart"/> or a <see cref="LiveRegion"/>; with script a row that left fades and the others
 /// glide (<c>NeedsList.js</c>). Without script everything works: the keys are forms and links, "Show all" is a link.
@@ -31,6 +31,15 @@ public sealed class NeedsList(IReadOnlyList<Need> needs) : IComponent
     /// <summary>Two columns by how pressing (<see cref="Need.Step"/>).</summary>
     public bool Lanes { get; init; }
 
+    /// <summary>The list's heading (a text key).</summary>
+    public string TitleKey { get; init; } = "needs.title";
+
+    /// <summary>How many rows the list shows before "Show all" (at least 1). The columns have their own rule.</summary>
+    public int Rows { get; init; } = 2;
+
+    /// <summary>The list without its heading, for a row that stands alone where the page already says what it is. Every row shows: nothing is held back without a way to it.</summary>
+    public bool Headless { get; init; }
+
     /// <summary>Show everything (the page read it from its address).</summary>
     public bool All { get; init; }
 
@@ -41,8 +50,8 @@ public sealed class NeedsList(IReadOnlyList<Need> needs) : IComponent
     {
         Check();
         h.Use("c/NeedsList.css");
-        h.Open(Tag.BNeeds); h.Class("nl"u8); h.Class("nl-columns"u8); h.Set(Attr.Id, Id);
-        Columns(ref h);
+        h.Open(Tag.BNeeds); h.Class("nl"u8); h.Class(Lanes ? "nl-columns" : "nl-listform"); h.Set(Attr.Id, Id);
+        if (Lanes) Columns(ref h); else List(ref h);
         h.Close(Tag.BNeeds);
     }
 
@@ -52,6 +61,28 @@ public sealed class NeedsList(IReadOnlyList<Need> needs) : IComponent
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var need in needs)
             if (!Swap.IsName(need.Id) || !seen.Add(need.Id)) throw new ArgumentException("A need's id is 1 to 40 characters of a-z, 0-9, dot, dash, underscore, once in its list.");
+    }
+
+    private void List(ref Html h)
+    {
+        if (needs.Count == 0)
+        {
+            new EmptyState(Ic.CheckCircle, "needs.done") { Compact = true }.Write(ref h);
+            return;
+        }
+        var shown = All || Headless ? needs.Count : Math.Min(needs.Count, Math.Max(1, Rows));
+        if (!Headless)
+        {
+            h.Open(Tag.Div); h.Class("nl-head"u8);
+            h.Open(Tag.H2); h.T(TitleKey);
+            h.Gap(); h.Open(Tag.Span); h.Class("nl-open"u8); h.Number(needs.Count(n => !n.Done)); h.Close(Tag.Span);
+            h.Close(Tag.H2);
+            if (needs.Count > Math.Max(1, Rows)) More(ref h, "ghost");
+            h.Close(Tag.Div);
+        }
+        h.Open(Tag.Ul); h.Class("nl-tray"u8); h.Class("nl-side"u8);
+        foreach (var need in needs.Take(shown)) new NeedRow(Id, need, keys: true).Write(ref h);
+        h.Close(Tag.Ul);
     }
 
     private void Columns(ref Html h)

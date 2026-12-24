@@ -71,3 +71,10 @@ b-needs.nl-columns { container: needs-box / inline-size; }
   .nl .nl-tray { padding: 0; background: none; box-shadow: none; }
   .nl .nl-know > li > .row { padding-block: 6px; }
 }
+/* the list: heading with the count, one look for every row, the keys 296 px together */
+b-needs.nl-listform { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; container: needs / inline-size; --nl-keys: 296px; }
+.nl-listform .nl-head { height: 32px; }
+.nl-open { color: var(--text-2); font-size: var(--text-s); font-weight: 500; font-variant-numeric: tabular-nums; }
+b-needs.nl-listform .nl-tray > li > .row { padding: 10px 12px; }
+b-needs.nl-listform .nl-keys .btn { height: 40px; padding-inline: 6px; }
+@media (max-width: 899px) { b-needs.nl-listform .nl-keys .btn { height: var(--touch); } }
