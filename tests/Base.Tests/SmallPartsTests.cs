@@ -39,6 +39,7 @@ public class SmallPartsTests
     [Theory]
     [InlineData("https://devices.example.com/k/m4Tz.ics", "https://<wbr>devices.<wbr>example.<wbr>com/<wbr>k/<wbr>m4Tz.<wbr>ics")]
     [InlineData("a_b-c<d>/", "a_<wbr>b-<wbr>c&lt;d&gt;/")]
+    [InlineData("a_key-without.a_slash", "a_key-without.a_slash")]
     public void A_copy_text_breaks_at_the_ends_of_its_pieces_and_what_is_copied_is_the_text_itself(string text, string shown)
     {
         var html = Render(new CopyText(text));
