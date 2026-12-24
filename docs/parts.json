@@ -1134,7 +1134,8 @@
       "folder": "src/Base.Ui",
       "purpose": "The card of the door, public for an app's own pages a visitor sees without the shell (\"signed in, go on\", \"refused\"): the mark of the app, a title, one line, t…",
       "ids": [
-        "auth-card"
+        "auth-card",
+        "hub-account-question"
       ],
       "entries": [
         {
@@ -1142,6 +1143,12 @@
           "title": "Auth card",
           "group": "Messages",
           "purpose": "The card of the door, public for an app's own pages a visitor sees without the shell (\"signed in, go on\", \"refused\"): the mark of the app, a title, one line, t…"
+        },
+        {
+          "id": "hub-account-question",
+          "title": "Hub account question",
+          "group": "Messages",
+          "purpose": "The two questions of a sign-in through the hub for a person the app does not know yet (/sign-in/join): connect with the account the browser proves, or \"do you…"
         }
       ],
       "variants": [],
@@ -3968,6 +3975,80 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "ColumnGroup",
+      "folder": "src/Base.Ui/Components/GroupColumns",
+      "purpose": "GroupColumns: groups of raised rows.",
+      "ids": [
+        "grouped-columns-of-task-rows"
+      ],
+      "entries": [
+        {
+          "id": "grouped-columns-of-task-rows",
+          "title": "Grouped columns of task rows",
+          "group": "Records and totals",
+          "purpose": "GroupColumns: groups of raised rows."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Add",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Count",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Danger",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "EmptyKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Open",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Rows",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "get"
+        },
+        {
+          "name": "Sub",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "IComponent",
+          "access": "get"
+        }
+      ],
+      "constructors": [
+        "(string key, IComponent title, IReadOnlyList<IComponent> rows)"
+      ]
     },
     {
       "name": "ColumnPriority",
@@ -6983,6 +7064,11 @@
           "access": "init"
         },
         {
+          "name": "Strip",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Views",
           "type": "ViewSwitch",
           "access": "init"
@@ -7623,6 +7709,11 @@
         {
           "name": "SaveHref",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ShrunkUnlessAsked",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -8801,6 +8892,35 @@
       "members": [],
       "constructors": [
         "(Object object, IntPtr method)"
+      ]
+    },
+    {
+      "name": "GroupColumns",
+      "folder": "src/Base.Ui/Components/GroupColumns",
+      "purpose": "GroupColumns: groups of raised rows.",
+      "ids": [
+        "grouped-columns-of-task-rows"
+      ],
+      "entries": [
+        {
+          "id": "grouped-columns-of-task-rows",
+          "title": "Grouped columns of task rows",
+          "group": "Records and totals",
+          "purpose": "GroupColumns: groups of raised rows."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Foot",
+          "type": "ColumnGroup",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey, IReadOnlyList<ColumnGroup> groups)"
       ]
     },
     {
@@ -10459,6 +10579,7 @@
       "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…",
       "ids": [
         "buttons-in-every-place",
+        "a-key-that-is-off",
         "buttons"
       ],
       "entries": [
@@ -10467,6 +10588,12 @@
           "title": "Buttons in every place",
           "group": "Actions",
           "purpose": "The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…"
+        },
+        {
+          "id": "a-key-that-is-off",
+          "title": "A key that is off",
+          "group": "Actions",
+          "purpose": "A LinkButton with OffKey stands in its place but cannot be used now: a disabled button, its tooltip says why (the text of the key)."
         },
         {
           "id": "buttons",
@@ -10542,6 +10669,11 @@
         {
           "name": "NewTab",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "OffKey",
+          "type": "string",
           "access": "init"
         },
         {
@@ -11039,7 +11171,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Readings",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string name, string address, string stream, IComponent[] inner)"
       ]
@@ -11723,6 +11861,11 @@
         {
           "name": "Menu",
           "type": "MenuItem[]",
+          "access": "init"
+        },
+        {
+          "name": "MenuWideOnly",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -14377,7 +14520,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Two",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IComponent[] panels)"
       ]
@@ -15169,6 +15318,11 @@
         {
           "name": "Foot",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "GroupKey",
+          "type": "ValueTuple<string, string, string>?",
           "access": "init"
         },
         {
@@ -19273,6 +19427,55 @@
       ]
     },
     {
+      "name": "TaskFact",
+      "folder": "src/Base.Ui/Components/TaskSheet",
+      "purpose": "TaskSheet: the body of an opened task.",
+      "ids": [
+        "an-opened-task"
+      ],
+      "entries": [
+        {
+          "id": "an-opened-task",
+          "title": "An opened task",
+          "group": "Records and totals",
+          "purpose": "TaskSheet: the body of an opened task."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string IconName, string TextKey, IComponent Value, string Href)"
+      ]
+    },
+    {
       "name": "TaskKey",
       "folder": "src/Base.Ui/Components/TaskParts",
       "purpose": "The key of an app in the taskbar (TaskKey, decision 817), the same for a local and a remote app: one long accent stroke for the ACTIVE app, two short ones when…",
@@ -19382,6 +19585,106 @@
       ],
       "constructors": [
         "()"
+      ]
+    },
+    {
+      "name": "TaskRow",
+      "folder": "src/Base.Ui/Components/GroupColumns",
+      "purpose": "GroupColumns: groups of raised rows.",
+      "ids": [
+        "grouped-columns-of-task-rows"
+      ],
+      "entries": [
+        {
+          "id": "grouped-columns-of-task-rows",
+          "title": "Grouped columns of task rows",
+          "group": "Records and totals",
+          "purpose": "GroupColumns: groups of raised rows."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(TickCell cell, IComponent end)"
+      ]
+    },
+    {
+      "name": "TaskSheet",
+      "folder": "src/Base.Ui/Components/TaskSheet",
+      "purpose": "TaskSheet: the body of an opened task.",
+      "ids": [
+        "an-opened-task"
+      ],
+      "entries": [
+        {
+          "id": "an-opened-task",
+          "title": "An opened task",
+          "group": "Records and totals",
+          "purpose": "TaskSheet: the body of an opened task."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<IComponent> main, IReadOnlyList<TaskFact> facts)"
+      ]
+    },
+    {
+      "name": "TaskStep",
+      "folder": "src/Base.Ui/Components/TaskSheet",
+      "purpose": "TaskSheet: the body of an opened task.",
+      "ids": [
+        "an-opened-task"
+      ],
+      "entries": [
+        {
+          "id": "an-opened-task",
+          "title": "An opened task",
+          "group": "Records and totals",
+          "purpose": "TaskSheet: the body of an opened task."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Action",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Done",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Drop",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, bool Done, string Action, string LabelKey)"
       ]
     },
     {
@@ -19544,11 +19847,18 @@
     {
       "name": "TickCell",
       "folder": "src/Base.Ui/Components/TickCell",
-      "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…",
+      "purpose": "GroupColumns: groups of raised rows.",
       "ids": [
+        "grouped-columns-of-task-rows",
         "task-row-with-a-tick-ring"
       ],
       "entries": [
+        {
+          "id": "grouped-columns-of-task-rows",
+          "title": "Grouped columns of task rows",
+          "group": "Records and totals",
+          "purpose": "GroupColumns: groups of raised rows."
+        },
         {
           "id": "task-row-with-a-tick-ring",
           "title": "Task row with a tick ring",
@@ -19575,7 +19885,17 @@
           "access": "init"
         },
         {
+          "name": "Calm",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Compact",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Dialog",
           "type": "bool",
           "access": "init"
         },
@@ -19597,6 +19917,11 @@
         {
           "name": "Fields",
           "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
+          "type": "string",
           "access": "init"
         },
         {
@@ -19872,7 +20197,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Wide",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string labelKey, IReadOnlyList<TimelineEntry> entries)"
       ]
@@ -21676,6 +22007,45 @@
       ],
       "constructors": [
         "(string name, string labelKey, IReadOnlyCollection<int> chosen, bool sundayFirst)"
+      ]
+    },
+    {
+      "name": "WhenPick",
+      "folder": "src/Base.Ui/Components/WhenPick",
+      "purpose": "WhenPick: Today, Tomorrow and Weekend (the next Saturday), then the day (the base's calendar) and the time (the browser's own clock field), each with a small x.",
+      "ids": [
+        "optional-day-and-time"
+      ],
+      "entries": [
+        {
+          "id": "optional-day-and-time",
+          "title": "Optional day and time",
+          "group": "Parts with script",
+          "purpose": "WhenPick: Today, Tomorrow and Weekend (the next Saturday), then the day (the base's calendar) and the time (the browser's own clock field), each with a small x."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "DayName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TimeName",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly? day, TimeOnly? time)"
       ]
     },
     {

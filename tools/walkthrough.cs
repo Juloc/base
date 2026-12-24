@@ -3484,6 +3484,8 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             await Eval("(() => { const f = document.createElement('b-feed'); f.dataset.stream = '/api/live/items'; f.dataset.max = '5'; const l = document.createElement('ul'); l.className = 'feed-list'; f.append(l); document.querySelector('main').append(f); return 1; })()");
             await Task.Delay(300);
             expect(await Eval("window.__streams.filter((u) => u.includes('/api/live/items')).length") == "1", $"a feed and a region opened {await Eval("window.__streams.filter((u) => u.includes('/api/live/items')).length")} event streams for one address");
+            // what glows in the region (the class may go again with its animation, so each time it is put on is counted)
+            await Eval("window.__flash = 0; new MutationObserver((l) => { for (const r of l) if (r.target.classList.contains('flash')) window.__flash++; }).observe(document.querySelector('b-region[data-region=counts]'), { subtree: true, attributes: true, attributeFilter: ['class'] }); 1");
             await Eval("window.__same = 1; window.__shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shift += e.value; }).observe({ type: 'layout-shift' }); 1");
             var status = await Eval("fetch('/items/new', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Base': '1' }, body: 'title=Seen+by+the+region&note=', redirect: 'manual' }).then((r) => r.status)");
             expect(status is "0" or "303" or "200", $"the write answered {status}");
@@ -3493,6 +3495,21 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             var shift = double.TryParse(await Eval("window.__shift"), System.Globalization.CultureInfo.InvariantCulture, out var sh) ? sh : 1;
             expect(shift <= ShiftLimit, $"the page moved by {shift:0.000} while the region changed (limit {ShiftLimit})");
             await Shot("live-region");
+            expect(await Eval("window.__flash > 0") == "true", "a region without readings did not glow where it changed");
+            // the same region as one of readings (decision 998): put in anew with the attribute; "hidden" is what the page says about itself
+            await Eval("(() => { window.__asks = 0; const real = window.fetch; window.fetch = (u, o) => { if (String(u).includes('/items/counts')) window.__asks++; return real(u, o); }; window.__hidden = false; Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__hidden }); const r = document.querySelector('b-region[data-region=counts]'), parent = r.parentNode, after = r.nextSibling; r.remove(); r.dataset.readings = '1'; parent.insertBefore(r, after); return 1; })()");
+            await Task.Delay(1000);
+            await Eval("window.__hidden = true; document.dispatchEvent(new Event('visibilitychange')); window.__asks = 0; window.__flash = 0; 1");
+            var unseen = await Eval("fetch('/items/new', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Base': '1' }, body: 'title=Unseen+by+the+region&note=', redirect: 'manual' }).then((r) => r.status)");
+            expect(unseen is "0" or "303" or "200", $"the write answered {unseen}");
+            await Task.Delay(1500);
+            expect(await Eval("window.__asks") == "0", $"a hidden page asked {await Eval("window.__asks")} times for its readings");
+            await Eval("window.__hidden = false; document.dispatchEvent(new Event('visibilitychange')); 1");
+            expect(await Until($"parseInt(document.querySelector('b-region[data-region=counts] .trio b')?.textContent) === {before + 2}", 6000), $"the region did not show {before + 2} when the page was visible again");
+            await Task.Delay(800);
+            expect(await Eval("window.__asks") == "1", $"a page visible again asked {await Eval("window.__asks")} times, not once");
+            expect(await Eval("window.__flash") == "0", "a region of readings glowed");
+            await Eval("delete document.hidden; 1");
         });
 
         await Behave("file drop: a dropped file is listed with its size and can be removed; a file that does not fit is refused", async expect =>

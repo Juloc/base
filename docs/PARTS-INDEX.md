@@ -51,6 +51,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 ## Actions
 
 - `buttons-in-every-place` Buttons in every place: Button, LinkButton, SplitButton, ActionBar — The same primary, white and danger button in a page, a card, the foot of a form, the action pill, a split button with its menu, a table row, the filter strip,…
+- `a-key-that-is-off` A key that is off: LinkButton — A LinkButton with OffKey stands in its place but cannot be used now: a disabled button, its tooltip says why (the text of the key).
 - `buttons` Buttons: Button, LinkButton, PostButton, ButtonKind — A button sends its form; a link button leads somewhere.
 - `speak-button` Speak button: SpeakButton — A quiet icon button that speaks a text with the voice of the device in a given language (a word to learn).
 - `quiet-link` Quiet link: QuietLink — A link that looks like a quiet text button (a second way at the door, a way on without a form).
@@ -200,6 +201,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `hint` Hint: Hint, HintAction — The short line a page shows once after an action.
 - `error-card` Error card: ErrorCard, ErrorPages — The card of an error page, here for 404, 429 and 500.
 - `auth-card` Auth card: AuthCard — The card of the door, public for an app's own pages a visitor sees without the shell ("signed in, go on", "refused"): the mark of the app, a title, one line, t…
+- `hub-account-question` Hub account question: AuthCard — The two questions of a sign-in through the hub for a person the app does not know yet (/sign-in/join): connect with the account the browser proves, or "do you…
 - `step-card` Step card: StepCard, StepHeader, StepEnd — One step of a wizard: "Step n of m" on one line with what the step is called beside it and the bar under it (StepHeader), a title and the body (StepCard), and…
 - `problem-notice` Problem notice: ProblemNotice — What went wrong, in words, at the top of a form or a dialog: the text err.<code> of the error, else a general one; a lockout says how long to wait.
 - `state-chip--countdown--late-text-and-tint-dot` State chip, countdown, late text and tint dot: StateChip, CountdownTag, LateText, TintDot — Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…
@@ -269,6 +271,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Records and totals
 
+- `grouped-columns-of-task-rows` Grouped columns of task rows: GroupColumns, ColumnGroup, TaskRow, TickCell — GroupColumns: groups of raised rows.
+- `an-opened-task` An opened task: TaskSheet, TaskFact, TaskStep — TaskSheet: the body of an opened task.
 - `cards-of-an-overview` Cards of an overview: RowWell, PanelGrid, FlagLead — RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…
 - `days-as-cards` Days as cards: DayList<>, DaySelectButton — DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…
 - `columns-of-cards` Columns of cards: CardColumns, CardColumn, CardGrid — CardColumns: two or three columns that each stack cards of their own height; three from 1000 px of content, two from 680 px, one below, where CardColumn.PhoneO…
@@ -278,6 +282,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Parts with script
 
+- `optional-day-and-time` Optional day and time: WhenPick — WhenPick: Today, Tomorrow and Weekend (the next Saturday), then the day (the base's calendar) and the time (the browser's own clock field), each with a small x.
 - `dropdown-with-search` Dropdown with search: FormSelect — A real select that works without script.
 - `part-that-arrives-later` Part with its own address: Deferred, Part — Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line.
 - `choosing-rows` Choosing rows: TableSelection<>, BulkAction — A Table with Selection: without script every row has a check box in one form beside the table, and the actions are buttons under it.
