@@ -172,6 +172,28 @@ public class LockedFrameTests
         Assert.False(LockedHtml.ImagesRequested(Request("?images=true")));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(100_000)]
+    [InlineData(147_456)]
+    public async Task Pictures_written_into_the_answer_are_data_addresses_under_the_same_policy(int size)
+    {
+        var data = new byte[size];
+        new Random(1).NextBytes(data);
+        var ctx = new DefaultHttpContext();
+        ctx.Response.Body = new MemoryStream();
+        var html = "<p>Grüße</p><img src=\"m-7;\"><img src=\"m-0;\"><img src=\"m-0;\"> m- m-x m-9; end";
+        await LockedHtml.Answer(html.Replace("m-7;", "m-1;"), "m-", [new Base.Web.Net.OutsidePicture(data, "image/png"), new Base.Web.Net.OutsidePicture([1], "image/gif")]).ExecuteAsync(ctx);
+        var bytes = ((MemoryStream)ctx.Response.Body).ToArray();
+        var png = "data:image/png;base64," + Convert.ToBase64String(data);
+        var expected = LockedHtml.Prepare(html.Replace("m-7;", "data:image/gif;base64,AQ==").Replace("m-0;", png));
+        Assert.Equal(expected, Encoding.UTF8.GetString(bytes));
+        Assert.Equal(bytes.Length, ctx.Response.ContentLength);
+        Assert.Equal(PolicyWithoutImages, ctx.Response.Headers.ContentSecurityPolicy.Single());
+    }
+
     // ---- the component ----
 
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h),

@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
-- **Additive: pictures from outside, fetched by the server (decision 1000):** `Base.Web.Net.OutsidePictures` (`IOutsidePictures`; the app registers it) fetches the pictures a stranger's document names under strict limits (3 MB each, 6 MB a call; nothing without `site.address`), for the app to put into the document as `data:`. `SharedSuffixes` says when two host names have one owner. `OutboundRules.Refused` (default null) refuses named addresses on top. `LockedFrame` takes `ReplacedBy` (a second address that replaces the first frame once loaded; without script only that one), `NoteKey` and `LoadKey`. Existing callers change nothing; the content policy of `LockedHtml` is unchanged.
+- **Additive: pictures from outside, fetched by the server (decision 1000):** `Base.Web.Net.OutsidePictures` (`IOutsidePictures`; the app registers it) fetches the pictures a stranger's document names under strict limits (3 MB each, 6 MB a call; nothing without `site.address`), for the app to put into the document as `data:`. `SharedSuffixes` says when two host names have one owner. `LockedHtml.Answer(html, mark, pictures)` writes pictures into the answer a piece at a time. `OutboundRules.Refused` (default null) refuses named addresses on top. `LockedFrame` takes `ReplacedBy` (a second address that replaces the first frame once loaded; without script only that one), `NoteKey` and `LoadKey`. Existing callers change nothing; the content policy of `LockedHtml` is unchanged.
 
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
