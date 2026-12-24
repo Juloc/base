@@ -11,7 +11,7 @@ public class CalendarPartsTests
     private static readonly (string, string)[] Words =
     [
         ("l", "L"), ("time.allday", "all day"), ("time.tick", "Tick {title}"), ("time.untick", "Untick {title}"), ("time.done", "done"), ("time.skipped", "skipped"), ("time.busy", "busy"),
-        ("year.busy", "has entries"), ("month.more", "+{n}"), ("month.entries.one", "{n} entry"), ("month.entries.other", "{n} entries"),
+        ("year.busy", "has entries"), ("month.more", "+{n}"), ("time.more", "{n} more"), ("clash", "On {other}"), ("month.entries.one", "{n} entry"), ("month.entries.other", "{n} entries"),
         .. Enumerable.Range(1, 7).Select(i => ("fmt.weekday." + i, "D" + i)), .. Enumerable.Range(1, 7).Select(i => ("year.wd." + i, "w" + i)),
         .. Enumerable.Range(1, 12).Select(i => ("day.mon." + i, "Month" + i)),
     ];
@@ -178,5 +178,115 @@ public class CalendarPartsTests
         var plain = Render(new MonthGrid("l", Period.Of(PeriodKind.Month, day), day, new Dictionary<DateOnly, MonthDay> { [day] = new(3, [new("A"), new("B"), new("C")], "/d") }));
         Assert.DoesNotContain("mg-x", plain);                                                        // a grid without colours writes what it always wrote
         Assert.Contains("<span class=\"mg-more\">+1</span>", plain);
+    }
+
+    [Fact]
+    public void Lanes_give_longer_and_earlier_bars_the_upper_lanes_and_single_entries_the_free_ones()
+    {
+        static string Show(string?[][] days) => string.Join(" | ", SpanLanes.Place(days).Select(d => string.Join(",", d.Select(c => c.Item < 0 ? "-" : c.Item + "x" + c.Days))));
+        Assert.Equal("", Show([[]]));
+        Assert.Equal("0x1,1x1", Show([[null, null]]));                                            // singles keep the page's order
+        Assert.Equal("1x2,0x1 | 0x0", Show([[null, "a"], ["a"]]));                                // the bar goes above the single entry of its first day
+        Assert.Equal("0x2,1x2 | 1x0,0x0", Show([["a", "b"], ["b", "a"]]));                        // as long and as early: the page's order of the first day
+        Assert.Equal("0x3 | 1x0,0x1 | 0x0", Show([["a"], [null, "a"], ["a"]]));
+        Assert.Equal("0x2 | 0x0,1x2 | -,0x0 | 0x1", Show([["a"], ["a", "b"], ["b"], [null]]));    // lane 0 of the third day stays free: the second bar keeps its lane
+        Assert.Equal("0x1,1x1", Show([["a", "a"]]));                                              // a key twice on a day: the second is single
+        Assert.Equal("0x1 |  | 0x1", Show([["a"], [], ["a"]]));                                   // a day without the key ends the bar
+    }
+
+    [Fact]
+    public void A_month_draws_a_bar_once_per_week_in_one_lane_and_a_timed_entry_as_a_dot_a_time_and_a_title()
+    {
+        var month = Period.Of(PeriodKind.Month, new DateOnly(2026, 12, 5));
+        var trip = new MonthChip("Trip", Cat: 2) { Span = "t" };
+        var days = new Dictionary<DateOnly, MonthDay>
+        {
+            [new(2026, 12, 5)] = new(1, [trip], "/5"),
+            [new(2026, 12, 6)] = new(1, [trip], "/6"),
+            [new(2026, 12, 7)] = new(2, [new MonthChip("Dentist", Cat: 3) { Time = "08:30" }, trip], "/7"),
+        };
+        var html = Render(new MonthGrid("l", month, new DateOnly(2026, 12, 2), days) { MaxChips = 3 });
+        Assert.Contains("class=\"mgrid cats spans\"", html);
+        Assert.Contains("<span class=\"mg-chip cat-2 mg-bar mg-w2 mg-cr\">Trip</span>", html);          // Saturday and Sunday, goes on
+        Assert.Contains("<span class=\"mg-chip cat-2 mg-bar mg-cl\">Trip</span>", html);                // Monday starts the next week's bar
+        Assert.Contains("<span class=\"mg-chip mg-gap mg-tail\"><span class=\"sr-only\">Trip</span></span>", html);
+        Assert.Contains("<span class=\"mg-chip cat-3 mg-timed\"><i class=\"mg-dot\" aria-hidden=\"true\"></i><span class=\"mg-time\">08:30</span> <span class=\"mg-text\">Dentist</span></span>", html);
+        var more = Render(new MonthGrid("l", month, new DateOnly(2026, 12, 2), new Dictionary<DateOnly, MonthDay> { [new(2026, 12, 7)] = new(5, [trip, new("a", Cat: 1), new("b", Cat: 1)], "/7") }) { MaxChips = 2 });
+        Assert.Contains("+3", more);
+    }
+
+    [Fact]
+    public void All_day_entries_over_several_days_are_one_bar_and_what_has_no_room_is_counted_and_leads_to_the_day()
+    {
+        var days = new[] { new DayHead(1, 21), new DayHead(2, 22), new DayHead(3, 23) };
+        var trip = new AllDayItem("Trip", 2, "/trip") { Span = "t" };
+        IReadOnlyList<IReadOnlyList<AllDayItem>> all = [[trip], [new("B", 1), new("C", 3), new("D", 4), trip], []];
+        var html = Render(new WeekGrid("l", days, []) { AllDay = all, AllDayMoreHref = d => "/day/" + d });
+        Assert.Contains("<a class=\"ad-chip cat-2 ad-bar ad-w2\" href=\"/trip\"><span class=\"ad-t\">Trip</span></a>", html);
+        Assert.Contains("<div class=\"ad-chip ad-gap\"><span class=\"sr-only\">Trip</span></div>", html);
+        Assert.Contains("<div class=\"ad-chip cat-3 ad-p\">", html);                             // the third line: not on a phone
+        Assert.Contains("<div class=\"ad-chip cat-4 ad-x\">", html);                             // the fourth: nowhere
+        Assert.Contains("class=\"ad-more ad-more-w\" href=\"/day/1\" aria-label=\"1 more\">+1</a>", html);
+        Assert.Contains("class=\"ad-more ad-more-p\" href=\"/day/1\" aria-label=\"2 more\">+2</a>", html);
+        var every = Render(new WeekGrid("l", days, []) { AllDay = all });
+        Assert.DoesNotContain("ad-more", every);
+        Assert.DoesNotContain("ad-x", every);
+    }
+
+    [Fact]
+    public void A_calendars_stripe_is_two_classes_on_every_shape_and_nothing_without_it()
+    {
+        var day = new DateOnly(2026, 12, 2);
+        var rail = Render(new DayRail("l", [new TimeBlock("A", 600, 60, 1) { Edge = 3 }]) { AllDay = [new AllDayItem("B", 1) { Edge = 13 }] });
+        Assert.Contains("tg-block cat-1 ", rail); Assert.Equal(2, Count(rail, "edged edge-3"));
+        var month = Render(new MonthGrid("l", Period.Of(PeriodKind.Month, day), day, new Dictionary<DateOnly, MonthDay> { [day] = new(1, [new("C", Cat: 1) { Edge = 3 }]) }));
+        Assert.Contains("mg-chip cat-1 edged edge-3", month);
+        Assert.Contains("se cat-1 edged edge-3", Render(new Agenda("l", day, [new AgendaDay(day, [new AgendaEntry("D", "9:00", 1) { Edge = 3 }])])));
+        Assert.DoesNotContain("edged", Render(new DayRail("l", [new TimeBlock("A", 600, 60, 1)]) { AllDay = [new AllDayItem("B", 1)] }));
+    }
+
+    [Fact]
+    public void A_clash_is_a_sign_with_its_words_in_the_tooltip_and_for_a_screen_reader()
+    {
+        var html = Render(new DayRail("l", [new TimeBlock("A", 600, 60) { Alert = new("clash", ("other", "Dentist")) }, new TimeBlock("B", 700, 60)]));
+        Assert.Equal(1, Count(html, "class=\"tg-alert\" title=\"On Dentist\""));
+        Assert.Contains("<span class=\"sr-only\">On Dentist</span></em>", html);
+        Assert.Equal(1, Count(html, "alerted"));
+    }
+
+    [Fact]
+    public void An_agenda_has_a_narrow_form_a_place_of_its_own_and_a_piece_that_goes_on()
+    {
+        var day = new DateOnly(2026, 12, 2);
+        AgendaDay[] days = [new(day, [new AgendaEntry("A", "10:00", 1, "/a") { Place = "Hall", Selected = true }]), new(new(2027, 1, 1), [new AgendaEntry("B", "all day", 2)])];
+        var wide = Render(new Agenda("l", day, days));
+        Assert.Contains("aria-current=\"true\"", wide);
+        Assert.Contains("<span>10:00</span><span class=\"se-place\">Hall</span>", wide);
+        var narrow = Render(new Agenda("l", day, days) { Narrow = true });
+        Assert.Contains("class=\"card sched narrow\"", narrow);
+        Assert.Contains("<span>10:00 · Hall</span>", narrow);
+        var more = Render(new Agenda("l", day, days) { After = new DateOnly(2026, 12, 31) });
+        Assert.DoesNotContain("<section", more);
+        Assert.DoesNotContain("Month12", more);                                                   // the month already shown has no heading again
+        Assert.Contains("<h2 class=\"sm-title\">Month1 2027</h2>", more);
+        Assert.StartsWith("<div class=\"srow\">", more);
+    }
+
+    [Fact]
+    public void A_block_that_began_before_the_grid_ends_where_it_ends_and_an_entry_of_the_night_is_a_pale_plate()
+    {
+        var html = Render(new DayRail("l", [new TimeBlock("A", 4 * 60, 4 * 60)]) { FromHour = 7, ToHour = 20, AllDay = [new AllDayItem("Night until 06:00", 2, "/n") { Early = true }] });
+        Assert.Matches("tg-block cat-0 tg-c-2 tg-r-1 tg-s-4[ \"]", html);          // 04:00 to 08:00 on a grid from 07:00: one hour is left
+        Assert.Contains("ad-chip ad-early cat-2", html);
+    }
+
+    [Fact]
+    public void The_calendars_bar_stands_at_the_same_height_in_the_split_view()
+    {
+        var split = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");
+        var top = Repo.Read("src", "Base.Ui", "Components", "TopBar", "TopBar.css");
+        Assert.Contains(".shell:not(.topbar, .in-desk) > .shell-body > .shell-main { padding-top: var(--s2); }", top);
+        var room = split.IndexOf(".shell-main:has(> .page > .calbar) { padding-top: var(--s2); }", StringComparison.Ordinal);
+        Assert.True(room > split.IndexOf("> .shell-main { display: flex; flex-direction: column; min-height: 0; padding-top: var(--s5)", StringComparison.Ordinal), "the calendar's rule has to follow the split view's own");
     }
 }

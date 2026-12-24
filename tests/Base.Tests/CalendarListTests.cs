@@ -78,4 +78,17 @@ public class CalendarListTests
         Assert.Throws<ArgumentException>(() => Render(new CalendarList("s", new CalendarGroup("a", [new CalendarRow("r", "n", true, default)]))));
         Assert.Throws<ArgumentException>(() => Render(new CalendarList("s", new CalendarGroup("a", [Row("Not A Name", true, default)]))));
     }
+
+    [Fact]
+    public void A_row_with_settings_has_a_menu_at_the_pointer_and_one_without_has_none()
+    {
+        var row = Row("a1", true, CalendarColour.Category(3)) with { SettingsHref = "/s/a1" };
+        var html = Render(new CalendarList("s", new CalendarGroup("g@example.com", [row, Row("a2", true, CalendarColour.Category(1))]) { SettingsHref = "/g" }));
+        Assert.Equal(2, Regex.Matches(html, "<b-context class=\"cl-ctx\" data-context=\"app\">").Count);       // the group and the row with settings
+        Assert.Equal(2, Regex.Matches(html, "<b-menu>").Count);
+        Assert.Contains("class=\"cl-l\" data-no-context", html);
+        var own = Render(new CalendarList("s", new CalendarGroup("g", [Row("a1", true, CalendarColour.Category(3)) with { Menu = [MenuItem.Link("callist.settings", "/only")] }])));
+        Assert.Contains("href=\"/only\"", own);
+        Assert.DoesNotContain("b-context", Render(new CalendarList("s", new CalendarGroup("g", [Row("a1", true, CalendarColour.Category(3))]))));
+    }
 }
