@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.91 (on dev; the release will be 2.0.1)
 
+- **Additive: a `JobKey` can be an action of the page's bar (decision 1027):** in `ActionBar` wherever a button or link stands (top bar, dock, "⋮"), filled only as the main action, one width in every state; it needs an `Id`. A bar without one is unchanged. The catalogue's job page has one.
+- **Additive: an updates list acts in place (decision 1025):** `UpdateList.SwapParts` makes the rows' posts (skip, show again, a row's own key) run in the background and exchange the named parts; `UpdateRow.Do` may now stand in the place of a row's `Key`. Without them the markup is unchanged. On a narrow list a `Do` in the place of a `Key` keeps its words, small, in 9.25rem; a `JobKey` shows "x of y" from two jobs on.
+
 ## 2.0.1-dev.90 (tagged 24 Dec)
 
 - **Fixed: the notifications of the desk could not be scrolled, so older ones were out of reach.** The cards now scroll under a head and above the calendar, with a thin scrollbar, and keep their place when one is taken away. The centre and the phone's sheet show the newest 100 (were 30).
@@ -14,8 +17,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **Additive: a part of the app in a row of the updates list (decision 999):** `UpdateRow.Do` takes any component in the place of the first key; it stays in every state, and the row draws no percent, state badge or "put back" tag beside it. Rows without it are unchanged.
 - **Additive: an app can have a name per language (decision 994).** `BaseAppOptions.LocalName = new Localized("Machines", "Rechner")`; `NameFor(lang)`. Every place where a person reads the app's name then shows the one of the page's language (head, menu, title, door, invitation, recovery codes, notifications, widgets, manifest, platform document) and `/api/about` gets the field `names`. `Name` stays the one name (authenticator, passkeys, logs, tool door, connect). An app that sets nothing changes in nothing. A host that writes `NoticeEntry` or `WidgetEntry` of its own with the app's name uses `options.NameFor(language)`.
 - **Additive: pictures from outside, fetched by the server (decision 1000):** `Base.Web.Net.OutsidePictures` (`IOutsidePictures`; the app registers it) fetches the pictures a stranger's document names under strict limits (3 MB each, 6 MB a call; nothing without `site.address`), for the app to put into the document as `data:`. `SharedSuffixes` says when two host names have one owner. In a frame narrower than 640 px a mail's pictures shrink to its width (every app that shows mails). `LockedHtml.Answer(html, mark, pictures)` writes pictures into the answer a piece at a time. `OutboundRules.Refused` (default null) refuses named addresses on top. `LockedFrame` takes `ReplacedBy` (a second address that replaces the first frame once loaded; without script only that one), `NoteKey` and `LoadKey`. Existing callers change nothing; the content policy of `LockedHtml` is unchanged.
-
-- **Additive: a `JobKey` can be an action of the page's bar (decision 1027):** in `ActionBar` wherever a button or link stands (top bar, dock, "⋮"), filled only as the main action, one width in every state; it needs an `Id`. A bar without one is unchanged. The catalogue's job page has one.
 
 ## 2.0.1-dev.89 (tagged 24 Dec)
 

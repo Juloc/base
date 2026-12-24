@@ -21265,6 +21265,11 @@
           "access": "init"
         },
         {
+          "name": "SwapParts",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
           "name": "Symbol",
           "type": "string",
           "access": "init"
