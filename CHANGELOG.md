@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
 
+- **Additive: a `JobKey` can be an action of the page's bar (decision 1027):** in `ActionBar` wherever a button or link stands (top bar, dock, "⋮"), filled only as the main action, one width in every state; it needs an `Id`. A bar without one is unchanged. The catalogue's job page has one.
+
 ## 2.0.1-dev.89 (tagged 24 Dec)
 
 - **Additive: a grouped task list and an optional day and time (decision 997):** `GroupColumns` with `ColumnGroup` (groups of raised rows side by side from 900 px, one under another on a phone, folding that is remembered, a quiet `Foot`), `TaskRow`, `TickCell.Mark`, `Calm` and `Dialog`, and `WhenPick` (element `b-whenpick`, `WhenPick.TryRead`, `el.suggest`, `el.reset`, event `whenpick`). No other app changes; texts `whenpick.*`.
