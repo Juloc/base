@@ -190,18 +190,7 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [
-        {
-          "name": "After",
-          "type": "DateOnly?",
-          "access": "init"
-        },
-        {
-          "name": "Narrow",
-          "type": "bool",
-          "access": "init"
-        }
-      ],
+      "members": [],
       "constructors": [
         "(string labelKey, DateOnly today, IReadOnlyList<AgendaDay> days)"
       ]
@@ -303,11 +292,6 @@
           "access": "init"
         },
         {
-          "name": "Edge",
-          "type": "int?",
-          "access": "init"
-        },
-        {
           "name": "Href",
           "type": "string",
           "access": "init"
@@ -315,16 +299,6 @@
         {
           "name": "Mark",
           "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Place",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Selected",
-          "type": "bool",
           "access": "init"
         },
         {
@@ -457,16 +431,6 @@
       "states": [],
       "members": [
         {
-          "name": "After",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Before",
-          "type": "bool",
-          "access": "init"
-        },
-        {
           "name": "Cat",
           "type": "int",
           "access": "init"
@@ -482,17 +446,7 @@
           "access": "init"
         },
         {
-          "name": "Edge",
-          "type": "int?",
-          "access": "init"
-        },
-        {
           "name": "Href",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Span",
           "type": "string",
           "access": "init"
         },
@@ -1612,40 +1566,6 @@
       ]
     },
     {
-      "name": "BlockAlert",
-      "folder": "src/Base.Ui/Components/KitParts2",
-      "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…",
-      "ids": [
-        "week-grid-and-weekday-strip"
-      ],
-      "entries": [
-        {
-          "id": "week-grid-and-weekday-strip",
-          "title": "Week grid and weekday strip",
-          "group": "Calendar",
-          "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [
-        {
-          "name": "TextKey",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Values",
-          "type": "ValueTuple<string, string>[]",
-          "access": "init"
-        }
-      ],
-      "constructors": [
-        "(string TextKey, ValueTuple<string, string>[] Values)"
-      ]
-    },
-    {
       "name": "BlockMove",
       "folder": "src/Base.Ui/Components/TimeGrid",
       "purpose": "A tap on an empty time opens the new entry at that half hour as a dialog (SlotHref).",
@@ -2294,11 +2214,6 @@
         {
           "name": "Mark",
           "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Menu",
-          "type": "MenuItem[]",
           "access": "init"
         },
         {
@@ -13438,11 +13353,6 @@
       "states": [],
       "members": [
         {
-          "name": "Colours",
-          "type": "IReadOnlyDictionary<DateOnly, IReadOnlyList<int>>",
-          "access": "init"
-        },
-        {
           "name": "Dots",
           "type": "IReadOnlySet<DateOnly>",
           "access": "init"
@@ -13582,18 +13492,11 @@
     {
       "name": "MonthChip",
       "folder": "src/Base.Ui/Components/MonthGrid",
-      "purpose": "An entry with a time is a dot, the time and the title; one without is a bar over the day.",
+      "purpose": "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet.",
       "ids": [
-        "month-with-bars-and-times",
         "month-grid"
       ],
       "entries": [
-        {
-          "id": "month-with-bars-and-times",
-          "title": "Month with bars and times",
-          "group": "Calendar",
-          "purpose": "An entry with a time is a dot, the time and the title; one without is a bar over the day."
-        },
         {
           "id": "month-grid",
           "title": "Month grid",
@@ -13611,27 +13514,12 @@
           "access": "init"
         },
         {
-          "name": "Edge",
-          "type": "int?",
-          "access": "init"
-        },
-        {
           "name": "Muted",
           "type": "bool",
           "access": "init"
         },
         {
-          "name": "Span",
-          "type": "string",
-          "access": "init"
-        },
-        {
           "name": "Text",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Time",
           "type": "string",
           "access": "init"
         }
@@ -13682,18 +13570,11 @@
     {
       "name": "MonthGrid",
       "folder": "src/Base.Ui/Components/MonthGrid",
-      "purpose": "An entry with a time is a dot, the time and the title; one without is a bar over the day.",
+      "purpose": "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet.",
       "ids": [
-        "month-with-bars-and-times",
         "month-grid"
       ],
       "entries": [
-        {
-          "id": "month-with-bars-and-times",
-          "title": "Month with bars and times",
-          "group": "Calendar",
-          "purpose": "An entry with a time is a dot, the time and the title; one without is a bar over the day."
-        },
         {
           "id": "month-grid",
           "title": "Month grid",
@@ -14680,11 +14561,6 @@
       "states": [],
       "members": [
         {
-          "name": "Back",
-          "type": "string",
-          "access": "init"
-        },
-        {
           "name": "Endless",
           "type": "bool",
           "access": "init"
@@ -14692,11 +14568,6 @@
         {
           "name": "Into",
           "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "Keep",
-          "type": "bool",
           "access": "init"
         },
         {
@@ -18059,6 +17930,35 @@
       ]
     },
     {
+      "name": "SplitDivider",
+      "folder": "src/Base.Ui/Components/SplitView",
+      "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
+      "ids": [
+        "list-and-entry-side-by-side"
+      ],
+      "entries": [
+        {
+          "id": "list-and-entry-side-by-side",
+          "title": "List and entry side by side",
+          "group": "Frame",
+          "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "SplitDivider",
+          "values": [
+            "Side",
+            "Below"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "SplitList",
       "folder": "src/Base.Ui/Components/SplitView",
       "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…",
@@ -18152,11 +18052,6 @@
         },
         {
           "name": "TitleKey",
-          "type": "string",
-          "access": "init"
-        },
-        {
-          "name": "TitlePart",
           "type": "string",
           "access": "init"
         }
@@ -18254,13 +18149,21 @@
           "purpose": "The list at the left, the opened entry at the right, each with its heading and its own scrolling, from 1280 px of window; below that only the entry, an ordinar…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "SplitDivider",
+          "values": [
+            "Side",
+            "Below"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
         {
-          "name": "Narrow",
-          "type": "IComponent",
+          "name": "Divider",
+          "type": "SplitDivider?",
           "access": "init"
         }
       ],
@@ -20430,11 +20333,6 @@
       ],
       "members": [
         {
-          "name": "Alert",
-          "type": "BlockAlert",
-          "access": "init"
-        },
-        {
           "name": "Cat",
           "type": "int",
           "access": "init"
@@ -20442,11 +20340,6 @@
         {
           "name": "Dialog",
           "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Edge",
-          "type": "int?",
           "access": "init"
         },
         {
@@ -22253,11 +22146,6 @@
           "access": "init"
         },
         {
-          "name": "AllDayMoreHref",
-          "type": "Func<int, string>",
-          "access": "init"
-        },
-        {
           "name": "FromHour",
           "type": "int",
           "access": "init"
@@ -22975,7 +22863,7 @@
     {
       "name": "YearMonths",
       "folder": "src/Base.Ui/Components/YearMonths",
-      "purpose": "A year as twelve small months (Google's year view): seven columns of days from the first day of the week, a dot under a day that has entries (with Colours up t…",
+      "purpose": "A year as twelve small months (Google's year view): seven columns of days from the first day of the week, a dot under a day that has entries, today a filled ci…",
       "ids": [
         "twelve-months-of-a-year"
       ],
@@ -22984,18 +22872,13 @@
           "id": "twelve-months-of-a-year",
           "title": "Twelve months of a year",
           "group": "Calendar",
-          "purpose": "A year as twelve small months (Google's year view): seven columns of days from the first day of the week, a dot under a day that has entries (with Colours up t…"
+          "purpose": "A year as twelve small months (Google's year view): seven columns of days from the first day of the week, a dot under a day that has entries, today a filled ci…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
-        {
-          "name": "Colours",
-          "type": "IReadOnlyDictionary<DateOnly, IReadOnlyList<int>>",
-          "access": "init"
-        },
         {
           "name": "FirstDay",
           "type": "DayOfWeek",
