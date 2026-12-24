@@ -45,6 +45,25 @@ public class PeopleTests
     }
 
     [Fact]
+    public async Task The_last_administrator_is_the_one_without_another_who_can_sign_in()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (_, a, admin) = await AdminAsync(db);
+        var former = (await a.Import.ImportAsync("former", TestAccounts.LegacyHash("old password from before"), "admin", blocked: false)).Value;
+
+        // an administrator who is not the last one goes, although only one has a confirmed authenticator
+        var blocked = await a.People.SetBlockedAsync(admin, former, true, TestAccounts.Ip);
+        Assert.True(blocked.Ok, blocked.Error?.Code);
+        Assert.False(await a.Users.TrySetRoleAsync(admin.UserId, "member"));        // the blocked one does not count
+
+        // an imported administrator who has not signed in yet can sign in: the role can be handed over to them, and then they are the last one
+        var heir = (await a.Import.ImportAsync("heir", TestAccounts.LegacyHash("old password from before"), "admin", blocked: false)).Value;
+        Assert.True(await a.Users.TrySetRoleAsync(admin.UserId, "member"));
+        Assert.False(await a.Users.TrySetRoleAsync(heir, "member"));
+        Assert.Equal(0L, await a.Users.CountOtherActiveAdminsAsync(heir));
+    }
+
+    [Fact]
     public async Task An_invitation_link_works_once_and_makes_a_person_with_the_chosen_role()
     {
         await using var db = await TestDb.CreateAsync();
