@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.100 (on dev; the release will be 2.0.1)
 
+- **The page of all notifications opens again when there is more than one page.** The key "Older" had no text (`notif.older`), so the page ended in an error in every app.
+
 ## 2.0.1-dev.99 (tagged 24 Dec)
 
 ## 2.0.1-dev.98 (tagged 24 Dec)
