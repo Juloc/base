@@ -506,7 +506,8 @@ var skippedBehaviours = new List<string>();
             if (script && !view.Dark && view.Width is (375 or 1440)) first = await FirstPaint(address + path);
             current = r;
             r.LoadMs = await Open(address + path);
-            if (first is not null) await ChangedSince(first, r);
+            // a page that leads on by itself (the list of the settings on a wide screen) is another page now: nothing to compare
+            if (first is not null && (await Eval("location.pathname")) == path.Split('?', '#')[0]) await ChangedSince(first, r);
             var m = JsonNode.Parse(await Eval("""
                 (() => {
                   const w = window.innerWidth, d = document.documentElement;
