@@ -322,23 +322,46 @@
 .ch-target text { fill: var(--text); font: 700 11px var(--font); font-variant-numeric: tabular-nums; }
 .ch-rows .ch-target text { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
 
-/* ---------- the donut takes the ring's form: A a set-in groove with a raised disc in the middle, B a slimmer open ring ---------- */
-.ch-donut { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: var(--s4); align-items: center; }
-.ch-ring { position: relative; aspect-ratio: 1; width: 100%; }
+/* ---------- a chart of parts of a whole (decision 1012): a ring in a set-in groove with a raised disc, an open ring, or one straight groove; one legend of chips ---------- */
+.ch-parts { container-type: inline-size; }
+.ch-donut { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--s4); align-items: center; }
+/* the tones are strong here, not the dark ones of a text: the green, orange and red of the columns */
+.ch-parts .ch-sok { --ch-c: var(--chart-6); } .ch-parts .ch-swarn { --ch-c: var(--chart-4); } .ch-parts .ch-sdanger { --ch-c: var(--chart-3); }
+.ch-ring { position: relative; aspect-ratio: 1; width: min(148px, 100%); }
 .ch-ring:not(.f-b) { border-radius: 50%; background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
-.ch-ring svg { position: relative; z-index: 1; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 1px var(--chart-shade)); }
-.ch-seg { fill: none; stroke-width: 12; transform: rotate(-90deg); transform-origin: 50% 50%; transform-box: view-box; }
+.ch-ring svg { position: relative; z-index: 1; width: 100%; height: 100%; overflow: visible; }
+.ch-seg { fill: none; stroke-width: 12; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transform-box: view-box; }
 .ch-seg:not([stroke]) { stroke: var(--ch-c, var(--accent)); }
+.ch-ring:not(.f-b) svg { filter: drop-shadow(0 1px 1px var(--chart-shade)); }
 .ch-ring:not(.f-b) .ch-seg.ch-track { stroke: none; }
 .ch-ring.f-b .ch-seg { stroke-width: 11; }
 .ch-ring.f-b .ch-seg.ch-track { stroke: var(--set-in-fill-deep); }
+.ch-parts stop.ch-lite { stop-color: color-mix(in oklab, var(--ch-c) 70%, var(--chart-white)); }
+.ch-parts stop.ch-full { stop-color: var(--ch-c); }
+.ch-cap { fill: var(--ch-c); stroke: var(--surface); stroke-width: 2; filter: drop-shadow(0 1px 1.5px var(--chart-shade)); }
 .ch-ring-c { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.15; }
 .ch-ring:not(.f-b) .ch-ring-c { inset: 16%; border-radius: 50%; --own: var(--key-fill); background: var(--own); box-shadow: var(--raised-small); }
-.ch-ring-c strong { font: 800 var(--text-l, 22px)/1.1 var(--font); font-variant-numeric: tabular-nums; }
-.ch-ring-c span { color: var(--text-2); font-size: var(--text-xs, 12px); font-weight: 600; }
-.ch-legend-v { flex-direction: column; align-items: stretch; margin: 0; }
-.ch-legend-v .ch-key { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; border-radius: calc(12px * var(--r-k)); }
-.ch-legend-v .ch-key strong { font-variant-numeric: tabular-nums; }
-.ch-legend-v .ch-key-p { min-width: 3.2ch; text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
-@media (max-width: 599px) { .ch-donut { grid-template-columns: 1fr; justify-items: center; } .ch-ring { max-width: 200px; } .ch-legend-v { width: 100%; } }
-@media (forced-colors: active) { .ch-bar, .ch-face { forced-color-adjust: none; } }
+.ch-ring-c strong, .ch-sum strong { font: 800 var(--text-l, 22px)/1.1 var(--font); font-variant-numeric: tabular-nums; }
+.ch-ring-c span, .ch-sum span { color: var(--text-2); font-size: var(--text-xs, 12px); font-weight: 600; }
+/* the straight groove, 24 px high, 640 px at most; the parts raised in it, 3 px apart, the outer ends round */
+.ch-donut.ch-straight { justify-items: stretch; gap: var(--s3); }
+.ch-whole { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; max-width: 640px; }
+.ch-sum { display: flex; align-items: baseline; gap: 6px; }
+.ch-groove { display: flex; gap: 3px; box-sizing: border-box; height: 24px; padding: 3px; border-radius: var(--r-full); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+.ch-groove > .ch-part { display: block; flex: var(--v) 1 0%; min-width: 8px; border-radius: 3px; --own: var(--ch-c); background: var(--own); box-shadow: var(--raised-small); }
+.ch-groove > .ch-part:first-child { border-start-start-radius: var(--r-full); border-end-start-radius: var(--r-full); }
+.ch-groove > .ch-part:last-child { border-start-end-radius: var(--r-full); border-end-end-radius: var(--r-full); }
+/* the legend: the chips of the other charts, with the number and the quiet share; a word never breaks */
+.ch-legend-p { justify-content: center; margin: 0; min-width: 0; }
+.ch-legend-p .ch-key { max-width: 100%; }
+.ch-legend-p .ch-key-n { min-width: 0; overflow-wrap: break-word; }
+.ch-legend-p .ch-key strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ch-legend-p .ch-key-p { white-space: nowrap; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ch-straight > .ch-legend-p { justify-content: flex-start; }
+/* a ring and its chips side by side only where the CARD is wide enough (never by the window) */
+@container (min-width: 440px) {
+  .ch-donut:not(.ch-straight) { grid-template-columns: auto minmax(0, 1fr); gap: var(--s5); }
+  .ch-donut:not(.ch-straight) > .ch-legend-p { justify-content: flex-start; justify-self: stretch; }
+}
+@media (max-width: 599px) { .ch-ring { width: min(132px, 100%); } }
+@media (forced-colors: active) { .ch-bar, .ch-face, .ch-groove > .ch-part, .ch-seg, .ch-cap { forced-color-adjust: none; } }
