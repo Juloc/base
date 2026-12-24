@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
 
+- **Look change for every app (decision 1037): everything that can be pressed answers the mouse.** White, filled and tinted keys, chips, raised rows, number tiles and the chart legend change their ground under the mouse (new tokens `--over-*`), never their size or place, and nothing stays lit after a tap. Keys pressed with the mouse now go down, also the ghost and quiet ones and chips, which stayed still.
 - **Look change for every app: tabs on a phone.** Tabs that all fit (`Tabs`, `Capsule`) share the whole width equally; a soft edge stands only on a side where something is really left, the bottom bar shows none in a browser that cannot follow its scroll place.
 - **Fixed: the sentence after a failed job stays inside a shelf card with two places** (`AppShelf.TwoPlaces`), and the select tick of a table bar stands level with the filter key also when chips stand under it.
 - **Additive: `PhoneRound` works on the key of an ordinary `ListRow`** (a round icon key on a phone), and `PageHost.MadeFiles()` gives a host `swatches.css` and `zone-flags.css`.
