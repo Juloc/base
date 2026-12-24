@@ -148,8 +148,8 @@ public class ProfileTests
         var dir = Directory.CreateTempSubdirectory("base-guard-");
         try
         {
-            File.WriteAllText(Path.Combine(dir.FullName, "LeaveGuard.mjs"), Repo.Read("src", "Base.Ui", "Components", "LeaveGuard", "LeaveGuard.js").Replace("'./dom.js'", "'./dom.mjs'").Replace("import { exchange } from './page-read.js';", "const exchange = async () => 'done';"));
-            File.WriteAllText(Path.Combine(dir.FullName, "AutoSave.mjs"), Repo.Read("src", "Base.Ui", "Components", "AutoSave", "AutoSave.js").Replace("'./dom.js'", "'./dom.mjs'"));
+            File.WriteAllText(Path.Combine(dir.FullName, "LeaveGuard.mjs"), Repo.Read("src", "Base.Ui", "Components", "LeaveGuard", "LeaveGuard.js").Replace("'./dom.js'", "'./dom.mjs'"));
+            File.WriteAllText(Path.Combine(dir.FullName, "AutoSave.mjs"), Repo.Read("src", "Base.Ui", "Components", "AutoSave", "AutoSave.js").Replace("'./dom.js'", "'./dom.mjs'").Replace("import { exchange } from './page-read.js';", "const exchange = async () => 'done';"));
             File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Script", "dom.js"), Path.Combine(dir.FullName, "dom.mjs"));
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "leave-guard.test.mjs"), Path.Combine(dir.FullName, "leave-guard.test.mjs"));
             var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "leave-guard.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };

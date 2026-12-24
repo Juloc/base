@@ -1309,7 +1309,7 @@ var skippedBehaviours = new List<string>();
                 await Eval("fetch(location.pathname, { method: 'POST', body: new URLSearchParams(new FormData(document.querySelector('input[value=reset]').form)) }).then(() => true)");
                 await Task.Delay(1000);
                 await Open(address + "/base/catalog/jobs/panel");
-                await Click("form button[type=submit]", navigates: true);
+                await Click("form[action='/base/catalog/jobs/panel'] button", navigates: true);
                 expect(await Until("document.querySelector('[data-job=running]')", 3000), $"{width}: the job did not start");
                 await Eval("window.__mark = 1; window.__asks = 0; const f = window.fetch; window.fetch = (u, o) => { if (String(u).endsWith('/jobs/panel')) __asks++; return f(u, o); }; true");
                 expect(await Until("document.querySelector('#job-result')", 12000), $"{width}: the result did not come into the page");
