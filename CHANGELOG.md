@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.91 (on dev; the release will be 2.0.1)
 
+- **Look change for every app (decision 1015): delete is a visible red key on a computer.** From 900 px the first destructive action of a page (not marked `InMenu`) stands as a red key with its word, last and set apart, in the head, the dock and the selection bar; on a phone it is the last line of the three dots, red, with a gap before it. Nothing to change in an app; the question before deleting stays.
 - **Additive: a `JobKey` can be an action of the page's bar (decision 1027):** in `ActionBar` wherever a button or link stands (top bar, dock, "⋮"), filled only as the main action, one width in every state; it needs an `Id`. A bar without one is unchanged. The catalogue's job page has one.
 - **Additive: an updates list acts in place (decision 1025):** `UpdateList.SwapParts` makes the rows' posts (skip, show again, a row's own key) run in the background and exchange the named parts; `UpdateRow.Do` may now stand in the place of a row's `Key`. Without them the markup is unchanged. On a narrow list a `Do` in the place of a `Key` keeps its words, small, in 9.25rem; a `JobKey` shows "x of y" from two jobs on.
 

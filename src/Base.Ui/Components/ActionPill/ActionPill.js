@@ -57,9 +57,10 @@ const fitKeys = ({ box, short: mark, bar, more, menu, movable }) => {
     let k;
     while (menu && over() && (k = movable().pop())) {
       // a job's key keeps its classes: the menu styles it where it stands (JobKey.css), and its answers rewrite them
-      k.dataset.was = k.className; if (!k.matches('b-jobkey')) k.className = k.classList.contains('dgo') ? 'menu-item danger' : 'menu-item'; k.setAttribute('data-moved', '');     // in the menu a key is a line of the menu, with the classes it had kept for the way back
+      const del = k.classList.contains('bar-del');     // the delete key (decision 1015) leaves last and stands at the end of the menu
+      k.dataset.was = k.className; if (!k.matches('b-jobkey')) k.className = del || k.classList.contains('dgo') ? 'menu-item danger' : 'menu-item'; k.setAttribute('data-moved', '');     // in the menu a key is a line of the menu, with the classes it had kept for the way back
       const first = menu.querySelector('.menu-label')?.nextSibling ?? menu.firstChild;
-      menu.insertBefore(k, first); sync();
+      menu.insertBefore(k, del ? null : first); sync();
     }
   }
   const short = mark.classList.contains('short');
@@ -70,7 +71,7 @@ const fitKeys = ({ box, short: mark, bar, more, menu, movable }) => {
 const fitDock = (dock) => {
   const bar = dock.querySelector('.dock-acts');
   if (!bar || dock.classList.contains('selecting')) return;      // while rows are chosen the pill of the selection stands here (fitPill)
-  fitKeys({ box: dock, short: dock, bar, more: bar.querySelector('.page-more-btn'), menu: bar.querySelector('.menu.act-menu'), movable: () => [...bar.children].filter((c) => c.matches('.btn.top-act:not(.top-main), b-jobkey.jk-bar:not(.top-main)')) });
+  fitKeys({ box: dock, short: dock, bar, more: bar.querySelector('.page-more-btn'), menu: bar.querySelector('.menu.act-menu'), movable: () => [...bar.children].filter((c) => c.matches('.btn.top-act:not(.top-main), b-jobkey.jk-bar:not(.top-main)')).sort((a, b) => b.classList.contains('bar-del') - a.classList.contains('bar-del')) });
 };
 // The pill of chosen rows on a computer (decision 977): the count, the keys, the "⋮", the red keys and the cross; the red ones, the count and the cross never move.
 const fitPill = (pill) => {
