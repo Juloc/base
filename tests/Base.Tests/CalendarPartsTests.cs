@@ -54,7 +54,7 @@ public class CalendarPartsTests
         Assert.Equal(heads, Count(html, "class=\"gd[ \"]"));
         Assert.Equal(n, Count(html, "class=\"tg-track"));
         Assert.Equal(n > 1 ? 1 : 0, Count(html, "class=\"gd today\" aria-current=\"date\""));        // today is the second day when there is one
-        Assert.DoesNotContain("class=\"ad\"", html);                                               // no all-day items: no row
+        Assert.DoesNotContain("class=\"wd\"", html);                                               // no all-day items: no row
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public class CalendarPartsTests
         {
             AllDay = [[new AllDayItem("Holiday", 1, "/day/21"), new AllDayItem("Pay <it>", 0, "/todo/7") { TickAction = "/todo/tick", TickFields = [("id", "7"), ("back", "/cal")] }], [new AllDayItem("Gift", 0) { TickAction = "/todo/tick", Done = true }]],
         }, "tok123");
-        Assert.Contains("<a class=\"ad-chip cat-1\" href=\"/day/21\"><span class=\"ad-t\">Holiday</span></a>", html);
+        Assert.Contains("<a class=\"wd-chip cat-1\" href=\"/day/21\"><span class=\"wd-t\">Holiday</span></a>", html);
         Assert.Equal(2, Count(html, "<form "));
         Assert.Contains("action=\"/todo/tick\"", html);
         Assert.Contains("value=\"tok123\"", html);                                                 // the session token
@@ -72,7 +72,7 @@ public class CalendarPartsTests
         Assert.Contains("name=\"done\" value=\"true\"", html);                                     // open task: asks for done
         Assert.Contains("name=\"done\" value=\"false\"", html);                                    // done task: asks to open it again
         Assert.Contains("aria-label=\"Tick Pay &lt;it&gt;\"", html);                               // the title encoded
-        Assert.Contains("<a class=\"ad-t\" href=\"/todo/7\">Pay &lt;it&gt;</a>", html);
+        Assert.Contains("<a class=\"wd-t\" href=\"/todo/7\">Pay &lt;it&gt;</a>", html);
         Assert.Contains("all day", html);
     }
 
@@ -222,15 +222,15 @@ public class CalendarPartsTests
         var trip = new AllDayItem("Trip", 2, "/trip") { Span = "t" };
         IReadOnlyList<IReadOnlyList<AllDayItem>> all = [[trip], [new("B", 1), new("C", 3), new("D", 4), trip], []];
         var html = Render(new WeekGrid("l", days, []) { AllDay = all, AllDayMoreHref = d => "/day/" + d });
-        Assert.Contains("<a class=\"ad-chip cat-2 ad-bar ad-w2\" href=\"/trip\"><span class=\"ad-t\">Trip</span></a>", html);
-        Assert.Contains("<div class=\"ad-chip ad-gap\"><span class=\"sr-only\">Trip</span></div>", html);
-        Assert.Contains("<div class=\"ad-chip cat-3 ad-p\">", html);                             // the third line: not on a phone
-        Assert.Contains("<div class=\"ad-chip cat-4 ad-x\">", html);                             // the fourth: nowhere
-        Assert.Contains("class=\"ad-more ad-more-w\" href=\"/day/1\" aria-label=\"1 more\">+1</a>", html);
-        Assert.Contains("class=\"ad-more ad-more-p\" href=\"/day/1\" aria-label=\"2 more\">+2</a>", html);
+        Assert.Contains("<a class=\"wd-chip cat-2 wd-bar wd-w2\" href=\"/trip\"><span class=\"wd-t\">Trip</span></a>", html);
+        Assert.Contains("<div class=\"wd-chip wd-gap\"><span class=\"sr-only\">Trip</span></div>", html);
+        Assert.Contains("<div class=\"wd-chip cat-3 wd-p\">", html);                             // the third line: not on a phone
+        Assert.Contains("<div class=\"wd-chip cat-4 wd-x\">", html);                             // the fourth: nowhere
+        Assert.Contains("class=\"wd-more wd-more-w\" href=\"/day/1\" aria-label=\"1 more\">+1</a>", html);
+        Assert.Contains("class=\"wd-more wd-more-p\" href=\"/day/1\" aria-label=\"2 more\">+2</a>", html);
         var every = Render(new WeekGrid("l", days, []) { AllDay = all });
-        Assert.DoesNotContain("ad-more", every);
-        Assert.DoesNotContain("ad-x", every);
+        Assert.DoesNotContain("wd-more", every);
+        Assert.DoesNotContain("wd-x", every);
     }
 
     [Fact]
@@ -277,7 +277,7 @@ public class CalendarPartsTests
     {
         var html = Render(new DayRail("l", [new TimeBlock("A", 4 * 60, 4 * 60)]) { FromHour = 7, ToHour = 20, AllDay = [new AllDayItem("Night until 06:00", 2, "/n") { Early = true }] });
         Assert.Matches("tg-block cat-0 tg-c-2 tg-r-1 tg-s-4[ \"]", html);          // 04:00 to 08:00 on a grid from 07:00: one hour is left
-        Assert.Contains("ad-chip ad-early cat-2", html);
+        Assert.Contains("wd-chip wd-early cat-2", html);
     }
 
     [Fact]
