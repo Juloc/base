@@ -4956,11 +4956,18 @@
     {
       "name": "DayHead",
       "folder": "src/Base.Ui/Components/KitParts2",
-      "purpose": "One to seven days as columns with blocks (the same part for a day, three days and a week; Google's head with the weekday over a round date, today filled in the…",
+      "purpose": "Rows by up to seven days with round signs one can tick: done, planned, skipped, missed, nothing and does not fit, each with a shape of its own.",
       "ids": [
+        "day-marks",
         "week-grid-and-weekday-strip"
       ],
       "entries": [
+        {
+          "id": "day-marks",
+          "title": "Day marks",
+          "group": "Calendar",
+          "purpose": "Rows by up to seven days with round signs one can tick: done, planned, skipped, missed, nothing and does not fit, each with a shape of its own."
+        },
         {
           "id": "week-grid-and-weekday-strip",
           "title": "Week grid and weekday strip",
@@ -5179,6 +5186,102 @@
       ],
       "constructors": [
         "(IReadOnlyList<TRow> rows, Func<TRow, DateOnly> day, string labelKey, Cell<TRow> title)"
+      ]
+    },
+    {
+      "name": "DayMark",
+      "folder": "src/Base.Ui/Components/DayMarks",
+      "purpose": "Rows by up to seven days with round signs one can tick: done, planned, skipped, missed, nothing and does not fit, each with a shape of its own.",
+      "ids": [
+        "day-marks"
+      ],
+      "entries": [
+        {
+          "id": "day-marks",
+          "title": "Day marks",
+          "group": "Calendar",
+          "purpose": "Rows by up to seven days with round signs one can tick: done, planned, skipped, missed, nothing and does not fit, each with a shape of its own."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "Done",
+        "Planned",
+        "Skipped",
+        "Missed",
+        "None",
+        "Conflict"
+      ],
+      "members": [
+        {
+          "name": "Action",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "MarkState",
+          "access": "init"
+        },
+        {
+          "name": "Words",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(MarkState State)"
+      ]
+    },
+    {
+      "name": "DayMarks",
+      "folder": "src/Base.Ui/Components/DayMarks",
+      "purpose": "Rows by up to seven days with round signs one can tick: done, planned, skipped, missed, nothing and does not fit, each with a shape of its own.",
+      "ids": [
+        "day-marks",
+        "day-marks-on-a-phone"
+      ],
+      "entries": [
+        {
+          "id": "day-marks",
+          "title": "Day marks",
+          "group": "Calendar",
+          "purpose": "Rows by up to seven days with round signs one can tick: done, planned, skipped, missed, nothing and does not fit, each with a shape of its own."
+        },
+        {
+          "id": "day-marks-on-a-phone",
+          "title": "Day marks on a phone",
+          "group": "Calendar",
+          "purpose": "The same part in a narrow box: the name and the end of a row on one line, the seven signs under their days, each at least 44 px high to the touch and as wide a…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string labelKey, IReadOnlyList<DayHead> days, IReadOnlyList<MarkRow> rows)"
       ]
     },
     {
@@ -12476,6 +12579,163 @@
       "constructors": [
         "(FormState state, IReadOnlyList<string> symbols, string color, string icon)"
       ]
+    },
+    {
+      "name": "MarkEnd",
+      "folder": "src/Base.Ui/Components/DayMarks",
+      "purpose": "Rows by up to seven days with round signs one can tick: done, planned, skipped, missed, nothing and does not fit, each with a shape of its own.",
+      "ids": [
+        "day-marks"
+      ],
+      "entries": [
+        {
+          "id": "day-marks",
+          "title": "Day marks",
+          "group": "Calendar",
+          "purpose": "Rows by up to seven days with round signs one can tick: done, planned, skipped, missed, nothing and does not fit, each with a shape of its own."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Max",
+          "type": "int",
+          "access": "get"
+        },
+        {
+          "name": "Part",
+          "type": "IComponent",
+          "access": "get"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Value",
+          "type": "int",
+          "access": "get"
+        }
+      ],
+      "constructors": [
+        "(IComponent part)",
+        "(string text, int value, int max)"
+      ]
+    },
+    {
+      "name": "MarkRow",
+      "folder": "src/Base.Ui/Components/DayMarks",
+      "purpose": "Rows by up to seven days with round signs one can tick: done, planned, skipped, missed, nothing and does not fit, each with a shape of its own.",
+      "ids": [
+        "day-marks"
+      ],
+      "entries": [
+        {
+          "id": "day-marks",
+          "title": "Day marks",
+          "group": "Calendar",
+          "purpose": "Rows by up to seven days with round signs one can tick: done, planned, skipped, missed, nothing and does not fit, each with a shape of its own."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cat",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Cells",
+          "type": "IReadOnlyList<DayMark>",
+          "access": "init"
+        },
+        {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "End",
+          "type": "MarkEnd",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Pale",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Selected",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Under",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Id, string Title)"
+      ]
+    },
+    {
+      "name": "MarkState",
+      "folder": "src/Base.Ui/Components/DayMarks",
+      "purpose": "Rows by up to seven days with round signs one can tick: done, planned, skipped, missed, nothing and does not fit, each with a shape of its own.",
+      "ids": [
+        "day-marks"
+      ],
+      "entries": [
+        {
+          "id": "day-marks",
+          "title": "Day marks",
+          "group": "Calendar",
+          "purpose": "Rows by up to seven days with round signs one can tick: done, planned, skipped, missed, nothing and does not fit, each with a shape of its own."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "Done",
+        "Planned",
+        "Skipped",
+        "Missed",
+        "None",
+        "Conflict"
+      ],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "MarkedField",
