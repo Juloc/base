@@ -68,7 +68,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Job panel", "What a long job looks like on its page: the step in words, n of m with a bar, the way on when it is done, the reason and \"try again\" when it failed, and a way to start again when it is gone (JobPanel, decision 679). Inside JobPanel.Region it follows the app's stream and the page reloads itself when the job is done; without script a refresh every 3 seconds does the same. The registry of jobs and the step texts (StepPrefix + step) are the app's; these examples use made-up steps.", typeof(JobPanel), typeof(JobProgress), typeof(NoScriptRefresh))]
+    [Example("Parts with script", "Job panel", "What a long job looks like on its page: the step in words, n of m with a bar, the way on when it is done, the reason and \"try again\" when it failed, and a way to start again when it is gone (JobPanel, decision 679). Inside JobPanel.Region it follows the app's stream and, when the job is done, the content of the page comes anew in place; without script a refresh every 3 seconds does the same. The registry of jobs and the step texts (StepPrefix + step) are the app's; these examples use made-up steps.", typeof(JobPanel), typeof(JobProgress), typeof(NoScriptRefresh))]
     private static IComponent JobPanels()
     {
         // show
@@ -90,6 +90,7 @@ internal static partial class CatalogueExamples
         JobKey Round(JobKeyState state) => Key(state, round: true);
         return new El(Tag.Div,
             new LinkButton("/base/catalog/jobs", "catalog.jobs.title"),
+            new LinkButton("/base/catalog/jobs/panel", "catalog.jobs.panel"),
             new El(Tag.Div, Round(JobKeyState.Ready), Round(JobKeyState.Waiting), Round(JobKeyState.Running(42)), Round(JobKeyState.Running()), Round(JobKeyState.Done()),
                 Round(JobKeyState.Done(href: "/base/catalog")), Round(JobKeyState.RolledBack()), Round(JobKeyState.Failed("err.failed")), Round(JobKeyState.Locked("catalog.live.jobkey.locked"))).Class("cluster"),
             Key(JobKeyState.Ready), Key(JobKeyState.Waiting), Key(JobKeyState.Running(42)), Key(JobKeyState.Running()),
@@ -100,7 +101,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Job with steps", "A job with steps that survives a restart (JobPanel with a StepJobView, decision 785): the steps with their state, ONE bar from the real part-progress of the steps (a step that has done 40 of 100 counts 40 %, a step that took longer weighs more), and, while the app is away, the line \"{what} – back in about N s\" with a running clock while the bar stands still. With script the panel asks the app's part by itself from its last seq (long poll, every 2 seconds again during a gap or after a lost connection) and continues exactly where the job is; when the job ended the page reads itself again: green when it is ok, the reason when it failed (the app adds its own way-back button below). The store is JobRuns (steps, progress, gap, end; all in the database) and the hub follows the same runs at GET /api/jobs/v1 with the scope jobs. The panels below are made-up states (Live = false) and do not poll.", typeof(JobPanel), typeof(StepJobView), typeof(JobEvent), typeof(JobStepDef))]
+    [Example("Parts with script", "Job with steps", "A job with steps that survives a restart (JobPanel with a StepJobView, decision 785): the steps with their state, ONE bar from the real part-progress of the steps (a step that has done 40 of 100 counts 40 %, a step that took longer weighs more), and, while the app is away, the line \"{what} – back in about N s\" with a running clock while the bar stands still. With script the panel asks the app's part by itself from its last seq (long poll, every 2 seconds again during a gap or after a lost connection) and continues exactly where the job is; when the job ended the content of the page comes anew in place: green when it is ok, the reason when it failed (the app adds its own way-back button below). The store is JobRuns (steps, progress, gap, end; all in the database) and the hub follows the same runs at GET /api/jobs/v1 with the scope jobs. The panels below are made-up states (Live = false) and do not poll.", typeof(JobPanel), typeof(StepJobView), typeof(JobEvent), typeof(JobStepDef))]
     private static IComponent JobWithSteps()
     {
         // show

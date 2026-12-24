@@ -21,6 +21,7 @@ src/Base.Ui/Components/Notify/Notify.js
 src/Base.Ui/Components/Pager/Pager.js
 src/Base.Ui/Components/Passkey/Passkey.js
 src/Base.Ui/Components/Push/Push.js
+src/Base.Ui/Components/Script/page-read.js
 src/Base.Ui/Components/SoftNav/SoftNav.js
 src/Base.Ui/Components/StepTimeline/StepTimeline.js
 src/Base.Ui/Components/Swap/Swap.js

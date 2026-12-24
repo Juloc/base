@@ -50,7 +50,7 @@ public class DeskUpdatesTests
         var dir = Directory.CreateTempSubdirectory("base-updates-");
         try
         {
-            File.Copy(Repo.Path_("src", "Base.Ui", "Components", "DeskUpdates", "DeskUpdates.js"), Path.Combine(dir.FullName, "DeskUpdates.mjs"));
+            File.WriteAllText(Path.Combine(dir.FullName, "DeskUpdates.mjs"), Repo.Read("src", "Base.Ui", "Components", "DeskUpdates", "DeskUpdates.js").Replace("import { readPage } from './page-read.js';", ""));
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "desk-updates.test.mjs"), Path.Combine(dir.FullName, "desk-updates.test.mjs"));
             using var proc = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(node!, ["--test", "desk-updates.test.mjs"]) { RedirectStandardOutput = true, WorkingDirectory = dir.FullName })!;
             var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);

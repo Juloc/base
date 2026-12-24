@@ -1,18 +1,26 @@
-// <b-job>: a job's panel with script (decision 679). The live region swaps the panel's markup when the app's registry says a step moved, which puts a new <b-job> in and takes the old one out. A new one that says "done" reads the page
-// again (the page then shows the next step or the result); one that says "running" asks its region again every 3 seconds, so a stream that is late or lost costs a few seconds and nothing else. A panel that is already "done" when
+// <b-job>: a job's panel with script (decision 679). The live region swaps the panel's markup when the app's registry says a step moved, which puts a new <b-job> in and takes the old one out. A new one that says "done" brings the server's
+// page into this one (the next step or the result); one that says "running" asks its region again every 3 seconds, so a stream that is late or lost costs a few seconds and nothing else. A panel that is already "done" when
 // the page loads does nothing (no reload loop). Without script the panel's own refresh does the same, slower (JobPanel.cs).
 //
 // A job with steps (decision 785, data-poll on the element): the panel asks the app's part for the events after its last seq (long poll: the part waits up to 25 seconds for a new one), folds them like StepJob.cs does (a step's state, its
 // part-progress, the bar from the weighted share of the steps), and writes only text (textContent) and class names (SEC-05, SEC-02). A gap event shows "<what> – back in about N s" with a running clock and the bar stands still; while the
-// app is away or the connection is lost the part is asked again every 2 seconds, and the first answer continues exactly where the job is. When the job ended the page reads itself again: the server then writes the end (green or the reason).
+// app is away or the connection is lost the part is asked again every 2 seconds, and the first answer continues exactly where the job is. When the job ended the content of the page is exchanged: the server then writes the end (green or the reason).
 const STEP_MS = 3000;
 const RETRY_MS = 2000;
 const WAIT_S = 25;
 import { reloadOnce } from './stream-plan.js';
 import { setShare } from './Meter.js';
+import { announce } from './dom.js';
+import { exchange, writing } from './page-read.js';
 
-// the page reads itself again once per job at most (sessionStorage), so a job that stays "done" in what the server writes can never make a reload loop
-const again = (key) => { if (reloadOnce(sessionStorage, key)) location.reload(); };
+// What comes next (the result, the next step) is the server's page: its content is put into this one (page-read.js), once per job at most (sessionStorage), so a job that stays "done" in what the server writes can never make a loop.
+// Only where that cannot be done (the server's files are new after a restart) the page is loaded again.
+const again = async (key) => {
+  if (!reloadOnce(sessionStorage, key)) return;
+  const how = await exchange();
+  if (how === 'cannot') location.reload();
+  else if (how === 'done' && !document.querySelector('main [role="alert"]')) announce((document.querySelector('main .job-step, main [data-job] p, main h1')?.textContent ?? '').trim());
+};
 const first = new WeakSet(document.querySelectorAll('b-job'));     // the panels the page was written with
 // a soft page change writes a page too: its panels are named before they are put in (SoftNav.js), so a finished one does not reload
 document.addEventListener('base:page-new', (e) => { for (const panel of e.detail.querySelectorAll('b-job')) first.add(panel); });
@@ -27,6 +35,7 @@ class BJob extends HTMLElement {
   #seen = false;     // the page was written while the job ran
 
   connectedCallback() {
+    if (writing) first.add(this);
     if (this.dataset.poll) { this.#steps(); return; }
     const state = () => this.querySelector('[data-job]')?.dataset.job;
     if (state() === 'done' && !first.has(this)) { again(location.pathname + ':' + (this.id || this.querySelector('[data-job]')?.id || 'job')); return; }

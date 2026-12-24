@@ -2,6 +2,7 @@
 // is the list of the devices with a form to remove each (PAGE-01). The server's markup works around it; this module asks for the permission of the browser, makes the subscription with the PUBLIC key of the app (the door
 // gives it; the app's private key never leaves the server) and posts the endpoint and the two keys of the browser to the doors of this origin with the header X-Base: 1 (SEC-04). No word of a person lives here: every message
 // comes from a data- attribute the server wrote (I18N-01), and nothing is made into markup (SEC-05).
+import { exchange } from './page-read.js';
 import { word } from './dom.js';
 
 const toBytes = (text) => {
@@ -79,7 +80,9 @@ class BPush extends HTMLElement {
     this.#say(word(this, 'busy'));
     try {
       if (wanted) await this.#turnOn(); else await this.#turnOff();
-      location.reload();           // the account page lists the devices now
+      // the devices of the account page: the card is exchanged, and its new switch says at once what was chosen (it then asks the browser)
+      if (await exchange('push') === 'cannot') location.reload();
+      else { const next = document.querySelector('b-push input[name="push"]'); if (next) next.checked = wanted; }
     } catch (error) {
       box.checked = !wanted;
       this.#say(error?.name === 'AbortError' ? '' : this.#wordFor(error));

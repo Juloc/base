@@ -1,6 +1,7 @@
 // <b-updates data-poll="/updates/self">: keeps the updates key of the taskbar and the sheet over the screen current (DeskUpdates, decision 903). It asks ONE address of this server, never an update agent or another app (the browser has no way
 // to them): every few seconds while something runs, else every five minutes and when the page comes back into view. While the desk's own server restarts the address does not answer: the sheet stays as it was and the asking goes on; when the
 // update is through, the page is loaded again, because its files are new. The answer is taken by type only, and shown by property and textContent (SEC-05). Without script the server's own picture of the moment stays.
+import { readPage } from './page-read.js';
 const BUSY = 3000, IDLE = 5 * 60 * 1000, LEAVE = 2500;
 
 const share = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.min(1, Math.max(0, v)) * 100) : null);
@@ -63,7 +64,8 @@ if (typeof HTMLElement !== 'undefined') {
       const was = !sheet.hidden;
       if (d.self?.done && live && this.#seenDone(d.self.to)) { sheet.hidden = true; this.#busy = d.running !== null; return; }      // this page was loaded again for this update already
       sheet.hidden = !d.self;
-      if (!d.self) { if (live && was) location.reload(); return; }
+      // the update is over without a "done" seen: the page is loaded again only when the server's files are new (page-read.js says it cannot take them); else the sheet just goes
+      if (!d.self) { if (live && was) this.#filesNew(); return; }
       sheet.classList.toggle('done', d.self.done);
       sheet.querySelector('.du-from').textContent = d.self.from;
       sheet.querySelector('.du-to').textContent = d.self.to;
@@ -74,6 +76,10 @@ if (typeof HTMLElement !== 'undefined') {
         try { sessionStorage.setItem('base.desk.updated', d.self.to); } catch { return; }      // a browser that keeps nothing: the person loads the page, never a circle of reloads
         setTimeout(() => location.reload(), LEAVE);
       }
+    }
+
+    async #filesNew() {
+      try { if ((await readPage()).cannot) location.reload(); } catch { /* the server is away: the next question comes */ }
     }
 
     #seenDone(to) { try { return sessionStorage.getItem('base.desk.updated') === to; } catch { return false; } }

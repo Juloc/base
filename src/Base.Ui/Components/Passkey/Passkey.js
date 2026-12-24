@@ -1,7 +1,8 @@
 // <b-passkey>: the passkey ceremony (AUTH-17, CODE-06). The browser's WebAuthn API is script, so this is the one part whose button exists only with script: without it the button stays hidden and the page is the password way and the rest
 // of the page (PAGE-01). The server's markup works around it; this module talks to the doors with the own origin and the header X-Base: 1 (SEC-04), turns the base64url members of the options into bytes and the browser's answer back
 // into JSON, and goes on. No word of a person lives here: every message comes from a data- attribute the server wrote (I18N-01), and nothing is made into markup (SEC-05).
-import { word } from './dom.js';
+import { announce, word } from './dom.js';
+import { exchange } from './page-read.js';
 
 const toBytes = (text) => {
   const plain = text.replace(/-/g, '+').replace(/_/g, '/');
@@ -165,8 +166,9 @@ class BPasskey extends HTMLElement {
     if (mode === 'add') {
       const created = await navigator.credentials.create({ publicKey: creationOptions(options) });
       const name = this.querySelector('.passkey-name')?.value || '';
-      await post(this.dataset.finish, { credential: attestation(created), name });
-      location.reload();           // the account page lists it now
+      const added = await post(this.dataset.finish, { credential: attestation(created), name });
+      if (await exchange('passkeys') === 'cannot') location.reload();     // the list of the account page, with it
+      else announce(String(added?.name ?? ''));
       return;
     }
     const got = await navigator.credentials.get({ publicKey: requestOptions(options) });

@@ -1006,7 +1006,7 @@ var skippedBehaviours = new List<string>();
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
-        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveFieldsAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveFilterChipAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); await BehaveJobKeyAsync(); }
+        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveFieldsAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveFilterChipAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); await BehaveJobKeyAsync(); await BehaveInPlaceAsync(); }
         if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a filter bar) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
 
@@ -1172,7 +1172,7 @@ var skippedBehaviours = new List<string>();
                     expect(await Eval("window.__mark === 1") == "true", $"{width}: the page was loaded again");
                 }
             });
-            await Behave("job key: a fault stands under the key, try again starts it anew, nothing moves", async expect =>
+            await Behave("job key: a fault takes its own line under the key, covers no other key, and try again starts it anew", async expect =>
             {
                 foreach (var width in new[] { 375, 1440 })
                 {
@@ -1183,7 +1183,8 @@ var skippedBehaviours = new List<string>();
                     expect(await Until(State("c") + " === 'failed'", 8000), $"{width}: the job did not fail");
                     expect(await Eval($"{Key("c")}.querySelector('.jk-say').textContent.length > 0 && {Key("c")}.querySelector('.jk-say').getBoundingClientRect().height > 10") == "true", $"{width}: the sentence of the fault is not seen");
                     expect(await Eval($"(() => {{ const s = {Key("c")}.querySelector('.jk-say').getBoundingClientRect(); return s.left >= 0 && s.right <= innerWidth; }})()") == "true", $"{width}: the sentence of the fault reaches out of the window");
-                    expect(await Eval(Places) == before, $"{width}: the fault moved something");
+                    var others = await Q($"(() => {{ const s = {Key("c")}.querySelector('.jk-say').getBoundingClientRect(); return [...document.querySelectorAll('b-jobkey .jk-key, .btn')].filter((e) => !{Key("c")}.contains(e)).filter((e) => {{ const b = e.getBoundingClientRect(); return b.width && b.left < s.right && b.right > s.left && b.top < s.bottom && b.bottom > s.top; }}).length; }})()");
+                    expect((int)others! == 0, $"{width}: the sentence of the fault covers {others} other keys");
                     await Shot($"jobkey-{width}-failed");
                     await Press("c");
                     expect(await Until(State("c") + " === 'done'", 12000), $"{width}: try again did not end as done: " + await Eval(State("c")));
@@ -1294,6 +1295,46 @@ var skippedBehaviours = new List<string>();
             });
         }
         finally { await cdp.Send("Page.removeScriptToEvaluateOnNewDocument", new JsonObject { ["identifier"] = (string)watch!["identifier"]! }); }
+    }
+
+    // what runs changes live where it stands (decision 995): where a whole page was loaded again after a job, one part is exchanged now
+    async Task BehaveInPlaceAsync()
+    {
+        await Behave("no reload: a job page's job ends and the result comes into the page in place, once", async expect =>
+        {
+            foreach (var width in new[] { 375, 1440 })
+            {
+                await SetView(width, 900);
+                await Open(address + "/base/catalog/jobs");
+                await Eval("fetch(location.pathname, { method: 'POST', body: new URLSearchParams(new FormData(document.querySelector('input[value=reset]').form)) }).then(() => true)");
+                await Task.Delay(1000);
+                await Open(address + "/base/catalog/jobs/panel");
+                await Click("form button[type=submit]", navigates: true);
+                expect(await Until("document.querySelector('[data-job=running]')", 3000), $"{width}: the job did not start");
+                await Eval("window.__mark = 1; window.__asks = 0; const f = window.fetch; window.fetch = (u, o) => { if (String(u).endsWith('/jobs/panel')) __asks++; return f(u, o); }; true");
+                expect(await Until("document.querySelector('#job-result')", 12000), $"{width}: the result did not come into the page");
+                await Task.Delay(2500);
+                expect(await Eval("window.__mark === 1") == "true", $"{width}: the page was loaded again");
+                expect(await Eval("__asks") == "1", $"{width}: the page was read {await Eval("__asks")} times");
+                expect(await Eval("document.querySelectorAll('b-job').length === 1 && !!document.querySelector('[data-job=done]')") == "true", $"{width}: the panel does not say done");
+                await Shot($"noreload-{width}-jobpanel");
+            }
+        });
+        await Behave("no reload: another time zone saves and its times come into the settings page, which stays", async expect =>
+        {
+            await SetView(1440, 900);
+            await Open(address + "/settings/appearance");
+            if (await Eval("!!document.querySelector('form[data-autosave] [name=zone]')") != "true") { expect(false, "no zone field on the appearance settings"); return; }
+            await Eval("window.__mark = 1; window.__main = document.querySelector('main'); true");
+            var was = await Eval("document.querySelector('[name=zone]').value");
+            await Eval("(() => { const f = document.querySelector('[name=zone]'); const other = f.value === 'Asia/Tokyo' ? 'Europe/Berlin' : 'Asia/Tokyo'; if (f.tagName === 'SELECT' && ![...f.options].some((o) => o.value === other)) f.add(new Option(other, other)); f.value = other; f.dispatchEvent(new Event('change', { bubbles: true })); })()");
+            expect(await Until("document.querySelector('main') !== __main", 8000), "the content of the page was not exchanged");
+            expect(await Eval("window.__mark === 1") == "true", "the page was loaded again");
+            expect(await Eval("document.querySelector('[name=zone]').value") != was, "the new page does not show the new zone");
+            await Shot("noreload-zone");
+            await Eval($"(() => {{ const f = document.querySelector('[name=zone]'); f.value = {JsonSerializer.Serialize(was)}; f.dispatchEvent(new Event('change', {{ bubbles: true }})); }})()");
+            await Task.Delay(1500);
+        });
     }
 
     // an iPhone zooms into a field with text under 16 px: with a finger the words in every field are 16 px, and nothing gets higher or lower by it

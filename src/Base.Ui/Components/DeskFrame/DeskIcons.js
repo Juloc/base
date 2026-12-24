@@ -5,6 +5,8 @@
 // (ChangeDesk kind icons) and written as classes (ic-c and ic-r), so the page shows them without script too. No markup is made from text (SEC-05): the names come from the page and are set with textContent only. Without this script the icons stay plain links and the menu stays hidden.
 import { openMenuAt } from './menu-at.js';
 import { place, clamp } from './DeskGrid.js';
+import { inert } from './dom.js';
+import { readPage } from './page-read.js';
 import { wallArea, gridEls, arrange, show, keep, saveGrid, moveOnGrid } from './GridMove.js';
 
 const TILE = '.d-icons .tl';
@@ -182,12 +184,37 @@ if (icons && box && desk) {
 
   // ---- a folder from two icons ----
 
+  // The wall's icons, the folders' panels and the icon menu as the server writes them now take the place of these; the element of the wall, the widgets and the windows stay.
+  const rewrite = async () => {
+    let got;
+    try { got = await readPage(); } catch { return false; }
+    const next = got.cannot ? null : got.doc.querySelector('.d-icons'), menu = next && got.doc.querySelector('.d-icon-menu');
+    if (!next || !menu) return false;
+    const take = (node) => inert(document.importNode(node, true));
+    const held = document.activeElement?.closest?.(TILE)?.dataset.app;
+    for (const button of icons.querySelectorAll('button.folder')) panelOf(button)?.remove();
+    const widgets = icons.querySelector('b-widgets');
+    for (const child of [...icons.children]) if (child !== widgets) child.remove();
+    const panels = [];
+    for (const child of [...next.children]) {
+      if (child.matches('b-widgets')) continue;
+      icons.insertBefore(take(child), widgets);
+      const panel = child.matches('button.folder') && got.doc.getElementById(child.getAttribute('popovertarget') ?? '');
+      if (panel) panels.push(take(panel));
+    }
+    icons.after(...panels);
+    box.replaceChildren(...[...menu.childNodes].map(take));
+    lay();
+    if (held) icons.querySelector(`[data-app="${CSS.escape(held)}"]`)?.focus({ preventScroll: true });
+    return true;
+  };
+
   const send = async (step) => {
     const url = desk.dataset.save;
     if (!url) return;
     try {
       const r = await fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Base': '1' }, body: JSON.stringify(step) });
-      if (r.ok) location.reload();       // the page is written again with the folder; the windows are kept by the desk's own pagehide
+      if (r.ok && !(await rewrite())) location.reload();       // only where the new icons cannot be taken: the windows are kept by the desk's own pagehide
     } catch { /* nothing changed; the icons stay where they are */ }
   };
 

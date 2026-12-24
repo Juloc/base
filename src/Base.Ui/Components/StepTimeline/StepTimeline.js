@@ -1,9 +1,11 @@
 // <b-steptimeline>: the five steps of an update (StepTimeline.cs). While the update runs the element asks the page's own server (data-poll, a path of this origin) for the same view as JSON every 2 seconds and
 // changes class names and text only (textContent, never markup: SEC-02, SEC-05); the page was written with every step and every line, so nothing is added or removed and nothing changes size. An answer with another number
-// of steps or lines than the page has (the update itself changed) reads the page again once. When the view says done or failed the last answer is drawn, the polling stops, and the page reads itself again once so
+// of steps or lines than the page has (the update itself changed) reads the page's content again once. When the view says done or failed the last answer is drawn, the polling stops, and the content of the page is exchanged once so
 // the server's own words stand. A failed request is asked again; a 404 stops it.
 import { reloadOnce } from './stream-plan.js';
 import { setShare } from './Meter.js';
+import { announce } from './dom.js';
+import { exchange } from './page-read.js';
 
 const EVERY_MS = 2000;
 const CLASS = { wait: 'wait', running: 'run', done: 'ok', failed: 'fail' };
@@ -42,7 +44,13 @@ class BStepTimeline extends HTMLElement {
     }
   }
 
-  #again(poll) { if (reloadOnce(sessionStorage, location.pathname + ':timeline:' + poll)) location.reload(); }
+  // the server's own words and the next state of the page come into it (page-read.js); loaded again only where that cannot be done
+  async #again(poll) {
+    if (!reloadOnce(sessionStorage, location.pathname + ':timeline:' + poll)) return;
+    const how = await exchange();
+    if (how === 'cannot') location.reload();
+    else if (how === 'done') announce((document.querySelector('main .ud-result')?.textContent ?? '').trim());
+  }
 
   // classes and text from the view; false when the page has other steps or lines than the answer
   #paint(j) {

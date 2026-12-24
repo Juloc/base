@@ -4,6 +4,7 @@
 // A form that also swaps parts of the page (it stands in a <b-swap>, decision 731) is sent by an ordinary submit at each change instead: Swap.js posts it, swaps the parts and keeps the scroll place, so a change that
 // changes the page needs no reload, and an answer's toast says what happened.
 import { onPage } from './dom.js';
+import { exchange } from './page-read.js';
 
 const LIMIT_MS = 15000;
 
@@ -71,7 +72,11 @@ async function save(form, name) {
     s.again = null;
     if (again) { await save(form, again); return; }
     const reload = (form.dataset.autosave || '').split(' ').filter(Boolean);
-    if (reload.includes(name) || (name === '*' && reload.length)) location.reload();
+    // the zone changes only the times that stand in the page: its content is exchanged; anything else (the language, the density, an app's own field) may change the whole look
+    if (name === 'zone' && reload.includes(name)) {
+      if (await exchange() === 'cannot') location.reload();
+      else for (const next of document.querySelectorAll('form[data-autosave]')) of(next);
+    } else if (reload.includes(name) || (name === '*' && reload.length)) location.reload();
     return;
   }
   s.again = null;
