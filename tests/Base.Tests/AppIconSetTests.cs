@@ -79,7 +79,10 @@ public class AppIconSetTests
         var html = (await kit.VisitAsync("/items/new", member)).Html;
         Assert.Contains("<link rel=\"icon\" type=\"image/svg+xml\" href=\"/icon.svg\"><link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\">", html);
         Assert.DoesNotContain("favicon", html);
-        foreach (var path in new[] { "/favicon.svg", "/favicon.ico", "/favicon-32.png" })
+        using var drawn = await kit.Client.GetAsync("/favicon.ico", TestContext.Current.CancellationToken);       // the drawn icon, a PNG a browser takes under this name
+        Assert.Equal("image/png", drawn.Content.Headers.ContentType?.MediaType);
+        Assert.Equal([0x89, (byte)'P', (byte)'N', (byte)'G'], (await drawn.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken))[..4]);
+        foreach (var path in new[] { "/favicon.svg", "/favicon-32.png" })
             Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.GetAsync(path, TestContext.Current.CancellationToken)).StatusCode);
         var icon = await kit.Client.GetByteArrayAsync("/icon-512.png", TestContext.Current.CancellationToken);
         Assert.NotEqual(Own("finance", "/icon-512.png"), icon);
