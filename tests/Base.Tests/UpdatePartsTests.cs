@@ -528,6 +528,72 @@ public class UpdatePartsTests
         foreach (var id in new[] { "nope", "", "../finance", "finance/../paper", "Finance" }) Assert.Null(AppPictures.Href(id));
     }
 
+    private static UpdateRow Marked(params (string, string, string)[] marks) => new("Finance", "/u/a") { From = "1.0", To = "2.0", Security = true, Restart = true, Marks = marks, ActionAddress = "/u" };
+
+    [Fact]
+    public void Marks_stand_after_security_and_restart_in_the_order_given()
+    {
+        var html = Render(Marked(("updaterow.go", "database", "info"), ("updaterow.skip", "arrow-up", "gone")));
+        var security = html.IndexOf("class=\"badge warn\"", StringComparison.Ordinal);
+        var restart = html.IndexOf("class=\"badge info\"", StringComparison.Ordinal);
+        var first = html.IndexOf("class=\"badge info\"", restart + 1, StringComparison.Ordinal);
+        var second = html.IndexOf("class=\"badge gone\"", StringComparison.Ordinal);
+        Assert.True(security >= 0 && security < restart && restart < first && first < second, html);
+        Assert.Contains("#database", html);
+        Assert.Contains("has-marks", html);
+    }
+
+    [Fact]
+    public void A_row_takes_at_most_two_marks_of_a_known_tone()
+    {
+        var mark = ("updaterow.go", "database", "warn");
+        Assert.Throws<ArgumentException>(() => Marked(mark, mark, mark));
+        foreach (var tone in new[] { "ok", "danger", "Info", "", null! }) Assert.Throws<ArgumentException>(() => Marked(("updaterow.go", "database", tone)));
+    }
+
+    [Theory]
+    [InlineData(UpdateRowState.Ready)]
+    [InlineData(UpdateRowState.Failed)]
+    [InlineData(UpdateRowState.Done)]
+    [InlineData(UpdateRowState.Running)]
+    public void The_second_line_wraps_only_when_asked_and_not_while_the_row_runs(UpdateRowState state)
+    {
+        UpdateRow Row(bool wrap) => new("Finance", "/u/a") { State = state, From = "1.0", Now = "A long reason", NowShort = "Short", WrapNote = wrap };
+        var plain = Render(Row(false));
+        Assert.DoesNotContain("is-wrap", plain);
+        Assert.Contains("ur-brief", plain);
+        var wrapped = Render(Row(true));
+        if (state == UpdateRowState.Running) Assert.Equal(plain, wrapped);
+        else
+        {
+            Assert.Contains("is-wrap", wrapped);
+            Assert.DoesNotContain("ur-brief", wrapped);      // the whole words win over the short ones
+            Assert.DoesNotContain("has-short", wrapped);
+        }
+    }
+
+    [Fact]
+    public void A_row_without_marks_and_wrapping_is_byte_for_byte_as_before_them()
+    {
+        (string, string)[] f = [("update", "a")];
+        UpdateRow[] rows = [
+            new("Finance", "/u/a") { Id = "a", From = "2.2.0", To = "2.3.0", SizeBytes = 72_000_000, Security = true, Restart = true, ActionAddress = "/u", ActionFields = f, SkipAddress = "/u", SkipFields = f },
+            new("Mail", "/u/b") { From = "1.2.0", To = "1.2.1", State = UpdateRowState.Failed, Step = 4, Now = "Check not green", NowShort = "Put back", PutBack = true, ActionAddress = "/u", SkipAddress = "/u" },
+            new("Restart needed", "/u/c") { Symbol = "power", From = "New kernel", Key = new("updaterow.go", "power"), ActionAddress = "/u" }];
+        // written by the code of the commit before the marks
+        string[] before = [
+            """
+            <li class="ur-row" data-id="a" data-state="ready"><div class="row"><span class="ur-pic sym" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/a/test/icons-16.svg#refresh"></use></svg></span><div class="g"><span class="ur-nl"><a class="rn ur-name" href="/u/a">Finance</a></span><span class="rm ur-sub">2.2.0 <span class="ur-arrow" aria-hidden="true">→</span> <b>2.3.0</b> · 72 MB</span><span class="ur-live" hidden><span class="ur-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ur-now"></span></span></div><span class="ur-tags"> <span class="badge warn" title="Security"><svg class="icon" aria-hidden="true"><use href="/a/test/icons-16.svg#shield"></use></svg>Security</span>  <span class="badge info" title="Restart"><svg class="icon" aria-hidden="true"><use href="/a/test/icons-16.svg#power"></use></svg>Restart</span> </span><span class="row-end"><span class="ur-slot"><span class="ur-one"><form method="post" action="/u"><input type="hidden" name="_token" value="tok"><input type="hidden" name="update" value="a"><button class="btn outline sm phone-round" aria-label="Update" title="Update" type="submit"><svg class="icon" aria-hidden="true"><use href="/a/test/icons-16.svg#refresh"></use></svg>Update</button></form></span><span class="ur-pct" hidden>0 %</span><span class="ur-state"></span></span><span class="ur-skip"><form method="post" action="/u"><input type="hidden" name="_token" value="tok"><input type="hidden" name="update" value="a"><button class="btn outline sm phone-round" aria-label="Skip this version" title="Skip this version" type="submit"><svg class="icon" aria-hidden="true"><use href="/a/test/icons-16.svg#x"></use></svg>Skip</button></form></span></span></div></li>
+            """,
+            """
+            <li class="ur-row is-fail is-retry has-short" data-state="failed"><div class="row"><span class="ur-pic sym" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/a/test/icons-16.svg#refresh"></use></svg></span><div class="g"><span class="ur-nl"><a class="rn ur-name" href="/u/b">Mail</a></span><span class="rm ur-sub" hidden><span class="ur-long">1.2.0 <span class="ur-arrow" aria-hidden="true">→</span> <b>1.2.1</b></span><span class="ur-brief">Put back</span></span><span class="ur-live"><span class="ur-strip" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="fail"></i></span><span class="ur-now"><span class="ur-long">Check not green</span><span class="ur-brief">Put back</span></span></span></div><span class="ur-tags"> <span class="badge warn" title="put back"><svg class="icon" aria-hidden="true"><use href="/a/test/icons-16.svg#refund"></use></svg>put back</span> </span><span class="row-end"><span class="ur-slot"><span class="ur-one"><form method="post" action="/u"><input type="hidden" name="_token" value="tok"><button class="btn outline sm phone-round" aria-label="Try again" title="Try again" type="submit"><svg class="icon" aria-hidden="true"><use href="/a/test/icons-16.svg#refresh"></use></svg>Try again</button></form></span><span class="ur-pct" hidden>0 %</span><span class="ur-state"></span></span><span class="ur-skip"><form method="post" action="/u"><input type="hidden" name="_token" value="tok"><button class="btn outline sm phone-round" aria-label="Skip this version" title="Skip this version" type="submit"><svg class="icon" aria-hidden="true"><use href="/a/test/icons-16.svg#x"></use></svg>Skip</button></form></span></span></div></li>
+            """,
+            """
+            <li class="ur-row is-own" data-state="ready"><div class="row"><span class="ur-pic sym" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="/a/test/icons-16.svg#power"></use></svg></span><div class="g"><span class="ur-nl"><a class="rn ur-name" href="/u/c">Restart needed</a></span><span class="rm ur-sub">New kernel</span><span class="ur-live" hidden><span class="ur-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ur-now"></span></span></div><span class="ur-tags"></span><span class="row-end"><span class="ur-slot"><span class="ur-one"><form method="post" action="/u"><input type="hidden" name="_token" value="tok"><button class="btn outline" type="submit"><svg class="icon" aria-hidden="true"><use href="/a/test/icons-16.svg#power"></use></svg>Update</button></form></span><span class="ur-pct" hidden>0 %</span><span class="ur-state"></span></span></span></div></li>
+            """];
+        Assert.Equal(before, rows.Select(r => Render(r)));
+    }
+
     [Fact]
     public void The_catalogue_has_the_parts()
     {
