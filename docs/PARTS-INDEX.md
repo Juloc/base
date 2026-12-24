@@ -94,6 +94,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `settings-group` Settings group: SettingsGroup, SettingField, SettingKind — A group of the installation's settings as one card, drawn from their declared fields (number, switch, text, choice, and a list: one value to a line) with what…
 - `sortable-list` Sortable list: SortableList, SortItem — A list the person puts in order and switches on and off, inside the page's own form.
 - `two-fields--password-eye-and-a-wide-button` Two fields, password eye and a wide button: FieldPair, FormControl — Two fields side by side, also on a phone.
+- `large-amount` Large amount: FormControl — The amount a form is about: a large field with its figures at the end and the currency beside it, and a phone shows the keys for figures.
 - `weekday-chips` Weekday chips: WeekdayChips — The days of the week as chips you tick: a checkbox each, posted as a repeated field with 1 (Monday) to 7 (Sunday).
 - `check-chips` Check chips: CheckChips, CheckChip — Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value.
 - `date--month-and-time-fields--and-a-choice-of-three` Date, month and time fields, and a choice of three: FormControl, ControlKind, TriState — A date, a month and a time of day (ControlKind.Date, Month, Time).
