@@ -7,6 +7,9 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
 
 - **Fixed: the "⋮" of a plain row in a `RowWell` was cut off by its row;** the open menu lies over the next rows now, as in the list of updates.
+- **Additive: grouped columns and an opened task as an approved draft wants them (decision 1031).** `GroupColumns.Fill`: from 900 px the page is as high as the window, each group scrolls its own rows, the foot stays in sight and the groups run to the window's edge; where the reader is survives a swap and a reload. `TaskSheet.Acts`, `LastAct`, `Title`, `Note` (`TaskWords`: fields that look like text and save when one leaves them), `TaskSheet.Heading` and `NewStep`, `TaskFact.Danger`. `MarkedField.Grows` (one line that grows) and `Send` (the key beside it). `CheckList.AtOnce`: one press chooses and sends. `DialogCard.AsSheet` (the shape of a `BottomSheet`, no empty foot) and `CrossGoesBack`. `Format.Column` and `h.ColumnDate(day)`: "Thu, 24 Dec". Text `fmt.column`.
+- **A page with `HeadTabs` has a larger title and less space round it, and on a phone the search opens above the tabs** (only To-Do uses it). The "+" of a `ColumnGroup` is 20 px.
+- **Fixed: a form that saves itself inside a dialog over the page.** The page under the dialog is read again when the dialog closes, after a save that is still on its way.
 
 ## 2.0.1-dev.92 (tagged 24 Dec)
 
