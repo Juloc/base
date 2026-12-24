@@ -182,6 +182,9 @@ public partial class RuleFileTests
         // and the soft page change of a frame with a bar (SoftNav.js): a get of the address the person goes to, this origin only, the answer read as a page
         // and, from decision 930, the floating window (FloatWindow.js): a post of its state and of the app's own form, paths of this origin that the server wrote
         // and, from 2.0.1 (decisions 888 and 889), the file pick (FilePick.js): the post of the save slot to /base/files/save (the session's token in the body), this origin only, with the header X-Base
+        // and, from 2.0.1 (decision 924), the size of the media cards (MediaView.js): on release a post of one number to the path of this server the app named (data-action, MediaView.SaveTo) with the session's token, so the app can keep it with the account
+        // and, from decision 1017, the view without an end (Endless.js): a get of the stretch before or after from the part the server named (data-before, data-after), this origin only, with the header X-Base-Part, put in by the one fragment()
+        // and, from decision 1021, the tabs joined to what they show (TabPanel.js): a get of the page's own path (another tab, a season), this origin only, the answer read as a page
         Assert.Equal(Listed("script-fetches.txt"), scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         // and, from 2.0 (decision 483), the dialog over the page (DialogHost.js): a get of a dialog page and the post of its form, this origin only (DialogUrl.js), with the headers X-Base and X-Base-Dialog; only the card is taken from the answer
         // and, from 2.0.1 (decision 734), the progress of a wake (WakeAsk.js): a get of the status address the server wrote into the element (a path of this server) every 3 seconds while the dialog is open; it writes text only
@@ -431,14 +434,14 @@ public partial class RuleFileTests
     [Fact]
     public void The_phone_menu_is_one_floating_pill_of_all_places()
     {
-        // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, static edge fades, and nothing else (the page's actions stand in the top bar)
+        // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, edge fades where something is left, and nothing else (the page's actions stand in the top bar)
         var styles = Repo.KitCss();
         var dock = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.css");           // the bar's whole look is in its own file (decision 862)
         Assert.Matches(@"\.pill \{[^}]*position:\s*fixed[^}]*max-width:\s*calc\(100vw - 24px\)[^}]*border-radius:\s*var\(--r-btn\)", dock);   // one fixed, round box (the look's button radius), never wider than the screen
         Assert.Matches(@"\.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", dock); Assert.Matches(@"\.pill \.tab \{[^}]*flex:\s*1 1 0;\s*min-width:\s*var\(--slot", dock);                       // the places share the row from 0, each at least --slot (Dock.js raises it to the name), every place is in the row
-        var scroller = Regex.Match(dock, @"\.tabs-scroll\s*\{[^}]*\}").Value;
+        var scroller = string.Concat(Regex.Matches(dock, @"\.tabs-scroll\s*\{[^}]*\}").Select(m => m.Value));     // the edges stand under @supports, in a rule of their own
         Assert.DoesNotContain("scroll-snap", scroller);                                                    // a swipe is free
-        Assert.Contains("mask-image", scroller);                                                           // the soft edges are static
+        Assert.Contains("mask-image", scroller);                                                           // the soft edges follow the row's own scroll place
         Assert.Matches(@"\.shell-main\s*\{[^}]*calc\(var\(--pill-h\)", styles);                          // the room under the page comes from the pill's height
         Assert.DoesNotMatch(@"\.shell-tabs\s*\{[^}]*(border-top|position:\s*fixed)", dock);              // the flat bar of 1.0 is gone
         var shell = Repo.Read("src", "Base.Ui", "Shell.cs");

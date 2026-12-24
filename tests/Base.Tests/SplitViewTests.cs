@@ -8,7 +8,7 @@ namespace Base.Tests;
 /// <summary>The list beside its opened entry (<see cref="SplitView"/>, <see cref="SplitList"/>, decision 929): the markup of both sides, the chosen row, the entry alone, ids and anchors, and the size of a page of 50 rows.</summary>
 public class SplitViewTests
 {
-    private static readonly (string, string)[] Words = [("t.list", "Inbox"), ("split.unread", "Unread"), ("pager.more", "Load more"), ("pager.loading", "Loading"), ("pager.failed", "Could not load."), ("pager.retry", "Try again"), ("t.att", "Attachment")];
+    private static readonly (string, string)[] Words = [("t.list", "Inbox"), ("split.unread", "Unread"), ("pager.more", "Load more"), ("common.next", "Next"), ("pager.loading", "Loading"), ("pager.failed", "Could not load."), ("pager.retry", "Try again"), ("t.att", "Attachment")];
 
     private static string R(IComponent c)
     {
@@ -60,6 +60,23 @@ public class SplitViewTests
     }
 
     [Fact]
+    public void A_narrow_form_stands_beside_the_panes_and_only_with_a_list()
+    {
+        var html = R(new SplitView(new SplitPane(new Text("the list")), new SplitPane(new Text("the entry"))) { Narrow = new Text("the small form") });
+        Assert.StartsWith("<div class=\"split-view two has-narrow\"><div class=\"split-narrow\">the small form</div>", html);
+        Assert.DoesNotContain("small form", R(new SplitView(null, new SplitPane(new Text("the entry"))) { Narrow = new Text("the small form") }));
+    }
+
+    [Fact]
+    public void A_heading_can_be_a_swapped_part_and_a_list_can_keep_its_place()
+    {
+        var html = R(new SplitView(new SplitPane(new Pager("/a?after=1") { Back = "agenda:1", Keep = true, Into = "days" }), new SplitPane(new Text("x")) { Title = "Yoga", TitlePart = "head" }));
+        Assert.Contains("<div class=\"split-title\" aria-hidden=\"true\" data-swap=\"head\">Yoga</div>", html);
+        Assert.Contains("<b-pager data-back=\"agenda:1\" data-keep=\"\" data-into=\"days\"", html);
+        Assert.DoesNotContain("data-keep", R(new Pager("/a?after=1")));
+    }
+
+    [Fact]
     public void Ids_and_anchors_are_encoded_and_the_rows_are_plain_links()
     {
         var html = R(View([new SplitRow("a b\"<", "/mail/1?q=1", "Ann", "x"), new SplitRow("2", "/mail/2#own", "Bea", "y")]));
@@ -87,6 +104,52 @@ public class SplitViewTests
         foreach (var rule in new[] { ".split-side { display: none; }", "@media (min-width: 1280px)", "body:has(.split-view.two) .actions-dock { max-width: 720px; }", "grid-template-columns: clamp(360px, 34%, 620px) minmax(0, 1fr)" })
             Assert.Contains(rule, css);
         Assert.Contains("!file.EndsWith(\".first.js\"", File.ReadAllText(Repo.Path_("src", "Base.Ui", "PageDocument.cs")));
+    }
+
+    [Theory]
+    [InlineData(SplitDivider.Side, "two", "side", "vertical", "Width of the list")]
+    [InlineData(SplitDivider.Below, "below", "below", "horizontal", "Height of the list")]
+    public void With_a_divider_a_separator_stands_between_the_two_and_the_scripts_are_asked_for(SplitDivider way, string look, string arrange, string orientation, string name)
+    {
+        var view = new SplitView(new SplitPane(new Text("list")), new SplitPane(new Text("entry"))) { Divider = way };
+        var uses = new PageUses();
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts([("split.resize_side", "Width of the list"), ("split.resize_below", "Height of the list")]), "tok", null, uses);
+        view.Write(ref h);
+        Assert.Equal($"<div class=\"split-view {look} resizable\"><section class=\"split-pane split-side\"><div class=\"split-scroll\">list</div></section>"
+            + $"<b-splitdivider class=\"split-divider\" role=\"separator\" tabindex=\"0\" aria-orientation=\"{orientation}\" aria-label=\"{name}\" data-arrange=\"{arrange}\"></b-splitdivider>"
+            + "<div class=\"split-pane split-entry\"><div class=\"split-scroll\">entry</div></div></div>", Encoding.UTF8.GetString(buffer.WrittenSpan));
+        Assert.Contains("c/SplitDivider.first.js", uses.Files);          // before the first paint
+        Assert.Contains("c/SplitDivider.js", uses.Files);
+    }
+
+    [Fact]
+    public void Without_a_divider_or_without_a_list_nothing_changes()
+    {
+        var uses = new PageUses();
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(Words), "tok", null, uses);
+        new SplitView(new SplitPane(new Text("list")), new SplitPane(new Text("entry"))).Write(ref h);
+        Assert.Equal("<div class=\"split-view two\"><section class=\"split-pane split-side\"><div class=\"split-scroll\">list</div></section><div class=\"split-pane split-entry\"><div class=\"split-scroll\">entry</div></div></div>",
+            Encoding.UTF8.GetString(buffer.WrittenSpan));
+        Assert.DoesNotContain(uses.Files, f => f.Contains("SplitDivider", StringComparison.Ordinal));
+        new SplitView(null, new SplitPane(new Text("entry"))) { Divider = SplitDivider.Side }.Write(ref h);
+        Assert.DoesNotContain(uses.Files, f => f.Contains("SplitDivider", StringComparison.Ordinal));
+    }
+
+    /// <summary>A pane may hold other parts above the rows with a current entry of their own (tabs): the place is kept for the row of the list, never for those.</summary>
+    [Fact]
+    public void The_place_of_the_list_is_measured_at_its_own_current_row() =>
+        Assert.Contains("box.querySelector('.split-list [aria-current]')", Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitList.first.js"));
+
+    [Fact]
+    public void The_limits_of_the_divider_are_the_same_in_the_stylesheet_and_the_script()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");
+        Assert.Contains("clamp(320px, var(--split-side, clamp(360px, 34%, 620px)), max(320px, 100% - 480px - var(--s5)))", css);
+        Assert.Contains("clamp(200px, var(--split-below, 40%), max(200px, 100% - 200px - var(--s5)))", css);
+        Assert.Contains("@media (min-width: 1280px) and (min-height: 700px)", css);
+        Assert.Contains("const LEAST = { side: [320, 480], below: [200, 200] };", Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitDivider.js"));
     }
 
     [Fact]
