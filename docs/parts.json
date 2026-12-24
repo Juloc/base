@@ -11507,6 +11507,11 @@
           "access": "init"
         },
         {
+          "name": "MenuWideOnly",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "More",
           "type": "LinkButton[]",
           "access": "init"
