@@ -306,6 +306,23 @@ public class LegacyImportTests
     // ---- an import that is not finished expires ----
 
     [Fact]
+    public async Task The_sweep_keeps_an_administrator_while_no_other_one_can_sign_in()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (a, ada) = await ImportedAsync(db, role: "admin", secondFactorOptional: true);
+        var bea = (await a.Import.ImportAsync("bea", TestAccounts.LegacyHash(Old), "admin", blocked: false)).Value;
+        a.Clock.Advance(TimeSpan.FromDays(31));
+
+        Assert.Equal(0, await a.Users.ExpireImportsAsync(a.Clock.GetUtcNow() - TimeSpan.FromDays(30)));       // nobody else could invite either of them
+        Assert.True((await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip)).Ok);
+
+        // one of them has signed in and counts: now the other one can expire
+        Assert.Equal(1, await a.Users.ExpireImportsAsync(a.Clock.GetUtcNow() - TimeSpan.FromDays(30)));
+        Assert.Equal(PersonState.Invited, (await a.Users.FindByIdAsync(bea))!.State);
+        Assert.Equal(PersonState.Active, (await a.Users.FindByIdAsync(ada))!.State);
+    }
+
+    [Fact]
     public async Task An_import_works_inside_its_window_and_is_refused_like_a_wrong_password_after_it_and_the_person_is_listed_for_an_invitation()
     {
         await using var db = await TestDb.CreateAsync();

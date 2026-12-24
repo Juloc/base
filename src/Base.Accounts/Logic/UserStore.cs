@@ -406,17 +406,20 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
 
     /// <summary>
     /// Ends the import of every active person who was imported before <paramref name="before"/> and has not finished the second factor (decision 757): the old hash and the codes go, the person becomes an invited one (listed, no link yet), so an administrator
-    /// invites them. A blocked person stays as they are (the check at their sign-in refuses them anyway). Returns how many.
+    /// invites them. A blocked person stays as they are (the check at their sign-in refuses them anyway), and so does an administrator while no other one can sign in: nobody could invite anybody. Returns how many.
     /// </summary>
     public Task<int> ExpireImportsAsync(DateTimeOffset before, CancellationToken ct = default) =>
         db.InTransactionAsync(async (conn, tx) =>
         {
             // an account that was joined to the hub stays as it is: only the old hash and the codes go (it signs in through the hub)
-            const string Who = "select id from users where imported and not totp_confirmed and state = 'active' and imported_at < $1";
+            // the last administrator who can sign in stays: the others counted are only those this very sweep leaves able to
+            const string Kept = "('admin' = any(users.roles) and not exists (select 1 from users o where o.id <> users.id and o.state = 'active' and 'admin' = any(o.roles) " +
+                "and (o.totp_confirmed or o.outside or o.hub_linked or (o.imported and o.imported_at >= $1))))";
+            const string Who = "select id from users where imported and not totp_confirmed and state = 'active' and imported_at < $1 and not " + Kept;
             await conn.ExecAsync(tx, $"delete from recovery_codes where user_id in ({Who})", ct, before);
             await conn.ExecAsync(tx, $"delete from sign_in_steps where user_id in ({Who})", ct, before);
-            var joined = await conn.ExecAsync(tx, "update users set imported = false, imported_at = null, password_hash = '', totp_last_step = 0 where imported and not totp_confirmed and hub_linked and state = 'active' and imported_at < $1", ct, before);
-            return joined + await conn.ExecAsync(tx, "update users set state = 'invited', imported = false, imported_at = null, password_hash = '', totp_last_step = 0 where imported and not totp_confirmed and not hub_linked and state = 'active' and imported_at < $1", ct, before);
+            var joined = await conn.ExecAsync(tx, "update users set imported = false, imported_at = null, password_hash = '', totp_last_step = 0 where imported and not totp_confirmed and hub_linked and state = 'active' and imported_at < $1 and not " + Kept, ct, before);
+            return joined + await conn.ExecAsync(tx, "update users set state = 'invited', imported = false, imported_at = null, password_hash = '', totp_last_step = 0 where imported and not totp_confirmed and not hub_linked and state = 'active' and imported_at < $1 and not " + Kept, ct, before);
         }, ct);
 
     /// <summary>The first code of the authenticator was right: the person is a normal one now (the flag goes, the code's time step is spent). False when somebody was faster or the person is not an imported one in setup.</summary>
