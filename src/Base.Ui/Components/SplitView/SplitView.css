@@ -71,12 +71,15 @@
 @media (min-width: 1280px) {
   .split-view.two { display: grid; grid-template-columns: clamp(360px, var(--split-start, 34%), 620px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--s5); }
   .split-view.two > .split-side { display: flex; }
+  .shell.dock-under .split-view.two > .split-entry > .split-scroll { padding-bottom: var(--s4); }     /* the pill is in the content: no room for a floating dock */
   .split-view.two > .split-side .split-group { display: none; }     /* a list beside its entry is one run of rows */
   .split-view.two .split-entry.split-lined > .split-title { margin-bottom: calc(var(--s2) * -1); }     /* the line belongs to the title above it */
   /* SplitLook.Open: one left edge in the column, no card, nothing past it */
   .split-view.split-open > .split-side > .split-scroll { margin-inline: 0; padding-inline: 0; }
   .split-open > .split-side .split-list.card { padding: var(--s1) 0; background: none; box-shadow: none; }
   .split-open > .split-side .split-list .row { margin-inline: 0; }
+  .split-open > .split-side .split-list li.rg-swiping { clip-path: inset(0); }     /* RowGestures: nothing past the column */
+  .split-open > .split-side .split-list .rg-under { inset: 0; }
   body:has(.split-view.two) .actions-dock { max-width: 720px; }     /* two columns leave room for four keys with their names, also in German (the dock is 560 px elsewhere) */
   .split-view.two .split-title { display: block; }
   .split-view.two .split-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: -8px; padding: 4px 8px calc(var(--s5) * 2 + var(--pill-h)); }
@@ -126,6 +129,7 @@
   .split-view.below .split-title { display: block; }
   .split-view.below .split-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: -8px; padding: 4px 8px calc(var(--s5) * 2 + var(--pill-h)); }
   .split-view.below .split-entry.split-lined > .split-title { margin-bottom: calc(var(--s2) * -1); }
+  .shell.dock-under .split-view.below > .split-entry > .split-scroll { padding-bottom: var(--s4); }
   .split-view.below > .split-side > .split-scroll { padding-bottom: var(--s2); }
   .split-view.below .split-scroll > * { flex: none; }
   .shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.below) { height: 100dvh; }

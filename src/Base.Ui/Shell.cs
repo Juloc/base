@@ -616,7 +616,7 @@ internal static class ShellFrame
     {
         if (bars is not null)
         {
-            if (info.DocksActions) { h.Class("docked"u8); if (bars.HasActions) h.Class("docked-acts"u8); }
+            if (info.DocksActions) { h.Class("docked"u8); if (bars.HasActions && !bars.Under) h.Class("docked-acts"u8); if (bars.Under) h.Class("dock-under"u8); }
             if (bars.HasBulk) h.Class("docked-bulk"u8);
         }
         if ((marks & PageMarks.Panel) != 0) h.Class("with-panel"u8);
@@ -990,7 +990,7 @@ internal static class ShellFrame
         // a computer keeps the selection bar floating at the bottom while rows are chosen (the list may have scrolled the head away); a phone has it in the top bar
         // with ActionsDock the same bar is the dock: the page's actions, turning into the selection bar while rows are chosen
         var dock = PageActions.Of(bars);
-        if (info.DocksActions && dock is not null) dock.WriteDock(ref h, PageMorePage);
+        if (info.DocksActions && dock is not null) { if (!dock.Under || inDesk) dock.WriteDock(ref h, PageMorePage); }
         else dock?.SelectionBar?.WriteSelectionOnly(ref h);
 
         PopoverOf(ref h, info, caller, next);
