@@ -78,9 +78,10 @@ public class CssPartsTests
     /// a part that moves out of kit.css makes it smaller, and a page then links only the parts it shows.
     /// Raised once for the bar at the bottom of the frame (decision 880, FrameBar.css and its rule in Dock.css, 2.5 KB; only an app that asks for the bar links FrameBar.css).
     /// Raised by 100 bytes for the icon set "Relief" (decision 925): <c>.icon .d</c> needs <c>fill-rule: evenodd</c> for its areas, 39 bytes over dev's 610 KB.
+    /// Raised by 4.5 KB for the answer to the mouse (decision 1037): the states of keys, chips and switches under the mouse are on every page, dev stood 300 bytes under the old budget.
     /// </summary>
     private const int CoreBudgetBytes = 537_000;
-    private const int PageBudgetBytes = 610_100;     // what every page of the shell links: tokens.css, kit.css, the core parts and the frame's own files (600 KB on 22 Dec, 608 KB with the chart scale, the file dialog and the mail parts of the same day); before, the files of single pages were counted too, so every new part broke it
+    private const int PageBudgetBytes = 614_600;     // what every page of the shell links: tokens.css, kit.css, the core parts and the frame's own files (600 KB on 22 Dec, 608 KB with the chart scale, the file dialog and the mail parts of the same day); before, the files of single pages were counted too, so every new part broke it
     private const int PartBudgetBytes = 60_000;      // one file that only the pages showing the part link (the biggest is Media.css with 56 KB)
     private static readonly string[] FrameParts = ["Dock.css", "TopBar.css", "Profile.css"];
 
