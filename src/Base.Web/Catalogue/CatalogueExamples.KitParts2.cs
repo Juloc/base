@@ -140,7 +140,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Calendar", "Agenda (schedule view)", "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right. On a wide screen an entry is a row of dot, time and title; on a phone it is a coloured plate. An entry can be done, skipped or busy and carry a small icon. No script.", typeof(Agenda), typeof(AgendaDay), typeof(AgendaEntry))]
+    [Example("Calendar", "Agenda (schedule view)", "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right. On a wide screen an entry is a row of dot, time and title; on a phone it is a coloured plate. An entry can be done, skipped or busy and carry a small icon; its place has a column of its own (Place). Narrow is the list beside the details of an entry (title first, the Selected one marked); After continues a list loaded later, without card and heading. No script.", typeof(Agenda), typeof(AgendaDay), typeof(AgendaEntry))]
     private static IComponent KitAgendaExample()
     {
         // show
