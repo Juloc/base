@@ -32,7 +32,7 @@ internal static class PageDocument
     {
         h.Raw("<!doctype html>"u8);
         h.Open(Tag.Html);
-        if (appTouch) h.Class("app-touch"u8);      // decision 991: AppTouch.css and AppTouch.js read it
+        if (appTouch) h.Class("app-touch"u8);      // decision 996: AppTouch.css and AppTouch.js read it
         h.Set(Attr.Lang, set.Language);
         // the person's choice sits on the root element from the first byte, so the page never flashes the wrong light or dark (the 0.x scheme attribute of tokens.css)
         // a preview of the catalogue names the scheme for this answer only (PageBody.Alone); it wins over the person's choice and is never stored
@@ -83,7 +83,7 @@ internal static class PageDocument
         {
             h.Open(Tag.Link); h.Set(Attr.Rel, "preload"); h.Set(Attr.As, "font"); h.Set(Attr.Type, "font/woff2"); h.Set(Attr.Crossorigin, "anonymous"); h.Set(Attr.Href, assets.Url(fontFile));
         }
-        // decision 991: first of all stylesheets, so its layer of touch-action is the lowest of all and every part with a touch-action of its own keeps it
+        // decision 996: first of all stylesheets, so its layer of touch-action is the lowest of all and every part with a touch-action of its own keeps it
         if (appTouch) Style(ref h, assets, "c/AppTouch.css");
         foreach (var file in Always) Style(ref h, assets, file);
         // a part that names a file the build does not have is a mistake of the code: it stops here, not in the browser as a 404

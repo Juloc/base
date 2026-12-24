@@ -1,4 +1,4 @@
-/* AppTouch (decision 991): only linked by an app with BaseAppOptions.AppTouch, and by dock.js in a program whose desk asks for no zoom (html.app-nozoom). It is linked FIRST and served as it is (KitCss),
+/* AppTouch (decision 996): only linked by an app with BaseAppOptions.AppTouch, and by dock.js in a program whose desk asks for no zoom (html.app-nozoom). It is linked FIRST and served as it is (KitCss),
    so the layer below is the lowest of all: any part that names its own touch-action keeps it. The rules after it stand in no layer and win over the base's layers. */
 
 /* no zoom: pinch and double tap are gestures that pan-x pan-y does not allow; scrolling stays */

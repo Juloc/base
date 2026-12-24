@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Base.Tests;
 
-/// <summary><c>BaseAppOptions.AppTouch</c> (decision 991): no zoom and no selecting of the surface on a phone, for the app that names it and for no other.</summary>
+/// <summary><c>BaseAppOptions.AppTouch</c> (decision 996): no zoom and no selecting of the surface on a phone, for the app that names it and for no other.</summary>
 public class AppTouchTests
 {
     private const string Plain = "width=device-width, initial-scale=1";

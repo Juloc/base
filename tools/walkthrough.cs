@@ -1124,6 +1124,7 @@ var skippedBehaviours = new List<string>();
         expect((double)r["bottom"]! <= (double)r["vh"]! + 0.5, $"{where}: the foot reaches below the window");
     }
 
+<<<<<<< HEAD
     // BaseAppOptions.AppTouch (decision 991), only when the app under the walk has it (WALK_APP_ARGS=--app-touch for the start app): a finger's pinch and double tap do not zoom, a paragraph can be selected and a title cannot, scrolling and sorting work
     // an iPhone zooms into a field with text under 16 px: with a finger the words in every field are 16 px, and nothing gets higher or lower by it
     async Task BehaveFieldsAsync()
@@ -1162,6 +1163,9 @@ var skippedBehaviours = new List<string>();
         });
     }
 
+=======
+    // BaseAppOptions.AppTouch (decision 996), only when the app under the walk has it (WALK_APP_ARGS=--app-touch for the start app): a finger's pinch and double tap do not zoom, a paragraph can be selected and a title cannot, scrolling and sorting work
+>>>>>>> feat/app-touch
     async Task BehaveAppTouchAsync()
     {
         await SetView(375, 812);

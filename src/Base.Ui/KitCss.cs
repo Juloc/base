@@ -50,7 +50,7 @@ public static class KitCss
     /// </summary>
     public static readonly string[] AfterApp = ["c/SessionBar.css", "c/SessionPhone.css", "c/SessionFiles.css", "c/SessionClipboard.css", "c/StartTiles.css"];
 
-    /// <summary>A part file that is served as it is, in no layer of <c>parts</c>: it names its layers itself (<c>AppTouch.css</c>, decision 991).</summary>
+    /// <summary>A part file that is served as it is, in no layer of <c>parts</c>: it names its layers itself (<c>AppTouch.css</c>, decision 996).</summary>
     private static readonly string[] AsIs = ["c/AppTouch.css"];
 
     private const string Prefix = "kitsrc/";
