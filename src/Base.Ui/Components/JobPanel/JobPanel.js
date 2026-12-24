@@ -8,7 +8,7 @@
 const STEP_MS = 3000;
 const RETRY_MS = 2000;
 const WAIT_S = 25;
-import { reloadOnce } from './stream-plan.js';
+import { reloadOnce, runsAgain } from './stream-plan.js';
 import { setShare } from './Meter.js';
 import { announce } from './dom.js';
 import { exchange, writing } from './page-read.js';
@@ -38,8 +38,10 @@ class BJob extends HTMLElement {
     if (writing) first.add(this);
     if (this.dataset.poll) { this.#steps(); return; }
     const state = () => this.querySelector('[data-job]')?.dataset.job;
-    if (state() === 'done' && !first.has(this)) { again(location.pathname + ':' + (this.id || this.querySelector('[data-job]')?.id || 'job')); return; }
+    const key = location.pathname + ':' + (this.id || this.querySelector('[data-job]')?.id || 'job');
+    if (state() === 'done' && !first.has(this)) { again(key); return; }
     if (state() !== 'running') return;
+    runsAgain(sessionStorage, key);
     this.#tick = setInterval(() => {
       const region = this.closest('b-region');
       if (!region || state() !== 'running') { this.#stop(); return; }
