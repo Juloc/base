@@ -262,6 +262,19 @@ public class NotificationTests
     }
 
     [Fact]
+    public async Task Clear_on_the_page_of_the_notifications_tells_the_open_pages_of_that_person()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db, new Spy());
+        var ann = await kit.AddPersonAsync("Test Ann", "member", "en");
+        await Of(kit).SendAsync(ann.Id, new NotificationDraft("a", "Hello"), TestContext.Current.CancellationToken);
+        using var ours = kit.App.Services.GetRequiredService<LiveHub>().Subscribe(Notifier.Topic(ann.Id));
+        await kit.SendFormAsync("/notifications", ann, ("do", "clear"));
+        Assert.True(ours.Reader.TryRead(out var e));
+        Assert.Equal(("notify", "{\"id\":0,\"unread\":0}"), (e.Name, e.Data));
+    }
+
+    [Fact]
     public async Task A_sink_that_fails_never_fails_the_send_and_the_live_stream_is_guarded_like_a_page()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
