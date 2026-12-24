@@ -55,6 +55,8 @@
 .rs2 .ldb i.red { --c: var(--danger); }
 .rs2 .is-old { opacity: .45; }
 .rs2 .ldl { display: grid; gap: 14px; min-width: 250px; padding: 10px 12px 14px; }          /* the exact sizes: rows of Meter */
+.rs2 .ldl .meter-label { display: inline-flex; align-items: center; gap: 8px; }
+.rs2 .ldl .meter-label .xi { width: 19px; height: 19px; color: var(--m-c); }
 :where(.pcrow) .xsig { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
 :where(.pcrow) .xsig i { width: 3px; border-radius: 2px; background: var(--text-2); }
 :where(.pcrow) .xsig i.h1 { height: 5.5px; } :where(.pcrow) .xsig i.h2 { height: 8px; } :where(.pcrow) .xsig i.h3 { height: 10.5px; } :where(.pcrow) .xsig i.h4 { height: 13px; }
