@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
 
+- **Fixed: the calendar of a date field in the middle of a low window** (a dialog on a computer) was cut at the upper edge; it stays inside the window now.
+
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
 - **Fixed: a card in a dialog over the page that names its field with `autofocus`** started in its first field instead (after a step was added to a task, the cursor stood in the title). The field it names has the cursor now.
