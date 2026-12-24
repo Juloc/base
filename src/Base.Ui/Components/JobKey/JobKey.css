@@ -6,7 +6,7 @@
 .jk .jk-words { display: grid; justify-items: center; align-items: center; position: relative; font-variant-numeric: tabular-nums; }
 .jk .jk-l { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; visibility: hidden; }
 .jk .jk-running > .icon, .jk .jk-starting > .icon { display: none; }
-.jk .jk-pct { min-width: 5.5ch; text-align: end; }
+.jk .jk-pct { min-width: 4ch; text-align: end; }
 .jk .jk-short { display: none; }
 .jk .jk-pct.none { display: none; }      /* no share to say: the word stands in the middle, the ring at the side */
 .jk[data-state="ready"] .jk-ready, .jk[data-state="waiting"] .jk-waiting, .jk[data-state="starting"] .jk-starting, .jk[data-state="running"] .jk-running, .jk[data-state="done"] .jk-done,
@@ -37,6 +37,6 @@
 @container jk (max-width: 80px) {
   .jk-say { inset-inline: auto 0; width: max-content; max-width: 170px; }
   .jk-words :is(.jk-text, .jk-short, .jk-of, .jk-reserve) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .jk-pct { min-width: 0; font-size: 12px; }
+  .jk-pct { min-width: 0; font-size: 11px; letter-spacing: 0; }
   .jk-pct.none { display: none; }
 }
