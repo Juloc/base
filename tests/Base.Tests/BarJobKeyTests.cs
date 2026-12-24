@@ -75,7 +75,7 @@ public partial class BarJobKeyTests
     {
         var html = HtmlWriterTests.Render((ref Html h) => new ActionBar(null, null, Key("b", ButtonKind.Quiet)).Write(ref h), Texts);
         Assert.Contains("id=\"b\"", html);
-        Assert.DoesNotContain("data-job", html);
+        Assert.Contains("data-job=\"b\"", html);      // an answer's plain key keeps the classes of the bar only for a key that names its job
         Assert.Contains("class=\"btn jk-key", html);      // tonal
         Assert.Throws<InvalidOperationException>(() => HtmlWriterTests.Render((ref Html h) => new ActionBar(null, null, new JobKey("/go", "t.a")).Write(ref h), Texts));
     }
@@ -96,7 +96,7 @@ public partial class BarJobKeyTests
         Assert.Contains("asCopy(fresh, this)", script);
         Assert.Contains("b-jobkey.jk-bar:not(.top-main)", Repo.Read("src", "Base.Ui", "Components", "ActionPill", "ActionPill.js"));
         var css = Repo.Read("src", "Base.Ui", "Components", "JobKey", "JobKey.css");
-        Assert.Contains(".dock-acts > .jk-bar .jk-say { inset-block: auto calc(100% + 4px); }", css);
+        Assert.Contains(".dock-acts > .jk-bar .jk-say { inset: auto 0 calc(100% + 4px) auto; }", css);
         Assert.Contains(".shell-head .top-acts > .jk-bar.top-key { display: var(--k, inline-grid); }", css);
     }
 }

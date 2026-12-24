@@ -112,6 +112,16 @@ public class OwnSchemaTests
     }
 
     [Fact]
+    public async Task The_read_source_keeps_the_options_of_the_connection_string_and_still_cannot_write()
+    {
+        await using var db = await Throwaway.CreateAsync();
+        await using var pair = Database.CreatePair(db.ConnectionString.TrimEnd(';') + ";Options=-c jit=off -c default_transaction_read_only=off");
+        foreach (var source in new[] { pair.Write, pair.Read }) Assert.Equal("off", await source.ScalarAsync<string>("select current_setting('jit')", TestContext.Current.CancellationToken));
+        Assert.Equal("off", await pair.Write.ScalarAsync<string>("select current_setting('default_transaction_read_only')", TestContext.Current.CancellationToken));
+        Assert.Equal("on", await pair.Read.ScalarAsync<string>("select current_setting('default_transaction_read_only')", TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task A_second_start_is_idempotent()
     {
         await using var db = await Throwaway.CreateAsync();

@@ -83,4 +83,18 @@ public class AppShelfTests
         Assert.Contains(".card.media-hero.has-shot.has-shot::before { content: none; }", css);          // nothing dims the picture: it stands under or beside the words
         Assert.Contains("@media (max-width: 899px) { .media-hero-back.wide-only { display: none; } }", css);
     }
+
+    [Fact]
+    public void One_column_and_row_menus_are_asked_for_and_not_the_default()
+    {
+        ShelfApp Row() => new("one", "/a") { More = new Menu("shell.head_more", MenuItem.Link("common.back", "/x", Ic.Left)) };
+        var plain = Render(new AppShelf("Sources", [Row()]));
+        Assert.DoesNotContain("as-one", plain);
+        Assert.DoesNotContain("as-more", plain);
+        var list = Render(new AppShelf("Sources", [Row()]) { OneColumn = true, Menus = true });
+        Assert.Contains("as-shelf as-one as-menus", list);
+        Assert.Contains("as-more", list);
+        Assert.DoesNotContain("as-do", list);          // no key and no place held for one
+        Assert.Contains("class=\"as-count\">1<", list);
+    }
 }
