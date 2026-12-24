@@ -18,7 +18,7 @@
 /* the pill is a raised plate (the bar's own --plate / --plate-float) and every button in it is a raised KEY (owner, 21 Dec): the main one the accent key (.go), the others white; pressed one pixel down, no shadow */
 @media (min-width: 900px) {
   .actions-dock { display: flex; }
-  .action-bar.action-pill.sel-only, body:has(.split-view.two) .action-bar.actions-dock { max-width: none; }     /* as wide as its words ask; ActionPill.js keeps it inside the content */
+  .action-bar.action-pill.sel-only, body:has(.split-view.two) .action-bar.actions-dock { max-width: none; }     /* as wide as its words ask (the dock too, below); ActionPill.js keeps it inside the content */
   .actions-dock.sel-only:not(.selecting) { display: none; }
   .actions-dock:not(.selecting):has(> .dock-acts > .top-change.unchanged:only-child) { display: none; }     /* a form that is unchanged has no visible key: no dock, no empty plate */
   .actions-dock .dock-acts { display: flex; align-items: center; gap: 4px; }

@@ -111,7 +111,7 @@
   .btn.top-act.bar-del:not(.no-icon) > .act-label { position: static; width: auto; height: auto; margin: 0; clip-path: none; white-space: nowrap; }
   .btn.dock-act.bar-del:not(.no-icon) { height: 46px; }
   .bar-del-form { margin-inline-start: var(--s4); }
-  .del-line, .btn.btn.page-more-btn.del-only { display: none; }
+  .menu > .del-line, .btn.btn.page-more-btn.del-only { display: none; }
 }
 /* a button of the foot of a dialog at the start (Delete) is an icon on a phone; its words stay for a screen reader */
 @media (max-width: 599px) {
