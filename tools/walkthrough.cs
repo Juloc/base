@@ -1124,7 +1124,7 @@ var skippedBehaviours = new List<string>();
         expect((double)r["bottom"]! <= (double)r["vh"]! + 0.5, $"{where}: the foot reaches below the window");
     }
 
-    // BaseAppOptions.AppTouch (decision 991), only when the app under the walk has it (WALK_APP_ARGS=--app-touch for the start app): a finger's pinch and double tap do not zoom, a paragraph can be selected and a title cannot, scrolling and sorting work
+    // BaseAppOptions.AppTouch (decision 996), only when the app under the walk has it (WALK_APP_ARGS=--app-touch for the start app): a finger's pinch and double tap do not zoom, a paragraph can be selected and a title cannot, scrolling and sorting work
     async Task BehaveAppTouchAsync()
     {
         await SetView(375, 812);

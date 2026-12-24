@@ -296,7 +296,7 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public bool KeyboardResizes { get; init; }
 
     /// <summary>
-    /// On a phone the app behaves like an installed app (decision 991): the page cannot be zoomed (viewport, <c>touch-action</c> and, for an iPhone, the gesture events), a field has at least 16 px where the pointer is coarse (so an iPhone does not zoom into it),
+    /// On a phone the app behaves like an installed app (decision 996): the page cannot be zoomed (viewport, <c>touch-action</c> and, for an iPhone, the gesture events), a field has at least 16 px where the pointer is coarse (so an iPhone does not zoom into it),
     /// and the surface (bars, titles, tiles, keys, menus) cannot be selected while content and fields can. A part that zooms by itself is marked <c>data-zoom</c>; text of the app that must stay selectable gets the class <c>selectable</c>.
     /// It takes a person's zoom away on purpose, so it is off by default and only an app that chooses it has it.
     /// </summary>

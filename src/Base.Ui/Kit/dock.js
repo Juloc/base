@@ -80,7 +80,7 @@ export function fromDesk(data) {
 }
 
 const listeners = { hello: new Set(), remote: new Set(), tool: new Set(), blur: new Set(), keys: new Set() };
-// the desk behaves like an installed app and asks the same of its programs (decision 991): no zoom here either, but selecting stays as this app has it. The stylesheet goes first, so its layer is the lowest.
+// the desk behaves like an installed app and asks the same of its programs (decision 996): no zoom here either, but selecting stays as this app has it. The stylesheet goes first, so its layer is the lowest.
 function noZoom() {
   const root = document.documentElement;
   if (root.classList.contains('app-touch') || root.classList.contains('app-nozoom')) return;

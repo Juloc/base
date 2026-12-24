@@ -295,7 +295,7 @@ class BDesk extends HTMLElement {
     // a page that loaded wants nothing until it says so (dock.js says it again after its load)
     frame.addEventListener('load', () => {
       this.#allKeys.forget(win); this.#holdKeys(); this.#follow(win, frame);
-      // decision 991: a desk without zoom asks every program it frames for the same (a pinch in a frame would zoom the whole desk); dock.js of the program checks the sender
+      // decision 996: a desk without zoom asks every program it frames for the same (a pinch in a frame would zoom the whole desk); dock.js of the program checks the sender
       if (document.documentElement.classList.contains('app-touch')) this.#tell(win, { t: 'base.desk.nozoom' });
     });
   }
