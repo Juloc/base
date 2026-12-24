@@ -283,25 +283,26 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var scope = ctx.RequestServices.GetRequiredService<RequestScope>();
         scope.Enter();
 
+        // the second visit of a bounce. Our page between made the browser say "same-origin", but the visit still came from another site: the reading of the session (never the framed cookie, decision 759), the page and every guard in it are told so,
+        // and see the address without the mark (pwa.js takes it out of the address bar). A page that asked for the bounce itself takes the marked address as it is
+        var bounced = !info.IsPublic && !info.BounceCrossSite && ctx.Request.Query.ContainsKey(PageAttribute.BounceMark);
+        if (bounced)
+        {
+            ctx.Request.QueryString = new QueryString(WithoutBounceMark(ctx.Request));
+            ctx.Request.Headers["Sec-Fetch-Site"] = "cross-site";
+        }
+
         // the shell: the caller, one trip; then the permission, in memory. Only a top-level page load renews the session's cookie (decision 750)
         var caller = await ResolveAsync(ctx, scope, renew: RequestChecks.IsTopLevelNavigation(ctx.Request));
         if (caller is null && !info.IsPublic)
         {
             // a visit from another site carries no cookie even of a signed-in person: once over a page of ours, then it does (decision 1052)
-            if ((info.BounceCrossSite || (!isPart && RequestChecks.IsVisitFromAnotherSite(ctx.Request))) && await BounceAsync(ctx, scope, t0)) return;
+            if (!bounced && (info.BounceCrossSite || (!isPart && RequestChecks.IsVisitFromAnotherSite(ctx.Request))) && await BounceAsync(ctx, scope, t0)) return;
             ToSignIn(ctx);
             return;
         }
         if (caller is not null && !info.IsPublic && !scope.Allows(info.Permission)) { await Plain(ctx, Error.Forbidden(), caller); return; }
         var t1 = Stopwatch.GetTimestamp();
-
-        // the person is known after the bounce. Our page between made the browser say "same-origin", but the visit still came from another site: the page and every guard in it are told so, and see the address without the mark
-        // (pwa.js takes it out of the address bar). A page that asked for the bounce itself takes the marked address as it is
-        if (caller is not null && !info.IsPublic && !info.BounceCrossSite && ctx.Request.Query.ContainsKey(PageAttribute.BounceMark))
-        {
-            ctx.Request.QueryString = new QueryString(WithoutBounceMark(ctx.Request));
-            ctx.Request.Headers["Sec-Fetch-Site"] = "cross-site";
-        }
 
         // a place of an app that shows its places as windows (decision 503): a visit from the address bar of a signed-in person leads to the desk with that window open; a page in a window (a frame), a tool and a door get the page
         if (caller is not null && ctx.RequestServices.GetService<DeskFrames>()?.DeskPath is { } deskRoute && !info.IsPublic && !info.PostOnly && !info.NeverFramed && !info.IsWorkspace && DeskPlaces.IsTopLevelVisit(ctx.Request) && OwnPlaces(ctx)
