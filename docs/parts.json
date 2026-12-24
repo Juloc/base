@@ -13183,6 +13183,11 @@
           "name": "MaxChips",
           "type": "int",
           "access": "init"
+        },
+        {
+          "name": "Neighbours",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
