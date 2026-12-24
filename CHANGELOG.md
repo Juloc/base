@@ -7,6 +7,8 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.98 (on dev; the release will be 2.0.1)
 
 - **Additive: `MeterSize.Words`** (an inline `Meter` that always says the words, also in a narrow bar); the list form of `NeedsList` has the measures of its design (7 px inside, 6 px between, radius 24).
+- **Additive: the fields of a short entry (decision 1039).** `EntryLayout`, `EntryGrid`, `ScoreField`, `ScoreSet`, `EntryChecks`, `EntryFoot`: what one has seen, when and how good it was, with a slider per score and their average.
+- **Fixed: a dropdown with several choices (`FormSelect` with `Multiple` and `Dropdown`) was twice as high as the fields beside it** outside a filter.
 
 ## 2.0.1-dev.97 (tagged 24 Dec)
 
@@ -209,7 +211,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **The marks of a list read better (changes some letters; decision 987):** a machine whose whole name is the label has it also when an older one would take it ("dev" is DEV, "dev-ssh" DS, in any order), and a label that would repeat takes another letter of the name before a number.
 - **A person of the hub can be joined to an account the app already has (additive, decision 1002; migrations `accounts/039`, `web/014`).** With a proof of the account in the browser (the base's session, or `IHubJoinProof` of a host) a sign-in with a new hub id asks one question and joins on one press; the account keeps password, second factor, role and place. `BaseAppOptions.HubAsksFirst` asks an unknown person "Do you already have an account here?" before anyone is made. A sign-in with a new hub id in an app that has accounts takes one more self-moving page (`/api/auth/hub/continue`). The account page has **Connect** and **Disconnect**. A session the hub made sets up no passkey; a joined account counts only at the hub it was joined at; the hub's or the app's sign-out ends a sign-in that waits. **Breaking** only for code that calls `ReadHasPassword`: it answers `PasswordFacts` now.
 - **A person of the hub reaches the app's hooks (decision 1001).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
-
 
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
