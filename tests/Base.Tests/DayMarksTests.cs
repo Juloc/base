@@ -11,7 +11,7 @@ public class DayMarksTests
 {
     private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(typeof(Page).Assembly, typeof(Catalogue).Assembly);
 
-    private static readonly IReadOnlyDictionary<string, TextSet> Own = Texts.Load(typeof(DayMarks).Assembly);
+    private static readonly IReadOnlyDictionary<string, TextSet> Own = Texts.Load(["de", "en", "id"], typeof(DayMarks).Assembly);
 
     private static string Render(IComponent c, PageUses? uses = null, string lang = "en")
     {

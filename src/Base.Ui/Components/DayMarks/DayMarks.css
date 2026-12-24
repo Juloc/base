@@ -45,14 +45,14 @@ button.dm-sg:disabled { cursor: progress; }
 @container (max-width: 699px) {
   .dm { padding: 0 var(--s2) var(--s2); }
   .dm-line, .dm-under { grid-template-columns: repeat(var(--dm-days), minmax(0, 1fr)); }
-  .dm-head { position: sticky; top: var(--sticky-top, 0px); z-index: 5; background: var(--surface); padding-top: var(--s2); }
+  .dm-head { position: sticky; top: calc(var(--sticky-top, var(--s4)) - var(--s4)); z-index: 5; background: var(--surface); padding-top: var(--s2); }
   .dm-gap { position: absolute; width: 1px; height: 1px; overflow: hidden; }
   .dm-head .gd-n { width: 28px; height: 28px; font-size: 14px; }
   .dm-name { grid-column: 1 / -1; grid-row: 1; padding: var(--s2) 68px 0 0; }
   .dm-row.keyed .dm-name { padding-right: 132px; }
   .dm-end { grid-column: 1 / -1; grid-row: 1; justify-self: end; padding-top: var(--s2); }
   .dm-end .meter-row { width: 40px; }
-  .dm-cell { grid-row: 2; min-height: 58px; }
+  .dm-cell { grid-row: 2; min-height: 56px; }
   .dm-sg { max-width: none; height: 44px; }
   .dm-tint.dm-c1 { grid-column: 1; } .dm-tint.dm-c2 { grid-column: 2; } .dm-tint.dm-c3 { grid-column: 3; } .dm-tint.dm-c4 { grid-column: 4; } .dm-tint.dm-c5 { grid-column: 5; } .dm-tint.dm-c6 { grid-column: 6; } .dm-tint.dm-c7 { grid-column: 7; }
 }

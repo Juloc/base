@@ -17,7 +17,7 @@ internal static partial class CatalogueExamples
             MarkRow("training", "Training", "60 min · 3 times a week", Ic.Bolt, 1, "DS....P", "17:00", new MarkEnd("1 of 3", 1, 3)),
             MarkRow("clean", "Clean the flat", "90 min · Saturdays", Ic.Spark, 4, ".....C.", "", new MarkEnd("0 of 1", 0, 1)) with
             {
-                Under = new El(Tag.Div, new El(Tag.Span, new Text("Saturday is full.")), new LinkButton("/base/catalog", "catalog.daymarks.take", ButtonKind.Primary) { IconName = Ic.Calendar }).Class("cluster"),
+                Under = new El(Tag.Div, new El(Tag.Span, new Text("Saturday is full.")).Class("late-text"), new LinkButton("/base/catalog", "catalog.daymarks.take", ButtonKind.Primary) { IconName = Ic.Calendar }).Class("cluster"),
             },
             MarkRow("evening", "Evening round", "paused", Ic.Moon, 7, ".......", "", new MarkEnd(new LinkButton("/base/catalog", "catalog.daymarks.resume", ButtonKind.Tonal) { IconName = Ic.Refresh })) with { Pale = true },
         ]);
