@@ -119,4 +119,28 @@ public class DayMarksTests
         Assert.Throws<ArgumentException>(() => Render(One(Row("w", new DayMark(MarkState.None) { Action = "/a", Href = "/b" }, cells[1]))));
         Assert.Throws<ArgumentException>(() => Render(new DayMarks("common.save", [], [])));
     }
+
+    [Fact]
+    public void The_small_form_says_each_sign_and_has_no_head_no_end_and_no_key()
+    {
+        DayHead[] days = [.. Enumerable.Range(1, 7).Select(i => new DayHead(i, i, false))];
+        DayMark[] cells = [new(MarkState.Done), new(MarkState.Missed), new(MarkState.Skipped), new(MarkState.Planned), new(MarkState.None), new(MarkState.Done), new(MarkState.Done)];
+        var html = Render(new DayMarks("common.save", days, [new MarkRow("w49", "Week 49") { Cat = 3, Cells = cells }]) { Small = true });
+        Assert.Contains("class=\"dm-small dm-n7\"", html);
+        Assert.DoesNotContain("dm-head", html); Assert.DoesNotContain("dm-end", html); Assert.DoesNotContain("<button", html); Assert.DoesNotContain("card", html);
+        Assert.Contains("dm-small-row cat-3", html);
+        Assert.Equal(7, System.Text.RegularExpressions.Regex.Matches(html, "class=\"dm-small-cell\"").Count);
+        Assert.Throws<ArgumentException>(() => Render(new DayMarks("common.save", days, [new MarkRow("w49", "x") { Cells = [.. cells.Select(c => c with { Action = "/tick" })] }]) { Small = true }));
+    }
+
+    [Fact]
+    public void A_row_with_a_panel_beside_it_has_a_second_way_for_a_very_wide_window()
+    {
+        DayHead[] days = [new DayHead(1, 1, false)];
+        MarkRow row = new("a", "Walk") { Cells = [new(MarkState.None)], Href = "/r/1", Dialog = true };
+        Assert.DoesNotContain("dm-wide", Render(new DayMarks("common.save", days, [row])));
+        var html = Render(new DayMarks("common.save", days, [row with { WideHref = "/p?r=1" }]));
+        Assert.Contains("<a class=\"dm-who dm-not-wide\" href=\"/r/1\" data-dialog", html);
+        Assert.Contains("<a class=\"dm-who dm-wide\" href=\"/p?r=1\">", html);
+    }
 }

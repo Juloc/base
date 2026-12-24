@@ -70,6 +70,13 @@ public class TickCellTests
     }
 
     [Fact]
+    public void A_side_for_a_very_wide_window_only_is_a_class()
+    {
+        Assert.Contains("class=\"main-side-grid wide\"", R(new MainSide([new Text("a")], [new Text("c")]) { WideOnly = true }));
+        Assert.Contains(".main-side-grid.wide > .main-side-side { display: none; }", Repo.Read("src", "Base.Ui", "Components", "MainSide", "MainSide.css"));
+    }
+
+    [Fact]
     public void Kit_css_holds_the_rules_of_both_parts()
     {
         var css = Repo.KitCss();

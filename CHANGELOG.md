@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.105 (on dev; the release will be 2.0.1)
 
+- **Additive (decision 1053): a save in a window need not load the page again.** `new SwapPart(name, ...) { AfterDialog = true }` marks what a window over the page may change; `DialogHost.js` then swaps these parts and shows the toast. A page that marks nothing loads as before.
+- **Additive (decision 1053):** `MainSide.WideOnly` (a side column only from 2000 px of window), `MarkRow.WideHref` (the row's way there) and `DayMarks.Small` (weeks as small signs in a window).
 ## 2.0.1-dev.104 (tagged 24 Dec)
 
 - **Additive: `JobKeyState.Done(..., inDesk:)` (decision 1049):** the "Open" a done job leaves behind opens the app as a window of the desk too.
