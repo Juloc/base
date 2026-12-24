@@ -5260,7 +5260,8 @@
       "purpose": "Rows by up to seven days with round signs one can tick: done, planned, skipped, missed, nothing and does not fit, each with a shape of its own.",
       "ids": [
         "day-marks",
-        "day-marks-on-a-phone"
+        "day-marks-on-a-phone",
+        "day-marks--small"
       ],
       "entries": [
         {
@@ -5274,6 +5275,12 @@
           "title": "Day marks on a phone",
           "group": "Calendar",
           "purpose": "The same part in a narrow box: the name and the end of a row on one line, the seven signs under their days, each at least 44 px high to the touch and as wide a…"
+        },
+        {
+          "id": "day-marks--small",
+          "title": "Day marks, small",
+          "group": "Calendar",
+          "purpose": "The last weeks of one thing: a row for each week with seven small signs that only say."
         }
       ],
       "variants": [],
@@ -12530,7 +12537,8 @@
       "folder": "src/Base.Ui/Components/MainSide",
       "purpose": "A page of a main column with a side column (a list with its numbers): the side column is 320 px beside the main one when the content itself is 1000 px wide or…",
       "ids": [
-        "main-and-side-column"
+        "main-and-side-column",
+        "side-column-of-a-very-wide-window"
       ],
       "entries": [
         {
@@ -12538,6 +12546,12 @@
           "title": "Main and side column",
           "group": "Frame",
           "purpose": "A page of a main column with a side column (a list with its numbers): the side column is 320 px beside the main one when the content itself is 1000 px wide or…"
+        },
+        {
+          "id": "side-column-of-a-very-wide-window",
+          "title": "Side column of a very wide window",
+          "group": "Frame",
+          "purpose": "The same page with an extra for a window of 2000 px and more: what a row opens in a dialog stands beside the list there."
         }
       ],
       "variants": [],
