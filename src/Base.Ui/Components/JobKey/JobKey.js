@@ -3,7 +3,7 @@
 // its source when the stream names its region, and every second only while the stream is lost or there is none; one request per source address at a time, whatever the number of keys. A server that is away is asked again quietly.
 import { styled } from './dom.js';
 import { subscribe } from './stream.js';
-import { swapIn } from './Swap.js';
+import { swapIn, syncBadges } from './Swap.js';
 import { postable, swappable, partNames } from './SwapPlan.js';
 import { POLL_MS, GONE_AFTER_MS, asks, pressable, active, retryMs, announces, ended } from './JobKeyPlan.js';
 
@@ -41,13 +41,13 @@ function changed(doc, names) {
 }
 
 // the keys of the answer first (in place), then the parts that differ
-function takeOver(doc, names, from) {
+function takeOver(doc, names) {
   for (const fresh of doc.querySelectorAll('b-jobkey[id]')) {
     const old = document.getElementById(fresh.id);
     if (old instanceof BJobKey && !old.posting) old.take(fresh, !names);
   }
   const parts = changed(doc, names ?? [...doc.querySelectorAll('[data-swap]')].map((n) => n.getAttribute('data-swap')).filter((n) => partNames(n).length));
-  if (parts.length) swapIn(doc, parts, from ?? document.body, undefined, !!names);
+  if (parts.length) swapIn(doc, parts, document.body, undefined, !!names);      // the body, not the key: a sheet around the key stays open
 }
 
 async function read(url, headers) {
@@ -190,7 +190,8 @@ class BJobKey extends HTMLElement {
     const fresh = this.id ? doc.getElementById(this.id) : null;
     if (!fresh) return false;
     this.take(fresh, false);
-    takeOver(doc, partNames(this.dataset.parts), this);
+    takeOver(doc, partNames(this.dataset.parts));
+    syncBadges(doc);                                       // the counts of the menu, also when no part changed
     if (this.dataset.source && active(this.dataset.state)) ask(this.dataset.source);
     return true;
   }

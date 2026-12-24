@@ -11,7 +11,7 @@ const members = new Set();
 let busy = false;
 
 // the menu's counts are not in a part; each link's badge is taken over from the answer, and a count that fell to nothing has no badge there, so the old one goes
-function syncBadges(next) {
+export function syncBadges(next) {
   for (const link of document.querySelectorAll('nav a[href], .tab[href]')) {
     const fresh = [...next.querySelectorAll('nav a[href], .tab[href]')].find((a) => a.getAttribute('href') === link.getAttribute('href') && a.className === link.className);
     if (!fresh) continue;
