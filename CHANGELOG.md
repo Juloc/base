@@ -9,7 +9,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **Additive: the fields of a short entry (decision 1039).** `EntryLayout`, `EntryGrid`, `ScoreField`, `ScoreSet`, `EntryChecks`, `EntryFoot`: what one has seen, when and how good it was, with a slider per score and their average.
 - **Fixed: a dropdown with several choices (`FormSelect` with `Multiple` and `Dropdown`) was twice as high as the fields beside it** outside a filter.
 
-## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
 ## 2.0.1-dev.93 (tagged 24 Dec)
 
 - **Fixed: the "⋮" of a plain row in a `RowWell` was cut off by its row;** the open menu lies over the next rows now, as in the list of updates.

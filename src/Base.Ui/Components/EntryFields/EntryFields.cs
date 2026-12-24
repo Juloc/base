@@ -27,8 +27,8 @@ public sealed class EntryGrid(params IComponent[] fields) : IComponent
 }
 
 /// <summary>
-/// A score as a number one can type and a slider one can pull, kept in step (<c>EntryFields.js</c>); the arrow keys work in both. Only the number is posted, in the reader's own way of writing it ("8,2"), so without script the field works alone and the slider is not
-/// drawn; <see cref="TryRead"/> takes a comma and a point. An empty number is "no score". The label stands above, the slider under the number; on a phone label, slider and number stand in one line. Inside a <see cref="ScoreSet"/> the scores give their average to the
+/// A score in a <see cref="ScoreSet"/>, as a number one can type and a slider one can pull, kept in step (<c>EntryFields.js</c>); the arrow keys work in both. Only the number is posted, in the reader's own way of writing it ("8,2"), so without script the field works alone and the slider is not
+/// drawn; <see cref="TryRead"/> takes a comma and a point. An empty number is "no score". The label stands above, the slider under the number; on a phone label, slider and number stand in one line. The scores of a set give their average to the
 /// field with an <see cref="OwnName"/>.
 /// </summary>
 /// <param name="name">The name of the number in the post.</param>
@@ -55,7 +55,7 @@ public sealed class ScoreField(string name, string labelKey, FormState state, de
 
     public void Write(ref Html h)
     {
-        h.Use("c/EntryFields.css"); h.Use("c/EntryFields.js"); h.Use("kit.js");
+        h.Use("c/EntryFields.css"); h.Use("kit.js");
         var invariant = CultureInfo.InvariantCulture; var id = "f-" + name; var error = state.Error(name);
         var value = state.ValueIn(h.FormId, name, start is > 0 ? start.Value.ToString("0.##", invariant).Replace(".", h.Texts.Format.Decimal, StringComparison.Ordinal) : "");
         FieldFrame.Begin(ref h, error); h.Class("score-field"u8); if (OwnName is null) h.Class("pulled"u8);
