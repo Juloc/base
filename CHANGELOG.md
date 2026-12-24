@@ -4,10 +4,15 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.105 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.106 (on dev; the release will be 2.0.1)
 
 - **Fixed: an installed app opened from the home screen of a phone showed the sign-in although the person was signed in (decision 1052).** The browser calls such a start a visit from another site and withholds the session cookie. Every page that needs a session now goes once over a page of ours then, in every app and without a change in them; a visit without a session still ends at the sign-in. `PageContext.FromOutside` tells a page of such a visit; `AutoStart` presses nothing by itself then.
 - **Fixed: the sign-in form answered 403 to a person who was signed in after all.** It goes on to where they wanted to go and says that they were signed in already; what was typed is not used. `PageAttribute.SignedOutOnly` says so for a page.
+
+## 2.0.1-dev.105 (tagged 24 Dec)
+
+- **Fix: whole-day entries stood one day too early in the week, three days and the day when an ad blocker was on.** The label "all day" had the class `ad-label`, blockers hide that, and the
+  first day slid into the column of the hours. The classes of the row are `wd-*` now (before: `ad-*`), the first day is pinned to its column, and a test keeps names an ad blocker hides out of the kit.
 
 ## 2.0.1-dev.104 (tagged 24 Dec)
 
