@@ -228,7 +228,7 @@ internal static partial class CatalogueExamples
             new El(Tag.Div,
                 new Meter(23, 100) { Inline = true, InlineSize = MeterSize.Bar, LabelText = "Processor" },
                 new Meter(81, 100) { Inline = true, InlineSize = MeterSize.Bar, LabelText = "Memory", WarnAt = 75 },
-                new Meter((double?)null, 100) { Inline = true, InlineSize = MeterSize.Bar, LabelText = "Disk" }).Class("row")).Class("stack");
+                new Meter((double?)null, 100) { Inline = true, InlineSize = MeterSize.Bar, LabelText = "Disk" }).Class("cluster")).Class("stack");
         // an app's script: element.dataset.value = "42"; element.dataset.text = "13.4 / 32 GB";
         // end
     }
