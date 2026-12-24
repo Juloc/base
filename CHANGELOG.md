@@ -95,6 +95,12 @@ what apps rely on; such changes are marked **Breaking**.
 - **A browser gets `/favicon.ico` in every app:** an app without designed icons answers it with its drawn icon as PNG (an app's own file in the web root still wins). Before it was 404.
 - **`SharedSuffixes` knows `blob.core.windows.net` and `web.core.windows.net`:** two Azure storage accounts are not one owner.
 
+- **Look change for every app: tabs on a phone.** Tabs that all fit (`Tabs`, `Capsule`) share the whole width equally; a soft edge stands only on a side where something is really left, the bottom bar shows none in a browser that cannot follow its scroll place.
+- **Fixed: the sentence after a failed job stays inside a shelf card with two places** (`AppShelf.TwoPlaces`), and the select tick of a table bar stands level with the filter key also when chips stand under it.
+- **Additive: `PhoneRound` works on the key of an ordinary `ListRow`** (a round icon key on a phone), and `PageHost.MadeFiles()` gives a host `swatches.css` and `zone-flags.css`.
+- **Look change for every app (decision 1011): air inside rows.** The person's row in the side list, the lines of session files and menus, the launcher tiles and a frame tab without a close key keep at least 8 px at their sides; a row or table row that leads nowhere no longer changes under the pointer, and the row hover is only there with a pointer (`hover: hover`).
+- **Fixed: a tab bar or chips that fit on a phone no longer show a faded right end;** the undo key of a toast, of an update row and of "What my AI did" has the undo sign; the `coin` sign carries no currency (the name stays).
+
 ## 2.0.1-dev.91 (tagged 24 Dec)
 - **Fixed: the bell of an unread card lay on the first letter of the app's name** (the desk's panel and the phone's sheet): the cards have a strip at the left for it, read and unread ones with the same text edge.
 - **Fixed (AUTH-12):** an administrator can be blocked, lowered or deleted whenever another one can sign in; before, one without a confirmed authenticator was refused although another administrator existed. An imported administrator whose import is still valid now counts as one who can sign in. `UserStore.CountOtherActiveAdminsAsync`.
@@ -150,7 +156,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **The marks of a list read better (changes some letters; decision 987):** a machine whose whole name is the label has it also when an older one would take it ("dev" is DEV, "dev-ssh" DS, in any order), and a label that would repeat takes another letter of the name before a number.
 - **A person of the hub can be joined to an account the app already has (additive, decision 1002; migrations `accounts/039`, `web/014`).** With a proof of the account in the browser (the base's session, or `IHubJoinProof` of a host) a sign-in with a new hub id asks one question and joins on one press; the account keeps password, second factor, role and place. `BaseAppOptions.HubAsksFirst` asks an unknown person "Do you already have an account here?" before anyone is made. A sign-in with a new hub id in an app that has accounts takes one more self-moving page (`/api/auth/hub/continue`). The account page has **Connect** and **Disconnect**. A session the hub made sets up no passkey; a joined account counts only at the hub it was joined at; the hub's or the app's sign-out ends a sign-in that waits. **Breaking** only for code that calls `ReadHasPassword`: it answers `PasswordFacts` now.
 - **A person of the hub reaches the app's hooks (decision 1001).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
-
 
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
