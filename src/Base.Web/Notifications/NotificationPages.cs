@@ -194,7 +194,7 @@ internal sealed class ActivitiesPage(ShellInfo info) : Page
         {
             _running = activity.For(who.UserId);
             _ended = activity.ResultsFor(who.UserId);
-            activity.Opened(who.UserId);
+            if (!c.FromOutside) activity.Opened(who.UserId);
         }
         return ValueTask.CompletedTask;
     }
