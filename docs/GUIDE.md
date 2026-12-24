@@ -198,6 +198,8 @@ public sealed class Rating(string labelKey, string stars) : IComponent
 
 No LINQ and no string building on the write path. The writer encodes every value and refuses an `on...` attribute, a `style` and an unsafe address, so a page cannot be written against SEC-02. Sizes and colours come from classes and the tokens; the colour of the app is one variable in `Assets/app.css` (COLOR-01).
 
+Two files of the look are not shipped but made when the app starts: `swatches.css` and `zone-flags.css`. `AddUi` serves them; a host that serves the look without `AddUi` (a preview of drafts) takes their bytes from `PageHost.MadeFiles()`.
+
 ## Texts
 
 `Texts/de.txt` and `Texts/en.txt`, lines `key = value`, lower-case keys (letters, digits, dots, dashes), `#` for a comment. Both files hold exactly the same keys (the start fails and `check-app.sh` says so otherwise); German is the default. Use `h.T("key")` or the key where a component takes one; a number or a word goes in as `{name}`. A key that the base has too stops the start, naming the key and both files; take a new name, or write `#! override` on the line above the key in both files to replace the base's text on purpose. A code the server sends (`Error.Invalid("too_many", ...)`) needs `err.too_many` in both files (I18N-02).
