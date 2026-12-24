@@ -13243,7 +13243,7 @@
           "id": "meter-in-one-line",
           "title": "Meter in one line",
           "group": "Charts",
-          "purpose": "The words at the left and the bar right of them in fixed columns (Meter with Inline), so the bars of several rows stand under one another; at most 32 px high."
+          "purpose": "Words and bar in one line (Meter with Inline): WarnAt and DangerAt pick the tone, null is a dash, InlineSize the narrow or upright form."
         }
       ],
       "variants": [
@@ -13347,7 +13347,7 @@
     {
       "name": "MeterSize",
       "folder": "src/Base.Ui/Components/Meter",
-      "purpose": "The words at the left and the bar right of them in fixed columns (Meter with Inline), so the bars of several rows stand under one another; at most 32 px high.",
+      "purpose": "Words and bar in one line (Meter with Inline): WarnAt and DangerAt pick the tone, null is a dash, InlineSize the narrow or upright form.",
       "ids": [
         "meter-in-one-line"
       ],
@@ -13356,7 +13356,7 @@
           "id": "meter-in-one-line",
           "title": "Meter in one line",
           "group": "Charts",
-          "purpose": "The words at the left and the bar right of them in fixed columns (Meter with Inline), so the bars of several rows stand under one another; at most 32 px high."
+          "purpose": "Words and bar in one line (Meter with Inline): WarnAt and DangerAt pick the tone, null is a dash, InlineSize the narrow or upright form."
         }
       ],
       "variants": [
