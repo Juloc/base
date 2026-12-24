@@ -19,3 +19,55 @@ b-needs.nl { display: block; position: relative; min-width: 0; --nl-sign: var(--
 /* the sign and the words stand under one another in every row: one column of signs, one of words, as wide as the longest word (NeedsList.js measures it; without script 86 px or the word itself) */
 .nl .nl-keys .btn:not(.jk-key, .jk-link):has(> .icon), .nl .nl-keys .jk .jk-l:not(.jk-running) { display: grid; grid-template-columns: 18px minmax(var(--nl-word, 86px), max-content); align-items: center; gap: 8px; text-align: start; }
 .nl .nl-keys .btn .icon { width: 18px; height: 18px; margin: 0; }
+/* two columns: the place says how much it presses */
+b-needs.nl-columns { container: needs-box / inline-size; }
+.nl-lanes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.nl-lane { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; min-width: 0; container: needs / inline-size; }
+.nl-lanes > .nl-know { margin-top: -10px; }
+@container needs-box (min-width: 900px) {
+  .nl-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nl-two > .nl-know { grid-column: 1 / -1; }
+  /* the quiet lines fill the shorter column: the longer one spans both rows */
+  .nl-under-now, .nl-under-soon { grid-template-rows: auto 1fr; }
+  .nl-under-now > .nl-now { grid-area: 1 / 1; }
+  .nl-under-now > .nl-soon { grid-area: 1 / 2 / 3 / 3; }
+  .nl-under-now > .nl-know { grid-area: 2 / 1; }
+  .nl-under-soon > .nl-now { grid-area: 1 / 1 / 3 / 2; }
+  .nl-under-soon > .nl-soon { grid-area: 1 / 2; }
+  .nl-under-soon > .nl-know { grid-area: 2 / 2; }
+}
+/* the head of a column: sign, word, count, "Show all" at the end; one height with and without the link */
+.nl-head { display: flex; align-items: center; gap: 8px; height: 26px; padding-inline: 14px; }
+.nl-head h2 { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; font-size: var(--text-ml); font-weight: 650; }
+.nl-head h2 > .icon { flex: none; width: 22px; height: 22px; color: var(--nd); }
+.nl-count { display: grid; place-items: center; min-width: 26px; height: 26px; padding-inline: 8px; border-radius: var(--r-full); background: var(--nd); color: var(--nd-on, #fff); font-size: var(--text-s); font-variant-numeric: tabular-nums; }
+.nl .nl-more { flex: none; margin-inline: auto -8px; }
+.nl .nl-more .icon { width: 18px; height: 18px; color: inherit; }
+/* now: tinted rows, filled red sign; soon: white rows, amber sign */
+.nl-now { --nd: var(--tile-bad); --nl-sign: var(--tile-bad); --nl-on: #fff; }
+.nl-soon { --nd: var(--warn); --nd-on: light-dark(#fff, #2a1d00); --nl-sign: var(--warn); --nl-on: light-dark(#fff, #2a1d00); }
+.nl .nl-now .nl-tray > li > .row { padding: 14px; background: color-mix(in oklab, var(--danger) 9%, var(--surface)); }
+.nl .nl-now .nl-tray > li > .row:has(> .nl-done) { background: var(--surface); }
+.nl-now .nl-sign { width: 44px; height: 44px; border-radius: calc(14px * var(--r-k)); }
+.nl-now .nl-sign .icon { width: 24px; height: 24px; }
+.nl .nl-now .rn { font-size: var(--text-ml); }
+.nl .nl-tight { gap: 5px; }
+.nl .nl-now .nl-tight > li > .row { padding: 7px 12px; }
+.nl .nl-tight .nl-sign { width: 36px; height: 36px; border-radius: calc(12px * var(--r-k)); }
+.nl .nl-tight .nl-sign .icon { width: 20px; height: 20px; }
+.nl .nl-now .nl-tight .rn { font-size: var(--text-m); }
+.nl .nl-tight .nl-keys .btn { height: 38px; }
+/* good to know: a flat line, no plate, no key */
+.nl .nl-know > li > .row { padding: 4px 14px; background: none; box-shadow: none; }
+.nl-know .nl-sign { width: 30px; height: 30px; margin-inline: 4px; border-radius: calc(10px * var(--r-k)); background: none; box-shadow: none; color: var(--text-2); }
+.nl .nl-know .row > .g { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.nl .nl-know .rn { font-weight: 550; }
+/* a column alone (and the list) has room: the keys at the end of the row */
+@container needs (min-width: 600px) {
+  .nl .nl-side > li > .row { flex-wrap: nowrap; }
+  .nl .nl-side > li > .row > .nl-keys { flex: 0 0 var(--nl-keys, 312px); }
+}
+@media (max-width: 899px) {
+  .nl .nl-tray { padding: 0; background: none; box-shadow: none; }
+  .nl .nl-know > li > .row { padding-block: 6px; }
+}
