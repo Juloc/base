@@ -172,6 +172,40 @@ public class LockedFrameTests
         Assert.False(LockedHtml.ImagesRequested(Request("?images=true")));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(100_000)]
+    [InlineData(147_456)]
+    public async Task Pictures_written_into_the_answer_are_data_addresses_under_the_same_policy(int size)
+    {
+        var data = new byte[size];
+        new Random(1).NextBytes(data);
+        var ctx = new DefaultHttpContext();
+        ctx.Response.Body = new MemoryStream();
+        var html = "<p>Grüße</p><img src=\"mark-of-a-whole-test-7;\"><img src=\"mark-of-a-whole-test-0;\"><img src=\"mark-of-a-whole-test-0;\"> mark-of-a-whole-test- mark-of-a-whole-test-x mark-of-a-whole-test-9; end";
+        await LockedHtml.Answer(html.Replace("mark-of-a-whole-test-7;", "mark-of-a-whole-test-1;"), "mark-of-a-whole-test-", [new Base.Web.Net.OutsidePicture(data, "image/png"), new Base.Web.Net.OutsidePicture([1], "image/gif")]).ExecuteAsync(ctx);
+        var bytes = ((MemoryStream)ctx.Response.Body).ToArray();
+        var png = "data:image/png;base64," + Convert.ToBase64String(data);
+        var expected = LockedHtml.Prepare(html.Replace("mark-of-a-whole-test-7;", "data:image/gif;base64,AQ==").Replace("mark-of-a-whole-test-0;", png));
+        Assert.Equal(expected, Encoding.UTF8.GetString(bytes));
+        Assert.Equal(bytes.Length, ctx.Response.ContentLength);
+        Assert.Equal(PolicyWithoutImages, ctx.Response.Headers.ContentSecurityPolicy.Single());
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("m-")]
+    public void An_empty_or_short_mark_for_pictures_is_refused(string mark) => Assert.Throws<ArgumentException>(() => LockedHtml.Answer("<p>x</p>", mark, []));
+
+    [Fact]
+    public void A_narrow_frame_keeps_a_wide_picture_inside_and_the_policy_stays()
+    {
+        Assert.Contains("@media (max-width:640px){img{max-width:100%!important;height:auto!important}}", LockedHtml.Prepare("<img width=600>"));
+        Assert.Equal(PolicyWithoutImages, LockedHtml.Policy(false));
+    }
+
     // ---- the component ----
 
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h),
@@ -226,6 +260,40 @@ public class LockedFrameTests
     [InlineData("")]
     public void A_frame_shows_only_an_endpoint_of_the_app_itself(string src) =>
         Assert.Throws<ArgumentException>(() => Render(new LockedFrame(src)));
+
+    [Fact]
+    public void A_second_address_is_loaded_by_a_script_and_without_script_it_is_the_only_one()
+    {
+        var html = Render(new LockedFrame("/mail/1/body") { ReplacedBy = "/mail/1/body?pictures=1", Size = LockedSize.Short });
+        var swap = System.Text.RegularExpressions.Regex.Match(html, "<b-locked [^>]*>").Value;
+        Assert.Contains("data-first=\"/mail/1/body\"", swap);
+        Assert.Contains("data-then=\"/mail/1/body?pictures=1\"", swap);
+        Assert.Contains("data-sandbox=\"allow-popups allow-popups-to-escape-sandbox\"", swap);
+        Assert.Contains("locked-short", swap);
+        var frame = Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<iframe [^>]*>")).Value;          // one frame in the markup: the second, inside noscript
+        Assert.Contains("src=\"/mail/1/body?pictures=1\"", frame);
+        Assert.Contains("sandbox=\"allow-popups allow-popups-to-escape-sandbox\"", frame);
+        Assert.Contains("<noscript><iframe", html);
+        Assert.DoesNotContain("<script", html);
+    }
+
+    [Fact]
+    public void A_second_address_changes_nothing_of_the_policy_and_is_a_path_of_the_app()
+    {
+        // the second answer is served by the same class as the first: the content policy of the frame is exactly the one of every mail
+        Assert.Equal(PolicyWithoutImages, LockedHtml.Policy(false));
+        Assert.DoesNotContain("images=1", Render(new LockedFrame("/mail/1/body") { ReplacedBy = "/mail/1/body?pictures=1" }));
+        Assert.Throws<ArgumentException>(() => Render(new LockedFrame("/mail/1/body") { ReplacedBy = "https://example.com/x" }));
+    }
+
+    [Fact]
+    public void The_notice_takes_the_apps_own_words()
+    {
+        var html = HtmlWriterTests.Render((ref Html h) => new LockedFrame("/x") { LoadImagesHref = "/y", NoteKey = "a.note", LoadKey = "a.show" }.Write(ref h),
+            HtmlWriterTests.Texts([("locked.title", "t"), ("a.note", "This mail looks suspicious."), ("a.show", "Show pictures")]));
+        Assert.Contains("This mail looks suspicious.", html);
+        Assert.Contains("Show pictures", html);
+    }
 
     // ---- the plain-text variant ----
 
