@@ -4,7 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.96 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.97 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.96 (tagged 24 Dec)
+
+- **Fixed: the sentence of a fault beside a round `JobKey` stays on one line** (on a phone's list it broke letter by letter).
+- **Fixed: the store's banner (`MediaHero` with `Tone`) has the thin ring of its glass again;** its pills and keys had taken the desk's tokens of the same name.
 
 - **Additive: the forms of a window that tidies many things at once (decision 1044).** `NavLink.Dialog` (a `Capsule` whose ways load into the open dialog), `FormSegmented.NoneKey` (nothing chosen at first, a second press takes the choice back; element `b-maybe`), `FoldCard.Under` (a choice over the full width in the head), `DialogCard.FootLine` (a quiet sentence over the foot's keys). In a sheet (`AsSheet`) a foot with one key alone has it over the full width.
 
