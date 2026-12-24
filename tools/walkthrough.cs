@@ -774,7 +774,8 @@ var skippedBehaviours = new List<string>();
 
         // part 2, signed in: the catalogue (its own pages, found by its links) and the desktop
         await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = 1440, ["height"] = 900, ["deviceScaleFactor"] = 1, ["mobile"] = false });
-        var seen = new List<string> { "/base/catalog" };
+        // the question of a sign-in through the hub needs a hub the walk has not: its cards are pictured from their catalogue example
+        var seen = new List<string> { "/base/catalog", "/base/catalog?only=hub-account-question" };
         for (var i = 0; i < seen.Count && i < 400; i++)
         {
             await Open(address + seen[i]);
