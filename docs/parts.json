@@ -6938,16 +6938,7 @@
           "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices."
         }
       ],
-      "variants": [
-        {
-          "enum": "FilterWords",
-          "values": [
-            "Plain",
-            "Named",
-            "Sign"
-          ]
-        }
-      ],
+      "variants": [],
       "factories": [],
       "states": [],
       "members": [
@@ -6994,11 +6985,6 @@
         {
           "name": "Views",
           "type": "ViewSwitch",
-          "access": "init"
-        },
-        {
-          "name": "Words",
-          "type": "FilterWords",
           "access": "init"
         }
       ],

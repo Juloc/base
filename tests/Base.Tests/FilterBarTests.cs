@@ -302,7 +302,7 @@ public class FilterBarTests
         Assert.True(hidden.Length >= 3);
         Assert.Equal(hidden.Order(), hidden);                                   // never a later one in the line while an earlier one hides
         Assert.Contains("fb-open fbk-" + hidden[^1], row);                      // the key shows as soon as the last one does not fit
-        Assert.Contains("list-bar-chip fbn-" + hidden[^1], html);               // the chip of the last filter shows when its field hides
+        Assert.Contains("class=\"fb-at fbn-" + hidden[^1], html);               // the chip of the last filter shows when its field hides
         var css = File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", "FilterBar", "FilterBar.css"]));
         foreach (var step in Enumerable.Range(11, 23).Select(i => i * 4)) Assert.Contains(".fbn-" + step, css);
         Assert.DoesNotContain("fbn-", html[html.IndexOf("class=\"fb-stack\"", StringComparison.Ordinal)..]);      // the sheet holds them all

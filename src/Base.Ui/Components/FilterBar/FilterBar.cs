@@ -189,7 +189,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
                 shown = head + tail; full = label + ": " + string.Join(", ", names);
                 break;
         }
-        return new ToolbarChip(shown, Address(f)) { Full = full, IconName = f.IconName, Class = Room.Hidden(need) };
+        return new ToolbarChip(shown, Address(f)) { Full = full, IconName = f.IconName, Wrap = Room.Hidden(need) is { } step ? "fb-at " + step : "fb-at" };
     }
 
     private ToolbarChip[] ActiveChips(ref Html h, int[] needs)
@@ -335,7 +335,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     // the widths of the line in rem (Field.css, FilterBar.css) and the classes that hide what does not fit: FilterBar.css has one rule per step
     private static class Room
     {
-        public const double Search = 16, Field = 11, Range = 16.5, Box = 2, Letter = 0.5, Key = 7.5, View = 2.4, Gap = 0.5;
+        public const double Search = 16, Field = 11, Range = 16.5, Box = 2, Letter = 0.42, Key = 7.5, View = 2.4, Gap = 0.5;
 
         /// <summary>Up to this width nothing hides (narrower is the phone's line, where all hide); above the last step a filter is never in the line.</summary>
         internal const int First = 40, Last = 128, Size = 4, Never = Last + Size;
