@@ -1006,7 +1006,7 @@ var skippedBehaviours = new List<string>();
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
-        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveFieldsAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveFilterChipAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); await BehaveJobKeyAsync(); await BehaveRowAirAsync(); }
+        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveFieldsAsync(); await BehaveAppTouchAsync(); await BehaveUnderAsync(); await BehaveFilterChipAsync(); await BehaveCalendarFormsAsync(); await BehaveDoorAsync(); await BehaveJobKeyAsync(); await BehaveRowAirAsync(); await BehaveTabsFitAsync(); }
         if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a filter bar) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
 
@@ -1124,6 +1124,44 @@ var skippedBehaviours = new List<string>();
         if (r is null) return;
         expect((double)r["low"]! <= (double)r["top"]! + 0.5, $"{where}: the foot covers the end of the body (the lowest element ends at {(double)r["low"]!:0} px, the foot starts at {(double)r["top"]!:0} px)");
         expect((double)r["bottom"]! <= (double)r["vh"]! + 0.5, $"{where}: the foot reaches below the window");
+    }
+
+    // tabs on a phone (the catalogue's capsule and tab bar, filled with two, three and nine tabs): tabs that fit share the whole bar and nothing is pale; with more tabs than fit only the side where something is left is soft
+    async Task BehaveTabsFitAsync()
+    {
+        await BehaveOwn("tabs that fit fill their bar with no soft edge, and only a side with something left is soft (375 and 390 px)", async expect =>
+        {
+            const string Fill = """
+                window.__tabs = async (kind, n) => {
+                  window.__first ??= {}; const bar = document.getElementById('probe') ?? document.querySelector(`.${kind}.swipe`); const first = window.__first[kind] ??= bar.cloneNode(true);
+                  const next = first.cloneNode(false), items = first.querySelectorAll(`.${kind}-item`); next.id = 'probe';
+                  for (let i = 0; i < n; i++) { const item = items[i % items.length].cloneNode(true); item.removeAttribute('aria-current'); if (i === 0) item.setAttribute('aria-current', 'page'); (item.querySelector('span') ?? item).textContent = 'Bereich ' + i; next.append(item); }
+                  next.append(document.createElement('b-swipe')); bar.replaceWith(next); await new Promise((r) => setTimeout(r, 400));
+                  const state = () => { const s = getComputedStyle(next), last = next.querySelector(`.${kind}-item:last-of-type`).getBoundingClientRect(); return { left: parseFloat(s.getPropertyValue('--fade-l')), right: parseFloat(s.getPropertyValue('--fade-r')), gap: Math.round(next.getBoundingClientRect().right - last.right), over: next.scrollWidth - next.clientWidth }; };
+                  const rest = state(); next.scrollLeft = next.scrollWidth; await new Promise((r) => setTimeout(r, 200)); const end = state();
+                  return JSON.stringify({ rest, end });
+                };
+                """;
+            foreach (var width in new[] { 375, 390 })
+                foreach (var kind in new[] { "tabbar", "capsule" })
+                {
+                    await SetView(width, 812);
+                    foreach (var n in new[] { 2, 3, 9 })
+                    {
+                        await Open(address + "/base/catalog?only=capsule-and-tabs");
+                        await Eval(Fill);
+                        var r = JsonNode.Parse(await Eval($"__tabs('{kind}', {n})"))!;
+                        var rest = r["rest"]!; var end = r["end"]!;
+                        if (n < 9)
+                            expect((double)rest["left"]! == 0 && (double)rest["right"]! == 0 && (int)rest["gap"]! <= 6, $"{kind} with {n} tabs at {width}: they do not fill the bar or an edge is pale: {rest.ToJsonString()}");
+                        else
+                        {
+                            expect((int)rest["over"]! > 0 && (double)rest["left"]! == 0 && (double)rest["right"]! > 0, $"{kind} with {n} tabs at {width}: at the start only the right side is soft: {rest.ToJsonString()}");
+                            expect((double)end["left"]! > 0 && (double)end["right"]! == 0, $"{kind} with {n} tabs at {width}: at the end only the left side is soft: {end.ToJsonString()}");
+                        }
+                    }
+                }
+        });
     }
 
     // the air inside a chosen or hovered row (decision 1011): on the catalogue's samples of lists, at phone and wide width, each row is hovered and chosen, and what stands in its painted box keeps
