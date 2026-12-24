@@ -6,8 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
-- **Additive: a sortable list says which row was moved (decision 1004):** after every move that changed the order (arrow keys, buttons, letting go of a drag) `<b-sortable>` dispatches a bubbling `sorted` event, `detail { key, before }` (the row's `data-key` and the one now following it, null at the end); saving with the form is unchanged. A row without a number moves without an error.
-- **Additive: a media card can show a square cover and dim its picture (decision 1005):** `MediaCard.Shape = MediaShape.Square` (1:1) and `MediaCard.Dimmed` (the picture alone at 55 percent; keys and tags stay full). The default is unchanged.
+- **Additive: a sortable list says which row was moved (decision 1005):** after every move that changed the order (arrow keys, buttons, letting go of a drag) `<b-sortable>` dispatches a bubbling `sorted` event, `detail { key, before }` (the row's `data-key` and the one now following it, null at the end); saving with the form is unchanged. A row without a number moves without an error.
+- **Additive: a media card can show a square cover and dim its picture (decision 1006):** `MediaCard.Shape = MediaShape.Square` (1:1) and `MediaCard.Dimmed` (the picture alone at 55 percent; keys and tags stay full). The default is unchanged.
 
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
