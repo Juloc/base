@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.105 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.106 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.105 (tagged 24 Dec)
 
 - **Fix: whole-day entries stood one day too early in the week, three days and the day when an ad blocker was on.** The label "all day" had the class `ad-label`, blockers hide that, and the
   first day slid into the column of the hours. The classes of the row are `wd-*` now (before: `ad-*`), the first day is pinned to its column, and a test keeps names an ad blocker hides out of the kit.
