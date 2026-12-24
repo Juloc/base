@@ -122,6 +122,11 @@ a.row:hover > .chev { transform: translateX(3px); }
 .tabbar-item[aria-current="page"] { scroll-initial-target: nearest; --own: var(--key-fill); background: var(--own); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
 .choice { border-color: transparent; --own: var(--surface); background: var(--own); box-shadow: var(--raised); }
 .choice:hover { border-color: transparent; }
+@media (hover: hover) {
+  .choice:hover { background: var(--over-plate); }
+  .choice:has(input:checked):hover { background: var(--over-filled); }
+}
+.choice:active { transform: translateY(1px); }
 .choice:has(input:checked) { border-color: transparent; --own: var(--accent-soft); box-shadow: var(--raised-chosen); background: var(--own); }
 .choice:has(input:focus-visible) { outline: none; box-shadow: var(--ring); }
 
