@@ -71,6 +71,17 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--ses-thumb`: oklch(1 0 0)
 - `--ses-thumb-drop`: 0 1px 5px oklch(0 0 0 / 0.4)
 - `--warn-soft`: color-mix(in oklab, var(--warn) 18%, var(--surface))
+- `--have`: oklch(0.84 0.14 152)
+- `--on-have`: oklch(0.32 0.075 155)
+- `--sign-gone`: oklch(0.55 0 0)
+- `--partly`: oklch(0.82 0.165 77)
+- `--on-partly`: oklch(0.31 0.075 62)
+- `--like`: oklch(0.65 0.215 14)
+- `--sign-cut`: drop-shadow(0 0 0.7px oklch(1 0 0)) drop-shadow(0 0 0.7px oklch(1 0 0)) drop-shadow(0 1px 2px oklch…
+- `--rank-line`: light-dark(oklch(1 0 0), oklch(from var(--accent-base) 0.93 min(c, 0.05) h))
+- `--rank-shade`: light-dark(oklch(from var(--accent) 0.35 min(c, 0.12) h / 0.45), oklch(0 0 0 / 0.7))
+- `--picture-wait`: linear-gradient(160deg, light-dark(oklch(from var(--accent-base) 0.92 min(c, 0.03) h), oklch(from v…
+- `--picture-wait-dark`: linear-gradient(160deg, oklch(from var(--accent-base) 0.42 min(c, 0.06) h), oklch(from var(--accent…
 - `--on-warn-soft`: light-dark(oklch(0.42 0.13 65), oklch(0.92 0.12 85))
 - `--info`: light-dark(oklch(0.55 0.21 255), oklch(0.78 0.16 250))
 - `--info-soft`: color-mix(in oklab, var(--info) 14%, var(--surface))
@@ -239,10 +250,22 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--m-sink-lip`: light-dark(oklch(1 0 0), oklch(1 0 0 / 0.08))
 - `--plate`: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0…
 - `--plate-float`: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0…
+- `--glass-face`: linear-gradient(oklch(1 0 0 / 0.36), oklch(1 0 0 / 0.12))
+- `--glass-face-on`: linear-gradient(oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.26))
+- `--glass-back`: blur(8px) brightness(0.55) saturate(1.7)
+- `--on-glass`: oklch(1 0 0)
+- `--on-glass-key`: oklch(0.27 0.045 285)
+- `--raised-glass`: inset 0 1.5px var(--m-edge) oklch(1 0 0 / 0.72), inset 0 -2px var(--m-edge) oklch(0 0 0 / 0.36), in…
+- `--picture-edge`: inset 0 1.5px var(--m-edge) oklch(1 0 0 / 0.17), inset 0 -2.5px var(--m-edge) oklch(0 0 0 / 0.36)
+- `--picture-edge-large`: inset 0 2px var(--m-edge) oklch(1 0 0 / 0.15), inset 0 -4px var(--m-edge) oklch(0 0 0 / 0.4)
+- `--glass-down`: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.5), inset 0 -1px var(--m-edge) oklch(0 0 0 / 0.3)
+- `--glass-well`: oklch(0 0 0 / 0.36)
+- `--set-in-glass`: inset 0 1px 2px oklch(0 0 0 / 0.5), inset 0 -1px var(--m-edge) oklch(1 0 0 / 0.4)
 - `--set-in`: inset 0 2px 3px var(--m-sink-dark), inset 0 -1.5px var(--m-edge) var(--m-sink-lip)
 - `--set-in-fill`: var(--set-in-fill-deep)
 - `--set-in-fill-deep`: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3))
 - `--tray-fill`: var(--set-in-fill-deep)
+- `--set-in-notch`: inset 0 5px 3px -3px var(--m-sink-dark)
 - `--key-fill`: light-dark(var(--surface), oklch(0.36 0 0))
 - `--switch-off`: light-dark(oklch(from var(--accent-base) 0.9 min(c, 0.02) h), oklch(0 0 0 / 0.4))
 - `--switch-on`: light-dark(color-mix(in oklab, var(--accent) 38%, oklch(from var(--accent-base) 0.93 min(c, 0.02) h…
@@ -345,8 +368,6 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--cat-bar-focus`: var(--cat-bar), 0 0 0 3px var(--accent-soft)
 - `--raised-ticked`: var(--raised), 0 0 0 3px var(--accent)
 - `--raised-current`: inset 0 0 0 2px var(--accent), var(--raised)
-- `--glass-line`: inset 0 0 0 1px var(--glass-ring)
-- `--glass-key`: var(--glass-line), var(--glass-lift)
 - `--ring-pick`: 0 0 0 calc(3px / var(--k)) var(--accent-ink), var(--lift-3)
 - `--raised-tag`: var(--ring-tone), var(--raised-small)
 - `--raised-step-glow`: var(--raised), 0 0 0 5px color-mix(in oklab, var(--accent) 16%, transparent)
@@ -399,6 +420,9 @@ Set only when the page has the `data-*` attribute (or the media condition) named
 - `[data-elevation="none"]` `--plate`: none
 - `[data-elevation="none"]` `--plate-float`: none
 - `[data-elevation="none"]` `--set-in`: none
+- `[data-elevation="none"]` `--raised-glass`: none
+- `[data-elevation="none"]` `--glass-down`: none
+- `[data-elevation="none"]` `--set-in-glass`: none
 - `[data-elevation="none"]` `--raised`: none
 - `[data-elevation="none"]` `--raised-small`: none
 - `[data-elevation="none"]` `--raised-down`: none

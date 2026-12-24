@@ -34,6 +34,9 @@ public class MediaHeroMenuTests
         MediaHero Hero(bool wide) => new("Title", "Text") { Menu = [MenuItem.Link("common.back", "/x", Ic.Left)], MenuWideOnly = wide };
         Assert.Contains("media-hero-more wide-only", Render(Hero(true)));
         Assert.DoesNotContain("wide-only", Render(Hero(false)));
+        Assert.Contains("menu-wide", Render(Hero(true)));          // it keeps the room of a banner with a way back
+        Assert.DoesNotContain("menu-wide", Render(Hero(false)));
+        Assert.Contains("menu-wide", Render(new MediaHero("Title", "Text") { MenuWideOnly = true }));          // also when there is nothing in the menu now
     }
 
     [Fact]
@@ -44,5 +47,20 @@ public class MediaHeroMenuTests
         var own = Render(Hero(new Text("own key")));
         Assert.Contains("own key", own);
         Assert.DoesNotContain("href=\"/x\"", own);
+    }
+
+    [Fact]
+    public void The_window_form_alone_brings_its_own_look()
+    {
+        static string Sheets(MediaHero hero)
+        {
+            var uses = new PageUses();
+            var buffer = new ArrayBufferWriter<byte>();
+            var h = new Html(buffer, Real["en"], "tok", null, uses);
+            hero.Write(ref h);
+            return string.Join(' ', uses.Files);
+        }
+        Assert.Contains("c/MediaWindow.css", Sheets(new MediaHero("Title", "Text") { Shot = "/icon.svg", Tone = 2 }));
+        Assert.DoesNotContain("c/MediaWindow.css", Sheets(new MediaHero("Title", "Text") { Image = "/icon.svg" }));
     }
 }
