@@ -155,7 +155,7 @@ b-seasons { display: none; }
 /* a slim row (EpisodeLayout.Rows): a track, a chapter. A small raised card like a row of the explorer table; two columns where there is room, read down and then across like the back of a record */
 .episode-grid.slim { display: block; }
 .episode-grid.slim > li { display: block; break-inside: avoid; padding-block-end: 5px; }
-.episode-row { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: 50px; padding-inline: var(--s2) var(--s2); border-radius: var(--r-m); background: var(--surface); box-shadow: var(--raised-small); color: var(--text-2); font-size: var(--text-s); scroll-margin-top: calc(var(--head-h) + 4.5rem); transition: box-shadow var(--dur) var(--ease); }
+.episode-row { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: 50px; padding-inline: var(--s3); border-radius: var(--r-m); background: var(--surface); box-shadow: var(--raised-small); color: var(--text-2); font-size: var(--text-s); scroll-margin-top: calc(var(--head-h) + 4.5rem); transition: box-shadow var(--dur) var(--ease); }
 .episode-row.current { box-shadow: var(--raised-current); }
 .episode-row.missing { opacity: 0.65; }
 .episode-row > .episode-text { flex: 1 1 auto; position: static; gap: 0; padding: 0; }
@@ -170,7 +170,8 @@ b-seasons { display: none; }
 .episode-row.current > .episode-no > b { opacity: 0; } .episode-row.current > .episode-no > .icon { opacity: 1; }
 .episode-row > :is(.episode-facts, .episode-date) { flex: none; font-variant-numeric: tabular-nums; }
 .episode-row > .episode-menu { margin: 0; }
-.episode-row > .episode-bar { position: absolute; inset: auto var(--s3) 3px 3.5rem; }
+.episode-row:has(> .episode-bar) { min-height: 58px; padding-block-end: 6px; }
+.episode-row > .episode-bar { position: absolute; inset: auto var(--s4) 7px 3.75rem; }     /* never on the edge: a row's own ground has air round everything in it (the owner, 24 Dec) */
 .episode-row > .episode-bar .meter { height: 3px; }
 @media (hover: hover) {
   .episode-row:not(.missing):is(:hover, :focus-within) { box-shadow: var(--raised); }

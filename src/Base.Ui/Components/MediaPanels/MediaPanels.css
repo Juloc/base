@@ -23,9 +23,11 @@
   .level > .panel-col { display: flex; flex-direction: column; }
   .level > .panel-col > :last-child { flex: 1 1 auto; }
   .level > .panel-col > .panel-part:last-child { grid-template-rows: auto minmax(0, 1fr); }
-  .level .panel-card { align-content: center; }
-  .level .fact-groups.as-sheet { align-content: space-between; }
 }
+/* outside the query: the faces and the facts are containers of their own */
+.level .one-row ul { align-content: space-evenly; }
+.level .panel-card > .people-wrap, .level .people-wrap > .one-row { align-content: stretch; height: 100%; }
+.level .fact-groups.as-sheet { align-content: space-between; }
 
 /* facts in groups */
 .fact-group > h3 { display: flex; align-items: center; gap: var(--s2); margin: 0; color: var(--text-2); font: 600 var(--text-s)/1.3 var(--font); }
@@ -84,7 +86,7 @@ a.mp-one:hover strong { color: var(--accent-ink); }
 .people-crew .people-group > h3 { margin-block-end: var(--s2); padding: 0; font: 650 var(--text-s)/1.3 var(--font); color: var(--text-2); }
 .people-crew .people-group > h3 > .icon { width: 1.125rem; height: 1.125rem; }
 .people-crew ul { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
-.people-crew .mp-one { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: var(--s3); margin-inline: calc(var(--s2) * -1); padding: var(--s1) var(--s2); border-radius: var(--r-m); text-align: start; }
+.people-crew .mp-one { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: var(--s3); margin-inline: calc(var(--s2) * -1); padding: var(--s2); border-radius: var(--r-m); text-align: start; }
 .people-crew a.mp-one:hover { background: var(--surface-1); }
 .people-crew .mp-pic { width: 2.75rem; aspect-ratio: 1; border-radius: 50%; box-shadow: var(--raised-small); }
 .people-crew .mp-pic > .avatar { font-size: var(--text-m); }
@@ -95,16 +97,17 @@ a.mp-one:hover strong { color: var(--accent-ink); }
 /* the first people of all groups (OneRow) as many as the room has columns of 8rem, the others are not drawn: a narrow part has two lines, a wide one has one, or two beside a tall column (TwoRows); a phone three people */
 @media (min-width: 600px) { .one-row.faces ul { grid-template-columns: repeat(auto-fill, 8rem); } }
 .one-row:not(.two) li:nth-child(n + 4), .one-row.two li:nth-child(n + 7) { display: none; }
-@container (min-width: 548px) { .one-row li:nth-child(-n + 8) { display: list-item; } }
-@container (min-width: 688px) { .one-row li:nth-child(-n + 10) { display: list-item; } }
-@container (min-width: 828px) { .one-row li:nth-child(-n + 12) { display: list-item; } }
-@container (min-width: 968px) { .one-row:not(.two) li:nth-child(n + 8) { display: none; } .one-row.two li:nth-child(-n + 14) { display: list-item; } }
-@container (min-width: 1108px) { .one-row:not(.two) li:nth-child(-n + 8), .one-row.two li:nth-child(-n + 16) { display: list-item; } }
-@container (min-width: 1248px) { .one-row:not(.two) li:nth-child(-n + 9), .one-row.two li:nth-child(-n + 18) { display: list-item; } }
-@container (min-width: 1388px) { .one-row:not(.two) li:nth-child(-n + 10), .one-row.two li:nth-child(-n + 20) { display: list-item; } }
-@container (min-width: 1528px) { .one-row:not(.two) li:nth-child(-n + 11), .one-row.two li:nth-child(-n + 22) { display: list-item; } }
-@container (min-width: 1668px) { .one-row:not(.two) li:nth-child(-n + 12), .one-row.two li:nth-child(-n + 24) { display: list-item; } }
-@container (min-width: 1808px) { .one-row:not(.two) li:nth-child(-n + 13), .one-row.two li:nth-child(-n + 26) { display: list-item; } }
+@media (min-width: 600px) { .one-row.faces li:nth-child(-n + 6) { display: list-item; } }
+@container (min-width: 557px) { .one-row.faces li:nth-child(-n + 8) { display: list-item; } }
+@container (min-width: 700px) { .one-row.faces li:nth-child(-n + 10) { display: list-item; } }
+@container (min-width: 843px) { .one-row.faces li:nth-child(-n + 12) { display: list-item; } }
+@container (min-width: 986px) { .one-row:not(.two) li:nth-child(n + 8) { display: none; } .one-row.two li:nth-child(-n + 14) { display: list-item; } }
+@container (min-width: 1129px) { .one-row:not(.two) li:nth-child(-n + 8), .one-row.two li:nth-child(-n + 16) { display: list-item; } }
+@container (min-width: 1272px) { .one-row:not(.two) li:nth-child(-n + 9), .one-row.two li:nth-child(-n + 18) { display: list-item; } }
+@container (min-width: 1415px) { .one-row:not(.two) li:nth-child(-n + 10), .one-row.two li:nth-child(-n + 20) { display: list-item; } }
+@container (min-width: 1558px) { .one-row:not(.two) li:nth-child(-n + 11), .one-row.two li:nth-child(-n + 22) { display: list-item; } }
+@container (min-width: 1701px) { .one-row:not(.two) li:nth-child(-n + 12), .one-row.two li:nth-child(-n + 24) { display: list-item; } }
+@container (min-width: 1844px) { .one-row:not(.two) li:nth-child(-n + 13), .one-row.two li:nth-child(-n + 26) { display: list-item; } }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { a.mp-one:hover > .mp-pic { translate: 0 -3px; } }
 
 /* a thing one can take: an edition, a version, a platform */
@@ -219,11 +222,11 @@ a.mp-one:hover strong { color: var(--accent-ink); }
 .next-episodes .episode-wrap { container-type: normal; }
 .next-episodes .episode-grid > li:nth-child(n + 3) { display: none; }
 @media (min-width: 600px) { .next-episodes .episode-grid.pic-top { grid-template-columns: repeat(auto-fill, 15.5rem); } }
-@container (min-width: 768px) { .next-episodes .episode-grid > li:nth-child(-n + 3) { display: grid; } }
-@container (min-width: 1028px) { .next-episodes .episode-grid > li:nth-child(-n + 4) { display: grid; } }
-@container (min-width: 1288px) { .next-episodes .episode-grid > li:nth-child(-n + 5) { display: grid; } }
-@container (min-width: 1548px) { .next-episodes .episode-grid > li:nth-child(-n + 6) { display: grid; } }
-@container (min-width: 1808px) { .next-episodes .episode-grid > li:nth-child(-n + 7) { display: grid; } }
+@container (min-width: 774px) { .next-episodes .episode-grid > li:nth-child(-n + 3) { display: grid; } }
+@container (min-width: 1037px) { .next-episodes .episode-grid > li:nth-child(-n + 4) { display: grid; } }
+@container (min-width: 1300px) { .next-episodes .episode-grid > li:nth-child(-n + 5) { display: grid; } }
+@container (min-width: 1563px) { .next-episodes .episode-grid > li:nth-child(-n + 6) { display: grid; } }
+@container (min-width: 1826px) { .next-episodes .episode-grid > li:nth-child(-n + 7) { display: grid; } }
 
 /* how an account elsewhere and this app agree */
 .sync-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--plate); }
