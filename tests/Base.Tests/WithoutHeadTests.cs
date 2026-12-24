@@ -60,7 +60,7 @@ public class WithoutHeadTests
         Assert.DoesNotContain("bar-only", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/probe-headed", person.Token), ct)));
         var topBar = Repo.Read("src", "Base.Ui", "Components", "TopBar", "TopBar.css");
         Assert.Contains(".shell-title.shell-title.bar-only { display: none; }", topBar);
-        Assert.Contains("> .shell-main > .page { padding-top: var(--s6); }", topBar);     // the room above the first card, never in a desk window
+        Assert.Contains("> .shell-main > .page:not(:has(> .calbar)) { padding-top: var(--s6); }", topBar);     // the room above the first card (a calendar bar starts where its page starts), never in a desk window
     }
 
     private static int Headings(string html) => html.Split("<h1").Length - 1;

@@ -42,4 +42,15 @@ public class MiniMonthTests
         Render(new MiniMonth(new(1, 1, 1), new(2026, 1, 1), _ => "/d", "/p", "/n") { FirstDay = DayOfWeek.Sunday });
         Render(new MiniMonth(new(9999, 12, 31), new(2026, 1, 1), _ => "/d", "/p", "/n"));
     }
+
+    [Fact]
+    public void Colours_of_a_day_are_up_to_three_dots_and_replace_the_one_dot()
+    {
+        var day = new DateOnly(2026, 12, 23);
+        var html = Render(new MiniMonth(day, day, _ => "/d", "/p", "/n")
+        { Dots = new HashSet<DateOnly> { day }, Colours = new Dictionary<DateOnly, IReadOnlyList<int>> { [day] = [0, 3, 12, 5], [new(2026, 12, 2)] = [] } });
+        Assert.Contains("<span class=\"day-dots\" aria-hidden=\"true\"><i class=\"cat-0\"></i><i class=\"cat-3\"></i><i class=\"cat-2\"></i></span>", html);
+        Assert.DoesNotContain("marked", html);
+        Assert.Contains("(has entries)", html);
+    }
 }

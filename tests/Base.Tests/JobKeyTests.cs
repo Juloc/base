@@ -47,6 +47,14 @@ public partial class JobKeyTests
     }
 
     [Fact]
+    public void A_total_is_shown_from_two_jobs_on()
+    {
+        string Of(int step, int of) => Render(JobKeyState.Running(10, step: step, of: of), k => new JobKey("/all", "catalog.live.jobkey.all") { Counts = true, State = k.State });
+        Assert.Contains("<span class=\"jk-of\" hidden>", Of(0, 1));
+        Assert.Contains("<span class=\"jk-of\">0 of 2", Of(0, 2));
+    }
+
+    [Fact]
     public void A_state_says_what_it_is()
     {
         var running = Render(JobKeyState.Running(42));

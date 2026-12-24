@@ -6,19 +6,19 @@ using Base.Ui;
 
 namespace Base.Tests;
 
-/// <summary>A chart that sets no scale, target or category colour writes byte for byte what it wrote before them (decision 922); only the sentence of a chart of lines has other words. The hashes of every kind but Lines were taken again with the drawn forms of decision 953 (the marks are written differently); Lines has the hash it had.</summary>
+/// <summary>A chart that sets no scale, target or category colour writes byte for byte what it wrote before them (decision 922); only the sentence of a chart of lines has other words. The hashes of every kind but Lines were taken again with the drawn forms of decision 953 (the marks are written differently); Lines has the hash it had. Columns have the guides and the scale, the donut the parts of decision 1012.</summary>
 public class ChartUnchangedTests
 {
     private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(typeof(Page).Assembly, typeof(Base.Web.Catalogue.Catalogue).Assembly);
 
     [Theory]
-    [InlineData(ChartKind.Area, "68b02237fa812bd2561f942cb4fc4d3c")]
-    [InlineData(ChartKind.Bars, "73d426d35ff9c3e7e1c1002d5253cb13")]
+    [InlineData(ChartKind.Area, "5d7f7342de6c0d4e32463284464ed224")]
+    [InlineData(ChartKind.Bars, "e6af0b50615c44e3a8a25a1f6a997a82")]
     [InlineData(ChartKind.BarsHorizontal, "07726d7edcf121e28df34bcaff4942b3")]
-    [InlineData(ChartKind.BarsStacked, "95b07c6605bf7635dba73d6d81fb3dfc")]
+    [InlineData(ChartKind.BarsStacked, "7fb9175a7f8f468f41aa16c296222f16")]
     [InlineData(ChartKind.BarsHorizontalStacked, "a891ecfc7a6cd6e6f8ffd60b497b38f8")]
-    [InlineData(ChartKind.Lines, "adda8f0484713a4a95c126573544ce9e")]
-    [InlineData(ChartKind.Donut, "7dc736633ec7f549abdcd7328d4f19aa")]
+    [InlineData(ChartKind.Lines, "9ce17bb3fd56806ee4588abf1552af18")]
+    [InlineData(ChartKind.Donut, "6e7ed71a6888ed711d7c35beb1b733f2")]
     public void A_chart_without_the_new_settings_is_written_as_before(ChartKind kind, string hash)
     {
         var buffer = new ArrayBufferWriter<byte>();
