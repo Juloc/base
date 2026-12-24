@@ -374,8 +374,8 @@
 .ch-legend-p .ch-key strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ch-legend-p .ch-key-p { white-space: nowrap; color: var(--text-2); font-variant-numeric: tabular-nums; }
 /* the groove has its values large under it: one plate per part, the number first */
-.ch-straight > .ch-legend-p { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 116px), 1fr)); gap: var(--s2); }
-.ch-straight > .ch-legend-p .ch-key { display: grid; grid-template: "num share" auto "name name" auto / auto 1fr; align-items: baseline; gap: 2px var(--s2); height: auto; padding: 10px 14px 12px; border-radius: calc(14px * var(--r-k)); position: relative; }
+.ch-straight > .ch-legend-p { display: flex; flex-wrap: wrap; gap: var(--s2); }      /* the last of a line fills it: no hole beside an odd one */
+.ch-straight > .ch-legend-p .ch-key { flex: 1 1 116px; display: grid; grid-template: "num share" auto "name name" auto / auto 1fr; align-items: baseline; gap: 2px var(--s2); height: auto; padding: 10px 14px 12px; border-radius: calc(14px * var(--r-k)); position: relative; }
 .ch-straight > .ch-legend-p .ch-key strong { grid-area: num; font-size: 26px; line-height: 1.15; }
 .ch-straight > .ch-legend-p .ch-key-p { grid-area: share; justify-self: end; font-size: var(--text-s); }
 .ch-straight > .ch-legend-p .ch-key-n { grid-area: name; max-width: none; padding-inline-start: 18px; }
