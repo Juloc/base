@@ -73,6 +73,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--warn-soft`: color-mix(in oklab, var(--warn) 18%, var(--surface))
 - `--have`: oklch(0.84 0.14 152)
 - `--on-have`: oklch(0.32 0.075 155)
+- `--sign-have`: oklch(0.72 0.16 152)
 - `--sign-gone`: oklch(0.55 0 0)
 - `--partly`: oklch(0.82 0.165 77)
 - `--on-partly`: oklch(0.31 0.075 62)
@@ -265,6 +266,11 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--set-in-fill`: var(--set-in-fill-deep)
 - `--set-in-fill-deep`: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3))
 - `--tray-fill`: var(--set-in-fill-deep)
+- `--slider-rail`: var(--set-in-fill-deep)
+- `--slider-dent`: inset 0 1px 1px light-dark(oklch(0 0 0 / 0.18), oklch(0 0 0 / 0.5))
+- `--slider-knob`: radial-gradient(circle, light-dark(oklch(from var(--accent-base) 0.885 min(c, 0.022) h), oklch(from…
+- `--slider-line`: 0 0 0 1px light-dark(oklch(from var(--accent-base) 0.84 min(c, 0.012) h), oklch(0 0 0 / 0.5))
+- `--slider-focus`: var(--slider-line), 0 0 0 5px color-mix(in oklab, var(--accent) 38%, transparent)
 - `--set-in-notch`: inset 0 5px 3px -3px var(--m-sink-dark)
 - `--key-fill`: light-dark(var(--surface), oklch(0.36 0 0))
 - `--switch-off`: light-dark(oklch(from var(--accent-base) 0.9 min(c, 0.02) h), oklch(0 0 0 / 0.4))
@@ -355,7 +361,6 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--tag-fill`: light-dark(color-mix(in oklab, var(--tone, var(--accent)) 20%, var(--surface)), color-mix(in oklab,…
 - `--tag-ink`: light-dark(oklch(from var(--tone, var(--accent)) 0.38 min(c, 0.17) h), oklch(from var(--tone, var(-…
 - `--ring-tone`: inset 0 0 0 1px color-mix(in oklab, var(--tone, var(--accent)) 60%, transparent)
-- `--raised-halo`: var(--raised), 0 0 0 6px var(--accent-soft)
 - `--raised-chosen`: 0 0 0 2px var(--accent), var(--raised)
 - `--raised-swatch`: var(--raised-small), 0 0 0 2px var(--surface), 0 0 0 3px var(--line-strong)
 - `--raised-swatch-on`: var(--raised-small), 0 0 0 2px var(--surface), 0 0 0 4px var(--text)
@@ -427,7 +432,6 @@ Set only when the page has the `data-*` attribute (or the media condition) named
 - `[data-elevation="none"]` `--raised-down`: none
 - `[data-elevation="none"]` `--raised-line`: none
 - `[data-elevation="none"]` `--raised-tag`: var(--ring-tone)
-- `[data-elevation="none"]` `--raised-halo`: 0 0 0 6px var(--accent-soft)
 - `[data-elevation="none"]` `--raised-chosen`: 0 0 0 2px var(--accent)
 - `[data-elevation="none"]` `--raised-swatch`: 0 0 0 2px var(--surface), 0 0 0 3px var(--line-strong)
 - `[data-elevation="none"]` `--raised-swatch-on`: 0 0 0 2px var(--surface), 0 0 0 4px var(--text)
