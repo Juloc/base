@@ -112,7 +112,8 @@
 
 /* ---- the probe of the taskbar's preview (decision 993): the demo's switch and the framed page ---- */
 .d-pkswitch { position: absolute; z-index: 23; right: 8px; bottom: calc(var(--bar-room) + 8px); display: flex; align-items: center; gap: var(--s2); padding: 4px 4px 4px 12px; border-radius: var(--r-full); background: var(--surface); box-shadow: var(--plate-float); font: 600 var(--text-s)/1.2 var(--font); }
-.d-pkswitch > .btn[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-accent-mark); }
+.d-pkswitch > button { min-width: var(--touch); height: 32px; border: 0; border-radius: var(--r-full); background: var(--surface-2); color: inherit; font: inherit; cursor: pointer; }
+.d-pkswitch > button[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-accent-mark); }
 b-peekprobe { display: grid; gap: var(--s3); justify-items: start; }
 .pk-probe { margin: 0; font: 600 var(--text-m)/1.4 var(--font); }
 .pk-anim { max-width: 100%; height: auto; }

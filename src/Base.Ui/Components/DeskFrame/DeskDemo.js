@@ -45,7 +45,6 @@ class BDeskDemo extends HTMLElement {
     for (const v of ['a', 'b']) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'btn';
       b.dataset.v = v;
       b.textContent = v.toUpperCase();
       b.addEventListener('click', () => set(v));
@@ -254,7 +253,7 @@ class BPeekProbe extends HTMLElement {
   connectedCallback() {
     const query = new URLSearchParams(location.search);
     const n = query.get('n') ?? '0';
-    document.title = 'Probe ' + n;
+    document.title = `${this.dataset.name ?? ''} ${n}`;       // the name is the server's (I18N-01)
     let loads = 1;
     try { loads = Number(sessionStorage.getItem('pk-load-' + n) ?? 0) + 1; sessionStorage.setItem('pk-load-' + n, String(loads)); } catch { /* a frame that keeps nothing counts one */ }
     const seen = { loads, resize: 0, focus: 0, blur: 0 };

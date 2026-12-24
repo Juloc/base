@@ -286,9 +286,9 @@ export class DeskPeek {
       win.classList.remove('pk-on', 'pk-min');
       for (const p of ['--pk-to', '--pk-left', '--pk-top', '--pk-width', '--pk-height']) win.style.removeProperty(p);
       win.inert = was.inert;
-      void win.offsetWidth;
-      win.classList.remove('pk-settle');
     }
+    if (this.#shown.size) void this.#desk.offsetWidth;      // one layout for all of them, then the transitions are theirs again
+    for (const win of this.#shown.keys()) win.classList.remove('pk-settle');
     this.#shown.clear();
     for (const w of this.#desk.querySelectorAll('.d-work > .d-win.pk-lit')) w.classList.remove('pk-lit');
     for (const g of this.#ghosts) g.remove();

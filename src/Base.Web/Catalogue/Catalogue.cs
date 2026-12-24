@@ -522,7 +522,7 @@ internal sealed class CatalogueProbePage : Page
         public void Write(ref Html h)
         {
             h.Use("c/DeskDemo.css"); h.Use("c/DeskDemo.js");
-            h.Open(Tag.BPeekProbe); h.Close(Tag.BPeekProbe);
+            h.Open(Tag.BPeekProbe); h.Set(Attr.Data("name"), "Probe"); h.Close(Tag.BPeekProbe);
         }
     }
 }
