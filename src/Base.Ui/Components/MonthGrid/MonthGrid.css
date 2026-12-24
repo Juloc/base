@@ -1,7 +1,7 @@
 
 
 /* ---------- the month grid (decision 413, MonthGrid): weeks in rows, a soft tile for each day, no lines. A cell is a link when the day has entries (or can get one); the chips show on a wide screen, the count on a phone; chips with a category colour stay on a phone too ---------- */
-.mgrid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
+.mgrid { --mg-pad: 7px; --mg-sp: 4px; width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
 .mgrid th { padding: 2px 4px 4px; color: var(--text-2); font: 600 var(--text-label)/1.3 var(--font); letter-spacing: 0.08em; text-transform: uppercase; text-align: left; }
 .mg-cell { padding: 0; vertical-align: top; }
 .mg-day { display: flex; flex-direction: column; gap: 3px; min-width: 0; min-height: 88px; padding: 6px 7px 7px; border-radius: calc(12px * var(--r-k)); background: var(--surface-1); color: var(--text); text-decoration: none; transition: background 0.2s; }
@@ -37,7 +37,6 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 .mgrid.cats .mg-cell.today .mg-num { display: block; width: 26px; min-width: 0; padding: 0; margin: 0 0 0 -4px; text-align: center; border-radius: 50%; }
 /* a coloured grid on a computer (decision 909): the weeks share what the window leaves below the head (--mg-free is what stands above and below them), never lower than their own content */
 /* lanes (Google's month): every chip of a coloured grid has one height, so a bar keeps its lane through the week. An entry with a time has no fill: a dot, the time, the title, faded out at the end */
-.mgrid { --mg-pad: 7px; --mg-sp: 4px; }
 .mgrid.cats .mg-chip { flex: none; box-sizing: border-box; height: 18px; position: relative; }
 .mgrid.cats .mg-chip.mg-gap { padding: 0; background: none; box-shadow: none; }
 .mgrid.cats .mg-chip.mg-timed { --mg-show: flex; display: flex; align-items: center; gap: 4px; padding: 0; background: none; box-shadow: none; color: var(--text); font-weight: 500; -webkit-mask-image: linear-gradient(to right, black calc(100% - 10px), transparent); mask-image: linear-gradient(to right, black calc(100% - 10px), transparent); text-overflow: clip; }
