@@ -119,10 +119,10 @@ b-picture { display: none; }
 .media-hero.has-shot:dir(rtl) { --hs-dir: to left; }
 .media-hero.tone-0 { --hs-tone: var(--cat-0); } .media-hero.tone-1 { --hs-tone: var(--cat-1); } .media-hero.tone-2 { --hs-tone: var(--cat-2); } .media-hero.tone-3 { --hs-tone: var(--cat-3); }
 .media-hero.tone-4 { --hs-tone: var(--cat-4); } .media-hero.tone-5 { --hs-tone: var(--cat-5); } .media-hero.tone-6 { --hs-tone: var(--cat-6); } .media-hero.tone-7 { --hs-tone: var(--cat-7); }
-.media-hero.has-shot > .media-bg > img { object-position: left top; }
+.media-hero.has-shot > .media-bg > img { position: static; object-position: left top; }
 @media (max-width: 899px) { .media-hero-back.wide-only { display: none; } }
 @media (max-width: 899px) { .media-hero-more.wide-only { display: none; } }
-.media-hero.has-shot > .media-bg { inset: auto var(--s4) 0; height: clamp(120px, 40vw, 190px); overflow: hidden; border-radius: var(--r-l) var(--r-l) 0 0; box-shadow: var(--shadow-window); }
+.media-hero.has-shot > .media-bg { background: none; inset: auto var(--s4) 0; height: clamp(120px, 40vw, 190px); overflow: hidden; border-radius: var(--r-l) var(--r-l) 0 0; box-shadow: var(--shadow-window); }
 .card.media-hero.has-shot.has-shot { align-items: flex-start; padding-block-end: calc(clamp(120px, 40vw, 190px) + var(--s4)); }
 .card.media-hero.has-shot.has-shot::before { content: none; }     /* the window stands beside or under the words: nothing to darken */
 @media (min-width: 600px) {
@@ -457,7 +457,7 @@ b-viewsize { display: contents; }
 /* the back key of a details banner: a white 3D pill with the arrow and the word "Back" inside the banner at the top left; the words leave room for it */
 .media-hero-back { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); }
 b-back { display: contents; }
-.card.media-hero:is(.has-back, .menu-wide) { padding-block-start: calc(var(--s5) + var(--s2) * 3); }     /* the key (10 px from the top, 39 px high) and a gap: the words start below it. A banner whose "⋮" the phone's bar holds (MenuWideOnly) keeps the same room */
+.card.media-hero.menu-wide, .card.media-hero.has-back { padding-block-start: calc(var(--s5) + var(--s2) * 3); }     /* the key (10 px from the top, 39 px high) and a gap: the words start below it. A banner whose "⋮" the phone's bar holds (MenuWideOnly) keeps the same room */
 /* a details banner (not compact): wide the poster at the left, the words at the right; facts, progress and keys inside the banner */
 .media-hero:not(.compact) > .media-hero-poster ~ .stack > :is(h2, .media-facts) { max-width: none; }
 @media (min-width: 600px) {

@@ -19,7 +19,7 @@ public class AuditTextTests
             var code = File.ReadAllText(file);
             foreach (Match m in Regex.Matches(code, @"const string \w*Event\w* = ""([a-z_]+(?:\.[a-z_]+)+)""")) events.Add(m.Groups[1].Value);
             if (Path.GetFileName(file) == "ConnectStore.cs")          // the exchange of connect names its event in a pair
-                foreach (Match m in Regex.Matches(code, @"\(""(connect\.[a-z_]+)"",")) events.Add(m.Groups[1].Value);
+                foreach (Match m in Regex.Matches(code, @"(?:ConnectRedeem\.\w+|result\.Known) => \(""(connect\.[a-z_]+)""")) events.Add(m.Groups[1].Value);
             // a call that writes: its own text up to the end of the statement, without the declarations of the writers
             foreach (Match m in Regex.Matches(code, @"(?<!Task )(?:\baudit\.Add(?!ToolCall)Async|\b(?:Try)?AuditAsync)\([^;]*;"))
             {
