@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.87 (on dev; the release will be 2.0.1)
 
+- **Fixed: `PageBody.KeepTitle` did nothing on a phone in the frame with the menu:** the name stood cut in the bar and not in the page.
 - **Additive: a floating window that is shown as its bar unless this browser brought it up (`FloatWindow.ShrunkUnlessAsked`)**; on a phone it covers the screen only on the page it was brought up on. For a window kept on the server, which follows the person to every device. Off by default: no app changes.
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
 - **What looks different without any change in them (every app):** a sortable list is raised cards, and with script the up and down buttons give way to a grip (markup: the grip is a `button.sort-grip`); weekday chips are round keys; check chips are white keys that are tinted with a check when ticked (`cc-ok` in the markup); a gallery is cards in a grid (no longer 144 by 108 thumbnails), every picture is a link, also without `Href`, and a tap shows it large.
