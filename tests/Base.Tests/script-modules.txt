@@ -27,6 +27,7 @@ GridMove.js
 GroupColumns.js
 JobKeyPlan.js
 LeaveGuard.js
+MenuCountsPlan.js
 Meter.js
 PhoneBack.js
 PhoneStatus.js

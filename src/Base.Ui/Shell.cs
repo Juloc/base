@@ -223,10 +223,34 @@ internal static class ShellFrame
     private const string MenuId = "person-menu";
 
     /// <summary>Whether the person may open this place.</summary>
-    private static bool Visible(RequestScope scope, Place p)
+    private static bool Visible(RequestScope scope, Place p) => Visible(scope.Allows, scope.Caller, p);
+
+    private static bool Visible(Func<string, bool> allows, Caller? caller, Place p)
     {
-        if (!scope.Allows(p.Permission)) return false;
-        return p.Check is null || (scope.Caller is { } caller && p.Passes(caller));
+        if (!allows(p.Permission)) return false;
+        return p.Check is null || (caller is not null && p.Passes(caller));
+    }
+
+    /// <summary>The key of a head's badge: the links that show it (the tab of the phone, a group that keeps its place) lead to one of the places under it, which has its own.</summary>
+    private static string HeadKey(Place head) => "head:" + head.Path;
+
+    /// <summary>
+    /// The badge of every place of the menu this caller may open, asked and written as the frame does it (<see cref="MenuBadgeSnapshot"/>, decision 1040): one element per place with its key, empty when there is no badge, so the script
+    /// takes an old one away. A place the caller may not open is not written and the app is not asked for it.
+    /// </summary>
+    internal static void Badges(ref Html h, ShellInfo info, Func<string, bool> allows, Caller caller)
+    {
+        h.Open(Tag.Div); h.Set(Attr.Data("menu-counts"), "");
+        foreach (var p in info.Places)
+        {
+            if (!Visible(allows, caller, p) || (p.MenuOnly && !p.IsArea) || (p.IsArea && p.Parent is not null)) continue;
+            var head = NavGroups.IsHead(info.Places, p);
+            if (head && !NavGroups.Under(info.Places, p).Any(s => Visible(allows, caller, s) && !s.MenuOnly && !s.IsArea && !s.Foot)) continue;
+            h.Open(Tag.Span); h.Set(Attr.Data("place"), head ? HeadKey(p) : p.Path);      // a link says so inside it (data-badge-of) when it is not where it leads
+            BadgeOf(null, p, info, caller).Write(ref h);
+            h.Close(Tag.Span);
+        }
+        h.Close(Tag.Div);
     }
 
     /// <summary>A place's address without its fragment: <c>/bookings#today</c> is the place <c>/bookings</c> (the browser never sends a fragment, so a page can only be in the path).</summary>
@@ -614,11 +638,11 @@ internal static class ShellFrame
     private static List<Place> GroupPlaces(ShellInfo info, RequestScope scope, Place head) =>
         NavGroups.Under(info.Places, head).Where(p => Visible(scope, p) && !p.MenuOnly && !p.IsArea && !p.Foot).ToList();
 
-    private static void NavItem(ref Html h, Place p, bool current, MenuBadge badge)
+    private static void NavItem(ref Html h, Place p, bool current, MenuBadge badge, string? badgeOf = null)
     {
         h.Open(Tag.A); h.Class("nav-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); if (current) h.Set(Attr.AriaCurrent, "page");
         Icon.WriteSmall(ref h, p.Icon);
-        h.Open(Tag.Span); h.T(p.TextKey); h.Close(Tag.Span);
+        h.Open(Tag.Span); if (badgeOf is not null) h.Set(DataBadgeOf, badgeOf); h.T(p.TextKey); h.Close(Tag.Span);
         if (p.TagKey is not null) { h.Gap(); h.Open(Tag.Span); h.Class("badge"u8); h.Class("nav-tag"u8); h.T(p.TagKey); h.Close(Tag.Span); }
         badge.Write(ref h);
         h.Close(Tag.A);
@@ -944,7 +968,7 @@ internal static class ShellFrame
             if (inDesk && bars is not null) foreach (var bar in bars) bar.Write(ref h);
             WriteFrameBar(ref h, frameBar);
             if (!inDesk) PopoverOf(ref h, info, caller, next, info.Calm ? PhoneLines(info, scope) : null, info.Calm ? headMenu : null);
-            NotifyHost.Write(ref h);
+            NotifyHost.Write(ref h, badges);
             ZoneReporter.Write(ref h, caller);
             h.Close(Tag.Div);
             return;
@@ -974,7 +998,7 @@ internal static class ShellFrame
                 held = i == current || current >= 0 && info.Places[current].Under == p.Path;
             }
             h.Open(Tag.A); h.Class("tab"u8); h.Set(Attr.Href, href); h.Set(Attr.DataNav, href); if (held) h.Set(Attr.AriaCurrent, "page");
-            h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, p.Icon); BadgeOf(badges, p, info, caller).Write(ref h); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.Class("tab-pill"u8); if (NavGroups.IsHead(info.Places, p)) h.Set(DataBadgeOf, HeadKey(p)); Icon.Write(ref h, p.Icon); BadgeOf(badges, p, info, caller).Write(ref h); h.Close(Tag.Span);
             h.Open(Tag.Span); h.T(p.BarKey ?? p.TextKey); h.Close(Tag.Span);
             h.Close(Tag.A);
         }
@@ -1010,7 +1034,7 @@ internal static class ShellFrame
         else dock?.SelectionBar?.WriteSelectionOnly(ref h);
 
         PopoverOf(ref h, info, caller, next);
-        NotifyHost.Write(ref h);
+        NotifyHost.Write(ref h, badges);
         ZoneReporter.Write(ref h, caller);
         h.Close(Tag.Div);
     }
@@ -1041,7 +1065,7 @@ internal static class ShellFrame
                         if (p.KeepsPlace)
                         {
                             var now = current >= 0 ? info.Places[current] : null;
-                            NavItem(ref h, p with { Path = NavGroups.Lead(p, subs, now).Path }, now is not null && (ReferenceEquals(now, p) || now.Under == p.Path), BadgeOf(badges, p, info, caller));
+                            NavItem(ref h, p with { Path = NavGroups.Lead(p, subs, now).Path }, now is not null && (ReferenceEquals(now, p) || now.Under == p.Path), BadgeOf(badges, p, info, caller), HeadKey(p));
                             continue;
                         }
                         h.Open(Tag.Div); h.Class("nav-label"u8); h.T(p.TextKey); h.Close(Tag.Div);
@@ -1059,7 +1083,7 @@ internal static class ShellFrame
         }
     }
 
-    private static readonly Attr DataKeep = Attr.Data("keep");
+    private static readonly Attr DataKeep = Attr.Data("keep"), DataBadgeOf = Attr.Data("badge-of");
 
     /// <summary>The app's bar, hidden until its own script shows it: the one element a soft page change keeps alive (data-keep), with the scripts that measure it and change the page.</summary>
     private static void WriteFrameBar(ref Html h, IComponent? bar)
@@ -1090,7 +1114,7 @@ internal static class ShellFrame
     private static void EndTab(ref Html h, string path, string icon, string textKey, bool current)
     {
         h.Open(Tag.A); h.Class("tab"u8); h.Set(Attr.Href, path); h.Set(Attr.DataNav, path); if (current) h.Set(Attr.AriaCurrent, "page");
-        h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, icon); h.Close(Tag.Span);
+        h.Open(Tag.Span); h.Class("tab-pill"u8); h.Set(DataBadgeOf, ""); Icon.Write(ref h, icon); h.Close(Tag.Span);
         h.Open(Tag.Span); h.T(textKey); h.Close(Tag.Span);
         h.Close(Tag.A);
     }
