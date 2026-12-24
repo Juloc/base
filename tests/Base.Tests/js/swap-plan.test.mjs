@@ -1,7 +1,7 @@
 // What <b-swap> decides without the page (decision 731).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { partNames, swappable, postable, fallback, replaceTarget, pathTo, nodeAt } from './SwapPlan.mjs';
+import { partNames, swappable, postable, fallback, replaceTarget, ledTo, pathTo, nodeAt } from './SwapPlan.mjs';
 
 const PAGE = 'https://app.example/today?x=1';
 
@@ -57,4 +57,10 @@ test('the focus path leads from a part to a node and finds the same place in the
   const fresh = node('part', node('a'), node('ul', node('li'), node('li', node('button'))));
   assert.equal(nodeAt(fresh, path).name, 'button');
   assert.equal(nodeAt(node('part', node('a')), path), null);
+});
+
+test('a post that led to another page of this server is followed there, nothing else is', () => {
+  const at = { redirected: true, ok: true, answerUrl: 'https://app.example/Player/7', pageUrl: 'https://app.example/title/1?a=1' };
+  assert.equal(ledTo(at), 'https://app.example/Player/7');
+  for (const no of [{ redirected: false }, { ok: false }, { answerUrl: 'https://app.example/title/1?a=2' }, { answerUrl: 'https://evil.example/Player/7' }, { answerUrl: 'nonsense' }]) assert.equal(ledTo({ ...at, ...no }), null, JSON.stringify(no));
 });
