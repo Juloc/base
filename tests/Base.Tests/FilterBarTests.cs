@@ -75,7 +75,7 @@ public class FilterBarTests
     }
 
     [Fact]
-    public void The_strip_says_what_each_control_is_inside_and_the_sheet_keeps_its_labels_above()
+    public void The_strip_and_the_sheet_say_what_each_control_is_inside_it()
     {
         var html = Render(Bar(Filters()));
         var strip = html[..html.IndexOf("filter-sheet", html.IndexOf("class=\"fb-chips\"", StringComparison.Ordinal), StringComparison.Ordinal)];
@@ -83,8 +83,8 @@ public class FilterBarTests
         Assert.Contains("class=\"in-label\"", strip);                     // the real label stays for a screen reader
         Assert.Contains("data-prefix=", strip);                           // the field writes the name before its value
         var sheet = html[strip.Length..];
-        Assert.DoesNotContain("in-label", sheet);
-        Assert.DoesNotContain("data-prefix", sheet);
+        Assert.Contains("class=\"in-label\"", sheet);                  // the phone's sheet says the same words
+        Assert.Contains("data-prefix=", sheet);
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public class FilterBarTests
     {
         var html = Render(Bar(Filters(state: "open", from: "2026-12-01", only: true), q: "a b"));
         Assert.Contains("State: Open", html);
-        Assert.Contains("Due: From 2026-12-01", html);
+        Assert.Contains("Due: 01.12.2026 – …", html);                    // the chip says what the field says
         // the x of the state filter: the address without it (the neutral value is written), the search, the sort and the other filters stay
         Assert.Contains("href=\"/?sort=title&amp;dir=asc&amp;q=a%20b&amp;state=all&amp;due_from=2026-12-01&amp;due=1\"", html);
     }
@@ -127,10 +127,10 @@ public class FilterBarTests
         Assert.Contains("type=\"date\"", html);
         Assert.Contains("name=\"due\" value=\"1\"", html);
         Assert.Contains("<select class=\"select\" id=\"fb-created\" name=\"created\" multiple", html);
-        Assert.Contains("<option value=\"week\">This week</option>", html);
+        Assert.Contains("<option value=\"week\" data-n=\"0\">This week</option>", html);
         Assert.Contains("method=\"get\"", html);
         var chosen = Render(Bar(Filters(week: true, to: "2026-12-31")));
-        Assert.Contains("Due: Until 2026-12-31", chosen);
+        Assert.Contains("Due: … – 31.12.2026", chosen);
         Assert.Contains("Created: This week", chosen);
     }
 
@@ -143,9 +143,9 @@ public class FilterBarTests
         Assert.Contains("data-any=\"any\"", html);
         Assert.Contains("data-chosen=\"{n} chosen\"", html);
         Assert.Contains("name=\"created\" multiple", html);
-        Assert.Contains("<option value=\"week\" selected>", html);
-        Assert.Contains("<option value=\"month\" selected>", html);
-        Assert.DoesNotContain("<option value=\"older\" selected>", html);
+        Assert.Contains("<option value=\"week\" selected data-n=", html);
+        Assert.Contains("<option value=\"month\" selected data-n=", html);
+        Assert.DoesNotContain("<option value=\"older\" selected", html);
         Assert.DoesNotContain("type=\"checkbox\" name=\"created\"", html);
         Assert.True(two.Active);
     }
@@ -217,7 +217,7 @@ public class FilterBarTests
     public void The_dropdowns_and_the_date_field_are_written_finished_so_nothing_changes_when_the_script_starts()
     {
         var html = Render(Bar(Filters(state: "open", from: "2026-12-01", to: "2026-12-09", week: true)));
-        Assert.Contains("<button class=\"dd-button\" type=\"button\"><span class=\"dd-value\"><span class=\"dd-prefix\">State: </span><span class=\"dd-v\">Open</span></span>", html);
+        Assert.Contains("<button class=\"dd-button\" type=\"button\" title=\"State: Open\" aria-label=\"State: Open\"><span class=\"dd-value\"><span class=\"dd-prefix\">State: </span><span class=\"dd-v\">Open</span></span>", html);
         Assert.Contains("<span class=\"bd-prefix\">Due: </span><span class=\"bd-v\">1.–9.12.2026</span>", html);       // the test reads German: a day as 19.12.2026, as DatePicker.js writes it
         Assert.Contains("<span class=\"dd-prefix\">Created: </span><span class=\"dd-v\">This week</span>", html);
         Assert.DoesNotContain("data-auto", html);
