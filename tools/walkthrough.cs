@@ -1129,7 +1129,7 @@ var skippedBehaviours = new List<string>();
     // the filters of the start app's list: what the back key brings says what the address says, and on a phone a tap beside the open list keeps the choice
     async Task BehaveFilterBackAsync()
     {
-        await BehaveOwn("after the back key the filter fields say what the address says, and on a phone a tap beside the open list keeps the choice (1440 and 375 px)", async expect =>
+        await BehaveOwn("after the back key the filter fields say what the address says, and on a phone a tap beside the open list keeps the choice, filters look (1440 and 375 px)", async expect =>
         {
             const string Said = "[...document.querySelector('.fb-form select[name=state]').selectedOptions].map((o) => o.value).join()";
             const string Asked = "new URLSearchParams(location.search).getAll('state').join()";
@@ -1163,7 +1163,7 @@ var skippedBehaviours = new List<string>();
     // tabs on a phone (the catalogue's capsule and tab bar, filled with two, three and nine tabs): tabs that fit share the whole bar and nothing is pale; with more tabs than fit only the side where something is left is soft
     async Task BehaveTabsFitAsync()
     {
-        await BehaveOwn("tabs that fit fill their bar with no soft edge, and only a side with something left is soft (375 and 390 px)", async expect =>
+        await BehaveOwn("tabs that fit fill their bar with no soft edge, and only a side with something left is soft, tabs look (375 and 390 px)", async expect =>
         {
             const string Fill = """
                 window.__tabs = async (kind, n) => {
@@ -1202,7 +1202,7 @@ var skippedBehaviours = new List<string>();
     // at least 6 px to the left and the right edge; a row that cannot be pressed does not change under the pointer. One row per kind and sample.
     async Task BehaveRowAirAsync()
     {
-        await BehaveOwn("a row's background keeps air around what stands in it, and a row that cannot be pressed does not answer the pointer (375 and 1440 px)", async expect =>
+        await BehaveOwn("a row's background keeps air around what stands in it, and a row that cannot be pressed does not answer the pointer, rows look (375 and 1440 px)", async expect =>
         {
             const string Air = """
             window.__air = (() => {
