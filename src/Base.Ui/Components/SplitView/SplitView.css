@@ -42,7 +42,6 @@
 
 /* the line a person drags (SplitView.Divider): the size is --split-side / --split-below of the root, written by SplitDivider(.first).js; the clamp keeps the list and the entry at their least when the window shrinks, the kept size stays.
    The line needs script: without it it is not displayed (scripting: none), with it it is there in the first paint (decision 878). */
-.split-divider { display: none; }
 @media (min-width: 1280px) {
   .split-view.two.resizable { grid-template-columns: clamp(320px, var(--split-side, clamp(360px, 34%, 620px)), max(320px, 100% - 480px - var(--s5))) var(--s5) minmax(0, 1fr); column-gap: 0; }
   .split-view.two.resizable > .split-side { grid-column: 1; grid-row: 1; }
@@ -52,7 +51,7 @@
   .split-view.two > .split-divider::before { inset: 0 calc(50% - 1px); }
   .split-view.two.dragging { cursor: col-resize; user-select: none; -webkit-user-select: none; }
 }
-.split-divider { position: relative; z-index: 1; touch-action: none; min-width: 0; min-height: 0; outline: none; }
+.split-divider { display: none; position: relative; z-index: 1; touch-action: none; min-width: 0; min-height: 0; outline: none; }
 .split-divider::before { content: ""; position: absolute; border-radius: 2px; background: var(--line); }
 .split-divider:hover::before, .split-divider:focus-visible::before, .split-view.dragging > .split-divider::before { background: var(--accent); }
 /* at rest a small grip in the middle says that the line can be moved; it lies flat for "below" */
