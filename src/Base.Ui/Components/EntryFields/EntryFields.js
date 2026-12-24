@@ -40,18 +40,38 @@ const tell = (field, ...types) => { for (const type of types) field.dispatchEven
 if (typeof customElements !== 'undefined') {
   customElements.define('b-scores', class extends HTMLElement {
     #stop = null;
+    #held = null;          // the slider under the finger: its score before, whether the form was told, whether the browser took the finger for scrolling
 
     connectedCallback() {
       this.#stop = new AbortController();
       const on = (type, run) => this.addEventListener(type, run, { signal: this.#stop.signal });
       on('input', (e) => {
         const box = e.target instanceof HTMLInputElement ? e.target.closest('.score-field') : null, number = numberOf(box);
-        if (!number) return;
+        if (!number || (e.target.type === 'range' && this.#held?.number === number && this.#held.gone)) return;
         if (e.target.type === 'range') number.value = write(Number(e.target.value), lang()); else pull(box);
         total(this, number.dataset.score === 'total' ? number.value.trim() !== '' : undefined);
       });
       on('change', (e) => {      // the slider has no name of its own: its number tells the form
-        if (e.target instanceof HTMLInputElement && e.target.type === 'range') { const number = numberOf(e.target.closest('.score-field')); if (number) tell(number, 'change'); }
+        if (!(e.target instanceof HTMLInputElement) || e.target.type !== 'range') return;
+        const number = numberOf(e.target.closest('.score-field'));
+        if (!number || (this.#held?.number === number && this.#held.gone)) return;
+        if (this.#held) this.#held.told = true;
+        tell(number, 'change');
+      });
+      // a finger that lands on a slider to scroll the page moves the knob first; when the browser takes the finger for scrolling, the score is as before
+      on('pointerdown', (e) => {
+        const number = e.target instanceof HTMLInputElement && e.target.type === 'range' ? numberOf(e.target.closest('.score-field')) : null;
+        this.#held = number && { number, before: number.value, told: false, gone: false };
+      });
+      on('pointercancel', () => {
+        const held = this.#held;
+        if (!held || held.gone) return;
+        held.gone = true;
+        if (held.number.value === held.before) return;
+        held.number.value = held.before;
+        pull(held.number.closest('.score-field'));
+        total(this);
+        if (held.told) tell(held.number, 'change');
       });
       on('keydown', (e) => {      // the arrow keys step the number, as in every number field
         const field = e.target instanceof HTMLInputElement && e.target.dataset.score ? e.target : null, way = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0;
