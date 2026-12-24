@@ -81,6 +81,8 @@ public class ReleasePartsTests
         Assert.Contains("href=\"/day/4\"", html); Assert.Equal(5, Count(html, "class=\"rc-card\""));       // on a phone every release, below the board
         Assert.Equal(31, Count(html, "href=\"#day-2026-12-04\"")); Assert.Equal(1, Count(html, "id=\"day-2026-12-04\""));       // an empty day leads to the next with a release, after the last one back to it
         Assert.DoesNotContain("No month", html);
+        var depths = Render(new ReleaseMonthBoard([Date(month[0].Day, [.. Enumerable.Range(1, 8).Select(i => Card("A" + i))]), Date(month[1].Day, Card("B")), Date(month[2].Day, Card("C"), Card("D"), Card("E"))], Monday, Monday));
+        Assert.Matches("rc-q4.*rc-q1.*rc-q2", depths);                                            // against the fullest day
         Assert.Contains("No month", Render(new ReleaseMonthBoard([.. month.Select(d => Date(d.Day))], Monday, month[0].Day)));
     }
 
