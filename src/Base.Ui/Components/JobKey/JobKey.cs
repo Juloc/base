@@ -184,7 +184,7 @@ public sealed class JobKey(string action, string labelKey) : IComponent
         h.Close(Tag.Span);
         h.Close(Tag.Span);
         Label(ref h, "jk-done", Ic.Check, s.Name == "done" && s.TextKey is { } done ? done : DoneKey);
-        Label(ref h, "jk-back", "refund", s.Name == "back" && s.TextKey is { } back ? back : "jobkey.back");
+        Label(ref h, "jk-back", Ic.Undo, s.Name == "back" && s.TextKey is { } back ? back : "jobkey.back");
         Label(ref h, "jk-failed", Ic.Refresh, "jobkey.retry", "jobkey.again");
         Label(ref h, "jk-locked", Ic.Lock, labelKey);
         // the widest a running key can be, whatever it says now: each of its words with "100 %" (and "99 of 99")
