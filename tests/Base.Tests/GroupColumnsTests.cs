@@ -81,4 +81,19 @@ public class GroupColumnsTests
         Assert.Contains("href=\"/a\" data-dialog>", html);
         Assert.Contains("c/DialogHost.js", files);
     }
+
+    [Fact]
+    public void An_opened_task_has_its_facts_as_keys_that_open_dialogs_and_its_steps_with_their_ticks()
+    {
+        var (html, files) = Render(new TaskSheet(
+            [TaskSheet.Steps([new TaskStep("Draft <x>", false, "/w", "catalog.p7a.tick.named") { Fields = [("do", "tick")], Drop = new Text("X") }, new TaskStep("Read", true)])],
+            [new TaskFact(Ic.Calendar, "whenpick.day_label", new Text("Today"), "/move?id=1&x=2"), new TaskFact(Ic.Clock, "whenpick.time_label", new Text("09:00"))]));
+        Assert.Contains("<a class=\"ts-fact\" href=\"/move?id=1&amp;x=2\" data-dialog>", html);
+        Assert.Contains("<div class=\"ts-fact\">", html);                       // no address: nothing to press
+        Assert.Contains("<span class=\"ts-words\">Draft &lt;x&gt;</span>X</li>", html);
+        Assert.Contains("name=\"do\" value=\"tick\"", html);
+        Assert.Contains("<li class=\"ts-step done\"><span class=\"ts-mark\">", html);
+        Assert.Contains("c/TaskSheet.css", files);
+        Assert.Contains("c/DialogHost.js", files);
+    }
 }

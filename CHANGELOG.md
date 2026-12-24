@@ -8,7 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Additive: a grouped task list and an optional day and time (decision 997):** `GroupColumns` with `ColumnGroup` (groups of raised rows side by side from 900 px, one under another on a phone, folding that is remembered, a quiet `Foot`), `TaskRow`, `TickCell.Mark`, `Calm` and `Dialog`, and `WhenPick` (element `b-whenpick`, `WhenPick.TryRead`, `el.suggest`, `el.reset`, event `whenpick`). No other app changes; texts `whenpick.*`.
 - **Fixed: a date field inside a dialog.** Its calendar stood behind the dialog and could not be pressed; it now opens in the top layer inside the dialog, as the dropdown's list does. Nothing changes on a page.
-- **Additive: tabs beside the title and the strip of a list that is no table (decision 1004):** `PageBody.HeadTabs(Capsule)` (on a phone the first line, full width), `FilterBar.Strip` (a set-in tray; below 900 px the search and the filters are keys of the top bar, the filters with their number). No other page changes.
+- **Additive: tabs beside the title, the strip of a list that is no table, the body of an opened task (decision 1004):** `TaskSheet` with `TaskFact` and `TaskStep` (steps as compact lines, facts as keys in a set-in box); `PageBody.HeadTabs(Capsule)` (on a phone the first line, full width), `FilterBar.Strip` (a set-in tray; below 900 px the search and the filters are keys of the top bar, the filters with their number). No other page changes.
 
 ## 2.0.1-dev.88
 

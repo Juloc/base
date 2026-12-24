@@ -1594,7 +1594,7 @@ The look the owner approved for a page that lists and runs updates (Rechner's Up
 
 `new GroupColumns("app.list", [new ColumnGroup("today", new T("app.today"), rows) { Sub, Lead, Count, Danger, Add, EmptyKey, Open }]) { Foot = new ColumnGroup(...) }`. A row is `new TaskRow(new TickCell(title, href, tickAction, labelKey) { Calm = true, Meta, Tone, Done, Mark, Dialog }, avatar)`: the whole row opens the link, the ring is its own key; `Mark` puts an icon where the ring stands (no form); `Calm` is one quiet line (parts joined by a middle dot, late red, a time strong, no icons or badges). From 900 px the groups are wells of 270 to 560 px side by side that scroll sideways when they do not fit; on a phone one under another. `Add` (an icon-only button or link) never folds its group; `Foot` is full width and folded at first. Folding works without script; with script the choice is kept in this browser per page address, `labelKey` and group key, also after a `b-swap`, so wrap the whole part in the swapped part.
 
-Its page has the tabs beside the title, `page.Title("today.title").HeadTabs(new Capsule("board.by", links))`, and its filters in the strip, `new FilterBar(...) { Strip = true }` as a direct child of the page (decision 1004).
+Its page has the tabs beside the title, `page.Title("today.title").HeadTabs(new Capsule("board.by", links))`, and its filters in the strip, `new FilterBar(...) { Strip = true }` as a direct child of the page (decision 1004). The opened task is `new TaskSheet([TaskSheet.Steps(steps), form], facts)` in a `DialogCard`: `new TaskStep(title, done, action, labelKey) { Fields, Drop }`, `new TaskFact(icon, textKey, value, href)` (the address opens as a dialog).
 
 ## Optional day and time: `WhenPick` (decision 997)
 
