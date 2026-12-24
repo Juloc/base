@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.108 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.109 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.108 (tagged 25 Dec)
 
 - **Additive: connecting Google with one press, also inside a desk's frame (decision 1054).** New parts `OutsideConnectForm(provider, wordKey)`, `OutsideFinish(postPath)`, `OutsideMissing(way, provider)` and the service `ReadOutsideWay`; the pages `/outside/window` and `/settings/outside/{provider}/allow`; the landing
   page can also get `result=allowed`. An app that uses none of them changes in one thing only: a connect form that is sent inside a frame now answers with a button that opens a new tab (before: Google refused to be framed). A right taken and granted again at the hub is asked for at once.
