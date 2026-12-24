@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.94 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.93 (tagged 24 Dec)
 
 - **Fixed: the "⋮" of a plain row in a `RowWell` was cut off by its row;** the open menu lies over the next rows now, as in the list of updates.
 - **Additive: grouped columns and an opened task as an approved draft wants them (decision 1031).** `GroupColumns.Fill`: from 900 px the page is as high as the window, each group scrolls its own rows, the foot stays in sight and the groups run to the window's edge; where the reader is survives a swap and a reload. `TaskSheet.Acts`, `LastAct`, `Title`, `Note` (`TaskWords`: fields that look like text and save when one leaves them), `TaskSheet.Heading` and `NewStep`, `TaskFact.Danger`. `MarkedField.Grows` (one line that grows) and `Send` (the key beside it). `CheckList.AtOnce`: one press chooses and sends. `DialogCard.AsSheet` (the shape of a `BottomSheet`, no empty foot) and `CrossGoesBack`. `Format.Column` and `h.ColumnDate(day)`: "Thu, 24 Dec". Text `fmt.column`.
