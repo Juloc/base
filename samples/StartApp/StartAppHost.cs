@@ -72,7 +72,7 @@ public static class StartAppHost
     /// <summary>The flag that gives the start app a desk with three made-up apps (decision 398): the search of the desktop at <c>/desk/search</c>, shown in the catalogue's demo desk. It needs connect, so it turns that on too.</summary>
     public const string DeskDemoFlag = "--desk-demo";
 
-    /// <summary>The flag that switches <c>BaseAppOptions.AppTouch</c> on, to try it on a phone (decision 991).</summary>
+    /// <summary>The flag that switches <c>BaseAppOptions.AppTouch</c> on, to try it on a phone (decision 996).</summary>
     public const string AppTouchFlag = "--app-touch";
 
     // the other apps of the catalogue's demo desk: the server refuses the cells of an app the person has not (ChangeDesk), so what the demo shows is here
