@@ -67,7 +67,7 @@ public class ChartFormTests
     }
 
     [Fact]
-    public void Spark_meter_ring_and_donut_follow_the_app_and_their_own_form()
+    public void Spark_meter_and_ring_follow_the_app_and_their_own_form()
     {
         Assert.Contains("class=\"spark f-b\"", Render(new Spark([1, 2, 3])));                  // columns in a groove unless said else (decision 1012)
         Assert.Contains("class=\"sp-dot\"", Render(new Spark([1, 2, 3]), new PartForms(Spark: PartForm.A)));
@@ -84,9 +84,6 @@ public class ChartFormTests
         Assert.Contains("class=\"dial dial-p-70\"", Render(new Ring(7, 10)));
         Assert.Contains("class=\"dial dial-p-70 f-b\"", Render(new Ring(7, 10), AllB));
         Assert.DoesNotContain("rg-arc", Render(new Ring(0, 10)));                      // nothing is no dot
-        var donut = new Chart("d", [new("A")], [new ChartPoint("x", [3])]) { Kind = ChartKind.Donut };
-        Assert.Contains("class=\"ch-ring\"", Render(donut));
-        Assert.Contains("class=\"ch-ring f-b\"", Render(donut, AllB));
     }
 
     [Theory]

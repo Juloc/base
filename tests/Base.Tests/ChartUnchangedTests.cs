@@ -18,7 +18,7 @@ public class ChartUnchangedTests
     [InlineData(ChartKind.BarsStacked, "7fb9175a7f8f468f41aa16c296222f16")]
     [InlineData(ChartKind.BarsHorizontalStacked, "a891ecfc7a6cd6e6f8ffd60b497b38f8")]
     [InlineData(ChartKind.Lines, "9ce17bb3fd56806ee4588abf1552af18")]
-    [InlineData(ChartKind.Donut, "0f094fa5230913fd5c0cf7c54f4b18f0")]
+    [InlineData(ChartKind.Donut, "6e7ed71a6888ed711d7c35beb1b733f2")]
     public void A_chart_without_the_new_settings_is_written_as_before(ChartKind kind, string hash)
     {
         var buffer = new ArrayBufferWriter<byte>();

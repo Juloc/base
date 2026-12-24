@@ -45,7 +45,6 @@ public class ChartPartsTests
 
     [Theory]
     [InlineData(ChartParts.Ring, "class=\"ch-seg ch-s")]
-    [InlineData(ChartParts.OpenRing, "class=\"ch-seg ch-s")]
     [InlineData(ChartParts.Groove, "class=\"ch-part ch-s")]
     public void Each_look_draws_a_piece_per_part_but_none_for_nothing_and_one_legend(ChartParts look, string piece)
     {
@@ -57,15 +56,17 @@ public class ChartPartsTests
     }
 
     [Fact]
-    public void The_look_is_named_by_the_chart_or_follows_the_form_of_the_ring()
+    public void The_groove_is_the_standard_and_the_ring_is_named()
     {
-        Assert.Contains("class=\"ch-ring\"", Render(Parts(ChartParts.App, 1, 2)));
-        var open = Render(Parts(ChartParts.App, 1, 2), new PartForms(Ring: PartForm.B));
-        Assert.Contains("class=\"ch-ring f-b\"", open);
-        Assert.Equal(2, Count(open, "class=\"ch-cap "));
-        Assert.Contains("stroke=\"url(#p-g0)\"", open);
-        Assert.Contains("class=\"ch-ring\"", Render(Parts(ChartParts.Ring, 1, 2), new PartForms(Ring: PartForm.B)));
-        Assert.Contains("class=\"ch-groove\"", Render(Parts(ChartParts.Groove, 1, 2)));
+        Assert.Contains("class=\"ch-groove\"", Render(new Chart("p", [new("A"), new("B")], [new ChartPoint("x", [1, 2])]) { Kind = ChartKind.Donut }));
+        Assert.Contains("class=\"ch-ring\"", Render(Parts(ChartParts.Ring, 1, 2)));
+    }
+
+    [Fact]
+    public void A_chart_without_values_keeps_its_height()
+    {
+        Assert.Contains("class=\"ch-empty ch-h-240\"", Render(new Chart("e", [new("A")], []) { Kind = ChartKind.Bars, Height = 240 }));
+        Assert.Contains("class=\"ch-empty ch-low\"", Render(new Chart("e", [new("A")], []) { Kind = ChartKind.Donut }));
     }
 
     [Theory]

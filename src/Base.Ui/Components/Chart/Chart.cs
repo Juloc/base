@@ -28,10 +28,10 @@ public readonly record struct ChartSeries(string Label, int Colour = -1, string 
 public enum ChartKind { Area, Bars, BarsHorizontal, BarsStacked, BarsHorizontalStacked, Lines, Donut }
 
 /// <summary>
-/// Which of three looks a chart of parts (<see cref="ChartKind.Donut"/>) has (decision 1012; temporary names, two of them go after the choice): a <see cref="Ring"/> in a set-in groove with a raised disc in the middle, an <see cref="OpenRing"/> without a disc
-/// (a soft track, a gradient per part and a small raised cap at its end) or one straight <see cref="Groove"/> with the parts side by side. <see cref="App"/> follows the ring's form (<see cref="Chart.Form"/>, <see cref="PartForms.Ring"/>): B is the open ring.
+/// The two forms of a chart of parts of a whole (<see cref="ChartKind.Donut"/>, decision 1012): one straight <see cref="Groove"/> with the parts side by side and their values large under it, the standard,
+/// or a <see cref="Ring"/> in a set-in groove with a raised disc in the middle, for a place that is about as high as it is wide.
 /// </summary>
-public enum ChartParts { App, Ring, OpenRing, Groove }
+public enum ChartParts { Groove, Ring }
 
 /// <summary>One place on the x axis: its label, the title the tip shows (the label when null) and one value per series, in the order of the series. In a chart of lines a value that is not a number (<see cref="double.NaN"/>) is a gap: no value on that day (decision 948).</summary>
 public readonly record struct ChartPoint(string Label, double[] Values, string? Title = null)
@@ -405,14 +405,14 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
     /// <summary>How the series are drawn (default stacked areas). The bars start at zero and are scaled by the highest single value, not by the sum.</summary>
     public ChartKind Kind { get; init; } = ChartKind.Area;
 
-    /// <summary>The form of bars, horizontal bars and the donut (which takes the ring's form), decision 953: <c>App</c> (default) reads <see cref="Look.Forms"/>.</summary>
+    /// <summary>The form of bars, horizontal bars decision 953: <c>App</c> (default) reads <see cref="Look.Forms"/>.</summary>
     public PartForm Form { get; init; } = PartForm.App;
 
     /// <summary>The highest column of a chart of columns with one series is orange (decision 1012); off unless the page asks.</summary>
     public bool MarkHighest { get; init; }
 
     /// <summary>The look of a chart of parts (<see cref="ChartKind.Donut"/>): see <see cref="ChartParts"/>.</summary>
-    public ChartParts Parts { get; init; } = ChartParts.App;
+    public ChartParts Parts { get; init; }
 
     /// <summary>The form of an area chart (decision 953): <c>App</c> (default) reads <see cref="Look.Forms"/>, which says <c>Plate</c> unless the app says else.</summary>
     public AreaForm AreaForm { get; init; } = AreaForm.App;
@@ -516,7 +516,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         // D6 (decision 425): a chart without a place says so with the compact EmptyState, not as an empty plot with its guides (decision 810)
         if (n == 0)
         {
-            h.Open(Tag.Div); h.Class("ch-empty"u8); (Empty ?? new EmptyState(Ic.Activity, "chart.empty") { Compact = true }).Write(ref h); h.Close(Tag.Div);
+            h.Open(Tag.Div); h.Class("ch-empty"u8); if (Kind is ChartKind.Donut or ChartKind.BarsHorizontal or ChartKind.BarsHorizontalStacked) h.Class("ch-low"u8); else if (Height != DefaultHeight) h.Class("ch-h-" + Height); (Empty ?? new EmptyState(Ic.Activity, "chart.empty") { Compact = true }).Write(ref h); h.Close(Tag.Div);
             Select?.Write(ref h);
             h.Close(Tag.Figure);
             return;
@@ -524,8 +524,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
 
         if (Kind == ChartKind.Donut)
         {
-            var parts = Parts != ChartParts.App ? Parts : PartForms.Of(Form, h.Forms.Ring) == PartForm.B ? ChartParts.OpenRing : ChartParts.Ring;
-            WriteParts(ref h, format, n, parts);
+            WriteParts(ref h, format, n, Parts);
             Select?.Write(ref h);
             h.Close(Tag.Figure);
             return;
@@ -1008,7 +1007,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
     }
 
     /// <summary>
-    /// A chart of parts of a whole (decision 1012): each series is a part (its total over all points). Three looks (<see cref="ChartParts"/>) with one legend: a ring in a groove with a raised disc, an open ring with gradients and caps, or one straight groove.
+    /// A chart of parts of a whole (decision 1012): each series is a part (its total over all points). Two forms (<see cref="ChartParts"/>) with one legend: one straight groove, or a ring in a groove with a raised disc.
     /// The sum stands in the middle of a ring and above the groove. A part of 1 % is still seen, a part of nothing is not drawn (the legend keeps it).
     /// </summary>
     private void WriteParts(ref Html h, Func<double, string> format, int n, ChartParts look)
@@ -1020,7 +1019,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         h.Open(Tag.Div); h.Class("ch-parts"u8);
         h.Open(Tag.Div); h.Class("ch-donut"u8); if (look == ChartParts.Groove) h.Class("ch-straight"u8);
         if (look == ChartParts.Groove) WriteGroove(ref h, format, totals, sum);
-        else WriteRing(ref h, format, totals, sum, look == ChartParts.OpenRing);
+        else WriteRing(ref h, format, totals, sum);
         var shares = ChartMath.PartShares(totals);
         h.Open(Tag.Div); h.Class("ch-legend"u8); h.Class("ch-legend-p"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "chart.legend");
         for (var s = 0; s < series.Count; s++)
@@ -1049,52 +1048,29 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         h.Close(Tag.Div);
     }
 
-    /// <summary>The two rings, each part a stroke of a circle of path length 100 with round ends and a gap to the next one; a single part is the whole circle.</summary>
-    private void WriteRing(ref Html h, Func<double, string> format, double[] totals, double sum, bool open)
+    /// <summary>The ring, each part a stroke of a circle of path length 100 with round ends and a gap to the next one; a single part is the whole circle.</summary>
+    private void WriteRing(ref Html h, Func<double, string> format, double[] totals, double sum)
     {
-        double radius = open ? 44.5 : 42, stroke = open ? 11 : 12;
+        const double radius = 42, stroke = 12;
         var cap = stroke / 2 / (2 * Math.PI * radius) * 100;      // how far a round end reaches along the path
         const double gap = 0.9;
         var lengths = ChartMath.PartLengths(totals, 2 * cap + gap + 0.01);
         var many = totals.Count(v => v > 0) > 1;
         var r = ChartMath.Num(radius);
-        h.Open(Tag.Div); h.Class("ch-ring"u8); if (open) h.Class("f-b"u8); h.Set(Attr.AriaHidden, "true");
+        h.Open(Tag.Div); h.Class("ch-ring"u8); h.Set(Attr.AriaHidden, "true");
         h.Open(Tag.Svg); h.Set(Attr.Viewbox, "0 0 100 100");
-        if (open)
-        {
-            h.Open(Tag.Defs);
-            for (var s = 0; s < series.Count; s++)
-            {
-                if (!(totals[s] > 0)) continue;
-                h.Open(Tag.LinearGradient); h.Set(Attr.Id, id + "-g" + s.ToString(CultureInfo.InvariantCulture)); h.Class(SeriesClass(s)); h.Set(X1, "0"); h.Set(Y1, "0"); h.Set(X2, "1"); h.Set(Y2, "1");
-                h.Open(Tag.Stop); h.Set(StopOffset, "0"); h.Class("ch-lite"u8); h.Close(Tag.Stop);
-                h.Open(Tag.Stop); h.Set(StopOffset, "1"); h.Class("ch-full"u8); h.Close(Tag.Stop);
-                h.Close(Tag.LinearGradient);
-            }
-            h.Close(Tag.Defs);
-        }
         h.Open(Tag.Circle); h.Class("ch-seg"u8); h.Class("ch-track"u8); h.Set(CircleX, "50"); h.Set(CircleY, "50"); h.Set(CircleR, r); h.Close(Tag.Circle);
-        var ends = new double[series.Count];
         double at = 0;
         for (var s = 0; s < series.Count; s++)
         {
             if (!(totals[s] > 0)) continue;
             var dash = many ? lengths[s] - 2 * cap - gap : 100;
             var from = many ? at + gap / 2 + cap : 0;
-            ends[s] = from + dash;
             h.Open(Tag.Circle); h.Class("ch-seg"u8); h.Class(SeriesClass(s)); h.Set(CircleX, "50"); h.Set(CircleY, "50"); h.Set(CircleR, r); h.Set(PathLength, "100");
             h.Set(DashArray, ChartMath.Num(dash) + " " + ChartMath.Num(100 - dash)); h.Set(DashOffset, ChartMath.Num(-from));
-            if (open) h.Set(Stroke_, "url(#" + id + "-g" + s.ToString(CultureInfo.InvariantCulture) + ")");
             h.Close(Tag.Circle);
             at += lengths[s];
         }
-        if (open)      // the caps over all arcs, so none is covered by the next one
-            for (var s = 0; s < series.Count; s++)
-            {
-                if (!(totals[s] > 0)) continue;
-                var angle = ends[s] / 100 * 2 * Math.PI;
-                h.Open(Tag.Circle); h.Class("ch-cap"u8); h.Class(SeriesClass(s)); h.Set(CircleX, ChartMath.Num(50 + radius * Math.Sin(angle))); h.Set(CircleY, ChartMath.Num(50 - radius * Math.Cos(angle))); h.Set(CircleR, ChartMath.Num(stroke * 0.42)); h.Close(Tag.Circle);
-            }
         h.Close(Tag.Svg);
         h.Open(Tag.Div); h.Class("ch-ring-c"u8); h.Open(Tag.Strong); h.Text(format(sum)); h.Close(Tag.Strong); h.Open(Tag.Span); h.T("chart.total"); h.Close(Tag.Span); h.Close(Tag.Div);
         h.Close(Tag.Div);
