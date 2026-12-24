@@ -6,6 +6,13 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.98 (on dev; the release will be 2.0.1)
 
+- **Additive: `FilterBar.KeyWord` (decision 1045):** the one key of a folded bar says "Filter" on a computer.
+- **Additive: `FilterBar.PhoneOnAsk` (decision 1045):** below 900 px the bar is seen only when the search key asks for it, or while a search or a filter is on.
+- **Additive: `SplitPane.TitleEnd`, `ViewSwitch.At(address)`, `FilterBar.ViewsAddress` (decision 1045).**
+- **Additive: `ActionBar.IconsWhenNarrow` (decision 1045):** a pill in the content shows signs alone where its column has no room for the words.
+- **`SplitLook.Open` draws a card per day where the list stands alone (decision 1045);** below 900 px one card without day names.
+- **Fixed: a `SplitList` outside a `SplitView` had no stylesheet (decision 1045).**
+
 ## 2.0.1-dev.97 (tagged 24 Dec)
 
 - **A key of a set-in bar answers the pointer (look change for every app with `Capsule` or `Tabs`, decision 1036):** a light plate under the pointer, pressed, open and keyboard told apart; token `--over-set-in`.
@@ -24,12 +31,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.96 (tagged 24 Dec)
 
-- **Additive: `FilterBar.KeyWord` (decision 1045):** the one key of a folded bar says "Filter" on a computer.
-- **Additive: `FilterBar.PhoneOnAsk` (decision 1045):** below 900 px the bar is seen only when the search key asks for it, or while a search or a filter is on.
-- **Additive: `SplitPane.TitleEnd`, `ViewSwitch.At(address)`, `FilterBar.ViewsAddress` (decision 1045).**
-- **Additive: `ActionBar.IconsWhenNarrow` (decision 1045):** a pill in the content shows signs alone where its column has no room for the words.
-- **`SplitLook.Open` draws a card per day where the list stands alone (decision 1045);** below 900 px one card without day names.
-- **Fixed: a `SplitList` outside a `SplitView` had no stylesheet (decision 1045).**
 - **Additive: `LinkButton.Below` (0 or 1280, decision 1045).**
 - **Fixed: the sentence of a fault beside a round `JobKey` stays on one line** (on a phone's list it broke letter by letter).
 - **Fixed: the store's banner (`MediaHero` with `Tone`) has the thin ring of its glass again;** its pills and keys had taken the desk's tokens of the same name.
@@ -214,7 +215,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **The marks of a list read better (changes some letters; decision 987):** a machine whose whole name is the label has it also when an older one would take it ("dev" is DEV, "dev-ssh" DS, in any order), and a label that would repeat takes another letter of the name before a number.
 - **A person of the hub can be joined to an account the app already has (additive, decision 1002; migrations `accounts/039`, `web/014`).** With a proof of the account in the browser (the base's session, or `IHubJoinProof` of a host) a sign-in with a new hub id asks one question and joins on one press; the account keeps password, second factor, role and place. `BaseAppOptions.HubAsksFirst` asks an unknown person "Do you already have an account here?" before anyone is made. A sign-in with a new hub id in an app that has accounts takes one more self-moving page (`/api/auth/hub/continue`). The account page has **Connect** and **Disconnect**. A session the hub made sets up no passkey; a joined account counts only at the hub it was joined at; the hub's or the app's sign-out ends a sign-in that waits. **Breaking** only for code that calls `ReadHasPassword`: it answers `PasswordFacts` now.
 - **A person of the hub reaches the app's hooks (decision 1001).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
-
 
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
