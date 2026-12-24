@@ -34,6 +34,9 @@ what apps rely on; such changes are marked **Breaking**.
 - `UpdateHero` keeps its height on a phone: while updates run its meter stands in the place of the second line, so the rows below do not move.
 - **Fixed: in a low window the mark of a machine without a picture was cut at its lower edge** (`StartTiles`).
 
+- **Additive: a `JobKey` can be an action of the page's bar (decision 1027):** in `ActionBar` wherever a button or link stands (top bar, dock, "⋮"), filled only as the main action, one width in every state; it needs an `Id`. A bar without one is unchanged. The catalogue's job page has one.
+- **Additive: an updates list acts in place (decision 1025):** `UpdateList.SwapParts` makes the rows' posts (skip, show again, a row's own key) run in the background and exchange the named parts; `UpdateRow.Do` may now stand in the place of a row's `Key`. Without them the markup is unchanged. On a narrow list a `Do` in the place of a `Key` keeps its words, small, in 9.25rem; a `JobKey` shows "x of y" from two jobs on.
+
 ## 2.0.1-dev.90 (tagged 24 Dec)
 
 - **A line to drag between list and entry (decision 1008):** `SplitView.Divider = SplitDivider.Side | Below`. A focusable `role="separator"`: drag, arrow keys 16 px (with Shift 64), Home and End, double click or Enter for the default; the list keeps 320 px and the entry 480 px (200 px each with the entry below), the size is remembered per device and arrangement and is there in the first paint; `Below` needs 700 px of height. Without it (every caller so far) nothing changes; without script no line is shown.
