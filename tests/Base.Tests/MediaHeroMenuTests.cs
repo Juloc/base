@@ -35,4 +35,14 @@ public class MediaHeroMenuTests
         Assert.Contains("media-hero-more wide-only", Render(Hero(true)));
         Assert.DoesNotContain("wide-only", Render(Hero(false)));
     }
+
+    [Fact]
+    public void A_key_of_its_own_stands_in_the_place_of_the_first_key()
+    {
+        MediaHero Hero(IComponent? key) => new("Title", "Text") { Primary = new LinkButton("/x", "common.back", ButtonKind.Primary), PrimaryKey = key };
+        Assert.Contains("href=\"/x\"", Render(Hero(null)));
+        var own = Render(Hero(new Text("own key")));
+        Assert.Contains("own key", own);
+        Assert.DoesNotContain("href=\"/x\"", own);
+    }
 }
