@@ -11884,6 +11884,11 @@
           "access": "init"
         },
         {
+          "name": "PrimaryKey",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Progress",
           "type": "MediaHeroProgress",
           "access": "init"
@@ -21510,6 +21515,11 @@
         {
           "name": "Confirms",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Do",
+          "type": "IComponent",
           "access": "init"
         },
         {
