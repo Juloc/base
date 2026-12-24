@@ -61,8 +61,8 @@ public sealed class PageAttribute : Attribute
 
     public bool IsWorkspace => Workspace != 0;
 
-    /// <summary>The query field that marks a visit as already bounced once.</summary>
-    public const string BounceMark = "_bounced";
+    /// <summary>The query field that marks a visit as already bounced once: <c>1</c> on a page that asked for it, <see cref="BounceFromOutside"/> on every other page.</summary>
+    public const string BounceMark = "_bounced", BounceFromOutside = "2";
 
     public PageAttribute(string route, string permission)
     {
@@ -135,6 +135,12 @@ public sealed class PageContext
 
     /// <summary>The key under which a page that was asked to speak another language says so (<see cref="SpeakIn"/>); the host reads it when it writes the answer.</summary>
     internal const string SpeakKey = "base.speak";
+
+    /// <summary>
+    /// The visit came from another site (a link in a mail, a start from the home screen), also after the page of ours between (decision 1052). The load of a page changes nothing anyway; what it notes by the way (seen, chosen, begun) it leaves out for such a visit,
+    /// because the person may not have meant it.
+    /// </summary>
+    public bool FromOutside => RequestChecks.IsVisitFromAnotherSite(_request);
 
     /// <summary>
     /// The person has just opened the floating window (<see cref="IFloatWindow"/>, decision 930): the next page shows it open with the cursor in its first field, whatever state an earlier one left.

@@ -295,12 +295,12 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         if (caller is not null && !info.IsPublic && !scope.Allows(info.Permission)) { await Plain(ctx, Error.Forbidden(), caller); return; }
         var t1 = Stopwatch.GetTimestamp();
 
-        // the person is known after the bounce: the page is shown under its own address, without the mark (a page that asked for the bounce itself takes the marked address)
-        if (caller is not null && !info.IsPublic && !info.BounceCrossSite && ctx.Request.Query.ContainsKey(PageAttribute.BounceMark)
-            && RequestChecks.LocalOrNull(ctx.Request.Path.ToUriComponent() + WithoutBounceMark(ctx.Request)) is { } plain)
+        // the person is known after the bounce. Our page between made the browser say "same-origin", but the visit still came from another site: the page and every guard in it are told so, and see the address without the mark
+        // (pwa.js takes it out of the address bar). A page that asked for the bounce itself takes the marked address as it is
+        if (caller is not null && !info.IsPublic && !info.BounceCrossSite && ctx.Request.Query.ContainsKey(PageAttribute.BounceMark))
         {
-            SeeOther(ctx, scope, plain, t0, t1);
-            return;
+            ctx.Request.QueryString = new QueryString(WithoutBounceMark(ctx.Request));
+            ctx.Request.Headers["Sec-Fetch-Site"] = "cross-site";
         }
 
         // a place of an app that shows its places as windows (decision 503): a visit from the address bar of a signed-in person leads to the desk with that window open; a page in a window (a frame), a tool and a door get the page
@@ -517,8 +517,13 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         catch (BadHttpRequestException e) when (e.StatusCode == StatusCodes.Status413PayloadTooLarge) { await Plain(ctx, TooLarge); return; }
         catch (Exception e) when (e is BadHttpRequestException or InvalidDataException) { await Plain(ctx, Error.Invalid("invalid", "The form could not be read.")); return; }
 
-        // the sign-in form of a person who has a session after all (the browser had withheld its cookie when the form was drawn): nothing of it is used, they go on
-        if (caller is not null && info.SignedOutOnly) { SeeOther(ctx, scope, RequestChecks.LocalOrNull(form.Get("next")) ?? "/", t0, t1); return; }
+        // the sign-in form of a person who has a session after all (the browser had withheld its cookie when the form was drawn): nothing of it is used, they go on and are told, for it may be another person's session
+        if (caller is not null && info.SignedOutOnly)
+        {
+            ctx.Response.Cookies.Append(Cookies.HintName(app, request.IsHttps), HintCookie.Encode("auth.already_in", [], null, null), Cookies.Options(request, HintAge));
+            SeeOther(ctx, scope, RequestChecks.LocalOrNull(form.Get("next")) ?? "/", t0, t1);
+            return;
+        }
 
         // SEC-04 (c): the header of a script, or the session's token in the form. A page without a session (a public one) has no token to hold.
         if (caller is not null && request.Headers[RequestChecks.Header] != "1" && !RequestChecks.TokenEquals(form.Get(RequestChecks.TokenField), caller.FormToken))
@@ -906,13 +911,13 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var here = RequestChecks.LocalOrNull(request.Path.ToUriComponent() + request.QueryString.ToUriComponent());
         if (here is null) return false;
         SetCounts(ctx, scope, 0, t0, Stopwatch.GetTimestamp());
-        await GoOn.WriteAsync(ctx, SetFor(ctx, null), here + (here.Contains('?') ? "&" : "?") + PageAttribute.BounceMark + "=1");
+        await GoOn.WriteAsync(ctx, SetFor(ctx, null), here + (here.Contains('?') ? "&" : "?") + PageAttribute.BounceMark + "=" + (info.BounceCrossSite ? "1" : PageAttribute.BounceFromOutside));
         return true;
     }
 
     private static string WithoutBounceMark(HttpRequest request) => !request.Query.ContainsKey(PageAttribute.BounceMark)
         ? request.QueryString.ToUriComponent()
-        : QueryString.Create(request.Query.Where(q => q.Key != PageAttribute.BounceMark)).ToUriComponent();
+        : QueryString.Create(request.Query.Where(q => !string.Equals(q.Key, PageAttribute.BounceMark, StringComparison.OrdinalIgnoreCase))).ToUriComponent();      // the query finds a name in any case
 
     private static void ToSignIn(HttpContext ctx)
     {

@@ -26,13 +26,14 @@ public class VisitFromOutsideTests
     private static string GoneOn(string html) => WebUtility.HtmlDecode(Regex.Match(html, "http-equiv=\"refresh\" content=\"0;url=([^\"]*)\"").Groups[1].Value);
 
     [Theory]
-    [InlineData("/", "/?_bounced=1", "/")]
-    [InlineData("/?q=a%20b%26c&page=2", "/?q=a%20b%26c&page=2&_bounced=1", "/?q=a%20b%26c&page=2")]
-    [InlineData("/account", "/account?_bounced=1", "/account")]
-    public async Task A_signed_in_person_from_another_site_is_known_after_one_page_of_ours_and_the_address_is_clean(string address, string marked, string clean)
+    [InlineData("/", "/?_bounced=2", "")]
+    [InlineData("/?q=a%20b%26c&page=2", "/?q=a%20b%26c&page=2&_bounced=2", "?q=a%20b%26c&page=2")]
+    [InlineData("/account", "/account?_bounced=2", "")]
+    public async Task A_signed_in_person_from_another_site_is_known_after_one_page_of_ours_and_the_page_still_knows_where_the_visit_came_from(string address, string marked, string query)
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAppKit.StartAsync(db);
+        var seen = new System.Collections.Concurrent.ConcurrentQueue<(string Site, string Query)>();
+        await using var kit = await StartAppKit.StartAsync(db, configure: b => b.Services.AddSingleton<IStartupFilter>(new Seen(seen)));
         var person = await kit.AddPersonAsync("Test Person", "member");
         // the browser withholds the cookie
         var first = await kit.Client.SendAsync(With(kit.Get(address), Outside));
@@ -44,9 +45,33 @@ public class VisitFromOutsideTests
         Assert.DoesNotContain("Test Person", html);
         // the page of ours goes on: the cookie comes
         var second = await kit.Client.SendAsync(With(kit.Get(marked, person.Token), ("Sec-Fetch-Site", "same-origin"), ("Sec-Fetch-Mode", "navigate"), ("Sec-Fetch-Dest", "document")));
-        Assert.Equal(HttpStatusCode.SeeOther, second.StatusCode);
-        Assert.Equal(clean, second.Headers.Location!.OriginalString);
-        Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(kit.Get(clean, person.Token))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        // the page and every guard in it: from another site, at the address without the mark
+        Assert.Equal(("cross-site", query), seen.Last());
+        Assert.DoesNotContain("_bounced", await second.Content.ReadAsStringAsync());
+    }
+
+    [Theory]
+    [InlineData("/account?_BOUNCED=1")]
+    [InlineData("/account?_Bounced=2&_bounced=2")]
+    [InlineData("/account?%5Fbounced=x")]
+    public async Task A_mark_in_any_writing_leads_to_no_loop(string address)
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        var person = await kit.AddPersonAsync("Test Person", "member");
+        Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(With(kit.Get(address, person.Token), ("Sec-Fetch-Site", "same-origin")))).StatusCode);
+        Assert.Equal("/sign-in?next=%2Faccount", (await kit.Client.SendAsync(With(kit.Get(address), Outside))).Headers.Location!.OriginalString);
+    }
+
+    // what is left of the request when the page has been made
+    private sealed class Seen(System.Collections.Concurrent.ConcurrentQueue<(string, string)> seen) : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use(async (HttpContext c, RequestDelegate go) => { await go(c); seen.Enqueue((c.Request.Headers["Sec-Fetch-Site"].ToString(), c.Request.QueryString.Value ?? "")); });
+            next(app);
+        };
     }
 
     [Fact]
@@ -115,7 +140,8 @@ public class VisitFromOutsideTests
             var answer = await Send(next);
             Assert.Equal(HttpStatusCode.SeeOther, answer.StatusCode);
             Assert.Equal(to, answer.Headers.Location!.OriginalString);
-            Assert.False(answer.Headers.Contains("Set-Cookie"));
+            // told that there was a session already; no session cookie is written
+            Assert.DoesNotContain(answer.Headers.GetValues("Set-Cookie"), c => c.StartsWith(StartAppKit.Cookie + "=", StringComparison.Ordinal));
         }
         Assert.Equal(before, await db.ScalarAsync<long>("select count(*) from sessions"));
         // a form of another site is refused as before
@@ -141,7 +167,7 @@ public partial class SoftNavBrowserTests
             await page.UntilAsync($"location.pathname + location.search === '{address}' && document.querySelector('.shell-main')");
             // what the browser really did: no cookie from outside, the cookie after our page, and no more than that
             var path = address.Split('?')[0];
-            Assert.Equal([("cross-site", false), ("same-origin", true), ("same-origin", true)], log.Where(v => v.Path == path).Select(v => (v.Site, v.Cookie)));
+            Assert.Equal([("cross-site", false), ("same-origin", true)], log.Where(v => v.Path == path).Select(v => (v.Site, v.Cookie)));
             Assert.DoesNotContain(log, v => v.Path == "/sign-in");
         }
         // reloading and going back do not meet the page between
