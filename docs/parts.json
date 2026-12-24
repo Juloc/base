@@ -9932,6 +9932,11 @@
           "access": "get"
         },
         {
+          "name": "NewTab",
+          "type": "bool",
+          "access": "get"
+        },
+        {
           "name": "Of",
           "type": "int",
           "access": "get"
