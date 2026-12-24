@@ -270,7 +270,6 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--switch-off`: light-dark(oklch(from var(--accent-base) 0.9 min(c, 0.02) h), oklch(0 0 0 / 0.4))
 - `--switch-on`: light-dark(color-mix(in oklab, var(--accent) 38%, oklch(from var(--accent-base) 0.93 min(c, 0.02) h…
 - `--knob`: light-dark(oklch(1 0 0), oklch(0.62 0 0))
-- `--slider-knob`: light-dark(oklch(1 0 0), oklch(0.92 0 0))
 - `--field-focus`: var(--set-in), 0 0 0 1.5px var(--accent)
 - `--badge-sheen`: rgba(255, 255, 255, 0.08)
 - `--select-arrow`: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' s…
