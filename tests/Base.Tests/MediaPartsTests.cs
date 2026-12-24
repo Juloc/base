@@ -16,7 +16,7 @@ public class MediaPartsTests
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
 
-    private static MediaCard Full(MediaShape shape = MediaShape.Poster) => new("Harbour <b>", "/m/1") { Image = "/p/1.jpg", Kind = "Series", Year = "2024", Overlay = "S1 E7", Progress = 40, Heart = new MediaHeart("/like", false, ("id", "1")), SelectName = "pick", Value = "1", Rank = 3, Shape = shape,
+    private static MediaCard Full(MediaShape shape = MediaShape.Poster, bool dimmed = false) => new("Harbour <b>", "/m/1") { Image = "/p/1.jpg", Kind = "Series", Year = "2024", Overlay = "S1 E7", Progress = 40, Heart = new MediaHeart("/like", false, ("id", "1")), SelectName = "pick", Value = "1", Rank = 3, Shape = shape, Dimmed = dimmed,
         MenuItems = [MenuItem.Link(null, "/x", text: "Add")] };
 
     [Fact]
@@ -28,6 +28,19 @@ public class MediaPartsTests
         Assert.DoesNotContain("notebook", poster);
         var book = Render(Full(MediaShape.Notebook));
         Assert.Equal(poster.Replace("class=\"media-pic\"", "class=\"media-pic notebook\""), book);
+    }
+
+    [Fact]
+    public void A_square_shape_adds_exactly_one_class_to_the_picture()
+        => Assert.Equal(Render(Full()).Replace("class=\"media-pic\"", "class=\"media-pic square\""), Render(Full(MediaShape.Square)));
+
+    [Fact]
+    public void A_dimmed_card_adds_exactly_one_class_to_the_picture_and_without_it_nothing_changes()
+    {
+        var plain = Render(Full());
+        Assert.Equal(plain, Render(Full(dimmed: false)));
+        Assert.DoesNotContain("dim", plain);
+        Assert.Equal(plain.Replace("class=\"media-pic\"", "class=\"media-pic dim\""), Render(Full(dimmed: true)));
     }
 
     [Fact]
