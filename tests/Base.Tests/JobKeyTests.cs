@@ -63,6 +63,8 @@ public partial class JobKeyTests
         Assert.Contains("type=\"submit\"", failed);
         Assert.Contains("aria-describedby=\"job-x-say\"", failed);
         Assert.Contains("Something went wrong. Please try again.</span>", failed);
+        Assert.Contains("title=\"Try again\"", failed);
+        Assert.Contains("<span class=\"jk-short\" aria-hidden=\"true\">Again</span>", failed);
         Assert.Contains("title=\"Only when the other update has ended\"", Render(JobKeyState.Locked("catalog.live.jobkey.locked")));
         Assert.Contains("href=\"/apps/x\"", Render(JobKeyState.Done(href: "/apps/x")));
         var tab = Render(JobKeyState.Done(href: "/apps/x", newTab: true));

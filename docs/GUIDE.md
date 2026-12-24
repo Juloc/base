@@ -1626,5 +1626,5 @@ The page writes `new JobKey("/apps/x/update", "apps.update") { Id = "job-x", Sta
 - **In a `LiveRegion`** that writes the state itself, leave `Source`, `Stream` and `Region` of the key unset.
 - **A confirm dialog**: `Question = "/apps/x/update/ask"`; the page stays after "yes".
 - **`Parts`** are taken from the answer of the post, and read from the page once when a job ends; the counts of the menu go along.
-- **A row**: `PhoneRound = true`. A total: `Counts = true` and `Running(percent, step: 3, of: 7)`.
+- **A row**: `PhoneRound = true`. In a place of one width (`as-do` of two places, `ur-slot`) the key takes that width, says "again" for "try again" and is round when the place is finger-sized. A total: `Counts = true` and `Running(percent, step: 3, of: 7)`.
 - **Without script** the form posts and the page leads back; a page that must follow adds `NoScriptRefresh` while something runs.

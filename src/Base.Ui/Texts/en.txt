@@ -771,6 +771,7 @@ jobkey.starting = Starting
 jobkey.running = Running
 jobkey.done = Done
 jobkey.open = Open
+jobkey.again = Again
 jobkey.retry = Try again
 jobkey.back = Taken back
 jobkey.percent = {n} %
