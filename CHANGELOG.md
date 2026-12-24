@@ -6,6 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.93 (on dev; the release will be 2.0.1)
 
+- **Fixed: a `JobKey` in a place of one width (two places of an app shelf or an updates list) is as large as the plain key beside it** (words, weight, height, the sign of the round key); the sentence after a fault stands beside the key on a shelf card and takes its own line elsewhere (decision 1038).
+- **Additive: `AppShelf.OneColumn` and `AppShelf.Menus`** (rows one below the other at every width, each may end in its "⋮" without a key).
+- **Fixed: a `MediaHero` with `MenuWideOnly` keeps the room a banner with a way back has,** so its words stand where they stood when the way back was hidden by the app.
+- **Fixed: the security history never shows an event's code;** an event without words reads "Another security event", and every event base writes has words.
 - **Fixed: the "⋮" of a plain row in a `RowWell` was cut off by its row;** the open menu lies over the next rows now, as in the list of updates.
 - **Additive: grouped columns and an opened task as an approved draft wants them (decision 1031).** `GroupColumns.Fill`: from 900 px the page is as high as the window, each group scrolls its own rows, the foot stays in sight and the groups run to the window's edge; where the reader is survives a swap and a reload. `TaskSheet.Acts`, `LastAct`, `Title`, `Note` (`TaskWords`: fields that look like text and save when one leaves them), `TaskSheet.Heading` and `NewStep`, `TaskFact.Danger`. `MarkedField.Grows` (one line that grows) and `Send` (the key beside it). `CheckList.AtOnce`: one press chooses and sends. `DialogCard.AsSheet` (the shape of a `BottomSheet`, no empty foot) and `CrossGoesBack`. `Format.Column` and `h.ColumnDate(day)`: "Thu, 24 Dec". Text `fmt.column`.
 - **A page with `HeadTabs` has a larger title and less space round it, and on a phone the search opens above the tabs** (only To-Do uses it). The "+" of a `ColumnGroup` is 20 px.
