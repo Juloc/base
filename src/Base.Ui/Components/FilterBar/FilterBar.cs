@@ -143,6 +143,15 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     /// <summary>The switch between forms of this list, at the end of the row (opt-in). The bar keeps its value in every link and in the form, so it is not in <see cref="Keep"/>.</summary>
     public ViewSwitch? Views { get; init; }
 
+    /// <summary>
+    /// The bar as the strip of a list that is no table (opt-in): on a computer a set-in tray with white raised controls, as the strip of an explorer table. Below 900 px the row is not in the page: the search and the filters are two keys of the
+    /// phone's top bar (the page's own child, so the frame finds it), the search opens under the bar and the filters open their sheet, with the number of the active ones at the key.
+    /// </summary>
+    public bool Strip { get; init; }
+
+    /// <summary>What the phone's bar shows of a strip: the key that opens the sheet of the filters, with the number of the active ones (the search key is the frame's own).</summary>
+    internal Toolbar PhoneKeys() => new(labelKey, path) { Filters = filters.Length == 0 ? [] : [new ToolbarFilter("#" + SheetId, "filterbar.title", Ic.Sliders, ActiveCount())] };
+
     private int ActiveCount() { var n = 0; foreach (var f in filters) if (f.Active) n++; return n; }
 
     /// <summary>The address of this list: the kept parts, the search and the filters; with <paramref name="without"/> left out (a filter taken off), or without the search (<paramref name="noSearch"/>).</summary>
@@ -206,7 +215,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     private int[] Needs(ref Html h)
     {
         var needs = new int[filters.Length];
-        var taken = (HasSearch ? Room.Search : 0) + (Views is { } v ? v.Choices.Count * Room.View + 1 + Room.Gap : 0);
+        var taken = (HasSearch ? Room.Search : 0) + (Strip ? Room.Tray : 0) + (Views is { } v ? v.Choices.Count * Room.View + 1 + Room.Gap : 0);
         for (var i = 0; i < filters.Length; i++)
         {
             var f = filters[i];
@@ -228,8 +237,9 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     {
         if (Views is not null) foreach (var (n, _) in Keep) if (n == Views.Name) throw new InvalidOperationException($"'{n}' is the name of the view switch: the bar keeps it itself, leave it out of Keep.");
         h.Use("c/FilterBar.js");
+        if (Strip) h.Use("c/FilterStrip.css");
         var needs = Needs(ref h);
-        h.Open(Tag.Div); h.Class("fbar"u8);
+        h.Open(Tag.Div); h.Class("fbar"u8); if (Strip) h.Class("strip"u8);
         Form.Begin(ref h, path, "fb-form", get: true);
         h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, labelKey);
         Carried(ref h);
@@ -335,7 +345,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     // the widths of the line in rem (Field.css, FilterBar.css) and the classes that hide what does not fit: FilterBar.css has one rule per step
     private static class Room
     {
-        public const double Search = 16, Field = 11, Range = 16.5, Box = 2, Letter = 0.42, Key = 7.5, View = 2.4, Gap = 0.5;
+        public const double Search = 16, Field = 11, Range = 16.5, Box = 2, Letter = 0.42, Key = 7.5, View = 2.4, Tray = 1, Gap = 0.5;
 
         /// <summary>Up to this width nothing hides (narrower is the phone's line, where all hide); above the last step a filter is never in the line.</summary>
         internal const int First = 40, Last = 128, Size = 4, Never = Last + Size;

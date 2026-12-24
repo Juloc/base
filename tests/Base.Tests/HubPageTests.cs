@@ -27,10 +27,11 @@ public partial class HubPageTests
 
         public HttpClient Http => Kit.Client;
 
-        public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = true, bool connect = false, bool withAdmin = true, bool dock = false, string[]? openerPaths = null)
+        public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = true, bool connect = false, bool withAdmin = true, bool dock = false, string[]? openerPaths = null,
+            bool asksFirst = false, Action<Microsoft.AspNetCore.Builder.WebApplicationBuilder>? services = null)
         {
             var db = await TestDb.CreateAsync(migrate: false);
-            var kit = await StartAppKit.StartAsync(db, options: o => { o = o with { Embeddable = embeddable, Dock = dock }; if (openerPaths is not null) o = o with { OpenerPaths = openerPaths }; return connect ? o with { Connect = new Base.Accounts.ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] } } : o; });
+            var kit = await StartAppKit.StartAsync(db, options: o => { o = o with { Embeddable = embeddable, Dock = dock, HubAsksFirst = asksFirst }; if (openerPaths is not null) o = o with { OpenerPaths = openerPaths }; return connect ? o with { Connect = new Base.Accounts.ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] } } : o; }, configure: services);
             var hub = await TestHub.StartAsync();
             var w = new World { Db = db, Kit = kit, Hub = hub, Admin = withAdmin ? await kit.AddRealPersonAsync("root", "admin") : null! };
             if (configure) await w.ConfigureAsync(enabled);
@@ -75,7 +76,12 @@ public partial class HubPageTests
         {
             var req = new HttpRequestMessage(HttpMethod.Get, new Uri(callbackUrl).PathAndQuery);
             if (flowCookie is not null) req.Headers.Add("Cookie", FlowCookie + "=" + flowCookie);
-            return await Outcome.OfAsync(await Http.SendAsync(req, TestContext.Current.CancellationToken));
+            var outcome = await Outcome.OfAsync(await Http.SendAsync(req, TestContext.Current.CancellationToken));
+            // an unknown person of the hub in an app with accounts: one more page of the app's own, where a proof of an account is looked for (HubPageTests.Join.cs)
+            if (outcome.Where != HubPaths.Continue) return outcome;
+            var next = new HttpRequestMessage(HttpMethod.Get, HubPaths.Continue);
+            next.Headers.Add("Cookie", "startapp_hubjoin=" + StartAppKit.SetCookie(outcome.Response, "startapp_hubjoin").Value);
+            return await Outcome.OfAsync(await Http.SendAsync(next, TestContext.Current.CancellationToken));
         }
 
         /// <summary>As the hub's server sends it: a form with the logout token, no cookie, no header of the app's own pages.</summary>

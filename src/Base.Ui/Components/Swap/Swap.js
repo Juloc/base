@@ -11,7 +11,7 @@ const members = new Set();
 let busy = false;
 
 // the menu's counts are not in a part; each link's badge is taken over from the answer, and a count that fell to nothing has no badge there, so the old one goes
-function syncBadges(next) {
+export function syncBadges(next) {
   for (const link of document.querySelectorAll('nav a[href], .tab[href]')) {
     const fresh = [...next.querySelectorAll('nav a[href], .tab[href]')].find((a) => a.getAttribute('href') === link.getAttribute('href') && a.className === link.className);
     if (!fresh) continue;
@@ -56,7 +56,7 @@ function keepFocus(place, swapped) {
   }
 }
 
-function swapIn(next, names, form, had) {
+export function swapIn(next, names, form, had, toast = true) {      // also JobKey.js (decision 995)
   const pairs = [];
   for (const name of names) {
     const fresh = next.querySelector(PART(name)), old = document.querySelector(PART(name));
@@ -76,7 +76,7 @@ function swapIn(next, names, form, had) {
     swapped.push(copy);
   }
   syncBadges(next);
-  showToast(next);
+  if (toast) showToast(next);
   if (place) keepFocus(place, swapped);
   (form.isConnected ? form : swapped[0]).dispatchEvent(new CustomEvent('base-swapped', { bubbles: true }));
   return true;
