@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.94 (on dev; the release will be 2.0.1)
 - **Additive: marks of the app and a long reason in the updates list (decision 1041):** `UpdateRow.Marks` (at most two tags after security and restart, tone info, warn or gone; gone is for broken things only) and `UpdateRow.WrapNote` (the second line may wrap, two lines wide, three narrow; not while the row runs). Without them the markup is unchanged.
+## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
 - **Fixed: a card in a dialog over the page that names its field with `autofocus`** started in its first field instead (after a step was added to a task, the cursor stood in the title). The field it names has the cursor now.
 - `MarkedField.Grows`: a long hint stays on one line.
