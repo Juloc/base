@@ -1,9 +1,10 @@
 /* "Braucht dich" (NeedsList.cs): a set-in tray with raised rows (ListRow), a sign, two words, two keys of one size. Every look of a row is set here under .nl, so a row takes no hover of its own. */
 b-needs.nl { display: block; position: relative; min-width: 0; --nl-sign: var(--surface-4); }
 .nl-tray, .nl-know { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; margin: 0; padding: 0; }
-.nl-tray { gap: 8px; padding: 8px; border-radius: calc(26px * var(--r-k)); background: var(--tray-fill); box-shadow: var(--set-in); }
+ul.nl-tray { gap: 8px; padding: 8px; border-radius: calc(26px * var(--r-k)); background: var(--tray-fill); box-shadow: var(--set-in); }
 .nl-tray > li, .nl-know > li { display: flex; min-width: 0; margin: 0; padding: 0; border: 0; }
-.nl .nl-tray > li > .row, .nl .nl-know > li > .row { flex: 1; min-width: 0; min-height: 0; margin: 0; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; border-radius: calc(18px * var(--r-k)); background: var(--surface); box-shadow: var(--raised); }
+.nl li > .row { flex: 1; min-width: 0; min-height: 0; margin: 0; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.nl .nl-tray > li > .row { padding: 10px 14px; border-radius: calc(18px * var(--r-k)); background: var(--surface); box-shadow: var(--raised); }
 .nl-sign { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: calc(12px * var(--r-k)); --own: var(--nl-sign); background: var(--own); color: var(--nl-on, var(--text)); box-shadow: var(--raised); }
 .nl-sign .icon { width: 20px; height: 20px; }
 .nl-sign.nl-done { --nl-sign: var(--tile-ok); --nl-on: var(--on-tile); }
@@ -14,11 +15,7 @@ b-needs.nl { display: block; position: relative; min-width: 0; --nl-sign: var(--
 .nl-keys { flex: 0 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 8px; min-width: 0; }
 .nl-keys form { display: contents; }
 .nl-keys b-swap { display: grid; min-width: 0; }
-.nl .nl-keys .btn { box-sizing: border-box; width: 100%; min-width: 0; height: 44px; margin: 0; padding-inline: 8px; justify-content: center; white-space: nowrap; }
 .nl .nl-keys .jk { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); }
-/* the sign and the words stand under one another in every row: one column of signs, one of words, as wide as the longest word (NeedsList.js measures it; without script 86 px or the word itself) */
-.nl .nl-keys .btn:not(.jk-key, .jk-link):has(> .icon), .nl .nl-keys .jk .jk-l:not(.jk-running) { display: grid; grid-template-columns: 18px minmax(var(--nl-word, 86px), max-content); align-items: center; gap: 8px; text-align: start; }
-.nl .nl-keys .btn .icon { width: 18px; height: 18px; margin: 0; }
 /* two columns: the place says how much it presses */
 b-needs.nl-columns { container: needs-box / inline-size; }
 .nl-lanes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
@@ -56,7 +53,6 @@ b-needs.nl-columns { container: needs-box / inline-size; }
 .nl .nl-tight .nl-sign { width: 36px; height: 36px; border-radius: calc(12px * var(--r-k)); }
 .nl .nl-tight .nl-sign .icon { width: 20px; height: 20px; }
 .nl .nl-now .nl-tight .rn { font-size: var(--text-m); }
-.nl .nl-tight .nl-keys .btn { height: 38px; }
 /* good to know: a flat line, no plate, no key */
 .nl .nl-know > li > .row { padding: 4px 14px; background: none; box-shadow: none; }
 .nl-know .nl-sign { width: 30px; height: 30px; margin-inline: 4px; border-radius: calc(10px * var(--r-k)); background: none; box-shadow: none; color: var(--text-2); }
@@ -76,8 +72,6 @@ b-needs.nl-listform { display: grid; grid-template-columns: minmax(0, 1fr); gap:
 .nl-listform .nl-head { height: 32px; }
 .nl-open { color: var(--text-2); font-size: var(--text-s); font-weight: 500; font-variant-numeric: tabular-nums; }
 b-needs.nl-listform .nl-tray > li > .row { padding: 10px 12px; }
-b-needs.nl-listform .nl-keys .btn { height: 40px; padding-inline: 6px; }
-@media (max-width: 899px) { b-needs.nl-listform .nl-keys .btn { height: var(--touch); } }
 /* the row that left, while it fades at its old place (NeedsList.js) */
 .nl .nl-ghost { position: absolute; z-index: 1; pointer-events: none; }
 .nl .nl-ghost > .nl-tray { padding: 0; background: none; box-shadow: none; }

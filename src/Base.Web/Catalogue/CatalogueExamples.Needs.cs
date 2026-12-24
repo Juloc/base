@@ -31,8 +31,8 @@ internal static partial class CatalogueExamples
         ];
         Need off = new("office", Ic.Monitor, "The office PC is off", "for 2 days") { Step = NeedStep.Note };
         // the address says whether all show: the page reads it and hands it to the list
-        var all = Catalogue.Pick("hint") == "needs-all";
-        NeedsList Case(string id, int n, int s) => new([.. now.Take(n), .. soon.Take(s), off]) { Id = id, Lanes = true, All = all, MoreHref = all ? Catalogue.Here() : Catalogue.Here("hint=needs-all") };
+        var all = Catalogue.Pick("hint") == "needsall";
+        NeedsList Case(string id, int n, int s) => new([.. now.Take(n), .. soon.Take(s), off]) { Id = id, Lanes = true, All = all, MoreHref = all ? Catalogue.Here() : Catalogue.Here("hint=needsall") };
         return new El(Tag.Div,
             Case("needs-1-4", 1, 4),
             Case("needs-0-3", 0, 3),
@@ -57,9 +57,9 @@ internal static partial class CatalogueExamples
             Two("power", Ic.Clock, "A payment for power is missing", "84.00 €, else always on the 3rd", ("catalog.need.ended", Ic.Check), ("catalog.need.comes", Ic.Clock)),
             Two("cloud", "tag", "Cloud storage", "Newly seen: 2.99 € monthly", ("catalog.need.create", Ic.Plus), ("catalog.need.none", Ic.X)),
         ];
-        var all = Catalogue.Pick("hint") == "needs-list-all";
+        var all = Catalogue.Pick("hint") == "needslistall";
         return new El(Tag.Div,
-            new NeedsList(needs) { Id = "needs-money", All = all, MoreHref = all ? Catalogue.Here() : Catalogue.Here("hint=needs-list-all") },
+            new NeedsList(needs) { Id = "needs-money", All = all, MoreHref = all ? Catalogue.Here() : Catalogue.Here("hint=needslistall") },
             new NeedsList([needs[0] with { Done = true, First = new JobKey("/base/catalog", "catalog.need.cancelled") { IconName = Ic.Check, State = JobKeyState.Done() }, Second = null }, needs[1]]) { Id = "needs-answered" },
             new NeedsList([needs[2]]) { Id = "needs-single", Headless = true },
             new NeedsList([]) { Id = "needs-empty" }).Class("stack");

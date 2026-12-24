@@ -23,11 +23,12 @@ class BNeeds extends HTMLElement {
     this.#words();
     const before = left.get(this.id);
     left.delete(this.id);
-    if (before) this.#move(before);
     this.#note();
+    if (before) this.#move(before);
     const changes = new MutationObserver(() => {
       this.#words();
-      if (this.#signature() !== this.#was?.signature) { this.#move(this.#was); this.#note(); }
+      const was = this.#was;
+      if (this.#signature() !== was?.signature) { this.#note(); this.#move(was); }
     });
     changes.observe(this, { childList: true, subtree: true, characterData: true });
     const size = new ResizeObserver(() => this.#note());
@@ -47,14 +48,23 @@ class BNeeds extends HTMLElement {
   // which rows there are and in which column: only this moves something
   #signature() { return this.#rows().map((li) => (li.closest('section')?.classList[1] ?? '') + ' ' + li.id).join('|'); }
 
+  // where something stands in the layout, from this element's corner: a running glide (a transform) does not count
+  #place(el) {
+    let x = 0, y = 0;
+    for (let at = el; at && at !== this; at = at.offsetParent) { x += at.offsetLeft; y += at.offsetTop; }
+    return { x, y };
+  }
+
+  // the height of what is written here, also while this element's own height still slides
+  #height() { return Math.max(0, ...[...this.children].filter((c) => !c.classList.contains('nl-ghost')).map((c) => c.offsetTop + c.offsetHeight)); }
+
   #note() {
-    const own = this.getBoundingClientRect();
-    if (!own.width) return;
+    if (!this.offsetWidth) return;
     const rows = new Map(this.#rows().map((li) => {
-      const r = li.getBoundingClientRect(), list = li.parentElement;
-      return [li.id, { x: r.left - own.left, y: r.top - own.top, width: r.width, node: li, list: list.className, column: list.closest('section')?.className ?? '' }];
+      const list = li.parentElement;
+      return [li.id, { ...this.#place(li), width: li.offsetWidth, node: li, list: list.className, column: list.closest('section')?.className ?? '' }];
     }));
-    this.#was = { rows, height: own.height, signature: this.#signature() };
+    this.#was = { rows, height: this.#height(), signature: this.#signature() };
   }
 
   #words() {
@@ -72,9 +82,7 @@ class BNeeds extends HTMLElement {
   }
 
   #move(before) {
-    if (!before || still()) return;
-    const own = this.getBoundingClientRect();
-    if (!own.width) return;
+    if (!before || still() || !this.offsetWidth) return;
     const rows = this.#rows(), here = new Set(rows.map((li) => li.id));
     const gone = [...before.rows].filter(([id]) => !here.has(id));
     for (const [, was] of gone) this.#fade(was);
@@ -82,11 +90,12 @@ class BNeeds extends HTMLElement {
     for (const li of rows) {
       const was = before.rows.get(li.id);
       if (!was) { li.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], time); continue; }
-      const r = li.getBoundingClientRect(), x = was.x - (r.left - own.left), y = was.y - (r.top - own.top);
-      if (Math.abs(x) > 0.5 || Math.abs(y) > 0.5) li.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], time);
+      const at = this.#place(li), x = was.x - at.x, y = was.y - at.y;
+      if (x || y) li.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], time);
     }
     // what follows the list slides along instead of jumping
-    if (Math.abs(before.height - own.height) > 0.5) this.animate([{ height: before.height + 'px' }, { height: own.height + 'px' }], time);
+    const height = this.#height();
+    if (before.height !== height) this.animate([{ height: before.height + 'px' }, { height: height + 'px' }], time);
   }
 
   // the row that left, once more at its old place, until it has faded
