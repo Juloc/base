@@ -246,6 +246,8 @@ public class OutsidePicturesTests
         Assert.True(SharedSuffixes.SameOwner("news.shop.co.uk", "www.shop.co.uk"));
         Assert.True(SharedSuffixes.SameOwner("a.x.github.io", "b.x.github.io"));
         Assert.False(SharedSuffixes.SameOwner("a.github.io", "b.github.io"));
+        Assert.False(SharedSuffixes.SameOwner("evil.blob.core.windows.net", "victim.blob.core.windows.net"));
+        Assert.False(SharedSuffixes.SameOwner("evil.web.core.windows.net", "victim.web.core.windows.net"));
         Assert.True(SharedSuffixes.SameOwner("click.example.com", "news.example.com"));
         Assert.False(OutsidePictures.IsOwnDomain("other.github.io", "mail.github.io"));
     }
