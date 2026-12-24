@@ -150,6 +150,7 @@ job-panel
 job-with-steps
 keyboard-shortcuts
 language-flags
+large-amount
 learning-card
 line-editor
 list-and-entry-side-by-side

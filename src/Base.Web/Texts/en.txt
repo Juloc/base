@@ -1086,6 +1086,7 @@ catalog.kp.crumb.entry = Entry
 catalog.kp.date = Date
 catalog.kp.time = Time
 catalog.kp.password = Password
+catalog.kp.amount = Amount
 catalog.kp.wide = Save everything
 catalog.kp.days = Repeat on
 catalog.kp.labels = Labels

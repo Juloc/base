@@ -8858,6 +8858,7 @@
         "text-suggestions",
         "two-fields--password-eye-and-a-wide-button",
         "date--month-and-time-fields--and-a-choice-of-three",
+        "large-amount",
         "parts-in-every-place"
       ],
       "entries": [
@@ -8884,6 +8885,12 @@
           "title": "Date, month and time fields, and a choice of three",
           "group": "Forms",
           "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time)."
+        },
+        {
+          "id": "large-amount",
+          "title": "Large amount",
+          "group": "Records and totals",
+          "purpose": "The amount a form is about: a large field with its figures at the end and the currency beside it, and a phone shows the keys for figures."
         },
         {
           "id": "parts-in-every-place",
