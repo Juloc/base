@@ -621,6 +621,21 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
     public bool IconOnly { get; init; }
     public bool Wide { get; init; }
 
+    /// <summary>The link stands only under this window width: 1280 px (the keys "Previous" and "Next" of an entry, which the list beside it makes needless from there on); 0 (the default): at every width. A key of a page's bar too, also as a line of its "⋮".</summary>
+    public int Below
+    {
+        get => _below;
+        init => _below = value is 0 or 1280 ? value : throw new ArgumentOutOfRangeException(nameof(Below), "0 or 1280.");
+    }
+
+    private readonly int _below;
+
+    private void Under(ref Html h)
+    {
+        if (_below == 0) return;
+        h.Use("c/OnlyAt.css"); h.Class("below-1280"u8);
+    }
+
     /// <summary>The size of the link, see <see cref="Button.Size"/>.</summary>
     public ButtonSize Size { get; init; }
 
@@ -668,13 +683,14 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
             h.Open(Tag.Button);
             if (menu) ButtonLook.MenuClasses(ref h, kind); else { ButtonLook.Classes(ref h, as_ ?? kind, iconOnly, Wide); if (!Wide) ButtonLook.SizeClass(ref h, Size); if (Mini) h.Class("sm"u8); if (PhoneRound) { h.Class("phone-round"u8); h.Use("c/RowKeys.css"); } }
             if (extra is not null) h.Class(extra);
+            Under(ref h);
             h.Set(Attr.Type, "button"); h.Flag(Attr.Disabled); h.AttrT(Attr.Title, why);
             if (menu) ButtonLook.MenuInside(ref h, labelKey, IconName, Words); else ButtonLook.Inside(ref h, labelKey, IconName, iconOnly, Words, slot);
             h.Close(Tag.Button);
             return;
         }
         h.Open(Tag.A); if (Id is not null) h.Set(Attr.Id, Id);
-        if (menu) { ButtonLook.MenuClasses(ref h, kind); if (extra is not null) h.Class(extra); } else { ButtonLook.Classes(ref h, as_ ?? kind, iconOnly, Wide); if (!Wide) ButtonLook.SizeClass(ref h, Size); if (extra is not null) h.Class(extra); if (Mini) h.Class("sm"u8); if (PhoneRound) { h.Class("phone-round"u8); h.Use("c/RowKeys.css"); } } if (NativeApp) h.SetHandBack(Attr.Href, href); else h.Set(Attr.Href, href); if (NewTab) h.NewTab();
+        if (menu) { ButtonLook.MenuClasses(ref h, kind); if (extra is not null) h.Class(extra); } else { ButtonLook.Classes(ref h, as_ ?? kind, iconOnly, Wide); if (!Wide) ButtonLook.SizeClass(ref h, Size); if (extra is not null) h.Class(extra); if (Mini) h.Class("sm"u8); if (PhoneRound) { h.Class("phone-round"u8); h.Use("c/RowKeys.css"); } } Under(ref h); if (NativeApp) h.SetHandBack(Attr.Href, href); else h.Set(Attr.Href, href); if (NewTab) h.NewTab();
         if (OwnWindow)
         {
             if (NewTab || !href.StartsWith('/') || href.StartsWith("//", StringComparison.Ordinal) || href.StartsWith("/\\", StringComparison.Ordinal)) throw new ArgumentException("A window that keeps its opener is an address of this server (/path), and not a NewTab.", nameof(OwnWindow));

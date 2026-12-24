@@ -211,6 +211,19 @@ public class SplitViewTests
     }
 
     [Fact]
+    public void A_key_that_stands_only_below_1280_says_so_and_links_the_rule()
+    {
+        var uses = new PageUses();
+        var html = Whole(new LinkButton("/x", "t.today", ButtonKind.Quiet) { IconName = Ic.Left, Below = 1280 }, uses);
+        Assert.StartsWith("<a class=\"btn ghost below-1280\" href=\"/x\">", html);
+        Assert.Contains("c/OnlyAt.css", uses.Files);
+        var none = new PageUses();
+        Assert.StartsWith("<a class=\"btn ghost\" href=\"/x\">", Whole(new LinkButton("/x", "t.today", ButtonKind.Quiet) { IconName = Ic.Left }, none));
+        Assert.DoesNotContain("c/OnlyAt.css", none.Files);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LinkButton("/x", "t.today") { Below = 900 });
+    }
+
+    [Fact]
     public void A_list_page_names_its_column_and_shows_the_list_where_there_is_room_for_one()
     {
         SplitPane List() => new(new Text("list")) { Title = "Inbox" };

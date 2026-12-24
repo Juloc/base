@@ -46,7 +46,8 @@ class BPillSel extends HTMLElement {
 // <box> is the plate that must not get wider than the room, <bar> holds the keys and the "⋮" <more> with its <menu>, <movable> are the keys that may move.
 const fitKeys = ({ box, bar, more, menu, movable }) => {
   for (const k of menu?.querySelectorAll(':scope > [data-moved]') ?? []) { k.removeAttribute('data-moved'); k.className = k.dataset.was; delete k.dataset.was; if (k.dataset.tip) { k.title = k.dataset.tip; delete k.dataset.tip; } bar.insertBefore(k, more); }   // start again from the full bar
-  const holds = () => !!menu && [...menu.children].some((c) => !c.classList.contains('menu-label'));
+  const gone = (c) => c.classList.contains('below-1280') && getComputedStyle(c).display === 'none';      // LinkButton.Below: it takes no room and fills no menu
+  const holds = () => !!menu && [...menu.children].some((c) => !c.classList.contains('menu-label') && !gone(c));
   const sync = () => { if (more) more.hidden = !holds(); };
   // a dock in the content has its column for room
   const under = box.classList.contains('under');
@@ -59,7 +60,8 @@ const fitKeys = ({ box, bar, more, menu, movable }) => {
   while (menu && over() && (k = rest.pop())) {
     const del = k.classList.contains('bar-del');     // the delete key stands at the end of the menu
     // a job's key keeps its classes: the menu styles it where it stands (JobKey.css), and its answers rewrite them
-    k.dataset.was = k.className; if (!k.matches('b-jobkey')) k.className = del || k.classList.contains('dgo') ? 'menu-item danger' : 'menu-item'; k.setAttribute('data-moved', '');     // in the menu a key is a line of the menu, with the classes it had kept for the way back
+    if (gone(k)) continue;
+    k.dataset.was = k.className; if (!k.matches('b-jobkey')) k.className = (del || k.classList.contains('dgo') ? 'menu-item danger' : 'menu-item') + (k.classList.contains('below-1280') ? ' below-1280' : ''); k.setAttribute('data-moved', '');     // in the menu a key is a line of the menu, with the classes it had kept for the way back
     const first = menu.querySelector('.menu-label')?.nextSibling ?? menu.firstChild;
     menu.insertBefore(k, del ? null : first); sync();
   }
