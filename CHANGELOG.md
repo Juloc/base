@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.98 (on dev; the release will be 2.0.1)
 
+- **Additive: `Spark.Max` and `NumberBox.SparkMax`:** the top of the scale, 100 for a share, so 67 % is two thirds high also when it never changes. Without it the highest value is the top, as before.
+
 ## 2.0.1-dev.97 (tagged 24 Dec)
 
 - **A key of a set-in bar answers the pointer (look change for every app with `Capsule` or `Tabs`, decision 1036):** a light plate under the pointer, pressed, open and keyboard told apart; token `--over-set-in`.
