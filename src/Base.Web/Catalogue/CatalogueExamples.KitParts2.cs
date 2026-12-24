@@ -130,12 +130,13 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Calendar", "Twelve months of a year", "A year as twelve small months (Google's year view): seven columns of days from the first day of the week, a dot under a day that has entries, today a filled circle in the accent, and every day a link. No script.", typeof(YearMonths))]
+    [Example("Calendar", "Twelve months of a year", "A year as twelve small months (Google's year view): seven columns of days from the first day of the week, a dot under a day that has entries (with Colours up to three dots in the colours of the entries), today a filled circle in the accent, and every day a link. No script.", typeof(YearMonths))]
     private static IComponent KitYearMonthsExample()
     {
         // show
         HashSet<DateOnly> busy = [new(2026, 1, 6), new(2026, 3, 17), new(2026, 5, 21), new(2026, 12, 3), new(2026, 12, 24), new(2026, 12, 25)];
-        return new YearMonths("catalog.year.label", 2026, new DateOnly(2026, 12, 3), busy, static day => "/base/catalog?day=" + day.ToString("yyyy-MM-dd"));
+        var colours = new Dictionary<DateOnly, IReadOnlyList<int>> { [new(2026, 12, 3)] = [0, 3, 2], [new(2026, 12, 8)] = [5], [new(2026, 12, 15)] = [6, 8], [new(2026, 7, 9)] = [1, 4, 7, 0] };
+        return new YearMonths("catalog.year.label", 2026, new DateOnly(2026, 12, 3), busy, static day => "/base/catalog?day=" + day.ToString("yyyy-MM-dd")) { Colours = colours };
         // end
     }
 

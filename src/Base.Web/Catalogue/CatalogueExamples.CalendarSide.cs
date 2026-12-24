@@ -11,7 +11,8 @@ internal static partial class CatalogueExamples
         // show
         return new El(Tag.Div, new MiniMonth(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 23), d => "/base/catalog?day=" + d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
                 "/base/catalog?month=2026-11", "/base/catalog?month=2027-01")
-            { Shown = (new(2026, 12, 21), new(2026, 12, 27)), Dots = new HashSet<DateOnly> { new(2026, 12, 4), new(2026, 12, 23), new(2026, 12, 24), new(2026, 12, 29) } });
+            { Shown = (new(2026, 12, 21), new(2026, 12, 27)), Dots = new HashSet<DateOnly> { new(2026, 12, 4), new(2026, 12, 29) },
+              Colours = new Dictionary<DateOnly, IReadOnlyList<int>> { [new(2026, 12, 10)] = [3], [new(2026, 12, 17)] = [0, 2], [new(2026, 12, 23)] = [0, 5, 6], [new(2026, 12, 24)] = [1, 8] } });
         // end
     }
 
