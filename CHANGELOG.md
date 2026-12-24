@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.95 (on dev; the release will be 2.0.1)
 
+- **Look change for every app (decision 1028): the phone's bottom bar.** A white key stands round the sign of the chosen place with its name in the accent below; the bar is the window less 16 px (440 px at most), up to five places share it, from six on four and a half are in sight; one form of the number at the sign's upper right corner (quiet numbers silent, no "needs attention"). On a phone the administration and the settings are no places of the bar any more: they are lines of the profile's menu, and the red number that hangs on them stands at the profile picture. No script sizes the places. A job key inside the three dots is a line like the others.
+
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
 - **Fixed: a card in a dialog over the page that names its field with `autofocus`** started in its first field instead (after a step was added to a task, the cursor stood in the title). The field it names has the cursor now.
@@ -36,7 +38,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.93 (tagged 24 Dec)
 
-- **Look change for every app (decision 1028): the phone's bottom bar.** A white key stands round the sign of the chosen place with its name in the accent below; the bar is the window less 16 px (440 px at most), up to five places share it, from six on four and a half are in sight; one form of the number at the sign's upper right corner (quiet numbers silent, no "needs attention"). On a phone the administration and the settings are no places of the bar any more: they are lines of the profile's menu, and the red number that hangs on them stands at the profile picture. No script sizes the places. A job key inside the three dots is a line like the others.
 - **Fixed: three faults of the filter bar.** A click beside an open list of filters on a computer only closes it and takes the choice over; it opened the row under it and the choice was lost. On a phone "Select" stands in the line of the search, also with active filters, and the chips use the whole width, with a soft edge only where something is left.
 - **Fixed: the "⋮" of a plain row in a `RowWell` was cut off by its row;** the open menu lies over the next rows now, as in the list of updates.
 - **Additive: grouped columns and an opened task as an approved draft wants them (decision 1031).** `GroupColumns.Fill`: from 900 px the page is as high as the window, each group scrolls its own rows, the foot stays in sight and the groups run to the window's edge; where the reader is survives a swap and a reload. `TaskSheet.Acts`, `LastAct`, `Title`, `Note` (`TaskWords`: fields that look like text and save when one leaves them), `TaskSheet.Heading` and `NewStep`, `TaskFact.Danger`. `MarkedField.Grows` (one line that grows) and `Send` (the key beside it). `CheckList.AtOnce`: one press chooses and sends. `DialogCard.AsSheet` (the shape of a `BottomSheet`, no empty foot) and `CrossGoesBack`. `Format.Column` and `h.ColumnDate(day)`: "Thu, 24 Dec". Text `fmt.column`.
@@ -179,7 +180,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **The marks of a list read better (changes some letters; decision 987):** a machine whose whole name is the label has it also when an older one would take it ("dev" is DEV, "dev-ssh" DS, in any order), and a label that would repeat takes another letter of the name before a number.
 - **A person of the hub can be joined to an account the app already has (additive, decision 1002; migrations `accounts/039`, `web/014`).** With a proof of the account in the browser (the base's session, or `IHubJoinProof` of a host) a sign-in with a new hub id asks one question and joins on one press; the account keeps password, second factor, role and place. `BaseAppOptions.HubAsksFirst` asks an unknown person "Do you already have an account here?" before anyone is made. A sign-in with a new hub id in an app that has accounts takes one more self-moving page (`/api/auth/hub/continue`). The account page has **Connect** and **Disconnect**. A session the hub made sets up no passkey; a joined account counts only at the hub it was joined at; the hub's or the app's sign-out ends a sign-in that waits. **Breaking** only for code that calls `ReadHasPassword`: it answers `PasswordFacts` now.
 - **A person of the hub reaches the app's hooks (decision 1001).** A new hub person is made together with the rows `IRegistrationHook` writes (`JoinKind.Hub`, one transaction; a refusal or a throw makes nobody), and a role the hub changes is told to `IPersonChanged`. **An app with a hook checks what it does for a hub person: it is called now.**
-
 
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
