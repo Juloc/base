@@ -45,7 +45,7 @@ class BPillSel extends HTMLElement {
 // the content, the keys that may move go into the "⋮" one by one from the end (the delete key last of all; the main action never), and the "⋮" shows only while it holds something. Without script every key stays.
 // <box> is the plate that must not get wider than the room, <bar> holds the keys and the "⋮" <more> with its <menu>, <movable> are the keys that may move.
 const fitKeys = ({ box, bar, more, menu, movable }) => {
-  for (const k of menu?.querySelectorAll(':scope > [data-moved]') ?? []) { k.removeAttribute('data-moved'); k.className = k.dataset.was; delete k.dataset.was; bar.insertBefore(k, more); }   // start again from the full bar
+  for (const k of menu?.querySelectorAll(':scope > [data-moved]') ?? []) { k.removeAttribute('data-moved'); k.className = k.dataset.was; delete k.dataset.was; if (k.dataset.tip) { k.title = k.dataset.tip; delete k.dataset.tip; } bar.insertBefore(k, more); }   // start again from the full bar
   const holds = () => !!menu && [...menu.children].some((c) => !c.classList.contains('menu-label'));
   const sync = () => { if (more) more.hidden = !holds(); };
   // a dock in the content has its column for room
@@ -63,7 +63,7 @@ const fitKeys = ({ box, bar, more, menu, movable }) => {
     const first = menu.querySelector('.menu-label')?.nextSibling ?? menu.firstChild;
     menu.insertBefore(k, del ? null : first); sync();
   }
-  for (const a of menu?.querySelectorAll('[data-moved] > .act-label') ?? []) { const btn = a.parentElement; if (btn.title === a.textContent) btn.removeAttribute('title'); }
+  for (const a of menu?.querySelectorAll('[data-moved] > .act-label') ?? []) { const btn = a.parentElement; if (btn.title === a.textContent) { btn.dataset.tip = btn.title; btn.removeAttribute('title'); } }
 };
 // The wide dock (.actions-dock, owner 20 Dec): the main action, then the other actions as keys with icon and name, then the "⋮" with the rest.
 const fitDock = (dock) => {

@@ -295,5 +295,28 @@ public class SplitViewTests
         var html = Whole(bar.Here);
         Assert.StartsWith("<div class=\"action-bar float-bar action-pill actions-dock under\"", html);
         Assert.Contains("bar-del", html);          // the red delete key stands as in the frame's dock
+        Assert.DoesNotContain("pill-", html);
+    }
+
+    [Fact]
+    public void A_pill_with_signs_when_narrow_stands_in_its_column_with_the_step_its_words_need()
+    {
+        ActionBar Bar(bool icons, int keys) => new(null, null, [new LinkButton("/r", "t.today", ButtonKind.Primary) { IconName = Ic.Reply },
+            .. Enumerable.Range(0, keys).Select(i => (IComponent)new LinkButton("/k" + i, "t.old", ButtonKind.Quiet) { IconName = Ic.Archive, IconOnly = i == 0 }),
+            new Button("t.old", ButtonKind.QuietDanger) { IconName = Ic.Trash }]) { Pill = true, Place = ActionPlace.Under, IconsWhenNarrow = icons };
+        string Write(ActionBar bar, PageUses uses) { bar.Registered = true; bar.Dock = PageActions.Of([bar]); return Whole(bar.Here, uses); }
+        var uses = new PageUses();
+        var html = Write(Bar(true, 5), uses);
+        // 18 + reply 110 + one sign 54 + four keys 4 x 110 + delete 120 = 742, the next step of 40
+        Assert.StartsWith("<div class=\"pill-col\"><div class=\"action-bar float-bar action-pill actions-dock under pill-icons pn-760\"", html);
+        Assert.Contains("c/PillIcons.css", uses.Files);
+        Assert.Matches("<a class=\"btn go top-act dock-act top-main\" href=\"/r\" title=\"Today\">", html);
+        Assert.Contains("class=\"btn ghost top-act dock-act pill-icon\" href=\"/k0\"", html);
+        Assert.Contains("<span class=\"act-label\">Older</span>", html);          // the name stays for a screen reader
+        var none = new PageUses();
+        var plain = Write(Bar(false, 5), none);
+        Assert.DoesNotContain("pill-", plain);
+        Assert.DoesNotContain("title=\"Today\"", plain);
+        Assert.DoesNotContain("c/PillIcons.css", none.Files);
     }
 }

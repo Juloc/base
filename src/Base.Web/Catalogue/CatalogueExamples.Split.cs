@@ -112,10 +112,16 @@ internal sealed class CatalogueMailSplitPage : Page
         if (_entry == 0) page.Title("catalog.split.list");
         else page.TitleOf(Subject(_entry)).Back(list);
         Button Key(string value, string text, string icon, ButtonKind kind = ButtonKind.Quiet) => new(text, kind) { FormId = Select, Name = "do", Value = value, IconName = icon };
+        LinkButton Go(string key, string icon, int to) => new("/base/catalog/mail-split?m=" + to + way, key, ButtonKind.Quiet) { IconName = icon };
         var keys = new ActionBar(null, null, _entry == 0
             ? [new LinkButton(list, "catalog.split.compose", ButtonKind.Primary) { IconName = Ic.Plus }]
-            : [new LinkButton(list, "catalog.split.reply", ButtonKind.Primary) { IconName = Ic.Reply }, Key("archive", "catalog.split.archive", Ic.Archive), Key("delete", "catalog.split.delete", Ic.Trash, ButtonKind.QuietDanger)])
+            :
+            [
+                new LinkButton(list, "catalog.split.reply", ButtonKind.Primary) { IconName = Ic.Reply }, Go("catalog.split.reply_all", Ic.ReplyAll, _entry), Go("catalog.split.forward", Ic.Forward, _entry), Key("archive", "catalog.split.archive", Ic.Archive),
+                Go("catalog.split.previous", Ic.Left, Math.Max(1, _entry - 1)), Go("catalog.split.next", Ic.Right, Math.Min(Total, _entry + 1)), Key("delete", "catalog.split.delete", Ic.Trash, ButtonKind.QuietDanger),
+            ])
         {
+            IconsWhenNarrow = true,
             Pill = true,
             Place = _entry == 0 ? ActionPlace.Dock : ActionPlace.Under,
             SelectionForm = Select,

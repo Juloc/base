@@ -478,6 +478,13 @@ public sealed class ActionBar(string? textKey, string? iconName, params ICompone
     /// </summary>
     public ActionPlace Place { get; init; }
 
+    /// <summary>
+    /// For <see cref="ActionPlace.Under"/>: where the column is too narrow for the keys' words, they show their sign alone (the main one too; the name stays as the tooltip and for a screen reader) and only what still has no room goes into the "⋮". The red delete key keeps
+    /// its word and stands apart. The server adds up the widths and a container query on the column picks words or signs, so nothing changes after the first paint. With it <see cref="LinkButton.IconOnly"/> and <see cref="Button.IconOnly"/> of a key hold
+    /// in the pill at every width. Off (the default): every key has its word and what has no room goes into the "⋮".
+    /// </summary>
+    public bool IconsWhenNarrow { get; init; }
+
     /// <summary>The place of the pill of a bar with <see cref="ActionPlace.Under"/> in the content; written by the server, no script moves it.</summary>
     public IComponent Here => new PillPlace(this);
 
@@ -493,7 +500,11 @@ public sealed class ActionBar(string? textKey, string? iconName, params ICompone
             if (bar.Place != ActionPlace.Under) throw new InvalidOperationException("ActionBar.Here is the place of a bar with Place = ActionPlace.Under.");
             if (!bar.Registered) throw new InvalidOperationException("A bar with Place = ActionPlace.Under is added to the page too (page.Add(bar)).");
             h.Use("c/PillPlace.css");
-            bar.Dock?.WriteDock(ref h, ShellFrame.PageMorePage, under: true);
+            if (bar.Dock is not { } dock) return;
+            if (!dock.Icons) { dock.WriteDock(ref h, ShellFrame.PageMorePage, under: true); return; }
+            // the column of the pill is what the keys' words have to fit, so it is a box of its own that sticks
+            h.Use("c/PillIcons.css");
+            h.Open(Tag.Div); h.Class("pill-col"u8); dock.WriteDock(ref h, ShellFrame.PageMorePage, under: true); h.Close(Tag.Div);
         }
     }
 
@@ -650,7 +661,7 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
     public string? Id { get; init; }
 
     /// <summary>The link as the top bar writes it (<see cref="PageActions"/>); see <see cref="Button.WriteSlot"/>.</summary>
-    internal void WriteSlot(ref Html h, bool iconOnly, string? extra, bool slot = false, bool menu = false, ButtonKind? as_ = null)
+    internal void WriteSlot(ref Html h, bool iconOnly, string? extra, bool slot = false, bool menu = false, ButtonKind? as_ = null, bool tip = false)
     {
         if (OffKey is { } why)
         {
@@ -674,6 +685,7 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
         if (Dialog) { h.Use("c/DialogHost.js"); h.Flag(Attr.DataDialog); }
         if (menu) { ButtonLook.MenuInside(ref h, labelKey, IconName, Words); h.Close(Tag.A); return; }
         ButtonLook.Content(ref h, labelKey, IconName, iconOnly);
+        if (tip && !iconOnly) h.AttrT(Attr.Title, labelKey);
         ButtonLook.Inside(ref h, labelKey, IconName, iconOnly, Words, slot, ButtonLook.Large(iconOnly, Mini ? ButtonSize.Small : Size, extra));
         h.Close(Tag.A);
     }
