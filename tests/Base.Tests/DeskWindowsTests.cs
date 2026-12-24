@@ -78,6 +78,23 @@ public class DeskWindowsTests
     private static async Task<string> Seen(StartAppKit kit, TestPerson who, string? device) =>
         WithoutTemplates(await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/probe-frames", who.Token, extraCookie: device is null ? null : "startapp_dev=" + device), TestContext.Current.CancellationToken)));
 
+    // ---- the sign for a tab of its own (decision 1051) ----
+
+    [Theory]
+    [InlineData("https://files.example.com/", true)]
+    [InlineData("", false)]
+    [InlineData("#", false)]
+    public void A_window_with_an_address_has_a_real_link_beside_reload_to_the_address_of_the_menu_line(string href, bool has)
+    {
+        var app = new AppEntry("files", "Files", "/icon.svg", href);
+        var html = HtmlWriterTests.Render((ref Html h) => new DeskWin(app, new DeskWindow("files", "https://files.example.com/", 0.1, 0.1, 0.5, 0.5, "normal"), new Text("files")).Write(ref h), HtmlWriterTests.Texts([("desk.open_tab", "Open in a new tab"), .. "desk.reload desk.minimize desk.maximize desk.window_menu desk.move desk.layouts desk.fullscreen desk.open common.close".Split(' ').Select(k => (k, k))]));
+        var link = Regex.Match(html, "<a class=\"d-wc d-wopen\"[^>]*>");
+        Assert.Equal(has, link.Success);
+        if (!has) return;
+        foreach (var part in new[] { "href=\"" + href + "\"", "target=\"_blank\"", "rel=\"noopener noreferrer\"", "aria-label=\"Open in a new tab\"", "title=\"Open in a new tab\"" }) Assert.Contains(part, link.Value);
+        Assert.True(html.IndexOf("data-act=\"reload\"", StringComparison.Ordinal) < link.Index && link.Index < html.IndexOf("data-act=\"min\"", StringComparison.Ordinal));
+    }
+
     // ---- the frame policy ----
 
     [Fact]
