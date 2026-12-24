@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
+- **Fixed: the notifications of the desk could not be scrolled, so older ones were out of reach.** The cards now scroll under a head and above the calendar, with a thin scrollbar, and keep their place when one is taken away. The centre and the phone's sheet show the newest 100 (were 30).
+- **The notifications have one head with "Mark all read" and "Clear all" (changes every app's look):** `NoticeList` writes the title "Notifications" and the two keys before `.notice-list` (not inside it any more), always visible on the desk and on the phone; "Mark all read" only while something is unread, nothing for an empty list. Before, the desk showed neither and the phone had "Clear all" at the foot. The hidden `h2` of `DeskFrame`'s panel is gone.
+
 ## 2.0.1-dev.87 (tagged 24 Dec)
 
 - **Four more parts in two forms (decision 984):** `SortableList`, `WeekdayChips`, `CheckChips`, `Gallery` take `Form` and `Look.Forms` (`Sortable`, `Weekdays`, `Chips`, `Gallery`). New: `CheckChip.IconName`, `GalleryItem.IconName`.
