@@ -2675,8 +2675,8 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             expect(await Eval("document.querySelectorAll('#c-chart-with-legend table.ch-data td').length.toString()") == cells, "the table lost cells");
             expect(await Eval("Math.round(document.querySelector('#c-chart-with-legend .ch-plot').getBoundingClientRect().height).toString()") == plot, "the plot changed its height");
             // decision 534: the layers that stay are stacked again from 0: layer 2 now starts (first point) at the height of layers 0 and 2 together, layer 0 did not move
-            // a layer is a plate: its face starts below the first point by the round shoulder (data-radius of the chart)
-            var top0 = "(l) => Math.round((Number(l.querySelector('.ch-face').getAttribute('d').match(/^M[\\d.\\-]+ ([\\d.\\-]+)/)[1]) - Number(document.querySelector('#c-chart-with-legend svg.ch-svg').dataset.radius)) * 100) / 100";
+            // a layer is a plate: its face starts below the first point by the round shoulder (data-r of the chart)
+            var top0 = "(l) => Math.round((Number(l.querySelector('.ch-face').getAttribute('d').match(/^M[\\d.\\-]+ ([\\d.\\-]+)/)[1]) - Number(document.querySelector('#c-chart-with-legend svg.ch-svg').dataset.r)) * 100) / 100";
             var want = await Eval("(() => { const v = (k) => document.querySelector('#c-chart-with-legend .ch-layer[data-k=\"' + k + '\"] .ch-face').dataset.v.split(',').map(Number)[0], top = Number(document.querySelector('#c-chart-with-legend svg.ch-svg').dataset.top); return String(Math.round((100 - (v(0) + v(2)) / top * 100) * 100) / 100); })()");
             var got = await Eval("String((" + top0 + ")(document.querySelector('#c-chart-with-legend .ch-layer[data-k=\"2\"]')))");
             expect(got == want, "after hiding key 1 the top of layer 2 at the first point is " + got + ", it should be " + want + " (the rest must sit on 0 with no gap)");
