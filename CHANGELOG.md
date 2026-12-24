@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.89 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.89 (tagged 24 Dec)
 
 - **A filter of a `FilterBar` is said by its symbol and the chosen names (look change for every app with a filter bar):** "[person] Mia, Ben, +3", as many names as fit; while nothing is chosen the symbol and the filter's own name, never "any". A screen reader and the tooltip always get the name. `FilterItem.Sign(icon)` sets the symbol, else the base takes one by what the filter is (calendar, check, person, list). The fields have one fixed width, a range of days a wider one in which two days with their years are read whole. The row no longer wraps and the search is wider: the filters that do not fit the bar's width stand behind "Filter" from the end, decided by the server's widths and the stylesheet, so nothing moves after load. An app has nothing to change.
 - **Additive: a grouped task list and an optional day and time (decision 997):** `GroupColumns` with `ColumnGroup` (groups of raised rows side by side from 900 px, one under another on a phone, folding that is remembered, a quiet `Foot`), `TaskRow`, `TickCell.Mark`, `Calm` and `Dialog`, and `WhenPick` (element `b-whenpick`, `WhenPick.TryRead`, `el.suggest`, `el.reset`, event `whenpick`). No other app changes; texts `whenpick.*`.
