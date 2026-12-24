@@ -220,7 +220,7 @@ public partial class FileTests
             if (max is { } m) fields.Add(("max", m.ToString()));
             var (response, html) = await Kit.SendFormAsync($"/files/{file}/share", who.Who, [.. fields]);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            var found = TokenPattern().Match(html);
+            var found = TokenPattern().Match(html.Replace("<wbr>", ""));      // the address as a person copies it
             Assert.True(found.Success, "the page shows the address once");
             return found.Groups[1].Value;
         }
@@ -711,7 +711,7 @@ public partial class FileTests
         // the press of "Really?" runs the step at once: the link is made and its address is in the answer
         var made = await w.Kit.PressReallyAsync(w.Ann.Who, asked.Html);
         Assert.Equal(HttpStatusCode.OK, made.Response.StatusCode);
-        Assert.True(TokenPattern().Match(made.Html).Success, "the page shows the address once");
+        Assert.True(TokenPattern().Match(made.Html.Replace("<wbr>", "")).Success, "the page shows the address once");
         Assert.Equal(1L, await w.Db.ScalarAsync<long>("select count(*) from file_links"));
         // through the form of the page, with its own press, a second one is made without any question
         var token = await w.LinkAsync(w.Ann, id);

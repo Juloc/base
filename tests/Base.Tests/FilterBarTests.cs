@@ -214,6 +214,38 @@ public class FilterBarTests
     }
 
     [Fact]
+    public void The_dropdowns_and_the_date_field_are_written_finished_so_nothing_changes_when_the_script_starts()
+    {
+        var html = Render(Bar(Filters(state: "open", from: "2026-12-01", to: "2026-12-09", week: true)));
+        Assert.Contains("<button class=\"dd-button\" type=\"button\"><span class=\"dd-value\"><span class=\"dd-prefix\">State: </span><span class=\"dd-v\">Open</span></span>", html);
+        Assert.Contains("<span class=\"bd-prefix\">Due: </span><span class=\"bd-v\">1.–9.12.2026</span>", html);       // the test reads German: a day as 19.12.2026, as DatePicker.js writes it
+        Assert.Contains("<span class=\"dd-prefix\">Created: </span><span class=\"dd-v\">This week</span>", html);
+        Assert.DoesNotContain("data-auto", html);
+    }
+
+    [Theory]
+    [InlineData(new[] { "Open", "Done" }, "Open, Done")]
+    [InlineData(new[] { "Open", "Waiting for reply", "Done" }, "Open +2")]
+    [InlineData(new[] { "A very long name of a choice", "Done" }, "2 chosen")]
+    public void Several_chosen_names_are_shortened_by_their_length_the_same_on_server_and_in_the_script(string[] names, string expected) =>
+        Assert.Equal(expected, FormSelect.ChosenText(names, "any", "{n} chosen"));
+
+    [Fact]
+    public void A_bar_with_at_most_two_filters_is_marked_to_stay_in_the_line_and_a_bar_with_only_a_search_has_no_apply_and_no_filter_key()
+    {
+        Assert.Contains("class=\"fb-form few\"", Render(Bar(Filters()[..2])));
+        Assert.Contains("class=\"fb-form\"", Render(Bar(Filters()[..3])));
+        var search = Render(Bar([]));
+        Assert.DoesNotContain("fb-open", search);
+        Assert.DoesNotContain("type=\"submit\"", search);
+        Assert.DoesNotContain("filter-sheet", search);
+        Assert.Contains("type=\"search\"", search);
+        var alone = Render(new FilterBar("s", "/", Filters()) { HasSearch = false });
+        Assert.DoesNotContain("type=\"search\"", alone);
+        Assert.Contains("fb-open", alone);
+    }
+
+    [Fact]
     public async Task Each_filter_of_the_start_apps_list_answers_through_the_address()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
@@ -250,5 +282,28 @@ public class FilterBarTests
         Assert.Contains("class=\"fbar\"", html);
         Assert.DoesNotContain("filter=2", html);
         Assert.DoesNotContain("fb-3", html);
+    }
+
+    [Fact]
+    public void A_strip_gives_the_phones_bar_one_key_with_the_number_of_active_filters_and_a_plain_bar_stays_as_it_was()
+    {
+        var strip = new FilterBar("s", "/", Filters(state: "open", week: true)) { Strip = true };
+        var html = Render(strip);
+        Assert.Contains("class=\"fbar strip\"", html);
+        var key = Assert.Single(strip.PhoneKeys().Filters);
+        Assert.Equal("#filter-sheet", key.Href);
+        Assert.Contains("id=\"filter-sheet\"", html);
+        Assert.Equal(2, key.Count);
+        Assert.Empty(new FilterBar("s", "/", []) { Strip = true }.PhoneKeys().Filters);
+        Assert.Contains("class=\"fbar\"", Render(Bar(Filters())));
+    }
+
+    [Fact]
+    public void Tabs_beside_the_title_are_in_the_head_right_after_it()
+    {
+        var html = Render(new PageHead(null, "Today", null, null, null, []) { Tabs = new Text("TABS") });
+        Assert.Contains("class=\"page-head with-tabs\"", html);
+        Assert.Contains("</h1></div><div class=\"page-actions page-tabs\">TABS</div>", html);
+        Assert.DoesNotContain("page-tabs", Render(new PageHead(null, "Today", null, null, null, [])));
     }
 }
