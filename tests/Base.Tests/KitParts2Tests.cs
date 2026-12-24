@@ -205,10 +205,20 @@ public class KitParts2Tests
     {
         (string, string)[] texts = [("t.text", "Moved."), ("t.undo", "Undo")];
         var link = Render(new Toast(new T("t.text"), new HintAction("/undo", "t.undo")), texts);
-        Assert.Contains("<a class=\"btn link toast-action\" href=\"/undo\">", link);
+        Assert.Contains("<a class=\"btn toast-action\" href=\"/undo\">", link);
         var post = Render(new Toast(new T("t.text"), new HintAction("/undo", "t.undo", Post: true)), texts);
         Assert.Contains("<form class=\"toast-form\" method=\"post\" action=\"/undo\">", post);
-        Assert.Contains("<button class=\"btn link toast-action\" type=\"submit\">Undo</button>", post);
+        Assert.Matches("<button class=\"btn toast-action\" type=\"submit\"><svg.*?#refresh\"></use></svg><span>Undo</span></button>", post);
         Assert.DoesNotContain("<form", Render(new Toast(new T("t.text")), texts));
+
+        // an error stays until it is closed, with a key that works without script; a toast in place has no ring; the second line is a word of the data
+        var failed = Render(new Toast(new T("t.text")) { Tone = "danger" }, [.. texts, ("common.close", "Close")]);
+        Assert.Contains("#alert\"", failed);
+        Assert.Matches("<label class=\"toast-close btn ghost icon-only\"><input class=\"sr-only\" type=\"checkbox\" aria-label=\"Close\">", failed);
+        Assert.DoesNotContain("toast-ring", failed);
+        var named = Render(new Toast(new T("t.text")) { Detail = "<b>x</b>", Icon = "trash" }, texts);
+        Assert.Contains("<b>Moved.</b><span class=\"toast-sub\">&lt;b&gt;x&lt;/b&gt;</span>", named);
+        Assert.Contains("#trash\"", named);
+        Assert.DoesNotContain("toast-close", named);
     }
 }

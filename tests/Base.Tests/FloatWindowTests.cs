@@ -23,6 +23,7 @@ public class FloatWindowTests
     {
         public Guid Owner;
         public bool Fail;
+        public bool Shrunk;
         public ValueTask<FloatWindow?> OpenFor(RequestScope scope, Caller caller, CancellationToken ct)
         {
             if (Fail) throw new InvalidOperationException("broken");
@@ -30,7 +31,7 @@ public class FloatWindowTests
                 ? new FloatWindow
                 {
                     Key = "d1", TitleText = "Reply", BarTitle = "Draft to Lena", Subtitle = "Lunch on Thursday", Body = new Draft(), FormId = "compose", SaveHref = "/settings", CloseHref = "/settings/close",
-                    PageHref = "/account",
+                    PageHref = "/account", ShrunkUnlessAsked = Shrunk,
                     Actions = [new("common.back", Ic.Send, WindowActionKind.Main) { Name = "do", Value = "send" }, new("common.close", Ic.Trash, WindowActionKind.Quiet) { Action = "/settings/discard" }],
                 }
                 : null);
@@ -49,6 +50,34 @@ public class FloatWindowTests
         var response = await kit.Client.SendAsync(req, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task A_window_that_is_shrunk_unless_asked_shows_its_bar_to_another_browser_and_on_a_phone_after_the_page_it_was_brought_up_on()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var drafts = new Drafts { Shrunk = true };
+        await using var kit = await Start(db, drafts);
+        var owner = await kit.AddPersonAsync("mia", "member");
+        drafts.Owner = owner.Id;
+        async Task<string> State(string? cookie, string agent)
+        {
+            var req = kit.Get("/settings", owner.Token);
+            req.Headers.TryAddWithoutValidation("User-Agent", agent);
+            if (cookie is not null) req.Headers.Add("Cookie", Cookie + "=" + cookie);
+            var html = await (await kit.Client.SendAsync(req, TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+            return System.Text.RegularExpressions.Regex.Match(html, "<b-window class=\"cw\" data-state=\"([a-z]+)\"").Groups[1].Value;
+        }
+        const string Computer = "Mozilla/5.0 (X11; Linux x86_64) Chrome/140 Safari/537.36", Phone = "Mozilla/5.0 (iPhone) Version/18 Mobile/15E148 Safari/604.1";
+
+        Assert.Equal("small", await State(null, Computer));                 // another device
+        Assert.Equal("small", await State("open.other", Computer));
+        Assert.Equal("open", await State("open.d1", Computer));
+        Assert.Equal("full", await State("full.d1", Computer));
+        Assert.Equal("open", await State("open..f", Computer));             // ShowWindow
+        Assert.Equal("open", await State("open..f", Phone));
+        Assert.Equal("small", await State("open.d1", Phone));               // the next page of a phone
+        Assert.Equal("small", await State("small.d1", Computer));
     }
 
     [Fact]

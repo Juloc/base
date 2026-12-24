@@ -72,6 +72,9 @@ public static class StartAppHost
     /// <summary>The flag that gives the start app a desk with three made-up apps (decision 398): the search of the desktop at <c>/desk/search</c>, shown in the catalogue's demo desk. It needs connect, so it turns that on too.</summary>
     public const string DeskDemoFlag = "--desk-demo";
 
+    /// <summary>The flag that switches <c>BaseAppOptions.AppTouch</c> on, to try it on a phone (decision 996).</summary>
+    public const string AppTouchFlag = "--app-touch";
+
     // the other apps of the catalogue's demo desk: the server refuses the cells of an app the person has not (ChangeDesk), so what the demo shows is here
     private static readonly AppEntry[] ShownByDeskDemo = [new("mail", "Mail", "/icon.svg", "https://mail.example.com/", Symbol: "inbox"), new("photos", "Photos", "/icon.svg", "https://photos.example.com/", Symbol: "image"), new("finance", "Finance", "/icon.svg", "https://finance.example.com/", Symbol: "coin"), new("nas", "NAS", "/icon.svg", "https://nas.example.com/", Symbol: "disk"), new("remote", "Remote", "/icon.svg", "https://remote.example.com/", Symbol: "monitor"), new("updates", "Updates", "/icon.svg", "https://updates.example.com/", Symbol: "refresh")];
 
@@ -87,6 +90,7 @@ public static class StartAppHost
         if (args.Contains(ConnectDemoFlag) || args.Contains(DeskDemoFlag)) definition = definition with { Connect = ConnectDemo };
         if (args.Contains(DeskDemoFlag))
             definition = definition with { Desk = new Base.Web.Desk.DeskOptions { OwnPlaces = true, Apps = _ => [new("todo", "Todo", "/icon.svg", "/", Symbol: "check"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates", Symbol: "calendar"), new("notes", "Notes", "/icon.svg", "https://notes.example.com/", Symbol: "school"), new("files", "Files", "/icon.svg", "https://files.example.com/", Symbol: "folder"), new("docker", "Docker", "/icon.svg", "https://docker.example.com/", Symbol: "cpu"), new("caddy", "Caddy", "/icon.svg", "https://caddy.example.com/", Symbol: "shield"), new("catalog", "Catalogue", "/icon.svg", "/base/catalog", Symbol: "folder"), .. ShownByDeskDemo] } };
+        if (args.Contains(AppTouchFlag)) definition = definition with { AppTouch = true };
         builder.Services.AddBinPurge("sk_items");        // the housekeeping of the bin (decision 484): what went into it more than 30 days ago is removed
         builder.Services.AddScoped<IHintNames, Items.ItemHintNames>();        // the name in the toast of a delete (decision 571): the title, only if the person may read the entry
         builder.AddBase(definition);

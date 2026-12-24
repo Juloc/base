@@ -348,6 +348,57 @@ public class UpdatePartsTests
         Assert.DoesNotContain("is-retry", other); Assert.DoesNotContain("Try again", other); Assert.DoesNotContain("#refund", other); Assert.Contains("badge gone", other);
     }
 
+    private static UpdateRow Mine(UpdateRowState state, bool putBack = false) => new("x", "/x")
+    {
+        Id = "x", State = state, PutBack = putBack, From = "1", To = "2", Step = 1, StepPercent = 40, Percent = 28, Now = "Download", SkipAddress = "/skip", Do = new LinkButton("/mine", "common.save", ButtonKind.Outline),
+    };
+
+    [Theory]
+    [InlineData(UpdateRowState.Ready, false)]
+    [InlineData(UpdateRowState.Running, false)]
+    [InlineData(UpdateRowState.Done, false)]
+    [InlineData(UpdateRowState.Failed, false)]
+    [InlineData(UpdateRowState.Failed, true)]
+    public void A_part_of_the_caller_stands_in_the_first_place_in_every_state_with_nothing_beside_it(UpdateRowState state, bool putBack)
+    {
+        var html = Render(Mine(state, putBack).AsList());
+        Assert.Contains("has-do", html);
+        Assert.Contains("<span class=\"ur-slot\"><span class=\"ur-do\"><a ", html);
+        Assert.Contains("href=\"/mine\"", html);
+        Assert.DoesNotContain("ur-one", html); Assert.DoesNotContain("ur-pct", html); Assert.DoesNotContain("ur-state", html);
+        Assert.DoesNotContain("class=\"badge", html); Assert.DoesNotContain("28 %", html); Assert.DoesNotContain("is-retry", html);
+        Assert.Contains("<span class=\"ur-skip\">", html); Assert.Contains("action=\"/skip\"", html);       // the second place is as it was
+        Assert.Equal(5, Count(html, "<i>") + Count(html, "<i class="));
+        if (state is UpdateRowState.Running or UpdateRowState.Failed) Assert.Contains("<span class=\"ur-now\">Download</span>", html);
+    }
+
+    [Fact]
+    public void A_row_without_a_part_of_its_own_is_as_before_and_a_skipped_one_ignores_it()
+    {
+        var plain = Render(Row().AsList());
+        Assert.DoesNotContain("has-do", plain); Assert.DoesNotContain("ur-do", plain);
+        Assert.Contains("<span class=\"row-end\"><span class=\"ur-slot\"><span class=\"ur-one\">", plain);
+        Assert.Contains("<span class=\"ur-pct\" hidden>28 %</span><span class=\"ur-state\"></span></span><span class=\"ur-skip\">", plain);
+        UpdateRow Skipped(IComponent? mine) => new("x", "/x") { Undo = true, To = "2", SkipAddress = "/s", ActionAddress = "/go", Do = mine };
+        Assert.Equal(Render(Skipped(null).AsList()), Render(Skipped(new LinkButton("/mine", "common.save", ButtonKind.Outline)).AsList()));
+    }
+
+    [Fact]
+    public void A_part_of_its_own_refuses_a_key_a_link_or_an_action_of_the_row()
+    {
+        var mine = new LinkButton("/mine", "common.save", ButtonKind.Outline);
+        Assert.Throws<ArgumentException>(() => Render(new UpdateRow("x", "/x") { Do = mine, ActionAddress = "/go" }.AsList()));
+        Assert.Throws<ArgumentException>(() => Render(new UpdateRow("x", "/x") { Do = mine, Key = new("common.save", "check", "/r") }.AsList()));
+        Assert.Throws<ArgumentException>(() => Render(new UpdateRow("x", "/x") { Do = mine, Open = new LinkButton("/o", "common.save", ButtonKind.Outline) }.AsList()));
+    }
+
+    [Fact]
+    public void Rows_with_a_part_of_their_own_are_counted_as_the_others()
+    {
+        var list = Render(new UpdateList([Mine(UpdateRowState.Ready), Mine(UpdateRowState.Running), Mine(UpdateRowState.Failed, true), Mine(UpdateRowState.Done)]) { Title = "Apps" });
+        Assert.Contains("3 updates", list);
+    }
+
     [Fact]
     public void A_narrow_list_has_its_short_words_and_a_place_has_a_tag_slot()
     {

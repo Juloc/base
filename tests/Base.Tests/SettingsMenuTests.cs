@@ -154,6 +154,9 @@ public class SettingsMenuTests
         Assert.Contains($"href=\"{first}\"", list);
         Assert.Equal(first, Regex.Match(list, """"<a class="area-item" href="([^"]+)"""").Groups[1].Value);      // the first of the list
 
+        // opened from the guided setup it keeps the list, with the step above it, at every width
+        Assert.DoesNotContain("data-first", Between(await Page(kit, "/settings?setup=address", member), "<nav class=\"area-list\"", "</nav>"));
+
         var adminList = Between(await Page(kit, "/administration", admin), "<nav class=\"area-list\"", "</nav>");
         Assert.Contains("href=\"/settings/installation\"", adminList);
         Assert.Contains("Wer die App nutzt, Einladungen, Rollen", adminList);

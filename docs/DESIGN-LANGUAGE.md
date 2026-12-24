@@ -44,6 +44,7 @@ Rules:
 - **Every highlight background is fully round (pill or circle) and inset; neighbours keep a gap (`--hl-gap`), never touching.** This holds for hover, focus, pressed, selected, current and marked: a menu, dropdown or sheet item is a pill (`--hl-r`) inset by `--hl-inset` from its container and separated from the next by `--hl-gap`; an icon-only key is a circle; a calendar day is a circle, a range is one pill-shaped band per week row with room around its end keys.
 - **Disabled** fades the whole part (one token of opacity in the kit's one disabled rule) and takes no press.
 - **Busy** keeps the size of the part; the label is replaced by a spinner.
+- **What runs (install, update, progress, states, counters) changes live where it stands** (decision 995): no reload, no change of page, no jump. A key that starts a job is a `JobKey` and shows progress, result and fault in itself, in one width; a percent fills it, an unknown one is a quiet ring. No dots as a state and no toast for each step.
 
 ## 3. Colour
 
