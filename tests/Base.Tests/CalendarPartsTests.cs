@@ -94,6 +94,17 @@ public class CalendarPartsTests
     }
 
     [Fact]
+    public void An_entry_opens_as_a_dialog_only_when_the_page_asks()
+    {
+        var plain = Render(new DayRail("l", [new TimeBlock("A", 600, 60, 1, "/a")]) { AllDay = [new AllDayItem("B", 1, "/b")] });
+        Assert.DoesNotContain("data-dialog", plain);
+        var rail = Render(new DayRail("l", [new TimeBlock("A", 600, 60, 1, "/a") { Dialog = true }, new TimeBlock("C", 700, 60) { Dialog = true }]) { AllDay = [new AllDayItem("B", 1, "/b") { Dialog = true }] });
+        Assert.Equal(2, rail.Split("data-dialog").Length - 1);                       // never on an entry without an address
+        var day = new DateOnly(2026, 12, 2);
+        Assert.Contains("data-dialog", Render(new Agenda("l", day, [new AgendaDay(day, [new AgendaEntry("A", "10:00", 1, "/a") { Dialog = true }])])));
+    }
+
+    [Fact]
     public void The_days_of_the_neighbouring_months_show_their_entries_only_when_the_page_asks()
     {
         var month = Period.Of(PeriodKind.Month, new DateOnly(2026, 12, 5));

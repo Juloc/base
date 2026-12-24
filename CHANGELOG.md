@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.88 (on dev; the release will be 2.0.1)
 
+- **`TimeBlock.Dialog`, `AllDayItem.Dialog`, `AgendaEntry.Dialog` (additive, off by default):** the entry's page opens as a dialog over the calendar, as `LinkButton.Dialog` does.
+- **A dialog's foot with two icon keys and two worded keys on a phone:** the worded keys stand without their icons, so no word runs over the key's edge.
 - **`MonthGrid.Neighbours` (additive, off by default):** the days of the neighbouring months in the first and last week show their entries, paler, and are links; `MonthGrid.Weeks(month)` names the days the page has to pass.
 - **The date in a phone's calendar bar is always one line (`CalendarBar.InTopBar`):** the bar counts the room of the date and the view instead of the page's name, so the page's further actions stand behind the "⋮" on a phone; the same for every view.
 - **New: `WhenRow` (additive, decision 958): day, from and to in one line, the end follows the start.** The day reads "Tue, 22 Dec" and opens the date picker; times are typed ("1830", "18:30", "18"); "All day" and "Several days" are lines with a switch; past midnight the last day follows; errors stand below the whole line. The server reads it with `WhenRow.TryRead` (codes `required`, `invalid`, `end_not_after_start`). Texts `whenrow.*`, `form.error.end_not_after_start`, `Tag.BWhen`, catalogue example "Day, from and to", `WhenRowTests`.
