@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.90 (on dev; the release will be 2.0.1)
 
+- **Additive: an updates list acts in place (decision 1025):** `UpdateList.SwapParts` makes the rows' posts (skip, show again, a row's own key) run in the background and exchange the named parts; `UpdateRow.Do` may now stand in the place of a row's `Key`. Without them the markup is unchanged.
+
 ## 2.0.1-dev.89 (tagged 24 Dec)
 
 - **Additive: a grouped task list and an optional day and time (decision 997):** `GroupColumns` with `ColumnGroup` (groups of raised rows side by side from 900 px, one under another on a phone, folding that is remembered, a quiet `Foot`), `TaskRow`, `TickCell.Mark`, `Calm` and `Dialog`, and `WhenPick` (element `b-whenpick`, `WhenPick.TryRead`, `el.suggest`, `el.reset`, event `whenpick`). No other app changes; texts `whenpick.*`.

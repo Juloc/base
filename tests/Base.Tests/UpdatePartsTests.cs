@@ -388,8 +388,37 @@ public class UpdatePartsTests
     {
         var mine = new LinkButton("/mine", "common.save", ButtonKind.Outline);
         Assert.Throws<ArgumentException>(() => Render(new UpdateRow("x", "/x") { Do = mine, ActionAddress = "/go" }.AsList()));
-        Assert.Throws<ArgumentException>(() => Render(new UpdateRow("x", "/x") { Do = mine, Key = new("common.save", "check", "/r") }.AsList()));
         Assert.Throws<ArgumentException>(() => Render(new UpdateRow("x", "/x") { Do = mine, Open = new LinkButton("/o", "common.save", ButtonKind.Outline) }.AsList()));
+    }
+
+    [Fact]
+    public void A_part_of_its_own_stands_in_the_place_of_a_rows_own_key_and_the_row_stays_no_update()
+    {
+        var row = new UpdateRow("x", "/x") { State = UpdateRowState.Failed, From = "gone", Key = new("common.save", "check"), Do = new LinkButton("/mine", "common.save", ButtonKind.Outline) };
+        var list = Render(new UpdateList([row]) { Title = "Home" });
+        Assert.Contains("is-fail is-own has-do", list);
+        Assert.Contains("<span class=\"ur-slot\"><span class=\"ur-do\"><a ", list);
+        Assert.Contains("<span class=\"rm ur-sub\">gone</span>", list);       // the second line stands: no step marks in its place
+        Assert.DoesNotContain("ur-one", list); Assert.Contains("up to date", list);
+    }
+
+    [Fact]
+    public void A_list_with_parts_to_swap_wraps_its_rows_and_one_without_is_as_before()
+    {
+        var mine = new JobKey("/go", "common.save") { PhoneRound = true };
+        UpdateRow[] rows = [new UpdateRow("x", "/x") { SkipAddress = "/skip", Do = mine }];
+        var plain = Render(new UpdateList(rows) { Title = "Apps" });
+        Assert.DoesNotContain("b-swap", plain);
+        var swapping = Render(new UpdateList(rows) { Title = "Apps", SwapParts = ["head", "board"] });
+        Assert.Contains("<b-swap data-parts=\"head board\"><ul class=\"list ur-list\">", swapping);
+        Assert.Contains("</ul></b-swap></section>", swapping);
+        Assert.Equal(plain, swapping.Replace("<b-swap data-parts=\"head board\">", "").Replace("</b-swap>", ""));
+        // the key inside posts its own form: it takes the submit before the b-swap around it sees it, and the script of b-swap leaves a taken one alone
+        Assert.Contains("<b-jobkey", swapping);
+        Assert.Contains("event.defaultPrevented", Repo.Read("src", "Base.Ui", "Components", "Swap", "Swap.js"));
+        Assert.Contains("this.addEventListener('submit', this.#press)", Repo.Read("src", "Base.Ui", "Components", "JobKey", "JobKey.js"));
+        Assert.DoesNotContain("b-swap", Render(new UpdateList([]) { Title = "Laptop", Current = true, SwapParts = ["board"] }));
+        Assert.Throws<ArgumentException>(() => Render(new UpdateList(rows) { SwapParts = ["Not a name"] }));
     }
 
     [Fact]
