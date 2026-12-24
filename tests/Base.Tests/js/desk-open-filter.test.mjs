@@ -160,3 +160,50 @@ test('programs: names stay text, only a small PNG is a picture, the list is capp
   for (const programs of ['x', [{ app: '../x' }], [{ app: 'a' }, { app: 'a' }], [{ app: 'a', name: 1 }], Array.from({ length: 81 }, (_, i) => ({ app: 'a' + i }))]) assert.equal(told({ programs }), null, JSON.stringify(programs).slice(0, 40));
   assert.equal(told({ programs: Array.from({ length: 80 }, (_, i) => ({ app: 'a' + i })) }).programs.length, 80);
 });
+
+// ---- the fields of decision 1047: tray, open, meter, give, colour, the new icons; each wrong one falls away alone, the bar stays ----
+const barOf = (tool) => acceptOpen(msg({ t: 'base.desk.bar', tools: [{ id: 'a', label: 'A', ...tool }] }), frame, APP);
+const HOSTILE = [undefined, null, '', ' ', '1', -1, 1.5, 101, 1e308, -Infinity, Infinity, NaN, true, false, [], [1], {}, { valueOf: () => 1 }, '<img src=x onerror=alert(1)>', 'x'.repeat(100000), 'a b', '__proto__'];
+
+test('tray: a name of the shape of a tool id, else the field alone falls away', () => {
+  assert.equal(barOf({ tray: 'menu' }).tools[0].tray, 'menu');
+  assert.equal(barOf({ tray: 'a'.repeat(32) }).tools[0].tray, 'a'.repeat(32));
+  for (const tray of [...HOSTILE, 'a'.repeat(33), 'Menu', 'a"b', 'a.b']) {
+    const got = barOf({ tray });
+    if (tray === '1') continue;      // a digit is a name too
+    assert.ok(got, 'the bar stays for ' + String(tray).slice(0, 20));
+    assert.ok(!('tray' in got.tools[0]), String(tray).slice(0, 20));
+  }
+});
+
+test('open: true alone', () => {
+  assert.equal(barOf({ open: true }).tools[0].open, true);
+  for (const open of HOSTILE.filter((x) => x !== true)) assert.ok(!('open' in barOf({ open }).tools[0]), String(open).slice(0, 20));
+});
+
+test('meter: a finite number from 0 to 100', () => {
+  for (const meter of [0, 1.5, 42, 100]) assert.equal(barOf({ meter }).tools[0].meter, meter);
+  for (const meter of HOSTILE.filter((x) => x !== 1.5)) {
+    if (typeof meter === 'number' && meter >= 0 && meter <= 100) continue;
+    assert.ok(!('meter' in barOf({ meter }).tools[0]), String(meter).slice(0, 20));
+  }
+});
+
+test('give: a whole number from 1 to 9', () => {
+  for (const give of [1, 5, 9]) assert.equal(barOf({ give }).tools[0].give, give);
+  for (const give of [...HOSTILE, 0, 10, 2.5]) assert.ok(!('give' in barOf({ give }).tools[0]), String(give).slice(0, 20));
+});
+
+test('colour: 0 to 9, only on a tool with go', () => {
+  for (const colour of [0, 9]) assert.equal(barOf({ go: true, colour }).tools[0].colour, colour);
+  assert.ok(!('colour' in barOf({ colour: 3 }).tools[0]));
+  for (const colour of [...HOSTILE, 10, 'red', 'cat-1']) {
+    if (colour === -1 || colour === 1.5 || colour === 101 || typeof colour !== 'number') assert.ok(!('colour' in barOf({ go: true, colour }).tools[0]), String(colour).slice(0, 20));
+  }
+});
+
+test('the signs of a load are known; a field the desk does not know is dropped, never the bar', () => {
+  for (const icon of ['cpu', 'memory', 'disk']) assert.equal(barOf({ icon }).tools[0].icon, icon);
+  const got = barOf({ frobnicate: 'x', style: 'color:red', className: 'd-wgo', html: '<b>', url: 'https://example.org/' });
+  assert.deepEqual(got.tools[0], { id: 'a', label: 'A', text: '', chevron: false, pill: false });
+});
