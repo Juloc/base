@@ -527,8 +527,8 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
 
         // the legend: what each colour is (plain text; with script the keys become buttons that hide a layer, data-k ties a key to its layer)
         // (a selector whose chips pick the series is the legend: the keys are then not written twice)
-        // (a ranking with one series needs no key either: the row's name says what it is)
-        if (Select is not ChartSelect { PicksSeries: true } && !(formB && horizontal && series.Count == 1))
+        // (one series alone needs no key either: the title, or in a ranking the row's name, says what it is)
+        if (Select is not ChartSelect { PicksSeries: true } && !(series.Count == 1 && (TitleKey is not null && !MarkHighest || formB && horizontal)))
         {
             h.Open(Tag.Div); h.Class("ch-legend"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "chart.legend");
             for (var s = 0; s < series.Count; s++)
@@ -565,7 +565,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         if (horizontal) h.Class("ch-bars-h"u8); else if (bars || columnsArea) h.Class("ch-bars"u8);
         if (bars && stacked) h.Class("ch-stack"u8);
         if (lines) h.Class("ch-lines"u8);
-        if (isArea) { h.Class("ch-area"u8); if (area == AreaForm.Band) h.Class("f-band"u8); else if (area == AreaForm.Columns) h.Class("f-cols"u8); }
+        if (isArea) { h.Class("ch-area"u8); if (area == AreaForm.Band) { h.Class("f-band"u8); if (series.Count > 1) h.Class("ch-room-" + TagRoom(format, n)); } else if (area == AreaForm.Columns) h.Class("f-cols"u8); }
         if (formB) h.Class("f-b"u8);
         h.Open(Tag.Div); h.Class("ch-plot"u8); if (Height != DefaultHeight && !horizontal) h.Class("ch-h-" + Height); if (horizontal) h.Class("ch-fit"u8); if (formB) h.Class("ch-bare"u8);
         h.Set(Attr.Role, "group"); if (TitleKey is not null) h.AttrT(Attr.AriaLabel, TitleKey); h.Set(Attr.AriaDescribedBy, summaryId);
@@ -601,7 +601,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         // the axis: up to five labels at their place on the line; on a phone every second one is dropped by the stylesheet (first, middle and last stay)
         if (!horizontal)
         {
-        h.Open(Tag.Div); h.Class("ch-axis"u8); h.Set(Attr.AriaHidden, "true");
+        h.Open(Tag.Div); h.Class("ch-axis"u8); if (bars && n <= MaxBarLabels) h.Class("ch-cells"u8); h.Set(Attr.AriaHidden, "true");      // as many cells as columns: a label stands exactly under its own
         if (bars)
         {
             // a label under the middle of each group of bars (at most twelve; on a phone every second one is dropped when there are more than six)
@@ -615,14 +615,15 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         }
         else
         {
-            var at = ChartMath.AxisIndices(n);
+            var every = n <= MaxBarLabels && points.All(p => p.Label.Length <= 4);      // twelve months have room for all their names, as under columns
+            var at = every ? [.. Enumerable.Range(0, n)] : ChartMath.AxisIndices(n);
             for (var k = 0; k < at.Length; k++)
             {
                 var i = at[k];
                 h.Open(Tag.Span);
                 h.Class("ch-x-" + (n == 1 ? 50 : (int)Math.Round((double)i / (n - 1) * 100)));
                 if (at.Length > 1) { if (k == 0) h.Class("first"u8); else if (i == n - 1) h.Class("last"u8); }      // one label stands in the middle
-                if (at.Length > 3 && k % 2 == 1) h.Class("ch-opt"u8);                                               // a phone drops every second one: still even
+                if (at.Length > (every ? 6 : 3) && k % 2 == 1) h.Class("ch-opt"u8);                                               // a phone drops every second one: still even
                 h.Text(points[i].Label);
                 h.Close(Tag.Span);
             }
@@ -912,6 +913,11 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         h.Close(Tag.Div);
     }
 
+    private static int TagWidth(string text) => Math.Max(28, text.Length * 7 + 10);
+
+    /// <summary>The room at the right of the plot for the last values of a band (px, in steps of 8): they stand beside the plot, never on the line.</summary>
+    private int TagRoom(Func<double, string> format, int n) => Math.Clamp((series.Select((_, s) => TagWidth(format(points[n - 1].Values[s]))).Max() + 8 + 7) / 8 * 8, 40, 128);
+
     /// <summary>Form Band: each series a thick raised band on the ground (not summed), a knob on its last value; with several series each last value in a chip at the right.</summary>
     private void WriteBands(ref Html h, Func<double, string> format, double top, int n)
     {
@@ -944,10 +950,10 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         for (var s = 0; s < series.Count; s++)
         {
             var text = format(points[n - 1].Values[s]);
-            var wide = Math.Max(28, text.Length * 7 + 10);
+            var wide = TagWidth(text);
             h.Open(Tag.Svg); h.Class("ch-layer"u8); h.Class(SeriesClass(s)); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture)); h.Set(Attr.X, "100%"); h.Set(Attr.Y, ChartMath.Num(at[s]));
-            h.Open(Tag.Rect); h.Set(Attr.X, "-" + ChartMath.Num(wide + 2)); h.Set(Attr.Y, "-10"); h.Set(Attr.Width, ChartMath.Num(wide)); h.Set(Attr.Height, "20"); h.Set(CornerX, "8"); h.Close(Tag.Rect);
-            h.Open(Tag.SvgText); h.Set(Attr.X, "-" + ChartMath.Num(wide / 2 + 2)); h.Set(Attr.Y, "4"); h.Text(text); h.Close(Tag.SvgText);
+            h.Open(Tag.Rect); h.Set(Attr.X, "8"); h.Set(Attr.Y, "-10"); h.Set(Attr.Width, ChartMath.Num(wide)); h.Set(Attr.Height, "20"); h.Set(CornerX, "8"); h.Close(Tag.Rect);
+            h.Open(Tag.SvgText); h.Set(Attr.X, ChartMath.Num(8 + wide / 2.0)); h.Set(Attr.Y, "4"); h.Text(text); h.Close(Tag.SvgText);
             h.Close(Tag.Svg);
         }
         h.Close(Tag.Svg);

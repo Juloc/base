@@ -294,13 +294,29 @@
 .ch-band .ch-knob-lo { stroke: var(--lo); stroke-width: 18; }
 .ch-band .ch-knob { stroke: var(--ch-c); stroke-width: 16; }
 .ch-area:not(.f-band) .ch-layers { left: 4px; right: 4px; }
-.ch-layers.ch-chipped { right: 44px; }
+.ch-layers.ch-chipped { right: 9px; }      /* the knob stands on the plot, its value beside it */
+.ch-body.ch-room-40 { padding-right: 40px; }
+.ch-body.ch-room-48 { padding-right: 48px; }
+.ch-body.ch-room-56 { padding-right: 56px; }
+.ch-body.ch-room-64 { padding-right: 64px; }
+.ch-body.ch-room-72 { padding-right: 72px; }
+.ch-body.ch-room-80 { padding-right: 80px; }
+.ch-body.ch-room-88 { padding-right: 88px; }
+.ch-body.ch-room-96 { padding-right: 96px; }
+.ch-body.ch-room-104 { padding-right: 104px; }
+.ch-body.ch-room-112 { padding-right: 112px; }
+.ch-body.ch-room-120 { padding-right: 120px; }
+.ch-body.ch-room-128 { padding-right: 128px; }
 .ch-chips { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
 .ch-chips rect { fill: var(--ch-c); }
 .ch-chips text { fill: var(--on-tile); font: 800 11px var(--font); font-variant-numeric: tabular-nums; text-anchor: middle; filter: drop-shadow(0 1px 1px color-mix(in oklab, black 45%, transparent)); }
 .ch-chips svg { overflow: visible; }
 /* dense columns: one per place, stacked pieces with a small joint */
 .ch-cols.ch-dense { inset: 0 4px; gap: 2px; }
+/* as many cells as columns, so a label stands exactly in the middle under its column */
+.ch-axis.ch-cells { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.ch-axis.ch-cells > span { position: static; justify-self: center; transform: none; translate: none; white-space: nowrap; }
+@container ch-axis (max-width: 479px) { .ch-axis.ch-cells > .ch-opt { display: block; visibility: hidden; } }
 .ch-dense .ch-col { padding: 0; }
 .ch-dense .ch-track { flex: 1 1 auto; }
 .ch-cols.ch-stack.ch-dense .ch-track { flex: 1 1 auto; gap: 2px; }
@@ -347,7 +363,7 @@
 .ch-donut.ch-straight { justify-items: stretch; gap: var(--s3); }
 .ch-whole { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; max-width: 640px; }
 .ch-sum { display: flex; align-items: baseline; gap: 6px; }
-.ch-groove { display: flex; gap: 3px; box-sizing: border-box; height: 24px; padding: 3px; border-radius: var(--r-full); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+.ch-groove { display: flex; gap: 3px; box-sizing: border-box; height: 32px; padding: 3px; border-radius: var(--r-full); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
 .ch-groove > .ch-part { display: block; flex: var(--v) 1 0%; min-width: 8px; border-radius: 3px; --own: var(--ch-c); background: var(--own); box-shadow: var(--raised-small); }
 .ch-groove > .ch-part:first-child { border-start-start-radius: var(--r-full); border-end-start-radius: var(--r-full); }
 .ch-groove > .ch-part:last-child { border-start-end-radius: var(--r-full); border-end-end-radius: var(--r-full); }
@@ -357,7 +373,13 @@
 .ch-legend-p .ch-key-n { min-width: 0; max-width: calc(100% - 20px); overflow-wrap: break-word; hyphens: auto; }      /* beside its dot; only a word longer than the card breaks */
 .ch-legend-p .ch-key strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ch-legend-p .ch-key-p { white-space: nowrap; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.ch-straight > .ch-legend-p { justify-content: flex-start; }
+/* the groove has its values large under it: one plate per part, the number first */
+.ch-straight > .ch-legend-p { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 116px), 1fr)); gap: var(--s2); }
+.ch-straight > .ch-legend-p .ch-key { display: grid; grid-template: "num share" auto "name name" auto / auto 1fr; align-items: baseline; gap: 2px var(--s2); height: auto; padding: 10px 14px 12px; border-radius: calc(14px * var(--r-k)); position: relative; }
+.ch-straight > .ch-legend-p .ch-key strong { grid-area: num; font-size: 26px; line-height: 1.15; }
+.ch-straight > .ch-legend-p .ch-key-p { grid-area: share; justify-self: end; font-size: var(--text-s); }
+.ch-straight > .ch-legend-p .ch-key-n { grid-area: name; max-width: none; padding-inline-start: 18px; }
+.ch-straight > .ch-legend-p .ch-swatch { grid-area: name; align-self: center; }
 /* a ring and its chips side by side only where the CARD is wide enough (never by the window) */
 @container (min-width: 440px) {
   .ch-donut:not(.ch-straight) { grid-template-columns: 148px minmax(0, 1fr); gap: var(--s5); }
