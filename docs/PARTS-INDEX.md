@@ -181,6 +181,12 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `table-with-tinted-rows` Table with tinted rows: ListVariant — Every second row is tinted with the quiet fill instead of a line between rows; Variant = ListVariant.Table (or Dense) on the table, or the app's default Look.L…
 - `explorer-table-that-keeps-its-title` Explorer table that keeps its title: ColumnPriority — Opt-in per column, nothing changes for a table that does not set it: KeepWide on the first column keeps the title at 14rem or more however many fixed-width col…
 
+## Choose and tidy
+
+- `tiles-to-choose-from` Tiles to choose from: PickBoard, PickTile, PickExample, SumBar, SumFigure, SumTrack, SumKey, SumLink, WorkRow — PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.
+- `three-areas-and-rows-to-tick` Three areas and rows to tick: TriPane, TriArea, TickRows, TickRow — TriPane: who | what of them | the one that is open, each scrolling by itself; below 900 px one area at a time.
+- `cards-of-rules` Cards of rules: RuleCards, RuleCard, SegmentPost, SegmentKey — RuleCards: symbol, name and line, the week's small chart (Spark), a segmented choice whose parts post (SegmentPost), and a note of new names.
+
 ## Calendar
 
 - `entry-rows` Entry rows: FoldRow, FoldRows — The slim foldable rows of an entry form: an icon or a colour mark, a small label, the current value and a chevron; a tap opens the fields.

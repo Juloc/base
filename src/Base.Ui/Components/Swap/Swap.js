@@ -2,7 +2,7 @@
 // inside the element (or of the undo button of a toast, which stands outside) posts the SAME body, with the session's token in it, to this origin; the browser follows the redirect; the answer must be a page of this one;
 // each part named in data-parts (data-swap="name") that the answer and the page both carry is put in place of the old one, the scroll place and the focus stay, the toast the answer carries is shown, the counts of the menu are
 // taken over and the toast is said in a polite live region. A fault before the post is sent: the form is sent as it is. After it (the post is done): the page the post led to is opened, never a second post.
-import { styled, announce, inert } from './dom.js';
+import { styled, announce, inert, fragment, PART_ASK } from './dom.js';
 import { partNames, swappable, postable, fallback, replaceTarget, ledTo, pathTo, nodeAt } from './SwapPlan.js';
 
 const TOAST = '.toasts:not(b-notify)';        // the toast of a redirect (b-notify.toasts is the live region of the notifications)
@@ -52,6 +52,36 @@ function putBadge(link, now) {
   if (was) was.replaceWith(badge);
   else if (link.classList.contains('nav-area')) link.insertBefore(badge, link.lastElementChild);
   else (link.querySelector('.tab-pill') ?? link).append(badge);
+}
+
+const HERE = (address) => { const url = new URL(address, location.href); return url.origin === location.origin ? url : null; };
+const get = async (url, headers) => {
+  const answer = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'text/html', ...headers }, redirect: 'error', signal: AbortSignal.timeout(20000) });
+  if (!answer.ok) throw new Error('status ' + answer.status);
+  await styled(answer);
+  return answer.text();
+};
+
+// one part of this server as a fragment (TriPane.js, SumBar.js); null for an address of another origin
+export async function askPart(address) {
+  const url = HERE(address);
+  return url ? fragment(await get(url, PART_ASK)) : null;
+}
+
+// a page of this server, read, never run (SumBar.js takes its named parts)
+export async function askPage(address) {
+  const url = HERE(address);
+  return url ? new DOMParser().parseFromString(await get(url, {}), 'text/html') : null;
+}
+
+// a form's own body, with its token and these fields, to its own address on this origin, in the background; the page it leads to is not asked for (TickRows.js)
+export async function sendForm(form, fields) {
+  const url = HERE(form.getAttribute('action') || location.href);
+  if (!url) throw new Error('another origin');
+  const body = new URLSearchParams(new FormData(form));
+  for (const [name, value] of Object.entries(fields)) body.set(name, value);
+  const answer = await fetch(url, { method: 'POST', body, credentials: 'same-origin', redirect: 'manual', signal: AbortSignal.timeout(20000) });
+  if (!answer.ok && answer.type !== 'opaqueredirect') throw new Error('status ' + answer.status);
 }
 
 // a script of the answer never runs (a part is markup); a node of another document is taken over

@@ -96,7 +96,7 @@ public sealed class ListRow(IComponent? lead, IComponent title, IComponent? sub,
         Before?.Write(ref h);
         if (Fold is not null) { h.Use("c/RowFold.css"); h.Class("has-fold"u8); h.Open(Tag.Details); if (Open) h.Flag(Attr.Open); h.Open(Tag.Summary); }
         else h.Open(Href is null ? Tag.Div : Tag.A);
-        h.Class("row"u8); h.Class("wrap"u8); if (Danger) h.Class("danger"u8); if (State != RowState.None) h.Class(State switch { RowState.Now => "is-now"u8, RowState.Past => "is-past"u8, _ => "is-off"u8 }); if (Href is not null) h.Set(Attr.Href, Href); if (Current) h.Set(Attr.AriaCurrent, "true");
+        h.Class("row"u8); h.Class("wrap"u8); if (Danger) h.Class("danger"u8); if (State != RowState.None) { h.Use("c/RowState.css"); h.Class(State switch { RowState.Now => "is-now"u8, RowState.Past => "is-past"u8, _ => "is-off"u8 }); } if (Href is not null) h.Set(Attr.Href, Href); if (Current) h.Set(Attr.AriaCurrent, "true");
         // the link is named by the title alone (the same at every width), not by the whole row: the lead, the columns that show on a wide screen, the tags (the id is unique per row and per address, so a part written apart does not clash)
         string? titleId = null;
         if (Href is not null) { var seq = ++h.RowSeq; titleId = "rn" + Fnv(Href).ToString("x") + "-" + seq; h.Set(Attr.AriaLabelledBy, titleId); }

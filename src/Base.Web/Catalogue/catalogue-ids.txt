@@ -34,6 +34,7 @@ capsule-and-tabs
 card
 card-variants
 cards-of-an-overview
+cards-of-rules
 category-picker
 chart-area-stacked
 chart-bars
@@ -325,7 +326,9 @@ terminal-and-remote-desktop-screens
 text-cut-after-some-lines
 text-steps-and-flow-steps
 text-suggestions
+three-areas-and-rows-to-tick
 tick-button
+tiles-to-choose-from
 tiles-with-app-icons
 time-rail
 time-zone-pick

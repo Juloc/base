@@ -27,6 +27,7 @@ public sealed class CoverThumb : IComponent
 
     public void Write(ref Html h)
     {
+        h.Use("c/CoverThumb.css");
         var single = _pictures.Length == 1;
         h.Open(Tag.Span); h.Class("cover-thumb"u8); if (Large) h.Class("cover-lg"u8);
         if (Label is null) h.Set(Attr.AriaHidden, "true");

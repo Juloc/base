@@ -18,6 +18,7 @@ public sealed class CountTile : IComponent
 
     public void Write(ref Html h)
     {
+        h.Use("c/CountTile.css");
         h.Open(Tag.Span); h.Class("count-tile"u8);
         h.Open(Tag.B); h.Number(_number); h.Close(Tag.B);
         h.Open(Tag.Span); if (_key is not null) h.T(_key); else h.Text(_text!); h.Close(Tag.Span);
