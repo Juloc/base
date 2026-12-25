@@ -79,10 +79,68 @@ public class OutsideWayTests
         Assert.Equal(OutsideWayKind.Ready, (await w.ReadAsync(w.Anna)).Kind);
     }
 
+    [Fact]
+    public async Task An_API_that_is_off_is_told_and_only_the_settings_permission_gets_the_address_at_Google()
+    {
+        await using var w = await World.CreateAsync();
+        await w.Kit.App.Services.GetRequiredService<OutsideStore>().SetClientAsync("google", "client-id.example", "client-secret-value", Ct);
+        var state = w.Kit.App.Services.GetRequiredService<GoogleApiState>();
+        var handler = new HttpMessageInvoker(new GoogleApiOffHandler(state, new GoogleApiOffTests.Answers(() => GoogleApiOffTests.Refusal(GoogleApiOffTests.Disabled))));
+        await handler.SendAsync(new HttpRequestMessage(HttpMethod.Get, "https://tasks.googleapis.com/tasks/v1/users/@me/lists"), Ct);
+        Assert.Equal(OutsideWayKind.Ready, (await w.ReadAsync(w.Anna)).Kind);          // an API this app does not use says nothing
+
+        await handler.SendAsync(new HttpRequestMessage(HttpMethod.Get, "https://www.googleapis.com/drive/v3/about"), Ct);
+        Assert.Equal(OutsideWayKind.Ready, (await w.ReadAsync(w.Anna)).Kind);          // the test provider's scope is not a Drive scope either
+    }
+
+    [Fact]
+    public async Task The_way_of_an_app_that_uses_Drive_names_it_and_links_only_who_may()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var drive = OutsideProviders.Google(["https://www.googleapis.com/auth/drive.readonly"], "/settings/google", OutsideDoorTests.Who);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { Outside = new OutsideOptions([drive]) });
+        var (anna, ben) = (await kit.AddPersonAsync("anna", "admin"), await kit.AddPersonAsync("ben", "viewer"));
+        await kit.App.Services.GetRequiredService<OutsideStore>().SetClientAsync("google", "client-id.example", "client-secret-value", Ct);
+        var state = kit.App.Services.GetRequiredService<GoogleApiState>();
+        var handler = new HttpMessageInvoker(new GoogleApiOffHandler(state, new GoogleApiOffTests.Answers(() => GoogleApiOffTests.Refusal(GoogleApiOffTests.Disabled))));
+        await handler.SendAsync(new HttpRequestMessage(HttpMethod.Get, "https://www.googleapis.com/drive/v3/about"), Ct);
+
+        async Task<OutsideWay> ReadAsync(TestPerson who)
+        {
+            await using var scope = kit.App.Services.CreateAsyncScope();
+            var request = scope.ServiceProvider.GetRequiredService<RequestScope>();
+            request.Enter();
+            await request.ResolveCallerAsync(who.Token, Ct);
+            return (await request.Run(scope.ServiceProvider.GetRequiredService<ReadOutsideWay>(), new OutsideProviderInput("google"), Ct)).Value;
+        }
+
+        var admin = await ReadAsync(anna);
+        Assert.Equal((OutsideWayKind.ApiOff, "google.api.drive", "https://console.cloud.google.com/apis/library/drive.googleapis.com?project=123456789012"), (admin.Kind, admin.ApiNameKey, admin.EnableUrl));
+        var other = await ReadAsync(ben);
+        Assert.Equal((OutsideWayKind.ApiOff, (string?)null), (other.Kind, other.EnableUrl));
+    }
+
+    [Fact]
+    public void An_API_that_is_off_is_one_sentence_with_the_key_to_Google_and_a_key_to_try_again()
+    {
+        var way = new OutsideWay(OutsideWayKind.ApiOff, true) { ApiNameKey = "google.api.drive", EnableUrl = "https://console.cloud.google.com/apis/library/drive.googleapis.com" };
+        var html = Render(way);
+        Assert.Contains("Google Drive is off", html);
+        Assert.Contains("href=\"https://console.cloud.google.com/apis/library/drive.googleapis.com\"", html);
+        Assert.Contains("target=\"_blank\"", html);
+        Assert.Contains("action=\"/outside/google/connect\"", html);
+        Assert.Contains("Try again", html);
+
+        var other = Render(way with { MayAllow = false });
+        Assert.DoesNotContain("console.cloud.google.com", other);
+        Assert.Contains("Ask the admin", other);
+        Assert.Contains("Try again", other);
+    }
+
     private static string Render(OutsideWay way)
     {
         var buffer = new ArrayBufferWriter<byte>();
-        var h = new Html(buffer, HtmlWriterTests.Texts([("outside.need_right", "{name} needs a right"), ("outside.allow", "Allow"), ("outside.ask_admin", "Ask the admin"), ("outside.hub_none", "No {name}"), ("outside.open_hub", "Open hub"), ("outside.not_set_up", "{name} not set up"), ("outside.guide", "Guide")]));
+        var h = new Html(buffer, HtmlWriterTests.Texts([("outside.need_right", "{name} needs a right"), ("outside.allow", "Allow"), ("outside.ask_admin", "Ask the admin"), ("outside.hub_none", "No {name}"), ("outside.open_hub", "Open hub"), ("outside.not_set_up", "{name} not set up"), ("outside.guide", "Guide"), ("outside.api_off", "{name} is off"), ("outside.turn_on", "Turn on"), ("outside.try_again", "Try again"), ("google.api.drive", "Google Drive")]));
         new OutsideMissing(way, "google").Write(ref h);
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }

@@ -142,6 +142,40 @@ public class ErrorPageTests
     }
 
     [Fact]
+    public async Task A_fault_that_passes_offers_the_same_address_again_only_for_a_page_that_was_read()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, viewer) = await StartAsync(db);
+        await using var _ = kit;
+        var errors = kit.App.Services.GetRequiredService<ErrorPages>();
+
+        async Task<string> RenderAsync(string method, int status, string accept = "de-DE,de;q=0.9,en;q=0.8", string? cookie = null)
+        {
+            var ctx = new DefaultHttpContext { RequestServices = kit.App.Services };
+            ctx.Request.Method = method;
+            ctx.Request.Path = "/secret-token";
+            ctx.Request.QueryString = new QueryString("?code=abc123");
+            ctx.Request.Headers.Accept = "text/html";
+            ctx.Request.Headers.AcceptLanguage = accept;
+            if (cookie is not null) ctx.Request.Headers.Cookie = cookie;
+            ctx.Response.Body = new MemoryStream();
+            await errors.WriteAsync(ctx, status, 0, "x");
+            ctx.Response.Body.Position = 0;
+            return await new StreamReader(ctx.Response.Body).ReadToEndAsync();
+        }
+
+        var read = await RenderAsync("GET", 500);
+        Assert.Contains("<div class=\"state-actions\"><a class=\"btn go\" href=\"\">Noch einmal</a><a class=\"btn\" href=\"/\">Zur Startseite</a>", read);
+        Assert.Contains("<html lang=\"de\"", read);                                              // nobody is signed in: the device's language
+        Assert.DoesNotContain("abc123", read);                                                     // the empty address writes nothing of the request
+        Assert.DoesNotContain("secret-token", read);
+        foreach (var (method, status) in new[] { ("POST", 500), ("GET", 404), ("GET", 403) })
+            Assert.DoesNotContain("href=\"\"", await RenderAsync(method, status));
+        // what this device used before the person signed out comes before the browser's list, as on a page (decision 553)
+        Assert.Contains("<html lang=\"en\"", await RenderAsync("GET", 500, cookie: "startapp_lang=en"));
+    }
+
+    [Fact]
     public async Task Every_status_the_pages_can_answer_has_texts_in_both_languages()
     {
         var texts = Texts.Load(typeof(Page).Assembly);

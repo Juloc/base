@@ -8,6 +8,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.111 (tagged 25 Dec)
 
+- **Additive (decision 1058): a Google API that is off is said in one sentence.** New `GoogleApis` (`Calendar`, `Tasks`, `Drive`, `All`, `Of`, `Find`, `At`, `EnableUrl`), `GoogleApiOffHandler` (in `OutsideHttp`, addable to an app's own client), `GoogleApiState`, `OutsideWayKind.ApiOff` with `OutsideWay.ApiNameKey` and `EnableUrl`, the error `outside.api_off`. `ReadOutsideWay` takes `GoogleApiState`. An app that switches over every `OutsideWayKind` gets one more.
+- **Error pages:** a 429 or a 5xx of a page that was read offers "Try again" (`ErrorCard.Retry`), and signed out the page takes the language this device kept at sign-out.
+- **Changed: `OutsideFinish` says "Almost done" while it waits for a press** (a visit from outside, no script) and "… is being connected" only once it presses.
 - **Additive (decision 1056): entries over several days in the schedule list.** `Agenda.Runs` (`AgendaRun`), `RunsFrom`, `RunsTo`, `Lanes`, `Id` and `Agenda.LanesOf`: the list is a table, such an entry is one band over its days with its name written vertically once, quiet days under it are one low row, and pieces loaded by `Pager` (`Into`) join into the same band (`c/AgendaRuns.js`). Also `Attr.RowSpan`. Without `Runs` the markup is the same as before.
 - **Look (calendar only, the owner on 25 Dec):** a bar of the month that goes on in the week before or after ends flush with the edge of its field, no longer 2 px over it.
 
