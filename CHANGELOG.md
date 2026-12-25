@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.126 (on dev; the release will be 2.0.1)
 
+- **New parts `CoverThumb` and `CountTile`, and `ListRow.State` (additive, nothing breaks; decision 923):** `new CoverThumb("/c/1.jpg") { Label = "Heft" }` is a small 3:4 picture of this server with a notebook's spine corners (36x48 px, `Large = true` 48x64), with up to three pictures an overlapping stack, as the lead or the end of a `ListRow`; `new CountTile(17, "unit.days")` or `CountTile.OfText(17, "Tage")` is the filled accent tile with a big number and its unit; `ListRow { State = RowState.Now | Past | Off }` marks the running, a finished and a cancelled row (the default `None` writes the same HTML as before). CSS in `Components/CoverThumb`, `Components/CountTile` and `Components/KitParts/RowState.css` (in `kit.parts`), catalogue example "Lessons of a day".
+
 ## 2.0.1-dev.125 (tagged 25 Dec)
 
 - **The back arrow in the title bar is for every app (decision 1069).** A page of an app without `BaseAppOptions.Dock`, when the connected hub frames it, now names the desk and loads `dock.js`, `Return.css` and `Arrow.first.js`; `baseDesk` there has only `back` and `on('back'|'backbar')`. An app changes nothing. **The desk now refuses anything but that from a window whose app is known not to have opted in** (its manifest was read and has no `base_dock`), as decision 475 meant; while the manifest is not known the window is heard as before. An app that asks for windows or sends titles sets `Dock`. `AppEntry.NoDock` is new (set by the desk from the manifest).

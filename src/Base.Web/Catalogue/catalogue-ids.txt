@@ -162,6 +162,7 @@ keyboard-shortcuts
 language-flags
 large-amount
 learning-card
+lessons-of-a-day
 line-editor
 list-and-entry--the-open-look
 list-and-entry-side-by-side
