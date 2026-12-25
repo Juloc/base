@@ -295,4 +295,13 @@ public class BackTests
         }
         finally { dir.Delete(true); }
     }
+
+    /// <summary>A page that sends by itself must not name itself as the place to come back to: the landing would send again, without end (seen with a Google account that was connected again, 25 Dec).</summary>
+    [Fact]
+    public void A_page_that_sends_by_itself_never_names_itself()
+    {
+        var script = Repo.Read("src", "Base.Ui", "Components", "Return", "Return.js");
+        Assert.Contains("lines(address(), before(), own || sendsItself())", script);
+        Assert.Contains("const sendsItself = () => !!document.querySelector('b-autostart');", script);
+    }
 }

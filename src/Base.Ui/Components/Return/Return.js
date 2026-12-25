@@ -51,6 +51,7 @@ export function stand(y) {
 
 const nav = () => globalThis.navigation;
 const address = () => location.pathname + location.search;
+const sendsItself = () => !!document.querySelector('b-autostart');
 const framed = () => !!document.querySelector('.shell-main');      // only a page of the frame: a door has a small form of its own
 const kept = (entry) => { const s = entry?.getState?.(); return (s && typeof s === 'object' && s.baseBack) || {}; };
 const local = (url) => { if (!url) return null; const u = new URL(url); return u.origin === location.origin ? u.pathname + u.search : null; };
@@ -92,7 +93,8 @@ export function placesFor(form, submitter) {
   const card = form.closest('dialog.sheet');
   if (card && (card.matches(':modal') || card.previousElementSibling?.matches('.sheet-scrim'))) return null;
   const own = action.pathname === location.pathname || !!card?.matches('.as-page') || form.hasAttribute('data-own-form');
-  return { own, text: lines(address(), before(), own) };
+  // a page that sends by itself (b-autostart) is no place to come back to, not even from its own button: it would send again, and again
+  return { own, text: lines(address(), before(), own || sendsItself()) };
 }
 
 function onSubmit(event) {
@@ -110,7 +112,7 @@ function onSubmit(event) {
     form.append(field);
   }
   sent();
-  keep({ y: Math.round(scrollY), ...(places.own ? { posted: true } : {}), auto: !!document.querySelector('b-autostart') });
+  keep({ y: Math.round(scrollY), ...(places.own ? { posted: true } : {}), auto: sendsItself() });
 }
 
 // the links of the page that lead back: the head's Back, the cross and Cancel of a card that is the page (the cross is marked by the server, Cancel is the link of the foot to the same address)
@@ -197,7 +199,7 @@ function start() {
   const api = nav();
   if (!api) { desk(); globalThis.baseDesk?.back?.(!!document.querySelector('a[data-back][href]')); return; }
   desk();
-  onPage(() => { keep({ auto: !!document.querySelector('b-autostart') }); aim(); tellDesk(); });      // also after a soft page change (decision 880)
+  onPage(() => { keep({ auto: sendsItself() }); aim(); tellDesk(); });      // also after a soft page change (decision 880)
   arrive(false);
   addEventListener('pageshow', (event) => { if (event.persisted) { arrive(true); aim(); tellDesk(); } });
   api.addEventListener('currententrychange', () => { keep({}); tellDesk(); });
