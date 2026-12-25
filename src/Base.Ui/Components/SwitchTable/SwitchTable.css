@@ -10,7 +10,7 @@
 }
 /* narrow there are no column heads: each switch says its own word, the switch at the right edge, the rows close */
 @container t-table (max-width: 639px) {
-  .switch-table .table.rich .t-sub-m, .switch-table .table.rich .t-sub-m > span, .switch-table .table.rich .t-sub-m b-swap, .switch-table .table.rich .t-sub-m form, .switch-table .table.rich .t-sub-m .switch-cell:not(.switch-key) > * { display: block; width: 100%; }
+  .switch-table .table.rich .t-sub-m, .switch-table .table.rich .t-sub-m > span, .switch-table .table.rich .t-sub-m b-swap, .switch-table .table.rich .t-sub-m form, .switch-table .table.rich .t-sub-m .switch-cell:not(.switch-key) > :not(.switch) { display: block; width: 100%; }
   .switch-table .table.rich .switch { justify-content: space-between; gap: var(--s3); width: 100%; }
   .switch-table .table.rich .switch .switch-text { display: flex; }
   .switch-table .table.rich .t-sub-m:has(.switch-none) { display: none; }
