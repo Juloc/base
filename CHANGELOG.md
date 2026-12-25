@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.131 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.132 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.131 (tagged 25 Dec)
 
 - **Fixed (decision 1073): the cards of a `WidgetBoard` overlapped where the window was wide and the board was not** (beside a menu, in a desk window). The columns now follow the board's own room (container query): the computer's cards in 4 from 1000 px, below in 2, under 330 px in 1; which device's cards stand is still the window's. **Look change:** while arranging, the keys of a card stand in a row of their own instead of on its content. The markup has a wrapper `wb-room` round `wb-board`.
 - **Fixed: the names under a chart covered each other in a narrow card**: under 230 px a line keeps only the names at its ends, columns every fourth name, then fewer.
