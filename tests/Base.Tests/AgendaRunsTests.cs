@@ -58,6 +58,14 @@ public class AgendaRunsTests
     }
 
     [Fact]
+    public void An_empty_first_day_says_when_the_band_is_that_has_only_its_title()
+    {
+        Assert.Contains("<div class=\"se-list\"><p class=\"sa-still\">to the end</p></div>", Render(List([Run("f", 26, 28, "Fair")], Day(24))));
+        Assert.DoesNotContain("sa-still\">to the end", Render(List([Run("f", 26, 28, "Fair")], Day(24), Day(26))));          // something stands there
+        Assert.DoesNotContain("sa-still\">to the end", Render(List([Run("a", 24, 31)], Day(27), Day(28), Day(29))));           // the band says it itself
+    }
+
+    [Fact]
     public void A_short_band_is_colour_only_with_its_title_beside_it_and_a_third_run_is_an_entry()
     {
         var html = Render(List([Run("a", 24, 31), Run("b", 24, 31, "Work"), Run("c", 24, 31, "Third"), Run("d", 27, 27, "Short")], Day(24)));
