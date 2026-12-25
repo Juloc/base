@@ -1978,6 +1978,265 @@
       ]
     },
     {
+      "name": "BoardCard",
+      "folder": "src/Base.Ui/Components/WidgetBoard",
+      "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "ids": [
+        "widget-board"
+      ],
+      "entries": [
+        {
+          "id": "widget-board",
+          "title": "Widget board",
+          "group": "Parts with script",
+          "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Body",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "EditHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Phone",
+          "type": "BoardPlace?",
+          "access": "init"
+        },
+        {
+          "name": "Wide",
+          "type": "BoardPlace?",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Id, string Name, IComponent Body)"
+      ]
+    },
+    {
+      "name": "BoardChange",
+      "folder": "src/Base.Ui/Components/WidgetBoard",
+      "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "ids": [
+        "widget-board"
+      ],
+      "entries": [
+        {
+          "id": "widget-board",
+          "title": "Widget board",
+          "group": "Parts with script",
+          "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "BoardDevice",
+          "values": [
+            "Wide",
+            "Phone"
+          ]
+        },
+        {
+          "enum": "BoardDo",
+          "values": [
+            "Order",
+            "Width",
+            "Remove",
+            "Add",
+            "Reset",
+            "Device"
+          ]
+        }
+      ],
+      "factories": [
+        "Read"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "Card",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Device",
+          "type": "BoardDevice",
+          "access": "init"
+        },
+        {
+          "name": "Do",
+          "type": "BoardDo",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Ids",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
+          "name": "Width",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(BoardDo Do, BoardDevice Device, string Id, IReadOnlyList<string> Ids, int Width, string Card)"
+      ]
+    },
+    {
+      "name": "BoardDevice",
+      "folder": "src/Base.Ui/Components/WidgetBoard",
+      "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "ids": [
+        "widget-board"
+      ],
+      "entries": [
+        {
+          "id": "widget-board",
+          "title": "Widget board",
+          "group": "Parts with script",
+          "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "BoardDevice",
+          "values": [
+            "Wide",
+            "Phone"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "BoardDo",
+      "folder": "src/Base.Ui/Components/WidgetBoard",
+      "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "ids": [
+        "widget-board"
+      ],
+      "entries": [
+        {
+          "id": "widget-board",
+          "title": "Widget board",
+          "group": "Parts with script",
+          "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "BoardDo",
+          "values": [
+            "Order",
+            "Width",
+            "Remove",
+            "Add",
+            "Reset",
+            "Device"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "BoardOffer",
+      "folder": "src/Base.Ui/Components/WidgetBoard",
+      "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "ids": [
+        "widget-board"
+      ],
+      "entries": [
+        {
+          "id": "widget-board",
+          "title": "Widget board",
+          "group": "Parts with script",
+          "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Id, string Name)"
+      ]
+    },
+    {
+      "name": "BoardPlace",
+      "folder": "src/Base.Ui/Components/WidgetBoard",
+      "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "ids": [
+        "widget-board"
+      ],
+      "entries": [
+        {
+          "id": "widget-board",
+          "title": "Widget board",
+          "group": "Parts with script",
+          "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Place",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Width",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(int Place, int Width)"
+      ]
+    },
+    {
       "name": "BottomSheet",
       "folder": "src/Base.Ui/Components/BottomSheet",
       "purpose": "A sheet over its page that a link opens by the address (decision 732).",
@@ -26603,6 +26862,76 @@
         }
       ],
       "constructors": []
+    },
+    {
+      "name": "WidgetBoard",
+      "folder": "src/Base.Ui/Components/WidgetBoard",
+      "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "ids": [
+        "widget-board"
+      ],
+      "entries": [
+        {
+          "id": "widget-board",
+          "title": "Widget board",
+          "group": "Parts with script",
+          "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(BoardCard[] cards)"
+      ]
+    },
+    {
+      "name": "WidgetBoardEdit",
+      "folder": "src/Base.Ui/Components/WidgetBoard",
+      "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "ids": [
+        "widget-board"
+      ],
+      "entries": [
+        {
+          "id": "widget-board",
+          "title": "Widget board",
+          "group": "Parts with script",
+          "purpose": "The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "BoardDevice",
+          "values": [
+            "Wide",
+            "Phone"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Device",
+          "type": "BoardDevice?",
+          "access": "init"
+        },
+        {
+          "name": "OwnHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Pool",
+          "type": "IReadOnlyList<BoardOffer>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string action, string doneHref, BoardCard[] cards)"
+      ]
     },
     {
       "name": "WidgetEntry",

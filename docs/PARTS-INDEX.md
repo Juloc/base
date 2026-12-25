@@ -309,6 +309,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Parts with script
 
+- `widget-board` Widget board: WidgetBoard, WidgetBoardEdit, BoardCard, BoardPlace, BoardOffer, BoardChange, BoardDevice, BoardDo — The cards of a start page on the page itself (decision 1063): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…
 - `optional-day-and-time` Optional day and time: WhenPick — WhenPick: Today, Tomorrow and Weekend (the next Saturday), then the day (the base's calendar) and the time (the browser's own clock field), each with a small x.
 - `dropdown-with-search` Dropdown with search: FormSelect — A real select that works without script.
 - `part-that-arrives-later` Part with its own address: Deferred, Part — Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line.

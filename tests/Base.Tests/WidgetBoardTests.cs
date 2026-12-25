@@ -134,4 +134,22 @@ public class WidgetBoardTests
     [InlineData("reset", "tv", "", "")]
     public void A_wrong_post_is_nothing(string what, string device, string id, string width) =>
         Assert.Null(BoardChange.Read(Post(("do", what), ("device", device), ("id", id), ("width", width))));
+
+    [Fact]
+    public void The_catalogues_board_arranges_each_device_apart()
+    {
+        var state = Base.Web.Catalogue.CatalogueBoard.Standard();
+        void Press(params (string, string)[] fields) => Base.Web.Catalogue.CatalogueBoard.Apply(state, BoardChange.Read(Post(fields))!);
+        Press(("do", "order"), ("device", "pc"), ("ids", "income worth"));
+        Press(("do", "width"), ("device", "pc"), ("id", "income"), ("width", "3"));
+        Press(("do", "remove"), ("device", "phone"), ("id", "worth"));
+        var back = Base.Web.Catalogue.CatalogueBoard.Read(Base.Web.Catalogue.CatalogueBoard.Write(state));
+        Assert.Equal(("income", 3), back.Pc[0]);
+        Assert.Equal("worth", back.Pc[1].Id);
+        Assert.DoesNotContain(back.Phone, x => x.Id == "worth");
+        Press(("do", "add"), ("device", "phone"), ("card", "worth"));
+        Assert.Equal(("worth", 2), state.Phone[^1]);
+        Press(("do", "reset"), ("device", "pc"));
+        Assert.Equal(Base.Web.Catalogue.CatalogueBoard.Standard().Pc, state.Pc);
+    }
 }

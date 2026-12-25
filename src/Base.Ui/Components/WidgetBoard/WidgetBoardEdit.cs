@@ -160,7 +160,8 @@ public sealed class WidgetBoardEdit(string action, string doneHref, params Board
         if (!off) (ids[i], ids[to]) = (ids[to], ids[i]);
         Open(ref h, "move", "wb-move", on[i].Id);
         Input(ref h, "do", "order"); Input(ref h, "device", wire); Input(ref h, "ids", string.Join(' ', ids));
-        Key(ref h, by < 0 ? "board.back" : "board.forward", on[i], by < 0 ? Ic.Left : Ic.Right, (by < 0 ? "back-" : "forward-") + on[i].Id, off);
+        if (by < 0) Key(ref h, "board.back", on[i], Ic.Left, "back-" + on[i].Id, off);
+        else Key(ref h, "board.forward", on[i], Ic.Right, "forward-" + on[i].Id, off);
         h.Close(Tag.Form);
     }
 
