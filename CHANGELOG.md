@@ -4,7 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.110 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.112 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.111 (tagged 25 Dec)
+
+- **Additive (decision 1056): entries over several days in the schedule list.** `Agenda.Runs` (`AgendaRun`), `RunsFrom`, `RunsTo`, `Lanes`, `Id` and `Agenda.LanesOf`: the list is a table, such an entry is one band over its days with its name written vertically once, quiet days under it are one low row, and pieces loaded by `Pager` (`Into`) join into the same band (`c/AgendaRuns.js`). Also `Attr.RowSpan`. Without `Runs` the markup is the same as before.
+- **Look (calendar only, the owner on 25 Dec):** a bar of the month that goes on in the week before or after ends flush with the edge of its field, no longer 2 px over it.
+
+## 2.0.1-dev.110 (tagged 25 Dec)
 
 - **Fix: an app linked to the hub only for the sign-in no longer says that the AI is set up (decision 1059).** `HubAi` and `ReadAiState` count the hub as the AI only when its key was given for the AI; before, every call went to a hub without a gateway and failed. New: `AiState.Way`, `AiLink.Name` and `OutsideMissing(way, AiLink.Name)` ("Notes is not connected to the AI yet.", with "Allow in JulOS" for the administrator), on `/settings/ai` and the connections page without any change in an app. `HubKeyStore.ConnectionKeys` names the settings to read. Migration `web/015` keeps a key typed by hand and a hub that was the AI itself; an app that reads the keys with a list of its own should take `ConnectionKeys`. An outside provider may not be named `ai`.
 - **Additive (decision 1057): a right that cannot be given now no longer fails the whole connect.** A granter may set `ConnectOptions.CannotGive`; the consent page greys that right with one sentence, the exchange gives the rest and names what is missing, and the app says it once on its connect page. Migration 040. Without the option everything is as before; `ConnectRedeemed`, `ConnectAnswer` and `ConnectDone` have a new last parameter.

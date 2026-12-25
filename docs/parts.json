@@ -229,7 +229,8 @@
       "folder": "src/Base.Ui/Components/Agenda",
       "purpose": "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right.",
       "ids": [
-        "agenda--schedule-view"
+        "agenda--schedule-view",
+        "agenda-with-entries-over-several-days"
       ],
       "entries": [
         {
@@ -237,6 +238,12 @@
           "title": "Agenda (schedule view)",
           "group": "Calendar",
           "purpose": "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right."
+        },
+        {
+          "id": "agenda-with-entries-over-several-days",
+          "title": "Agenda with entries over several days",
+          "group": "Calendar",
+          "purpose": "Runs turn the list into a table with two lanes: an entry over several days is one soft band down its rows, its name written vertically once and kept in sight w…"
         }
       ],
       "variants": [],
@@ -249,6 +256,16 @@
           "access": "init"
         },
         {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Lanes",
+          "type": "IReadOnlyDictionary<string, int>",
+          "access": "init"
+        },
+        {
           "name": "Narrow",
           "type": "bool",
           "access": "init"
@@ -256,6 +273,21 @@
         {
           "name": "NoneKey",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Runs",
+          "type": "IReadOnlyList<AgendaRun>",
+          "access": "init"
+        },
+        {
+          "name": "RunsFrom",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "RunsTo",
+          "type": "DateOnly",
           "access": "init"
         },
         {
@@ -466,6 +498,80 @@
       ],
       "constructors": [
         "(string Title, DateTimeOffset Start, string Time, string Place, int Colour)"
+      ]
+    },
+    {
+      "name": "AgendaRun",
+      "folder": "src/Base.Ui/Components/Agenda",
+      "purpose": "Runs turn the list into a table with two lanes: an entry over several days is one soft band down its rows, its name written vertically once and kept in sight w…",
+      "ids": [
+        "agenda-with-entries-over-several-days"
+      ],
+      "entries": [
+        {
+          "id": "agenda-with-entries-over-several-days",
+          "title": "Agenda with entries over several days",
+          "group": "Calendar",
+          "purpose": "Runs turn the list into a table with two lanes: an entry over several days is one soft band down its rows, its name written vertically once and kept in sight w…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cat",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Edge",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "From",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Selected",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "To",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "When",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Key, string Title, string When, int Cat, DateOnly From, DateOnly To, string Href)"
       ]
     },
     {
