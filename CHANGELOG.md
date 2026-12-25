@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.113 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.114 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.113 (tagged 25 Dec)
 
 - **Fixed: the desk, the launcher and lists are whole from their first paint.** What waited for a script to be defined (`:defined`) is now decided by `@media (scripting: enabled)`: no "⋯" keys that show and go, the window keys, widget grips and switch key stand at once, the calendar's settings sign on a touch screen too; on a phone the home screen's widgets are cards at once, not slivers. Without script nothing changes.
 
