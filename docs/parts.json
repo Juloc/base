@@ -5109,6 +5109,31 @@
       ]
     },
     {
+      "name": "CountTile",
+      "folder": "src/Base.Ui/Components/CountTile",
+      "purpose": "A day of lessons: the time as the lead, ListRow.State for the running lesson (Now, soft accent ground), a finished one (Past) and a cancelled one (Off, title s…",
+      "ids": [
+        "lessons-of-a-day"
+      ],
+      "entries": [
+        {
+          "id": "lessons-of-a-day",
+          "title": "Lessons of a day",
+          "group": "Building blocks",
+          "purpose": "A day of lessons: the time as the lead, ListRow.State for the running lesson (Now, soft accent ground), a finished one (Past) and a cancelled one (Off, title s…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "OfText"
+      ],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(int number, string unitKey)"
+      ]
+    },
+    {
       "name": "CountdownTag",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…",
@@ -5220,6 +5245,40 @@
       "members": [],
       "constructors": [
         "(string name, string labelKey, IReadOnlyList<Country> countries)"
+      ]
+    },
+    {
+      "name": "CoverThumb",
+      "folder": "src/Base.Ui/Components/CoverThumb",
+      "purpose": "A day of lessons: the time as the lead, ListRow.State for the running lesson (Now, soft accent ground), a finished one (Past) and a cancelled one (Off, title s…",
+      "ids": [
+        "lessons-of-a-day"
+      ],
+      "entries": [
+        {
+          "id": "lessons-of-a-day",
+          "title": "Lessons of a day",
+          "group": "Building blocks",
+          "purpose": "A day of lessons: the time as the lead, ListRow.State for the running lesson (Now, soft accent ground), a finished one (Past) and a cancelled one (Off, title s…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Label",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Large",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string src, string[] more)"
       ]
     },
     {
@@ -12440,7 +12499,12 @@
       "factories": [
         "Of"
       ],
-      "states": [],
+      "states": [
+        "None",
+        "Now",
+        "Past",
+        "Off"
+      ],
       "members": [
         {
           "name": "Current",
@@ -12485,6 +12549,11 @@
         {
           "name": "Slot",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "RowState",
           "access": "init"
         }
       ],
@@ -15122,6 +15191,29 @@
         }
       ],
       "constructors": []
+    },
+    {
+      "name": "MenuBadgeSnapshot",
+      "folder": "src/Base.Ui/Components/MenuBadge",
+      "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).",
+      "ids": [
+        "menu-badge"
+      ],
+      "entries": [
+        {
+          "id": "menu-badge",
+          "title": "Menu badge",
+          "group": "Frame",
+          "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(ShellInfo info, Caller caller, Func<string, bool> allows)"
+      ]
     },
     {
       "name": "MenuBadgeTone",
@@ -18459,6 +18551,208 @@
       ]
     },
     {
+      "name": "PickBoard",
+      "folder": "src/Base.Ui/Components/PickBoard",
+      "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.",
+      "ids": [
+        "tiles-to-choose-from"
+      ],
+      "entries": [
+        {
+          "id": "tiles-to-choose-from",
+          "title": "Tiles to choose from",
+          "group": "Choose and tidy",
+          "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Fill",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey, IReadOnlyList<PickTile> tiles)"
+      ]
+    },
+    {
+      "name": "PickExample",
+      "folder": "src/Base.Ui/Components/PickBoard",
+      "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.",
+      "ids": [
+        "tiles-to-choose-from"
+      ],
+      "entries": [
+        {
+          "id": "tiles-to-choose-from",
+          "title": "Tiles to choose from",
+          "group": "Choose and tidy",
+          "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cat",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "When",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Who",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Who, int Cat, string Title, string When)"
+      ]
+    },
+    {
+      "name": "PickTile",
+      "folder": "src/Base.Ui/Components/PickBoard",
+      "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.",
+      "ids": [
+        "tiles-to-choose-from"
+      ],
+      "entries": [
+        {
+          "id": "tiles-to-choose-from",
+          "title": "Tiles to choose from",
+          "group": "Choose and tidy",
+          "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cat",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Count",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Empty",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "EmptyIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Examples",
+          "type": "IReadOnlyList<PickExample>",
+          "access": "init"
+        },
+        {
+          "name": "Figure",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "FigureNote",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "FormId",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Good",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "On",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "SubmitName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SubmitValue",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SwitchLabel",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SwitchName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SwitchValue",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Target",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TargetIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Title, string Icon, int Cat)"
+      ]
+    },
+    {
       "name": "PickerItem",
       "folder": "src/Base.Ui/Components/CategoryPicker",
       "purpose": "A page: search, the latest used as chips, then the tree, No category first and New category last.",
@@ -20009,6 +20303,32 @@
       ]
     },
     {
+      "name": "RowState",
+      "folder": "src/Base.Ui/Components/KitParts",
+      "purpose": "A day of lessons: the time as the lead, ListRow.State for the running lesson (Now, soft accent ground), a finished one (Past) and a cancelled one (Off, title s…",
+      "ids": [
+        "lessons-of-a-day"
+      ],
+      "entries": [
+        {
+          "id": "lessons-of-a-day",
+          "title": "Lessons of a day",
+          "group": "Building blocks",
+          "purpose": "A day of lessons: the time as the lead, ListRow.State for the running lesson (Now, soft accent ground), a finished one (Past) and a cancelled one (Off, title s…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "None",
+        "Now",
+        "Past",
+        "Off"
+      ],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "RowWell",
       "folder": "src/Base.Ui/Components/RowWell",
       "purpose": "RowWell is a short list in a set-in well with raised rows: a title or a head of its own (Head), the rows (ListRow), a foot (the way to the whole list) and word…",
@@ -20055,6 +20375,83 @@
       ],
       "constructors": [
         "(string titleKey, IReadOnlyList<IComponent> rows)"
+      ]
+    },
+    {
+      "name": "RuleCard",
+      "folder": "src/Base.Ui/Components/RuleCards",
+      "purpose": "RuleCards: symbol, name and line, the week's small chart (Spark), a segmented choice whose parts post (SegmentPost), and a note of new names.",
+      "ids": [
+        "cards-of-rules"
+      ],
+      "entries": [
+        {
+          "id": "cards-of-rules",
+          "title": "Cards of rules",
+          "group": "Choose and tidy",
+          "purpose": "RuleCards: symbol, name and line, the week's small chart (Spark), a segmented choice whose parts post (SegmentPost), and a note of new names."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Chart",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Controls",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IComponent Lead, string Title, string Sub)"
+      ]
+    },
+    {
+      "name": "RuleCards",
+      "folder": "src/Base.Ui/Components/RuleCards",
+      "purpose": "RuleCards: symbol, name and line, the week's small chart (Spark), a segmented choice whose parts post (SegmentPost), and a note of new names.",
+      "ids": [
+        "cards-of-rules"
+      ],
+      "entries": [
+        {
+          "id": "cards-of-rules",
+          "title": "Cards of rules",
+          "group": "Choose and tidy",
+          "purpose": "RuleCards: symbol, name and line, the week's small chart (Spark), a segmented choice whose parts post (SegmentPost), and a note of new names."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<RuleCard> cards)"
       ]
     },
     {
@@ -20340,6 +20737,73 @@
       ],
       "constructors": [
         "(string labelKey, SeasonTab[] items)"
+      ]
+    },
+    {
+      "name": "SegmentKey",
+      "folder": "src/Base.Ui/Components/Tabs",
+      "purpose": "RuleCards: symbol, name and line, the week's small chart (Spark), a segmented choice whose parts post (SegmentPost), and a note of new names.",
+      "ids": [
+        "cards-of-rules"
+      ],
+      "entries": [
+        {
+          "id": "cards-of-rules",
+          "title": "Cards of rules",
+          "group": "Choose and tidy",
+          "purpose": "RuleCards: symbol, name and line, the week's small chart (Spark), a segmented choice whose parts post (SegmentPost), and a note of new names."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "On",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Value, string Text, string IconName, bool On)"
+      ]
+    },
+    {
+      "name": "SegmentPost",
+      "folder": "src/Base.Ui/Components/Tabs",
+      "purpose": "RuleCards: symbol, name and line, the week's small chart (Spark), a segmented choice whose parts post (SegmentPost), and a note of new names.",
+      "ids": [
+        "cards-of-rules"
+      ],
+      "entries": [
+        {
+          "id": "cards-of-rules",
+          "title": "Cards of rules",
+          "group": "Choose and tidy",
+          "purpose": "RuleCards: symbol, name and line, the week's small chart (Spark), a segmented choice whose parts post (SegmentPost), and a note of new names."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string name, string labelKey, string formId, IReadOnlyList<SegmentKey> keys)"
       ]
     },
     {
@@ -22655,6 +23119,179 @@
       ]
     },
     {
+      "name": "SumBar",
+      "folder": "src/Base.Ui/Components/SumBar",
+      "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.",
+      "ids": [
+        "tiles-to-choose-from"
+      ],
+      "entries": [
+        {
+          "id": "tiles-to-choose-from",
+          "title": "Tiles to choose from",
+          "group": "Choose and tidy",
+          "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Done",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Follow",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey, IComponent[] parts)"
+      ]
+    },
+    {
+      "name": "SumFigure",
+      "folder": "src/Base.Ui/Components/SumBar",
+      "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.",
+      "ids": [
+        "tiles-to-choose-from"
+      ],
+      "entries": [
+        {
+          "id": "tiles-to-choose-from",
+          "title": "Tiles to choose from",
+          "group": "Choose and tidy",
+          "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "More",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string figure, string word, bool live)"
+      ]
+    },
+    {
+      "name": "SumKey",
+      "folder": "src/Base.Ui/Components/SumBar",
+      "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.",
+      "ids": [
+        "tiles-to-choose-from"
+      ],
+      "entries": [
+        {
+          "id": "tiles-to-choose-from",
+          "title": "Tiles to choose from",
+          "group": "Choose and tidy",
+          "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Disabled",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Group",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NeedsPick",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Primary",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "ShortOnPhone",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey, string icon, string formId)"
+      ]
+    },
+    {
+      "name": "SumLink",
+      "folder": "src/Base.Ui/Components/SumBar",
+      "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.",
+      "ids": [
+        "tiles-to-choose-from"
+      ],
+      "entries": [
+        {
+          "id": "tiles-to-choose-from",
+          "title": "Tiles to choose from",
+          "group": "Choose and tidy",
+          "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string href, string icon, string figure, string words, string mark)"
+      ]
+    },
+    {
+      "name": "SumTrack",
+      "folder": "src/Base.Ui/Components/SumBar",
+      "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.",
+      "ids": [
+        "tiles-to-choose-from"
+      ],
+      "entries": [
+        {
+          "id": "tiles-to-choose-from",
+          "title": "Tiles to choose from",
+          "group": "Choose and tidy",
+          "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(int done, int total, string labelKey)"
+      ]
+    },
+    {
       "name": "Swap",
       "folder": "src/Base.Ui/Components/Swap",
       "purpose": "A form that posts in the background and swaps named parts of the page in place (decision 731).",
@@ -24616,6 +25253,147 @@
       ]
     },
     {
+      "name": "TickRow",
+      "folder": "src/Base.Ui/Components/TickRows",
+      "purpose": "TriPane: who | what of them | the one that is open, each scrolling by itself; below 900 px one area at a time.",
+      "ids": [
+        "three-areas-and-rows-to-tick"
+      ],
+      "entries": [
+        {
+          "id": "three-areas-and-rows-to-tick",
+          "title": "Three areas and rows to tick",
+          "group": "Choose and tidy",
+          "purpose": "TriPane: who | what of them | the one that is open, each scrolling by itself; below 900 px one area at a time."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "On",
+        "Off",
+        "Partly"
+      ],
+      "members": [
+        {
+          "name": "CheckLabel",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Count",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Dimmed",
+          "type": "bool",
+          "access": "get"
+        },
+        {
+          "name": "End",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "FormId",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LineIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Pane",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "TickState",
+          "access": "init"
+        },
+        {
+          "name": "Strong",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Unread",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Key, string Title)"
+      ]
+    },
+    {
+      "name": "TickRows",
+      "folder": "src/Base.Ui/Components/TickRows",
+      "purpose": "TriPane: who | what of them | the one that is open, each scrolling by itself; below 900 px one area at a time.",
+      "ids": [
+        "three-areas-and-rows-to-tick"
+      ],
+      "entries": [
+        {
+          "id": "three-areas-and-rows-to-tick",
+          "title": "Three areas and rows to tick",
+          "group": "Choose and tidy",
+          "purpose": "TriPane: who | what of them | the one that is open, each scrolling by itself; below 900 px one area at a time."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string id, string labelKey, IReadOnlyList<TickRow> rows)"
+      ]
+    },
+    {
       "name": "TickTone",
       "folder": "src/Base.Ui/Components/TickCell",
       "purpose": "The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…",
@@ -25647,6 +26425,99 @@
       ],
       "constructors": [
         "()"
+      ]
+    },
+    {
+      "name": "TriArea",
+      "folder": "src/Base.Ui/Components/TriPane",
+      "purpose": "TriPane: who | what of them | the one that is open, each scrolling by itself; below 900 px one area at a time.",
+      "ids": [
+        "three-areas-and-rows-to-tick"
+      ],
+      "entries": [
+        {
+          "id": "three-areas-and-rows-to-tick",
+          "title": "Three areas and rows to tick",
+          "group": "Choose and tidy",
+          "purpose": "TriPane: who | what of them | the one that is open, each scrolling by itself; below 900 px one area at a time."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Bar",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Body",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Head",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Plate",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string LabelKey, IComponent Body)"
+      ]
+    },
+    {
+      "name": "TriPane",
+      "folder": "src/Base.Ui/Components/TriPane",
+      "purpose": "TriPane: who | what of them | the one that is open, each scrolling by itself; below 900 px one area at a time.",
+      "ids": [
+        "three-areas-and-rows-to-tick"
+      ],
+      "entries": [
+        {
+          "id": "three-areas-and-rows-to-tick",
+          "title": "Three areas and rows to tick",
+          "group": "Choose and tidy",
+          "purpose": "TriPane: who | what of them | the one that is open, each scrolling by itself; below 900 px one area at a time."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Auto",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Fill",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Step",
+          "type": "int",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(TriArea first, TriArea second, TriArea third)"
       ]
     },
     {
@@ -27430,6 +28301,50 @@
       ],
       "constructors": [
         "(string title)"
+      ]
+    },
+    {
+      "name": "WorkRow",
+      "folder": "src/Base.Ui/Components/WorkRow",
+      "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.",
+      "ids": [
+        "tiles-to-choose-from"
+      ],
+      "entries": [
+        {
+          "id": "tiles-to-choose-from",
+          "title": "Tiles to choose from",
+          "group": "Choose and tidy",
+          "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Back",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "BackKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "ValueTuple<string, string, string>?",
+          "access": "init"
+        },
+        {
+          "name": "NameOnPhone",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, IComponent[] end)"
       ]
     },
     {

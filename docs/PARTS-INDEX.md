@@ -24,7 +24,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `open-pages-as-tabs` Open pages as tabs: FrameTabs — Pages of this app open side by side, each alive while another is in front: switching loads nothing.
 - `dialog-in-two-columns` Dialog in two columns: DialogCard, DialogCols — The body of a large dialog (size l, 940 px) in two columns.
 - `dialog-with-a-notice` Dialog with a notice: DialogCard, Notice — A notice in the body of a dialog, above its foot, with buttons of its own, and a foot with a start and an end side.
-- `menu-badge` Menu badge: MenuBadge, MenuBadgeTone — A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).
+- `menu-badge` Menu badge: MenuBadge, MenuBadgeTone, MenuBadgeSnapshot — A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).
 - `workspace--first-state` Workspace, first state: WorkspaceStart, WorkspaceLinks, WorkspaceLink, Workspace — The four things that are script by nature (PAGE-01): an app's desktop, a remote picture, a terminal and a file explorer.
 - `desktop-shell--dock--window--launcher` Desktop shell: dock, window, launcher: DeskFrame, DeskDock, DeskWin, Launcher, DeskWindow — The desktop shell of a page with Workspace.Desktop (SHELL-03, decision 389; the whole thing is at /base/catalog/desk).
 - `taskbar--windows-of-an-app` Taskbar: windows of an app: DeskDock, WindowRow — The list of an app's windows above its key in the taskbar and in its right-click menu (decisions 500 and 817; Desk.js): one WindowRow per window, its title (it…
@@ -182,6 +182,12 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `table-with-card-rows` Table with card rows: Table<> — The rows of an explorer are small raised cards with an even gap, their check box and actions inside the card, also at 375 px.
 - `table-with-tinted-rows` Table with tinted rows: ListVariant — Every second row is tinted with the quiet fill instead of a line between rows; Variant = ListVariant.Table (or Dense) on the table, or the app's default Look.L…
 - `explorer-table-that-keeps-its-title` Explorer table that keeps its title: ColumnPriority — Opt-in per column, nothing changes for a table that does not set it: KeepWide on the first column keeps the title at 14rem or more however many fixed-width col…
+
+## Choose and tidy
+
+- `tiles-to-choose-from` Tiles to choose from: PickBoard, PickTile, PickExample, SumBar, SumFigure, SumTrack, SumKey, SumLink, WorkRow — PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.
+- `three-areas-and-rows-to-tick` Three areas and rows to tick: TriPane, TriArea, TickRows, TickRow — TriPane: who | what of them | the one that is open, each scrolling by itself; below 900 px one area at a time.
+- `cards-of-rules` Cards of rules: RuleCards, RuleCard, SegmentPost, SegmentKey — RuleCards: symbol, name and line, the week's small chart (Spark), a segmented choice whose parts post (SegmentPost), and a note of new names.
 
 ## Calendar
 
@@ -362,6 +368,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `more-link` More link: MoreLink — A quiet small link with a trailing icon under a widget: the way on to the whole list.
 - `arrow-link` Arrow link: ArrowLink — An inline underlined link with an arrow inside a sentence.
 - `day-lead` Day lead: DayLead — A short day label at the start of a row with a fixed least width, so the texts after it line up.
+- `lessons-of-a-day` Lessons of a day: CoverThumb, CountTile, RowState — A day of lessons: the time as the lead, ListRow.State for the running lesson (Now, soft accent ground), a finished one (Past) and a cancelled one (Off, title s…
 - `learning-card` Learning card: LearnCard, RateButtons, RateChoice, IntervalText — A card to learn from (lifted from Kata): the front, a dashed cut and the back once the page says it is revealed (without script a link to the same page with a…
 - `parts-in-every-place` Parts in every place: FormSwitch, Badge, FormControl, FormSelect, FormSegmented, Capsule, Tabs, Chips, ActionBar — The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…
 - `session-bar` Session bar: SessionBar — The flat row over a remote picture or a terminal, with its menu: a sign and a word per menu.
