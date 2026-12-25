@@ -986,7 +986,8 @@
       "ids": [
         "app-shelf",
         "app-shelf-large",
-        "app-shelf-in-one-column"
+        "app-shelf-in-one-column",
+        "app-shelf-with-actions"
       ],
       "entries": [
         {
@@ -1006,6 +1007,12 @@
           "title": "App shelf in one column",
           "group": "Media",
           "purpose": "The same shelf as a list to read down: OneColumn (one row below the other at every width) and Menus (every row ends in its own \"⋮\"; no place is held for a key)."
+        },
+        {
+          "id": "app-shelf-with-actions",
+          "title": "App shelf with actions",
+          "group": "Media",
+          "purpose": "A shelf whose apps have more to do than the one key (ShelfApp.Actions with TwoPlaces): the width of the PLATE, not of the window, decides how many of them stan…"
         }
       ],
       "variants": [],
@@ -21368,7 +21375,8 @@
       "ids": [
         "app-shelf",
         "app-shelf-large",
-        "app-shelf-in-one-column"
+        "app-shelf-in-one-column",
+        "app-shelf-with-actions"
       ],
       "entries": [
         {
@@ -21388,6 +21396,12 @@
           "title": "App shelf in one column",
           "group": "Media",
           "purpose": "The same shelf as a list to read down: OneColumn (one row below the other at every width) and Menus (every row ends in its own \"⋮\"; no place is held for a key)."
+        },
+        {
+          "id": "app-shelf-with-actions",
+          "title": "App shelf with actions",
+          "group": "Media",
+          "purpose": "A shelf whose apps have more to do than the one key (ShelfApp.Actions with TwoPlaces): the width of the PLATE, not of the window, decides how many of them stan…"
         }
       ],
       "variants": [],
@@ -21397,6 +21411,16 @@
         {
           "name": "Action",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Actions",
+          "type": "MenuItem[]",
+          "access": "init"
+        },
+        {
+          "name": "DangerInMenu",
+          "type": "bool?",
           "access": "init"
         },
         {
@@ -27123,8 +27147,18 @@
           "access": "init"
         },
         {
+          "name": "Actions",
+          "type": "MenuItem[]",
+          "access": "init"
+        },
+        {
           "name": "Confirms",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "DangerInMenu",
+          "type": "bool?",
           "access": "init"
         },
         {

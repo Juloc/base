@@ -41,7 +41,7 @@ public class SwitchTableTests
         // hidden in a wide table, shown in a narrow one
         Assert.Contains("\n.switch-word { display: none; }", css);
         var narrow = css[css.IndexOf("@container t-table (max-width: 639px)", StringComparison.Ordinal)..];
-        Assert.Contains(".switch-word { display: inline; }", narrow);
+        Assert.Contains(".switch-word { display: inline; font-size: 15px; font-weight: 600;", narrow);
         Assert.Contains(".t-sub-m:has(.switch-none) { display: none; }", narrow);
     }
 

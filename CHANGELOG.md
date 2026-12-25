@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.129 (on dev; the release will be 2.0.1)
 
+- **Additive (decision 1072): `ShelfApp.Actions` and `UpdateRow.Actions`, the further actions of a store plate or an update row as keys where there is room, else in the "⋯"**, in columns over the shelf or list (see the guide: how to move from `More`).
+- **Fixed: the word beside a key on a narrow `SwitchTable` has the size and weight of the words of the switches.**
+
 ## 2.0.1-dev.128 (tagged 25 Dec)
 
 - **Additive, opt-in: the parts of a page that sorts many things at once (decision 990, first user: Mail "Aufräumen"):** `PickBoard` (tiles with a figure, examples and a switch; on a wide screen all on one screen, on a phone low rows), `SumBar` with `SumFigure`, `SumTrack`, `SumKey`, `SumLink` (the floating bar with the total; `Follow` for a running one), `TriPane` (three areas, one at a time on a phone), `TickRows` (rows with their own box that works without script), `RuleCards`, `SegmentPost` (a segmented choice that posts) and `WorkRow` (the row at the top of a working page). No app looks different without using them. A `SumBar` whose run has ended puts the named parts of the next page in place (`data-swap`) and loads it only when it names none; a `TriPane` never loads a page.
