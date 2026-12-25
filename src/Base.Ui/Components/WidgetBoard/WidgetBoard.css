@@ -116,8 +116,15 @@
 }
 @media (scripting: enabled) {
   .wb-tools > .wb-move { display: none; }
+  /* a card one column wide on a phone is narrower than its keys: its content stands below them */
+  .wb-board.wb-as-phone > .wb-n1 > .wb-body > .card { padding-top: 48px; }
+}
+@media (scripting: enabled) and (max-width: 599px) {
+  .wb-edit > .wb-n1 > .wb-body > .card { padding-top: 48px; }
 }
 @media (scripting: none) {
   .wb-hint { display: none; }
-  .wb-edit > .wb-card { cursor: auto; }
+  .wb-edit > .wb-card { cursor: auto; grid-template-rows: auto 1fr; row-gap: var(--s2); }
+  /* five keys do not lie on the content: they stand above the card */
+  .wb-edit > .wb-card > .wb-tools { position: static; order: -1; max-width: 100%; }
 }

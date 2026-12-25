@@ -23,10 +23,13 @@ class BWidgetBoard extends HTMLElement {
     this.addEventListener('keydown', (e) => this.#key(e), on);
     this.addEventListener('pointerdown', (e) => this.#down(e), on);
     this.addEventListener('dragstart', (e) => e.preventDefault(), on);
+    // there before any touch starts, so the browser waits for it: once a card is carried the finger's moves are ours, before that they scroll the page
+    this.addEventListener('touchmove', (e) => { if (this.#drag?.gesture.started && e.cancelable) e.preventDefault(); }, { ...on, passive: false });
     // a phone that the person has not switched yet is arranged as a phone
     const root = this.querySelector('.wb-root');
     if (root?.hasAttribute('data-auto') && matchMedia('(max-width: 899px)').matches) {
-      queueMicrotask(() => { const phone = this.querySelector('form[data-form="device"] button[value="phone"]'); if (phone && this.isConnected) phone.form.requestSubmit(phone); });
+      // only when b-swap around it can post: before that the form would load the page
+      customElements.whenDefined('b-swap').then(() => { const phone = this.querySelector('form[data-form="device"] button[value="phone"]'); if (phone && this.isConnected) phone.form.requestSubmit(phone); });
     }
   }
 
@@ -73,7 +76,7 @@ class BWidgetBoard extends HTMLElement {
     }
   }
 
-  #max() { return this.querySelector('.wb-root')?.dataset.device === 'phone' || matchMedia('(max-width: 899px)').matches && this.querySelector('.wb-root')?.hasAttribute('data-auto') ? 2 : 4; }
+  #max() { return this.querySelector('.wb-root')?.dataset.device === 'phone' ? 2 : 4; }
 
   #widen(card, width) {
     for (let i = 1; i <= 4; i++) card.classList.remove(`wb-w${i}`);
@@ -172,6 +175,7 @@ class BWidgetBoard extends HTMLElement {
       onEnd: (p, cancelled) => {
         done();
         const before = drag.before;
+        if (!card.isConnected) return;      // an earlier press swapped the board away under the drag
         if (!cancelled) { drag.at = p; this.#over(drag); }
         const now = this.#cards();
         if (cancelled) { const grid = card.parentElement; for (const c of before) grid.append(c); return; }
@@ -183,6 +187,7 @@ class BWidgetBoard extends HTMLElement {
 
   // the card under the pointer makes room: the held one goes before it, or after it when it came from in front
   #over(drag) {
+    if (!drag.card.isConnected) return;
     const under = document.elementFromPoint(drag.at.x, drag.at.y)?.closest('.wb-card');
     if (!under || under === drag.card || !this.contains(under)) { drag.last = null; return; }
     if (under === drag.last) return;

@@ -18,7 +18,7 @@ internal static partial class CatalogueExamples
                 new LinkButton(CatalogueBoard.Address(Catalogue.Here("edit=1"), state), "catalog.board.arrange", ButtonKind.Neutral) { IconName = Ic.Edit },
                 new WidgetBoard(cards)).Class("stack");
         // the page reads the post with BoardChange.Read(form) and applies it to what it keeps (here: CatalogueBoard.Apply)
-        return new WidgetBoardEdit(CatalogueBoard.Address(Catalogue.Here("hint=board"), state) + "&edit=1", CatalogueBoard.Address(Catalogue.Here(), state), cards)
+        return new WidgetBoardEdit(CatalogueBoard.Address(Catalogue.Here("hint=board"), state) + "&edit=1" + (Catalogue.Pick("bare") == "1" ? "&bare=1" : ""), CatalogueBoard.Address(Catalogue.Here(), state), cards)
         {
             Device = Catalogue.Pick("device") switch { "phone" => BoardDevice.Phone, "pc" => BoardDevice.Wide, _ => null },
             Pool = CatalogueBoard.Offers,
@@ -110,9 +110,9 @@ internal static class CatalogueBoard
 
     private static IComponent Body(string id) => id switch
     {
-        "worth" => Figure(NumberBox.OfText(Ic.Coin, "150,034", "Net worth")),
-        "income" => Figure(NumberBox.OfText(Ic.ArrowDown, "3,150", "Income")),
-        "spending" => Figure(NumberBox.OfText(Ic.ArrowUp, "1,486", "Spending")),
+        "worth" => Figure(Ic.Coin, "150,034", "Net worth", 4),
+        "income" => Figure(Ic.ArrowDown, "3,150", "Income", 7),
+        "spending" => Figure(Ic.ArrowUp, "1,486", "Spending", 2),
         "budgets" => new Card("catalog.board.budgets",
             new Meter(248, 300) { LabelText = "Groceries", Cat = 7 },
             new Meter(121, 150) { LabelText = "Leisure", Cat = 2 },
@@ -124,5 +124,6 @@ internal static class CatalogueBoard
         _ => new Card("catalog.board.trend", new Spark([140, 141, 142, 141, 143, 144, 146, 147, 147, 148, 149, 150]) { Label = "Net worth over 12 months: 140 to 150 thousand" }),
     };
 
-    private static IComponent Figure(NumberBox box) => new Card(null, new NumberStrip("catalog.board.figure", box));
+    private static IComponent Figure(string icon, string number, string name, int colour) =>
+        new Card(null, new NumberStrip("catalog.board.figure", new NumberBox(icon, number, "catalog.board.figure") { LabelText = name, ShowIcon = true, Cat = colour }));
 }

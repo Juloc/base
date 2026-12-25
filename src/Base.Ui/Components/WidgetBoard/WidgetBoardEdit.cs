@@ -208,10 +208,13 @@ public sealed class WidgetBoardEdit(string action, string doneHref, params Board
 
     private void Open(ref Html h, string kind, string? css, string? id = null, string? name = null)
     {
-        Form.Begin(ref h, action, css ?? "", null, false);
+        // not Form.Begin: that one writes the token inside the opened form, after which no attribute of the form itself can follow
+        h.Open(Tag.Form); if (css is not null) h.Class(css);
+        h.Set(Attr.Method, "post"); h.Set(Attr.Action, action);
         h.Set(DataForm, kind);
         if (id is not null) h.Set(DataId, id);
         if (name is not null) h.Set(DataName, name);
+        if (h.FormToken is { } token) Input(ref h, RequestChecks.TokenField, token);
     }
 
     private static void Input(ref Html h, string name, string value)
