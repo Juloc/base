@@ -188,11 +188,21 @@ export const leadsBack = (written, base, desk) => !!written && (desk === null ||
 function ownDesk() {
   try { return document.querySelector('.shell.in-desk') ? window.parent.document.querySelector('b-desk')?.dataset.deskPath ?? null : null; } catch { return null; }
 }
-const wayOut = (a) => leadsBack(a.dataset.written ?? a.getAttribute('href'), location.href, ownDesk());
+/** Whether a written way back is only the list of the settings that stands beside the page already (`list`: the addresses in that list): its address shows the first of them again. An area of the list is a place of its own. */
+export function besideAlready(written, base, list) {
+  const path = (at) => bare(new URL(at, base).pathname), to = written ? path(written) : '';
+  return !!to && list.some((at) => path(at).startsWith(to + '/')) && !list.some((at) => path(at) === to);
+}
+const listBeside = () => [...document.querySelectorAll('nav.nav-settings a[href]')].filter((a) => a.checkVisibility?.() ?? a.offsetParent).map((a) => a.getAttribute('href'));
+const wayOut = (a) => {
+  const written = a.dataset.written ?? a.getAttribute('href');
+  return leadsBack(written, location.href, ownDesk()) && !besideAlready(written, location.href, listBeside());
+};
 
 /** Whether there is somewhere to go back to: an earlier page, or a way back the page wrote. */
 const canBack = () => before().length > 0 || !!wayUp() || [...document.querySelectorAll('a[data-back]')].some(wayOut);
-const tellDesk = () => globalThis.baseDesk?.back?.(canBack());
+let told = null;
+const tellDesk = () => { told = canBack(); globalThis.baseDesk?.back?.(told); };
 
 // the desk's arrow is pressed: what the person would press in the page, so an edit still asks before it is left; a dialog that is open closes first
 function deskBack() {
@@ -212,6 +222,7 @@ function desk() {
   if (!api?.back) return;
   api.on('back', deskBack);
   api.on('backbar', deskBarShown);
+  addEventListener('resize', () => { if (canBack() !== told) tellDesk(); });      // a narrow window hides the list beside the page
 }
 
 // this page came up: a form that was sent is stepped over by the browser's own back, and the page after a post stands where its older entry did

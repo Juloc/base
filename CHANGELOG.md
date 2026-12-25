@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.124 (on dev; the release will be 2.0.1)
 
 - **Changed (decision 1067): Back closes the window over the page first.** A dialog over the page, the side panel of a table and the large picture of a gallery (form A) close on Back, swipe and the phone's key; the page under them stays. A link that leaves from inside a dialog takes the dialog's place in the history. The Back gesture of Android on an unsaved form now asks. An app changes nothing.
+- **Fixed: the arrow in the desk's title bar was active on the first page of the settings and led nowhere.** Where the list of the settings stands beside the page, the way to that list is no way back; on a phone and in a narrow window it still is.
 - **Additive (decision 1068): one arrow for a page with a way of its own.** A page that walks through folders inside one address dispatches `base:way` (`{ up, inside }`) after each step: the arrow before the heading, and the desk's, then leads one level up when the person has gone in, else to where they came from. Without the event nothing changes.
 - **Fixed: a job key (`JobKey`) swallowed the notice of the answer when no part of the page differed** ("Looking for updates").
 
