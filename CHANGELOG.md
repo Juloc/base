@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.122 (on dev; the release will be 2.0.1)
 
+- **Fixed: a list's opened entry that stands alone with its line (`SplitPane.Line`) had the back arrow in an empty row above its title.** From 900 px the arrow stands before the title, 12 px from it, as before every heading (decision 1061). Only pages with `SplitPane.Line` change.
+
 ## 2.0.1-dev.121 (tagged 25 Dec)
 
 - **Additive: `WidgetBoard`, the cards of a start page arranged on the page itself (decision 1066):** `WidgetBoard` shows `BoardCard`s with a place and width for computer and phone; `WidgetBoardEdit` arranges them (drag with mouse or finger, width, remove, add, reset, keyboard; every key a form without script) and `BoardChange.Read` reads the post. New icon name `Ic.Arrows`, texts `board.*`. Nothing existing changes.
