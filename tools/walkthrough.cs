@@ -1330,18 +1330,19 @@ var skippedBehaviours = new List<string>();
                     expect(await Eval("window.__mark === 1") == "true", $"{width}: the page was loaded again");
                 }
             });
-            await Behave("job key: a fault stands under the key, try again starts it anew, nothing moves", async expect =>
+            await Behave("job key: a fault takes its own line under the key, covers no other key, and try again starts it anew", async expect =>
             {
                 foreach (var width in new[] { 375, 1440 })
                 {
                     await Fresh(width);
                     await Eval("window.__mark = 1");
-                    var before = await Eval(Places);
                     await Press("c");
                     expect(await Until(State("c") + " === 'failed'", 8000), $"{width}: the job did not fail");
                     expect(await Eval($"{Key("c")}.querySelector('.jk-say').textContent.length > 0 && {Key("c")}.querySelector('.jk-say').getBoundingClientRect().height > 10") == "true", $"{width}: the sentence of the fault is not seen");
                     expect(await Eval($"(() => {{ const s = {Key("c")}.querySelector('.jk-say').getBoundingClientRect(); return s.left >= 0 && s.right <= innerWidth; }})()") == "true", $"{width}: the sentence of the fault reaches out of the window");
-                    expect(await Eval(Places) == before, $"{width}: the fault moved something");
+                    // decision 1038: the sentence takes a line of its own, so what follows moves down by it; what must hold is that it lies on no other key
+                    var others = await Q($"(() => {{ const s = {Key("c")}.querySelector('.jk-say').getBoundingClientRect(); return [...document.querySelectorAll('b-jobkey .jk-key, .btn')].filter((e) => !{Key("c")}.contains(e)).filter((e) => {{ const b = e.getBoundingClientRect(); return b.width && b.left < s.right && b.right > s.left && b.top < s.bottom && b.bottom > s.top; }}).length; }})()");
+                    expect((int)others! == 0, $"{width}: the sentence of the fault covers {others} other keys");
                     await Shot($"jobkey-{width}-failed");
                     await Press("c");
                     expect(await Until(State("c") + " === 'done'", 12000), $"{width}: try again did not end as done: " + await Eval(State("c")));
