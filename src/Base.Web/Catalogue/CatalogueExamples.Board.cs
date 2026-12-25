@@ -22,6 +22,7 @@ internal static partial class CatalogueExamples
         {
             Device = Catalogue.Pick("device") switch { "phone" => BoardDevice.Phone, "pc" => BoardDevice.Wide, _ => null },
             Pool = CatalogueBoard.Offers,
+            OwnHref = Catalogue.Here(),
         };
         // end
     }
