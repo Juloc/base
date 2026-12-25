@@ -28,11 +28,11 @@ public class WidgetBoardTests
             Card("a", new(1, 1), new(2, 2)),
             Card("pc", new(3, 4), null),
             Card("ph", null, new(3, 1))), uses);
-        Assert.Equal("<div class=\"wb-board\">"
+        Assert.Equal("<div class=\"wb-room\"><div class=\"wb-board\">"
             + "<div class=\"wb-card wb-w1 wb-n2 wb-b2\">body-a</div>"
             + "<div class=\"wb-card wb-w3 wb-n1 wb-b1\">body-b</div>"
             + "<div class=\"wb-card wb-w4 wb-nophone\">body-pc</div>"
-            + "<div class=\"wb-card wb-nowide wb-n1 wb-b3\">body-ph</div></div>", html);
+            + "<div class=\"wb-card wb-nowide wb-n1 wb-b3\">body-ph</div></div></div>", html);
         Assert.Equal(["c/WidgetBoard.css"], uses.Files);
     }
 
@@ -40,7 +40,7 @@ public class WidgetBoardTests
     public void A_card_without_a_body_or_without_a_device_is_left_out()
     {
         var html = R(new WidgetBoard(new BoardCard("empty", "Empty", null) { Wide = new(1, 1) }, new BoardCard("nowhere", "Nowhere", new Text("x")), Card("a", new(1, 1), null)));
-        Assert.Equal("<div class=\"wb-board\"><div class=\"wb-card wb-w1 wb-nophone\">body-a</div></div>", html);
+        Assert.Equal("<div class=\"wb-room\"><div class=\"wb-board\"><div class=\"wb-card wb-w1 wb-nophone\">body-a</div></div></div>", html);
     }
 
     [Fact]
@@ -52,6 +52,21 @@ public class WidgetBoardTests
         Assert.Throws<ArgumentOutOfRangeException>(() => R(new WidgetBoard(Card("a", null, new(1, 3)))));
         Assert.Throws<ArgumentException>(() => R(new WidgetBoard([.. Enumerable.Range(0, 49).Select(i => Card("c" + i, new(i, 1), null))])));
     }
+
+    /// <summary>Decision 1073: the columns follow the board's own room, the window only says which device's cards stand, and the keys never lie on a card's content.</summary>
+    [Fact]
+    public void Columns_follow_the_boards_room_and_the_keys_have_a_row_of_their_own()
+    {
+        var css = File.ReadAllText(Path.Combine(Root(), "src/Base.Ui/Components/WidgetBoard/WidgetBoard.css"));
+        Assert.Contains("container: wb-board / inline-size", css);
+        Assert.Contains("@container wb-board (max-width: 999.98px)", css);
+        Assert.Contains("@container wb-board (max-width: 329.98px)", css);
+        Assert.DoesNotContain("max-width: 1240px", css);
+        Assert.Contains(".wb-tools { display: flex; order: -1;", css);
+        Assert.DoesNotContain(".wb-tools { position: absolute", css);
+    }
+
+    private static string Root([System.Runtime.CompilerServices.CallerFilePath] string here = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, "..", ".."));
 
     // ---- arranging ----
 
