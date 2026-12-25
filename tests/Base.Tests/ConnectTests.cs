@@ -569,7 +569,12 @@ public class ConnectTests
         var text = StartAppKit.Plain(html);
         Assert.Contains("class=\"connect-origin\">https://cal.example:8443<", html);
         Assert.Contains("/connect/return?x=1", text);
-        Assert.Contains("Name as given by the app (only its claim; trust the address above):", text);
+        Assert.Contains("The app chose this name itself. Trust the address.", text);
+        Assert.Contains("class=\"connect-name\">Calendar<", html);
+        Assert.True(html.IndexOf("connect-name", StringComparison.Ordinal) < html.IndexOf("connect-origin", StringComparison.Ordinal));          // the name over its address
+        // the return address is technical: it stands in the closed "Details", after the form
+        Assert.Matches("<details[^>]*class=\"panel fold-card\"(?![^>]*\\bopen)", html);
+        Assert.True(html.IndexOf("/connect/return?x=1</code>", StringComparison.Ordinal) > html.IndexOf("fold-card", StringComparison.Ordinal));
         Assert.Contains("Calendar", text);
         // both scopes the app declared and the asker wanted, each a box ticked at the start; the unknown scope is not offered
         Assert.Contains("name=\"scope_demo.read\"", html);
@@ -591,6 +596,7 @@ public class ConnectTests
         var hans = await w.Kit.AddRealPersonAsync("hans", "admin", language: "de");
         var german = await w.Kit.VisitAsync(w.Url(Pkce.New(), app: null), hans.Who, "de");
         Assert.Contains("Die App nennt keinen Namen.", StartAppKit.Plain(german.Html));
+        Assert.True(german.Html.IndexOf("Die App nennt keinen Namen.", StringComparison.Ordinal) < german.Html.IndexOf("fold-card", StringComparison.Ordinal));
         Assert.Contains("Verbinden", german.Html);
         // the name is only text, whatever it holds
         var hostile = await w.OpenAsync(w.Url(Pkce.New(), app: "<b>Calendar</b> & co"));
@@ -607,7 +613,8 @@ public class ConnectTests
         Assert.DoesNotContain("а", look.Html);
         await w.ConnectAsync();
         var known = await w.OpenAsync(w.Url(Pkce.New()));
-        Assert.Contains("This address is already connected as \"Calendar\".", StartAppKit.Plain(known.Html));
+        Assert.Contains("Connected before. Your data and its rights stay.", StartAppKit.Plain(known.Html));
+        Assert.Contains("Connected before as \"Calendar\".", StartAppKit.Plain(known.Html));
     }
 
     [Fact]
@@ -790,7 +797,6 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.Response.StatusCode);
         Assert.Contains("This app was connected with another return address.", StartAppKit.Plain(refused.Html));
         Assert.Contains("name=\"replace\"", refused.Html);
-        Assert.Contains("It was connected with another return address (/connect/return); now it asks for /another/path.", StartAppKit.Plain(refused.Html));
         Assert.False(StartAppKit.IsReally(refused.Response, refused.Html));
         Assert.Equal(presses, await w.PressesAsync());
         Assert.NotNull(key);
@@ -1060,7 +1066,7 @@ public class ConnectTests
         var (key, _) = await w.ConnectAsync(want: "demo.read,demo.write", ticks: [("scope_demo.write", "1")]);
         var p = Pkce.New();
         var page = await w.OpenAsync(w.Url(p, newKey: true));
-        Assert.Contains("only the rights you tick below", StartAppKit.Plain(page.Html));                // the page says it in words
+        Assert.Contains("it may only do what you tick here", StartAppKit.Plain(page.Html));                // the page says it in words
         var (renewed, narrow) = await w.ConnectAsync(p, newKey: true, hold: key);                         // even with the proof of the old key: newKey wins
         Assert.NotNull(renewed);
         Assert.Equal(["demo.read"], narrow.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()).ToArray());
@@ -1078,7 +1084,9 @@ public class ConnectTests
         var (first, a1) = await w.ConnectAsync();
         var p = Pkce.New();
         var page = await w.OpenAsync(w.Url(p, newKey: true));
-        Assert.Contains("asks for a new key", StartAppKit.Plain(page.Html));                          // the page says that the key will be renewed
+        Assert.Contains("The app gets new access", StartAppKit.Plain(page.Html));                          // the page says that the key will be renewed
+        Assert.DoesNotContain("Your data and its rights stay.", StartAppKit.Plain(page.Html));             // and never that the rights stay
+        Assert.True(page.Html.IndexOf("The app gets new access", StringComparison.Ordinal) < page.Html.IndexOf("fold-card", StringComparison.Ordinal));
         var (second, a2) = await w.ConnectAsync(p, newKey: true, hold: first);
         Assert.NotNull(second);
         Assert.NotEqual(first, second);
@@ -1090,7 +1098,7 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync(first)).StatusCode);
         Assert.Contains("connect.exchange | (connect) | Calendar (https://cal.example) scopes=demo.read new key", await w.HistoryAsync());
         // a plain page without newKey does not say it; the word is 1 or left out, anything else is an error page
-        Assert.DoesNotContain("asks for a new key", StartAppKit.Plain((await w.OpenAsync(w.Url(Pkce.New()))).Html));
+        Assert.DoesNotContain("The app gets new access", StartAppKit.Plain((await w.OpenAsync(w.Url(Pkce.New()))).Html));
         var bad = await w.OpenAsync(w.Url(Pkce.New()) + "&newKey=yes");
         Assert.Equal(HttpStatusCode.BadRequest, bad.Response.StatusCode);
         Assert.Contains("newKey", bad.Html);
@@ -1256,25 +1264,72 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.OK, nullStatus);
     }
 
-    [Fact]
-    public async Task A_known_origin_with_another_return_path_needs_the_tick_and_then_the_keys_go_to_the_new_path()
+    [Theory]
+    [InlineData("/new/path")]
+    [InlineData("/connect/back/x")]
+    [InlineData("/connect/back?x=1")]
+    [InlineData("/connect/back?")]
+    [InlineData("/connect/backdoor")]
+    [InlineData("/Connect/Back")]
+    public async Task A_known_origin_with_another_return_path_needs_the_tick_and_then_the_keys_go_to_the_new_path(string path)
     {
         await using var w = await World.CreateAsync(World.Two);
         var (first, _) = await w.ConnectAsync();
         var pkce = Pkce.New();
-        var url = w.Url(pkce, ret: "https://cal.example/new/path");
+        var url = w.Url(pkce, ret: "https://cal.example" + path);
         var page = await w.OpenAsync(url);
-        Assert.Contains("name=\"replace\"", page.Html);                                              // the page offers the tick, saying what it was and what it is now
-        var before = await w.CodesAsync();                                                             // the used code of the first connect is still there for a while
+        var warn = page.Html.IndexOf("Careful: the answer goes to another page", StringComparison.Ordinal);
+        var tick = page.Html.IndexOf("name=\"replace\"", StringComparison.Ordinal);
+        var button = page.Html.IndexOf("name=\"do\" value=\"allow\"", StringComparison.Ordinal);
+        Assert.True(warn > 0 && warn < tick && tick < button && button < page.Html.IndexOf("fold-card", StringComparison.Ordinal), page.Html);   // the warning and the switch: above the buttons, outside the "Details"
+        Assert.Contains("I expect this", StartAppKit.Plain(page.Html));
+        var before = await w.CodesAsync();
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await w.AllowAsync(url)).Response.StatusCode);
         Assert.Equal(before, await w.CodesAsync());
         var code = await w.CodeAsync(url, ("replace", "1"));
+        Assert.Contains($"return {path} was /connect/return", await w.HistoryAsync());
         // the code is bound to the NEW return address: the old one does not open it, the new one does
         Assert.Equal("invalid_grant", World.ErrorCode((await w.ExchangeAsync(code, pkce.Verifier, Return)).Body));
         var code2 = await w.CodeAsync(url, ("replace", "1"));
-        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(code2, pkce.Verifier, "https://cal.example/new/path")).Status);
-        Assert.Equal("https://cal.example/new/path", await w.Db.ScalarAsync<string>("select return_uri from connected_apps"));
+        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(code2, pkce.Verifier, "https://cal.example" + path)).Status);
+        Assert.Equal("https://cal.example" + path, await w.Db.ScalarAsync<string>("select return_uri from connected_apps"));
         Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync(first)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_known_origin_that_now_answers_on_the_familys_own_path_needs_no_tick_and_the_history_names_both_paths()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        await w.ConnectAsync();
+        var pkce = Pkce.New();
+        var url = w.Url(pkce, ret: "https://cal.example/connect/back");
+        var page = await w.OpenAsync(url);
+        Assert.DoesNotContain("name=\"replace\"", page.Html);
+        Assert.DoesNotContain("Careful:", StartAppKit.Plain(page.Html));
+        var code = await w.CodeAsync(url);
+        Assert.Contains("return /connect/back was /connect/return", await w.HistoryAsync());
+        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(code, pkce.Verifier, "https://cal.example/connect/back")).Status);
+        Assert.Equal("https://cal.example/connect/back", await w.Db.ScalarAsync<string>("select return_uri from connected_apps"));
+    }
+
+    [Fact]
+    public async Task Another_origin_is_another_app_it_is_never_taken_for_the_known_one_and_changes_nothing_of_it()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var (first, _) = await w.ConnectAsync();
+        foreach (var ret in new[] { "https://cal2.example/connect/return", "https://cal.example:8443/connect/return" })
+        {
+            var pkce = Pkce.New();
+            var url = w.Url(pkce, ret: ret);
+            var text = StartAppKit.Plain((await w.OpenAsync(url)).Html);
+            Assert.DoesNotContain("Connected before", text);
+            Assert.DoesNotContain("Careful:", text);
+            var code = await w.CodeAsync(url);
+            Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(code, pkce.Verifier, ret)).Status);
+        }
+        Assert.DoesNotContain("return /", await w.HistoryAsync());
+        Assert.Equal("https://cal.example/connect/return", await w.Db.ScalarAsync<string>("select return_uri from connected_apps where origin = 'https://cal.example'"));
+        Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(first, "demo.read", World.Ct));
     }
 
     // ---- unlink ----
@@ -1508,6 +1563,11 @@ public class ConnectTests
     {
         await using var w = await World.CreateAsync(World.Two);
         var grant = w.Kit.App.Services.GetRequiredService<GrantConnect>();
+        // the page: the warning stands before the closed "Details", and there is nothing to press
+        var plain = await w.Kit.VisitAsync("http://app.example" + w.Url(Pkce.New()), w.Admin.Who);
+        var warn = plain.Html.IndexOf("This connection is not protected (http)", StringComparison.Ordinal);
+        Assert.True(warn > 0 && warn < plain.Html.IndexOf("fold-card", StringComparison.Ordinal), plain.Html);
+        Assert.DoesNotContain("name=\"do\"", plain.Html);
         var request = RequestOf();
         // the service: iss and base must be https, unless the host is this machine
         foreach (var iss in new[] { "http://public.example", "http://" + "192.0.2.5", "ftp://public.example", "https://public.example/path" })
@@ -1531,7 +1591,7 @@ public class ConnectTests
         var page = await w.Kit.Client.SendAsync(get, World.Ct);
         var html = await page.Content.ReadAsStringAsync(World.Ct);
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
-        Assert.Contains("This app is reached over plain http from a host that is not this machine.", StartAppKit.Plain(html));
+        Assert.Contains("This connection is not protected (http)", StartAppKit.Plain(html));
         Assert.DoesNotContain("name=\"do\" value=\"allow\"", html);
         var post = w.Kit.Post(url, w.Admin.Who, w.Admin.Who.FormToken, [new("do", "allow"), new("scope_demo.read", "1")], origin: "http://public.example");
         post.Headers.Host = "public.example";
@@ -2093,6 +2153,113 @@ public class ConnectTests
         Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
     }
 
+    // ---- rights the granter cannot give now (decision 1057) ----
+
+    /// <summary>A granter with a switch per right: <c>off["demo.write"] = ConnectUnavailable.NoAi</c>.</summary>
+    private static ConnectOptions Switched(Dictionary<string, ConnectUnavailable> off, List<ConnectGrant>? seen = null) => World.Two with
+    {
+        CannotGive = (scope, origin, ct) => ValueTask.FromResult(off.GetValueOrDefault(scope)),
+        OnGranted = (tx, grant, ct) => { seen?.Add(grant); return ValueTask.FromResult<IReadOnlyDictionary<string, JsonNode?>?>(null); },
+        Extra = _ => new Dictionary<string, JsonNode?> { ["missing"] = "from a hook" },
+    };
+
+    private static string Missing(string body) => JsonDocument.Parse(body).RootElement.TryGetProperty("missing", out var m) ? m.GetRawText() : "";
+
+    private static string Scopes(string body) => string.Join(",", JsonDocument.Parse(body).RootElement.GetProperty("scopes").EnumerateArray().Select(s => s.GetString()));
+
+    [Fact]
+    public async Task A_right_that_cannot_be_given_is_greyed_with_its_sentence_never_granted_whatever_the_post_claims_and_named_in_the_answer()
+    {
+        var seen = new List<ConnectGrant>();
+        await using var w = await World.CreateAsync(Switched(new() { ["demo.write"] = ConnectUnavailable.NoAi }, seen));
+        var pkce = Pkce.New();
+        var url = w.Url(pkce, want: "demo.read,demo.write");
+        var page = await w.OpenAsync(url);
+        Assert.Matches("<input[^>]*name=\"scope_demo.write\"[^>]*disabled", page.Html);
+        Assert.DoesNotMatch("<input[^>]*name=\"scope_demo.write\"[^>]*checked", page.Html);
+        Assert.Matches("<input[^>]*name=\"scope_demo.read\"[^>]*checked", page.Html);
+        Assert.DoesNotMatch("<input[^>]*name=\"scope_demo.read\"[^>]*disabled", page.Html);
+        Assert.Contains("Not possible now: No AI app is connected.", StartAppKit.Plain(page.Html));
+        Assert.DoesNotMatch("<button[^>]*value=\"allow\"[^>]*disabled", page.Html);
+        var code = await w.CodeAsync(url, ("scope_demo.write", "1"));                      // a post that claims the right that is off
+        var (status, body, _) = await w.ExchangeAsync(code, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("demo.read", Scopes(body));
+        Assert.Equal("""[{"scope":"demo.write","code":"no_ai"}]""", Missing(body));
+        Assert.Equal(["demo.read"], seen.Single().App.Scopes);
+        Assert.Equal(["demo.read"], await w.Db.ScalarAsync<string[]>("select scopes from connected_apps"));
+        Assert.Contains("missing=demo.write:no_ai", await w.HistoryAsync());
+    }
+
+    [Fact]
+    public async Task With_nothing_that_can_be_given_the_button_is_off_the_page_says_why_and_a_post_is_refused_without_a_press()
+    {
+        await using var w = await World.CreateAsync(Switched(new() { ["demo.read"] = ConnectUnavailable.NoAi, ["demo.write"] = ConnectUnavailable.NoAddress }));
+        var url = w.Url(Pkce.New(), want: "demo.read,demo.write");
+        var page = await w.OpenAsync(url);
+        Assert.Matches("<button[^>]*(value=\"allow\"[^>]*disabled|disabled[^>]*value=\"allow\")", page.Html);
+        var text = StartAppKit.Plain(page.Html);
+        Assert.Contains("You cannot connect right now", text);
+        Assert.Contains("The centre has no address yet.", text);
+        var refused = await w.AllowAsync(url);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.Response.StatusCode);
+        Assert.Contains("None of the ticked rights can be given now.", StartAppKit.Plain(refused.Html));
+        Assert.Equal(0, await w.CodesAsync());
+        Assert.Equal(0, await w.PressesAsync());
+    }
+
+    [Fact]
+    public async Task A_right_that_became_impossible_after_the_consent_is_left_out_named_and_the_rest_works_and_with_no_rest_nothing_is_made()
+    {
+        var off = new Dictionary<string, ConnectUnavailable>();
+        var seen = new List<ConnectGrant>();
+        await using var w = await World.CreateAsync(Switched(off, seen));
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce, want: "demo.read,demo.write"), ("scope_demo.write", "1"));
+        off["demo.write"] = new ConnectUnavailable("Not OK!", "connect.off.no_ai");           // a code of another shape never leaves
+        var (status, body, _) = await w.ExchangeAsync(code, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("demo.read", Scopes(body));
+        Assert.Equal("""[{"scope":"demo.write","code":"unavailable"}]""", Missing(body));
+        Assert.Equal(["demo.read"], seen.Single().App.Scopes);
+
+        off.Clear();
+        var other = Pkce.New();
+        var second = await w.CodeAsync(w.Url(other, ret: "https://other.example/back"));
+        off["demo.read"] = ConnectUnavailable.NoAi;
+        var none = await w.ExchangeAsync(second, other.Verifier, "https://other.example/back");
+        Assert.Equal(HttpStatusCode.BadRequest, none.Status);
+        Assert.Equal("unavailable", World.ErrorCode(none.Body));
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        Assert.Single(seen);                                                                  // no hook ran
+    }
+
+    [Fact]
+    public async Task A_right_the_key_already_holds_stays_on_a_reconnect_and_is_not_named_missing()
+    {
+        var off = new Dictionary<string, ConnectUnavailable>();
+        await using var w = await World.CreateAsync(Switched(off));
+        var (key, _) = await w.ConnectAsync(want: "demo.read");
+        off["demo.read"] = ConnectUnavailable.NoAi;
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce, want: "demo.read,demo.write"), ("scope_demo.write", "1"));
+        var (status, body, _) = await w.ExchangeAsync(code, pkce.Verifier, keyKeep: 1, bearer: key);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("demo.read,demo.write", Scopes(body));
+        Assert.Equal("", Missing(body));                                                       // and the hook's own field of that name is not passed on
+    }
+
+    [Fact]
+    public async Task Without_the_option_neither_the_page_nor_the_answer_says_anything_new()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        var url = w.Url(pkce);
+        Assert.DoesNotContain("connect-off", (await w.OpenAsync(url)).Html);
+        var (_, body, _) = await w.ExchangeAsync(await w.CodeAsync(url), pkce.Verifier);
+        Assert.Equal(["appId", "scopes", "key", "base", "signin"], JsonDocument.Parse(body).RootElement.EnumerateObject().Select(p => p.Name).ToArray());
+    }
+
     // ---- the install grant (decision 405) ----
 
     private sealed class Codes
@@ -2130,6 +2297,24 @@ public class ConnectTests
                 return ValueTask.FromResult<IReadOnlyDictionary<string, JsonNode?>?>(new Dictionary<string, JsonNode?> { ["signin"] = new JsonObject { ["issuer"] = "https://hub.example", ["clientId"] = "inst-app", ["clientSecret"] = "s3cret-of-the-client" } });
             },
         };
+    }
+
+    [Fact]
+    public async Task An_install_grant_leaves_out_what_cannot_be_given_and_with_nothing_left_keeps_the_code()
+    {
+        var codes = new Codes { Scopes = ["demo.read", "demo.write"], Extras = null };
+        var off = new Dictionary<string, ConnectUnavailable> { ["demo.read"] = ConnectUnavailable.NoAi, ["demo.write"] = ConnectUnavailable.NoAi };
+        await using var w = await World.CreateAsync(codes.Options() with { Extras = [], CannotGive = (scope, origin, ct) => ValueTask.FromResult(off.GetValueOrDefault(scope)) });
+        var none = await w.InstallAsync(Codes.Good);
+        Assert.Equal(HttpStatusCode.BadRequest, none.Status);
+        Assert.Equal("unavailable", World.ErrorCode(none.Body));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        codes.Used.Clear();                                                                    // the fake's own memory is no database: the transaction was not committed
+        off.Remove("demo.read");
+        var some = await w.InstallAsync(Codes.Good);
+        Assert.Equal(HttpStatusCode.OK, some.Status);
+        Assert.Equal("demo.read", Scopes(some.Body));
+        Assert.Equal("""[{"scope":"demo.write","code":"no_ai"}]""", Missing(some.Body));
     }
 
     [Fact]

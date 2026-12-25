@@ -181,14 +181,14 @@ public class ConnectAskTests
 
         public static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-        public static async Task<World> CreateAsync(ConnectOptions? connect = null, string[]? hubScopes = null)
+        public static async Task<World> CreateAsync(ConnectOptions? connect = null, string[]? hubScopes = null, bool outside = false)
         {
             var gdb = await TestDb.CreateAsync(migrate: false);
             var g = await StartAppKit.StartAsync(gdb, options: o => o with { Connect = connect ?? HubLike() });
             g.UseOrigin(Granter);
             var net = new Net(g.App.GetTestServer().CreateHandler());
             var adb = await TestDb.CreateAsync(migrate: false);
-            var a = await StartAppKit.StartAsync(adb, options: hubScopes is null ? null : o => o with { HubScopes = hubScopes }, configure: b => b.Services.AddSingleton(new ConnectClient(net)));
+            var a = await StartAppKit.StartAsync(adb, options: outside ? o => o with { Outside = new OutsideOptions([OutsideDoorTests.Provider()]) } : hubScopes is null ? null : o => o with { HubScopes = hubScopes }, configure: b => b.Services.AddSingleton(new ConnectClient(net)));
             a.UseOrigin(Asker);
             return new World { GDb = gdb, ADb = adb, G = g, A = a, Net = net, GAdmin = await g.AddRealPersonAsync("root", "admin"), AAdmin = await a.AddRealPersonAsync("boss", "admin") };
         }
@@ -279,6 +279,108 @@ public class ConnectAskTests
             await ADb.DisposeAsync();
             await GDb.DisposeAsync();
         }
+    }
+
+    // ---- rights the other side cannot give now (decision 1057) ----
+
+    [Fact]
+    public async Task What_the_hub_cannot_give_is_said_once_after_the_connect_in_words_and_everything_else_works()
+    {
+        await using var w = await World.CreateAsync(HubLike() with { CannotGive = (scope, origin, ct) => ValueTask.FromResult(scope == "ai" ? ConnectUnavailable.NoAi : null) });
+        var consent = await w.StartAsync("hub", want: ["ai", "signin"]);
+        var back = await w.AllowAsync(consent, "ai", "signin");
+        Assert.Equal("ok&m=no_ai", await w.OutcomeAsync(back.PathAndQuery));
+        var page = StartAppKit.Plain((await w.BackAsync("/settings/connect?r=ok&m=no_ai")).Html);
+        Assert.Contains("Not everything is in yet.", page);
+        Assert.Contains("no AI app is connected there yet", page);
+        Assert.Contains("Everything else works.", page);
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Contains("startapp-client", await w.StoredAsync("hub.client_id"));
+        Assert.Equal("", await w.StoredAsync("ai.api_url"));                                   // the AI object of an answer for a right that was left out is not used
+        Assert.Contains("missing=ai:no_ai", await w.HistoryAsync(w.ADb));
+        // an unknown code is the general sentence, a word of another shape is nothing, and without "ok" nothing is said
+        Assert.Contains("Something this app asked for is not possible there right now.", StartAppKit.Plain((await w.BackAsync("/settings/connect?r=ok&m=new_reason")).Html));
+        Assert.DoesNotContain("Not everything is in yet.", StartAppKit.Plain((await w.BackAsync("/settings/connect?r=ok&m=%3Cb%3E")).Html));
+        Assert.DoesNotContain("Not everything is in yet.", StartAppKit.Plain((await w.BackAsync("/settings/connect?r=denied&m=no_ai")).Html));
+        Assert.DoesNotContain("Not everything is in yet.", StartAppKit.Plain((await w.BackAsync("/settings/connect?r=ok")).Html));
+    }
+
+    [Fact]
+    public async Task An_old_granter_that_sends_no_missing_and_one_that_sends_nonsense_connect_as_before()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal("ok", await w.ConnectAsync());
+        var parsed = ConnectClient.Parse("""{"appId":"a","scopes":["signin"],"key":"cak_0000000000000000000000000000000000000000000","base":"https://hub.example","missing":[{"scope":"ai","code":"<b>"},{"scope":"ai","code":"no_ai","text":"never shown"},7]}""");
+        Assert.Equal([new ConnectMissing("ai", "no_ai")], parsed.Value.Missing);
+        Assert.Null(ConnectClient.Parse("""{"appId":"a","scopes":["signin"],"key":"cak_0000000000000000000000000000000000000000000","base":"https://hub.example","missing":"no"}""").Value.Missing);
+    }
+
+    // ---- allow Google at the hub (decision 1054) ----
+
+    private static ConnectOptions GoogleHub() => HubLike() with { Scopes = [.. HubLike().Scopes, new("google", "connect.scope.demo")] };
+
+    private const string Allow = "/settings/outside/google/allow";
+
+    /// <summary>A hub connected without Google, then the press on "Allow in JulOS" and the way back.</summary>
+    private static async Task<(World World, Uri Back, HttpResponseMessage Pressed)> AllowedAsync(params (string, string)[] more)
+    {
+        var w = await World.CreateAsync(GoogleHub(), outside: true);
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["signin"]));
+        var (response, html) = await w.PressAsync(Allow, "connect.ask", more);
+        var consent = World.GoneOn(response, html);
+        Assert.Equal(("localhost", 5001, "/connect"), (consent.Host, consent.Port, consent.AbsolutePath));
+        Assert.Equal("signin,google,report", World.Q(consent, "want"));
+        return (w, await w.AllowAsync(consent, "signin", "google"), response);
+    }
+
+    [Fact]
+    public async Task Allow_asks_the_stored_hub_for_what_it_had_plus_google_and_comes_back_to_the_landing_page()
+    {
+        var (w, back, pressed) = await AllowedAsync();
+        await using var _ = w;
+        var (value, header) = StartAppKit.SetCookie(pressed, "startapp_allowfor");
+        Assert.Equal("google", value);                                                       // a name, never an address
+        Assert.Contains("samesite=strict", header, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("httponly", header, StringComparison.OrdinalIgnoreCase);
+        var response = await w.A.Client.SendAsync(w.A.Get(back.PathAndQuery, w.AAdmin.Who.Token, null, "startapp_allowfor=google"), World.Ct);
+        Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
+        Assert.Equal("/settings/google?outside=google&result=allowed", StartAppKit.Location(response));
+        Assert.Equal("", StartAppKit.SetCookie(response, "startapp_allowfor").Value);
+        Assert.Contains("google", (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!.Scopes);
+    }
+
+    [Fact]
+    public async Task Allow_in_a_window_ends_on_the_window_page()
+    {
+        var (w, back, pressed) = await AllowedAsync(("window", "1"));
+        await using var _ = w;
+        Assert.Equal("google.w", StartAppKit.SetCookie(pressed, "startapp_allowfor").Value);
+        var response = await w.A.Client.SendAsync(w.A.Get(back.PathAndQuery, w.AAdmin.Who.Token, null, "startapp_allowfor=google.w"), World.Ct);
+        Assert.Equal("/outside/window?outside=google&result=allowed", StartAppKit.Location(response));
+    }
+
+    [Fact]
+    public async Task A_cookie_that_names_no_provider_leads_nowhere_else()
+    {
+        var (w, back, _) = await AllowedAsync();
+        await using var __ = w;
+        var response = await w.A.Client.SendAsync(w.A.Get(back.PathAndQuery, w.AAdmin.Who.Token, null, "startapp_allowfor=https://evil.example"), World.Ct);
+        Assert.Equal("/settings/connect?r=ok", StartAppKit.Location(response));
+    }
+
+    [Fact]
+    public async Task Allow_keeps_the_step_up_proof_and_the_settings_permission()
+    {
+        await using var w = await World.CreateAsync(GoogleHub(), outside: true);
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["signin"]));
+        var (response, html) = await w.A.SendFormAsync(Allow, w.AAdmin.Who);                    // no press that names the step
+        Assert.DoesNotContain("http-equiv=\"refresh\"", html);
+        Assert.Equal(0, await w.AsksAsync());
+        var page = await w.A.VisitAsync(Allow, w.AAdmin.Who);
+        Assert.Contains("value=\"connect.ask\"", page.Html);
+        Assert.Contains("<b-outwindow", page.Html);
+        var viewer = await w.A.AddRealPersonAsync("vera", "viewer");
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.A.VisitAsync(Allow, viewer.Who)).Response.StatusCode);
     }
 
     // ---- the whole way ----

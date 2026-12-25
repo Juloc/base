@@ -4,13 +4,23 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.109 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.110 (on dev; the release will be 2.0.1)
 
 - **Additive (decision 1056): entries over several days in the schedule list.** `Agenda.Runs` (`AgendaRun`), `RunsFrom`, `RunsTo`, `Lanes`, `Id` and `Agenda.LanesOf`: the list is a table, such an entry is one band over its days with its name written vertically once, quiet days under it are one low row, and pieces loaded by `Pager` (`Into`) join into the same band (`c/AgendaRuns.js`). Also `Attr.RowSpan`. Without `Runs` the markup is the same as before.
+- **Look (calendar only, the owner on 25 Dec):** a bar of the month that goes on in the week before or after ends flush with the edge of its field, no longer 2 px over it.
+- **Additive (decision 1057): a right that cannot be given now no longer fails the whole connect.** A granter may set `ConnectOptions.CannotGive`; the consent page greys that right with one sentence, the exchange gives the rest and names what is missing, and the app says it once on its connect page. Migration 040. Without the option everything is as before; `ConnectRedeemed`, `ConnectAnswer` and `ConnectDone` have a new last parameter.
+- **Fix: Google "has no access" for ten minutes after a page was left at the wrong moment.** The app marked the hub's Google client as fetched before it was stored; a request that ended in between left it with none.
+
+## 2.0.1-dev.109 (tagged 25 Dec)
+
+- **Changed: the consent page of connect in simple words (decision 1055).** The name the app gives itself over its address, one sentence "{app} wants to connect to {this app}.", "This app may:" with the ticks, "Connect" and "Deny"; the return address, the id at the hub, sign-in addresses and roles are in a closed "Details"; the warnings (no name, new access, plain http) stay outside it. **Another return path of a known origin** still needs the person's tick ("I expect this"), except `/connect/back`, the path every app of base answers on; the history line names the new and the old path.
+- **Fix: a `⋯` menu near the lower edge opens upwards** when there is no room below (in a frame of the phone's desk it ran under the bar with back and home).
+- **Changed look, desk on a PC:** the group in the middle of the taskbar (start, search, apps) stands in the middle of the screen; when it does not fit beside the status area it stands next to it.
+- **Fix: the page of the notifications, open in a window, follows "Delete all" and the other keys of the panel;** only its list is asked again.
+- **Additive: connecting Google with one press, also inside a desk's frame (decision 1054).** New parts `OutsideConnectForm(provider, wordKey)`, `OutsideFinish(postPath)`, `OutsideMissing(way, provider)` and the service `ReadOutsideWay`; the pages `/outside/window` and `/settings/outside/{provider}/allow`; the landing
+  page can also get `result=allowed`. An app that uses none of them changes in one thing only: a connect form that is sent inside a frame now answers with a button that opens a new tab (before: Google refused to be framed). A right taken and granted again at the hub is asked for at once.
 
 ## 2.0.1-dev.108 (tagged 25 Dec)
-
-- **Look (calendar only, the owner on 25 Dec):** a bar of the month that goes on in the week before or after ends flush with the edge of its field, no longer 2 px over it.
 
 - **Additive (decision 1053): a save in a window need not load the page again.** `new SwapPart(name, ...) { AfterDialog = true }` marks what a window over the page may change; `DialogHost.js` then swaps these parts and shows the toast. A page that marks nothing loads as before.
 - **Additive (decision 1053):** `MainSide.WideOnly` (a side column only from 2000 px of window), `MarkRow.WideHref` (the row's way there) and `DayMarks.Small` (weeks as small signs in a window).

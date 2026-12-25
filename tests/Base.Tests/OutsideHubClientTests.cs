@@ -2,6 +2,7 @@ using System.Net;
 using Base.Accounts;
 using Base.Core;
 using Base.Data;
+using Base.Service;
 using Base.Web;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -50,6 +51,15 @@ public class OutsideHubClientTests
             await tx.CommitAsync(Ct);
         }
 
+        /// <summary>Anna as the door would resolve her from her session.</summary>
+        public async Task<Caller> CallerAsync()
+        {
+            await using var scope = Kit.App.Services.CreateAsyncScope();
+            var request = scope.ServiceProvider.GetRequiredService<RequestScope>();
+            request.Enter();
+            return (await request.ResolveCallerAsync(Anna.Token, Ct))!;
+        }
+
         public Task<ResolvedOutsideClient?> ResolveAsync() => Resolver.ResolveAsync("google", Ct);
 
         public Task<string> SealedAsync() => Db.ScalarAsync<string>("select coalesce((select secret_sealed from outside_clients where provider = 'google-hub'), '')");
@@ -62,6 +72,90 @@ public class OutsideHubClientTests
             await Kit.DisposeAsync();
             await Db.DisposeAsync();
         }
+    }
+
+    // ---- the old "no" (decision 1054) ----
+
+    [Fact]
+    public async Task A_right_taken_and_granted_again_with_the_same_key_is_asked_for_at_once()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin", "google"]);
+        w.Hub.Answer = (_, _) => Results.StatusCode(403);
+        Assert.Null(await w.ResolveAsync());
+        await w.ConnectAsync(["signin"]);                 // the right goes
+        Assert.Null(await w.ResolveAsync());
+        Assert.Single(w.Hub.Calls);
+        w.Hub.Answer = null;
+        await w.ConnectAsync(["signin", "google"]);       // and comes back with the very same key, no time passed
+        Assert.NotNull(await w.ResolveAsync());
+        Assert.Equal(2, w.Hub.Calls.Count);
+    }
+
+    [Fact]
+    public async Task A_finished_connect_asks_again_at_once()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin", "google"]);
+        w.Hub.Answer = (_, _) => Results.StatusCode(403);
+        Assert.Null(await w.ResolveAsync());
+        w.Hub.Answer = null;
+        Assert.Null(await w.ResolveAsync());              // waiting after the refusal
+        w.Get<OutsideHubClient>().AskAgain();
+        Assert.NotNull(await w.ResolveAsync());
+        Assert.Equal(2, w.Hub.Calls.Count);
+    }
+
+    [Fact]
+    public async Task A_press_asks_at_once_but_not_within_ten_seconds_and_six_times_an_hour_at_the_most()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin", "google"]);
+        w.Hub.Answer = (_, _) => Results.StatusCode(403);
+        Assert.Null(await w.ResolveAsync());
+        Task<ResolvedOutsideClient?> Press() => w.Resolver.ResolveForPressAsync("google", Ct);
+        Assert.Null(await Press());
+        Assert.Single(w.Hub.Calls);                       // within the ten seconds of the call just made
+        for (var i = 0; i < OutsideHubClient.PressCallsPerHour + 3; i++)
+        {
+            w.Clock.Advance(OutsideHubClient.PressFloor);
+            await Press();
+        }
+        Assert.Equal(1 + OutsideHubClient.PressCallsPerHour, w.Hub.Calls.Count);
+        w.Clock.Advance(TimeSpan.FromHours(1));
+        w.Hub.Answer = null;
+        Assert.NotNull(await Press());
+        Assert.Equal(2 + OutsideHubClient.PressCallsPerHour, w.Hub.Calls.Count);
+    }
+
+    [Fact]
+    public async Task A_request_that_ends_before_the_client_is_kept_does_not_count_as_asked()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin", "google"]);
+        await using var held = await w.Get<DataSources>().Write.OpenConnectionAsync(Ct);
+        await using var tx = await held.BeginTransactionAsync(Ct);
+        using var left = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        w.Hub.Answer = (_, _) =>
+        {
+            // the hub answers, the app cannot keep it yet, and the person leaves the page
+            using (var take = new Npgsql.NpgsqlCommand("lock table outside_clients in access exclusive mode", held, tx)) take.ExecuteNonQuery();
+            left.CancelAfter(400);
+            return Results.Json(new { clientId = TestGoogleHub.ClientId, clientSecret = TestGoogleHub.ClientSecret, version = 1 });
+        };
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => w.Resolver.ResolveAsync("google", left.Token));
+        await tx.RollbackAsync(Ct);
+        w.Hub.Answer = null;
+        Assert.NotNull(await w.ResolveAsync());          // the next one asks again, at once
+        Assert.Equal(2, w.Hub.Calls.Count);
+    }
+
+    [Fact]
+    public async Task A_press_of_the_button_finds_the_right_granted_a_moment_ago()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin", "google"]);
+        w.Hub.Answer = (_, _) => Results.StatusCode(403);
+        Assert.Null(await w.ResolveAsync());
+        w.Hub.Answer = null;
+        w.Clock.Advance(OutsideHubClient.PressFloor);
+        var begun = await w.Get<OutsideConnect>().BeginAsync(await w.CallerAsync(), w.Get<OutsideRegistry>().Find("google")!, "https://app.example.com", Ct);
+        Assert.True(begun.Ok, begun.Error?.Code);
     }
 
     // ---- who is asked, and when not ----
