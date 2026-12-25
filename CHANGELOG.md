@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.111 (on dev; the release will be 2.0.1)
 
+- **Additive (decision 1056): entries over several days in the schedule list.** `Agenda.Runs` (`AgendaRun`), `RunsFrom`, `RunsTo`, `Lanes`, `Id` and `Agenda.LanesOf`: the list is a table, such an entry is one band over its days with its name written vertically once, quiet days under it are one low row, and pieces loaded by `Pager` (`Into`) join into the same band (`c/AgendaRuns.js`). Also `Attr.RowSpan`. Without `Runs` the markup is the same as before.
+- **Look (calendar only, the owner on 25 Dec):** a bar of the month that goes on in the week before or after ends flush with the edge of its field, no longer 2 px over it.
+
 ## 2.0.1-dev.110 (tagged 25 Dec)
 
 - **Additive (decision 1057): a right that cannot be given now no longer fails the whole connect.** A granter may set `ConnectOptions.CannotGive`; the consent page greys that right with one sentence, the exchange gives the rest and names what is missing, and the app says it once on its connect page. Migration 040. Without the option everything is as before; `ConnectRedeemed`, `ConnectAnswer` and `ConnectDone` have a new last parameter.
