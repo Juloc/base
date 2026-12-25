@@ -77,7 +77,7 @@ public class OutsideDoorTests
         {
             Assert.Equal(HttpStatusCode.NotFound, (await off.PostConnectAsync(off.Anna, off.Anna.FormToken)).StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await off.CallbackAsync("state=x&code=y", null)).Response.StatusCode);
-            Assert.DoesNotContain(off.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>(), e => e.RoutePattern.RawText!.StartsWith("/outside", StringComparison.Ordinal));
+            Assert.DoesNotContain(off.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>(), e => e.RoutePattern.RawText!.StartsWith("/outside", StringComparison.Ordinal) && e.RoutePattern.RawText != Base.Ui.OutsideWindow.DonePath);          // the end of a window is there for the AI's right too (decision 1059)
         }
         await using var on = await World.CreateAsync();
         var mapped = on.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().Where(e => e.RoutePattern.RawText!.StartsWith("/outside", StringComparison.Ordinal) && e.RoutePattern.RawText != Base.Ui.OutsideWindow.DonePath || e.RoutePattern.RawText == HubPaths.GoogleGrant)

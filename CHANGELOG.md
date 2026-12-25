@@ -4,7 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.116 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.117 (on dev; the release will be 2.0.1)
+
+- **Fix: an app linked to the hub only for the sign-in no longer says that the AI is set up (decision 1059).** `HubAi` and `ReadAiState` count the hub as the AI only when its key was given for the AI; before, every call went to a hub without a gateway and failed. New: `AiState.Way`, `AiLink.Name` and `OutsideMissing(way, AiLink.Name)` ("Notes is not connected to the AI yet.", with "Allow in JulOS" for the administrator), on `/settings/ai` and the connections page without any change in an app. `HubKeyStore.ConnectionKeys` names the settings to read. Migration `web/015` keeps a key typed by hand and a hub that was the AI itself; an app that reads the keys with a list of its own should take `ConnectionKeys`. An outside provider may not be named `ai`.
+
+## 2.0.1-dev.116 (tagged 25 Dec)
 
 - **Look (visible change, decision 1061, approved by the owner): an arrow before the heading on a computer.** Every page with the side menu has a round arrow before its heading (before the bar of a calendar that stands in its place), grey when there is nowhere to go; it takes the place of the page's own way back there. The row that leaves the settings, the administration or a side list reads "{name} schließen" with a cross instead of "Back". Phones, narrow windows, print, the top bar frame and windows of an app's own desk are unchanged. For a desk: `base.desk.back` (`can`, and the ask to go back) and `base.desk.backbar` through `Kit/dock.js`, checked by `acceptBack` in `DeskOpenFilter.js` (the title bar's arrow is not part of this).
   A page with `HeadUnseen()` shows its name again from 900 px, beside the arrow (the owner, 22 Dec: every page shows its name on a computer); a list whose search stays in sight (`.search-stays`) keeps the arrow at the start of that search.
