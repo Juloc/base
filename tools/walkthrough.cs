@@ -3022,9 +3022,13 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             }
             await Eval($"(() => {{ const a = document.querySelector('{next}'); a.click(); a.click(); a.click(); return 1; }})()");       // from slide 3: 4, 1, 2
             expect(await Until($"{shown} === 1 && {dot} === 1"), "three fast clicks did not land three slides on");
+            expect(await Eval("scrollY === 0 && location.hash === ''") == "true", "the page or its address moved with the arrows");
+            // Click first centres what it clicks, which may scroll the page by itself (the dots stand under the middle of this window): the dot must not move the page on from there
+            await Center(".hero-dot", 3);
+            var scrolled = await Eval("scrollY");
             await Click(".hero-dot", 3);
             expect(await Until($"{shown} === 3 && {dot} === 3"), "the last dot did not lead to the last slide");
-            expect(await Eval("scrollY === 0 && location.hash === ''") == "true", "the page or its address moved with the hero");
+            expect(await Eval($"scrollY === {scrolled} && location.hash === ''") == "true", "the page or its address moved with the hero");
             await Task.Delay(1500);
             expect(await Eval($"{shown} === 3 && {dot} === 3") == "true", "the hero did not stay on the slide it had come to");
             // a finger: from the last slide on to the first, and back again
