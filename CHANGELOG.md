@@ -4,7 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.125 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.126 (on dev; the release will be 2.0.1)
+
+- **Additive (decision 1070): `SwitchTable`, a list of things with a few switches each.** Rows with picture, name, a note (plain or red) and an optional key; each cell is a switch, a pale switch that cannot be pressed, a key, "loading" or nothing. Wide: column heads; narrow: each switch says its own word at the right edge and a missing one takes no line. Drawn by `Table`.
+
+## 2.0.1-dev.125
 
 - **Changed (decision 1067): Back closes the window over the page first.** A dialog over the page, the side panel of a table and the large picture of a gallery (form A) close on Back, swipe and the phone's key; the page under them stays. A link that leaves from inside a dialog takes the dialog's place in the history. The Back gesture of Android on an unsaved form now asks. An app changes nothing.
 - **Fixed: the arrow in the desk's title bar was active on the first page of the settings and led nowhere.** Where the list of the settings stands beside the page, the way to that list is no way back; on a phone and in a narrow window it still is.

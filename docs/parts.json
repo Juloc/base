@@ -22774,6 +22774,107 @@
       "constructors": []
     },
     {
+      "name": "SwitchCell",
+      "folder": "src/Base.Ui/Components/SwitchTable",
+      "purpose": "Things with a few switches each.",
+      "ids": [
+        "table-with-switches"
+      ],
+      "entries": [
+        {
+          "id": "table-with-switches",
+          "title": "Table with switches",
+          "group": "Lists",
+          "purpose": "Things with a few switches each."
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "Key",
+        "Switch"
+      ],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "SwitchRow",
+      "folder": "src/Base.Ui/Components/SwitchTable",
+      "purpose": "Things with a few switches each.",
+      "ids": [
+        "table-with-switches"
+      ],
+      "entries": [
+        {
+          "id": "table-with-switches",
+          "title": "Table with switches",
+          "group": "Lists",
+          "purpose": "Things with a few switches each."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cells",
+          "type": "IReadOnlyList<SwitchCell>",
+          "access": "init"
+        },
+        {
+          "name": "Danger",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NoteKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Name, IReadOnlyList<SwitchCell> Cells)"
+      ]
+    },
+    {
+      "name": "SwitchTable",
+      "folder": "src/Base.Ui/Components/SwitchTable",
+      "purpose": "Things with a few switches each.",
+      "ids": [
+        "table-with-switches"
+      ],
+      "entries": [
+        {
+          "id": "table-with-switches",
+          "title": "Table with switches",
+          "group": "Lists",
+          "purpose": "Things with a few switches each."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string headKey, IReadOnlyList<string> columnKeys, IReadOnlyList<SwitchRow> rows, string emptyKey)"
+      ]
+    },
+    {
       "name": "SyncLine",
       "folder": "src/Base.Ui/Components/MediaPanels",
       "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",

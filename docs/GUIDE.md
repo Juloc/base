@@ -1681,6 +1681,10 @@ A window that changes many of them at once (decision 1044): `new DialogCard("app
 
 `new WhenPick(day, time) { DayName, TimeName, Id }` in a form; read it with `WhenPick.TryRead(form, out var day, out var time, out var wrong, dayName, timeName)`: an empty or missing field is null, `wrong` is the name of a field that holds nonsense, and a time without a day (day null) means today in the person's zone. Quick choices Today, Tomorrow, Weekend (the next Saturday). Without script it is the two native fields. For a script of the app: `el.suggest({day: "2026-12-25", time: "09:00"})` shows what was read from a sentence without posting it (the posting input is `disabled`); a choice by hand posts the field, wins over later suggestions and fires the bubbling event `whenpick` with `{day, time}` (null for none; clearing is a choice); `el.reset()` goes back to what the server wrote (a form reset does too). Give each one on a page its own `Id`.
 
+## Things with a few switches each: `SwitchTable` (decision 1070)
+
+`new SwitchTable(headKey, columnKeys, rows, emptyKey)`: a `SwitchRow(name, cells) { Image, NoteKey, Danger, Key }` per thing, one `SwitchCell` per column (`Switch(part)`, usually a self-saving form whose `FormSwitch` label is the column's word; `Pale`; `Key(part)`; `Waiting`; `None`). Wide it is a table with heads, narrow (the table's own width) each switch says its word and a `None` cell takes no line. Do not write CSS for it.
+
 ## The cards of a start page: `WidgetBoard` (decision 1066)
 
 `new BoardCard(id, name, body) { Wide = new BoardPlace(place, width), Phone = ..., EditHref = ... }`: a fixed id (letters, digits, `.`, `-`, `_`, at most 64), a name (read aloud, and shown while arranging when the body writes nothing), its content, and for each device its place and width (null: the card is not on that device). At most 48 cards.
