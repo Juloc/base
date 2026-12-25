@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.115 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.116 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.115 (tagged 25 Dec)
 
 - **Additive: `WidgetBoard`, the cards of a start page arranged on the page itself (decision 1063):** `WidgetBoard` shows `BoardCard`s with a place and width for computer and phone; `WidgetBoardEdit` arranges them (drag with mouse or finger, width, remove, add, reset, keyboard; every key a form without script) and `BoardChange.Read` reads the post. New icon name `Ic.Arrows`, texts `board.*`. Nothing existing changes.
 - **Additive: a program's bar in the title bar of its desk window (decision 1047):** `tray` (a set-in bar) and `open`, `meter` with `tone`, `give` (the desk alone shortens, in a fixed order), `colour` on a main key, the signs `cpu`, `memory`, `disk`, `plug`; a new message changes only what differs; such a bar is 46 px high. `base.desk.hello` names `title`, `tray`, `meter`, `give`, `sizing`; `baseDesk.on('sizing', ({ on }) => …)` tells that the window's edge is dragged. **Look change:** a bar without a machine's mark or `pill` keeps the window's title beside the tools.
