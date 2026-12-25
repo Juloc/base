@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.123 (on dev; the release will be 2.0.1)
 
+- **Changed (decision 1067): Back closes the window over the page first.** A dialog over the page, the side panel of a table and the large picture of a gallery (form A) close on Back, swipe and the phone's key; the page under them stays. A link that leaves from inside a dialog takes the dialog's place in the history. The Back gesture of Android on an unsaved form now asks. An app changes nothing.
+
 ## 2.0.1-dev.122 (tagged 25 Dec)
 
 - **Fix (decision 1065): the desk's back arrow.** In a window of a desk's own server a page's written way to the desk itself no longer makes the arrow active (it led nowhere). Every framed window keeps the arrow's room from its first paint, so nothing moves when the page speaks; only an app known to stay silent has none. On a computer a page of the top bar frame has one way back, the one before its heading, and in a desk window none.
