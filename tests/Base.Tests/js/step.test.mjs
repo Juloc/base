@@ -248,7 +248,7 @@ test('the page under a window says it was left open, once; a window closed the u
 test('a panel that was adopted after a reload and closed by Back leaves no mark either', async () => {
   const t = await tab({ framed: true, entries: [{ baseStill: true }, { baseStep: 1, baseBare: false }] });      // in a frame nothing moves by itself before the panel is adopted
   t.history.scrollRestoration = 'manual';
-  t.step.opened({ el: { isConnected: true }, close() {}, url: '/list?panel=3', adopt: true, under: '/list' });
+  t.step.opened({ el: { isConnected: true, querySelectorAll: () => [] }, close() {}, url: '/list?panel=3', adopt: true, under: '/list' });
   await t.press();
   await tick();
   assert.deepEqual([t.index, t.entry.state.baseStill, t.history.scrollRestoration], [0, undefined, 'auto']);
