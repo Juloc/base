@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.115 (on dev; the release will be 2.0.1)
 
 - **Additive: a program's bar in the title bar of its desk window (decision 1047):** `tray` (a set-in bar) and `open`, `meter` with `tone`, `give` (the desk alone shortens, in a fixed order), `colour` on a main key, the signs `cpu`, `memory`, `disk`, `plug`; a new message changes only what differs; such a bar is 46 px high. `base.desk.hello` names `title`, `tray`, `meter`, `give`, `sizing`; `baseDesk.on('sizing', ({ on }) => …)` tells that the window's edge is dragged. **Look change:** a bar without a machine's mark or `pill` keeps the window's title beside the tools.
+- **Look (visible change, decision 1062): a long choice has a search by itself.** A `FormSelect` with 8 or more real choices (empty values not counted) is now the base's own list with a search field, also where nothing was said (`Search` is `bool?`; `Search = false` opts out; without script and below 8 choices nothing changes; existing calls compile). The list keeps its size while typing, draws the choices' icons, and only a finger leaves the keyboard closed (before: any window under 600 px). A `CategoryPicker` without `SearchAction` narrows its own items from 8 on (`Search = false` opts out); on a computer the cursor is in its field, arrows walk the rows without choosing and Enter chooses. New `fold` in `dom.js`. Base pages that can get a search now: the AI model, the person of a new access token, a role choice and a settings or filter choice, each only with 8 or more entries.
 
 ## 2.0.1-dev.114 (tagged 25 Dec)
 
@@ -14,7 +15,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.113 (tagged 25 Dec)
 
-- **Look (visible change, decision 1062): a long choice has a search by itself.** A `FormSelect` with 8 or more real choices (empty values not counted) is now the base's own list with a search field, also where nothing was said (`Search` is `bool?`; `Search = false` opts out; without script and below 8 choices nothing changes; existing calls compile). The list keeps its size while typing, draws the choices' icons, and only a finger leaves the keyboard closed (before: any window under 600 px). A `CategoryPicker` without `SearchAction` narrows its own items from 8 on (`Search = false` opts out); on a computer the cursor is in its field, arrows walk the rows without choosing and Enter chooses. New `fold` in `dom.js`. Base pages that can get a search now: the AI model, the person of a new access token, a role choice and a settings or filter choice, each only with 8 or more entries.
 - **Fixed: the desk, the launcher and lists are whole from their first paint.** What waited for a script to be defined (`:defined`) is now decided by `@media (scripting: enabled)`: no "⋯" keys that show and go, the window keys, widget grips and switch key stand at once, the calendar's settings sign on a touch screen too; on a phone the home screen's widgets are cards at once, not slivers. Without script nothing changes.
 
 ## 2.0.1-dev.112 (tagged 25 Dec)
