@@ -39,6 +39,7 @@ ServerMark.js
 SettingsLayout.js
 SoftNavPlan.js
 SplitDivider.first.js
+Step.js
 SwapPlan.js
 WhenPickPlan.js
 dom.js

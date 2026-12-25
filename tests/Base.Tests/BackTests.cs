@@ -282,7 +282,8 @@ public class BackTests
         var dir = Directory.CreateTempSubdirectory("base-back-");
         try
         {
-            File.WriteAllText(Path.Combine(dir.FullName, "Return.mjs"), Repo.Read("src", "Base.Ui", "Components", "Return", "Return.js").Replace("'./dom.js'", "'./dom.mjs'"));
+            File.WriteAllText(Path.Combine(dir.FullName, "Return.mjs"), Repo.Read("src", "Base.Ui", "Components", "Return", "Return.js").Replace("'./dom.js'", "'./dom.mjs'").Replace("'./Step.js'", "'./Step.mjs'"));
+            StepTests.Modules(dir.FullName);
             File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Script", "dom.js"), Path.Combine(dir.FullName, "dom.mjs"));
             File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Return", "Arrow.first.js"), Path.Combine(dir.FullName, "Arrow.first.js"));
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "back.test.mjs"), Path.Combine(dir.FullName, "back.test.mjs"));
