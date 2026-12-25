@@ -5000,11 +5000,18 @@
     {
       "name": "DateRange",
       "folder": "src/Base.Ui/Components/DatePicker",
-      "purpose": "The bar above a list with real filters beside the search: a choice, a range of two dates, a yes or no, several choices.",
+      "purpose": "The date field is a text to type into (24.12.2026, 24.12.26, 24.12., 24122026, 2026-12-24, 24 Dec 2026) with a key that opens the calendar; its title leads to…",
       "ids": [
+        "a-day-to-type-or-to-pick--and-a-range-of-days",
         "filter-bar"
       ],
       "entries": [
+        {
+          "id": "a-day-to-type-or-to-pick--and-a-range-of-days",
+          "title": "A day to type or to pick, and a range of days",
+          "group": "Forms",
+          "purpose": "The date field is a text to type into (24.12.2026, 24.12.26, 24.12., 24122026, 2026-12-24, 24 Dec 2026) with a key that opens the calendar; its title leads to…"
+        },
         {
           "id": "filter-bar",
           "title": "Filter bar",
@@ -9312,6 +9319,7 @@
         "text-suggestions",
         "two-fields--password-eye-and-a-wide-button",
         "date--month-and-time-fields--and-a-choice-of-three",
+        "a-day-to-type-or-to-pick--and-a-range-of-days",
         "large-amount",
         "parts-in-every-place"
       ],
@@ -9339,6 +9347,12 @@
           "title": "Date, month and time fields, and a choice of three",
           "group": "Forms",
           "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time)."
+        },
+        {
+          "id": "a-day-to-type-or-to-pick--and-a-range-of-days",
+          "title": "A day to type or to pick, and a range of days",
+          "group": "Forms",
+          "purpose": "The date field is a text to type into (24.12.2026, 24.12.26, 24.12., 24122026, 2026-12-24, 24 Dec 2026) with a key that opens the calendar; its title leads to…"
         },
         {
           "id": "large-amount",

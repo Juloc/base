@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.116 (on dev; the release will be 2.0.1)
 
+- **Look (visible change, decision 1063): a date is typed or picked.** With script a `ControlKind.Date` field, `WhenPick` and a `DateRange` of a form are real texts with a key that opens the calendar. Read are 24.12.2026, 24.12.26, 24.12. and 24.12 (this year), 24122026, 241226, 2026-12-24 and 24 Dec 2026; two digits of a year are at most 20 years ahead and follow the years of `min` and `max`, so a birthday fits. A text that is no day, or one outside the limits, stays as typed with a sentence at the field, and the form is not sent. In a filter bar and in `WhenRow` the button stays and its calendar holds the text; on a phone a touch opens the sheet with the text on top. The posted value, the names and the field without script are as before; an app changes nothing. A test of an app that looks for `.bd-button` in a form field finds `.bd-text` and `.bd-key` now.
+- **Look (visible change, decision 1063): the calendar of a date has months and years, and one size.** Its title leads to the twelve months and then to 24 years; every view, every month and `MiniMonth` are six weeks high, so nothing jumps. `min` and `max` count for months, years and the arrows too.
+
 ## 2.0.1-dev.115 (tagged 25 Dec)
 
 - **Additive: a program's bar in the title bar of its desk window (decision 1047):** `tray` (a set-in bar) and `open`, `meter` with `tone`, `give` (the desk alone shortens, in a fixed order), `colour` on a main key, the signs `cpu`, `memory`, `disk`, `plug`; a new message changes only what differs; such a bar is 46 px high. `base.desk.hello` names `title`, `tray`, `meter`, `give`, `sizing`; `baseDesk.on('sizing', ({ on }) => …)` tells that the window's edge is dragged. **Look change:** a bar without a machine's mark or `pill` keeps the window's title beside the tools.

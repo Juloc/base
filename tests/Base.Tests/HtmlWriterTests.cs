@@ -11,7 +11,11 @@ public class HtmlWriterTests
     internal delegate void Write(ref Html h);
 
     internal static TextSet Texts(params (string Key, string Value)[] values) =>
-        new("de", values.ToFrozenDictionary(v => v.Key, v => Html.EncodeToBytes(v.Value)));
+        new("de", values.Concat(DateWords.Where(w => !values.Any(v => v.Key == w.Key))).ToFrozenDictionary(v => v.Key, v => Html.EncodeToBytes(v.Value)));
+
+    // the words every date field carries for its script; a test that looks at one gives its own
+    private static readonly (string Key, string Value)[] DateWords =
+        [.. new[] { "open", "type", "months", "years", "prev_year", "next_year", "prev_years", "next_years", "wrong", "none", "early", "late", "order" }.Select(k => ("datepicker." + k, k))];
 
     internal static string Render(Write write, TextSet? texts = null)
     {
