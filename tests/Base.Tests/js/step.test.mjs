@@ -8,7 +8,7 @@ const tick = (ms = 15) => new Promise((resolve) => setTimeout(resolve, ms));
 let count = 0;
 
 /** A tab: entries of one document, the history, the Navigation API, and a page that knows its open list and question. A new Step.js for each. */
-async function tab({ framed = false, entries = [null], index = entries.length - 1, from = null } = {}) {
+async function tab({ framed = false, frames = 0, entries = [null], index = entries.length - 1, from = null } = {}) {
   const listeners = {}, log = [], asked = [];
   const list = entries.map((state) => ({ state, url: '/list' }));
   let other = 0, at = index;
@@ -34,8 +34,10 @@ async function tab({ framed = false, entries = [null], index = entries.length - 
   };
   const window = {};
   window.parent = framed ? {} : window;
+  window.length = frames;
   set('window', window);
   set('history', history);
+  set('location', { get href() { return list[at].url; } });
   set('navigation', { get currentEntry() { return { index: at }; }, get canGoForward() { return at < list.length - 1; }, activation: { from: from === null ? null : { index: from } }, addEventListener: (name, run) => (listeners[name] ??= []).push(run) });
   set('addEventListener', (name, run) => (listeners[name] ??= []).push(run));
   set('document', {
@@ -52,6 +54,7 @@ async function tab({ framed = false, entries = [null], index = entries.length - 
   return {
     step, history, log, page, asked,
     get index() { return at; },
+    get entry() { return list[at]; },
     /** the person presses Back (or Forward) */
     async press(delta = -1) { history.go(delta); log.pop(); await tick(); },
     /** another app of the frame adds an entry of its own */
@@ -179,7 +182,7 @@ test('a window opened right after X waits for the way back', async () => {
   const two = t.step.opened(win(order, 'two'));
   await gone;
   await tick();
-  assert.deepEqual(t.log, ['push', 'go -1', 'push']);
+  assert.deepEqual(t.log.filter((l) => l !== 'replace'), ['push', 'go -1', 'push']);
   assert.deepEqual([t.index, t.history.state.baseStep, two.open], [1, 1, true]);
 });
 
@@ -215,4 +218,29 @@ test('closing a window is no page change for a soft navigation', async () => {
   assert.equal(t.step.onlyWindow(0), true);
   await t.press();
   assert.equal(t.step.onlyWindow(1), false, 'from the page itself');
+});
+
+test('a page that holds frames shares its history too; an entry that must stay loses the address of its window', async () => {
+  for (const kind of [{ framed: true }, { frames: 1 }]) {
+    const t = await tab(kind);
+    const panel = t.step.opened({ el: { isConnected: true }, close() {}, url: '/list?panel=3' });
+    await tick();
+    assert.equal(t.entry.url, '/list?panel=3');
+    t.elsewhere();
+    await panel.done();
+    assert.deepEqual([t.goes(), t.entry.url, t.entry.state?.baseStep], [[], '/list', undefined]);
+  }
+});
+
+test('the page under a window says it was left open, once; a window closed the usual way leaves no mark', async () => {
+  const t = await tab();
+  const one = t.step.opened({ el: { isConnected: true }, close() {} });
+  await tick();
+  assert.equal(t.history.scrollRestoration, 'manual');
+  assert.equal(t.entry.state.baseStill, undefined, 'the mark is the page\'s, not the window\'s');
+  await one.done();
+  await tick();
+  assert.deepEqual([t.history.scrollRestoration, t.entry.state.baseStill], ['auto', undefined]);
+  const back = await tab({ entries: [{ baseStill: true }] });
+  assert.deepEqual([back.step.leftOpen(), back.step.leftOpen(), back.history.scrollRestoration], [true, false, 'auto']);
 });

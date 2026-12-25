@@ -7,7 +7,7 @@
 // base sends no referrer, so the browser hides the address of an earlier document: each entry keeps its own in its state ({u, y, posted, auto, step}).
 // A link with data-back goes to that very entry. A form posts up to five such places in _back; the server takes the first when the post finished something (PageHost, BackPlaces).
 import { onPage } from './dom.js';
-import './Step.js';        // Back closes the window over the page first (decision 1067): on every page of the frame
+import { leftOpen } from './Step.js';        // Back closes the window over the page first (decision 1067): on every page of the frame
 
 const MOST = 5, ROOM = 3500, FIELD = '_back', SENT = 'base.sent', FAILED = 'base.failed', FRESH = 30000;
 
@@ -195,6 +195,7 @@ function arrive(restored) {
   if (!restored && loaded?.responseStatus >= 400) { if (post) write(FAILED, post.key); return; }      // the form came back with its errors
   const traversed = restored || (way ? way.navigationType === 'traverse' : loaded?.type === 'back_forward');
   if (traversed) {
+    if (leftOpen()) stand(kept(entry).y ?? 0);
     if (!kept(entry).posted || read(FAILED) === entry.key) return;
     const onward = way?.from && way.from.index >= 0 && way.from.index < entry.index;
     if (onward && nav().canGoForward) nav().forward();

@@ -387,7 +387,7 @@ class BTable extends HTMLElement {
   // a reload, or Back to it: the panel the server wrote stands on its own entry again
   #adoptPanel() {
     const el = document.querySelector('b-panel');
-    if (el && history.state?.baseStep && !panelStep?.open && new URL(location.href).searchParams.has(QUERY)) panelStep = opened({ el, close: dropPanel, url: location.href, adopt: true });
+    if (el && history.state?.baseStep && !panelStep?.open && new URL(location.href).searchParams.has(QUERY)) panelStep = opened({ el, close: dropPanel, url: location.href, adopt: true, under: this.#address(null) });
   }
 
   // ---- the details under a row (8.)

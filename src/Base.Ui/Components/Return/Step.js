@@ -15,8 +15,8 @@ export function popped({ depth, count, index = null, top = null }) {
   return 'stay';
 }
 
-/** Whether X may traverse: in a frame only when no other app has added an entry since the push, and the list is not full (it then drops old ones and keeps its length). */
-export const mayTraverse = (framed, then, now) => !framed || (now === then && now < MOST);
+/** Whether X may traverse: where the history is shared (a frame, or a page with frames) only when no other app has added an entry since the push, and the list is not full (it then drops old ones and keeps its length). */
+export const mayTraverse = (shared, then, now) => !shared || (now === then && now < MOST);
 
 /** Where to go from a step without its window: -1 back, 1 on (the person came by Forward from the entry before and there is one after it), 0 nowhere (a frame). */
 export const bounce = ({ framed, from = null, index = null, forward = false }) => framed ? 0 : from !== null && index !== null && from === index - 1 && forward ? 1 : -1;
@@ -25,6 +25,8 @@ const layers = [];
 let tail = null, waiting = null, came = null, restoration = null;
 
 const framed = () => window.parent !== window;
+// the history is shared: a frame of a desk, or a page that holds frames itself (the desk)
+const shared = () => framed() || window.length > 0;
 const at = () => globalThis.navigation?.currentEntry?.index ?? null;
 const depthNow = () => history.state?.baseStep ?? 0;
 const current = (layer) => depthNow() === layer.depth && (layer.index === null || at() === layer.index);
@@ -51,10 +53,27 @@ const move = (delta) => new Promise((resolve) => {
   history.go(delta);
 });
 
-// while a window is open the browser must not restore a scroll place on the way back: the page under it stays where the person left it
+// while a window is open the browser must not restore a scroll place on the way back: the page under it stays where the person left it. The page's own entry carries baseStill meanwhile: a link of the window may leave from here,
+// and coming back to it later the browser would show the top
 function still() {
-  if (restoration === null) restoration = history.scrollRestoration ?? 'auto';
+  if (restoration === null) {
+    restoration = history.scrollRestoration ?? 'auto';
+    if (!depthNow()) history.replaceState({ ...history.state, baseStill: true }, '');
+  }
   history.scrollRestoration = 'manual';
+}
+
+/** The page was left while a window was open and is back now, in a new document: true once, and the scroll place is Return.js's to set. */
+export function leftOpen() {
+  if (!history.state?.baseStill || layers.length) return false;
+  unmark();
+  history.scrollRestoration = 'auto';
+  return true;
+}
+
+function unmark(url) {
+  const { baseStep, baseStill, ...rest } = history.state ?? {};
+  history.replaceState(rest, '', url);
 }
 
 function settle() {
@@ -62,20 +81,23 @@ function settle() {
     if (restoration === null || layers.length || depthNow()) return;
     history.scrollRestoration = restoration;
     restoration = null;
+    if (history.state?.baseStill) unmark();
   }, 0);
 }
 
-/** A window was opened by script: it gets its entry (`url`: an address of its own). `adopt`: the server wrote it on an entry that is a step already (a reload), nothing is pushed. */
-export function opened({ el, close, url = null, adopt = false }) {
+/** A window was opened by script: it gets its entry (`url`: an address of its own). `adopt`: the server wrote it on an entry that is a step already (a reload), nothing is pushed; `under` is then the page's own address. */
+export function opened({ el, close, url = null, adopt = false, under = null }) {
   prune();
-  const layer = { el, close, url, depth: layers.length + 1, pushed: adopt, index: adopt ? at() : null, length: NaN, gone: null };
+  const layer = { el, close, url, depth: layers.length + 1, pushed: adopt, under, index: adopt ? at() : null, length: NaN, gone: null };
   layers.push(layer);
   layer.done = () => done(layer);
   if (!adopt) {
     queue(() => {
       if (layer.gone) return;
       still();
-      history.pushState({ ...history.state, baseStep: layer.depth, baseBare: !layer.url }, '', layer.url ?? undefined);
+      layer.under = location.href;
+      const { baseStill, ...state } = history.state ?? {};
+      history.pushState({ ...state, baseStep: layer.depth, baseBare: !layer.url }, '', layer.url ?? undefined);
       Object.assign(layer, { pushed: true, length: history.length, index: at() });
     });
   }
@@ -99,9 +121,8 @@ function done(layer) {
   if (i < 0) return layer.gone;
   layer.gone = queue(() => {
     if (!layer.pushed || !current(layer)) return;
-    if (!mayTraverse(framed(), layer.length, history.length)) {
-      const { baseStep, ...rest } = history.state ?? {};
-      history.replaceState(rest, '');
+    if (!mayTraverse(shared(), layer.length, history.length)) {
+      unmark(layer.url ? layer.under : undefined);      // the entry stays, but not the address of a window that is closed
       settle();
       return;
     }
