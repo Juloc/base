@@ -118,7 +118,7 @@ public sealed class ErrorCard(int status, int retryAfter = 0) : IComponent
         h.Open(Tag.P); h.Class("auth-line"u8);
         if (status == 429) h.T("error.429.text", ("seconds", Math.Max(1, retryAfter))); else h.T("error." + key + ".text");
         h.Close(Tag.P);
-        h.Open(Tag.Div); h.Class("state-actions"u8); h.Class("error-actions"u8);
+        h.Open(Tag.Div); h.Class("state-actions"u8);
         // an empty address is this very page (its query too), so nothing of the request is written into it
         if (Retry) { h.Open(Tag.A); h.Class("btn"u8); h.Class("go"u8); h.Set(Attr.Href, ""); h.T("error.retry"); h.Close(Tag.A); }
         h.Open(Tag.A); h.Class("btn"u8); h.Set(Attr.Href, "/"); h.T("error.home"); h.Close(Tag.A);

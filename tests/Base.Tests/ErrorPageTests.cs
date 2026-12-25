@@ -165,7 +165,7 @@ public class ErrorPageTests
         }
 
         var read = await RenderAsync("GET", 500);
-        Assert.Contains("<div class=\"state-actions error-actions\"><a class=\"btn go\" href=\"\">Noch einmal</a><a class=\"btn\" href=\"/\">Zur Startseite</a>", read);
+        Assert.Contains("<div class=\"state-actions\"><a class=\"btn go\" href=\"\">Noch einmal</a><a class=\"btn\" href=\"/\">Zur Startseite</a>", read);
         Assert.Contains("<html lang=\"de\"", read);                                              // nobody is signed in: the device's language
         Assert.DoesNotContain("abc123", read);                                                     // the empty address writes nothing of the request
         Assert.DoesNotContain("secret-token", read);
