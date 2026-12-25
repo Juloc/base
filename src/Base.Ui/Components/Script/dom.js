@@ -136,5 +136,5 @@ export function clockFormat(el) {
   return make(lang, zone) ?? make(lang, undefined) ?? make(undefined, zone) ?? new Intl.DateTimeFormat(undefined, opts);
 }
 
-// the header of a get that asks for one part (PERF-06), never of a post
+// the header of a get that asks for one part, never of a post
 export const PART_ASK = { 'X-Base-Part': '1' };
