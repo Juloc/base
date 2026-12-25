@@ -41,3 +41,5 @@
 .desk-back .shell .page.search-stays .list-bar.list-bar.list-bar > .list-bar-row { padding-left: 0; }
 .desk-back .shell > .shell-head > a[data-back], .desk-back .shell > .shell-body > .shell-head > a[data-back] { display: none; }
 .desk-back .shell > .shell-body > .shell-head:not(:has(> .shell-title, > .top-slot > :not(.slot-phone), > .top-acts)) { display: none !important; }
+/* a window of the app's own desk takes part too (decision 1065): its pages kept their own way back beside the heading, the title bar's arrow takes its place */
+.desk-back .shell.in-desk .page-head > .page-back { display: none; }

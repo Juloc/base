@@ -72,7 +72,7 @@ const BAR = 44;
 // the apps this device opened last, newest first (the start menu's row "Recently used"), kept in this browser
 const RECENT = 'base.desk.recent', RECENT_MAX = 6;
 // the arrow of a title bar (decision 1065): the apps whose last page had one (their new windows keep its room), how long a page may be silent after its load before the grey arrow goes, and how old a page's word may be at a load to be the new page's
-const ARROWS = 'base.desk.arrows', BACK_WAIT = 600, BACK_FRESH = 10000;
+const ARROWS = 'base.desk.arrows', BACK_WAIT = 600, BACK_FRESH = 5000;
 function recentApps() {
   try { const v = JSON.parse(localStorage.getItem(RECENT) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, RECENT_MAX) : []; } catch { return []; }
 }
