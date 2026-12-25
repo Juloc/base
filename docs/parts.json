@@ -2929,6 +2929,11 @@
           "access": "init"
         },
         {
+          "name": "Search",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "SearchAction",
           "type": "string",
           "access": "init"
@@ -7425,7 +7430,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Retry",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(int status, int retryAfter)"
       ]
@@ -9671,7 +9682,7 @@
         },
         {
           "name": "Search",
-          "type": "bool",
+          "type": "bool?",
           "access": "init"
         }
       ],
@@ -16782,7 +16793,7 @@
     {
       "name": "OutsideFinish",
       "folder": "src/Base.Ui/Components/OutsideConnect",
-      "purpose": "The last step of a connect on the app's landing page (decision 1054): it says that the account is being connected and presses its own button, a post with the s…",
+      "purpose": "The last step of a connect on the app's landing page (decision 1054): it presses its own button, a post with the session's token, and says from then on that th…",
       "ids": [
         "finish-a-connect"
       ],
@@ -16791,7 +16802,7 @@
           "id": "finish-a-connect",
           "title": "Finish a connect",
           "group": "Actions",
-          "purpose": "The last step of a connect on the app's landing page (decision 1054): it says that the account is being connected and presses its own button, a post with the s…"
+          "purpose": "The last step of a connect on the app's landing page (decision 1054): it presses its own button, a post with the session's token, and says from then on that th…"
         }
       ],
       "variants": [],
@@ -16863,7 +16874,8 @@
             "Ready",
             "NeedsHubRight",
             "HubHasNone",
-            "NoHub"
+            "NoHub",
+            "ApiOff"
           ]
         }
       ],
@@ -16871,7 +16883,12 @@
       "states": [],
       "members": [
         {
-          "name": "App",
+          "name": "ApiNameKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "EnableUrl",
           "type": "string",
           "access": "init"
         },
@@ -16927,7 +16944,8 @@
             "Ready",
             "NeedsHubRight",
             "HubHasNone",
-            "NoHub"
+            "NoHub",
+            "ApiOff"
           ]
         }
       ],

@@ -3,6 +3,7 @@ using Base.Accounts;
 using Base.Core;
 using Base.Data;
 using Base.Service;
+using Base.Ui;
 using Base.Web;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -72,6 +73,160 @@ public class OutsideHubClientTests
             await Kit.DisposeAsync();
             await Db.DisposeAsync();
         }
+    }
+
+    // ---- the hub decides, not the note (decision 1060) ----
+
+    /// <summary>The door's answer for a live key without the right (JulOS, <c>GoogleDoors</c>).</summary>
+    private static IResult NoRight() => Results.Json(new { error = new { code = "forbidden", message = "This key does not hold the right google." } }, statusCode: 403);
+
+    private static async Task<OutsideWayKind> WayAsync(World w)
+    {
+        await using var scope = w.Kit.App.Services.CreateAsyncScope();
+        var request = scope.ServiceProvider.GetRequiredService<RequestScope>();
+        request.Enter();
+        await request.ResolveCallerAsync(w.Anna.Token, Ct);
+        var done = await request.Run(scope.ServiceProvider.GetRequiredService<ReadOutsideWay>(), new OutsideProviderInput("google"), Ct);
+        Assert.True(done.Ok, done.Error?.Code);
+        return done.Value.Kind;
+    }
+
+    private static Task<string> NoteAsync(World w) => w.Db.ScalarAsync<string>("select array_to_string(scopes, ' ') from app_connections where kind = 'hub'");
+
+    private static Task<long> LinesAsync(World w) => w.Db.ScalarAsync<long>("select count(*) from account_audit where event = 'connect.hub_right'");
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_right_given_at_the_hub_later_is_learned_without_a_reconnect(bool press)
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin"]);
+        Assert.Null(await w.ResolveAsync());                                 // the background never asks about a right the note lacks
+        Assert.Empty(w.Hub.Calls);
+        if (press) Assert.NotNull(await w.Resolver.ResolveForPressAsync("google", Ct));
+        else Assert.Equal(OutsideWayKind.Ready, await WayAsync(w));
+        Assert.Equal("signin google", await NoteAsync(w));
+        Assert.Equal(1, await w.RowsAsync("google-hub"));
+        Assert.Equal(1, await LinesAsync(w));
+        Assert.Equal(TestGoogleHub.ClientId, (await w.ResolveAsync())!.Client.ClientId);      // every other reader sees it
+        Assert.True(await w.Get<OutsideHubClient>().HoldsRightAsync("google", Ct));
+        Assert.Single(w.Hub.Calls);
+    }
+
+    [Fact]
+    public async Task Without_the_right_nothing_changes_and_the_questions_are_limited()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin"]);
+        w.Hub.Answer = (_, _) => NoRight();
+        Assert.Equal(OutsideWayKind.NeedsHubRight, await WayAsync(w));
+        w.Clock.Advance(OutsideHubClient.ProbeFloor - TimeSpan.FromSeconds(1));
+        Assert.Equal(OutsideWayKind.NeedsHubRight, await WayAsync(w));
+        Assert.Null(await w.Resolver.ResolveForPressAsync("google", Ct));
+        Assert.Single(w.Hub.Calls);
+        for (var i = 0; i < OutsideHubClient.ProbesPerHour + 4; i++)
+        {
+            w.Clock.Advance(OutsideHubClient.ProbeFloor);
+            await WayAsync(w);
+        }
+        Assert.Equal(OutsideHubClient.ProbesPerHour, w.Hub.Calls.Count);
+        Assert.Equal("signin", await NoteAsync(w));
+        Assert.Equal(0, await w.RowsAsync("google-hub"));
+        Assert.Equal(0, await LinesAsync(w));
+        w.Clock.Advance(TimeSpan.FromHours(1));
+        w.Hub.Answer = null;
+        Assert.Equal(OutsideWayKind.Ready, await WayAsync(w));
+    }
+
+    [Theory]
+    [InlineData(401)]
+    [InlineData(403)]
+    [InlineData(404)]
+    [InlineData(500)]
+    public async Task Only_an_answer_with_a_client_teaches_the_right(int status)
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin"]);
+        w.Hub.Answer = (_, _) => Results.StatusCode(status);
+        Assert.Equal(OutsideWayKind.NeedsHubRight, await WayAsync(w));
+        Assert.Single(w.Hub.Calls);
+        Assert.Equal("signin", await NoteAsync(w));
+        Assert.Equal(0, await w.RowsAsync("google-hub"));
+    }
+
+    [Fact]
+    public async Task A_right_taken_at_the_hub_leaves_the_note_and_the_page_says_so_until_it_is_given_again()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin", "google"]);
+        Assert.NotNull(await w.ResolveAsync());
+        await w.Store.SetClientAsync("other", "x.example", "y", Ct);
+        w.Hub.Answer = (_, _) => NoRight();
+        w.Clock.Advance(OutsideHubClient.RefreshEvery + TimeSpan.FromSeconds(1));
+        Assert.Equal(OutsideWayKind.NeedsHubRight, await WayAsync(w));
+        Assert.Equal("signin", await NoteAsync(w));
+        Assert.Equal(0, await w.RowsAsync("google-hub"));
+        Assert.Equal(1, await LinesAsync(w));
+        Assert.Equal(1, await w.RowsAsync("other"));
+        Assert.True(await w.Get<OutsideHubClient>().MustWaitAsync("google", Ct));      // a queued token waits, as it did before
+        w.Hub.Answer = null;
+        w.Clock.Advance(OutsideHubClient.ProbeFloor);
+        Assert.Equal(OutsideWayKind.Ready, await WayAsync(w));
+        Assert.Equal("signin google", await NoteAsync(w));
+        Assert.Equal(2, await LinesAsync(w));
+    }
+
+    [Fact]
+    public async Task A_bare_403_of_something_in_between_takes_nothing_from_the_note()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin", "google"]);
+        w.Hub.Answer = (_, _) => Results.StatusCode(403);
+        Assert.Null(await w.ResolveAsync());
+        Assert.Equal("signin google", await NoteAsync(w));
+    }
+
+    [Theory]
+    [InlineData("another key by hand")]
+    [InlineData("another hub address")]
+    [InlineData("key forgotten")]
+    [InlineData("unlinked")]
+    public async Task Another_link_is_never_asked_about_the_right(string how)
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin"]);
+        var keys = w.Get<HubKeyStore>();
+        if (how == "another key by hand") await keys.SaveKeyAsync("another-key-0000-bbbb", Ct);
+        if (how == "another hub address") await keys.SaveAsync("https://other.example.com", null, TestGoogleHub.Key, Ct);
+        if (how == "key forgotten") await keys.ClearAsync(Ct);
+        if (how == "unlinked") await w.Db.ExecAsync("delete from app_connections");
+        Assert.Null(await w.Resolver.ResolveForPressAsync("google", Ct));
+        Assert.NotEqual(OutsideWayKind.Ready, await WayAsync(w));
+        Assert.Empty(w.Hub.Calls);
+        Assert.Equal(0, await w.RowsAsync("google-hub"));
+    }
+
+    [Fact]
+    public async Task A_key_that_changes_while_the_hub_answers_teaches_nothing()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin"]);
+        w.Hub.Answer = (_, _) =>
+        {
+            w.Get<HubKeyStore>().SaveKeyAsync("another-key-0000-bbbb", Ct).GetAwaiter().GetResult();
+            return Results.Json(new { clientId = TestGoogleHub.ClientId, clientSecret = TestGoogleHub.ClientSecret, version = 1 });
+        };
+        Assert.Null(await w.Resolver.ResolveForPressAsync("google", Ct));
+        Assert.Equal("signin", await NoteAsync(w));
+        Assert.Equal(0, await w.RowsAsync("google-hub"));
+        Assert.Equal(0, await LinesAsync(w));
+    }
+
+    [Fact]
+    public async Task Two_requests_at_once_ask_once_and_both_get_the_client()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin"]);
+        var both = await Task.WhenAll(w.Resolver.ResolveForPressAsync("google", Ct), w.Resolver.ResolveForWayAsync("google", Ct), w.Resolver.ResolveAsync("google", Ct));
+        Assert.NotNull(both[0]);
+        Assert.NotNull(both[1]);
+        Assert.Single(w.Hub.Calls);
+        Assert.Equal("signin google", await NoteAsync(w));
+        Assert.Equal(1, await w.RowsAsync("google-hub"));
+        Assert.Equal(1, await LinesAsync(w));
     }
 
     // ---- the old "no" (decision 1054) ----

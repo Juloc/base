@@ -14,6 +14,9 @@ public enum OutsideWayKind
 
     /// <summary>No hub: the app's own client has to be set up.</summary>
     NoHub,
+
+    /// <summary>A Google API the app needs is not turned on in the Google project (decision 1058).</summary>
+    ApiOff,
 }
 
 /// <summary>The way to connecting at a provider. The hub's name and address are the stored link's, the guide's address is the app's own.</summary>
@@ -22,6 +25,12 @@ public sealed record OutsideWay(OutsideWayKind Kind, bool MayAllow, string? Hub 
 {
     /// <summary>The app's own name, for the sentence about the AI.</summary>
     public string? App { get; init; }
+
+    /// <summary>With <see cref="OutsideWayKind.ApiOff"/>: the text key of the API's name in words.</summary>
+    public string? ApiNameKey { get; init; }
+
+    /// <summary>With <see cref="OutsideWayKind.ApiOff"/>: the page at Google that turns it on; null for who may not set it up.</summary>
+    public string? EnableUrl { get; init; }
 }
 
 /// <summary>
@@ -36,6 +45,7 @@ public sealed class OutsideMissing(OutsideWay way, string provider) : IComponent
     public void Write(ref Html h)
     {
         if (way.Kind == OutsideWayKind.Ready) return;
+        if (way.Kind == OutsideWayKind.ApiOff) { ApiOff(ref h); return; }
         var name = provider.Length > 0 ? char.ToUpperInvariant(provider[0]) + provider[1..] : provider;
         var ai = provider == Ai;
         var (text, key) = way.Kind switch
@@ -49,5 +59,14 @@ public sealed class OutsideMissing(OutsideWay way, string provider) : IComponent
         if (key is not null) parts.Add(key);
         else if (ai || way.Kind != OutsideWayKind.HubHasNone) parts.Add(new Muted("outside.ask_admin"));
         new El(Tag.Div, [.. parts]).Class("stack").Write(ref h);
+    }
+
+    /// <summary>The sentence with the API's name, the key to Google for who may (else whom to ask) and the key that tries again.</summary>
+    private void ApiOff(ref Html h)
+    {
+        var api = way.ApiNameKey is { } key && h.Texts.TryGet(key, out var text) ? System.Text.Encoding.UTF8.GetString(text) : "Google";
+        IComponent turnOn = way.MayAllow && way.EnableUrl is { } url ? new LinkButton(url, "outside.turn_on", ButtonKind.Primary) { NewTab = true, IconName = Ic.External } : new Muted("outside.ask_admin");
+        new El(Tag.Div, new El(Tag.P, new Say("outside.api_off", ("name", api))), turnOn,
+            new OutsideConnectForm(provider, "outside.try_again") { Kind = ButtonKind.Tonal }).Class("stack").Write(ref h);
     }
 }

@@ -25,16 +25,18 @@ public class OutsideFlowTests
         public bool Down;
         public TaskCompletionSource? Hold;                    // while set, a call to the provider waits (a provider that answers slowly)
         public TaskCompletionSource? Entered;                 // told when a call is waiting
+        public HttpStatusCode DriveStatus = HttpStatusCode.OK;          // what Google's Drive answers the account call of a test that asks it
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             if (Down) throw new HttpRequestException("the network is down");
             if (Hold is { } hold) { Entered?.TrySetResult(); await hold.Task; }
+            if (request.RequestUri!.Host == "www.googleapis.com") return DriveStatus == HttpStatusCode.OK ? new HttpResponseMessage(DriveStatus) : GoogleApiOffTests.Refusal(GoogleApiOffTests.Disabled, DriveStatus);
             return await new HttpMessageInvoker(Inner!).SendAsync(request, ct);
         }
     }
 
     /// <summary>What a test does at the moment the app asks the provider which account a grant is for (after the exchange, before anything is kept).</summary>
-    private sealed class HookBox { public Func<Task>? Run; }
+    private sealed class HookBox { public Func<Task>? Run; public bool AsksDrive; }
 
     private sealed class World : IAsyncDisposable
     {
@@ -59,6 +61,11 @@ public class OutsideFlowTests
             async Task<OutsideIdentity?> Who(OutsideAccountRequest r, CancellationToken ct)
             {
                 if (hook.Run is { } run) await run();
+                if (hook.AsksDrive)
+                {
+                    using var drive = await r.Http.GetAsync("https://www.googleapis.com/drive/v3/about", ct);
+                    if (!drive.IsSuccessStatusCode) return null;
+                }
                 return state?.AccountOf(r.AccessToken) is { Length: > 0 } a ? new OutsideIdentity(a) : null;          // the account call of a real provider, here the stand-in's own
             }
             var kit = await StartAppKit.StartAsync(db,
@@ -67,7 +74,9 @@ public class OutsideFlowTests
                 {
                     b.Environment.EnvironmentName = environment;
                     if (standIn) b.Configuration["BASE_OUTSIDE_STANDIN"] = "http://localhost";
-                    b.Services.AddSingleton(new OutsideHttp(new HttpClient(late)));
+                    var google = new GoogleApiState();
+                    b.Services.AddSingleton(google);
+                    b.Services.AddSingleton(new OutsideHttp(new HttpClient(new GoogleApiOffHandler(google, late))));
                 });
             late.Inner = kit.App.GetTestServer().CreateHandler();
             var w = new World
@@ -253,6 +262,25 @@ public class OutsideFlowTests
         w.Stand.NoRefreshToken = true;
         Assert.Equal("outside.no_refresh", (await w.ConnectAsync(w.Anna, "acc")).Error!.Code);
         Assert.Equal(0, await w.Count("select count(*) from outside_accounts"));
+    }
+
+    [Fact]
+    public async Task An_account_call_refused_for_an_API_that_is_off_is_said_as_that_and_keeps_nothing()
+    {
+        await using var w = await World.CreateAsync();
+        w.Hook.AsksDrive = true;
+        w.Late.DriveStatus = HttpStatusCode.Forbidden;
+        var off = await w.ConnectAsync(w.Anna, "acc-one");
+        Assert.Equal("outside.api_off", off.Error!.Code);
+        foreach (var table in new[] { "outside_accounts", "outside_flows", "outside_revoke_queue" }) Assert.Equal(0, await w.Count($"select count(*) from {table}"));
+        Assert.Contains(w.Stand.Refresh.Keys.Single(), w.Stand.Revoked);                         // as with an account that is unknown
+        Assert.Equal("123456789012", w.Svc<GoogleApiState>().Off(GoogleApis.Drive)!.ProjectNumber);
+
+        // a call that was refused some other way is still "unknown", even while the state remembers the API as off
+        w.Late.DriveStatus = HttpStatusCode.OK;
+        Assert.Equal("outside.account_unknown", (await w.ConnectAsync(w.Anna, "")).Error!.Code);
+        Assert.Null(w.Svc<GoogleApiState>().Off(GoogleApis.Drive));                              // the good answer forgot it
+        Assert.True((await w.ConnectAsync(w.Anna, "acc-one")).Ok);
     }
 
     // ---- disconnect and the queue ----

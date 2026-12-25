@@ -6,6 +6,10 @@ const { fromDesk } = await import('./dock.mjs');
 
 test('the asks of the desk, and nothing else', () => {
   assert.deepEqual(fromDesk({ t: 'base.desk.hello', can: ['session', 'bar', 'launch', 'BAD', 5] }), { type: 'hello', can: ['session', 'bar', 'launch'] });
+  const all = ['session', 'bar', 'launch', 'groups', 'title', 'tray', 'meter', 'give', 'sizing'];
+  assert.deepEqual(fromDesk({ t: 'base.desk.hello', can: all }), { type: 'hello', can: all });
+  assert.deepEqual(fromDesk({ t: 'base.desk.sizing', on: true }), { type: 'sizing', on: true });
+  for (const on of [undefined, null, 1, 'true', {}]) assert.equal(fromDesk({ t: 'base.desk.sizing', on }), null);
   assert.deepEqual(fromDesk({ t: 'base.desk.remote', action: 'activate', session: 'c.1', id: '101' }), { type: 'remote', action: 'activate', session: 'c.1', id: '101' });
   assert.deepEqual(fromDesk({ t: 'base.desk.remote', action: 'launch', session: 'c.1', app: 'thunar.desktop' }), { type: 'remote', action: 'launch', session: 'c.1', app: 'thunar.desktop' });
   assert.deepEqual(fromDesk({ t: 'base.desk.tool', id: 'view', x: 512, w: 80 }), { type: 'tool', id: 'view', x: 512, w: 80 });

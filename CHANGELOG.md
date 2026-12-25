@@ -4,7 +4,28 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.112 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.116 (on dev; the release will be 2.0.1)
+
+- **Fix: an app linked to the hub only for the sign-in no longer says that the AI is set up (decision 1059).** `HubAi` and `ReadAiState` count the hub as the AI only when its key was given for the AI; before, every call went to a hub without a gateway and failed. New: `AiState.Way`, `AiLink.Name` and `OutsideMissing(way, AiLink.Name)` ("Notes is not connected to the AI yet.", with "Allow in JulOS" for the administrator), on `/settings/ai` and the connections page without any change in an app. `HubKeyStore.ConnectionKeys` names the settings to read. Migration `web/015` keeps a key typed by hand and a hub that was the AI itself; an app that reads the keys with a list of its own should take `ConnectionKeys`. An outside provider may not be named `ai`.
+
+## 2.0.1-dev.115 (tagged 25 Dec)
+
+- **Additive: a program's bar in the title bar of its desk window (decision 1047):** `tray` (a set-in bar) and `open`, `meter` with `tone`, `give` (the desk alone shortens, in a fixed order), `colour` on a main key, the signs `cpu`, `memory`, `disk`, `plug`; a new message changes only what differs; such a bar is 46 px high. `base.desk.hello` names `title`, `tray`, `meter`, `give`, `sizing`; `baseDesk.on('sizing', ({ on }) => …)` tells that the window's edge is dragged. **Look change:** a bar without a machine's mark or `pill` keeps the window's title beside the tools.
+- **Look (visible change, decision 1062): a long choice has a search by itself.** A `FormSelect` with 8 or more real choices (empty values not counted) is now the base's own list with a search field, also where nothing was said (`Search` is `bool?`; `Search = false` opts out; without script and below 8 choices nothing changes; existing calls compile). The list keeps its size while typing, draws the choices' icons, and only a finger leaves the keyboard closed (before: any window under 600 px). A `CategoryPicker` without `SearchAction` narrows its own items from 8 on (`Search = false` opts out); on a computer the cursor is in its field, arrows walk the rows without choosing and Enter chooses. New `fold` in `dom.js`. Base pages that can get a search now: the AI model, the person of a new access token, a role choice and a settings or filter choice, each only with 8 or more entries.
+
+## 2.0.1-dev.114 (tagged 25 Dec)
+
+- **Fixed (decision 1060, additive): a right `google` given at the hub after the connect is noticed without a reconnect.** A page that asks for the way (`ReadOutsideWay`) and a press of "connect" ask the hub's door with the stored key also when the connection does not name the right, at most every 20 seconds and 12 times an hour; an answer with a client adds the right to the connection, with a history line `connect.hub_right`. The hub's `403 forbidden` takes it from the connection again. New: `OutsideClientResolver.ResolveForWayAsync`, `AppConnectionStore.SetScopeAsync`, `OutsideStore.SetHubClientAsync(SqlTx, ...)`; `OutsideHubClient` takes `DataSources` and `AuditStore`.
+
+## 2.0.1-dev.113 (tagged 25 Dec)
+
+- **Fixed: the desk, the launcher and lists are whole from their first paint.** What waited for a script to be defined (`:defined`) is now decided by `@media (scripting: enabled)`: no "⋯" keys that show and go, the window keys, widget grips and switch key stand at once, the calendar's settings sign on a touch screen too; on a phone the home screen's widgets are cards at once, not slivers. Without script nothing changes.
+
+## 2.0.1-dev.112 (tagged 25 Dec)
+
+- **Additive (decision 1058): a Google API that is off is said in one sentence.** New `GoogleApis` (`Calendar`, `Tasks`, `Drive`, `All`, `Of`, `Find`, `At`, `EnableUrl`), `GoogleApiOffHandler` (in `OutsideHttp`, addable to an app's own client), `GoogleApiState`, `OutsideWayKind.ApiOff` with `OutsideWay.ApiNameKey` and `EnableUrl`, the error `outside.api_off`. `ReadOutsideWay` takes `GoogleApiState`. An app that switches over every `OutsideWayKind` gets one more.
+- **Error pages:** a 429 or a 5xx of a page that was read offers "Try again" (`ErrorCard.Retry`), and signed out the page takes the language this device kept at sign-out.
+- **Changed: `OutsideFinish` says "Almost done" while it waits for a press** (a visit from outside, no script) and "… is being connected" only once it presses.
 
 ## 2.0.1-dev.111 (tagged 25 Dec)
 
@@ -13,7 +34,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.110 (tagged 25 Dec)
 
-- **Fix: an app linked to the hub only for the sign-in no longer says that the AI is set up (decision 1059).** `HubAi` and `ReadAiState` count the hub as the AI only when its key was given for the AI; before, every call went to a hub without a gateway and failed. New: `AiState.Way`, `AiLink.Name` and `OutsideMissing(way, AiLink.Name)` ("Notes is not connected to the AI yet.", with "Allow in JulOS" for the administrator), on `/settings/ai` and the connections page without any change in an app. `HubKeyStore.ConnectionKeys` names the settings to read. Migration `web/015` keeps a key typed by hand and a hub that was the AI itself; an app that reads the keys with a list of its own should take `ConnectionKeys`. An outside provider may not be named `ai`.
 - **Additive (decision 1057): a right that cannot be given now no longer fails the whole connect.** A granter may set `ConnectOptions.CannotGive`; the consent page greys that right with one sentence, the exchange gives the rest and names what is missing, and the app says it once on its connect page. Migration 040. Without the option everything is as before; `ConnectRedeemed`, `ConnectAnswer` and `ConnectDone` have a new last parameter.
 - **Fix: Google "has no access" for ten minutes after a page was left at the wrong moment.** The app marked the hub's Google client as fetched before it was stored; a request that ended in between left it with none.
 
@@ -110,6 +130,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Fixed: the sentence of a fault beside a round `JobKey` stays on one line** (on a phone's list it broke letter by letter).
 - **Fixed: the store's banner (`MediaHero` with `Tone`) has the thin ring of its glass again;** its pills and keys had taken the desk's tokens of the same name.
+- **A key of a set-in bar answers the pointer (look change for every app with `Capsule` or `Tabs`, decision 1036):** a light plate under the pointer, pressed, open and keyboard told apart; token `--over-set-in`.
+- **The bar of a session (`SessionBar`, used by Remote only):** the menus in one set-in bar, the kit's signs in their two tones, processor, memory and disk as sizes with bars.
+- **Additive: a meter in one line (decision 1032):** `Meter { Inline = true }` writes the words at the left and the bar right of them in fixed columns (at most 32 px high), with `InlineSize` (`Auto`, `Narrow`, `Bar`), `WarnAt` and `DangerAt` in percent, and `new Meter((double?)null, max)` for no value (empty bar and a dash). The full words stand in `title` and the accessible name; in the second line of a phone's table row only the words stand. A script changes it by `data-value` and `data-text` on the element `b-meter`. Other meters are unchanged; `Tag.BMeter` is new.
+- The most CSS a page of the shell may link is 625 000 bytes (it was 610 100): the branches of 24 Dec together come to about 611 000. A budget is told, it holds nothing up (C-10); `CssPartsTests` still names the number.
 
 ## 2.0.1-dev.95 (tagged 24 Dec)
 - **Fixed (speed): the read connection of the pages dropped the `Options` of the connection string.** An app that turns the JIT compiler of PostgreSQL off (`Options=-c jit=off`) had it on for every page. Both are sent now; the read connection still refuses every write.

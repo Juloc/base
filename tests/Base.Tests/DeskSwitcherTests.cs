@@ -86,7 +86,7 @@ public class DeskSwitcherTests
     public void The_styles_of_the_switcher_are_in_the_kit_and_use_shadows_and_tints_not_lines()
     {
         var css = Repo.AllCss();
-        foreach (var part in new[] { ".d-desk.sw-over", ".d-desk.sw-cards", ".d-desk.sw-app", ".d-altab", ".d-over-empty", ".p-nav", "b-switch:defined ~" }) Assert.Contains(part, css);
+        foreach (var part in new[] { ".d-desk.sw-over", ".d-desk.sw-cards", ".d-desk.sw-app", ".d-altab", ".d-over-empty", ".p-nav", "@media (scripting: enabled) { b-switch ~ .d-dock .d-sw-btn" }) Assert.Contains(part, css);
         // the cards and the thumbnails are the real windows, scaled: a window keeps its frame and the overlay catches the pointer (the app behind it never sees a press)
         Assert.Matches(@"\.d-desk\.sw-(over|cards)[^{]*\.d-win[^{]*::after", css);
         Assert.Matches(@"scale\(var\(--k\)\)", css);
@@ -100,7 +100,7 @@ public class DeskSwitcherTests
     {
         // the "⋯" of a launcher tile is hidden until the keyboard reaches it; its closed menu box must not take the tap on the app (round keys got a height and the box covered the tile's middle: the night's "a tap on an app did not open it")
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Styles", "legacy-desk-shared.css"));
-        Assert.Contains("b-context:defined > b-menu > .menu-wrap:not([open]) { pointer-events: none; }", css);
-        Assert.Contains("b-context:defined > b-menu > .menu-wrap:not([open]) > summary:focus-visible { pointer-events: auto; }", css);
+        Assert.Contains("b-context > b-menu > .menu-wrap.menu-wrap:not([open]) { pointer-events: none; }", css);
+        Assert.Contains("b-context > b-menu > .menu-wrap.menu-wrap:not([open]) > summary:focus-visible { pointer-events: auto; }", css);
     }
 }

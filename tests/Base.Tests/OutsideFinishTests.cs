@@ -12,7 +12,7 @@ public class OutsideFinishTests
     private static string Render(FormState? posted)
     {
         var buffer = new ArrayBufferWriter<byte>();
-        var h = new Html(buffer, HtmlWriterTests.Texts([("outside.finishing", "Connecting {name}"), ("outside.finish", "Connect {name}")]), "TOK", null, null, null, posted);
+        var h = new Html(buffer, HtmlWriterTests.Texts([("outside.finishing", "Connecting {name}"), ("outside.finish", "Connect {name}"), ("outside.almost_done", "Almost done")]), "TOK", null, null, null, posted);
         new OutsideFinish("/settings/google").Write(ref h);
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
@@ -22,7 +22,8 @@ public class OutsideFinishTests
     {
         var html = Render(null);
         Assert.Contains("<b-autostart>", html);
-        Assert.Contains("Connecting Google", html);
+        // what the server writes holds while nothing has started (a visit from outside, no script); the other words wait for the script that presses
+        Assert.Contains("data-busy=\"Connecting Google\">Almost done</p>", html);
         Assert.Contains("method=\"post\" action=\"/settings/google\"", html);
         Assert.Contains("value=\"TOK\"", html);
         Assert.Contains("name=\"do\" value=\"finish\"", html);
@@ -36,6 +37,7 @@ public class OutsideFinishTests
         var html = Render(new FormState(new FormData(new FormCollection(new Dictionary<string, StringValues>())), null));
         Assert.DoesNotContain("b-autostart", html);
         Assert.DoesNotContain("Connecting Google", html);
+        Assert.DoesNotContain("Almost done", html);
         Assert.Contains("name=\"do\" value=\"finish\"", html);
     }
 }
