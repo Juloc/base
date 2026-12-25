@@ -90,12 +90,24 @@ public class DeskWindowsTests
     public void A_window_with_an_address_has_a_real_link_beside_reload_to_the_address_of_the_menu_line(string href, bool has)
     {
         var app = new AppEntry("files", "Files", "/icon.svg", href);
-        var html = HtmlWriterTests.Render((ref Html h) => new DeskWin(app, new DeskWindow("files", "https://files.example.com/", 0.1, 0.1, 0.5, 0.5, "normal"), new Text("files")).Write(ref h), HtmlWriterTests.Texts([("desk.open_tab", "Open in a new tab"), .. "desk.reload desk.minimize desk.maximize desk.window_menu desk.move desk.layouts desk.fullscreen desk.open common.close".Split(' ').Select(k => (k, k))]));
+        var html = HtmlWriterTests.Render((ref Html h) => new DeskWin(app, new DeskWindow("files", "https://files.example.com/", 0.1, 0.1, 0.5, 0.5, "normal"), new Text("files")).Write(ref h), HtmlWriterTests.Texts([("desk.open_tab", "Open in a new tab"), .. "desk.back desk.reload desk.minimize desk.maximize desk.window_menu desk.move desk.layouts desk.fullscreen desk.open common.close".Split(' ').Select(k => (k, k))]));
         var link = Regex.Match(html, "<a class=\"d-wc d-wopen\"[^>]*>");
         Assert.Equal(has, link.Success);
         if (!has) return;
         foreach (var part in new[] { "href=\"" + href + "\"", "target=\"_blank\"", "rel=\"noopener noreferrer\"", "aria-label=\"Open in a new tab\"", "title=\"Open in a new tab\"" }) Assert.Contains(part, link.Value);
         Assert.True(html.IndexOf("data-act=\"reload\"", StringComparison.Ordinal) < link.Index && link.Index < html.IndexOf("data-act=\"min\"", StringComparison.Ordinal));
+    }
+
+    // ---- back means back: the arrow of the title bar (decision 1065) ----
+
+    [Fact]
+    public void A_window_has_one_arrow_before_the_app_sign_hidden_until_the_desk_shows_it()
+    {
+        var app = new AppEntry("files", "Files", "/icon.svg", "https://files.example.com/");
+        var html = HtmlWriterTests.Render((ref Html h) => new DeskWin(app, new DeskWindow("files", "https://files.example.com/", 0.1, 0.1, 0.5, 0.5, "normal"), new Text("files")).Write(ref h), HtmlWriterTests.Texts([("desk.back", "Back"), .. "desk.open_tab desk.reload desk.minimize desk.maximize desk.window_menu desk.move desk.layouts desk.fullscreen desk.open common.close".Split(' ').Select(k => (k, k))]));
+        var arrow = Assert.Single(Regex.Matches(html, "<button class=\"d-wc d-wback\"[^>]*>"));
+        foreach (var part in new[] { "type=\"button\"", "data-act=\"back\"", "aria-label=\"Back\"", "title=\"Back\"", "hidden" }) Assert.Contains(part, arrow.Value);
+        Assert.True(arrow.Index < html.IndexOf("class=\"ico", StringComparison.Ordinal));
     }
 
     // ---- the frame policy ----

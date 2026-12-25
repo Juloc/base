@@ -4,7 +4,17 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.118 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.119 (on dev; the release will be 2.0.1)
+
+- **Look (visible change, decision 1065, approved by the owner): a window of a desk has the back arrow in its title bar.** On a computer it stands before the app's sign, grey when there is nothing to go back to; a window whose page never says it can go back (a foreign or older app) has none. The page hides its own arrow once the desk says so; no address is ever in a message. An app changes nothing. A page in a window of its app's own desk now loads `dock.js` for this, so `baseDesk` is there too.
+
+## 2.0.1-dev.118 (tagged 25 Dec)
+
+- **Fix: a page that sends by itself could send for ever.** The landing of an outside connect (`OutsideFinish`, `AutoStart`) named itself as the place to come back to (decision 1061, since 2.0.1-dev.118): connecting an account again went in a circle. Such a page is no place to come back to.
+
+- **Look (visible change, decision 1061, approved by the owner): an arrow before the heading on a computer.** Every page with the side menu has a round arrow before its heading (before the bar of a calendar that stands in its place), grey when there is nowhere to go; it takes the place of the page's own way back there. The row that leaves the settings, the administration or a side list reads "{name} schließen" with a cross instead of "Back". Phones, narrow windows, print, the top bar frame and windows of an app's own desk are unchanged. For a desk: `base.desk.back` (`can`, and the ask to go back) and `base.desk.backbar` through `Kit/dock.js`, checked by `acceptBack` in `DeskOpenFilter.js` (the title bar's arrow is not part of this).
+  A page with `HeadUnseen()` shows its name again from 900 px, beside the arrow (the owner, 22 Dec: every page shows its name on a computer); a list whose search stays in sight (`.search-stays`) keeps the arrow at the start of that search.
+- **Changed (decision 1061, additive): back means back.** With script, the head's Back, the cross and Cancel of a card that is the page lead to the place the person came from, with its filters and scroll place; a post that finished something (a redirect with a hint to a page above, to a page of one thing or to a place) goes there too, and a place that is gone leads to the next one. The browser's Back steps over a sent form. Apps change nothing. **A next step that such a redirect names now needs `PageResult.Onward(to, hint)`.** The field `_back` is the pipeline's: a page no longer reads it (a notification's button keeps its own).
 
 - **Additive: `WidgetBoard`, the cards of a start page arranged on the page itself (decision 1064):** `WidgetBoard` shows `BoardCard`s with a place and width for computer and phone; `WidgetBoardEdit` arranges them (drag with mouse or finger, width, remove, add, reset, keyboard; every key a form without script) and `BoardChange.Read` reads the post. New icon name `Ic.Arrows`, texts `board.*`. Nothing existing changes.
 
