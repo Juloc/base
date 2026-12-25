@@ -102,6 +102,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **`SplitLook.Open` draws a card per day where the list stands alone (decision 1045);** below 900 px one card without day names.
 - **Fixed: a `SplitList` outside a `SplitView` had no stylesheet (decision 1045).**
 - **Additive: `LinkButton.Below` (0 or 1280, decision 1045).**
+## 2.0.1-dev.98 (on dev; the release will be 2.0.1)
+- **Additive: a program's bar in the title bar of its desk window (decision 1047):** `tray` (a set-in bar) and `open`, `meter` with `tone`, `give` (the desk alone shortens, in a fixed order), `colour` on a main key, the signs `cpu`, `memory`, `disk`, `plug`; a new message changes only what differs; such a bar is 46 px high. `base.desk.hello` names `title`, `tray`, `meter`, `give`, `sizing`; `baseDesk.on('sizing', ({ on }) => …)` tells that the window's edge is dragged. **Look change:** a bar without a machine's mark or `pill` keeps the window's title beside the tools.
 
 ## 2.0.1-dev.97 (tagged 24 Dec)
 
@@ -123,6 +125,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Fixed: the sentence of a fault beside a round `JobKey` stays on one line** (on a phone's list it broke letter by letter).
 - **Fixed: the store's banner (`MediaHero` with `Tone`) has the thin ring of its glass again;** its pills and keys had taken the desk's tokens of the same name.
+## 2.0.1-dev.96 (on dev; the release will be 2.0.1)
+- **A key of a set-in bar answers the pointer (look change for every app with `Capsule` or `Tabs`, decision 1036):** a light plate under the pointer, pressed, open and keyboard told apart; token `--over-set-in`.
+- **The bar of a session (`SessionBar`, used by Remote only):** the menus in one set-in bar, the kit's signs in their two tones, processor, memory and disk as sizes with bars.
+- **Additive: a meter in one line (decision 1032):** `Meter { Inline = true }` writes the words at the left and the bar right of them in fixed columns (at most 32 px high), with `InlineSize` (`Auto`, `Narrow`, `Bar`), `WarnAt` and `DangerAt` in percent, and `new Meter((double?)null, max)` for no value (empty bar and a dash). The full words stand in `title` and the accessible name; in the second line of a phone's table row only the words stand. A script changes it by `data-value` and `data-text` on the element `b-meter`. Other meters are unchanged; `Tag.BMeter` is new.
+- The most CSS a page of the shell may link is 625 000 bytes (it was 610 100): the branches of 24 Dec together come to about 611 000. A budget is told, it holds nothing up (C-10); `CssPartsTests` still names the number.
 
 ## 2.0.1-dev.95 (tagged 24 Dec)
 - **Fixed (speed): the read connection of the pages dropped the `Options` of the connection string.** An app that turns the JIT compiler of PostgreSQL off (`Options=-c jit=off`) had it on for every page. Both are sent now; the read connection still refuses every write.
