@@ -7,11 +7,9 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.126 (on dev; the release will be 2.0.1)
 
 - **Additive (decision 1070): `SwitchTable`, a list of things with a few switches each.** Rows with picture, name, a note (plain or red) and an optional key; each cell is a switch, a pale switch that cannot be pressed, a key, "loading" or nothing. Wide: column heads; narrow: each switch says its own word at the right edge and a missing one takes no line. Drawn by `Table`.
-
-## 2.0.1-dev.125
-
 - **Look change for every app, the slider (`.rng`, `FormSlider`, `FormRange`): the thin groove with the small knob.** A groove of 6 px, a white knob of 18 px with a fine line instead of an outer shadow and a small hollow in its middle; the finger still has 44 px. An app changes nothing. (Its longer line stands under the media parts of 24 Dec, where the slider first changed.)
 - **Additive: marks of the app and a long reason in the updates list (decision 1041):** `UpdateRow.Marks` (at most two tags after security and restart, tone info, warn or gone; gone is for broken things only) and `UpdateRow.WrapNote` (the second line may wrap, two lines wide, three narrow; not while the row runs). Without them the markup is unchanged.
+- **Fixed: the words in a program's bar in the title bar were as dark as its name;** they have the softer tone of the approved bar now (decision 1047).
 - **Additive: `SecretBox.EncryptBytes` and `DecryptBytes` (decision 1007):** seal and open bytes (a file an app keeps on disk) with the same AES-GCM path and binding to an owner id.
 
 ## 2.0.1-dev.125 (tagged 25 Dec)
