@@ -1980,7 +1980,7 @@
     {
       "name": "BoardCard",
       "folder": "src/Base.Ui/Components/WidgetBoard",
-      "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
       "ids": [
         "widget-board"
       ],
@@ -1989,7 +1989,7 @@
           "id": "widget-board",
           "title": "Widget board",
           "group": "Records and totals",
-          "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+          "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
         }
       ],
       "variants": [],
@@ -2034,7 +2034,7 @@
     {
       "name": "BoardChange",
       "folder": "src/Base.Ui/Components/WidgetBoard",
-      "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
       "ids": [
         "widget-board"
       ],
@@ -2043,7 +2043,7 @@
           "id": "widget-board",
           "title": "Widget board",
           "group": "Records and totals",
-          "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+          "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
         }
       ],
       "variants": [
@@ -2109,7 +2109,7 @@
     {
       "name": "BoardDevice",
       "folder": "src/Base.Ui/Components/WidgetBoard",
-      "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
       "ids": [
         "widget-board"
       ],
@@ -2118,7 +2118,7 @@
           "id": "widget-board",
           "title": "Widget board",
           "group": "Records and totals",
-          "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+          "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
         }
       ],
       "variants": [
@@ -2138,7 +2138,7 @@
     {
       "name": "BoardDo",
       "folder": "src/Base.Ui/Components/WidgetBoard",
-      "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
       "ids": [
         "widget-board"
       ],
@@ -2147,7 +2147,7 @@
           "id": "widget-board",
           "title": "Widget board",
           "group": "Records and totals",
-          "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+          "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
         }
       ],
       "variants": [
@@ -2171,7 +2171,7 @@
     {
       "name": "BoardOffer",
       "folder": "src/Base.Ui/Components/WidgetBoard",
-      "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
       "ids": [
         "widget-board"
       ],
@@ -2180,7 +2180,7 @@
           "id": "widget-board",
           "title": "Widget board",
           "group": "Records and totals",
-          "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+          "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
         }
       ],
       "variants": [],
@@ -2205,7 +2205,7 @@
     {
       "name": "BoardPlace",
       "folder": "src/Base.Ui/Components/WidgetBoard",
-      "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
       "ids": [
         "widget-board"
       ],
@@ -2214,7 +2214,7 @@
           "id": "widget-board",
           "title": "Widget board",
           "group": "Records and totals",
-          "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+          "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
         }
       ],
       "variants": [],
@@ -26885,7 +26885,7 @@
     {
       "name": "WidgetBoard",
       "folder": "src/Base.Ui/Components/WidgetBoard",
-      "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
       "ids": [
         "widget-board"
       ],
@@ -26894,7 +26894,7 @@
           "id": "widget-board",
           "title": "Widget board",
           "group": "Records and totals",
-          "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+          "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
         }
       ],
       "variants": [],
@@ -26908,7 +26908,7 @@
     {
       "name": "WidgetBoardEdit",
       "folder": "src/Base.Ui/Components/WidgetBoard",
-      "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
+      "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
       "ids": [
         "widget-board"
       ],
@@ -26917,7 +26917,7 @@
           "id": "widget-board",
           "title": "Widget board",
           "group": "Records and totals",
-          "purpose": "The cards of a start page on the page itself (decision 1064): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
+          "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…"
         }
       ],
       "variants": [

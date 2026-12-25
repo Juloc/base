@@ -6,7 +6,7 @@ using Microsoft.Extensions.Primitives;
 
 namespace Base.Tests;
 
-/// <summary>The board of a start page (decision 1064): the markup for both devices, the arranging keys that work without script, and what a post says.</summary>
+/// <summary>The board of a start page (decision 1066): the markup for both devices, the arranging keys that work without script, and what a post says.</summary>
 public class WidgetBoardTests
 {
     private static string R(IComponent c, PageUses? uses = null)

@@ -4,7 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.119 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.121 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.120 (tagged 25 Dec)
+
+- **Additive: the hub reads and sets a person's two AI switches (decision 1064).** New door `POST /api/auth/hub/ai-choice` in every app, only with the hub's signed order (`ai-choice+jwt`): "use the AI" (`ai.enabled`) and "the AI may use my tools" (`ai.tools`) of one person, with a line in their history. 404 without a hub. Nothing to do in an app.
+- **A removed Google access shows at once:** a page that asks for the way asks the hub again when its last answer is older than 60 seconds (at most 12 extra calls an hour); the background stays at ten minutes.
+
+## 2.0.1-dev.119 (tagged 25 Dec)
 
 - **Look (visible change, decision 1065, approved by the owner): a window of a desk has the back arrow in its title bar.** On a computer it stands before the app's sign, grey when there is nothing to go back to; a window whose page never says it can go back (a foreign or older app) has none. The page hides its own arrow once the desk says so; no address is ever in a message. An app changes nothing. A page in a window of its app's own desk now loads `dock.js` for this, so `baseDesk` is there too.
 
@@ -16,7 +23,7 @@ what apps rely on; such changes are marked **Breaking**.
   A page with `HeadUnseen()` shows its name again from 900 px, beside the arrow (the owner, 22 Dec: every page shows its name on a computer); a list whose search stays in sight (`.search-stays`) keeps the arrow at the start of that search.
 - **Changed (decision 1061, additive): back means back.** With script, the head's Back, the cross and Cancel of a card that is the page lead to the place the person came from, with its filters and scroll place; a post that finished something (a redirect with a hint to a page above, to a page of one thing or to a place) goes there too, and a place that is gone leads to the next one. The browser's Back steps over a sent form. Apps change nothing. **A next step that such a redirect names now needs `PageResult.Onward(to, hint)`.** The field `_back` is the pipeline's: a page no longer reads it (a notification's button keeps its own).
 
-- **Additive: `WidgetBoard`, the cards of a start page arranged on the page itself (decision 1064):** `WidgetBoard` shows `BoardCard`s with a place and width for computer and phone; `WidgetBoardEdit` arranges them (drag with mouse or finger, width, remove, add, reset, keyboard; every key a form without script) and `BoardChange.Read` reads the post. New icon name `Ic.Arrows`, texts `board.*`. Nothing existing changes.
+- **Additive: `WidgetBoard`, the cards of a start page arranged on the page itself (decision 1066):** `WidgetBoard` shows `BoardCard`s with a place and width for computer and phone; `WidgetBoardEdit` arranges them (drag with mouse or finger, width, remove, add, reset, keyboard; every key a form without script) and `BoardChange.Read` reads the post. New icon name `Ic.Arrows`, texts `board.*`. Nothing existing changes.
 
 ## 2.0.1-dev.117 (tagged 25 Dec)
 
