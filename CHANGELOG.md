@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.122 (on dev; the release will be 2.0.1)
 
 - **Fixed: a list's opened entry that stands alone with its line (`SplitPane.Line`) had the back arrow in an empty row above its title.** From 900 px the arrow stands before the title, 12 px from it, as before every heading (decision 1061). Only pages with `SplitPane.Line` change.
+- **Additive: `LinkButton.Back` is public:** an app's own link that ends a page without a post ("Discard") leads where the person came from; its address is the fallback.
 
 ## 2.0.1-dev.121 (tagged 25 Dec)
 
