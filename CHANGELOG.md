@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.116 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.117 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.116 (tagged 25 Dec)
 
 - **Look (visible change, decision 1063): a date is typed or picked.** With script a `ControlKind.Date` field, `WhenPick` and a `DateRange` of a form are real texts with a key that opens the calendar. Read are 24.12.2026, 24.12.26, 24.12. and 24.12 (this year), 24122026, 241226, 2026-12-24 and 24 Dec 2026; two digits of a year are at most 20 years ahead and follow the years of `min` and `max`, so a birthday fits. A text that is no day, or one outside the limits, stays as typed with a sentence at the field, and the form is not sent. In a filter bar and in `WhenRow` the button stays and its calendar holds the text; on a phone a touch opens the sheet with the text on top. The posted value, the names and the field without script are as before; an app changes nothing. A test of an app that looks for `.bd-button` in a form field finds `.bd-text` and `.bd-key` now.
 - **Look (visible change, decision 1063): the calendar of a date has months and years, and one size.** Its title leads to the twelve months and then to 24 years; every view, every month and `MiniMonth` are six weeks high, so nothing jumps. `min` and `max` count for months, years and the arrows too.
