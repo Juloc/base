@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.109 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.110 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.109 (tagged 25 Dec)
 
 - **Changed: the consent page of connect in simple words (decision 1055).** The name the app gives itself over its address, one sentence "{app} wants to connect to {this app}.", "This app may:" with the ticks, "Connect" and "Deny"; the return address, the id at the hub, sign-in addresses and roles are in a closed "Details"; the warnings (no name, new access, plain http) stay outside it. **Another return path of a known origin** still needs the person's tick ("I expect this"), except `/connect/back`, the path every app of base answers on; the history line names the new and the old path.
 - **Fix: a `⋯` menu near the lower edge opens upwards** when there is no room below (in a frame of the phone's desk it ran under the bar with back and home).
