@@ -498,6 +498,7 @@ b-zonepick, .auth-pair { display: contents; }
 .state-mark.run .icon { animation: spin 1s linear infinite; }
 .state .auth-line { max-width: 360px; margin-top: 0; }
 .state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+.auth:has(> .auth-card > .state > .error-actions) { place-items: start center; }     /* an error page: the card stands at the top, not alone in the middle of an empty screen (decision 1058) */
 
 /* ---------- two quiet lines at the top: no connection, a new version waits (pwa() of base.js) ---------- */
 .status-lines { position: fixed; z-index: 70; top: calc(env(safe-area-inset-top) + 8px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-inline: 12px; pointer-events: none; }
