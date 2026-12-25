@@ -26128,6 +26128,11 @@
           "access": "init"
         },
         {
+          "name": "Marks",
+          "type": "ValueTuple<string, string, string>[]",
+          "access": "init"
+        },
+        {
           "name": "More",
           "type": "Menu",
           "access": "init"
@@ -26229,6 +26234,11 @@
         },
         {
           "name": "Undo",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "WrapNote",
           "type": "bool",
           "access": "init"
         }
