@@ -196,7 +196,7 @@ public partial class PageBudgetTests
         const string Read = "calls=1, trips=2, statements=2, wtrips=0, wstatements=0";          // the caller, then the page's one batch
         const string List = "calls=2, trips=3, statements=3, wtrips=0, wstatements=0";          // the list and the numbers it writes with the page (Deferred, decision 878)
         const string Nothing = "calls=0, trips=1, statements=1, wtrips=0, wstatements=0";        // a page that reads nothing of its own: the caller only
-        const string Ai = "calls=1, trips=2, statements=4, wtrips=0, wstatements=0";             // the AI state: the hub's rows, the person's two settings and the calls of today in ONE batch (1.0 step 7d: a real read), after the caller
+        const string Ai = "calls=1, trips=2, statements=5, wtrips=0, wstatements=0";             // the AI state: the hub's rows, the person's two settings, the calls of today and the link to the hub in ONE batch (1.0 step 7d: a real read), after the caller
         const string Write = "calls=1, trips=1, statements=1, wtrips=3, wstatements=2";          // the check of the session, the statement, the commit (BEGIN travels with the first)
         string[] expected =
         [
@@ -275,7 +275,7 @@ public partial class PageBudgetTests
             "GET /settings/connections => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 [calls=3, trips=5, kb=100]",                       // the settings of the two hubs: one read of the instance's rows on the request's connection (1.0 step 7d), the connections made from them in memory
             "GET /settings/connections/hub/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,           // a question reads nothing
             "GET /settings/connections/ai/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
-            "GET /settings/ai => calls=1, trips=2, statements=4, wtrips=0, wstatements=0 " + Default,                              // the AI state: one batch of three statements
+            "GET /settings/ai => calls=1, trips=2, statements=5, wtrips=0, wstatements=0 " + Default,                              // the AI state: one batch of four statements
             "GET /settings/access-tokens => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,                  // the tokens and the people a token can be made for: ONE batch of two statements (the caller is the other trip)
             "GET /settings/access-tokens/new => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,
             "GET /settings/access-tokens/ACCESS/revoke => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,

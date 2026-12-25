@@ -6,7 +6,7 @@ using Microsoft.Extensions.Primitives;
 
 namespace Base.Tests;
 
-/// <summary>The board of a start page (decision 1063): the markup for both devices, the arranging keys that work without script, and what a post says.</summary>
+/// <summary>The board of a start page (decision 1064): the markup for both devices, the arranging keys that work without script, and what a post says.</summary>
 public class WidgetBoardTests
 {
     private static string R(IComponent c, PageUses? uses = null)
@@ -71,6 +71,7 @@ public class WidgetBoardTests
         Assert.StartsWith("<b-swap data-parts=\"widget-board\"><b-widgetboard ", html);
         Assert.DoesNotMatch(@"\sstyle=", html);
         Assert.DoesNotMatch(@"\son[a-z]+=", html);
+        Assert.Contains("<form method=\"post\" action=\"/start?edit=1\" data-form=\"width\" data-id=\"a\">", html);
         // the width key posts the next width, in a circle
         Assert.Matches("name=\"do\" value=\"width\">.*?name=\"id\" value=\"a\"><input type=\"hidden\" name=\"width\" value=\"2\">", html);
         Assert.Matches("name=\"id\" value=\"b\"><input type=\"hidden\" name=\"width\" value=\"1\">", html);

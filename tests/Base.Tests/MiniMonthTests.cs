@@ -21,7 +21,7 @@ public class MiniMonthTests
         Assert.Contains("<b>December 2026</b>", html);
         Assert.Contains("href=\"/p\" aria-label=\"Earlier\"", html);
         Assert.Contains("href=\"/n\" aria-label=\"Later\"", html);
-        Assert.Equal(35, Regex.Matches(html, "<a class=\"mm-d").Count);           // 30 November to 3 January
+        Assert.Equal(42, Regex.Matches(html, "<a class=\"mm-d").Count);           // always six weeks: 30 November to 10 January
         Assert.Equal(7, Regex.Matches(html, "class=\"mm-w\"").Count);
         Assert.Contains("<a class=\"mm-d out\" href=\"/d/2026-11-30\">30<span class=\"sr-only\"> November</span></a>", html);
         Assert.DoesNotContain("<button", html);
