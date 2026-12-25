@@ -30,11 +30,11 @@ public class WhenPickTests
         Assert.Contains("name=\"remind_day\" type=\"date\" value=\"2026-12-24\"", html);
         Assert.Contains("name=\"remind_time\" type=\"time\" value=\"18:05\"", html);
         Assert.Contains("<div class=\"chips wraps wp-quick\" role=\"group\" aria-label=\"Quick choice\">", html);
-        Assert.Contains("bd-button", html);                                       // the date picker only wires the button the server wrote
+        Assert.Contains("bd-text", html);                                         // the date field only wires what the server wrote
         Assert.Contains("24 Dec 2026", html);
         Assert.DoesNotContain("aria-label=\"Clear the day\" hidden", html);
         var empty = Render(new WhenPick()).Html;
-        Assert.Contains("<span class=\"bd-value none\">Date</span>", empty);
+        Assert.Contains("value=\"\" placeholder=\"Date\"", empty);
         Assert.Contains("aria-label=\"Clear the day\" hidden", empty);
         Assert.Contains("data-empty=\"Date\"", html);
         Assert.Contains("c/WhenPick.js", files);
