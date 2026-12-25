@@ -20157,6 +20157,59 @@
       ]
     },
     {
+      "name": "RowKeys",
+      "folder": "src/Base.Ui/Components/KitParts",
+      "purpose": "RowKeys: the main key and further actions at the end of a list row.",
+      "ids": [
+        "rows-that-decide-which-keys-stand"
+      ],
+      "entries": [
+        {
+          "id": "rows-that-decide-which-keys-stand",
+          "title": "Rows that decide which keys stand",
+          "group": "Frame",
+          "purpose": "RowKeys: the main key and further actions at the end of a list row."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ButtonKind",
+          "values": [
+            "Tonal",
+            "Primary",
+            "Quiet",
+            "Danger",
+            "QuietDanger",
+            "Outline",
+            "Neutral",
+            "Confirm"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "DangerInMenu",
+          "type": "bool?",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "ButtonKind",
+          "access": "init"
+        },
+        {
+          "name": "NameKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string rowName, MenuItem main, MenuItem[] more)"
+      ]
+    },
+    {
       "name": "RowKind",
       "folder": "src/Base.Ui/Components/Table",
       "purpose": "A table over rows.",
