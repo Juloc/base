@@ -52,4 +52,86 @@ public class WidgetBoardTests
         Assert.Throws<ArgumentOutOfRangeException>(() => R(new WidgetBoard(Card("a", null, new(1, 3)))));
         Assert.Throws<ArgumentException>(() => R(new WidgetBoard([.. Enumerable.Range(0, 49).Select(i => Card("c" + i, new(i, 1), null))])));
     }
+
+    // ---- arranging ----
+
+    private static WidgetBoardEdit Edit(BoardDevice? device = null) => new("/start?edit=1", "/start",
+        Card("a", new(1, 1), new(2, 2)), Card("b", new(2, 4), new(1, 1)), new BoardCard("empty", "Empty <&>", null) { Wide = new(3, 2) })
+    {
+        Device = device,
+        Pool = [new("a", "Already there"), new("new", "New <one>")],
+    };
+
+    [Fact]
+    public void Every_key_is_a_form_that_works_without_script()
+    {
+        var uses = new PageUses();
+        var html = R(Edit(), uses);
+        Assert.Contains("c/WidgetBoard.js", uses.Files);
+        Assert.StartsWith("<b-swap data-parts=\"widget-board\"><b-widgetboard ", html);
+        Assert.DoesNotMatch(@"\sstyle=", html);
+        Assert.DoesNotMatch(@"\son[a-z]+=", html);
+        // the width key posts the next width, in a circle
+        Assert.Matches("name=\"do\" value=\"width\">.*?name=\"id\" value=\"a\"><input type=\"hidden\" name=\"width\" value=\"2\">", html);
+        Assert.Matches("name=\"id\" value=\"b\"><input type=\"hidden\" name=\"width\" value=\"1\">", html);
+        // back and forward post the whole order as it would be; the ends cannot be pressed
+        Assert.Contains("name=\"ids\" value=\"b a empty\"", html);
+        Assert.Matches("data-swap-focus=\"back-a\"[^>]* disabled", html);
+        Assert.Matches("data-swap-focus=\"forward-empty\"[^>]* disabled", html);
+        Assert.Contains("<div class=\"wb-body\" inert>body-a</div>", html);
+        Assert.Contains("<div class=\"wb-name\">Empty &lt;&amp;&gt;</div>", html);
+        Assert.Contains("name=\"card\" value=\"new\"", html);
+        Assert.DoesNotContain("Already there", html);
+        Assert.Contains("data-auto", html);
+    }
+
+    [Fact]
+    public void The_phone_shows_its_own_cards_in_its_own_order_and_widths()
+    {
+        var html = R(Edit(BoardDevice.Phone));
+        Assert.Contains("wb-board wb-edit wb-as-phone", html);
+        Assert.True(html.IndexOf("data-id=\"b\"", StringComparison.Ordinal) < html.IndexOf("data-id=\"a\"", StringComparison.Ordinal));
+        Assert.DoesNotContain("data-id=\"empty\"", html);
+        Assert.DoesNotContain("data-auto", html);
+        Assert.Matches("name=\"id\" value=\"a\"><input type=\"hidden\" name=\"width\" value=\"1\">", html);
+    }
+
+    [Fact]
+    public void The_edit_key_stands_only_with_an_address()
+    {
+        Assert.DoesNotContain("Change:", R(Edit()));
+        var html = R(new WidgetBoardEdit("/s", "/s", Card("a", new(1, 1), null) with { EditHref = "/s?card=a" }) { OwnHref = "/s?card=new" });
+        Assert.Contains("href=\"/s?card=a\"", html);
+        Assert.Contains("href=\"/s?card=new\"", html);
+    }
+
+    private static FormData Post(params (string Name, string Value)[] fields) =>
+        new(new FormCollection(fields.ToDictionary(f => f.Name, f => new StringValues(f.Value))));
+
+    [Fact]
+    public void A_post_says_what_is_asked()
+    {
+        var order = BoardChange.Read(Post(("do", "order"), ("device", "phone"), ("ids", "b a b x\"y")))!;
+        Assert.Equal(BoardDo.Order, order.Do);
+        Assert.Equal(BoardDevice.Phone, order.Device);
+        Assert.Equal(["b", "a"], order.Ids);
+        var width = BoardChange.Read(Post(("do", "width"), ("device", "pc"), ("id", "a"), ("width", "4")))!;
+        Assert.Equal((BoardDo.Width, "a", 4), (width.Do, width.Id, width.Width));
+        Assert.Equal("a", BoardChange.Read(Post(("do", "remove"), ("device", "pc"), ("id", "a")))!.Id);
+        Assert.Equal("new", BoardChange.Read(Post(("do", "add"), ("device", "pc"), ("card", "new")))!.Card);
+        Assert.Equal(BoardDo.Reset, BoardChange.Read(Post(("do", "reset"), ("device", "pc")))!.Do);
+        Assert.Equal(BoardDevice.Phone, BoardChange.Read(Post(("do", "device"), ("device", "phone")))!.Device);
+    }
+
+    [Theory]
+    [InlineData("order", "pc", "", "")]
+    [InlineData("width", "phone", "a", "3")]
+    [InlineData("width", "pc", "a", "0")]
+    [InlineData("width", "pc", "", "2")]
+    [InlineData("remove", "pc", "a b", "")]
+    [InlineData("add", "pc", "", "")]
+    [InlineData("delete", "pc", "a", "")]
+    [InlineData("reset", "tv", "", "")]
+    public void A_wrong_post_is_nothing(string what, string device, string id, string width) =>
+        Assert.Null(BoardChange.Read(Post(("do", what), ("device", device), ("id", id), ("width", width))));
 }
