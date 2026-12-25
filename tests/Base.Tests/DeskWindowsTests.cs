@@ -100,13 +100,17 @@ public class DeskWindowsTests
 
     // ---- back means back: the arrow of the title bar (decision 1065) ----
 
-    [Fact]
-    public void A_window_has_one_arrow_before_the_app_sign_hidden_until_the_desk_shows_it()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_window_has_one_arrow_before_the_app_sign_and_only_a_framed_one_keeps_its_room_from_the_start(bool framed)
     {
         var app = new AppEntry("files", "Files", "/icon.svg", "https://files.example.com/");
-        var html = HtmlWriterTests.Render((ref Html h) => new DeskWin(app, new DeskWindow("files", "https://files.example.com/", 0.1, 0.1, 0.5, 0.5, "normal"), new Text("files")).Write(ref h), HtmlWriterTests.Texts([("desk.back", "Back"), .. "desk.open_tab desk.reload desk.minimize desk.maximize desk.window_menu desk.move desk.layouts desk.fullscreen desk.open common.close".Split(' ').Select(k => (k, k))]));
+        var html = HtmlWriterTests.Render((ref Html h) => new DeskWin(app, new DeskWindow("files", "https://files.example.com/", 0.1, 0.1, 0.5, 0.5, "normal"), new Text("files")) { Live = true }.Write(ref h, framed), HtmlWriterTests.Texts([("desk.back", "Back"), .. "desk.open_tab desk.reload desk.minimize desk.maximize desk.window_menu desk.move desk.layouts desk.fullscreen desk.open common.close".Split(' ').Select(k => (k, k))]));
         var arrow = Assert.Single(Regex.Matches(html, "<button class=\"d-wc d-wback\"[^>]*>"));
-        foreach (var part in new[] { "type=\"button\"", "data-act=\"back\"", "aria-label=\"Back\"", "title=\"Back\"", "hidden" }) Assert.Contains(part, arrow.Value);
+        foreach (var part in new[] { "type=\"button\"", "data-act=\"back\"", "aria-label=\"Back\"", "title=\"Back\"" }) Assert.Contains(part, arrow.Value);
+        Assert.Equal(framed, arrow.Value.Contains("aria-disabled=\"true\""));
+        Assert.Equal(!framed, arrow.Value.Contains("hidden"));
         Assert.True(arrow.Index < html.IndexOf("class=\"ico", StringComparison.Ordinal));
     }
 

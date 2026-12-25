@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { walk, lines, placesFor } from './Return.mjs';
+import { walk, lines, placesFor, leadsBack } from './Return.mjs';
 
 const at = (list) => list.map((one) => typeof one === 'string' ? { at: one } : one);
 const before = (list) => walk(at(list), list.length - 1).map((e) => e.at);
@@ -92,4 +92,16 @@ test('the desk that draws the arrow is remembered, only for a framed page that n
   assert.deepEqual(paint({ framed: true, meta: true, stored: '1' }), ['desk-back']);
   assert.deepEqual(paint({ framed: false, meta: true, stored: '1' }), []);
   assert.deepEqual(paint({ framed: true, meta: false, stored: '1' }), []);
+});
+
+test('in a window of the own desk a written way to the desk itself is nowhere to go; another app keeps its written "/" (decision 1065)', () => {
+  const here = 'https://app.example.com/settings';
+  assert.equal(leadsBack('/', here, '/'), false);
+  assert.equal(leadsBack('/?x=1', here, '/'), false);
+  assert.equal(leadsBack('/desk/', here, '/desk'), false);
+  assert.equal(leadsBack('/items', here, '/'), true);
+  assert.equal(leadsBack('/', here, '/desk'), true);
+  assert.equal(leadsBack('/', here, null), true, 'no desk of the own around it');
+  assert.equal(leadsBack('', here, null), false);
+  assert.equal(leadsBack(null, here, '/'), false);
 });
