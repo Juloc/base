@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.122 (on dev; the release will be 2.0.1)
 
+- **Fix (decision 1065): the desk's back arrow.** In a window of a desk's own server a page's written way to the desk itself no longer makes the arrow active (it led nowhere). Every framed window keeps the arrow's room from its first paint, so nothing moves when the page speaks; only an app known to stay silent has none. On a computer a page of the top bar frame has one way back, the one before its heading, and in a desk window none.
+
 ## 2.0.1-dev.121 (tagged 25 Dec)
 
 - **Additive: `WidgetBoard`, the cards of a start page arranged on the page itself (decision 1066):** `WidgetBoard` shows `BoardCard`s with a place and width for computer and phone; `WidgetBoardEdit` arranges them (drag with mouse or finger, width, remove, add, reset, keyboard; every key a form without script) and `BoardChange.Read` reads the post. New icon name `Ic.Arrows`, texts `board.*`. Nothing existing changes.
