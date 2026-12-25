@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.122 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.123 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.122 (tagged 25 Dec)
 
 - **Fix (decision 1065): the desk's back arrow.** In a window of a desk's own server a page's written way to the desk itself no longer makes the arrow active (it led nowhere). Every framed window keeps the arrow's room from its first paint, so nothing moves when the page speaks; only an app known to stay silent has none. On a computer a page of the top bar frame has one way back, the one before its heading, and in a desk window none.
 
