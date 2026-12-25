@@ -82,6 +82,7 @@ public class DeskDockTests
         var desk = Desk;
         Assert.Contains("#follow(win, frame)", desk);
         Assert.Contains("MutationObserver", desk);
+        Assert.Contains("win.dataset.title === this.#read.get(win)) this.#retitle(win, '')", desk);      // the title of a page on the way to an app of another origin does not stay
         Assert.DoesNotContain("'nodesk=1'", desk.Replace("searchParams.set('nodesk', '1')", ""));      // the mark goes through the one function that keeps the #hash last (decision 509)
         var kit = Repo.Read("src", "Base.Ui", "Kit", "kit.js");
         Assert.Contains("searchParams.delete('nodesk')", kit);
