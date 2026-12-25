@@ -220,7 +220,7 @@ public sealed class Agenda(string labelKey, DateOnly today, IReadOnlyList<Agenda
                 if (!named) rows[top].RunEntries.Add(entry);
                 continue;
             }
-            var band = new Band { Run = run, First = RunsFrom, Last = RunsTo, Lane = lanes[run.Key], Top = run.From < RunsFrom && top > 0 && rows[top - 1].Month ? top - 1 : top };
+            var band = new Band { Run = run, First = RunsFrom, Last = RunsTo, Lane = lanes[run.Key], Top = After is not null && run.From < RunsFrom && top > 0 && rows[top - 1].Month ? top - 1 : top };
             band.Span = end - band.Top + 1;
             if (!named)
             {
