@@ -62,10 +62,10 @@ internal sealed class ConnectPage(ReadConnectedApp readApp, GrantConnect grant, 
 
             case "allow":
                 var scopes = request.Want.Where(s => form.Get("scope_" + s) == "1").ToArray();
-                var done = await c.Run(grant, new ConnectGrantInput(request, scopes, iss));
+                var done = await c.Run(grant, new ConnectGrantInput(request, scopes, form.Get("replace") == "1", iss));
                 if (!done.Ok)
                     // a step that no press confirmed shows "Really?" on this page (the pipeline); anything else shows the consent again with the words of the error
-                    return done.Error!.Code is "connect.no_scope" ? PageResult.Again(done.Error) : PageResult.From(done.Error);
+                    return done.Error!.Code is "return_changed" or "connect.no_scope" ? PageResult.Again(done.Error) : PageResult.From(done.Error);
                 return PageResult.GoOn(ConnectRules.WithQuery(request.Return, ("code", done.Value.Code), ("state", request.State), ("iss", iss)));
 
             default:
@@ -89,13 +89,9 @@ internal sealed class ConnectPage(ReadConnectedApp readApp, GrantConnect grant, 
         items.Add(new El(Tag.P, _request.GivenName is { } name ? new Say("connect.wants", ("app", name), ("here", _appName)) : new Say("connect.wants_unnamed", ("here", _appName))).Class("connect-wants"));
         // what stays of an earlier connect (ConnectStore: a live key without newKey keeps the rights it had; a taken back or a renewed key holds only the ticked ones)
         if (_existing is not null)
-        {
             items.Add(_existing.RevokedAt is not null ? Notice.Info("connect.known_revoked")
                 : _request.NewKey ? Notice.Warn("connect.new_key")
                 : Notice.Info("connect.known"));
-            // another path of the SAME origin than last time (another origin is another app: the row is found by the origin)
-            if (_existing.ReturnUri.Length > 0 && _existing.ReturnUri != _request.Return) items.Add(new Muted("connect.return_moved"));
-        }
         items.Add(new ProblemNotice(Form.Problem));
         var details = new FoldCard("connect.details", [.. Details(_request)]);
         if (_insecure)
@@ -108,6 +104,12 @@ internal sealed class ConnectPage(ReadConnectedApp readApp, GrantConnect grant, 
         var form = new List<IComponent> { new El(Tag.P, new T("connect.scopes")).Class("muted") };
         foreach (var key in _request.Want)
             form.Add(new FormCheck("scope_" + key, options.Scopes.First(s => s.Key == key).TextKey, Form, start: true));
+        // another page of the SAME origin than last time (another origin is another app: the row is found by the origin), unless it is the family's own fixed one: the person says that they expect it, above the buttons
+        if (_existing is { ReturnUri.Length: > 0 } last && ConnectRules.ReturnNeedsTick(last.ReturnUri, _request.Return))
+        {
+            form.Add(Notice.Warn(new Say("connect.return_was", ("was", ConnectRules.ReturnPath(last.ReturnUri)), ("now", ConnectRules.ReturnPath(_request.Return)))));
+            form.Add(new FormSwitch("replace", "connect.replace", Form, false));
+        }
         form.Add(new El(Tag.Div,
             new Button("connect.allow", ButtonKind.Primary) { Name = "do", Value = "allow", IconName = Ic.Check },
             new Button("connect.deny", ButtonKind.Quiet) { Name = "do", Value = "deny", IconName = Ic.X }).Class("form-actions").Class("reverse"));
@@ -122,7 +124,7 @@ internal sealed class ConnectPage(ReadConnectedApp readApp, GrantConnect grant, 
     {
         static IComponent Line(string key, string value) => new El(Tag.P, new T(key), new Text(" "), new El(Tag.Code, new Text(value)).Class("connect-return")).Class("muted");
         var lines = new List<IComponent> { Line("connect.return", ConnectRules.ReturnPath(request.Return)) };
-        if (_existing is { ReturnUri.Length: > 0 } before && before.ReturnUri != request.Return) lines.Add(Line("connect.return_was", ConnectRules.ReturnPath(before.ReturnUri)));
+        if (_existing is { ReturnUri.Length: > 0 } before && before.ReturnUri != request.Return) lines.Add(Line("connect.return_last", ConnectRules.ReturnPath(before.ReturnUri)));
         if (request.ClientId is not null) lines.Add(Line("connect.client_id", request.ClientId));
         if (request.ExtraValues.Count > 0)
         {

@@ -788,6 +788,18 @@ public class ConnectTests
         Assert.False(StartAppKit.IsReally(none.Response, none.Html));
         Assert.Equal(0, await w.PressesAsync());
         Assert.Equal(0, await w.CodesAsync());
+
+        // a changed return address without the tick is refused in words and costs no press either
+        var (key, _) = await w.ConnectAsync();
+        var presses = await w.PressesAsync();
+        var other = w.Url(Pkce.New(), ret: "https://cal.example/another/path");
+        var refused = await w.AllowAsync(other);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.Response.StatusCode);
+        Assert.Contains("This app was connected with another return address.", StartAppKit.Plain(refused.Html));
+        Assert.Contains("name=\"replace\"", refused.Html);
+        Assert.False(StartAppKit.IsReally(refused.Response, refused.Html));
+        Assert.Equal(presses, await w.PressesAsync());
+        Assert.NotNull(key);
     }
 
     [Fact]
@@ -852,7 +864,7 @@ public class ConnectTests
         Assert.Equal("The code is not valid (anymore).", JsonDocument.Parse(body).RootElement.GetProperty("error").GetProperty("message").GetString());
         // two exchanges at the same moment: one wins
         var pkce2 = Pkce.New();
-        var code2 = await w.CodeAsync(w.Url(pkce2, ret: "https://cal2.example/back"));
+        var code2 = await w.CodeAsync(w.Url(pkce2, ret: "https://cal2.example/back"), ("replace", "1"));
         var race = await Task.WhenAll(w.ExchangeAsync(code2, pkce2.Verifier, "https://cal2.example/back"), w.ExchangeAsync(code2, pkce2.Verifier, "https://cal2.example/back"));
         Assert.Equal([HttpStatusCode.OK, HttpStatusCode.BadRequest], race.Select(r => r.Status).Order().ToArray());
     }
@@ -1252,25 +1264,52 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.OK, nullStatus);
     }
 
-    [Fact]
-    public async Task A_known_origin_with_another_return_path_needs_no_tick_says_so_and_the_history_names_both_paths()
+    [Theory]
+    [InlineData("/new/path")]
+    [InlineData("/connect/back/x")]
+    [InlineData("/connect/back?x=1")]
+    [InlineData("/connect/back?")]
+    [InlineData("/connect/backdoor")]
+    [InlineData("/Connect/Back")]
+    public async Task A_known_origin_with_another_return_path_needs_the_tick_and_then_the_keys_go_to_the_new_path(string path)
     {
         await using var w = await World.CreateAsync(World.Two);
         var (first, _) = await w.ConnectAsync();
         var pkce = Pkce.New();
-        var url = w.Url(pkce, ret: "https://cal.example/new/path");
+        var url = w.Url(pkce, ret: "https://cal.example" + path);
         var page = await w.OpenAsync(url);
-        Assert.DoesNotContain("name=\"replace\"", page.Html);
-        Assert.Contains("The address is the same as last time, only the page under it is new.", StartAppKit.Plain(page.Html));
-        Assert.Matches("Last time it went to:\\s*/connect/return", StartAppKit.Plain(page.Html));
-        var code = await w.CodeAsync(url);
-        Assert.Contains("return /new/path was /connect/return", await w.HistoryAsync());
+        var warn = page.Html.IndexOf("Careful: the answer goes to another page", StringComparison.Ordinal);
+        var tick = page.Html.IndexOf("name=\"replace\"", StringComparison.Ordinal);
+        var button = page.Html.IndexOf("name=\"do\" value=\"allow\"", StringComparison.Ordinal);
+        Assert.True(warn > 0 && warn < tick && tick < button && button < page.Html.IndexOf("fold-card", StringComparison.Ordinal), page.Html);   // the warning and the switch: above the buttons, outside the "Details"
+        Assert.Contains("I expect this", StartAppKit.Plain(page.Html));
+        var before = await w.CodesAsync();
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await w.AllowAsync(url)).Response.StatusCode);
+        Assert.Equal(before, await w.CodesAsync());
+        var code = await w.CodeAsync(url, ("replace", "1"));
+        Assert.Contains($"return {path} was /connect/return", await w.HistoryAsync());
         // the code is bound to the NEW return address: the old one does not open it, the new one does
         Assert.Equal("invalid_grant", World.ErrorCode((await w.ExchangeAsync(code, pkce.Verifier, Return)).Body));
-        var code2 = await w.CodeAsync(url);
-        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(code2, pkce.Verifier, "https://cal.example/new/path")).Status);
-        Assert.Equal("https://cal.example/new/path", await w.Db.ScalarAsync<string>("select return_uri from connected_apps"));
+        var code2 = await w.CodeAsync(url, ("replace", "1"));
+        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(code2, pkce.Verifier, "https://cal.example" + path)).Status);
+        Assert.Equal("https://cal.example" + path, await w.Db.ScalarAsync<string>("select return_uri from connected_apps"));
         Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync(first)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_known_origin_that_now_answers_on_the_familys_own_path_needs_no_tick_and_the_history_names_both_paths()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        await w.ConnectAsync();
+        var pkce = Pkce.New();
+        var url = w.Url(pkce, ret: "https://cal.example/connect/back");
+        var page = await w.OpenAsync(url);
+        Assert.DoesNotContain("name=\"replace\"", page.Html);
+        Assert.DoesNotContain("Careful:", StartAppKit.Plain(page.Html));
+        var code = await w.CodeAsync(url);
+        Assert.Contains("return /connect/back was /connect/return", await w.HistoryAsync());
+        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(code, pkce.Verifier, "https://cal.example/connect/back")).Status);
+        Assert.Equal("https://cal.example/connect/back", await w.Db.ScalarAsync<string>("select return_uri from connected_apps"));
     }
 
     [Fact]
@@ -1284,7 +1323,7 @@ public class ConnectTests
             var url = w.Url(pkce, ret: ret);
             var text = StartAppKit.Plain((await w.OpenAsync(url)).Html);
             Assert.DoesNotContain("Connected before", text);
-            Assert.DoesNotContain("The address is the same as last time", text);
+            Assert.DoesNotContain("Careful:", text);
             var code = await w.CodeAsync(url);
             Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(code, pkce.Verifier, ret)).Status);
         }
@@ -1505,17 +1544,17 @@ public class ConnectTests
         };
         foreach (var request in tampered)
         {
-            var refused = await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], "http://localhost"), pressed: false);
+            var refused = await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], false, "http://localhost"), pressed: false);
             Assert.Equal("invalid", refused.Error!.Code);                      // an input that is wrong never asks "Really?" (the code is not stepup.needed), pressed or not
-            Assert.Equal("invalid", (await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], "http://localhost"))).Error!.Code);
+            Assert.Equal("invalid", (await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], false, "http://localhost"))).Error!.Code);
             Assert.Equal(0, await w.PressesAsync());
             Assert.Equal("invalid", (await RunAsync(w, deny, request)).Error!.Code);
         }
         Assert.Equal(0, await w.CodesAsync());
         Assert.DoesNotContain("connect.", await w.HistoryAsync());
         // a good input without the press is the question, with it the grant runs
-        Assert.Equal(StepUpRule.NeededCode, (await RunAsync(w, grant, new ConnectGrantInput(good, ["demo.read"], "http://localhost"), pressed: false)).Error!.Code);
-        Assert.True((await RunAsync(w, grant, new ConnectGrantInput(good, ["demo.read"], "http://localhost"))).Ok);
+        Assert.Equal(StepUpRule.NeededCode, (await RunAsync(w, grant, new ConnectGrantInput(good, ["demo.read"], false, "http://localhost"), pressed: false)).Error!.Code);
+        Assert.True((await RunAsync(w, grant, new ConnectGrantInput(good, ["demo.read"], false, "http://localhost"))).Ok);
         Assert.True((await RunAsync(w, deny, good)).Ok);
     }
 
@@ -1533,14 +1572,14 @@ public class ConnectTests
         // the service: iss and base must be https, unless the host is this machine
         foreach (var iss in new[] { "http://public.example", "http://" + "192.0.2.5", "ftp://public.example", "https://public.example/path" })
         {
-            var refused = await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], iss));
+            var refused = await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], false, iss));
             Assert.True(refused.Error!.Code is "connect.insecure" or "invalid", iss);
             Assert.Equal(0, await w.PressesAsync());                           // a refused call gives the press back: no history line
         }
         Assert.Equal(0, await w.CodesAsync());
         foreach (var iss in new[] { "https://public.example", "http://localhost:5000", "http://127.0.0.1:5000" })
         {
-            Assert.True((await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], iss))).Ok, iss);
+            Assert.True((await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], false, iss))).Ok, iss);
         }
         Assert.Equal(1, await w.CodesAsync());                                   // a new grant of an origin replaces its older codes
         var pressesBefore = await w.PressesAsync();
