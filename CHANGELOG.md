@@ -6,11 +6,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.114 (on dev; the release will be 2.0.1)
 
+- **Fixed (decision 1060, additive): a right `google` given at the hub after the connect is noticed without a reconnect.** A page that asks for the way (`ReadOutsideWay`) and a press of "connect" ask the hub's door with the stored key also when the connection does not name the right, at most every 20 seconds and 12 times an hour; an answer with a client adds the right to the connection, with a history line `connect.hub_right`. The hub's `403 forbidden` takes it from the connection again. New: `OutsideClientResolver.ResolveForWayAsync`, `AppConnectionStore.SetScopeAsync`, `OutsideStore.SetHubClientAsync(SqlTx, ...)`; `OutsideHubClient` takes `DataSources` and `AuditStore`.
+
 ## 2.0.1-dev.113 (tagged 25 Dec)
 
 - **Fixed: the desk, the launcher and lists are whole from their first paint.** What waited for a script to be defined (`:defined`) is now decided by `@media (scripting: enabled)`: no "⋯" keys that show and go, the window keys, widget grips and switch key stand at once, the calendar's settings sign on a touch screen too; on a phone the home screen's widgets are cards at once, not slivers. Without script nothing changes.
-
-- **Fixed (decision 1060, additive): a right `google` given at the hub after the connect is noticed without a reconnect.** A page that asks for the way (`ReadOutsideWay`) and a press of "connect" ask the hub's door with the stored key also when the connection does not name the right, at most every 20 seconds and 12 times an hour; an answer with a client adds the right to the connection, with a history line `connect.hub_right`. The hub's `403 forbidden` takes it from the connection again. New: `OutsideClientResolver.ResolveForWayAsync`, `AppConnectionStore.SetScopeAsync`, `OutsideStore.SetHubClientAsync(SqlTx, ...)`; `OutsideHubClient` takes `DataSources` and `AuditStore`.
 
 ## 2.0.1-dev.112 (tagged 25 Dec)
 
