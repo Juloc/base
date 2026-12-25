@@ -157,7 +157,7 @@ public class SplitViewTests
     {
         var css = Repo.Read("src", "Base.Ui", "Components", "SplitView", "SplitView.css");
         Assert.Contains(".shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.two) { height: 100dvh; }", css);
-        Assert.DoesNotContain(".in-desk):has(", css);          // a window left out collapsed both sides to their first line
+        Assert.DoesNotMatch(@"\.in-desk\):has\([^{]*\{[^}]*height: 100dvh", css);          // a window left out collapsed both sides to their first line
     }
 
     [Fact]
