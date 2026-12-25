@@ -4,7 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.130 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.131 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.130 (tagged 25 Dec)
+
+- **Fixed: a window of the desk could keep the title of the short sign-in page ("One moment").** The desk reads the title of its own pages; when the window goes on to an app of another origin, whose title it cannot read, the window has the app's name again. A title the app said itself (`baseDesk.title`) stays.
 
 ## 2.0.1-dev.129 (tagged 25 Dec)
 
