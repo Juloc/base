@@ -12,14 +12,33 @@ function up(d, m) {
   if (b.bottom + 8 + h > floor && b.top - 8 - h >= 8) m.classList.add('up');
 }
 
+// A press on the ground behind a phone's sheet (menu-at.js puts it beside the list).
+const ground = (d, e) => e.target?.className === 'menu-scrim' && e.target.parentElement === d;
+
 class BMenu extends HTMLElement {
   #outside = (e) => {
-    for (const d of this.querySelectorAll('details[open]')) if (!d.contains(e.target)) d.open = false;
+    for (const d of this.querySelectorAll('details[open]')) {
+      if (ground(d, e)) e.preventDefault();      // the focus stays; the click that follows closes (closed now, it would fall on what lies under)
+      else if (!d.contains(e.target)) d.open = false;
+    }
   };
 
+  #press = (e) => {
+    for (const d of this.querySelectorAll('details[open]')) {
+      if (!ground(d, e)) continue;
+      e.preventDefault();
+      e.stopPropagation();      // nor a row that opens on a click
+      d.open = false;
+      d.querySelector('summary')?.focus({ preventScroll: true });
+    }
+  };
+
+  // Escape closes the menu and nothing else: not the dialog or the window round it (the next Escape does)
   #key = (e) => {
     if (e.key !== 'Escape') return;
     for (const d of this.querySelectorAll('details[open]')) {
+      e.preventDefault();
+      e.stopPropagation();
       d.open = false;
       d.querySelector('summary')?.focus();
     }
@@ -49,6 +68,7 @@ class BMenu extends HTMLElement {
     this.addEventListener('toggle', this.#keep, true);
     document.addEventListener('pointerdown', this.#outside, true);
     this.addEventListener('keydown', this.#key);
+    this.addEventListener('click', this.#press);
     this.addEventListener('focusout', this.#leave);
   }
 
@@ -56,6 +76,7 @@ class BMenu extends HTMLElement {
     this.removeEventListener('toggle', this.#keep, true);
     document.removeEventListener('pointerdown', this.#outside, true);
     this.removeEventListener('keydown', this.#key);
+    this.removeEventListener('click', this.#press);
     this.removeEventListener('focusout', this.#leave);
   }
 }

@@ -60,6 +60,15 @@ export function topLayer(details) {
   if (!isRowMenu(details) && (details.closest('b-context') || panel.classList.contains('at-pointer'))) return;      // placed by its own script
   const sheet = () => matchMedia('(max-width: 599px)').matches && !!details.closest(SHEET);
   if (!panel.matches(':popover-open')) {
+    // a phone's sheet gets its ground in the top layer too, under it (a popover's ::backdrop takes no press)
+    let ground = null;
+    if (sheet()) {
+      ground = document.createElement('div');
+      ground.className = 'menu-scrim';
+      ground.setAttribute('popover', 'manual');
+      panel.before(ground);
+      ground.showPopover();
+    }
     panel.setAttribute('popover', 'manual');
     panel.showPopover();
     const follow = (e) => {
@@ -77,6 +86,7 @@ export function topLayer(details) {
       details.removeEventListener('toggle', back);
       removeEventListener('scroll', follow, true);
       removeEventListener('resize', follow);
+      ground?.remove();
       try { panel.hidePopover(); } catch { /* it was closed already */ }
       panel.removeAttribute('popover');
       for (const s of STYLES) panel.style[s] = '';

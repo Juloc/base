@@ -100,4 +100,25 @@ public class RowKeysTests
         }
         finally { dir.Delete(true); }
     }
+
+    [Fact]
+    public async Task Escape_and_a_press_beside_the_sheet_close_the_menu_only()
+    {
+        var node = new[] { "/usr/bin/node", "/usr/local/bin/node" }.FirstOrDefault(File.Exists);
+        Assert.SkipWhen(node is null, "node is not installed here");
+        var dir = Directory.CreateTempSubdirectory("base-menu-keys-");
+        try
+        {
+            File.WriteAllText(Path.Combine(dir.FullName, "package.json"), "{\"type\":\"module\"}");
+            File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Script", "menu-at.js"), Path.Combine(dir.FullName, "menu-at.js"));
+            File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Menu", "Menu.js"), Path.Combine(dir.FullName, "Menu.js"));
+            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "menu-close.test.mjs"), Path.Combine(dir.FullName, "menu-close.test.mjs"));
+            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "menu-close.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
+            using var proc = System.Diagnostics.Process.Start(start)!;
+            var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
+            await proc.WaitForExitAsync(TestContext.Current.CancellationToken);
+            Assert.True(proc.ExitCode == 0, output);
+        }
+        finally { dir.Delete(true); }
+    }
 }
