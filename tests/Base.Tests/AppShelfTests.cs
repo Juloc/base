@@ -97,4 +97,54 @@ public class AppShelfTests
         Assert.DoesNotContain("as-do", list);          // no key and no place held for one
         Assert.Contains("class=\"as-count\">1<", list);
     }
+
+    private static MenuItem A(string key, bool danger = false) => MenuItem.Link(key, "/x/" + key, Ic.Edit, danger);
+
+    private static string[] Classes(string html, string pattern) => [.. System.Text.RegularExpressions.Regex.Matches(html, pattern).Select(m => m.Groups[1].Value)];
+
+    [Fact]
+    public void Actions_stand_in_columns_of_one_width_and_a_plate_with_fewer_holds_the_place()
+    {
+        ShelfApp App(string name, params MenuItem[] actions) => new(name, "/" + name) { Actions = actions, Action = new LinkButton("/go", "common.back") };
+        var html = Render(new AppShelf("Apps", [App("a", A("common.edit"), A("common.back"), A("common.delete", true)), App("b", A("common.edit")), App("c")]) { TwoPlaces = true });
+
+        var columns = Classes(html, "class=\"rks-k (rks-k\\d+)\"");
+        Assert.Equal(6, columns.Length);                                    // two columns on every plate, also on the one without any action
+        Assert.Equal(columns[..2], columns[2..4]);
+        Assert.Equal(columns[..2], columns[4..]);
+        Assert.Equal(6, Count(html, "class=\"rks-col\""));
+        Assert.Equal(3, Count(html, "class=\"rks-end\""));                  // the place of the "⋯", which stays: the first plate keeps the dangerous one there
+        Assert.Equal(2, Count(html, "class=\"rks-more row-more"));
+        Assert.Equal(columns[..2].Select(c => c.Replace("rks-k", "rks-m")).Append(columns[0].Replace("rks-k", "rks-m")), Classes(html, "class=\"rks-at (rks-m\\d+)\""));
+        Assert.Contains("rks-more row-more " + columns[0].Replace("rks-k", "rks-m"), html);     // all of the second plate's actions are keys from there
+        Assert.DoesNotContain("as-more", html);
+    }
+
+    [Fact]
+    public void The_menu_place_goes_when_every_plate_has_all_its_actions_as_keys()
+    {
+        ShelfApp App(string name) => new(name, "/" + name) { Actions = [A("common.edit")] };
+        var html = Render(new AppShelf("Apps", [App("a"), App("b")]) { Menus = true });
+        Assert.Equal(2, Count(html, "class=\"rks-end rks-m"));
+    }
+
+    [Fact]
+    public void A_menu_stays_a_menu_and_is_not_given_together_with_actions()
+    {
+        var both = new ShelfApp("a", "/a") { More = new Menu("shell.head_more", A("common.edit")), Actions = [A("common.edit")] };
+        Assert.Throws<ArgumentException>(() => Render(new AppShelf("Apps", [both])));
+        Assert.Throws<ArgumentException>(() => new ShelfApp("a", "/a") { Actions = [MenuItem.Separator()] });
+        var plain = Render(new AppShelf("Apps", [new ShelfApp("a", "/a") { More = new Menu("shell.head_more", A("common.edit")) }]) { Menus = true });
+        Assert.DoesNotContain("rks", plain);
+    }
+
+    [Fact]
+    public void The_rows_of_an_update_list_share_their_columns()
+    {
+        UpdateRow Row(string name, params MenuItem[] actions) => new(name, "/u/" + name) { ActionAddress = "/go", TwoPlaces = true, Actions = actions };
+        var html = Render(new UpdateList([Row("a", A("common.edit"), A("common.back").Off()), Row("b")]));
+        Assert.Equal(2, Count(html, "class=\"rks-k rks-k"));                // one column: the switched off line stays in the "⋯"
+        Assert.Single(Classes(html, "class=\"rks-at (rks-m\\d+)\""));
+        Assert.DoesNotContain("rks-end rks-m", html);
+    }
 }

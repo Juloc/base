@@ -4,7 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.129 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.130 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.129 (tagged 25 Dec)
+
+- **Additive (decision 1072): `ShelfApp.Actions` and `UpdateRow.Actions`, the further actions of a store plate or an update row as keys where there is room, else in the "⋯"**, in columns over the shelf or list (see the guide: how to move from `More`).
+- **Fixed: the word beside a key on a narrow `SwitchTable` has the size and weight of the words of the switches.**
 
 - **Fixed (decision 1073): the cards of a `WidgetBoard` overlapped where the window was wide and the board was not** (beside a menu, in a desk window). The columns now follow the board's own room (container query): the computer's cards in 4 from 1000 px, below in 2, under 330 px in 1; which device's cards stand is still the window's. **Look change:** while arranging, the keys of a card stand in a row of their own instead of on its content. The markup has a wrapper `wb-room` round `wb-board`.
 - **Fixed: the names under a chart covered each other in a narrow card**: under 260 px a line keeps the first and the last, columns every fourth.
