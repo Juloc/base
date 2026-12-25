@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { walk, lines, placesFor, leadsBack, cameTo } from './Return.mjs';
+import { walk, lines, placesFor, leadsBack, besideAlready, cameTo } from './Return.mjs';
 
 const at = (list) => list.map((one) => typeof one === 'string' ? { at: one } : one);
 const before = (list) => walk(at(list), list.length - 1).map((e) => e.at);
@@ -114,4 +114,14 @@ test('a page with a way of its own: the address the person came to first is the 
   assert.equal(first(['/files?path=/x', '/settings', '/files?path=/a/b'], 1), '/files?path=/a/b', 'an earlier visit does not count');
   assert.equal(first(['/files?path=/a', { at: null }, '/files?path=/a/b'], -1), '/files?path=/a', 'an entry nobody knows');
   assert.equal(first(['/files'], -1), '/files');
+});
+
+test('the list of the settings that stands beside the page is nowhere to go; an area of it is, and so is the list when it is not shown', () => {
+  const here = 'https://app.example.com/settings/account', list = ['/settings/account', '/settings/connections'];
+  assert.equal(besideAlready('/settings', here, list), true);
+  assert.equal(besideAlready('/settings/', here, list), true);
+  assert.equal(besideAlready('/settings/connections', here, list), false, 'the area above this page');
+  assert.equal(besideAlready('/items', here, list), false);
+  assert.equal(besideAlready('/settings', here, []), false, 'a phone: the list is a page of its own');
+  assert.equal(besideAlready('', here, list), false);
 });

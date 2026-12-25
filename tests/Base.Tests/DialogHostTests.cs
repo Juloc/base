@@ -77,7 +77,7 @@ public class DialogHostTests
     {
         var host = Host;
         Assert.Contains("if (own === host) { posted = true; show(got.card); }", host);   // a card answered a post of the dialog over the page
-        Assert.Contains("if (again) { done(to || location.href); return; }", host);      // closing then reloads the page, or goes where the closing link points
+        Assert.Contains("if (again) { done(to || location.href, was); return; }", host);      // closing then reloads the page, or goes where the closing link points
         Assert.Contains("leaveTo = a.href; close();", host);
     }
 }
