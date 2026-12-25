@@ -244,3 +244,12 @@ test('the page under a window says it was left open, once; a window closed the u
   const back = await tab({ entries: [{ baseStill: true }] });
   assert.deepEqual([back.step.leftOpen(), back.step.leftOpen(), back.history.scrollRestoration], [true, false, 'auto']);
 });
+
+test('a panel that was adopted after a reload and closed by Back leaves no mark either', async () => {
+  const t = await tab({ entries: [{ baseStill: true }, { baseStep: 1, baseBare: false }] });
+  t.history.scrollRestoration = 'manual';
+  t.step.opened({ el: { isConnected: true }, close() {}, url: '/list?panel=3', adopt: true, under: '/list' });
+  await t.press();
+  await tick();
+  assert.deepEqual([t.index, t.entry.state.baseStill, t.history.scrollRestoration], [0, undefined, 'auto']);
+});

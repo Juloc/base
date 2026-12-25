@@ -78,8 +78,8 @@ function unmark(url) {
 
 function settle() {
   setTimeout(() => {
-    if (restoration === null || layers.length || depthNow()) return;
-    history.scrollRestoration = restoration;
+    if (layers.length || depthNow() || (restoration === null && !history.state?.baseStill)) return;      // null with the mark: the window was adopted after a reload
+    history.scrollRestoration = restoration ?? 'auto';
     restoration = null;
     if (history.state?.baseStill) unmark();
   }, 0);
