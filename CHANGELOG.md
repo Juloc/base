@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.124 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.125 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.124 (tagged 25 Dec)
 
 - **Additive (decision 1068): one arrow for a page with a way of its own.** A page that walks through folders inside one address dispatches `base:way` (`{ up, inside }`) after each step: the arrow before the heading, and the desk's, then leads one level up when the person has gone in, else to where they came from. Without the event nothing changes.
 - **Fixed: a job key (`JobKey`) swallowed the notice of the answer when no part of the page differed** ("Looking for updates").
