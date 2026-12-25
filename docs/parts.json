@@ -16871,6 +16871,11 @@
       "states": [],
       "members": [
         {
+          "name": "App",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "GuidePath",
           "type": "string",
           "access": "init"
