@@ -6,12 +6,12 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.117 (on dev; the release will be 2.0.1)
 
+- **Fix: an app linked to the hub only for the sign-in no longer says that the AI is set up (decision 1059).** `HubAi` and `ReadAiState` count the hub as the AI only when its key was given for the AI; before, every call went to a hub without a gateway and failed. New: `AiState.Way`, `AiLink.Name` and `OutsideMissing(way, AiLink.Name)` ("Notes is not connected to the AI yet.", with "Allow in JulOS" for the administrator), on `/settings/ai` and the connections page without any change in an app. `HubKeyStore.ConnectionKeys` names the settings to read. Migration `web/015` keeps a key typed by hand and a hub that was the AI itself; an app that reads the keys with a list of its own should take `ConnectionKeys`. An outside provider may not be named `ai`.
+
 ## 2.0.1-dev.116 (tagged 25 Dec)
 
 - **Look (visible change, decision 1063): a date is typed or picked.** With script a `ControlKind.Date` field, `WhenPick` and a `DateRange` of a form are real texts with a key that opens the calendar. Read are 24.12.2026, 24.12.26, 24.12. and 24.12 (this year), 24122026, 241226, 2026-12-24 and 24 Dec 2026; two digits of a year are at most 20 years ahead and follow the years of `min` and `max`, so a birthday fits. A text that is no day, or one outside the limits, stays as typed with a sentence at the field, and the form is not sent. In a filter bar and in `WhenRow` the button stays and its calendar holds the text; on a phone a touch opens the sheet with the text on top. The posted value, the names and the field without script are as before; an app changes nothing. A test of an app that looks for `.bd-button` in a form field finds `.bd-text` and `.bd-key` now.
 - **Look (visible change, decision 1063): the calendar of a date has months and years, and one size.** Its title leads to the twelve months and then to 24 years; every view, every month and `MiniMonth` are six weeks high, so nothing jumps. `min` and `max` count for months, years and the arrows too.
-
-- **Fix: an app linked to the hub only for the sign-in no longer says that the AI is set up (decision 1059).** `HubAi` and `ReadAiState` count the hub as the AI only when its key was given for the AI; before, every call went to a hub without a gateway and failed. New: `AiState.Way`, `AiLink.Name` and `OutsideMissing(way, AiLink.Name)` ("Notes is not connected to the AI yet.", with "Allow in JulOS" for the administrator), on `/settings/ai` and the connections page without any change in an app. `HubKeyStore.ConnectionKeys` names the settings to read. Migration `web/015` keeps a key typed by hand and a hub that was the AI itself; an app that reads the keys with a list of its own should take `ConnectionKeys`. An outside provider may not be named `ai`.
 
 ## 2.0.1-dev.115 (tagged 25 Dec)
 
