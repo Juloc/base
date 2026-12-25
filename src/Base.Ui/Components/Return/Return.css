@@ -10,6 +10,13 @@
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .head-arrow { margin-right: 2px; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:has(> .head-arrow) { display: flex !important; }
   .shell:not(.topbar, .in-desk) .page-head > .page-back { display: none; }
+  /* a page that kept its name for the phone's bar (PageBody.HeadUnseen) says it here again: the arrow's row is there anyway, and every page shows its name on a computer (the owner, 22 Dec); with a calendar's bar the arrow is in that bar and the name stays away */
+  .shell:not(.topbar, .in-desk, .head-tabs, .with-split-title) > .shell-body > .shell-head:has(> .head-arrow) > .shell-title.bar-only.bar-only { display: block; }
+  .shell:not(.topbar, .in-desk, .head-tabs, .with-split-title) > .shell-body:has(> .shell-head > .head-arrow ~ .shell-title.bar-only, > .shell-head > .shell-title.bar-only ~ .head-arrow) > .shell-main.shell-main > .page.page:not(:has(> .calbar)) { padding-top: 0; }
+  /* a long list whose search stays in sight (.search-stays) opens far down at today: the arrow stays with it, at the same place as in the head row, and the search leaves it that room at every height */
+  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-main > .page.search-stays .list-bar) > .shell-body > .shell-head { padding-left: 50px; }
+  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-main > .page.search-stays .list-bar) > .shell-body > .shell-head > .head-arrow { position: fixed; z-index: 16; top: 32px; margin: 0 0 0 -50px; }
+  .shell:not(.topbar, .in-desk) .page.search-stays .list-bar > .list-bar-row { padding-left: 38px; }
   /* at the start of a calendar's bar: 12 px to what follows (the bar's gap is 10 px) */
   .shell:not(.topbar, .in-desk) .calbar > .head-arrow { order: 0; margin-right: 2px; }
 }
@@ -30,5 +37,7 @@
 }
 /* a desk draws the arrow in its title bar: none in the page, its place included, and in a narrow window none in the top bar either */
 .desk-back .shell .head-arrow { display: none !important; }
+.desk-back .shell > .shell-body > .shell-head.shell-head.shell-head.shell-head { padding-left: 0; }
+.desk-back .shell .page.search-stays .list-bar.list-bar.list-bar > .list-bar-row { padding-left: 0; }
 .desk-back .shell > .shell-head > a[data-back], .desk-back .shell > .shell-body > .shell-head > a[data-back] { display: none; }
 .desk-back .shell > .shell-body > .shell-head:not(:has(> .shell-title, > .top-slot > :not(.slot-phone), > .top-acts)) { display: none !important; }
