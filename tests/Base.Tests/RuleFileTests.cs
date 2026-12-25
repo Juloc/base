@@ -283,6 +283,8 @@ public partial class RuleFileTests
                 // and the links of the guide page to Google's public console (the scope prefix and the console), with the test that looks for them
                 if (host == "console.cloud.google.com" && Rel(file) is "src/Base.Web/Pages/OutsideGuidePages.cs" or "tests/Base.Tests/OutsideGuideTests.cs") continue;
                 if (host == "www.googleapis.com" && Rel(file) == "tests/Base.Tests/OutsideGuideTests.cs") continue;
+                // decision 1058: Google's fixed public addresses, the one list of its APIs and the tests of it
+                if (host is "www.googleapis.com" or "tasks.googleapis.com" or "console.cloud.google.com" && Rel(file) is "src/Base.Web/Outside/GoogleApis.cs" or "tests/Base.Tests/GoogleApiOffTests.cs" or "tests/Base.Tests/OutsideWayTests.cs" or "tests/Base.Tests/OutsideFlowTests.cs") continue;
                 findings.Add($"{Rel(file)}: server name {host}");
             }
         Assert.True(findings.Count == 0, "possibly private (SEC-06):\n" + string.Join("\n", findings.Distinct().Take(30)));
