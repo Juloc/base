@@ -66,3 +66,6 @@ export function nodeAt(root, path) {
   }
   return n;
 }
+
+/** Whether a post in the background was saved: only the server's own word counts (AutoSave.js, decision 877); the way to the sign-in, a refusal and a page that says no are no save. */
+export const confirmed = (status, word) => status === 204 && word === '1';
