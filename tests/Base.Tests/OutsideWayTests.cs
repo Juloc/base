@@ -64,11 +64,13 @@ public class OutsideWayTests
         Assert.Equal((OutsideWayKind.NoHub, true), (way.Kind, way.MayAllow));
         Assert.Equal("/settings/outside/google/setup", way.GuidePath);
 
+        // the hub's own "no right": the page asks it although the connection does not name the right (decision 1060)
+        w.Hub.Answer = (_, _) => Microsoft.AspNetCore.Http.Results.Json(new { error = new { code = "forbidden" } }, statusCode: 403);
         await w.LinkAsync(["signin"]);
         way = await w.ReadAsync(w.Anna);
         Assert.Equal((OutsideWayKind.NeedsHubRight, "Test Hub", w.Hub.Url), (way.Kind, way.Hub, way.HubUrl));
         Assert.False((await w.ReadAsync(w.Ben)).MayAllow);
-        Assert.Empty(w.Hub.Calls);
+        Assert.Single(w.Hub.Calls);                       // Ben's page came within the twenty seconds: not asked again
 
         w.Hub.Answer = (_, _) => Microsoft.AspNetCore.Http.Results.StatusCode(404);
         await w.LinkAsync(["signin", "google"]);
