@@ -257,6 +257,12 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         Base.Service.SecurityHeaders.Apply(ctx);
     }
 
+    // the desk a page names for dock.js: in a window of the app's own desk this server itself (decision 1065; the browser says the frame is of the same origin), else the hub of an app that opted in (decision 475)
+    private static string? DeskOrigin(HttpContext ctx, ShellInfo? shell, Caller? caller) =>
+        caller is null || shell is null ? null
+        : InDeskWindow(ctx) ? Base.Service.SecurityHeaders.FrameOrigin(ctx.Request.Scheme + "://" + ctx.Request.Host.Value)
+        : shell.Dock ? ctx.Items[Base.Service.SecurityHeaders.FrameKey] as string : null;
+
     /// <summary>
     /// Whether the page is shown in a window of the desk of its own app (decision 507): the app's desk shows its places as windows (<c>OwnPlaces</c>) and the browser says the page is in a frame of the same origin. Such a page has no navigation of places.
     /// </summary>
@@ -792,7 +798,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             var inDesk = InDeskWindow(ctx);
             uses.Add("c/Return.js");      // back means back (decision 1061): every page of the frame
             // a window of the desk may draw the arrow itself: also a frame without one takes its way back out of the top bar then, before the first paint
-            if (shell.Dock && ctx.Items[Base.Service.SecurityHeaders.FrameKey] is string) { uses.Add("c/Return.css"); uses.Add("c/Arrow.first.js"); }
+            if (inDesk || (shell.Dock && ctx.Items[Base.Service.SecurityHeaders.FrameKey] is string)) { uses.Add("c/Return.css"); uses.Add("c/Arrow.first.js"); }
             // the action bars of the page do not stay in the page: the frame writes them in its top bar (a phone) and in the page's head (a computer), see PageActions
             List<ActionBar>? bars = null;
             foreach (var c in body.Children) if (c is ActionBar bar) (bars ??= []).Add(bar);
@@ -866,7 +872,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             if (frames.Count > 0) { ctx.Items[Base.Service.SecurityHeaders.FrameSrcKey] = frames; Base.Service.SecurityHeaders.Apply(ctx); }
         }
         PageDocument.WriteHead(new Html(head, set), body.TitleKey, body.TitleText, shell?.NameFor(set.Language), set, caller, assets, uses, (shell?.Installable ?? false) && !body.FramedBySelf, shell?.Look, ctx.Items[Base.Service.SecurityHeaders.StyleNonceKey] as string,
-            shell is { Dock: true } && caller is not null ? ctx.Items[Base.Service.SecurityHeaders.FrameKey] as string : null, shell?.DesignedIcons ?? false, body.Scheme, shell?.KeyboardResizes ?? false, shell?.AppTouch ?? false);
+            DeskOrigin(ctx, shell, caller), shell?.DesignedIcons ?? false, body.Scheme, shell?.KeyboardResizes ?? false, shell?.AppTouch ?? false);
         var t3 = Stopwatch.GetTimestamp();
 
         var bytes = head.WrittenCount + whole.WrittenCount;

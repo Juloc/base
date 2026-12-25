@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.117 (on dev; the release will be 2.0.1)
 
+- **Look (visible change, decision 1065, approved by the owner): a window of a desk has the back arrow in its title bar.** On a computer it stands before the app's sign, grey when there is nothing to go back to; a window whose page never says it can go back (a foreign or older app) has none. The page hides its own arrow once the desk says so; no address is ever in a message. An app changes nothing. A page in a window of its app's own desk now loads `dock.js` for this, so `baseDesk` is there too.
 - **Fix: an app linked to the hub only for the sign-in no longer says that the AI is set up (decision 1059).** `HubAi` and `ReadAiState` count the hub as the AI only when its key was given for the AI; before, every call went to a hub without a gateway and failed. New: `AiState.Way`, `AiLink.Name` and `OutsideMissing(way, AiLink.Name)` ("Notes is not connected to the AI yet.", with "Allow in JulOS" for the administrator), on `/settings/ai` and the connections page without any change in an app. `HubKeyStore.ConnectionKeys` names the settings to read. Migration `web/015` keeps a key typed by hand and a hub that was the AI itself; an app that reads the keys with a list of its own should take `ConnectionKeys`. An outside provider may not be named `ai`.
 
 ## 2.0.1-dev.116 (tagged 25 Dec)

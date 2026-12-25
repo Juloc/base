@@ -153,6 +153,27 @@ public class DeskPlacesTests
     }
 
     [Fact]
+    public async Task A_page_in_a_window_of_the_own_desk_names_this_server_as_its_desk_so_it_can_say_that_it_goes_back()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await Start(db, ownPlaces: true);
+        var person = await kit.AddPersonAsync("Test Person", "member", "en");
+        var ct = TestContext.Current.CancellationToken;
+        async Task<string> Page(string? site)
+        {
+            var r = Get(kit, "/base/catalog?nodesk=1", person.Token, "iframe");
+            if (site is not null) r.Headers.Add("Sec-Fetch-Site", site);
+            return await StartAppKit.Html(await kit.Client.SendAsync(r, ct));
+        }
+
+        var own = await Page("same-origin");
+        Assert.Matches("<meta name=\"base-desk\" content=\"http://[^\"/]+\">", own);      // decision 1065
+        Assert.Contains("dock", own);
+        Assert.DoesNotContain("base-desk", await Page("cross-site"));
+        Assert.DoesNotContain("base-desk", await Page(null));
+    }
+
+    [Fact]
     public async Task A_visit_that_is_marked_nodesk_is_not_led_to_the_desk_and_a_redirect_varies_by_the_destination()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
