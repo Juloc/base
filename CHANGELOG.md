@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.112 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.113 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.112 (tagged 25 Dec)
 
 - **Additive (decision 1058): a Google API that is off is said in one sentence.** New `GoogleApis` (`Calendar`, `Tasks`, `Drive`, `All`, `Of`, `Find`, `At`, `EnableUrl`), `GoogleApiOffHandler` (in `OutsideHttp`, addable to an app's own client), `GoogleApiState`, `OutsideWayKind.ApiOff` with `OutsideWay.ApiNameKey` and `EnableUrl`, the error `outside.api_off`. `ReadOutsideWay` takes `GoogleApiState`. An app that switches over every `OutsideWayKind` gets one more.
 - **Error pages:** a 429 or a 5xx of a page that was read offers "Try again" (`ErrorCard.Retry`), and signed out the page takes the language this device kept at sign-out.
