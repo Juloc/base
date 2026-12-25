@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.125 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.126 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.125 (tagged 25 Dec)
 
 - **The back arrow in the title bar is for every app (decision 1069).** A page of an app without `BaseAppOptions.Dock`, when the connected hub frames it, now names the desk and loads `dock.js`, `Return.css` and `Arrow.first.js`; `baseDesk` there has only `back` and `on('back'|'backbar')`. An app changes nothing. **The desk now refuses anything but that from a window whose app is known not to have opted in** (its manifest was read and has no `base_dock`), as decision 475 meant; while the manifest is not known the window is heard as before. An app that asks for windows or sends titles sets `Dock`. `AppEntry.NoDock` is new (set by the desk from the manifest).
 - **Changed (decision 1067): Back closes the window over the page first.** A dialog over the page, the side panel of a table and the large picture of a gallery (form A) close on Back, swipe and the phone's key; the page under them stays. A link that leaves from inside a dialog takes the dialog's place in the history. The Back gesture of Android on an unsaved form now asks. An app changes nothing.
