@@ -53,7 +53,7 @@ public sealed class AskPage(ReadAiState state, ReadOpenTitles titles, AskAi ask)
     {
         page.Title("ask.title").Layout("narrow stack");
         var body = new List<IComponent> { new El(Tag.P, new T("ask.intro")).Class("muted") };
-        if (!_ai.Configured) body.Add(Notice.Info("ai.not_available"));
+        if (!_ai.Configured) body.Add(_ai.Way is { Kind: OutsideWayKind.NeedsHubRight } way ? new OutsideMissing(way, AiLink.Name) : Notice.Info("ai.not_available"));
         else if (!_ai.Enabled) body.Add(Notice.Info(new T("ask.switch_on"), new Text(" "), new El(Tag.A, new T("ask.switch_on_link")).Set(Attr.Href, "/settings")));
         if (_problem is not null) body.Add(new AiProblem(_problem));
         body.Add(new Form("/ask",

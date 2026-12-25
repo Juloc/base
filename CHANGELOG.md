@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.110 (on dev; the release will be 2.0.1)
 
+- **Fix: an app linked to the hub only for the sign-in no longer says that the AI is set up (decision 1059).** `HubAi` and `ReadAiState` count the hub as the AI only when its key was given for the AI; before, every call went to a hub without a gateway and failed. New: `AiState.Way`, `AiLink.Name` and `OutsideMissing(way, AiLink.Name)` ("Notes is not connected to the AI yet.", with "Allow in JulOS" for the administrator), on `/settings/ai` and the connections page without any change in an app. `HubKeyStore.ConnectionKeys` names the settings to read. Migration `web/015` keeps a key typed by hand and a hub that was the AI itself; an app that reads the keys with a list of its own should take `ConnectionKeys`. An outside provider may not be named `ai`.
 - **Additive (decision 1057): a right that cannot be given now no longer fails the whole connect.** A granter may set `ConnectOptions.CannotGive`; the consent page greys that right with one sentence, the exchange gives the rest and names what is missing, and the app says it once on its connect page. Migration 040. Without the option everything is as before; `ConnectRedeemed`, `ConnectAnswer` and `ConnectDone` have a new last parameter.
 - **Fix: Google "has no access" for ten minutes after a page was left at the wrong moment.** The app marked the hub's Google client as fetched before it was stored; a request that ended in between left it with none.
 

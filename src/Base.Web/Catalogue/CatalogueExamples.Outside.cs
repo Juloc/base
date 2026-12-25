@@ -27,6 +27,7 @@ internal static partial class CatalogueExamples
         // show
         return new El(Tag.Div,
             new OutsideMissing(new OutsideWay(OutsideWayKind.NeedsHubRight, MayAllow: true), "google"),
+            new OutsideMissing(new OutsideWay(OutsideWayKind.NeedsHubRight, MayAllow: true) { App = "Notes" }, OutsideMissing.Ai),
             new OutsideMissing(new OutsideWay(OutsideWayKind.HubHasNone, MayAllow: false, "Hub", "https://hub.example.com"), "google")).Class("stack");
         // end
     }
