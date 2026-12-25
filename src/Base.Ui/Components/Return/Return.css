@@ -13,6 +13,21 @@
   /* at the start of a calendar's bar: 12 px to what follows (the bar's gap is 10 px) */
   .shell:not(.topbar, .in-desk) .calbar > .head-arrow { order: 0; margin-right: 2px; }
 }
+/* a page that writes its heading itself (a list beside its details, a heading with its tabs): the frame's row stays away as before, and the arrow stands before THAT heading, which keeps 50 px free for it on every page, grey or not */
+@supports (anchor-name: --own-heading) {
+  @media screen and (min-width: 900px) {
+    .shell.head-tabs:not(.topbar, .in-desk) > .shell-body > .shell-head:has(> .head-arrow) { display: block !important; height: 0; min-height: 0; margin: 0; padding: 0; }
+    .shell.head-tabs:not(.topbar, .in-desk) > .shell-body > .shell-head:has(> .head-arrow) > :not(.head-arrow) { display: none; }
+    .shell.head-tabs:not(.topbar, .in-desk) .page-head.with-tabs > .page-head-text > .page-title { padding-left: 50px; anchor-name: --own-heading; }
+    .shell.head-tabs:not(.topbar, .in-desk) > .shell-body > .shell-head > .head-arrow { position: absolute; z-index: 1; margin: 0; left: anchor(--own-heading left); top: anchor(--own-heading center); translate: 0 -50%; }
+  }
+  @media screen and (min-width: 1280px) {
+    .shell.with-split-title:not(.topbar, .in-desk):has(.split-side > .split-title) > .shell-body > .shell-head:has(> .head-arrow):not(:has(> .top-slot > :not(.slot-phone))) { display: block !important; height: 0; min-height: 0; margin: 0; padding: 0; }
+    .shell.with-split-title:not(.topbar, .in-desk) .split-side > .split-title { padding-left: 50px; anchor-name: --own-heading; }
+    .shell.with-split-title:not(.topbar, .in-desk):has(.split-side > .split-title) > .shell-body > .shell-head:not(:has(> .top-slot > :not(.slot-phone))) > .head-arrow { position: absolute; z-index: 1; margin: 0; left: anchor(--own-heading left); top: anchor(--own-heading center); translate: 0 -50%; }
+  }
+  .desk-back .shell .page-head.with-tabs > .page-head-text > .page-title.page-title.page-title, .desk-back .shell .split-side > .split-title.split-title.split-title { padding-left: 0; }
+}
 /* a desk draws the arrow in its title bar: none in the page, its place included, and in a narrow window none in the top bar either */
 .desk-back .shell .head-arrow { display: none !important; }
 .desk-back .shell > .shell-head > a[data-back], .desk-back .shell > .shell-body > .shell-head > a[data-back] { display: none; }
