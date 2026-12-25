@@ -14,9 +14,9 @@
   .shell:not(.topbar, .in-desk, .head-tabs, .with-split-title) > .shell-body > .shell-head:has(> .head-arrow) > .shell-title.bar-only.bar-only { display: block; }
   .shell:not(.topbar, .in-desk, .head-tabs, .with-split-title) > .shell-body:has(> .shell-head > .head-arrow ~ .shell-title.bar-only, > .shell-head > .shell-title.bar-only ~ .head-arrow) > .shell-main.shell-main > .page.page:not(:has(> .calbar)) { padding-top: 0; }
   /* a long list whose search stays in sight (.search-stays) opens far down at today: the arrow stays with it, at the same place as in the head row, and the search leaves it that room at every height */
-  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-main > .page.search-stays .list-bar) > .shell-body > .shell-head { padding-left: 50px; }
+  :root:not(.desk-back) .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-main > .page.search-stays .list-bar) > .shell-body > .shell-head { padding-left: 50px; }
   .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-main > .page.search-stays .list-bar) > .shell-body > .shell-head > .head-arrow { position: fixed; z-index: 16; top: 32px; margin: 0 0 0 -50px; }
-  .shell:not(.topbar, .in-desk) .page.search-stays .list-bar > .list-bar-row { padding-left: 38px; }
+  :root:not(.desk-back) .shell:not(.topbar, .in-desk) .page.search-stays .list-bar > .list-bar-row { padding-left: 38px; }
   /* at the start of a calendar's bar: 12 px to what follows (the bar's gap is 10 px) */
   .shell:not(.topbar, .in-desk) .calbar > .head-arrow { order: 0; margin-right: 2px; }
 }
@@ -25,19 +25,18 @@
   @media screen and (min-width: 900px) {
     .shell.head-tabs:not(.topbar, .in-desk) > .shell-body > .shell-head:has(> .head-arrow) { display: block !important; height: 0; min-height: 0; margin: 0; padding: 0; }
     .shell.head-tabs:not(.topbar, .in-desk) > .shell-body > .shell-head:has(> .head-arrow) > :not(.head-arrow) { display: none; }
-    .shell.head-tabs:not(.topbar, .in-desk) .page-head.with-tabs > .page-head-text > .page-title { padding-left: 50px; anchor-name: --own-heading; }
+    :root:not(.desk-back) .shell.head-tabs:not(.topbar, .in-desk) .page-head.with-tabs > .page-head-text > .page-title.page-title.page-title { padding-left: 50px; anchor-name: --own-heading; }          /* stronger than the head row's rule for a title it carries itself (TopBar.css) */
     .shell.head-tabs:not(.topbar, .in-desk) > .shell-body > .shell-head > .head-arrow { position: absolute; z-index: 1; margin: 0; left: anchor(--own-heading left); top: anchor(--own-heading center); translate: 0 -50%; }
   }
   @media screen and (min-width: 1280px) {
     .shell.with-split-title:not(.topbar, .in-desk):has(.split-side > .split-title) > .shell-body > .shell-head:has(> .head-arrow):not(:has(> .top-slot > :not(.slot-phone))) { display: block !important; height: 0; min-height: 0; margin: 0; padding: 0; }
-    .shell.with-split-title:not(.topbar, .in-desk) .split-side > .split-title { padding-left: 50px; anchor-name: --own-heading; }
+    :root:not(.desk-back) .shell.with-split-title:not(.topbar, .in-desk) .split-side > .split-title { padding-left: 50px; anchor-name: --own-heading; }
     .shell.with-split-title:not(.topbar, .in-desk):has(.split-side > .split-title) > .shell-body > .shell-head:not(:has(> .top-slot > :not(.slot-phone))) > .head-arrow { position: absolute; z-index: 1; margin: 0; left: anchor(--own-heading left); top: anchor(--own-heading center); translate: 0 -50%; }
   }
-  .desk-back .shell .page-head.with-tabs > .page-head-text > .page-title.page-title.page-title, .desk-back .shell .split-side > .split-title.split-title.split-title { padding-left: 0; }
 }
-/* a desk draws the arrow in its title bar: none in the page, its place included, and in a narrow window none in the top bar either */
+/* a desk draws the arrow in its title bar: none in the page and in a narrow window none in the top bar either; the room for it is only made without .desk-back (above), so a heading keeps the normal padding of its row */
 .desk-back .shell .head-arrow { display: none !important; }
-.desk-back .shell > .shell-body > .shell-head.shell-head.shell-head.shell-head { padding-left: 0; }
-.desk-back .shell .page.search-stays .list-bar.list-bar.list-bar > .list-bar-row { padding-left: 0; }
 .desk-back .shell > .shell-head > a[data-back], .desk-back .shell > .shell-body > .shell-head > a[data-back] { display: none; }
 .desk-back .shell > .shell-body > .shell-head:not(:has(> .shell-title, > .top-slot > :not(.slot-phone), > .top-acts)) { display: none !important; }
+/* a window of the app's own desk takes part too (decision 1065): its pages kept their own way back beside the heading, the title bar's arrow takes its place */
+.desk-back .shell.in-desk .page-head > .page-back { display: none; }
