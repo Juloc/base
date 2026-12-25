@@ -1,22 +1,24 @@
 // Back means back (decision 1061): X, Cancel, the head's Back, Save and Delete lead to the place the person came from, with its filters and its scroll place. The browser knows the history of each tab and frame itself (the
 // Navigation API); this module walks it backwards. Without that API, and without script, every address stays the one the page wrote.
-// The place before is the newest entry that is another page (the same path with another filter does not count), was no form that has been sent, and sends nothing by itself (b-autostart).
+// The place before is the newest entry that is another page (the same path with another filter does not count), was no form that has been sent, sends nothing by itself (b-autostart) and is no step of a window
+// without an address of its own (Step.js, decision 1067).
 // The arrow before the heading on a computer (BackArrow) is one of those links. In a window of a desk (Kit/dock.js) the page says whether it can go back ({can}) and goes back when the desk asks; once the desk says it draws
 // the arrow itself, the page's own is taken out (remembered for the session). No address is ever in such a message.
-// base sends no referrer, so the browser hides the address of an earlier document: each entry keeps its own in its state ({u, y, posted, auto}).
+// base sends no referrer, so the browser hides the address of an earlier document: each entry keeps its own in its state ({u, y, posted, auto, step}).
 // A link with data-back goes to that very entry. A form posts up to five such places in _back; the server takes the first when the post finished something (PageHost, BackPlaces).
 import { onPage } from './dom.js';
+import './Step.js';        // Back closes the window over the page first (decision 1067): on every page of the frame
 
 const MOST = 5, ROOM = 3500, FIELD = '_back', SENT = 'base.sent', FAILED = 'base.failed', FRESH = 30000;
 
 export const pathOf = (at) => String(at ?? '').split(/[?#]/)[0];
 
-/** The places before the entry at `index`, newest first, at most `most`, each path once; entries are {at, posted, auto}, `at` the path and query. */
+/** The places before the entry at `index`, newest first, at most `most`, each path once; entries are {at, posted, auto, step}, `at` the path and query. */
 export function walk(entries, index, most = MOST) {
   const found = [], seen = new Set([pathOf(entries[index]?.at)]);
   for (let i = index - 1; i >= 0 && found.length < most; i--) {
     const one = entries[i];
-    if (!one?.at || one.posted || one.auto || seen.has(pathOf(one.at))) continue;
+    if (!one?.at || one.posted || one.auto || one.step || seen.has(pathOf(one.at))) continue;
     seen.add(pathOf(one.at));
     found.push(one);
   }
@@ -55,7 +57,7 @@ const sendsItself = () => !!document.querySelector('b-autostart');
 const framed = () => !!document.querySelector('.shell-main');      // only a page of the frame: a door has a small form of its own
 const kept = (entry) => { const s = entry?.getState?.(); return (s && typeof s === 'object' && s.baseBack) || {}; };
 const local = (url) => { if (!url) return null; const u = new URL(url); return u.origin === location.origin ? u.pathname + u.search : null; };
-const history_ = () => (nav()?.entries() ?? []).map((entry) => { const s = kept(entry); return { key: entry.key, at: s.u ?? local(entry.url), y: s.y ?? 0, posted: !!s.posted, auto: !!s.auto }; });
+const history_ = () => (nav()?.entries() ?? []).map((entry) => { const s = kept(entry); return { key: entry.key, at: s.u ?? local(entry.url), y: s.y ?? 0, posted: !!s.posted, auto: !!s.auto, step: !!s.step }; });
 /** The places before the page on screen, newest first (see {@link walk}). */
 export const before = () => walk(history_(), nav()?.currentEntry?.index ?? -1);
 const read = (key) => { try { return JSON.parse(sessionStorage.getItem(key) ?? 'null'); } catch { return null; } };
@@ -68,6 +70,7 @@ function keep(change) {
   const state = entry.getState();
   if (state !== undefined && state !== null && typeof state !== 'object') return;      // another script's own value: left alone
   const was = state?.baseBack ?? {}, now = { ...was, u: address(), ...change };
+  if (history.state?.baseBare || was.step) now.step = !!history.state?.baseBare;      // a window's step without an address of its own (Step.js)
   if (Object.keys(now).some((k) => now[k] !== was[k])) nav().updateCurrentEntry({ state: { ...state, baseBack: now } });
 }
 
@@ -199,7 +202,7 @@ function arrive(restored) {
     return;
   }
   if (!post || Date.now() - post.t > FRESH || location.hash || loaded?.type === 'reload') return;
-  const at = address(), older = history_().slice(0, entry.index).findLast((one) => one.at === at && !one.posted);
+  const at = address(), older = history_().slice(0, entry.index).findLast((one) => one.at === at && !one.posted && !one.step);
   const y = older ? older.y : post.at === at ? post.y : 0;
   if (y > 0) stand(y);
 }
