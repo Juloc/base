@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.115 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.116 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.115 (tagged 25 Dec)
 
 - **Look (visible change, decision 1061, approved by the owner): an arrow before the heading on a computer.** Every page with the side menu has a round arrow before its heading (before the bar of a calendar that stands in its place), grey when there is nowhere to go; it takes the place of the page's own way back there. The row that leaves the settings, the administration or a side list reads "{name} schließen" with a cross instead of "Back". Phones, narrow windows, print, the top bar frame and windows of an app's own desk are unchanged. For a desk: `base.desk.back` (`can`, and the ask to go back) and `base.desk.backbar` through `Kit/dock.js`, checked by `acceptBack` in `DeskOpenFilter.js` (the title bar's arrow is not part of this).
 - **Changed (decision 1061, additive): back means back.** With script, the head's Back, the cross and Cancel of a card that is the page lead to the place the person came from, with its filters and scroll place; a post that finished something (a redirect with a hint to a page above, to a page of one thing or to a place) goes there too, and a place that is gone leads to the next one. The browser's Back steps over a sent form. Apps change nothing. **A next step that such a redirect names now needs `PageResult.Onward(to, hint)`.** The field `_back` is the pipeline's: a page no longer reads it (a notification's button keeps its own).
