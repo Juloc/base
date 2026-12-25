@@ -2929,6 +2929,11 @@
           "access": "init"
         },
         {
+          "name": "Search",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "SearchAction",
           "type": "string",
           "access": "init"
@@ -9677,7 +9682,7 @@
         },
         {
           "name": "Search",
-          "type": "bool",
+          "type": "bool?",
           "access": "init"
         }
       ],
