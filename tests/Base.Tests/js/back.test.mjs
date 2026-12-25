@@ -1,6 +1,7 @@
 // Back means back (decision 1061): which entry of the tab's history is "the place before". Run by BackTests in node: Return.mjs is a copy of Components/Return/Return.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { walk, lines } from './Return.mjs';
 
 const at = (list) => list.map((one) => typeof one === 'string' ? { at: one } : one);
@@ -42,4 +43,26 @@ test('a button of a page starts with the page itself; the field is bounded', () 
   assert.equal(lines('/items/5/edit', found, true), '/items\n/start');
   assert.equal(lines('/items/5/edit', [], true), '');
   assert.equal(lines('/x', at(['/' + 'y'.repeat(3400), '/' + 'z'.repeat(3400)]), true).split('\n').length, 1);
+});
+
+const first = readFileSync(new URL('./Arrow.first.js', import.meta.url), 'utf8');
+/** runs the script of the head against a made-up page and says the classes it put on <html> */
+function paint({ states = [], framed = false, meta = false, stored = null, path = '/items/5' }) {
+  const classes = [];
+  const window = { navigation: { currentEntry: { index: states.length }, entries: () => [...states, undefined].map((s) => ({ getState: () => s && { baseBack: s } })) } };
+  window.parent = framed ? {} : window;
+  new Function('window', 'document', 'sessionStorage', 'location', first)(window, { documentElement: { classList: { add: (c) => classes.push(c) } }, querySelector: () => (meta ? {} : null) }, { getItem: () => stored }, { pathname: path });
+  return classes;
+}
+
+test('before the first paint the arrow is usable only when walk() would find a place', () => {
+  assert.deepEqual(paint({ states: [{ u: '/items?f=a' }] }), ['can-back']);
+  assert.deepEqual(paint({ states: [] }), []);
+  assert.deepEqual(paint({ states: [{ u: '/items/5?x' }, { u: '/items/new', posted: true }, { u: '/connect', auto: true }, undefined] }), []);
+});
+
+test('the desk that draws the arrow is remembered, only for a framed page that names one', () => {
+  assert.deepEqual(paint({ framed: true, meta: true, stored: '1' }), ['desk-back']);
+  assert.deepEqual(paint({ framed: false, meta: true, stored: '1' }), []);
+  assert.deepEqual(paint({ framed: true, meta: false, stored: '1' }), []);
 });

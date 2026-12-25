@@ -791,6 +791,8 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             var path = ctx.Request.Path.ToString();
             var inDesk = InDeskWindow(ctx);
             uses.Add("c/Return.js");      // back means back (decision 1061): every page of the frame
+            // a window of the desk may draw the arrow itself: also a frame without one takes its way back out of the top bar then, before the first paint
+            if (shell.Dock && ctx.Items[Base.Service.SecurityHeaders.FrameKey] is string) { uses.Add("c/Return.css"); uses.Add("c/Arrow.first.js"); }
             // the action bars of the page do not stay in the page: the frame writes them in its top bar (a phone) and in the page's head (a computer), see PageActions
             List<ActionBar>? bars = null;
             foreach (var c in body.Children) if (c is ActionBar bar) (bars ??= []).Add(bar);
@@ -810,7 +812,18 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             ctx.Request.Cookies.TryGetValue(fromName, out var fromCookie);
             if (!inDesk && ShellFrame.PlaceToRemember(shell, scope, path, body.NamedPlace) is { } remember && remember != fromCookie && ctx.Request.Method == "GET")
                 ctx.Response.Cookies.Append(fromName, remember, Cookies.FromOptions(ctx.Request));
-            ShellFrame.Begin(ref b, shell, scope, caller, path, body.BackHref, body.NoBarTitle || body.BarText is not null ? null : body.TitleKey, body.BarText ?? (body.NoBarTitle ? null : body.TitleText), body.Badges, body.TopSlot, headItems, inDesk: inDesk, place: body.NamedPlace, bars: bars, toolbar: toolbar, from: fromCookie, headSlot: body.HeadSlotWanted, ownHeading: body.OwnHeading, hubFramed: !inDesk && HubFramed(ctx), titleOnPhoneOnly: body.BarTitleOnPhoneOnly, searchInPage: body.SearchStays, fitTitle: body.FitTitle, sideSlot: body.SidePart, marks: MarksOf(body));
+            // the arrow before the heading (decision 1061): only where the side menu is. A page with no heading but a calendar's bar has it in that bar; a way back to the list of the settings leads nowhere new on a computer (the menu is the list)
+            var barTitle = body.NoBarTitle || body.BarText is not null ? null : body.TitleKey;
+            var barText = body.BarText ?? (body.NoBarTitle ? null : body.TitleText);
+            BackArrow? arrow = null;
+            if (!inDesk && shell.Frame != AppFrame.TopBar)
+            {
+                var list = ShellFrame.SettingsBack(shell, path);
+                var toList = list is not null && (body.BackHref is null || ShellFrame.WithoutFragment(body.BackHref) == list);
+                arrow = new BackArrow(toList ? null : body.BackHref);
+                if (((barTitle is null && barText is null) || body.BarTitleOnPhoneOnly) && body.Children.OfType<CalendarBar>().FirstOrDefault() is { } calendar) { calendar.HeadArrow = arrow; arrow = null; }
+            }
+            ShellFrame.Begin(ref b, shell, scope, caller, path, body.BackHref, barTitle, barText, body.Badges, body.TopSlot, headItems, inDesk: inDesk, place: body.NamedPlace, bars: bars, toolbar: toolbar, from: fromCookie, headSlot: body.HeadSlotWanted, ownHeading: body.OwnHeading, hubFramed: !inDesk && HubFramed(ctx), titleOnPhoneOnly: body.BarTitleOnPhoneOnly, searchInPage: body.SearchStays, fitTitle: body.FitTitle, sideSlot: body.SidePart, marks: MarksOf(body), arrow: arrow);
             if (body.Large || body.SearchStays || body.FitTitle || body.TabsInHead is not null) b.Use("c/PageOptions.css");
             if (ctx.Request.Query.ContainsKey(DeskPlaces.NoDesk)) b.Use("kit.js");     // kit.js takes ?nodesk=1 out of the address (decision 509); a plain page loads it only then (JulOS)
             Hint.Of(hint).Write(ref b);

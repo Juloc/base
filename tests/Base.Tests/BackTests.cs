@@ -37,6 +37,13 @@ public class BackTests
         public override void Define(PageBody page) => page.Title("common.back").Add(new DialogCard("common.back", "/probe-back", [], [], [], 's') { Over = true });
     }
 
+    [Page("/probe-calendar", "items.read")]
+    public sealed class CalendarPage : Page
+    {
+        public override ValueTask Load(PageContext c) => ValueTask.CompletedTask;
+        public override void Define(PageBody page) => page.Title("common.back").WithoutHead().Add(new CalendarBar("/t", "/p", "/n", "long", "short", null, "common.back", MenuItem.Link("common.back", "/d")));
+    }
+
     [Page("/probe-next", "items.read")]
     public sealed class NextPage : Page
     {
@@ -104,10 +111,10 @@ public class BackTests
         public ValueTask DisposeAsync() => Kit.DisposeAsync();
     }
 
-    private static async Task<Run> StartAsync(TestDb db)
+    private static async Task<Run> StartAsync(TestDb db, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null)
     {
-        var kit = await StartAppKit.StartAsync(db, map: app => app.MapPages(
-            t => t == typeof(ListPage) || t == typeof(ThingPage) || t == typeof(EditPage) || t == typeof(NextPage) || t == typeof(OpenPage) || t == typeof(OnlyPage) || t == typeof(BouncePage), typeof(BackTests).Assembly));
+        var kit = await StartAppKit.StartAsync(db, options: options, map: app => app.MapPages(
+            t => t == typeof(CalendarPage) || t == typeof(ListPage) || t == typeof(ThingPage) || t == typeof(EditPage) || t == typeof(NextPage) || t == typeof(OpenPage) || t == typeof(OnlyPage) || t == typeof(BouncePage), typeof(BackTests).Assembly));
         return new(kit, await kit.AddPersonAsync("ann", "admin"));
     }
 
@@ -229,6 +236,45 @@ public class BackTests
     }
 
     [Fact]
+    public async Task The_arrow_stands_before_the_heading_of_every_page_with_the_side_menu_and_the_row_of_a_swapped_menu_says_what_it_closes()
+    {
+        await using var db = await TestDb.CreateAsync();
+        await using var run = await StartAsync(db);
+        async Task<string> Html(string url) => await (await run.Get(url, null)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        static string Arrow(string html) => Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<a class=\"head-arrow\"[^>]*>")).Value;
+
+        // a page with a way back: usable, before the title of the first row; a page without: grey, no address
+        var thing = await Html("/probe-back/5");
+        Assert.Contains("href=\"/probe-back\" data-back", Arrow(thing));
+        Assert.True(thing.IndexOf("class=\"head-arrow\"", StringComparison.Ordinal) < thing.IndexOf("class=\"shell-title\"", StringComparison.Ordinal));
+        var grey = Arrow(await Html("/probe-next"));
+        Assert.Contains("data-back aria-disabled=\"true\"", grey);
+        Assert.DoesNotContain("href", grey);
+        Assert.Matches(@"<script src=""/a/[0-9a-f]{16}/c/Arrow\.first\.js""></script>", thing);
+        Assert.Matches(@"<link rel=""stylesheet"" href=""/a/[0-9a-f]{16}/c/Return\.css"">", thing);
+        // no heading but a calendar's bar: at the start of the bar, and only there
+        var calendar = await Html("/probe-calendar");
+        Arrow(calendar);
+        Assert.Matches("<div class=\"calbar[^\"]*\"[^>]*><a class=\"head-arrow\"", calendar);
+        // the settings: the row of the swapped menu says what it closes; a way back to their list leads nowhere new on a computer
+        var area = await Html("/settings/list");
+        Assert.Matches("<a class=\"nav-item nav-back\"[^>]*>.{0,200}<span>Einstellungen schließen</span>", area);
+        Assert.DoesNotContain("href", Arrow(area));
+    }
+
+    [Fact]
+    public async Task A_page_without_the_side_menu_is_what_it_was()
+    {
+        await using var db = await TestDb.CreateAsync();
+        await using var run = await StartAsync(db, o => o with { Frame = AppFrame.TopBar });
+        var thing = await (await run.Get("/probe-back/5", null)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        foreach (var part in new[] { "head-arrow", "Arrow.first.js", "Return.css", "Einstellungen schließen" }) Assert.DoesNotContain(part, thing);
+        var door = await (await run.Kit.Client.SendAsync(run.Kit.Get("/sign-in"), TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.DoesNotContain("head-arrow", door);
+        Assert.DoesNotContain("Return.js", door);
+    }
+
+    [Fact]
     public async Task The_scripts_walk_of_the_history_is_a_pure_function()
     {
         var node = new[] { "/usr/bin/node", "/usr/local/bin/node" }.FirstOrDefault(File.Exists);
@@ -238,6 +284,7 @@ public class BackTests
         {
             File.WriteAllText(Path.Combine(dir.FullName, "Return.mjs"), Repo.Read("src", "Base.Ui", "Components", "Return", "Return.js").Replace("'./dom.js'", "'./dom.mjs'"));
             File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Script", "dom.js"), Path.Combine(dir.FullName, "dom.mjs"));
+            File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Return", "Arrow.first.js"), Path.Combine(dir.FullName, "Arrow.first.js"));
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "back.test.mjs"), Path.Combine(dir.FullName, "back.test.mjs"));
             var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "back.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
             using var proc = System.Diagnostics.Process.Start(start)!;

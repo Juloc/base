@@ -111,7 +111,7 @@ public partial class ScriptPartsTests
         Assert.Contains("<title>", html);
         Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
         Assert.Equal("calls=3, trips=3, kb=100, ms=100", response.Headers.GetValues("X-Base-Budget").Single());
-        Assert.Equal(6, Regex.Matches(html, "<script").Count);                                  // back means back (Return.js), the notifications (Notify.js), the look switch of the popover (AutoSave.js),  a part with no scripted element needs none but the registration of the worker (step 6a) and the report of the device's zone
+        Assert.Equal(7, Regex.Matches(html, "<script").Count);                                  // back means back (Return.js), the notifications (Notify.js), the look switch of the popover (AutoSave.js),  a part with no scripted element needs none but the registration of the worker (step 6a) and the report of the device's zone
         Assert.Contains("/pwa.js\"", html);
         Assert.Contains("/c/Zone.js\"", html);
     }
@@ -163,7 +163,7 @@ public partial class ScriptPartsTests
         var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
         Assert.Equal("c/LiveRegion.js", Scripts(list).First());     // a live region copies the server's markup before any other script changes it
         Assert.Equal(["c/ActionPill.js", "c/AutoSave.js", "c/BottomSheet.js", "c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/Dropdown.js", "c/FilterBar.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/Return.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
-        Assert.Equal(["tokens.css", "kit.css", .. KitCss.CoreParts.Select(c => c.File), "c/Profile.css", "c/TopBar.css", "c/Dock.css", "c/Toast.css", "app.css", "p/ItemsPage.css"], Styles(list));       // base, the parts the page shows (the top bar, the dock: the layer parts wins whatever the order), the app, the page itself
+        Assert.Equal(["tokens.css", "kit.css", .. KitCss.CoreParts.Select(c => c.File), "c/Profile.css", "c/TopBar.css", "c/Return.css", "c/Dock.css", "c/Toast.css", "app.css", "p/ItemsPage.css"], Styles(list));       // base, the parts the page shows (the top bar, the dock: the layer parts wins whatever the order), the app, the page itself
         // the settings: the dropdown, the colour choice (swatches.css and Color.css are styles) and the time zone picker
         var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings/appearance", member.Token)));       // the look is the area "Appearance" (decision 422)
         Assert.Equal(["c/AutoSave.js", "c/Color.js", "c/Dock.js", "c/Dropdown.js", "c/Notify.js", "c/Return.js", "c/Zone.js", "c/ZoneChoice.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));
@@ -176,7 +176,7 @@ public partial class ScriptPartsTests
             var drop = url == $"/items/{id}";          // the entry's page has the attachments, and so the drop zone's file
             var date = dialog;          // the form of an entry has the due date, and so the date picker's file
             Assert.Equal(dialog ? ["c/AutoSave.js", "c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/LeaveGuard.js", "c/Notify.js", "c/Return.js", "c/Zone.js", "kit.js", "pwa.js"] : drop ? ["c/ActionPill.js", "c/AutoSave.js", "c/DialogHost.js", "c/Dock.js", "c/FileDrop.js", "c/Notify.js", "c/Return.js", "c/Zone.js", "pwa.js"] : ["c/AutoSave.js", "c/Dock.js", "c/Notify.js", "c/Return.js", "c/Zone.js", "pwa.js"], Scripts(html).Order(StringComparer.Ordinal));                                      // the report of the device's zone: every page of a person on "as this device"
-            Assert.Equal(date ? 10 : drop ? 9 : 6, Regex.Matches(html, "<script").Count);
+            Assert.Equal(date ? 11 : drop ? 10 : 7, Regex.Matches(html, "<script").Count);
             Assert.DoesNotContain("c/Deferred", html);
         }
         Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in", null))));      // the door has the kit's file for the eye (1.3.1) and no script of its own

@@ -1,6 +1,8 @@
 // Back means back (decision 1061): X, Cancel, the head's Back, Save and Delete lead to the place the person came from, with its filters and its scroll place. The browser knows the history of each tab and frame itself (the
 // Navigation API); this module walks it backwards. Without that API, and without script, every address stays the one the page wrote.
 // The place before is the newest entry that is another page (the same path with another filter does not count), was no form that has been sent, and sends nothing by itself (b-autostart).
+// The arrow before the heading on a computer (BackArrow) is one of those links. In a window of a desk (Kit/dock.js) the page says whether it can go back ({can}) and goes back when the desk asks; once the desk says it draws
+// the arrow itself, the page's own is taken out (remembered for the session). No address is ever in such a message.
 // base sends no referrer, so the browser hides the address of an earlier document: each entry keeps its own in its state ({u, y, posted, auto}).
 // A link with data-back goes to that very entry. A form posts up to five such places in _back; the server takes the first when the post finished something (PageHost, BackPlaces).
 import { onPage } from './dom.js';
@@ -120,22 +122,53 @@ function aim() {
   }
   const to = before()[0];
   for (const a of document.querySelectorAll('a[data-back]')) {
-    a.dataset.written ??= a.getAttribute('href');
-    a.setAttribute('href', to && goesBack(a.dataset.written) ? to.at : a.dataset.written);
+    a.dataset.written ??= a.getAttribute('href') ?? '';
+    const at = to && goesBack(a.dataset.written) ? to.at : a.dataset.written;
+    if (at) { a.setAttribute('href', at); a.removeAttribute('aria-disabled'); }
+    else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }      // only the arrow is ever without both
   }
+  document.documentElement.classList.toggle('can-back', !!to);
 }
 
 // a way back to another view of this very page is that view, not the place before
-const goesBack = (written) => new URL(written, location.href).pathname !== location.pathname;
+const goesBack = (written) => !written || new URL(written, location.href).pathname !== location.pathname;
 
 function onClick(event) {
   const a = event.target instanceof Element ? event.target.closest('a[data-back]') : null;
   if (!a || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const media = a.matches('.head-arrow') && document.querySelector('b-back a[href]');      // a details page of media leads back its own way (MediaBack.js)
+  if (media) { event.preventDefault(); media.click(); return; }
   if (a.target || a.hasAttribute('data-dialog') || a.closest('b-back') || a.closest('dialog:modal') || !nav()) return;
-  const to = before()[0], written = a.dataset.written ?? a.getAttribute('href');
+  const to = before()[0], written = a.dataset.written ?? a.getAttribute('href') ?? '';
   if (!to || !goesBack(written)) return;
   event.preventDefault();
-  nav().traverseTo(to.key).committed.catch(() => location.assign(written));
+  nav().traverseTo(to.key).committed.catch(() => { if (written) location.assign(written); });
+}
+
+// ---- a window of a desk (Kit/dock.js) ----
+
+/** Whether there is somewhere to go back to: an earlier page, or a way back the page wrote. */
+const canBack = () => before().length > 0 || [...document.querySelectorAll('a[data-back]')].some((a) => (a.dataset.written ?? a.getAttribute('href')));
+const tellDesk = () => globalThis.baseDesk?.back?.(canBack());
+
+// the desk's arrow is pressed: what the person would press in the page, so an edit still asks before it is left; a dialog that is open closes first
+function deskBack() {
+  const open = document.querySelector('dialog:modal .sheet-head a[href]');
+  const link = open ?? document.querySelector('a.head-arrow[href], a[data-back][href]');
+  if (link) link.click();
+  else if (before()[0]) nav().traverseTo(before()[0].key);
+}
+
+function deskBarShown() {
+  document.documentElement.classList.add('desk-back');
+  write('base.backbar', 1);
+}
+
+function desk() {
+  const api = globalThis.baseDesk;
+  if (!api?.back) return;
+  api.on('back', deskBack);
+  api.on('backbar', deskBarShown);
 }
 
 // this page came up: a form that was sent is stepped over by the browser's own back, and the page after a post stands where its older entry did
@@ -162,11 +195,12 @@ function arrive(restored) {
 
 function start() {
   const api = nav();
-  if (!api) return;
-  onPage(() => { keep({ auto: !!document.querySelector('b-autostart') }); aim(); });      // also after a soft page change (decision 880)
+  if (!api) { desk(); globalThis.baseDesk?.back?.(!!document.querySelector('a[data-back][href]')); return; }
+  desk();
+  onPage(() => { keep({ auto: !!document.querySelector('b-autostart') }); aim(); tellDesk(); });      // also after a soft page change (decision 880)
   arrive(false);
-  addEventListener('pageshow', (event) => { if (event.persisted) { arrive(true); aim(); } });
-  api.addEventListener('currententrychange', () => keep({}));
+  addEventListener('pageshow', (event) => { if (event.persisted) { arrive(true); aim(); tellDesk(); } });
+  api.addEventListener('currententrychange', () => { keep({}); tellDesk(); });
   addEventListener('pagehide', leave);
   addEventListener('scrollend', leave, { passive: true });
   document.addEventListener('click', leave, true);

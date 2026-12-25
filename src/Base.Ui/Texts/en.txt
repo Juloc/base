@@ -39,6 +39,7 @@ shell.settings_nav = Settings
 shell.admin = Administration
 shell.admin_nav = Administration
 shell.back_nav = Back
+shell.close_place = Close {name}
 shell.account = Account
 shell.look = Look
 bar.selected = selected
