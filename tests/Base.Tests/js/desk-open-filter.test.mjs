@@ -236,12 +236,13 @@ test('a page says whether it can go back: only its own window at its own origin,
   assert.equal(ok({ data: { t: 'base.desk.back', can: true }, origin: APP, source: frame }), null);      // a desk that does not ask takes nothing of it
 });
 
-test('what a window may ask beside going back: only an app that opted in, or a page of the desk\'s own server (decision 1069)', () => {
+test('what a window may ask beside going back: refused only when the manifest is known to have no Dock (decision 1069)', () => {
   const ev = (data) => ({ data, origin: APP, source: frame });
   for (const data of [{ t: 'base.desk.open', url: '/x' }, { t: 'base.desk.title', title: 'x' }, { t: 'base.desk.hello' }, { t: 'base.desk.bar', tools: [] }, { t: 'base.desk.keys', all: true }]) {
     assert.equal(acceptAsk(ev(data), frame, APP, false, 'https://desk.example'), null, data.t);
-    assert.ok(acceptAsk(ev(data), frame, APP, true, 'https://desk.example'), data.t);
-    assert.ok(acceptAsk(ev(data), frame, APP, false, APP), data.t);
+    assert.ok(acceptAsk(ev(data), frame, APP, true, 'https://desk.example'), data.t + ' with Dock');
+    assert.ok(acceptAsk(ev(data), frame, APP, null, 'https://desk.example'), data.t + ' not known yet');
+    assert.ok(acceptAsk(ev(data), frame, APP, false, APP), data.t + ' the own server');
   }
   assert.equal(acceptAsk(ev({ t: 'base.desk.back', can: true }), frame, APP, true, APP), null, 'going back has its own door');
 });

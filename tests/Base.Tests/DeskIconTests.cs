@@ -193,6 +193,23 @@ public class DeskIconTests
         Assert.True(handler.Calls > before);
     }
 
+    [Fact]
+    public async Task A_desk_page_says_nothing_of_the_dock_before_the_manifest_is_known_and_what_it_says_after_and_a_failed_fetch_knows_nothing()
+    {
+        var bodies = new Dictionary<string, string> { ["yes"] = "{\"base_dock\":true}", ["no"] = "{\"name\":\"x\"}" };
+        var handler = new Handler(r => bodies.TryGetValue(r.RequestUri!.Host.Split('.')[0], out var b) ? Json(b) : new HttpResponseMessage(HttpStatusCode.NotFound));
+        var icons = new DeskIcons(id => new ForeignAppIcon("http://" + id + ".example:8080", null), new DeskIconHttp(new HttpClient(handler)), new FakeTime());
+        static AppEntry A(string id) => new(id, id, "/icon.svg", "http://" + id + ".example:8080/", Frame: true);
+        string Window(string id) => System.Text.RegularExpressions.Regex.Match(HtmlWriterTests.Render((ref Html h) => new DeskWin(A(id), new DeskWindow(id, A(id).Href, 0.1, 0.1, 0.5, 0.5, "normal"), new Text(id)) { Live = true, Symbols = icons }.Write(ref h, true),
+            HtmlWriterTests.Texts([.. "desk.back desk.open_tab desk.reload desk.minimize desk.maximize desk.window_menu desk.move desk.layouts desk.fullscreen desk.open common.close".Split(' ').Select(k => (k, k))])), "<section [^>]*>").Value;
+
+        foreach (var id in new[] { "yes", "no", "gone" }) Assert.DoesNotContain("data-dock", Window(id));      // the first page: not known yet
+        foreach (var id in new[] { "yes", "no", "gone" }) await icons.SymbolAsync(id, Ct);
+        Assert.Matches("data-dock(?!=\"no\")", Window("yes"));
+        Assert.Contains("data-dock=\"no\"", Window("no"));
+        Assert.DoesNotContain("data-dock", Window("gone"));
+    }
+
     private static TimeSpan FailedFor() => DeskIcons.FailedFor;
 
     private sealed class FakeTime : TimeProvider

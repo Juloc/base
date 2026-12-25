@@ -31,7 +31,8 @@ public class AppGridTests
     {
         var app = App("remote", "Remote", href: "https://remote.example/");
         string Tile(AppEntry a) => Render(new AppTile(a));
-        Assert.DoesNotContain("data-dock", Tile(app with { Frame = true }));                 // not opted in
+        Assert.DoesNotContain("data-dock", Tile(app with { Frame = true }));                 // not known
+        Assert.Matches(@"<a class=""tl""[^>]*data-frame[^>]*data-dock=""no""", Tile(app with { Frame = true, NoDock = true }));      // known without it (decision 1069)
         Assert.DoesNotContain("data-dock", Tile(app with { Dock = true }));                  // opted in but not framable: a link in a new tab, nothing to hear
         Assert.Matches(@"<a class=""tl""[^>]*data-frame[^>]*data-dock", Tile(app with { Frame = true, Dock = true }));
     }

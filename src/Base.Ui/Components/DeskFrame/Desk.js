@@ -1115,8 +1115,11 @@ class BDesk extends HTMLElement {
 
   #frameOf(win) { return win.querySelector(':scope > .d-wbody > iframe'); }
 
-  // whether the app of <win> opted in to the dock (its manifest, decision 475): the server marked its window, or a tile or key of it (a window made here carries no mark of its own)
-  #docked(win) { return win.hasAttribute('data-dock') || !!document.querySelector(`[data-dock][data-app="${CSS.escape(win.dataset.app ?? '')}"]`); }
+  // what the server knows of the manifest of the app of <win> (decisions 475 and 1069): true it says Dock, false it does not, null not known yet. The mark is data-dock on the window, a tile or a key (a window made here has none of its own)
+  #docked(win) {
+    const marks = [win, ...document.querySelectorAll(`[data-dock][data-app="${CSS.escape(win.dataset.app ?? '')}"]`)].map((e) => e.getAttribute('data-dock')).filter((m) => m !== null);
+    return marks.some((m) => m !== 'no') ? true : marks.length ? false : null;
+  }
 
   #message = (e) => {
     if (this.#appAsk(e)) return;      // on a phone too

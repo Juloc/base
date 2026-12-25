@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.125 (on dev; the release will be 2.0.1)
 
-- **The back arrow in the title bar is for every app (decision 1069).** A page of an app without `BaseAppOptions.Dock`, when the connected hub frames it, now names the desk and loads `dock.js`, `Return.css` and `Arrow.first.js`; `baseDesk` there has only `back` and `on('back'|'backbar')`. An app changes nothing. **The desk now takes anything but that from a window only when the app opted in** (its manifest says `base_dock`) or the page is the desk server's own, as decision 475 meant; an app that asked for windows or sent titles without `Dock` is not heard.
+- **The back arrow in the title bar is for every app (decision 1069).** A page of an app without `BaseAppOptions.Dock`, when the connected hub frames it, now names the desk and loads `dock.js`, `Return.css` and `Arrow.first.js`; `baseDesk` there has only `back` and `on('back'|'backbar')`. An app changes nothing. **The desk now refuses anything but that from a window whose app is known not to have opted in** (its manifest was read and has no `base_dock`), as decision 475 meant; while the manifest is not known the window is heard as before. An app that asks for windows or sends titles sets `Dock`. `AppEntry.NoDock` is new (set by the desk from the manifest).
 
 ## 2.0.1-dev.124 (tagged 25 Dec)
 
