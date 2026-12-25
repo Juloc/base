@@ -43,12 +43,12 @@ public sealed class RowKeys : IComponent
     {
         h.Use("c/RowFit.css");
         var at = Widths(h.Texts);
-        h.Open(Tag.Span); h.Class("rk"u8);
+        h.Open(Tag.Span); h.Class("rks"u8);
         Key(ref h, _actions[0], _actions[0].Danger ? ButtonKind.QuietDanger : Kind);
         for (var i = 1; i < _actions.Length; i++)
         {
             if (at[i] is not { } step) continue;
-            h.Open(Tag.Span); h.Class("rk-k"u8); h.Class("rk-k" + step.ToString(CultureInfo.InvariantCulture));
+            h.Open(Tag.Span); h.Class("rks-k"u8); h.Class("rks-k" + step.ToString(CultureInfo.InvariantCulture));
             Key(ref h, _actions[i], _actions[i].Danger ? ButtonKind.QuietDanger : ButtonKind.Quiet);
             h.Close(Tag.Span);
         }
@@ -61,10 +61,10 @@ public sealed class RowKeys : IComponent
             for (var i = 0; i < rest.Length; i++)
             {
                 if (at[i + 1] is not { } step) { all = false; continue; }
-                classes[i] = "rk-m" + step.ToString(CultureInfo.InvariantCulture);
+                classes[i] = "rks-m" + step.ToString(CultureInfo.InvariantCulture);
                 last = step;
             }
-            h.Open(Tag.Span); h.Class("rk-more"u8); h.Class("row-more"u8); if (all) h.Class("rk-m" + last.ToString(CultureInfo.InvariantCulture));
+            h.Open(Tag.Span); h.Class("rks-more"u8); h.Class("row-more"u8); if (all) h.Class("rks-m" + last.ToString(CultureInfo.InvariantCulture));
             new Menu("table.row_menu", rest) { RowName = _rowName ?? (NameKey is not null && h.Texts.TryGet(NameKey, out var name) ? Encoding.UTF8.GetString(name) : null), KeyClasses = "sm", LineClasses = classes }.Write(ref h);
             h.Close(Tag.Span);
         }

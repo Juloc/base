@@ -86,7 +86,7 @@ public sealed class Menu(string labelKey, params MenuItem[] items) : IComponent
         else
             for (var i = 0; i < items.Length; i++)
             {
-                if (LineClasses[i] is { } at) { h.Open(Tag.Div); h.Class("rk-at"u8); h.Class(at); }
+                if (LineClasses[i] is { } at) { h.Open(Tag.Div); h.Class("rks-at"u8); h.Class(at); }
                 Lines(ref h, [items[i]]);
                 if (LineClasses[i] is not null) h.Close(Tag.Div);
             }
