@@ -6,6 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.126 (on dev; the release will be 2.0.1)
 
+- **Look change for every app, the slider (`.rng`, `FormSlider`, `FormRange`): the thin groove with the small knob.** A groove of 6 px, a white knob of 18 px with a fine line instead of an outer shadow and a small hollow in its middle; the finger still has 44 px. An app changes nothing. (Its longer line stands under the media parts of 24 Dec, where the slider first changed.)
+- **Additive: marks of the app and a long reason in the updates list (decision 1041):** `UpdateRow.Marks` (at most two tags after security and restart, tone info, warn or gone; gone is for broken things only) and `UpdateRow.WrapNote` (the second line may wrap, two lines wide, three narrow; not while the row runs). Without them the markup is unchanged.
+- **Additive: `SecretBox.EncryptBytes` and `DecryptBytes` (decision 1007):** seal and open bytes (a file an app keeps on disk) with the same AES-GCM path and binding to an owner id.
+
 ## 2.0.1-dev.125 (tagged 25 Dec)
 
 - **The back arrow in the title bar is for every app (decision 1069).** A page of an app without `BaseAppOptions.Dock`, when the connected hub frames it, now names the desk and loads `dock.js`, `Return.css` and `Arrow.first.js`; `baseDesk` there has only `back` and `on('back'|'backbar')`. An app changes nothing. **The desk now refuses anything but that from a window whose app is known not to have opted in** (its manifest was read and has no `base_dock`), as decision 475 meant; while the manifest is not known the window is heard as before. An app that asks for windows or sends titles sets `Dock`. `AppEntry.NoDock` is new (set by the desk from the manifest).
@@ -192,7 +196,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fixed: a `MediaHero` with a window or a category ground (`Tone`), and a carousel of such banners, keeps its own look** (facts as glass pills, a low pill under the slides, small glass keys, its measures); the media look of dev.93 stays with every other banner (decision 1038).
 - **The all-day row of a phone's week (calendar only):** a plate of one day is one line with a soft end; only a bar over several days has two.
 
-- **Additive: marks of the app and a long reason in the updates list (decision 1041):** `UpdateRow.Marks` (at most two tags after security and restart, tone info, warn or gone; gone is for broken things only) and `UpdateRow.WrapNote` (the second line may wrap, two lines wide, three narrow; not while the row runs). Without them the markup is unchanged.
 
 ## 2.0.1-dev.94 (tagged 24 Dec)
 - **Additive:** `FormControl.Amount(unit)`: the amount a form is about, a large field with its figures at the end and the currency beside it; a phone shows the keys for figures.
@@ -310,7 +313,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **Additive: headings in the administration's menu:** an area of the administration may name a `Place.NavGroup`; the side menu and the phone's list then write it as a small heading over the areas that share it. Without one nothing changes.
 - **Fixed: in a window of the desk and on the desk of a phone a floating bar stood over the middle of the page (changes the placing in every app with a desk):** it stands at the lower edge and in the middle of the content, right of a window's side list, and the room at the end of the page follows. Pages outside a window are unchanged. `SettingsWindow.css` names the side list's width `--win-side-w`.
 - **Fixed: a `JobKey` whose page no longer writes it takes over the named parts (decision 995).** When a job ended and the fresh page has a plain link in the key's place, the parts of `data-parts` and the counts of the menu stayed as they were while it ran.
-- **Additive: `SecretBox.EncryptBytes` and `DecryptBytes` (decision 1007):** seal and open bytes (a file an app keeps on disk) with the same AES-GCM path and binding to an owner id.
 - **A browser gets `/favicon.ico` in every app:** an app without designed icons answers it with its drawn icon as PNG (an app's own file in the web root still wins). Before it was 404.
 - **`SharedSuffixes` knows `blob.core.windows.net` and `web.core.windows.net`:** two Azure storage accounts are not one owner.
 
