@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.109 (on dev; the release will be 2.0.1)
 
+- **Additive (decision 1056): entries over several days in the schedule list.** `Agenda.Runs` (`AgendaRun`), `RunsFrom`, `RunsTo`, `Lanes`, `Id` and `Agenda.LanesOf`: the list is a table, such an entry is one band over its days with its name written vertically once, quiet days under it are one low row, and pieces loaded by `Pager` (`Into`) join into the same band (`c/AgendaRuns.js`). Also `Attr.RowSpan`. Without `Runs` the markup is the same as before.
+
 ## 2.0.1-dev.108 (tagged 25 Dec)
 
 - **Look (calendar only, the owner on 25 Dec):** a bar of the month that goes on in the week before or after ends flush with the edge of its field, no longer 2 px over it.
