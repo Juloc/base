@@ -20,7 +20,7 @@ public static class AiLink
             : new OutsideWay(OutsideWayKind.NoHub, mayAllow, GuidePath: ConnectAskPage.Address) { App = app };
 
     // only its name and its way back are used: no account is ever connected at it
-    private static readonly OutsideProvider Way = new(Name, "https://hub.invalid", "https://hub.invalid", "https://hub.invalid", [Name], AiCard.Address);
+    private static readonly OutsideProvider Way = new(Name, "https://hub.example.com", "https://hub.example.com", "https://hub.example.com", [Name], AiCard.Address);
 
     /// <summary>The provider a page of decision 1054 is about: one of the app's, or this link. <paramref name="ai"/>: the app has the AI's pages.</summary>
     internal static OutsideProvider? Find(OutsideRegistry registry, string? name, bool ai) => name == Name ? ai ? Way : null : registry.Find(name);
