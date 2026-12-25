@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { walk, lines } from './Return.mjs';
+import { walk, lines, placesFor } from './Return.mjs';
 
 const at = (list) => list.map((one) => typeof one === 'string' ? { at: one } : one);
 const before = (list) => walk(at(list), list.length - 1).map((e) => e.at);
@@ -43,6 +43,33 @@ test('a button of a page starts with the page itself; the field is bounded', () 
   assert.equal(lines('/items/5/edit', found, true), '/items\n/start');
   assert.equal(lines('/items/5/edit', [], true), '');
   assert.equal(lines('/x', at(['/' + 'y'.repeat(3400), '/' + 'z'.repeat(3400)]), true).split('\n').length, 1);
+});
+
+/** what a form at `action` on the page `here` says; `auto`: the page sends by itself; `door`: a page without the frame (the sign-in) */
+function says({ here, action, auto = false, door = false }) {
+  const names = ['document', 'location', 'navigation'], before = names.map((name) => Object.getOwnPropertyDescriptor(globalThis, name));
+  const at = new URL(here, 'https://app.example.com');
+  const entry = (u, index) => ({ key: 'k' + index, index, url: null, getState: () => ({ baseBack: { u } }) });
+  const entries = [entry('/start', 0), entry(here, 1)];
+  const all = {
+    document: { querySelector: (what) => (what === 'b-autostart' ? auto : what === '.shell-main' ? !door : false) ? {} : null },
+    location: { href: at.href, origin: at.origin, pathname: at.pathname, search: at.search },
+    navigation: { entries: () => entries, currentEntry: entries[1] },
+  };
+  names.forEach((name) => Object.defineProperty(globalThis, name, { value: all[name], configurable: true, writable: true }));
+  try {
+    const form = { getAttribute: (name) => ({ method: 'post', action })[name] ?? null, hasAttribute: () => false, querySelector: () => null, closest: () => null };
+    return placesFor(form, null);
+  } finally {
+    names.forEach((name, i) => { if (before[i]) Object.defineProperty(globalThis, name, before[i]); else delete globalThis[name]; });
+  }
+}
+
+test('a page that sends by itself never names itself, or it would send without end; a door says nothing', () => {
+  const landing = { here: '/settings/google?outside=google&result=ready', action: '/settings/google/finish' };
+  assert.equal(says({ ...landing, auto: true }).text, '/start');
+  assert.equal(says(landing).text, '/settings/google?outside=google&result=ready\n/start');       // the same button on a page that waits for a press
+  assert.equal(says({ here: '/sign-in', action: '/api/auth/hub/begin', auto: true, door: true }), null);
 });
 
 const first = readFileSync(new URL('./Arrow.first.js', import.meta.url), 'utf8');
