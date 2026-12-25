@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.129 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.130 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.129 (tagged 25 Dec)
 
 - **Additive (decision 1072): `ShelfApp.Actions` and `UpdateRow.Actions`, the further actions of a store plate or an update row as keys where there is room, else in the "⋯"**, in columns over the shelf or list (see the guide: how to move from `More`).
 - **Fixed: the word beside a key on a narrow `SwitchTable` has the size and weight of the words of the switches.**
