@@ -235,7 +235,7 @@ public sealed class Agenda(string labelKey, DateOnly today, IReadOnlyList<Agenda
 
         if (After is null)
         {
-            h.Open(Tag.Section); h.Class("card"u8); h.Class("sched"u8); h.Class("has-runs"u8); if (Narrow) h.Class("narrow"u8); h.AttrT(Attr.AriaLabel, labelKey);
+            h.Open(Tag.Section); h.Class("card"u8); h.Class("sched"u8); if (Narrow) h.Class("narrow"u8); h.Class("has-runs"u8); h.AttrT(Attr.AriaLabel, labelKey);
             if (Title is { Length: > 0 }) { h.Open(Tag.H2); h.Class("sm-title"u8); h.Text(Title); h.Close(Tag.H2); }
             h.Open(Tag.BRuns);
         }
