@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.121 (on dev; the release will be 2.0.1)
 
+- **Additive: `WidgetBoard`, the cards of a start page arranged on the page itself (decision 1066):** `WidgetBoard` shows `BoardCard`s with a place and width for computer and phone; `WidgetBoardEdit` arranges them (drag with mouse or finger, width, remove, add, reset, keyboard; every key a form without script) and `BoardChange.Read` reads the post. New icon name `Ic.Arrows`, texts `board.*`. Nothing existing changes.
+
 ## 2.0.1-dev.120 (tagged 25 Dec)
 
 - **Additive: the hub reads and sets a person's two AI switches (decision 1064).** New door `POST /api/auth/hub/ai-choice` in every app, only with the hub's signed order (`ai-choice+jwt`): "use the AI" (`ai.enabled`) and "the AI may use my tools" (`ai.tools`) of one person, with a line in their history. 404 without a hub. Nothing to do in an app.
@@ -22,8 +24,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **Look (visible change, decision 1061, approved by the owner): an arrow before the heading on a computer.** Every page with the side menu has a round arrow before its heading (before the bar of a calendar that stands in its place), grey when there is nowhere to go; it takes the place of the page's own way back there. The row that leaves the settings, the administration or a side list reads "{name} schließen" with a cross instead of "Back". Phones, narrow windows, print, the top bar frame and windows of an app's own desk are unchanged. For a desk: `base.desk.back` (`can`, and the ask to go back) and `base.desk.backbar` through `Kit/dock.js`, checked by `acceptBack` in `DeskOpenFilter.js` (the title bar's arrow is not part of this).
   A page with `HeadUnseen()` shows its name again from 900 px, beside the arrow (the owner, 22 Dec: every page shows its name on a computer); a list whose search stays in sight (`.search-stays`) keeps the arrow at the start of that search.
 - **Changed (decision 1061, additive): back means back.** With script, the head's Back, the cross and Cancel of a card that is the page lead to the place the person came from, with its filters and scroll place; a post that finished something (a redirect with a hint to a page above, to a page of one thing or to a place) goes there too, and a place that is gone leads to the next one. The browser's Back steps over a sent form. Apps change nothing. **A next step that such a redirect names now needs `PageResult.Onward(to, hint)`.** The field `_back` is the pipeline's: a page no longer reads it (a notification's button keeps its own).
-
-- **Additive: `WidgetBoard`, the cards of a start page arranged on the page itself (decision 1066):** `WidgetBoard` shows `BoardCard`s with a place and width for computer and phone; `WidgetBoardEdit` arranges them (drag with mouse or finger, width, remove, add, reset, keyboard; every key a form without script) and `BoardChange.Read` reads the post. New icon name `Ic.Arrows`, texts `board.*`. Nothing existing changes.
 
 ## 2.0.1-dev.117 (tagged 25 Dec)
 
