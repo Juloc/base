@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.128 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.129 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.128 (tagged 25 Dec)
 
 - **Additive, opt-in: the parts of a page that sorts many things at once (decision 990, first user: Mail "Aufräumen"):** `PickBoard` (tiles with a figure, examples and a switch; on a wide screen all on one screen, on a phone low rows), `SumBar` with `SumFigure`, `SumTrack`, `SumKey`, `SumLink` (the floating bar with the total; `Follow` for a running one), `TriPane` (three areas, one at a time on a phone), `TickRows` (rows with their own box that works without script), `RuleCards`, `SegmentPost` (a segmented choice that posts) and `WorkRow` (the row at the top of a working page). No app looks different without using them. A `SumBar` whose run has ended puts the named parts of the next page in place (`data-swap`) and loads it only when it names none; a `TriPane` never loads a page.
 - **Additive: the numbers of the menu change on open pages without a reload (decision 1040).** An app takes `MenuCountsLive` and calls `Changed()` or `Changed(person)` after the write that changed what its `IMenuBadges` answers. New: `NotifyHost.MenuAt`, `MenuBadgeSnapshot`, the part `/notifications/menu`. Also fixed: a new badge a post brings to a settings area stands before the arrow, not after it. On a phone the sums on the lines of the profile's menu and on the picture that opens it follow too (decision 1028).
