@@ -101,11 +101,11 @@
 .wb-pool-in > form { display: grid; min-width: 0; }
 .wb-pool-in .btn { justify-content: flex-start; width: 100%; min-width: 0; }
 /* the computer's frame of the phone's board */
-.wb-board.wb-as-phone { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); width: 375px; max-width: 100%; box-sizing: border-box; margin-inline: auto; padding: var(--s3); border-radius: calc(36px * var(--r-k)); box-shadow: 0 0 0 6px var(--surface-2), var(--sh); }
+.wb-board.wb-as-phone { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); width: 375px; max-width: 100%; box-sizing: border-box; margin-inline: auto; padding: var(--s3); border-radius: calc(36px * var(--r-k)); outline: 6px solid var(--surface-2); box-shadow: var(--sh); }
 .wb-board.wb-as-phone > .wb-card { grid-column: span 1; }
 .wb-board.wb-as-phone > .wb-card.wb-n2 { grid-column: span 2; }
 @media (max-width: 899px) {
-  .wb-board.wb-as-phone { width: auto; padding: 0; border-radius: 0; box-shadow: none; }
+  .wb-board.wb-as-phone { width: auto; padding: 0; border-radius: 0; outline: 0; box-shadow: none; }
 }
 @media (max-width: 599px) {
   .wb-acts { margin-inline-start: 0; }
