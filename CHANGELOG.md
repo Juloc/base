@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.118 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.119 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.118 (tagged 25 Dec)
 
 - **Fix: a page that sends by itself could send for ever.** The landing of an outside connect (`OutsideFinish`, `AutoStart`) named itself as the place to come back to (decision 1061, since 2.0.1-dev.118): connecting an account again went in a circle. Such a page is no place to come back to.
 
