@@ -57,6 +57,35 @@ public class OutsideWayTests
     }
 
     [Fact]
+    public async Task A_look_asks_the_hub_again_after_a_minute_at_most_twelve_times_an_hour_so_a_removed_access_shows_at_once()
+    {
+        await using var w = await World.CreateAsync();
+        await w.LinkAsync(["signin", "google"]);
+        var clock = w.Kit.Accounts.Clock;
+        Assert.Equal(OutsideWayKind.Ready, (await w.ReadAsync(w.Anna)).Kind);
+        clock.Advance(TimeSpan.FromSeconds(59));
+        await w.ReadAsync(w.Anna);
+        Assert.Single(w.Hub.Calls);                       // the answer is not a minute old
+
+        for (var i = 0; i < OutsideHubClient.LooksPerHour; i++)
+        {
+            clock.Advance(TimeSpan.FromSeconds(61));
+            // what is not a look waits its ten minutes
+            await w.Kit.App.Services.GetRequiredService<OutsideClientResolver>().ResolveAsync("google", Ct);
+            Assert.Equal(1 + i, w.Hub.Calls.Count);
+            await w.ReadAsync(w.Anna);
+            Assert.Equal(2 + i, w.Hub.Calls.Count);
+        }
+        clock.Advance(TimeSpan.FromSeconds(61));
+        await w.ReadAsync(w.Anna);
+        Assert.Equal(1 + OutsideHubClient.LooksPerHour, w.Hub.Calls.Count);          // the cap of the hour is used up
+
+        clock.Advance(TimeSpan.FromHours(1));
+        w.Hub.Answer = (_, _) => Microsoft.AspNetCore.Http.Results.Json(new { error = new { code = "forbidden" } }, statusCode: 403);
+        Assert.Equal(OutsideWayKind.NeedsHubRight, (await w.ReadAsync(w.Anna)).Kind);          // taken away at the hub: the very look shows it
+    }
+
+    [Fact]
     public async Task No_hub_a_missing_right_a_hub_without_a_client_and_ready_are_told_apart()
     {
         await using var w = await World.CreateAsync();
