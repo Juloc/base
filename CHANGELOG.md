@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.130 (on dev; the release will be 2.0.1)
 
+- **Fixed: a window of the desk could keep the title of the short sign-in page ("One moment").** The desk reads the title of its own pages; when the window goes on to an app of another origin, whose title it cannot read, the window has the app's name again. A title the app said itself (`baseDesk.title`) stays.
+
 ## 2.0.1-dev.129 (tagged 25 Dec)
 
 - **Additive (decision 1072): `ShelfApp.Actions` and `UpdateRow.Actions`, the further actions of a store plate or an update row as keys where there is room, else in the "⋯"**, in columns over the shelf or list (see the guide: how to move from `More`).
