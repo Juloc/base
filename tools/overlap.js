@@ -8,7 +8,9 @@
   const cardName = (c) => !c ? (top ? 'window' : 'page') : 'card ' + (c.getAttribute('aria-label') || c.querySelector('h2, .number-label, a > span')?.textContent.trim().slice(0, 30) || [...c.parentElement.children].indexOf(c));
   // what stays over the page while it scrolls is a layer of its own: it is not compared with what scrolls under it
   const layer = (e) => { for (let p = e; p && p !== document.body; p = p.parentElement) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky' || p.tagName === 'DIALOG' || p.matches('[popover]')) return p; } return null; };
-  const visible = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest('.sr-only, template, [hidden], .menu, [popover]:not(:popover-open), details:not([open]) > :not(summary)') && (!top || top.contains(e));
+  // words kept for a screen reader only: a box of one pixel, or clipped to nothing
+  const unseen = (e) => { for (let p = e; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (cs.clipPath === 'inset(50%)' || (cs.position === 'absolute' && p.offsetWidth <= 1)) return true; } return false; };
+  const visible = (e) => !unseen(e) && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest('.sr-only, template, [hidden], .menu, [popover]:not(:popover-open), details:not([open]) > :not(summary)') && (!top || top.contains(e));
   const report = (card, what) => { const line = cardName(card) + ': ' + what; if (!seen.has(line)) { seen.add(line); out.push(line); } };
   // the part of a rectangle that is shown; `cut` names the box that hides the rest, `said` whether an ellipsis says it (or the rest can be scrolled to)
   const shown = (e, q) => {
