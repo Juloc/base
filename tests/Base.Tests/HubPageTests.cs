@@ -654,10 +654,17 @@ public partial class HubPageTests
     }
 
     [Fact]
-    public async Task An_app_with_the_dock_names_the_origin_of_its_hub_for_dock_js_and_every_other_app_does_not()
+    public async Task An_app_with_the_dock_names_the_origin_of_its_hub_for_dock_js_and_every_other_app_only_in_a_frame_and_only_for_back()
     {
         var ct = TestContext.Current.CancellationToken;
-        async Task<string> PageAsync(World w) { var r = await w.Http.SendAsync(w.Kit.Get("/", w.Admin.Token), ct); r.EnsureSuccessStatusCode(); return await r.Content.ReadAsStringAsync(ct); }
+        async Task<string> PageAsync(World w, string? dest = null)
+        {
+            var request = w.Kit.Get("/", w.Admin.Token);
+            if (dest is not null) { request.Headers.Add("Sec-Fetch-Dest", dest); request.Headers.Add("Sec-Fetch-Site", "cross-site"); }
+            var r = await w.Http.SendAsync(request, ct);
+            r.EnsureSuccessStatusCode();
+            return await r.Content.ReadAsStringAsync(ct);
+        }
         await using (var w = await World.CreateAsync(embeddable: true, dock: true))
         {
             var html = await PageAsync(w);
@@ -674,6 +681,22 @@ public partial class HubPageTests
             var html = await PageAsync(w);
             Assert.DoesNotContain("base-desk", html);
             Assert.DoesNotContain("dock.js", html);
+            Assert.DoesNotContain("base-desk", await PageAsync(w, "document"));
+            var framed = await PageAsync(w, "iframe");                                                    // decision 1069: the arrow of the title bar alone
+            Assert.Contains("<meta name=\"base-desk\" content=\"" + w.Hub.Url + "\" data-only=\"back\">", framed);
+            Assert.Matches(@"/a/[^/""]+/dock\.js", framed);
+            Assert.Matches(@"/a/[^/""]+/c/Return\.css", framed);
+            Assert.Matches(@"/a/[^/""]+/c/Arrow\.first\.js", framed);
+        }
+        await using (var w = await World.CreateAsync(embeddable: true, enabled: false))                    // no hub switched on: nothing, framed or not
+            Assert.DoesNotContain("base-desk", await PageAsync(w, "iframe"));
+        await using (var w = await World.CreateAsync(embeddable: false))                                   // never framed: nothing
+            Assert.DoesNotContain("base-desk", await PageAsync(w, "iframe"));
+        await using (var w = await World.CreateAsync(embeddable: true, dock: true))
+        {
+            var framed = await PageAsync(w, "iframe");
+            Assert.Contains("base-desk", framed);
+            Assert.DoesNotContain("data-only", framed);                                                   // with Dock everything as before
         }
         await using (var w = await World.CreateAsync(embeddable: true, dock: true, enabled: false))         // the hub switched off: nothing to name
         {

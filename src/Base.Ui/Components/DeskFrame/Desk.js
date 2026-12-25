@@ -6,7 +6,7 @@
 // policy allows (SEC-02). At most MAX windows (on a phone at most PHONE_MAX: the oldest leaves the recents like on Android). The switcher (Switch.js, decision 395) shows the windows as thumbnails and cards by classes of this element and
 // calls the few public methods below. An app in a window may ask for another window of its own origin or set its title (decision 501, D3) through ONE message listener that takes a message only from that window's own frame and exact origin
 // (DeskOpenFilter.js) and draws text only; a frame that moves in the document is loaded again, so no window is ever moved out of the work area.
-import { acceptOpen, acceptBack, allowOf, placeAllowed } from './DeskOpenFilter.js';
+import { acceptOpen, acceptAsk, acceptBack, allowOf, placeAllowed } from './DeskOpenFilter.js';
 import { FrameKeys } from './FrameKeys.js';
 import { programBar } from './ProgramBar.js';
 import { FrameSessions } from './FrameSessions.js';
@@ -1115,6 +1115,9 @@ class BDesk extends HTMLElement {
 
   #frameOf(win) { return win.querySelector(':scope > .d-wbody > iframe'); }
 
+  // whether the app of <win> opted in to the dock (its manifest, decision 475): the server marked its window, or a tile or key of it (a window made here carries no mark of its own)
+  #docked(win) { return win.hasAttribute('data-dock') || !!document.querySelector(`[data-dock][data-app="${CSS.escape(win.dataset.app ?? '')}"]`); }
+
   #message = (e) => {
     if (this.#appAsk(e)) return;      // on a phone too
     if (matchMedia(PHONE).matches) return;      // the phone's desk is for a later round
@@ -1123,7 +1126,7 @@ class BDesk extends HTMLElement {
     if (!win) return;
     const back = acceptBack(e, this.#frameOf(win).contentWindow, this.#originOf(win));
     if (back) { this.#backSaid(win, back.can); return; }
-    const ask = acceptOpen(e, this.#frameOf(win).contentWindow, this.#originOf(win));
+    const ask = acceptAsk(e, this.#frameOf(win).contentWindow, this.#originOf(win), this.#docked(win), location.origin);
     if (!ask) return;
     if (ask.kind !== 'open' && ask.kind !== 'title') { this.#fromProgram(win, ask); return; }      // a session, its front window, the bar: these come right after one another, no pause between them
     const now = Date.now();
