@@ -10,6 +10,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fix: a `⋯` menu near the lower edge opens upwards** when there is no room below (in a frame of the phone's desk it ran under the bar with back and home).
 - **Changed look, desk on a PC:** the group in the middle of the taskbar (start, search, apps) stands in the middle of the screen; when it does not fit beside the status area it stands next to it.
 - **Fix: the page of the notifications, open in a window, follows "Delete all" and the other keys of the panel;** only its list is asked again.
+- **Additive: connecting Google with one press, also inside a desk's frame (decision 1054).** New parts `OutsideConnectForm(provider, wordKey)`, `OutsideFinish(postPath)`, `OutsideMissing(way, provider)` and the service `ReadOutsideWay`; the pages `/outside/window` and `/settings/outside/{provider}/allow`; the landing
+  page can also get `result=allowed`. An app that uses none of them changes in one thing only: a connect form that is sent inside a frame now answers with a button that opens a new tab (before: Google refused to be framed). A right taken and granted again at the hub is asked for at once.
 
 ## 2.0.1-dev.108 (tagged 25 Dec)
 

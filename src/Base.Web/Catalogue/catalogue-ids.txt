@@ -60,6 +60,7 @@ colour-choice
 columns-of-cards
 confirm
 confirm-dialog
+connect-an-outside-account
 context-menu
 continue-reading
 copy-text
@@ -110,6 +111,7 @@ filter-bar
 filter-chips-with-counts
 filter-dialog
 filter-sheet
+finish-a-connect
 flag
 flash
 floating-window
@@ -356,6 +358,7 @@ wake-a-sleeping-resource
 week-grid-and-weekday-strip
 week-square-year-grid
 weekday-chips
+what-is-missing-to-connect
 which-medium-a-page-shows--on-a-phone
 widget-grid
 widget-tiles

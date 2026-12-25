@@ -16596,6 +16596,277 @@
       ]
     },
     {
+      "name": "OutsideConnectForm",
+      "folder": "src/Base.Ui/Components/OutsideConnect",
+      "purpose": "The button that connects Google (decision 1054): the form of POST /outside/{provider}/connect.",
+      "ids": [
+        "connect-an-outside-account"
+      ],
+      "entries": [
+        {
+          "id": "connect-an-outside-account",
+          "title": "Connect an outside account",
+          "group": "Actions",
+          "purpose": "The button that connects Google (decision 1054): the form of POST /outside/{provider}/connect."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ButtonKind",
+          "values": [
+            "Tonal",
+            "Primary",
+            "Quiet",
+            "Danger",
+            "QuietDanger",
+            "Outline",
+            "Neutral",
+            "Confirm"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Account",
+          "type": "Guid?",
+          "access": "init"
+        },
+        {
+          "name": "Add",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "IconName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "ButtonKind",
+          "access": "init"
+        },
+        {
+          "name": "More",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Wide",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Words",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string provider, string wordKey)"
+      ]
+    },
+    {
+      "name": "OutsideFinish",
+      "folder": "src/Base.Ui/Components/OutsideConnect",
+      "purpose": "The last step of a connect on the app's landing page (decision 1054): it says that the account is being connected and presses its own button, a post with the s…",
+      "ids": [
+        "finish-a-connect"
+      ],
+      "entries": [
+        {
+          "id": "finish-a-connect",
+          "title": "Finish a connect",
+          "group": "Actions",
+          "purpose": "The last step of a connect on the app's landing page (decision 1054): it says that the account is being connected and presses its own button, a post with the s…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Paused",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Step",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string postPath)"
+      ]
+    },
+    {
+      "name": "OutsideMissing",
+      "folder": "src/Base.Ui/Components/OutsideConnect",
+      "purpose": "One sentence and one key for what stands before a connect (decision 1054, ReadOutsideWay): the right at the hub (the key to allow it for who holds the settings…",
+      "ids": [
+        "what-is-missing-to-connect"
+      ],
+      "entries": [
+        {
+          "id": "what-is-missing-to-connect",
+          "title": "What is missing to connect",
+          "group": "Messages",
+          "purpose": "One sentence and one key for what stands before a connect (decision 1054, ReadOutsideWay): the right at the hub (the key to allow it for who holds the settings…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(OutsideWay way, string provider)"
+      ]
+    },
+    {
+      "name": "OutsideWay",
+      "folder": "src/Base.Ui/Components/OutsideConnect",
+      "purpose": "One sentence and one key for what stands before a connect (decision 1054, ReadOutsideWay): the right at the hub (the key to allow it for who holds the settings…",
+      "ids": [
+        "what-is-missing-to-connect"
+      ],
+      "entries": [
+        {
+          "id": "what-is-missing-to-connect",
+          "title": "What is missing to connect",
+          "group": "Messages",
+          "purpose": "One sentence and one key for what stands before a connect (decision 1054, ReadOutsideWay): the right at the hub (the key to allow it for who holds the settings…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "OutsideWayKind",
+          "values": [
+            "Ready",
+            "NeedsHubRight",
+            "HubHasNone",
+            "NoHub"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "GuidePath",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Hub",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "HubUrl",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "OutsideWayKind",
+          "access": "init"
+        },
+        {
+          "name": "MayAllow",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(OutsideWayKind Kind, bool MayAllow, string Hub, string HubUrl, string GuidePath)"
+      ]
+    },
+    {
+      "name": "OutsideWayKind",
+      "folder": "src/Base.Ui/Components/OutsideConnect",
+      "purpose": "One sentence and one key for what stands before a connect (decision 1054, ReadOutsideWay): the right at the hub (the key to allow it for who holds the settings…",
+      "ids": [
+        "what-is-missing-to-connect"
+      ],
+      "entries": [
+        {
+          "id": "what-is-missing-to-connect",
+          "title": "What is missing to connect",
+          "group": "Messages",
+          "purpose": "One sentence and one key for what stands before a connect (decision 1054, ReadOutsideWay): the right at the hub (the key to allow it for who holds the settings…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "OutsideWayKind",
+          "values": [
+            "Ready",
+            "NeedsHubRight",
+            "HubHasNone",
+            "NoHub"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "OutsideWindow",
+      "folder": "src/Base.Ui/Components/OutsideConnect",
+      "purpose": "The button that connects Google (decision 1054): the form of POST /outside/{provider}/connect.",
+      "ids": [
+        "connect-an-outside-account"
+      ],
+      "entries": [
+        {
+          "id": "connect-an-outside-account",
+          "title": "Connect an outside account",
+          "group": "Actions",
+          "purpose": "The button that connects Google (decision 1054): the form of POST /outside/{provider}/connect."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string provider, IComponent form)"
+      ]
+    },
+    {
+      "name": "OutsideWindowDone",
+      "folder": "src/Base.Ui/Components/OutsideConnect",
+      "purpose": "The button that connects Google (decision 1054): the form of POST /outside/{provider}/connect.",
+      "ids": [
+        "connect-an-outside-account"
+      ],
+      "entries": [
+        {
+          "id": "connect-an-outside-account",
+          "title": "Connect an outside account",
+          "group": "Actions",
+          "purpose": "The button that connects Google (decision 1054): the form of POST /outside/{provider}/connect."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string provider, string result)"
+      ]
+    },
+    {
       "name": "OwnTile",
       "folder": "src/Base.Ui/Components/MediaPanels",
       "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
