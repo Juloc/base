@@ -1,0 +1,70 @@
+/* WidgetBoard (decision 1063): the cards of a start page. One markup for both devices: the columns here, the width by the class wb-w (computer) and wb-n (phone), the phone's own order by wb-b. No style attribute. */
+.wb-board { display: grid; gap: var(--s4); grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: stretch; }
+.wb-board > .wb-card { display: grid; position: relative; min-width: 0; }
+.wb-board > .wb-card > * { min-width: 0; }
+.wb-board > .wb-card:empty { display: none; }
+.wb-board > .wb-w2 { grid-column: span 2; }
+.wb-board > .wb-w3 { grid-column: span 3; }
+.wb-board > .wb-w4 { grid-column: span 4; }
+@media (min-width: 900px) and (max-width: 1240px) {
+  .wb-board:not(.wb-as-phone) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wb-board:not(.wb-as-phone) > .wb-card { grid-column: span 1; }
+  .wb-board:not(.wb-as-phone) > :is(.wb-w3, .wb-w4) { grid-column: span 2; }
+}
+@media (min-width: 900px) {
+  .wb-board > .wb-card.wb-nowide { display: none; }
+}
+@media (max-width: 899px) {
+  .wb-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+  .wb-board > .wb-card { grid-column: span 1; }
+  .wb-board > .wb-card.wb-n2 { grid-column: span 2; }
+  .wb-board > .wb-card.wb-nophone { display: none; }
+  .wb-board > .wb-b1 { order: 1; }
+  .wb-board > .wb-b2 { order: 2; }
+  .wb-board > .wb-b3 { order: 3; }
+  .wb-board > .wb-b4 { order: 4; }
+  .wb-board > .wb-b5 { order: 5; }
+  .wb-board > .wb-b6 { order: 6; }
+  .wb-board > .wb-b7 { order: 7; }
+  .wb-board > .wb-b8 { order: 8; }
+  .wb-board > .wb-b9 { order: 9; }
+  .wb-board > .wb-b10 { order: 10; }
+  .wb-board > .wb-b11 { order: 11; }
+  .wb-board > .wb-b12 { order: 12; }
+  .wb-board > .wb-b13 { order: 13; }
+  .wb-board > .wb-b14 { order: 14; }
+  .wb-board > .wb-b15 { order: 15; }
+  .wb-board > .wb-b16 { order: 16; }
+  .wb-board > .wb-b17 { order: 17; }
+  .wb-board > .wb-b18 { order: 18; }
+  .wb-board > .wb-b19 { order: 19; }
+  .wb-board > .wb-b20 { order: 20; }
+  .wb-board > .wb-b21 { order: 21; }
+  .wb-board > .wb-b22 { order: 22; }
+  .wb-board > .wb-b23 { order: 23; }
+  .wb-board > .wb-b24 { order: 24; }
+  .wb-board > .wb-b25 { order: 25; }
+  .wb-board > .wb-b26 { order: 26; }
+  .wb-board > .wb-b27 { order: 27; }
+  .wb-board > .wb-b28 { order: 28; }
+  .wb-board > .wb-b29 { order: 29; }
+  .wb-board > .wb-b30 { order: 30; }
+  .wb-board > .wb-b31 { order: 31; }
+  .wb-board > .wb-b32 { order: 32; }
+  .wb-board > .wb-b33 { order: 33; }
+  .wb-board > .wb-b34 { order: 34; }
+  .wb-board > .wb-b35 { order: 35; }
+  .wb-board > .wb-b36 { order: 36; }
+  .wb-board > .wb-b37 { order: 37; }
+  .wb-board > .wb-b38 { order: 38; }
+  .wb-board > .wb-b39 { order: 39; }
+  .wb-board > .wb-b40 { order: 40; }
+  .wb-board > .wb-b41 { order: 41; }
+  .wb-board > .wb-b42 { order: 42; }
+  .wb-board > .wb-b43 { order: 43; }
+  .wb-board > .wb-b44 { order: 44; }
+  .wb-board > .wb-b45 { order: 45; }
+  .wb-board > .wb-b46 { order: 46; }
+  .wb-board > .wb-b47 { order: 47; }
+  .wb-board > .wb-b48 { order: 48; }
+}
