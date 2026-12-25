@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.126 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.127 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.126 (tagged 25 Dec)
 
 - **Additive (decision 1070): `SwitchTable`, a list of things with a few switches each.** Rows with picture, name, a note (plain or red) and an optional key; each cell is a switch, a pale switch that cannot be pressed, a key, "loading" or nothing. Wide: column heads; narrow: each switch says its own word at the right edge and a missing one takes no line. Drawn by `Table`.
 - **Look change for every app, the slider (`.rng`, `FormSlider`, `FormRange`): the thin groove with the small knob.** A groove of 6 px, a white knob of 18 px with a fine line instead of an outer shadow and a small hollow in its middle; the finger still has 44 px. An app changes nothing. (Its longer line stands under the media parts of 24 Dec, where the slider first changed.)
