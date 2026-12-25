@@ -28,7 +28,8 @@ public class DeskDockTests
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "frame-keys.test.mjs"), Path.Combine(dir.FullName, "frame-keys.test.mjs"));
             File.Copy(Repo.Path_("src", "Base.Ui", "Kit", "dock.js"), Path.Combine(dir.FullName, "dock.mjs"));
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "dock-from-desk.test.mjs"), Path.Combine(dir.FullName, "dock-from-desk.test.mjs"));
-            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "desk-open-filter.test.mjs", "frame-sessions.test.mjs", "frame-keys.test.mjs", "dock-from-desk.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
+            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "dock-back-only.test.mjs"), Path.Combine(dir.FullName, "dock-back-only.test.mjs"));
+            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "desk-open-filter.test.mjs", "frame-sessions.test.mjs", "frame-keys.test.mjs", "dock-from-desk.test.mjs", "dock-back-only.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
             using var proc = System.Diagnostics.Process.Start(start)!;
             var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
             var error = await proc.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
@@ -49,6 +50,7 @@ public class DeskDockTests
         Assert.DoesNotContain("createContextualFragment", desk);
         Assert.Single(Regex.Matches(desk, @"(?<!port\.)addEventListener\('message'"));         // ONE listener on the window (the port of a page of its own server is that page's alone, decision 1049)
         Assert.Contains("acceptOpen(e, ", desk);
+        Assert.Contains("acceptAsk(e, this.#frameOf(win).contentWindow, this.#originOf(win), this.#docked(win), location.origin)", desk);      // decision 1069
         Assert.Contains("f.contentWindow === e.source", desk);
         Assert.Equal(2, Regex.Matches(desk, @"postMessage\(").Count);                          // the desk talks to a frame only through #tell (decision 902): to the window's own frame, at that window's origin, never '*'
         Assert.Contains("port.postMessage(yes);", desk);                                       // and it answers a page of its own server (decision 1049) with true or false over the port that page sent

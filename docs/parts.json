@@ -812,6 +812,11 @@
           "access": "init"
         },
         {
+          "name": "NoDock",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Symbol",
           "type": "string",
           "access": "init"
