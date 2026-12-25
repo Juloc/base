@@ -126,6 +126,27 @@ public class OutsideHubClientTests
     }
 
     [Fact]
+    public async Task A_request_that_ends_before_the_client_is_kept_does_not_count_as_asked()
+    {
+        await using var w = await World.CreateAsync(scopes: ["signin", "google"]);
+        await using var held = await w.Get<DataSources>().Write.OpenConnectionAsync(Ct);
+        await using var tx = await held.BeginTransactionAsync(Ct);
+        using var left = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        w.Hub.Answer = (_, _) =>
+        {
+            // the hub answers, the app cannot keep it yet, and the person leaves the page
+            using (var take = new Npgsql.NpgsqlCommand("lock table outside_clients in access exclusive mode", held, tx)) take.ExecuteNonQuery();
+            left.CancelAfter(400);
+            return Results.Json(new { clientId = TestGoogleHub.ClientId, clientSecret = TestGoogleHub.ClientSecret, version = 1 });
+        };
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => w.Resolver.ResolveAsync("google", left.Token));
+        await tx.RollbackAsync(Ct);
+        w.Hub.Answer = null;
+        Assert.NotNull(await w.ResolveAsync());          // the next one asks again, at once
+        Assert.Equal(2, w.Hub.Calls.Count);
+    }
+
+    [Fact]
     public async Task A_press_of_the_button_finds_the_right_granted_a_moment_ago()
     {
         await using var w = await World.CreateAsync(scopes: ["signin", "google"]);
