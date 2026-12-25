@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.124 (on dev; the release will be 2.0.1)
 
+- **Additive (decision 1068): one arrow for a page with a way of its own.** A page that walks through folders inside one address dispatches `base:way` (`{ up, inside }`) after each step: the arrow before the heading, and the desk's, then leads one level up when the person has gone in, else to where they came from. Without the event nothing changes.
+- **Fixed: a job key (`JobKey`) swallowed the notice of the answer when no part of the page differed** ("Looking for updates").
+
 ## 2.0.1-dev.123 (tagged 25 Dec)
 
 - **Fixed: a list's opened entry that stands alone with its line (`SplitPane.Line`) had the back arrow in an empty row above its title.** From 900 px the arrow stands before the title, 12 px from it, as before every heading (decision 1061). Only pages with `SplitPane.Line` change.

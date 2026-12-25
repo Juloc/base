@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { walk, lines, placesFor, leadsBack } from './Return.mjs';
+import { walk, lines, placesFor, leadsBack, cameTo } from './Return.mjs';
 
 const at = (list) => list.map((one) => typeof one === 'string' ? { at: one } : one);
 const before = (list) => walk(at(list), list.length - 1).map((e) => e.at);
@@ -104,4 +104,14 @@ test('in a window of the own desk a written way to the desk itself is nowhere to
   assert.equal(leadsBack('/', here, null), true, 'no desk of the own around it');
   assert.equal(leadsBack('', here, null), false);
   assert.equal(leadsBack(null, here, '/'), false);
+});
+
+test('a page with a way of its own: the address the person came to first is the oldest of the same path after the place before (decision 1068)', () => {
+  const first = (list, from) => cameTo(at(list), list.length - 1, from);
+  const inside = ['/settings', '/files?path=/a', '/files?path=/a/b', '/files?path=/a/b/c'];
+  assert.equal(first(inside, 0), '/files?path=/a');
+  assert.equal(first(inside.slice(1), -1), '/files?path=/a', 'opened directly');
+  assert.equal(first(['/files?path=/x', '/settings', '/files?path=/a/b'], 1), '/files?path=/a/b', 'an earlier visit does not count');
+  assert.equal(first(['/files?path=/a', { at: null }, '/files?path=/a/b'], -1), '/files?path=/a', 'an entry nobody knows');
+  assert.equal(first(['/files'], -1), '/files');
 });
