@@ -6,6 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.127 (on dev; the release will be 2.0.1)
 
+- **Fixed (decision 1071): a menu is no longer cut by a card, a row or a dialog.** Every `Menu`, the period stepper's kind and a split button's alternatives open in the top layer, stay at their key while the page or a box scrolls, open upwards without room below and keep 8 px to every edge. Before, only the menus of table rows did. An app changes nothing.
+- **Fixed: the dimming behind the sheet of a row's menu covers the whole screen** (a press beside the sheet closes it and reaches nothing under it), **and Escape on an open menu inside a dialog closes the menu only.**
+- **Additive (decision 1071): `RowKeys`, the actions of a list row that shows as many keys as the row has room for, the rest in one "⋯"** (see the guide: how to move from `OnlyWide` and a `Menu`). **Look change:** the account page, passkeys, push devices and share links show their actions as keys where there is room.
+
 ## 2.0.1-dev.126 (tagged 25 Dec)
 
 - **Additive (decision 1070): `SwitchTable`, a list of things with a few switches each.** Rows with picture, name, a note (plain or red) and an optional key; each cell is a switch, a pale switch that cannot be pressed, a key, "loading" or nothing. Wide: column heads; narrow: each switch says its own word at the right edge and a missing one takes no line. Drawn by `Table`.
