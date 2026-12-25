@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.115 (on dev; the release will be 2.0.1)
 
+- **Changed (decision 1061, additive): back means back.** With script, the head's Back, the cross and Cancel of a card that is the page lead to the place the person came from, with its filters and scroll place; a post that finished something (a redirect with a hint to a page above, to a page of one thing or to a place) goes there too, and a place that is gone leads to the next one. The browser's Back steps over a sent form. Apps change nothing. **A next step that such a redirect names now needs `PageResult.Onward(to, hint)`.** The field `_back` is the pipeline's: a page no longer reads it (a notification's button keeps its own).
+
 ## 2.0.1-dev.114 (tagged 25 Dec)
 
 - **Fixed (decision 1060, additive): a right `google` given at the hub after the connect is noticed without a reconnect.** A page that asks for the way (`ReadOutsideWay`) and a press of "connect" ask the hub's door with the stored key also when the connection does not name the right, at most every 20 seconds and 12 times an hour; an answer with a client adds the right to the connection, with a history line `connect.hub_right`. The hub's `403 forbidden` takes it from the connection again. New: `OutsideClientResolver.ResolveForWayAsync`, `AppConnectionStore.SetScopeAsync`, `OutsideStore.SetHubClientAsync(SqlTx, ...)`; `OutsideHubClient` takes `DataSources` and `AuditStore`.
