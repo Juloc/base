@@ -102,6 +102,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `weekday-chips` Weekday chips: WeekdayChips — The days of the week as chips you tick: a checkbox each, posted as a repeated field with 1 (Monday) to 7 (Sunday).
 - `check-chips` Check chips: CheckChips, CheckChip — Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value.
 - `date--month-and-time-fields--and-a-choice-of-three` Date, month and time fields, and a choice of three: FormControl, ControlKind, TriState — A date, a month and a time of day (ControlKind.Date, Month, Time).
+- `a-day-to-type-or-to-pick--and-a-range-of-days` A day to type or to pick, and a range of days: FormControl, DateRange — The date field is a text to type into (24.12.2026, 24.12.26, 24.12., 24122026, 2026-12-24, 24 Dec 2026) with a key that opens the calendar; its title leads to…
 - `country-list` Country list: CountryList, Country — Countries to choose from, a row each with its flag, name and code and a check box.
 - `paperless-forms` Paperless forms: PaperlessConnectForm, PaperlessSearchForm — The connect form of the Paperless reader (the token is never written back) and the search form with its preview.
 - `check-list` Check list: CheckList, CheckRow — Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not for…

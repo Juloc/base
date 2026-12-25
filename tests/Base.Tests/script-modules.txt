@@ -4,6 +4,7 @@ AppTouch.js
 Arrow.first.js
 AutoSave.js
 ChartStack.js
+DateText.js
 DeskGrid.js
 DeskGroups.js
 DeskGroupsView.js

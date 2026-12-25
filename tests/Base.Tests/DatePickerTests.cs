@@ -32,6 +32,37 @@ public class DatePickerTests
     }
 
     [Fact]
+    public Task What_a_person_types_is_read_and_the_calendar_has_one_size() =>
+        NodeRun.Test("date-text.test.mjs", TestContext.Current.CancellationToken, "DatePicker/DateText.js");
+
+    [Fact]
+    public void The_field_is_a_text_without_a_name_with_the_day_in_the_pages_way_and_a_key_for_the_calendar()
+    {
+        var html = Render(new FormControl("due", "d", FormState.Empty, ControlKind.Date, 0, "2026-12-19"), out _);
+        var text = System.Text.RegularExpressions.Regex.Match(html, "<input class=\"input bd-text\"[^>]*>").Value;
+        Assert.Contains("type=\"text\"", text);
+        Assert.Contains("inputmode=\"decimal\"", text);
+        Assert.Contains("value=\"19.12.2026\"", text);
+        Assert.Contains("placeholder=\"Choose a date\"", text);
+        Assert.DoesNotContain(" name=", text);                                      // only the native input is sent
+        Assert.Contains("<button class=\"bd-key\" type=\"button\"", html);
+        Assert.DoesNotContain("bd-button", html);
+        Assert.Equal(12, System.Text.RegularExpressions.Regex.Match(html, "data-words=\"([^\"]*)\"").Groups[1].Value.Count(c => c == '|'));      // the 13 words of DatePicker.js, in its order
+    }
+
+    [Fact]
+    public void A_range_of_a_form_has_two_texts_and_one_key_and_a_field_of_a_filter_bar_stays_one_button()
+    {
+        var html = Render(new DateRange("a", "b", "d", "2026-12-01", "2026-12-30"), out _);
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "bd-text").Count);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "bd-key"));
+        Assert.Contains("value=\"01.12.2026\"", html);
+        var bar = Render(new DateRange("a", "b", "d", "2026-12-01", "2026-12-30") { LabelInside = true }, out _);
+        Assert.Contains("bd-button", bar);
+        Assert.DoesNotContain("bd-text", bar);
+    }
+
+    [Fact]
     public void A_hidden_label_names_the_empty_field_and_other_kinds_get_no_picker()
     {
         Assert.Contains("data-empty=\"From\"", Render(new FormControl("due", "d", FormState.Empty, ControlKind.Date).LabelHidden("ph"), out _));
