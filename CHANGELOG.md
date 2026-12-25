@@ -12,7 +12,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fixed: the word beside a key on a narrow `SwitchTable` has the size and weight of the words of the switches.**
 
 - **Fixed (decision 1073): the cards of a `WidgetBoard` overlapped where the window was wide and the board was not** (beside a menu, in a desk window). The columns now follow the board's own room (container query): the computer's cards in 4 from 1000 px, below in 2, under 330 px in 1; which device's cards stand is still the window's. **Look change:** while arranging, the keys of a card stand in a row of their own instead of on its content. The markup has a wrapper `wb-room` round `wb-board`.
-- **Fixed: the names under a chart covered each other in a narrow card**: under 260 px a line keeps the first and the last, columns every fourth.
+- **Fixed: the names under a chart covered each other in a narrow card**: under 260 px a line keeps the first and the last, columns every fourth name.
 - **The walk measures every page with a board** at nine widths: no text covers another, leaves its card, lies under a key or is cut unsaid (`tools/overlap.js`). Flow tests take `WIDTHS="600x900 760x900"`.
 
 ## 2.0.1-dev.128 (tagged 25 Dec)
