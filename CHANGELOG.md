@@ -6,10 +6,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.109 (on dev; the release will be 2.0.1)
 
-## 2.0.1-dev.108 (tagged 25 Dec)
-
 - **Additive: connecting Google with one press, also inside a desk's frame (decision 1054).** New parts `OutsideConnectForm(provider, wordKey)`, `OutsideFinish(postPath)`, `OutsideMissing(way, provider)` and the service `ReadOutsideWay`; the pages `/outside/window` and `/settings/outside/{provider}/allow`; the landing
   page can also get `result=allowed`. An app that uses none of them changes in one thing only: a connect form that is sent inside a frame now answers with a button that opens a new tab (before: Google refused to be framed). A right taken and granted again at the hub is asked for at once.
+
+## 2.0.1-dev.108 (tagged 25 Dec)
+
 - **Additive (decision 1053): a save in a window need not load the page again.** `new SwapPart(name, ...) { AfterDialog = true }` marks what a window over the page may change; `DialogHost.js` then swaps these parts and shows the toast. A page that marks nothing loads as before.
 - **Additive (decision 1053):** `MainSide.WideOnly` (a side column only from 2000 px of window), `MarkRow.WideHref` (the row's way there) and `DayMarks.Small` (weeks as small signs in a window).
 
