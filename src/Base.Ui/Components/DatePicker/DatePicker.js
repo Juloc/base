@@ -97,6 +97,7 @@ class BDate extends HTMLElement {
     this.#texts.forEach((text, i) => this.#wire(text, i));
     this.#listen();
     if (changed) this.#paint();
+    if (this.#texts.includes(document.activeElement) && !document.activeElement.readOnly) document.activeElement.select();          // a dialog gave the focus before this ran
     if (this.#native[0].autofocus) this.#seen.focus();
   }
 
@@ -130,16 +131,15 @@ class BDate extends HTMLElement {
 
   // a text of the field, or one inside the calendar (`inside`)
   #wire(text, i, inside = false) {
-    let fresh = false;                                             // the press that brings the focus marks the whole day, the next one sets the cursor
-    text.addEventListener('pointerdown', () => { fresh = document.activeElement !== text; });
-    text.addEventListener('focus', () => { if (!text.readOnly) text.select(); });
+    let fresh = true;                                              // the first press marks the whole day (also in a field a dialog gave the focus), the next one sets the cursor
+    text.addEventListener('focus', () => { fresh = true; if (!text.readOnly) text.select(); });
     text.addEventListener('click', () => {
       if (text.readOnly) { if (!text.disabled && !this.#ui) this.#show(); return; }
-      if (fresh && text.selectionStart === text.selectionEnd) text.select();
+      if (fresh) setTimeout(() => { if (text.selectionStart === text.selectionEnd) text.select(); });          // a press on a marked text takes the mark away only after this event
       fresh = false;
     });
     // the page hears of a day, not of single letters: the hidden input says "input" and "change" once a day is chosen
-    text.addEventListener('input', (e) => { e.stopPropagation(); this.#follow(text.value, i); if (inside) this.#ui.typed = true; });
+    text.addEventListener('input', (e) => { e.stopPropagation(); fresh = false; this.#follow(text.value, i); if (inside) this.#ui.typed = true; });
     text.addEventListener('change', (e) => e.stopPropagation());
     text.addEventListener('keydown', (e) => {
       if (text.readOnly) { if (['Enter', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); this.#show(); } return; }
@@ -288,10 +288,11 @@ class BDate extends HTMLElement {
     pop.style.left = Math.max(margin, Math.min(r.left, innerWidth - width - margin)) + 'px';
     pop.style.top = '0'; pop.style.bottom = '';
     const need = pop.offsetHeight, below = innerHeight - r.bottom - gap - margin, above = r.top - gap - margin;
-    // neither above nor below has room for the whole calendar (a field in the middle of a low window): it stands beside the field, so what is typed stays in sight; with no room there either it covers the field, never cut at an edge
+    // neither above nor below has room for the whole calendar (a field in the middle of a low window): it stands beside the field, so what is typed stays in sight; with no room there either it covers the field and holds the text itself, never cut at an edge
     if (need > below && need > above) {
       const right = r.right + gap, left = r.left - gap - NARROW, beside = right + NARROW + margin <= innerWidth ? right : left >= margin ? left : null;
       if (beside !== null) { pop.style.width = NARROW + 'px'; pop.style.left = beside + 'px'; }
+      else { pop.style.width = Math.min(NARROW, innerWidth - margin * 2) + 'px'; this.#ui.row.hidden = false; }         // it covers the field: then it holds the text itself
       const tall = pop.offsetHeight;
       pop.style.top = Math.max(margin, Math.min(beside !== null ? r.top : below >= above ? r.bottom + gap : r.top - gap - tall, innerHeight - margin - tall)) + 'px';
     }
@@ -474,8 +475,8 @@ class BDate extends HTMLElement {
     const now = h('p', { class: 'sr-only', 'aria-live': 'polite' });
     const days = h('div', { class: 'bd-days' }), more = h('div', { class: 'bd-more', role: 'group', hidden: true }), body = h('div', { class: 'bd-body' }, days, more);
     const clear = h('button', { class: 'btn ghost', type: 'button', text: word(this, 'clear') });
-    const texts = inside ? this.#typeRow() : [], note = inside ? h('p', { class: 'bd-say field-error', id: nextId('bd-e'), role: 'alert' }) : null;
-    const row = inside ? h('div', { class: 'bd-type' }, ...texts) : null;
+    const texts = this.#typeRow(), note = h('p', { class: 'bd-say field-error', id: nextId('bd-e'), role: 'alert' });
+    const row = h('div', { class: 'bd-type', hidden: !inside }, ...texts);
     const pop = h('div', { class: 'dd-list bd-pop', role: 'dialog', 'aria-label': label },
       phone ? h('div', { class: 'dd-title', text: label }) : null, row,
       h('div', { class: 'bd-head' }, prev, title, next), now, body, h('div', { class: 'bd-foot' }, note, clear));
@@ -488,7 +489,7 @@ class BDate extends HTMLElement {
       if (!day) return;
       const date = parse(day.dataset.iso);
       if (!this.#range) { this.#store([toIso(date)]); this.#close(true); }
-      else if (!this.#anchor) { this.#anchor = date; this.#hover = null; if (texts[0]) { texts[0].value = this.#full(date); texts[1].value = ''; } this.#moveFocus(date); }                // the first press is the start
+      else if (!this.#anchor) { this.#anchor = date; this.#hover = null; { texts[0].value = this.#full(date); texts[1].value = ''; } this.#moveFocus(date); }                // the first press is the start
       else { const pair = [toIso(this.#anchor), toIso(date)].sort(); this.#store(pair); this.#close(true); }                      // the second is the end (an end before the start swaps)
     });
     if (this.#range) {                                                 // the band follows the pointer and the focus while the end is awaited
@@ -507,7 +508,7 @@ class BDate extends HTMLElement {
       note.textContent = text;
       texts.forEach((t, i) => { if (i === at) { t.setAttribute('aria-invalid', 'true'); t.setAttribute('aria-describedby', note.id); t.focus(); } else t.removeAttribute('aria-invalid'); });
     };
-    this.#ui = { pop, scrim, title, prev, next, now, body, days, more, texts, typed: false, mark: null, say, off };
+    this.#ui = { pop, scrim, title, prev, next, now, body, days, more, row, texts, typed: false, mark: null, say, off };
     // in the top layer (a popover), inside the dialog when the field stands in one, as the dropdown's list: a modal dialog makes everything outside it inert and covers it
     for (const el of [scrim, pop]) if (el && el.showPopover) el.setAttribute('popover', 'manual');
     (this.closest('dialog') || document.body).append(...(scrim ? [scrim] : []), pop);
@@ -516,9 +517,9 @@ class BDate extends HTMLElement {
     (this.#chip ?? this.#key).setAttribute('aria-expanded', 'true');
     this.#render();
     this.#place();
-    if (inside && this.#bad) say(this.#bad.say, this.#bad.at);
+    if (!row.hidden && this.#bad) say(this.#bad.say, this.#bad.at);
     // at a keyboard the text inside the calendar has the focus (type, or arrow down into the days); a finger gets the days and no keyboard over them
-    else if (texts[0] && !matchMedia('(pointer: coarse)').matches) texts[0].focus();
+    else if (!row.hidden && !matchMedia('(pointer: coarse)').matches) texts[0].focus();
     else this.#enter();
   }
 }

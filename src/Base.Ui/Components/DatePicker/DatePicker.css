@@ -21,7 +21,7 @@ b-date { display: block; position: relative; }
 .bd-title > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bd-title > span::first-letter { text-transform: capitalize; }
 .bd-title > .icon { width: 16px; height: 16px; color: var(--text-2); }
-.bd-title.top { cursor: default; opacity: 1; }
+.bd-title.bd-title.top { cursor: default; opacity: 1; }
 .bd-title.top > .icon { visibility: hidden; }
 /* one size for the three views: the days are always drawn, six weeks high; the months and the years lie on the very same place */
 .bd-body { position: relative; }
@@ -38,6 +38,7 @@ b-date { display: block; position: relative; }
 .bd-part:disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
 /* the texts inside the calendar (a narrow field, a phone) and the sentence about them */
 .bd-type { display: flex; gap: var(--s2); }
+.bd-type[hidden] { display: none; }
 .bd-type > .input { flex: 1 1 0; min-width: 0; width: 100%; }
 /* it stands beside "Clear", in room that is there anyway: a sentence moves nothing */
 .bd-foot > .bd-say { flex: 1 1 0; min-width: 0; margin: 0; }
