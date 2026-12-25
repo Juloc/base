@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.127 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.128 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.127 (tagged 25 Dec)
 
 - **Fixed (decision 1071): a menu is no longer cut by a card, a row or a dialog.** Every `Menu`, the period stepper's kind and a split button's alternatives open in the top layer, stay at their key while the page or a box scrolls, open upwards without room below and keep 8 px to every edge. Before, only the menus of table rows did. An app changes nothing.
 - **Fixed: the dimming behind the sheet of a row's menu covers the whole screen** (a press beside the sheet closes it and reaches nothing under it), **and Escape on an open menu inside a dialog closes the menu only.**
