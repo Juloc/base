@@ -279,7 +279,7 @@ public partial class ComponentTests
     public void The_page_head_has_a_way_back_one_title_a_second_line_and_the_main_action()
     {
         var head = Render(new PageHead(null, "A <title>", null, "second & line", "/back", [new LinkButton("/e", "t.b", ButtonKind.Primary)]));
-        Assert.Equal("<div class=\"page-head\"><span class=\"page-back\"><a class=\"btn ghost icon-only\" href=\"/back\" aria-label=\"Back\" title=\"Back\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/a/test/icons.svg#left\"></use></svg></a></span>"
+        Assert.Equal("<div class=\"page-head\"><span class=\"page-back\"><a class=\"btn ghost icon-only\" href=\"/back\" data-back aria-label=\"Back\" title=\"Back\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/a/test/icons.svg#left\"></use></svg></a></span>"
             + "<div class=\"page-head-text\"><h1 class=\"page-title\">A &lt;title&gt;</h1><p class=\"page-sub\">second &amp; line</p></div><div class=\"page-actions\"><a class=\"btn go\" href=\"/e\">Beta</a></div></div>", head);
         Assert.Equal("<div class=\"page-head\"><div class=\"page-head-text\"><h1 class=\"page-title\">Beta</h1></div></div>", Render(new PageHead("t.b", null, null, null, null, [])));
     }
@@ -289,7 +289,7 @@ public partial class ComponentTests
     {
         var html = Render(new DialogCard("t.a", "/back", [new El(Tag.P, new Text("body"))], [new LinkButton("/del", "t.b", ButtonKind.QuietDanger)], [new LinkButton("/back", "common.cancel", ButtonKind.Quiet), new Button("t.b", ButtonKind.Primary) { FormId = "f" }]));
         Assert.StartsWith("<dialog class=\"sheet as-page\" aria-labelledby=\"sheet-title\" open><div class=\"sheet-head\"><h1 class=\"sheet-title\" id=\"sheet-title\">Alpha &lt;&amp;&gt;</h1>"
-            + "<a class=\"btn ghost icon-only\" href=\"/back\" aria-label=\"Close\" title=\"Close\">", html);
+            + "<a class=\"btn ghost icon-only\" href=\"/back\" data-back aria-label=\"Close\" title=\"Close\">", html);
         Assert.Contains("<div class=\"sheet-body\"><p>body</p></div><div class=\"sheet-foot\"><div class=\"sheet-foot-start\"><a class=\"btn ghost dgo\" href=\"/del\">Beta</a></div>"
             + "<div class=\"sheet-foot-end\"><a class=\"btn\" href=\"/back\">Cancel</a><button class=\"btn go\" type=\"submit\" form=\"f\">Beta</button></div></div><i class=\"sheet-end\" hidden></i></dialog>", html);       // the mark that the whole card was read comes last (decision 722)
         Assert.DoesNotContain("sheet-foot-start", Render(new DialogCard("t.a", "/back", [], [], [])));

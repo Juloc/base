@@ -69,3 +69,15 @@ test('a desk without zoom: the program takes the class and the two files once, t
   assert.deepEqual(head.map((e) => e.tag), ['link', 'script']);
   assert.match(head[0].href, /c\/AppTouch\.css$/);
 });
+
+test('back means back (decision 1061): the two asks of the desk are exactly their type, the page says only whether it can, and never an address', async () => {
+  assert.deepEqual(fromDesk({ t: 'base.desk.back' }), { type: 'back' });
+  assert.deepEqual(fromDesk({ t: 'base.desk.backbar' }), { type: 'backbar' });
+  for (const d of [{ t: 'base.desk.back', url: '/x' }, { t: 'base.desk.back', can: true }, { t: 'base.desk.backbar', on: false }]) assert.equal(fromDesk(d), null, JSON.stringify(d));
+  const sent = [], parent = { postMessage: (m, to) => sent.push([m, to]) };
+  Object.assign(globalThis, { parent, addEventListener: () => {}, document: { querySelector: () => ({ content: 'https://os.example' }) } });
+  const { baseDesk } = await import('./dock.mjs?back');
+  assert.equal(baseDesk.back('/items'), false);
+  assert.equal(baseDesk.back(true), true);
+  assert.deepEqual(sent, [[{ t: 'base.desk.back', can: true }, 'https://os.example']]);
+});

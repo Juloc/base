@@ -1,7 +1,7 @@
 // The filter of the desk's "open a window" messages (decision 501), run by DeskDockTests in node: DeskOpenFilter.mjs is a copy of Components/DeskFrame/DeskOpenFilter.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wantsKeys, allowOf, placeAllowed, acceptOpen, cleanTitle, cleanUrl, MAX_TITLE } from './DeskOpenFilter.mjs';
+import { acceptBack, wantsKeys, allowOf, placeAllowed, acceptOpen, cleanTitle, cleanUrl, MAX_TITLE } from './DeskOpenFilter.mjs';
 
 const APP = 'https://remote.example';
 const frame = {};                       // stands for the contentWindow of the app's iframe
@@ -223,4 +223,15 @@ test('the signs of a load are known; a field the desk does not know is dropped, 
   assert.ok(unknown && !('icon' in unknown.tools[0]), 'an unknown picture costs only the picture');
   const got = barOf({ frobnicate: 'x', style: 'color:red', className: 'd-wgo', html: '<b>', url: 'https://example.com/x' });
   assert.deepEqual(got.tools[0], { id: 'a', label: 'A', text: '', chevron: false, pill: false });
+});
+
+test('a page says whether it can go back: only its own window at its own origin, exactly {t, can} (decision 1061)', () => {
+  const back = (data, over = {}, origin = APP, win = frame) => acceptBack({ data, origin: APP, source: frame, ...over }, win, origin);
+  assert.deepEqual(back({ t: 'base.desk.back', can: true }), { kind: 'back', can: true });
+  assert.deepEqual(back({ t: 'base.desk.back', can: false }), { kind: 'back', can: false });
+  for (const data of [{ t: 'base.desk.back' }, { t: 'base.desk.back', can: 'yes' }, { t: 'base.desk.back', can: true, url: '/x' }, { t: 'base.desk.backbar', can: true }, null, 'back', []]) assert.equal(back(data), null, JSON.stringify(data));
+  assert.equal(back({ t: 'base.desk.back', can: true }, { source: {} }), null);
+  assert.equal(back({ t: 'base.desk.back', can: true }, { origin: 'https://evil.example' }), null);
+  assert.equal(back({ t: 'base.desk.back', can: true }, {}, 'null'), null);
+  assert.equal(ok({ data: { t: 'base.desk.back', can: true }, origin: APP, source: frame }), null);      // a desk that does not ask takes nothing of it
 });
