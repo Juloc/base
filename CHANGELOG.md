@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.120 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.121 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.120 (tagged 25 Dec)
 
 - **Additive: the hub reads and sets a person's two AI switches (decision 1064).** New door `POST /api/auth/hub/ai-choice` in every app, only with the hub's signed order (`ai-choice+jwt`): "use the AI" (`ai.enabled`) and "the AI may use my tools" (`ai.tools`) of one person, with a line in their history. 404 without a hub. Nothing to do in an app.
 - **A removed Google access shows at once:** a page that asks for the way asks the hub again when its last answer is older than 60 seconds (at most 12 extra calls an hour); the background stays at ten minutes.
