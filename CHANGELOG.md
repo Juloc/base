@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.113 (on dev; the release will be 2.0.1)
 
+- **Fixed: the desk, the launcher and lists are whole from their first paint.** What waited for a script to be defined (`:defined`) is now decided by `@media (scripting: enabled)`: no "⋯" keys that show and go, the window keys, widget grips and switch key stand at once, the calendar's settings sign on a touch screen too; on a phone the home screen's widgets are cards at once, not slivers. Without script nothing changes.
+
 ## 2.0.1-dev.112 (tagged 25 Dec)
 
 - **Additive (decision 1058): a Google API that is off is said in one sentence.** New `GoogleApis` (`Calendar`, `Tasks`, `Drive`, `All`, `Of`, `Find`, `At`, `EnableUrl`), `GoogleApiOffHandler` (in `OutsideHttp`, addable to an app's own client), `GoogleApiState`, `OutsideWayKind.ApiOff` with `OutsideWay.ApiNameKey` and `EnableUrl`, the error `outside.api_off`. `ReadOutsideWay` takes `GoogleApiState`. An app that switches over every `OutsideWayKind` gets one more.
