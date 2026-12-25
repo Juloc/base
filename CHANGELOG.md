@@ -6,9 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.119 (on dev; the release will be 2.0.1)
 
+- **Look (visible change, decision 1065, approved by the owner): a window of a desk has the back arrow in its title bar.** On a computer it stands before the app's sign, grey when there is nothing to go back to; a window whose page never says it can go back (a foreign or older app) has none. The page hides its own arrow once the desk says so; no address is ever in a message. An app changes nothing. A page in a window of its app's own desk now loads `dock.js` for this, so `baseDesk` is there too.
+
 ## 2.0.1-dev.118 (tagged 25 Dec)
 
-- **Look (visible change, decision 1065, approved by the owner): a window of a desk has the back arrow in its title bar.** On a computer it stands before the app's sign, grey when there is nothing to go back to; a window whose page never says it can go back (a foreign or older app) has none. The page hides its own arrow once the desk says so; no address is ever in a message. An app changes nothing. A page in a window of its app's own desk now loads `dock.js` for this, so `baseDesk` is there too.
 - **Fix: a page that sends by itself could send for ever.** The landing of an outside connect (`OutsideFinish`, `AutoStart`) named itself as the place to come back to (decision 1061, since 2.0.1-dev.118): connecting an account again went in a circle. Such a page is no place to come back to.
 
 - **Look (visible change, decision 1061, approved by the owner): an arrow before the heading on a computer.** Every page with the side menu has a round arrow before its heading (before the bar of a calendar that stands in its place), grey when there is nowhere to go; it takes the place of the page's own way back there. The row that leaves the settings, the administration or a side list reads "{name} schließen" with a cross instead of "Back". Phones, narrow windows, print, the top bar frame and windows of an app's own desk are unchanged. For a desk: `base.desk.back` (`can`, and the ask to go back) and `base.desk.backbar` through `Kit/dock.js`, checked by `acceptBack` in `DeskOpenFilter.js` (the title bar's arrow is not part of this).
