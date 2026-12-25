@@ -3,7 +3,7 @@
 // each part named in data-parts (data-swap="name") that the answer and the page both carry is put in place of the old one, the scroll place and the focus stay, the toast the answer carries is shown, the counts of the menu are
 // taken over and the toast is said in a polite live region. A fault before the post is sent: the form is sent as it is. After it (the post is done): the page the post led to is opened, never a second post.
 import { styled, announce, inert, fragment, PART_ASK } from './dom.js';
-import { partNames, swappable, postable, fallback, replaceTarget, ledTo, pathTo, nodeAt, confirmed } from './SwapPlan.js';
+import { partNames, swappable, postable, fallback, replaceTarget, ledTo, pathTo, nodeAt } from './SwapPlan.js';
 
 const TOAST = '.toasts:not(b-notify)';        // the toast of a redirect (b-notify.toasts is the live region of the notifications)
 const PART = (name) => `[data-swap="${name}"]`;
@@ -72,17 +72,6 @@ export async function askPart(address) {
 export async function askPage(address) {
   const url = HERE(address);
   return url ? new DOMParser().parseFromString(await get(url, {}), 'text/html') : null;
-}
-
-// a form's own body, with its token and these fields, to its own address on this origin, in the background; the page it leads to is not asked for (TickRows.js)
-export async function sendForm(form, fields) {
-  const url = HERE(form.getAttribute('action') || location.href);
-  if (!url) throw new Error('another origin');
-  const body = new URLSearchParams(new FormData(form));
-  for (const [name, value] of Object.entries(fields)) body.set(name, value);
-  const answer = await fetch(url, { method: 'POST', body, credentials: 'same-origin', redirect: 'manual', headers: { 'X-Base-Autosave': '1' }, signal: AbortSignal.timeout(20000) });
-  // only the server's own word counts (AutoSave.js, decision 877): the way to the sign-in and a page that says no are no save
-  if (!confirmed(answer.status, answer.headers.get('X-Base-Saved'))) throw new Error('not saved, status ' + answer.status);
 }
 
 // a script of the answer never runs (a part is markup); a node of another document is taken over

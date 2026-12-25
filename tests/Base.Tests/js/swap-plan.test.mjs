@@ -1,7 +1,7 @@
 // What <b-swap> decides without the page (decision 731).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { partNames, swappable, postable, fallback, replaceTarget, ledTo, pathTo, nodeAt, confirmed } from './SwapPlan.mjs';
+import { partNames, swappable, postable, fallback, replaceTarget, ledTo, pathTo, nodeAt } from './SwapPlan.mjs';
 
 const PAGE = 'https://app.example/today?x=1';
 
@@ -63,10 +63,4 @@ test('a post that led to another page of this server is followed there, nothing 
   const at = { redirected: true, ok: true, answerUrl: 'https://app.example/Player/7', pageUrl: 'https://app.example/title/1?a=1' };
   assert.equal(ledTo(at), 'https://app.example/Player/7');
   for (const no of [{ redirected: false }, { ok: false }, { answerUrl: 'https://app.example/title/1?a=2' }, { answerUrl: 'https://evil.example/Player/7' }, { answerUrl: 'nonsense' }]) assert.equal(ledTo({ ...at, ...no }), null, JSON.stringify(no));
-});
-
-test('a post in the background is saved only by the word of the server', () => {
-  assert.equal(confirmed(204, '1'), true);
-  for (const status of [0, 200, 204, 303, 401, 403, 500]) assert.equal(confirmed(status, null), false, String(status));
-  assert.equal(confirmed(200, '1'), false);
 });

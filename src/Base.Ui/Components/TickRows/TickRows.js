@@ -1,5 +1,5 @@
 // <b-tickrows>: a press on a box posts its form in the background and the row turns at once; the page hears "tickrow" (detail: { row, on }) and counts along. Without script the button posts the whole page.
-import { sendForm } from './Swap.js';
+import { sendForm } from './AutoSave.js';
 
 class BTickRows extends HTMLElement {
   #on = (e) => this.#press(e);
