@@ -1290,3 +1290,6 @@ outside.not_set_up = {name} ist noch nicht eingerichtet.
 outside.guide = Anleitung öffnen
 outside.allow_title = In JulOS erlauben
 outside.allow_text = Danach darf diese App den Google-Zugang von JulOS nutzen. Bestätigt wird das in JulOS.
+outside.ai_missing = {name} ist noch nicht mit der KI verbunden.
+outside.ai_link = Mit JulOS verbinden
+outside.ai_allow_text = Danach darf diese App die KI benutzen. Bestätigt wird das in JulOS.

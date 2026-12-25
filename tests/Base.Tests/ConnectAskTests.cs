@@ -315,6 +315,100 @@ public class ConnectAskTests
         Assert.Null(ConnectClient.Parse("""{"appId":"a","scopes":["signin"],"key":"cak_0000000000000000000000000000000000000000000","base":"https://hub.example","missing":"no"}""").Value.Missing);
     }
 
+    // ---- a link to the hub is no link to the AI (decision 1059) ----
+
+    private const string AllowAi = "/settings/outside/ai/allow";
+
+    [Fact]
+    public async Task Linked_to_nothing_to_the_hub_alone_and_to_the_ai_are_three_states_and_the_administrator_gets_from_the_second_to_the_third()
+    {
+        await using var w = await World.CreateAsync();                                         // an app without any outside provider
+        var admin = w.AAdmin.Who;
+        var mia = await w.A.AddPersonAsync("mia", "member", "en");
+        var ai = w.Get<HubAi>();
+        async Task<string> Card(TestPerson who) => (await w.A.VisitAsync(Base.Web.Pages.AiCard.Address, who)).Html;
+        await w.ADb.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'ai.enabled', 'true'::jsonb)", admin.Id);
+
+        // nothing at all: the sentence of old, no key
+        Assert.False((await ai.StateAsync(admin.Id, World.Ct)).Configured);
+        Assert.Contains("no centre is connected", StartAppKit.Plain(await Card(admin)));
+        Assert.DoesNotContain(AllowAi, await Card(admin));
+
+        // the hub alone: not set up, nothing is sent, one sentence, and the key only for who may
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["signin"]));
+        Assert.True((await w.Get<HubKeyStore>().GetAsync(World.Ct)).Complete);
+        Assert.False((await w.Get<HubKeyStore>().GetAiAsync(World.Ct)).Complete);
+        Assert.False((await ai.StateAsync(admin.Id, World.Ct)).Configured);
+        Assert.Equal(AiCodes.Off, (await ai.AskAsync(admin.Id, "test.ask", "", "x", World.Ct)).Error!.Code);
+        Assert.Equal(0L, await w.ADb.ScalarAsync<long>("select count(*) from ai_calls"));
+        var name = w.Get<AppInfo>().Name;
+        Assert.Contains(name + " is not connected to the AI yet.", StartAppKit.Plain(await Card(admin)));
+        Assert.Contains($"href=\"{AllowAi}\"", await Card(admin));
+        Assert.DoesNotContain("name=\"ai_enabled\"", await Card(admin));
+        Assert.Contains(name + " is not connected to the AI yet.", StartAppKit.Plain(await Card(mia)));
+        Assert.Contains("Please ask the administrator.", StartAppKit.Plain(await Card(mia)));
+        Assert.DoesNotContain(AllowAi, await Card(mia));
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.A.VisitAsync(AllowAi, mia)).Response.StatusCode);
+        Assert.Contains($"href=\"{AllowAi}\"", (await w.A.VisitAsync("/settings/connections", admin)).Html);
+
+        // the press asks the hub for what the link had and the AI; the way back is the AI's page, and now it is there
+        Assert.Contains("Then this app may use the AI.", StartAppKit.Plain((await w.A.VisitAsync(AllowAi, admin)).Html));
+        var (pressed, html) = await w.PressAsync(AllowAi, "connect.ask");
+        var consent = World.GoneOn(pressed, html);
+        Assert.Equal("signin,ai,report", World.Q(consent, "want"));
+        Assert.Equal("ai", StartAppKit.SetCookie(pressed, "startapp_allowfor").Value);
+        var back = await w.AllowAsync(consent, "ai", "signin");
+        var response = await w.A.Client.SendAsync(w.A.Get(back.PathAndQuery, admin.Token, null, "startapp_allowfor=ai"), World.Ct);
+        Assert.Equal("/settings/ai?outside=ai&result=allowed", StartAppKit.Location(response));
+        Assert.Equal(AiAddress, (await w.Get<HubKeyStore>().GetAiAsync(World.Ct)).Url);
+        Assert.True((await ai.StateAsync(admin.Id, World.Ct)).Configured);
+        Assert.Contains("name=\"ai_enabled\"", await Card(mia));
+        Assert.DoesNotContain(AllowAi, await Card(admin));
+        Assert.DoesNotContain(AllowAi, (await w.A.VisitAsync("/settings/connections", admin)).Html);
+    }
+
+    [Fact]
+    public async Task A_hub_without_an_ai_app_leaves_the_ai_out_and_says_so_and_the_window_of_a_frame_ends_on_the_window_page()
+    {
+        await using var none = await World.CreateAsync(HubLike() with { CannotGive = (scope, origin, ct) => ValueTask.FromResult(scope == "ai" ? ConnectUnavailable.NoAi : null) });
+        Assert.Equal("ok", await none.ConnectAsync("hub", ["signin"]));
+        var (pressed, html) = await none.PressAsync(AllowAi, "connect.ask");
+        var back = await none.AllowAsync(World.GoneOn(pressed, html), "signin");
+        var response = await none.A.Client.SendAsync(none.A.Get(back.PathAndQuery, none.AAdmin.Who.Token, null, "startapp_allowfor=ai"), World.Ct);
+        Assert.Equal("/settings/connect?r=ok&m=no_ai", StartAppKit.Location(response));
+        Assert.False((await none.Get<HubKeyStore>().GetAiAsync(World.Ct)).Complete);
+
+        await using var w = await World.CreateAsync();
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["signin"]));
+        (pressed, html) = await w.PressAsync(AllowAi, "connect.ask", ("window", "1"));
+        back = await w.AllowAsync(World.GoneOn(pressed, html), "ai", "signin");
+        response = await w.A.Client.SendAsync(w.A.Get(back.PathAndQuery, w.AAdmin.Who.Token, null, "startapp_allowfor=ai.w"), World.Ct);
+        Assert.Equal("/outside/window?outside=ai&result=allowed", StartAppKit.Location(response));
+        Assert.Equal("/settings/ai?outside=ai&result=allowed", StartAppKit.Location(await w.A.Client.SendAsync(w.A.Get("/outside/window?outside=ai&go=1&result=allowed", w.AAdmin.Who.Token), World.Ct)));
+    }
+
+    [Fact]
+    public async Task The_migration_keeps_the_ai_of_a_key_typed_by_hand_and_of_a_hub_that_was_the_ai_itself_and_of_no_other()
+    {
+        await using var w = await World.CreateAsync();
+        await using var file = typeof(BaseApp).Assembly.GetManifestResourceStream(typeof(BaseApp).Assembly.GetManifestResourceNames().Single(n => n.EndsWith("015_hub_ai.sql", StringComparison.Ordinal)))!;
+        var sql = await new StreamReader(file).ReadToEndAsync(World.Ct);
+        async Task<bool> After()
+        {
+            await w.ADb.ExecAsync("delete from instance_settings where key = 'hub.ai'");
+            await w.ADb.ExecAsync(sql);
+            return (await w.Get<HubKeyStore>().GetAiAsync(World.Ct)).Complete;
+        }
+        Assert.False(await After());                                                           // no hub
+        await w.Get<HubKeyStore>().SaveAsync(Granter, null, "a-key-typed-by-hand", World.Ct);
+        Assert.True(await After());
+        await w.Get<HubKeyStore>().ClearAsync(World.Ct);
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["signin"]));
+        Assert.False(await After());                                                           // linked for the sign-in only
+        await w.ADb.ExecAsync("update app_connections set scopes = '{ai,signin}'");
+        Assert.True(await After());                                                            // the hub granted the AI and named no address of it
+    }
+
     // ---- allow Google at the hub (decision 1054) ----
 
     private static ConnectOptions GoogleHub() => HubLike() with { Scopes = [.. HubLike().Scopes, new("google", "connect.scope.demo")] };

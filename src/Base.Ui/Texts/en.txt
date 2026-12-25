@@ -1290,3 +1290,6 @@ outside.not_set_up = {name} is not set up yet.
 outside.guide = Open the guide
 outside.allow_title = Allow in JulOS
 outside.allow_text = Then this app may use the Google access of JulOS. It is confirmed in JulOS.
+outside.ai_missing = {name} is not connected to the AI yet.
+outside.ai_link = Connect to JulOS
+outside.ai_allow_text = Then this app may use the AI. It is confirmed in JulOS.

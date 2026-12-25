@@ -16902,6 +16902,11 @@
           "access": "init"
         },
         {
+          "name": "App",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "EnableUrl",
           "type": "string",
           "access": "init"

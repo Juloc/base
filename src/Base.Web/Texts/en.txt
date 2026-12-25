@@ -523,6 +523,7 @@ conn.ai = AI through the centre
 conn.intro = The address of the centre and the key it made for this app. With them the app can use the AI of the centre. Without them every AI feature says it is not available, and everything else works.
 conn.state_none = Not connected. Every AI feature says it is not available.
 conn.state_no_key = The address is set; the key of this app is still missing. Until then the AI is off.
+conn.state_own = The centre is connected for other things. The AI has its own address, see below.
 conn.state_ready = Set up for {host}.
 conn.url = Address of the centre
 conn.url_hint = The address people open, with https:// and without a path. http is only allowed for this machine.
