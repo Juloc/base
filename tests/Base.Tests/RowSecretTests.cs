@@ -74,4 +74,17 @@ public class RowSecretTests
         Assert.Null(box.OpenText(Convert.ToBase64String(new byte[5]), RowA));        // too short to be a sealed value
         Assert.Null(new SecretBox(Convert.ToBase64String(new byte[32])).OpenText(text, RowA));
     }
+
+    [Fact]
+    public void Bytes_are_sealed_to_their_owner_like_a_text()
+    {
+        var box = new SecretBox(TestKeys.Key);
+        byte[] data = [0x89, 0x50, 0x4E, 0x47, 0, 255];
+        var sealedData = box.EncryptBytes(data, RowA);
+        Assert.Equal(data, box.DecryptBytes(sealedData, RowA));
+        Assert.Null(box.DecryptBytes(sealedData, RowB));
+        Assert.Null(box.DecryptBytes(new byte[5], RowA));
+        sealedData[^1] ^= 1;
+        Assert.Null(box.DecryptBytes(sealedData, RowA));
+    }
 }

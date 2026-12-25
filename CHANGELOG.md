@@ -308,6 +308,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Additive: headings in the administration's menu:** an area of the administration may name a `Place.NavGroup`; the side menu and the phone's list then write it as a small heading over the areas that share it. Without one nothing changes.
 - **Fixed: in a window of the desk and on the desk of a phone a floating bar stood over the middle of the page (changes the placing in every app with a desk):** it stands at the lower edge and in the middle of the content, right of a window's side list, and the room at the end of the page follows. Pages outside a window are unchanged. `SettingsWindow.css` names the side list's width `--win-side-w`.
 - **Fixed: a `JobKey` whose page no longer writes it takes over the named parts (decision 995).** When a job ended and the fresh page has a plain link in the key's place, the parts of `data-parts` and the counts of the menu stayed as they were while it ran.
+- **Additive: `SecretBox.EncryptBytes` and `DecryptBytes` (decision 1007):** seal and open bytes (a file an app keeps on disk) with the same AES-GCM path and binding to an owner id.
 - **A browser gets `/favicon.ico` in every app:** an app without designed icons answers it with its drawn icon as PNG (an app's own file in the web root still wins). Before it was 404.
 - **`SharedSuffixes` knows `blob.core.windows.net` and `web.core.windows.net`:** two Azure storage accounts are not one owner.
 
