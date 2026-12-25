@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.110 (on dev; the release will be 2.0.1)
 
+- **Fix: Google "has no access" for ten minutes after a page was left at the wrong moment.** The app marked the hub's Google client as fetched before it was stored; a request that ended in between left it with none.
+
 ## 2.0.1-dev.109 (tagged 25 Dec)
 
 - **Changed: the consent page of connect in simple words (decision 1055).** The name the app gives itself over its address, one sentence "{app} wants to connect to {this app}.", "This app may:" with the ticks, "Connect" and "Deny"; the return address, the id at the hub, sign-in addresses and roles are in a closed "Details"; the warnings (no name, new access, plain http) stay outside it. **Another return path of a known origin** still needs the person's tick ("I expect this"), except `/connect/back`, the path every app of base answers on; the history line names the new and the old path.
