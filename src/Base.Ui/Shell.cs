@@ -736,7 +736,7 @@ internal static class ShellFrame
     {
         h.Use("c/TopBar.css");
         h.Open(Tag.Header); h.Class("shell-head"u8); if (ownHeading) h.Class("own-heading"u8); if (back is not null) h.Class("has-back"u8);
-        if (back is not null) new LinkButton(back, "common.back", ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true }.Write(ref h);
+        if (back is not null) new LinkButton(back, "common.back", ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true, Back = true }.Write(ref h);
         Brand(ref h, info, home, "head-brand"u8);
         if (titleKey is not null || titleText is not null) BarTitle(ref h, titleKey, titleText, titleOnPhoneOnly, fitTitle);     // a page with no head (WithoutHead) gives no title: none is written, so it is not shown twice
         h.Open(Tag.Span); h.Class("grow"u8); h.Close(Tag.Span);
@@ -903,7 +903,7 @@ internal static class ShellFrame
     {
         h.Use("c/TopBar.css");
         h.Open(Tag.Header); h.Class("shell-head"u8); h.Class("top-bar"u8); if (info.Calm) h.Class("calm-phone"u8); if (back is not null) h.Class("has-back"u8);
-        if (back is not null) new LinkButton(back, "common.back", ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true }.Write(ref h);
+        if (back is not null) new LinkButton(back, "common.back", ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true, Back = true }.Write(ref h);
         Brand(ref h, info, home, "head-brand"u8);
         if (titleKey is not null || titleText is not null) BarTitle(ref h, titleKey, titleText, titleOnPhoneOnly, fitTitle);     // a page with no head (WithoutHead) gives no title: none is written, so it is not shown twice
         h.Open(Tag.Div); h.Class("top-slot"u8); if (!settings) slot?.Write(ref h); h.Close(Tag.Div);

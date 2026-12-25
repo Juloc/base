@@ -32,6 +32,7 @@ OpenInDesk.js
 PhoneBack.js
 PhoneStatus.js
 ProgramBar.js
+Return.js
 ServerMark.js
 SettingsLayout.js
 SoftNavPlan.js
