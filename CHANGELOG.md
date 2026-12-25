@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.114 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.115 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.114 (tagged 25 Dec)
 
 - **Fixed (decision 1060, additive): a right `google` given at the hub after the connect is noticed without a reconnect.** A page that asks for the way (`ReadOutsideWay`) and a press of "connect" ask the hub's door with the stored key also when the connection does not name the right, at most every 20 seconds and 12 times an hour; an answer with a client adds the right to the connection, with a history line `connect.hub_right`. The hub's `403 forbidden` takes it from the connection again. New: `OutsideClientResolver.ResolveForWayAsync`, `AppConnectionStore.SetScopeAsync`, `OutsideStore.SetHubClientAsync(SqlTx, ...)`; `OutsideHubClient` takes `DataSources` and `AuditStore`.
 
