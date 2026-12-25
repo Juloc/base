@@ -24,7 +24,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `open-pages-as-tabs` Open pages as tabs: FrameTabs — Pages of this app open side by side, each alive while another is in front: switching loads nothing.
 - `dialog-in-two-columns` Dialog in two columns: DialogCard, DialogCols — The body of a large dialog (size l, 940 px) in two columns.
 - `dialog-with-a-notice` Dialog with a notice: DialogCard, Notice — A notice in the body of a dialog, above its foot, with buttons of its own, and a foot with a start and an end side.
-- `menu-badge` Menu badge: MenuBadge, MenuBadgeTone — A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).
+- `menu-badge` Menu badge: MenuBadge, MenuBadgeTone, MenuBadgeSnapshot — A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).
 - `workspace--first-state` Workspace, first state: WorkspaceStart, WorkspaceLinks, WorkspaceLink, Workspace — The four things that are script by nature (PAGE-01): an app's desktop, a remote picture, a terminal and a file explorer.
 - `desktop-shell--dock--window--launcher` Desktop shell: dock, window, launcher: DeskFrame, DeskDock, DeskWin, Launcher, DeskWindow — The desktop shell of a page with Workspace.Desktop (SHELL-03, decision 389; the whole thing is at /base/catalog/desk).
 - `taskbar--windows-of-an-app` Taskbar: windows of an app: DeskDock, WindowRow — The list of an app's windows above its key in the taskbar and in its right-click menu (decisions 500 and 817; Desk.js): one WindowRow per window, its title (it…

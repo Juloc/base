@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.126 (on dev; the release will be 2.0.1)
 
+- **Additive: the numbers of the menu change on open pages without a reload (decision 1040).** An app takes `MenuCountsLive` and calls `Changed()` or `Changed(person)` after the write that changed what its `IMenuBadges` answers. New: `NotifyHost.MenuAt`, `MenuBadgeSnapshot`, the part `/notifications/menu`. Also fixed: a new badge a post brings to a settings area stands before the arrow, not after it. On a phone the sums on the lines of the profile's menu and on the picture that opens it follow too (decision 1028).
 - **New parts `CoverThumb` and `CountTile`, and `ListRow.State` (additive, nothing breaks; decision 923):** `new CoverThumb("/c/1.jpg") { Label = "Heft" }` is a small 3:4 picture of this server with a notebook's spine corners (36x48 px, `Large = true` 48x64), with up to three pictures an overlapping stack, as the lead or the end of a `ListRow`; `new CountTile(17, "unit.days")` or `CountTile.OfText(17, "Tage")` is the filled accent tile with a big number and its unit; `ListRow { State = RowState.Now | Past | Off }` marks the running, a finished and a cancelled row (the default `None` writes the same HTML as before). CSS in `Components/CoverThumb`, `Components/CountTile` and `Components/KitParts/RowState.css` (in `kit.parts`), catalogue example "Lessons of a day".
 
 ## 2.0.1-dev.125 (tagged 25 Dec)
@@ -221,6 +222,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Calendar polish (decision 1026):** a 45-minute block shows its title whole (the time below it or gone); blocks side by side stand 2 px apart; a 15-minute block's icons are not cut; a page with a `CalendarBar` starts its date row where the draft has it (no extra room for the unseen heading); the month on a phone and a tablet fills the height.
 - **Contrast (decision 1026):** text on every category fill is at least 4.5:1 in light and dark, tested by numbers; the hover of a calendar's plate gets lighter instead of darker.
 - **Calendar month like Google (decision 1026):** `MonthChip.Time` (a dot, the time, the title, no fill) and `MonthChip.Span` (one bar over several days, one lane per week, title once per week; square ends where it goes on). Visible for every coloured month grid: every chip has one height (lanes), phone chips 10 px instead of 9 px, past days 45 percent of the colour, days of the neighbouring months paler by their fill instead of faded out as a whole. A day shows as many lines as fit whole, also on a phone, and "+n" counts the rest.
+
 
 ## 2.0.1-dev.93 (tagged 24 Dec)
 

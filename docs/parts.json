@@ -15193,6 +15193,29 @@
       "constructors": []
     },
     {
+      "name": "MenuBadgeSnapshot",
+      "folder": "src/Base.Ui/Components/MenuBadge",
+      "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).",
+      "ids": [
+        "menu-badge"
+      ],
+      "entries": [
+        {
+          "id": "menu-badge",
+          "title": "Menu badge",
+          "group": "Frame",
+          "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(ShellInfo info, Caller caller, Func<string, bool> allows)"
+      ]
+    },
+    {
       "name": "MenuBadgeTone",
       "folder": "src/Base.Ui/Components/MenuBadge",
       "purpose": "A small icon (something new), a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge).",
