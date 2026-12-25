@@ -281,6 +281,40 @@ public class ConnectAskTests
         }
     }
 
+    // ---- rights the other side cannot give now (decision 1057) ----
+
+    [Fact]
+    public async Task What_the_hub_cannot_give_is_said_once_after_the_connect_in_words_and_everything_else_works()
+    {
+        await using var w = await World.CreateAsync(HubLike() with { CannotGive = (scope, origin, ct) => ValueTask.FromResult(scope == "ai" ? ConnectUnavailable.NoAi : null) });
+        var consent = await w.StartAsync("hub", want: ["ai", "signin"]);
+        var back = await w.AllowAsync(consent, "ai", "signin");
+        Assert.Equal("ok&m=no_ai", await w.OutcomeAsync(back.PathAndQuery));
+        var page = StartAppKit.Plain((await w.BackAsync("/settings/connect?r=ok&m=no_ai")).Html);
+        Assert.Contains("Not everything is in yet.", page);
+        Assert.Contains("no AI app is connected there yet", page);
+        Assert.Contains("Everything else works.", page);
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Contains("startapp-client", await w.StoredAsync("hub.client_id"));
+        Assert.Equal("", await w.StoredAsync("ai.api_url"));                                   // the AI object of an answer for a right that was left out is not used
+        Assert.Contains("missing=ai:no_ai", await w.HistoryAsync(w.ADb));
+        // an unknown code is the general sentence, a word of another shape is nothing, and without "ok" nothing is said
+        Assert.Contains("Something this app asked for is not possible there right now.", StartAppKit.Plain((await w.BackAsync("/settings/connect?r=ok&m=new_reason")).Html));
+        Assert.DoesNotContain("Not everything is in yet.", StartAppKit.Plain((await w.BackAsync("/settings/connect?r=ok&m=%3Cb%3E")).Html));
+        Assert.DoesNotContain("Not everything is in yet.", StartAppKit.Plain((await w.BackAsync("/settings/connect?r=denied&m=no_ai")).Html));
+        Assert.DoesNotContain("Not everything is in yet.", StartAppKit.Plain((await w.BackAsync("/settings/connect?r=ok")).Html));
+    }
+
+    [Fact]
+    public async Task An_old_granter_that_sends_no_missing_and_one_that_sends_nonsense_connect_as_before()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal("ok", await w.ConnectAsync());
+        var parsed = ConnectClient.Parse("""{"appId":"a","scopes":["signin"],"key":"cak_0000000000000000000000000000000000000000000","base":"https://hub.example","missing":[{"scope":"ai","code":"<b>"},{"scope":"ai","code":"no_ai","text":"never shown"},7]}""");
+        Assert.Equal([new ConnectMissing("ai", "no_ai")], parsed.Value.Missing);
+        Assert.Null(ConnectClient.Parse("""{"appId":"a","scopes":["signin"],"key":"cak_0000000000000000000000000000000000000000000","base":"https://hub.example","missing":"no"}""").Value.Missing);
+    }
+
     // ---- allow Google at the hub (decision 1054) ----
 
     private static ConnectOptions GoogleHub() => HubLike() with { Scopes = [.. HubLike().Scopes, new("google", "connect.scope.demo")] };

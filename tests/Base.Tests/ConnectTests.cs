@@ -2153,6 +2153,113 @@ public class ConnectTests
         Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
     }
 
+    // ---- rights the granter cannot give now (decision 1057) ----
+
+    /// <summary>A granter with a switch per right: <c>off["demo.write"] = ConnectUnavailable.NoAi</c>.</summary>
+    private static ConnectOptions Switched(Dictionary<string, ConnectUnavailable> off, List<ConnectGrant>? seen = null) => World.Two with
+    {
+        CannotGive = (scope, origin, ct) => ValueTask.FromResult(off.GetValueOrDefault(scope)),
+        OnGranted = (tx, grant, ct) => { seen?.Add(grant); return ValueTask.FromResult<IReadOnlyDictionary<string, JsonNode?>?>(null); },
+        Extra = _ => new Dictionary<string, JsonNode?> { ["missing"] = "from a hook" },
+    };
+
+    private static string Missing(string body) => JsonDocument.Parse(body).RootElement.TryGetProperty("missing", out var m) ? m.GetRawText() : "";
+
+    private static string Scopes(string body) => string.Join(",", JsonDocument.Parse(body).RootElement.GetProperty("scopes").EnumerateArray().Select(s => s.GetString()));
+
+    [Fact]
+    public async Task A_right_that_cannot_be_given_is_greyed_with_its_sentence_never_granted_whatever_the_post_claims_and_named_in_the_answer()
+    {
+        var seen = new List<ConnectGrant>();
+        await using var w = await World.CreateAsync(Switched(new() { ["demo.write"] = ConnectUnavailable.NoAi }, seen));
+        var pkce = Pkce.New();
+        var url = w.Url(pkce, want: "demo.read,demo.write");
+        var page = await w.OpenAsync(url);
+        Assert.Matches("<input[^>]*name=\"scope_demo.write\"[^>]*disabled", page.Html);
+        Assert.DoesNotMatch("<input[^>]*name=\"scope_demo.write\"[^>]*checked", page.Html);
+        Assert.Matches("<input[^>]*name=\"scope_demo.read\"[^>]*checked", page.Html);
+        Assert.DoesNotMatch("<input[^>]*name=\"scope_demo.read\"[^>]*disabled", page.Html);
+        Assert.Contains("Not possible now: No AI app is connected.", StartAppKit.Plain(page.Html));
+        Assert.DoesNotMatch("<button[^>]*value=\"allow\"[^>]*disabled", page.Html);
+        var code = await w.CodeAsync(url, ("scope_demo.write", "1"));                      // a post that claims the right that is off
+        var (status, body, _) = await w.ExchangeAsync(code, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("demo.read", Scopes(body));
+        Assert.Equal("""[{"scope":"demo.write","code":"no_ai"}]""", Missing(body));
+        Assert.Equal(["demo.read"], seen.Single().App.Scopes);
+        Assert.Equal(["demo.read"], await w.Db.ScalarAsync<string[]>("select scopes from connected_apps"));
+        Assert.Contains("missing=demo.write:no_ai", await w.HistoryAsync());
+    }
+
+    [Fact]
+    public async Task With_nothing_that_can_be_given_the_button_is_off_the_page_says_why_and_a_post_is_refused_without_a_press()
+    {
+        await using var w = await World.CreateAsync(Switched(new() { ["demo.read"] = ConnectUnavailable.NoAi, ["demo.write"] = ConnectUnavailable.NoAddress }));
+        var url = w.Url(Pkce.New(), want: "demo.read,demo.write");
+        var page = await w.OpenAsync(url);
+        Assert.Matches("<button[^>]*(value=\"allow\"[^>]*disabled|disabled[^>]*value=\"allow\")", page.Html);
+        var text = StartAppKit.Plain(page.Html);
+        Assert.Contains("You cannot connect right now", text);
+        Assert.Contains("The centre has no address yet.", text);
+        var refused = await w.AllowAsync(url);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.Response.StatusCode);
+        Assert.Contains("None of the ticked rights can be given now.", StartAppKit.Plain(refused.Html));
+        Assert.Equal(0, await w.CodesAsync());
+        Assert.Equal(0, await w.PressesAsync());
+    }
+
+    [Fact]
+    public async Task A_right_that_became_impossible_after_the_consent_is_left_out_named_and_the_rest_works_and_with_no_rest_nothing_is_made()
+    {
+        var off = new Dictionary<string, ConnectUnavailable>();
+        var seen = new List<ConnectGrant>();
+        await using var w = await World.CreateAsync(Switched(off, seen));
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce, want: "demo.read,demo.write"), ("scope_demo.write", "1"));
+        off["demo.write"] = new ConnectUnavailable("Not OK!", "connect.off.no_ai");           // a code of another shape never leaves
+        var (status, body, _) = await w.ExchangeAsync(code, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("demo.read", Scopes(body));
+        Assert.Equal("""[{"scope":"demo.write","code":"unavailable"}]""", Missing(body));
+        Assert.Equal(["demo.read"], seen.Single().App.Scopes);
+
+        off.Clear();
+        var other = Pkce.New();
+        var second = await w.CodeAsync(w.Url(other, ret: "https://other.example/back"));
+        off["demo.read"] = ConnectUnavailable.NoAi;
+        var none = await w.ExchangeAsync(second, other.Verifier, "https://other.example/back");
+        Assert.Equal(HttpStatusCode.BadRequest, none.Status);
+        Assert.Equal("unavailable", World.ErrorCode(none.Body));
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        Assert.Single(seen);                                                                  // no hook ran
+    }
+
+    [Fact]
+    public async Task A_right_the_key_already_holds_stays_on_a_reconnect_and_is_not_named_missing()
+    {
+        var off = new Dictionary<string, ConnectUnavailable>();
+        await using var w = await World.CreateAsync(Switched(off));
+        var (key, _) = await w.ConnectAsync(want: "demo.read");
+        off["demo.read"] = ConnectUnavailable.NoAi;
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce, want: "demo.read,demo.write"), ("scope_demo.write", "1"));
+        var (status, body, _) = await w.ExchangeAsync(code, pkce.Verifier, keyKeep: 1, bearer: key);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("demo.read,demo.write", Scopes(body));
+        Assert.Equal("", Missing(body));                                                       // and the hook's own field of that name is not passed on
+    }
+
+    [Fact]
+    public async Task Without_the_option_neither_the_page_nor_the_answer_says_anything_new()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        var url = w.Url(pkce);
+        Assert.DoesNotContain("connect-off", (await w.OpenAsync(url)).Html);
+        var (_, body, _) = await w.ExchangeAsync(await w.CodeAsync(url), pkce.Verifier);
+        Assert.Equal(["appId", "scopes", "key", "base", "signin"], JsonDocument.Parse(body).RootElement.EnumerateObject().Select(p => p.Name).ToArray());
+    }
+
     // ---- the install grant (decision 405) ----
 
     private sealed class Codes
@@ -2190,6 +2297,24 @@ public class ConnectTests
                 return ValueTask.FromResult<IReadOnlyDictionary<string, JsonNode?>?>(new Dictionary<string, JsonNode?> { ["signin"] = new JsonObject { ["issuer"] = "https://hub.example", ["clientId"] = "inst-app", ["clientSecret"] = "s3cret-of-the-client" } });
             },
         };
+    }
+
+    [Fact]
+    public async Task An_install_grant_leaves_out_what_cannot_be_given_and_with_nothing_left_keeps_the_code()
+    {
+        var codes = new Codes { Scopes = ["demo.read", "demo.write"], Extras = null };
+        var off = new Dictionary<string, ConnectUnavailable> { ["demo.read"] = ConnectUnavailable.NoAi, ["demo.write"] = ConnectUnavailable.NoAi };
+        await using var w = await World.CreateAsync(codes.Options() with { Extras = [], CannotGive = (scope, origin, ct) => ValueTask.FromResult(off.GetValueOrDefault(scope)) });
+        var none = await w.InstallAsync(Codes.Good);
+        Assert.Equal(HttpStatusCode.BadRequest, none.Status);
+        Assert.Equal("unavailable", World.ErrorCode(none.Body));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        codes.Used.Clear();                                                                    // the fake's own memory is no database: the transaction was not committed
+        off.Remove("demo.read");
+        var some = await w.InstallAsync(Codes.Good);
+        Assert.Equal(HttpStatusCode.OK, some.Status);
+        Assert.Equal("demo.read", Scopes(some.Body));
+        Assert.Equal("""[{"scope":"demo.write","code":"no_ai"}]""", Missing(some.Body));
     }
 
     [Fact]
