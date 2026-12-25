@@ -44,7 +44,7 @@ public class SettingsMenuTests
         {
             var html = await Page(kit, url, member);
             Assert.DoesNotContain("<nav class=\"nav\" aria-label=\"Bereiche\"", html);                // the places are gone from the menu
-            Assert.Matches("""<a class="nav-item nav-back" href="/overview"><svg[^>]*>.*?</svg><span>Zurück</span></a>""", Top(html));       // "Back" is the first entry; no place came from: the app's first place
+            Assert.Matches("""<a class="nav-item nav-back" href="/overview"><svg[^>]*>.*?</svg><span>Einstellungen schließen</span></a>""", Top(html));       // the row that closes the settings is the first entry (decision 1061: the one "Back" is the arrow before the heading); no place came from: the app's first place
             var areas = Areas(html);
             Assert.Contains("href=\"/settings/appearance\"", areas);
             Assert.Contains("class=\"nav-label\"", areas);

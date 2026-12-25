@@ -1,6 +1,7 @@
 # Scripts of the parts that are modules, no custom element of a page (RuleFileTests). One file name a line, sorted; put a new one where it belongs.
 Anchored.js
 AppTouch.js
+Arrow.first.js
 AutoSave.js
 ChartStack.js
 DateText.js
@@ -33,6 +34,7 @@ OpenInDesk.js
 PhoneBack.js
 PhoneStatus.js
 ProgramBar.js
+Return.js
 ServerMark.js
 SettingsLayout.js
 SoftNavPlan.js
