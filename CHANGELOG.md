@@ -8,10 +8,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.138 (tagged 26 Dec)
 
-## 2.0.1-dev.137 (tagged 26 Dec)
-
 - **The parts for tidying (decision 990; only Mail uses them):** from 900 px the keys of a `WorkRow` always stand on the line of the heading. A `PickTile` with more than its examples says so (`All`, additive): the last example is cut and a line under it says how many there are. With a `SumBar` the areas of a `TriPane` end above it.
 - **Fixed (decision 1074): in a window of the desk's own pages from 900 px on the back arrow stood at the right of the page;** it stands before the heading now, as everywhere.
+
+- **Checks only: the walkthrough's list with a search is the months by name** (the catalogue has a longer list with a search of its own before it since decision 1062; the lists were right), and the retry of a proxy's name is tested with a clock of the test's own (`ProxyTrust` takes a `TimeProvider`).
 
 ## 2.0.1-dev.136 (tagged 26 Dec)
 
