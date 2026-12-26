@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.137 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.138 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.137 (tagged 26 Dec)
 
 - **The parts for tidying (decision 990; only Mail uses them):** from 900 px the keys of a `WorkRow` always stand on the line of the heading. A `PickTile` with more than its examples says so (`All`, additive): the last example is cut and a line under it says how many there are. With a `SumBar` the areas of a `TriPane` end above it.
 - **Fixed (decision 1074): in a window of the desk's own pages from 900 px on the back arrow stood at the right of the page;** it stands before the heading now, as everywhere.
