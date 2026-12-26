@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.137 (on dev; the release will be 2.0.1)
 
+- **Fixed (decision 1074): in a window of the desk's own pages from 900 px on the back arrow stood at the right of the page;** it stands before the heading now, as everywhere.
+
 ## 2.0.1-dev.136 (tagged 26 Dec)
 
 - **Look change (decision 1074): the back arrow stands before the page's heading in a window of the desk too, no longer in its title bar.** The desk no longer tells the apps to hide theirs, so an app on 2.0.1-dev.122 or later shows its own
