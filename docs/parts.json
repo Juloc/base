@@ -18650,6 +18650,11 @@
       "states": [],
       "members": [
         {
+          "name": "All",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Cat",
           "type": "int",
           "access": "init"
