@@ -103,14 +103,13 @@ public class DeskWindowsTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_window_has_one_arrow_before_the_app_sign_and_only_a_framed_one_keeps_its_room_from_the_start(bool framed)
+    public void The_arrow_of_the_title_bar_is_hidden_every_page_has_its_own(bool framed)
     {
         var app = new AppEntry("files", "Files", "/icon.svg", "https://files.example.com/");
         var html = HtmlWriterTests.Render((ref Html h) => new DeskWin(app, new DeskWindow("files", "https://files.example.com/", 0.1, 0.1, 0.5, 0.5, "normal"), new Text("files")) { Live = true }.Write(ref h, framed), HtmlWriterTests.Texts([("desk.back", "Back"), .. "desk.open_tab desk.reload desk.minimize desk.maximize desk.window_menu desk.move desk.layouts desk.fullscreen desk.open common.close".Split(' ').Select(k => (k, k))]));
         var arrow = Assert.Single(Regex.Matches(html, "<button class=\"d-wc d-wback\"[^>]*>"));
         foreach (var part in new[] { "type=\"button\"", "data-act=\"back\"", "aria-label=\"Back\"", "title=\"Back\"" }) Assert.Contains(part, arrow.Value);
-        Assert.Equal(framed, arrow.Value.Contains("aria-disabled=\"true\""));
-        Assert.Equal(!framed, arrow.Value.Contains("hidden"));
+        Assert.Contains(" hidden", arrow.Value);      // decision 1074: only a tab of a desk of before still shows it (Desk.js #inBar)
         Assert.True(arrow.Index < html.IndexOf("class=\"ico", StringComparison.Ordinal));
     }
 
