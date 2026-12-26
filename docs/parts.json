@@ -28367,6 +28367,11 @@
           "access": "init"
         },
         {
+          "name": "KeyOpensDialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "NameOnPhone",
           "type": "bool",
           "access": "init"
