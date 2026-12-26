@@ -8,7 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.133 (tagged 26 Dec)
 
-- **Fixed, the parts for tidying (decision 990; no app has them live yet):** `WorkRow` no longer says the page's name a second time beside the arrow back, and from 1280 px its keys stand on that line; `KeyOpensDialog` (additive) opens its key's dialog over the page. A `FilterBar` in the bar of a `TriArea` has its whole width. `PickBoard.Fill` also fills the screen inside a `SwapPart`.
+- **Fixed, the parts for tidying (decision 990; no app has them live yet):** `WorkRow` no longer says the page's name a second time beside the arrow back, and from 1280 px its keys stand on that line; `KeyOpensDialog` (additive) opens its key's dialog over the page. A `FilterBar` in the bar of a `TriArea` has its whole width. `PickBoard.Fill` also fills the screen inside a `SwapPart`. Narrow windows (900 to 1399 px) show the tiles as low rows two beside each other, the `SumBar` never cuts its number or main key, a `WorkRow` without its name is one line on a phone, a rule's small chart is narrower there.
 
 ## 2.0.1-dev.132 (tagged 26 Dec)
 
