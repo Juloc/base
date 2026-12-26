@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.132 (on dev; the release will be 2.0.1)
 
+- **Fixed: `TriPane` on a phone and in a narrow window: Back, a swipe and the phone's key lead from the opened third area to the list, not off the page** (`Step.js`, decision 1067); a reload keeps the step.
+- **Breaking: `TriPane.Auto` is gone** (no app used it in a release): the page writes the first row's content into the third area itself, so nothing changes after the page is seen (decision 878).
+
 ## 2.0.1-dev.131 (tagged 25 Dec)
 
 - **Fixed (decision 1073): the cards of a `WidgetBoard` overlapped where the window was wide and the board was not** (beside a menu, in a desk window). The columns now follow the board's own room (container query): the computer's cards in 4 from 1000 px, below in 2, under 330 px in 1; which device's cards stand is still the window's. **Look change:** while arranging, the keys of a card stand in a row of their own instead of on its content. The markup has a wrapper `wb-room` round `wb-board`.
