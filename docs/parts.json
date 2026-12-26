@@ -26525,11 +26525,6 @@
       "states": [],
       "members": [
         {
-          "name": "Auto",
-          "type": "bool",
-          "access": "init"
-        },
-        {
           "name": "Fill",
           "type": "bool",
           "access": "init"
