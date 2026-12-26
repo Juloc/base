@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.136 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.137 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.136 (tagged 26 Dec)
 
 - **Look change (decision 1074): the back arrow stands before the page's heading in a window of the desk too, no longer in its title bar.** The desk no longer tells the apps to hide theirs, so an app on 2.0.1-dev.122 or later shows its own
   at once and needs no change; a window of the desk's own pages has it in the bar over the page. An arrow that leads nowhere is not drawn in a window, its place stays. In a tab that an older desk was open in, the apps still hide their
