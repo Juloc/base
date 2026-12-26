@@ -6,9 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.133 (on dev; the release will be 2.0.1)
 
-## 2.0.1-dev.132 (tagged 26 Dec)
-
 - **Fixed, the parts for tidying (decision 990; no app has them live yet):** `WorkRow` no longer says the page's name a second time beside the arrow back, and from 1280 px its keys stand on that line; `KeyOpensDialog` (additive) opens its key's dialog over the page. A `FilterBar` in the bar of a `TriArea` has its whole width. `PickBoard.Fill` also fills the screen inside a `SwapPart`.
+
+## 2.0.1-dev.132 (tagged 26 Dec)
 
 - **Fixed: `TriPane` on a phone and in a narrow window: Back, a swipe and the phone's key lead from the opened third area to the list, not off the page** (`Step.js`, decision 1067); a reload keeps the step.
 - **Breaking: `TriPane.Auto` is gone** (no app used it in a release): the page writes the first row's content into the third area itself, so nothing changes after the page is seen (decision 878).
