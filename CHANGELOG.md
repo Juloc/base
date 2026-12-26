@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.132 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.133 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.132 (tagged 26 Dec)
 
 - **Fixed: `TriPane` on a phone and in a narrow window: Back, a swipe and the phone's key lead from the opened third area to the list, not off the page** (`Step.js`, decision 1067); a reload keeps the step.
 - **Breaking: `TriPane.Auto` is gone** (no app used it in a release): the page writes the first row's content into the third area itself, so nothing changes after the page is seen (decision 878).
