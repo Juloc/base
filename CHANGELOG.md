@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.135 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.136 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.135 (tagged 26 Dec)
 
 - **Fixed: "Allow in JulOS" did nothing in an app whose connection holds the right for messages but that sends none** (decisions 1054, 1059; a hub's store grants that right with the first link). The page asked for every held right again and the start refused `notify`. `HubAllowed` now names `notify` only for an app with `SendsHubMessages`, also in `/about.json` (`connect.scopes`); a right that is held already is not taken away. When the start is refused, the page says so, why, and leads to the connection. Back from JulOS, the AI page says "Allowed" and, when the person's own switch is still off, that it is there.
 
