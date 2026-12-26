@@ -7,6 +7,7 @@
 }
 @media (min-width: 600px) {
   .sheet.like-sheet { width: min(560px, calc(100vw - 48px)); }
+  .sheet.like-sheet.size-l { width: min(940px, calc(100vw - 48px)); }     /* size 'l': many rows use the width of a computer instead of its height (decision 1075) */
   .sheet.like-sheet > .sheet-head { padding: var(--s5) var(--s3) var(--s2) var(--s6); }
   .sheet.like-sheet > .sheet-body { padding: var(--s2) var(--s6) var(--s5); }
 }

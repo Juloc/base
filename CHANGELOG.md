@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.140 (on dev; the release will be 2.0.1)
 
+- **A sheet can be wide:** `DialogCard` with `AsSheet` and size `'l'` uses up to 940 px on a computer. Rows of a `CheckList` have a small gap, so ticked rows no longer grow into one block (decision 1075).
+
 ## 2.0.1-dev.139 (tagged 26 Dec)
 
 - **Checks only: the walkthrough's list with a search is the months by name** (the catalogue has a longer list with a search of its own before it since decision 1062; the lists were right), and the retry of a proxy's name is tested with a clock of the test's own (`ProxyTrust` takes a `TimeProvider`).
