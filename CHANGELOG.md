@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.137 (on dev; the release will be 2.0.1)
 
+- **Checks only: the walkthrough's list with a search is the months by name** (the catalogue has a longer list with a search of its own before it since decision 1062; the lists were right), and the retry of a proxy's name is tested with a clock of the test's own (`ProxyTrust` takes a `TimeProvider`).
+
 ## 2.0.1-dev.136 (tagged 26 Dec)
 
 - **Look change (decision 1074): the back arrow stands before the page's heading in a window of the desk too, no longer in its title bar.** The desk no longer tells the apps to hide theirs, so an app on 2.0.1-dev.122 or later shows its own

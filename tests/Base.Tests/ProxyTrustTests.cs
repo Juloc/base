@@ -134,22 +134,54 @@ public class ProxyTrustTests
     {
         var calls = 0;
         var up = false;
-        var trust = new ProxyTrust("caddy", null, _ => { Interlocked.Increment(ref calls); return up ? [Ip("192.0.2.80")] : throw new InvalidOperationException("not yet"); },
-            refresh: TimeSpan.FromHours(1), retry: TimeSpan.FromMilliseconds(40));
+        var clock = new RoundClock();          // the rounds run when the test says so: no waiting, nothing depends on how fast the machine is
+        using var trust = new ProxyTrust("caddy", null, _ => { Interlocked.Increment(ref calls); return Volatile.Read(ref up) ? [Ip("192.0.2.80")] : throw new InvalidOperationException("not yet"); },
+            limit: TimeSpan.FromMinutes(1), time: clock);
         await trust.Settled.WaitAsync(TestContext.Current.CancellationToken);
         Assert.False(trust.IsTrusted(Ip("192.0.2.80")));
-        await Task.Delay(400, TestContext.Current.CancellationToken);
-        Assert.True(Volatile.Read(ref calls) >= 4, "no retry");                // the proxy's container starts after the app
-        up = true;
-        var until = DateTime.UtcNow.AddSeconds(5);
-        while (!trust.IsTrusted(Ip("192.0.2.80")) && DateTime.UtcNow < until) await Task.Delay(20, TestContext.Current.CancellationToken);
+        for (var round = 1; round <= 4; round++)                                  // the proxy's container starts after the app
+        {
+            Assert.Equal(round, Volatile.Read(ref calls));
+            Assert.Equal(ProxyTrust.RetryEvery, clock.Next);
+            clock.Run();
+        }
+        Assert.True(trust.Unresolved);
+        Volatile.Write(ref up, true);
+        clock.Run();
         Assert.True(trust.IsTrusted(Ip("192.0.2.80")));
         Assert.False(trust.Unresolved);
-        await Task.Delay(100, TestContext.Current.CancellationToken);
-        var settledCalls = Volatile.Read(ref calls);
-        await Task.Delay(400, TestContext.Current.CancellationToken);
-        Assert.Equal(settledCalls, Volatile.Read(ref calls));                  // resolved: the pace is the slow one (an hour here)
-        trust.Dispose();
+        Assert.Equal(6, Volatile.Read(ref calls));
+        Assert.Equal(ProxyTrust.RefreshEvery, clock.Next);                        // resolved: the pace is the slow one
+        clock.Run();
+        Assert.Equal(7, Volatile.Read(ref calls));
+        Assert.Equal(ProxyTrust.RefreshEvery, clock.Next);
+    }
+
+    /// <summary>A clock with one timer that never runs by itself: <see cref="Next"/> says when it is due, <see cref="Run"/> lets that moment come.</summary>
+    private sealed class RoundClock : TimeProvider, ITimer
+    {
+        private Action _callback = () => { };
+
+        public TimeSpan Next { get; private set; } = Timeout.InfiniteTimeSpan;
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            _callback = () => callback(state);
+            Next = dueTime;
+            return this;
+        }
+
+        public bool Change(TimeSpan dueTime, TimeSpan period) { Next = dueTime; return true; }
+
+        public void Run()
+        {
+            Assert.NotEqual(Timeout.InfiniteTimeSpan, Next);
+            Next = Timeout.InfiniteTimeSpan;
+            _callback();
+        }
+
+        public void Dispose() { }
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
     [Fact]
