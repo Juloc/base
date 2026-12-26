@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.135 (on dev; the release will be 2.0.1)
 
+- **Fixed: "Allow in JulOS" did nothing in an app whose connection holds the right for messages but that sends none** (decisions 1054, 1059; a hub's store grants that right with the first link). The page asked for every held right again and the start refused `notify`. `HubAllowed` now names `notify` only for an app with `SendsHubMessages`, also in `/about.json` (`connect.scopes`); a right that is held already is not taken away. When the start is refused, the page says so, why, and leads to the connection. Back from JulOS, the AI page says "Allowed" and, when the person's own switch is still off, that it is there.
+
 ## 2.0.1-dev.134 (tagged 26 Dec)
 
 - **Fixed, the parts for tidying (decision 990; no app has them live yet):** `WorkRow` no longer says the page's name a second time beside the arrow back, and from 1280 px its keys stand on that line; `KeyOpensDialog` (additive) opens its key's dialog over the page. A `FilterBar` in the bar of a `TriArea` has its whole width. `PickBoard.Fill` also fills the screen inside a `SwapPart`. Narrow windows (900 to 1399 px) show the tiles as low rows two beside each other, the `SumBar` never cuts its number or main key, a `WorkRow` without its name is one line on a phone, a rule's small chart is narrower there.
