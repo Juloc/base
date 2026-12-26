@@ -333,6 +333,7 @@ public class ConnectAskTests
         Assert.False((await ai.StateAsync(admin.Id, World.Ct)).Configured);
         Assert.Contains("no centre is connected", StartAppKit.Plain(await Card(admin)));
         Assert.DoesNotContain(AllowAi, await Card(admin));
+        Assert.DoesNotContain("Allowed.", StartAppKit.Plain((await w.A.VisitAsync("/settings/ai?outside=ai&result=allowed", admin)).Html));      // a made-up address says nothing
 
         // the hub alone: not set up, nothing is sent, one sentence, and the key only for who may
         Assert.Equal("ok", await w.ConnectAsync("hub", ["signin"]));
@@ -362,6 +363,11 @@ public class ConnectAskTests
         Assert.Equal("/settings/ai?outside=ai&result=allowed", StartAppKit.Location(response));
         Assert.Equal(AiAddress, (await w.Get<HubKeyStore>().GetAiAsync(World.Ct)).Url);
         Assert.True((await ai.StateAsync(admin.Id, World.Ct)).Configured);
+        const string landed = "/settings/ai?outside=ai&result=allowed";
+        Assert.Contains("Allowed. This app may use the AI now.", StartAppKit.Plain((await w.A.VisitAsync(landed, admin)).Html));
+        Assert.DoesNotContain("Switch it on for yourself here.", StartAppKit.Plain((await w.A.VisitAsync(landed, admin)).Html));       // hers is on
+        Assert.Contains("Switch it on for yourself here.", StartAppKit.Plain((await w.A.VisitAsync(landed, mia)).Html));
+        Assert.DoesNotContain("Allowed.", StartAppKit.Plain(await Card(admin)));
         Assert.Contains("name=\"ai_enabled\"", await Card(mia));
         Assert.DoesNotContain(AllowAi, await Card(admin));
         Assert.DoesNotContain(AllowAi, (await w.A.VisitAsync("/settings/connections", admin)).Html);
@@ -407,6 +413,54 @@ public class ConnectAskTests
         Assert.False(await After());                                                           // linked for the sign-in only
         await w.ADb.ExecAsync("update app_connections set scopes = '{ai,signin}'");
         Assert.True(await After());                                                            // the hub granted the AI and named no address of it
+    }
+
+    // ---- a right the connection holds and this app may not ask for ----
+
+    [Theory]
+    [InlineData("ai")]
+    [InlineData("google")]
+    public async Task A_link_that_holds_the_right_for_messages_in_an_app_that_sends_none_still_gets_the_ai_and_google(string right)
+    {
+        await using var w = await World.CreateAsync(GoogleHub(), outside: true);
+        Assert.False(w.Get<BaseAppOptions>().SendsHubMessages);
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["signin"]));
+        await w.ADb.ExecAsync("update app_connections set scopes = '{signin,notify}'");         // as a hub's store linked it in one go
+        var (pressed, html) = await w.PressAsync($"/settings/outside/{right}/allow", "connect.ask");
+        var consent = World.GoneOn(pressed, html);
+        Assert.Equal($"signin,{right},report", World.Q(consent, "want"));                       // never notify: the start refuses it for this app
+        var back = await w.AllowAsync(consent, "signin", right);
+        var response = await w.A.Client.SendAsync(w.A.Get(back.PathAndQuery, w.AAdmin.Who.Token, null, "startapp_allowfor=" + right), World.Ct);
+        Assert.Equal($"/settings/{right}?outside={right}&result=allowed", StartAppKit.Location(response));
+        var held = (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!.Scopes;
+        Assert.Contains(right, held);
+        Assert.Contains("signin", held);
+    }
+
+    [Fact]
+    public void What_is_asked_again_is_what_the_app_may_ask_for_and_messages_only_with_the_sign_in()
+    {
+        var quiet = new BaseAppOptions("a", "A", typeof(ConnectAskTests).Assembly) { HubScopes = ["tools"] };
+        var sends = quiet with { SendsHubMessages = true };
+        Assert.DoesNotContain("notify", AskRules.HubAllowed(quiet));
+        Assert.Contains("notify", AskRules.HubAllowed(sends));
+        Assert.Equal(["signin", "tools", "ai"], AskRules.AskMore(quiet, ["signin", "tools", "notify"], "ai"));
+        Assert.Equal(["signin", "tools", "notify", "ai"], AskRules.AskMore(sends, ["signin", "tools", "notify"], "ai"));
+        Assert.Equal(["ai"], AskRules.AskMore(sends, ["notify", "gone", "ai"], "ai"));
+    }
+
+    [Fact]
+    public async Task A_start_that_is_refused_says_why_on_the_page()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["signin"]));
+        await w.Get<HubKeyStore>().SaveAsync("https://other.example", null, "a-key-typed-by-hand", World.Ct);
+        var (response, html) = await w.PressAsync(AllowAi, "connect.ask");
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        var said = StartAppKit.Plain(html);
+        Assert.Contains("That did not work, JulOS was not asked.", said);
+        Assert.Contains("This app is connected to another hub.", said);                         // a reason that belongs to a field of the connect page
+        Assert.Contains("href=\"/settings/connect\"", html);
     }
 
     // ---- allow Google at the hub (decision 1054) ----

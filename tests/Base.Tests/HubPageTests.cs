@@ -732,8 +732,11 @@ public partial class HubPageTests
         Assert.Equal(BeginConnectAsk.ReturnPath, about.GetProperty("back").GetString());
         var roles = kit.App.Services.GetRequiredService<Base.Accounts.AppRoles>().All.Select(r => r.Key);
         Assert.Equal(roles, about.GetProperty("roles").EnumerateArray().Select(e => e.GetString()));          // the list the connect page sends as signin_roles
-        Assert.Equal(["ai", "signin", "notify", "report", "vault", "hosts"], about.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()));
+        Assert.Equal(["ai", "signin", "report", "vault", "hosts"], about.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()));
         Assert.Equal(3, about.EnumerateObject().Count());                                                       // nothing beyond back, roles and scopes
+        await using var sdb = await TestDb.CreateAsync(migrate: false);
+        await using var sends = await StartAppKit.StartAsync(sdb, options: o => o with { SendsHubMessages = true });                   // the right to send messages: only an app that sends them wants it
+        Assert.Contains("\"notify\"", JsonDocument.Parse(await sends.Client.GetStringAsync("/api/about", TestContext.Current.CancellationToken)).RootElement.GetProperty("connect").GetProperty("scopes").GetRawText());
     }
 
     [Fact]
