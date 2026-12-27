@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.141 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.142 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.141 (tagged 27 Dec)
 
 - **The framework's texts are short:** `START.md`, a short `GUIDE.md`, the security rules; finished plans, reports and history left the repository (git keeps them). Apps get the new short start page with `new-app.sh` (decision 1076).
 The release of everything under the 2.0.0-dev headings below: the family's new look and way of working. The move from 1.4 is `docs/UPGRADE-2.0.md`; back up the app's volumes first.
