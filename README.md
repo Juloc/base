@@ -40,8 +40,6 @@ docker compose logs app
 
 Open `http://localhost:8080`, enter the setup code from the log and create the first account. The app runs; replace the example (a list of things to remember) by what the app is for. The parts of the interface with their code are at `/base/catalog` of every running app.
 
-**From 1.x to 2.0:** [docs/UPGRADE-2.0.md](docs/UPGRADE-2.0.md) says what an app does to move, and the way back.
-
 **Update:** `scripts/check-app.sh ../notes` shows how far an app is behind; `scripts/sync-base.sh ../notes` renews its copy of the base from the newest release. Read the changelog first, then build and look at the app.
 
 **Backup:** the base keeps nothing of its own. An app keeps everything in its two volumes (`data` and `db`); back those up as its README says.
@@ -51,7 +49,7 @@ Open `http://localhost:8080`, enter the setup code from the log and create the f
 - [docs/GUIDE.md](docs/GUIDE.md): how an app uses the base (options of `new-app.sh`, how a page, a service and a text are written, installing as an app, interfaces for devices, the AI).
 - [docs/RULES.md](docs/RULES.md): the rulebook with its numbered rules; [docs/DECISIONS.md](docs/DECISIONS.md), [docs/LESSONS.md](docs/LESSONS.md).
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): working on the base itself (tests, versions, the pictures).
-- [docs/SIGN-IN-WITH-HUB.md](docs/SIGN-IN-WITH-HUB.md), [docs/CONTRACT.md](docs/CONTRACT.md), [docs/AI-CLIENT.md](docs/AI-CLIENT.md): the hub.
-- [docs/IDEAS.md](docs/IDEAS.md): what is not here yet. [CHANGELOG.md](CHANGELOG.md), [THIRD-PARTY.md](THIRD-PARTY.md).
+- [docs/SIGN-IN-WITH-HUB.md](docs/SIGN-IN-WITH-HUB.md), [docs/CONTRACT.md](docs/CONTRACT.md): the hub.
+- [CHANGELOG.md](CHANGELOG.md), [THIRD-PARTY.md](THIRD-PARTY.md).
 
 Licence: [MIT](LICENSE).

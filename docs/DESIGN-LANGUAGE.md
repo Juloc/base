@@ -1,6 +1,6 @@
 # The design language of the family (the 3D look)
 
-The one place that says how things look and why. It holds **principles, rules and the names of tokens, never numbers**: every number (a pixel, an alpha, a lightness) lives in `src/Base.Ui/Kit/tokens.css`, so this page cannot go out of date. If a rule here and a value there disagree, the value is the truth and this page is fixed in the same commit. Decided by the owner on 17 and 18 December 2026 (the preview and its steps are the reference pictures); it replaces the look chapters of [DESIGN-0.4.md](DESIGN-0.4.md) that are marked there.
+The one place that says how things look and why. It holds **principles, rules and the names of tokens, never numbers**: every number (a pixel, an alpha, a lightness) lives in `src/Base.Ui/Kit/tokens.css`, so this page cannot go out of date. If a rule here and a value there disagree, the value is the truth and this page is fixed in the same commit. Decided by the owner on 17 and 18 December 2026 (the preview and its steps are the reference pictures); it replaces the look chapters of DESIGN-0.4.md that are marked there.
 
 The guiding image: the interface looks like the new app icons, soft 3D with crisp edges and vivid colour. Less colour overall, but where there is colour it is clear.
 

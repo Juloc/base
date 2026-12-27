@@ -1,19 +1,25 @@
-# base: working rules
+# base: start here
 
-The shared base of the app family: every new app is made from this repository. Short list; if a rule does not help, delete it.
+The shared framework of the app family: C# modules, the look, scripts; an app gets a copy in `base/`. Read [docs/START.md](docs/START.md) first, then [docs/STATE.md](docs/STATE.md). The owner's agent rules apply on top.
 
-0. **The owner's ground rules apply on top** (the agent rules, loaded from `~/.claude/CLAUDE.md` on the owner's machine).
-1. **The rulebook is [docs/RULES.md](docs/RULES.md), a short guide** (decision 728): MUST only for security, with tests; everything else is a GUIDE point of one sentence. Rules have numbers (`AUTH-03`); cite them. A change to a MUST rule changes the rule, its test and the code in one commit. The long texts of 2.0.1-dev.6 are in `docs/history/RULES-2.0.1-dev.6.md`.
-2. **Nothing is built twice** (CODE-07, decision 727, the owner, 13 Dec evening): an app chat that needs a shared part the base lacks builds it directly in this repository on its own branch; this chat checks build, tests and security and merges into `dev` the same day. No copies in apps, nothing moves out of the base. Later steps are not built ahead.
-3. **Own code, few packages** (CODE-02, CODE-03): Npgsql, Argon2, Microsoft's token library, Fido2 (passkeys), NSec/libsodium and Microsoft.Bcl.Cryptography (Web Push), NetVips (pictures), and for the optional `Base.Ocr` only RapidOcrNet, OnnxRuntime, SkiaSharp, PdfPig and PDFtoImage (decision 740); nothing else without the owner's yes in this chat and this list changed. Never write cryptography, password hashing, WebAuthn or TLS.
-4. **No build step in the browser** (CODE-06), **plain SQL with numbered migrations** (DATA-01, DATA-02), **settings in the app** (OPS-03), **a Compose file without variables** (OPS-02). **Pages are written by the server and work without script** (PAGE-01); a page loads, then renders, and calls services, never SQL (PAGE-02); **the backend has three layers behind services** (SVC-01); **every page has budgets** (PERF-01 to PERF-04).
-5. **Nothing private in the repository or its history** (SEC-06): no domain names, real addresses, host names, keys, tokens, passwords or personal paths; examples use `192.0.2.x` and `example.com`. Look at `git diff` before every push.
-6. **Never type a real password.** Test accounts use throwaway values on localhost only.
-7. **Test sparingly, verify by running** (TEST-01 to TEST-04): before every push `tools/check.sh` (the build, the page budgets, the tests, the walkthrough of the start app; last line `check: green`; it blocks only on build, tests, migration and guards, the walkthrough and budgets are warnings, decision 725), then look at its pictures or the running start app (375 px and wide, light and dark). Say what was not checked. A test that is red without a cause in the code is taken out the same day and gets a fix of its own.
-8. **Everything an app relies on is a promise.** Changing a file under `src/` changes every app at its next sync: bump `VERSION`, write the `CHANGELOG.md` entry, mark what breaks. Before a release run `scripts/outdated.sh` (OPS-07): versions are looked up live, never taken from memory.
-9. **Docs change with behaviour**, in the same commit. Small decisions go into [docs/DECISIONS.md](docs/DECISIONS.md), one sentence with its reason.
-10. **Commits** are small with a clear subject, never force. Work goes to `dev` without asking (agent rules C-04): build branches are merged there, dev releases are pre-release tags. One change is one result, small and short-lived; while the build of `dev` or `main` is red nothing else is merged, the fix goes first (TEST-03). A release is `dev` merged into `main` with the tag and GitHub Release, only with the owner's yes; a change that alters every app's look is shown to him first. Build chats run on Sonnet, this chat on Opus (C-20).
+## A change gets in
 
-## Where to look
+1. A branch from `dev`; small commits, docs in the same commit, `CHANGELOG.md` line.
+2. Tests of what changed; the full run on GitHub (`tools/check-gh.sh`). Then merge into `dev`; never force. A red `dev` is fixed first.
+3. A tag (dev pre-release); apps are lifted by `scripts/lift-apps.sh`. A release into `main` needs the owner's yes.
 
-**Never read `docs/GUIDE.md` or the files in `docs/history/` whole** (100 to 500 KB); `docs/RULES.md` is about 28 KB, still read it by rule. Find the rule in [docs/RULES-INDEX.md](docs/RULES-INDEX.md) (one line per rule), then `grep -n 'AUTH-03 ' docs/RULES.md`; find a section of the guide in [docs/GUIDE-CONTENTS.md](docs/GUIDE-CONTENTS.md) and read its lines with `sed -n 'a,bp'`; search the decisions with `grep` in `docs/DECISIONS.md` (one line each since 728) and `docs/history/DECISIONS-1-to-727.md`. Where a module or file lives: [docs/MAP.md](docs/MAP.md). How an app uses the base: [docs/GUIDE.md](docs/GUIDE.md). The agreed design: `docs/BASE.md` in the JulOS repository. After a change to `docs/RULES.md` or `docs/GUIDE.md` run `scripts/rules-index.sh` (`tools/check.sh` fails on a stale index).
+## Special here
+
+- Everything an app relies on is a promise: bump `VERSION`, mark what breaks. Before a release `scripts/outdated.sh`.
+- MUST rules of [docs/RULES.md](docs/RULES.md) are security: rule, test and code change in one commit.
+- The CSS budget is full; a CSS override needs an entry (`tests/Base.Tests/css-overrides.txt`, KIT-07).
+- Generated files (`RULES-INDEX.md`, `GUIDE-CONTENTS.md`, `PARTS-INDEX.md` and others) are made by `tools/gen-gh.sh` or `scripts/rules-index.sh`, never edited.
+- Packages: only Npgsql, Argon2, Microsoft's token library, Fido2, NSec/libsodium, Microsoft.Bcl.Cryptography, NetVips, and in `Base.Ocr` RapidOcrNet, OnnxRuntime, SkiaSharp, PdfPig, PDFtoImage. No new one without the owner's yes; never own cryptography.
+- A shared part an app needs is built here, never copied into the app.
+- Nothing private in the repository or history (SEC-06): examples use `example.com`, `192.0.2.x`. Never type a real password.
+
+## Where things are
+
+- Code: [docs/MAP.md](docs/MAP.md). How it is written: [docs/GUIDE.md](docs/GUIDE.md) (find the lines in [docs/GUIDE-CONTENTS.md](docs/GUIDE-CONTENTS.md)).
+- Rules by number: [docs/RULES-INDEX.md](docs/RULES-INDEX.md), then `grep -n 'AUTH-03 ' docs/RULES.md`.
+- Why: `grep` in [docs/DECISIONS.md](docs/DECISIONS.md). Mishaps: [docs/LESSONS.md](docs/LESSONS.md).

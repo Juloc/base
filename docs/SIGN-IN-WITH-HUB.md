@@ -83,8 +83,7 @@ Everything takes effect at once, without a restart. Nothing of this is in an env
 
 Browser, app and hub must all use the same address for each of them (the hub's address is the issuer in every token; the app's address is compared exactly). `localhost` is wrong inside a container. Use names under
 `.localhost` (both sides accept them as "this machine"), put them as **network aliases** on one shared Docker network, and let each service listen on the **same port inside as outside**:
-`http://julos.localhost:18390` and `http://startapp.localhost:18391`. In the hub, tick "App on the local network" for the app (its alias resolves to the Docker network). The whole run, step by step,
-with what worked and what did not: [HUB-TRIAL.md](HUB-TRIAL.md).
+`http://julos.localhost:18390` and `http://startapp.localhost:18391`. In the hub, tick "App on the local network" for the app (its alias resolves to the Docker network).
 
 ## Things to know
 
@@ -101,7 +100,7 @@ with what worked and what did not: [HUB-TRIAL.md](HUB-TRIAL.md).
 
 ## Checked and not checked
 
-The tests (`tests/Base.Tests/HubSignInTests.cs`) run the whole flow against a small hub in the test project that signs with a test key: success, wrong `state`, missing flow cookie, repeated callback, wrong `nonce`, issuer, audience, expired, wrong key, `none`, HS256, unknown role, unreachable hub, logout token (valid, wrong signature, wrong audience, expired, repeated, ID token instead of logout token). A sign-in against a real JulOS 0.26.0 on one machine was done by hand on 2026-11-24 (every case of the list a to l, see [plans/HUB-TRIAL.md](plans/HUB-TRIAL.md)); it is not automated. Not tried: a key rotation at the hub with a running app, real https behind a proxy, browsers other than Chromium.
+The tests (`tests/Base.Tests/HubSignInTests.cs`) run the whole flow against a small hub in the test project that signs with a test key: success, wrong `state`, missing flow cookie, repeated callback, wrong `nonce`, issuer, audience, expired, wrong key, `none`, HS256, unknown role, unreachable hub, logout token (valid, wrong signature, wrong audience, expired, repeated, ID token instead of logout token). A sign-in against a real JulOS 0.26.0 on one machine was done by hand on 2026-11-24 (every case of the list a to l); it is not automated. Not tried: a key rotation at the hub with a running app, real https behind a proxy, browsers other than Chromium.
 
 ## Inside a window of the hub (0.4.4)
 
