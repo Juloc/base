@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.141 (on dev; the release will be 2.0.1)
 
+- **The framework's texts are short:** `START.md`, a short `GUIDE.md`, the security rules; finished plans, reports and history left the repository (git keeps them). Apps get the new short start page with `new-app.sh` (decision 1076).
+
 ## 2.0.1-dev.140 (tagged 27 Dec)
 
 - **A sheet can be wide:** `DialogCard` with `AsSheet` and size `'l'` uses up to 940 px on a computer. Rows of a `CheckList` have a small gap, so ticked rows no longer grow into one block (decision 1075).

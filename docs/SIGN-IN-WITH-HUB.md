@@ -100,7 +100,7 @@ Browser, app and hub must all use the same address for each of them (the hub's a
 
 ## Checked and not checked
 
-The tests (`tests/Base.Tests/HubSignInTests.cs`) run the whole flow against a small hub in the test project that signs with a test key: success, wrong `state`, missing flow cookie, repeated callback, wrong `nonce`, issuer, audience, expired, wrong key, `none`, HS256, unknown role, unreachable hub, logout token (valid, wrong signature, wrong audience, expired, repeated, ID token instead of logout token). A sign-in against a real JulOS 0.26.0 on one machine was done by hand on 2026-11-24 (every case of the list a to l, see [plans/HUB-TRIAL.md](plans/HUB-TRIAL.md)); it is not automated. Not tried: a key rotation at the hub with a running app, real https behind a proxy, browsers other than Chromium.
+The tests (`tests/Base.Tests/HubSignInTests.cs`) run the whole flow against a small hub in the test project that signs with a test key: success, wrong `state`, missing flow cookie, repeated callback, wrong `nonce`, issuer, audience, expired, wrong key, `none`, HS256, unknown role, unreachable hub, logout token (valid, wrong signature, wrong audience, expired, repeated, ID token instead of logout token). A sign-in against a real JulOS 0.26.0 on one machine was done by hand on 2026-11-24 (every case of the list a to l); it is not automated. Not tried: a key rotation at the hub with a running app, real https behind a proxy, browsers other than Chromium.
 
 ## Inside a window of the hub (0.4.4)
 
