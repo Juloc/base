@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.144 (on dev; the release will be 2.0.1)
 
+- **Push is offered in the hub's notices panel** (`DeskFrame.OfferPush`, decision 1079), and a device that is switched on gets a test message at once.
+
 ## 2.0.1-dev.143 (tagged 27 Dec)
 
 - **The check is red only when something is broken** (decision 1078): the ui guard warns, the number of tests may fall.

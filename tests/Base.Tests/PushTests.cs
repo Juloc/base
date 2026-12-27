@@ -487,6 +487,8 @@ public class PushTests
         Assert.True((await Rig.Json(made)).GetProperty("created").GetBoolean());
         Assert.Equal(d.Endpoint, Assert.Single(await r.ListAsync(r.Ann)).Endpoint);
         Assert.False((await Rig.Json(await r.Send(Subscribe, d.Json(), r.Ann))).GetProperty("created").GetBoolean());    // the same device again: updated
+        // one test message for the new device, none for the same one again (decision 1079)
+        Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from notifications where kind = 'push.test'"));
 
         // Bob cannot take Ann's device, and cannot remove it by sending its endpoint (it is "not found" for him)
         var taken = await r.Send(Subscribe, d.Json(), r.Bob);
