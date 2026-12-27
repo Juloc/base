@@ -5,7 +5,7 @@ using StartApp;
 namespace Base.Tests;
 
 /// <summary>
-/// An app page in the frame of the hub's desk on a phone (decision 851): the shell's three buttons are the navigation, so the page is written with the class <c>hub-framed</c> (the stylesheet then leaves out its bottom bar of places). A visit on its own,
+/// An app page in the frame of the hub's desk on a phone (decision 851) is written with the class <c>hub-framed</c>, which keeps the place of its back arrow (Return.css). A visit on its own,
 /// a frame nobody may frame, and a frame of the page's own origin never get it.
 /// </summary>
 public class HubFramedTests
@@ -48,16 +48,16 @@ public class HubFramedTests
     }
 }
 
-/// <summary>The bar of places is left out only for the phone shell's frame: the stylesheet needs the class Dock.js sets from the frame's name, and the desk names its frames only on a phone.</summary>
-public class PhoneShellFrameTests
+/// <summary>The bar of places never goes away inside the hub (decision 1077): no style hides it for a framed page, and the frame's name only tells <c>baseDesk.open</c> that a phone has one screen.</summary>
+public class FramedBarTests
 {
     [Fact]
-    public void The_pill_is_hidden_only_when_the_frame_is_the_phone_shells_and_kit_js_reads_the_same_name()
+    public void No_style_hides_the_bar_of_places_of_a_framed_page()
     {
         var css = Repo.AllCss();
-        Assert.Contains("html.in-phone-shell .shell.hub-framed .pill { display: none; }", css);
-        Assert.DoesNotContain("}\n@media (max-width: 599px) { .shell.hub-framed .pill", css);
-        Assert.Contains("window.name === 'b-phone-shell'", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Dock", "Dock.js")));
+        Assert.DoesNotContain("in-phone-shell", css);
+        Assert.DoesNotMatch(@"hub-framed[^{}]*\.pill[^{}]*\{[^}]*display:\s*none", css);
+        Assert.Contains("window.name === 'b-phone-shell'", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "dock.js")));
         Assert.Contains("frameName(matchMedia(PHONE).matches)", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "DeskFrame", "Desk.js")));
     }
 }
