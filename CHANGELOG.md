@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.142 (on dev; the release will be 2.0.1)
 
 - **An app keeps its bar of places inside the hub on a phone** (decision 1077): the other pages of an app were out of reach there.
+- **Turning a phone keeps the app:** turned back, the app in front fills the screen again instead of having no size.
 
 ## 2.0.1-dev.141 (tagged 27 Dec)
 
