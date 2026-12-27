@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.145 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.146 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.145 (tagged 28 Dec)
 
 - **Pages no longer move when the font arrives late** (decision 1080): `font-display: optional`, the next page has the font.
 - **No page goes through a service worker any more** (decision 1081): it only shows the phone push. `/offline.html` is gone.
