@@ -17,6 +17,16 @@ public partial class RulebookTests
     private static IReadOnlyList<(string Id, string Level, string Text)> Rules() =>
         [.. RuleLine().Matches(Repo.Read("docs", "RULES.md")).Select(m => (m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value))];
 
+    private static string[] Dropped() =>
+        [.. Regex.Match(Repo.Read("docs", "RULES.md"), @"^Dropped: (.+)\.$", RegexOptions.Multiline).Groups[1].Value.Split(", ", StringSplitOptions.RemoveEmptyEntries)];
+
+    [Fact]
+    public void A_dropped_number_is_never_a_rule_again()
+    {
+        Assert.NotEmpty(Dropped());
+        Assert.Empty(Dropped().Intersect(Rules().Select(r => r.Id)));
+    }
+
     [Fact]
     public void Rule_numbers_are_unique_well_formed_and_every_MUST_rule_says_why()
     {
@@ -62,6 +72,8 @@ public partial class RulebookTests
     public void Every_rule_number_cited_in_the_code_is_a_rule()
     {
         var ids = Rules().Select(r => r.Id).ToHashSet();
+        // a rule a test or START.md covers has no line of its own: its number stays taken on the "Dropped:" line and may still be cited
+        ids.UnionWith(Dropped());
         var cite = new Regex(@"\b(" + string.Join('|', Areas) + @")-\d\d\b");
         var unknown = new List<string>();
         foreach (var file in RuleFileTests.Files(["src", "samples", "scripts", "tools", "templates", "tests", ".github"], "*"))

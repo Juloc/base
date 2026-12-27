@@ -22,7 +22,7 @@ To look at the start app, `tools/check.sh` walks it (pictures included), or make
 
 - The parts: [CLAUDE.md](../CLAUDE.md) has the map of the code and the working rules.
 - Decisions with their reasons: [DECISIONS.md](DECISIONS.md). Third-party code: [THIRD-PARTY.md](../THIRD-PARTY.md).
-- The contract between an app and the hub (draft; stage 1 is built): [CONTRACT.md](CONTRACT.md). The first trial against a real hub: [HUB-TRIAL.md](HUB-TRIAL.md). The agreed design is `docs/BASE.md` in the JulOS repository.
+- The contract between an app and the hub (draft; stage 1 is built): [CONTRACT.md](CONTRACT.md). The agreed design is `docs/BASE.md` in the JulOS repository.
 
 ## The quick check on GitHub
 

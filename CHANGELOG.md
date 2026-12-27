@@ -1427,7 +1427,7 @@ Fixes of the small kit and page faults the app chats reported after 2.0.0.
 
 ## 2.0.0 (2026-12-13)
 
-The release of everything under the 2.0.0-dev headings below: the family's new look and way of working. The move from 1.4 is [docs/UPGRADE-2.0.md](docs/UPGRADE-2.0.md); back up the app's volumes first.
+The release of everything under the 2.0.0-dev headings below: the family's new look and way of working. The move from 1.4 is `docs/UPGRADE-2.0.md`; back up the app's volumes first.
 
 *Fix: a hidden layer of a stacked area chart no longer leaves a gap (decision 534, overrules part of 321).* The layers that stay are stacked again from 0 under the same scale, so the chart never shows a wrong value. The server adds `data-top` (svg) and `data-v` (each layer) for it; the page without script is unchanged.
 
@@ -2695,7 +2695,7 @@ Two additions for an app that moves onto the base with a database and clients of
 
 ## 0.3.1
 
-**The repository is public now, under the MIT licence** ([LICENSE](LICENSE)). The contract with the hub and the first trial against a real hub moved to [docs/CONTRACT.md](docs/CONTRACT.md) and [docs/HUB-TRIAL.md](docs/HUB-TRIAL.md); the other drafts left the repository.
+**The repository is public now, under the MIT licence** ([LICENSE](LICENSE)). The contract with the hub and the first trial against a real hub moved to [docs/CONTRACT.md](docs/CONTRACT.md) and `docs/HUB-TRIAL.md`; the other drafts left the repository.
 
 **Second round of the look: more JulOS, and a little Jularr.** Same markup and API; one **visible change for every app**: a `.list` outside a card is now tiles with a space between (inside a card, or as `.list.lines`, the rows are lines as before), and an app that put a list in `.card.flush` should drop the card.
 
@@ -2720,7 +2720,7 @@ Two additions for an app that moves onto the base with a database and clients of
 
 ## 0.2.1
 
-First trial against a real JulOS 0.26.0 (everything local, [docs/HUB-TRIAL.md](docs/HUB-TRIAL.md)): the sign-in flow fits; two things did not and are fixed here.
+First trial against a real JulOS 0.26.0 (everything local, `docs/HUB-TRIAL.md`): the sign-in flow fits; two things did not and are fixed here.
 
 - **Signing out of the app returns to the app (AUTH-13, AUTH-14).** The ID token of the hub stays on the session as the hint for the hub's sign-out (migration `accounts/003_hub_hint`,
   `sessions.hub_hint`, deleted with the session); the sign-out address now has `id_token_hint` and `post_logout_redirect_uri` (`/` of the app). The hub then signs out without asking and sends the

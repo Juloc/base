@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Moves an app of 0.x to 1.0 (docs/DESIGN-1.0.md, section 7): the mechanical part, and a report of what is left for the hand.
+# Moves an app of 0.x to 1.0: the mechanical part, and a report of what is left for the hand.
 #
 #   scripts/migrate-1.0.sh <app folder> [--head] [--pre] [--force]
 #
