@@ -7,6 +7,9 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.141 (on dev; the release will be 2.0.1)
 
 - **The framework's texts are short:** `START.md`, a short `GUIDE.md`, the security rules; finished plans, reports and history left the repository (git keeps them). Apps get the new short start page with `new-app.sh` (decision 1076).
+The release of everything under the 2.0.0-dev headings below: the family's new look and way of working. The move from 1.4 is `docs/UPGRADE-2.0.md`; back up the app's volumes first.
+**The repository is public now, under the MIT licence** ([LICENSE](LICENSE)). The contract with the hub and the first trial against a real hub moved to [docs/CONTRACT.md](docs/CONTRACT.md) and `docs/HUB-TRIAL.md`; the other drafts left the repository.
+First trial against a real JulOS 0.26.0 (everything local, `docs/HUB-TRIAL.md`): the sign-in flow fits; two things did not and are fixed here.
 
 ## 2.0.1-dev.140 (tagged 27 Dec)
 
@@ -1431,8 +1434,6 @@ Fixes of the small kit and page faults the app chats reported after 2.0.0.
 
 ## 2.0.0 (2026-12-13)
 
-The release of everything under the 2.0.0-dev headings below: the family's new look and way of working. The move from 1.4 is `docs/UPGRADE-2.0.md`; back up the app's volumes first.
-
 *Fix: a hidden layer of a stacked area chart no longer leaves a gap (decision 534, overrules part of 321).* The layers that stay are stacked again from 0 under the same scale, so the chart never shows a wrong value. The server adds `data-top` (svg) and `data-v` (each layer) for it; the page without script is unchanged.
 
 *Fixes (JulOS on dev.74):* the title of a `Card { Flush = true }` has the card's inner room, so its first letter is no longer cut by the round edge; a page reached with `?nodesk=1` loads `kit.js`, which takes the mark out of the address (decision 509), also on a plain list page; a table row's joined line on a phone puts a dot only after a cell that wrote something, so an empty first cell leaves no leading "·" (the AI app).
@@ -2699,8 +2700,6 @@ Two additions for an app that moves onto the base with a database and clients of
 
 ## 0.3.1
 
-**The repository is public now, under the MIT licence** ([LICENSE](LICENSE)). The contract with the hub and the first trial against a real hub moved to [docs/CONTRACT.md](docs/CONTRACT.md) and `docs/HUB-TRIAL.md`; the other drafts left the repository.
-
 **Second round of the look: more JulOS, and a little Jularr.** Same markup and API; one **visible change for every app**: a `.list` outside a card is now tiles with a space between (inside a card, or as `.list.lines`, the rows are lines as before), and an app that put a list in `.card.flush` should drop the card.
 
 - **Pages:** `shell()` builds the head of the page in the page: big title (`view.title`), a second line (new `view.sub`), the main action at the right (`view.actions`), the way back on wide screens; on the phone a small bar with the app name that shows the title once the page has scrolled. A `nav` place with `foot: true` goes into a second group at the bottom of the side list. The selected place is a soft filled pill over the whole width.
@@ -2723,8 +2722,6 @@ Two additions for an app that moves onto the base with a database and clients of
 - Catalogue: the section "The look and where it comes from" with the mapping of roles to tokens.
 
 ## 0.2.1
-
-First trial against a real JulOS 0.26.0 (everything local, `docs/HUB-TRIAL.md`): the sign-in flow fits; two things did not and are fixed here.
 
 - **Signing out of the app returns to the app (AUTH-13, AUTH-14).** The ID token of the hub stays on the session as the hint for the hub's sign-out (migration `accounts/003_hub_hint`,
   `sessions.hub_hint`, deleted with the session); the sign-out address now has `id_token_hint` and `post_logout_redirect_uri` (`/` of the app). The hub then signs out without asking and sends the
