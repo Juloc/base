@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.142 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.143 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.142 (tagged 27 Dec)
 
 - **An app keeps its bar of places inside the hub on a phone** (decision 1077): the other pages of an app were out of reach there.
 - **Turning a phone keeps the app:** turned back, the app in front fills the screen again instead of having no size.
