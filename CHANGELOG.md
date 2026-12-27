@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.142 (on dev; the release will be 2.0.1)
 
+- **An app keeps its bar of places inside the hub on a phone** (decision 1077): the other pages of an app were out of reach there.
+
 ## 2.0.1-dev.141 (tagged 27 Dec)
 
 - **The framework's texts are short:** `START.md`, a short `GUIDE.md`, the security rules; finished plans, reports and history left the repository (git keeps them). Apps get the new short start page with `new-app.sh` (decision 1076).
