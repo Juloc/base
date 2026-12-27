@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.143 (on dev; the release will be 2.0.1)
 
+- **The check is red only when something is broken** (decision 1078): the ui guard warns, the number of tests may fall.
+
 ## 2.0.1-dev.142 (tagged 27 Dec)
 
 - **An app keeps its bar of places inside the hub on a phone** (decision 1077): the other pages of an app were out of reach there.
