@@ -21,7 +21,7 @@ make() {
 proof() { "$src/tools/shard-proof.sh" "$tmp/r"; }
 make; ok "every class once and every test run" proof
 make; echo 3 >"$tmp/r/shard-2/total"; no "a test that did not run" proof
-make; echo 5 >"$tmp/r/shard-2/total"; no "more tests than listed" proof
+make; echo 5 >"$tmp/r/shard-2/total"; ok "a theory that runs more rows than are listed" proof
 make; : >"$tmp/r/shard-3/classes.ran"; no "a class in no shard" proof
 make; printf 'p\tA\n' >>"$tmp/r/shard-2/classes.ran"; no "a class in two shards" proof
 make; rm -rf "$tmp/r/shard-2"; no "a shard that is missing" proof
