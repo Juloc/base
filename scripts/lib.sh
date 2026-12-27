@@ -4,6 +4,7 @@
 # An app carries a COPY of the base in its folder base/ (CODE-07):
 #   base/src/Base.*   the C# modules, referenced by the app's project
 #   base/ui/          the look (only while a module still embeds files of it; the 1.0 modules carry their own: Base.Ui/Theme)
+#   base/START.md     one page: how an app is built, read first
 #   base/RULES.md     the rulebook of this version
 #   base/RULES-INDEX.md   one line per rule: find the number there, then read only that rule in RULES.md
 #   base/LESSONS.md   what went wrong before, so it happens once (DOC-06)
@@ -129,6 +130,7 @@ copy_base() {
   [ ! -d "$BASE_SRC/build" ] || cp -r "$BASE_SRC/build" "$dest/build"   # App.props (build settings) and Packages.props (package versions): imported by an app's root files (2.0.1)
   cp "$BASE_SRC/VERSION" "$dest/VERSION"
   echo "$BASE_COMMIT" > "$dest/COMMIT"
+  [ ! -f "$BASE_SRC/docs/START.md" ] || cp "$BASE_SRC/docs/START.md" "$dest/START.md"   # one page: how an app is built; the first thing a chat reads
   cp "$BASE_SRC/docs/RULES.md" "$dest/RULES.md"
   [ ! -f "$BASE_SRC/docs/RULES-INDEX.md" ] || cp "$BASE_SRC/docs/RULES-INDEX.md" "$dest/RULES-INDEX.md"   # the short lookup: threads read this, then one rule of RULES.md
   [ ! -f "$BASE_SRC/docs/LESSONS.md" ] || cp "$BASE_SRC/docs/LESSONS.md" "$dest/LESSONS.md"
