@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.145 (on dev; the release will be 2.0.1)
 
 - **Pages no longer move when the font arrives late** (decision 1080): `font-display: optional`, the next page has the font.
+- **No page goes through a service worker any more** (decision 1081): it only shows the phone push. `/offline.html` is gone.
 
 ## 2.0.1-dev.144 (tagged 27 Dec)
 

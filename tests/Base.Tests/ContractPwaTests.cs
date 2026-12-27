@@ -141,70 +141,21 @@ public class ContractPwaTests
         Assert.Equal(HttpStatusCode.NotModified, (await kit.Client.SendAsync(again, TestContext.Current.CancellationToken)).StatusCode);
     }
 
+    /// <summary>No page and no file goes through the worker, and it keeps nothing (decision 1081); what an older one kept is deleted, and it takes over at once.</summary>
     [Fact]
-    public async Task The_worker_keeps_only_the_offline_page_and_its_files_never_a_page_and_nothing_waits_for_it()
+    public async Task The_worker_answers_no_request_and_keeps_nothing()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db);
-        var member = await kit.AddPersonAsync("mia", "member");
-        var pageHtml = (await kit.VisitAsync("/", member)).Html;
-        var tokensUrl = Regex.Match(pageHtml, "(/a/[0-9a-f]{16}/tokens\\.css)").Groups[1].Value;       // every file has the address of its own bytes
-        var kitUrl = Regex.Match(pageHtml, "(/a/[0-9a-f]{16}/kit\\.css)").Groups[1].Value;
-        var coreUrls = Base.Ui.KitCss.CoreParts.Select(c => Regex.Match(pageHtml, "(/a/[0-9a-f]{16}/" + Regex.Escape(c.File) + ")").Groups[1].Value).ToArray();       // the button and the other one-look parts are part of the core every page links
-
         var response = await kit.Client.GetAsync("/sw.js", TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/javascript", response.Content.Headers.ContentType!.MediaType);
         var worker = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-
-        // the cache is named after the versions and the build id, so a new build starts empty and the old ones are deleted when it takes over
-        Assert.Matches($"const CACHE = 'startapp-[^']+-base[^']+-[0-9a-f]{{16}}';", worker);
-        Assert.Contains("const FILES = '/a/';", worker);
-        Assert.Contains("keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))", worker);
-        // what it keeps at its install: the page without a network and the look under the build id, nothing else
-        Assert.Contains($"const PRECACHE = ['/offline.html', '{tokensUrl}?offline', '{kitUrl}?offline', {string.Join(", ", coreUrls.Select(u => $"'{u}?offline'"))}];", worker);
-        // nothing waits for its start (decision 1043): the browser takes the files under the build id from its own cache and asks the server for a page at once, side by side with the worker
-        Assert.Contains("{ condition: { urlPattern: { pathname: '/a/*', search: '' }, requestMethod: 'GET' }, source: 'network' }", worker);
-        Assert.Contains("{ condition: { requestMode: 'navigate', requestMethod: 'GET' }, source: 'race-network-and-fetch-handler' }", worker);
-        Assert.Contains("e.addRoutes(ROUTES)", worker[worker.IndexOf("addEventListener('install'", StringComparison.Ordinal)..worker.IndexOf("addEventListener('activate'", StringComparison.Ordinal)]);
-        // it never writes an answer to the cache; of the files it answers only those of the page without a network
-        Assert.DoesNotContain(".put(", worker);
-        var filesBranch = worker[worker.IndexOf("if (url.pathname.startsWith(FILES))", StringComparison.Ordinal)..worker.IndexOf("// a page: always from the network", StringComparison.Ordinal)];
-        Assert.Contains("if (url.search === '?offline') e.respondWith(", filesBranch);
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(filesBranch, "respondWith"));
-        var pageBranch = worker[worker.IndexOf("if (req.mode === 'navigate')", StringComparison.Ordinal)..];
-        Assert.Contains("caches.match(OFFLINE)", pageBranch);
-        // navigation preload (decision 744) only where the browser has no static routes, else it would ask the server twice; a page takes the preloaded answer first, then the network
-        Assert.Contains("(routed ? ahead.disable() : ahead.enable())", worker[worker.IndexOf("addEventListener('activate'", StringComparison.Ordinal)..worker.IndexOf("addEventListener('fetch'", StringComparison.Ordinal)]);
-        Assert.Contains("Promise.resolve(e.preloadResponse).then((pre) => pre || fetch(req))", pageBranch);
-        Assert.DoesNotContain("caches.match('/')", worker);                      // no kept start page
-        Assert.DoesNotMatch(@"isShell|SHELL", worker);                           // none of the 0.x list of kept paths
-        Assert.DoesNotContain("/api", worker);
-        // a new worker takes over by itself (decision 742): skipWaiting once, at the end of its install, and no message of a page can steer it
-        Assert.Single(Regex.Matches(worker, @"skipWaiting\(\)"));
-        Assert.Contains(".then(() => self.skipWaiting()));", worker[worker.IndexOf("addEventListener('install'", StringComparison.Ordinal)..worker.IndexOf("addEventListener('activate'", StringComparison.Ordinal)]);
-        Assert.DoesNotContain("'skip-waiting'", worker);
-        // everything the worker names exists
-        foreach (var path in new[] { "/offline.html", tokensUrl, kitUrl }.Concat(coreUrls))
-            Assert.Equal(HttpStatusCode.OK, (await kit.Client.GetAsync(path, TestContext.Current.CancellationToken)).StatusCode);
-    }
-
-    [Fact]
-    public async Task The_page_without_a_network_is_static_in_both_languages_with_the_look_under_the_build_id()
-    {
-        await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAppKit.StartAsync(db);
-        var response = await kit.Client.GetAsync("/offline.html", TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("text/html", response.Content.Headers.ContentType!.MediaType);
-        var html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        Assert.DoesNotContain("<script", html);
-        Assert.DoesNotMatch(@"\sstyle\s*=|\son[a-z]+\s*=", html);
-        Assert.Matches("<link rel=\"stylesheet\" href=\"/a/[0-9a-f]{16}/tokens\\.css\\?offline\">", html);
-        Assert.Contains("Keine Verbindung", html);
-        Assert.Contains("No connection", html);
-        Assert.Contains("<svg", html);                                           // the mark of the app, drawn in place: no further file
-        Assert.Contains("Start App", html);
+        Assert.DoesNotMatch(@"addEventListener\('fetch'|respondWith|addRoutes|caches\.open|fetch\(", worker);
+        Assert.Contains("caches.delete(k)", worker);
+        Assert.Contains("ahead.disable()", worker);
+        Assert.Contains("skipWaiting()", worker);
+        Assert.Contains("addEventListener('push'", worker);
+        Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.GetAsync("/offline.html", TestContext.Current.CancellationToken)).StatusCode);
     }
 
     [Fact]

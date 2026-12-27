@@ -65,7 +65,7 @@ public class PlatformEnvTests
 
     // ---- MAT_FRAME_ANCESTORS ----
 
-    private static readonly string[] Pages = ["/", "/sign-in", "/offline.html", "/no-such-page", "/api/health"];
+    private static readonly string[] Pages = ["/", "/sign-in", "/no-such-page", "/api/health"];
 
     [Fact]
     public async Task Frame_ancestors_follow_MAT_FRAME_ANCESTORS_on_every_page_and_drop_what_is_no_origin()

@@ -637,7 +637,7 @@ public partial class HubPageTests
     {
         await using var w = await World.CreateAsync(embeddable: true);
         var ct = TestContext.Current.CancellationToken;
-        foreach (var url in new[] { "/sign-in", "/", "/offline.html", "/no-such-page" })
+        foreach (var url in new[] { "/sign-in", "/", "/no-such-page" })
         {
             var page = await w.Http.SendAsync(w.Kit.Get(url, w.Admin.Token), ct);
             Assert.Contains("frame-ancestors " + w.Hub.Url + ";", page.Headers.GetValues("Content-Security-Policy").Single());
