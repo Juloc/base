@@ -6078,6 +6078,11 @@
           "access": "init"
         },
         {
+          "name": "OfferPush",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Online",
           "type": "bool?",
           "access": "init"
@@ -19298,7 +19303,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Offer",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "()"
       ]
