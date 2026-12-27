@@ -10,6 +10,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Pages no longer move when the font arrives late** (decision 1080): `font-display: optional`, the next page has the font.
 - **No page goes through a service worker any more** (decision 1081): it only shows the phone push. `/offline.html` is gone.
+- Styles and scripts reach the browser without their comments (decision 1082): about 40 % less to load for the look of a page, nothing to change in an app.
 
 ## 2.0.1-dev.144 (tagged 27 Dec)
 
