@@ -92,7 +92,8 @@ public class RowKeysTests
         {
             File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Script", "menu-at.js"), Path.Combine(dir.FullName, "menu-at.mjs"));
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "menu-spot.test.mjs"), Path.Combine(dir.FullName, "menu-spot.test.mjs"));
-            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "menu-spot.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
+            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "menu-pointer.test.mjs"), Path.Combine(dir.FullName, "menu-pointer.test.mjs"));
+            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "menu-spot.test.mjs", "menu-pointer.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
             using var proc = System.Diagnostics.Process.Start(start)!;
             var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
             await proc.WaitForExitAsync(TestContext.Current.CancellationToken);
