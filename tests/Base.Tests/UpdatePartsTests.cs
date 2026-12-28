@@ -114,8 +114,10 @@ public class UpdatePartsTests
         var js = Repo.Read("src", "Base.Ui", "Components", "StepTimeline", "StepTimeline.js");
         Assert.DoesNotMatch(@"innerHTML|outerHTML|insertAdjacent|createElement|document\.write|\.append\(|\.replaceChildren|Range\(|DOMParser|eval\(|new Function", js);
         Assert.Contains("textContent", js);
-        Assert.Contains("u.origin === location.origin", js);
-        Assert.Contains("p.startsWith('//')", js);                     // a path of this origin only
+        Assert.Contains("localPath(this.dataset.poll)", js);           // a path of this origin only: the one guard of dom.js
+        var dom = Repo.Read("src", "Base.Ui", "Components", "Script", "dom.js");
+        Assert.Contains("u.origin === location.origin", dom);
+        Assert.Contains("p.startsWith('//')", dom);
         Assert.Contains("credentials: 'same-origin'", js);
         Assert.Matches(@"customElements\.define\('b-steptimeline', ", js);
     }

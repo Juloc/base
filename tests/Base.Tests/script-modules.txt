@@ -44,8 +44,10 @@ Step.js
 SwapPlan.js
 WhenPickPlan.js
 dom.js
+doors.js
 glide.js
 menu-at.js
+menu-badges.js
 pwa.js
 selection-bar.js
 stream-plan.js
