@@ -103,14 +103,14 @@ public partial class SoftNavBrowserTests
     [Fact]
     public async Task A_long_row_of_tabs_is_walked_with_its_keys_and_the_wheel()
     {
-        const string Bar = "document.querySelector('.tab-panel:not(.open) > .tabbar.swipe')";
+        const string Bar = "document.querySelector('.swipe-end').parentElement.querySelector(':scope > .tabbar.swipe')";
         static string Key(int step) => $"getComputedStyle({Bar}.parentElement.querySelector(':scope > .swipe-end[data-step=\"{step}\"]')).display === 'grid'";
         await using var page = await Page.OpenAsync(role: "admin");
         await page.WidthAsync(1440);
-        await page.LoadAsync("/base/catalog/title-tabs", 1440);
-        await page.UntilAsync($"!!{Bar} && !!customElements.get('b-swipe')");
+        await page.LoadAsync("/base/catalog?only=title-tabs", 1440);
+        await page.UntilAsync("!!customElements.get('b-swipe') && document.fonts.status === 'loaded'");
         Assert.False(await page.IsAsync(Key(1)), "what fits has no keys");
-        await page.RunAsync($"(() => {{ const bar = {Bar}, end = bar.querySelector('b-swipe'), tab = bar.querySelector('a:not([aria-current])'); for (let i = 0; i < 24; i++) end.before(tab.cloneNode(true)); bar.scrollLeft = 1; }})()");
+        await page.LoadAsync("/base/catalog?only=row-ends", 1440);
         await page.UntilAsync(Key(1));
         Assert.False(await page.IsAsync(Key(-1)), "at the start nothing lies before");
         await page.RunAsync($"{Bar}.parentElement.querySelector(':scope > .swipe-end[data-step=\"1\"]').click()");
