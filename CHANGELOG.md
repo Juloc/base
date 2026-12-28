@@ -6,6 +6,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.152 (on dev; the release will be 2.0.1)
 
+- **A clock and an open calendar (decision 1093).** `ClockPick` (element `b-clockpick`, Android's time chooser in the family's look over a real `input type=time`, `FormControl.Dial()`) and `CalendarPick` (the date picker standing open in a card, one press sends). Today says "Heute" under its number; a month is also turned by a swipe.
+- **Breaking: `WhenPick` has no Today, Tomorrow, Weekend keys (decision 1093)** and its time is the clock. An app removes its texts or script that used them.
+- **A phone's search is one big field (decision 1093).** The magnifier opens it over the whole width with the cursor in it; typing asks nothing below 900 px, Enter does. An app removes CSS of its own that built a search panel.
+- A card asked from another card (`DialogCard.CrossGoesBack`) is left first by Back and Escape.
+
 ## 2.0.1-dev.151 (tagged 28 Dec)
 
 - **One list of actions for every width (decision 1091).** Below 900 px the top bar holds title, search, the main action, the "⋮" with all other actions (the order and words of the pill) and the profile. No key leaves or stays by the width or by the length of the title; `BarFit` and the classes `kw-N`, `ks-N`, `fit-twin` are gone. The phone bar has no bell: the profile picture carries the number and its menu leads to the notifications. **An app removes CSS of its own that bends the top bar.**

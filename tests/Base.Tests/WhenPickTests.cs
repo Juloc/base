@@ -29,7 +29,9 @@ public class WhenPickTests
         var (html, files) = Render(new WhenPick(new DateOnly(2026, 12, 24), new TimeOnly(18, 5)) { DayName = "remind_day", TimeName = "remind_time" });
         Assert.Contains("name=\"remind_day\" type=\"date\" value=\"2026-12-24\"", html);
         Assert.Contains("name=\"remind_time\" type=\"time\" value=\"18:05\"", html);
-        Assert.Contains("<div class=\"chips wraps wp-quick\" role=\"group\" aria-label=\"Quick choice\">", html);
+        Assert.DoesNotContain("data-quick", html);
+        Assert.Contains("<b-clockpick class=\"ck\"", html);
+        Assert.Contains("c/ClockPick.js", files);
         Assert.Contains("bd-text", html);                                         // the date field only wires what the server wrote
         Assert.Contains("24 Dec 2026", html);
         Assert.DoesNotContain("aria-label=\"Clear the day\" hidden", html);
@@ -73,6 +75,6 @@ public class WhenPickTests
     }
 
     [Fact]
-    public Task The_script_decides_suggestions_choices_and_the_weekend() =>
+    public Task The_script_decides_suggestions_and_choices() =>
         NodeRun.Test("whenpick.test.js", TestContext.Current.CancellationToken, "WhenPick/WhenPickPlan.js");
 }

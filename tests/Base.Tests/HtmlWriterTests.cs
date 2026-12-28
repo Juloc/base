@@ -15,7 +15,7 @@ public class HtmlWriterTests
 
     // the words every date field carries for its script; a test that looks at one gives its own
     private static readonly (string Key, string Value)[] DateWords =
-        [.. new[] { "open", "type", "months", "years", "prev_year", "next_year", "prev_years", "next_years", "wrong", "none", "early", "late", "order" }.Select(k => ("datepicker." + k, k))];
+        [.. new[] { "open", "type", "months", "years", "prev_year", "next_year", "prev_years", "next_years", "wrong", "none", "early", "late", "order", "today" }.Select(k => ("datepicker." + k, k))];
 
     internal static string Render(Write write, TextSet? texts = null)
     {

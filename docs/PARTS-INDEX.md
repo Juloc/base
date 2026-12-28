@@ -319,7 +319,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Parts with script
 
-- `optional-day-and-time` Optional day and time: WhenPick — WhenPick: Today, Tomorrow and Weekend (the next Saturday), then the day (the base's calendar) and the time (the browser's own clock field), each with a small x.
+- `optional-day-and-time` Optional day and time: WhenPick — WhenPick: the day (the base's calendar) and the time (the base's clock), each with a small x.
+- `clock-and-open-calendar` Clock and open calendar: ClockPick, CalendarPick — ClockPick: the time chooser of Android in the family's look (hour and minute as plates, a face with 24 hours in two rings, then every minute; drag, tap, arrow…
 - `dropdown-with-search` Dropdown with search: FormSelect — A real select that works without script.
 - `part-that-arrives-later` Part with its own address: Deferred, Part — Writes a Part into the page with the page; one the person may not see writes nothing, one that fails an error line.
 - `choosing-rows` Choosing rows: TableSelection<>, BulkAction — A Table with Selection: without script every row has a check box in one form beside the table, and the actions are buttons under it.
