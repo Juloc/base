@@ -13394,6 +13394,7 @@
       "ids": [
         "media-card",
         "media-card-with-availability",
+        "media-card-in-a-calendar",
         "media-card-with-a-notebook-cover",
         "media-card-with-a-square-cover",
         "media-card-of-a-title-the-library-lacks",
@@ -13411,6 +13412,12 @@
           "title": "Media card with availability",
           "group": "Media",
           "purpose": "The availability on the cover: a round sign at the top left that grows and shrinks with the cover: a fresh green disc with a tick for \"available\" (Have), a war…"
+        },
+        {
+          "id": "media-card-in-a-calendar",
+          "title": "Media card in a calendar",
+          "group": "Media",
+          "purpose": "Two forms for a calendar of releases."
         },
         {
           "id": "media-card-with-a-notebook-cover",

@@ -341,7 +341,7 @@ public class MediaPartsTests
         // neither is placed by itself on the cover: only the corner and the column are
         var css = MediaCss();
         Assert.DoesNotMatch(@"\.media-pic > [^{]*\.media-(heart|mark)[^{]*\{[^}]*position: absolute", css);
-        Assert.Matches(@"\.media-tools \{[^}]*flex-direction: column;[^}]*gap: var\(--s1\)", css);
+        Assert.Matches(@"\.media-tools \{[^}]*grid-template-columns: var\(--tool\); justify-content: end;", css);
         // the show rule of the menu and the play key: hidden from 600 px wide (whatever the browser says about hover), shown on hover, focus and an open menu
         Assert.Contains("  .media-tools .menu-wrap, .media-pic > :is(.media-play, .media-plus) { opacity: 0; }", css);
         Assert.Contains(".media-tools .menu-wrap[open] { opacity: 1; }", css);
@@ -349,7 +349,7 @@ public class MediaPartsTests
         Assert.Matches(@"\n\.media-fav \{ grid-area: 1 / 1;", css);
         Assert.DoesNotContain("data-heart", css);
         Assert.Contains("@media (min-width: 600px) and (hover: hover) { .media-card:not(.corners, :hover, :focus-within) .media-fav > .media-heart:not(:has([aria-pressed=\"true\"])) { opacity: 0; } }", css);
-        Assert.Matches(@"\.media-fav > \.media-heart > \.btn\.icon-only:not\(\.top-act\) \{ width: var\(--tool\); height: var\(--tool\);", css);
+        Assert.Matches(@"\.media-fav > \.media-heart > \.btn\.icon-only:not\(\.top-act\) \{ width: 100%; height: 100%;", css);
         foreach (var line in css.Split('\n').Where(l => l.Contains("media-heart"))) { Assert.DoesNotContain("blur", line); Assert.DoesNotContain("--scrim-cover", line); }
     }
 
@@ -921,7 +921,7 @@ public class MediaPartsTests
         var at = css.IndexOf("@media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {", StringComparison.Ordinal);
         Assert.True(at >= 0);
         var block = css[at..css.IndexOf("\n}", at, StringComparison.Ordinal)];
-        Assert.Contains(".media-card:hover .media-plate > .media-pic { translate: 0 -3px; }", block);
+        Assert.Contains(".media-card:hover:not(.media-split:has(.media-pill:hover)) .media-plate > .media-pic { translate: 0 -3px; }", block);       // not while the pointer is over the words, which have a goal of their own
         Assert.Contains("scale: 1.045;", block);
         Assert.Contains("clip-path:", block);                                         // the zoomed picture stays inside the plate
         Assert.DoesNotContain("transform:", block);
@@ -969,8 +969,7 @@ public class MediaPartsTests
         var css = MediaCss();
         Assert.Contains(".media-said .icon { --icon-area: currentColor; }", css);                                      // the play triangle in the foot is filled
         Assert.Matches(@"\.media-foot \{[^}]*linear-gradient\(to top, var\(--scrim-cover\), transparent\), linear-gradient\(to top, var\(--scrim-cover\), transparent 60%\)", css);       // a gradient from the bottom
-        Assert.Matches(@"\.media-corner \{[^}]*container-type: inline-size;", css);
-        Assert.Matches(@"\.media-mark \{[^}]*--mark: clamp\(18px, 15cqi \+ 5px, 44px\);[^}]*height: var\(--mark\);", css);       // the sign grows and shrinks with the cover
+        Assert.Matches(@"\.media-corner \{ --mark: clamp\(18px, 15% \+ 5px, 44px\);[^}]*grid-template-columns: var\(--mark\) minmax\(0, auto\) minmax\(calc\(14% \+ 15px\), 1fr\);", css);       // the sign grows and shrinks with the cover
         Assert.Matches(@"\.media-pill > \.media-title \{[^}]*color: var\(--text\); font-size: 0\.875rem; font-weight: 600;", css);
         Assert.Matches(@"\.media-row > \.cluster > h2 \{[^}]*color: var\(--text\); font: 700 1\.375rem", css);        // 22 px, bold, the text colour
         Assert.Contains(".media-row-tools > a.media-all {", css);
@@ -1013,7 +1012,7 @@ public class MediaPartsTests
         Assert.Contains(".btn.icon-only, .btn.sm.icon-only{ width: var(--touch);}", kit);
         var css = MediaCss();
         Assert.Contains(".media-pic > img { position: absolute; inset: 0; width: 100%; height: 100%;", css);       // the picture is no part of the cover's size: every card of a row has the same
-        Assert.Contains(".media-tools .menu-wrap > summary:is(.btn, .icon-only):not(.top-act) { position: relative; width: var(--tool); height: var(--tool); min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }", css);
+        Assert.Contains(".media-tools .menu-wrap > summary:is(.btn, .icon-only):not(.top-act) { position: relative; width: 100%; height: auto; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }", css);
         Assert.Contains(".media-pic > :is(.media-play, .media-plus) { opacity: 0; }", css);                       // the plus follows the show rule of the heart and the play key
         Assert.Contains("> :is(.media-play, .media-plus) { opacity: 1; }", css);
         Assert.Contains(".media-tools .menu-wrap > .menu { min-width: 0; width: max-content;", css);              // the menu is no wider than the card
@@ -1084,10 +1083,9 @@ public class MediaPartsTests
         Assert.Contains("lang-flags", Render(new MediaCard("T", "/m") { Languages = [new LanguageFlag("de")], Language = "DE" }));      // the flags win over the old text
         Assert.DoesNotContain("#globe", Render(new MediaCard("T", "/m") { Languages = [new LanguageFlag("de")], Language = "DE" }));
         var css = MediaCss();
-        Assert.Contains("@container (max-width: 155px) { .media-genre { display: none; } }", css);            // the genre drops first
-        Assert.Contains("@container (max-width: 103px) { .media-langs, .media-lang { display: none; } }", css);   // then the languages
-        Assert.Contains("@container (max-width: 57px) { .media-yr { display: none; } }", css);              // then the year
-        Assert.Contains(".media-pill { container-type: inline-size;", css);
+        Assert.Contains("@container (max-width: 155px) { .media-card.slim .media-genre { display: none; } }", css);            // the genre drops first
+        Assert.Contains("@container (max-width: 103px) { .media-card.slim :is(.media-langs, .media-lang) { display: none; } }", css);   // then the languages
+        Assert.Contains("@container (max-width: 57px) { .media-card.slim .media-yr { display: none; } }", css);              // then the year
     }
 
     [Fact]
@@ -1132,7 +1130,7 @@ public class MediaPartsTests
         var css = MediaCss();
         Assert.Contains(":root .media-card .media-plate.card { --pad-card: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s1); padding: 0; border: 0; background: none; box-shadow: none;", css);     // the wrapper has no plate look
         Assert.Matches(@"\.media-plate > \.media-pic \{[^}]*border-radius: var\(--r-card\); box-shadow: var\(--raised\); \}", css);                  // the cover is a plate of its own
-        Assert.Matches(@"\.media-pill \{[^}]*border-radius: var\(--r-m\); background: var\(--surface\); box-shadow: var\(--raised\); \}", css);         // the lower part is another one
+        Assert.Matches(@"\.media-pill \{[^}]*border-radius: var\(--r-m\); background: var\(--surface\); box-shadow: var\(--raised\);", css);         // the lower part is another one
         Assert.Contains(".media-foot .meter { height: 4px;", css);
         Assert.Contains(".media-foot:has(> .meter-row) { padding-bottom: calc(var(--s2) + 4px + var(--s2)); }", css);       // the line stands above the bar
         // the banner's controls are one family of raised glass: the arrows and the pill as high as each other, the pause a white key on the pill, no dark spot and no shadow of their own
@@ -1163,7 +1161,6 @@ public class MediaPartsTests
         Assert.Contains("<span class=\"media-mark-words\">Searching</span>", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Searching }));
         var css = MediaCss();
         Assert.Contains(".media-mark-words { min-width: 0; max-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; opacity: 0; transition: max-width 0.25s var(--ease)", css);
-        Assert.Matches(@"\.media-mark \{[^}]*max-width: calc\(100% - 14cqi - 15px\);", css);     // the widened sign stops before the heart
         Assert.Contains(".media-card:is(:hover, :focus-within) .media-mark-words { max-width: 14rem;", css);
     }
 

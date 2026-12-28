@@ -1,6 +1,6 @@
 /* The round keys a media part draws on a picture or in its bar (decision: one look per part, the button's looks stand in its folder). Served on its own as c/MediaKeys.css and linked by the media parts, after Media.css;
    it was part of Media.css on dev. */
-.media-tools .menu-wrap > summary:is(.btn, .icon-only):not(.top-act) { position: relative; width: var(--tool); height: var(--tool); min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }     /* the menu key: the same circle as the key of the cover (--tool, Media.css), the hit area larger by the pseudo element */
+.media-tools .menu-wrap > summary:is(.btn, .icon-only):not(.top-act) { position: relative; width: 100%; height: auto; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }     /* the menu key: the same circle as the key of the cover (--tool, Media.css), the hit area larger by the pseudo element */
 .media-tools .menu-wrap > summary::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
 .hero-controls > a.btn:not(.top-act) { display: none; position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 40px; min-height: 0; min-width: 0; padding: 0; border-radius: 50%; --btn-ink: var(--on-glass); --btn-edge: var(--raised-glass); background: var(--glass-face); backdrop-filter: var(--glass-back); }     /* a round key of the raised glass (tokens.css) */
 .hero-controls > a.btn:not(.top-act):hover { background: var(--glass-face-on); }
@@ -41,7 +41,7 @@
 /* the heart (MediaHeart) of a card and of a track (the owner, 23 Dec: look A): the raised white key of the family, on a cover as large as the play key; a line, and full and red-pink on a favourite; the hit area is larger than the key */
 :is(.media-fav, .track-heart) > .media-heart > .btn.icon-only:not(.top-act) { position: relative; --own: var(--btn-fill); --btn-edge: var(--raised); --btn-ink: var(--text-2); }
 :is(.media-fav, .track-heart) > .media-heart > .btn.icon-only:not(.top-act):is(:hover, [aria-pressed="true"]) { --btn-ink: var(--like); }
-.media-fav > .media-heart > .btn.icon-only:not(.top-act) { width: var(--tool); height: var(--tool); min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }
+.media-fav > .media-heart > .btn.icon-only:not(.top-act) { width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }
 .media-fav > .media-heart > .btn.icon-only:not(.top-act) .icon { width: 56%; height: 56%; }
 .track-heart > .media-heart > .btn.icon-only:not(.top-act) .icon { width: 20px; height: 20px; }
 .media-fav > .media-heart > .btn::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
