@@ -53,7 +53,7 @@ public class AppIconSetTests
         await using var kit = await StartAppKit.StartAsync(db, options: o => o with { AppIcon = "finance" });
         var m = JsonDocument.Parse(await kit.Client.GetStringAsync("/manifest.webmanifest", TestContext.Current.CancellationToken)).RootElement;
         var icons = m.GetProperty("icons").EnumerateArray().Select(i => (i.GetProperty("src").GetString()!.Split("?v=")[0], i.GetProperty("sizes").GetString(), i.GetProperty("type").GetString(), i.GetProperty("purpose").GetString())).ToArray();
-        Assert.Equal([("/icon-192.png", "192x192", "image/png", "any"), ("/icon-512.png", "512x512", "image/png", "any"), ("/icon-maskable-512.png", "512x512", "image/png", "maskable"), ("/icon.svg", "any", "image/svg+xml", "any")], icons);
+        Assert.Equal([("/icon-192.png", "192x192", "image/png", "any"), ("/icon-512.png", "512x512", "image/png", "any"), ("/icon-maskable-512.png", "512x512", "image/png", "maskable"), ("/icon.svg", "any", "image/svg+xml", "any"), ("/icon-badge-96.png", "96x96", "image/png", "monochrome")], icons);
         // decision 1092: each address carries the mark of its own picture, so an installed app sees that an icon is new
         foreach (var src in m.GetProperty("icons").EnumerateArray().Select(i => i.GetProperty("src").GetString()!))
             Assert.Equal(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(await kit.Client.GetByteArrayAsync(src, TestContext.Current.CancellationToken)))[..10], src.Split("?v=")[1]);

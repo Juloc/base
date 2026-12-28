@@ -180,7 +180,7 @@ internal static class Pwa
             foreach (var (src, sizes, type, purpose) in new[]
             {
                 ("/icon-192.png", "192x192", "image/png", "any"), ("/icon-512.png", "512x512", "image/png", "any"),
-                ("/icon-maskable-512.png", "512x512", "image/png", "maskable"), ("/icon.svg", "any", "image/svg+xml", "any"),
+                ("/icon-maskable-512.png", "512x512", "image/png", "maskable"), ("/icon.svg", "any", "image/svg+xml", "any"), ("/icon-badge-96.png", "96x96", "image/png", "monochrome"),      // the one-colour sign, for what a phone draws in its own colour
             })
             {
                 w.WriteStartObject();
