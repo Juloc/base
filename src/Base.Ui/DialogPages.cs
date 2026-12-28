@@ -17,7 +17,7 @@ internal static class DialogPages
     {
         var patterns = assemblies.Distinct().SelectMany(a => a.GetTypes()).Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(Page)))
             .Select(t => (Type: t, Info: t.GetCustomAttribute<PageAttribute>()))
-            .Where(p => p.Info is { PostOnly: false } info && (info.Window == PageWindow.Auto ? IsDialog(p.Type) : info.Window == PageWindow.Always))
+            .Where(p => p.Info is { PostOnly: false } info && (info.Window == PageWindow.Auto ? Finds(p.Type) : info.Window == PageWindow.Always))
             .Select(p => Pattern(p.Info!.Route)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
         return Encoding.UTF8.GetBytes("export default [" + string.Join(',', patterns.Select(p => "'" + p.Replace("\\", "\\\\").Replace("'", "\\'") + "'")) + "];\n");
     }
@@ -38,6 +38,13 @@ internal static class DialogPages
     }
 
     private static readonly Dictionary<short, OpCode> Codes = typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static).Select(f => (OpCode)f.GetValue(null)!).ToDictionary(c => c.Value);
+
+    // code the search cannot read (an instruction it does not know, a body cut short) must never stop the start of an app: that page opens as a page
+    private static bool Finds(Type page)
+    {
+        try { return IsDialog(page); }
+        catch (Exception e) when (e is KeyNotFoundException or IndexOutOfRangeException or ArgumentException or TypeLoadException or BadImageFormatException or IOException) { return false; }
+    }
 
     /// <summary>Whether the page's code (its own and its base pages', with lambdas and helpers that take the <see cref="PageBody"/>) puts a dialog on it.</summary>
     internal static bool IsDialog(Type page)
