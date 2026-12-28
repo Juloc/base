@@ -75,7 +75,7 @@ public sealed class TokenCallerReader(NpgsqlDataSource write, LoginLimiter limit
     private async ValueTask<CallerRead> ReadScopeAsync(SqlScope sql, string token, string scope, CancellationToken ct)
     {
         if (!AccessTokenStore.LooksLikeToken(token)) return default;
-        var rows = await sql.QueryAsync(CallerSql, Read, ct, AccessTokenStore.Hash(token), scope);
+        var rows = await sql.QueryAsync(CallerSql, Read, ct, AccessTokenStore.Hash(token, scope), scope);
         if (rows.Count != 1) return default;
         var (caller, touch) = rows[0];
         if (scope != TokenScope.Tools) caller = caller with { TokenScope = scope };

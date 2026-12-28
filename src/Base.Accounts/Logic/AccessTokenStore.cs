@@ -38,6 +38,14 @@ public sealed class AccessTokenStore(NpgsqlDataSource db)
     /// <summary>The SHA-256 of a token, as stored (the same hash as a session's).</summary>
     public static string Hash(string token) => SessionTokens.Hash(token);
 
+    /// <summary>
+    /// The stored hash of a key of a scope (decision 1088): for an app's own scope the scope stands in the input (<c>drive:</c> and the key), so a program that knows no scopes and compares the hash of the bare key never finds one and never takes it for a tool token.
+    /// </summary>
+    public static string Hash(string token, string scope) => Hash(scope == TokenScope.Tools ? token : scope + ":" + token);
+
+    /// <summary>Ends every key of an app's own scope a person has, never a tool token: what a new password, a new authenticator and "sign out all others" do, in their own transaction.</summary>
+    internal const string EndScopedSql = "update access_tokens set revoked_at = now() where user_id = $1 and scope <> 'tools' and revoked_at is null";
+
     /// <summary>Whether a string could be a token of ours at all (no database is asked for one that cannot).</summary>
     public static bool LooksLikeToken(string? token) => token is { Length: > 8 and <= MaxLength } && token.StartsWith(Prefix, StringComparison.Ordinal);
 
@@ -72,7 +80,7 @@ public sealed class AccessTokenStore(NpgsqlDataSource db)
         var token = NewToken();
         var id = Ids.New();
         var expires = now.AddDays(days);
-        await tx.ExecAsync("insert into access_tokens (id, user_id, name, hash, read_only, created_at, created_by, expires_at, scope) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)", ct, id, person, name, Hash(token), readOnly, now, creator, expires, scope);
+        await tx.ExecAsync("insert into access_tokens (id, user_id, name, hash, read_only, created_at, created_by, expires_at, scope) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)", ct, id, person, name, Hash(token, scope), readOnly, now, creator, expires, scope);
         return new AccessTokenCreated(id, token, name, expires, readOnly, names[0]);
     }
 

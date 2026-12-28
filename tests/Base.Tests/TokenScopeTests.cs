@@ -23,12 +23,13 @@ public class TokenScopeTests
 
     private static BaseAppOptions WithDrive(BaseAppOptions o) => o with
     {
-        TokenScopes = [new("drive", "tokens.title", SelfService: true), new("sync", "tokens.intro", SelfService: false)],
+        TokenScopes = [new("drive", "tokens.title", SelfService: true, "items.read"), new("sync", "tokens.intro", SelfService: false, "items.read")],
         RawDoors = [.. o.RawDoors, .. Dav.Select(m => new RawDoor(m, "/dav/{**path}", DoorProof.ScopedKey, "drive"))],
     };
 
-    private static Task<StartAppKit> StartAsync(TestDb db, bool https = true) => StartAppKit.StartAsync(db, https: https, options: WithDrive,
-        map: app => app.MapMethods("/dav/{**path}", Dav, (HttpContext ctx) => KeyDoor.RunAsync(ctx, "drive", (_, caller) => ctx.Response.WriteAsync($"{caller.Name}|{caller.TokenScope}|{caller.Via}"))));
+    private static Task<StartAppKit> StartAsync(TestDb db, bool https = true, Func<BaseAppOptions, BaseAppOptions>? change = null, bool door = true) => StartAppKit.StartAsync(db, https: https,
+        options: o => change is null ? WithDrive(o) : change(WithDrive(o)),
+        map: door ? app => app.MapMethods("/dav/{**path}", Dav, (HttpContext ctx) => KeyDoor.RunAsync(ctx, "drive", (_, caller) => ctx.Response.WriteAsync($"{caller.Name}|{caller.TokenScope}|{caller.Via}"))) : null);
 
     private static async Task<(string Token, Guid Id)> KeyAsync(TestDb db, Guid person, string scope, bool readOnly = false)
     {
@@ -211,6 +212,63 @@ public class TokenScopeTests
         Assert.Equal(id, caller.SessionId);
     }
 
+    [Fact]
+    public async Task The_right_of_the_scope_is_asked_at_every_call_and_when_a_key_is_made()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db);
+        var session = await kit.AddPersonAsync("anna", "member");
+        var (key, _) = await KeyAsync(db, session.Id, "drive");
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(kit, Basic(key))).Status);
+        // the right is gone with the role: the next call is refused, and no new key is given
+        await db.ExecAsync("update users set roles = '{nobody}' where id = $1", session.Id);
+        var refused = await SendAsync(kit, Basic(key));
+        Assert.Equal(HttpStatusCode.Forbidden, refused.Status);
+        Assert.Empty(refused.Body);
+        var anna = await SessionCaller(kit, session);
+        var made = await Run(kit, anna, kit.App.Services.GetRequiredService<CreateOwnKey>(), new NewOwnKey("drive", "pc", 30), CreateOwnKey.Purpose);
+        Assert.Equal(ErrorKind.Forbidden, made.Error!.Kind);
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from access_tokens"));
+        // the own keys can still be seen and ended
+        Assert.Single((await Run(kit, anna, kit.App.Services.GetRequiredService<ListOwnKeys>(), "drive")).Value.Keys);
+    }
+
+    [Fact]
+    public async Task A_right_key_has_a_limit_of_calls_a_minute_of_its_own()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db, change: o => o with { TokenScopes = [.. o.TokenScopes.Select(s => s with { CallsPerMinute = 3 })] });
+        var anna = await kit.AddPersonAsync("anna", "member");
+        var (key, _) = await KeyAsync(db, anna.Id, "drive");
+        var (second, _) = await KeyAsync(db, anna.Id, "drive");
+        for (var i = 0; i < 3; i++) Assert.Equal(HttpStatusCode.OK, (await SendAsync(kit, Basic(key))).Status);
+        var over = await SendAsync(kit, Basic(key));
+        Assert.Equal(HttpStatusCode.TooManyRequests, over.Status);
+        Assert.InRange(over.Response.Headers.RetryAfter!.Delta!.Value.TotalSeconds, 1, 60);
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(kit, Basic(second))).Status);          // the limit is the key's, not the address's
+        kit.Accounts.Clock.Advance(TimeSpan.FromMinutes(1));
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(kit, Basic(key))).Status);
+    }
+
+    [Fact]
+    public async Task The_pages_that_sign_other_devices_out_say_that_the_keys_end_too_only_where_there_are_such_keys()
+    {
+        const string Says = "Keys you made yourself for a computer or a drive stop working too.";
+        foreach (var scoped in new[] { true, false })
+        {
+            await using var db = await TestDb.CreateAsync(migrate: false);
+            await using var kit = await StartAsync(db, https: false, change: scoped ? null : o => o with { TokenScopes = [], RawDoors = [] }, door: scoped);
+            var anna = await kit.AddRealPersonAsync("anna", "admin");
+            await db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'lang', '\"en\"'::jsonb) on conflict (user_id, key) do update set value = excluded.value", anna.Id);
+            foreach (var url in new[] { "/account/password", "/account/devices/end-others", "/account/authenticator" })
+            {
+                var page = await kit.VisitAsync(url, anna.Who);
+                Assert.Equal(HttpStatusCode.OK, page.Response.StatusCode);
+                Assert.True(StartAppKit.Plain(page.Html).Contains(Says) == scoped, $"{url} with scopes: {scoped}");
+            }
+        }
+    }
+
     // ---- the migration ----
 
     [Fact]
@@ -232,6 +290,58 @@ public class TokenScopeTests
         var reader = new TokenCallerReader(db.Data, new LoginLimiter());
         Assert.NotNull((await reader.ReadAsync(sql, token, false, ct)).Caller);
         Assert.Null((await reader.ReadKeyAsync(sql, "Bearer " + token, "drive", "192.0.2.9", ct)).Caller);
+    }
+
+    // ---- an older program, and what ends the keys ----
+
+    [Fact]
+    public async Task An_older_program_that_knows_no_scope_never_finds_a_scoped_key()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db);
+        var anna = await kit.AddPersonAsync("anna", "admin");
+        var (drive, driveId) = await KeyAsync(db, anna.Id, "drive");
+        var (tools, toolsId) = await KeyAsync(db, anna.Id, TokenScope.Tools);
+        // the statement of the program before the scopes: the hash of the bare key and nothing else
+        const string Old = "select count(*) from access_tokens where hash = $1";
+        Assert.Equal(0, await db.ScalarAsync<long>(Old, SessionTokens.Hash(drive)));
+        Assert.Equal(1, await db.ScalarAsync<long>(Old, SessionTokens.Hash(tools)));
+        Assert.Equal(SessionTokens.Hash(tools), await db.ScalarAsync<string>("select hash from access_tokens where id = $1", toolsId));
+        Assert.Equal(SessionTokens.Hash("drive:" + drive), await db.ScalarAsync<string>("select hash from access_tokens where id = $1", driveId));
+    }
+
+    [Fact]
+    public async Task A_new_password_a_new_authenticator_and_signing_out_the_others_end_the_scoped_keys_and_no_tool_token()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db);
+        var ct = TestContext.Current.CancellationToken;
+        var anna = await kit.AddPersonAsync("anna", "admin");
+        var bob = await kit.AddPersonAsync("bob", "admin");
+        var users = kit.App.Services.GetRequiredService<UserStore>();
+        var sessions = kit.App.Services.GetRequiredService<SessionStore>();
+        await KeyAsync(db, anna.Id, TokenScope.Tools);
+        await KeyAsync(db, bob.Id, "drive");
+        async Task<long> Live(Guid person, string scope) => await db.ScalarAsync<long>("select count(*) from access_tokens where user_id = $1 and scope = $2 and revoked_at is null", person, scope);
+
+        await KeyAsync(db, anna.Id, "drive");
+        await users.SetPasswordAsync(anna.Id, "!not-a-password", endSessions: false, ct);      // a hash that is only made anew (at a sign-in) ends nothing
+        Assert.Equal(1, await Live(anna.Id, "drive"));
+        var ends = new (string What, Func<Task> Do)[]
+        {
+            ("password", () => users.SetPasswordAsync(anna.Id, "!not-a-password", endSessions: true, ct)),
+            ("new authenticator", () => users.ReplaceTotpAsync(anna.Id, "made-up-secret", [], ct)),
+            ("authenticator away", async () => Assert.True(await users.RemoveTotpAsync(anna.Id, null, ct))),
+            ("sign out the others", () => sessions.DeleteOthersAsync(anna.Id, Guid.NewGuid(), ct)),
+        };
+        foreach (var (what, run) in ends)
+        {
+            if (await Live(anna.Id, "drive") == 0) await KeyAsync(db, anna.Id, "drive");
+            await run();
+            Assert.True(await Live(anna.Id, "drive") == 0, what);
+            Assert.True(await Live(anna.Id, TokenScope.Tools) == 1, what);
+        }
+        Assert.Equal(1, await Live(bob.Id, "drive"));
     }
 
     // ---- the services of the person ----
@@ -272,7 +382,7 @@ public class TokenScopeTests
         Assert.Equal(StepUpRule.NeededCode, (await Run(kit, anna, create, input)).Error!.Code);
         Assert.Equal(StepUpRule.NeededCode, (await Run(kit, anna with { Via = Via.Token }, create, input, CreateOwnKey.Purpose)).Error!.Code);
         var made = (await Run(kit, anna, create, input, CreateOwnKey.Purpose)).Value;
-        Assert.Equal(AccessTokenStore.Hash(made.Token), await db.ScalarAsync<string>("select hash from access_tokens"));
+        Assert.Equal(SessionTokens.Hash("drive:" + made.Token), await db.ScalarAsync<string>("select hash from access_tokens"));
         Assert.Equal("drive", await db.ScalarAsync<string>("select scope from access_tokens"));
         Assert.Equal(HttpStatusCode.OK, (await SendAsync(kit, Basic(made.Token))).Status);
 
@@ -292,7 +402,7 @@ public class TokenScopeTests
         var history = await db.ScalarAsync<string>("select string_agg(event || ' ' || coalesce(detail, ''), '; ' order by event) from account_audit where event like 'token.%'");
         Assert.Equal("token.create the laptop (drive, 90 days); token.revoke the laptop", history);
         var everything = await db.ScalarAsync<string>("select string_agg((a.*)::text, ' ') from account_audit a");
-        foreach (var secret in new[] { made.Token, AccessTokenStore.Hash(made.Token) })
+        foreach (var secret in new[] { made.Token, SessionTokens.Hash("drive:" + made.Token) })
         {
             Assert.DoesNotContain(secret, everything);
             Assert.DoesNotContain(secret, kit.Logs.All);
@@ -339,7 +449,7 @@ public class TokenScopeTests
     public void The_methods_of_webdav_and_a_rest_of_the_path_are_listed_only_with_a_scoped_key()
     {
         var plain = new BaseAppOptions("seam", "Seam", typeof(TokenScopeTests).Assembly);
-        var drive = plain with { TokenScopes = [new("drive", "x", true)] };
+        var drive = plain with { TokenScopes = [new("drive", "x", true, "items.read")] };
         RawDoors.Check(WithDrive(plain));
         foreach (var bad in new RawDoor[]
         {
@@ -350,8 +460,11 @@ public class TokenScopeTests
         })
             Assert.Throws<InvalidOperationException>(() => RawDoors.Check(drive with { RawDoors = [bad] }));
         foreach (var name in new[] { TokenScope.Tools, "", "Drive", "a b", "drive\n" })
-            Assert.Throws<InvalidOperationException>(() => new TokenScopes([new(name, "x", true)]));
-        Assert.Throws<InvalidOperationException>(() => new TokenScopes([new("a", "x", true), new("a", "y", true)]));
+            Assert.Throws<InvalidOperationException>(() => new TokenScopes([new(name, "x", true, "items.read")]));
+        Assert.Throws<InvalidOperationException>(() => new TokenScopes([new("a", "x", true, "items.read"), new("a", "y", true, "items.read")]));
+        Assert.Throws<InvalidOperationException>(() => new TokenScopes([new("a", "x", true, " ")]));
+        Assert.Throws<InvalidOperationException>(() => new TokenScopes([new("a", "x", true, "items.read") { CallsPerMinute = 0 }]));
+        Assert.Equal(1200, new TokenScope("a", "x", true, "items.read").CallsPerMinute);
     }
 
     // ---- no reader forgets the scope ----

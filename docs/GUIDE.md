@@ -272,12 +272,14 @@ public sealed class Chat(Upstream upstream) : Service<ChatIn, EventStream<Piece>
 - A key opens the door of its scope and nothing else; a tool token never opens yours (SEC-10). Declare the scope, list every method as a door, map it behind `KeyDoor`:
 
 ```csharp
-TokenScopes = [new("drive", "files.drive_key", SelfService: true)],                        // the text key in de and en
+TokenScopes = [new("drive", "files.drive_key", SelfService: true, "files.read")],          // text key in de and en; the right it needs
 RawDoors = [new("PROPFIND", "/dav/{**path}", DoorProof.ScopedKey, "drive"), ...],          // one entry per method
 app.MapMethods("/dav/{**path}", methods, (HttpContext ctx) => KeyDoor.RunAsync(ctx, "drive", (scope, caller) => Dav(ctx, scope, caller)));
 ```
 - Your settings page calls `CreateOwnKey(new("drive", computer, days))` (answer: the key, once), `ListOwnKeys("drive")`, `RevokeOwnKey(id)`; its forms carry `Confirms = CreateOwnKey.Purpose` / `RevokeOwnKey.Purpose`.
-- `KeyDoor` says who it is, not what they may do: check the role (`scope.Allows`) and the owner in your services. Only HTTPS, no browser; a read-only key gets GET, HEAD, OPTIONS, PROPFIND.
+- The scope's right is asked when a key is made and at every call (403 without it); what else the person may do (writing, the owner of a file) your services check. Only HTTPS, no browser; a read-only key gets GET, HEAD, OPTIONS, PROPFIND.
+- One key has 1200 calls a minute at these doors, then 429 with `Retry-After`; set `CallsPerMinute` on the scope for another number.
+- A new password, a new or removed authenticator and "sign out all others" end these keys (never tool tokens).
 - Serve a person's file with a fixed content type and `Content-Disposition: attachment`, and bound the body size yourself.
 
 ## The tool door: a model uses your app as one person

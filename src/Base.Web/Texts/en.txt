@@ -215,6 +215,7 @@ account.sign_out_here = Sign out on this device
 account.password = Password
 account.password_sub = Changing it signs out every other device.
 account.password_note = This device stays signed in, all others are signed out.
+account.keys_end = Keys you made yourself for a computer or a drive stop working too.
 account.password_hub = The central sign-in stays connected after a password change.
 account.password_save = Change password
 account.password_done = Password changed, other devices signed out.
