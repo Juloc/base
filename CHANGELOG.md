@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.152 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.153 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.152 (tagged 28 Dec)
 
 - **A clock and an open calendar (decision 1093).** `ClockPick` (element `b-clockpick`, Android's time chooser in the family's look over a real `input type=time`, `FormControl.Dial()`) and `CalendarPick` (the date picker standing open in a card, one press sends). Today says "Heute" under its number; a month is also turned by a swipe.
 - **Breaking: `WhenPick` has no Today, Tomorrow, Weekend keys (decision 1093)** and its time is the clock. An app removes its texts or script that used them.
