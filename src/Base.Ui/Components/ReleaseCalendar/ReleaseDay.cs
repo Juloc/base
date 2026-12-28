@@ -37,7 +37,7 @@ public sealed class ReleaseDay(ReleaseDate date, DateOnly today) : IComponent
         ReleaseParts.Use(ref h);
         var all = date.Ordered();
         var isToday = date.Day == today;
-        h.Open(Tag.Div); h.Class("rk"u8); h.Class("rk-day"u8); if (isToday) h.Class("today"u8); if (all.Count == 0) h.Class("quiet"u8);
+        h.Open(Tag.Div); h.Class("rk"u8); h.Class("rk-day"u8); if (isToday) h.Class("today"u8); if (all.Count == 0) h.Class("idle"u8);
         h.Open(Tag.H2); ReleaseParts.DayName(ref h, date.Day, today); h.Close(Tag.H2);
         if (all.Count == 0) ReleaseParts.None(ref h, "releases.none_day"); else Rows(ref h, all, isToday ? Now : null);
         h.Close(Tag.Div);

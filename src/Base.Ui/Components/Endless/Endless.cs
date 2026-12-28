@@ -23,7 +23,7 @@ public sealed record Stretch(string Key, string Long, string Short, string Href)
 /// <summary>A stretch as one box (a month, a week of a list): the part a page puts into an <see cref="Endless"/> that runs down.</summary>
 public sealed class EndlessItem(Stretch stretch, params IComponent[] children) : IComponent
 {
-    /// <summary>The view opens here, when the page writes stretches before it too (short ones, of which more than one is seen); without it at the first. How much of the one before it stays in sight is its <c>scroll-margin-top</c>.</summary>
+    /// <summary>The view opens here, when the page writes stretches before it too (short ones, of which more than one is seen); without it at the first. How much of the one before it stays in sight is the <c>scroll-padding-top</c> of the view.</summary>
     public bool Opens { get; init; }
 
     public void Write(ref Html h)

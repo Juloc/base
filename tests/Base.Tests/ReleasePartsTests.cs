@@ -67,7 +67,7 @@ public class ReleasePartsTests
         Assert.Matches("<h3>15:00</h3>.*<h3>17:00 <small>Now 17:05.*<h3>19:00</h3>", Render(new ReleaseDay(day, Monday) { Now = new(17, 5), Form = ReleaseDayForm.Hours }));
         Assert.Equal(3, Count(Render(new ReleaseDay(day, Monday) { Form = ReleaseDayForm.Parts }), "class=\"rk-row\""));
         Assert.DoesNotContain("Now", Render(new ReleaseDay(day, Monday.AddDays(1)) { Now = new(17, 5) }));
-        Assert.Matches("rk-day today quiet.*No day", Render(new ReleaseDay(Date(Monday), Monday)));
+        Assert.Matches("rk-day today idle.*No day", Render(new ReleaseDay(Date(Monday), Monday)));
         Assert.Contains("Today W1 21 M12", html);
         Assert.Contains("Tomorrow W1 21 M12", Render(new ReleaseDay(day, Monday.AddDays(-1))));
     }

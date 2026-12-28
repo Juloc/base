@@ -126,8 +126,8 @@ class BEndless extends HTMLElement {
     const a = el.getBoundingClientRect(), b = this.#view.getBoundingClientRect();
     return this.#x ? a.left - b.left - this.#rail : a.top - b.top;
   }
-  // how far the view is from resting at an element: down, its scroll-margin keeps the end of the one before it in sight
-  #way(el) { return this.#edge(el) - (this.#x ? 0 : parseFloat(getComputedStyle(el).scrollMarginTop) || 0); }
+  // how far the view is from resting at an element: down, its scroll-padding keeps the end of the one before in sight
+  #way(el) { return this.#edge(el) - (this.#x ? 0 : parseFloat(getComputedStyle(this.#view).scrollPaddingTop) || 0); }
   #elements() { return [...this.#items.querySelectorAll(':scope > [data-key]')]; }
   #head(key) { return this.#items.querySelector(`:scope > [data-key="${CSS.escape(key)}"][data-long]`); }
   // one day fills the view: a phone
