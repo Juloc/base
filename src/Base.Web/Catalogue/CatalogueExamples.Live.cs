@@ -249,6 +249,20 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Dialogs", "Panel over a picture", "A panel over a thing that stays in sight while one chooses: the settings of a video, the look of the page of a book. A popover of the browser: a key names it in popovertarget, a press beside it or Escape closes it, all without script. On a phone held upright it is a sheet from below. The page says where it stands (--over-top, --over-end …). Here it is held in its box (Held), which a page never sets.", typeof(OverPanel), typeof(OverPicks), typeof(OverOpens), typeof(OverSwitch), typeof(OverRange), typeof(OverAct), typeof(OverGroup))]
+    private static IComponent OverPanelExample()
+    {
+        // show
+        return new OverPanel("over-look", "catalog.live.over.title",
+            new OverOpens("over-look", "catalog.live.over.opens") { Value = "1×" },
+            new OverRange("over-size", "catalog.live.over.size", 14, 40, 20) { Unit = " px" },
+            new OverGroup("catalog.live.over.group"),
+            new OverPicks("over-font", "catalog.live.over.group", [new("serif", "catalog.live.over.serif") { Chosen = true }, new("sans", "catalog.live.over.sans") { Note = "Aa" }]),
+            new OverSwitch("over-next", "catalog.live.over.switch", true),
+            new OverAct("catalog.live.over.act") { IconName = Ic.Download }) { Held = true };
+        // end
+    }
+
     [Example("Parts with script", "File drop", "A real file input in a real form (multipart, the session's token first), so it works without script. With script the field takes dropped files (it lights up while you drag over it), a button opens the chooser, the chosen files are listed with their sizes and can be removed, and a file that does not fit is refused in words. This form posts to the catalogue, whose body limit is 64 KiB: an upload page needs a larger MaxBody and reads c.Request.Form.Files. Folder chooses a whole folder: each file arrives with its path inside it, and UploadPaths.Read checks them (no .. , no absolute path, no backslash, no control characters, caps on depth, count and bytes). FilesAndFolder is one box with two choosers (files, folder) that also takes a dropped folder, each file arriving with its path inside it; SendOnChoose posts the form as soon as something is chosen or dropped (the button stays without script). Capture (\"environment\" or \"user\", with Accept = \"image/*\") makes a phone open its camera for a picture instead of the chooser. Zip also takes one .zip instead of files (a hint says so): ZipFiles.In finds it in the post and ZipFiles.OpenAsync gives its files with their paths, checked and counted before the app writes anything.", typeof(FileDrop), typeof(UploadPaths), typeof(ZipFiles))]
     private static IComponent FileDropExample()
     {
