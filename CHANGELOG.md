@@ -6,13 +6,14 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.147 (on dev; the release will be 2.0.1)
 
+- A page loads fewer scripts (decision 1085): a page with a dialog link no longer loads the date field, when-row and fold-row scripts; the dialog names what its card needs and loads it before it opens.
+- The counts of the menu are their own small script: a page without a swapping form no longer loads the swap code (decision 1085).
+- Passkeys and push share their helpers in one script, and the check of a server address and the question "less motion?" are written once (decision 1085).
+
 ## 2.0.1-dev.146 (tagged 28 Dec)
 
 - Styles and scripts reach the browser without their comments (decision 1082): about 40 % less to load for the look of a page, nothing to change in an app.
 - The font of the look is 60 instead of 228 KB (decision 1084); letters of other scripts come from a second file, only when a page holds one.
-- A page loads fewer scripts (decision 1085): a page with a dialog link no longer loads the date field, when-row and fold-row scripts; the dialog names what its card needs and loads it before it opens.
-- The counts of the menu are their own small script: a page without a swapping form no longer loads the swap code (decision 1085).
-- Passkeys and push share their helpers in one script, and the check of a server address and the question "less motion?" are written once (decision 1085).
 
 ## 2.0.1-dev.145 (tagged 28 Dec)
 
