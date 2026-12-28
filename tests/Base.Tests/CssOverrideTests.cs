@@ -13,6 +13,17 @@ public partial class CssOverrideTests
 {
     private const int Worst = 30;
 
+    /// <summary>A <c>ShownWhen</c> is a <c>.stack</c> that hides itself; the layer of the dialogs stands above it, so no rule there may give every stack a display (28 Dec 2026: each hidden choice stood open in every dialog).</summary>
+    [Fact]
+    public void A_dialog_never_shows_what_a_choice_hides()
+    {
+        var css = Regex.Replace(File.ReadAllText(Repo.Path_("src/Base.Ui/Components/Sheet/Sheet.css")), @"/\*.*?\*/", "", RegexOptions.Singleline);
+        var shows = Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}").Where(m => Regex.IsMatch(m.Groups[2].Value, @"display:\s*(?!none)") && m.Groups[1].Value.Contains(".stack", StringComparison.Ordinal)
+            && !m.Groups[1].Value.TrimEnd().EndsWith("> form:is(.stack, .form):not([hidden])", StringComparison.Ordinal)).Select(m => Norm(m.Groups[1].Value)).ToList();
+        Assert.NotEmpty(shows);
+        Assert.All(shows, selector => Assert.Contains("[data-if], [data-unless]", selector));
+    }
+
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();
 
