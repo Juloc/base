@@ -186,7 +186,8 @@ public class TitlePartsTests
         Assert.Matches("from-cover.*<div class=\"media-bg\" aria-hidden=\"true\"></div>", Render(new MediaHero("T", "x") { Tags = [new MediaTag("Book")] }));
         Assert.DoesNotContain("from-cover", Render(new MediaHero("T", "x") { Image = "/b.jpg", Poster = "/p.jpg" }));
         Assert.DoesNotContain("has-image", Render(new MediaHero("T", "x")));             // a plain banner stays the plain card
-        Assert.DoesNotContain("from-cover", Render(new MediaHero("T", "x") { Compact = true, Poster = "/p.jpg" }));
+        Assert.Contains("from-cover", Render(new MediaHero("T", "x") { Compact = true, Poster = "/p.jpg" }));            // a low banner takes its cover the same way (decision 1103)
+        Assert.DoesNotContain("from-cover", Render(new MediaHero("T", "x") { Compact = true }));
     }
 
     [Fact]

@@ -6,6 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.155 (on dev; the release will be 2.0.1)
 
+- **A quiet banner (decision 1103).** `HeroCarousel.Thin`: thin lines for the slides and small white keys on the picture, without a plate of glass; many slides get shorter lines. The default is as before. A low `MediaHero` with a `Poster` and no `Image` takes its cover, large and soft, as its ground.
+- **The card of a started title (decision 1104).** `MediaCard.Started` (the key is always there, the bar lies on the cover without a shade) and `ProgressText` ("S1 · E5 · 12 min"). An app that used `Corners` for this and styled it removes that.
+- **Lists:** rows that stand stay as they are and can be pressed while a `Pager` asks for more (they faded and took no press). The heading of a `MediaRow` goes on over two lines before it is cut. A line of words (`Muted`) in a media list has the whole line.
+
 ## 2.0.1-dev.154 (tagged 28 Dec)
 
 - **What an app had laid over the kit for a title's page.** `CheckList.Beside`: many short rows stand beside each other and scroll in themselves. `EntryGrid.Columns` takes 5. `--seen-mark` and `--on-seen-mark` give the mark of a seen episode another colour. Three groups of facts stand in one row where they fit; the next episodes fill their row; the slider of a score stands in the middle of its room; the ring of a focused tab of a `TabPanel` goes round its word, so the tray does not cut it.

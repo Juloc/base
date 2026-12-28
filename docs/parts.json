@@ -10685,6 +10685,11 @@
           "name": "Seconds",
           "type": "int",
           "access": "init"
+        },
+        {
+          "name": "Thin",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -13664,6 +13669,11 @@
           "access": "init"
         },
         {
+          "name": "ProgressText",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Rank",
           "type": "int?",
           "access": "init"
@@ -13696,6 +13706,11 @@
         {
           "name": "Sources",
           "type": "MediaSource[]",
+          "access": "init"
+        },
+        {
+          "name": "Started",
+          "type": "bool",
           "access": "init"
         },
         {
