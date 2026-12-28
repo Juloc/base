@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.156 (on dev; the release will be 2.0.1)
 
+- **An opened task has a place for a star and room for four keys:** `TaskSheet.TitleEnd` stands at the end of the title's line; on a phone three keys and the last one (delete) stay in one line from 360 px on. An app takes its own rules on `.ts-main` and `.ts-acts` out.
+
 ## 2.0.1-dev.155 (tagged 28 Dec)
 
 - **One choice window for every list (decision 1102).** New: `PickField`, `PickList`, `PickRow` (one of many, with search, what was used last, groups that fold, pencil and "New in …" at the rows) and `CheckTree` (several). `CategoryPicker` keeps its members and is now a wrapper of them. **Breaking:** its markup, its `cp-*` classes and its script `c/CategoryPicker.js` are gone; the texts `picker.recent`, `picker.done_count`, `picker.fold` and `picker.unfold` are removed; several choices say "Choose" where they counted; groups are folded until opened.
