@@ -262,7 +262,7 @@ public class PushTests
     }
 
     [Fact]
-    public async Task A_notification_goes_to_every_device_of_that_person_encrypted_signed_and_with_a_ttl_and_an_urgency_by_its_level()
+    public async Task A_notification_goes_to_every_device_of_that_person_encrypted_signed_and_with_a_ttl_and_as_urgent()
     {
         await using var r = await Rig.CreateAsync();
         var phone = new Device(); var tablet = new Device(); var other = new Device();
@@ -274,7 +274,7 @@ public class PushTests
         var call = r.Fake.Calls.Single(c => c.Url.ToString() == phone.Endpoint);
         Assert.Equal("aes128gcm", call.Encoding);
         Assert.Equal("43200", call.Ttl);
-        Assert.Equal("high", call.Urgency);                                                                  // a danger wakes the phone
+        Assert.Equal("high", call.Urgency);
         Assert.StartsWith("vapid t=", call.Authorization);
         Assert.DoesNotContain("Disk", Encoding.UTF8.GetString(call.Body));                                   // the push service sees no text
         var message = JsonDocument.Parse(WebPushTests.Decrypt(call.Body, phone.Private, phone.Public, phone.Auth)).RootElement;
@@ -297,7 +297,7 @@ public class PushTests
         await r.NotifyAsync(r.Bob, "Backup finished", "", null, "ok");
         await r.IdleAsync();
         Assert.Equal(other.Endpoint, r.Fake.Calls[before].Url.ToString());
-        Assert.Equal("low", r.Fake.Calls[before].Urgency);
+        Assert.Equal("high", r.Fake.Calls[before].Urgency);
     }
 
     [Fact]
@@ -368,7 +368,7 @@ public class PushTests
     }
 
     [Fact]
-    public void The_payload_stays_below_the_limit_names_only_a_path_of_this_server_and_the_urgency_follows_the_level()
+    public void The_payload_stays_below_the_limit_names_only_a_path_of_this_server_and_every_push_is_urgent()
     {
         var huge = new string('ä', 5000) + "\u0001\"\\";
         var bytes = PushPayload.Build(huge, huge, "/settings?a=1", "n7");
@@ -382,7 +382,7 @@ public class PushTests
         // a link to another origin is left out: the worker follows only links of this site
         foreach (var link in new[] { "https://example.com/x", "//example.com/x", "javascript:alert(1)", "http://example.com", "\\\\example.com", null })
             Assert.Null(JsonDocument.Parse(PushPayload.Build("T", "B", link, "n1")).RootElement.GetProperty("u").GetString());
-        Assert.Equal(["high", "normal", "low", "low"], new[] { "danger", "warn", "ok", "info" }.Select(PushPayload.Urgency));
+        Assert.Equal("high", PushPayload.Urgency);          // decision 1094: a phone that sleeps holds back everything below
     }
 
     // ---- the doors ----
