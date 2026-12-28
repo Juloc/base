@@ -78,6 +78,7 @@ public sealed class TaskSheet(IReadOnlyList<IComponent> main, IReadOnlyList<Task
         if (words) { h.Use("c/TaskSheet.js"); h.Class("words"u8); h.Set(Attr.Data("rest"), ""); }      // opened to be read: no field takes the focus (DialogHost.js)
         if (Acts.Count > 0 || LastAct is not null)
         {
+            if (Acts.Count > 2) h.Use("c/TaskKeys.css");
             h.Open(Tag.Div); h.Class("ts-acts"u8);
             foreach (var a in Acts) a.Write(ref h);
             if (LastAct is not null) { h.Open(Tag.Span); h.Class("ts-last"u8); SheetFoot.Key(ref h, LastAct, start: true); h.Close(Tag.Span); }

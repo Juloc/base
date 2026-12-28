@@ -36,7 +36,6 @@ a.ts-fact:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px
 @media (max-width: 599px) {
   .ts-acts { gap: 0; }
   .ts-acts:has(> .btn:nth-child(3)) { gap: 2px; }     /* three keys and the last one stand in one line on the narrowest phone */
-  .ts-acts > .btn:is(:nth-child(3), :has(~ .btn:nth-child(3))) { padding-inline: 9px; gap: 5px; font-size: var(--text-m); }
   .ts-note { font-size: 16px; }
   .ts-title { font-size: 1.5rem; }     /* a long title takes half the lines */
 }
