@@ -1,7 +1,6 @@
 # The only scripts that may call fetch (RuleFileTests says for each what it asks: this origin only). One path a line, sorted; a new one needs its reason there.
 src/Base.Ui/Components/AppGrid/Grid.js
 src/Base.Ui/Components/AutoSave/AutoSave.js
-src/Base.Ui/Components/Chart/Chart.js
 src/Base.Ui/Components/DayList/DayList.js
 src/Base.Ui/Components/DeskFrame/Desk.js
 src/Base.Ui/Components/DeskFrame/DeskIcons.js
@@ -25,6 +24,5 @@ src/Base.Ui/Components/Script/doors.js
 src/Base.Ui/Components/SoftNav/SoftNav.js
 src/Base.Ui/Components/StepTimeline/StepTimeline.js
 src/Base.Ui/Components/Swap/Swap.js
-src/Base.Ui/Components/Table/Table.js
 src/Base.Ui/Components/WakeAsk/WakeAsk.js
 src/Base.Ui/Components/Zone/Zone.js

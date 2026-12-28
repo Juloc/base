@@ -10,6 +10,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **`PageBody.Action` feeds the page's one list (decision 1091):** its key stands in the pill and the top bar, no longer in the page's head; an app that styled `.page-actions` of such a key removes that. A "Back" there throws. The walkthrough reports a button in the head and an action shown twice.
 - A phone shows the round keys of a row that is wider than its place (tabs, columns), smaller, and the chosen tab leaves a piece of the one before it to be seen (decision 1091); a turned phone keeps the chosen tab in sight.
 - **Breaking: a tab is a plain link (decision 1091).** `TabPanel.js` is gone: a tab, season or view inside a `TabPanel` loads its page. `PanelStay.Mark` (`data-stay`) is gone. A change of page fades by CSS (`@view-transition`). An app removes script of its own that waited for `b-tabs`.
+- **Breaking: a press never changes the page by script (decision 1091).** A click on a row of a table with a side panel or details under it loads the list with `?panel=<id>`: **the page must write the panel itself for that address** (it already had to for a reload). The range keys of a chart, and the arrows, Today and the days of a calendar's view without an end, load their page. `TriPane.js` is gone: a row is a link to the page that shows it (`TickRow.Pane` has no effect).
 
 ## 2.0.1-dev.149 (tagged 28 Dec)
 
