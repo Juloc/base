@@ -24118,13 +24118,25 @@
           "values": [
             "InStep",
             "OnItsWay",
-            "Attention"
+            "Attention",
+            "NotThere"
           ]
         }
       ],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Slim",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(SyncMood mood, IComponent title, IComponent sub, IComponent[] keys)"
       ]
