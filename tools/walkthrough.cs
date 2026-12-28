@@ -298,6 +298,7 @@ var skippedBehaviours = new List<string>();
         foreach (var b in r.ButtonsWithoutIcon.Distinct()) Fault($"the button '{b}' in an action row has no icon at its start (KIT-03)");
         foreach (var b in r.HeadKeys.Distinct()) Fault($"the button '{b}' stands in the page's head: the page's actions are one list (UI-25)");
         foreach (var b in r.Twice.Distinct()) Fault($"an action stands twice on the page (UI-25): {b}");
+        foreach (var x in r.Dialog.Distinct()) Fault($"dialog: {x} (report only)");
         foreach (var x in r.Console.Distinct()) Fault("console: " + x);
         foreach (var x in r.Requests.Distinct()) Fault("request: " + x);
     }
@@ -717,6 +718,11 @@ var skippedBehaviours = new List<string>();
             r.ButtonsWithoutIcon.AddRange(m["bare"]!.AsArray().Select(n => (string)n!));
             r.HeadKeys.AddRange(m["headKeys"]!.AsArray().Select(n => (string)n!));
             r.Twice.AddRange(m["twice"]!.AsArray().Select(n => (string)n!));
+            // a page that is a dialog is measured too (decision 1121, tools/dialog-measure.js): a gap below 6 px between two blocks or fields and a cut shadow are named
+            var ruler = Path.Combine(Path.GetDirectoryName(SourceFile())!, "dialog-measure.js");
+            if (script && File.Exists(ruler) && await Eval("!!document.querySelector('dialog.sheet[open]')") == "true")
+                r.Dialog.AddRange(JsonNode.Parse(await Eval("JSON.stringify(" + File.ReadAllText(ruler).Replace("\r", "").TrimEnd().TrimEnd(';') + ")"))!.AsArray()
+                    .Where(f => (string)f!["kind"]! == "cut" || ((string)f["kind"]! is "gap" or "field" && (double)f["px"]! < 6)).Select(f => (string)f!["text"]!));
             // the picture shows the whole page: the window grows to its height first, so what is fixed to the window (the bar, the pill) stands at the end;
             // a README picture shows the window as a person sees it
             if ((pictures.Count == 0 || fullPage) && takePicture)
@@ -4146,6 +4152,8 @@ sealed class View(string page, string name, int width)
     /// <summary>Buttons in the page's head, and actions that stand twice (UI-25, decision 1091).</summary>
     public List<string> HeadKeys { get; } = [];
     public List<string> Twice { get; } = [];
+    /// <summary>A dialog of the page with blocks closer than 6 px or a cut shadow (decision 1121, report only).</summary>
+    public List<string> Dialog { get; } = [];
     /// <summary>How many cards have the accent fill (decision 387): more than one is a fault, the fill is for the one number that matters.</summary>
     public int FillCards { get; set; }
     /// <summary>Parts that stick out of their box or the window (UI-06) and the heights of explorer rows outside 32 to 36 px on a wide window (UI-17).</summary>
