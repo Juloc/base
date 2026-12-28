@@ -57,6 +57,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `a-key-that-is-off` A key that is off: LinkButton — A LinkButton with OffKey stands in its place but cannot be used now: a disabled button, its tooltip says why (the text of the key).
 - `buttons` Buttons: Button, LinkButton, PostButton, ButtonKind — A button sends its form; a link button leads somewhere.
 - `speak-button` Speak button: SpeakButton — A quiet icon button that speaks a text with the voice of the device in a given language (a word to learn).
+- `keys-in-one-pill` Keys in one pill: KeyPill — What else one does with the thing above, as one raised pill (KeyPill) at the end of a line; on a phone each key stands on its own, all of one width.
 - `quiet-link` Quiet link: QuietLink — A link that looks like a quiet text button (a second way at the door, a way on without a form).
 - `context-menu` Context menu: ContextMenu — The Menu of an app tile, a dock item, a window's title bar or the desktop, opened where the person points (decision 389 part 5): a right click, a long press on…
 - `connect-an-outside-account` Connect an outside account: OutsideConnectForm, OutsideWindow, OutsideWindowDone — The button that connects Google (decision 1054): the form of POST /outside/{provider}/connect.
