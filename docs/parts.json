@@ -17651,6 +17651,11 @@
       "states": [],
       "members": [
         {
+          "name": "Current",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Data",
           "type": "IReadOnlyList<ValueTuple<string, string>>",
           "access": "init"

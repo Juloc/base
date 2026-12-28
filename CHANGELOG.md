@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.158 (on dev; the release will be 2.0.1)
 
 - **New: `OverPanel`** (decision 1115): a panel over a thing that has to stay in sight while one chooses (a video, the page of a book), with its lines `OverOpens`, `OverPicks`, `OverSwitch`, `OverRange`, `OverStep`, `OverAct` and `OverGroup`. A popover of the browser, on a phone a sheet from below; the page says where it stands with `--over-…`.
+- **New: `Tag.OfText`** (decision 1116): the element of a written text by its name (the chapter of a book), from a fixed list; a page that has markup from outside writes it element by element. `PercentClass` is public, for a slider an app writes itself. `OverAct.Current` marks the place one is at.
 - **The numbers of a top ten are raised like every other part** (decision 1113): a light and a lower edge and a coloured fall from the accent, instead of a white outline. The tokens `--rank-line` and `--rank-shade` are gone.
 - **The tenth card of a top ten in a row with a size is as large as the others again,** beside its number; it filled the whole place and hid the 10.
 - **A title without a picture, and one whose picture cannot be loaded, is one tile with a large sign of its kind** (decision 1113): on cards, rows, episodes, takes and in the calendar of releases, which had an empty grey field. `<b-picture>` knows the sign (`data-sign`), so it also comes where the row says its kind as a word. The rules stand in `MediaPicture.css`.

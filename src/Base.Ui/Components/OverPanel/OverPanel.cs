@@ -87,6 +87,9 @@ public sealed class OverAct(string textKey) : IComponent
 
     /// <summary>On or off, for a key that switches something; null for one that does not.</summary>
     public bool? Pressed { get; init; }
+
+    /// <summary>The place one is at, for a line that leads somewhere (the chapter that is open).</summary>
+    public bool Current { get; init; }
     public IReadOnlyList<(string Name, string Value)> Data { get; init; } = [];
 
     public void Write(ref Html h)
@@ -94,6 +97,7 @@ public sealed class OverAct(string textKey) : IComponent
         h.Open(Href is null ? Tag.Button : Tag.A); h.Class("over-line"u8);
         if (Href is null) h.Set(Attr.Type, "button"); else { h.Set(Attr.Href, Href); if (Download) h.Flag(Attr.Download); }
         if (Pressed is { } on) h.Set(Attr.AriaPressed, on ? "true" : "false");
+        if (Current) h.Set(Attr.AriaCurrent, "true");
         OverPanel.Put(ref h, Data);
         if (IconName is not null) Icon.Write(ref h, IconName);
         h.Open(Tag.Span); h.Class("over-name"u8); if (Text is not null) h.Text(Text); else h.T(textKey); h.Close(Tag.Span);
