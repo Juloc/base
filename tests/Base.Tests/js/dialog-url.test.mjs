@@ -1,7 +1,7 @@
 // The address a dialog may be fetched from (decision 483): this origin only, over http or https.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dialogUrl } from './DialogUrl.mjs';
+import { dialogUrl, isDialogPage } from './DialogUrl.mjs';
 
 const BASE = 'https://app.example/list?x=1';
 
@@ -19,4 +19,13 @@ test('another origin, another scheme or another port is refused', () => {
 
 test('a very long address is refused', () => {
   assert.equal(dialogUrl('/x?' + 'a'.repeat(3000), BASE), null);
+});
+
+test('a dialog page is told by its path, not by its query', () => {
+  const pages = ['^/people/new/?$', '^/people/[0-9a-f-]{32,36}/role/?$'];
+  assert.equal(isDialogPage('/people/new?from=/start', pages), true);
+  assert.equal(isDialogPage('/People/New/', pages), true);
+  assert.equal(isDialogPage('/people/00000000-0000-7000-8000-000000000001/role', pages), true);
+  assert.equal(isDialogPage('/people', pages), false);
+  assert.equal(isDialogPage('/list?to=/people/new', pages), false);
 });

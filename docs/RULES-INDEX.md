@@ -118,7 +118,7 @@ How to use: find the number here, then read only that rule: `grep -n 'AUTH-03 ' 
 
 ## DIALOG: dialogs
 
-- DIALOG-01 (GUIDE) A dialog is a page of its own address first (DialogCard): centred up to 940 px on a wide screen, a sheet...
+- DIALOG-01 (GUIDE) A dialog is a page of its own address first (DialogCard, put on the page with page.AddDialog): centred up...
 
 ## MOBILE: phones
 

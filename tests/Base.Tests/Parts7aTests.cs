@@ -657,7 +657,7 @@ public partial class Parts7aTests
         Assert.Contains("href=\"/items/one/edit\" data-dialog", Row(true));
         Assert.DoesNotContain("data-dialog", Row(false));
         // a click beside the title goes the title's way: a dialog when its link is one
-        Assert.Contains("else if (link.hasAttribute('data-dialog')) link.click();", Repo.Read("src", "Base.Ui", "Components", "Table", "Table.js"));
+        Assert.Contains("else link.click();", Repo.Read("src", "Base.Ui", "Components", "Table", "Table.js"));
     }
 
     [Fact]
