@@ -165,6 +165,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `log` Log: LogView, LogLine — A log: lines in a fixed-width face on a dark ground, the level of each in a colour and in its word (debug, info, warn, error).
 - `terminal-and-remote-desktop-screens` Terminal and remote desktop screens: TerminalScreen, RemoteScreen, ConnectionState — The frame of a terminal and of a remote desktop: a title bar with the state of the connection in words (a pulsing amber dot while it connects, green, red when…
 - `paperless-card` Paperless card: PaperlessCard — One search of the optional Paperless reader (Base.Paperless): the switch is a submit button, so it works without script.
+- `row-ends` Row ends: RowEnds — The two round keys of a row that is wider than its place (decision 1087): one at each end, only while more follows there.
 - `chips` Chips: Chips, Chip — A row of filter chips (a chip may carry a tone: ok, warn or danger; a row may wrap on a phone with Wrap instead of swiping).
 - `toggle-chip` Toggle chip: ToggleChip — One chip that is a choice on or off ("show the family"): a link to the page's own address with this one choice switched and every other value kept (a search, a…
 - `timeline` Timeline: Timeline, TimelineEntry, TimelineAction — Day headings and cards on a line, each with a round node that tells the state.
