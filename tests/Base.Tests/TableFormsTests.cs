@@ -70,7 +70,7 @@ public class TableFormsTests
         var html = Render(new Table<R>([A], Columns, "t.empty") { ShowActionsOnPhone = true, Actions = static (ref Html h, R r) => h.Text("ACT") });
         Assert.Matches("class=\"panel table-panel[^\"]* t-showq\"", html);
         Assert.DoesNotMatch("<table class=\"[^\"]*t-showq", html);
-        var css = Repo.Read("src", "Base.Ui", "Styles", "legacy-late-6.css");
+        var css = Repo.Read("src", "Base.Ui", "Components", "Table", "Table.css");
         Assert.Contains(".t-showq .table.rich .t-acts .btn.quiet { display: inline-flex; }", css);
         Assert.DoesNotContain(".table.rich.t-showq", css);
     }

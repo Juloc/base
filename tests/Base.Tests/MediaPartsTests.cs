@@ -634,7 +634,7 @@ public class MediaPartsTests
         Assert.Contains("href=\"/m?s=year\" aria-current=\"true\"", sort);
         Assert.Contains("#check", sort);
         // the menu hangs under the button (never upwards), the chevron turns while it is open
-        var menuCss = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Menu", "Menu.css"));
+        var menuCss = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Styles", "legacy-late.css"));       // the menu's place stands there, behind the rules it beats (decision 1083)
         Assert.Contains(".menu-wrap > .menu { position: absolute; top: calc(100% + var(--s2));", menuCss);
         Assert.Contains(".media-bar-sort[open] > summary > .icon:last-child { transform: rotate(180deg); }", MediaCss());
         Assert.Contains("<span>Sort</span>", Render(new MediaListBar("/m", "t.tabs") { SortFields = [new MediaSortField("t.sort", "/m?s=rating")] }));       // none current: the button says "Sort"

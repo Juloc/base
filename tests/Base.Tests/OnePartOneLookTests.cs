@@ -21,7 +21,7 @@ public partial class OnePartOneLookTests
 
     internal static readonly Part[] Parts =
     [
-        new("button", @"\.(btn|go|dgo)(?![\w-])", "Components/Button/") { Done = true },
+        new("button", @"\.(btn|go|dgo)(?![\w-])", "Components/Button/", "Components/Sheet/") { Done = true },       // the keys of a dialog's foot are the dialog's (decision 1121)
         new("switch", @"\.switch(?![\w-])", "Components/Switch/") { Done = true },
         new("badge", @"\.(badge|tag)(?![\w-])", "Components/Badge/") { Done = true },
         new("field", @"\.(select|input|field|dd|combo|combobox)(?![\w-])", "Components/Field/") { Done = true },

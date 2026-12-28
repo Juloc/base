@@ -99,13 +99,13 @@ public class FilterDialogTests
     [Fact]
     public void The_dialog_has_one_text_style_chips_that_only_change_their_fill_and_a_script_that_lists_scrolls_and_cycles()
     {
-        var css = Css("src", "Base.Ui", "Components", "FilterSheet", "FilterSheet.css");
+        var css = Css("src", "Base.Ui", "Components", "FilterSheet", "FilterSheet.css") + Css("src", "Base.Ui", "Components", "Sheet", "Sheet.css");       // the sheet and its foot are the dialog's
         Assert.Contains("font: 500 var(--text-s)/1.3 var(--font); }", css);                                    // the one style of the dialog
         // one chip look (Chips.css, the owner's look of one part): the dialog gives a chip no look of its own, only the state "without" of its pair, in the chip's folder
         Assert.DoesNotMatch(@"\.filter-sections \.chip[^-{]*\{[^}]*(background|border|font|box-shadow)", css);
         Assert.Contains(".chip-pair:has(.chip-not input:checked) > .chip:first-child { background: var(--danger-soft);", Css("src", "Base.Ui", "Components", "Chips", "Chips.css"));
         Assert.Contains("grid-template-columns: 12rem minmax(0, 1fr)", css);                                      // wide: the list left, the column right
-        Assert.Contains("width: min(920px, calc(100vw - 48px))", css);
+        Assert.Contains("width: min(940px, calc(100vw - 48px))", css);
         Assert.Contains(".qa-card:has(.filter-sections) { height: calc(100dvh - var(--s5)); max-height: none; }", css);        // a phone: a full-height sheet
         Assert.Contains("grid-template-areas: \"nav\" \"main\" \"foot\"", css);                                      // a phone: the list a row on top
         Assert.Contains("@media (scripting: none) { .filter-nav { display: none; }", css);     // the list of the groups is written by the server and only a page without script leaves it out
@@ -121,7 +121,7 @@ public class FilterDialogTests
     [Fact]
     public void In_the_dialog_a_segmented_choice_is_inline_the_range_knobs_stand_inside_and_the_controls_are_slim_with_a_mouse()
     {
-        var css = Css("src", "Base.Ui", "Components", "FilterSheet", "FilterSheet.css");
+        var css = Css("src", "Base.Ui", "Components", "FilterSheet", "FilterSheet.css") + Css("src", "Base.Ui", "Components", "Sheet", "Sheet.css");       // the sheet and its foot are the dialog's
         Assert.Contains(".filter-sections .mini { display: inline-grid;", css);
         Assert.Contains("width: fit-content;", css);
         Assert.Contains(".filter-sections .rr-track { margin-inline: 22px; }", css);                    // half a knob box (44 px) on each side

@@ -549,8 +549,16 @@ public partial class SoftNavBrowserTests
         /// <summary>Rows for the person's lists, more than a page of them: a table, its pager and the pill of chosen rows are there.</summary>
         public Task SeedAsync() => _db.ExecAsync("insert into sk_items (id, user_id, title) select gen_random_uuid(), u.id, 'Item ' || n from users u, generate_series(1, 60) n");
 
-        public Task WidthAsync(int width) =>
-            SendAsync("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = width, ["height"] = 900, ["deviceScaleFactor"] = 1, ["mobile"] = width < 900 });
+        public async Task<string> ItemIdAsync() => (await _db.ScalarAsync<string>("select id::text from sk_items limit 1"))!;
+
+        public async Task PictureAsync(string file)
+        {
+            var shot = await SendAsync("Page.captureScreenshot", new JsonObject { ["format"] = "png" });
+            await File.WriteAllBytesAsync(file, Convert.FromBase64String((string)shot["data"]!), Ct);
+        }
+
+        public Task WidthAsync(int width, int height = 900) =>
+            SendAsync("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = width, ["height"] = height, ["deviceScaleFactor"] = 1, ["mobile"] = width < 900 });
 
         /// <summary>Loads an address (it may lead on to another page) and gives its modules the moment they need to start; what they throw is kept with the address.</summary>
         public async Task LoadAsync(string path, int width)
