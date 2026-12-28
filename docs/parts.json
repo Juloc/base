@@ -25381,6 +25381,11 @@
           "name": "Title",
           "type": "TaskWords",
           "access": "init"
+        },
+        {
+          "name": "TitleEnd",
+          "type": "IComponent",
+          "access": "init"
         }
       ],
       "constructors": [
