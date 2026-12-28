@@ -12967,6 +12967,11 @@
           "access": "init"
         },
         {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Max",
           "type": "int",
           "access": "init"
