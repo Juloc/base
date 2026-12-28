@@ -26,6 +26,5 @@ src/Base.Ui/Components/SoftNav/SoftNav.js
 src/Base.Ui/Components/StepTimeline/StepTimeline.js
 src/Base.Ui/Components/Swap/Swap.js
 src/Base.Ui/Components/Table/Table.js
-src/Base.Ui/Components/Tabs/TabPanel.js
 src/Base.Ui/Components/WakeAsk/WakeAsk.js
 src/Base.Ui/Components/Zone/Zone.js
