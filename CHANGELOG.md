@@ -4,11 +4,16 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.159 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.160 (on dev; the release will be 2.0.1)
 
 - **The desk grows no part after the load** (decision 1125): resize handles, the grip of a movable block and the connection mark stand from the start; the battery and the question to install come with the next page (cookies `b_battery`, `b_install`).
 - **The arrows of tabs and seasons are there or not from the first paint,** and the chosen tab is in sight without a jump (decision 1110); a browser without scroll timelines has no arrows. Nothing to change in an app.
 - **The open calendar and the open clock stand finished at the first paint** (decision 1123): the server writes them, the script only wires them; nothing to change in an app, the look is the same.
+## 2.0.1-dev.159 (tagged 29 Dec)
+
+- **No empty band under the title** on a computer: a page whose name stands beside the back arrow began 38 px too low where the keys are docked.
+- **A device with push is listed by its name** ("Chrome · Android"), not as "Browser": the server reads it from the browser when the page sends none. A device from before keeps its name until push is switched on again there.
+- **`LiveLog.Lead`:** what stands first in the log's bar (the pick of what the log shows), so a page needs one bar above a log, not two (decision 1124).
 - **`PageBody.Streams()`:** a page that plays a video its script puts together from pieces gets `media-src 'self' blob:` in its own policy; no other page changes (SEC-02, decision 1112).
 - **New: `OverPanel`** (decision 1115): a panel over a thing that has to stay in sight while one chooses (a video, the page of a book), with its lines `OverOpens`, `OverPicks`, `OverSwitch`, `OverRange`, `OverStep`, `OverAct` and `OverGroup`. A popover of the browser, on a phone a sheet from below; the page says where it stands with `--over-…`.
 - **New: `Tag.OfText`** (decision 1116): the element of a written text by its name (the chapter of a book), from a fixed list; a page that has markup from outside writes it element by element. `PercentClass` is public, for a slider an app writes itself. `OverAct.Current` marks the place one is at.

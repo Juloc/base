@@ -154,6 +154,16 @@ public class LiveRegionTests
     }
 
     [Fact]
+    public void The_lead_of_a_live_log_stands_first_in_its_one_bar()
+    {
+        var html = Render(new LiveLog("feed.pause", [new("info", "up", "14:02:12")]) { Stream = "/api/live/x", Lead = new LinkButton("/pick", "feed.resume", ButtonKind.Tonal) }, new PageUses());
+        var bar = html.IndexOf("class=\"log-bar\"", StringComparison.Ordinal);
+        var lead = html.IndexOf("class=\"log-lead\"", StringComparison.Ordinal);
+        Assert.True(bar >= 0 && lead > bar && lead < html.IndexOf("live-dot", StringComparison.Ordinal));
+        Assert.DoesNotContain("log-lead", Render(new LiveLog("feed.pause", []), new PageUses()));
+    }
+
+    [Fact]
     public void A_log_line_is_told_through_the_hub_as_json()
     {
         var hub = new LiveHub();

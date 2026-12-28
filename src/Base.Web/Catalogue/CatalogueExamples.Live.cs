@@ -30,7 +30,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Live log", "The log (LogView) with a bar: the title and the download of the whole log (DownloadHref, a plain link). With a Stream and script it appends each event log ({t, text, level}, LiveHub.PublishLog) at the bottom and scrolls along only while it stands at the bottom; the bar gets a search that filters the lines, a switch for the times (kept in this browser) and pause, which counts the lines that wait. This example has no stream, so it shows the plain state.", typeof(LiveLog))]
+    [Example("Parts with script", "Live log", "The log (LogView) with a bar: the title and the download of the whole log (DownloadHref, a plain link). With a Stream and script it appends each event log ({t, text, level}, LiveHub.PublishLog) at the bottom and scrolls along only while it stands at the bottom; the bar gets a search that filters the lines, a switch for the times (kept in this browser) and pause, which counts the lines that wait. This example has no stream, so it shows the plain state. Lead stands first in the bar (the pick of what the log shows), so a page needs one bar only.", typeof(LiveLog))]
     private static IComponent LiveLogExample()
     {
         // show
@@ -41,7 +41,7 @@ internal static partial class CatalogueExamples
             new("info", "GET /app 200 12ms", "14:02:15"),
             new("error", "upstream 192.0.2.7:8080 refused the connection, retrying in 5 s", "14:02:19"),
         ];
-        return new LiveLog("catalog.live.log.label", lines) { TitleKey = "catalog.live.log.title", DownloadHref = "/base/catalog" };
+        return new LiveLog("catalog.live.log.label", lines) { TitleKey = "catalog.live.log.title", DownloadHref = "/base/catalog", Lead = new LinkButton("/base/catalog", "catalog.live.log.pick", ButtonKind.Tonal) { IconName = Ic.List } };
         // a log that follows events: new LiveLog(label, lines) { Stream = "/api/live/x", DownloadHref = "/x/log.txt" } and, on the server, live.PublishLog(topic, text, "14:02:20", "warn")
         // end
     }
