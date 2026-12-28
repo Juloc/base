@@ -1288,6 +1288,15 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void A_library_says_only_what_is_there_in_part()
+    {
+        var whole = Render(new MediaCard("A", "/a") { Availability = MediaAvailability.Have, HaveUnsaid = true, CoverHref = "/play/1" });
+        Assert.DoesNotContain("media-mark", whole);
+        Assert.Contains("media-play", whole);
+        Assert.Contains("media-mark", Render(new MediaCard("A", "/a") { Availability = MediaAvailability.Partial, HaveUnsaid = true }));
+    }
+
+    [Fact]
     public async Task Only_a_picture_the_browser_cannot_show_is_lost()
     {
         var node = new[] { "/usr/bin/node", "/usr/local/bin/node" }.FirstOrDefault(File.Exists);

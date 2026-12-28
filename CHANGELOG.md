@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.157 (on dev; the release will be 2.0.1)
 
 - **A cover that cannot be loaded** shows the quiet tile with the sign of its kind, as a title without a cover does, not the browser's broken picture (decision 1108).
+- **`MediaCard.HaveUnsaid`:** on a page that only holds what is there a title that is there whole has no sign of it, only one that is there in part (decision 1109).
 
 ## 2.0.1-dev.156 (on dev; the release will be 2.0.1)
 ## 2.0.1-dev.156 (tagged 28 Dec)
