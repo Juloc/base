@@ -6,6 +6,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.151 (on dev; the release will be 2.0.1)
 
+- **A clock and an open calendar (decision 1093).** `ClockPick` (element `b-clockpick`, Android's time chooser in the family's look over a real `input type=time`, `FormControl.Dial()`) and `CalendarPick` (the date picker standing open in a card, one press sends). Today says "Heute" under its number; a month is also turned by a swipe.
+- **Breaking: `WhenPick` has no Today, Tomorrow, Weekend keys (decision 1093)** and its time is the clock. An app removes its texts or script that used them.
+- **A phone's search is one big field (decision 1093).** The magnifier opens it over the whole width with the cursor in it; typing asks nothing below 900 px, Enter does. An app removes CSS of its own that built a search panel.
+- A card asked from another card (`DialogCard.CrossGoesBack`) is left first by Back and Escape.
+
 ## 2.0.1-dev.150 (tagged 28 Dec)
 
 - **A dialog is always a window over the page (decision 1090, DIALOG-01).** An ordinary link to a page that calls `page.AddDialog` (a table row, a card, a text) now opens it over the page the person is on; nothing to mark. After a lift look at: a list or whole page that calls `AddDialog` only in a rare case (give it `Window = PageWindow.Never`), and a dialog page with a script of its own that runs only at load. `DialogHost.js` is on every page of the frame.

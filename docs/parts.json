@@ -2744,6 +2744,35 @@
       ]
     },
     {
+      "name": "CalendarPick",
+      "folder": "src/Base.Ui/Components/DatePicker",
+      "purpose": "ClockPick: the time chooser of Android in the family's look (hour and minute as plates, a face with 24 hours in two rings, then every minute; drag, tap, arrow…",
+      "ids": [
+        "clock-and-open-calendar"
+      ],
+      "entries": [
+        {
+          "id": "clock-and-open-calendar",
+          "title": "Clock and open calendar",
+          "group": "Parts with script",
+          "purpose": "ClockPick: the time chooser of Android in the family's look (hour and minute as plates, a face with 24 hours in two rings, then every minute; drag, tap, arrow…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, DateOnly? value, string labelKey)"
+      ]
+    },
+    {
       "name": "CalendarRow",
       "folder": "src/Base.Ui/Components/CalendarList",
       "purpose": "Calendars in foldable groups: a box in the calendar's colour (a category colour, or a free one such as Google's), ticked while it is shown, a small mark for on…",
@@ -4377,6 +4406,40 @@
       "members": [],
       "constructors": [
         "(string name, string labelKey, FormState state, Tile[] tiles, string start)"
+      ]
+    },
+    {
+      "name": "ClockPick",
+      "folder": "src/Base.Ui/Components/ClockPick",
+      "purpose": "ClockPick: the time chooser of Android in the family's look (hour and minute as plates, a face with 24 hours in two rings, then every minute; drag, tap, arrow…",
+      "ids": [
+        "clock-and-open-calendar"
+      ],
+      "entries": [
+        {
+          "id": "clock-and-open-calendar",
+          "title": "Clock and open calendar",
+          "group": "Parts with script",
+          "purpose": "ClockPick: the time chooser of Android in the family's look (hour and minute as plates, a face with 24 hours in two rings, then every minute; drag, tap, arrow…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Open",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, TimeOnly? value)"
       ]
     },
     {
@@ -27868,7 +27931,7 @@
     {
       "name": "WhenPick",
       "folder": "src/Base.Ui/Components/WhenPick",
-      "purpose": "WhenPick: Today, Tomorrow and Weekend (the next Saturday), then the day (the base's calendar) and the time (the browser's own clock field), each with a small x.",
+      "purpose": "WhenPick: the day (the base's calendar) and the time (the base's clock), each with a small x.",
       "ids": [
         "optional-day-and-time"
       ],
@@ -27877,7 +27940,7 @@
           "id": "optional-day-and-time",
           "title": "Optional day and time",
           "group": "Parts with script",
-          "purpose": "WhenPick: Today, Tomorrow and Weekend (the next Saturday), then the day (the base's calendar) and the time (the browser's own clock field), each with a small x."
+          "purpose": "WhenPick: the day (the base's calendar) and the time (the base's clock), each with a small x."
         }
       ],
       "variants": [],

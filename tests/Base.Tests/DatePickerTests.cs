@@ -47,7 +47,7 @@ public class DatePickerTests
         Assert.DoesNotContain(" name=", text);                                      // only the native input is sent
         Assert.Contains("<button class=\"bd-key\" type=\"button\"", html);
         Assert.DoesNotContain("bd-button", html);
-        Assert.Equal(12, System.Text.RegularExpressions.Regex.Match(html, "data-words=\"([^\"]*)\"").Groups[1].Value.Count(c => c == '|'));      // the 13 words of DatePicker.js, in its order
+        Assert.Equal(13, System.Text.RegularExpressions.Regex.Match(html, "data-words=\"([^\"]*)\"").Groups[1].Value.Count(c => c == '|'));      // the 14 words of DatePicker.js, in its order
     }
 
     [Fact]
