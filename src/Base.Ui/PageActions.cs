@@ -31,7 +31,7 @@ internal sealed class PageActions
     public static PageActions? Of(IReadOnlyList<ActionBar>? bars)
     {
         if (bars is null || bars.Count == 0) return null;
-        var acts = new PageActions { _textKey = bars[0].TextKey };
+        var acts = new PageActions { _textKey = bars.Select(static b => b.TextKey).FirstOrDefault(static k => k is not null) };
         foreach (var bar in bars)
         {
             if (bar is { Pill: true, SelectionForm: not null } && acts._selection is null) acts._selection = bar;
