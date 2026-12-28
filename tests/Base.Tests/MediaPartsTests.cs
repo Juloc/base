@@ -733,7 +733,7 @@ public class MediaPartsTests
         // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole), the facts of a banner (the same), a phone's details facts and the head over the episodes wrap too, nothing else
         var plain = System.Text.RegularExpressions.Regex.Replace(css, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var wrapping = System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]+)\{[^}]*flex-wrap: wrap").Select(m => m.Groups[1].Value.Trim()).ToArray();
-        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-hero.compact .media-facts", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-keys", ".title-head-facts", ".media-item-facts"], wrapping);      // the seasons and the view are one row at every width (owner, 23 Dec)
+        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-hero.compact .media-facts", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-keys", ".episode-grid.pic-side .episode-acts", ".sized > .episode-grid.pic-side .episode-acts", ".episode-head:has(> .media-sizer):has(.season-tabs.many)", ".title-head-facts", ".media-item-facts"], wrapping);      // the seasons and the view are one row at every width (owner, 23 Dec)
         Assert.Contains(".media-wrap > .media-list { display: flex; flex-wrap: wrap;", css);
         Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
         var kit = Repo.AllCss();
@@ -939,12 +939,28 @@ public class MediaPartsTests
         var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "MediaView.js"));
         Assert.DoesNotContain("requestSubmit", js);                                                  // no reload
         Assert.DoesNotContain("location.assign", js);
-        Assert.Contains("this.#parent.style.setProperty('--media-size', input.value);", js);      // one property on the element that holds the rows ...
+        Assert.Contains("size: '--media-size'", js);
+        Assert.Contains("this.#parent.style.setProperty(kind.size, input.value);", js);      // one property on the element that holds the rows ...
         Assert.Contains("if (!this.#frame) this.#frame = requestAnimationFrame(resize);", js);        // ... at most once per frame
         Assert.Contains("SameSite=Lax", js);
         Assert.Contains("url.pathname !== location.pathname", js);                                    // only the page's own links
         Assert.Contains("scroller(el).scrollBy({ top: moved, behavior: 'instant' });", js);           // the titles do not jump away
         Assert.DoesNotContain("<script", html);
+    }
+
+    [Fact]
+    public void The_size_slider_stands_on_its_own_and_moves_the_episodes_with_a_size_of_their_own()
+    {
+        var own = Render(new MediaSizer(30));
+        Assert.Contains("<b-viewsize class=\"media-sizer\" data-cookie=\"media_zoom\" data-old=\"size\">", own);
+        Assert.DoesNotContain("id=\"media-view-size\"", own);                                         // it may stand beside a bar that has one
+        var episodes = Render(MediaSizer.ForEpisodes(80));
+        Assert.Contains("data-cookie=\"episode_zoom\" data-of=\"episodes\">", episodes);
+        Assert.Contains("name=\"episodes\"", episodes);
+        Assert.Contains("class=\"episode-wrap sized pt-8 po-0\"", Render(new EpisodeGrid() { Size = 80 }));
+        Assert.DoesNotContain("sized", Render(new EpisodeGrid()));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new EpisodeGrid() { Size = 101 }));
+        Assert.Throws<ArgumentException>(() => Render(new MediaSizer(30) { SaveTo = "https://example.com/size" }));
     }
 
     [Fact]

@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.151 (on dev; the release will be 2.0.1)
 
 - **Media (decision 1091).** `SeasonTab.Availability` says what is there of a season (a small sign at its corner; a season that is not there is faint). An episode no longer rises under the pointer and the current one has no frame: its words say it.
+- **The size slider on its own (decision 1092).** `new MediaSizer(size)` for the cards and rows of a page, `MediaSizer.ForEpisodes(size)` for episodes, with a cookie of its own; `EpisodeHead.Sizer` puts it beside the switch and `EpisodeGrid.Size` draws the first page in that size. While it is dragged, no arrow is measured and no further page is read. The whole tile of an episode is its link, its progress line included; the keys of a row are of one kind. After a lift look at: a title page with episodes as a list (it is one column at every width now).
 
 ## 2.0.1-dev.150 (tagged 28 Dec)
 
