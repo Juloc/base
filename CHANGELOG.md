@@ -11,9 +11,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **A phone's search is one big field (decision 1093).** The magnifier opens it over the whole width with the cursor in it; typing asks nothing below 900 px, Enter does. An app removes CSS of its own that built a search panel.
 - A card asked from another card (`DialogCard.CrossGoesBack`) is left first by Back and Escape.
 
-## 2.0.1-dev.150 (tagged 28 Dec)
-
-- **A dialog is always a window over the page (decision 1090, DIALOG-01).** An ordinary link to a page that calls `page.AddDialog` (a table row, a card, a text) now opens it over the page the person is on; nothing to mark. After a lift look at: a list or whole page that calls `AddDialog` only in a rare case (give it `Window = PageWindow.Never`), and a dialog page with a script of its own that runs only at load. `DialogHost.js` is on every page of the frame.
 ## 2.0.1-dev.151 (tagged 28 Dec)
 
 - **One list of actions for every width (decision 1091).** Below 900 px the top bar holds title, search, the main action, the "⋮" with all other actions (the order and words of the pill) and the profile. No key leaves or stays by the width or by the length of the title; `BarFit` and the classes `kw-N`, `ks-N`, `fit-twin` are gone. The phone bar has no bell: the profile picture carries the number and its menu leads to the notifications. **An app removes CSS of its own that bends the top bar.**
