@@ -2,7 +2,7 @@
 b-choose { min-width: 0; }
 .pf-key { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: var(--input-h); padding: 4px 14px 4px 8px; border: 0; border-radius: var(--r-field); background: var(--set-in-fill); box-shadow: var(--set-in); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .pf-key:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-.pf-key[aria-invalid] { box-shadow: var(--set-in), 0 0 0 2px var(--danger); }
+.pf-key[aria-invalid] { outline: 2px solid var(--danger); }
 .pf-key > .icon { flex: none; color: var(--text-2); }
 .pf-now { flex: 1 1 auto; display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 .pf-name { flex: 1 1 auto; display: grid; min-width: 0; line-height: 1.3; }
@@ -40,7 +40,7 @@ b-choose { min-width: 0; }
 .pf-title { cursor: default; }
 .pf-list > .pf-item > .pf-head > .pf-row > .pf-name > span:first-child { font-weight: 600; }
 .pf-head > .btn { flex: none; }
-.pf-head:has(> .pf-row > input:checked) { background: var(--accent-soft); color: var(--on-accent-soft); box-shadow: inset 0 0 0 2px var(--accent-ink); }
+.pf-head:has(> .pf-row > input:checked) { background: var(--accent-soft); color: var(--on-accent-soft); outline: 2px solid var(--accent-ink); outline-offset: -2px; }
 .pf-head:has(> .pf-row > input:checked) .pf-sub { color: inherit; }
 .pf-head:has(> .pf-row > input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
 @media (hover: hover) { .pf-head:has(> .pf-row:not(.pf-title):hover):not(:has(> .pf-row > input:checked)) { background: var(--set-in-fill); } }
