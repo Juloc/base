@@ -36,7 +36,7 @@
   const asPage = sheet.classList.contains('as-page');
   const sectioned = !!body.querySelector('.filter-sections');
   body.scrollTop = 0; scrollTo(0, 0);
-  for (const a of sheet.getAnimations()) { try { a.finish(); } catch { /* one that never ends */ } }
+  for (const a of sheet.getAnimations()) if (a.timeline === document.timeline) { try { a.finish(); } catch { /* one that never ends */ } }
 
   // ---- the one gap ----
   const columns = [body, ...body.querySelectorAll('.card, .fold-body, .fold-quiet-body, .fr-b, .sheet-col, .sheet-cols, .stack, .ts-body, .pf-form')].filter((c) => c.getBoundingClientRect().height > 0 && !(sectioned && c !== body));

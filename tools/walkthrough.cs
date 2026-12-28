@@ -741,7 +741,7 @@ var skippedBehaviours = new List<string>();
             if (takePicture)
             {
                 // a bar that grows (.mfill, 1.3 s with its delay) or a page that rises is drawn whole only when its animations are over: the picture waits for them (4 s at most; an endless spinner does not count)
-                for (var i = 0; i < 40 && await Eval("document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)") == "true"; i++) await Task.Delay(100);
+                for (var i = 0; i < 40 && await Eval("document.getAnimations().some((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)") == "true"; i++) await Task.Delay(100);
                 // optimizeForSpeed: a quicker PNG coder, a somewhat larger file (a check's pictures are looked at once; README pictures keep the small file)
                 var shot = await cdp.Send("Page.captureScreenshot", new JsonObject { ["format"] = "png", ["optimizeForSpeed"] = pictures.Count == 0 });
                 File.WriteAllBytes(picture, Convert.FromBase64String((string)shot!["data"]!));
@@ -808,7 +808,7 @@ var skippedBehaviours = new List<string>();
         }
         async Task Settled()
         {
-            for (var i = 0; i < 30 && await Eval("document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)") == "true"; i++) await Task.Delay(100);
+            for (var i = 0; i < 30 && await Eval("document.getAnimations().some((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)") == "true"; i++) await Task.Delay(100);
             await Drawn();
         }
 
@@ -900,7 +900,7 @@ var skippedBehaviours = new List<string>();
     async Task StyleDump(string file)
     {
         await Eval("document.fonts.ready.then(() => true)");
-        for (var i = 0; i < 30 && await Eval("document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)") == "true"; i++) await Task.Delay(100);
+        for (var i = 0; i < 30 && await Eval("document.getAnimations().some((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)") == "true"; i++) await Task.Delay(100);
         await Drawn();
         var count = int.Parse(await Eval(StyleDumpScript));
         using var w = new StreamWriter(file, false, new UTF8Encoding(false)) { NewLine = "\n" };
@@ -1074,7 +1074,7 @@ var skippedBehaviours = new List<string>();
     async Task Click(string selector, int index = 0, bool navigates = false, string button = "left", int modifiers = 0)
     {
         // a dialog page rises with a spring for 0.6 s: a click measured while it moves lands beside the button (the cause of the eye of 'f-current' that "did not hide again"): wait until nothing animates
-        for (var i = 0; i < 40 && await Eval("document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)") == "true"; i++) await Task.Delay(100);
+        for (var i = 0; i < 40 && await Eval("document.getAnimations().some((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)") == "true"; i++) await Task.Delay(100);
         var (x, y) = await Center(selector, index);
         long began = 0;
         if (navigates)
@@ -1906,7 +1906,8 @@ var skippedBehaviours = new List<string>();
             if (seen is null || (double)seen["w"]! == 0) continue;
             expect((string)seen["tag"]! == "BUTTON" && (string)seen["type"]! == "button" && ((string)seen["name"]!).Length > 0 && (bool)seen["beside"]!, $"{where}: the eye of '{id}' is not a button with a name beside its field");
             expect((string)seen["ac"]! is "current-password" or "new-password", $"{where}: the password field '{id}' has no autocomplete for the password manager ('{seen["ac"]}')");
-            await Eval($"(async () => {{ await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => 0))); document.querySelector({JsonSerializer.Serialize(eye)}).scrollIntoView({{ block: 'center' }}); }})()");
+            // only animations of the clock are waited for: one that follows a scroll place never finishes (the soft edges of a dialog, decision 1121)
+            await Eval($"(async () => {{ await Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline).map((a) => a.finished.catch(() => 0))); document.querySelector({JsonSerializer.Serialize(eye)}).scrollIntoView({{ block: 'center' }}); }})()");
             expect(await Eval($"(() => {{ const b = document.querySelector({JsonSerializer.Serialize(eye)}).getBoundingClientRect(), t = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !!t && !!t.closest('.pw-eye'); }})()") == "true", $"{where}: the middle of the eye of '{id}' is covered by something else");
             await Click(eye);
             expect(await Eval($"document.getElementById({JsonSerializer.Serialize(id)}).type") == "text", $"{where}: a click on the eye of '{id}' does not show the password");
@@ -3863,7 +3864,7 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
     // a real click on the marked element of the flow's document (the mouse goes to where it is on the screen, a frame's own offset added)
     async Task FlowClick()
     {
-        for (var i = 0; i < 40 && await Eval($"{Fd}.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)") == "true"; i++) await Task.Delay(100);
+        for (var i = 0; i < 40 && await Eval($"{Fd}.getAnimations().some((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)") == "true"; i++) await Task.Delay(100);
         var r = await Q($"(() => {{ const e = {Fd}.querySelector('[data-flow-target]'); if (!e) return null; e.scrollIntoView({{ block: 'center' }}); const b = e.getBoundingClientRect(), f = e.ownerDocument.defaultView.frameElement?.getBoundingClientRect(); return {{ x: b.x + b.width / 2 + (f?.x ?? 0), y: b.y + b.height / 2 + (f?.y ?? 0), w: b.width, h: b.height }}; }})()");
         if (r is null || (double)r["w"]! == 0 || (double)r["h"]! == 0) throw new InvalidOperationException("the marked element is gone or has no size");
         foreach (var type in new[] { "mouseMoved", "mousePressed", "mouseReleased" })
