@@ -46,14 +46,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media card in a calendar", "Two forms for a calendar of releases. Corners = true: the same places on every card, the key of the cover in its lower corner at the start and the heart in the other, both always there. Slim = true: the compact form for a narrow column (a day of a week), a small cover with When and the info line beside it and the title below; where the card is wide the title stands beside the cover too.", typeof(MediaCard))]
+    [Example("Media", "Media card in a calendar", "Corners = true: the key of the cover and the heart in its lower corners, always there. Slim = true: the compact form for a day of a week, with When beside a small cover.", typeof(MediaCard))]
     private static IComponent MediaCalendarCardExample()
     {
         // show
         MediaCard Card(string title, MediaAvailability state, bool slim) => new(title, "/base/catalog") { Slim = slim, Corners = !slim, When = "17:30", Kind = "Series", KindIcon = Ic.Tv, KindAsIcon = true, Year = "S2 \u00b7 E5", Availability = state, CoverHref = "/base/catalog", Heart = new MediaHeart("/base/catalog", true) };
         return new El(Tag.Div,
-            new MediaRow(Card("The Long Harbour", MediaAvailability.Have, false), Card("Paper Lanterns", MediaAvailability.Upcoming, false), Card("Lost Reel", MediaAvailability.Missing, false)) { Title = "Today" },
-            new MediaRow(Card("The Long Harbour", MediaAvailability.Have, true), Card("Paper Lanterns", MediaAvailability.Upcoming, true), Card("Lost Reel", MediaAvailability.Missing, true)) { Title = "A day of the week", Wrap = true }).Class("stack");
+            new MediaRow(Card("The Long Harbour", MediaAvailability.Have, false), Card("Paper Lanterns", MediaAvailability.Upcoming, false)) { Title = "Today" },
+            new MediaRow(Card("The Long Harbour", MediaAvailability.Have, true), Card("Paper Lanterns", MediaAvailability.Upcoming, true)) { Title = "A day of the week", Wrap = true }).Class("stack");
         // end
     }
 

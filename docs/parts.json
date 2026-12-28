@@ -13417,7 +13417,7 @@
           "id": "media-card-in-a-calendar",
           "title": "Media card in a calendar",
           "group": "Media",
-          "purpose": "Two forms for a calendar of releases."
+          "purpose": "Corners = true: the key of the cover and the heart in its lower corners, always there."
         },
         {
           "id": "media-card-with-a-notebook-cover",
