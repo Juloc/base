@@ -4,6 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.156 (on dev; the release will be 2.0.1)
+
+- **The views of a calendar stay in sight on a phone (decision 1105).** `CalendarBar.Keys` writes its keys and its date as one line and the views beside it. Below 700 px the views stay under the top bar while the page scrolls, and the strip of a week or the keys of a month stay below them. An app that wrote the views a second time removes that.
+- **A calendar of releases shows more of a release (decision 1105).** A name in the month has two lines, every week of a month is as high as the highest one, and what comes out stands under the time in the week and on a phone instead of being left out.
+
 ## 2.0.1-dev.155 (on dev; the release will be 2.0.1)
 
 - **One choice window for every list (decision 1102).** New: `PickField`, `PickList`, `PickRow` (one of many, with search, what was used last, groups that fold, pencil and "New in …" at the rows) and `CheckTree` (several). `CategoryPicker` keeps its members and is now a wrapper of them. **Breaking:** its markup, its `cp-*` classes and its script `c/CategoryPicker.js` are gone; the texts `picker.recent`, `picker.done_count`, `picker.fold` and `picker.unfold` are removed; several choices say "Choose" where they counted; groups are folded until opened.
