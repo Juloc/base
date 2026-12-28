@@ -43,6 +43,12 @@ addEventListener('click', (e) => {
   input.setSelectionRange(input.value.length, input.value.length);
 }, true);
 
+// Back takes the address's fragment away: the field that was opened by it lets the cursor go, so it closes (the keyboard's first Back only hides the keyboard)
+addEventListener('popstate', () => {
+  const at = document.activeElement;
+  if (narrow() && location.hash !== '#list-bar-search' && at?.matches?.('.fb-form .list-bar-search input') && !at.defaultValue) { at.value = ''; at.blur(); asked = false; }
+});
+
 document.addEventListener('input', (e) => {
   const form = searchBar(e.target);
   if (!form || narrow()) return;

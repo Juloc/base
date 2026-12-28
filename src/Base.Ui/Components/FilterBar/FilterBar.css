@@ -98,6 +98,9 @@
   .fbar:is(.strip, .on-ask) .fb-form .fb-row .fb-search { flex: 1 1 100%; max-width: none; }
   .fbar:is(.strip, .on-ask) > .fb-form:has(.list-bar-search:is(:target, :focus-within) input[value=""]) .fb-shut { display: grid; place-items: center; position: absolute; right: var(--s1); top: 4px; width: var(--touch); height: var(--touch); }
   .fbar:is(.strip, .on-ask) .fb-search > .fb-x { right: var(--s3); bottom: calc((52px - var(--s4)) / 2); }
+  .fbar:is(.strip, .on-ask) .fb-search > .fb-x::before { content: ""; position: absolute; inset: calc((var(--s4) - var(--touch)) / 2); }
+  /* a search is on: its field is seen, the top bar needs no magnifier */
+  body:has(.fbar.strip .list-bar-search input:not([value=""])) .shell .shell-head > .top-search.top-search { display: none; }
 }
 /* without script "Apply" and every filter must stay reachable: the row may wrap */
 @media (scripting: none) { .fb-row { flex-wrap: wrap; } }

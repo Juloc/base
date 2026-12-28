@@ -115,7 +115,8 @@ class BClockPick extends HTMLElement {
       else if (el === ui.knob) { el.setAttribute('cx', x); el.setAttribute('cy', y); }
       else { el.setAttribute('x', x); el.setAttribute('y', y); el.textContent = hours && value !== 0 ? String(value) : String(value).padStart(2, '0'); }
     }
-    for (const t of ui.numbers.children) t.classList.toggle('under', +t.dataset.n === value);
+    // as on Android: a number the plate lies on, wholly or in part, is not drawn
+    for (const t of ui.numbers.children) t.classList.toggle('under', Math.hypot(t.getAttribute('x') - x, t.getAttribute('y') - y) < PLATE + 11);
   }
 
   #set(field, value) {
