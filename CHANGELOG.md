@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.149 (on dev; the release will be 2.0.1)
 
+- **A push about another app shows that app's icon (decision 1089):** a hub sets `NotificationDraft.IconApp`. Every push now has a one-colour badge (`/icon-badge-96.png`). Nothing to do in other apps.
+
 ## 2.0.1-dev.148 (tagged 28 Dec)
 
 - **Access tokens have a scope (decision 1088).** An app declares its own (`BaseAppOptions.TokenScopes`), guards a door with `KeyDoor` (Bearer or Basic, HTTPS only; WebDAV methods with `DoorProof.ScopedKey`) and lets a person keep their own keys (`CreateOwnKey`, `ListOwnKeys`, `RevokeOwnKey`). A scope names the right it needs and has a limit of calls a minute; its keys end with the other devices (new password, authenticator, sign out all others). Existing tokens are `tools` and work as before; nothing to do in an app. The token list shows the scope. `RawDoor` and `AccessTokenRow` have one more field.

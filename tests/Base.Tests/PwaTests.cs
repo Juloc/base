@@ -106,6 +106,20 @@ public class PwaTests
             for (var y = 0; y < size; y += 3) for (var x = 0; x < size; x += 3) colours.Add(BitConverter.ToInt32(data, y * (size * 4 + 1) + 1 + x * 4));
             Assert.True(colours.Count > 3, $"{path} shows no mark");
         }
+        // the badge of a notification (decision 1089): 96 px, only white, the mark in the alpha
+        var badge = await c.GetByteArrayAsync("/icon-badge-96.png");
+        Assert.Equal(96, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(badge.AsSpan(16)));
+        Assert.Equal(96, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(badge.AsSpan(20)));
+        using (var z = new ZLibStream(new MemoryStream(badge, 41, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(badge.AsSpan(33))), CompressionMode.Decompress))
+        {
+            using var raw = new MemoryStream();
+            await z.CopyToAsync(raw);
+            var data = raw.ToArray();
+            var pixels = Enumerable.Range(0, 96 * 96).Select(i => data.AsSpan(i / 96 * (96 * 4 + 1) + 1 + i % 96 * 4, 4).ToArray()).ToList();
+            Assert.All(pixels, p => Assert.Equal([255, 255, 255], p[..3]));
+            Assert.Contains(pixels, p => p[3] == 0);
+            Assert.Contains(pixels, p => p[3] == 255);
+        }
         Assert.Contains("<svg", await c.GetStringAsync("/icon.svg"));
         Assert.Contains("<path", await c.GetStringAsync("/icon-maskable.svg"));        // the glyph of the app's icon ("bookmark") is in it
     }
