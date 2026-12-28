@@ -228,7 +228,7 @@ public partial class ShellTests
         var (kit, member, _) = await StartAsync(db);
         await using var _ = kit;
 
-        // decision 877: no person menu; the picture opens the popover, the bell leads to the notifications
+        // decision 877: no person menu; the picture opens the popover, the bell of a computer and the popover's line lead to the notifications
         var html = await Page(kit, "/", member);
         Assert.DoesNotContain("<button class=\"person\"", html);
         Assert.DoesNotContain("person-button", html);
@@ -236,7 +236,8 @@ public partial class ShellTests
         Assert.DoesNotContain("head-bell", html);
         Assert.DoesNotContain("notif-line", html);
         Assert.Matches("""<div class="nav-item person-row" data-profile="row"><button class="pr-open" type="button" popovertarget="prof-pop" aria-haspopup="dialog" aria-label="[^"]+">""", html);
-        Assert.Matches("""<a class="btn ghost icon-only mb-bell" href="/notifications" data-profile="bell" aria-label="[^"]+" title="[^"]+">""", html);
+        Assert.DoesNotContain("mb-bell", html);      // decision 1091: a phone's bar has no bell
+        Assert.Matches("""<a class="menu-item phone-only" href="/notifications" data-profile="bell" aria-label="[^"]+">""", html);
         Assert.Matches("""<button class="btn icon-only mb-av" type="button" popovertarget="prof-pop" aria-haspopup="dialog" data-profile="avatar" aria-label="[^"]+" title="[^"]+">""", html);
         // the phone's list of areas has no sign-out of its own; the shell head has the way back at the left with the title beside it
         var settings = await Page(kit, "/account", member);
@@ -460,8 +461,8 @@ public partial class ShellTests
         Assert.Contains("<div class=\"shell topbar", html);
         Assert.Contains("top-bar", html);
         Assert.Contains("class=\"top-slot\"", html);
-        Assert.Contains("top-gear phone-only\" href=\"/settings\"", html);       // decision 440: a phone's gear opens the list of areas, a wide screen's the first area
-        Assert.Matches("top-gear wide-only\" href=\"/[a-z/-]*\"", html);
+        Assert.Matches("class=\"btn ghost icon-only top-gear\" href=\"/[a-z/-]*\"", html);       // a wide screen's gear opens the first area (decision 440)
+        Assert.Matches("<a class=\"menu-item phone-only\" href=\"/settings\"", html);       // a phone has it in the person's menu (decision 1091)
         Assert.Contains("mb-av", html);        // the picture, which opens the popover
         Assert.Contains("mb-bell", html);
         Assert.DoesNotContain("person-button", html);
@@ -487,10 +488,10 @@ public partial class ShellTests
 
         var html = await Page(kit, "/", member);
         Assert.Equal(calm, html.Contains("top-bar calm-phone", StringComparison.Ordinal));
-        Assert.Contains("top-gear wide-only", html);
+        Assert.Contains("top-gear\"", html);
         var menu = html[html.IndexOf("prof-pop", StringComparison.Ordinal)..];
-        Assert.Equal(calm, menu.Contains("menu-item phone-only\" href=\"/settings\"", StringComparison.Ordinal));
-        Assert.Equal(calm, menu.Contains("menu-item phone-only\" href=\"/notifications\"", StringComparison.Ordinal));
+        Assert.Contains("menu-item phone-only\" href=\"/settings\"", menu);      // every top bar frame (decision 1091), calm or not
+        Assert.Contains("menu-item phone-only\" href=\"/notifications\"", menu);
         Assert.DoesNotContain("phone-only\" href=\"/administration\"", menu);          // a member may not open it
     }
 

@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.150 (on dev; the release will be 2.0.1)
 
+- **One list of actions for every width (decision 1091).** Below 900 px the top bar holds title, search, the main action, the "⋮" with all other actions (the order and words of the pill) and the profile. No key leaves or stays by the width or by the length of the title; `BarFit` and the classes `kw-N`, `ks-N`, `fit-twin` are gone. The phone bar has no bell: the profile picture carries the number and its menu leads to the notifications. **An app removes CSS of its own that bends the top bar.**
+
 ## 2.0.1-dev.149 (tagged 28 Dec)
 
 - Fix: a menu that was opened at the pointer once (right click, the "⋯" of a table row) no longer jumps to the top left corner of the window the next time it is opened. Nothing to change in an app.

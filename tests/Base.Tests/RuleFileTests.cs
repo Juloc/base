@@ -540,7 +540,6 @@ public partial class RuleFileTests
         Assert.Contains(".btn:hover", styles); Assert.Contains("a.chip:hover, button.chip:hover", Repo.AllCss());                // the closing layer takes the lift off (a transform sticks out of a clipped row; the chip's rule is in Chips.css)
         Assert.Matches(@"\.nav-item\[aria-current=""page""\][^{]*\{[^}]*font-weight:\s*560", styles);     // the same weight in every state
         Assert.Contains(".list-bar:not(:has(.list-bar-chips", styles);   // an empty toolbar is not drawn on a phone
-        Assert.Contains(".top-filter", styles);
         var tokens = Repo.Read("src", "Base.Ui", "Kit", "tokens.css");
         Assert.Matches(@"--ok:\s*light-dark\(oklch\(0\.5\d 0\.1[5-9]", tokens);                       // a saturated green, no olive
         Assert.Matches(@"--bg:\s*light-dark\([^;]*oklch\(from var\(--accent-base\) 0\.1[0-3]", tokens);  // near-black page in dark
