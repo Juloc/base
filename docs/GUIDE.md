@@ -125,6 +125,7 @@ await notifier.SendAsync(personId, new NotificationDraft("backup.late", "The bac
 
 - Every `Notifier.SendAsync` also reaches the phones that switched push on; the app writes nothing. It needs `site.address` (https origin, `/settings/installation`).
 - A service worker of the app's own replaces the base's; then there is no push switch. A failing `INotificationSink` never fails the send.
+- A message about another app: `new NotificationDraft(…) { IconApp = id }` (the id of the host's icon door, `DeskOptions.AppIcons`) puts that app's icon on the phone (decision 1089).
 
 ## Messages to people through the hub
 

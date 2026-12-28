@@ -675,6 +675,50 @@ public class PushTests
         finally { dir.Delete(recursive: true); }
     }
 
+    // decision 1089: a message carries only an app's id; the worker makes the one address of this site from it, or shows its own icon
+    [Fact]
+    public async Task The_worker_takes_an_app_id_for_the_icon_and_nothing_else()
+    {
+        var node = new[] { "/usr/bin/node", "/usr/local/bin/node" }.FirstOrDefault(File.Exists);
+        Assert.SkipWhen(node is null, "node is not installed here");
+        var dir = Directory.CreateTempSubdirectory("base-sw-");
+        try
+        {
+            File.WriteAllText(Path.Combine(dir.FullName, "sw.js"), await WorkerAsync());
+            File.WriteAllText(Path.Combine(dir.FullName, "run.cjs"), Harness);
+            var bad = new object?[] { null, "../x", "//host", "https://example.com/x.png", "a?b", "A", "todo\n", new string('a', 200), 7, new[] { "todo" } };
+            var cases = new object?[] { new { t = "x", a = "0f8b2c1d-todo" } }.Concat(bad.Select(a => (object)new { t = "x", a })).ToArray();
+            var start = new System.Diagnostics.ProcessStartInfo(node!, [Path.Combine(dir.FullName, "run.cjs"), Path.Combine(dir.FullName, "sw.js"), JsonSerializer.Serialize(cases)]) { RedirectStandardOutput = true, RedirectStandardError = true };
+            using var proc = System.Diagnostics.Process.Start(start)!;
+            var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
+            var error = await proc.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
+            await proc.WaitForExitAsync(TestContext.Current.CancellationToken);
+            Assert.True(proc.ExitCode == 0, error);
+            var r = JsonDocument.Parse(output).RootElement.EnumerateArray().Select(x => (Icon: x.GetProperty("icon").GetString(), Badge: x.GetProperty("badge").GetString())).ToList();
+            Assert.Equal("/desk/icons/0f8b2c1d-todo.png", r[0].Icon);
+            Assert.All(r.Skip(1), x => Assert.Equal("/icon-192.png", x.Icon));
+            Assert.All(r, x => Assert.Equal("/icon-badge-96.png", x.Badge));
+        }
+        finally { dir.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public async Task The_payload_names_the_other_app_by_its_id_only()
+    {
+        Assert.Equal("todo", JsonDocument.Parse(PushPayload.Build("T", "B", null, "n1", "todo")).RootElement.GetProperty("a").GetString());
+        foreach (var bad in new[] { null, "", "../x", "//host", new string('a', 200) })
+            Assert.False(JsonDocument.Parse(PushPayload.Build("T", "B", null, "n1", bad)).RootElement.TryGetProperty("a", out _));
+
+        // from the draft to the phone, through the stored notification and the sink
+        await using var r = await Rig.CreateAsync();
+        var phone = new Device();
+        await r.SubscribeAsync(r.Ann, phone);
+        await r.Notifier.SendAsync(r.Ann.Id, new NotificationDraft("app.notice", "Todo: New list") { IconApp = "todo" }, TestContext.Current.CancellationToken);
+        await r.IdleAsync();
+        var message = JsonDocument.Parse(WebPushTests.Decrypt(r.Fake.Calls.Single().Body, phone.Private, phone.Public, phone.Auth)).RootElement;
+        Assert.Equal("todo", message.GetProperty("a").GetString());
+    }
+
     /// <summary>Runs the worker the base made in a bare sandbox: pushes in, notifications out, then a click on each (with no window open, and for the last case with one of this site).</summary>
     private const string Harness = """
         const fs = require('fs'), vm = require('vm');
@@ -703,7 +747,7 @@ public class PushTests
             const clicks = [];
             listeners.notificationclick({ notification: { close: () => { closed = true; }, data: n.o.data }, waitUntil: (p) => clicks.push(p) });
             await Promise.all(clicks);
-            results.push({ title: n.title, body: n.o.body, tag: n.o.tag, url: n.o.data.u, opened: opened[0] ?? null, navigated, closed });
+            results.push({ title: n.title, body: n.o.body, tag: n.o.tag, icon: n.o.icon, badge: n.o.badge, url: n.o.data.u, opened: opened[0] ?? null, navigated, closed });
           }
           process.stdout.write(JSON.stringify(results));
         })().catch((e) => { console.error(e.stack); process.exit(1); });

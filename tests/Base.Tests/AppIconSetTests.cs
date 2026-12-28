@@ -91,6 +91,15 @@ public class AppIconSetTests
         Assert.Equal(await kit.Client.GetStringAsync("/manifest.webmanifest", TestContext.Current.CancellationToken), await set.Client.GetStringAsync("/manifest.webmanifest", TestContext.Current.CancellationToken));
     }
 
+    // decision 1089: the julos picture is not its glyph "bookmark", so the set brings the one-colour mark of the badge: the house and its four squares, as the rasteriser reads it
+    [Fact]
+    public void The_julos_set_brings_its_own_badge_drawing()
+    {
+        var shape = Assert.Single(Raster.Shapes(File.ReadAllText(Path.Combine(Repo.Root, "src/Base.Web/AppIcons/julos/badge.svg"))));
+        Assert.Equal(5, shape.Rings!.Count);
+        Assert.All(shape.Rings.SelectMany(r => r), p => Assert.True(p.X is >= 0 and <= 24 && p.Y is >= 0 and <= 24));
+    }
+
     [Fact]
     public void An_unknown_icon_id_stops_the_start_with_a_clear_message()
     {
