@@ -116,7 +116,7 @@ One line per rule; its number (`AUTH-03`) is cited by code and never reused. **M
 
 ## DIALOG: dialogs
 
-- **DIALOG-01 (GUIDE)** A dialog is a page of its own address first (`DialogCard`): centred up to 940 px on a wide screen, a sheet from below on a phone.
+- **DIALOG-01 (GUIDE)** A dialog is a page of its own address first (`DialogCard`, put on the page with `page.AddDialog`): centred up to 940 px on a wide screen, a sheet from below on a phone. With script an ordinary link of the site to such a page opens it as a window over the page the person is on; nothing marks the link or the page (decision 1090).
 
 ## MOBILE: phones
 

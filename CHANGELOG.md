@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.149 (on dev; the release will be 2.0.1)
 
+- **A dialog is always a window over the page (decision 1090, DIALOG-01).** An ordinary link to a page that calls `page.AddDialog` (a table row, a card, a text) now opens it over the page the person is on; nothing to mark. After a lift look at: a list or whole page that calls `AddDialog` only in a rare case (give it `Window = PageWindow.Never`), and a dialog page with a script of its own that runs only at load. `DialogHost.js` is on every page of the frame.
 - Fix: a menu that was opened at the pointer once (right click, the "⋯" of a table row) no longer jumps to the top left corner of the window the next time it is opened. Nothing to change in an app.
 ## 2.0.1-dev.148 (tagged 28 Dec)
 
