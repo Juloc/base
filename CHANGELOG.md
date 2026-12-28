@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.149 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.150 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.149 (tagged 28 Dec)
 
 - Fix: a menu that was opened at the pointer once (right click, the "⋯" of a table row) no longer jumps to the top left corner of the window the next time it is opened. Nothing to change in an app.
 - **A push about another app shows that app's icon (decision 1089):** a hub sets `NotificationDraft.IconApp`. Every push now has a one-colour badge (`/icon-badge-96.png`). Nothing to do in other apps.
