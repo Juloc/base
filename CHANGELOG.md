@@ -9,6 +9,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **A cover that cannot be loaded** shows the quiet tile with the sign of its kind, as a title without a cover does, not the browser's broken picture (decision 1108).
 - **`MediaCard.HaveUnsaid`:** on a page that only holds what is there a title that is there whole has no sign of it, only one that is there in part (decision 1109).
 - **A calendar bar of keys (`CalendarBar.Keys`)** uses the short wording of its date from 900 to 1399 px, as the other bars with the views beside them do; the long one was cut.
+- **Dialogs have one look (decision 1121).** Every rule of a dialog stands in `Components/Sheet/Sheet.css`: one gap between blocks (20 px, phone 16), nothing cut, soft edges where there is more, a title of two lines at most, a foot of one line. **Apps see a change:** widths are s 420, m 560 (was 720), l 940 px; a card's title stands inside its card in a dialog; `DialogSheet.css`, `DialogFoot.css`, `DialogCols.css` and `FormDialog.css` are gone (the pick window used two of them and no longer does). An app takes its own rules about `.sheet*` and its own margins and gaps on blocks inside a dialog out. New catalogue page `/base/catalog/dialog`; the walkthrough reports a gap below 6 px and a cut shadow in a dialog.
 
 ## 2.0.1-dev.156 (on dev; the release will be 2.0.1)
 ## 2.0.1-dev.156 (tagged 28 Dec)
@@ -28,7 +29,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **The card of a started title (decision 1104).** `MediaCard.Started` (the key is always there, the bar lies on the cover without a shade) and `ProgressText` ("S1 · E5 · 12 min"). An app that used `Corners` for this and styled it removes that.
 - **Lists:** rows that stand stay as they are and can be pressed while a `Pager` asks for more (they faded and took no press). The heading of a `MediaRow` goes on over two lines before it is cut. A line of words (`Muted`) in a media list has the whole line.
 
-- **Dialogs have one look (decision 1121).** Every rule of a dialog stands in `Components/Sheet/Sheet.css`: one gap between blocks (20 px, phone 16), nothing cut, soft edges where there is more, a title of two lines at most, a foot of one line. **Apps see a change:** widths are s 420, m 560 (was 720), l 940 px; a card's title stands inside its card in a dialog; `DialogSheet.css`, `DialogFoot.css`, `DialogCols.css` and `FormDialog.css` are gone. New catalogue page `/base/catalog/dialog`; the walkthrough reports a gap below 6 px and a cut shadow in a dialog.
 - **An app that changes a part of the kit from outside is red** (KIT-07, decision 1120): `tools/kit-override.py` in every app's check; today's places stand on `scripts/kit-overrides.txt`, written at the next lift, and the list only shrinks.
 
 ## 2.0.1-dev.154 (tagged 28 Dec)
