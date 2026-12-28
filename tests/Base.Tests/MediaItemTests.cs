@@ -8,7 +8,7 @@ public class MediaItemTests
     private static string Render(IComponent c, string language = "en") => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
         ("media.state.have", "Available"), ("media.state.partial", "{percent} %"), ("media.state.downloading", "Downloading"), ("media.state.downloading_percent", "Downloading \u00b7 {percent} %"),
         ("media.state.searching", "Searching"), ("media.state.requested", "Requested"), ("media.state.requestable", "Requestable"), ("media.state.missing", "Not available"), ("media.avail.have", "Available"), ("media.avail.partial", "Partly available ({percent} %)"), ("media.avail.partial_count", "{have} of {of} available"), ("media.avail.downloading", "Downloading"), ("media.avail.searching", "Searching"), ("media.avail.requested", "Requested"), ("media.avail.missing", "Not available"),
-        ("media.all", "See all"), ("media.state.partial_count", "{have} / {of}"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
+        ("media.all", "See all"), ("media.state.partial_count", "{have} / {of}"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.favourite", "Favourite"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
         ("langflags.audio", "{language} (audio)"), ("langflags.subtitles", "{language} (subtitles)"), ("t.go", "Play")));
 
     [Theory]
@@ -75,20 +75,19 @@ public class MediaItemTests
     }
 
     [Fact]
-    public void The_columns_at_the_right_are_as_wide_in_every_row_and_a_key_a_row_does_not_have_leaves_its_place()
+    public void The_columns_at_the_right_are_as_wide_in_every_row_and_a_state_its_key_says_is_not_said_twice()
     {
         var none = Render(new MediaItem("T", "/m") { Languages = [new LanguageFlag("de"), new LanguageFlag("en", Audio: false), new LanguageFlag("ja")] });
         Assert.Contains("<div class=\"media-item-side\"><span class=\"media-item-langs\">", none);
         Assert.Equal(2, none.Split("<span class=\"lang-flag\"").Length - 1 + none.Split("<span class=\"lang-flag subtitles\"").Length - 1);      // at most two flags
-        Assert.Contains("<div class=\"media-item-acts\"><span class=\"media-item-gap\"></span><span class=\"media-item-gap\"></span></div>", none);
+        Assert.Contains("<div class=\"media-item-acts\"></div>", none);
+        Assert.DoesNotContain("media-state", Render(new MediaItem("T", "/m") { Availability = MediaAvailability.Requestable, PrimaryPost = new MediaPost("/request"), PrimaryPostKey = "t.go" }));
         var css = string.Concat(new[] { "Media/Media.css", "Media/MediaItems.css", "Button/MediaKeys.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
         Assert.Contains("grid-template-columns: var(--item-cover) minmax(0, 1fr) 14rem auto;", css);              // a fixed width, not the width of the words
-        Assert.Contains(".media-item-acts :is(.btn, summary).icon-only:not(.top-act) { width: var(--key); height: var(--key);", css);      // one size for every key
-        Assert.Contains("@media (min-width: 1400px) { .media-item-text { -webkit-line-clamp: 2; } }", css);          // one line of the description, two on a very wide screen
     }
 
     [Fact]
-    public void The_item_has_the_cover_the_main_column_the_state_and_the_round_keys_in_one_plate()
+    public void The_item_has_the_cover_the_main_column_the_state_and_the_keys_in_one_plate()
     {
         var html = Render(new MediaItem("Title", "/m") { Id = "i-7", Rank = 3, Image = "/p.jpg", Kind = "Anime", KindAsIcon = true, KindIcon = Ic.Manga, Year = "2023", Genre = "Action", Rating = "7.9", Text = "A story.", Availability = MediaAvailability.Have,
             Primary = new LinkButton("/play", "t.go", true) { IconName = "play" }, Heart = new MediaHeart("/like", true), MenuItems = [MenuItem.Link(null, "/x", text: "Add")] });
@@ -100,9 +99,12 @@ public class MediaItemTests
         Assert.Contains("<span class=\"sr-only\">Anime</span>", html);
         Assert.Contains("class=\"media-item-text\">A story.</p>", html);
         var acts = html[html.IndexOf("class=\"media-item-acts\"", StringComparison.Ordinal)..];
-        Assert.True(acts.IndexOf("media-heart", StringComparison.Ordinal) < acts.IndexOf("href=\"/play\"", StringComparison.Ordinal));     // the heart, the main action, then the menu
-        Assert.True(acts.IndexOf("href=\"/play\"", StringComparison.Ordinal) < acts.IndexOf("menu-wrap", StringComparison.Ordinal));
-        Assert.Matches("<a class=\"btn go icon-only[^\"]*\" href=\"/play\"[^>]*aria-label=\"Play\"", acts);           // the icon only, the words are its name
+        Assert.True(acts.IndexOf("href=\"/play\"", StringComparison.Ordinal) < acts.IndexOf("media-heart", StringComparison.Ordinal));     // the main action, the heart, then the menu
+        Assert.True(acts.IndexOf("media-heart", StringComparison.Ordinal) < acts.IndexOf("menu-wrap", StringComparison.Ordinal));
+        Assert.Contains("</svg>Play</a>", acts);                                                       // icon and word, of one kind with the others
+        Assert.DoesNotContain("btn go", acts);
+        Assert.Contains("aria-pressed=\"true\"", acts);
+        Assert.Contains("</svg>Favourite</button>", acts);
         Assert.Contains("#right", Render(new MediaItem("T", "/m") { Primary = new LinkButton("/play", "t.go") }));      // without an icon a chevron, never an empty circle
         Assert.DoesNotContain("style=", html);
     }
@@ -125,8 +127,8 @@ public class MediaItemTests
         var html = Render(new MediaItem("T", "/m") { PrimaryPost = new MediaPost("/request", ("id", "<7>")), PrimaryPostKey = "t.go", PrimaryPostIcon = "play" });
         var acts = html[html.IndexOf("class=\"media-item-acts\"", StringComparison.Ordinal)..];
         Assert.Equal(1, html.Split("<form").Length - 1);
-        Assert.Contains("<form method=\"post\" action=\"/request\"><input type=\"hidden\" name=\"id\" value=\"&lt;7&gt;\"><button class=\"btn go icon-only\"", acts);
-        Assert.Contains("aria-label=\"Play\"", acts);
+        Assert.Contains("<form method=\"post\" action=\"/request\"><input type=\"hidden\" name=\"id\" value=\"&lt;7&gt;\"><button class=\"btn", acts);
+        Assert.Contains("</svg>Play</button>", acts);
         Assert.Equal(1, html.Split("<button").Length - 1);
         Assert.Throws<InvalidOperationException>(() => Render(new MediaItem("T", "/m") { Primary = new LinkButton("/p", "t.go"), PrimaryPost = new MediaPost("/r"), PrimaryPostKey = "t.go" }));
         Assert.Throws<InvalidOperationException>(() => Render(new MediaItem("T", "/m") { PrimaryPost = new MediaPost("/r") }));
