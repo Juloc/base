@@ -50,7 +50,6 @@
 .title-head.wide .btn.title-asked { --own: var(--surface-1); }
 .btn.title-asked .icon { color: var(--ok); stroke-width: 3; }
 .title-head-keys > .btn.title-asked.main { width: 100%; height: 48px; font-size: 1rem; }
-.episode-acts :is(.btn, form) { width: 100%; }
 .episode-acts .btn { --btn-edge: var(--raised-line); height: 32px; min-height: 0; justify-content: center; white-space: nowrap; padding-inline: var(--s3); font-size: var(--text-s); }
 /* the keys of an episode's row are of one kind: only the one under the pointer answers */
 .episode-acts .btn:is(:hover, :focus-visible) { --own: var(--accent); --btn-ink: var(--on-accent); background: var(--own); }

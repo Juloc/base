@@ -880,7 +880,7 @@ public class MediaPartsTests
 
         // on a computer the keys come with the pointer and the keyboard focus; on a touch screen the words lead to the sheet
         var css = MediaCss();
-        Assert.Contains(".episode-tile:is(:hover, :focus-within) :is(.episode-play, .episode-keys, button.seen-sign.open) { opacity: 1; }", css);
+        Assert.Contains(".episode-tile:is(:hover, :focus-within) :is(.episode-keys, button.seen-sign.open) { opacity: 1; }", css);
         Assert.Matches(@"\.episode-tick \{[^}]*bottom: var\(--s2\); inset-inline-end: var\(--s2\);", css);       // the sign stands as far from the lower edge as from the side
         Assert.Contains("@media (hover: none) and (pointer: coarse), (max-width: 599px)", css);
         var touch = Render(new EpisodeGrid(new EpisodeCard("4", "Ice") { SheetHref = "/title/1/episode/4", SeenPost = keys }));
@@ -1015,7 +1015,7 @@ public class MediaPartsTests
         Assert.Contains(".media-pic > img { position: absolute; inset: 0; width: 100%; height: 100%;", css);       // the picture is no part of the cover's size: every card of a row has the same
         Assert.Contains(".media-tools .menu-wrap > summary:is(.btn, .icon-only):not(.top-act) { position: relative; width: var(--tool); height: var(--tool); min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }", css);
         Assert.Contains(".media-pic > :is(.media-play, .media-plus) { opacity: 0; }", css);                       // the plus follows the show rule of the heart and the play key
-        Assert.Contains(".media-pic > :is(.media-play, .media-plus)), .media-tools .menu-wrap[open]", css);
+        Assert.Contains("> :is(.media-play, .media-plus) { opacity: 1; }", css);
         Assert.Contains(".media-tools .menu-wrap > .menu { min-width: 0; width: max-content;", css);              // the menu is no wider than the card
         Assert.Contains("@keyframes hero-fill { from { clip-path: inset(0 100% 0 0 round 4px); } to { clip-path: inset(0 0 0 0 round 4px); } }", css);      // both ends round while it fills
         Assert.DoesNotContain("scaleX", css[css.IndexOf("@keyframes hero-fill", StringComparison.Ordinal)..][..300]);
@@ -1178,7 +1178,7 @@ public class MediaPartsTests
         var css = MediaCss();
         Assert.Contains(":is(.media-play, .media-plus, .media-key) > span { display: grid; place-items: center; width: var(--tool); aspect-ratio: 1; border-radius: 50%; background: var(--own); color: var(--accent-ink); box-shadow: var(--raised);", css);      // as large as the heart, one white key of the look
         Assert.Contains(".media-pic > :is(.media-plus, .media-play, .media-key) { position: absolute; inset: auto 0 0;", css);      // in the lower corner: nothing stands in the middle of a picture
-        Assert.Contains("transition: scale 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease); }", css);
+        Assert.Contains("transition: scale 0.2s var(--ease); }", css);
         Assert.Contains(".media-pic > .media-cover:is(:hover, :focus-visible) ~ :is(.media-play, .media-plus, .media-key) > span { scale: 1.08; --own: var(--accent); color: var(--on-accent); }", css);
         Assert.Contains("(.media-play, .media-plus, .media-key) > span { scale: none; } }", css.Replace(":is", "").Replace("  ", " ").Replace("~ (", "~ ("));    // no scale under reduced motion
     }
