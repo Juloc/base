@@ -36,8 +36,8 @@ internal static class Pwa
             ["/icon-512.png"] = ("image/png", new(() => Raster.Png(512, glyph, bg, fg, Raster.Kind.Any))),
             ["/icon-maskable-512.png"] = ("image/png", new(() => Raster.Png(512, glyph, bg, fg, Raster.Kind.Maskable))),
             ["/apple-touch-icon.png"] = ("image/png", new(() => Raster.Png(180, glyph, bg, fg, Raster.Kind.Apple))),
-            // the small sign of a phone notification (the status bar): Android takes only its alpha, so white on nothing (decision 1089)
-            ["/icon-badge-96.png"] = ("image/png", new(() => Raster.Png(96, glyph, bg, fg, Raster.Kind.Badge))),
+            // the small sign of a phone notification (the status bar): Android takes only its alpha, so white on nothing (decision 1089). A designed set whose drawing is not the app's glyph brings its own (badge.svg)
+            ["/icon-badge-96.png"] = ("image/png", new(() => Raster.Png(96, (options.AppIcon is { } id ? AppIcons.Badge(id) : null) ?? glyph, bg, fg, Raster.Kind.Badge))),
             // a browser asks for this by itself; it takes a PNG under that name, so there is no .ico writer
             ["/favicon.ico"] = ("image/png", new(() => Raster.Png(48, glyph, bg, fg, Raster.Kind.Any))),
             ["/sw.js"] = ("text/javascript; charset=utf-8", new(() => Encoding.UTF8.GetBytes(pages.Worker()))),
