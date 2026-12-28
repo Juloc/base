@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.151 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.152 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.151 (tagged 28 Dec)
 
 - **One list of actions for every width (decision 1091).** Below 900 px the top bar holds title, search, the main action, the "⋮" with all other actions (the order and words of the pill) and the profile. No key leaves or stays by the width or by the length of the title; `BarFit` and the classes `kw-N`, `ks-N`, `fit-twin` are gone. The phone bar has no bell: the profile picture carries the number and its menu leads to the notifications. **An app removes CSS of its own that bends the top bar.**
 - **`PageBody.Action` feeds the page's one list (decision 1091):** its key stands in the pill and the top bar, no longer in the page's head; an app that styled `.page-actions` of such a key removes that. A "Back" there throws. The walkthrough reports a button in the head and an action shown twice.
