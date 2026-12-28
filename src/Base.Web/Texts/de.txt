@@ -1972,3 +1972,7 @@ catalog.dlg.card_form = Anmeldung
 catalog.dlg.list = Andere Routen
 catalog.dlg.copy = Kopieren
 catalog.dlg.short = Wenig Inhalt ergibt einen kleinen Dialog.
+catalog.pick.account = Konto
+catalog.pick.category = Kategorie
+catalog.pick.accounts = Konten
+catalog.pick.name = Name

@@ -249,6 +249,8 @@ public class MediaPartsTests
         Assert.Contains("tabindex=\"0\"", html);
         Assert.Contains("<b-hero>", html);
         Assert.DoesNotContain("style=", html);
+        Assert.DoesNotContain("hero-carousel thin", html);
+        Assert.Contains("hero-carousel thin", Render(new HeroCarousel("t", new MediaHero("One", "a"), new MediaHero("Two", "b")) { Thin = true }));
         Assert.DoesNotContain("hero-controls", Render(new HeroCarousel("one", new MediaHero("Only", "x"))));
         Assert.Throws<ArgumentException>(() => Render(new HeroCarousel("Bad Id", new MediaHero("a", "b"))));
         Assert.Throws<ArgumentException>(() => Render(new HeroCarousel("hc")));
@@ -974,10 +976,11 @@ public class MediaPartsTests
         Assert.Matches(@"\.media-row > \.cluster > h2 \{[^}]*color: var\(--text\); font: 700 1\.375rem", css);        // 22 px, bold, the text colour
         Assert.Contains(".media-row-tools > a.media-all {", css);
         Assert.Matches(@"\.media-row-tools > \.btn\.media-arrow:not\(\.top-act\) \{ width: 32px; height: 32px;[^}]*box-shadow: none; border: 1px solid", css);   // quiet with a thin line
-        Assert.Contains(".hero-dot::before { content: \"\"; grid-area: 1 / 1; width: 8px; height: 8px;", css);           // hollows of 8 px
+        Assert.Contains(".hero-carousel { --hero-bar: 40px; --hero-pause: 30px; --mark-w: 8px; --mark-h: 8px; --mark-gap: 10px;", css);           // hollows of 8 px
+        Assert.Contains(".hero-carousel.thin { --hero-bar: 32px; --hero-pause: 28px; --mark-w: 16px; --mark-h: 4px;", css);                      // or thin lines (decision 1103)
         Assert.Contains(".hero-dot[aria-current=\"true\"]::before { width: 32px;", css);                                 // the current one a groove of 32 px
         Assert.Matches(@"\.hero-slides \{[^}]*padding: 0;", css);                                                      // no strip under the banner
-        Assert.Contains(".hero-carousel { display: grid; gap: 0;", css);
+        Assert.Matches(@"\.hero-carousel \{[^}]*display: grid; gap: 0;", css);
         Assert.Contains("  .media-bar-tools { flex: 0 0 auto; margin-inline-start: auto; }", css);                     // the tools at the right edge
         var html = Render(new MediaRow(new MediaCard("A", "/a")) { Title = "T", AllHref = "/all" });
         Assert.Contains("<a class=\"media-all\" href=\"/all\"><span>See all</span><svg", html);                          // the chevron after the words
@@ -993,7 +996,7 @@ public class MediaPartsTests
         Assert.DoesNotContain("capsule-item", block);                                                                  // the tabs are the kit's tray, as high as everywhere
         Assert.Contains("@media (max-width: 599px) { .media-bar { --bar-key: var(--input-h); } }", css);               // 44 px to hit: the search and the keys
         Assert.Contains("width: var(--bar-key); height: var(--bar-key); min-width: 0;", css);
-        Assert.Contains("@media (max-width: 599px) {\n  .hero-pill { height: 34px; bottom: var(--s2); padding-inline-start: 4px; }", css);
+        Assert.Contains("@media (max-width: 599px) {\n  .hero-carousel:not(.thin) { --hero-bar: 34px; --hero-pause: 26px; }", css);
         Assert.Matches(@"\.media-hero\.compact h2 \{ margin: 0; font-size: 1\.1875rem;[^}]*-webkit-line-clamp: 4;", css);   // 19 px, at most 4 lines
         // the switch is the left part of the phone's bar, in place of the page's name and without the app icon (TopBar.css, for every part in the slot)
         var bar = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "TopBar", "TopBar.css"));
@@ -1134,9 +1137,9 @@ public class MediaPartsTests
         Assert.Contains(".media-foot .meter { height: 4px;", css);
         Assert.Contains(".media-foot:has(> .meter-row) { padding-bottom: calc(var(--s2) + 4px + var(--s2)); }", css);       // the line stands above the bar
         // the banner's controls are one family of raised glass: the arrows and the pill as high as each other, the pause a white key on the pill, no dark spot and no shadow of their own
-        foreach (var part in new[] { @"\.hero-controls > a\.btn:not\(\.top-act\) \{", @"\.hero-pill \{" }) Assert.Matches(part + @"[^}]*height: 40px;[^}]*background: var\(--glass-face\);", css);
+        foreach (var part in new[] { @"\.hero-controls > a\.btn:not\(\.top-act\) \{", @"\.hero-pill \{" }) Assert.Matches(@":where\(\.hero-carousel:not\(\.thin\)\) " + part + @"[^}]*background: var\(--glass-face\);", css);
         Assert.Matches(@"\.hero-pill \{[^}]*box-shadow: var\(--raised-glass\);", css);
-        Assert.Matches(@"\.hero-pill > \.btn\.hero-pause:not\(\.top-act\) \{[^}]*width: 30px; height: 30px;[^}]*--btn-edge: var\(--raised-small\);", css);
+        Assert.Matches(@"\.hero-pill > \.btn\.hero-pause:not\(\.top-act\) \{[^}]*--btn-edge: var\(--raised-small\);", css);
         Assert.Contains(".hero-controls > a.btn:not(.top-act) .icon { width: 18px; height: 18px; }", css);
         Assert.Contains("background: var(--accent); background-image: none; box-shadow: none; }", css);                                              // a flat bar
     }

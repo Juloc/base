@@ -9,7 +9,7 @@ public class ReleaseCalendarTests
     private static readonly (string, string)[] Words =
     [
         ("l", "L"), ("none", "Nothing"), ("release.details", "Details"), ("time.allday", "all day"), ("releases.all", "Show all"), ("month.more", "+{n}"), ("month.entries.one", "{n} entry"), ("month.entries.other", "{n} entries"), ("strip.due.one", "{n} due"), ("strip.due.other", "{n} due"),
-        ("rel.one", "{n} release"), ("rel.other", "{n} releases"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.cover.play", "Play {title}"), ("media.cover.request", "Request {title}"),
+        ("rel.one", "{n} release"), ("rel.other", "{n} releases"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.cover.play", "Play {title}"), ("media.cover.request", "Request {title}"), ("media.progress", "Seen"),
         ("media.avail.have", "Here"), ("media.avail.missing", "Missing"), ("media.avail.upcoming", "Soon"), ("media.avail.requested", "Asked"), ("media.state.have", "Here"), ("media.state.missing", "Missing"), ("media.state.upcoming", "Soon"),
         ("media.state.requested", "Asked"), ("calbar.label", "Bar"), ("calbar.today", "Today"), ("calbar.previous", "Back"), ("calbar.next", "On"), ("calbar.date", "Choose"), ("calbar.view", "Views"), ("v.week", "Week"),
         .. Enumerable.Range(1, 7).Select(i => ("fmt.weekday." + i, "D" + i)), .. Enumerable.Range(0, 7).Select(i => ("day.wd." + i, "W" + i)), .. Enumerable.Range(1, 12).Select(i => ("day.mon." + i, "Month" + i)),
@@ -44,7 +44,12 @@ public class ReleaseCalendarTests
         var play = Render(new MediaCard("Hunter", "/t/2") { Corners = true, Availability = MediaAvailability.Have, CoverHref = "/play/2" });
         Assert.Contains("class=\"media-key\"", play); Assert.Contains("#play", play);
         Assert.Contains("media-mark gone", Render(new MediaCard("Gone", "/t/3") { Corners = true, Availability = MediaAvailability.Missing }));
-        foreach (var html in new[] { ask, play }) { Assert.DoesNotContain("media-plus", html); Assert.DoesNotContain("media-play\"", html); }
+        // a started title has the same key; its bar lies on the cover without the shade of a foot, and its words end in an ellipsis
+        var started = Render(new MediaCard("Hunter", "/t/2") { Started = true, Kind = "Series", KindAsIcon = true, ProgressText = "S1 \u00b7 E5", Progress = 62, CoverHref = "/play/2" });
+        Assert.Contains("class=\"media-key\"", started); Assert.Contains("class=\"media-line\"", started); Assert.DoesNotContain("media-foot", started); Assert.DoesNotContain("corners", started);
+        Assert.Contains("<span class=\"media-left\">S1 \u00b7 E5</span>", started);
+        Assert.Throws<InvalidOperationException>(() => Render(new MediaCard("A", "/a") { Started = true, Overlay = "x" }));
+        foreach (var html in new[] { ask, play, started }) { Assert.DoesNotContain("media-plus", html); Assert.DoesNotContain("media-play\"", html); }
         // a card without corners is as before: no key, a missing title says nothing
         var old = Render(new MediaCard("Old", "/t/4") { Availability = MediaAvailability.Missing, CoverHref = "/play/4" });
         Assert.DoesNotContain("media-key", old); Assert.DoesNotContain("media-mark", old);

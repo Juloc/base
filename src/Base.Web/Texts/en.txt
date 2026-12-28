@@ -1972,3 +1972,7 @@ catalog.dlg.card_form = Sign-in
 catalog.dlg.list = Other routes
 catalog.dlg.copy = Copy
 catalog.dlg.short = Little content makes a small dialog.
+catalog.pick.account = Account
+catalog.pick.category = Category
+catalog.pick.accounts = Accounts
+catalog.pick.name = Name

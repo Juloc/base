@@ -39,7 +39,7 @@
   for (const a of sheet.getAnimations()) { try { a.finish(); } catch { /* one that never ends */ } }
 
   // ---- the one gap ----
-  const columns = [body, ...body.querySelectorAll('.card, .fold-body, .fold-quiet-body, .fr-b, .sheet-col, .sheet-cols, .stack, .ts-body')].filter((c) => c.getBoundingClientRect().height > 0 && !(sectioned && c !== body));
+  const columns = [body, ...body.querySelectorAll('.card, .fold-body, .fold-quiet-body, .fr-b, .sheet-col, .sheet-cols, .stack, .ts-body, .pf-form')].filter((c) => c.getBoundingClientRect().height > 0 && !(sectioned && c !== body));
   for (const column of columns) {
     const kids = blocks(column).map((e) => ({ e, r: e.getBoundingClientRect() })).sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left);
     for (let i = 1; i < kids.length; i++) {

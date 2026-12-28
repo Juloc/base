@@ -35,6 +35,7 @@ Meter.js
 OpenInDesk.js
 PhoneBack.js
 PhoneStatus.js
+PickMatch.js
 ProgramBar.js
 Return.js
 ServerMark.js

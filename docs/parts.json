@@ -3167,7 +3167,7 @@
     {
       "name": "CategoryPicker",
       "folder": "src/Base.Ui/Components/CategoryPicker",
-      "purpose": "A page: search, the latest used as chips, then the tree, No category first and New category last.",
+      "purpose": "The page form of the pick list and the check tree, kept for pages that have it (decision 1102): one choice is a PickList, several a CheckTree, the search a pla…",
       "ids": [
         "category-picker"
       ],
@@ -3176,7 +3176,7 @@
           "id": "category-picker",
           "title": "Category picker",
           "group": "Parts with script",
-          "purpose": "A page: search, the latest used as chips, then the tree, No category first and New category last."
+          "purpose": "The page form of the pick list and the check tree, kept for pages that have it (decision 1102): one choice is a PickList, several a CheckTree, the search a pla…"
         }
       ],
       "variants": [],
@@ -4179,6 +4179,55 @@
       ],
       "constructors": [
         "(string Value, string TextKey, bool On, string Text, string Sub, string End, string Icon)"
+      ]
+    },
+    {
+      "name": "CheckTree",
+      "folder": "src/Base.Ui/Components/CheckTree",
+      "purpose": "Several of a tree: the box of a row that holds others ticks all of them and shows a dash while only some are ticked.",
+      "ids": [
+        "check-tree"
+      ],
+      "entries": [
+        {
+          "id": "check-tree",
+          "title": "Check tree",
+          "group": "Choose and tidy",
+          "purpose": "Several of a tree: the box of a row that holds others ticks all of them and shows a dash while only some are ticked."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ParentName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Search",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Selected",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "FormState",
+          "access": "init"
+        },
+        {
+          "name": "Titled",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, IReadOnlyList<PickRow> rows)"
       ]
     },
     {
@@ -10685,6 +10734,11 @@
           "name": "Seconds",
           "type": "int",
           "access": "init"
+        },
+        {
+          "name": "Thin",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -13664,6 +13718,11 @@
           "access": "init"
         },
         {
+          "name": "ProgressText",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Rank",
           "type": "int?",
           "access": "init"
@@ -13696,6 +13755,11 @@
         {
           "name": "Sources",
           "type": "MediaSource[]",
+          "access": "init"
+        },
+        {
+          "name": "Started",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -18772,6 +18836,223 @@
       ]
     },
     {
+      "name": "PickField",
+      "folder": "src/Base.Ui/Components/PickField",
+      "purpose": "One of a few: a field that shows the chosen row and opens a window with the list.",
+      "ids": [
+        "pick-field"
+      ],
+      "entries": [
+        {
+          "id": "pick-field",
+          "title": "Pick field",
+          "group": "Choose and tidy",
+          "purpose": "One of a few: a field that shows the chosen row and opens a window with the list."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "HintKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NewHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NewKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NoneIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Recent",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
+          "name": "Source",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Start",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, FormState state, IReadOnlyList<PickRow> rows)"
+      ]
+    },
+    {
+      "name": "PickList",
+      "folder": "src/Base.Ui/Components/PickField",
+      "purpose": "One of many from a tree of any depth: search on top, what was used last, groups that fold with the browser's own details, a pencil at every row, \"New in …\" as…",
+      "ids": [
+        "pick-field--a-tree"
+      ],
+      "entries": [
+        {
+          "id": "pick-field--a-tree",
+          "title": "Pick field, a tree",
+          "group": "Choose and tidy",
+          "purpose": "One of many from a tree of any depth: search on top, what was used last, groups that fold with the browser's own details, a pencil at every row, \"New in …\" as…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "NewHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NewKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NoneIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Recent",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
+          "name": "Search",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Source",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Submits",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, IReadOnlyList<PickRow> rows)"
+      ]
+    },
+    {
+      "name": "PickRow",
+      "folder": "src/Base.Ui/Components/PickField",
+      "purpose": "One of many from a tree of any depth: search on top, what was used last, groups that fold with the browser's own details, a pencil at every row, \"New in …\" as…",
+      "ids": [
+        "pick-field--a-tree"
+      ],
+      "entries": [
+        {
+          "id": "pick-field--a-tree",
+          "title": "Pick field, a tree",
+          "group": "Choose and tidy",
+          "purpose": "One of many from a tree of any depth: search on top, what was used last, groups that fold with the browser's own details, a pencil at every row, \"New in …\" as…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AddHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Choosable",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Colour",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "EditHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "End",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "ParentId",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sign",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Id, string Name, string ParentId)"
+      ]
+    },
+    {
       "name": "PickTile",
       "folder": "src/Base.Ui/Components/PickBoard",
       "purpose": "PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.",
@@ -18908,7 +19189,7 @@
     {
       "name": "PickerItem",
       "folder": "src/Base.Ui/Components/CategoryPicker",
-      "purpose": "A page: search, the latest used as chips, then the tree, No category first and New category last.",
+      "purpose": "The page form of the pick list and the check tree, kept for pages that have it (decision 1102): one choice is a PickList, several a CheckTree, the search a pla…",
       "ids": [
         "category-picker"
       ],
@@ -18917,7 +19198,7 @@
           "id": "category-picker",
           "title": "Category picker",
           "group": "Parts with script",
-          "purpose": "A page: search, the latest used as chips, then the tree, No category first and New category last."
+          "purpose": "The page form of the pick list and the check tree, kept for pages that have it (decision 1102): one choice is a PickList, several a CheckTree, the search a pla…"
         }
       ],
       "variants": [],
