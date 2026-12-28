@@ -67,6 +67,8 @@ public sealed class DeskWin(AppEntry app, DeskWindow place, IComponent body) : I
         h.Close(Tag.A);
     }
 
+    internal bool Minimised => place.State == "min";
+
     private static readonly Attr DataEdge = Attr.Data("edge");
     private static readonly string[] Edges = ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
 
@@ -315,7 +317,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         WriteIcons(ref h, shown, byId, tiles, origins);
         foreach (var window in Windows) window.Write(ref h, DeskFrames.Framable(window.Href, origins) || (places && window.App.Id == Places!.Id && RequestChecks.IsLocalPath(window.Href)));
         h.Close(Tag.Main);
-        new DeskDock(pinned, action) { StartImage = StartImage, Tray = new Inline((ref Html t) => WriteTray(ref t, caller, NoticeCount > 0 ? NoticeCount : caller.Unread)) }.Write(ref h);
+        new DeskDock(pinned, action) { Windows = Windows, StartImage = StartImage, Tray = new Inline((ref Html t) => WriteTray(ref t, caller, NoticeCount > 0 ? NoticeCount : caller.Unread)) }.Write(ref h);
         WriteStart(ref h, shown, caller, ShellFrame.PersonHref(info, scope), ShellFrame.SettingsHref(info, scope));
         if (origins.Count > 0 || places) WriteTemplate(ref h);
         foreach (var own in OwnApps) { h.Open(Tag.Template); h.Class("d-owntpl"u8); h.Set(Attr.Data("app"), own.AppId); own.Write(ref h, false); h.Close(Tag.Template); }
