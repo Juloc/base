@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.150 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.151 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.150 (tagged 28 Dec)
 
 - **A dialog is always a window over the page (decision 1090, DIALOG-01).** An ordinary link to a page that calls `page.AddDialog` (a table row, a card, a text) now opens it over the page the person is on; nothing to mark. After a lift look at: a list or whole page that calls `AddDialog` only in a rare case (give it `Window = PageWindow.Never`), and a dialog page with a script of its own that runs only at load. `DialogHost.js` is on every page of the frame.
 
