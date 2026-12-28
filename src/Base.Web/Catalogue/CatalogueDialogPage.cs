@@ -55,7 +55,7 @@ internal sealed class CatalogueDialogPage : Page
             ];
         }
         page.Title("catalog.dlg.title").AddDialog(new DialogCard("catalog.dlg.title", Catalogue.Path, body,
-            [new PostButton(Path, "common.delete") { Kind = ButtonKind.QuietDanger, IconName = Ic.Trash, IconOnly = true }, new LinkButton(Path, "catalog.dlg.copy", ButtonKind.Quiet) { IconName = Ic.Copy, IconOnly = true }],
+            [new PostButton(Path, "common.delete") { Kind = ButtonKind.QuietDanger, IconName = Ic.Trash, IconOnly = true }, new LinkButton(Path, "catalog.dlg.copy", ButtonKind.Quiet) { IconName = Ic.Copy }],
             [new LinkButton(Catalogue.Path, "common.cancel", ButtonKind.Neutral) { IconName = Ic.X }, new Button("common.save", ButtonKind.Primary) { FormId = form, IconName = Ic.Check }],
             _size) { Over = _over });
     }

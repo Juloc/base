@@ -96,6 +96,7 @@
   if (foot) {
     const keys = [...foot.querySelectorAll('.btn')].filter(inFlow).map((k) => k.getBoundingClientRect());
     const middles = keys.map((r) => r.top + r.height / 2);
+    if (keys.some((r) => r.width < 32 || r.height < 32)) add('foot', 'a key of the foot is smaller than 32 px');
     if (middles.length > 1 && Math.max(...middles) - Math.min(...middles) > 3) add('foot', 'the keys of the foot stand in more than one line');
     if (keys.some((r) => r.left < at.left - 0.5 || r.right > at.right + 0.5)) add('foot', 'a key of the foot leaves the dialog');
   }

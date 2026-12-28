@@ -85,7 +85,7 @@ html:has(.sheet.blocking[open]) { overflow: hidden; }
 .sheet-foot-start { display: flex; flex: none; align-items: center; gap: var(--s2); margin-inline-end: auto; }
 .sheet-foot-end { display: flex; flex: 0 1 auto; align-items: center; justify-content: flex-end; gap: var(--s2); min-width: 0; }
 .sheet-foot form { display: flex; margin: 0; }
-.sheet-foot .btn:not(.icon-only, .btn-split > .btn) { flex: 0 1 auto; width: auto; min-width: min-content; text-align: center; white-space: nowrap; }
+.sheet-foot .btn:not(.icon-only, .fold, .btn-split > .btn) { flex: 0 1 auto; width: auto; min-width: min-content; text-align: center; white-space: nowrap; }
 .sheet-foot .btn-split { display: flex; flex: 0 1 auto; width: auto; min-width: min-content; padding-inline: 0; }
 .sheet-foot .btn-split > .btn:first-child { flex: 1 1 auto; min-width: min-content; white-space: nowrap; }
 .sheet-foot .btn.split-more { flex: none; }
@@ -101,8 +101,10 @@ html:has(.sheet.blocking[open]) { overflow: hidden; }
 @media (min-width: 600px) {
   .sheet-foot-start > .dgo:not(:last-child), .sheet-foot-start > form:not(:last-child):has(> .dgo) { margin-inline-end: var(--s2); }
 }
-@media (min-width: 600px) { .sheet > .sheet-foot { padding-bottom: 20px; } }
+@media (min-width: 600px) { .sheet > .sheet-foot { padding-bottom: 20px; } .sheet-foot .btn.fold { flex: 0 1 auto; width: auto; min-width: min-content; text-align: center; white-space: nowrap; } }
 @media (max-width: 599px) {
+  /* a key with words at the start is its icon on a phone (the class fold): as round as the other icon keys */
+  .sheet-foot .btn.fold { flex: none; width: var(--touch, 44px); min-width: var(--touch, 44px); height: var(--touch, 44px); min-height: var(--touch, 44px); border-radius: 50%; }
   .sheet-foot-end { flex: 1 1 auto; }
   /* the keys with words fill the line. Too narrow for icon and word, a key puts its word on a second line of its own full height, so the icon lies above the clipped edge: a word is never cut and never breaks. The first keys give way first. */
   .sheet-foot-end > .btn:not(.icon-only), .sheet-foot-end > form > .btn:not(.icon-only) { flex: 1 1 auto; flex-wrap: wrap; align-content: flex-end; justify-content: center; height: var(--touch, 44px); min-height: var(--touch, 44px); padding: 0 12px; gap: 0 6px; line-height: var(--touch, 44px); overflow: clip; }
