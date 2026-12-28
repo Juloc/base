@@ -286,6 +286,7 @@ side-menu
 side-menu-with-groups
 side-panel
 single-choice-list
+size-of-the-titles
 small-bars
 small-month
 sortable-list

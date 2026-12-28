@@ -166,6 +166,15 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Media", "Size of the titles", "MediaSizer: the size of what a page shows as one slider from 0 to 100 that stands on its own, beside a switch or over a list; the view panel of a MediaListBar has the same one inside. It acts while it is dragged and is kept in a cookie of this device when it is let go, with SaveTo also with the account. ForEpisodes is the slider of an EpisodeGrid with Size, with a cookie of its own. Without script it is not shown.", typeof(MediaSizer))]
+    private static IComponent MediaSizerExample()
+    {
+        // show
+        var cards = MediaSample();
+        return new El(Tag.Div, new MediaSizer(40), new MediaRow(cards[0], cards[1], cards[2], cards[3]) { Title = "Continue watching", Wrap = true, Size = 40 }).Class("stack");
+        // end
+    }
+
     [Example("Media", "Phone top bar switch", "A small dropdown for the phone's top bar: a page puts it into the bar's slot (PageBody.TopBarSlot(new MediaSwitch(...))) and the bar reads \"icon, All v\"; the menu opens below it with the media as links (the current one ticked). It is drawn on a phone only (class slot-phone), and a page whose slot holds only this has no empty first row on a computer. Opt-in with the rest of the phone frame: MediaPlace says more (the page and its medium) and is what a page with media uses; Place.PhoneBar = true on the places an app wants in the phone's bottom bar adds a last key \"More\" that opens the whole menu as a sheet. An app that sets none of them has the frame as before.", typeof(MediaSwitch))]
     private static IComponent MediaSwitchExample()
     {

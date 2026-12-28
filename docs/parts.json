@@ -7589,6 +7589,11 @@
           "name": "Poster",
           "type": "bool",
           "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "int?",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -7627,6 +7632,11 @@
         {
           "name": "Seasons",
           "type": "SeasonTabs",
+          "access": "init"
+        },
+        {
+          "name": "Sizer",
+          "type": "MediaSizer",
           "access": "init"
         }
       ],
@@ -14837,6 +14847,37 @@
       "constructors": []
     },
     {
+      "name": "MediaSizer",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "MediaSizer: the size of what a page shows as one slider from 0 to 100 that stands on its own, beside a switch or over a list; the view panel of a MediaListBar…",
+      "ids": [
+        "size-of-the-titles"
+      ],
+      "entries": [
+        {
+          "id": "size-of-the-titles",
+          "title": "Size of the titles",
+          "group": "Media",
+          "purpose": "MediaSizer: the size of what a page shows as one slider from 0 to 100 that stands on its own, beside a switch or over a list; the view panel of a MediaListBar…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "ForEpisodes"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "SaveTo",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(int size)"
+      ]
+    },
+    {
       "name": "MediaSortField",
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "The bar of a media list page: ONE row on a wide bar (from 720 px): a wide search pill with its icon in the middle of its height, the list tabs as one segmented…",
@@ -20713,10 +20754,30 @@
           "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "MediaAvailability",
+          "values": [
+            "None",
+            "Have",
+            "Downloading",
+            "Requested",
+            "Requestable",
+            "Missing",
+            "Partial",
+            "Searching",
+            "Upcoming"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Availability",
+          "type": "MediaAvailability",
+          "access": "init"
+        },
         {
           "name": "Current",
           "type": "bool",

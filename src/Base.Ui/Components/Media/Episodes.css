@@ -181,7 +181,7 @@ button.seen-sign:focus-visible { outline: 2px solid var(--accent-ink); outline-o
 .season-mark { position: absolute; top: 9px; inset-inline-end: 9px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; }
 .season-mark > .icon { width: 62%; height: 62%; stroke-width: 3.4; }
 .season-mark.have { background: var(--have); color: var(--on-have); }
-.season-mark.partial { background: conic-gradient(var(--partly) 50%, transparent 0); box-shadow: inset 0 0 0 2px var(--partly); }
+.season-mark.partial { --own: var(--partly); background: conic-gradient(var(--own) 50%, transparent 0); box-shadow: var(--ring-own); }
 .season-mark.asked { color: var(--text-2); }
 .season-mark.asked > .icon { width: 100%; height: 100%; stroke-width: 2.4; }
 .season-mark.searching { color: var(--info); }
