@@ -6,10 +6,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.160 (on dev; the release will be 2.0.1)
 
+- **`BaseAppOptions.WasmUnder`:** WebAssembly only for the answers under named paths; every other page keeps the strict policy (SEC-02, decision 1117). `AllowWasm` stays for an app that needs it everywhere.
+- **New: `OverKey` and `OverTool`** (decision 1118): the round keys and the keys with a word over a video, a book or a cover. A row of a list with the class `playing` shows moving bars instead of its number.
+
 ## 2.0.1-dev.159 (tagged 29 Dec)
 
-- **`BaseAppOptions.WasmUnder`:** WebAssembly only for the answers under named paths; every other page keeps the strict policy (SEC-02, decision 1125). `AllowWasm` stays for an app that needs it everywhere.
-- **New: `OverKey` and `OverTool`** (decision 1126): the round keys and the keys with a word over a video, a book or a cover. A row of a list with the class `playing` shows moving bars instead of its number.
 - **No empty band under the title** on a computer: a page whose name stands beside the back arrow began 38 px too low where the keys are docked.
 - **A device with push is listed by its name** ("Chrome · Android"), not as "Browser": the server reads it from the browser when the page sends none. A device from before keeps its name until push is switched on again there.
 - **`LiveLog.Lead`:** what stands first in the log's bar (the pick of what the log shows), so a page needs one bar above a log, not two (decision 1124).

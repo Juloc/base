@@ -311,7 +311,7 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
 
     /// <summary>
     /// Where the app runs WebAssembly, if only some of its pages do: the first segments of their paths (<c>/reader</c>), and those of the folder their workers' scripts come from, because a worker gets the policy of its own answer. Only these answers have
-    /// <c>'wasm-unsafe-eval'</c>, every other one keeps the policy of the base (SEC-02, decision 1125). Take it before <see cref="AllowWasm"/>, which opens the whole app. Written in code, never from a setting or a request.
+    /// <c>'wasm-unsafe-eval'</c>, every other one keeps the policy of the base (SEC-02, decision 1117). Take it before <see cref="AllowWasm"/>, which opens the whole app. Written in code, never from a setting or a request.
     /// </summary>
     public IReadOnlyList<string> WasmUnder { get; init; } = [];
 
