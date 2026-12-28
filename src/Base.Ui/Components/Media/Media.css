@@ -366,7 +366,7 @@
 .media-list .ranked > .media-rank { position: absolute; z-index: 0; inset-inline-start: 0; bottom: calc(var(--s2) * 2 + var(--s1) * 2 + 2.3rem + 0.045em); font-size: calc(var(--pair) * 1.04); line-height: 0.74; }     /* its foot stands on the foot of the cover, above the lower part of the card */
 .media-list .ranked > .media-rank.two { font-size: calc(var(--pair) * 0.62); letter-spacing: -0.09em; }     /* a grid has no wider place for a 10: smaller digits */
 .media-scroll > .media-list > li:has(.media-rank.two) { flex-basis: calc(var(--pair) * 1.3); }
-.media-scroll > .media-list .ranked:has(> .two) > .media-body { margin-inline-start: calc(var(--pair) * 0.66); }
+.media-scroll > .media-list .ranked:has(> .two) > .media-body { margin-inline-start: 50.77%; }     /* 0.66 of the 1.3 pairs of its place, so the card is as wide as the others; a share of the place, because the card does not know the pair */
 .media-scroll > .media-list .ranked > .media-rank.two { font-size: calc(var(--pair) * 0.9); }
 
 /* the list bar: one row when wide (search, tabs, keys), at most two when narrow (tabs, keys) */

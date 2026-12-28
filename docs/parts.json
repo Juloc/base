@@ -20279,7 +20279,7 @@
       "states": [],
       "members": [],
       "constructors": [
-        "(IReadOnlyList<ReleaseDate> month, DateOnly today, DateOnly chosen)"
+        "(IReadOnlyList<ReleaseDate> days, DateOnly today, DateOnly chosen)"
       ]
     },
     {
