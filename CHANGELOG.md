@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.153 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.154 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.153 (tagged 28 Dec)
 
 - **A phone's top bar shows more (decision 1101).** Below 900 px the toolbar's filter (with the number of chosen values) and the page's other actions with an icon stand as round keys before the main action, as many as the bar holds; only the rest is in the "⋮", which goes when nothing is left. Every key is 44 px. An app that styles `.shell-head` keys or counts on one key in the bar looks at its pages once.
 - **Media (decision 1095).** `SeasonTab.Availability` says what is there of a season (a small sign at its corner; a season that is not there is faint). An episode no longer rises under the pointer and the current one has no frame: its words say it.
