@@ -4079,6 +4079,11 @@
           "access": "init"
         },
         {
+          "name": "Beside",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Id",
           "type": "string",
           "access": "init"
