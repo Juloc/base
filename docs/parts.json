@@ -20118,7 +20118,7 @@
         {
           "id": "row-ends",
           "title": "Row ends",
-          "group": "Lists",
+          "group": "Building blocks",
           "purpose": "The two round keys of a row that is wider than its place (decision 1087): one at each end, only while more follows there."
         }
       ],
