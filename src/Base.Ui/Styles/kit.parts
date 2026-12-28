@@ -1,3 +1,5 @@
+# A line "path on name..." is a part linked on use (decision 1083): not in kit.css, served as c/<name>.css in the same layer, linked where the written markup holds one of the names
+# (.class, .start-*, b-element, [data-x]); every rule of the file asks for one (CssPartsTests), so a page without them looks the same without it.
 # The ordered source files of Kit/kit.css, one path per line, relative to src/Base.Ui.
 # Edit the parts, never Kit/kit.css; write it again with KIT_CSS_WRITE=1 (KitCssTests).
 Styles/elements.css
@@ -12,7 +14,7 @@ Components/Push/Push.css
 Components/DayList/DayList.css
 Components/DatePicker/DatePicker.css
 Components/Dropdown/Dropdown.css
-Components/FilterBar/FilterBar.css
+Components/FilterBar/FilterBar.css on .fbar .fb-* .fbk-* .view-switch .dd-prefix .dd-n .dd-v .bd-prefix .bd-v .in-label
 Components/FileDrop/FileDrop.css
 Components/FilePick/FilePick.css
 Components/FoldCard/FoldCard.css
@@ -27,14 +29,15 @@ Components/SidePanel/SidePanel.css
 Components/SplitButton/SplitButton.css
 Components/ShownWhen/ShownWhen.css
 Components/Steps/Steps.css
-Components/Table/Table.css
+Components/Table/Table.css on .table .table-wrap .table-panel .table-status .table-status-text .table-bar-head .bulk-tools .bulk-actions .v-tiles .has-under .t-* .tsw-* b-table
 Components/ServerMark/ServerMark.css
 Components/Timeline/Timeline.css
 Styles/legacy-late.css
-Components/Catalogue/Catalogue.css
+Styles/legacy-globals.css
+Components/Catalogue/Catalogue.css on .cat .cat-bare .cat-body .cat-cat .cat-cat-name .cat-cats .cat-cell .cat-chip .cat-code .cat-covers .cat-demo .cat-frame .cat-frames .cat-grid .cat-group .cat-group-title .cat-head .cat-host .cat-host-mark .cat-host-name .cat-hue .cat-index .cat-item .cat-main .cat-nav .cat-pad .cat-pair .cat-pinned .cat-preview .cat-preview-title .cat-pv .cat-pv-box .cat-resize .cat-strip .cat-sub .cat-swatches .cat-title .cat-tools .catalog-* .bp-* .sketch* .sk-* .shell-sketch .scale .scale-* .look-* .icon-cell .icon-grid .sum-demo .radius-box .on-surface .swatch
 Styles/legacy-late-2.css
 Styles/legacy-desk-shared.css
-Components/MonthGrid/MonthGrid.css
+Components/MonthGrid/MonthGrid.css on .mgrid .mg-* b-date
 Components/Files/Files.css
 Styles/legacy-late-3.css
 Components/MonthSquares/MonthSquares.css
@@ -68,7 +71,7 @@ Components/FormDialog/FormDialog.css
 Components/Card/CardTitle.css
 Components/MoreText/MoreText.css
 Components/SortableList/SortableList.css
-Components/FilterSheet/FilterSheet.css
+Components/FilterSheet/FilterSheet.css on .filter-* .chip-pair
 Components/Pager/Pager.css
 Components/NumberBox/NumberBox.css
 Components/MarkedField/MarkedField.css

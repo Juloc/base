@@ -242,6 +242,7 @@ base/tools/check.sh
 
 - `kit.css` is assembled at start from `src/Base.Ui/Styles/kit.parts` inside `@layer legacy`; edit the listed files, never look for a `Kit/kit.css`.
 - A part's CSS stands once in its own `Components/<Name>/` file, dark and wide included (`CssPartsTests`). The page links it only when a component names it (`h.Use("c/<Name>.css")`). A redefined selector needs an entry (KIT-07).
+- A part that `kit.parts` lists as `path on <name>...` is **linked on use** (decision 1083): it keeps its place in the order and the layer `legacy`, is not in `kit.css` and is linked (page head, `X-Base-Styles` of a later part) wherever the written markup holds one of its names (`.class`, `.start-*`, `b-element`, `[data-x]`), also when an app wrote the class by hand. Every rule of the file asks for one of them (`CssPartsTests`). Markup a script builds is not read: name the element of the script too (`b-date` for the month grid). `node scripts/css-check.mjs cost|order|compare` measures the pages, finds rules whose order would now decide and compares what the browser computes.
 
 ## A token interface next to the session
 

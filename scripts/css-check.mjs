@@ -85,6 +85,9 @@ async function browser() {
 // runs in the page: fonts there, parts that arrive later there, nothing moving any more
 async function settle() {
   await document.fonts.ready;
+  // every picture there, also one the page loads only when it is scrolled to: a picture that comes late changes the height of its row
+  for (const img of document.images) img.loading = 'eager';
+  await Promise.all([...document.images].map((img) => img.complete ? 0 : new Promise((r) => { img.onload = img.onerror = r; setTimeout(r, 4000); })));
   let last = -1;
   for (let i = 0; i < 20; i++) {
     await new Promise((r) => setTimeout(r, 150));

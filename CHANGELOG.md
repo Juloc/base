@@ -10,6 +10,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **No page goes through a service worker any more** (decision 1081): it only shows the phone push. `/offline.html` is gone.
 - Styles and scripts reach the browser without their comments (decision 1082): about 40 % less to load for the look of a page, nothing to change in an app.
 - The font of the look is 60 instead of 228 KB (decision 1084); letters of other scripts come from a second file, only when a page holds one.
+- A page loads the styles of the parts it shows (decision 1083): big parts left `kit.css` and come only where their markup is; nothing to change in an app, the look is the same.
 
 ## 2.0.1-dev.144 (tagged 27 Dec)
 
