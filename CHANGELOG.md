@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.159 (on dev; the release will be 2.0.1)
 
+- **The desk grows no part after the load** (decision 1125): resize handles, the grip of a movable block and the connection mark stand from the start; the battery and the question to install come with the next page (cookies `b_battery`, `b_install`).
 - **The arrows of tabs and seasons are there or not from the first paint,** and the chosen tab is in sight without a jump (decision 1110); a browser without scroll timelines has no arrows. Nothing to change in an app.
 - **The open calendar and the open clock stand finished at the first paint** (decision 1123): the server writes them, the script only wires them; nothing to change in an app, the look is the same.
 - **`PageBody.Streams()`:** a page that plays a video its script puts together from pieces gets `media-src 'self' blob:` in its own policy; no other page changes (SEC-02, decision 1112).
