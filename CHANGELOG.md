@@ -7,6 +7,8 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.158 (on dev; the release will be 2.0.1)
 
 - **Dialogs have one look (decision 1121).** Every rule of a dialog stands in `Components/Sheet/Sheet.css`: one gap between blocks (20 px, phone 16), nothing cut, soft edges where there is more, a title of two lines at most, a foot of one line. **Apps see a change:** the widths stay (480, 720, 940 px; 560 px like a bottom sheet); a card's title stands inside its card in a dialog; `DialogSheet.css`, `DialogFoot.css`, `DialogCols.css` and `FormDialog.css` are gone (the pick window used two of them and no longer does). An app takes its own rules about `.sheet*` and its own margins and gaps on blocks inside a dialog out. New catalogue page `/base/catalog/dialog`; the walkthrough reports a gap below 6 px and a cut shadow in a dialog.
+- **An app that changes a part of the kit from outside is red** (KIT-07, decision 1120): `tools/kit-override.py` in every app's check; today's places stand on `scripts/kit-overrides.txt`, written at the next lift, and the list only shrinks.
+- A page loads the styles of the parts it shows (decision 1083): big parts left `kit.css` and come only where their markup is; nothing to change in an app, the look is the same.
 
 ## 2.0.1-dev.157 (tagged 28 Dec)
 
@@ -33,8 +35,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **A quiet banner (decision 1103).** `HeroCarousel.Thin`: thin lines for the slides and small white keys on the picture, without a plate of glass; many slides get shorter lines. The default is as before. A low `MediaHero` with a `Poster` and no `Image` takes its cover, large and soft, as its ground.
 - **The card of a started title (decision 1104).** `MediaCard.Started` (the key is always there, the bar lies on the cover without a shade) and `ProgressText` ("S1 · E5 · 12 min"). An app that used `Corners` for this and styled it removes that.
 - **Lists:** rows that stand stay as they are and can be pressed while a `Pager` asks for more (they faded and took no press). The heading of a `MediaRow` goes on over two lines before it is cut. A line of words (`Muted`) in a media list has the whole line.
-
-- **An app that changes a part of the kit from outside is red** (KIT-07, decision 1120): `tools/kit-override.py` in every app's check; today's places stand on `scripts/kit-overrides.txt`, written at the next lift, and the list only shrinks.
 
 ## 2.0.1-dev.154 (tagged 28 Dec)
 
@@ -98,7 +98,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **No page goes through a service worker any more** (decision 1081): it only shows the phone push. `/offline.html` is gone.
 - Styles and scripts reach the browser without their comments (decision 1082): about 40 % less to load for the look of a page, nothing to change in an app.
 - The font of the look is 60 instead of 228 KB (decision 1084); letters of other scripts come from a second file, only when a page holds one.
-- A page loads the styles of the parts it shows (decision 1083): big parts left `kit.css` and come only where their markup is; nothing to change in an app, the look is the same.
 
 ## 2.0.1-dev.144 (tagged 27 Dec)
 
