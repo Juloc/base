@@ -18,7 +18,10 @@ class BPicture extends HTMLElement {
   connectedCallback() {
     const img = this.previousElementSibling;
     if (!(img instanceof HTMLImageElement)) return;
-    if (img.complete) { if (img.currentSrc && !img.naturalWidth) lose(img); return; }
+    if (img.complete) {
+      if (img.currentSrc && !img.naturalWidth) img.decode().catch(() => lose(img));      // no width alone is no fault: a drawing (SVG) may have none
+      return;
+    }
     const since = performance.now();
     this.#stop = new AbortController();
     img.classList.add('coming');
