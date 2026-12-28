@@ -145,6 +145,50 @@ public partial class ScriptPartsTests
         Assert.Throws<ArgumentException>(() => RenderDeferred(new Deferred("//example.com/x", 80)));
     }
 
+    // ---- the scripts of a dialog (decision 1085) ----
+
+    /// <summary>Every module a page loads: its script tags and, from there, every import (the server writes them as addresses of the files).</summary>
+    private static async Task<List<string>> Loaded(StartAppKit kit, string html)
+    {
+        var queue = new Queue<string>(Regex.Matches(html, "<script type=\"module\" src=\"(/a/[0-9a-f]{16}/[^\"]+)\"").Select(m => m.Groups[1].Value));
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        while (queue.TryDequeue(out var url))
+        {
+            if (!seen.Add(url)) continue;
+            foreach (Match m in Regex.Matches(await kit.Client.GetStringAsync(url), @"(?:\bfrom|\bimport)\s*'(/a/[0-9a-f]{16}/[^']+\.js)'")) queue.Enqueue(m.Groups[1].Value);
+        }
+        return [.. seen.Select(u => u[(u.IndexOf('/', 3) + 1)..])];
+    }
+
+    [Fact]
+    public async Task A_page_with_a_dialog_link_loads_no_date_picker_and_the_dialog_with_a_date_field_names_it()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _, _) = await StartAsync(db);
+        await using var _ = kit;
+        await kit.SeedItemsAsync(member.Id, 1);
+        var id = await db.ScalarAsync<Guid>("select id from sk_items limit 1");
+
+        var page = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get($"/items/{id}", member.Token)));
+        Assert.Contains("data-dialog", page);
+        var loaded = await Loaded(kit, page);
+        Assert.Contains("c/DialogHost.js", loaded);
+        foreach (var file in new[] { "c/DatePicker.js", "c/WhenRow.js", "c/FoldRow.js" }) Assert.DoesNotContain(file, loaded);
+
+        // the card as the dialog asks for it, and again with a mistake in a field: both name the script of the date field
+        var ask = kit.Get($"/items/{id}/edit", member.Token);
+        ask.Headers.Add("Accept", "text/html");
+        ask.Headers.Add("X-Base", "1");
+        ask.Headers.Add("X-Base-Dialog", "1");
+        var card = await kit.Client.SendAsync(ask);
+        Assert.Contains("/c/DatePicker.js", card.Headers.GetValues(PageDocument.ScriptsHeader).Single());
+        var post = kit.Post($"/items/{id}/edit", member, member.FormToken, new Dictionary<string, string> { ["title"] = "" });
+        post.Headers.Add("X-Base-Dialog", "1");
+        var again = await kit.Client.SendAsync(post);
+        Assert.Contains("as-page", await again.Content.ReadAsStringAsync());
+        Assert.Contains("/c/DatePicker.js", again.Headers.GetValues(PageDocument.ScriptsHeader).Single());
+    }
+
     // ---- the head ----
 
     [Fact]

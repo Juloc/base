@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - Styles and scripts reach the browser without their comments (decision 1082): about 40 % less to load for the look of a page, nothing to change in an app.
 - The font of the look is 60 instead of 228 KB (decision 1084); letters of other scripts come from a second file, only when a page holds one.
+- A page loads fewer scripts (decision 1085): a page with a dialog link no longer loads the date field, when-row and fold-row scripts; the dialog names what its card needs and loads it before it opens.
 
 ## 2.0.1-dev.145 (tagged 28 Dec)
 
