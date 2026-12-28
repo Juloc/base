@@ -7652,6 +7652,11 @@
           "name": "Poster",
           "type": "bool",
           "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "int?",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -7690,6 +7695,11 @@
         {
           "name": "Seasons",
           "type": "SeasonTabs",
+          "access": "init"
+        },
+        {
+          "name": "Sizer",
+          "type": "MediaSizer",
           "access": "init"
         }
       ],
@@ -13447,6 +13457,7 @@
       "ids": [
         "media-card",
         "media-card-with-availability",
+        "media-card-in-a-calendar",
         "media-card-with-a-notebook-cover",
         "media-card-with-a-square-cover",
         "media-card-of-a-title-the-library-lacks",
@@ -13464,6 +13475,12 @@
           "title": "Media card with availability",
           "group": "Media",
           "purpose": "The availability on the cover: a round sign at the top left that grows and shrinks with the cover: a fresh green disc with a tick for \"available\" (Have), a war…"
+        },
+        {
+          "id": "media-card-in-a-calendar",
+          "title": "Media card in a calendar",
+          "group": "Media",
+          "purpose": "Corners = true: the key of the cover and the heart in its lower corners, always there."
         },
         {
           "id": "media-card-with-a-notebook-cover",
@@ -14898,6 +14915,37 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "MediaSizer",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "MediaSizer: the size of what a page shows as one slider from 0 to 100 that stands on its own, beside a switch or over a list; the view panel of a MediaListBar…",
+      "ids": [
+        "size-of-the-titles"
+      ],
+      "entries": [
+        {
+          "id": "size-of-the-titles",
+          "title": "Size of the titles",
+          "group": "Media",
+          "purpose": "MediaSizer: the size of what a page shows as one slider from 0 to 100 that stands on its own, beside a switch or over a list; the view panel of a MediaListBar…"
+        }
+      ],
+      "variants": [],
+      "factories": [
+        "ForEpisodes"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "SaveTo",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(int size)"
+      ]
     },
     {
       "name": "MediaSortField",
@@ -20776,10 +20824,30 @@
           "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "MediaAvailability",
+          "values": [
+            "None",
+            "Have",
+            "Downloading",
+            "Requested",
+            "Requestable",
+            "Missing",
+            "Partial",
+            "Searching",
+            "Upcoming"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Availability",
+          "type": "MediaAvailability",
+          "access": "init"
+        },
         {
           "name": "Current",
           "type": "bool",
