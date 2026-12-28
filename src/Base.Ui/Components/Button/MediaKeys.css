@@ -30,14 +30,14 @@
 @media (max-width: 599px) {
   .media-hero:not(.compact, .has-shot) .media-actions .btn { width: 100%; min-width: 0; padding-inline: var(--s2); white-space: normal; line-height: 1.15; }
 }
-/* the keys of a row in a list (MediaItems.css says where they stand): one kind with icon and word, only the one under the pointer answers; where the list is narrow round keys with the icon alone, the heart first */
+/* the keys of a row in a list (MediaItems.css says where they stand): one kind with icon and word, only the one under the pointer answers; where the list is narrow round keys with the icon alone, the heart first and then the main key, whose sign has the accent */
 .media-item-acts .btn { --btn-edge: var(--raised-line); width: 100%; min-width: 0; height: 34px; min-height: 0; padding: 0 var(--s2); font-size: var(--text-s); white-space: nowrap; }
 .media-item-acts .btn .icon { flex: none; width: 18px; height: 18px; }
 .media-item-acts .btn[aria-pressed="true"] { --btn-ink: var(--like); }
 .media-item-acts .btn:is(:hover, :focus-visible) { --own: var(--accent); --btn-ink: var(--on-accent); background: var(--own); }
 .media-item-acts summary.btn { width: var(--key); height: var(--key); padding: 0; border-radius: 50%; }
 @container media-items (max-width: 639.9px) { .media-item-acts > .media-heart > .btn { gap: 0; width: var(--key); height: var(--key); padding: 0; border-radius: 50%; font-size: 0; } }
-@container media-items (max-width: 459.9px) { .media-item-acts > .btn, .media-item-acts > form > .btn { gap: 0; width: var(--key); height: var(--key); padding: 0; border-radius: 50%; font-size: 0; } }
+@container media-items (max-width: 459.9px) { .media-item-acts > .btn, .media-item-acts > :where(form:not(.media-heart)) > .btn { --btn-ink: var(--accent-ink); gap: 0; width: var(--key); height: var(--key); padding: 0; border-radius: 50%; font-size: 0; } }
 /* the heart (MediaHeart) of a card and of a track (the owner, 23 Dec: look A): the raised white key of the family, on a cover as large as the play key; a line, and full and red-pink on a favourite; the hit area is larger than the key */
 :is(.media-fav, .track-heart) > .media-heart > .btn.icon-only:not(.top-act) { position: relative; --own: var(--btn-fill); --btn-edge: var(--raised); --btn-ink: var(--text-2); }
 :is(.media-fav, .track-heart) > .media-heart > .btn.icon-only:not(.top-act):is(:hover, [aria-pressed="true"]) { --btn-ink: var(--like); }

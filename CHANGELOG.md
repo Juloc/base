@@ -9,6 +9,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Media (decision 1095).** `SeasonTab.Availability` says what is there of a season (a small sign at its corner; a season that is not there is faint). An episode no longer rises under the pointer and the current one has no frame: its words say it.
 - **The size slider on its own (decision 1096).** `new MediaSizer(size)` for the cards and rows of a page, `MediaSizer.ForEpisodes(size)` for episodes, with a cookie of its own; `EpisodeHead.Sizer` puts it beside the switch and `EpisodeGrid.Size` draws the first page in that size. While it is dragged, no arrow is measured and no further page is read.
 - **An episode writes only what it shows (decision 1097).** The whole tile of an episode is its link, its progress line and its words included (the sheet stays in the menu, a touch screen has it as before); the keys of a row are of one kind. The play and plus sign over a picture come in the accent colour at once and only while a press does it. After a lift look at: a title page with episodes as a list (it is one column at every width now).
+- **A row of the media list is one link and its keys say their word (decision 1098).** `MediaItem` writes the main key, the heart ("Favourite") and the menu as keys of one kind; the place of a key a row lacks is no longer kept (`media-item-gap` is gone) and the main key has no `go` class any more. Small rows have fewer words. An app removes CSS of its own for `.media-item-acts`.
 
 ## 2.0.1-dev.151 (tagged 28 Dec)
 
