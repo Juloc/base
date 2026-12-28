@@ -839,7 +839,7 @@ public class MediaPartsTests
         var row = Render(new EpisodeGrid(new EpisodeCard("5", "Ice") { Summary = "About", Progress = 38, HereText = "15 min left" }) { Layout = EpisodeLayout.List });
         Assert.Contains("<ul class=\"episode-grid pic-side\">", row);
         Assert.Contains("class=\"media-pic backdrop\"", row);
-        Assert.Matches("<div class=\"episode-bar\">.*</div><div class=\"episode-info\"><p class=\"episode-about\">About</p></div></div></div></li>", row);
+        Assert.Matches("<div class=\"episode-bar\">.*</div><p class=\"episode-about\">About</p></div></div></li>", row);
         // the list form is as it was
         var list = Render(new EpisodeCard("a", "b") { PlayHref = "/p" });
         Assert.Contains("class=\"row wrap\"", list);

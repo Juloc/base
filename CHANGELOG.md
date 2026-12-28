@@ -6,6 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.152 (on dev; the release will be 2.0.1)
 
+- **Media (decision 1095).** `SeasonTab.Availability` says what is there of a season (a small sign at its corner; a season that is not there is faint). An episode no longer rises under the pointer and the current one has no frame: its words say it.
+- **The size slider on its own (decision 1096).** `new MediaSizer(size)` for the cards and rows of a page, `MediaSizer.ForEpisodes(size)` for episodes, with a cookie of its own; `EpisodeHead.Sizer` puts it beside the switch and `EpisodeGrid.Size` draws the first page in that size. While it is dragged, no arrow is measured and no further page is read.
+- **An episode writes only what it shows (decision 1097).** The whole tile of an episode is its link, its progress line and its words included (the sheet stays in the menu, a touch screen has it as before); the keys of a row are of one kind. The play and plus sign over a picture come in the accent colour at once and only while a press does it. After a lift look at: a title page with episodes as a list (it is one column at every width now).
+
 ## 2.0.1-dev.151 (tagged 28 Dec)
 
 - **One list of actions for every width (decision 1091).** Below 900 px the top bar holds title, search, the main action, the "⋮" with all other actions (the order and words of the pill) and the profile. No key leaves or stays by the width or by the length of the title; `BarFit` and the classes `kw-N`, `ks-N`, `fit-twin` are gone. The phone bar has no bell: the profile picture carries the number and its menu leads to the notifications. **An app removes CSS of its own that bends the top bar.**
@@ -13,9 +17,6 @@ what apps rely on; such changes are marked **Breaking**.
 - A phone shows the round keys of a row that is wider than its place (tabs, columns), smaller, and the chosen tab leaves a piece of the one before it to be seen (decision 1091); a turned phone keeps the chosen tab in sight.
 - **Breaking: a tab is a plain link (decision 1091).** `TabPanel.js` is gone: a tab, season or view inside a `TabPanel` loads its page. `PanelStay.Mark` (`data-stay`) is gone. A change of page fades by CSS (`@view-transition`). An app removes script of its own that waited for `b-tabs`.
 - **Breaking: a press never changes the page by script (decision 1091).** A click on a row of a table with a side panel or details under it loads the list with `?panel=<id>`: **the page must write the panel itself for that address** (it already had to for a reload). The range keys of a chart, and the arrows, Today and the days of a calendar's view without an end, load their page. `TriPane.js` is gone: a row is a link to the page that shows it (`TickRow.Pane` has no effect).
-
-- **Media (decision 1091).** `SeasonTab.Availability` says what is there of a season (a small sign at its corner; a season that is not there is faint). An episode no longer rises under the pointer and the current one has no frame: its words say it.
-- **The size slider on its own (decision 1092).** `new MediaSizer(size)` for the cards and rows of a page, `MediaSizer.ForEpisodes(size)` for episodes, with a cookie of its own; `EpisodeHead.Sizer` puts it beside the switch and `EpisodeGrid.Size` draws the first page in that size. While it is dragged, no arrow is measured and no further page is read. The whole tile of an episode is its link, its progress line and its words included (the sheet stays in the menu, a touch screen has it as before); the keys of a row are of one kind. The play and plus sign over a picture come in the accent colour at once and only while a press does it. After a lift look at: a title page with episodes as a list (it is one column at every width now).
 
 ## 2.0.1-dev.150 (tagged 28 Dec)
 
