@@ -79,20 +79,21 @@ public class CssPartsTests
     /// Raised once for the bar at the bottom of the frame (decision 880, FrameBar.css and its rule in Dock.css, 2.5 KB; only an app that asks for the bar links FrameBar.css).
     /// Raised by 100 bytes for the icon set "Relief" (decision 925): <c>.icon .d</c> needs <c>fill-rule: evenodd</c> for its areas, 39 bytes over dev's 610 KB.
     /// </summary>
-    private const int CoreBudgetBytes = 537_000;
-    private const int PageBudgetBytes = 625_000;     // (610 100 until 24 Dec, the coordinator: a budget holds nothing up) what every page of the shell links: tokens.css, kit.css, the core parts and the frame's own files (600 KB on 22 Dec, 608 KB with the chart scale, the file dialog and the mail parts of the same day); before, the files of single pages were counted too, so every new part broke it
-    private const int PartBudgetBytes = 60_000;      // one file that only the pages showing the part link (the biggest is Media.css with 56 KB)
+    private const int CoreBudgetBytes = 390_000;
+    private const int PageBudgetBytes = 465_000;     // measured as the browser gets it, without comments, since decision 1082 (625 000 with them; 610 100 until 24 Dec, the coordinator: a budget holds nothing up) what every page of the shell links: tokens.css, kit.css, the core parts and the frame's own files (600 KB on 22 Dec, 608 KB with the chart scale, the file dialog and the mail parts of the same day); before, the files of single pages were counted too, so every new part broke it
+    private const int PartBudgetBytes = 50_000;      // one file that only the pages showing the part link (the biggest is DeskFrame.css with 48 KB)
     private static readonly string[] FrameParts = ["Dock.css", "TopBar.css", "Profile.css"];
 
     [Fact]
     public void The_css_every_page_links_stays_under_its_budget()
     {
-        var core = Repo.KitCss().Length + Repo.Read("src", "Base.Ui", "Kit", "tokens.css").Length;
+        // what the browser gets, so without the comments (decision 1082)
+        var core = LeanFiles.Style(Repo.KitCss()).Length + LeanFiles.Style(Repo.Read("src", "Base.Ui", "Kit", "tokens.css")).Length;
         Assert.True(core <= CoreBudgetBytes, $"tokens.css and kit.css are {core} bytes, the budget is {CoreBudgetBytes}: move a part out of kit.css instead of adding to it");
         var listed = KitCss.ReadParts(Repo.Read("src", "Base.Ui", "Styles", "kit.parts"));
         var ui = Repo.Path_("src", "Base.Ui");
         var own = Directory.EnumerateFiles(Path.Combine(ui, "Components"), "*.css", SearchOption.AllDirectories)
-            .Where(f => !listed.Contains(Path.GetRelativePath(ui, f).Replace('\\', '/'))).ToDictionary(f => Path.GetFileName(f), f => File.ReadAllText(f).Length);        // every part file served on its own
+            .Where(f => !listed.Contains(Path.GetRelativePath(ui, f).Replace('\\', '/'))).ToDictionary(f => Path.GetFileName(f), f => LeanFiles.Style(File.ReadAllText(f)).Length);        // every part file served on its own
         var always = KitCss.CoreParts.Select(c => c.File["c/".Length..]).Concat(FrameParts).ToHashSet();
         Assert.Subset(own.Keys.ToHashSet(), always);
         var page = core + own.Where(p => always.Contains(p.Key)).Sum(p => p.Value);
