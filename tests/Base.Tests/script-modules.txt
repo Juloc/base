@@ -46,6 +46,7 @@ WhenPickPlan.js
 dom.js
 glide.js
 menu-at.js
+menu-badges.js
 pwa.js
 selection-bar.js
 stream-plan.js
