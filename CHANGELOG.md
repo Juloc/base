@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.155 (on dev; the release will be 2.0.1)
 
+- **Dialogs have one look (decision 1121).** Every rule of a dialog stands in `Components/Sheet/Sheet.css`: one gap between blocks (20 px, phone 16), nothing cut, soft edges where there is more, a title of two lines at most, a foot of one line. **Apps see a change:** widths are s 420, m 560 (was 720), l 940 px; a card's title stands inside its card in a dialog; `DialogSheet.css`, `DialogFoot.css`, `DialogCols.css` and `FormDialog.css` are gone. New catalogue page `/base/catalog/dialog`; the walkthrough reports a gap below 6 px and a cut shadow in a dialog.
 - **An app that changes a part of the kit from outside is red** (KIT-07, decision 1120): `tools/kit-override.py` in every app's check; today's places stand on `scripts/kit-overrides.txt`, written at the next lift, and the list only shrinks.
 
 ## 2.0.1-dev.154 (tagged 28 Dec)

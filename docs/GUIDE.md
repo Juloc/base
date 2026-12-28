@@ -589,6 +589,7 @@ Outside = new OutsideOptions([OutsideProviders.Google(
 - A browser library: copy its built files to `src/<App>/Vendor/<library>/` with a `VERSION` file; no npm, no build step.
 - Settings areas: a `Place` with `SettingsGroup`; the side menu swaps to Back and the areas.
 - A dialog page is a page that calls `page.AddDialog(...)`; an ordinary link to it opens it as a window over the page (DIALOG-01), nothing to mark. `[Page(..., Window = PageWindow.Never)]` is for a list or a whole page that shows a dialog only in a rare case (each press on a link to it would ask twice); `Always` and `Dialog = true` on a link are for a card the search does not see (one put on with `page.Add`). A page opened so runs in the page under it: its own script starts from `onPage` or a custom element, not once at load. Its card brings no scripts of its own: a part adds its module with `h.Use` when it writes, the answer names them (`X-Base-Scripts`) and the dialog loads them before it shows the card (decision 1085); so nothing imports a field's module "for dialogs".
+- The look of a dialog is `Components/Sheet/Sheet.css` alone (decision 1121): no other file, and no app, styles `.sheet*`. The body is one column with one gap; a part placed in it needs no margin, and one that stacks its own blocks takes `class="stack"` or a card. A new kind of block is checked on "Dialog: everything at once" (`/base/catalog/dialog`) with `tools/dialog-measure.js`.
 
 ## Finished parts with their own page in the catalogue
 
