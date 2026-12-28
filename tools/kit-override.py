@@ -3,7 +3,7 @@
 
 A hit is a rule in a *.css under the app's src/ (not base, bin, obj) whose styled element, the last one of the selector, carries only classes of the kit, or is a bare element (h1, button) outside of anything of the app's own, and every !important. A rule for an
 element with a class of the app's own is not a hit (the ui guard names it, as a warning), nor are tokens on :root.
-scripts/kit-overrides.txt holds the hits that were there when the guard came, "file<TAB>selector", sorted. A hit that is not on the list fails: use the part as it is, or make the part better in base (CODE-07, CODE-14). The
+scripts/kit-overrides.txt holds the hits that were there when the guard came, "file<TAB>selector", sorted. A hit that is not on the list fails: use the part as it is, or make the part better in base (CODE-07). The
 list only shrinks: a line that is no longer found is named, `--write` takes it out and never adds one, unless the list does not exist yet.
 
   base/tools/kit-override.py [--write] [--root <app folder>]        exit 0 green, 1 new hits, 2 usage
