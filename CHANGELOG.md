@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.153 (on dev; the release will be 2.0.1)
 
+- **A phone's top bar shows more (decision 1101).** Below 900 px the toolbar's filter (with the number of chosen values) and the page's other actions with an icon stand as round keys before the main action, as many as the bar holds; only the rest is in the "⋮", which goes when nothing is left. Every key is 44 px. An app that styles `.shell-head` keys or counts on one key in the bar looks at its pages once.
 - **Media (decision 1095).** `SeasonTab.Availability` says what is there of a season (a small sign at its corner; a season that is not there is faint). An episode no longer rises under the pointer and the current one has no frame: its words say it.
 - **The size slider on its own (decision 1096).** `new MediaSizer(size)` for the cards and rows of a page, `MediaSizer.ForEpisodes(size)` for episodes, with a cookie of its own; `EpisodeHead.Sizer` puts it beside the switch and `EpisodeGrid.Size` draws the first page in that size. While it is dragged, no arrow is measured and no further page is read.
 - **An episode writes only what it shows (decision 1097).** The whole tile of an episode is its link, its progress line and its words included (the sheet stays in the menu, a touch screen has it as before); the keys of a row are of one kind. The play and plus sign over a picture come in the accent colour at once and only while a press does it. After a lift look at: a title page with episodes as a list (it is one column at every width now).
