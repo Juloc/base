@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.155 (on dev; the release will be 2.0.1)
 
+- **A page can be pressed as soon as it is there:** the fade between pages is gone (decision 1122); the browser had laid a picture over the new page for up to a second.
+
 ## 2.0.1-dev.154 (tagged 28 Dec)
 
 - **What an app had laid over the kit for a title's page.** `CheckList.Beside`: many short rows stand beside each other and scroll in themselves. `EntryGrid.Columns` takes 5. `--seen-mark` and `--on-seen-mark` give the mark of a seen episode another colour. Three groups of facts stand in one row where they fit; the next episodes fill their row; the slider of a score stands in the middle of its room; the ring of a focused tab of a `TabPanel` goes round its word, so the tray does not cut it.

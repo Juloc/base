@@ -134,6 +134,13 @@ public partial class RuleFileTests
     }
 
     [Fact]
+    public void No_stylesheet_fades_from_page_to_page_the_new_page_could_not_be_pressed_meanwhile()      // decision 1122
+    {
+        foreach (var file in Directory.EnumerateFiles(Repo.Path_("src"), "*.css", SearchOption.AllDirectories).Where(f => !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar) && !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)))
+            Assert.DoesNotContain("@view-transition", File.ReadAllText(file));
+    }
+
+    [Fact]
     public void The_scripts_of_the_server_pages_are_custom_elements_without_shadow_dom_that_import_only_files_beside_them()
     {
         var scripts = PartScripts().ToArray();
