@@ -9,6 +9,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **A cover that cannot be loaded** shows the quiet tile with the sign of its kind, as a title without a cover does, not the browser's broken picture (decision 1108).
 - **`MediaCard.HaveUnsaid`:** on a page that only holds what is there a title that is there whole has no sign of it, only one that is there in part (decision 1109).
 - **A calendar bar of keys (`CalendarBar.Keys`)** uses the short wording of its date from 900 to 1399 px, as the other bars with the views beside them do; the long one was cut.
+- **Breaking: `ReleaseDay`** is one day of a view without an end: small cards by the time (`Form`: three drafts), almost as high as the window, inside an `EndlessItem` of an `Endless` with `ReleaseDay.View`. `Week` and `Few` are gone, so is the text `releases.during` (decision 1111).
+- **`EndlessItem.Opens`:** the view opens at this stretch when the page writes others before it; the `scroll-padding-top` of the view keeps the end of the one before in sight.
 
 ## 2.0.1-dev.156 (on dev; the release will be 2.0.1)
 ## 2.0.1-dev.156 (tagged 28 Dec)

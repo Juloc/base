@@ -7389,7 +7389,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Opens",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(Stretch stretch, IComponent[] children)"
       ]
@@ -20204,7 +20210,7 @@
     {
       "name": "ReleaseDay",
       "folder": "src/Base.Ui/Components/ReleaseCalendar",
-      "purpose": "Everything that comes out on one day: what has no time in a tray on top, then the hours in their order, with the line of now on today.",
+      "purpose": "Everything that comes out on one day in the small cards of the week, sorted in roughly by the time, with the mark of now on today; the days stand under each ot…",
       "ids": [
         "releases--a-day"
       ],
@@ -20213,21 +20219,30 @@
           "id": "releases--a-day",
           "title": "Releases, a day",
           "group": "Calendar",
-          "purpose": "Everything that comes out on one day: what has no time in a tray on top, then the hours in their order, with the line of now on today."
+          "purpose": "Everything that comes out on one day in the small cards of the week, sorted in roughly by the time, with the mark of now on today; the days stand under each ot…"
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "ReleaseDayForm",
+          "values": [
+            "Grid",
+            "Hours",
+            "Parts"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
         {
-          "name": "Now",
-          "type": "TimeOnly?",
+          "name": "Form",
+          "type": "ReleaseDayForm",
           "access": "init"
         },
         {
-          "name": "Week",
-          "type": "IReadOnlyList<ReleaseDate>",
+          "name": "Now",
+          "type": "TimeOnly?",
           "access": "init"
         }
       ],
