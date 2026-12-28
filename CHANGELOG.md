@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.159 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.160 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.159 (tagged 29 Dec)
 
 - **No empty band under the title** on a computer: a page whose name stands beside the back arrow began 38 px too low where the keys are docked.
 - **A device with push is listed by its name** ("Chrome · Android"), not as "Browser": the server reads it from the browser when the page sends none. A device from before keeps its name until push is switched on again there.
