@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **No empty band under the title** on a computer: a page whose name stands beside the back arrow began 38 px too low where the keys are docked.
 - **A device with push is listed by its name** ("Chrome · Android"), not as "Browser": the server reads it from the browser when the page sends none. A device from before keeps its name until push is switched on again there.
+- **`LiveLog.Lead`:** what stands first in the log's bar (the pick of what the log shows), so a page needs one bar above a log, not two (decision 1124).
 - **`PageBody.Streams()`:** a page that plays a video its script puts together from pieces gets `media-src 'self' blob:` in its own policy; no other page changes (SEC-02, decision 1112).
 - **New: `OverPanel`** (decision 1115): a panel over a thing that has to stay in sight while one chooses (a video, the page of a book), with its lines `OverOpens`, `OverPicks`, `OverSwitch`, `OverRange`, `OverStep`, `OverAct` and `OverGroup`. A popover of the browser, on a phone a sheet from below; the page says where it stands with `--over-…`.
 - **New: `Tag.OfText`** (decision 1116): the element of a written text by its name (the chapter of a book), from a fixed list; a page that has markup from outside writes it element by element. `PercentClass` is public, for a slider an app writes itself. `OverAct.Current` marks the place one is at.
