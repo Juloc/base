@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.153 (on dev; the release will be 2.0.1)
 
+- **A phone's top bar shows more (decision 1101).** Below 900 px the toolbar's filter (with the number of chosen values) and the page's other actions with an icon stand as round keys before the main action, as many as the bar holds; only the rest is in the "⋮", which goes when nothing is left. Every key is 44 px. An app that styles `.shell-head` keys or counts on one key in the bar looks at its pages once.
+
 ## 2.0.1-dev.152 (tagged 28 Dec)
 
 - **A clock and an open calendar (decision 1093).** `ClockPick` (element `b-clockpick`, Android's time chooser in the family's look over a real `input type=time`, `FormControl.Dial()`) and `CalendarPick` (the date picker standing open in a card, one press sends). Today says "Heute" under its number; a month is also turned by a swipe.
