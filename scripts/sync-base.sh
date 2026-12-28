@@ -45,4 +45,6 @@ new="$(tr -d '[:space:]' < "$app/base/VERSION")"
 [ ! -f "$app/CLAUDE.md" ] || sed -i "s/\(base version: \*\*\)[0-9][0-9A-Za-z.+-]*\(\*\*\)/\1$new\2/" "$app/CLAUDE.md"
 warn_text_clashes "$app"
 if [ ! -f "$app/scripts/ui-allow.txt" ] && [ -x "$app/base/tools/ui-guard.sh" ] && [ -d "$app/src" ]; then "$app/base/tools/ui-guard.sh" --root "$app" --write || true; fi
+# the same for the parts of the kit an app changes from outside (decision 1120): the first list is what is there today, from then on a new one is red and the list only shrinks
+if [ -x "$app/base/tools/kit-override.py" ] && [ -d "$app/src" ]; then "$app/base/tools/kit-override.py" --root "$app" --write || true; fi
 echo "base $old -> $new ($BASE_FROM) in $app. Read the CHANGELOG of the base, then build and test the app."

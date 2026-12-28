@@ -54,10 +54,12 @@ public class KitCssTests
     {
         var assets = new Assets([typeof(Page).Assembly], new Dictionary<string, byte[]>());
         var files = KitCss.Files(KitCss.Sources([typeof(Page).Assembly]));
-        Assert.Equal(Repo.KitCss(), System.Text.Encoding.UTF8.GetString(files["kit.css"]));
+        // the served kit.css is every part but those linked on use (decision 1083); Repo.KitCss() holds them all
+        var bundled = KitCss.ReadEntries(Repo.Read("src", "Base.Ui", "Styles", "kit.parts")).Where(e => e.On.Length == 0).Select(e => e.Path).ToList();
+        Assert.Equal(KitCss.Build(bundled, p => Repo.Read(["src", "Base.Ui", .. p.Split('/')])), System.Text.Encoding.UTF8.GetString(files["kit.css"]));
         Assert.True(assets.Has("kit.css"));
         var tokens = Repo.Read("src", "Base.Ui", "Kit", "tokens.css");
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(tokens, @"@layer legacy, parts, app;"));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(tokens, @"@layer legacy, parts, sheet, app;"));
         Assert.DoesNotContain("@layer", System.Text.RegularExpressions.Regex.Replace(Repo.KitCss(), @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline).Replace("@layer legacy {", ""));       // a part is not layered by itself: the one wrapper is the layer
     }
 

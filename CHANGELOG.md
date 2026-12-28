@@ -4,8 +4,32 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.157 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.159 (on dev; the release will be 2.0.1)
 
+- **`PageBody.Streams()`:** a page that plays a video its script puts together from pieces gets `media-src 'self' blob:` in its own policy; no other page changes (SEC-02, decision 1112).
+- **New: `OverPanel`** (decision 1115): a panel over a thing that has to stay in sight while one chooses (a video, the page of a book), with its lines `OverOpens`, `OverPicks`, `OverSwitch`, `OverRange`, `OverStep`, `OverAct` and `OverGroup`. A popover of the browser, on a phone a sheet from below; the page says where it stands with `--over-…`.
+- **New: `Tag.OfText`** (decision 1116): the element of a written text by its name (the chapter of a book), from a fixed list; a page that has markup from outside writes it element by element. `PercentClass` is public, for a slider an app writes itself. `OverAct.Current` marks the place one is at.
+- **The numbers of a top ten are raised like every other part** (decision 1113): a light and a lower edge and a coloured fall from the accent, instead of a white outline. The tokens `--rank-line` and `--rank-shade` are gone.
+- **The tenth card of a top ten in a row with a size is as large as the others again,** beside its number; it filled the whole place and hid the 10.
+- **A title without a picture, and one whose picture cannot be loaded, is one tile with a large sign of its kind** (decision 1113): on cards, rows, episodes, takes and in the calendar of releases, which had an empty grey field. `<b-picture>` knows the sign (`data-sign`), so it also comes where the row says its kind as a word. The rules stand in `MediaPicture.css`.
+- **`ReleaseMonthBoard` shows the days of the months before and after in its first and last week** (decision 1114): pass whole weeks; `chosen` says which month is meant. A list of one month's days works as before.
+- **Breaking: `ReleaseDay.Form` and `ReleaseDayForm` are gone:** a day has one form, a row for every three hours, the same on every day (decision 1111). The texts `releases.morning`, `releases.afternoon` and `releases.evening` went with the other two.
+
+## 2.0.1-dev.158 (tagged 28 Dec)
+
+- **Dialogs have one look (decision 1121).** Every rule of a dialog stands in `Components/Sheet/Sheet.css`: one gap between blocks (20 px, phone 16), nothing cut, soft edges where there is more, a title of two lines at most, a foot of one line. **Apps see a change:** the widths stay (480, 720, 940 px; 560 px like a bottom sheet); a card's title stands inside its card in a dialog; `DialogSheet.css`, `DialogFoot.css`, `DialogCols.css` and `FormDialog.css` are gone (the pick window used two of them and no longer does). An app takes its own rules about `.sheet*` and its own margins and gaps on blocks inside a dialog out. New catalogue page `/base/catalog/dialog`; the walkthrough reports a gap below 6 px and a cut shadow in a dialog. A `ShownWhen` in a dialog stays hidden until its choice is made.
+- **An app that changes a part of the kit from outside is red** (KIT-07, decision 1120): `tools/kit-override.py` in every app's check; today's places stand on `scripts/kit-overrides.txt`, written at the next lift, and the list only shrinks.
+- A page loads the styles of the parts it shows (decision 1083): big parts left `kit.css` and come only where their markup is; nothing to change in an app, the look is the same.
+
+## 2.0.1-dev.157 (tagged 28 Dec)
+
+- **A cover that cannot be loaded** shows the quiet tile with the sign of its kind, as a title without a cover does, not the browser's broken picture (decision 1108).
+- **`MediaCard.HaveUnsaid`:** on a page that only holds what is there a title that is there whole has no sign of it, only one that is there in part (decision 1109).
+- **A calendar bar of keys (`CalendarBar.Keys`)** uses the short wording of its date from 900 to 1399 px, as the other bars with the views beside them do; the long one was cut.
+- **Breaking: `ReleaseDay`** is one day of a view without an end: small cards by the time (`Form`: three drafts), almost as high as the window, inside an `EndlessItem` of an `Endless` with `ReleaseDay.View`. `Week` and `Few` are gone, so is the text `releases.during` (decision 1111).
+- **`EndlessItem.Opens`:** the view opens at this stretch when the page writes others before it; the `scroll-padding-top` of the view keeps the end of the one before in sight.
+
+## 2.0.1-dev.156 (on dev; the release will be 2.0.1)
 ## 2.0.1-dev.156 (tagged 28 Dec)
 
 - **The views of a calendar stay in sight on a phone (decision 1105).** `CalendarBar.Keys` writes its keys and its date as one line and the views beside it. Below 700 px the views stay under the top bar while the page scrolls, and the strip of a week or the keys of a month stay below them. An app that wrote the views a second time removes that.
@@ -84,6 +108,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Pages no longer move when the font arrives late** (decision 1080): `font-display: optional`, the next page has the font.
 - **No page goes through a service worker any more** (decision 1081): it only shows the phone push. `/offline.html` is gone.
 - Styles and scripts reach the browser without their comments (decision 1082): about 40 % less to load for the look of a page, nothing to change in an app.
+- The font of the look is 60 instead of 228 KB (decision 1084); letters of other scripts come from a second file, only when a page holds one.
 
 ## 2.0.1-dev.144 (tagged 27 Dec)
 

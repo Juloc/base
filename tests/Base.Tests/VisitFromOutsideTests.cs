@@ -171,8 +171,9 @@ public partial class SoftNavBrowserTests
             Assert.DoesNotContain(log, v => v.Path == "/sign-in");
         }
         // reloading and going back do not meet the page between
-        await page.RunAsync("location.reload()");
-        await page.UntilAsync("location.pathname === '/account' && document.querySelector('.shell-main')");
+        // the mark goes with the old page: without it the wait would end on the page that is about to be left, and the request of the reload would be counted below
+        await page.RunAsync("window.before = 1; location.reload()");
+        await page.UntilAsync("window.before === undefined && location.pathname === '/account' && document.querySelector('.shell-main')");
 
         // without a session: the sign-in, once, with the way back
         await page.SignOutAsync();

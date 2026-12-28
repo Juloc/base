@@ -1,9 +1,8 @@
 # KIT-07: selectors of the kit that more than one rule defines in the same context (an override). The numbers may only fall.
 # Change the one rule at its place instead of adding a new one; after a cleanup write the lower numbers with CSS_COUNT_WRITE=1 (CssOverrideTests).
-selectors_defined_more_than_once=99
-extra_definitions=114
+selectors_defined_more_than_once=87
+extra_definitions=100
 # the 30 worst, as the reader's guide to where to merge first (not read by the test):
-# 4x .sheet.as-page
 # 4x :root
 # 3x .capsule-item
 # 3x .field-hint
@@ -33,3 +32,4 @@ extra_definitions=114
 # 2x .choice
 # 2x .choice:has(input:checked)
 # 2x .choice:has(input:focus-visible)
+# 2x .crumbs [aria-current="page"]
