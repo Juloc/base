@@ -8,6 +8,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **One choice window for every list (decision 1102).** New: `PickField`, `PickList`, `PickRow` (one of many, with search, what was used last, groups that fold, pencil and "New in …" at the rows) and `CheckTree` (several). `CategoryPicker` keeps its members and is now a wrapper of them. **Breaking:** its markup, its `cp-*` classes and its script `c/CategoryPicker.js` are gone; the texts `picker.recent`, `picker.done_count`, `picker.fold` and `picker.unfold` are removed; several choices say "Choose" where they counted; groups are folded until opened.
 - **A page can be pressed as soon as it is there:** the fade between pages is gone (decision 1122); the browser had laid a picture over the new page for up to a second.
+- **A quiet banner (decision 1103).** `HeroCarousel.Thin`: thin lines for the slides and small white keys on the picture, without a plate of glass; many slides get shorter lines. The default is as before. A low `MediaHero` with a `Poster` and no `Image` takes its cover, large and soft, as its ground.
+- **The card of a started title (decision 1104).** `MediaCard.Started` (the key is always there, the bar lies on the cover without a shade) and `ProgressText` ("S1 · E5 · 12 min"). An app that used `Corners` for this and styled it removes that.
+- **Lists:** rows that stand stay as they are and can be pressed while a `Pager` asks for more (they faded and took no press). The heading of a `MediaRow` goes on over two lines before it is cut. A line of words (`Muted`) in a media list has the whole line.
 
 ## 2.0.1-dev.154 (tagged 28 Dec)
 
