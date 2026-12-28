@@ -13916,7 +13916,7 @@
           "id": "title-head",
           "title": "Title head",
           "group": "Media",
-          "purpose": "The head of a title's own page (MediaHero.Look Wide): the picture is the head, the words at the left, the poster raised at the right."
+          "purpose": "The head of a title's own page (MediaHero.Look Wide): the picture is the head."
         },
         {
           "id": "media-hero-with-a-shot",
@@ -14046,6 +14046,11 @@
           "access": "init"
         },
         {
+          "name": "MenuUnfolds",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "MenuWideOnly",
           "type": "bool",
           "access": "init"
@@ -14078,6 +14083,11 @@
         {
           "name": "PrimaryPost",
           "type": "PostButton",
+          "access": "init"
+        },
+        {
+          "name": "PrimaryWays",
+          "type": "MenuItem[]",
           "access": "init"
         },
         {

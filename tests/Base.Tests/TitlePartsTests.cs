@@ -6,7 +6,7 @@ namespace Base.Tests;
 public class TitlePartsTests
 {
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
-        ("media.play", "Play"), ("row.back", "Further left"), ("row.on", "Further right"), ("media.more", "More"), ("media.less", "Less"), ("media.progress", "Progress"), ("media.preview.trailer", "Trailer"), ("common.back", "Back"), ("media.episode.menu", "Actions"), ("media.episode.about", "More about {title}"),
+        ("media.play", "Play"), ("common.more_choices", "More choices"), ("row.back", "Further left"), ("row.on", "Further right"), ("media.more", "More"), ("media.less", "Less"), ("media.progress", "Progress"), ("media.preview.trailer", "Trailer"), ("common.back", "Back"), ("media.episode.menu", "Actions"), ("media.episode.about", "More about {title}"),
         ("media.episode.seen", "Seen"), ("media.episode.read", "Read"), ("media.episode.heard", "Heard"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.episode.unseen", "Not seen"), ("media.episode.unheard", "Not heard"), ("media.episode.up_to", "Up to here"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.avail.have", "Available"), ("media.avail.part", "Partly available"), ("media.state.have", "Available"), ("media.row.previous", "Back"), ("media.row.next", "On"),
         ("langflags.audio", "{language} (sound)"), ("langflags.subtitles", "{language} (subtitles)")));
 
@@ -78,6 +78,19 @@ public class TitlePartsTests
         Assert.Equal(1, Count(html, "btn go"));                          // one strong key
         Assert.DoesNotContain("style=", html);
         Assert.Contains("from-cover", Render(new MediaHero("T", "") { Look = MediaHeroLook.Wide, Poster = "/p.jpg" }));
+    }
+
+    [Fact]
+    public void The_ways_of_a_key_fold_out_of_its_arrow_and_stand_in_More_of_a_narrow_head()
+    {
+        var ask = new MediaAsk("media.more", "media.less", true) { Searching = true, Ways = [MenuItem.Link("media.less", "/ask-with", dialog: true)] };
+        MediaHero Wide(MediaAsk? a, MenuItem[] lines) => new("T", "") { Look = MediaHeroLook.Wide, Poster = "/p.jpg", Primary = new LinkButton("/go", "media.play", true), PrimaryWays = [MenuItem.Post("media.less", "/restart")], Ask = a, MenuItems = lines, MenuUnfolds = true };
+        var html = Render(Wide(ask, [MenuItem.Link("media.less", "/manage")]));
+        Assert.Matches("btn-split below joined strong\"><a[^>]*href=\"/go\".*split-lines\"><form[^>]*action=\"/restart\"", html);
+        Assert.Matches("btn-split below joined\"><span class=\"btn neutral title-asked\"><span><span class=\"media-state-ic searching\">", html);
+        Assert.Equal(2, Count(html, "action=\"/restart\"")); Assert.Equal(2, Count(html, "href=\"/ask-with\"")); Assert.Equal(1, Count(html, "href=\"/manage\""));      // a line of "More" and a key of the row are one element
+        Assert.Matches("row-more unfold\">.*rks-at as-way.*rks-at as-way.*href=\"/manage\"", html);
+        Assert.Contains("row-more unfold only-ways", Render(Wide(null, [])));
     }
 
     [Fact]
