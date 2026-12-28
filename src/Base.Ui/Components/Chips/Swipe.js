@@ -19,9 +19,14 @@ class BSwipe extends HTMLElement {
     row.classList.toggle('more-right', max > 2 && row.scrollLeft < max - 2);
   };
 
+  // how much of an end a key and its soft edge cover: what the stylesheet fades there (RowEnds.css)
+  #edge() {
+    return this.#row.classList.contains('cols') ? 46 : matchMedia('(min-width: 600px)').matches ? 88 : 52;
+  }
+
   // the next page starts with the first item that was cut, the one before ends with the last: every item is once whole beside the keys
   #go(step) {
-    const row = this.#row, wide = row.clientWidth, room = row.scrollWidth - wide, at = this.#aim ?? row.scrollLeft, edge = row.classList.contains('cols') ? 46 : 88;
+    const row = this.#row, wide = row.clientWidth, room = row.scrollWidth - wide, at = this.#aim ?? row.scrollLeft, edge = this.#edge();
     const items = [...row.children].flatMap((x) => getComputedStyle(x).display === 'contents' ? [...x.children] : x).filter((x) => x.offsetWidth);
     const cut = step > 0 ? items.find((x) => x.offsetLeft + x.offsetWidth > at + wide - edge) : items.findLast((x) => x.offsetLeft < at + edge);
     let to = !cut ? at : step > 0 ? cut.offsetLeft - edge : cut.offsetLeft + cut.offsetWidth - wide + edge;
@@ -46,7 +51,11 @@ class BSwipe extends HTMLElement {
     if (!row) return;
     this.#row = row;
     const current = row.classList.contains('cols') ? null : row.querySelector('[aria-current], [aria-selected="true"], .on');
-    if (current && row.scrollWidth > row.clientWidth) row.scrollLeft = current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2;
+    // the chosen one in the middle; one so wide that it would reach the edge leaves a piece of the one before it to be seen beside the key (decision 1091)
+    if (current && row.scrollWidth > row.clientWidth) {
+      const keys = row.parentElement?.matches('.swipe-box, .tab-panel');      // the keys follow the row, so while a page arrives they are not there yet
+      row.scrollLeft = Math.min(current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2, current.offsetLeft - (keys ? this.#edge() + 24 : 24));
+    }
     this.#mark();
     row.addEventListener('scroll', this.#mark, { passive: true });
     this.#watch = new ResizeObserver(this.#mark);      // a turned phone, a font that arrives, a row that was hidden

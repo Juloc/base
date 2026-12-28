@@ -118,6 +118,10 @@ public partial class SoftNavBrowserTests
         const string Wheel = "!" + Bar + ".firstElementChild.dispatchEvent(new WheelEvent('wheel', { deltaY: 9000, bubbles: true, cancelable: true }))";
         await page.UntilAsync($"({Wheel}, !{Bar}.classList.contains('more-right'))");
         Assert.False(await page.IsAsync(Wheel), "at the end the wheel belongs to the page again");
+        // a phone has the keys too, so a person sees that there is more (decision 1091)
+        await page.WidthAsync(390);
+        await page.LoadAsync("/base/catalog?only=row-ends", 390);
+        await page.UntilAsync(Key(1));
         page.AssertNoScriptError();
     }
 
