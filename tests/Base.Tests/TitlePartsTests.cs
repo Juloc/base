@@ -6,8 +6,8 @@ namespace Base.Tests;
 public class TitlePartsTests
 {
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
-        ("media.play", "Play"), ("row.back", "Further left"), ("row.on", "Further right"), ("media.more", "More"), ("media.less", "Less"), ("media.progress", "Progress"), ("media.preview.trailer", "Trailer"), ("common.back", "Back"), ("media.episode.menu", "Actions"), ("media.episode.about", "More about {title}"),
-        ("media.episode.seen", "Seen"), ("media.episode.read", "Read"), ("media.episode.heard", "Heard"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.episode.unseen", "Not seen"), ("media.episode.unheard", "Not heard"), ("media.episode.up_to", "Up to here"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.avail.have", "Available"), ("media.state.have", "Available"), ("media.row.previous", "Back"), ("media.row.next", "On"),
+        ("media.play", "Play"), ("common.more_choices", "More choices"), ("row.back", "Further left"), ("row.on", "Further right"), ("media.more", "More"), ("media.less", "Less"), ("media.progress", "Progress"), ("media.preview.trailer", "Trailer"), ("common.back", "Back"), ("media.episode.menu", "Actions"), ("media.episode.about", "More about {title}"),
+        ("media.episode.seen", "Seen"), ("media.episode.read", "Read"), ("media.episode.heard", "Heard"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.episode.unseen", "Not seen"), ("media.episode.unheard", "Not heard"), ("media.episode.up_to", "Up to here"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.avail.have", "Available"), ("media.avail.part", "Partly available"), ("media.state.have", "Available"), ("media.row.previous", "Back"), ("media.row.next", "On"),
         ("langflags.audio", "{language} (sound)"), ("langflags.subtitles", "{language} (subtitles)")));
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
@@ -21,8 +21,8 @@ public class TitlePartsTests
         Assert.StartsWith("<section class=\"tab-panel\" data-swap=\"units\"><nav class=\"tabbar swipe\"", html);
         Assert.Contains("href=\"/t\" aria-current=\"page\"", html);
         Assert.Contains("A &lt;b&gt;", html);
-        Assert.Matches("</nav><button class=\"swipe-end\"[^>]*data-step=\"-1\">.*<button class=\"swipe-end\"[^>]*data-step=\"1\">.*</button><div class=\"tab-panel-body stack\">inside</div><b-tabs></b-tabs></section>$", html);
-        // without a name every link loads the page; without tabs it is the tray alone
+        Assert.Matches("</nav><button class=\"swipe-end\"[^>]*data-step=\"-1\">.*<button class=\"swipe-end\"[^>]*data-step=\"1\">.*</button><div class=\"tab-panel-body stack\">inside</div></section>$", html);
+        // no script of its own: every link loads its page (decision 1091); without tabs it is the tray alone
         var plain = Render(new TabPanel(null, new Text("inside")));
         Assert.Equal("<section class=\"tab-panel\"><div class=\"tab-panel-body stack\">inside</div></section>", plain);
         Assert.Throws<ArgumentException>(() => Render(new TabPanel(null) { Name = "No Name" }));
@@ -81,6 +81,19 @@ public class TitlePartsTests
     }
 
     [Fact]
+    public void The_ways_of_a_key_fold_out_of_its_arrow_and_stand_in_More_of_a_narrow_head()
+    {
+        var ask = new MediaAsk("media.more", "media.less", true) { Searching = true, Ways = [MenuItem.Link("media.less", "/ask-with", dialog: true)] };
+        MediaHero Wide(MediaAsk? a, MenuItem[] lines) => new("T", "") { Look = MediaHeroLook.Wide, Poster = "/p.jpg", Primary = new LinkButton("/go", "media.play", true), PrimaryWays = [MenuItem.Post("media.less", "/restart")], Ask = a, MenuItems = lines, MenuUnfolds = true };
+        var html = Render(Wide(ask, [MenuItem.Link("media.less", "/manage")]));
+        Assert.Matches("btn-split below joined strong\"><a[^>]*href=\"/go\".*split-lines\"><form[^>]*action=\"/restart\"", html);
+        Assert.Matches("btn-split below joined\"><span class=\"btn neutral title-asked\"><span><span class=\"media-state-ic searching\">", html);
+        Assert.Equal(2, Count(html, "action=\"/restart\"")); Assert.Equal(2, Count(html, "href=\"/ask-with\"")); Assert.Equal(1, Count(html, "href=\"/manage\""));      // a line of "More" and a key of the row are one element
+        Assert.Matches("row-more unfold\">.*rks-at as-way.*rks-at as-way.*href=\"/manage\"", html);
+        Assert.Contains("row-more unfold only-ways", Render(Wide(null, [])));
+    }
+
+    [Fact]
     public void A_key_that_asked_stays_in_its_place_and_says_so()
     {
         var ask = new MediaAsk("media.more", "media.less", false) { Post = new MediaPost("/ask", ("back", "/t")) };
@@ -124,6 +137,11 @@ public class TitlePartsTests
         Assert.Contains("season-tabs swipe many", many);
         Assert.Contains("<span class=\"sr-only\">Season 9</span><span aria-hidden=\"true\">9</span>", many);      // the whole name stays for a screen reader
         Assert.Contains("<span class=\"sr-only\">Read</span>", many);
+        // what is there of a season: a sign with its words; one that is not there is faint and has none
+        var there = Render(new SeasonTabs("media.more", new SeasonTab("/s1", "S1", false, 0, 9) { Availability = MediaAvailability.Partial }, new SeasonTab("/s2", "S2", true, 0, 9) { Availability = MediaAvailability.Missing }));
+        Assert.Contains("class=\"season-mark partial\" role=\"img\" aria-label=", there);
+        Assert.Contains("class=\"season-tab gone\" href=\"/s2\"", there);
+        Assert.Equal(1, there.Split("season-mark").Length - 1);
         Assert.Throws<ArgumentOutOfRangeException>(() => Render(new SeasonTabs("media.more", new SeasonTab("/s", "S", false, 5, 4))));
     }
 

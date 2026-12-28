@@ -52,8 +52,11 @@ public class AppIconSetTests
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db, options: o => o with { AppIcon = "finance" });
         var m = JsonDocument.Parse(await kit.Client.GetStringAsync("/manifest.webmanifest", TestContext.Current.CancellationToken)).RootElement;
-        var icons = m.GetProperty("icons").EnumerateArray().Select(i => (i.GetProperty("src").GetString(), i.GetProperty("sizes").GetString(), i.GetProperty("type").GetString(), i.GetProperty("purpose").GetString())).ToArray();
-        Assert.Equal([("/icon-192.png", "192x192", "image/png", "any"), ("/icon-512.png", "512x512", "image/png", "any"), ("/icon-maskable-512.png", "512x512", "image/png", "maskable"), ("/icon.svg", "any", "image/svg+xml", "any")], icons);
+        var icons = m.GetProperty("icons").EnumerateArray().Select(i => (i.GetProperty("src").GetString()!.Split("?v=")[0], i.GetProperty("sizes").GetString(), i.GetProperty("type").GetString(), i.GetProperty("purpose").GetString())).ToArray();
+        Assert.Equal([("/icon-192.png", "192x192", "image/png", "any"), ("/icon-512.png", "512x512", "image/png", "any"), ("/icon-maskable-512.png", "512x512", "image/png", "maskable"), ("/icon.svg", "any", "image/svg+xml", "any"), ("/icon-badge-96.png", "96x96", "image/png", "monochrome")], icons);
+        // decision 1092: each address carries the mark of its own picture, so an installed app sees that an icon is new
+        foreach (var src in m.GetProperty("icons").EnumerateArray().Select(i => i.GetProperty("src").GetString()!))
+            Assert.Equal(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(await kit.Client.GetByteArrayAsync(src, TestContext.Current.CancellationToken)))[..10], src.Split("?v=")[1]);
     }
 
     [Fact]
@@ -86,9 +89,19 @@ public class AppIconSetTests
             Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.GetAsync(path, TestContext.Current.CancellationToken)).StatusCode);
         var icon = await kit.Client.GetByteArrayAsync("/icon-512.png", TestContext.Current.CancellationToken);
         Assert.NotEqual(Own("finance", "/icon-512.png"), icon);
-        // the manifest of an opted-in app is byte for byte the one of a plain app
+        // but for the marks of the pictures (decision 1092) the manifest of an opted-in app is byte for byte the one of a plain app
+        static string Plain(string manifest) => System.Text.RegularExpressions.Regex.Replace(manifest, @"\?v=[0-9a-f]{10}", "");
         await using var set = await StartAppKit.StartAsync(db, options: o => o with { AppIcon = "finance" });
-        Assert.Equal(await kit.Client.GetStringAsync("/manifest.webmanifest", TestContext.Current.CancellationToken), await set.Client.GetStringAsync("/manifest.webmanifest", TestContext.Current.CancellationToken));
+        Assert.Equal(Plain(await kit.Client.GetStringAsync("/manifest.webmanifest", TestContext.Current.CancellationToken)), Plain(await set.Client.GetStringAsync("/manifest.webmanifest", TestContext.Current.CancellationToken)));
+    }
+
+    // decision 1089: the julos picture is not its glyph "bookmark", so the set brings the one-colour mark of the badge: the house and its four squares, as the rasteriser reads it
+    [Fact]
+    public void The_julos_set_brings_its_own_badge_drawing()
+    {
+        var shape = Assert.Single(Raster.Shapes(File.ReadAllText(Path.Combine(Repo.Root, "src/Base.Web/AppIcons/julos/badge.svg"))));
+        Assert.Equal(5, shape.Rings!.Count);
+        Assert.All(shape.Rings.SelectMany(r => r), p => Assert.True(p.X is >= 0 and <= 24 && p.Y is >= 0 and <= 24));
     }
 
     [Fact]

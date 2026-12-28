@@ -17,17 +17,14 @@ public partial class BarJobKeyTests
 
     private static bool Filled(string key) => key.Contains("class=\"btn go jk-key", StringComparison.Ordinal);
 
-    // every place a frame writes: the top bar with its popover, the dock, and the two kinds of lines of a phone's "⋮"
+    // every place a frame writes: the top bar with its popover, the dock, and the lines of a phone's "⋮"
     private static string Everywhere(params IComponent[] actions)
     {
         var p = PageActions.Of([new ActionBar(null, null, actions) { Pill = true }])!;
-        var fit = new BarFit(2, "A page", false);
-        p.Plan(fit, 0);
         return HtmlWriterTests.Render((ref Html h) =>
         {
-            p.WriteButtons(ref h, "m", "top-acts", round: true, fit: fit);
+            p.WriteButtons(ref h, "m", "top-acts", round: true);
             p.WriteButtons(ref h, "d", "dock-acts", dock: true);
-            p.WriteMovedFirst(ref h);
             p.WriteRest(ref h);
         }, Texts);
     }
@@ -43,7 +40,7 @@ public partial class BarJobKeyTests
         var keys = Keys().Matches(html);
         var ids = keys.Select(m => m.Groups[2].Value).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
-        foreach (var place in new[] { "a-top-acts", "b-top-acts", "a-dock-acts", "b-dock-acts", "a-moved", "b-lines" }) Assert.Contains(place, ids);
+        foreach (var place in new[] { "a-top-acts", "b-top-acts-more", "a-dock-acts", "b-dock-acts", "b-lines" }) Assert.Contains(place, ids);
         Assert.All(keys, m => Assert.Equal((name, m.Groups[2].Value[..1]), (m.Groups[4].Value, m.Groups[3].Value)));
         // the sentence of each copy has an id of its own too
         var says = Regex.Matches(html, "class=\"jk-say\" id=\"([^\"]*)\"").Select(m => m.Groups[1].Value).ToList();
@@ -63,8 +60,6 @@ public partial class BarJobKeyTests
     public void In_the_menu_it_is_the_key_itself_and_shows_its_state()
     {
         var keys = Keys().Matches(Everywhere(Key("a", ButtonKind.Primary), Key("b", ButtonKind.Quiet, JobKeyState.Running(40)))).ToList();
-        var moved = keys.Single(m => m.Groups[2].Value == "a-moved");
-        Assert.Contains("fit-twin", moved.Groups[1].Value);
         var line = keys.Single(m => m.Groups[2].Value == "b-lines");
         Assert.Equal("running", line.Groups[4].Value);
         Assert.Contains("40 %", line.Value);
@@ -89,7 +84,7 @@ public partial class BarJobKeyTests
     }
 
     [Fact]
-    public void The_script_keeps_every_copy_in_step_and_the_stylesheet_places_the_bar_keys()
+    public void The_script_keeps_every_copy_in_step_and_the_stylesheet_places_the_keys()
     {
         var script = Repo.Read("src", "Base.Ui", "Components", "JobKey", "JobKey.js");
         Assert.Contains("b-jobkey[data-job]", script);
@@ -97,6 +92,5 @@ public partial class BarJobKeyTests
         Assert.Contains("b-jobkey.jk-bar:not(.top-main)", Repo.Read("src", "Base.Ui", "Components", "ActionPill", "ActionPill.js"));
         var css = Repo.Read("src", "Base.Ui", "Components", "JobKey", "JobKey.css");
         Assert.Contains(".dock-acts > .jk-bar .jk-say { inset: auto 0 calc(100% + 4px) auto; }", css);
-        Assert.Contains(".shell-head .top-acts > .jk-bar.top-key { display: var(--k, inline-grid); }", css);
     }
 }

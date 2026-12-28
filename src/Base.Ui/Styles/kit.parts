@@ -83,7 +83,7 @@ Components/InlineChange/InlineChange.css
 Components/LockedFrame/LockedFrame.css on .locked .locked-*
 Components/LineEditor/LineEditor.css on b-lines .line-* .lines-* .ln-*
 Components/SuggestionCard/SuggestionCard.css on .sugg .sugg-*
-Components/CheckList/CheckList.css on .check
+Components/CheckList/CheckList.css on .check .check-rows
 Components/MediaPlayer/MediaPlayer.css
 Components/FileLines/FileLines.css
 Components/EmbeddedPage/EmbeddedPage.css on .embed-*

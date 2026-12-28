@@ -341,7 +341,7 @@ public class MediaPartsTests
         // neither is placed by itself on the cover: only the corner and the column are
         var css = MediaCss();
         Assert.DoesNotMatch(@"\.media-pic > [^{]*\.media-(heart|mark)[^{]*\{[^}]*position: absolute", css);
-        Assert.Matches(@"\.media-tools \{[^}]*flex-direction: column;[^}]*gap: var\(--s1\)", css);
+        Assert.Matches(@"\.media-tools \{[^}]*grid-template-columns: var\(--tool\); justify-content: end;", css);
         // the show rule of the menu and the play key: hidden from 600 px wide (whatever the browser says about hover), shown on hover, focus and an open menu
         Assert.Contains("  .media-tools .menu-wrap, .media-pic > :is(.media-play, .media-plus) { opacity: 0; }", css);
         Assert.Contains(".media-tools .menu-wrap[open] { opacity: 1; }", css);
@@ -349,7 +349,7 @@ public class MediaPartsTests
         Assert.Matches(@"\n\.media-fav \{ grid-area: 1 / 1;", css);
         Assert.DoesNotContain("data-heart", css);
         Assert.Contains("@media (min-width: 600px) and (hover: hover) { .media-card:not(.corners, :hover, :focus-within) .media-fav > .media-heart:not(:has([aria-pressed=\"true\"])) { opacity: 0; } }", css);
-        Assert.Matches(@"\.media-fav > \.media-heart > \.btn\.icon-only:not\(\.top-act\) \{ width: var\(--tool\); height: var\(--tool\);", css);
+        Assert.Matches(@"\.media-fav > \.media-heart > \.btn\.icon-only:not\(\.top-act\) \{ width: 100%; height: 100%;", css);
         foreach (var line in css.Split('\n').Where(l => l.Contains("media-heart"))) { Assert.DoesNotContain("blur", line); Assert.DoesNotContain("--scrim-cover", line); }
     }
 
@@ -632,7 +632,7 @@ public class MediaPartsTests
         Assert.Contains("href=\"/m?s=year\" aria-current=\"true\"", sort);
         Assert.Contains("#check", sort);
         // the menu hangs under the button (never upwards), the chevron turns while it is open
-        var menuCss = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Menu", "Menu.css"));
+        var menuCss = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Styles", "legacy-late.css"));       // the menu's place stands there, behind the rules it beats (decision 1083)
         Assert.Contains(".menu-wrap > .menu { position: absolute; top: calc(100% + var(--s2));", menuCss);
         Assert.Contains(".media-bar-sort[open] > summary > .icon:last-child { transform: rotate(180deg); }", MediaCss());
         Assert.Contains("<span>Sort</span>", Render(new MediaListBar("/m", "t.tabs") { SortFields = [new MediaSortField("t.sort", "/m?s=rating")] }));       // none current: the button says "Sort"
@@ -733,7 +733,7 @@ public class MediaPartsTests
         // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole), the facts of a banner (the same), a phone's details facts and the head over the episodes wrap too, nothing else
         var plain = System.Text.RegularExpressions.Regex.Replace(css, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var wrapping = System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]+)\{[^}]*flex-wrap: wrap").Select(m => m.Groups[1].Value.Trim()).ToArray();
-        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-hero.compact .media-facts", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-keys", ".title-head-facts", ".media-item-facts"], wrapping);      // the seasons and the view are one row at every width (owner, 23 Dec)
+        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-hero.compact .media-facts", ".media-tags", ".media-hero:not(.compact) .media-facts", ".episode-keys", ".episode-grid.pic-side .episode-acts", ".sized > .episode-grid.pic-side .episode-acts", ".episode-head:has(> .media-sizer):has(.season-tabs.many)", ".title-head-facts", ".title-head-second", ".title-head-keys, .title-head-second", ".unfold > b-menu > .menu-wrap::details-content", ".media-item-facts", ".media-item-acts"], wrapping);      // the seasons and the view are one row at every width (owner, 23 Dec)
         Assert.Contains(".media-wrap > .media-list { display: flex; flex-wrap: wrap;", css);
         Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
         var kit = Repo.AllCss();
@@ -839,7 +839,7 @@ public class MediaPartsTests
         var row = Render(new EpisodeGrid(new EpisodeCard("5", "Ice") { Summary = "About", Progress = 38, HereText = "15 min left" }) { Layout = EpisodeLayout.List });
         Assert.Contains("<ul class=\"episode-grid pic-side\">", row);
         Assert.Contains("class=\"media-pic backdrop\"", row);
-        Assert.Matches("<div class=\"episode-bar\">.*</div><div class=\"episode-info\"><p class=\"episode-about\">About</p></div></div></div></li>", row);
+        Assert.Matches("<div class=\"episode-bar\">.*</div><p class=\"episode-about\">About</p></div></div></li>", row);
         // the list form is as it was
         var list = Render(new EpisodeCard("a", "b") { PlayHref = "/p" });
         Assert.Contains("class=\"row wrap\"", list);
@@ -880,7 +880,7 @@ public class MediaPartsTests
 
         // on a computer the keys come with the pointer and the keyboard focus; on a touch screen the words lead to the sheet
         var css = MediaCss();
-        Assert.Contains(".episode-tile:is(:hover, :focus-within) :is(.episode-play, .episode-keys, button.seen-sign.open) { opacity: 1; }", css);
+        Assert.Contains(".episode-tile:is(:hover, :focus-within) :is(.episode-keys, button.seen-sign.open) { opacity: 1; }", css);
         Assert.Matches(@"\.episode-tick \{[^}]*bottom: var\(--s2\); inset-inline-end: var\(--s2\);", css);       // the sign stands as far from the lower edge as from the side
         Assert.Contains("@media (hover: none) and (pointer: coarse), (max-width: 599px)", css);
         var touch = Render(new EpisodeGrid(new EpisodeCard("4", "Ice") { SheetHref = "/title/1/episode/4", SeenPost = keys }));
@@ -921,7 +921,7 @@ public class MediaPartsTests
         var at = css.IndexOf("@media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {", StringComparison.Ordinal);
         Assert.True(at >= 0);
         var block = css[at..css.IndexOf("\n}", at, StringComparison.Ordinal)];
-        Assert.Contains(".media-card:hover .media-plate > .media-pic { translate: 0 -3px; }", block);
+        Assert.Contains(".media-card:hover:not(.media-split:has(.media-pill:hover)) .media-plate > .media-pic { translate: 0 -3px; }", block);       // not while the pointer is over the words, which have a goal of their own
         Assert.Contains("scale: 1.045;", block);
         Assert.Contains("clip-path:", block);                                         // the zoomed picture stays inside the plate
         Assert.DoesNotContain("transform:", block);
@@ -939,7 +939,8 @@ public class MediaPartsTests
         var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "MediaView.js"));
         Assert.DoesNotContain("requestSubmit", js);                                                  // no reload
         Assert.DoesNotContain("location.assign", js);
-        Assert.Contains("this.#parent.style.setProperty('--media-size', input.value);", js);      // one property on the element that holds the rows ...
+        Assert.Contains("size: '--media-size'", js);
+        Assert.Contains("this.#parent.style.setProperty(kind.size, input.value);", js);      // one property on the element that holds the rows ...
         Assert.Contains("if (!this.#frame) this.#frame = requestAnimationFrame(resize);", js);        // ... at most once per frame
         Assert.Contains("SameSite=Lax", js);
         Assert.Contains("url.pathname !== location.pathname", js);                                    // only the page's own links
@@ -948,13 +949,27 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void The_size_slider_stands_on_its_own_and_moves_the_episodes_with_a_size_of_their_own()
+    {
+        var own = Render(new MediaSizer(30));
+        Assert.Contains("<b-viewsize class=\"media-sizer\" data-cookie=\"media_zoom\" data-old=\"size\">", own);
+        Assert.DoesNotContain("id=\"media-view-size\"", own);                                         // it may stand beside a bar that has one
+        var episodes = Render(MediaSizer.ForEpisodes(80));
+        Assert.Contains("data-cookie=\"episode_zoom\" data-of=\"episodes\">", episodes);
+        Assert.Contains("name=\"episodes\"", episodes);
+        Assert.Contains("class=\"episode-wrap sized pt-8 po-0\"", Render(new EpisodeGrid() { Size = 80 }));
+        Assert.DoesNotContain("sized", Render(new EpisodeGrid()));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new EpisodeGrid() { Size = 101 }));
+        Assert.Throws<ArgumentException>(() => Render(new MediaSizer(30) { SaveTo = "https://example.com/size" }));
+    }
+
+    [Fact]
     public void The_discover_look_of_the_draft_cards_rows_and_hero_controls_in_the_rules()
     {
         var css = MediaCss();
         Assert.Contains(".media-said .icon { --icon-area: currentColor; }", css);                                      // the play triangle in the foot is filled
         Assert.Matches(@"\.media-foot \{[^}]*linear-gradient\(to top, var\(--scrim-cover\), transparent\), linear-gradient\(to top, var\(--scrim-cover\), transparent 60%\)", css);       // a gradient from the bottom
-        Assert.Matches(@"\.media-corner \{[^}]*container-type: inline-size;", css);
-        Assert.Matches(@"\.media-mark \{[^}]*--mark: clamp\(18px, 15cqi \+ 5px, 44px\);[^}]*height: var\(--mark\);", css);       // the sign grows and shrinks with the cover
+        Assert.Matches(@"\.media-corner \{ --mark: clamp\(18px, 15% \+ 5px, 44px\);[^}]*grid-template-columns: var\(--mark\) minmax\(0, auto\) minmax\(calc\(14% \+ 15px\), 1fr\);", css);       // the sign grows and shrinks with the cover
         Assert.Matches(@"\.media-pill > \.media-title \{[^}]*color: var\(--text\); font-size: 0\.875rem; font-weight: 600;", css);
         Assert.Matches(@"\.media-row > \.cluster > h2 \{[^}]*color: var\(--text\); font: 700 1\.375rem", css);        // 22 px, bold, the text colour
         Assert.Contains(".media-row-tools > a.media-all {", css);
@@ -997,9 +1012,9 @@ public class MediaPartsTests
         Assert.Contains(".btn.icon-only, .btn.sm.icon-only{ width: var(--touch);}", kit);
         var css = MediaCss();
         Assert.Contains(".media-pic > img { position: absolute; inset: 0; width: 100%; height: 100%;", css);       // the picture is no part of the cover's size: every card of a row has the same
-        Assert.Contains(".media-tools .menu-wrap > summary:is(.btn, .icon-only):not(.top-act) { position: relative; width: var(--tool); height: var(--tool); min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }", css);
+        Assert.Contains(".media-tools .menu-wrap > summary:is(.btn, .icon-only):not(.top-act) { position: relative; width: 100%; height: auto; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; }", css);
         Assert.Contains(".media-pic > :is(.media-play, .media-plus) { opacity: 0; }", css);                       // the plus follows the show rule of the heart and the play key
-        Assert.Contains(".media-pic > :is(.media-play, .media-plus)), .media-tools .menu-wrap[open]", css);
+        Assert.Contains("> :is(.media-play, .media-plus) { opacity: 1; }", css);
         Assert.Contains(".media-tools .menu-wrap > .menu { min-width: 0; width: max-content;", css);              // the menu is no wider than the card
         Assert.Contains("@keyframes hero-fill { from { clip-path: inset(0 100% 0 0 round 4px); } to { clip-path: inset(0 0 0 0 round 4px); } }", css);      // both ends round while it fills
         Assert.DoesNotContain("scaleX", css[css.IndexOf("@keyframes hero-fill", StringComparison.Ordinal)..][..300]);
@@ -1068,10 +1083,9 @@ public class MediaPartsTests
         Assert.Contains("lang-flags", Render(new MediaCard("T", "/m") { Languages = [new LanguageFlag("de")], Language = "DE" }));      // the flags win over the old text
         Assert.DoesNotContain("#globe", Render(new MediaCard("T", "/m") { Languages = [new LanguageFlag("de")], Language = "DE" }));
         var css = MediaCss();
-        Assert.Contains("@container (max-width: 155px) { .media-genre { display: none; } }", css);            // the genre drops first
-        Assert.Contains("@container (max-width: 103px) { .media-langs, .media-lang { display: none; } }", css);   // then the languages
-        Assert.Contains("@container (max-width: 57px) { .media-yr { display: none; } }", css);              // then the year
-        Assert.Contains(".media-pill { container-type: inline-size;", css);
+        Assert.Contains("@container (max-width: 155px) { .media-card.slim .media-genre { display: none; } }", css);            // the genre drops first
+        Assert.Contains("@container (max-width: 103px) { .media-card.slim :is(.media-langs, .media-lang) { display: none; } }", css);   // then the languages
+        Assert.Contains("@container (max-width: 57px) { .media-card.slim .media-yr { display: none; } }", css);              // then the year
     }
 
     [Fact]
@@ -1116,7 +1130,7 @@ public class MediaPartsTests
         var css = MediaCss();
         Assert.Contains(":root .media-card .media-plate.card { --pad-card: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s1); padding: 0; border: 0; background: none; box-shadow: none;", css);     // the wrapper has no plate look
         Assert.Matches(@"\.media-plate > \.media-pic \{[^}]*border-radius: var\(--r-card\); box-shadow: var\(--raised\); \}", css);                  // the cover is a plate of its own
-        Assert.Matches(@"\.media-pill \{[^}]*border-radius: var\(--r-m\); background: var\(--surface\); box-shadow: var\(--raised\); \}", css);         // the lower part is another one
+        Assert.Matches(@"\.media-pill \{[^}]*border-radius: var\(--r-m\); background: var\(--surface\); box-shadow: var\(--raised\);", css);         // the lower part is another one
         Assert.Contains(".media-foot .meter { height: 4px;", css);
         Assert.Contains(".media-foot:has(> .meter-row) { padding-bottom: calc(var(--s2) + 4px + var(--s2)); }", css);       // the line stands above the bar
         // the banner's controls are one family of raised glass: the arrows and the pill as high as each other, the pause a white key on the pill, no dark spot and no shadow of their own
@@ -1147,7 +1161,6 @@ public class MediaPartsTests
         Assert.Contains("<span class=\"media-mark-words\">Searching</span>", Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Searching }));
         var css = MediaCss();
         Assert.Contains(".media-mark-words { min-width: 0; max-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; opacity: 0; transition: max-width 0.25s var(--ease)", css);
-        Assert.Matches(@"\.media-mark \{[^}]*max-width: calc\(100% - 14cqi - 15px\);", css);     // the widened sign stops before the heart
         Assert.Contains(".media-card:is(:hover, :focus-within) .media-mark-words { max-width: 14rem;", css);
     }
 
@@ -1162,7 +1175,7 @@ public class MediaPartsTests
         var css = MediaCss();
         Assert.Contains(":is(.media-play, .media-plus, .media-key) > span { display: grid; place-items: center; width: var(--tool); aspect-ratio: 1; border-radius: 50%; background: var(--own); color: var(--accent-ink); box-shadow: var(--raised);", css);      // as large as the heart, one white key of the look
         Assert.Contains(".media-pic > :is(.media-plus, .media-play, .media-key) { position: absolute; inset: auto 0 0;", css);      // in the lower corner: nothing stands in the middle of a picture
-        Assert.Contains("transition: scale 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease); }", css);
+        Assert.Contains("transition: scale 0.2s var(--ease); }", css);
         Assert.Contains(".media-pic > .media-cover:is(:hover, :focus-visible) ~ :is(.media-play, .media-plus, .media-key) > span { scale: 1.08; --own: var(--accent); color: var(--on-accent); }", css);
         Assert.Contains("(.media-play, .media-plus, .media-key) > span { scale: none; } }", css.Replace(":is", "").Replace("  ", " ").Replace("~ (", "~ ("));    // no scale under reduced motion
     }

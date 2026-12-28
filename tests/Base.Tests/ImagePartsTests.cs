@@ -78,7 +78,7 @@ public class ImagePartsTests
     [Fact]
     public void The_picture_of_an_icon_has_no_background_so_the_symbol_under_it_stays_visible_until_it_paints()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Gallery", "Gallery.css"));
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Styles", "legacy-late-6.css"));       // the tile's picture is on every page (decision 1083)
         var rule = System.Text.RegularExpressions.Regex.Match(css, @"\.ico > \.ico-img \{([^}]*)\}").Groups[1].Value;
         Assert.NotEmpty(rule);
         Assert.DoesNotContain("background", rule);

@@ -251,6 +251,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--m-sink-lip`: light-dark(oklch(1 0 0), oklch(1 0 0 / 0.08))
 - `--plate`: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0…
 - `--plate-float`: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0…
+- `--plate-fold`: 0 12px 18px -8px var(--m-plate-fall)
 - `--glass-face`: linear-gradient(oklch(1 0 0 / 0.36), oklch(1 0 0 / 0.12))
 - `--glass-face-on`: linear-gradient(oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.26))
 - `--glass-back`: blur(8px) brightness(0.55) saturate(1.7)
@@ -435,6 +436,7 @@ Set only when the page has the `data-*` attribute (or the media condition) named
 - `[data-elevation="none"]` `--shadow-window`: none
 - `[data-elevation="none"]` `--plate`: none
 - `[data-elevation="none"]` `--plate-float`: none
+- `[data-elevation="none"]` `--plate-fold`: none
 - `[data-elevation="none"]` `--set-in`: none
 - `[data-elevation="none"]` `--raised-glass`: none
 - `[data-elevation="none"]` `--glass-down`: none

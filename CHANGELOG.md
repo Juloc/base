@@ -4,7 +4,46 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.149 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.155 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.154 (tagged 28 Dec)
+
+- **What an app had laid over the kit for a title's page.** `CheckList.Beside`: many short rows stand beside each other and scroll in themselves. `EntryGrid.Columns` takes 5. `--seen-mark` and `--on-seen-mark` give the mark of a seen episode another colour. Three groups of facts stand in one row where they fit; the next episodes fill their row; the slider of a score stands in the middle of its room; the ring of a focused tab of a `TabPanel` goes round its word, so the tray does not cut it.
+
+## 2.0.1-dev.153 (tagged 28 Dec)
+
+- **A phone's top bar shows more (decision 1101).** Below 900 px the toolbar's filter (with the number of chosen values) and the page's other actions with an icon stand as round keys before the main action, as many as the bar holds; only the rest is in the "⋮", which goes when nothing is left. Every key is 44 px. An app that styles `.shell-head` keys or counts on one key in the bar looks at its pages once.
+- **Media (decision 1095).** `SeasonTab.Availability` says what is there of a season (a small sign at its corner; a season that is not there is faint). An episode no longer rises under the pointer and the current one has no frame: its words say it.
+- **The size slider on its own (decision 1096).** `new MediaSizer(size)` for the cards and rows of a page, `MediaSizer.ForEpisodes(size)` for episodes, with a cookie of its own; `EpisodeHead.Sizer` puts it beside the switch and `EpisodeGrid.Size` draws the first page in that size. While it is dragged, no arrow is measured and no further page is read.
+- **An episode writes only what it shows (decision 1097).** The whole tile of an episode is its link, its progress line and its words included (the sheet stays in the menu, a touch screen has it as before); the keys of a row are of one kind. The play and plus sign over a picture come in the accent colour at once and only while a press does it. After a lift look at: a title page with episodes as a list (it is one column at every width now).
+- **A row of the media list is one link and its keys say their word (decision 1098).** `MediaItem` writes the main key, the heart ("Favourite") and the menu as keys of one kind; the place of a key a row lacks is no longer kept (`media-item-gap` is gone) and the main key has no `go` class any more. Small rows have fewer words. An app removes CSS of its own for `.media-item-acts`.
+- **A media card answers with the part that is pressed (decision 1099).** In a card with two goals the lower part fills softly under the pointer and the cover stays still meanwhile. Signs and keys on a cover are sized by CSS percentages, no longer by container queries, so the size slider follows the hand. Fix: the "..." menu of a card with one goal can be pressed with the mouse again (the title's link lay over it); the sort of the view panel no longer shows twice from 600 px. An app removes CSS of its own for `.media-pill`, `.media-tools` and `.media-corner`.
+- **The keys of a title's head (decision 1100).** `MediaHero.PrimaryWays` and `MediaAsk.Ways` fold out of the arrow of their key; `MenuUnfolds` lets the lines of "More" stand as keys of the row where the head is wide. Each key is written once and the stylesheet places it by the width of the HEAD, so a menu beside it counts. `MediaAsk.Searching` turns the sign of the pressed key. In a head of 480 px and more the text stands before the keys, the progress is one line, "More" of the text is a small key with an arrow.
+- **Shadow:** `--plate-fold` for what folds out of a part and stays one shape with it: a shadow without an edge.
+
+## 2.0.1-dev.152 (tagged 28 Dec)
+
+- **A clock and an open calendar (decision 1093).** `ClockPick` (element `b-clockpick`, Android's time chooser in the family's look over a real `input type=time`, `FormControl.Dial()`) and `CalendarPick` (the date picker standing open in a card, one press sends). Today says "Heute" under its number; a month is also turned by a swipe.
+- **Breaking: `WhenPick` has no Today, Tomorrow, Weekend keys (decision 1093)** and its time is the clock. An app removes its texts or script that used them.
+- **A phone's search is one big field (decision 1093).** The magnifier opens it over the whole width with the cursor in it; typing asks nothing below 900 px, Enter does. An app removes CSS of its own that built a search panel.
+- A card asked from another card (`DialogCard.CrossGoesBack`) is left first by Back and Escape.
+
+## 2.0.1-dev.151 (tagged 28 Dec)
+
+- **One list of actions for every width (decision 1091).** Below 900 px the top bar holds title, search, the main action, the "⋮" with all other actions (the order and words of the pill) and the profile. No key leaves or stays by the width or by the length of the title; `BarFit` and the classes `kw-N`, `ks-N`, `fit-twin` are gone. The phone bar has no bell: the profile picture carries the number and its menu leads to the notifications. **An app removes CSS of its own that bends the top bar.**
+- **`PageBody.Action` feeds the page's one list (decision 1091):** its key stands in the pill and the top bar, no longer in the page's head; an app that styled `.page-actions` of such a key removes that. A "Back" there throws. The walkthrough reports a button in the head and an action shown twice.
+- A phone shows the round keys of a row that is wider than its place (tabs, columns), smaller, and the chosen tab leaves a piece of the one before it to be seen (decision 1091); a turned phone keeps the chosen tab in sight.
+- **Breaking: a tab is a plain link (decision 1091).** `TabPanel.js` is gone: a tab, season or view inside a `TabPanel` loads its page. `PanelStay.Mark` (`data-stay`) is gone. A change of page fades by CSS (`@view-transition`). An app removes script of its own that waited for `b-tabs`.
+- **Breaking: a press never changes the page by script (decision 1091).** A click on a row of a table with a side panel or details under it loads the list with `?panel=<id>`: **the page must write the panel itself for that address** (it already had to for a reload). The range keys of a chart, and the arrows, Today and the days of a calendar's view without an end, load their page. `TriPane.js` is gone: a row is a link to the page that shows it (`TickRow.Pane` has no effect).
+
+## 2.0.1-dev.150 (tagged 28 Dec)
+
+- **A dialog is always a window over the page (decision 1090, DIALOG-01).** An ordinary link to a page that calls `page.AddDialog` (a table row, a card, a text) now opens it over the page the person is on; nothing to mark. After a lift look at: a list or whole page that calls `AddDialog` only in a rare case (give it `Window = PageWindow.Never`), and a dialog page with a script of its own that runs only at load. `DialogHost.js` is on every page of the frame.
+
+## 2.0.1-dev.149 (tagged 28 Dec)
+
+- Fix: a menu that was opened at the pointer once (right click, the "⋯" of a table row) no longer jumps to the top left corner of the window the next time it is opened. Nothing to change in an app.
+- **A push about another app shows that app's icon (decision 1089):** a hub sets `NotificationDraft.IconApp`. Every push now has a one-colour badge (`/icon-badge-96.png`). Nothing to do in other apps.
 
 ## 2.0.1-dev.148 (tagged 28 Dec)
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { initial, choose, suggest, view, quickDay } from './WhenPickPlan.js';
+import { initial, choose, suggest, view } from './WhenPickPlan.js';
 
 const TODAY = '2026-12-24';   // a Thursday
 
@@ -33,12 +33,4 @@ test('a time without a day shows today and does not post it', () => {
 test('what the server wrote counts as chosen', () => {
   const s = suggest(initial('2026-12-30', ''), { day: '2026-12-25' });
   assert.deepEqual(view(s, TODAY).day, { value: '2026-12-30', posted: true });
-});
-
-test('the weekend is the next Saturday', () => {
-  assert.equal(quickDay('today', TODAY), TODAY);
-  assert.equal(quickDay('tomorrow', '2026-12-31'), '2027-01-01');
-  assert.equal(quickDay('weekend', TODAY), '2026-12-26');
-  assert.equal(quickDay('weekend', '2026-12-26'), '2027-01-02');   // a Saturday: the next one
-  assert.equal(quickDay('weekend', '2026-12-27'), '2027-01-02');   // a Sunday
 });
