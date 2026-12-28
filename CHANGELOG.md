@@ -4,14 +4,21 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.153 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.154 (on dev; the release will be 2.0.1)
 
 - **One choice window for every list (decision 1102).** New: `PickField`, `PickList`, `PickRow` (one of many, with search, what was used last, groups that fold, pencil and "New in …" at the rows) and `CheckTree` (several). `CategoryPicker` keeps its members and is now a wrapper of them. **Breaking:** its markup, its `cp-*` classes and its script `c/CategoryPicker.js` are gone; the texts `picker.recent`, `picker.done_count`, `picker.fold` and `picker.unfold` are removed; several choices say "Choose" where they counted; groups are folded until opened.
+- **What an app had laid over the kit for a title's page.** `CheckList.Beside`: many short rows stand beside each other and scroll in themselves. `EntryGrid.Columns` takes 5. `--seen-mark` and `--on-seen-mark` give the mark of a seen episode another colour. Three groups of facts stand in one row where they fit; the next episodes fill their row; the slider of a score stands in the middle of its room; the ring of a focused tab of a `TabPanel` goes round its word, so the tray does not cut it.
+
+## 2.0.1-dev.153 (tagged 28 Dec)
+
+- **A phone's top bar shows more (decision 1101).** Below 900 px the toolbar's filter (with the number of chosen values) and the page's other actions with an icon stand as round keys before the main action, as many as the bar holds; only the rest is in the "⋮", which goes when nothing is left. Every key is 44 px. An app that styles `.shell-head` keys or counts on one key in the bar looks at its pages once.
 - **Media (decision 1095).** `SeasonTab.Availability` says what is there of a season (a small sign at its corner; a season that is not there is faint). An episode no longer rises under the pointer and the current one has no frame: its words say it.
 - **The size slider on its own (decision 1096).** `new MediaSizer(size)` for the cards and rows of a page, `MediaSizer.ForEpisodes(size)` for episodes, with a cookie of its own; `EpisodeHead.Sizer` puts it beside the switch and `EpisodeGrid.Size` draws the first page in that size. While it is dragged, no arrow is measured and no further page is read.
 - **An episode writes only what it shows (decision 1097).** The whole tile of an episode is its link, its progress line and its words included (the sheet stays in the menu, a touch screen has it as before); the keys of a row are of one kind. The play and plus sign over a picture come in the accent colour at once and only while a press does it. After a lift look at: a title page with episodes as a list (it is one column at every width now).
 - **A row of the media list is one link and its keys say their word (decision 1098).** `MediaItem` writes the main key, the heart ("Favourite") and the menu as keys of one kind; the place of a key a row lacks is no longer kept (`media-item-gap` is gone) and the main key has no `go` class any more. Small rows have fewer words. An app removes CSS of its own for `.media-item-acts`.
 - **A media card answers with the part that is pressed (decision 1099).** In a card with two goals the lower part fills softly under the pointer and the cover stays still meanwhile. Signs and keys on a cover are sized by CSS percentages, no longer by container queries, so the size slider follows the hand. Fix: the "..." menu of a card with one goal can be pressed with the mouse again (the title's link lay over it); the sort of the view panel no longer shows twice from 600 px. An app removes CSS of its own for `.media-pill`, `.media-tools` and `.media-corner`.
+- **The keys of a title's head (decision 1100).** `MediaHero.PrimaryWays` and `MediaAsk.Ways` fold out of the arrow of their key; `MenuUnfolds` lets the lines of "More" stand as keys of the row where the head is wide. Each key is written once and the stylesheet places it by the width of the HEAD, so a menu beside it counts. `MediaAsk.Searching` turns the sign of the pressed key. In a head of 480 px and more the text stands before the keys, the progress is one line, "More" of the text is a small key with an arrow.
+- **Shadow:** `--plate-fold` for what folds out of a part and stays one shape with it: a shadow without an edge.
 
 ## 2.0.1-dev.152 (tagged 28 Dec)
 
