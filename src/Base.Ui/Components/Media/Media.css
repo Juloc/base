@@ -2,12 +2,6 @@
 
 /* the poster: to the card's edge at 2:3, a raised plate whose light edge lies OVER the picture (the pseudo element), so the material reads on the image as on every plate */
 .media-pic { position: relative; display: grid; place-items: center; aspect-ratio: 2 / 3; border-radius: var(--r-card); background: var(--picture-wait); color: var(--text-2); }     /* the ground a picture stands on until it is there: a calm surface of the card, never white; the box has its size from the first byte (aspect-ratio) */
-:is(.media-pic, .media-bg, .media-hero-poster, .title-head-pic, .title-head-poster) > img.lost { display: none; }     /* MediaPicture.js: a picture that cannot be loaded gives its place to the quiet tile */
-:is(.media-pic, .media-bg, .media-hero-poster, .title-head-pic, .title-head-poster) > img.coming { opacity: 0; }     /* MediaPicture.js: a picture that is still loading is kept unseen until it is whole ... */
-:is(.media-pic, .media-bg, .media-hero-poster, .title-head-pic, .title-head-poster) > img.fading { animation: media-fade 0.28s var(--ease); }     /* ... and then fades in; one that is there already does not */
-b-picture { display: none; }
-@keyframes media-fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { :is(.media-pic, .media-bg, .media-hero-poster, .title-head-pic, .title-head-poster) > img.fading { animation: none; } }
 .media-pic > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; border-radius: inherit; }     /* out of the size of the cover: a picture of another proportion made its cover (and so the card) taller than the others */
 .media-pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--picture-edge); pointer-events: none; }     /* the one place of the edge of every cover and still */
 .media-pic.backdrop { aspect-ratio: 16 / 9; }
@@ -59,8 +53,8 @@ b-picture { display: none; }
 .media-tools .menu-wrap > summary .icon { width: 52%; height: 52%; }
 .media-card:is(:hover, :focus-within, .selecting) .media-pick > input, .media-pick > input:checked { opacity: 1; }
 
-/* the number of a top ten: accent digit, light outline painted under the fill (paint-order; over it the glyph's strokes show), one soft shadow */
-:is(.media-rank, .media-item-rank) { flex: none; color: var(--accent-fill); -webkit-text-stroke: 0.07em var(--rank-line); paint-order: stroke fill; stroke-linejoin: round; filter: drop-shadow(0 0.02em 0.03em var(--rank-shade)); font-family: var(--font-head); font-weight: 850; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+/* the number of a top ten: RAISED, on a letter. The material's shadows lie on a box, so its light edge, its lower edge and its fall are drawn round the digit here, from the same pieces (--m-top, --m-bot, --m-drop of --own) */
+:is(.media-rank, .media-item-rank) { flex: none; --own: var(--accent-fill); color: transparent; background: linear-gradient(var(--m-top), var(--own) 45%, var(--m-bot)) text; filter: drop-shadow(0 -0.012em 0 oklch(from var(--m-top) calc(l + 0.1) c h)) drop-shadow(0 0.018em 0 var(--m-bot)) drop-shadow(0 0.018em 0 var(--m-bot)) drop-shadow(0 0.05em 0.04em var(--m-drop)); font-family: var(--font-head); font-weight: 850; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 .media-rank { align-self: flex-end; font-size: var(--text-xl); }
 
 /* the rhythm of a media page: the stack has no gap, the parts set their own (15 px between parts, 22 px banner to row title, 27 px row to row) */

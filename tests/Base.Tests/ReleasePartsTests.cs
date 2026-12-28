@@ -87,6 +87,17 @@ public class ReleasePartsTests
     }
 
     [Fact]
+    public void A_month_shows_the_neighbours_days_of_its_first_and_last_week_faint()
+    {
+        var days = Enumerable.Range(0, 35).Select(i => new DateOnly(2026, 11, 30).AddDays(i)).Select(d => d.Month == 12 ? Date(d) : Date(d, Card("N" + d.Day))).ToArray();
+        var html = Render(new ReleaseMonthBoard(days, Monday, new(2026, 12, 14)));
+        Assert.Equal(4, Count(html, "class=\"rk-ta other")); Assert.Equal(4, Count(html, "class=\"rk-tz\""));      // 30 November and 1 to 3 January, with what comes out
+        Assert.Contains("rk-ta other rk-c1", html); Assert.Equal(1, Count(html, " rk-c"));                       // the first cell says its column, the others follow
+        Assert.DoesNotContain("rk-under-day", html); Assert.DoesNotContain("rk-pick rk-q", html);               // the list of a phone and the strength of its keys are the month's own
+        Assert.Contains("No month", html);
+    }
+
+    [Fact]
     public void One_card_part_is_used_by_week_day_and_phone_and_every_text_is_escaped()
     {
         var card = new ReleaseCard("<b>\"x\"&", "/t/1?a=1&b=2") { Line = "<i>", Image = "/c?x=<", Time = new(10, 0), State = MediaAvailability.Have };
