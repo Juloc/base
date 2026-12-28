@@ -8,8 +8,8 @@
 @keyframes sheet-fade-b { from { --sheet-fade-b: 14px; } }
 
 /* ---------- the measures: the ONE gap between blocks and the room at the sides of head, body and foot ---------- */
-.sheet, .qa-card { --sheet-gap: 16px; --sheet-pad: 16px; }
-@media (min-width: 600px) { .sheet, .qa-card { --sheet-gap: 20px; --sheet-pad: 24px; } }
+.sheet, .qa-card { --sheet-gap: 16px; --sheet-pad: 16px; --switch-h: var(--touch, 44px); }      /* a switch in a dialog takes the height of a finger, not more (Switch.css reads it) */
+@media (min-width: 600px) { .sheet, .qa-card { --sheet-gap: 20px; --sheet-pad: 24px; --switch-h: 32px; } }
 
 /* ---------- the window: a sheet from below on a phone, a window in the middle on a computer; solid, a faint scrim (the page stays usable, DIALOG-01) ---------- */
 .sheet-scrim { position: fixed; inset: 0; z-index: 39; background: var(--scrim); backdrop-filter: var(--scrim-blur); -webkit-backdrop-filter: var(--scrim-blur); pointer-events: none; animation: fade-in var(--dur-m) linear; }
@@ -59,9 +59,6 @@ html:has(.sheet.blocking[open]) { overflow: hidden; }
 :is(.sheet-body, .sheet-body :is(.card, .fold-body, .fold-quiet-body, .fr-b, .sheet-col, .stack)) > * { flex-shrink: 0; margin-block: 0; }
 :is(.sheet-body, .sheet-body :is(.card, .fold-body, .fold-quiet-body, .fr-b, .sheet-col, .stack)) > form:is(.stack, .form) > * { flex-shrink: 0; margin-block: 0; }
 :is(.sheet-body, .sheet-body :is(.card, .fold-body, .fold-quiet-body, .fr-b, .sheet-col, .stack), .sheet-body :is(.card, .fold-body, .fr-b, .sheet-col, .stack) > form) > :is(.btn:not(.wide), .btn-split, .badge) { align-self: flex-start; }
-/* a switch is as wide as the column: its words stand on the edge of the fields and it takes the height of a finger, not more */
-.sheet-body .switch:not(.bare, .table .switch) { min-height: 32px; margin: 0; padding: 0; }
-@media (max-width: 599px) { .sheet-body .switch:not(.bare, .table .switch) { min-height: var(--touch, 44px); } }
 /* a card's title stands inside its card, on the edge of its words (outside a dialog it floats above the card, CardTitle.css) */
 .sheet-body .card > :is(.ct, .card-head):first-child { position: static; padding: 0; }
 .sheet-body .card.flush:not(:has(> .list)) > :is(.ct, .card-head):first-child { padding: var(--s3) var(--s4) 0; }
