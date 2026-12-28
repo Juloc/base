@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.157 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.158 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.157 (tagged 28 Dec)
 
 - **A cover that cannot be loaded** shows the quiet tile with the sign of its kind, as a title without a cover does, not the browser's broken picture (decision 1108).
 - **`MediaCard.HaveUnsaid`:** on a page that only holds what is there a title that is there whole has no sign of it, only one that is there in part (decision 1109).
