@@ -11,6 +11,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **`KeyPill` (decision 1106):** two to four quiet keys as one raised pill at the end of a line; on a phone each stands on its own, all of one width. **`EpisodeCard.Class`** is a class of the app's own on the tile, for an episode whose mark has another colour (`--seen-mark`).
 - **`SyncLine.Slim`** is one line of words with a small sign, without a plate; `Href` makes the whole line lead somewhere; `SyncMood.NotThere` for what the other place does not have; `--sync-mark` gives "the same" the app's colour (decision 1107).
 - **Media:** a grid of cards in the largest size has three beside each other at the least from a box of 600 px on (two left a hole of up to 300 px between them); an `EpisodeHead` with only its switch has it at the end of the line on a phone too.
+- **A cover that cannot be loaded** shows the quiet tile with the sign of its kind, as a title without a cover does, not the browser's broken picture (decision 1108).
 
 ## 2.0.1-dev.155 (on dev; the release will be 2.0.1)
 
