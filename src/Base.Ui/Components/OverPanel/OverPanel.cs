@@ -27,7 +27,7 @@ public sealed class OverPanel(string id, string titleKey, params IComponent[] bo
         h.Set(Attr.Id, id); h.Set(Attr.Role, Held ? "group" : "dialog"); h.AttrT(Attr.AriaLabel, titleKey); Put(ref h, Data);
         h.Open(Tag.Div); h.Class("over-head"u8);
         h.Open(Tag.H2); h.T(titleKey); h.Close(Tag.H2);
-        h.Open(Tag.Button); h.Class("over-close"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, id); h.Set(Attr.PopoverTargetAction, "hide"); h.AttrT(Attr.AriaLabel, "common.close");
+        h.Open(Tag.Button); h.Class("over-key"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, id); h.Set(Attr.PopoverTargetAction, "hide"); h.AttrT(Attr.AriaLabel, "common.close");
         Icon.Write(ref h, Ic.X, "over-x"); Icon.Write(ref h, Ic.Left, "over-back");
         h.Close(Tag.Button);
         h.Close(Tag.Div);
@@ -186,5 +186,32 @@ public sealed class OverRange(string name, string textKey, decimal min, decimal 
         h.Open(Tag.Input); h.Class("rng"u8); PercentClass.Write(ref h, filled);
         h.Set(Attr.Type, "range"); h.Set(Attr.NameOf, name); h.Set(Attr.Min, N(min)); h.Set(Attr.Max, N(max)); h.Set(Attr.Step, N(Step)); h.Set(Attr.Value, N(value)); OverPanel.Put(ref h, Data); h.Close(Tag.Input);
         h.Close(Tag.Label);
+    }
+}
+
+/// <summary>A number with a key on both sides that makes it smaller or larger, as a line of an <see cref="OverPanel"/>: how much later the sound comes, a size with few steps. The page's program does the counting.</summary>
+/// <param name="textKey">Its name (a text key).</param>
+/// <param name="value">The number as it is written, with its unit.</param>
+/// <param name="lessKey">The name of the key before it (a text key).</param>
+/// <param name="moreKey">The name of the key after it (a text key).</param>
+public sealed class OverStep(string textKey, string value, string lessKey, string moreKey) : IComponent
+{
+    public IReadOnlyList<(string Name, string Value)> ValueData { get; init; } = [];
+    public IReadOnlyList<(string Name, string Value)> LessData { get; init; } = [];
+    public IReadOnlyList<(string Name, string Value)> MoreData { get; init; } = [];
+
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.Div); h.Class("over-step"u8);
+        h.Open(Tag.Span); h.Class("over-name"u8); h.T(textKey); h.Close(Tag.Span);
+        Key(ref h, lessKey, Ic.Minus, LessData);
+        h.Open(Tag.Span); h.Class("over-value"u8); h.Set(Attr.AriaLive, "polite"); OverPanel.Put(ref h, ValueData); h.Text(value); h.Close(Tag.Span);
+        Key(ref h, moreKey, Ic.Plus, MoreData);
+        h.Close(Tag.Div);
+    }
+
+    private static void Key(ref Html h, string word, string icon, IReadOnlyList<(string Name, string Value)> data)
+    {
+        h.Open(Tag.Button); h.Class("over-key"u8); h.Set(Attr.Type, "button"); h.AttrT(Attr.AriaLabel, word); h.AttrT(Attr.Title, word); OverPanel.Put(ref h, data); Icon.Write(ref h, icon); h.Close(Tag.Button);
     }
 }

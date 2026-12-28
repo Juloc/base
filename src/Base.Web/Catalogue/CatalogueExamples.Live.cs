@@ -249,13 +249,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Dialogs", "Panel over a picture", "A panel over a thing that stays in sight while one chooses: the settings of a video, the look of the page of a book. A popover of the browser: a key names it in popovertarget, a press beside it or Escape closes it, all without script. On a phone held upright it is a sheet from below. The page says where it stands (--over-top, --over-end …). Here it is held in its box (Held), which a page never sets.", typeof(OverPanel), typeof(OverPicks), typeof(OverOpens), typeof(OverSwitch), typeof(OverRange), typeof(OverAct), typeof(OverGroup))]
+    [Example("Dialogs", "Panel over a picture", "A panel over a thing that stays in sight while one chooses: the settings of a video, the look of the page of a book. A popover of the browser: a key names it in popovertarget, a press beside it or Escape closes it, all without script. On a phone held upright it is a sheet from below. The page says where it stands (--over-top, --over-end …). Here it is held in its box (Held), which a page never sets.", typeof(OverPanel), typeof(OverPicks), typeof(OverOpens), typeof(OverSwitch), typeof(OverRange), typeof(OverStep), typeof(OverAct), typeof(OverGroup))]
     private static IComponent OverPanelExample()
     {
         // show
         return new OverPanel("over-look", "catalog.live.over.title",
             new OverOpens("over-look", "catalog.live.over.opens") { Value = "1×" },
             new OverRange("over-size", "catalog.live.over.size", 14, 40, 20) { Unit = " px" },
+            new OverStep("catalog.live.over.later", "0 ms", "catalog.live.over.less", "catalog.live.over.more"),
             new OverGroup("catalog.live.over.group"),
             new OverPicks("over-font", "catalog.live.over.group", [new("serif", "catalog.live.over.serif") { Chosen = true }, new("sans", "catalog.live.over.sans") { Note = "Aa" }]),
             new OverSwitch("over-next", "catalog.live.over.switch", true),
