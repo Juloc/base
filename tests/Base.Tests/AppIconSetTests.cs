@@ -89,9 +89,10 @@ public class AppIconSetTests
             Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.GetAsync(path, TestContext.Current.CancellationToken)).StatusCode);
         var icon = await kit.Client.GetByteArrayAsync("/icon-512.png", TestContext.Current.CancellationToken);
         Assert.NotEqual(Own("finance", "/icon-512.png"), icon);
-        // the manifest of an opted-in app is byte for byte the one of a plain app
+        // but for the marks of the pictures (decision 1092) the manifest of an opted-in app is byte for byte the one of a plain app
+        static string Plain(string manifest) => System.Text.RegularExpressions.Regex.Replace(manifest, @"\?v=[0-9a-f]{10}", "");
         await using var set = await StartAppKit.StartAsync(db, options: o => o with { AppIcon = "finance" });
-        Assert.Equal(await kit.Client.GetStringAsync("/manifest.webmanifest", TestContext.Current.CancellationToken), await set.Client.GetStringAsync("/manifest.webmanifest", TestContext.Current.CancellationToken));
+        Assert.Equal(Plain(await kit.Client.GetStringAsync("/manifest.webmanifest", TestContext.Current.CancellationToken)), Plain(await set.Client.GetStringAsync("/manifest.webmanifest", TestContext.Current.CancellationToken)));
     }
 
     // decision 1089: the julos picture is not its glyph "bookmark", so the set brings the one-colour mark of the badge: the house and its four squares, as the rasteriser reads it
