@@ -12,8 +12,9 @@ what apps rely on; such changes are marked **Breaking**.
 - **`SyncLine.Slim`** is one line of words with a small sign, without a plate; `Href` makes the whole line lead somewhere; `SyncMood.NotThere` for what the other place does not have; `--sync-mark` gives "the same" the app's colour (decision 1107).
 - **Media:** a grid of cards in the largest size has three beside each other at the least from a box of 600 px on (two left a hole of up to 300 px between them); an `EpisodeHead` with only its switch has it at the end of the line on a phone too.
 - **A cover that cannot be loaded** shows the quiet tile with the sign of its kind, as a title without a cover does, not the browser's broken picture (decision 1108).
+- **An opened task has a place for a star and room for four keys:** `TaskSheet.TitleEnd` stands at the end of the title's line; on a phone three keys and the last one (delete) stay in one line from 360 px on. An app takes its own rules on `.ts-main` and `.ts-acts` out.
 
-## 2.0.1-dev.155 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.155 (tagged 28 Dec)
 
 - **One choice window for every list (decision 1102).** New: `PickField`, `PickList`, `PickRow` (one of many, with search, what was used last, groups that fold, pencil and "New in …" at the rows) and `CheckTree` (several). `CategoryPicker` keeps its members and is now a wrapper of them. **Breaking:** its markup, its `cp-*` classes and its script `c/CategoryPicker.js` are gone; the texts `picker.recent`, `picker.done_count`, `picker.fold` and `picker.unfold` are removed; several choices say "Choose" where they counted; groups are folded until opened.
 - **A page can be pressed as soon as it is there:** the fade between pages is gone (decision 1122); the browser had laid a picture over the new page for up to a second.
