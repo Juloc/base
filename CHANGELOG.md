@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.159 (on dev; the release will be 2.0.1)
 
+- **`LiveLog.Lead`:** what stands first in the log's bar (the pick of what the log shows), so a page needs one bar above a log, not two (decision 1124).
 - **`PageBody.Streams()`:** a page that plays a video its script puts together from pieces gets `media-src 'self' blob:` in its own policy; no other page changes (SEC-02, decision 1112).
 
 ## 2.0.1-dev.158 (tagged 28 Dec)
