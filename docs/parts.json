@@ -16685,6 +16685,16 @@
           "access": "init"
         },
         {
+          "name": "Other",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Read",
           "type": "bool",
           "access": "init"
@@ -16696,7 +16706,7 @@
         }
       ],
       "constructors": [
-        "(long Id, string App, string Title, string Body, string Link, string Level, DateTimeOffset At, bool Read, IReadOnlyList<NoticeAction> Actions)"
+        "(long Id, string App, string Title, string Body, string Link, string Level, DateTimeOffset At, bool Read, IReadOnlyList<NoticeAction> Actions, string Picture)"
       ]
     },
     {

@@ -713,10 +713,10 @@ public class PushTests
         await using var r = await Rig.CreateAsync();
         var phone = new Device();
         await r.SubscribeAsync(r.Ann, phone);
-        await r.Notifier.SendAsync(r.Ann.Id, new NotificationDraft("app.notice", "Todo: New list") { IconApp = "todo" }, TestContext.Current.CancellationToken);
+        await r.Notifier.SendAsync(r.Ann.Id, new NotificationDraft("app.notice", "Todo: New list") { IconApp = "todo", FromName = "Todo" }, TestContext.Current.CancellationToken);
         await r.IdleAsync();
         var message = JsonDocument.Parse(WebPushTests.Decrypt(r.Fake.Calls.Single().Body, phone.Private, phone.Public, phone.Auth)).RootElement;
-        Assert.Equal("todo", message.GetProperty("a").GetString());
+        Assert.Equal(("todo", "Todo: New list"), (message.GetProperty("a").GetString(), message.GetProperty("t").GetString()));
     }
 
     /// <summary>Runs the worker the base made in a bare sandbox: pushes in, notifications out, then a click on each (with no window open, and for the last case with one of this site).</summary>
