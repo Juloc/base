@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.156 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.157 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.156 (tagged 28 Dec)
 
 - **The views of a calendar stay in sight on a phone (decision 1105).** `CalendarBar.Keys` writes its keys and its date as one line and the views beside it. Below 700 px the views stay under the top bar while the page scrolls, and the strip of a week or the keys of a month stay below them. An app that wrote the views a second time removes that.
 - **A calendar of releases shows more of a release (decision 1105).** A name in the month has two lines, every week of a month is as high as the highest one, and what comes out stands under the time in the week and on a phone instead of being left out.
