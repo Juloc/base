@@ -1286,4 +1286,35 @@ public class MediaPartsTests
         Assert.Contains(".media-row.sized .media-wrap > .media-list:has(.ranked) { grid-template-columns: repeat(auto-fill, min(var(--pair), 100%)); }", css);
         Assert.Contains(".media-row.sized .media-list > li { flex: 0 0 var(--card-w); }", css);
     }
+
+    [Fact]
+    public void A_library_says_only_what_is_there_in_part()
+    {
+        var whole = Render(new MediaCard("A", "/a") { Availability = MediaAvailability.Have, HaveUnsaid = true, CoverHref = "/play/1" });
+        Assert.DoesNotContain("media-mark", whole);
+        Assert.Contains("media-play", whole);
+        Assert.Contains("media-mark", Render(new MediaCard("A", "/a") { Availability = MediaAvailability.Partial, HaveUnsaid = true }));
+    }
+
+    [Fact]
+    public async Task Only_a_picture_the_browser_cannot_show_is_lost()
+    {
+        var node = new[] { "/usr/bin/node", "/usr/local/bin/node" }.FirstOrDefault(File.Exists);
+        Assert.SkipWhen(node is null, "node is not installed here");
+        var dir = Directory.CreateTempSubdirectory("base-media-picture-");
+        try
+        {
+            File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Media", "MediaPicture.js"), Path.Combine(dir.FullName, "MediaPicture.js"));
+            File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Script", "glide.js"), Path.Combine(dir.FullName, "glide.js"));
+            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "media-picture.test.mjs"), Path.Combine(dir.FullName, "media-picture.test.mjs"));
+            File.WriteAllText(Path.Combine(dir.FullName, "package.json"), "{\"type\":\"module\"}");
+            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "media-picture.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
+            using var proc = System.Diagnostics.Process.Start(start)!;
+            var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
+            var error = await proc.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
+            await proc.WaitForExitAsync(TestContext.Current.CancellationToken);
+            Assert.True(proc.ExitCode == 0, string.Join('\n', output.Split('\n').Where(l => l.Contains("not ok") || l.Contains("Error") || l.Contains("expected") || l.Contains("actual")).Take(20)) + error);
+        }
+        finally { dir.Delete(true); }
+    }
 }
