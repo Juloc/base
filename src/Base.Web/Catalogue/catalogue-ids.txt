@@ -164,6 +164,7 @@ job-panel
 job-with-steps
 keyboard-shortcuts
 keys-in-one-pill
+keys-over-a-picture
 language-flags
 large-amount
 learning-card

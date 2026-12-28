@@ -6,6 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.160 (on dev; the release will be 2.0.1)
 
+- **`BaseAppOptions.WasmUnder`:** WebAssembly only for the answers under named paths; every other page keeps the strict policy (SEC-02, decision 1117). `AllowWasm` stays for an app that needs it everywhere.
+- **New: `OverKey` and `OverTool`** (decision 1118): the round keys and the keys with a word over a video, a book or a cover. A row of a list with the class `playing` shows three bars instead of its number.
+- **A field in a panel of the app's bar keeps the focus on a phone:** the dock steps aside while a person types, and took the panel that opened from its own bar along.
+
 ## 2.0.1-dev.159 (tagged 29 Dec)
 
 - **No empty band under the title** on a computer: a page whose name stands beside the back arrow began 38 px too low where the keys are docked.
