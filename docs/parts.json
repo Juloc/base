@@ -17855,6 +17855,45 @@
       ]
     },
     {
+      "name": "OverStep",
+      "folder": "src/Base.Ui/Components/OverPanel",
+      "purpose": "A panel over a thing that stays in sight while one chooses: the settings of a video, the look of the page of a book.",
+      "ids": [
+        "panel-over-a-picture"
+      ],
+      "entries": [
+        {
+          "id": "panel-over-a-picture",
+          "title": "Panel over a picture",
+          "group": "Dialogs",
+          "purpose": "A panel over a thing that stays in sight while one chooses: the settings of a video, the look of the page of a book."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "LessData",
+          "type": "IReadOnlyList<ValueTuple<string, string>>",
+          "access": "init"
+        },
+        {
+          "name": "MoreData",
+          "type": "IReadOnlyList<ValueTuple<string, string>>",
+          "access": "init"
+        },
+        {
+          "name": "ValueData",
+          "type": "IReadOnlyList<ValueTuple<string, string>>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string textKey, string value, string lessKey, string moreKey)"
+      ]
+    },
+    {
       "name": "OverSwitch",
       "folder": "src/Base.Ui/Components/OverPanel",
       "purpose": "A panel over a thing that stays in sight while one chooses: the settings of a video, the look of the page of a book.",
