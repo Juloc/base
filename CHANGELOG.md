@@ -11,6 +11,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **`KeyPill` (decision 1106):** two to four quiet keys as one raised pill at the end of a line; on a phone each stands on its own, all of one width. **`EpisodeCard.Class`** is a class of the app's own on the tile, for an episode whose mark has another colour (`--seen-mark`).
 - **`SyncLine.Slim`** is one line of words with a small sign, without a plate; `Href` makes the whole line lead somewhere; `SyncMood.NotThere` for what the other place does not have; `--sync-mark` gives "the same" the app's colour (decision 1107).
 - **Media:** a grid of cards in the largest size has three beside each other at the least from a box of 600 px on (two left a hole of up to 300 px between them); an `EpisodeHead` with only its switch has it at the end of the line on a phone too.
+- **An opened task has a place for a star and room for four keys:** `TaskSheet.TitleEnd` stands at the end of the title's line; on a phone three keys and the last one (delete) stay in one line from 360 px on. An app takes its own rules on `.ts-main` and `.ts-acts` out.
 
 ## 2.0.1-dev.155 (tagged 28 Dec)
 

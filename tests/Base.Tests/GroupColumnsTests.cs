@@ -124,6 +124,12 @@ public class GroupColumnsTests
         Assert.Contains("class=\"ts-note\"", html);
         Assert.Contains(" autofocus></form>", html);
         Assert.Contains("ts-value late-text", html);
+        Assert.DoesNotContain("\"ts-head\"", html);
+        var star = Render(new TaskSheet([], []) { Title = new TaskWords("/w", "value", "Pay", "catalog.nav.open", 200), TitleEnd = new Text("STAR") }).Html;
+        Assert.Contains("<div class=\"ts-head\"><form class=\"ts-edit\"", star);
+        Assert.Contains("<div class=\"ts-end\">STAR</div></div>", star);
+        Assert.DoesNotContain("c/TaskKeys.css", files);                       // only a sheet with three keys needs their narrow form
+        Assert.Contains("c/TaskKeys.css", Render(new TaskSheet([], []) { Acts = [new Text("A"), new Text("B"), new Text("C")] }).Files);
         Assert.Contains("c/TaskSheet.js", files);
         Assert.Contains("c/AutoSave.js", files);
     }
