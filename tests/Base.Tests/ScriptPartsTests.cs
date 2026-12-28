@@ -35,6 +35,10 @@ public partial class ScriptPartsTests
     private static Task<HttpResponseMessage> Send(StartAppKit kit, string url, TestPerson who, params (string Name, string Value)[] fields) =>
         kit.Client.SendAsync(kit.Post(url, who, who.FormToken, fields.Select(f => new KeyValuePair<string, string>(f.Name, f.Value))));
 
+    /// <summary>These part files linked on use (decision 1083), in the order of kit.parts, as a page's head has them.</summary>
+    private static string[] LinkedInOrder(params string[] files) =>
+        [.. KitCss.ReadEntries(Repo.Read("src", "Base.Ui", "Styles", "kit.parts")).Select(e => KitCss.Served(e.Path)).Where(files.Contains)];
+
     // ---- the part's endpoint ----
 
     [Fact]
@@ -207,7 +211,7 @@ public partial class ScriptPartsTests
         var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
         Assert.Equal("c/LiveRegion.js", Scripts(list).First());     // a live region copies the server's markup before any other script changes it
         Assert.Equal(["c/ActionPill.js", "c/AutoSave.js", "c/BottomSheet.js", "c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/Dropdown.js", "c/FilterBar.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/Return.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
-        Assert.Equal(["tokens.css", "kit.css", .. KitCss.CoreParts.Select(c => c.File), "c/FilterBar.css", "c/Table.css", "c/MonthGrid.css", "c/Profile.css", "c/TopBar.css", "c/Return.css", "c/Dock.css", "c/Toast.css", "app.css", "p/ItemsPage.css", "print.css"], Styles(list));       // base, the parts linked on use (decision 1083, in the order of kit.parts), the parts the page shows (the top bar, the dock: the layer parts wins whatever the order), the app, the page itself
+        Assert.Equal(["tokens.css", "kit.css", .. KitCss.CoreParts.Select(c => c.File), .. LinkedInOrder("c/DatePicker.css", "c/FilterBar.css", "c/Table.css", "c/MonthGrid.css", "c/NumberBox.css"), "c/Profile.css", "c/TopBar.css", "c/Return.css", "c/Dock.css", "c/Toast.css", "app.css", "p/ItemsPage.css", "print.css"], Styles(list));       // base, the parts linked on use (decision 1083, in the order of kit.parts), the parts the page shows (the top bar, the dock: the layer parts wins whatever the order), the app, the page itself
         // the settings: the dropdown, the colour choice (swatches.css and Color.css are styles) and the time zone picker
         var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings/appearance", member.Token)));       // the look is the area "Appearance" (decision 422)
         Assert.Equal(["c/AutoSave.js", "c/Color.js", "c/Dock.js", "c/Dropdown.js", "c/Notify.js", "c/Return.js", "c/Zone.js", "c/ZoneChoice.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));

@@ -43,13 +43,14 @@ internal sealed class PartStyles
     public void Read(IReadOnlyDictionary<string, string> scripts)
     {
         var own = new Dictionary<string, bool[]>(StringComparer.Ordinal);
+        Span<char> word = stackalloc char[96];
         foreach (var (path, text) in scripts)
         {
             var needed = new bool[Files.Length];
             foreach (Match gives in GivesClass.Matches(text))
                 foreach (Match quoted in Quoted.Matches(gives.Groups["rest"].Value))
                     foreach (var name in quoted.Groups["t"].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-                        Mark(needed, stackalloc char[96], ".", Encoding.UTF8.GetBytes(name), default);
+                        Mark(needed, word, ".", Encoding.UTF8.GetBytes(name), default);
             own[path] = needed;
         }
         foreach (var path in scripts.Keys)

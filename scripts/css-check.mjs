@@ -2,6 +2,7 @@
 //
 //   node scripts/css-check.mjs cost    <url> <sid> [--app <cookie>] [--pages /,/x]     packed CSS per page (br) and the parts of kit.css that no element of the page matches
 //   node scripts/css-check.mjs compare <urlA> <urlB> <sid> [--app <cookie>] [...]     computed style of every element (and ::before/::after) at 390, 900 and 1440 px, light and dark: A against B (--widths, --schemes)
+//   node scripts/css-check.mjs live    <urlA> <urlB> <sid> [...]                      what a script brings (a dialog, a tab changed in place, a row loaded later): A against B, and in B every part is styled before its first frame
 //   node scripts/css-check.mjs order   <url> <sid> [--app <cookie>] [...]             where the order of two rules decides and one of the two is in a part linked on use: it would beat (or lose to) the other now
 //
 // The url is one of a running app (scripts/css-app.sh), <sid> the value of its session cookie. Pages default to the start app's walkthrough list. BROWSER names the Chromium.
@@ -20,6 +21,8 @@ const cookieName = opt('--app', 'startapp') + '_sid';
 const only = opt('--pages', null);
 const widths = opt('--widths', '390,900,1440').split(',').map(Number);
 const schemes = opt('--schemes', 'light,dark').split(',');
+const flag = (name) => { const i = argv.indexOf(name); if (i >= 0) argv.splice(i, 1); return i >= 0; };
+const all = flag('--all');      // compare: every listed page, not one of each kind
 const [mode, ...args] = argv;
 
 const ITEM = '00000000-0000-7000-8000-000000000001';
@@ -28,7 +31,7 @@ const listed = ['/', ...fs.readFileSync(path.join(root, 'samples/StartApp/walkth
   .map((l) => l.replace(/\{\{[^}]*sk_items[^}]*\}\}/, ITEM))];
 // compare reads every element twelve times: the list, the new entry, the account, every page of the catalogue, and one page of each other kind
 const compared = listed.filter((p) => p.startsWith('/base/catalog') || ['/', '/items/new', '/account', `/items/${ITEM}`, `/items/${ITEM}/edit`, '/timeline', '/files', '/files?view=grid', '/settings/appearance', '/people', '/settings/ai-tools', '/notifications'].includes(p));
-const pages = only ? only.split(',') : mode === 'compare' ? compared : listed;
+const pages = only ? only.split(',') : (mode === 'compare' || mode === 'live') && !all ? compared : listed;
 
 // ---- the parts, as kit.parts names them ----
 const ui = path.join(root, 'src/Base.Ui');
@@ -78,7 +81,7 @@ async function browser() {
       if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
       return r.result.value;
     },
-    close() { socket.close(); child.kill('SIGTERM'); },
+    async close() { socket.close(); child.kill('SIGTERM'); await new Promise((r) => { if (child.exitCode !== null) r(); else child.once('exit', r); }); fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 }); },
   };
 }
 
@@ -88,6 +91,8 @@ async function settle() {
   // every picture there, also one the page loads only when it is scrolled to: a picture that comes late changes the height of its row
   for (const img of document.images) img.loading = 'eager';
   await Promise.all([...document.images].map((img) => img.complete ? 0 : new Promise((r) => { img.onload = img.onerror = r; setTimeout(r, 4000); })));
+  // a picture that fades in (MediaPicture.js) is unseen for a moment: the same page read twice differs, so wait until none is on its way
+  for (let i = 0; i < 40 && document.querySelector('img.coming, img.fading'); i++) await new Promise((r) => setTimeout(r, 100));
   let last = -1;
   for (let i = 0; i < 20; i++) {
     await new Promise((r) => setTimeout(r, 150));
@@ -144,7 +149,7 @@ async function cost(url, sid) {
   console.log(`\npart files inside kit.css: packed size alone (br), pages (of ${shown}) where nothing of it matches`);
   const rows = parts.filter((x) => !x.linked).map((x) => [zlib.brotliCompressSync(sources[x.file].replace(/\/\*[\s\S]*?\*\//g, '')).length, unusedCount.get(x.file) || 0, x.file]);
   for (const [bytes, unused, file] of rows.sort((a, c) => c[0] * c[1] - a[0] * a[1])) console.log(`${String(bytes).padStart(6)} ${String(unused).padStart(3)}  ${file}`);
-  b.close();
+  await b.close();
 }
 
 // runs in the page: the source files of which at least one rule matches an element (states left out of the question)
@@ -170,12 +175,16 @@ function usedParts(sources) {
 async function compare(urlA, urlB, sid) {
   const b = await browser();
   await b.cookie(urlA, sid); await b.cookie(urlB, sid);
-  let elements = 0, different = 0, looks = 0; const seen = new Map();
+  let elements = 0, different = 0, looks = 0; const seen = new Map(); const unstyled = new Set();
   for (const width of widths) for (const scheme of schemes) {
     await b.look(width, scheme);
     for (const [at, p] of pages.entries()) {
       if (at % 10 === 0) console.error(`${width} ${scheme}: page ${at + 1} of ${pages.length}, ${new Date().toISOString().slice(11, 19)}`);
-      const get2 = async (u, full) => { await b.open(u + p); await b.run(settle); return b.run(dump, full); };
+      const get2 = async (u, full) => {
+        await b.open(u + p); await b.run(settle);
+        if (u === urlB) for (const m of await b.run(missing, anchored)) unstyled.add(`${p}: ${m}`);
+        return b.run(dump, full);
+      };
       let a = await get2(urlA, false), c = await get2(urlB, false);
       let d = JSON.stringify(a) === JSON.stringify(c) ? [] : ['?'];
       if (d.length) { const x = await get2(urlA, true), y = await get2(urlB, true); d = differences(x, y); a = x; }      // a second reading, in full: a clock or a late part is no difference of the CSS
@@ -187,7 +196,76 @@ async function compare(urlA, urlB, sid) {
   }
   console.log(`pages ${pages.length}, readings ${looks}, elements and pseudo-elements compared ${elements}, differences ${different}`);
   for (const line of [...seen.values()].slice(0, 80)) console.log(line);
-  b.close();
+  console.log(`elements of a part linked on use on a page without its file: ${unstyled.size}`);
+  for (const line of [...unstyled].slice(0, 80)) console.log(line);
+  await b.close();
+}
+
+const anchored = parts.filter((p) => p.linked).map((p) => [`c/${p.file.slice(p.file.lastIndexOf('/') + 1)}`, p.anchors]);
+
+// runs in the page: names of parts linked on use that an element carries while the part's file is not there
+function missing(files) {
+  const has = (el, name) => (name.startsWith('.') ? (name.endsWith('*') ? [...el.classList].some((c) => c.startsWith(name.slice(1, -1))) : el.classList.contains(name.slice(1))) : name.startsWith('[') ? el.matches(name) : el.localName === name);
+  const loaded = new Set([...document.querySelectorAll('link[rel="stylesheet"]')].filter((l) => l.sheet).map((l) => l.getAttribute('href').replace(/^\/a\/[0-9a-f]+\//, '')));
+  const out = new Set();
+  for (const el of document.body.querySelectorAll('*')) for (const [file, names] of files) if (!loaded.has(file)) { const n = names.find((x) => has(el, x)); if (n) out.add(`${file} (${n})`); }
+  return [...out];
+}
+
+// runs in the page (live): from now on, every node that arrives or changes its class is asked for its file AT ONCE (a mutation observer runs before the next frame)
+function watch(files, check) {
+  const run = eval(`(${check})`);
+  window.__unstyled = new Set();
+  new MutationObserver(() => { for (const m of run(files)) window.__unstyled.add(m); }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+}
+
+// runs in the page (live): what a script can bring, as [kind, selector, index]
+function triggers() {
+  const out = [];
+  for (const [kind, selector, most] of [['dialog', 'a[data-dialog][href]', 4], ['tab', '.tab-panel[data-swap] a[href]:not([aria-current])', 3], ['more', 'a[data-part]', 2], ['swap', 'b-swap a[href]', 2], ['chart', 'b-chart a[href]', 1], ['menu', 'b-dropdown button, b-date button, .menu-wrap > summary', 3]]) {
+    const seen = new Set();
+    [...document.querySelectorAll(selector)].forEach((el, i) => {
+      const key = (el.getAttribute('href') || el.className || el.localName).replace(/[0-9a-f-]{36}/g, '') ;
+      if (seen.size < most && !seen.has(key) && el.getClientRects().length) { seen.add(key); out.push([kind, selector, i]); }
+    });
+  }
+  if (document.querySelector('b-endless')) out.push(['end', 'b-endless', 0]);
+  return out;
+}
+
+async function live(urlA, urlB, sid) {
+  const b = await browser();
+  await b.cookie(urlA, sid); await b.cookie(urlB, sid);
+  let elements = 0, different = 0, done = 0; const seen = new Map(); const unstyled = new Set(); const kinds = {};
+  for (const width of widths) for (const scheme of schemes) {
+    await b.look(width, scheme);
+    for (const p of pages) {
+      await b.open(urlB + p); await b.run(settle);
+      for (const [kind, selector, index] of await b.run(triggers)) {
+        const act = async (u, full) => {
+          await b.open(u + p); await b.run(settle);
+          await b.run(watch, anchored, missing.toString());
+          await b.run((s, i, k) => { const el = document.querySelectorAll(s)[i]; if (!el) return; if (k === 'end') { el.scrollIntoView(false); scrollTo(0, 1e9); } else el.click(); }, selector, index, kind);
+          await new Promise((r) => setTimeout(r, 700));
+          await b.run(settle);
+          if (u === urlB) for (const m of [...await b.run(() => [...(window.__unstyled || [])]), ...await b.run(missing, anchored)]) unstyled.add(`${p} ${kind} ${index}: ${m}`);
+          return b.run(dump, full);
+        };
+        let x = await act(urlA, false), y = await act(urlB, false);
+        let d = JSON.stringify(x) === JSON.stringify(y) ? [] : ['?'];
+        if (d.length) { x = await act(urlA, true); d = differences(x, await act(urlB, true)); }
+        elements += x.length; done++; different += d.length; kinds[kind] = (kinds[kind] || 0) + 1;
+        for (const line of d) { const key = line.replace(/^[^|]*\|/, ''); if (!seen.has(key)) seen.set(key, `${p} ${kind} ${index} ${width} ${scheme}: ${line}`); }
+        if (d.length) console.error(`${p} ${kind} ${index} ${width} ${scheme}: ${d.length} differences`);
+      }
+    }
+    console.error(`done ${width} ${scheme}`);
+  }
+  console.log(`actions ${done} (${Object.entries(kinds).map((k) => k.join(' ')).join(', ')}), elements compared ${elements}, differences ${different}`);
+  for (const line of [...seen.values()].slice(0, 80)) console.log(line);
+  console.log(`parts shown before their file: ${unstyled.size}`);
+  for (const line of [...unstyled].slice(0, 80)) console.log(line);
+  await b.close();
 }
 
 function differences(a, c) {
@@ -269,8 +347,8 @@ function conflicts(sources) {
       const [first, second] = x.index < y.index ? [x, y] : [y, x];
       // a rule of a part linked on use stands behind all of kit.css: only an earlier one of them can change the winner
       if (!first.linked) continue;
-      if (second.linked) continue;      // both linked: they are linked in the order of kit.parts, as they stood
-      const key = `${first.file} [${first.context.trim()}] ${first.sel}  <  ${second.file} [${second.context.trim()}] ${second.sel}`;
+      // both linked: a page links them in the order of kit.parts, but a script adds a late one at the end, so these are named too
+      const key = `${second.linked ? 'BOTH LINKED ' : ''}${first.file} [${first.context.trim()}] ${first.sel}  <  ${second.file} [${second.context.trim()}] ${second.sel}`;
       if (!found.has(key)) found.set(key, { how, props: new Set() });
       found.get(key).props.add(p);
     }
@@ -303,11 +381,12 @@ async function order(url, sid) {
   }
   console.log(`rule pairs whose order decides: ${all.size}`);
   for (const line of [...all.values()].sort()) console.log(line);
-  b.close();
+  await b.close();
 }
 
 if (mode === 'cost') await cost(args[0], args[1]);
 else if (mode === 'compare') await compare(args[0], args[1], args[2]);
+else if (mode === 'live') await live(args[0], args[1], args[2]);
 else if (mode === 'order') await order(args[0], args[1]);
-else { console.error('usage: css-check.mjs cost|compare|order (see the head of the file)'); process.exit(2); }
+else { console.error('usage: css-check.mjs cost|compare|live|order (see the head of the file)'); process.exit(2); }
 process.exit(0);

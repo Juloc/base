@@ -5,14 +5,14 @@
 Styles/elements.css
 Styles/legacy.css
 Components/CategoryPicker/CategoryPicker.css
-Components/Chart/Chart.css
+Components/Chart/Chart.css on b-chart .ch-*
 Components/Color/Color.css
 Components/CodeView/CodeView.css
 Components/Copy/Copy.css
 Components/Passkey/Passkey.css
 Components/Push/Push.css
-Components/DayList/DayList.css
-Components/DatePicker/DatePicker.css
+Components/DayList/DayList.css on b-days .day-* [data-select-for]
+Components/DatePicker/DatePicker.css on b-date .bd-*
 Components/Dropdown/Dropdown.css
 Components/FilterBar/FilterBar.css on .fbar .fb-* .fbk-* .view-switch .dd-prefix .dd-n .dd-v .bd-prefix .bd-v .in-label
 Components/FileDrop/FileDrop.css
@@ -44,15 +44,15 @@ Components/MonthSquares/MonthSquares.css
 Styles/legacy-late-4.css
 Components/Notify/Notify.css
 Styles/legacy-late-5.css
-Components/Chart/Chart-Look.css
+Components/Chart/Chart-Look.css on b-chart .ch-*
 Styles/legacy-late-6.css
 Components/ItemBar/ItemBar.css
 Components/JobPanel/JobPanel.css
 Components/Badge/QuietMark.css
 Components/Money/Money.css
 Components/Money/DayEndAmount.css
-Components/Gallery/Gallery.css
-Components/DocView/DocView.css
+Components/Gallery/Gallery.css on b-gallery .gallery .gal-*
+Components/DocView/DocView.css on b-doc .dv .dv-*
 Components/KitParts/StateChip.css
 Components/KitParts/CheckChips.css
 Components/Notice/Notice.css
@@ -70,10 +70,10 @@ Components/ItemPage/ItemPage.css
 Components/FormDialog/FormDialog.css
 Components/Card/CardTitle.css
 Components/MoreText/MoreText.css
-Components/SortableList/SortableList.css
+Components/SortableList/SortableList.css on b-sortable .sortable
 Components/FilterSheet/FilterSheet.css on .filter-* .chip-pair
 Components/Pager/Pager.css
-Components/NumberBox/NumberBox.css
+Components/NumberBox/NumberBox.css on .trio .panel-row .panel-row-item
 Components/MarkedField/MarkedField.css
 Components/TickCell/TickCell.css
 Components/MainSide/MainSide.css
@@ -81,11 +81,11 @@ Components/Flag/Flag.css
 Components/LanguageFlags/LanguageFlags.css
 Components/InlineChange/InlineChange.css
 Components/LockedFrame/LockedFrame.css
-Components/LineEditor/LineEditor.css
+Components/LineEditor/LineEditor.css on b-lines .line-* .lines-* .ln-*
 Components/SuggestionCard/SuggestionCard.css
 Components/CheckList/CheckList.css
 Components/MediaPlayer/MediaPlayer.css
 Components/FileLines/FileLines.css
 Components/EmbeddedPage/EmbeddedPage.css
 Components/CalendarBar/CalendarBar.css
-Components/FloatWindow/FloatWindow.css
+Components/FloatWindow/FloatWindow.css on .cw .cw-*
