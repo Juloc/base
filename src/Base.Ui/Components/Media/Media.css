@@ -54,7 +54,7 @@
 .media-card:is(:hover, :focus-within, .selecting) .media-pick > input, .media-pick > input:checked { opacity: 1; }
 
 /* the number of a top ten: RAISED, on a letter. The material's shadows lie on a box, so its light edge, its lower edge and its fall are drawn round the digit here, from the same pieces (--m-top, --m-bot, --m-drop of --own) */
-:is(.media-rank, .media-item-rank) { flex: none; --own: var(--accent-fill); color: transparent; background: linear-gradient(var(--m-top), var(--own) 45%, var(--m-bot)) text; filter: drop-shadow(0 -0.012em 0 oklch(from var(--m-top) calc(l + 0.1) c h)) drop-shadow(0 0.018em 0 var(--m-bot)) drop-shadow(0 0.018em 0 var(--m-bot)) drop-shadow(0 0.05em 0.04em var(--m-drop)); font-family: var(--font-head); font-weight: 850; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+:is(.media-rank, .media-item-rank) { flex: none; --own: var(--accent-fill); color: transparent; background: linear-gradient(var(--m-top), var(--own) 45%, var(--m-bot)) text; filter: drop-shadow(0 -0.012em 0 color-mix(in oklab, var(--m-top) 68%, var(--chart-white))) drop-shadow(0 0.018em 0 var(--m-bot)) drop-shadow(0 0.018em 0 var(--m-bot)) drop-shadow(0 0.05em 0.04em var(--m-drop)); font-family: var(--font-head); font-weight: 850; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
 .media-rank { align-self: flex-end; font-size: var(--text-xl); }
 
 /* the rhythm of a media page: the stack has no gap, the parts set their own (15 px between parts, 22 px banner to row title, 27 px row to row) */
