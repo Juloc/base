@@ -7,7 +7,7 @@ public class TitlePartsTests
 {
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
         ("media.play", "Play"), ("row.back", "Further left"), ("row.on", "Further right"), ("media.more", "More"), ("media.less", "Less"), ("media.progress", "Progress"), ("media.preview.trailer", "Trailer"), ("common.back", "Back"), ("media.episode.menu", "Actions"), ("media.episode.about", "More about {title}"),
-        ("media.episode.seen", "Seen"), ("media.episode.read", "Read"), ("media.episode.heard", "Heard"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.episode.unseen", "Not seen"), ("media.episode.unheard", "Not heard"), ("media.episode.up_to", "Up to here"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.avail.have", "Available"), ("media.state.have", "Available"), ("media.row.previous", "Back"), ("media.row.next", "On"),
+        ("media.episode.seen", "Seen"), ("media.episode.read", "Read"), ("media.episode.heard", "Heard"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.episode.unseen", "Not seen"), ("media.episode.unheard", "Not heard"), ("media.episode.up_to", "Up to here"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.avail.have", "Available"), ("media.avail.part", "Partly available"), ("media.state.have", "Available"), ("media.row.previous", "Back"), ("media.row.next", "On"),
         ("langflags.audio", "{language} (sound)"), ("langflags.subtitles", "{language} (subtitles)")));
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
@@ -124,6 +124,11 @@ public class TitlePartsTests
         Assert.Contains("season-tabs swipe many", many);
         Assert.Contains("<span class=\"sr-only\">Season 9</span><span aria-hidden=\"true\">9</span>", many);      // the whole name stays for a screen reader
         Assert.Contains("<span class=\"sr-only\">Read</span>", many);
+        // what is there of a season: a sign with its words; one that is not there is faint and has none
+        var there = Render(new SeasonTabs("media.more", new SeasonTab("/s1", "S1", false, 0, 9) { Availability = MediaAvailability.Partial }, new SeasonTab("/s2", "S2", true, 0, 9) { Availability = MediaAvailability.Missing }));
+        Assert.Contains("class=\"season-mark partial\" role=\"img\" aria-label=", there);
+        Assert.Contains("class=\"season-tab gone\" href=\"/s2\"", there);
+        Assert.Equal(1, there.Split("season-mark").Length - 1);
         Assert.Throws<ArgumentOutOfRangeException>(() => Render(new SeasonTabs("media.more", new SeasonTab("/s", "S", false, 5, 4))));
     }
 

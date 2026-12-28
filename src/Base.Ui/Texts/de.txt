@@ -914,6 +914,7 @@ media.avail.downloading = Wird geladen
 media.avail.requested = Angefragt
 media.avail.requestable = Anfragen
 media.avail.missing = Nicht verfügbar
+media.avail.part = Teilweise verfügbar
 media.avail.partial = Teilweise verfügbar ({percent} %)
 media.avail.partial_count = {have} von {of} verfügbar
 media.avail.searching = Wird gesucht
