@@ -487,6 +487,11 @@ public class PushTests
         Assert.True((await Rig.Json(made)).GetProperty("created").GetBoolean());
         Assert.Equal(d.Endpoint, Assert.Single(await r.ListAsync(r.Ann)).Endpoint);
         Assert.False((await Rig.Json(await r.Send(Subscribe, d.Json(), r.Ann))).GetProperty("created").GetBoolean());    // the same device again: updated
+        // the list of the devices names it by what the browser says of itself, in fixed words
+        var phone = r.Req(Subscribe, d.Json(), r.Ann.Token);
+        phone.Headers.TryAddWithoutValidation("User-Agent", "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36");
+        Assert.Equal(HttpStatusCode.OK, (await r.Kit.Client.SendAsync(phone)).StatusCode);
+        Assert.Equal("Chrome · Android", await r.Db.ScalarAsync<string>("select label from push_subscriptions where user_id = $1", r.Ann.Id));
         // one test message for the new device, none for the same one again (decision 1079)
         Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from notifications where kind = 'push.test'"));
 
