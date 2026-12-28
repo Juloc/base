@@ -6,7 +6,7 @@ namespace Base.Tests;
 public class TitlePartsTests
 {
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
-        ("media.play", "Play"), ("media.more", "More"), ("media.less", "Less"), ("media.progress", "Progress"), ("media.preview.trailer", "Trailer"), ("common.back", "Back"), ("media.episode.menu", "Actions"), ("media.episode.about", "More about {title}"),
+        ("media.play", "Play"), ("row.back", "Further left"), ("row.on", "Further right"), ("media.more", "More"), ("media.less", "Less"), ("media.progress", "Progress"), ("media.preview.trailer", "Trailer"), ("common.back", "Back"), ("media.episode.menu", "Actions"), ("media.episode.about", "More about {title}"),
         ("media.episode.seen", "Seen"), ("media.episode.read", "Read"), ("media.episode.heard", "Heard"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.episode.unseen", "Not seen"), ("media.episode.unheard", "Not heard"), ("media.episode.up_to", "Up to here"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.avail.have", "Available"), ("media.state.have", "Available"), ("media.row.previous", "Back"), ("media.row.next", "On"),
         ("langflags.audio", "{language} (sound)"), ("langflags.subtitles", "{language} (subtitles)")));
 
@@ -21,7 +21,7 @@ public class TitlePartsTests
         Assert.StartsWith("<section class=\"tab-panel\" data-swap=\"units\"><nav class=\"tabbar swipe\"", html);
         Assert.Contains("href=\"/t\" aria-current=\"page\"", html);
         Assert.Contains("A &lt;b&gt;", html);
-        Assert.Matches("</nav><div class=\"tab-panel-body stack\">inside</div><b-tabs></b-tabs></section>$", html);
+        Assert.Matches("</nav><button class=\"swipe-end\"[^>]*data-step=\"-1\">.*<button class=\"swipe-end\"[^>]*data-step=\"1\">.*</button><div class=\"tab-panel-body stack\">inside</div><b-tabs></b-tabs></section>$", html);
         // without a name every link loads the page; without tabs it is the tray alone
         var plain = Render(new TabPanel(null, new Text("inside")));
         Assert.Equal("<section class=\"tab-panel\"><div class=\"tab-panel-body stack\">inside</div></section>", plain);
@@ -118,6 +118,7 @@ public class TitlePartsTests
         Assert.Contains("New \u00b7 13 episodes", few);
         Assert.Contains("<span>New</span>", few);
         Assert.DoesNotContain("season-tabs swipe many", few);
+        Assert.Matches("</nav><button class=\"swipe-end\"", few);          // the keys of a row that is wider than its place (RowEnds)
 
         var many = Render(new SeasonTabs("media.more", [.. Enumerable.Range(1, SeasonTabs.Many + 1).Select(n => new SeasonTab("/s" + n, "Season " + n, n == 2, n == 1 ? 8 : 0, 8, n.ToString()))]) { Word = EpisodeWord.Read });
         Assert.Contains("season-tabs swipe many", many);

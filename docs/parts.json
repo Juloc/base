@@ -20108,6 +20108,29 @@
       ]
     },
     {
+      "name": "RowEnds",
+      "folder": "src/Base.Ui/Components/Chips",
+      "purpose": "The two round keys of a row that is wider than its place (decision 1087): one at each end, only while more follows there.",
+      "ids": [
+        "row-ends"
+      ],
+      "entries": [
+        {
+          "id": "row-ends",
+          "title": "Row ends",
+          "group": "Building blocks",
+          "purpose": "The two round keys of a row that is wider than its place (decision 1087): one at each end, only while more follows there."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string backKey, string onKey)"
+      ]
+    },
+    {
       "name": "RowGestures",
       "folder": "src/Base.Ui/Components/RowGestures",
       "purpose": "<c>Look = SplitLook.Open</c>: the list without a card from 1280 px, the name, the bar and the rows beginning at the same x, a start width of 40 %, dense rows a…",
