@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.147 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.148 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.147 (tagged 28 Dec)
 
 - Fix: on a slow line a page no longer moves by a line of text on the first visit (decision 1086): the print styles come before the first paint and are in force on paper only; they came after it, and the browser then laid the page out again.
 - **New `RowEnds`: a row of tabs, seasons or columns that is wider than its place has a round key at each end where more follows, and the wheel of the mouse moves it (decision 1087).** `TabPanel` and `SeasonTabs` have it by themselves; for columns: `<div class="swipe cols">` … `<b-swipe>` and `new RowEnds()` after it, in a `.swipe-box`. `b-seasons` and `SeasonTabs.js` are gone.
