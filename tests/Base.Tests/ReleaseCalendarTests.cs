@@ -30,6 +30,7 @@ public class ReleaseCalendarTests
         Assert.Contains("<b-endless class=\"endless down\" id=\"cal\" data-axis=\"y\" data-before=\"/part?side=before\" data-after=\"/part?side=after\">", view);
         Assert.Contains("role=\"region\" aria-label=\"L\" tabindex=\"0\"", view);
         Assert.StartsWith("<div data-after=\"/part?side=after\"><section class=\"endless-item\" data-key=\"2026-12-21\"", Render(new EndlessMore(item) { After = "/part?side=after" }));
+        Assert.Contains("class=\"endless-item opens\"", Render(new EndlessItem(Week, new Text("x")) { Opens = true }));
         Assert.DoesNotContain("data-before", Render(new EndlessMore(item)));
         Assert.Throws<ArgumentException>(() => Render(new Endless("a b", "l", item)));
         Assert.Contains("data-axis=\"x\"", Render(new Endless("cal", "l", item) { Sideways = true }));
