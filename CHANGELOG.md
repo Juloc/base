@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.146 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.147 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.146 (tagged 28 Dec)
 
 - Styles and scripts reach the browser without their comments (decision 1082): about 40 % less to load for the look of a page, nothing to change in an app.
 - The font of the look is 60 instead of 228 KB (decision 1084); letters of other scripts come from a second file, only when a page holds one.
