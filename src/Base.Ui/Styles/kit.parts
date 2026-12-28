@@ -7,7 +7,7 @@ Styles/legacy.css
 Components/CategoryPicker/CategoryPicker.css
 Components/Chart/Chart.css on b-chart .ch-*
 Components/Color/Color.css
-Components/CodeView/CodeView.css
+Components/CodeView/CodeView.css on .code-* .diff-*
 Components/Copy/Copy.css
 Components/Passkey/Passkey.css
 Components/Push/Push.css
@@ -18,14 +18,14 @@ Components/FilterBar/FilterBar.css on .fbar .fb-* .fbk-* .view-switch .dd-prefix
 Components/FileDrop/FileDrop.css
 Components/FilePick/FilePick.css
 Components/FoldCard/FoldCard.css
-Components/LiveFeed/LiveFeed.css
-Components/LiveTerminal/LiveTerminal.css
+Components/LiveFeed/LiveFeed.css on b-log b-feed .livelog .log-* .feed-*
+Components/LiveTerminal/LiveTerminal.css on b-terminal
 Components/LiveRegion/LiveRegion.css
 Components/Menu/Menu.css
 Components/Learn/Learn.css
 Components/PeriodStepper/PeriodStepper.css
 Components/Ring/Ring.css
-Components/SidePanel/SidePanel.css
+Components/SidePanel/SidePanel.css on b-panel .side-panel* .with-panel
 Components/SplitButton/SplitButton.css
 Components/ShownWhen/ShownWhen.css
 Components/Steps/Steps.css
@@ -38,7 +38,7 @@ Components/Catalogue/Catalogue.css on .cat .cat-bare .cat-body .cat-cat .cat-cat
 Styles/legacy-late-2.css
 Styles/legacy-desk-shared.css
 Components/MonthGrid/MonthGrid.css on .mgrid .mg-* b-date
-Components/Files/Files.css
+Components/Files/Files.css on .files-up .files-bar .has-menu .ft-link .duo .ft-menu .fgrid
 Styles/legacy-late-3.css
 Components/MonthSquares/MonthSquares.css
 Styles/legacy-late-4.css
@@ -61,12 +61,12 @@ Styles/legacy-button.css
 Components/States/States.css
 Components/SettingsLayout/SettingsLayout.css
 Components/AutoSave/AutoSave.css
-Components/HeadField/HeadField.css
+Components/HeadField/HeadField.css on .head-field*
 Components/WidgetGrid/WidgetGrid.css
 Components/MoreLink/MoreLink.css
 Components/DayList/DayLead.css
-Components/FormRange/FormRange.css
-Components/ItemPage/ItemPage.css
+Components/FormRange/FormRange.css on .rr .rr-*
+Components/ItemPage/ItemPage.css on .item-*
 Components/FormDialog/FormDialog.css
 Components/Card/CardTitle.css
 Components/MoreText/MoreText.css
@@ -74,8 +74,8 @@ Components/SortableList/SortableList.css on b-sortable .sortable
 Components/FilterSheet/FilterSheet.css on .filter-* .chip-pair
 Components/Pager/Pager.css
 Components/NumberBox/NumberBox.css on .trio .panel-row .panel-row-item
-Components/MarkedField/MarkedField.css
-Components/TickCell/TickCell.css
+Components/MarkedField/MarkedField.css on .mf-*
+Components/TickCell/TickCell.css on .tick-*
 Components/MainSide/MainSide.css
 Components/Flag/Flag.css
 Components/LanguageFlags/LanguageFlags.css

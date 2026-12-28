@@ -102,6 +102,8 @@ async function settle() {
     if (now === last) break;
     last = now;
   }
+  // everything laid out anew: a percentage margin inside a query container was seen to keep a size of an earlier layout, on either side
+  const root = document.documentElement; root.style.display = 'none'; void root.offsetHeight; root.style.display = ''; void root.offsetHeight;
   for (const a of document.getAnimations()) { try { a.finish(); } catch { a.pause(); a.currentTime = 0; } }
   document.activeElement?.blur?.();
   scrollTo(0, 0);
