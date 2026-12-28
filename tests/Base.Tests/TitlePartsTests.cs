@@ -21,8 +21,8 @@ public class TitlePartsTests
         Assert.StartsWith("<section class=\"tab-panel\" data-swap=\"units\"><nav class=\"tabbar swipe\"", html);
         Assert.Contains("href=\"/t\" aria-current=\"page\"", html);
         Assert.Contains("A &lt;b&gt;", html);
-        Assert.Matches("</nav><button class=\"swipe-end\"[^>]*data-step=\"-1\">.*<button class=\"swipe-end\"[^>]*data-step=\"1\">.*</button><div class=\"tab-panel-body stack\">inside</div><b-tabs></b-tabs></section>$", html);
-        // without a name every link loads the page; without tabs it is the tray alone
+        Assert.Matches("</nav><button class=\"swipe-end\"[^>]*data-step=\"-1\">.*<button class=\"swipe-end\"[^>]*data-step=\"1\">.*</button><div class=\"tab-panel-body stack\">inside</div></section>$", html);
+        // no script of its own: every link loads its page (decision 1091); without tabs it is the tray alone
         var plain = Render(new TabPanel(null, new Text("inside")));
         Assert.Equal("<section class=\"tab-panel\"><div class=\"tab-panel-body stack\">inside</div></section>", plain);
         Assert.Throws<ArgumentException>(() => Render(new TabPanel(null) { Name = "No Name" }));

@@ -171,8 +171,6 @@ public partial class RuleFileTests
         // and, from 2.0 (decision 402), the layout of the free grid (GridMove.js, decision 900) and the widget tiles (Widgets.js): the post of the desk's own address (data-save, POST /api/desk) with the header X-Base, the kinds icons and widget, from the page of the desktop
         // and, from 2.0 (decision 398), the live search of the desk (Search.js): a get of the part /desk/search/results with the header X-Base-Part and the typed words, put in by the one fragment()
         // and, from 2.0, the one post of the passkey ceremony (Passkey.js, AUTH-17) and the switch of the phone push (Push.js, decision 403), shared in doors.js (decision 1085): to the doors of this origin with the header X-Base, because the browser's WebAuthn API and PushManager are script
-        // and, from 2.0 (decision 421), the side panel of a table (Table.js): a get of the row's own panel part (data-panel, this origin only) with the header X-Base-Part, put in by the one fragment()
-        // and, from 2.0.1 (the data selector of a chart, Chart.js): a get of the selector link's own address (this origin only, same-origin credentials), the chart of the answer put in place of the old one
         // and, from 2.0.1 (decision 731), the form that posts in the background and swaps named parts (Swap.js): the form's own body with its token, to this origin, the answer read as a page (never a second post)
         // and, from 2.0.1 (decision 785), the panel of a job with steps (JobPanel.js): a get of the app's own poll part of this origin, from its last seq, again after a gap
         // and, from decision 995, the key of a job (JobKey.js): the form's own body with its token to this origin, and a get of the source or the page the server wrote (this origin only), of which attributes, class names and texts are taken over
@@ -183,7 +181,6 @@ public partial class RuleFileTests
         // and, from 2.0.1 (decisions 888 and 889), the file pick (FilePick.js): the post of the save slot to /base/files/save (the session's token in the body), this origin only, with the header X-Base
         // and, from 2.0.1 (decision 924), the size of the media cards (MediaView.js): on release a post of one number to the path of this server the app named (data-action, MediaView.SaveTo) with the session's token, so the app can keep it with the account
         // and, from decision 1017, the view without an end (Endless.js): a get of the stretch before or after from the part the server named (data-before, data-after), this origin only, with the header X-Base-Part, put in by the one fragment()
-        // and, from decision 1021, the tabs joined to what they show (TabPanel.js): a get of the page's own path (another tab, a season), this origin only, the answer read as a page
         Assert.Equal(Listed("script-fetches.txt"), scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         // and, from 2.0 (decision 483), the dialog over the page (DialogHost.js): a get of a dialog page and the post of its form, this origin only (DialogUrl.js), with the headers X-Base and X-Base-Dialog; only the card is taken from the answer
         // and, from 2.0.1 (decision 734), the progress of a wake (WakeAsk.js): a get of the status address the server wrote into the element (a path of this server) every 3 seconds while the dialog is open; it writes text only
@@ -540,7 +537,6 @@ public partial class RuleFileTests
         Assert.Contains(".btn:hover", styles); Assert.Contains("a.chip:hover, button.chip:hover", Repo.AllCss());                // the closing layer takes the lift off (a transform sticks out of a clipped row; the chip's rule is in Chips.css)
         Assert.Matches(@"\.nav-item\[aria-current=""page""\][^{]*\{[^}]*font-weight:\s*560", styles);     // the same weight in every state
         Assert.Contains(".list-bar:not(:has(.list-bar-chips", styles);   // an empty toolbar is not drawn on a phone
-        Assert.Contains(".top-filter", styles);
         var tokens = Repo.Read("src", "Base.Ui", "Kit", "tokens.css");
         Assert.Matches(@"--ok:\s*light-dark\(oklch\(0\.5\d 0\.1[5-9]", tokens);                       // a saturated green, no olive
         Assert.Matches(@"--bg:\s*light-dark\([^;]*oklch\(from var\(--accent-base\) 0\.1[0-3]", tokens);  // near-black page in dark

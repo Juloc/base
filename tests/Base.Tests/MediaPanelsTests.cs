@@ -56,7 +56,6 @@ public class MediaPanelsTests
         Assert.Contains("aria-expanded=\"true\"", html);
         Assert.Single(html.Split("volume-panel")[1..]);
         Assert.True(html.IndexOf("Volume 2", StringComparison.Ordinal) < html.IndexOf("volume-panel", StringComparison.Ordinal) && html.IndexOf("volume-panel", StringComparison.Ordinal) < html.IndexOf("Volume 3", StringComparison.Ordinal));
-        Assert.Contains("data-stay", html);
     }
 
     [Fact]
@@ -77,10 +76,9 @@ public class MediaPanelsTests
     }
 
     [Fact]
-    public void A_row_measures_its_arrows_again_when_its_cards_get_a_width_and_a_panel_keeps_its_place_for_what_opens_in_it()
+    public void A_row_measures_its_arrows_again_when_its_cards_get_a_width()
     {
         // both arrows stayed off for good when the row arrived later (Deferred) or stood under the window
         Assert.Contains("ResizeObserver", Repo.Read("src", "Base.Ui", "Components", "Media", "MediaRow.js"));
-        Assert.Contains("data-stay", Repo.Read("src", "Base.Ui", "Components", "Tabs", "TabPanel.js"));
     }
 }
