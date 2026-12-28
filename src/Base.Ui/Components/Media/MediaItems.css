@@ -46,12 +46,12 @@
 .media-item-langs { display: inline-flex; }
 .media-item-acts { grid-area: acts; position: relative; z-index: 2; box-sizing: content-box; display: flex; align-items: center; justify-content: flex-end; gap: 6px; align-self: center; pointer-events: none; }     /* the looks of the keys: MediaKeys.css */
 .media-item-acts > * { flex: none; margin: 0; }
-.media-item-acts :is(.btn, .menu-wrap) { pointer-events: auto; }
-@container media-items (max-width: 459.9px) { .media-item-acts:has(> .menu-wrap) { flex-direction: column; } }
-@container media-items (min-width: 460px) {
-  .media-item-acts > :not(.media-heart, .menu-wrap) { width: 10rem; }
-  .media-item-acts:has(> .menu-wrap) { padding-inline-end: calc(var(--key) + 6px); }     /* the menu stands at the end, beside the keys however they stand */
-  .media-item-acts > .menu-wrap { position: absolute; inset-inline-end: 0; inset-block: 0; height: fit-content; margin-block: auto; }
+.media-item-acts :is(.btn, b-menu) { pointer-events: auto; }
+@container media-items (max-width: 559.9px) { .media-item-acts:has(> b-menu) { flex-direction: column; } }
+@container media-items (min-width: 560px) {
+  .media-item-acts > :not(.media-heart, b-menu) { width: 10rem; }
+  .media-items:has(.media-item-acts > b-menu) .media-item-acts { padding-inline-end: calc(var(--key) + 6px); }     /* a menu stands at the end, beside the keys however they stand */
+  .media-item-acts > b-menu > .menu-wrap { position: absolute; inset-inline-end: 0; inset-block: 0; height: fit-content; margin-block: auto; }
 }
 @container media-items (max-width: 639.9px) { .media-item:has(> .media-item-acts > .btn) > .media-item-side:not(:has(> :not(.have))) { display: none; } }     /* the key that plays says that it is here */
 .media-item:is(:hover, :focus-within, .selecting) .media-pick > input { opacity: 1; }
