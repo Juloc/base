@@ -13676,6 +13676,11 @@
           "access": "init"
         },
         {
+          "name": "HaveUnsaid",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Heart",
           "type": "MediaHeart",
           "access": "init"
