@@ -6,15 +6,15 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.151 (on dev; the release will be 2.0.1)
 
-## 2.0.1-dev.150 (tagged 28 Dec)
-
-- **A dialog is always a window over the page (decision 1090, DIALOG-01).** An ordinary link to a page that calls `page.AddDialog` (a table row, a card, a text) now opens it over the page the person is on; nothing to mark. After a lift look at: a list or whole page that calls `AddDialog` only in a rare case (give it `Window = PageWindow.Never`), and a dialog page with a script of its own that runs only at load. `DialogHost.js` is on every page of the frame.
-
 - **One list of actions for every width (decision 1091).** Below 900 px the top bar holds title, search, the main action, the "⋮" with all other actions (the order and words of the pill) and the profile. No key leaves or stays by the width or by the length of the title; `BarFit` and the classes `kw-N`, `ks-N`, `fit-twin` are gone. The phone bar has no bell: the profile picture carries the number and its menu leads to the notifications. **An app removes CSS of its own that bends the top bar.**
 - **`PageBody.Action` feeds the page's one list (decision 1091):** its key stands in the pill and the top bar, no longer in the page's head; an app that styled `.page-actions` of such a key removes that. A "Back" there throws. The walkthrough reports a button in the head and an action shown twice.
 - A phone shows the round keys of a row that is wider than its place (tabs, columns), smaller, and the chosen tab leaves a piece of the one before it to be seen (decision 1091); a turned phone keeps the chosen tab in sight.
 - **Breaking: a tab is a plain link (decision 1091).** `TabPanel.js` is gone: a tab, season or view inside a `TabPanel` loads its page. `PanelStay.Mark` (`data-stay`) is gone. A change of page fades by CSS (`@view-transition`). An app removes script of its own that waited for `b-tabs`.
 - **Breaking: a press never changes the page by script (decision 1091).** A click on a row of a table with a side panel or details under it loads the list with `?panel=<id>`: **the page must write the panel itself for that address** (it already had to for a reload). The range keys of a chart, and the arrows, Today and the days of a calendar's view without an end, load their page. `TriPane.js` is gone: a row is a link to the page that shows it (`TickRow.Pane` has no effect).
+
+## 2.0.1-dev.150 (tagged 28 Dec)
+
+- **A dialog is always a window over the page (decision 1090, DIALOG-01).** An ordinary link to a page that calls `page.AddDialog` (a table row, a card, a text) now opens it over the page the person is on; nothing to mark. After a lift look at: a list or whole page that calls `AddDialog` only in a rare case (give it `Window = PageWindow.Never`), and a dialog page with a script of its own that runs only at load. `DialogHost.js` is on every page of the frame.
 
 ## 2.0.1-dev.149 (tagged 28 Dec)
 
