@@ -9,25 +9,25 @@ Components/Chart/Chart.css on b-chart .ch-*
 Components/Color/Color.css
 Components/CodeView/CodeView.css on .code-* .diff-*
 Components/Copy/Copy.css on b-copy
-Components/Passkey/Passkey.css
-Components/Push/Push.css
+Components/Passkey/Passkey.css on b-passkey
+Components/Push/Push.css on b-push
 Components/DayList/DayList.css on b-days .day-* [data-select-for]
 Components/DatePicker/DatePicker.css on b-date .bd-*
 Components/Dropdown/Dropdown.css on b-dropdown .dd-option .dd-box
 Components/FilterBar/FilterBar.css on .fbar .fb-* .fbk-* .view-switch .dd-prefix .dd-n .dd-v .bd-prefix .bd-v .in-label
 Components/FileDrop/FileDrop.css on b-drop .drop-*
 Components/FilePick/FilePick.css on b-pick .pick-* [data-pane]
-Components/FoldCard/FoldCard.css
+Components/FoldCard/FoldCard.css on .fold-card
 Components/LiveFeed/LiveFeed.css on b-log b-feed .livelog .log-* .feed-*
 Components/LiveTerminal/LiveTerminal.css on b-terminal
 Components/LiveRegion/LiveRegion.css
-Components/Menu/Menu.css
+Components/Menu/Menu.css on b-menu b-headlines .menu-wrap .menu-item
 Components/Learn/Learn.css on .learn .learn-*
-Components/PeriodStepper/PeriodStepper.css
+Components/PeriodStepper/PeriodStepper.css on .period-name
 Components/Ring/Ring.css on .dial-p-*
 Components/SidePanel/SidePanel.css on b-panel .side-panel* .with-panel
 Components/SplitButton/SplitButton.css
-Components/ShownWhen/ShownWhen.css
+Components/ShownWhen/ShownWhen.css on [data-if] [data-unless]
 Components/Steps/Steps.css
 Components/Table/Table.css on .table .table-wrap .table-panel .table-status .table-status-text .table-bar-head .bulk-tools .bulk-actions .v-tiles .has-under .t-* .tsw-* b-table
 Components/ServerMark/ServerMark.css on .mk .mk-*
@@ -62,8 +62,8 @@ Components/States/States.css on .compact .line-error
 Components/SettingsLayout/SettingsLayout.css on .area-item .nav-settings .area-list .settings-page .nav-area .set-grp .page-back-list .nav-area-text .nav-area-name .nav-area-sub .nav-top
 Components/AutoSave/AutoSave.css
 Components/HeadField/HeadField.css on .head-field*
-Components/WidgetGrid/WidgetGrid.css
-Components/MoreLink/MoreLink.css
+Components/WidgetGrid/WidgetGrid.css on .widget-grid .widget-grid-item
+Components/MoreLink/MoreLink.css on .more-link .arrow-link
 Components/DayList/DayLead.css
 Components/FormRange/FormRange.css on .rr .rr-*
 Components/ItemPage/ItemPage.css on .item-*
@@ -77,8 +77,8 @@ Components/NumberBox/NumberBox.css on .trio .panel-row .panel-row-item
 Components/MarkedField/MarkedField.css on .mf-*
 Components/TickCell/TickCell.css on .tick-*
 Components/MainSide/MainSide.css on .main-side .main-side-*
-Components/Flag/Flag.css
-Components/LanguageFlags/LanguageFlags.css
+Components/Flag/Flag.css on .flag .flag-code
+Components/LanguageFlags/LanguageFlags.css on .lang-*
 Components/InlineChange/InlineChange.css
 Components/LockedFrame/LockedFrame.css on .locked .locked-*
 Components/LineEditor/LineEditor.css on b-lines .line-* .lines-* .ln-*
