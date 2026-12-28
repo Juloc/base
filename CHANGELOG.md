@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **The views of a calendar stay in sight on a phone (decision 1105).** `CalendarBar.Keys` writes its keys and its date as one line and the views beside it. Below 700 px the views stay under the top bar while the page scrolls, and the strip of a week or the keys of a month stay below them. An app that wrote the views a second time removes that.
 - **A calendar of releases shows more of a release (decision 1105).** A name in the month has two lines, every week of a month is as high as the highest one, and what comes out stands under the time in the week and on a phone instead of being left out.
+- **`KeyPill` (decision 1106):** two to four quiet keys as one raised pill at the end of a line; on a phone each stands on its own, all of one width. **`EpisodeCard.Class`** is a class of the app's own on the tile, for an episode whose mark has another colour (`--seen-mark`).
 
 ## 2.0.1-dev.155 (on dev; the release will be 2.0.1)
 

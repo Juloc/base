@@ -7585,6 +7585,11 @@
           "access": "init"
         },
         {
+          "name": "Class",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Facts",
           "type": "string",
           "access": "init"
@@ -11920,6 +11925,29 @@
       ],
       "constructors": [
         "(string Key, double Weight)"
+      ]
+    },
+    {
+      "name": "KeyPill",
+      "folder": "src/Base.Ui/Components/Button",
+      "purpose": "What else one does with the thing above, as one raised pill (KeyPill) at the end of a line; on a phone each key stands on its own, all of one width.",
+      "ids": [
+        "keys-in-one-pill"
+      ],
+      "entries": [
+        {
+          "id": "keys-in-one-pill",
+          "title": "Keys in one pill",
+          "group": "Actions",
+          "purpose": "What else one does with the thing above, as one raised pill (KeyPill) at the end of a line; on a phone each key stands on its own, all of one width."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] keys)"
       ]
     },
     {
