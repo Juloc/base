@@ -19,6 +19,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **A calendar bar of keys (`CalendarBar.Keys`)** uses the short wording of its date from 900 to 1399 px, as the other bars with the views beside them do; the long one was cut.
 - **Breaking: `ReleaseDay`** is one day of a view without an end: small cards by the time (`Form`: three drafts), almost as high as the window, inside an `EndlessItem` of an `Endless` with `ReleaseDay.View`. `Week` and `Few` are gone, so is the text `releases.during` (decision 1111).
 - **`EndlessItem.Opens`:** the view opens at this stretch when the page writes others before it; the `scroll-padding-top` of the view keeps the end of the one before in sight.
+- **`PageBody.Streams()`:** a page that plays a video its script puts together from pieces gets `media-src 'self' blob:` in its own policy; no other page changes (SEC-02, decision 1112).
 
 ## 2.0.1-dev.156 (on dev; the release will be 2.0.1)
 ## 2.0.1-dev.156 (tagged 28 Dec)

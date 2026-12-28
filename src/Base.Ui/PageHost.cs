@@ -752,8 +752,9 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         if (page.Really is { } really) body.Children.Add(really);          // the question of a critical step stands over the page (decision 762)
         if (body.DesktopFrame is { } desktop) DesktopAnswer(ctx, scope, desktop);
         // the catalogue's preview: the bare answer may be framed by this origin only, the single view frames this origin only (set by server code, never from a request)
-        if (body.FramedBySelf || body.FramesOwn)
+        if (body.FramedBySelf || body.FramesOwn || body.PlaysStreams)
         {
+            if (body.PlaysStreams) ctx.Items[Base.Service.SecurityHeaders.StreamsKey] = true;
             if (body.FramedBySelf) ctx.Items[Base.Service.SecurityHeaders.WidgetPageKey] = true;
             if (body.FramesOwn) { ctx.Items[Base.Service.SecurityHeaders.FrameSrcKey] = (IReadOnlyList<string>)[]; ctx.Items[Base.Service.SecurityHeaders.FrameSelfKey] = true; }
             Base.Service.SecurityHeaders.Apply(ctx);

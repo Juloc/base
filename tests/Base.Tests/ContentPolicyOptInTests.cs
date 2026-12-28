@@ -53,6 +53,15 @@ public class ContentPolicyOptInTests
     }
 
     [Fact]
+    public void A_page_that_streams_may_play_what_its_own_script_made_and_nothing_else_changes()
+    {
+        var ctx = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        ctx.Items[SecurityHeaders.StreamsKey] = true;
+        SecurityHeaders.Apply(ctx);
+        Assert.Equal(SecurityHeaders.Csp.Replace("connect-src 'self';", "media-src 'self' blob:; connect-src 'self';"), ctx.Response.Headers["Content-Security-Policy"].ToString());
+    }
+
+    [Fact]
     public async Task Microphone_and_KeyboardResizes_change_their_one_word_and_only_when_the_app_names_them()
     {
         var ct = TestContext.Current.CancellationToken;
