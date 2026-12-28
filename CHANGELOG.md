@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.157 (on dev; the release will be 2.0.1)
 
+- **A cover that cannot be loaded** shows the quiet tile with the sign of its kind, as a title without a cover does, not the browser's broken picture (decision 1108).
+
+## 2.0.1-dev.156 (on dev; the release will be 2.0.1)
 ## 2.0.1-dev.156 (tagged 28 Dec)
 
 - **The views of a calendar stay in sight on a phone (decision 1105).** `CalendarBar.Keys` writes its keys and its date as one line and the views beside it. Below 700 px the views stay under the top bar while the page scrolls, and the strip of a week or the keys of a month stay below them. An app that wrote the views a second time removes that.
