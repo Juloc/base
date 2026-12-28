@@ -24,9 +24,13 @@ public class PrintTests
 
         var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog", member.Token)));
 
-        Assert.Matches("<link rel=\"stylesheet\" href=\"/a/[0-9a-f]{16}/print.css\" media=\"print\">", html);
+        Assert.Matches("<link rel=\"stylesheet\" href=\"/a/[0-9a-f]{16}/print.css\">", html);
+        Assert.DoesNotContain("media=\"print\"", html);          // a stylesheet that comes after the first paint moves the page (decision 1086)
         Assert.Contains("<p class=\"print-head\">", html);
         var css = Repo.Read("src", "Base.Ui", "Theme", "print.css");
+        var rules = LeanFiles.Style(css);          // on the screen it changes nothing: beside the sizes of the paper every rule stands in the one block for print
+        Assert.Matches(@"^(@page[^{]*\{[^}]*\}\s*)+@media print \{", rules);
+        Assert.Equal(1, rules.Split("\n}\n").Length - 1);
         Assert.Contains("color-scheme: light !important", css);
         Assert.Contains("print-color-adjust: exact", css);
         Assert.Contains("@page base-wide { size: landscape;", css);

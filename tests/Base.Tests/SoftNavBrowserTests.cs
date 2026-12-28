@@ -99,6 +99,28 @@ public partial class SoftNavBrowserTests
         page.AssertNoScriptError();
     }
 
+    /// <summary>More tabs than fit (a person with seventeen areas): a key stands at the end where more follows, it and the wheel lead to the last tab, and at the end the page scrolls on (decision 1087).</summary>
+    [Fact]
+    public async Task A_long_row_of_tabs_is_walked_with_its_keys_and_the_wheel()
+    {
+        const string Bar = "document.querySelector('.swipe-end').parentElement.querySelector(':scope > .tabbar.swipe')";
+        static string Key(int step) => $"getComputedStyle({Bar}.parentElement.querySelector(':scope > .swipe-end[data-step=\"{step}\"]')).display === 'grid'";
+        await using var page = await Page.OpenAsync(role: "admin");
+        await page.WidthAsync(1440);
+        await page.LoadAsync("/base/catalog?only=title-tabs", 1440);
+        await page.UntilAsync("!!customElements.get('b-swipe') && document.fonts.status === 'loaded'");
+        Assert.False(await page.IsAsync(Key(1)), "what fits has no keys");
+        await page.LoadAsync("/base/catalog?only=row-ends", 1440);
+        await page.UntilAsync(Key(1));
+        Assert.False(await page.IsAsync(Key(-1)), "at the start nothing lies before");
+        await page.RunAsync($"{Bar}.parentElement.querySelector(':scope > .swipe-end[data-step=\"1\"]').click()");
+        await page.UntilAsync($"{Bar}.scrollLeft > 200 && {Key(-1)}");
+        const string Wheel = "!" + Bar + ".firstElementChild.dispatchEvent(new WheelEvent('wheel', { deltaY: 9000, bubbles: true, cancelable: true }))";
+        await page.UntilAsync($"({Wheel}, !{Bar}.classList.contains('more-right'))");
+        Assert.False(await page.IsAsync(Wheel), "at the end the wheel belongs to the page again");
+        page.AssertNoScriptError();
+    }
+
     /// <summary>The line between the list and the entry: dragged and moved by keys, held in its limits, remembered, and there again after a reload before anything else (decision 1008).</summary>
     [Theory]
     [InlineData("side", "ArrowLeft", "ArrowRight", 320, 480)]

@@ -170,7 +170,7 @@ public partial class RuleFileTests
         // and, from 2.0.1 (decision 554), the folder made by dragging a wall icon onto another (DeskIcons.js): the post of the desk's own address (data-save, POST /api/desk) with the header X-Base, only the kind folder, from the page of the desktop
         // and, from 2.0 (decision 402), the layout of the free grid (GridMove.js, decision 900) and the widget tiles (Widgets.js): the post of the desk's own address (data-save, POST /api/desk) with the header X-Base, the kinds icons and widget, from the page of the desktop
         // and, from 2.0 (decision 398), the live search of the desk (Search.js): a get of the part /desk/search/results with the header X-Base-Part and the typed words, put in by the one fragment()
-        // and, from 2.0, the passkey ceremony (Passkey.js, AUTH-17): it posts to the six doors of the passkeys of this origin with the header X-Base, because the browser's WebAuthn API is script
+        // and, from 2.0, the one post of the passkey ceremony (Passkey.js, AUTH-17) and the switch of the phone push (Push.js, decision 403), shared in doors.js (decision 1085): to the doors of this origin with the header X-Base, because the browser's WebAuthn API and PushManager are script
         // and, from 2.0 (decision 421), the side panel of a table (Table.js): a get of the row's own panel part (data-panel, this origin only) with the header X-Base-Part, put in by the one fragment()
         // and, from 2.0.1 (the data selector of a chart, Chart.js): a get of the selector link's own address (this origin only, same-origin credentials), the chart of the answer put in place of the old one
         // and, from 2.0.1 (decision 731), the form that posts in the background and swaps named parts (Swap.js): the form's own body with its token, to this origin, the answer read as a page (never a second post)
@@ -178,7 +178,6 @@ public partial class RuleFileTests
         // and, from decision 995, the key of a job (JobKey.js): the form's own body with its token to this origin, and a get of the source or the page the server wrote (this origin only), of which attributes, class names and texts are taken over
         // and, from 2.0.1 (the update timeline, StepTimeline.js): a get of the poll address the server wrote into the element (a path of this server) every 2 seconds while an update runs; it writes class names and text only
         // and, from 2.0.1 (decision 841), the live terminal (LiveTerminal.js): the open, output, input, size and close addresses the app wrote into the element (paths of this server, checked again), with the header X-Base
-        // and, from 2.0 (decision 403), the switch of the phone push (Push.js): it posts to the three doors of the push of this origin with the header X-Base, because the browser's PushManager is script
         // and the soft page change of a frame with a bar (SoftNav.js): a get of the address the person goes to, this origin only, the answer read as a page
         // and, from decision 930, the floating window (FloatWindow.js): a post of its state and of the app's own form, paths of this origin that the server wrote
         // and, from 2.0.1 (decisions 888 and 889), the file pick (FilePick.js): the post of the save slot to /base/files/save (the session's token in the body), this origin only, with the header X-Base
@@ -188,17 +187,17 @@ public partial class RuleFileTests
         Assert.Equal(Listed("script-fetches.txt"), scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         // and, from 2.0 (decision 483), the dialog over the page (DialogHost.js): a get of a dialog page and the post of its form, this origin only (DialogUrl.js), with the headers X-Base and X-Base-Dialog; only the card is taken from the answer
         // and, from 2.0.1 (decision 734), the progress of a wake (WakeAsk.js): a get of the status address the server wrote into the element (a path of this server) every 3 seconds while the dialog is open; it writes text only
-        var pushScript = Repo.Read("src", "Base.Ui", "Components", "Push", "Push.js");
-        Assert.Contains("this.dataset", pushScript);                                                    // the doors and the words are what the server wrote into the element
-        Assert.Contains("credentials: 'same-origin'", pushScript);
-        Assert.Contains("'X-Base': '1'", pushScript);                                                   // SEC-04: the header of a script, with the own origin the browser sends
-        Assert.DoesNotMatch(@"document\.cookie|localStorage|sessionStorage|XMLHttpRequest|sendBeacon|innerHTML", pushScript);
-        Assert.DoesNotMatch(@"https?://", pushScript);                                                  // no address of its own: it asks the doors the server wrote into the element, and the push service is the browser's
-        var passkeyScript = Repo.Read("src", "Base.Ui", "Components", "Passkey", "Passkey.js");
-        Assert.Contains("this.dataset", passkeyScript);                                                 // the doors and the words are what the server wrote into the element
-        Assert.Contains("credentials: 'same-origin'", passkeyScript);
-        Assert.Contains("'X-Base': '1'", passkeyScript);                                                // SEC-04: the header of a script, with the own origin the browser sends
-        Assert.DoesNotMatch(@"document\.cookie|localStorage|sessionStorage|XMLHttpRequest|sendBeacon|innerHTML", passkeyScript);
+        var doors = Repo.Read("src", "Base.Ui", "Components", "Script", "doors.js");
+        Assert.Contains("credentials: 'same-origin'", doors);
+        Assert.Contains("'X-Base': '1'", doors);                                                        // SEC-04: the header of a script, with the own origin the browser sends
+        // the two parts that use it: the doors and the words are what the server wrote into the element, and no address of their own (the push service is the browser's)
+        foreach (var script in new[] { Repo.Read("src", "Base.Ui", "Components", "Push", "Push.js"), Repo.Read("src", "Base.Ui", "Components", "Passkey", "Passkey.js"), doors })
+        {
+            Assert.DoesNotMatch(@"document\.cookie|localStorage|sessionStorage|XMLHttpRequest|sendBeacon|innerHTML", script);
+            Assert.DoesNotMatch(@"https?://", script);
+        }
+        Assert.Contains("this.dataset", Repo.Read("src", "Base.Ui", "Components", "Push", "Push.js"));
+        Assert.Contains("this.dataset", Repo.Read("src", "Base.Ui", "Components", "Passkey", "Passkey.js"));
         var zoneScript = Repo.Read("src", "Base.Ui", "Components", "Zone", "Zone.js");
         Assert.Contains("this.dataset", zoneScript);                                                    // the address, the field and the token are what the server wrote into the element, never the script's own
         Assert.Contains("credentials: 'same-origin'", zoneScript);
