@@ -624,40 +624,23 @@ public class Parts7bTests
     ];
 
     [Fact]
-    public void A_single_choice_is_a_plain_form_of_radio_buttons_with_no_category_first_and_the_latest_as_chips()
+    public void A_single_choice_is_a_plain_form_around_the_pick_list_with_no_category_first_and_the_latest_as_chips()
     {
         var uses = new PageUses();
         var html = Render(new CategoryPicker("/pick", "category", Tree) { SearchAction = "/pick", Value = "bakery", Recent = ["rent", "nobody", "bakery"], NewHref = "/categories/new", CancelHref = "/back" }, uses: uses);
-        Assert.Equal(["c/CategoryPicker.js"], uses.Files);
-        Assert.StartsWith("<b-picker class=\"cp\" data-fold=\"Fold {name}\"", html);
+        Assert.Equal(["c/CategoryPicker.css", "c/PickField.css", "c/PickField.js"], uses.Files);
         // the search is a form of its own that asks
-        Assert.Contains("<form class=\"cp-search\" method=\"get\" action=\"/pick\" role=\"search\">", html);
-        Assert.Contains("type=\"search\" name=\"q\" value=\"\"", html);
+        Assert.Contains("<form method=\"get\" action=\"/pick\" role=\"search\">", html);
+        Assert.Contains("name=\"q\" value=\"\"", html);
         // the choice is a post with the token
         Assert.Contains("<form class=\"stack\" method=\"post\" action=\"/pick\"><input type=\"hidden\" name=\"_token\" value=\"test-token\">", html);
-        // no category: a radio with an empty value, not chosen because a value is
-        Assert.Contains("<input class=\"sr-only\" type=\"radio\" name=\"category\" value=\"\"><span class=\"cp-none\">", html);
-        // the tree: roots then their children, a name with markup is encoded, a category whose parent is not in the list is a root
-        Assert.Contains("<div class=\"cp-row root\" data-id=\"food\">", html);
-        Assert.Contains("<div class=\"cp-row child\" data-id=\"bakery\" data-parent=\"food\">", html);
+        Assert.Contains("type=\"radio\" name=\"category\" value=\"\">", html);
+        Assert.Contains("type=\"radio\" name=\"category\" value=\"bakery\" checked>", html);
         Assert.Contains("<span>Food &lt;b&gt;</span>", html);
         Assert.DoesNotContain("<b>", html);
-        Assert.Contains("<div class=\"cp-row root\" data-id=\"orphan\">", html);
-        Assert.True(html.IndexOf("data-id=\"food\"", StringComparison.Ordinal) < html.IndexOf("data-id=\"groceries\"", StringComparison.Ordinal));
-        Assert.True(html.IndexOf("data-id=\"groceries\"", StringComparison.Ordinal) < html.IndexOf("data-id=\"home\"", StringComparison.Ordinal));
-        // the chosen one is checked, once in the tree and once among the chips
-        Assert.Equal(2, Regex.Matches(html, "value=\"bakery\" checked").Count);
-        Assert.DoesNotContain("value=\"groceries\" checked", html);
-        // the latest: only ids that exist, as chips of the same group
-        Assert.Equal(2, Regex.Matches(html, "<label class=\"chip\"><input class=\"sr-only\" type=\"radio\" name=\"category\"").Count);
-        Assert.DoesNotContain("nobody", html);
-        // the marks: the symbol on the colour, else the first letter
-        Assert.Contains("<span class=\"avatar cat-2 cat-soft\" aria-hidden=\"true\"><svg", html);
-        Assert.Contains("<span class=\"avatar cat-5 cat-soft\" aria-hidden=\"true\">O</span>", html);
-        Assert.Contains("<a class=\"cp-row cp-plain cp-new\" href=\"/categories/new\">", html);
+        Assert.Equal(2, Regex.Matches(html, "data-pf-take=").Count);      // only ids that exist
+        Assert.Contains("<a class=\"btn ghost cp-new\" href=\"/categories/new\">", html);
         Assert.Contains("<a class=\"btn ghost\" href=\"/back\">Cancel</a>", html);
-        Assert.Contains("<button class=\"btn go cp-submit\" type=\"submit\">Choose</button>", html);
-        Assert.Contains("<p class=\"cp-nothing\" hidden>", html);
         NoInlineStyleOrHandler(html);
         Assert.DoesNotContain("<script", html);
     }
@@ -667,35 +650,26 @@ public class Parts7bTests
     {
         var html = Render(new CategoryPicker("/pick", "category", Tree) { SearchAction = "/pick", Query = "  FOOD " });
         Assert.Contains("name=\"q\" value=\"FOOD\"", html);
-        // "Food" itself and both its children match (a child by its parent's name); nothing else, no "No category", no chips
-        Assert.Matches(@"data-id=""food""", html);
-        Assert.Contains("<div class=\"cp-row child\" data-id=\"groceries\" data-parent=\"food\">", html);
-        Assert.Contains("<span class=\"cp-path\">Food &lt;b&gt;</span>", html);
-        Assert.DoesNotContain("data-id=\"rent\"", html);
-        Assert.DoesNotContain("value=\"\"><span class=\"cp-none\">", html.Replace("name=\"q\" value=\"FOOD\"", ""));
-        Assert.DoesNotContain("cp-recent", html);
-        Assert.Contains("<p class=\"cp-nothing\" hidden>", html);
-        // nothing matches: the line says so and is not hidden
+        // "Food" itself and both its children match; nothing else, no "No category", nothing folds
+        Assert.Equal(3, Regex.Matches(html, "type=\"radio\" name=\"category\"").Count);
+        Assert.Contains("<span class=\"pf-sub\">Food &lt;b&gt;</span>", html);
+        Assert.DoesNotContain("<details", html);
+        Assert.Contains("<p class=\"pf-nothing\" hidden>", html);
         var none = Render(new CategoryPicker("/pick", "category", Tree) { SearchAction = "/pick", Query = "zzz" });
-        Assert.Contains("<p class=\"cp-nothing\">No category matches.</p>", none);
-        Assert.DoesNotContain("data-id=", none);
-        // a picker without a search has no search form
-        Assert.DoesNotContain("cp-search", Render(new CategoryPicker("/pick", "category", Tree)));
+        Assert.Contains("<p class=\"pf-nothing\">No category matches.</p>", none);
+        Assert.DoesNotContain("type=\"radio\"", none);
     }
 
     [Fact]
-    public void A_choice_of_several_is_check_boxes_with_a_tick_and_a_count_on_the_button_and_an_always_box()
+    public void A_choice_of_several_is_the_check_tree_with_an_always_box()
     {
         var html = Render(new CategoryPicker("/pick", "cats", Tree) { Multiple = true, Selected = ["groceries", "rent"], AlwaysKey = "picker.always", AlwaysChecked = true, Recent = ["rent"] });
-        Assert.Contains("data-multiple", html);
+        Assert.Contains("<b-checktree", html);
         Assert.Equal(6, Regex.Matches(html, "type=\"checkbox\" name=\"cats\"").Count);
-        Assert.Equal(2, Regex.Matches(html, "type=\"checkbox\" name=\"cats\" value=\"(groceries|rent)\" checked").Count);
-        Assert.Equal(6, Regex.Matches(html, "<span class=\"cp-tick\"").Count);
-        Assert.DoesNotContain("type=\"radio\"", html);                                   // no "No category" and no chips in a choice of several
-        Assert.DoesNotContain("cp-recent", html);
-        Assert.Contains("<label class=\"check cp-always\"><input type=\"checkbox\" name=\"always\" checked><span>Always like this</span></label>", html);
-        Assert.Contains(">Done (2)</button>", html);
-        Assert.Contains("role=\"group\"", html);
+        Assert.Contains("value=\"groceries\" checked", html);
+        Assert.Contains("value=\"food\" aria-label=\"Food &lt;b&gt;\" checked", html);      // some under it: ticked and dashed
+        Assert.DoesNotContain("type=\"radio\"", html);
+        Assert.Contains("name=\"always\" checked", html);
     }
 
     // ---- side panel ----
@@ -760,7 +734,7 @@ public class Parts7bTests
         foreach (var name in new[] { "upload", "file", "pause", "play", "down", "x", "left", "search", "plus", "check", "cart", "fork", "house-loan", "bolt", "bus", "fuel", "ticket" })
             Assert.True(IconSprite.Has(name), name);
         var assets = new Assets(typeof(Page).Assembly);
-        foreach (var file in new[] { "Chart", "LiveFeed", "DayList", "CategoryPicker", "SidePanel", "FileDrop" })
+        foreach (var file in new[] { "Chart", "LiveFeed", "DayList", "PickField", "SidePanel", "FileDrop" })
         {
             Assert.True(assets.Has("kit.css"), file + ".css");
             Assert.True(assets.Has($"c/{file}.js"), file + ".js");

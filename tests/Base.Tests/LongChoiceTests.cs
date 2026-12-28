@@ -64,22 +64,20 @@ public class LongChoiceTests
     [Fact]
     public void A_picker_without_an_address_to_ask_narrows_its_own_items_from_eight_on()
     {
-        Assert.DoesNotContain("cp-search", Render(new CategoryPicker("/pick", "c", Items(7))));
+        Assert.DoesNotContain("pf-search", Render(new CategoryPicker("/pick", "c", Items(7))));
         var html = Render(new CategoryPicker("/pick", "c", Items(8)) { NewHref = "/new" });
-        Assert.Contains("<div class=\"cp-search cp-local\"><div class=\"search\">", html);
+        Assert.Contains("pf-search", html);
         Assert.DoesNotContain("name=\"q\"", html);                                          // nothing is sent
         Assert.DoesNotContain("cp-find", html);
-        Assert.Contains("class=\"cp-nothing\" hidden", html);
-        Assert.Contains("cp-new", html);
-        Assert.DoesNotContain("cp-search", Render(new CategoryPicker("/pick", "c", Items(40)) { Search = false }));
+        Assert.DoesNotContain("pf-search", Render(new CategoryPicker("/pick", "c", Items(40)) { Search = false }));
     }
 
     [Fact]
     public void A_picker_with_an_address_keeps_its_own_search_form_however_short()
     {
         var html = Render(new CategoryPicker("/pick", "c", Items(2)) { SearchAction = "/pick" });
-        Assert.Contains("<form class=\"cp-search\" method=\"get\"", html);
-        Assert.DoesNotContain("cp-local", html);
+        Assert.Contains("<form method=\"get\" action=\"/pick\"", html);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "type=\"search\""));
     }
 
     [Fact]
@@ -88,7 +86,8 @@ public class LongChoiceTests
         var dom = Script("Script/dom.js");
         Assert.Contains(@"normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()", dom);
         Assert.Contains("import { fold,", Script("Dropdown/Dropdown.js"));
-        Assert.Contains("import { fold,", Script("CategoryPicker/CategoryPicker.js"));
+        Assert.Contains("import { fold,", Script("PickField/PickField.js"));
+        Assert.Contains("import { fold }", Script("PickField/PickMatch.js"));
         Assert.DoesNotContain("const fold =", Script("Dropdown/Dropdown.js"));
     }
 

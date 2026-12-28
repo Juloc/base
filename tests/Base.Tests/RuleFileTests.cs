@@ -153,7 +153,8 @@ public partial class RuleFileTests
         Assert.DoesNotMatch(@"skip-waiting|postMessage|location\.reload|createElement|dataset", pwa);
         None(scripts, @"attachShadow", "shadow DOM: a part wraps working markup (CODE-06)");
         None(scripts, @"\bimport\s*\(|import\s[^;]*from\s+['""](?!\./)|\brequire\(|\bimportScripts\(", "an import of anything but a file beside it (CODE-06: no package, no other server)");
-        None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal) || f.EndsWith("InstallAsk.js", StringComparison.Ordinal));
+        None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)", except: f => f.EndsWith("PickField.js", StringComparison.Ordinal) || f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal) || f.EndsWith("InstallAsk.js", StringComparison.Ordinal));
+        // PickField.js (decision 1102) opens the choice window the server wrote and, over it, the app's own dialog page as a second window: neither is a question of the browser
         // InstallAsk.js (decision 970) opens the browser's own install question with the event's prompt(), after a press; no window.prompt, alert or confirm
         Assert.Equal(["this.#offer?.prompt("], System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(scripts.Single(f => Path.GetFileName(f) == "InstallAsk.js")), @"[\w.#?]*\b(alert|confirm|prompt)\s*\(").Select(m => m.Value).ToArray());
         None(scripts, @"\b(XMLHttpRequest|WebSocket|sendBeacon)\b", "a transport the parts do not use (D1: no form sent by script)");
@@ -182,6 +183,7 @@ public partial class RuleFileTests
         // and, from 2.0.1 (decision 924), the size of the media cards (MediaView.js): on release a post of one number to the path of this server the app named (data-action, MediaView.SaveTo) with the session's token, so the app can keep it with the account
         // and, from decision 1017, the view without an end (Endless.js): a get of the stretch before or after from the part the server named (data-before, data-after), this origin only, with the header X-Base-Part, put in by the one fragment()
         Assert.Equal(Listed("script-fetches.txt"), scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        // and, from decision 1102, the choice window (PickField.js): a get and the form's own post of the app's dialog page a key of the list names, and a get of the source the server wrote; this origin only, with X-Base and X-Base-Dialog
         // and, from 2.0 (decision 483), the dialog over the page (DialogHost.js): a get of a dialog page and the post of its form, this origin only (DialogUrl.js), with the headers X-Base and X-Base-Dialog; only the card is taken from the answer
         // and, from 2.0.1 (decision 734), the progress of a wake (WakeAsk.js): a get of the status address the server wrote into the element (a path of this server) every 3 seconds while the dialog is open; it writes text only
         var doors = Repo.Read("src", "Base.Ui", "Components", "Script", "doors.js");
@@ -405,7 +407,7 @@ public partial class RuleFileTests
     {
         None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(", "a dialog of the browser (DIALOG-01)");
         // a dialog is a page first (the confirm page); the scripts that open a modal are LeaveGuard.js (decision 877, the server wrote its card) and DialogHost.js (decision 483), which fetches the page's card from the same origin; the blocking kind has its darker scrim in the look
-        None(Scripts(), @"\.showModal\(", "a modal dialog opened by script other than the dialog host or the question before an edit is left (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal));
+        None(Scripts(), @"\.showModal\(", "a modal dialog opened by script other than the dialog host or the question before an edit is left (DIALOG-01)", except: f => f.EndsWith("PickField.js", StringComparison.Ordinal) || f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal));
         Assert.Matches(@"\.sheet\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.KitCss());
     }
 
@@ -635,7 +637,7 @@ public partial class RuleFileTests
                 @"new(?: Error)?\(\s*ErrorKind\.\w+,\s*""([a-z_.]+)""",                                // new Error(ErrorKind.X, "code", ...)
                 @"\?\s*""([a-z_.]+)""\s*:\s*""([a-z_.]+)""\s*,",                                        // a choice between two codes
                 @"string code = ""([a-z_.]+)""",                                                       // the defaults of Error.NotFound() and friends
-                @"(?<!Head|Marked|Hidden|FilePick\.)Field\(""\w+"",\s*""([a-z_.]+)""",                                           // Field("user", "code", ...); not new HeadField, MarkedField(name, labelKey, ...) or HiddenField(name, value)
+                @"(?<!Head|Marked|Hidden|Pick|FilePick\.)Field\(""\w+"",\s*""([a-z_.]+)""",                                           // Field("user", "code", ...); not new HeadField, MarkedField, PickField(name, labelKey, ...) or HiddenField(name, value)
                 @"return ""(password\.[a-z_]+)""",                                                     // the password policy
             })
                 foreach (Match m in Regex.Matches(text, pattern))
