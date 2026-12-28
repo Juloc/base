@@ -42,6 +42,11 @@
   const columns = [body, ...body.querySelectorAll('.card, .fold-body, .fold-quiet-body, .fr-b, .sheet-col, .sheet-cols, .stack, .ts-body, .pf-form')].filter((c) => c.getBoundingClientRect().height > 0 && !(sectioned && c !== body));
   for (const column of columns) {
     const kids = blocks(column).map((e) => ({ e, r: e.getBoundingClientRect() })).sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left);
+    // nothing in a block reaches up into the gap above it (a key of a calendar that touches the words over it)
+    for (const { e, r } of kids) {
+      const up = [...e.querySelectorAll('button, input, select, textarea, label, p, a')].find((d) => d.checkVisibility() && d.getBoundingClientRect().height > 1 && d.getBoundingClientRect().top < r.top - 1);
+      if (up) add('gap', `${name(up)} reaches ${Math.round(r.top - up.getBoundingClientRect().top)} px above its block ${name(e)}`, 0);
+    }
     for (let i = 1; i < kids.length; i++) {
       const a = kids[i - 1], b = kids[i];
       const beside = b.r.top < a.r.bottom - 1;
