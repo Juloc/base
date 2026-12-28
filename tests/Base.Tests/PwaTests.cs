@@ -51,7 +51,7 @@ public class PwaTests
         {
             var icon = await c.GetAsync(src);
             Assert.Equal(HttpStatusCode.OK, icon.StatusCode);
-            Assert.Equal(src.EndsWith(".svg") ? "image/svg+xml" : "image/png", icon.Content.Headers.ContentType!.MediaType);
+            Assert.Equal(src.Split('?')[0].EndsWith(".svg", StringComparison.Ordinal) ? "image/svg+xml" : "image/png", icon.Content.Headers.ContentType!.MediaType);
         }
 
         // the browser asks again with the ETag and gets "not modified"

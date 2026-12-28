@@ -12,6 +12,22 @@ public class NoticeKeysTests
 
     private static string List(bool keys, params NoticeEntry[] entries) => Render(new NoticeList(entries, "/notifications") { Keys = keys });
 
+    [Fact]
+    public void A_card_and_a_toast_show_the_picture_of_the_app_only_from_this_server_and_no_bell()
+    {
+        var own = Entry(false) with { Picture = "/desk/icons/todo.png" };
+        var html = List(true, own);
+        Assert.Contains("class=\"notice-pic\" src=\"/desk/icons/todo.png\" alt=\"\"", html);
+        Assert.DoesNotContain("notice-new", html);
+        var toast = Render(new NoticeToast(own));
+        Assert.Contains("notice-pic", toast);
+        Assert.Contains("Todo", toast);
+        Assert.DoesNotContain("toast-sign", toast);
+        foreach (var bad in new[] { "https://other.example/x.png", "//other.example/x.png" })
+            Assert.DoesNotContain("<img", List(true, own with { Picture = bad }));
+        Assert.Contains("toast-sign", Render(new NoticeToast(Entry(false))));
+    }
+
     // the button of one of the two posting keys, from its "do" field on
     private static string Button(string html, string what)
     {
