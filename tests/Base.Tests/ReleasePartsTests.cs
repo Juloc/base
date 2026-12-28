@@ -8,7 +8,7 @@ public class ReleasePartsTests
 {
     private static readonly (string, string)[] Words =
     [
-        ("releases.more", "+{n} more"), ("month.more", "+{n}"), ("releases.now", "Now {time}"), ("releases.untimed", "no time"), ("releases.morning", "Morning"), ("releases.afternoon", "Afternoon"), ("releases.evening", "Evening"), ("releases.day_name", "{weekday} {day} {month}"), ("releases.day_today", "Today {weekday} {day} {month}"),
+        ("releases.more", "+{n} more"), ("month.more", "+{n}"), ("releases.now", "Now {time}"), ("releases.untimed", "no time"), ("releases.day_name", "{weekday} {day} {month}"), ("releases.day_today", "Today {weekday} {day} {month}"),
         ("releases.list_today", "Today {weekday}"), ("releases.day_tomorrow", "Tomorrow {weekday} {day} {month}"), ("releases.none_day", "No day"), ("releases.none_week", "No week"), ("releases.none_month", "No month"), ("releases.week_label", "Week"), ("releases.count.one", "{n} release"), ("releases.count.other", "{n} releases"),
         ("media.avail.have", "Here"), ("media.state.have", "Here"),
         .. Enumerable.Range(1, 7).Select(i => ("fmt.weekday." + i, "D" + i)), .. Enumerable.Range(0, 7).Select(i => ("day.wd." + i, "W" + i)), .. Enumerable.Range(1, 12).Select(i => ("day.mon." + i, "M" + i)),
@@ -64,8 +64,6 @@ public class ReleasePartsTests
         var day = Date(Monday, Card("A", 15), Card("B", 19));
         var html = Render(new ReleaseDay(day, Monday) { Now = new(17, 5) });
         Assert.Equal(7, Count(html, "<section class=\"rk-row")); Assert.Matches("class=\"rk-row now\"><h3>15:00 <small>Now 17:05</small></h3><div class=\"rk-cards\">.*/t/A.*<h3>18:00</h3>.*/t/B", html);
-        Assert.Matches("<h3>15:00</h3>.*<h3>17:00 <small>Now 17:05.*<h3>19:00</h3>", Render(new ReleaseDay(day, Monday) { Now = new(17, 5), Form = ReleaseDayForm.Hours }));
-        Assert.Equal(3, Count(Render(new ReleaseDay(day, Monday) { Form = ReleaseDayForm.Parts }), "class=\"rk-row\""));
         Assert.DoesNotContain("Now", Render(new ReleaseDay(day, Monday.AddDays(1)) { Now = new(17, 5) }));
         Assert.Matches("rk-day today idle.*No day", Render(new ReleaseDay(Date(Monday), Monday)));
         Assert.Contains("Today W1 21 M12", html);

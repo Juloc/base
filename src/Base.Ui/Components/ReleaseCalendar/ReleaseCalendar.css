@@ -162,17 +162,12 @@
 .rk-row > h3 { margin: 0; font: 700 14px/1.3 var(--font); font-variant-numeric: tabular-nums; }
 .rk-row small { font-size: 12px; font-weight: 660; color: var(--accent-ink); white-space: nowrap; }
 .rk-row.now > h3 { color: var(--accent-ink); }
-.rk-rows { flex: 1; display: grid; align-content: start; }
-.rk-rows.even { grid-auto-rows: minmax(44px, auto); align-content: stretch; }
+.rk-rows { flex: 1; display: grid; grid-auto-rows: minmax(44px, auto); align-content: stretch; }
 .rk-rows > .rk-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 8px; align-items: start; padding-block: 5px; border-top: 1px solid color-mix(in oklab, var(--text) 12%, transparent); }
 .rk-rows > .rk-row > h3 { padding: 6px 4px 0; }
 .rk-rows > .rk-row.now { border-top: 2px solid var(--accent); }
 .rk-rows small { display: block; }
 .rk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 7px; }
-.rk-parts { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
-.rk-parts > .rk-row { display: grid; gap: 8px; align-content: start; }
-.rk-parts > .rk-row > h3 { padding: 6px 4px 6px; border-bottom: 2px solid color-mix(in oklab, var(--text) 12%, transparent); }
-.rk-parts > .rk-row.now > h3 { border-color: var(--accent); }
 
 /* the days under each other (a phone): the strip or the month's keys stay in view above them */
 b-releasedays { display: block; }
@@ -228,13 +223,12 @@ b-releasedays { display: block; }
 /* a day on a phone: two cards beside each other, what comes out under the time; the parts of the day under each other */
 @container rk (max-width: 599px) {
   .rk-day { padding-inline: 8px; }
-  .rk-rows.even { grid-auto-rows: minmax(32px, auto); }
+  .rk-rows { grid-auto-rows: minmax(32px, auto); }
   .rk-rows > .rk-row { grid-template-columns: 42px minmax(0, 1fr); gap: 0 6px; }
   .rk-rows > .rk-row > h3 { padding-inline: 0; font-size: 13px; }
   .rk-rows .rk-row small { font-size: 11px; white-space: normal; }
   .rk-day .rk-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); --rk-kw: 42px; --rk-kh: 78px; }
   .rk-day .rk-card { gap: 7px; padding-right: 6px; }
-  .rk-parts { grid-auto-flow: row; }
 }
 
 @media (max-width: 699px) {
