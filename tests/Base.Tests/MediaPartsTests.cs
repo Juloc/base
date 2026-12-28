@@ -6,7 +6,7 @@ namespace Base.Tests;
 public class MediaPartsTests
 {
     /// <summary>The media part's CSS: Media.css and the looks of its keys and search field, which stand in the folder of the button and of the field.</summary>
-    private static string MediaCss() => string.Concat(new[] { "Media/Media.css", "Media/MediaHeart.css", "Media/Episodes.css", "Media/MediaDetails.css", "Media/TitleHead.css", "Media/MediaItems.css", "Button/MediaKeys.css", "Field/MediaSearch.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
+    private static string MediaCss() => string.Concat(new[] { "Media/Media.css", "Media/MediaPicture.css", "Media/MediaHeart.css", "Media/Episodes.css", "Media/MediaDetails.css", "Media/TitleHead.css", "Media/MediaItems.css", "Button/MediaKeys.css", "Field/MediaSearch.css" }.Select(f => File.ReadAllText(Repo.Path_(["src", "Base.Ui", "Components", .. f.Split('/')]))));
 
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
         ("media.all", "See all"), ("media.state.have", "Available"), ("media.state.partial", "{percent} %"), ("media.state.partial_count", "{have} / {of}"), ("media.avail.partial_count", "{have} of {of} available"), ("media.state.downloading", "Downloading"), ("media.state.downloading_percent", "Downloading \u00b7 {percent} %"), ("media.state.searching", "Searching"), ("media.state.requested", "Requested"), ("media.state.requestable", "Requestable"), ("media.state.missing", "Not there"), ("media.avail.partial", "Partly available ({percent} %)"), ("media.avail.searching", "Searching"), ("langflags.audio", "{language} (audio)"), ("langflags.subtitles", "{language} (subtitles)"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
@@ -522,7 +522,7 @@ public class MediaPartsTests
         var css = MediaCss();
         Assert.Contains(".media-list:has(.ranked) { --cols: 1.7;", css);        // a phone: 1.7 pairs
         Assert.Contains(".media-list .ranked > .media-body { position: relative; z-index: 1; margin-inline-start: 36%; }", css);
-        Assert.Matches(@"is\(\.media-rank, \.media-item-rank\) \{[^}]*-webkit-text-stroke: [^;]+; paint-order: stroke fill;", css);       // the outline under the fill: no strokes running into each other (the 4)
+        Assert.Matches(@"is\(\.media-rank, \.media-item-rank\) \{[^}]*--own: var\(--accent-fill\);[^}]*var\(--m-top\)[^}]*var\(--m-bot\)[^}]*var\(--m-drop\)", css);       // raised as every part: the edges come from the pieces of the material
         Assert.DoesNotContain("text-shadow", css);
         Assert.Contains(".media-list .ranked > .media-rank.two {", css);
         Assert.Contains("class=\"media-rank-list\"", Render(new RankList(null, new RankItem("One", "/1"))));      // RankList stays as it was
@@ -693,11 +693,13 @@ public class MediaPartsTests
     public void A_picture_stands_on_a_calm_ground_in_a_box_whose_size_is_known_and_fades_in_only_when_it_comes_late()
     {
         var html = Render(new MediaCard("T", "/m") { Image = "/p.jpg" });
-        Assert.Contains("<div class=\"media-pic\"><img src=\"/p.jpg\" alt=\"\" loading=\"lazy\" decoding=\"async\"><b-picture></b-picture>", html);
+        Assert.Contains("<div class=\"media-pic\"><img src=\"/p.jpg\" alt=\"\" loading=\"lazy\" decoding=\"async\"><b-picture data-sign=\"/a/", html);
+        Assert.Contains("#film\"></b-picture>", html);                                             // the sign of the kind, for a picture that cannot be loaded
+        Assert.Contains("class=\"icon pic-sign\"", Render(new MediaCard("T", "/m")));             // and the same sign where there is none
         var css = MediaCss();
         Assert.Matches(@"\.media-pic \{[^}]*aspect-ratio: 2 / 3;[^}]*background: var\(--picture-wait\);", css);
         Assert.Matches(@"\.media-hero-poster \{[^}]*aspect-ratio: 162 / 228;[^}]*background: var\(--picture-wait-dark\);", css);
-        Assert.Contains("@media (prefers-reduced-motion: reduce) { :is(.media-pic, .media-bg, .media-hero-poster, .title-head-pic, .title-head-poster) > img.fading { animation: none; } }", css);
+        Assert.Contains("@media (prefers-reduced-motion: reduce) { img.fading:has(+ b-picture) { animation: none; } }", css);
     }
 
     [Fact]
@@ -1306,6 +1308,7 @@ public class MediaPartsTests
         {
             File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Media", "MediaPicture.js"), Path.Combine(dir.FullName, "MediaPicture.js"));
             File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Script", "glide.js"), Path.Combine(dir.FullName, "glide.js"));
+            File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Script", "dom.js"), Path.Combine(dir.FullName, "dom.js"));
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "media-picture.test.mjs"), Path.Combine(dir.FullName, "media-picture.test.mjs"));
             File.WriteAllText(Path.Combine(dir.FullName, "package.json"), "{\"type\":\"module\"}");
             var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "media-picture.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };

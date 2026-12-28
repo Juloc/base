@@ -8,7 +8,7 @@ public class ReleasePartsTests
 {
     private static readonly (string, string)[] Words =
     [
-        ("releases.more", "+{n} more"), ("month.more", "+{n}"), ("releases.now", "Now {time}"), ("releases.untimed", "no time"), ("releases.morning", "Morning"), ("releases.afternoon", "Afternoon"), ("releases.evening", "Evening"), ("releases.day_name", "{weekday} {day} {month}"), ("releases.day_today", "Today {weekday} {day} {month}"),
+        ("releases.more", "+{n} more"), ("month.more", "+{n}"), ("releases.now", "Now {time}"), ("releases.untimed", "no time"), ("releases.day_name", "{weekday} {day} {month}"), ("releases.day_today", "Today {weekday} {day} {month}"),
         ("releases.list_today", "Today {weekday}"), ("releases.day_tomorrow", "Tomorrow {weekday} {day} {month}"), ("releases.none_day", "No day"), ("releases.none_week", "No week"), ("releases.none_month", "No month"), ("releases.week_label", "Week"), ("releases.count.one", "{n} release"), ("releases.count.other", "{n} releases"),
         ("media.avail.have", "Here"), ("media.state.have", "Here"),
         .. Enumerable.Range(1, 7).Select(i => ("fmt.weekday." + i, "D" + i)), .. Enumerable.Range(0, 7).Select(i => ("day.wd." + i, "W" + i)), .. Enumerable.Range(1, 12).Select(i => ("day.mon." + i, "M" + i)),
@@ -64,8 +64,6 @@ public class ReleasePartsTests
         var day = Date(Monday, Card("A", 15), Card("B", 19));
         var html = Render(new ReleaseDay(day, Monday) { Now = new(17, 5) });
         Assert.Equal(7, Count(html, "<section class=\"rk-row")); Assert.Matches("class=\"rk-row now\"><h3>15:00 <small>Now 17:05</small></h3><div class=\"rk-cards\">.*/t/A.*<h3>18:00</h3>.*/t/B", html);
-        Assert.Matches("<h3>15:00</h3>.*<h3>17:00 <small>Now 17:05.*<h3>19:00</h3>", Render(new ReleaseDay(day, Monday) { Now = new(17, 5), Form = ReleaseDayForm.Hours }));
-        Assert.Equal(3, Count(Render(new ReleaseDay(day, Monday) { Form = ReleaseDayForm.Parts }), "class=\"rk-row\""));
         Assert.DoesNotContain("Now", Render(new ReleaseDay(day, Monday.AddDays(1)) { Now = new(17, 5) }));
         Assert.Matches("rk-day today idle.*No day", Render(new ReleaseDay(Date(Monday), Monday)));
         Assert.Contains("Today W1 21 M12", html);
@@ -86,6 +84,17 @@ public class ReleasePartsTests
         var depths = Render(new ReleaseMonthBoard([Date(month[0].Day, [.. Enumerable.Range(1, 8).Select(i => Card("A" + i))]), Date(month[1].Day, Card("B")), Date(month[2].Day, Card("C"), Card("D"), Card("E"))], Monday, Monday));
         Assert.Matches("rk-q4.*rk-q1.*rk-q2", depths);                                            // against the fullest day
         Assert.Contains("No month", Render(new ReleaseMonthBoard([.. month.Select(d => Date(d.Day))], Monday, month[0].Day)));
+    }
+
+    [Fact]
+    public void A_month_shows_the_neighbours_days_of_its_first_and_last_week_faint()
+    {
+        var days = Enumerable.Range(0, 35).Select(i => new DateOnly(2026, 11, 30).AddDays(i)).Select(d => d.Month == 12 ? Date(d) : Date(d, Card("N" + d.Day))).ToArray();
+        var html = Render(new ReleaseMonthBoard(days, Monday, new(2026, 12, 14)));
+        Assert.Equal(4, Count(html, "class=\"rk-ta other")); Assert.Equal(4, Count(html, "class=\"rk-tz\""));      // 30 November and 1 to 3 January, with what comes out
+        Assert.Contains("rk-ta other rk-c1", html); Assert.Equal(1, Count(html, " rk-c"));                       // the first cell says its column, the others follow
+        Assert.DoesNotContain("rk-under-day", html); Assert.DoesNotContain("rk-pick rk-q", html);               // the list of a phone and the strength of its keys are the month's own
+        Assert.Contains("No month", html);
     }
 
     [Fact]

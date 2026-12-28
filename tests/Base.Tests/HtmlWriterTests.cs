@@ -158,4 +158,9 @@ public class CustomElementTests
     [InlineData("")]
     public void A_name_that_the_platform_or_the_base_does_not_allow_is_refused(string name) =>
         Assert.Throws<ArgumentException>(() => Base.Ui.Tag.Custom(name));
+
+    [Theory]
+    [InlineData("p", true), InlineData("em", true), InlineData("img", true), InlineData("td", true)]
+    [InlineData("script", false), InlineData("style", false), InlineData("iframe", false), InlineData("form", false), InlineData("input", false), InlineData("video", false), InlineData("svg", false), InlineData("P", false)]
+    public void AWrittenTextConsistsOfAFixedListOfElements(string name, bool written) => Assert.Equal(written, Tag.OfText(name) is not null);
 }
