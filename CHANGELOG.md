@@ -7,9 +7,6 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.159 (on dev; the release will be 2.0.1)
 
 - **`PageBody.Streams()`:** a page that plays a video its script puts together from pieces gets `media-src 'self' blob:` in its own policy; no other page changes (SEC-02, decision 1112).
-
-## 2.0.1-dev.158 (tagged 28 Dec)
-
 - **New: `OverPanel`** (decision 1115): a panel over a thing that has to stay in sight while one chooses (a video, the page of a book), with its lines `OverOpens`, `OverPicks`, `OverSwitch`, `OverRange`, `OverStep`, `OverAct` and `OverGroup`. A popover of the browser, on a phone a sheet from below; the page says where it stands with `--over-…`.
 - **New: `Tag.OfText`** (decision 1116): the element of a written text by its name (the chapter of a book), from a fixed list; a page that has markup from outside writes it element by element. `PercentClass` is public, for a slider an app writes itself. `OverAct.Current` marks the place one is at.
 - **The numbers of a top ten are raised like every other part** (decision 1113): a light and a lower edge and a coloured fall from the accent, instead of a white outline. The tokens `--rank-line` and `--rank-shade` are gone.
@@ -17,6 +14,9 @@ what apps rely on; such changes are marked **Breaking**.
 - **A title without a picture, and one whose picture cannot be loaded, is one tile with a large sign of its kind** (decision 1113): on cards, rows, episodes, takes and in the calendar of releases, which had an empty grey field. `<b-picture>` knows the sign (`data-sign`), so it also comes where the row says its kind as a word. The rules stand in `MediaPicture.css`.
 - **`ReleaseMonthBoard` shows the days of the months before and after in its first and last week** (decision 1114): pass whole weeks; `chosen` says which month is meant. A list of one month's days works as before.
 - **Breaking: `ReleaseDay.Form` and `ReleaseDayForm` are gone:** a day has one form, a row for every three hours, the same on every day (decision 1111). The texts `releases.morning`, `releases.afternoon` and `releases.evening` went with the other two.
+
+## 2.0.1-dev.158 (tagged 28 Dec)
+
 - **Dialogs have one look (decision 1121).** Every rule of a dialog stands in `Components/Sheet/Sheet.css`: one gap between blocks (20 px, phone 16), nothing cut, soft edges where there is more, a title of two lines at most, a foot of one line. **Apps see a change:** the widths stay (480, 720, 940 px; 560 px like a bottom sheet); a card's title stands inside its card in a dialog; `DialogSheet.css`, `DialogFoot.css`, `DialogCols.css` and `FormDialog.css` are gone (the pick window used two of them and no longer does). An app takes its own rules about `.sheet*` and its own margins and gaps on blocks inside a dialog out. New catalogue page `/base/catalog/dialog`; the walkthrough reports a gap below 6 px and a cut shadow in a dialog. A `ShownWhen` in a dialog stays hidden until its choice is made.
 - **An app that changes a part of the kit from outside is red** (KIT-07, decision 1120): `tools/kit-override.py` in every app's check; today's places stand on `scripts/kit-overrides.txt`, written at the next lift, and the list only shrinks.
 - A page loads the styles of the parts it shows (decision 1083): big parts left `kit.css` and come only where their markup is; nothing to change in an app, the look is the same.
