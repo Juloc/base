@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.154 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.155 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.154 (tagged 28 Dec)
 
 - **What an app had laid over the kit for a title's page.** `CheckList.Beside`: many short rows stand beside each other and scroll in themselves. `EntryGrid.Columns` takes 5. `--seen-mark` and `--on-seen-mark` give the mark of a seen episode another colour. Three groups of facts stand in one row where they fit; the next episodes fill their row; the slider of a score stands in the middle of its room; the ring of a focused tab of a `TabPanel` goes round its word, so the tray does not cut it.
 
