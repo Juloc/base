@@ -21,7 +21,7 @@ public sealed class CalendarPick(string name, DateOnly? value, string labelKey) 
         h.Flag(DataOpen); h.Flag(DataAtOnce);
         h.Open(Tag.Input); h.Class("input"u8); h.Set(Attr.Id, Id); h.Set(Attr.NameOf, name); h.Set(Attr.Type, "date"); h.AttrT(Attr.AriaLabel, labelKey);
         h.Set(Attr.Value, value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? ""); h.Close(Tag.Input);
-        h.Open(Tag.Button); h.Class("btn"u8); h.Class("primary"u8); h.Class("ck-save"u8); h.Set(Attr.Type, "submit"); h.T("common.save"); h.Close(Tag.Button);
+        h.Open(Tag.Button); h.Class("btn"u8); h.Class("go"u8); h.Class("ck-save"u8); h.Set(Attr.Type, "submit"); h.T("common.save"); h.Close(Tag.Button);
         h.Close(Tag.BDate);
     }
 }

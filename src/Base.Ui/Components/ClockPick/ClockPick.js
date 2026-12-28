@@ -196,8 +196,8 @@ class BClockPick extends HTMLElement {
     this.#time = parse(this.#input.value) ?? startOf(new Date());
     this.#mode = 'hour'; this.#buffer = '';
     const label = document.querySelector(`label[for="${CSS.escape(this.#key.id)}"]`)?.textContent || this.#words.empty;
-    const none = h('button', { class: 'btn ghost', type: 'button', text: this.#words.none });
-    const done = h('button', { class: 'btn primary', type: 'button', text: this.#words.done });
+    const none = h('button', { class: 'btn', type: 'button', text: this.#words.none });
+    const done = h('button', { class: 'btn go', type: 'button', text: this.#words.done });
     const pop = h('div', { class: 'dd-list bd-pop ck-pop', role: 'dialog', 'aria-label': label },
       h('div', { class: 'dd-title', text: label }), this.#build(), h('div', { class: 'ck-foot' }, none, done));
     const scrim = h('div', { class: 'dd-scrim' });
@@ -216,7 +216,8 @@ class BClockPick extends HTMLElement {
     if (this.closest('dialog, b-sheet')) this.#pop.step = opened({ el: pop, close: () => this.#close(false) });
     this.#key.setAttribute('aria-expanded', 'true');
     this.#paint();
-    this.#ui.hour.focus({ preventScroll: true });
+    if (matchMedia('(pointer: coarse)').matches) { pop.tabIndex = -1; pop.focus({ preventScroll: true }); }
+    else this.#ui.hour.focus({ preventScroll: true });
   }
 
   #take() {

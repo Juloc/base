@@ -49,7 +49,7 @@ b-date { display: block; position: relative; }
 /* a range: two texts (without script the two native fields) side by side */
 b-date[data-range] { display: flex; align-items: center; gap: var(--s2); }
 .bd-dash { flex: none; color: var(--text-2); }
-@media (max-width: 599px) { .bd-pop { padding: var(--s5) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom)); border-radius: var(--r-xl) var(--r-xl) 0 0; } }
+@media (max-width: 599px) { .bd-pop.bd-pop { max-height: 94dvh; } .bd-pop { padding: var(--s5) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom)); border-radius: var(--r-xl) var(--r-xl) 0 0; } }
 /* the calendar that stands open in its card (CalendarPick): the card is its plate; a month is turned by the arrows and by a swipe sideways */
 .bd-inline.bd-inline { display: flex; flex-direction: column; gap: var(--s3); width: 100%; max-width: 24rem; margin-inline: auto; padding: 0; background: none; box-shadow: none; }
 @media (scripting: enabled) { b-date > .ck-save { display: none; } }

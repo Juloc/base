@@ -90,7 +90,7 @@
 .fb-form .fb-chips:has(.fbn-132) { display: flex; }
 .fb-form .fb-chips .fb-at.fbn-132 { display: contents; }
 /* a phone: the top bar's magnifier opens ONE big field over the whole width at the top, with a cross that closes it; no filters in it. While a search is on, the field stands in its place with its text and the cross that clears it */
-.fb-shut { display: none; }
+.fbar .fb-shut { display: none; }
 @media (max-width: 899px) {
   .fbar:is(.strip, .on-ask) > .fb-form:has(.list-bar-search:is(:target, :focus-within) input[value=""]) { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; margin: 0; padding: calc(var(--s2) + env(safe-area-inset-top)) var(--s2) var(--s2); border-radius: 0; background: var(--surface); box-shadow: var(--plate); }
   .fbar:is(.strip, .on-ask) > .fb-form:has(.list-bar-search:is(:target, :focus-within) input[value=""]) > :is(.fb-chips, .fb-stack),
