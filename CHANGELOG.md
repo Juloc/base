@@ -7,6 +7,13 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.156 (on dev; the release will be 2.0.1)
 
 ## 2.0.1-dev.155 (tagged 28 Dec)
+- **The views of a calendar stay in sight on a phone (decision 1105).** `CalendarBar.Keys` writes its keys and its date as one line and the views beside it. Below 700 px the views stay under the top bar while the page scrolls, and the strip of a week or the keys of a month stay below them. An app that wrote the views a second time removes that.
+- **A calendar of releases shows more of a release (decision 1105).** A name in the month has two lines, every week of a month is as high as the highest one, and what comes out stands under the time in the week and on a phone instead of being left out.
+- **`KeyPill` (decision 1106):** two to four quiet keys as one raised pill at the end of a line; on a phone each stands on its own, all of one width. **`EpisodeCard.Class`** is a class of the app's own on the tile, for an episode whose mark has another colour (`--seen-mark`).
+- **`SyncLine.Slim`** is one line of words with a small sign, without a plate; `Href` makes the whole line lead somewhere; `SyncMood.NotThere` for what the other place does not have; `--sync-mark` gives "the same" the app's colour (decision 1107).
+- **Media:** a grid of cards in the largest size has three beside each other at the least from a box of 600 px on (two left a hole of up to 300 px between them); an `EpisodeHead` with only its switch has it at the end of the line on a phone too.
+
+## 2.0.1-dev.155 (on dev; the release will be 2.0.1)
 
 - **One choice window for every list (decision 1102).** New: `PickField`, `PickList`, `PickRow` (one of many, with search, what was used last, groups that fold, pencil and "New in …" at the rows) and `CheckTree` (several). `CategoryPicker` keeps its members and is now a wrapper of them. **Breaking:** its markup, its `cp-*` classes and its script `c/CategoryPicker.js` are gone; the texts `picker.recent`, `picker.done_count`, `picker.fold` and `picker.unfold` are removed; several choices say "Choose" where they counted; groups are folded until opened.
 - **A page can be pressed as soon as it is there:** the fade between pages is gone (decision 1122); the browser had laid a picture over the new page for up to a second.

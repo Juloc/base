@@ -98,4 +98,14 @@ public class ReleaseCalendarTests
         Assert.Contains("<details", html);                                                                // the menu stays for a phone
         Assert.Contains("2 releases", Render(new WeekStrip("l", [new StripDay(new DayHead(1, 21), 2)]) { DueKey = "rel" }));
     }
+
+    // the views alone can stay in sight on a phone only as long as they stand beside the line of the keys, not in it
+    [Fact]
+    public void A_bar_of_keys_is_one_line_and_the_views_beside_it()
+    {
+        var html = Render(new CalendarBar("/t", "/p", "/n", "Long", "Short", null, "v.week") { Keys = true, Segments = [new NavLink("/w", "v.week", true)] });
+        Assert.StartsWith("<div class=\"calbar segs keys\"", html); Assert.Contains("><div class=\"calbar-line\"><a", html);
+        Assert.Contains("</div><span class=\"calbar-segs\">", html);
+        Assert.Equal(1, Count(html, "calbar-segs"));
+    }
 }
