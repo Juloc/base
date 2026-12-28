@@ -62,6 +62,18 @@ public class ContentPolicyOptInTests
     }
 
     [Fact]
+    public async Task WasmUnder_opens_only_the_named_paths_and_no_longer_word_that_begins_the_same()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { WasmUnder = ["/reader", "/build"] });
+        Assert.All(await PoliciesAsync(kit), p => Assert.Equal(SecurityHeaders.Csp, p));
+        var opened = SecurityHeaders.Csp.Replace("script-src 'self';", "script-src 'self' 'wasm-unsafe-eval';");
+        foreach (var (path, expected) in new[] { ("/reader/7", opened), ("/build/worker.js", opened), ("/readers", SecurityHeaders.Csp), ("/x?at=/reader", SecurityHeaders.Csp) })
+            Assert.Equal(expected, (await kit.Client.GetAsync(path, ct)).Headers.GetValues("Content-Security-Policy").Single());
+    }
+
+    [Fact]
     public async Task Microphone_and_KeyboardResizes_change_their_one_word_and_only_when_the_app_names_them()
     {
         var ct = TestContext.Current.CancellationToken;
