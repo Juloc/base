@@ -118,6 +118,18 @@ public partial class SoftNavBrowserTests
         const string Wheel = "!" + Bar + ".firstElementChild.dispatchEvent(new WheelEvent('wheel', { deltaY: 9000, bubbles: true, cancelable: true }))";
         await page.UntilAsync($"({Wheel}, !{Bar}.classList.contains('more-right'))");
         Assert.False(await page.IsAsync(Wheel), "at the end the wheel belongs to the page again");
+        // a phone has the keys too, so a person sees that there is more (decision 1091)
+        await page.WidthAsync(390);
+        await page.LoadAsync("/base/catalog?only=row-ends", 390);
+        await page.UntilAsync(Key(1));
+        // a row of another width shows its chosen item again (a turned phone, a switched device view), without a reload, and back
+        const string Chosen = "(() => { const row = " + Bar + ", a = row.querySelector('[aria-current]').getBoundingClientRect(), b = row.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; })()";
+        await page.WidthAsync(1440);
+        await page.RunAsync($"{{ const tabs = {Bar}.querySelectorAll(':scope > a'); tabs.forEach((t) => t.removeAttribute('aria-current')); tabs[8].setAttribute('aria-current', 'page'); }}");
+        await page.WidthAsync(390);
+        await page.UntilAsync(Chosen);
+        await page.WidthAsync(1440);
+        await page.UntilAsync(Chosen);
         page.AssertNoScriptError();
     }
 
