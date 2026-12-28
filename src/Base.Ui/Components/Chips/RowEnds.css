@@ -17,6 +17,9 @@
 @keyframes row-fade-l { from { --fade-l: 0px; } to { --fade-l: var(--row-fade); } }
 @keyframes row-fade-r { from { --fade-r: var(--row-fade); } to { --fade-r: 0px; } }
 .swipe-end::before { content: ""; position: absolute; inset: -9px; }
+/* a finger's press area reaches inward, never past the row's end: past it, it made a phone's page wider than its window */
+.swipe-end[data-step="-1"]::before { inset-inline: -2px -16px; }
+.swipe-end[data-step="1"]::before { inset-inline: -16px -2px; }
 .swipe-end > .icon { width: 14px; height: 14px; }
 .swipe-end[data-step="-1"] { inset-inline-start: 2px; }
 .swipe-end[data-step="1"] { inset-inline-end: 2px; }
@@ -24,7 +27,7 @@
 @media (min-width: 600px) {
   .swipe:has(~ .swipe-end):not(.cols) { --row-fade: 88px; }
   .swipe-end { inset-block-start: var(--swipe-end-at, calc(50% - 17px)); width: 34px; height: 34px; }
-  .swipe-end::before { inset: -5px; }
+  .swipe-end[data-step]::before { inset: -5px; }
   .swipe-end > .icon { width: auto; height: auto; }
   .swipe-end[data-step="-1"] { inset-inline-start: 6px; }
   .swipe-end[data-step="1"] { inset-inline-end: 6px; }
