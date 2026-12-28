@@ -67,6 +67,10 @@ public static class KitCss
     /// <summary>A part file that is served as it is, in no layer of <c>parts</c>: it names its layers itself (<c>AppTouch.css</c>, decision 996).</summary>
     private static readonly string[] AsIs = ["c/AppTouch.css"];
 
+    /// <summary>A part linked on use that is not the layer <c>legacy</c>: the dialog's one file is a layer above the parts (<c>tokens.css</c> names the order), so the column of a dialog decides the space between
+    /// the parts standing in it (decision 1121).</summary>
+    public static string LayerOf(string path) => Served(path) == "c/Sheet.css" ? "sheet" : "legacy";
+
     private const string Prefix = "kitsrc/";
 
     /// <summary>The embedded sources of the assemblies, by path relative to src/Base.Ui; empty when no assembly holds kit.parts.</summary>
@@ -97,7 +101,7 @@ public static class KitCss
         foreach (var (path, _) in entries.Where(e => e.On.Length > 0))
         {
             var text = Read(path);
-            if (!result.TryAdd(Served(path), Encoding.UTF8.GetBytes("@layer legacy {\n" + text + (text.EndsWith('\n') ? "" : "\n") + "}\n"))) throw new InvalidOperationException($"Two part files are named '{Served(path)}'; rename one.");
+            if (!result.TryAdd(Served(path), Encoding.UTF8.GetBytes("@layer " + LayerOf(path) + " {\n" + text + (text.EndsWith('\n') ? "" : "\n") + "}\n"))) throw new InvalidOperationException($"Two part files are named '{Served(path)}'; rename one.");
         }
         foreach (var (path, bytes) in sources)
             if (path.StartsWith("Components/", StringComparison.Ordinal) && path.EndsWith(".css", StringComparison.Ordinal) && !parts.Contains(path))

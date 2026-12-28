@@ -254,10 +254,11 @@ public partial class ComponentTests
     // ---- page head, dialog ----
 
     [Fact]
-    public void The_foot_of_a_dialog_wraps_so_that_three_buttons_never_widen_a_phone()
+    public void The_foot_of_a_dialog_is_one_line_and_a_narrow_one_drops_icons_not_words()
     {
-        var css = Repo.KitCss();
-        Assert.Matches(@"(?m)^\.sheet-foot \{[^}]*grid-template-columns: repeat\(auto-fit", css);
+        var css = Repo.Read("src", "Base.Ui", "Components", "Sheet", "Sheet.css");
+        Assert.Matches(@"(?m)^\.sheet > \.sheet-foot \{[^}]*flex-wrap: nowrap", css);
+        Assert.Matches(@"\.sheet-foot-end > \.btn:not\(\.icon-only\)[^{]*\{[^}]*flex-wrap: wrap; align-content: flex-end;[^}]*overflow: clip", css);
     }
 
     [Fact]

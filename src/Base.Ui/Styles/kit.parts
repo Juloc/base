@@ -18,6 +18,7 @@ Components/FilterBar/FilterBar.css on .fbar .fb-* .fbk-* .view-switch .dd-prefix
 Components/FileDrop/FileDrop.css on b-drop .drop-*
 Components/FilePick/FilePick.css on b-pick .pick-* [data-pane]
 Components/FoldCard/FoldCard.css on .fold-card
+Components/Sheet/Sheet.css on .sheet .sheet-* .qa-card .quick-sheet .qa-scrim .filter-foot .filter-main
 Components/LiveFeed/LiveFeed.css on b-log b-feed .livelog .log-* .feed-*
 Components/LiveTerminal/LiveTerminal.css on b-terminal
 Components/LiveRegion/LiveRegion.css
@@ -67,7 +68,6 @@ Components/MoreLink/MoreLink.css on .more-link .arrow-link
 Components/DayList/DayLead.css
 Components/FormRange/FormRange.css on .rr .rr-*
 Components/ItemPage/ItemPage.css on .item-*
-Components/FormDialog/FormDialog.css
 Components/Card/CardTitle.css on .ct .card-head
 Components/MoreText/MoreText.css on .more-clip .more-toggle .more-text
 Components/SortableList/SortableList.css on b-sortable .sortable

@@ -32,7 +32,6 @@
 
 .btn.split-more{ width: 40px; min-width: 0;}
 
-.sheet-foot .btn.split-more{ flex: none;}
 
 .btn.top-act:not(.no-icon){ display: inline-flex; width: 40px; min-width: 0;}
 

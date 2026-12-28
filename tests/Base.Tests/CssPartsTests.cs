@@ -216,14 +216,14 @@ public class CssPartsTests
     }
 
     [Fact]
-    public void A_part_linked_on_use_is_the_layer_legacy_and_not_in_kit_css()
+    public void A_part_linked_on_use_is_the_layer_legacy_or_the_dialogs_own_and_not_in_kit_css()
     {
         var files = KitCss.Files(KitCss.Sources([typeof(Page).Assembly]));
         var kit = System.Text.Encoding.UTF8.GetString(files["kit.css"]);
         foreach (var (path, _) in Linked())
         {
             Assert.DoesNotContain("part: " + path + " ", kit);
-            Assert.StartsWith("@layer legacy {\n", System.Text.Encoding.UTF8.GetString(files[KitCss.Served(path)]));
+            Assert.StartsWith("@layer " + KitCss.LayerOf(path) + " {\n", System.Text.Encoding.UTF8.GetString(files[KitCss.Served(path)]));
             Assert.True(LeanFiles.Style(Repo.Read("src", "Base.Ui", path)).Length <= PartBudgetBytes, path + " is larger than a part's own file may be");
         }
     }

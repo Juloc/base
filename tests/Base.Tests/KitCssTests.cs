@@ -59,7 +59,7 @@ public class KitCssTests
         Assert.Equal(KitCss.Build(bundled, p => Repo.Read(["src", "Base.Ui", .. p.Split('/')])), System.Text.Encoding.UTF8.GetString(files["kit.css"]));
         Assert.True(assets.Has("kit.css"));
         var tokens = Repo.Read("src", "Base.Ui", "Kit", "tokens.css");
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(tokens, @"@layer legacy, parts, app;"));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(tokens, @"@layer legacy, parts, sheet, app;"));
         Assert.DoesNotContain("@layer", System.Text.RegularExpressions.Regex.Replace(Repo.KitCss(), @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline).Replace("@layer legacy {", ""));       // a part is not layered by itself: the one wrapper is the layer
     }
 

@@ -406,14 +406,14 @@ public partial class RuleFileTests
         None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(", "a dialog of the browser (DIALOG-01)");
         // a dialog is a page first (the confirm page); the scripts that open a modal are LeaveGuard.js (decision 877, the server wrote its card) and DialogHost.js (decision 483), which fetches the page's card from the same origin; the blocking kind has its darker scrim in the look
         None(Scripts(), @"\.showModal\(", "a modal dialog opened by script other than the dialog host or the question before an edit is left (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal));
-        Assert.Matches(@"\.sheet\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.KitCss());
+        Assert.Matches(@"\.sheet\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.Read("src", "Base.Ui", "Components", "Sheet", "Sheet.css"));
     }
 
     [Fact]
     public void Dialogs_are_solid_and_close_when_the_page_changes()
     {
-        var styles = Repo.KitCss();
-        Assert.Matches(@"\.sheet\s*\{[^}]*background:\s*var\(--surface\)", styles);           // solid, never see-through
+        var styles = Repo.Read("src", "Base.Ui", "Components", "Sheet", "Sheet.css");
+        Assert.Matches(@"\.sheet\s*\{[^}]*background:\s*var\(--lifted\)", styles);           // solid, never see-through
         Assert.DoesNotMatch(@"\.sheet\s*\{[^}]*(backdrop-filter|--glass)", styles);
         Assert.Matches(@"\.sheet-foot\s*\{", styles);                                          // the buttons stand outside the scrolling body
         // a dialog is a page of its own now, so it closes when the page changes: no script holds one open (the router of 0.x is gone)
