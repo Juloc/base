@@ -185,6 +185,9 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Choose and tidy
 
+- `pick-field` Pick field: PickField — One of a few: a field that shows the chosen row and opens a window with the list.
+- `pick-field--a-tree` Pick field, a tree: PickList, PickRow — One of many from a tree of any depth: search on top, what was used last, groups that fold with the browser's own details, a pencil at every row, "New in …" as…
+- `check-tree` Check tree: CheckTree — Several of a tree: the box of a row that holds others ticks all of them and shows a dash while only some are ticked.
 - `tiles-to-choose-from` Tiles to choose from: PickBoard, PickTile, PickExample, SumBar, SumFigure, SumTrack, SumKey, SumLink, WorkRow — PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.
 - `three-areas-and-rows-to-tick` Three areas and rows to tick: TriPane, TriArea, TickRows, TickRow — TriPane: who | what of them | the one that is open, each scrolling by itself; below 900 px one area at a time.
 - `cards-of-rules` Cards of rules: RuleCards, RuleCard, SegmentPost, SegmentKey — RuleCards: symbol, name and line, the week's small chart (Spark), a segmented choice whose parts post (SegmentPost), and a note of new names.
@@ -338,7 +341,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `wake-a-sleeping-resource` Wake a sleeping resource: WakeAsk, WakeStep, WakeWord — The question before a step that needs a machine that is asleep, and its progress (WakeAsk, decision 734): a blocking dialog with the sentence of what lies ther…
 - `day-list` Day list: DayList<>, DayMore, TableSelection<> — Rows grouped by day, written straight into the buffer: every day is a card whose band (the day, its sum) sticks under the top bar.
 - `day-list-without-a-date` Day list without a date: DaySelectButton — Rows that have no day (Undated) form a last group 'No date' at the end of the list, after the oldest day.
-- `category-picker` Category picker: CategoryPicker, PickerItem — A page: search, the latest used as chips, then the tree, No category first and New category last.
+- `category-picker` Category picker: CategoryPicker, PickerItem — The page form of the pick list and the check tree, kept for pages that have it (decision 1102): one choice is a PickList, several a CheckTree, the search a pla…
 - `side-panel` Side panel: SidePanel — A page first: the address opens the panel and its close link is the address without it.
 - `file-drop` File drop: FileDrop, UploadPaths, ZipFiles — A real file input in a real form (multipart, the session's token first), so it works without script.
 - `file-pick` File pick: FilePick, FilePickDialog — The one "choose a file" of every app (decision 886): FilePick.Field in a multipart form is a plain file input without script; with script its button opens the…
