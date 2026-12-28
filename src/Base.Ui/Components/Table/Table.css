@@ -50,7 +50,6 @@ b-table { display: block; }
 }
 /* the switch of a row or a group head is a button that posts the opposite state; it is drawn as the switch of a form */
 .t-switch-btn { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; position: relative; }
-.t-switch-btn:focus-visible .sw { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .table.rich td.c-active > form { display: flex; justify-content: flex-end; }
 
 
@@ -162,9 +161,6 @@ b-table { display: block; }
   /* on its own line the status text takes what the action leaves: the room is held by the line, so TextCh never makes the page wider than a phone (MOBILE-02, found by Caddy) */
   .table-status-text[class*="tsw-"] { flex: 1 1 auto; min-width: 0; overflow: hidden; }
 }
-.table.rich .switch .sw { width: 36px; height: 20px; border-radius: 10px; }
-.table.rich .switch .sw::after { top: 2px; left: 2px; width: 16px; height: 16px; box-shadow: var(--raised-small); }
-.table.rich .switch:active .sw::after { width: 16px; }
 .table.rich .switch input:checked + .sw::after, .table.rich .switch[aria-checked="true"] > .sw::after, .table.rich .switch:active input:checked + .sw::after, .table.rich .switch[aria-checked="true"]:active > .sw::after { width: 16px; transform: translateX(16px); }
 .table.rich .switch input:checked + .sw, .table.rich .switch[aria-checked="true"] > .sw { animation: none; }
 .table.rich .switch .switch-text { display: none; }
@@ -363,4 +359,17 @@ b-table.has-under .table.rich tr.t-under > td { height: auto; padding: 0 var(--s
 @container t-table (max-width: 639px) {
   .table-panel:not(.t-explorer) .table.rich tr.t-group { background: var(--surface-1); }
   .table-panel:not(.t-explorer) .table.rich tr.t-group > td { background: transparent; }
+}
+/* from legacy-late-6.css (decision 1083): it decided by standing behind the table's rules in kit.css */
+/* the group row of a plain rich table on a phone is one row: the title, then the buttons at the right */
+@container t-table (max-width: 639px) {
+  .table.rich tr.t-group { display: flex; align-items: center; }
+  .table.rich tr.t-group > td.c-gname { flex: 1 1 0; min-width: 0; display: flex; align-items: center; }
+  .table.rich tr.t-group > td:is(.c-act, .c-active) { flex: none; width: auto; padding: 0 8px 0 0; display: flex; align-items: center; }
+  .table.rich tr.t-group > td:is(.t-from-m, .t-from-l, .t-from-xl, .t-p-m, .t-p-l, .t-hid, :empty) { display: none; }
+  /* ShowActionsOnPhone, or a row link that opens something else: the row's quiet buttons stay on a phone */
+  .t-showq .table.rich .t-acts .btn.quiet { display: inline-flex; }
+  .t-explorer.t-showq .table.rich tr.t-row > td.c-act { display: block; grid-area: 1 / 4; }
+  .t-explorer.t-showq .table.rich tr.t-row .t-acts { display: inline-flex; }
+  .t-explorer.t-showq .table.rich tr.t-row .t-acts > :not(.t-more) { grid-area: auto; }
 }

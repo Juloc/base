@@ -31,7 +31,9 @@ const listed = ['/', ...fs.readFileSync(path.join(root, 'samples/StartApp/walkth
   .map((l) => l.replace(/\{\{[^}]*sk_items[^}]*\}\}/, ITEM))];
 // compare reads every element twelve times: the list, the new entry, the account, every page of the catalogue, and one page of each other kind
 const compared = listed.filter((p) => p.startsWith('/base/catalog') || ['/', '/items/new', '/account', `/items/${ITEM}`, `/items/${ITEM}/edit`, '/timeline', '/files', '/files?view=grid', '/settings/appearance', '/people', '/settings/ai-tools', '/notifications'].includes(p));
-const pages = only ? only.split(',') : (mode === 'compare' || mode === 'live') && !all ? compared : listed;
+// live: the pages of the app and the groups of the catalogue, where the triggers are (dialogs, tabs changed in place, lists that load more, menus)
+const lively = ['/', '/files', `/items/${ITEM}`, '/items/new', '/timeline', '/notifications', '/settings/appearance', '/people', '/base/catalog', ...['actions', 'calendar', 'charts', 'choose-and-tidy', 'dialogs', 'forms', 'frame', 'lists', 'media', 'messages', 'parts-with-script', 'records-and-totals', 'updates', 'building-blocks'].map((g) => '/base/catalog?group=' + g)];
+const pages = only ? only.split(',') : mode === 'live' && !all ? lively : mode === 'compare' && !all ? compared : mode === 'compare' || mode === 'order' ? [...new Set([...listed, ...lively])] : listed;
 
 // ---- the parts, as kit.parts names them ----
 const ui = path.join(root, 'src/Base.Ui');
@@ -319,7 +321,8 @@ function conflicts(sources) {
           for (const p of r.style) decls[p] = (r.style.getPropertyValue(p) || `var: ${r.style.cssText}`) + (r.style.getPropertyPriority(p) ? ' !' : '');
           for (const sel of full) {
             const pseudo = (sel.match(PSEUDO) || [''])[0].replace(/^::?/, '');
-            const match = sel.replace(new RegExp(PSEUDO, 'g'), '').replace(STATES, '').replace(/(^|[ >+~(])(?=$|[ >+~),])/g, '$1*') || '*';
+            // the combinators close first: the star goes only where a removed state left nothing ("a > :hover"), never beside a ">" that has its spaces
+            const match = sel.replace(new RegExp(PSEUDO, 'g'), '').replace(STATES, '').replace(/\s*([>+~,])\s*/g, '$1').replace(/(^|[ >+~(,])(?=$|[ >+~),])/g, '$1*') || '*';
             const sub = subject(sel).replace(/:(not|has)\((?:[^()]|\([^()]*\))*\)/g, '');
             const classes = sub.match(/\.[\w-]+/g) || [];
             // under which name an element is asked about this rule at all: a class of its subject, else its tag, else every element
