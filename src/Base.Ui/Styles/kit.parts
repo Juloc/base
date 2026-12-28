@@ -4,7 +4,7 @@
 # Edit the parts, never Kit/kit.css; write it again with KIT_CSS_WRITE=1 (KitCssTests).
 Styles/elements.css
 Styles/legacy.css
-Components/CategoryPicker/CategoryPicker.css
+Components/CategoryPicker/CategoryPicker.css on b-picker .cp-*
 Components/Chart/Chart.css on b-chart .ch-*
 Components/Color/Color.css
 Components/CodeView/CodeView.css on .code-* .diff-*
@@ -16,7 +16,7 @@ Components/DatePicker/DatePicker.css on b-date .bd-*
 Components/Dropdown/Dropdown.css
 Components/FilterBar/FilterBar.css on .fbar .fb-* .fbk-* .view-switch .dd-prefix .dd-n .dd-v .bd-prefix .bd-v .in-label
 Components/FileDrop/FileDrop.css
-Components/FilePick/FilePick.css
+Components/FilePick/FilePick.css on b-pick .pick-* [data-pane]
 Components/FoldCard/FoldCard.css
 Components/LiveFeed/LiveFeed.css on b-log b-feed .livelog .log-* .feed-*
 Components/LiveTerminal/LiveTerminal.css on b-terminal
@@ -30,8 +30,8 @@ Components/SplitButton/SplitButton.css
 Components/ShownWhen/ShownWhen.css
 Components/Steps/Steps.css
 Components/Table/Table.css on .table .table-wrap .table-panel .table-status .table-status-text .table-bar-head .bulk-tools .bulk-actions .v-tiles .has-under .t-* .tsw-* b-table
-Components/ServerMark/ServerMark.css
-Components/Timeline/Timeline.css
+Components/ServerMark/ServerMark.css on .mk .mk-*
+Components/Timeline/Timeline.css on .timeline-*
 Styles/legacy-late.css
 Styles/legacy-globals.css
 Components/Catalogue/Catalogue.css on .cat .cat-bare .cat-body .cat-cat .cat-cat-name .cat-cats .cat-cell .cat-chip .cat-code .cat-covers .cat-demo .cat-frame .cat-frames .cat-grid .cat-group .cat-group-title .cat-head .cat-host .cat-host-mark .cat-host-name .cat-hue .cat-index .cat-item .cat-main .cat-nav .cat-pad .cat-pair .cat-pinned .cat-preview .cat-preview-title .cat-pv .cat-pv-box .cat-resize .cat-strip .cat-sub .cat-swatches .cat-title .cat-tools .catalog-* .bp-* .sketch* .sk-* .shell-sketch .scale .scale-* .look-* .icon-cell .icon-grid .sum-demo .radius-box .on-surface .swatch
@@ -58,8 +58,8 @@ Components/KitParts/CheckChips.css
 Components/Notice/Notice.css
 Components/Card/Card.css
 Styles/legacy-button.css
-Components/States/States.css
-Components/SettingsLayout/SettingsLayout.css
+Components/States/States.css on .compact .line-error
+Components/SettingsLayout/SettingsLayout.css on .area-item .nav-settings .area-list .settings-page .nav-area .set-grp .page-back-list .nav-area-text .nav-area-name .nav-area-sub .nav-top
 Components/AutoSave/AutoSave.css
 Components/HeadField/HeadField.css on .head-field*
 Components/WidgetGrid/WidgetGrid.css
@@ -69,7 +69,7 @@ Components/FormRange/FormRange.css on .rr .rr-*
 Components/ItemPage/ItemPage.css on .item-*
 Components/FormDialog/FormDialog.css
 Components/Card/CardTitle.css
-Components/MoreText/MoreText.css
+Components/MoreText/MoreText.css on .more-clip .more-toggle .more-text
 Components/SortableList/SortableList.css on b-sortable .sortable
 Components/FilterSheet/FilterSheet.css on .filter-* .chip-pair
 Components/Pager/Pager.css
@@ -80,12 +80,12 @@ Components/MainSide/MainSide.css
 Components/Flag/Flag.css
 Components/LanguageFlags/LanguageFlags.css
 Components/InlineChange/InlineChange.css
-Components/LockedFrame/LockedFrame.css
+Components/LockedFrame/LockedFrame.css on .locked .locked-*
 Components/LineEditor/LineEditor.css on b-lines .line-* .lines-* .ln-*
-Components/SuggestionCard/SuggestionCard.css
+Components/SuggestionCard/SuggestionCard.css on .sugg .sugg-*
 Components/CheckList/CheckList.css
 Components/MediaPlayer/MediaPlayer.css
 Components/FileLines/FileLines.css
 Components/EmbeddedPage/EmbeddedPage.css
-Components/CalendarBar/CalendarBar.css
+Components/CalendarBar/CalendarBar.css on .calbar .calbar-*
 Components/FloatWindow/FloatWindow.css on .cw .cw-*
