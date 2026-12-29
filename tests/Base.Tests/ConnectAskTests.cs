@@ -508,6 +508,20 @@ public class ConnectAskTests
     }
 
     [Fact]
+    public async Task A_connect_in_a_window_of_its_own_comes_back_to_the_page_that_waits()
+    {
+        await using var w = await World.CreateAsync();
+        var page = await w.A.VisitAsync("/settings/connect", w.AAdmin.Who);
+        Assert.Contains("<b-outwindow data-outside=\"base-connect\"", page.Html);
+        var (pressed, html) = await w.PressAsync("/settings/connect", "connect.ask", ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_ai", "1"), ("want_signin", "1"), ("window", "1"));
+        Assert.Equal("base-connect.w", StartAppKit.SetCookie(pressed, "startapp_allowfor").Value);
+        var back = await w.AllowAsync(World.GoneOn(pressed, html), "ai", "signin");
+        var response = await w.A.Client.SendAsync(w.A.Get(back.PathAndQuery, w.AAdmin.Who.Token, null, "startapp_allowfor=base-connect.w"), World.Ct);
+        Assert.Equal("/outside/window?outside=base-connect&result=ready", StartAppKit.Location(response));
+        Assert.Equal("/settings/connect?r=ok", StartAppKit.Location(await w.A.Client.SendAsync(w.A.Get("/outside/window?outside=base-connect&go=1&result=ready", w.AAdmin.Who.Token), World.Ct)));
+    }
+
+    [Fact]
     public async Task A_cookie_that_names_no_provider_leads_nowhere_else()
     {
         var (w, back, _) = await AllowedAsync();
