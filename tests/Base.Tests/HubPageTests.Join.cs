@@ -643,6 +643,19 @@ public partial class HubPageTests
     }
 
     [Fact]
+    public async Task In_a_frame_of_the_desk_connect_runs_in_a_window_that_comes_back()
+    {
+        await using var w = await World.CreateAsync();
+        var mia = await w.Kit.AddRealPersonAsync("mia", "member");
+        var browser = new Tab(w).With(mia.Who);
+        var framed = await browser.GetAsync("/account/hub", InFrame);
+        Assert.Contains("<b-hubwindow data-framed=\"1\"", framed.Body);
+        Assert.DoesNotContain("target=\"_blank\"", framed.Body.Split("<main")[1]);
+        await browser.PostAsync("/account/hub", framed, ("do", "link"), ("next", "/sign-in/window?next=%2Faccount"));
+        Assert.Equal(1, await w.CountAsync("select count(*) from hub_flows where back = '/sign-in/window?next=%2Faccount'"));
+    }
+
+    [Fact]
     public async Task Connect_from_the_settings_joins_the_own_account_and_disconnect_needs_another_way_in()
     {
         await using var w = await World.CreateAsync();
