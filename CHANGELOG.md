@@ -4,7 +4,24 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.177 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.180 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.179 (tagged 29 Dec)
+
+- **Fixed: a form in a window that a `<b-swap>` or `AutoSave` posts was posted twice**: `DialogHost` leaves a submit alone that something in the window already took, so a window can change its own parts while a person types.
+- **Fixed: a figure at the end of a choice row broke the name inside a word on a phone** (`PickField`, `PickManyField`, `CheckTree`, decision 1142): where name and figure do not fit beside each other the figure goes on behind the second line.
+- **With nothing ticked `PickManyField`'s apply key says `NoneKey`** ("All accounts") instead of the count 0.
+- **A chosen row without a sign of its own shows its heading's sign in the closed field** (the bank's plate), in `PickField` and `PickManyField`.
+- **`PickManyField` has `NewHref`, `NewKey` and `Source`** as `PickField` has: a new one is made over the window, stays ticked with all the others; `Source` writes a `CheckTree`.
+- **Fixed: the list in the window of `PickManyField` did not scroll**: a long one was cut off at the foot.
+- **New: `PickManyField` chooses several** (decision 1142): the pick field's window with a check box at every row and a heading's box for its group; the closed field shows three of the chosen rows and "+2", or what stands for none. `PickField` is unchanged.
+
+## 2.0.1-dev.178 (tagged 29 Dec)
+
+- `Badge.Write(..., fixedWidth: true)` is back: an app writes the even tags of its columns with it (it had gone with the options no app used).
+- "Appearance" shows "As in JulOS" for the colour too: it stood in the page but was hidden, so there was no way back from a colour of one's own.
+
+## 2.0.1-dev.177 (tagged 29 Dec)
 
 - **One chat part** (decision 1143): `ChatView` with a composer, `ChatList`, `page.ChatHeader`, answer blocks (`ChatFigure`, `ChatRows`, `ChatChart`, `ChatSource`) and `ChatRun`/`ChatRuns` for a streaming answer the server renders; try it at `/base/catalog/chat`. New `Tag.BChat`, `Attr.Start`.
 - **What is under the mouse has one source**: every hover asks `--hover-share` (raised plates) and `--hover` (quiet grounds); `Look.Default with { Hover = Hover.Strong }` gives an app the accent itself under the mouse (decision 1141). Without it nothing changes.

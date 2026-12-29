@@ -162,9 +162,10 @@ public partial class HubPageTests
         var page = StartAppKit.Plain((await w.Kit.VisitAsync("/settings/appearance", who)).Html);
         Assert.Contains("Wie in Test Hub: Deutsch", page);
         Assert.Contains("Wie in Test Hub: Dunkel", page);
-        Assert.Contains("Wie in Test Hub: #00897b", page);
+        var raw = (await w.Kit.VisitAsync("/settings/appearance", who)).Html;
+        Assert.Matches("<label class=\"as-hub\"><input [^>]*value=\"hub\"[^>]*><span>Wie in Test Hub</span>", raw);      // in sight and without the number of the colour: the way back from a colour of one's own
         Assert.Contains("Wie in Test Hub: Berlin", page);
-        Assert.Contains("Wie in Test Hub: nicht gesetzt", page);
+        Assert.Contains("Wie in Test Hub: Standard", page);
 
         await PostAsync("auto", "en", "", "normal", "device");
         Assert.Equal("accent=app density=normal lang=en scheme=auto zone=device", await OwnAsync());

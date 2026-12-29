@@ -55,4 +55,16 @@ public class BadgeTests
     [Fact]
     public void A_quiet_mark_is_a_plain_span_with_its_text_encoded() =>
         Assert.Equal("<span class=\"quiet-mark\" title=\"A &amp; B\">A &amp; B</span>", Written((ref Html h) => new QuietMark("A & B").Write(ref h)));
+
+    private sealed class Row(string icon, bool even) : IComponent
+    {
+        public void Write(ref Html h) => Badge.Write(ref h, "t.a", "warn", icon, even);
+    }
+
+    [Fact]
+    public void A_writer_of_rows_can_ask_for_the_even_width_of_a_column()
+    {
+        Assert.Equal(" <span class=\"badge gone fixed\">Active</span> ", Render(new Row("", true)));
+        Assert.Equal(" <span class=\"badge gone\">Active</span> ", Render(new Row("", false)));
+    }
 }
