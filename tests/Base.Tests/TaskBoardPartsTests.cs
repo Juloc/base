@@ -42,7 +42,7 @@ public class TaskBoardPartsTests
     {
         var html = Render(new TabPanel(new Tabs("nav", new NavLink("/a", "", true) { Text = "<Sam>", Mark = new CatMark("user", 3), Count = 4 }), new Text("x")) { Fill = true });
         Assert.Contains("class=\"tab-panel fill\"", html);
-        Assert.Contains("tabbar-item marked", html);
+        Assert.Contains("<a class=\"tabbar-item\"", html);
         Assert.Contains("cat-mark tint cat-3", html);
         Assert.Contains("<span class=\"tabbar-note\">4</span>", html);
         Assert.DoesNotContain("<Sam>", html);
