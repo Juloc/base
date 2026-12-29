@@ -98,8 +98,8 @@ public class PickTests
         PickRow[] rows = [new("a", "A")];
         var laid = Write(new PickManyField("acc", "l", FormState.Empty, rows) { NewHref = "/c/new", Source = "/c/rows" });
         Assert.Contains("data-pf-source=\"/c/rows\" data-pf-name=\"acc\"", laid);
-        Assert.Contains("<button class=\"btn go pf-new\" type=\"button\" data-pf-card=\"/c/new\">", laid);
-        Assert.Contains("<a class=\"btn go pf-new\" href=\"/c/new\">", Write(new PickManyField("acc", "l", FormState.Empty, rows) { NewHref = "/c/new" }));
+        Assert.Contains("<button class=\"btn neutral pf-new\" type=\"button\" data-pf-card=\"/c/new\">", laid);
+        Assert.Contains("<a class=\"btn neutral pf-new\" href=\"/c/new\">", Write(new PickManyField("acc", "l", FormState.Empty, rows) { NewHref = "/c/new" }));
         Assert.DoesNotContain("pf-new", Write(new PickManyField("acc", "l", FormState.Empty, rows)));
     }
 
