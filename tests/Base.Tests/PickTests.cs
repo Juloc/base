@@ -18,7 +18,7 @@ public class PickTests
     ];
 
     private static TextSet Texts => HtmlWriterTests.Texts(("picklist.search", "Search"), ("picklist.new_in", "New in {name}"), ("picklist.edit", "Edit {name}"), ("picklist.fold", "Fold {name}"), ("picklist.recent", "Recent"),
-        ("picklist.nothing", "Nothing"), ("picklist.choose", "Choose"), ("picklist.title", "Choose"), ("picklist.new", "New"), ("common.close", "Close"), ("l", "Category"), ("n", "None"), ("form.error.required", "Please fill this in."));
+        ("picklist.nothing", "Nothing"), ("picklist.choose", "Choose"), ("picklist.title", "Choose"), ("picklist.new", "New"), ("common.close", "Close"), ("l", "Category"), ("n", "None"), ("form.error.required", "Please fill this in."), ("form.error.invalid", "Not valid."));
 
     private static string Write(IComponent part) => Render((ref Html h) => part.Write(ref h), Texts);
 
@@ -81,6 +81,17 @@ public class PickTests
         Assert.Contains("name=\"row\" value=\"g\" aria-label=\"Group\" checked", all);
         Assert.DoesNotMatch(@"<[^>]+\s(style|on[a-z]+)\s*=", all);
     }
+
+    [Fact]
+    public void An_error_code_without_words_says_not_valid_and_does_not_break_the_page()
+    {
+        PickRow[] rows = [new("a", "A"), new("b", "B")];
+        FormState Unknown(string name) => FormState.Failed(new Dictionary<string, string> { [name] = "x" }, new Dictionary<string, string> { [name] = "a_code_nobody_knows" });
+        Assert.Contains("Not valid.", Write(new PickField("c", "l", Unknown("c"), rows)));
+    }
+
+    [Fact]
+    public Task A_field_named_method_does_not_hide_how_the_form_is_sent() => NodeRun.Test("form-method.test.mjs", TestContext.Current.CancellationToken, "Script/dom.js");
 
     [Fact]
     public Task The_search_and_the_box_over_boxes_are_pure() => NodeRun.Test("pick-match.test.mjs", TestContext.Current.CancellationToken, "PickField/PickMatch.js", "Script/dom.js");
