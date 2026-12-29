@@ -288,9 +288,10 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--tile-fill`: light-dark(oklch(from var(--accent) 0.94 min(c, 0.05) h), oklch(from var(--accent) 0.34 min(c, 0.06…
 - `--on-tile`: oklch(1 0 0)
 - `--btn-fill`: light-dark(var(--surface), oklch(0.33 0 0))
+- `--hover-share`: 10%
 - `--over-tint`: light-dark(oklch(from var(--accent) 0.55 c h), oklch(from var(--accent) 0.7 c h))
 - `--over-soft`: light-dark(oklch(from var(--accent-base) 0.55 min(c, 0.15) h / 0.11), oklch(from var(--accent-base)…
-- `--over-row`: color-mix(in oklab, var(--over-tint) 10%, var(--key-fill))
+- `--over-row`: color-mix(in oklab, var(--over-tint) var(--hover-share), var(--key-fill))
 - `--over-icon`: color-mix(in oklab, var(--text) 8%, transparent)
 - `--over-danger-ink`: color-mix(in oklab, var(--danger) 80%, var(--text))
 - `--m-lift`: 1
@@ -384,7 +385,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--raised-step-fail`: var(--raised), inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent)
 - `--raised-result-ok`: var(--raised-small), inset 0 0 0 1.5px color-mix(in oklab, var(--tile-ok) 55%, transparent)
 - `--raised-result-fail`: var(--raised-small), inset 0 0 0 1.5px color-mix(in oklab, var(--danger) 50%, transparent)
-- `--over-plate`: color-mix(in oklab, var(--over-tint) 10%, var(--own))
+- `--over-plate`: color-mix(in oklab, var(--over-tint) var(--hover-share), var(--own))
 - `--over-danger-plate`: color-mix(in oklab, var(--danger) 10%, var(--own))
 - `--over-shade`: light-dark(oklch(from var(--own) clamp(0, (0.45 - l) * 1000, 1) 0 0), oklch(from var(--own) clamp(0…
 - `--over-ink`: light-dark(oklch(from var(--btn-ink) min(l, 0.46) c h), var(--btn-ink))
@@ -457,6 +458,8 @@ Set only when the page has the `data-*` attribute (or the media condition) named
 - `[data-elevation="strong"]` `--m-lift`: 1.4
 - `[data-elevation="strong"]` `--m-plate-fall`: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.7), oklch(0 0 0 / 0.85))
 - `[data-elevation="strong"]` `--shadow-3`: 0 30px 80px -24px var(--glow)
+- `[data-hover="strong"]` `--hover-share`: 42%
+- `[data-hover="strong"]` `--hover`: color-mix(in oklab, var(--over-tint) 34%, transparent)
 - `[data-font="inter-tight"]` `--font`: "Inter Tight", "Inter Tight Arial", "Inter Tight Roboto", "Inter Tight DejaVu", system-ui, -apple-s…
 - `[data-font="manrope"]` `--font`: "Manrope", "Manrope Arial", "Manrope Roboto", "Manrope DejaVu", system-ui, -apple-system, "Segoe UI…
 - `[data-font="plex"]` `--font`: "IBM Plex Sans", "IBM Plex Sans Arial", "IBM Plex Sans Roboto", "IBM Plex Sans DejaVu", system-ui,…
