@@ -4305,6 +4305,11 @@
           "name": "Tone",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Waiting",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -13039,6 +13044,11 @@
       "members": [
         {
           "name": "Readings",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Waiting",
           "type": "bool",
           "access": "init"
         }
@@ -25008,8 +25018,18 @@
           "access": "init"
         },
         {
+          "name": "TwoWordActions",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Variant",
           "type": "ListVariant?",
+          "access": "init"
+        },
+        {
+          "name": "Waiting",
+          "type": "int",
           "access": "init"
         }
       ],
