@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.174 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.175 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.174 (tagged 29 Dec)
 
 - **The catalogue shows the app's own parts** (decision 1137): the group "This app" at `/base/catalog` lists every component of the app's own assemblies and the size of its own CSS; a static method marked `[Example]` (now public) is drawn.
 - **Fixed: `check-gh.sh` said "could not run" in an app whose workflow file has another name** (decision 1136): it takes the run the push started for the commit, found by the workflow's name.
