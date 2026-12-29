@@ -13,7 +13,8 @@ public class MarkedFieldTests
     public void One_row_is_an_input_with_a_label_for_screen_readers_and_no_chip_row()
     {
         var html = Render(new MarkedField("text", "t.label"));
-        Assert.StartsWith("<b-marked class=\"marked-field field\"><label class=\"sr-only\" for=\"f-text\">Task</label><div class=\"mf-box\"><input class=\"mf-input\" id=\"f-text\" name=\"text\" type=\"text\"", html);
+        Assert.Contains("<div class=\"mf-mirror\" aria-hidden=\"true\"></div>", html);      // the mirror stands from the start (decision 878)
+        Assert.StartsWith("<b-marked class=\"marked-field field\"><label class=\"sr-only\" for=\"f-text\">Task</label><div class=\"mf-box\"><div class=\"mf-mirror\" aria-hidden=\"true\"></div><input class=\"mf-input\" id=\"f-text\" name=\"text\" type=\"text\"", html);
         Assert.Contains("autocomplete=\"off\"", html);
         Assert.DoesNotContain("<textarea", html);
         Assert.DoesNotContain("mf-chips", html);

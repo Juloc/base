@@ -79,6 +79,19 @@ public class DeskWindowsTests
         WithoutTemplates(await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/probe-frames", who.Token, extraCookie: device is null ? null : "startapp_dev=" + device), TestContext.Current.CancellationToken)));
 
     [Fact]
+    public void The_keys_of_the_taskbar_carry_their_strokes_from_the_start()
+    {
+        AppEntry files = new("files", "Files", "/icon.svg", "/files"), mail = new("mail", "Mail", "/icon.svg", "/mail"), nas = new("nas", "NAS", "/icon.svg", "/nas");
+        DeskWin Window(AppEntry app, bool focus) => new(app, new DeskWindow(app.Id, app.Href, 0.1, 0.1, 0.5, 0.5, "normal"), new Text(app.Id)) { Focus = focus };
+        var words = Texts.Load(typeof(Page).Assembly)["en"];
+        var html = HtmlWriterTests.Render((ref Html h) => new DeskDock([files, mail, nas], "/") { Windows = [Window(files, false), Window(mail, true)] }.Write(ref h), words);
+        string Key(string href) => Regex.Match(html, $"<a class=\"d-dk\" href=\"{href}\".*?</a>", RegexOptions.Singleline).Value;
+        Assert.Contains("<span class=\"d-strokes\" aria-hidden=\"true\"><i class=\"on\"></i></span>", Key("/mail"));        // the app in front
+        Assert.Contains("<span class=\"d-strokes\" aria-hidden=\"true\"><i></i></span>", Key("/files"));                      // open in the background
+        Assert.Contains("<span class=\"d-strokes\" aria-hidden=\"true\"></span>", Key("/nas"));
+    }
+
+    [Fact]
     public Task A_chosen_line_that_opens_a_window_closes_its_menu_popover_or_details() => NodeRun.Test("open-in-desk.test.mjs", TestContext.Current.CancellationToken, "OpenInDesk.js");
 
     // ---- the sign for a tab of its own (decision 1051) ----

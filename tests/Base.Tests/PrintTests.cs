@@ -2,15 +2,15 @@ using Base.Ui;
 
 namespace Base.Tests;
 
-/// <summary>The printed page (decision 951): print.css is linked for paper only, the line on top is written hidden, and the button is drawn by script only.</summary>
+/// <summary>The printed page (decision 951): print.css is linked for paper only, the line on top is written hidden, and the button stands from the first paint where a script runs.</summary>
 public class PrintTests
 {
     [Fact]
-    public void The_print_button_is_written_hidden_and_has_its_icon_and_words()
+    public void The_print_button_stands_from_the_start_and_has_its_icon_and_words()
     {
         var html = HtmlWriterTests.Render((ref Html h) => new PrintButton { Id = "print" }.Write(ref h), HtmlWriterTests.Texts(("print.label", "Print")));
 
-        Assert.StartsWith("<b-print hidden><button class=\"btn neutral\" type=\"button\" id=\"print\">", html);
+        Assert.StartsWith("<b-print><button class=\"btn neutral\" type=\"button\" id=\"print\">", html);
         Assert.Contains("#print\"", html);          // the set's own print, in whichever drawing the size takes
         Assert.Contains(">Print</button></b-print>", html);
     }

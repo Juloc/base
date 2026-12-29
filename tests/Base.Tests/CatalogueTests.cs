@@ -63,7 +63,7 @@ public class CatalogueTests
             Assert.Contains($"href=\"/base/catalog?group={Catalogue.GroupSlug(group)}\" aria-current=\"page\"", text);
             Assert.Equal("calls=3, trips=3, kb=220, declared=1", page.Headers.GetValues("X-Base-Budget").Single());
             var bytes = int.Parse(Regex.Match(StartAppKit.Counts(page), @"bytes=(\d+)").Groups[1].Value);
-            Assert.InRange(bytes, 1, 233_000);      // every group page stays under the page's budget; 232 000 until the links of the parts (decision 1083) met the newer examples of dev
+            Assert.InRange(bytes, 1, 245_000);      // every group page stays under the page's budget; 233 000 until the server wrote the open calendar and clock (decision 1123, about 10 kB on their group)
             largest = Math.Max(largest, bytes);
             html += text;
         }

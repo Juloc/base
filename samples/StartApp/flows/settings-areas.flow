@@ -1,14 +1,15 @@
 # The settings and the administration are each a list (a phone) or a swapped side menu (a wide screen): an area opens, "Back" leaves it (decision 859).
+# The arrow on a wide screen is the browser's back (decision 1061: it leads to the page before, which there is the first area), so the menu is left by its own row; a phone has the arrow alone.
 open /overview
 open /settings
 expect text Light or dark
 press Appearance Light or dark, colour, language
 expect url /settings/appearance
-press Back
+press Close Settings | Back
 expect url /*
 open /administration
 expect text Who may use the app
 press People Who may use the app, invitations, roles
 expect url /people
-press Back
+press Close Administration | Back
 expect url /*
