@@ -4,9 +4,12 @@ using Base.Ui;
 
 namespace Base.Web.Catalogue;
 
-/// <summary>One living example of the catalogue: <paramref name="Covers"/> are the public types of Base.Ui it shows (a type is covered when some example names it).</summary>
+/// <summary>
+/// One living example of the catalogue: <paramref name="covers"/> are the types it shows (of Base.Ui, a type is covered when some example names it). An app marks a static method without parameters that returns a
+/// component with it, and its part is drawn in the group "This app" (GUIDE, decision 1137); <paramref name="group"/> is then not read.
+/// </summary>
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
-internal sealed class ExampleAttribute(string group, string title, string note, params Type[] covers) : Attribute
+public sealed class ExampleAttribute(string group, string title, string note, params Type[] covers) : Attribute
 {
     public string Group => group;
     public string Title => title;
@@ -170,7 +173,7 @@ internal sealed class ExampleAlone(Catalogue.Entry entry, Func<string, string?>?
 }
 
 /// <summary>Writes the examples with their code, grouped; the page's one component.</summary>
-internal sealed class CatalogueView(string baseVersion, string? only = null, string? group = null, Func<string, string?>? query = null) : IComponent
+internal sealed class CatalogueView(string baseVersion, string? only = null, string? group = null, Func<string, string?>? query = null, IComponent? app = null) : IComponent
 {
     public void Write(ref Html h)
     {
@@ -192,11 +195,11 @@ internal sealed class CatalogueView(string baseVersion, string? only = null, str
             return;
         }
         // one page per group (decision 816): the bar links to the group pages
-        var current = Catalogue.GroupFor(group);
+        var current = app is not null && group == Catalogue.GroupSlug(CatalogueApp.Group) ? CatalogueApp.Group : Catalogue.GroupFor(group);
         var n = CatalogueForms.Count();
         h.Open(Tag.P); h.Class("muted"u8); h.Text($"base {baseVersion}: parts with a choice {n.Parts}, forms {n.Forms}, shown {n.Shown}, on the list {n.Listed}"); h.Close(Tag.P);
         h.Open(Tag.Nav); h.Class("cat-index"u8); h.Set(Attr.AriaLabel, "Groups");
-        foreach (var g in Catalogue.Groups)
+        foreach (var g in app is null ? Catalogue.Groups : [.. Catalogue.Groups, CatalogueApp.Group])
         {
             h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8);
             h.Set(Attr.Href, Catalogue.Path + "?group=" + Catalogue.GroupSlug(g)); if (g == current) h.Set(Attr.AriaCurrent, "page");
@@ -205,6 +208,7 @@ internal sealed class CatalogueView(string baseVersion, string? only = null, str
         h.Close(Tag.Nav);
         h.Open(Tag.Section); h.Class("cat-group"u8); h.Set(Attr.Id, GroupId(current));
         h.Open(Tag.H2); h.Class("cat-group-title"u8); h.Text(current); h.Close(Tag.H2);
+        if (current == CatalogueApp.Group) app!.Write(ref h);
         var entries = Catalogue.Entries.Where(e => e.Group == current).ToList();
         var inline = FormsInline.Contains(current);
         foreach (var e in entries)
@@ -300,7 +304,7 @@ internal sealed class CatalogueView(string baseVersion, string? only = null, str
 /// </summary>
 [Page("/base/catalog", Permissions.Session)]
 [Budget(Kb = 220)]   // (220 for the largest group page, 192 kB, one page per group, decision 816; the whole catalogue on one page had 610 once for the whole first wave of page patterns, decision 814: the list and item page, the head field, the settings layout, the form dialog; 590 with the list and item page examples, decision 812; 580 with the four state examples and their code, decision 810; 570 with the step card and the time zone pick of the first start, decision 802; 560 for the parts the apps wait for, decision 690, and the examples of post and swap, the bottom sheet and the add bar, decisions 731 and 732, and the options of decisions 590 to 596: six icons, three parts; 490 with the bar charts, decision 471; 470 with the explorer table, the action pill and the settings areas, decisions 421 and 422) a developer's page: every component, both icon packs (about 190 symbols) and the code of each example; it is not a page of an app's people
-internal sealed class CataloguePage(AppInfo info) : Page
+internal sealed class CataloguePage(AppInfo info, CatalogueApp app) : Page
 {
     private string? _only;
     private string? _scheme;
@@ -417,7 +421,7 @@ internal sealed class CataloguePage(AppInfo info) : Page
         Whole(page);
     }
 
-    private void Whole(PageBody page) => page.Title("catalog.title").Sub("catalog.sub").Badge("/", MenuBadge.Of(3)).Badge("/timeline", MenuBadge.Dot).Add(new ActionBar(null, null, new LinkButton("/base/catalog", "catalog.btn.primary", ButtonKind.Primary) { IconName = Ic.Check }, new LinkButton("/base/catalog", "catalog.btn.quiet", ButtonKind.Quiet) { IconName = Ic.X })).Add(new CatalogueView(info.BaseVersion, _only, _group, _query));     // the live example of the top bar's actions (decision of 2026-12-14)
+    private void Whole(PageBody page) => page.Title("catalog.title").Sub("catalog.sub").Badge("/", MenuBadge.Of(3)).Badge("/timeline", MenuBadge.Dot).Add(new ActionBar(null, null, new LinkButton("/base/catalog", "catalog.btn.primary", ButtonKind.Primary) { IconName = Ic.Check }, new LinkButton("/base/catalog", "catalog.btn.quiet", ButtonKind.Quiet) { IconName = Ic.X })).Add(new CatalogueView(info.BaseVersion, _only, _group, _query, new CatalogueAppView(info, app)));     // the live example of the top bar's actions (decision of 2026-12-14)
 }
 
 /// <summary>
