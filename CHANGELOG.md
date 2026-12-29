@@ -12,6 +12,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Coloured cards are a part** (decision 1151): `ColorCard`, `ColorCardGrid`, `ColorPlate` and `ColorSign`: a thing as one coloured surface with white writing, its plate, the large head of its page. New and opt-in; an app gives the colour with a class that sets `--card-color`.
 
+- **The heart as a key of its own** (`HeartKey`): for any row an app writes, answered in place by the same script as the heart of a card or a song.
+
 ## 2.0.1-dev.183 (tagged 29 Dec)
 
 - **A task board and the parts beside it, all opt-in** (decision 1147): `TaskRow.Card`, `TaskCards`, `ColumnBoard`, `TaskDays`, `TabPanel.Fill`, `NavLink.Mark`/`Count` in `Tabs`, `StarToggle`, `CatMark`, `ReviewGroup`/`ReviewCard`, `NameCell`, `ShareCell`, `CheckWrap`, `MarkedFields`, `FieldPair.NarrowFirst`, `NoteLine`, `EndBox`. An app's own CSS for such things can go.
