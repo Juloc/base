@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.173 (on dev; the release will be 2.0.1)
 
+- **CoverThumb can be square and carry a sign** (`Square`, `Sign`, `CoverThumb.Without`): the cover of an album or a playlist in a row; where a picture is missing or cannot be loaded the sign shows instead of a broken picture.
+
 ## 2.0.1-dev.172 (tagged 29 Dec)
 
 - **Fixed: a reload on a phone brings the desk back to the program in front, on the page it showed** (decision 1132); Home stays Home. A pull down in a program loads that program alone, the desk under it no more. Every app needs this base for its own page and the pull (`dock.js`, `FramePull.js`); the desk itself only the lift of its host.
