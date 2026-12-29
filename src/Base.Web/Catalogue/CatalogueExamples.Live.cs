@@ -70,7 +70,7 @@ internal static partial class CatalogueExamples
 
     private readonly record struct AskedRow(string Name, string State);
 
-    [Example("Parts with script", "Search that runs", "Several sources are asked and answer one after the other: a chip per source with a ring while it is asked (Chip.Waiting), then its number, or in red why it has none; and a table whose last rows are still on their way (Table.Waiting), so nothing moves when they come. TwoWordActions keeps room for two keys with words from the start. In a LiveRegion with Waiting the piece is asked for once more as soon as the stream is open, so an answer from before is not missed. In a window use the size 'w' of DialogCard: as wide as a page and always as high as the window.")]
+    [Example("Choose and tidy", "Search that runs", "Several sources are asked and answer one after the other: a chip per source with a ring while it is asked (Chip.Waiting), then its number, or in red why it has none; and a table whose last rows are still on their way (Table.Waiting), so nothing moves when they come. TwoWordActions keeps room for two keys with words from the start. In a LiveRegion with Waiting the piece is asked for once more as soon as the stream is open, so an answer from before is not missed. In a window use the size 'w' of DialogCard: as wide as a page and always as high as the window.", typeof(Chips), typeof(Table<>))]
     private static IComponent SearchThatRunsExample()
     {
         // show
@@ -80,7 +80,7 @@ internal static partial class CatalogueExamples
             new Table<AskedRow>([new("backup-2026-12.zip", "Ready"), new("backup-2026-11.zip", "Ready")], columns, "catalog.empty.title")
             {
                 Explorer = true, Waiting = 2, TwoWordActions = true,
-                Actions = static (ref Html h, AskedRow r) => { RowAction.Link(ref h, Here, "", "", "docview.download", Ic.Download, RowKind.Main); RowAction.Link(ref h, Here, "", "", "common.search", Ic.Search, RowKind.Main); },
+                Actions = static (ref Html h, AskedRow r) => { RowAction.Link(ref h, "/base/catalog#", "queue", "", "docview.download", Ic.Download, RowKind.Main); RowAction.Link(ref h, "/base/catalog#", "start", "", "common.search", Ic.Search, RowKind.Main); },
             }).Class("stack");
         // end
     }
