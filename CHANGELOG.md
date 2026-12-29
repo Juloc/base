@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.165 (on dev; the release will be 2.0.1)
 
+- **New: `PageResult.Problem`** (decision 1128): a redirect whose message says that something did not work, with a warning sign instead of the check; it stays until it is closed.
+
 ## 2.0.1-dev.164 (tagged 29 Dec)
 
 - **New: a window for a list to choose from** (`DialogCard` with the size `w`, decision 1127): as wide as a page and always as high as the window, so nothing moves while its rows come in. A form in a window that only asks (a filter bar) is answered in the window; the cursor stays in its field.
