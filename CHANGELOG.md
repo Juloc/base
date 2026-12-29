@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.171 (on dev; the release will be 2.0.1)
 
+- **Fixed: a reload on a phone brings the desk back to the program in front, on the page it showed** (decision 1132); Home stays Home. A pull down in a program loads that program alone, the desk under it no more. Every app needs this base for its own page and the pull (`dock.js`, `FramePull.js`); the desk itself only the lift of its host.
+
 ## 2.0.1-dev.170 (tagged 29 Dec)
 
 - **The keys and lines over a video, a book and a player are the kit's raised ones** (OverKey, OverTool, OverPanel): they had a flat look of their own.

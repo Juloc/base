@@ -41,10 +41,13 @@ test('a framed page says its wish for the keys at the desk\'s origin, again afte
   assert.deepEqual(heard, [true]);
 });
 
-test('on a phone the page opens its own link: open says false and sends nothing', async () => {
-  const sent = [], parent = { postMessage: (m) => sent.push(m) };
-  Object.assign(globalThis, { parent, name: 'b-phone-shell', location: { href: 'https://remote.example/', origin: 'https://remote.example' }, addEventListener: () => {}, document: { querySelector: () => ({ content: 'https://os.example' }) } });
+test('on a phone the page says where it stands, loads the pull, and opens its own link: open says false (decision 1132)', async () => {
+  const sent = [], head = [], parent = { postMessage: (m) => sent.push(m) };
+  Object.assign(globalThis, { parent, name: 'b-phone-shell', location: { href: 'https://remote.example/', origin: 'https://remote.example' }, addEventListener: () => {}, document: { querySelector: () => ({ content: 'https://os.example' }), createElement: () => ({}), head: { append: (e) => head.push(e) } } });
   const { baseDesk } = await import('./dock.mjs?phone');
+  assert.deepEqual(sent, [{ t: 'base.desk.at', url: 'https://remote.example/' }]);
+  assert.deepEqual(head.map((e) => String(e.src).split('/').at(-1)), ['FramePull.js']);
+  sent.length = 0;
   assert.equal(baseDesk.open('/session/7', 'x'), false);
   assert.deepEqual(sent, []);
   globalThis.name = '';
