@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.180 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.181 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.180 (tagged 29 Dec)
 
 - **One chat part** (decision 1143): `ChatView` with a composer, `ChatList`, `page.ChatHeader`, answer blocks (`ChatFigure`, `ChatRows`, `ChatChart`, `ChatSource`) and `ChatRun`/`ChatRuns` for a streaming answer the server renders; try it at `/base/catalog/chat`. New `Tag.BChat`, `Attr.Start`.
 
