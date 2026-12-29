@@ -19581,7 +19581,22 @@
           "access": "init"
         },
         {
+          "name": "NewHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NewKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Source",
           "type": "string",
           "access": "init"
         },

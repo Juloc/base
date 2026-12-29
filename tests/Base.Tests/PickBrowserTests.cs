@@ -71,6 +71,34 @@ public partial class SoftNavBrowserTests
     }
 
     [Fact]
+    public async Task A_new_one_made_over_the_window_of_several_is_ticked_and_nothing_ticked_before_is_lost()
+    {
+        await using var page = await Page.OpenAsync();
+        await page.LoadAsync("/base/catalog?only=pick-field--several&bare=1", 390);
+        const string sent = "[...document.querySelectorAll('input[name=budget_accounts]:checked')].map(b => b.value).join()";
+        await page.ClickAsync(".pf-key");
+        await page.ClickAsync(".ck-list input[value=cash]");
+        await page.ClickAsync(".pf-new");
+        await page.UntilAsync("document.querySelector('#pick-new-pf input[name=name]')");
+        await page.RunAsync("document.querySelector('#pick-new-pf input[name=name]').value = 'Made here'; document.querySelector('[form=pick-new-pf]').click()");
+        await page.UntilAsync($"{sent} === 'everyday,closed,buffer,trip,cash,new' && document.querySelector('[data-pf-count]').textContent === '6' && document.querySelector('.pf-win').open");
+        await page.ClickAsync("[data-pf-apply]");
+        await page.UntilAsync("document.querySelector('.pf-more').textContent === '+3'");
+        page.AssertQuiet();
+    }
+
+    [Fact]
+    public async Task On_a_low_window_the_list_of_several_scrolls_and_the_key_new_stays_in_sight()
+    {
+        await using var page = await Page.OpenAsync();
+        await page.LoadAsync("/base/catalog?only=pick-field--several&bare=1", 390);
+        await page.SizeAsync(390, 560);
+        await page.ClickAsync(".pf-key");
+        await page.UntilAsync("(() => { const w = document.querySelector('.pf-win'), l = w.querySelector('.ck-list'), n = w.querySelector('.pf-new').getBoundingClientRect(), f = w.querySelector('.sheet-foot').getBoundingClientRect(); return l.scrollHeight > l.clientHeight && n.top >= l.getBoundingClientRect().bottom && n.bottom <= f.top + 1; })()");
+        page.AssertQuiet();
+    }
+
+    [Fact]
     public async Task A_long_name_beside_a_figure_stays_whole_and_the_figure_goes_behind_the_second_line()
     {
         await using var page = await Page.OpenAsync();
@@ -99,6 +127,8 @@ public partial class SoftNavBrowserTests
             await SendAsync("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyDown", ["key"] = key, ["windowsVirtualKeyCode"] = code, ["text"] = text });
             await SendAsync("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyUp", ["key"] = key, ["windowsVirtualKeyCode"] = code });
         }
+
+        public Task SizeAsync(int width, int height) => SendAsync("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = width, ["height"] = height, ["deviceScaleFactor"] = 1, ["mobile"] = false });
 
         public Task TypeAsync(string text) => SendAsync("Input.insertText", new JsonObject { ["text"] = text });
     }

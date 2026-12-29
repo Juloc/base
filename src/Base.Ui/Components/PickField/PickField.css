@@ -25,10 +25,9 @@ b-choose { min-width: 0; }
 .pf-one > .icon { flex: none; color: var(--text-2); }
 /* its window: the tree of check boxes takes the list's place, the search and the keys stand still */
 @media (scripting: enabled) {
-  .pf-win .pf-body > .ck { flex: 0 1 auto; min-height: 0; }
   .pf-win .ck > * { flex: none; }
   .pf-win .ck > .ck-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-  .pf-win .pf-body.long > .ck, .pf-win .pf-body.long > .ck > .ck-list { flex-basis: 100dvh; }
+  .pf-win .pf-body.long > .ck > .ck-list { flex-basis: 100dvh; }
 }
 
 .pf-recent { display: grid; gap: var(--s1); }

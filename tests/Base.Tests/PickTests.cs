@@ -93,6 +93,17 @@ public class PickTests
     }
 
     [Fact]
+    public void Several_have_the_key_new_under_their_rows_as_the_field_of_one_has_it()
+    {
+        PickRow[] rows = [new("a", "A")];
+        var laid = Write(new PickManyField("acc", "l", FormState.Empty, rows) { NewHref = "/c/new", Source = "/c/rows" });
+        Assert.Contains("data-pf-source=\"/c/rows\" data-pf-name=\"acc\"", laid);
+        Assert.Contains("<button class=\"btn go pf-new\" type=\"button\" data-pf-card=\"/c/new\">", laid);
+        Assert.Contains("<a class=\"btn go pf-new\" href=\"/c/new\">", Write(new PickManyField("acc", "l", FormState.Empty, rows) { NewHref = "/c/new" }));
+        Assert.DoesNotContain("pf-new", Write(new PickManyField("acc", "l", FormState.Empty, rows)));
+    }
+
+    [Fact]
     public void The_check_tree_ticks_a_parent_from_its_rows_and_dashes_it_while_only_some_are_ticked()
     {
         PickRow[] rows = [new("g", "Group"), new("a", "A", "g"), new("b", "B", "g"), new("h", "Head") { Choosable = false }, new("c", "C", "h")];
