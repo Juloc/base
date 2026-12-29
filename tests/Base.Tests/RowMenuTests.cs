@@ -37,4 +37,11 @@ public class RowMenuTests
         Assert.DoesNotContain("data-keep", html);
         Assert.DoesNotContain("data-f=", html);
     }
+
+    [Fact]
+    public void A_row_without_an_id_has_its_key()
+    {
+        Assert.Contains("data-id=\"42\"", Render(TableMenu<Mail>.ByKey(static _ => "42", MenuItem.Link("t.read", "/x/{id}", Ic.Eye))));
+        Assert.Throws<ArgumentException>(() => Render(TableMenu<Mail>.ByKey(static _ => "a/b", MenuItem.Link("t.read", "/x/{id}", Ic.Eye))));
+    }
 }

@@ -9427,7 +9427,8 @@
       "purpose": "A card whose head opens its body.",
       "ids": [
         "folding-card",
-        "a-choice-for-all-of-a-card"
+        "a-choice-for-all-of-a-card",
+        "season-with-a-switch"
       ],
       "entries": [
         {
@@ -9441,6 +9442,12 @@
           "title": "A choice for all of a card",
           "group": "Records and totals",
           "purpose": "FoldCard.Under with a FormSegmented that may be empty (NoneKey): the name and the number of the card, under them one choice for everything it holds, seen folde…"
+        },
+        {
+          "id": "season-with-a-switch",
+          "title": "Season with a switch",
+          "group": "Records and totals",
+          "purpose": "FoldCard.Middle for a list of cards opened one after another: a PostSwitch as the Lead, the chevron exactly in the middle, the keys at the right; under the nam…"
         }
       ],
       "variants": [],
@@ -9458,13 +9465,28 @@
           "access": "init"
         },
         {
+          "name": "Flush",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Id",
           "type": "string",
           "access": "init"
         },
         {
+          "name": "Later",
+          "type": "ValueTuple<string, string, string>?",
+          "access": "init"
+        },
+        {
           "name": "Lead",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Middle",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -9475,6 +9497,11 @@
         {
           "name": "Quiet",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "IComponent[]",
           "access": "init"
         },
         {
@@ -13961,7 +13988,8 @@
             "Accent",
             "Warn",
             "Info",
-            "Quiet"
+            "Quiet",
+            "Danger"
           ]
         }
       ],
@@ -14730,6 +14758,60 @@
       ]
     },
     {
+      "name": "MediaNote",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "FoldCard.Middle for a list of cards opened one after another: a PostSwitch as the Lead, the chevron exactly in the middle, the keys at the right; under the nam…",
+      "ids": [
+        "season-with-a-switch"
+      ],
+      "entries": [
+        {
+          "id": "season-with-a-switch",
+          "title": "Season with a switch",
+          "group": "Records and totals",
+          "purpose": "FoldCard.Middle for a list of cards opened one after another: a PostSwitch as the Lead, the chevron exactly in the middle, the keys at the right; under the nam…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaAvailability",
+          "values": [
+            "None",
+            "Have",
+            "Downloading",
+            "Requested",
+            "Requestable",
+            "Missing",
+            "Partial",
+            "Searching",
+            "Upcoming"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Percent",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "MediaAvailability",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(MediaAvailability State, string Text)"
+      ]
+    },
+    {
       "name": "MediaPeople",
       "folder": "src/Base.Ui/Components/MediaPanels",
       "purpose": "What stands under the head of a title, inside a TabPanel: PanelPart (a heading with a link or a switch at its right), PanelCols (a wide column and a narrower o…",
@@ -15162,7 +15244,8 @@
             "Accent",
             "Warn",
             "Info",
-            "Quiet"
+            "Quiet",
+            "Danger"
           ]
         }
       ],
@@ -15825,7 +15908,8 @@
             "Auto",
             "Narrow",
             "Bar",
-            "Words"
+            "Words",
+            "Short"
           ]
         },
         {
@@ -15939,7 +16023,8 @@
             "Auto",
             "Narrow",
             "Bar",
-            "Words"
+            "Words",
+            "Short"
           ]
         }
       ],
@@ -20004,6 +20089,35 @@
       ]
     },
     {
+      "name": "PostSwitch",
+      "folder": "src/Base.Ui/Components/Switch",
+      "purpose": "FoldCard.Middle for a list of cards opened one after another: a PostSwitch as the Lead, the chevron exactly in the middle, the keys at the right; under the nam…",
+      "ids": [
+        "season-with-a-switch"
+      ],
+      "entries": [
+        {
+          "id": "season-with-a-switch",
+          "title": "Season with a switch",
+          "group": "Records and totals",
+          "purpose": "FoldCard.Middle for a list of cards opened one after another: a PostSwitch as the Lead, the chevron exactly in the middle, the keys at the right; under the nam…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Key",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string action, bool on, string labelKey, string next)"
+      ]
+    },
+    {
       "name": "PressRow",
       "folder": "src/Base.Ui/Components/MediaPanels",
       "purpose": "What a person says of a title and how an account elsewhere agrees: SyncLine (in step, on its way, needs the person), SyncTable (two places line by line), OwnTi…",
@@ -20916,7 +21030,9 @@
             "Main",
             "Quiet",
             "Danger",
-            "Done"
+            "Done",
+            "Wide",
+            "WideDanger"
           ]
         }
       ],
@@ -21148,7 +21264,9 @@
             "Main",
             "Quiet",
             "Danger",
-            "Done"
+            "Done",
+            "Wide",
+            "WideDanger"
           ]
         }
       ],
@@ -24952,6 +25070,11 @@
           "access": "init"
         },
         {
+          "name": "Leads",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Next",
           "type": "string",
           "access": "init"
@@ -25119,7 +25242,9 @@
         }
       ],
       "variants": [],
-      "factories": [],
+      "factories": [
+        "ByKey"
+      ],
       "states": [],
       "members": [
         {
@@ -25145,6 +25270,11 @@
         {
           "name": "KeepColumn",
           "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "Func<TRow, string>",
           "access": "init"
         },
         {
