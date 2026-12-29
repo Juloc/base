@@ -8,12 +8,12 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`PickField` and `CheckTree` no longer break the page on an error code without words of its own:** they say that the value is not valid, as every other field does.
 - **A form field named "method"** no longer hides how its form is sent from the scripts (dialogs, parts of a page, job keys, notices).
-
-## 2.0.1-dev.160 (tagged 29 Dec)
-
 - **The desk grows no part after the load** (decision 1125): resize handles, the grip of a movable block and the connection mark stand from the start; the battery and the question to install come with the next page (cookies `b_battery`, `b_install`).
 - **The arrows of tabs and seasons are there or not from the first paint,** and the chosen tab is in sight without a jump (decision 1110); a browser without scroll timelines has no arrows. Nothing to change in an app.
 - **The open calendar and the open clock stand finished at the first paint** (decision 1123): the server writes them, the script only wires them; nothing to change in an app, the look is the same.
+
+## 2.0.1-dev.160 (tagged 29 Dec)
+
 - **`BaseAppOptions.WasmUnder`:** WebAssembly only for the answers under named paths; every other page keeps the strict policy (SEC-02, decision 1117). `AllowWasm` stays for an app that needs it everywhere.
 - **New: `OverKey` and `OverTool`** (decision 1118): the round keys and the keys with a word over a video, a book or a cover. A row of a list with the class `playing` shows three bars instead of its number.
 - **A field in a panel of the app's bar keeps the focus on a phone:** the dock steps aside while a person types, and took the panel that opened from its own bar along.
