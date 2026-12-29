@@ -392,14 +392,14 @@ public partial class SoftNavBrowserTests
         private static string? Chrome() => new[] { Environment.GetEnvironmentVariable("WALK_CHROME"), "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
             @"C:\Program Files\Google\Chrome\Application\chrome.exe", @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" }.FirstOrDefault(p => p is not null && File.Exists(p));
 
-        public static async Task<Page> OpenAsync(string before = "", string role = "viewer", Action<Microsoft.AspNetCore.Builder.WebApplicationBuilder>? configure = null, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null)
+        public static async Task<Page> OpenAsync(string before = "", string role = "viewer", Action<Microsoft.AspNetCore.Builder.WebApplicationBuilder>? configure = null, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null, Action<Microsoft.AspNetCore.Builder.WebApplication>? map = null)
         {
             var chrome = Chrome();
             Assert.SkipWhen(chrome is null, "no Chromium on this machine (WALK_CHROME names one)");
             var page = new Page { _db = await TestDb.CreateAsync(migrate: false) };
             try
             {
-                page._kit = await StartAppKit.StartAsync(page._db, listen: true, configure: configure,
+                page._kit = await StartAppKit.StartAsync(page._db, listen: true, configure: configure, map: map,
                     options: o => (options ?? (x => x))(o) with { FrameBar = () => new Base.Web.Catalogue.FrameBarDemo(), SecondFactor = Base.Accounts.SecondFactorMode.Optional });
                 var person = await page._kit.AddPersonAsync("Test Viewer", role, "en");
                 await page.StartAsync(chrome!);

@@ -38,6 +38,21 @@ public class RowCoverTests
         Assert.Equal(3, stack.Split("alt=\"\"").Length - 1);
     }
 
+    [Fact]
+    public void A_square_cover_with_a_sign_has_the_sign_under_the_picture_and_stands_alone_without_one()
+    {
+        var cover = Render(new CoverThumb("/a.png") { Square = true, Sign = Ic.Music });
+        Assert.StartsWith("<span class=\"cover-thumb cover-sq cover-sign\" aria-hidden=\"true\"><svg", cover);
+        Assert.Contains("width=\"44\" height=\"44\"", cover);
+        Assert.Contains("<b-picture></b-picture></span>", cover);
+        var none = Render(CoverThumb.Without(Ic.Music, square: true));
+        Assert.Contains("cover-sign", none);
+        Assert.DoesNotContain("<img", none);
+        var stack = Render(new CoverThumb("/a.png", "/b.png") { Sign = Ic.Music });
+        Assert.DoesNotContain("cover-sign", stack);
+        Assert.Equal(2, stack.Split("<b-picture>").Length - 1);
+    }
+
     [Theory]
     [InlineData("https://example.com/a.png")]
     [InlineData("//example.com/a.png")]
