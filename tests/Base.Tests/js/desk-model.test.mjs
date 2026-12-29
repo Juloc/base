@@ -1,7 +1,7 @@
 // The taskbar's model (decision 819): the strokes of a key, the rows of the window list, what the X closes, and what is dropped as stale. Run by DeskTaskbarTests in node on a copy of DeskModel.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, startPlace, WALL_ROW, keyState, keyMenu, mergeOrder, moveTo, sortValid, edgeScroll, sortIndex, dropIndex, menuTab, longestPlace } from './DeskModel.js';
+import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, startPlace, keptPlace, keepPlace, WALL_ROW, keyState, keyMenu, mergeOrder, moveTo, sortValid, edgeScroll, sortIndex, dropIndex, menuTab, longestPlace } from './DeskModel.js';
 
 const w = (id, app, over = {}) => ({ session: '', id, app, title: 'T' + id, min: false, front: false, ...over });
 
@@ -161,4 +161,21 @@ test('a window no link opened takes the picture of the longest place that holds 
   assert.equal(longestPlace('/settings', places), 3);
   assert.equal(longestPlace('/storex', places), -1);
   assert.equal(longestPlace('/other', places), -1);
+});
+
+test('a closed window comes back where it was, as large as it was, full or snapped too', () => {
+  const at = { x: 0.2, y: 0.1, w: 0.5, h: 0.7 };
+  let kept = keepPlace({}, 'remote', at, 'max');
+  assert.deepEqual(keptPlace(kept, 'remote'), { ...at, state: 'max' });          // full, and under it the place it gets back when it is made small
+  kept = keepPlace(kept, 'files', at, 'min', 'left');
+  assert.equal(keptPlace(kept, 'files').state, 'left', 'closed while minimised: as it was before');
+  assert.equal(keptPlace(keepPlace(kept, 'files', at, 'min'), 'files').state, 'normal');
+  assert.equal(keptPlace(keepPlace(kept, 'remote', at, 'normal'), 'remote').state, 'normal', 'the last time counts');
+  assert.equal(keptPlace(kept, 'mail'), null); assert.equal(keptPlace(kept, 'constructor'), null);
+});
+test('a kept place that is broken or out of reach is not used, and only so many are kept', () => {
+  for (const bad of [null, [], 'x', { a: 1 }, { a: {} }, { a: { x: 0.99, y: 0, w: 0.5, h: 0.5 } }, { a: { x: 0, y: -1, w: 0.5, h: 0.5 } }, { a: { x: 0, y: 0, w: 0, h: 0.5 } }, { a: { x: -0.6, y: 0, w: 0.6, h: 0.5 } }]) assert.equal(keptPlace(bad, 'a'), null);
+  assert.equal(keptPlace({ a: { x: 0, y: 0, w: 1, h: 1, state: 'min' } }, 'a').state, 'normal');
+  let kept = null; for (let i = 0; i < 80; i++) kept = keepPlace(kept, 'app' + i, { x: 0, y: 0, w: 1, h: 1 }, 'max');
+  assert.equal(Object.keys(kept).length, 60); assert.ok(keptPlace(kept, 'app79')); assert.equal(keptPlace(kept, 'app0'), null);
 });
