@@ -45,7 +45,7 @@ public sealed class ChatList(IReadOnlyList<ChatListItem> chats) : IComponent
     }
 }
 
-/// <summary>The head of a chat page, the same in every app: the title, the way back, "New chat" and ONE menu with words. On a wide window they stand in the page's head (never a pill under the composer), on a phone in the top bar.</summary>
+/// <summary>The head of a chat page, the same in every app: the title, the way back, "New chat" and ONE menu with words. They stand where the framework puts the actions of a page: in the pill on a wide window (the composer stays above it), in the top bar on a phone.</summary>
 public static class ChatHead
 {
     public static PageBody ChatHeader(this PageBody page, string title, string back, string? newHref = null, params MenuItem[] menu)
