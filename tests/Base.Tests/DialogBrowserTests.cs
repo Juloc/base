@@ -76,4 +76,23 @@ public partial class SoftNavBrowserTests
         await page.UntilAsync("!document.querySelector('dialog[open]')");
         page.AssertNoScriptError();
     }
+
+    [Theory]
+    [InlineData(1440)]
+    [InlineData(390)]
+    public async Task A_press_in_a_row_of_a_window_leaves_the_row_where_it_was(int width)
+    {
+        await using var page = await Page.OpenAsync(role: "admin");
+        await page.WidthAsync(width, 800);
+        await page.LoadAsync("/base/catalog?group=choose-and-tidy", width);
+        await page.RunAsync("{ const a = document.createElement('a'); a.href = '/base/catalog/dialog?rows=1&size=w'; a.dataset.dialog = ''; document.querySelector('main').append(a); a.click(); }");
+        await page.UntilAsync("document.querySelectorAll('dialog[open] .sheet-body li').length === 40");
+        await Task.Delay(700, TestContext.Current.CancellationToken);          // the window rises
+        await page.RunAsync("window.__row = () => [...document.querySelectorAll('dialog[open] .sheet-body li')][29]; __row().scrollIntoView({ block: 'center' }); window.__top = __row().getBoundingClientRect().top; __row().querySelector('button').click()");
+        await page.UntilAsync("__row()?.textContent.includes('pressed')");
+        await Task.Delay(200, TestContext.Current.CancellationToken);
+        Assert.True(await page.IsAsync("Math.abs(__row().getBoundingClientRect().top - __top) < 3"), await page.TextAsync("'' + (__row().getBoundingClientRect().top - __top)"));
+        Assert.True(await page.IsAsync("document.querySelector('dialog[open]').contains(document.activeElement)"));
+        page.AssertNoScriptError();
+    }
 }

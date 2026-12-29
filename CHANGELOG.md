@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.166 (on dev; the release will be 2.0.1)
 
+- **A press in a row of a window leaves the row where it was** (decision 1129): the window that answers used to begin at its top again, so adding several things from a long list meant scrolling back each time.
+
 ## 2.0.1-dev.165 (tagged 29 Dec)
 
 - **New: `PageResult.Problem`** (decision 1128): a redirect whose message says that something did not work, with a warning sign instead of the check; it stays until it is closed.
