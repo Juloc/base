@@ -404,3 +404,5 @@ One line per decision since 728 (the owner, 13 Dec 2026): the number, what was d
 
 1139. **Dead options of the media and badge parts are removed (27 Dec 2026).** `MediaCard.Load`, `MediaItem.Load`, `Badge.Fit` (with `BadgeFit.css`) and `Badge.Fixed` (with `fixedWidth`): no app used them on its `dev`. The suggestion card keeps its even width by an internal switch.
 
+1140. **`check-gh.sh` judges a push run by the branch's own workflow file (27 Dec 2026).** GitHub reports a run's workflow name from the default branch, so an app whose branch renamed its workflow to `build` got "Server" and no run (School Notes). The script reads the path of the run's workflow and takes the run whose file in the branch says `name: build` or `tests`. Completes 1136.
+
