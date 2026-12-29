@@ -104,7 +104,7 @@ public partial class SoftNavBrowserTests
     public async Task A_long_row_of_tabs_is_walked_with_its_keys_and_the_wheel()
     {
         const string Bar = "document.querySelector('.swipe-end').parentElement.querySelector(':scope > .tabbar.swipe')";
-        static string Key(int step) => $"getComputedStyle({Bar}.parentElement.querySelector(':scope > .swipe-end[data-step=\"{step}\"]')).display === 'grid'";
+        static string Key(int step) => $"getComputedStyle({Bar}.parentElement.querySelector(':scope > .swipe-end[data-step=\"{step}\"]')).visibility === 'visible'";
         await using var page = await Page.OpenAsync(role: "admin");
         await page.WidthAsync(1440);
         await page.LoadAsync("/base/catalog?only=title-tabs", 1440);

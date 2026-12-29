@@ -9,10 +9,12 @@ globalThis.HTMLElement = class { previousElementSibling = null; dataset = { sign
 globalThis.document = { createElementNS: (_, tag) => ({ tag, set: {}, kids: [], classList: names(), setAttribute(n, v) { this.set[n] = v; }, append(...k) { this.kids.push(...k); } }) };
 globalThis.HTMLImageElement = class {
   constructor(state) { Object.assign(this, { complete: true, currentSrc: '/a.svg', naturalWidth: 0, asked: 0, on: {}, classList: names() }, state); }
+  getBoundingClientRect() { return this.box ?? { top: 0, left: 0, bottom: 100, right: 100 }; }
   decode() { this.asked++; return this.shows ? Promise.resolve() : Promise.reject(new Error('EncodingError')); }
   addEventListener(name, run) { this.on[name] = run; }
   before(el) { this.sign = el; }
 };
+globalThis.innerWidth = 390; globalThis.innerHeight = 800;
 globalThis.customElements = { define: (_, type) => { Picture = type; } };
 await import('./MediaPicture.js');
 
@@ -44,4 +46,10 @@ test('a picture that fails later is lost and no longer waits', async () => {
   img.on.error({ type: 'error' });
   assert.equal(img.classList.has('lost'), true);
   assert.equal(img.classList.has('coming'), false);
+});
+test('a picture below or beside the window is never hidden while it waits: nothing goes from a page', async () => {
+  for (const box of [{ top: 900, left: 0, bottom: 1100, right: 100 }, { top: 0, left: 1100, bottom: 200, right: 1240 }]) {
+    const img = await put({ complete: false, currentSrc: '', box });
+    assert.equal(img.classList.has('coming'), false);
+  }
 });

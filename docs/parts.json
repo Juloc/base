@@ -2763,6 +2763,11 @@
       "states": [],
       "members": [
         {
+          "name": "FirstDay",
+          "type": "DayOfWeek",
+          "access": "init"
+        },
+        {
           "name": "Id",
           "type": "string",
           "access": "init"
