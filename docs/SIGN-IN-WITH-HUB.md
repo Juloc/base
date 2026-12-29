@@ -119,3 +119,11 @@ An app on the pages of 1.0 (`AddBase`) uses the same flow and the same code; wha
 - **Sign-out** of a person of the hub goes on to the hub's `end-session` with the hint, as before (through the same kind of page).
 - **The continue door** `GET /api/auth/hub/continue` (when a question comes first) is one more of these endpoints; its proof is the cookie of the pending row.
 - **Which of these endpoints exist** is one list, `RawDoors` in `Base.Web`, with the proof each one answers with (the own origin, the session and its form token, the state of the flow, a signed token); a test fails for an endpoint under `/api` that is not on it.
+
+## Set at the hub, valid in the app (decision 1138)
+
+A hub may say about a person: **language** (the standard claim `locale`), **time zone** (`zoneinfo`), and light or dark, colour and density (one claim of the family, `base_ui`: `{"scheme": "dark", "accent": "#00897b", "density": "compact"}`). A claim that is not there means "not set at the hub". The app takes only these five, checks each with the rule of the setting, keeps them apart from the person's own settings (`hub_settings`, by the hub's address and `sub`) and removes them with the link to the hub.
+
+- **At sign-in** the claims of the ID token replace what was stored for the person.
+- **When something changes** the hub posts to the back-channel logout address a form with `settings_token` (not `logout_token`): a JWT signed with the hub's key, header `typ` `settings+jwt`, claims `iss`, `aud` (the app's client id), `sub`, `iat`, `exp`, `jti`, `events: {"urn:base:event:settings": {}}` and the values above (all of them; what is missing is cleared). No `nonce`. It is checked like the logout token (signature, issuer, audience, lifetime, `iat` at most five minutes old, `jti` once); neither token is taken for the other. A `sub` the app does not know is answered 200 and changes nothing.
+

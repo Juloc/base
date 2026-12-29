@@ -48,7 +48,7 @@ public class DeskDockTests
         Assert.DoesNotContain("insertAdjacentHTML", desk);
         Assert.DoesNotContain("DOMParser", desk);
         Assert.DoesNotContain("createContextualFragment", desk);
-        Assert.Single(Regex.Matches(desk, @"(?<!port\.)addEventListener\('message'"));         // ONE listener on the window (the port of a page of its own server is that page's alone, decision 1049)
+        Assert.Single(Regex.Matches(desk, @"(?<!port\.|looks\.)addEventListener\('message'"));         // ONE listener on the window (the port of a page of its own server is that page's alone, decision 1049; the channel 'base.look' is this origin's alone, decision 1138)
         Assert.Contains("acceptOpen(e, ", desk);
         Assert.Contains("acceptAsk(e, this.#frameOf(win).contentWindow, this.#originOf(win), this.#docked(win), location.origin)", desk);      // decision 1069
         Assert.Contains("f.contentWindow === e.source", desk);
