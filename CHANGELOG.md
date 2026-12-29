@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.176 (on dev; the release will be 2.0.1)
 
+- **What is under the mouse has one source**: every hover asks `--hover-share` (raised plates) and `--hover` (quiet grounds); `Look.Default with { Hover = Hover.Strong }` gives an app the accent itself under the mouse. Without it nothing changes.
+- **The parts of an OverPanel keep their distance**: a search field, tabs and a list no longer touch.
+
 ## 2.0.1-dev.175 (tagged 29 Dec)
 
 - **MediaHero can show a sign where the poster is missing** (`PosterSign`), and **OverKey has the main key of a bar** (`OverKeySize.MainInBar`, 48 px in the accent).

@@ -140,8 +140,9 @@ public class HoverContrastTests
         {
             "--over-tint: light-dark(oklch(from var(--accent) 0.55 c h), oklch(from var(--accent) 0.7 c h));",
             "--over-soft: light-dark(oklch(from var(--accent-base) 0.55 min(c, 0.15) h / 0.11), oklch(from var(--accent-base) 0.8 min(c, 0.12) h / 0.14));",
-            "--over-plate: color-mix(in oklab, var(--over-tint) 10%, var(--own));",
-            "--over-row: color-mix(in oklab, var(--over-tint) 10%, var(--key-fill));",
+            "--over-plate: color-mix(in oklab, var(--over-tint) var(--hover-share), var(--own));",
+            "--over-row: color-mix(in oklab, var(--over-tint) var(--hover-share), var(--key-fill));",
+            "--hover-share: 10%;",
             "--over-shade: light-dark(oklch(from var(--own) clamp(0, (0.45 - l) * 1000, 1) 0 0), oklch(from var(--own) clamp(0, (0.78 - l) * 1000, 1) 0 0));",
             "--over-filled: color-mix(in oklab, var(--over-shade) 9%, var(--own));",
             "--over-tinted: color-mix(in oklab, var(--btn-ink) 12%, var(--own));",
@@ -171,5 +172,44 @@ public class HoverContrastTests
                 if (share < 0.7) faults.Add($"{accent[0]}, {key.Kind}: {share:P0} of the violet's answer");
             }
         Assert.True(faults.Count == 0, $"{(dark ? "dark" : "light")}: {string.Join("; ", faults)}");
+    }
+
+    /// <summary>The strong step (<see cref="Look.Hover"/>): the accent itself under the mouse, said on one line of tokens.css, with words that stay readable on it.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_strong_hover_is_one_line_and_its_words_stay_readable_with_every_accent(bool dark)
+    {
+        Assert.Contains(":root[data-hover=\"strong\"] { --hover-share: 42%; --hover: color-mix(in oklab, var(--over-tint) 34%, transparent); }", Repo.Read("src", "Base.Ui", "Kit", "tokens.css"));
+        var faults = new List<string>();
+        foreach (var accent in Accents)
+        {
+            var from = accent[dark ? 2 : 1];
+            var source = from.Length == 0 ? Lch(0.55, 0.25, 286) : Hex(from);
+            double c = source.C, hue = source.H;
+            var tint = Lch(dark ? 0.7 : 0.55, c, hue);
+            var surface = dark ? Lch(0.185, Math.Min(c, 0.016), hue) : Lch(1, 0, 0);
+            var side = dark ? Lch(0.27, 0, 0) : Lch(0.955, Math.Min(c, 0.026), hue);
+            var text = Srgb(dark ? Lch(0.97, Math.Min(c, 0.008), hue) : Lch(0.18, Math.Min(c, 0.03), hue));
+            foreach (var (name, ground) in new[]
+            {
+                ("white key", Srgb(Mix(tint, 0.42, dark ? Lch(0.33, 0, 0) : surface))), ("row", Srgb(Mix(tint, 0.42, dark ? Lch(0.36, 0, 0) : surface))),
+                ("line on the page", Over(Srgb(tint), 0.34, Srgb(surface))), ("line in the side list", Over(Srgb(tint), 0.34, Srgb(side))),
+            })
+                if (Contrast(text, ground) is var found && found < 4.5) faults.Add($"{accent[0]}, {name}: {found:0.00}:1");
+        }
+        Assert.True(faults.Count == 0, $"{(dark ? "dark" : "light")}: {string.Join("; ", faults)}");
+    }
+
+    /// <summary>No part paints its own ground under the mouse: the quiet grounds of the kit stand behind <c>var(--hover, ...)</c>, so one token changes them all.</summary>
+    [Fact]
+    public void Every_quiet_ground_under_the_mouse_asks_the_one_token()
+    {
+        var bare = new System.Text.RegularExpressions.Regex(@"background(-color)?: (var\(--accent-soft\)|var\(--surface-2\)|color-mix\(in (oklab|srgb), var\(--(text|accent|accent-ink)\) \d+%, transparent\))");
+        var faults = Directory.GetFiles(Path.Combine(Repo.Root, "src", "Base.Ui"), "*.css", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+            .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), @"([^{}]*)\{([^{}]*)\}").Where(m => m.Groups[1].Value.Contains(":hover") && bare.IsMatch(m.Groups[2].Value))
+                .Select(m => $"{Path.GetFileName(f)}: {m.Groups[1].Value.Trim()}")).ToArray();
+        Assert.True(faults.Length == 0, string.Join("; ", faults));
     }
 }

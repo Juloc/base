@@ -509,7 +509,7 @@
   --shadow-3: 0 30px 80px -24px var(--glow);
 }
 
-:root[data-hover="strong"] { --hover-share: 34%; --hover: color-mix(in oklab, var(--over-tint) 34%, transparent); }     /* the accent itself under the mouse, everywhere from this one line */
+:root[data-hover="strong"] { --hover-share: 42%; --hover: color-mix(in oklab, var(--over-tint) 34%, transparent); }     /* the accent itself under the mouse, everywhere from this one line */
 
 /* the font: the three bundled faces (@font-face above); the system faces follow as the fallback */
 :root[data-font="inter-tight"] { --font: "Inter Tight", "Inter Tight Arial", "Inter Tight Roboto", "Inter Tight DejaVu", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
