@@ -27877,6 +27877,11 @@
           "name": "Number",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Play",
+          "type": "MediaPost",
+          "access": "init"
         }
       ],
       "constructors": [
