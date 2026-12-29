@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.173 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.174 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.173 (tagged 29 Dec)
 
 - **CoverThumb can be square and carry a sign** (`Square`, `Sign`, `CoverThumb.Without`): the cover of an album or a playlist in a row; where a picture is missing or cannot be loaded the sign shows instead of a broken picture.
 
