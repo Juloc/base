@@ -71,7 +71,7 @@ public class TableFormsTests
         Assert.Matches("class=\"panel table-panel[^\"]* t-showq\"", html);
         Assert.DoesNotMatch("<table class=\"[^\"]*t-showq", html);
         var css = Repo.Read("src", "Base.Ui", "Components", "Table", "Table.css");
-        Assert.Contains(".t-showq .table.rich .t-acts .btn.quiet { display: inline-flex; }", css);
+        Assert.Contains(".t-showq .table.rich .t-acts .btn.quiet:not(.wide-only) { display: inline-flex; }", css);
         Assert.DoesNotContain(".table.rich.t-showq", css);
     }
 

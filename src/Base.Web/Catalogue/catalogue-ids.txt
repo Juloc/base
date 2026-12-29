@@ -274,6 +274,7 @@ rows-with-a-small-middle
 rows-with-meters--links-and-tags
 save-in-files-dialog
 search-results-and-sources
+season-with-a-switch
 secret-shown-once
 server-marks
 session-bar

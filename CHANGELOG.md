@@ -15,6 +15,19 @@ what apps rely on; such changes are marked **Breaking**.
 - **The open calendar and the open clock stand finished at the first paint** (decision 1123): the server writes them, the script only wires them; nothing to change in an app, the look is the same.
 
 ## 2.0.1-dev.160 (tagged 29 Dec)
+## 2.0.1-dev.161
+
+- **`PhoneRound` works in the head of a folding card** (`FoldCard.Actions`): a key with a word becomes the round icon key on a phone, so the card's name keeps its room.
+- **New: `FoldCard.Flush`:** the body reaches the edges, so a table lies on the folding card instead of being a card in a card.
+- **New: `FoldCard.Later`:** the body of a folded card comes when the card is opened (a part), so a page of many long cards stays small; without script it is a link.
+- **New: `TableMenu.ByKey`:** the menu of a row ("⋯", right click, long press) for rows with a number or a name instead of an id.
+- **New: `FoldCard.Middle` and `FoldCard.Sub`:** the chevron on a round plate exactly in the middle of the head, and parts (a meter, states) in place of the sub line; on a phone the switch, the chevron and the keys are the first line.
+- **New: `PostSwitch`:** the switch of a table's rows as a part of its own, for the head of a folding card and, with its word, for a row of keys. `TableActive.Leads` puts the switch of a row before its name; `RowKind.Wide` is a row key only a wide table shows.
+- **New: `MediaNote`:** a state with the sign and the colour it has on every cover, in words of the page, without a plate.
+- **New: `MeterSize.Short`:** words and bar like `Words`, with a narrow column for a short figure ("12 / 24"). `MediaDot.Danger` for a fact of a head somebody has to act on.
+- `RowAction.Gap` is as wide as the key it stands for, so the keys of rows with and without it stand under one another.
+
+## 2.0.1-dev.160 (on dev; the release will be 2.0.1)
 
 - **`BaseAppOptions.WasmUnder`:** WebAssembly only for the answers under named paths; every other page keeps the strict policy (SEC-02, decision 1117). `AllowWasm` stays for an app that needs it everywhere.
 - **New: `OverKey` and `OverTool`** (decision 1118): the round keys and the keys with a word over a video, a book or a cover. A row of a list with the class `playing` shows three bars instead of its number.
