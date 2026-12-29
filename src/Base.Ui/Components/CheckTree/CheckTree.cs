@@ -59,14 +59,14 @@ public sealed class CheckTree(string name, string labelKey, IReadOnlyList<PickRo
         return (on, on && !states.All(s => s.On && !s.Partly));
     }
 
-    private void Item(ref Html h, PickRow r, ILookup<string, PickRow> under, HashSet<string> own, HashSet<string> parents)
+    private void Item(ref Html h, PickRow r, ILookup<string, PickRow> under, HashSet<string> own, HashSet<string> parents, PickRow? heading = null)
     {
         var kids = under[r.Id].ToList();
         var (on, partly) = Ticked(r, under, own, parents);
         h.Open(Tag.Div); h.Class("ck-item"u8); if (Gone?.Contains(r.Id) == true) h.Class("ck-gone"u8);
         if (kids.Count == 0)
         {
-            h.Open(Tag.Label); h.Class("check"u8); h.Class("ck-row"u8);
+            h.Open(Tag.Label); h.Class("check"u8); h.Class("ck-row"u8); PickRows.Borrow(ref h, r, heading);
             Box(ref h, r.Choosable ? name : null, r.Id, on);
             Face(ref h, r);
             h.Close(Tag.Label);
@@ -75,12 +75,12 @@ public sealed class CheckTree(string name, string labelKey, IReadOnlyList<PickRo
         }
         h.Open(Tag.Label); h.Class("check"u8); h.Class("ck-all"u8); Box(ref h, r.Choosable ? ParentName ?? name : null, r.Id, on, partly, r.Name); h.Close(Tag.Label);
         h.Open(Tag.Details); h.Class("ck-fold"u8); if (OpenTicked && on) h.Flag(Attr.Open);
-        h.Open(Tag.Summary); h.Class("ck-row"u8);
+        h.Open(Tag.Summary); h.Class("ck-row"u8); PickRows.Borrow(ref h, r, heading);
         Face(ref h, r);
         if (string.IsNullOrEmpty(r.End)) { h.Open(Tag.Span); h.Class("pf-end"u8); h.Text(kids.Count.ToString(CultureInfo.InvariantCulture)); h.Close(Tag.Span); }      // a figure of its own stands with the name
         Icon.WriteSmall(ref h, Ic.Down);
         h.Close(Tag.Summary);
-        h.Open(Tag.Div); h.Class("ck-rows"u8); foreach (var k in kids) Item(ref h, k, under, own, parents); h.Close(Tag.Div);
+        h.Open(Tag.Div); h.Class("ck-rows"u8); foreach (var k in kids) Item(ref h, k, under, own, parents, r); h.Close(Tag.Div);
         h.Close(Tag.Details);
         h.Close(Tag.Div);
     }

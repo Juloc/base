@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Fixed: a figure at the end of a choice row broke the name inside a word on a phone** (`PickField`, `PickManyField`, `CheckTree`, decision 1142): where name and figure do not fit beside each other the figure goes on behind the second line.
 - **With nothing ticked `PickManyField`'s apply key says `NoneKey`** ("All accounts") instead of the count 0.
+- **A chosen row without a sign of its own shows its heading's sign in the closed field** (the bank's plate), in `PickField` and `PickManyField`.
 
 ## 2.0.1-dev.176 (tagged 29 Dec)
 

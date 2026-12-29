@@ -34,6 +34,17 @@ internal static class PickRows
         return (rows.Where(r => !Stands(r)), rows.Where(Stands).ToLookup(r => r.ParentId!, StringComparer.Ordinal));
     }
 
+    /// <summary>The row as a closed field shows it: without a sign of its own it has its heading's (a bank's plate over its accounts).</summary>
+    public static PickRow Closed(PickRow r, PickRow? heading) => Borrows(r, heading) ? r with { Sign = heading!.Sign } : r;
+
+    /// <summary>Marks such a row in the window (<c>data-pf-borrow</c>), so the script writes the field the same way.</summary>
+    public static void Borrow(ref Html h, PickRow r, PickRow? heading)
+    {
+        if (Borrows(r, heading)) h.Flag(Attr.Data("pf-borrow"));
+    }
+
+    private static bool Borrows(PickRow r, PickRow? heading) => r.Sign is null && heading?.Sign is not null;
+
     public static void Sign(ref Html h, PickRow r)
     {
         if (r.Sign is { } own) own.Write(ref h);
@@ -162,13 +173,13 @@ public sealed class PickList(string name, IReadOnlyList<PickRow> rows) : ICompon
     private static bool Holds(PickRow r, ILookup<string, PickRow> under, string chosen) => under[r.Id].Any(k => k.Id == chosen || Holds(k, under, chosen));
 
     // one row with its keys and, folded under it, what it holds, however deep
-    private void Item(ref Html h, PickRow r, ILookup<string, PickRow> under, string chosen)
+    private void Item(ref Html h, PickRow r, ILookup<string, PickRow> under, string chosen, PickRow? heading = null)
     {
         var kids = under[r.Id].ToList();
         h.Open(Tag.Div); h.Class("pf-item"u8); if (kids.Count > 0) h.Class("pf-group"u8);
         h.Open(Tag.Div); h.Class("pf-head"u8);
         var tag = r.Choosable ? Tag.Label : Tag.Div;
-        h.Open(tag); h.Class("pf-row"u8); if (!r.Choosable) h.Class("pf-title"u8); h.Set(DataId, r.Id);
+        h.Open(tag); h.Class("pf-row"u8); if (!r.Choosable) h.Class("pf-title"u8); h.Set(DataId, r.Id); PickRows.Borrow(ref h, r, heading);
         if (r.Choosable) Radio(ref h, r.Id, r.Id == chosen);
         PickRows.Sign(ref h, r);
         PickRows.Name(ref h, r.Name, r.Sub, r.End);
@@ -183,7 +194,7 @@ public sealed class PickList(string name, IReadOnlyList<PickRow> rows) : ICompon
             h.Open(Tag.Span); h.Text(kids.Count.ToString(CultureInfo.InvariantCulture)); h.Close(Tag.Span); Icon.WriteSmall(ref h, Ic.Down);
             h.Close(Tag.Summary);
             h.Open(Tag.Div); h.Class("pf-kids"u8);
-            foreach (var k in kids) Item(ref h, k, under, chosen);
+            foreach (var k in kids) Item(ref h, k, under, chosen, r);
             if (r.AddHref is not null) Key(ref h, r.AddHref, "picklist.new_in", Ic.Plus, "ghost", "pf-new-in", Source is not null, r.Name);
             h.Close(Tag.Div);
             h.Close(Tag.Details);

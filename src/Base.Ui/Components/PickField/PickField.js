@@ -8,6 +8,8 @@ const ASK = { 'X-Base': '1', 'X-Base-Dialog': '1' };
 const wide = () => !matchMedia('(pointer: coarse)').matches;
 const same = (href) => new URL(href, location.href).origin === location.origin;
 const nameOf = (row) => row.querySelector('.pf-name > span')?.textContent ?? '';
+// a row's sign: what stands before its name
+const signOf = (row) => { const face = [...row.children]; return face.slice(0, face.findIndex((n) => n.matches('.pf-name'))).filter((n) => n.tagName !== 'INPUT'); };
 // the closed field says no figure: a row's clone leaves it behind
 const unvalued = (face) => { face.querySelector('.pf-end')?.remove(); face.querySelector('.pf-valued')?.classList.remove('pf-valued'); };
 
@@ -74,9 +76,11 @@ class BChoose extends HTMLElement {
     const row = this.#list.querySelector('input:checked')?.closest('.pf-row');
     if (!row) return;
     const now = this.querySelector('.pf-now');
-    now.replaceChildren(...[...row.children].filter((c) => c.tagName !== 'INPUT').map((c) => c.cloneNode(true)));
+    const over = row.closest('.pf-kids')?.closest('.pf-item').querySelector('.pf-head > .pf-row');
+    const sign = row.dataset.pfBorrow !== undefined && over ? signOf(over) : signOf(row);
+    now.replaceChildren(...[...sign, row.querySelector(':scope > .pf-name')].map((c) => c.cloneNode(true)));
     unvalued(now);
-    const head = row.closest('.pf-kids')?.closest('.pf-item').querySelector('.pf-head > .pf-row:not(.pf-title)');
+    const head = over?.matches('.pf-title') ? null : over;
     if (!head) return;
     let sub = now.querySelector('.pf-sub');
     if (!sub) { sub = document.createElement('span'); sub.className = 'pf-sub'; now.querySelector('.pf-name').append(sub); }
@@ -181,11 +185,13 @@ class BChoose extends HTMLElement {
     for (const box of ticked.slice(0, 3)) {
       const item = box.closest('.ck-item');
       const name = item.querySelector(':scope > label > .pf-name, :scope > details > summary > .pf-name');
-      const face = [...name.parentElement.children];
+      const row = name.parentElement;
+      const over = item.parentElement.closest('.ck-item')?.querySelector(':scope > details > summary');
+      const sign = row.dataset.pfBorrow !== undefined && over ? signOf(over) : signOf(row);
       const one = document.createElement('span');
       one.className = 'pf-one';
       if (item.classList.contains('ck-gone')) one.append(...[...now.querySelector('[data-pf-gone]').children].map((n) => n.cloneNode(true)));
-      one.append(...face.slice(0, face.indexOf(name) + 1).filter((n) => n.tagName !== 'INPUT').map((n) => n.cloneNode(true)));      // its sign and name
+      one.append(...[...sign, name].map((n) => n.cloneNode(true)));      // its sign (or its heading's) and name
       one.querySelector('.pf-sub')?.remove();
       unvalued(one);
       more.before(one);

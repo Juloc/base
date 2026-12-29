@@ -65,6 +65,8 @@ public partial class SoftNavBrowserTests
         await page.ClickAsync("[data-pf-apply]");
         await page.UntilAsync($"!{open}");
         Assert.Equal("Everyday account|Bills|Travel card", await page.TextAsync(field));
+        // the accounts have no plate of their own: the field shows their bank's
+        Assert.Equal("true", await page.TextAsync("String([...document.querySelectorAll('.pf-one > :first-child')].every(s => s.innerHTML === document.querySelector('.ck-item details > summary > :first-child').innerHTML))"));
         page.AssertQuiet();
     }
 

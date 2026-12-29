@@ -49,7 +49,7 @@ public sealed class PickManyField(string name, string labelKey, FormState state,
         {
             h.Open(Tag.Span); h.Class("pf-one"u8);
             if (gone.Contains(r.Id)) Mark(ref h);
-            PickRows.Sign(ref h, r);
+            PickRows.Sign(ref h, PickRows.Closed(r, list.FirstOrDefault(p => p.Id == r.ParentId)));
             PickRows.Name(ref h, r.Name, null);
             h.Close(Tag.Span);
         }

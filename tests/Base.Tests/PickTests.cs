@@ -79,6 +79,20 @@ public class PickTests
     }
 
     [Fact]
+    public void A_chosen_row_without_a_sign_of_its_own_shows_its_headings_sign_in_the_closed_field()
+    {
+        PickRow[] rows = [new("n", "Bank") { Choosable = false, Sign = new Text("PLATE") }, new("a", "A", "n") { Icon = "bank" }, new("b", "B", "n") { Sign = new Text("OWN") }];
+        var several = Write(new PickManyField("acc", "l", FormState.Empty, rows) { Start = ["a", "b"] });
+        var closed = several[..several.IndexOf("<dialog", StringComparison.Ordinal)];
+        Assert.Contains("<span class=\"pf-one\">PLATE<span class=\"pf-name\"><span>A</span>", closed);
+        Assert.Contains("<span class=\"pf-one\">OWN<span class=\"pf-name\"><span>B</span>", closed);
+        Assert.Single(Regex.Matches(several, "data-pf-borrow"));
+        var one = Write(new PickField("c", "l", FormState.Empty, rows) { Start = "a" });
+        Assert.Contains("id=\"pf-c-now\">PLATE<span class=\"pf-name\"><span>A</span>", one);
+        Assert.Single(Regex.Matches(one, "data-pf-borrow"));
+    }
+
+    [Fact]
     public void The_check_tree_ticks_a_parent_from_its_rows_and_dashes_it_while_only_some_are_ticked()
     {
         PickRow[] rows = [new("g", "Group"), new("a", "A", "g"), new("b", "B", "g"), new("h", "Head") { Choosable = false }, new("c", "C", "h")];

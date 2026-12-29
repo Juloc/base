@@ -39,12 +39,12 @@ internal static partial class CatalogueExamples
         // show
         PickRow[] rows =
         [
-            new("north", "Example Bank") { Choosable = false, Icon = "bank", Colour = 1 },
+            new("north", "Example Bank") { Choosable = false, Sign = new Avatar("Example Bank") { IconName = "bank", Cat = 1, Square = true } },
             new("everyday", "Everyday account", "north") { Icon = "cart", Colour = 1, End = "2 410.00" },
             new("bills", "Bills", "north") { Icon = "bolt", Colour = 1, End = "380.00" },
             new("travel_card", "Travel card", "north") { Icon = "bus", Colour = 1, End = "-120.00" },
             new("closed", "Old account", "north") { Icon = "file", Colour = 1, Choosable = false },
-            new("south", "Sample Savings") { Choosable = false, Icon = "bank", Colour = 3 },
+            new("south", "Sample Savings") { Choosable = false, Sign = new Avatar("Sample Savings") { IconName = "bank", Cat = 3, Square = true } },
             new("buffer", "Rainy day", "south") { Icon = "shield", Colour = 3, End = "5 000.00" },
             new("trip", "Travel pot", "south") { Icon = "bus", Colour = 3, End = "640.00" },
             new("taxes", "Taxes", "south") { Icon = "file", Colour = 3, End = "900.00" },
