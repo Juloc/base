@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.171 (on dev; the release will be 2.0.1)
 
+- **Fixed: the close key of an OverPanel showed the cross and the arrow at once** since its keys are the kit's buttons (dev.170); a key with its word under the sign has room above and below.
+
 ## 2.0.1-dev.170 (tagged 29 Dec)
 
 - **The keys and lines over a video, a book and a player are the kit's raised ones** (OverKey, OverTool, OverPanel): they had a flat look of their own.
