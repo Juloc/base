@@ -32,6 +32,42 @@ public partial class SoftNavBrowserTests
         page.AssertQuiet();
     }
 
+    [Fact]
+    public async Task Several_are_ticked_by_keyboard_count_only_once_applied_and_a_bank_ticks_its_accounts()
+    {
+        await using var page = await Page.OpenAsync();
+        await page.LoadAsync("/base/catalog?only=pick-field--several&bare=1", 1280);
+        const string open = "document.querySelector('.pf-win').open";
+        const string sent = "[...document.querySelectorAll('input[name=budget_accounts]:checked')].map(b => b.value).join()";
+        const string field = "[...document.querySelectorAll('.pf-now > :not([hidden]):not([data-pf-gone])')].map(s => s.textContent.trim()).join('|')";
+        var before = await page.TextAsync(sent);
+        Assert.Equal("everyday,closed,buffer,trip", before);
+        var shown = await page.TextAsync(field);
+
+        // Enter opens, what is typed narrows, Enter ticks the first hit and keeps the window; closing without "apply" takes it back
+        await page.RunAsync("document.querySelector('.pf-key').focus()");
+        await page.KeyAsync("Enter", 13, "\r");
+        await page.UntilAsync(open);
+        await page.TypeAsync("bills");
+        await page.KeyAsync("Enter", 13, "\r");
+        await page.UntilAsync($"{open} && document.querySelector('input[value=bills]').checked && document.querySelector('[data-pf-count]').textContent === '5'");
+        await page.KeyAsync("Escape", 27);                  // the first one empties the search, as in every search field
+        await page.KeyAsync("Escape", 27);
+        await page.UntilAsync($"!{open} && {sent} === '{before}'");
+        Assert.Equal(shown, await page.TextAsync(field));
+
+        // clear all, then the box of a bank ticks its accounts; applied, the field shows them
+        await page.ClickAsync(".pf-key");
+        await page.ClickAsync("[data-pf-clear]");
+        await page.UntilAsync($"{sent} === '' && document.querySelector('[data-pf-count]').textContent === '0'");
+        await page.ClickAsync(".ck-all input");
+        await page.UntilAsync($"{sent} === 'everyday,bills,travel_card'");
+        await page.ClickAsync("[data-pf-apply]");
+        await page.UntilAsync($"!{open}");
+        Assert.Equal("Everyday account|Bills|Travel card", await page.TextAsync(field));
+        page.AssertQuiet();
+    }
+
     private sealed partial class Page
     {
         public async Task KeyAsync(string key, int code, string text = "")

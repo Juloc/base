@@ -191,6 +191,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `search-that-runs` Search that runs: Chips, Table<> — Several sources are asked and answer one after the other: a chip per source with a ring while it is asked (Chip.Waiting), then its number, or in red why it has…
 - `pick-field` Pick field: PickField — One of a few: a field that shows the chosen row and opens a window with the list.
 - `pick-field--a-tree` Pick field, a tree: PickList, PickRow — One of many from a tree of any depth: search on top, what was used last, groups that fold with the browser's own details, a pencil at every row, "New in …" as…
+- `pick-field--several` Pick field, several: PickManyField — Several of many: closed, the field shows the signs and names of the chosen rows, three and then "+2", or what stands for none.
 - `check-tree` Check tree: CheckTree — Several of a tree: the box of a row that holds others ticks all of them and shows a dash while only some are ticked.
 - `tiles-to-choose-from` Tiles to choose from: PickBoard, PickTile, PickExample, SumBar, SumFigure, SumTrack, SumKey, SumLink, WorkRow — PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.
 - `three-areas-and-rows-to-tick` Three areas and rows to tick: TriPane, TriArea, TickRows, TickRow — TriPane: who | what of them | the one that is open, each scrolling by itself; below 900 px one area at a time.

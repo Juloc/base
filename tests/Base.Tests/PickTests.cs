@@ -18,7 +18,7 @@ public class PickTests
     ];
 
     private static TextSet Texts => HtmlWriterTests.Texts(("picklist.search", "Search"), ("picklist.new_in", "New in {name}"), ("picklist.edit", "Edit {name}"), ("picklist.fold", "Fold {name}"), ("picklist.recent", "Recent"),
-        ("picklist.nothing", "Nothing"), ("picklist.choose", "Choose"), ("picklist.title", "Choose"), ("picklist.new", "New"), ("common.close", "Close"), ("l", "Category"), ("n", "None"), ("form.error.required", "Please fill this in."), ("form.error.invalid", "Not valid."));
+        ("picklist.nothing", "Nothing"), ("picklist.choose", "Choose"), ("picklist.title", "Choose"), ("picklist.new", "New"), ("common.close", "Close"), ("picklist.gone", "Gone"), ("picklist.clear", "Clear"), ("picklist.apply", "Apply"), ("l", "Category"), ("n", "None"), ("form.error.required", "Please fill this in."), ("form.error.invalid", "Not valid."));
 
     private static string Write(IComponent part) => Render((ref Html h) => part.Write(ref h), Texts);
 
@@ -80,6 +80,61 @@ public class PickTests
         Assert.DoesNotContain("ck-part", all);
         Assert.Contains("name=\"row\" value=\"g\" aria-label=\"Group\" checked", all);
         Assert.DoesNotMatch(@"<[^>]+\s(style|on[a-z]+)\s*=", all);
+    }
+
+    private static readonly PickRow[] Banked =
+    [
+        new("north", "North Bank") { Choosable = false }, new("a", "A", "north"), new("b", "B", "north"), new("old", "Old", "north") { Choosable = false },
+        new("south", "South Bank") { Choosable = false }, new("c", "C", "south"), new("d", "D", "south"), new("none", "Closed", "south") { Choosable = false },
+    ];
+
+    [Fact]
+    public void Several_show_three_and_how_many_more_and_a_bank_is_mixed_and_posts_nothing()
+    {
+        var html = Write(new PickManyField("acc", "l", FormState.Empty, Banked) { Start = ["a", "c", "d"], NoneKey = "n" });
+        Assert.Equal(3, Regex.Matches(html, "class=\"pf-one\"").Count);
+        Assert.Contains("class=\"pf-more\" hidden>+0<", html);
+        Assert.Contains("class=\"pf-empty\" hidden>None<", html);
+        Assert.Equal(4, Regex.Matches(html, "type=\"checkbox\" name=\"acc\"").Count);       // the four accounts: the two that cannot be chosen are not offered
+        Assert.Contains("<input class=\"ck-part\" type=\"checkbox\" aria-label=\"North Bank\" checked>", html);
+        Assert.Contains("<input type=\"checkbox\" aria-label=\"South Bank\" checked>", html);
+        Assert.Equal(2, Regex.Matches(html, "<details class=\"ck-fold\" open>").Count);
+        Assert.Contains("data-pf-count>3<", html);
+        Assert.DoesNotContain("data-pf-gone", html);
+        Assert.DoesNotMatch(@"<[^>]+\s(style|on[a-z]+)\s*=", html);
+        var none = Write(new PickManyField("acc", "l", FormState.Empty, Banked) { NoneKey = "n" });
+        Assert.DoesNotContain("pf-one", none);
+        Assert.Contains("<span class=\"pf-empty\">None</span>", none);
+        Assert.DoesNotContain("<details class=\"ck-fold\" open>", none);
+    }
+
+    [Fact]
+    public void What_was_sent_wins_over_the_start_and_what_can_no_longer_be_chosen_stays_ticked_and_says_so()
+    {
+        var sent = FormState.Failed(new Dictionary<string, string> { ["acc"] = "b" }, new Dictionary<string, string> { ["acc"] = "invalid" });
+        var html = Write(new PickManyField("acc", "l", sent, Banked) { Start = ["a"] });
+        Assert.Contains("name=\"acc\" value=\"b\" checked", html);
+        Assert.DoesNotContain("value=\"a\" checked", html);
+        Assert.Contains("Not valid.", html);
+
+        var kept = Write(new PickManyField("acc", "l", FormState.Empty, Banked) { Start = ["a", "b", "old", "deleted"] });
+        Assert.Contains("name=\"acc\" value=\"old\" checked", kept);
+        Assert.Contains("name=\"acc\" value=\"deleted\" checked", kept);
+        Assert.Equal(2, Regex.Matches(kept, "class=\"ck-item ck-gone\"").Count);
+        Assert.Contains("class=\"pf-more\">+1<", kept);
+        Assert.Contains("data-pf-gone", kept);
+        Assert.Contains(">Gone<", kept);
+    }
+
+    [Theory]
+    [InlineData("en", "Clear all", "Apply", "No longer available")]
+    [InlineData("de", "Alle abwählen", "Übernehmen", "Nicht mehr wählbar")]
+    public void Several_have_their_words_in_both_languages(string language, string clear, string apply, string gone)
+    {
+        var file = File.ReadAllText(Repo.Path_($"src/Base.Ui/Texts/{language}.txt"));
+        Assert.Contains($"picklist.clear = {clear}\n", file);
+        Assert.Contains($"picklist.apply = {apply}\n", file);
+        Assert.Contains($"picklist.gone = {gone}\n", file);
     }
 
     [Fact]

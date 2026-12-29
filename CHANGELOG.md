@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.176 (on dev; the release will be 2.0.1)
 
+- **New: `PickManyField` chooses several** (decision 1138): the pick field's window with a check box at every row and a heading's box for its group; the closed field shows three of the chosen rows and "+2", or what stands for none. `PickField` is unchanged.
+
 ## 2.0.1-dev.175 (tagged 29 Dec)
 
 - **MediaHero can show a sign where the poster is missing** (`PosterSign`), and **OverKey has the main key of a bar** (`OverKeySize.MainInBar`, 48 px in the accent).
