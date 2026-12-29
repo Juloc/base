@@ -16,11 +16,20 @@ what apps rely on; such changes are marked **Breaking**.
 - **What is under the mouse has one source**: every hover asks `--hover-share` (raised plates) and `--hover` (quiet grounds); `Look.Default with { Hover = Hover.Strong }` gives an app the accent itself under the mouse (decision 1141). Without it nothing changes.
 - **The parts of an OverPanel keep their distance**: a search field, tabs and a list no longer touch.
 
+- **Fixed: a form in a window that a `<b-swap>` or `AutoSave` posts was posted twice**: `DialogHost` leaves a submit alone that something in the window already took, so a window can change its own parts while a person types.
+- **Fixed: a figure at the end of a choice row broke the name inside a word on a phone** (`PickField`, `PickManyField`, `CheckTree`, decision 1142): where name and figure do not fit beside each other the figure goes on behind the second line.
+- **With nothing ticked `PickManyField`'s apply key says `NoneKey`** ("All accounts") instead of the count 0.
+- **A chosen row without a sign of its own shows its heading's sign in the closed field** (the bank's plate), in `PickField` and `PickManyField`.
+- **`PickManyField` has `NewHref`, `NewKey` and `Source`** as `PickField` has: a new one is made over the window, stays ticked with all the others; `Source` writes a `CheckTree`.
+- **Fixed: the list in the window of `PickManyField` did not scroll**: a long one was cut off at the foot.
+
 ## 2.0.1-dev.176 (tagged 29 Dec)
 
 - **Fixed: `check-gh.sh` missed the push run of a branch whose workflow has another name on the default branch** (decision 1140).
 - **Breaking: options no app used are gone** (decision 1139): `MediaCard.Load`, `MediaItem.Load` (the row's or list's `EagerFirst` says it), `Badge.Fit` with `Badge.FitCss`, `Badge.Fixed` and `fixedWidth` of `Badge.Write`.
 - **Set once at the hub, valid everywhere** (decision 1138): a person who came through the hub has its language, light or dark, colour, density and time zone, at sign-in and on every change (an open window of the desk takes it over); the appearance page offers "As in <hub>" first. Migrations `web/016_hub_settings.sql` and `accounts/043_hub_join_look.sql`. An app that reads `user_settings` by its own SQL reads `person_settings` now.
+
+- **New: `PickManyField` chooses several** (decision 1142): the pick field's window with a check box at every row and a heading's box for its group; the closed field shows three of the chosen rows and "+2", or what stands for none. `PickField` is unchanged.
 
 ## 2.0.1-dev.175 (tagged 29 Dec)
 

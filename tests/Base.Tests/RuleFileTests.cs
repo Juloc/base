@@ -645,7 +645,7 @@ public partial class RuleFileTests
                 @"new(?: Error)?\(\s*ErrorKind\.\w+,\s*""([a-z_.]+)""",                                // new Error(ErrorKind.X, "code", ...)
                 @"\?\s*""([a-z_.]+)""\s*:\s*""([a-z_.]+)""\s*,",                                        // a choice between two codes
                 @"string code = ""([a-z_.]+)""",                                                       // the defaults of Error.NotFound() and friends
-                @"(?<!Head|Marked|Hidden|Pick|FilePick\.)Field\(""\w+"",\s*""([a-z_.]+)""",                                           // Field("user", "code", ...); not new HeadField, MarkedField, PickField(name, labelKey, ...) or HiddenField(name, value)
+                @"(?<!Head|Marked|Hidden|Pick|PickMany|FilePick\.)Field\(""\w+"",\s*""([a-z_.]+)""",                                           // Field("user", "code", ...); not new HeadField, MarkedField, PickField or PickManyField(name, labelKey, ...) or HiddenField(name, value)
                 @"return ""(password\.[a-z_]+)""",                                                     // the password policy
             })
                 foreach (Match m in Regex.Matches(text, pattern))

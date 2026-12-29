@@ -73,6 +73,15 @@ public class DialogHostTests
     }
 
     [Fact]
+    public void A_post_something_in_the_window_took_already_is_not_sent_again()
+    {
+        var host = Host;
+        var guard = host.IndexOf("methodOf(form) !== 'post' || e.defaultPrevented) return;", StringComparison.Ordinal);
+        Assert.True(guard > 0);
+        Assert.True(guard < host.IndexOf("sending.has(form)", StringComparison.Ordinal));     // before anything is sent
+    }
+
+    [Fact]
     public void Closing_a_dialog_whose_post_came_back_with_a_card_loads_the_page_under_it_again()
     {
         var host = Host;

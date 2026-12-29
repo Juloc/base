@@ -19557,6 +19557,60 @@
       ]
     },
     {
+      "name": "PickManyField",
+      "folder": "src/Base.Ui/Components/PickField",
+      "purpose": "Several of many: closed, the field shows the signs and names of the chosen rows, three and then \"+2\", or what stands for none.",
+      "ids": [
+        "pick-field--several"
+      ],
+      "entries": [
+        {
+          "id": "pick-field--several",
+          "title": "Pick field, several",
+          "group": "Choose and tidy",
+          "purpose": "Several of many: closed, the field shows the signs and names of the chosen rows, three and then \"+2\", or what stands for none."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "HintKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NewHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NewKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NoneKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Source",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Start",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, FormState state, IReadOnlyList<PickRow> rows)"
+      ]
+    },
+    {
       "name": "PickRow",
       "folder": "src/Base.Ui/Components/PickField",
       "purpose": "One of many from a tree of any depth: search on top, what was used last, groups that fold with the browser's own details, a pencil at every row, \"New in …\" as…",
