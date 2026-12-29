@@ -7,7 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.169 (on dev; the release will be 2.0.1)
 
 - **A list's search is sent with Enter or the magnifier key only** (`FilterBar`, decision 1130): from 900 px of window on it was still sent while typing and the page loaded again. A flow that fills a search needs `press key Enter` now.
-- **A text field starts as high as its `rows` say** and still grows with its words (decision 1131); it was one line high. **Look change:** every multiline field of a form starts at 4 lines (code at 8). A composing window is as before.
+- **New: `FormControl.Rows(n)`** (decision 1131): a multiline field starts `n` lines high (2 to 16) and still grows with its words. Without it nothing changes.
 - **Fixed: the manifest is asked for with the cookies** (`crossorigin="use-credentials"`): behind a proxy with its own sign-in every page had a redirected request.
 
 ## 2.0.1-dev.168 (tagged 29 Dec)

@@ -235,26 +235,20 @@ b-marked.marked-field { display: block; min-width: 0; }
   .fbar:is(.strip, .on-ask) .fb-form .list-bar-search .input::placeholder { font-size: 17px; }
 }
 
-/* a text field starts as high as its rows say and grows with its words (decision 1131): field-sizing: content sizes by the words alone and leaves "rows" without effect, so the number of lines is the least height.
- * rows 2 to 20; one line, no rows and any other number: the least height of the field as it is. A composing window sizes its own (FloatField.css, which beats this sublayer). */
-:where(textarea[rows="2"]) { --ta-rows: 2; }
-:where(textarea[rows="3"]) { --ta-rows: 3; }
-:where(textarea[rows="4"]) { --ta-rows: 4; }
-:where(textarea[rows="5"]) { --ta-rows: 5; }
-:where(textarea[rows="6"]) { --ta-rows: 6; }
-:where(textarea[rows="7"]) { --ta-rows: 7; }
-:where(textarea[rows="8"]) { --ta-rows: 8; }
-:where(textarea[rows="9"]) { --ta-rows: 9; }
-:where(textarea[rows="10"]) { --ta-rows: 10; }
-:where(textarea[rows="11"]) { --ta-rows: 11; }
-:where(textarea[rows="12"]) { --ta-rows: 12; }
-:where(textarea[rows="13"]) { --ta-rows: 13; }
-:where(textarea[rows="14"]) { --ta-rows: 14; }
-:where(textarea[rows="15"]) { --ta-rows: 15; }
-:where(textarea[rows="16"]) { --ta-rows: 16; }
-:where(textarea[rows="17"]) { --ta-rows: 17; }
-:where(textarea[rows="18"]) { --ta-rows: 18; }
-:where(textarea[rows="19"]) { --ta-rows: 19; }
-:where(textarea[rows="20"]) { --ta-rows: 20; }
-.textarea[rows]:not([rows="1"]) { min-height: calc(var(--ta-rows, 1) * 1lh + 24px); }
-textarea:not([class])[rows]:not([rows="1"]) { min-height: calc(var(--ta-rows, 1) * 1lh + 2 * var(--s3)); }
+/* a multiline field an app gave a number of lines (FormControl.Rows, decision 1131) starts that high and grows with its words: field-sizing: content leaves "rows" without effect, so the lines are the least height.
+ * Every other textarea is as high as its words. A composing window sizes its own (FloatField.css, which beats this sublayer). */
+.textarea.as-rows[rows="2"] { min-height: calc(2lh + 24px); }
+.textarea.as-rows[rows="3"] { min-height: calc(3lh + 24px); }
+.textarea.as-rows[rows="4"] { min-height: calc(4lh + 24px); }
+.textarea.as-rows[rows="5"] { min-height: calc(5lh + 24px); }
+.textarea.as-rows[rows="6"] { min-height: calc(6lh + 24px); }
+.textarea.as-rows[rows="7"] { min-height: calc(7lh + 24px); }
+.textarea.as-rows[rows="8"] { min-height: calc(8lh + 24px); }
+.textarea.as-rows[rows="9"] { min-height: calc(9lh + 24px); }
+.textarea.as-rows[rows="10"] { min-height: calc(10lh + 24px); }
+.textarea.as-rows[rows="11"] { min-height: calc(11lh + 24px); }
+.textarea.as-rows[rows="12"] { min-height: calc(12lh + 24px); }
+.textarea.as-rows[rows="13"] { min-height: calc(13lh + 24px); }
+.textarea.as-rows[rows="14"] { min-height: calc(14lh + 24px); }
+.textarea.as-rows[rows="15"] { min-height: calc(15lh + 24px); }
+.textarea.as-rows[rows="16"] { min-height: calc(16lh + 24px); }
