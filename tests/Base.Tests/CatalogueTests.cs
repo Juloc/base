@@ -124,6 +124,11 @@ public class CatalogueTests
         Assert.DoesNotContain("autofocus", whole);                                                  // an example would scroll the whole page to itself
         Assert.Contains("href=\"/base/catalog?only=auth-card\"", whole);                           // each title links to its own view
 
+        // a press in a table that folds its details under the row loads the page: the way back to the part keeps the open row, and nothing but an id
+        var press = await kit.Client.SendAsync(kit.Get("/base/catalog?only=auth-card&from=auth-card&panel=00000000-0000-7000-8000-000000000011", viewer.Token));
+        Assert.Equal("/base/catalog?only=auth-card&panel=00000000-0000-7000-8000-000000000011#c-auth-card", press.Headers.Location?.OriginalString);
+        press = await kit.Client.SendAsync(kit.Get("/base/catalog?only=auth-card&from=auth-card&panel=x%22y", viewer.Token));
+        Assert.Equal("/base/catalog?only=auth-card#c-auth-card", press.Headers.Location?.OriginalString);
         var one = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog?only=auth-card", viewer.Token)));
         Assert.Contains("id=\"c-auth-card\"", one);
         Assert.DoesNotContain("id=\"c-buttons\"", one);
