@@ -5,7 +5,7 @@ namespace Base.Tests;
 /// <summary>The task board and the parts beside it (decision 1147): the card row, the board and its days, a tab with a mark, a proposed change.</summary>
 public class TaskBoardPartsTests
 {
-    private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts([("nav", "Nav"), ("tick", "Done"), ("form.days", "Days")]));
+    private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts([("nav", "Nav"), ("tick", "Done"), ("row.back", "Back"), ("row.on", "On"), ("row.more", "More")]));
 
     private static TaskRow Card(bool card) => new(new TickCell("Gutters", "/x", "/x/done", "tick") { Meta = [new("Home", Ic.Folder, TickPartKind.Label, 3)] }) { Card = card };
 
