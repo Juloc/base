@@ -33,6 +33,9 @@ public class FilterBarTests
     private static readonly Column<Row>[] NameColumn = [new("c.name", static (ref Html h, Row r) => h.Text(r.Name))];
 
     [Fact]
+    public Task The_search_is_sent_with_Enter_only_never_while_typing() => NodeRun.Test("filter-bar.test.mjs", TestContext.Current.CancellationToken, "FilterBar/FilterBar.js", "Script/dom.js");
+
+    [Fact]
     public void A_filter_that_finds_nothing_keeps_the_strip_and_the_header_and_offers_the_way_back_in_the_body()
     {
         var html = Render(new Table<Row>([], NameColumn, "t.empty") { Explorer = true, Head = Bar(Filters(state: "open"), q: "zz") });
