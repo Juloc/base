@@ -5,6 +5,7 @@ src/Base.Ui/Components/DayList/DayList.js
 src/Base.Ui/Components/DeskFrame/Desk.js
 src/Base.Ui/Components/DeskFrame/DeskIcons.js
 src/Base.Ui/Components/DeskFrame/GridMove.js
+src/Base.Ui/Components/DeskFrame/LookSync.js
 src/Base.Ui/Components/DeskFrame/Widgets.js
 src/Base.Ui/Components/DeskSearch/Search.js
 src/Base.Ui/Components/DeskUpdates/DeskUpdates.js

@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.176 (on dev; the release will be 2.0.1)
 
+- **Set once at the hub, valid everywhere** (decision 1138): a person who came through the hub has its language, light or dark, colour, density and time zone, at sign-in and on every change (an open window of the desk takes it over); the appearance page offers "As in <hub>" first. Migration `web/016_hub_settings.sql`. An app that reads `user_settings` by its own SQL reads `person_settings` now.
+
 ## 2.0.1-dev.175 (tagged 29 Dec)
 
 - **MediaHero can show a sign where the poster is missing** (`PosterSign`), and **OverKey has the main key of a bar** (`OverKeySize.MainInBar`, 48 px in the accent).

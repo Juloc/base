@@ -1017,7 +1017,10 @@ public static class AccentPresets
 /// </summary>
 public sealed class ColorChoice(string labelKey, string hintKey, FormState state, string current) : IComponent
 {
-    public const string Name = "accent", Custom = "accent_custom", CustomWas = "accent_custom_was", FreeStart = "#888888";
+    public const string Name = "accent", Custom = "accent_custom", CustomWas = "accent_custom_was", FreeStart = "#888888", Hub = "hub";
+
+    /// <summary>The words of "as at the hub" (decision 1138): one more choice under the swatches, posted as <see cref="Hub"/>. Null (the default): not offered.</summary>
+    public string? HubText { get; init; }
 
     private static bool IsHex(string v) => v.Length == 7 && v[0] == '#' && v.AsSpan(1).IndexOfAnyExcept("0123456789abcdefABCDEF") < 0;
 
@@ -1027,7 +1030,7 @@ public sealed class ColorChoice(string labelKey, string hintKey, FormState state
     private static string? Decide(string custom, string customWas, string chosen)
     {
         if (custom != customWas) return IsHex(custom) ? custom.ToLowerInvariant() : null;     // the free colour was changed: it is the choice
-        return chosen.Length == 0 ? "" : IsHex(chosen) ? chosen.ToLowerInvariant() : null;
+        return chosen.Length == 0 || chosen == Hub ? chosen : IsHex(chosen) ? chosen.ToLowerInvariant() : null;
     }
 
     public void Write(ref Html h)
@@ -1035,7 +1038,7 @@ public sealed class ColorChoice(string labelKey, string hintKey, FormState state
         h.Use(AccentPresets.SwatchFile); h.Use("c/Color.js"); h.Use("c/Swatch.css");
         // after a failed post: what was entered; else the colour the person has now
         var shown = state.Owns(h.FormId) ? (Decide(state.ValueIn(h.FormId, Custom), state.ValueIn(h.FormId, CustomWas), state.ValueIn(h.FormId, Name)) ?? "") : current;
-        var preset = shown.Length == 0 || Array.IndexOf(AccentPresets.All, shown) >= 0;
+        var preset = shown.Length == 0 || shown == Hub || Array.IndexOf(AccentPresets.All, shown) >= 0;
         // <b-color> is the field itself: with script a choice shows at once on the page (Color.js); without it the choice shows after saving
         h.Open(Tag.BColor); h.Class("field"u8);
         h.Open(Tag.Span); h.Class("field-label"u8); h.Set(Attr.AriaHidden, "true"); h.T(labelKey); h.Close(Tag.Span);
@@ -1050,6 +1053,14 @@ public sealed class ColorChoice(string labelKey, string hintKey, FormState state
         h.Close(Tag.Label);
         h.Close(Tag.Div);
         h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, CustomWas); h.Set(Attr.Value, preset ? FreeStart : shown);
+        if (HubText is not null)
+        {
+            h.Use("c/MaybeChoice.css");
+            h.Open(Tag.Label); h.Class("maybe-none"u8);
+            h.Open(Tag.Input); h.Set(Attr.Type, "radio"); h.Set(Attr.NameOf, Name); h.Set(Attr.Value, Hub); if (shown == Hub) h.Flag(Attr.Checked);
+            h.Open(Tag.Span); h.Text(HubText); h.Close(Tag.Span);
+            h.Close(Tag.Label);
+        }
         h.Open(Tag.Span); h.Class("field-hint"u8); h.T(hintKey); h.Close(Tag.Span);
         h.Close(Tag.BColor);
     }

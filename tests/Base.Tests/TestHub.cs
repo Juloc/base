@@ -205,6 +205,20 @@ internal sealed class TestHub : IAsyncDisposable
         return Sign(claims, signWith ?? Key, null, "logout+jwt");
     }
 
+    /// <summary>The hub's event that a person's settings changed, as it sends it on the back channel: the values under the claims the ID token carries them in.</summary>
+    public string SettingsToken(string? sub, Dictionary<string, object>? values = null, string? jti = null, Action<Dictionary<string, object>>? tamper = null, ECDsa? signWith = null, string typ = "settings+jwt")
+    {
+        var claims = new Dictionary<string, object>
+        {
+            ["iss"] = Url, ["aud"] = ClientId, ["iat"] = Now(), ["exp"] = Now() + 120, ["jti"] = jti ?? Rnd.Hex(),
+            ["events"] = new Dictionary<string, object> { ["urn:base:event:settings"] = new Dictionary<string, object>() },
+        };
+        if (sub is not null) claims["sub"] = sub;
+        foreach (var (key, value) in values ?? []) claims[key] = value;
+        tamper?.Invoke(claims);
+        return Sign(claims, signWith ?? Key, null, typ);
+    }
+
     /// <summary>
     /// The hub's signed statement for a tool call, as JulOS will sign it (SEC-07, TOOL-03): ES256, header <c>typ</c> <c>tool+jwt</c>, the claims of the agreement. <paramref name="arguments"/> is the arguments of the call as JSON text (their fingerprint goes into <c>args</c>).
     /// Everything can be made wrong on purpose: the claims through <paramref name="tamper"/> (set or remove one), the key, the <c>kid</c>, the <c>typ</c>, the algorithm.
