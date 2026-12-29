@@ -278,6 +278,19 @@ public partial class Parts7aTests
     // ---- avatar ----
 
     [Fact]
+    public void A_sign_in_a_line_of_text_has_up_to_three_letters_a_colour_of_the_app_and_its_name_beside_it()
+    {
+        Assert.Equal("<span class=\"avatar av-inline av-square av-own bank-x\" aria-hidden=\"true\" title=\"Example Bank\"><span class=\"av-letters three\">DKB</span></span>",
+            R(new Avatar("Example Bank") { Size = AvatarSize.Inline, Square = true, Letters = " DKBX ", Own = "bank-x", Cat = 2, Title = "Example Bank" }));
+        Assert.Contains("<span class=\"av-letters two\">\U0001F44D\U0001F3FDb</span>", R(new Avatar { Letters = "\U0001F44D\U0001F3FDb" }));
+        Assert.Contains("<span class=\"av-letters\">É</span>", R(new Avatar { Letters = "É" }));
+        var pair = R(new SignName(new Avatar { Size = AvatarSize.Inline, Letters = "A" }, "Savings <1>") { Title = "Bank \"A\" …1234" });
+        Assert.StartsWith("<span class=\"sign-name\" title=\"Bank &quot;A&quot; …1234\"><span class=\"avatar av-inline\"", pair);
+        Assert.Contains("<span>Savings &lt;1&gt;<span class=\"sr-only\">, Bank &quot;A&quot; …1234</span></span></span>", pair);
+        Assert.DoesNotContain("sr-only", R(new SignName(new Avatar { Size = AvatarSize.Inline, Letters = "A" }, "Savings")));
+    }
+
+    [Fact]
     public void An_avatar_shows_the_picture_else_the_symbol_else_the_first_letter()
     {
         Assert.Equal("<span class=\"avatar av-row\" aria-hidden=\"true\">M</span>", R(new Avatar("  Maria Example")));
