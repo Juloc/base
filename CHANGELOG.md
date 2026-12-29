@@ -6,9 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.184 (on dev; the release will be 2.0.1)
 
+- **Coloured cards are a part** (decision 1151): `ColorCard`, `ColorCardGrid`, `ColorPlate` and `ColorSign`: a thing as one coloured surface with white writing, its plate, the large head of its page. New and opt-in; an app gives the colour with a class that sets `--card-color`.
+
 ## 2.0.1-dev.183 (tagged 29 Dec)
 
-- **Coloured cards are a part** (decision 1151): `ColorCard`, `ColorCardGrid`, `ColorPlate` and `ColorSign`: a thing as one coloured surface with white writing, its plate, the large head of its page. New and opt-in; an app gives the colour with a class that sets `--card-color`.
 - **A task board and the parts beside it, all opt-in** (decision 1147): `TaskRow.Card`, `TaskCards`, `ColumnBoard`, `TaskDays`, `TabPanel.Fill`, `NavLink.Mark`/`Count` in `Tabs`, `StarToggle`, `CatMark`, `ReviewGroup`/`ReviewCard`, `NameCell`, `ShareCell`, `CheckWrap`, `MarkedFields`, `FieldPair.NarrowFirst`, `NoteLine`, `EndBox`. An app's own CSS for such things can go.
 - **Fixed: two or three letters in a sign of 32, 40 or 64 px were too small to read** (`Avatar.Letters`, decision 1150); in a line of text they are as they were.
 
