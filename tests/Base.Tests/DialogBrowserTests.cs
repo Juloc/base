@@ -93,6 +93,13 @@ public partial class SoftNavBrowserTests
         await Task.Delay(200, TestContext.Current.CancellationToken);
         Assert.True(await page.IsAsync("Math.abs(__row().getBoundingClientRect().top - __top) < 3"), await page.TextAsync("'' + (__row().getBoundingClientRect().top - __top)"));
         Assert.True(await page.IsAsync("document.querySelector('dialog[open]').contains(document.activeElement)"));
+        // a look at one entry in the same window and back: the row again
+        await page.RunAsync("__row().querySelector('a[href*=one]').click()");
+        await page.UntilAsync("document.querySelectorAll('dialog[open] .sheet-body li').length === 0 && document.querySelector('dialog[open] .sheet-body a')");
+        await page.RunAsync("document.querySelector('dialog[open] .sheet-body a').click()");
+        await page.UntilAsync("document.querySelectorAll('dialog[open] .sheet-body li').length === 40");
+        await Task.Delay(200, TestContext.Current.CancellationToken);
+        Assert.True(await page.IsAsync("Math.abs(__row().getBoundingClientRect().top - __top) < 3"), "back: " + await page.TextAsync("'' + (__row().getBoundingClientRect().top - __top)"));
         page.AssertNoScriptError();
     }
 }

@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.168 (on dev; the release will be 2.0.1)
 
+- **Fixed: the row of a window kept its place only when no message lay ready in the window** (decision 1129): the hidden message of a switch that saves at once counted as a fault, so the window began at its top. The way back from one entry to the list in the same window stands at the row again too.
+
 ## 2.0.1-dev.167 (tagged 29 Dec)
 
 - **A window opens where it was closed**, as large as it was, also full or snapped (kept per app in the browser).
