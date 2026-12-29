@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.171 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.172 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.171 (tagged 29 Dec)
 
 - **The CSS an app has of its own only shrinks** (decision 1133): `tools/kit-override.py` counts its declarations against `scripts/own-css.txt`; more is red. The lift writes the number once, later it only goes down.
 - **Fixed: the close key of an OverPanel showed the cross and the arrow at once** since its keys are the kit's buttons (dev.170); a key with its word under the sign has room above and below.
