@@ -7,8 +7,11 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.174 (on dev; the release will be 2.0.1)
 
 - **The catalogue shows every form of every part** (decision 1134): each value of a part's enums and switches is drawn under "Every form", made from the part's own example; the top of the page says base's version and how many are shown and how many are on the list.
+- **CoverThumb can be square and carry a sign** (`Square`, `Sign`, `CoverThumb.Without`): the cover of an album or a playlist in a row; where a picture is missing or cannot be loaded the sign shows instead of a broken picture.
 
 ## 2.0.1-dev.173 (tagged 29 Dec)
+
+- **Fixed: the close key of an OverPanel still showed the cross and the arrow at once** in dev.171; a test in a real browser counts the signs one sees.
 
 ## 2.0.1-dev.172 (tagged 29 Dec)
 
