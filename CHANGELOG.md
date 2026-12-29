@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.174 (on dev; the release will be 2.0.1)
 
+- **Fixed: `check-gh.sh` said "could not run" in an app whose workflow file has another name** (decision 1136): it takes the run the push started for the commit, found by the workflow's name.
 - **Fixed: after a reload on a phone the first Back did nothing** (decision 1135): the program goes one level up, as its back arrow does, or the home screen shows. Every app needs this base for its own page (`Return.js`); the desk only the lift of its host.
 - **The catalogue shows every form of every part** (decision 1134): each value of a part's enums and switches is drawn under "Every form", made from the part's own example; the top of the page says base's version and how many are shown and how many are on the list.
 - **CoverThumb can be square and carry a sign** (`Square`, `Sign`, `CoverThumb.Without`): the cover of an album or a playlist in a row; where a picture is missing or cannot be loaded the sign shows instead of a broken picture.
