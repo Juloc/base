@@ -4,13 +4,14 @@ namespace Base.Tests;
 public class StepTests
 {
     private static string Module(string folder, string file) =>
-        Repo.Read("src", "Base.Ui", "Components", folder, file).Replace("'./dom.js'", "'./dom.mjs'").Replace("'./LeaveGuard.js'", "'./LeaveGuard.mjs'").Replace("'./Step.js'", "'./Step.mjs'");
+        Repo.Read("src", "Base.Ui", "Components", folder, file).Replace("'./dom.js'", "'./dom.mjs'").Replace("'./LeaveGuard.js'", "'./LeaveGuard.mjs'").Replace("'./Step.js'", "'./Step.mjs'").Replace("'./NewVersion.js'", "'./NewVersion.mjs'");
 
     /// <summary>The modules Return.js imports beside dom.js, for a test that runs it in node.</summary>
     internal static void Modules(string dir)
     {
         File.WriteAllText(Path.Combine(dir, "Step.mjs"), Module("Return", "Step.js"));
         File.WriteAllText(Path.Combine(dir, "LeaveGuard.mjs"), Module("LeaveGuard", "LeaveGuard.js"));
+        File.WriteAllText(Path.Combine(dir, "NewVersion.mjs"), Module("Return", "NewVersion.js"));
     }
 
     [Fact]

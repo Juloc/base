@@ -250,7 +250,7 @@ test('what a window may ask beside going back: refused only when the manifest is
 test('a link of the desk\'s own page into an app of the desk opens that app, anything else is left alone', () => {
   const own = { origin: 'https://desk.example.com', apps: [{ id: 'todo', href: 'https://todo.example.com/' }, { id: 'here', href: 'https://desk.example.com/x' }] };
   assert.deepEqual(appFor('https://todo.example.com/items/7', own), { app: 'todo', url: 'https://todo.example.com/items/7' });
-  assert.equal(appFor('https://evil.example.org/items/7', own), null);
+  assert.equal(appFor('https://other.example.com/items/7', own), null);
   assert.equal(appFor('https://desk.example.com/x', own), null);
   assert.equal(appFor('javascript:alert(1)', own), null);
 });

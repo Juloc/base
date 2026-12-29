@@ -1,5 +1,5 @@
 // A server that runs another version than this page was made with says so on the answers the page gets anyway (Server-Timing "build", decision 1146; no polling). The next link of this app is then a plain load, past whatever the page
-// would have done in place with its old scripts. A page that holds something unsaved, or a frame (what a person typed in there cannot be seen), is never loaded again by this. Return.js loads it on every page of the frame, Desk.js on the desk.
+// would have done in place with its old scripts. A page that holds something unsaved, or a frame (what a person typed in there cannot be seen), is never loaded again by this. Return.js imports it on every page of the frame, Desk.js on the desk.
 const build = (entry) => entry?.serverTiming?.find((t) => t.name === 'build')?.description;
 const mine = build(performance.getEntriesByType('navigation')[0]);
 

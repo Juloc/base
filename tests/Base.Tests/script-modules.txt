@@ -34,9 +34,11 @@ JobKeyPlan.js
 LeaveGuard.js
 LookSync.js
 MenuCountsPlan.js
+NewVersion.js
 Meter.js
 OpenInDesk.js
 PhoneBack.js
+PhoneShell.js
 PhoneStatus.js
 PickMatch.js
 ProgramBar.js

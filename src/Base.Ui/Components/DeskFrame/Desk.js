@@ -6,6 +6,7 @@
 // policy allows (SEC-02). At most MAX windows (on a phone at most PHONE_MAX: the oldest leaves the recents like on Android). The switcher (Switch.js, decision 395) shows the windows as thumbnails and cards by classes of this element and
 // calls the few public methods below. An app in a window may ask for another window of its own origin or set its title (decision 501, D3) through ONE message listener that takes a message only from that window's own frame and exact origin
 // (DeskOpenFilter.js) and draws text only; a frame that moves in the document is loaded again, so no window is ever moved out of the work area.
+import './NewVersion.js';      // the desk stays open for days: like every page notices a new version of the server (decision 1146)
 import { PHONE } from './PhoneShell.js';
 import { acceptOpen, acceptAsk, acceptAt, acceptBack, allowOf, appFor, placeAllowed } from './DeskOpenFilter.js';
 import { frontCookie } from './DeskFront.js';
@@ -1935,6 +1936,3 @@ class BDesk extends HTMLElement {
 }
 
 customElements.define('b-desk', BDesk);
-
-// the desk stays open for days: it notices a new version like every page (decision 1146)
-if (globalThis.performance?.getEntriesByType('navigation')[0]) import(new URL('./NewVersion.js', import.meta.url).href).catch(() => {});
