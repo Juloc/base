@@ -234,3 +234,27 @@ b-marked.marked-field { display: block; min-width: 0; }
   .fbar:is(.strip, .on-ask) .fb-form .fb-row .fb-search .list-bar-search .input { height: 52px; min-height: 52px; font-size: 17px; border-radius: var(--r-full); background: var(--field); box-shadow: var(--set-in); padding-right: calc(var(--touch) + var(--s2)); }
   .fbar:is(.strip, .on-ask) .fb-form .list-bar-search .input::placeholder { font-size: 17px; }
 }
+
+/* a text field starts as high as its rows say and grows with its words (decision 1131): field-sizing: content sizes by the words alone and leaves "rows" without effect, so the number of lines is the least height.
+ * rows 2 to 20; one line, no rows and any other number: the least height of the field as it is. A composing window sizes its own (FloatField.css, which beats this sublayer). */
+:where(textarea[rows="2"]) { --ta-rows: 2; }
+:where(textarea[rows="3"]) { --ta-rows: 3; }
+:where(textarea[rows="4"]) { --ta-rows: 4; }
+:where(textarea[rows="5"]) { --ta-rows: 5; }
+:where(textarea[rows="6"]) { --ta-rows: 6; }
+:where(textarea[rows="7"]) { --ta-rows: 7; }
+:where(textarea[rows="8"]) { --ta-rows: 8; }
+:where(textarea[rows="9"]) { --ta-rows: 9; }
+:where(textarea[rows="10"]) { --ta-rows: 10; }
+:where(textarea[rows="11"]) { --ta-rows: 11; }
+:where(textarea[rows="12"]) { --ta-rows: 12; }
+:where(textarea[rows="13"]) { --ta-rows: 13; }
+:where(textarea[rows="14"]) { --ta-rows: 14; }
+:where(textarea[rows="15"]) { --ta-rows: 15; }
+:where(textarea[rows="16"]) { --ta-rows: 16; }
+:where(textarea[rows="17"]) { --ta-rows: 17; }
+:where(textarea[rows="18"]) { --ta-rows: 18; }
+:where(textarea[rows="19"]) { --ta-rows: 19; }
+:where(textarea[rows="20"]) { --ta-rows: 20; }
+.textarea[rows]:not([rows="1"]) { min-height: calc(var(--ta-rows, 1) * 1lh + 24px); }
+textarea:not([class])[rows]:not([rows="1"]) { min-height: calc(var(--ta-rows, 1) * 1lh + 2 * var(--s3)); }
