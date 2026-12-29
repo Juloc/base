@@ -69,6 +69,11 @@ public class ColorCardTests
     [InlineData(5, 5, 4)]
     [InlineData(6, 3, 4)]
     [InlineData(10, 4, 5)]
+    [InlineData(8, 4, 4)]
+    [InlineData(9, 3, 5)]
+    [InlineData(12, 3, 6)]
+    [InlineData(19, 4, 5)]
+    [InlineData(24, 3, 6)]
     public void A_grid_leaves_no_card_alone_where_it_can(int n, int wide, int big)
     {
         var html = Render(new ColorCardGrid([.. Enumerable.Range(0, n).Select(i => new ColorCard("c" + i))]));
