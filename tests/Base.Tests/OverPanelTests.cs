@@ -13,7 +13,7 @@ public class OverPanelTests
         Assert.Contains("over-x", html);
         Assert.Contains("over-back", html);
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "OverPanel", "OverPanel.css"));
-        Assert.Contains(".over-key > .icon.over-back, .over-panel:popover-open ~ .over-panel .over-key > .icon.over-x { display: none; }", css);
+        Assert.Contains(".over-head > .over-key > .icon.over-back, .over-panel:popover-open ~ .over-panel .over-key > .icon.over-x { display: none; }", css);
         Assert.Contains(".over-panel:popover-open ~ .over-panel .over-key > .icon.over-back { display: block; }", css);
     }
 }
