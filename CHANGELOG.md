@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.181 (on dev; the release will be 2.0.1)
 
+- **A task board and the parts beside it, all opt-in** (decision 1147): `TaskRow.Card`, `TaskCards`, `ColumnBoard`, `TaskDays`, `TabPanel.Fill`, `NavLink.Mark`/`Count` in `Tabs`, `StarToggle`, `CatMark`, `ReviewGroup`/`ReviewCard`, `NameCell`, `ShareCell`, `CheckWrap`, `MarkedFields`, `FieldPair.NarrowFirst`, `NoteLine`, `EndBox`. An app's own CSS for such things can go.
+
 ## 2.0.1-dev.180 (tagged 29 Dec)
 
 - **One chat part** (decision 1143): `ChatView` with a composer, `ChatList`, `page.ChatHeader`, answer blocks (`ChatFigure`, `ChatRows`, `ChatChart`, `ChatSource`) and `ChatRun`/`ChatRuns` for a streaming answer the server renders; try it at `/base/catalog/chat`. New `Tag.BChat`, `Attr.Start`.
