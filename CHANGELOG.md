@@ -6,10 +6,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.163 (on dev; the release will be 2.0.1)
 
-## 2.0.1-dev.162 (tagged 29 Dec)
-
 - **New: `ListVariant.Tray`** (decision 1126): a `RowList` whose rows are raised plates in a set-in tray, as in the explorer table; put it on the page itself, not in a card. A row that is a link has an arrow, a menu or an amount stands at the edge, `RowEnd` with keys goes under the name on a narrow row. `RowList.Two` gives it a second column where there is room.
 - **A row that folds open (`ListRow.Fold`) is as high and as light as the others:** it had taken the space and the bold text of a plain `details`.
+
+## 2.0.1-dev.162 (tagged 29 Dec)
+
 - **`PhoneRound` works in the head of a folding card** (`FoldCard.Actions`): a key with a word becomes the round icon key on a phone, so the card's name keeps its room.
 - **New: `FoldCard.Flush`:** the body reaches the edges, so a table lies on the folding card instead of being a card in a card.
 - **New: `FoldCard.Later`:** the body of a folded card comes when the card is opened (a part), so a page of many long cards stays small; without script it is a link.
