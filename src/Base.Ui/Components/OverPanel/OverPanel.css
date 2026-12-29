@@ -39,6 +39,7 @@
   gap: 12px;
   width: 100%;
   min-height: 48px;
+  margin: 0 0 6px;
   padding: 4px var(--s2);
   border: 0;
   border-radius: var(--r-row);
@@ -51,7 +52,6 @@
   text-decoration: none;
   cursor: pointer;
 }
-.over-line { margin-bottom: 6px; }
 .over-line > input { position: absolute; opacity: 0; }
 .over-line:has(> input:disabled) { opacity: 0.45; cursor: default; }
 .over-line:has(> input:not(:checked)) > .over-tick { visibility: hidden; }
