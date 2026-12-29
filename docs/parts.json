@@ -5110,6 +5110,201 @@
       ]
     },
     {
+      "name": "ColorCard",
+      "folder": "src/Base.Ui/Components/ColorCard",
+      "purpose": "ColorCardGrid and ColorCard: a thing as one coloured surface with white writing: a plate, a tick, the name (a link over the whole card), a large figure and up…",
+      "ids": [
+        "coloured-cards",
+        "coloured-head-of-a-page"
+      ],
+      "entries": [
+        {
+          "id": "coloured-cards",
+          "title": "Coloured cards",
+          "group": "Records and totals",
+          "purpose": "ColorCardGrid and ColorCard: a thing as one coloured surface with white writing: a plate, a tick, the name (a link over the whole card), a large figure and up…"
+        },
+        {
+          "id": "coloured-head-of-a-page",
+          "title": "Coloured head of a page",
+          "group": "Records and totals",
+          "purpose": "ColorCard with Size Large or Compact: the head of a thing's own page with its sign (ColorSign, a pencil where it may be changed) or its state (ColorState)."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ColorCardSize",
+          "values": [
+            "Small",
+            "Large",
+            "Compact"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Class",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Color",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Extra",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
+          "name": "Figure",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Foot",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Keys",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Label",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Line",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "NameKey",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "NameWraps",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "ColorNote",
+          "access": "init"
+        },
+        {
+          "name": "Off",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Plate",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Sign",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "ColorCardSize",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "ColorState",
+          "access": "init"
+        },
+        {
+          "name": "SwapPart",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Tail",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name)"
+      ]
+    },
+    {
+      "name": "ColorCardGrid",
+      "folder": "src/Base.Ui/Components/ColorCard",
+      "purpose": "ColorCardGrid and ColorCard: a thing as one coloured surface with white writing: a plate, a tick, the name (a link over the whole card), a large figure and up…",
+      "ids": [
+        "coloured-cards",
+        "one-coloured-card"
+      ],
+      "entries": [
+        {
+          "id": "coloured-cards",
+          "title": "Coloured cards",
+          "group": "Records and totals",
+          "purpose": "ColorCardGrid and ColorCard: a thing as one coloured surface with white writing: a plate, a tick, the name (a link over the whole card), a large figure and up…"
+        },
+        {
+          "id": "one-coloured-card",
+          "title": "One coloured card",
+          "group": "Records and totals",
+          "purpose": "ColorCardGrid with one card, and the small plate of a row (ColorPlate with Small)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<IComponent> cards)"
+      ]
+    },
+    {
+      "name": "ColorCardSize",
+      "folder": "src/Base.Ui/Components/ColorCard",
+      "purpose": "ColorCard with Size Large or Compact: the head of a thing's own page with its sign (ColorSign, a pencil where it may be changed) or its state (ColorState).",
+      "ids": [
+        "coloured-head-of-a-page"
+      ],
+      "entries": [
+        {
+          "id": "coloured-head-of-a-page",
+          "title": "Coloured head of a page",
+          "group": "Records and totals",
+          "purpose": "ColorCard with Size Large or Compact: the head of a thing's own page with its sign (ColorSign, a pencil where it may be changed) or its state (ColorState)."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ColorCardSize",
+          "values": [
+            "Small",
+            "Large",
+            "Compact"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "ColorChoice",
       "folder": "src/Base.Ui",
       "purpose": "The person's own colour without script: the app's colour, the presets, and a free choice through the browser's own colour input.",
@@ -5136,6 +5331,174 @@
       ],
       "constructors": [
         "(string labelKey, string hintKey, FormState state, string current)"
+      ]
+    },
+    {
+      "name": "ColorNote",
+      "folder": "src/Base.Ui/Components/ColorCard",
+      "purpose": "ColorCardGrid and ColorCard: a thing as one coloured surface with white writing: a plate, a tick, the name (a link over the whole card), a large figure and up…",
+      "ids": [
+        "coloured-cards"
+      ],
+      "entries": [
+        {
+          "id": "coloured-cards",
+          "title": "Coloured cards",
+          "group": "Records and totals",
+          "purpose": "ColorCardGrid and ColorCard: a thing as one coloured surface with white writing: a plate, a tick, the name (a link over the whole card), a large figure and up…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Beside",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Words",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Icon, IComponent Words, string Href)"
+      ]
+    },
+    {
+      "name": "ColorPlate",
+      "folder": "src/Base.Ui/Components/ColorCard",
+      "purpose": "ColorCardGrid and ColorCard: a thing as one coloured surface with white writing: a plate, a tick, the name (a link over the whole card), a large figure and up…",
+      "ids": [
+        "coloured-cards",
+        "one-coloured-card"
+      ],
+      "entries": [
+        {
+          "id": "coloured-cards",
+          "title": "Coloured cards",
+          "group": "Records and totals",
+          "purpose": "ColorCardGrid and ColorCard: a thing as one coloured surface with white writing: a plate, a tick, the name (a link over the whole card), a large figure and up…"
+        },
+        {
+          "id": "one-coloured-card",
+          "title": "One coloured card",
+          "group": "Records and totals",
+          "purpose": "ColorCardGrid with one card, and the small plate of a row (ColorPlate with Small)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Class",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Color",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Picture",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Small",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string sign, string name)"
+      ]
+    },
+    {
+      "name": "ColorSign",
+      "folder": "src/Base.Ui/Components/ColorCard",
+      "purpose": "ColorCard with Size Large or Compact: the head of a thing's own page with its sign (ColorSign, a pencil where it may be changed) or its state (ColorState).",
+      "ids": [
+        "coloured-head-of-a-page"
+      ],
+      "entries": [
+        {
+          "id": "coloured-head-of-a-page",
+          "title": "Coloured head of a page",
+          "group": "Records and totals",
+          "purpose": "ColorCard with Size Large or Compact: the head of a thing's own page with its sign (ColorSign, a pencil where it may be changed) or its state (ColorState)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(Avatar mark)"
+      ]
+    },
+    {
+      "name": "ColorState",
+      "folder": "src/Base.Ui/Components/ColorCard",
+      "purpose": "ColorCard with Size Large or Compact: the head of a thing's own page with its sign (ColorSign, a pencil where it may be changed) or its state (ColorState).",
+      "ids": [
+        "coloured-head-of-a-page"
+      ],
+      "entries": [
+        {
+          "id": "coloured-head-of-a-page",
+          "title": "Coloured head of a page",
+          "group": "Records and totals",
+          "purpose": "ColorCard with Size Large or Compact: the head of a thing's own page with its sign (ColorSign, a pencil where it may be changed) or its state (ColorState)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Words",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Icon, IComponent Words)"
       ]
     },
     {

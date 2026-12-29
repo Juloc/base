@@ -316,6 +316,9 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 ## Records and totals
 
 - `widget-board` Widget board: WidgetBoard, WidgetBoardEdit, BoardCard, BoardPlace, BoardOffer, BoardChange, BoardDevice, BoardDo — The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…
+- `coloured-cards` Coloured cards: ColorCard, ColorCardGrid, ColorPlate, ColorNote — ColorCardGrid and ColorCard: a thing as one coloured surface with white writing: a plate, a tick, the name (a link over the whole card), a large figure and up…
+- `one-coloured-card` One coloured card: ColorCardGrid, ColorPlate — ColorCardGrid with one card, and the small plate of a row (ColorPlate with Small).
+- `coloured-head-of-a-page` Coloured head of a page: ColorCard, ColorSign, ColorState, ColorCardSize — ColorCard with Size Large or Compact: the head of a thing's own page with its sign (ColorSign, a pencil where it may be changed) or its state (ColorState).
 - `grouped-columns-of-task-rows` Grouped columns of task rows: GroupColumns, ColumnGroup, TaskRow, TickCell — GroupColumns: groups of raised rows.
 - `an-opened-task` An opened task: TaskSheet, TaskFact, TaskStep — TaskSheet: the body of an opened task.
 - `a-choice-for-all-of-a-card` A choice for all of a card: FoldCard, FormSegmented — FoldCard.Under with a FormSegmented that may be empty (NoneKey): the name and the number of the card, under them one choice for everything it holds, seen folde…
