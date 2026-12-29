@@ -9,6 +9,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.168 (tagged 29 Dec)
 
 - **Fixed: the row of a window kept its place only when no message lay ready in the window** (decision 1129): the hidden message of a switch that saves at once counted as a fault, so the window began at its top. The way back from one entry to the list in the same window stands at the row again too.
+- **A list's search is sent with Enter or the magnifier key only** (`FilterBar`, decision 1130): from 900 px of window on it was still sent while typing and the page loaded again. A flow that fills a search needs `press key Enter` now.
 
 ## 2.0.1-dev.167 (tagged 29 Dec)
 
