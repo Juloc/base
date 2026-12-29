@@ -104,6 +104,8 @@ internal sealed class TestHub : IAsyncDisposable
             ["issuer"] = ReportedIssuer ?? Url, ["authorization_endpoint"] = Url + "/oidc/authorize", ["token_endpoint"] = Url + "/oidc/token", ["jwks_uri"] = Url + "/oidc/jwks",
             ["end_session_endpoint"] = Url + "/oidc/end-session", ["code_challenge_methods_supported"] = new[] { "S256" },
         }.Concat(DisplayName is null ? [] : [new KeyValuePair<string, object>("julos_display_name", DisplayName)]).Concat(AiAzp is null ? [] : [new KeyValuePair<string, object>("julos_ai_azp", AiAzp)]).ToDictionary()); });
+        // a desk of the smallest kind: one window that frames a program's page
+        app.MapGet("/desk", (string app) => Results.Content($"<!doctype html><title>desk</title><iframe src=\"{System.Net.WebUtility.HtmlEncode(app)}\"></iframe>", "text/html"));
         app.MapGet("/oidc/jwks", () =>
         {
             JwksRequests++;
