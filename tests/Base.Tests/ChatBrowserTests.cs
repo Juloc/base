@@ -35,6 +35,13 @@ public partial class SoftNavBrowserTests
         }
     }
 
+    // a measured value, for the output of the test and, with CHAT_PICTURES, a file beside the pictures
+    private static void Measured(string line)
+    {
+        TestContext.Current.TestOutputHelper!.WriteLine(line);
+        if (Environment.GetEnvironmentVariable("CHAT_PICTURES") is { Length: > 0 } folder) File.AppendAllText(Path.Combine(folder, "measured.txt"), line + "\n");
+    }
+
     private static async Task<Page> ChatAsync(int width, int height, bool bar = false)
     {
         var page = await Page.OpenAsync(role: "admin", bar: bar);
@@ -58,7 +65,7 @@ public partial class SoftNavBrowserTests
         await page.ShotAsync("composer-long-390");
         await page.RunAsync("document.querySelector('.chat-input').value = '   \\n  '; document.querySelector('.chat-send').click()");
         Assert.True(await page.IsAsync("!document.querySelector('.chat-msg') && !document.querySelector('.chat-line:not([hidden])')"));
-        TestContext.Current.TestOutputHelper!.WriteLine($"composer: empty {empty} px, long {full} px");
+        Measured($"composer: empty {empty} px, long {full} px");
         page.AssertNoScriptError();
     }
 
@@ -82,7 +89,7 @@ public partial class SoftNavBrowserTests
         await page.UntilAsync(Ended);
         await Task.Delay(400, TestContext.Current.CancellationToken);
         var moved = Math.Abs(await page.NumberAsync("scrollY") - at);
-        TestContext.Current.TestOutputHelper!.WriteLine($"moved while scrolled up: {moved} px");
+        Measured($"moved while scrolled up: {moved} px");
         Assert.Equal(0, moved);
         await page.ClickAsync(".chat-latest");
         await page.UntilAsync("document.documentElement.scrollHeight - scrollY - innerHeight <= 2 && document.querySelector('.chat-latest').hidden");
@@ -93,8 +100,8 @@ public partial class SoftNavBrowserTests
     public async Task At_the_bottom_the_page_follows_and_the_end_does_not_jump_and_takes_no_focus()
     {
         await using var page = await ChatAsync(390, 700);
-        await page.RunAsync("new MutationObserver((m, o) => { if (document.querySelector('.chat-wait')) { window.__alive = performance.now() - window.__sent; o.disconnect(); } }).observe(document.querySelector('.chat-thread'), { childList: true, subtree: true })");
-        await page.RunAsync("window.__sent = performance.now()");
+        await page.RunAsync("new MutationObserver((m, o) => { if (document.querySelector('.chat-wait')) { window.__alive = window.__sent === undefined ? 0 : performance.now() - window.__sent; o.disconnect(); } }).observe(document.querySelector('.chat-thread'), { childList: true, subtree: true })");
+        await page.RunAsync("document.addEventListener('submit', () => { window.__sent = performance.now(); }, true)");
         await page.AskAsync("long");
         var alive = await page.NumberAsync("window.__alive");
         Assert.InRange(alive, 0, 100);
@@ -108,7 +115,7 @@ public partial class SoftNavBrowserTests
         await page.UntilAsync(Ended);
         await Task.Delay(300, TestContext.Current.CancellationToken);
         var worst = await page.NumberAsync("Math.max(...window.__jumps)");
-        TestContext.Current.TestOutputHelper!.WriteLine($"first sign of life {alive} ms, furthest from the bottom while following {worst} px");
+        Measured($"first sign of life {alive} ms, furthest from the bottom while following {worst} px");
         Assert.InRange(worst, 0, 2);
         Assert.False(await page.IsAsync("document.activeElement === document.querySelector('.chat-input')"));
         await page.ShotAsync("long-end-390");

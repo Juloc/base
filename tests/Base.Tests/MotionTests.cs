@@ -46,11 +46,12 @@ public partial class MotionTests
         ["t-pin-right"] = "scroll-driven: the right edge of that table goes when the person has scrolled to the end",
         ["list-bar-stuck"] = "scroll-driven: the bar gets its edge as the person scrolls",
         ["x-in"] = "a menu of the bar of a session opens (an action)",
+        ["chat-dot"] = "the three dots of an answer that has not said anything new yet (a loading state; still under reduced motion)",
         ["ph-wiggle"] = "the keys of a phone's session wiggle while the person changes the row, after a long press, until Done (the approved drawing of 23 Dec)",
     };
 
     /// <summary>Keyframes that may run for ever: a spinner, a waiting dot, or keys the person is just rearranging.</summary>
-    private static readonly HashSet<string> MayRepeat = ["spin", "shimmer", "act-rot", "act-dash", "ab-p", "ab-ps", "ab-s", "ab-ss", "pulse", "media-spin", "media-bob", "ph-wiggle"];
+    private static readonly HashSet<string> MayRepeat = ["spin", "shimmer", "act-rot", "act-dash", "ab-p", "ab-ps", "ab-s", "ab-ss", "pulse", "media-spin", "media-bob", "chat-dot", "ph-wiggle"];
 
     [GeneratedRegex(@"@keyframes\s+([\w-]+)")]
     private static partial Regex Keyframes();
