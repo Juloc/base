@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.175 (on dev; the release will be 2.0.1)
 
+- **MediaHero can show a sign where the poster is missing** (`PosterSign`), and **OverKey has the main key of a bar** (`OverKeySize.MainInBar`, 48 px in the accent).
+
 ## 2.0.1-dev.174 (tagged 29 Dec)
 
 - **The catalogue shows the app's own parts** (decision 1137): the group "This app" at `/base/catalog` lists every component of the app's own assemblies and the size of its own CSS; a static method marked `[Example]` (now public) is drawn.
