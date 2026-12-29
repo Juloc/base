@@ -104,6 +104,8 @@ internal sealed class TestHub : IAsyncDisposable
             ["issuer"] = ReportedIssuer ?? Url, ["authorization_endpoint"] = Url + "/oidc/authorize", ["token_endpoint"] = Url + "/oidc/token", ["jwks_uri"] = Url + "/oidc/jwks",
             ["end_session_endpoint"] = Url + "/oidc/end-session", ["code_challenge_methods_supported"] = new[] { "S256" },
         }.Concat(DisplayName is null ? [] : [new KeyValuePair<string, object>("julos_display_name", DisplayName)]).Concat(AiAzp is null ? [] : [new KeyValuePair<string, object>("julos_ai_azp", AiAzp)]).ToDictionary()); });
+        // a desk of the smallest kind: one window that frames a program's page
+        app.MapGet("/desk", (string app) => Results.Content($"<!doctype html><title>desk</title><iframe src=\"{System.Net.WebUtility.HtmlEncode(app)}\"></iframe>", "text/html"));
         app.MapGet("/oidc/jwks", () =>
         {
             JwksRequests++;
@@ -203,6 +205,20 @@ internal sealed class TestHub : IAsyncDisposable
         if (sub is not null) claims["sub"] = sub;
         tamper?.Invoke(claims);
         return Sign(claims, signWith ?? Key, null, "logout+jwt");
+    }
+
+    /// <summary>The hub's event that a person's settings changed, as it sends it on the back channel: the values under the claims the ID token carries them in.</summary>
+    public string SettingsToken(string? sub, Dictionary<string, object>? values = null, string? jti = null, Action<Dictionary<string, object>>? tamper = null, ECDsa? signWith = null, string typ = "settings+jwt")
+    {
+        var claims = new Dictionary<string, object>
+        {
+            ["iss"] = Url, ["aud"] = ClientId, ["iat"] = Now(), ["exp"] = Now() + 120, ["jti"] = jti ?? Rnd.Hex(),
+            ["events"] = new Dictionary<string, object> { ["urn:base:event:settings"] = new Dictionary<string, object>() },
+        };
+        if (sub is not null) claims["sub"] = sub;
+        foreach (var (key, value) in values ?? []) claims[key] = value;
+        tamper?.Invoke(claims);
+        return Sign(claims, signWith ?? Key, null, typ);
     }
 
     /// <summary>

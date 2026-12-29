@@ -189,6 +189,7 @@ public partial class RuleFileTests
         // and, from 2.0.1 (decisions 888 and 889), the file pick (FilePick.js): the post of the save slot to /base/files/save (the session's token in the body), this origin only, with the header X-Base
         // and, from 2.0.1 (decision 924), the size of the media cards (MediaView.js): on release a post of one number to the path of this server the app named (data-action, MediaView.SaveTo) with the session's token, so the app can keep it with the account
         // and, from decision 1017, the view without an end (Endless.js): a get of the stretch before or after from the part the server named (data-before, data-after), this origin only, with the header X-Base-Part, put in by the one fragment()
+        // and, from decision 1138, a program that looks whether the person's look changed (LookSync.js): a get of its own appearance page, this origin only
         Assert.Equal(Listed("script-fetches.txt"), scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         // and, from decision 1102, the choice window (PickField.js): a get and the form's own post of the app's dialog page a key of the list names, and a get of the source the server wrote; this origin only, with X-Base and X-Base-Dialog
         // and, from 2.0 (decision 483), the dialog over the page (DialogHost.js): a get of a dialog page and the post of its form, this origin only (DialogUrl.js), with the headers X-Base and X-Base-Dialog; only the card is taken from the answer
@@ -530,7 +531,7 @@ public partial class RuleFileTests
         // the colour reaches the tokens through one place: the person's own (0.5.1), else the app's
         Assert.Matches(@"--accent-base:\s*var\(--accent-person,\s*var\(--accent-color,\s*var\(--accent-from-hue\)\)\)", Repo.Read("src", "Base.Ui", "Kit", "tokens.css"));
         // the person's colour is a checked setting (#rrggbb only), applied before the first paint, and chosen on the settings card
-        Assert.Contains("SettingRule.Colour(\"accent\", SettingScope.Person)", Repo.Read("src", "Base.Web", "Settings", "SettingRules.cs"));
+        Assert.Contains("SettingRule.ColourOr(\"accent\", SettingScope.Person, \"app\")", Repo.Read("src", "Base.Web", "Settings", "SettingRules.cs"));
         Assert.Contains("--accent-person", Repo.Read("src", "Base.Ui", "PageHost.cs"));          // the colour is a stylesheet of its own, linked before the first paint (/accent/rrggbb.css)
         Assert.Contains("new ColorChoice(", Repo.Read("src", "Base.Web", "Pages", "SettingsPages.cs"));
         None(Files(["samples"], "*.css"), @"--accent-person", "an app sets the person's colour (COLOR-01: it is the person's)");
