@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.182 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.183 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.182 (tagged 29 Dec)
 
 - **`Avatar` stands in a line of text** (`AvatarSize.Inline`, decision 1150), takes one to three letters (`Letters`), a colour of the app (`Own`, a class that sets `--av-own`) and a `Title`. New part `SignName`: a sign with its name beside it. What was there looks the same.
 
