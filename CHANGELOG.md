@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.175 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.176 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.175 (tagged 29 Dec)
 
 - **MediaHero can show a sign where the poster is missing** (`PosterSign`), and **OverKey has the main key of a bar** (`OverKeySize.MainInBar`, 48 px in the accent).
 
