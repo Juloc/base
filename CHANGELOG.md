@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.181 (on dev; the release will be 2.0.1)
 
+- **A song's number can be a key that plays it** (`Track.Play`): the row then leads to the song's own place. A finger always sees the play sign there.
+- **The slider has a thick form** (class `thick`): the line of what plays over the whole window.
+
 ## 2.0.1-dev.180 (tagged 29 Dec)
 
 - **One chat part** (decision 1143): `ChatView` with a composer, `ChatList`, `page.ChatHeader`, answer blocks (`ChatFigure`, `ChatRows`, `ChatChart`, `ChatSource`) and `ChatRun`/`ChatRuns` for a streaming answer the server renders; try it at `/base/catalog/chat`. New `Tag.BChat`, `Attr.Start`.
