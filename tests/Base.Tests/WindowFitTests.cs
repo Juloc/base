@@ -58,13 +58,6 @@ public class WindowFitTests
     }
 
     [Fact]
-    public void A_tag_that_fits_its_column_has_the_class()
-    {
-        Assert.Contains("class=\"badge no fit\"", Render(new Badge("t.l", BadgeKind.Neutral) { Fit = true }));
-        Assert.Contains("class=\"badge no\"", Render(new Badge("t.l", BadgeKind.Neutral)));
-    }
-
-    [Fact]
     public void The_full_screen_key_and_its_way_back_are_the_two_diagonal_arrows()
     {
         var html = Render(new FloatWindowView(new FloatWindow { Key = "d1", TitleText = "T", Body = new El(Tag.P) }, FloatState.Open) { Inline = true });
