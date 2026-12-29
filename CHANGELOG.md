@@ -10,6 +10,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.173 (tagged 29 Dec)
 
+- **Fixed: the close key of an OverPanel still showed the cross and the arrow at once** in dev.171; a test in a real browser counts the signs one sees.
 
 ## 2.0.1-dev.172 (tagged 29 Dec)
 
