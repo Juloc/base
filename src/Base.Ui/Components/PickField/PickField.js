@@ -149,7 +149,11 @@ class BChoose extends HTMLElement {
     else { this.#win.tabIndex = -1; this.#win.focus({ preventScroll: true }); }
   }
 
-  #count() { this.querySelector('[data-pf-count]').textContent = this.#ticked().length; }
+  #count() {
+    const count = this.querySelector('[data-pf-count]'), none = this.querySelector('[data-pf-none]'), ticked = this.#ticked().length;
+    count.textContent = ticked;
+    if (none) { count.hidden = ticked === 0; none.hidden = ticked > 0; }
+  }
 
   // closed without "apply": the boxes are as before; the field shows what will be sent
   #closed() {

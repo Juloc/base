@@ -5,6 +5,7 @@ namespace Base.Ui;
 /// <summary>
 /// The field that chooses several of many things (accounts under their banks): closed it shows the signs and names of the chosen rows (three, then "+2") or <see cref="NoneKey"/>, and a press opens the window of the
 /// <see cref="PickField"/> with a <see cref="CheckTree"/> in it: the same rows and signs, a check box each, a heading's box for its group, "clear all" and "apply" at the foot; closed any other way, nothing changes.
+/// With nothing ticked "apply" says <see cref="NoneKey"/> (where the app gave one) instead of the count 0.
 /// Every ticked box posts its id under <c>name</c> (a heading that cannot be chosen posts nothing; one that can is posted while any row under it is ticked). A chosen row that can no longer be chosen
 /// (<see cref="PickRow.Choosable"/> false with nothing under it, or an id that is not among the rows) stays ticked and says so. Without script the choices stand open under the label as check boxes.
 /// </summary>
@@ -17,10 +18,11 @@ public sealed class PickManyField(string name, string labelKey, FormState state,
     /// <summary>The chosen ids before anything was sent.</summary>
     public IReadOnlyList<string> Start { get; init; } = [];
     /// <summary>What the closed field says while nothing is chosen (a text key): "All accounts".</summary>
-    public string NoneKey { get; init; } = "picklist.choose";
+    public string NoneKey { get; init; } = Default;
     public string? HintKey { get; init; }
 
     private const int Shown = 3;
+    private const string Default = "picklist.choose";
 
     public void Write(ref Html h)
     {
@@ -75,7 +77,9 @@ public sealed class PickManyField(string name, string labelKey, FormState state,
         h.Open(Tag.Div); h.Class("sheet-foot-end"u8);
         h.Open(Tag.Button); h.Class("btn"u8); h.Class("go"u8); h.Set(Attr.Type, "button"); h.Flag(Attr.Data("pf-apply"));
         h.Open(Tag.Span); h.T("picklist.apply"); h.Close(Tag.Span);
-        h.Open(Tag.Span); h.Flag(Attr.Data("pf-count")); h.Text(ticked.Count.ToString(CultureInfo.InvariantCulture)); h.Close(Tag.Span);
+        var says = NoneKey != Default;      // words of its own for "none": the key says them in the place of the count 0
+        h.Open(Tag.Span); h.Flag(Attr.Data("pf-count")); if (says && ticked.Count == 0) h.Flag(Attr.Hidden); h.Text(ticked.Count.ToString(CultureInfo.InvariantCulture)); h.Close(Tag.Span);
+        if (says) { h.Open(Tag.Span); h.Flag(Attr.Data("pf-none")); if (ticked.Count > 0) h.Flag(Attr.Hidden); h.T(NoneKey); h.Close(Tag.Span); }
         h.Close(Tag.Button);
         h.Close(Tag.Div);
         h.Close(Tag.Div);

@@ -112,11 +112,16 @@ public class PickTests
         Assert.Equal(2, Regex.Matches(html, "<details class=\"ck-fold\" open>").Count);
         Assert.Contains("data-pf-count>3<", html);
         Assert.DoesNotContain("data-pf-gone", html);
+        Assert.Contains("data-pf-count>3</span><span data-pf-none hidden>None</span>", html);
         Assert.DoesNotMatch(@"<[^>]+\s(style|on[a-z]+)\s*=", html);
         var none = Write(new PickManyField("acc", "l", FormState.Empty, Banked) { NoneKey = "n" });
         Assert.DoesNotContain("pf-one", none);
         Assert.Contains("<span class=\"pf-empty\">None</span>", none);
         Assert.DoesNotContain("<details class=\"ck-fold\" open>", none);
+        Assert.Contains("data-pf-count hidden>0</span><span data-pf-none>None</span>", none);
+        var plain = Write(new PickManyField("acc", "l", FormState.Empty, Banked));      // no words of its own: the count, as ever
+        Assert.Contains("data-pf-count>0</span>", plain);
+        Assert.DoesNotContain("data-pf-none", plain);
     }
 
     [Fact]

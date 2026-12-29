@@ -59,7 +59,7 @@ public partial class SoftNavBrowserTests
         // clear all, then the box of a bank ticks its accounts; applied, the field shows them
         await page.ClickAsync(".pf-key");
         await page.ClickAsync("[data-pf-clear]");
-        await page.UntilAsync($"{sent} === '' && document.querySelector('[data-pf-count]').textContent === '0'");
+        await page.UntilAsync($"{sent} === '' && document.querySelector('[data-pf-count]').hidden && document.querySelector('[data-pf-none]').textContent === 'All accounts' && !document.querySelector('[data-pf-none]').hidden");
         await page.ClickAsync(".ck-all input");
         await page.UntilAsync($"{sent} === 'everyday,bills,travel_card'");
         await page.ClickAsync("[data-pf-apply]");
