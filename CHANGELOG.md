@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.168 (on dev; the release will be 2.0.1)
 
+- **LanguageFlags can write the name beside each flag** (`Names = true`), and the row wraps between two languages. Eleven more languages have a flag and a name (Tamil, Telugu, Bengali, Urdu, Persian, Filipino, Albanian, Macedonian, Bosnian, Georgian, Armenian).
+
 ## 2.0.1-dev.167 (tagged 29 Dec)
 
 - **A window opens where it was closed**, as large as it was, also full or snapped (kept per app in the browser).
