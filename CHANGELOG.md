@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.163 (on dev; the release will be 2.0.1)
 
 - **New: `ListVariant.Tray`** (decision 1126): a `RowList` whose rows are raised plates in a set-in tray, as in the explorer table; put it on the page itself, not in a card. A row that is a link has an arrow, a menu or an amount stands at the edge, `RowEnd` with keys goes under the name on a narrow row. `RowList.Two` gives it a second column where there is room.
+- **`ChoiceTiles.Stacked`**: the tiles stand one under another at every width, for three choices with a sentence each (they stood two and one, with a hole beside the last).
 - **A row that folds open (`ListRow.Fold`) is as high and as light as the others:** it had taken the space and the bold text of a plain `details`.
 
 ## 2.0.1-dev.162 (tagged 29 Dec)

@@ -924,6 +924,7 @@ public partial class Parts7aTests
         var failed = R(new ChoiceTiles("mode", "t.label", FormState.Failed(new Dictionary<string, string> { ["mode"] = "a" }, new Dictionary<string, string>()), tiles, start: "b"));
         Assert.Contains("value=\"a\" checked", failed);
         Assert.DoesNotContain("value=\"b\" checked", failed);
+        Assert.Contains("class=\"choices stacked\"", R(new ChoiceTiles("mode", "t.label", FormState.Empty, tiles) { Stacked = true }));
         Assert.Throws<ArgumentException>(() => R(new ChoiceTiles("m", "t.label", FormState.Empty, [new Tile("a", "t.a")])));
         Assert.Throws<ArgumentException>(() => R(new ChoiceTiles("m", "t.label", FormState.Empty, [.. Enumerable.Range(0, 13).Select(i => new Tile("v" + i, "t.a"))])));
         Assert.DoesNotContain("kinds", html);                                                        // two to four without icon or colour: as before
