@@ -18,7 +18,7 @@ public class PickTests
     ];
 
     private static TextSet Texts => HtmlWriterTests.Texts(("picklist.search", "Search"), ("picklist.new_in", "New in {name}"), ("picklist.edit", "Edit {name}"), ("picklist.fold", "Fold {name}"), ("picklist.recent", "Recent"),
-        ("picklist.nothing", "Nothing"), ("picklist.choose", "Choose"), ("picklist.title", "Choose"), ("picklist.new", "New"), ("common.close", "Close"), ("l", "Category"), ("n", "None"), ("form.error.required", "Please fill this in."));
+        ("picklist.nothing", "Nothing"), ("picklist.choose", "Choose"), ("picklist.title", "Choose"), ("picklist.new", "New"), ("common.close", "Close"), ("l", "Category"), ("n", "None"), ("form.error.required", "Please fill this in."), ("form.error.invalid", "Not valid."));
 
     private static string Write(IComponent part) => Render((ref Html h) => part.Write(ref h), Texts);
 
@@ -87,7 +87,7 @@ public class PickTests
     {
         PickRow[] rows = [new("a", "A"), new("b", "B")];
         FormState Unknown(string name) => FormState.Failed(new Dictionary<string, string> { [name] = "x" }, new Dictionary<string, string> { [name] = "a_code_nobody_knows" });
-        Assert.Contains("field-error", Write(new PickField("c", "l", Unknown("c"), rows)));
+        Assert.Contains("Not valid.", Write(new PickField("c", "l", Unknown("c"), rows)));
     }
 
     [Fact]
