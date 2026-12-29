@@ -705,10 +705,9 @@ public class MediaPartsTests
     [Fact]
     public void The_app_chooses_when_a_picture_is_loaded_and_offers_smaller_files()
     {
-        MediaCard Card(MediaLoad? load = null) => new("T", "/m") { Image = "/p.jpg", Load = load };
-        var row = Render(new MediaRow(Card(), Card(), Card(MediaLoad.High), Card()) { EagerFirst = 2 });
-        Assert.Equal(1, Count(row, "loading=\"lazy\""));                          // the first two at once, the third says it itself, the fourth lazy
-        Assert.Equal(1, Count(row, "fetchpriority=\"high\""));
+        MediaCard Card() => new("T", "/m") { Image = "/p.jpg" };
+        var row = Render(new MediaRow(Card(), Card(), Card(), Card()) { EagerFirst = 2 });
+        Assert.Equal(2, Count(row, "loading=\"lazy\""));                          // the first two at once, the others lazy
         Assert.Equal(4, Count(Render(new MediaRow(Card(), Card(), Card(), Card())), "loading=\"lazy\""));
         Assert.Equal(1, Count(Render(new MediaItemList(new MediaItem("A", "/a") { Image = "/p.jpg" }, new MediaItem("B", "/b") { Image = "/p.jpg" }) { EagerFirst = 1 }), "loading=\"lazy\""));
 

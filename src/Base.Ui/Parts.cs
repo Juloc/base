@@ -136,22 +136,16 @@ public sealed class Badge : IComponent
     /// <summary>An icon of the one icon file instead of the one of the kind (decision 422); the empty text takes the icon away (the word and the tone stay).</summary>
     public string? IconName { get; init; }
 
-    /// <summary>Every badge of this kind has the same width, so a column of badges is even (decision 422).</summary>
-    public bool Fixed { get; init; }
-
-    /// <summary>A tag in a table column or another narrow place: one line that ends in dots inside the whole tag when the room is too small (never cut by the cell), and in full when there is room. A row writer that writes the tag itself gives it the class <c>fit</c> and links <see cref="FitCss"/>.</summary>
-    public bool Fit { get; init; }
-
-    /// <summary>The part file of <see cref="Fit"/>; a writer of its own that writes the class links it: <c>h.Use(Badge.FitCss)</c>.</summary>
-    public const string FitCss = "c/BadgeFit.css";
+    /// <summary>The same width as every badge of its kind (decision 422), for the base's own suggestion card; no app used it (decision 1139).</summary>
+    internal bool Fixed { get; init; }
 
     private IComponent? Content { get; init; }
 
     public void Write(ref Html h)
     {
-        if (Content is null) { Write(ref h, _textKey, _text, _kind, IconName, Fixed, soft: _soft, fit: Fit); return; }
+        if (Content is null) { Write(ref h, _textKey, _text, _kind, IconName, Fixed, soft: _soft); return; }
         h.Gap();
-        h.Open(Tag.Span); h.Class("badge"u8); h.Class(ClassOf(_kind)); if (Fixed) h.Class("fixed"u8); if (Fit) { h.Class("fit"u8); h.Use(FitCss); }
+        h.Open(Tag.Span); h.Class("badge"u8); h.Class(ClassOf(_kind)); if (Fixed) h.Class("fixed"u8);
         if ((IconName ?? IconOf(_kind)) is { Length: > 0 } name) Icon.WriteSmall(ref h, name);
         Content.Write(ref h);
         h.Close(Tag.Span);
@@ -176,10 +170,10 @@ public sealed class Badge : IComponent
     };
 
     /// <summary>Straight into the writer, for a cell of a row.</summary>
-    public static void Write(ref Html h, string textKey, BadgeKind kind, string? icon = null, bool fixedWidth = false) => Write(ref h, textKey, Name(kind), icon, fixedWidth);
+    public static void Write(ref Html h, string textKey, BadgeKind kind, string? icon = null) => Write(ref h, textKey, Name(kind), icon);
 
     /// <summary>Straight into the writer, for a cell of a row; the kind as text (the names of 0.x too). Stays: a cell often picks its kind from a value.</summary>
-    public static void Write(ref Html h, string textKey, string kind, string? icon = null, bool fixedWidth = false) => Write(ref h, textKey, null, kind, icon, fixedWidth);
+    public static void Write(ref Html h, string textKey, string kind, string? icon = null) => Write(ref h, textKey, null, kind, icon, false);
 
     /// <summary>Straight into the writer, for a cell of a row: a badge with a ready text (data of the page, encoded when written) instead of a text key.</summary>
     public static void Text(ref Html h, string text, string kind, string? icon = null) => Write(ref h, null, text ?? throw new ArgumentNullException(nameof(text)), kind, icon, false);
@@ -212,10 +206,10 @@ public sealed class Badge : IComponent
         h.Gap();
     }
 
-    private static void Write(ref Html h, string? textKey, string? text, string kind, string? icon, bool fixedWidth, bool guess = false, bool soft = false, bool fit = false)
+    private static void Write(ref Html h, string? textKey, string? text, string kind, string? icon, bool fixedWidth, bool guess = false, bool soft = false)
     {
         h.Gap();
-        h.Open(Tag.Span); h.Class("badge"u8); h.Class(ClassOf(kind)); if (soft) h.Class("cat-soft"u8); if (fixedWidth) h.Class("fixed"u8); if (guess) h.Class("guess"u8); if (fit) { h.Class("fit"u8); h.Use(FitCss); }
+        h.Open(Tag.Span); h.Class("badge"u8); h.Class(ClassOf(kind)); if (soft) h.Class("cat-soft"u8); if (fixedWidth) h.Class("fixed"u8); if (guess) h.Class("guess"u8);
         var name = icon ?? IconOf(kind);
         if (!string.IsNullOrEmpty(name)) Icon.WriteSmall(ref h, name);
         PartWords.Put(ref h, textKey, text);

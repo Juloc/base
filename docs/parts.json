@@ -1117,6 +1117,11 @@
           "access": "init"
         },
         {
+          "name": "Hub",
+          "type": "HubChoices",
+          "access": "init"
+        },
+        {
           "name": "Titled",
           "type": "bool",
           "access": "init"
@@ -1650,7 +1655,7 @@
           "id": "badge-with-a-text",
           "title": "Badge with a text",
           "group": "Building blocks",
-          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic; Badge.Fit ends a long one in dots inside its column), and a quiet mark…"
+          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
         },
         {
           "id": "parts-in-every-place",
@@ -1690,16 +1695,6 @@
       ],
       "states": [],
       "members": [
-        {
-          "name": "Fit",
-          "type": "bool",
-          "access": "init"
-        },
-        {
-          "name": "Fixed",
-          "type": "bool",
-          "access": "init"
-        },
         {
           "name": "IconName",
           "type": "string",
@@ -4606,7 +4601,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "HubText",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string labelKey, string hintKey, FormState state, string current)"
       ]
@@ -13715,15 +13716,6 @@
           ]
         },
         {
-          "enum": "MediaLoad",
-          "values": [
-            "Lazy",
-            "Eager",
-            "High",
-            "Low"
-          ]
-        },
-        {
           "enum": "MediaShape",
           "values": [
             "Poster",
@@ -13828,11 +13820,6 @@
         {
           "name": "Languages",
           "type": "LanguageFlag[]",
-          "access": "init"
-        },
-        {
-          "name": "Load",
-          "type": "MediaLoad?",
           "access": "init"
         },
         {
@@ -14436,15 +14423,6 @@
             "Searching",
             "Upcoming"
           ]
-        },
-        {
-          "enum": "MediaLoad",
-          "values": [
-            "Lazy",
-            "Eager",
-            "High",
-            "Low"
-          ]
         }
       ],
       "factories": [],
@@ -14523,11 +14501,6 @@
         {
           "name": "Line",
           "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "Load",
-          "type": "MediaLoad?",
           "access": "init"
         },
         {
@@ -20495,7 +20468,7 @@
     {
       "name": "QuietMark",
       "folder": "src/Base.Ui/Components/Badge",
-      "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic; Badge.Fit ends a long one in dots inside its column), and a quiet mark…",
+      "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.",
       "ids": [
         "badge-with-a-text"
       ],
@@ -20504,7 +20477,7 @@
           "id": "badge-with-a-text",
           "title": "Badge with a text",
           "group": "Building blocks",
-          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic; Badge.Fit ends a long one in dots inside its column), and a quiet mark…"
+          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
         }
       ],
       "variants": [],
@@ -29810,6 +29783,11 @@
         },
         {
           "name": "HintKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "HubText",
           "type": "string",
           "access": "init"
         },

@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.176 (on dev; the release will be 2.0.1)
 
+- **Breaking: options no app used are gone** (decision 1139): `MediaCard.Load`, `MediaItem.Load` (the row's or list's `EagerFirst` says it), `Badge.Fit` with `Badge.FitCss`, `Badge.Fixed` and `fixedWidth` of `Badge.Write`.
 - **Set once at the hub, valid everywhere** (decision 1138): a person who came through the hub has its language, light or dark, colour, density and time zone, at sign-in and on every change (an open window of the desk takes it over); the appearance page offers "As in <hub>" first. Migration `web/016_hub_settings.sql`. An app that reads `user_settings` by its own SQL reads `person_settings` now.
 
 ## 2.0.1-dev.175 (tagged 29 Dec)
