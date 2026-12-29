@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.166 (on dev; the release will be 2.0.1)
 
+- **An app without places has no empty bar at the foot of a phone** (NAS, Rechner before it is set up).
+
 ## 2.0.1-dev.165 (tagged 29 Dec)
 
 - **New: `PageResult.Problem`** (decision 1128): a redirect whose message says that something did not work, with a warning sign instead of the check; it stays until it is closed.

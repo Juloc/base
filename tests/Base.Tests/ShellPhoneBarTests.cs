@@ -91,4 +91,17 @@ public partial class ShellTests
         Assert.Contains("OwnLogo = sp.GetService<IWebHostEnvironment>()?.WebRootFileProvider.GetFileInfo(\"icon.svg\").Exists == true", app);
         Assert.Contains(".btile:has(> img) { background: none; overflow: hidden; }", Repo.KitCss());
     }
+
+    [Fact]
+    public async Task An_app_without_places_says_so_and_a_phone_draws_no_empty_bar()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with { Places = [.. o.Places.Select(p => p with { Foot = true })] });
+        await using var _ = kit;
+        Assert.Contains("<div class=\"pill no-tabs\">", await Page(kit, "/settings", member));
+        await using var db2 = await TestDb.CreateAsync(migrate: false);
+        var (kit2, member2, _) = await StartAsync(db2);
+        await using var __ = kit2;
+        Assert.DoesNotContain("no-tabs", await Page(kit2, "/settings", member2));
+    }
 }
