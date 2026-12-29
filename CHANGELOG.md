@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.168 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.169 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.168 (tagged 29 Dec)
 
 - **Fixed: the row of a window kept its place only when no message lay ready in the window** (decision 1129): the hidden message of a switch that saves at once counted as a fault, so the window began at its top. The way back from one entry to the list in the same window stands at the row again too.
 
