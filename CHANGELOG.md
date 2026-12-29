@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.183 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.184 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.183 (tagged 29 Dec)
 
 - **A task board and the parts beside it, all opt-in** (decision 1147): `TaskRow.Card`, `TaskCards`, `ColumnBoard`, `TaskDays`, `TabPanel.Fill`, `NavLink.Mark`/`Count` in `Tabs`, `StarToggle`, `CatMark`, `ReviewGroup`/`ReviewCard`, `NameCell`, `ShareCell`, `CheckWrap`, `MarkedFields`, `FieldPair.NarrowFirst`, `NoteLine`, `EndBox`. An app's own CSS for such things can go.
 - **Fixed: two or three letters in a sign of 32, 40 or 64 px were too small to read** (`Avatar.Letters`, decision 1150); in a line of text they are as they were.
