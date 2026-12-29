@@ -247,6 +247,9 @@ public partial class ComponentTests
         Assert.Throws<ArgumentException>(() => Render(new LinkButton("javascript:alert(1)", "t.b") { NewTab = true }));
         var iconOnly = Render(new LinkButton("/x", "t.b", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true });
         Assert.Equal("<a class=\"btn ghost icon-only\" href=\"/x\" aria-label=\"Beta\" title=\"Beta\"><svg class=\"icon\" aria-hidden=\"true\"><use href=\"/a/test/icons.svg#edit\"></use></svg></a>", iconOnly);
+        // the name of an icon key has its places filled like a written label
+        Assert.Contains("aria-label=\"Delete a&lt;b?\" title=\"Delete a&lt;b?\"", Render(new LinkButton("/x", "t.q", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true, Words = [("name", "a<b")] }));
+        Assert.Contains("aria-label=\"Delete a&lt;b?\" title=\"Delete a&lt;b?\"", Render(new Button("t.q", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true, Words = [("name", "a<b")] }));
         Assert.Equal("<a class=\"btn go\" href=\"/x\">&lt;go&gt;</a>", Render(new LinkButton("/x", "t.go", primary: true), ("t.go", "<go>")));
         Assert.Equal("<a class=\"btn ghost\" href=\"/x\">Beta</a>", Render(new LinkButton("/x", "t.b")));
     }

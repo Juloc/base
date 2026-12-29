@@ -713,7 +713,7 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
         if (InDesk) DeskLink.Mark(ref h);
         if (Dialog) { h.Use("c/DialogHost.js"); h.Flag(Attr.DataDialog); }
         if (menu) { ButtonLook.MenuInside(ref h, labelKey, IconName, Words); h.Close(Tag.A); return; }
-        ButtonLook.Content(ref h, labelKey, IconName, iconOnly);
+        ButtonLook.Content(ref h, labelKey, IconName, iconOnly, Words);
         if (tip && !iconOnly) h.AttrT(Attr.Title, labelKey);
         ButtonLook.Inside(ref h, labelKey, IconName, iconOnly, Words, slot, ButtonLook.Large(iconOnly, Mini ? ButtonSize.Small : Size, extra));
         h.Close(Tag.A);
