@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.172 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.173 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.172 (tagged 29 Dec)
 
 - **Fixed: a reload on a phone brings the desk back to the program in front, on the page it showed** (decision 1132); Home stays Home. A pull down in a program loads that program alone, the desk under it no more. Every app needs this base for its own page and the pull (`dock.js`, `FramePull.js`); the desk itself only the lift of its host.
 
