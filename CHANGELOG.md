@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.166 (on dev; the release will be 2.0.1)
 
+- Catalogue: a row whose details fold open under it opens again (the way back to the part had dropped the open row).
 - **An app without places has no empty bar at the foot of a phone** (NAS, Rechner before it is set up).
 - **A press in a row of a window leaves the row where it was** (decision 1129): the window that answers used to begin at its top again, so adding several things from a long list meant scrolling back each time.
 
