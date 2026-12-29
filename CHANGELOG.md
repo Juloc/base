@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.174 (on dev; the release will be 2.0.1)
 
+- **The catalogue shows every form of every part** (decision 1134): each value of a part's enums and switches is drawn under "Every form", made from the part's own example; the top of the page says base's version and how many are shown and how many are on the list.
+
 ## 2.0.1-dev.173 (tagged 29 Dec)
 
 ## 2.0.1-dev.172 (tagged 29 Dec)
@@ -16,8 +18,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **The CSS an app has of its own only shrinks** (decision 1133): `tools/kit-override.py` counts its declarations against `scripts/own-css.txt`; more is red. The lift writes the number once, later it only goes down.
 - **Fixed: the close key of an OverPanel showed the cross and the arrow at once** since its keys are the kit's buttons (dev.170); a key with its word under the sign has room above and below.
-
-- **The catalogue shows every form of every part** (decision 1134): each value of a part's enums and switches is drawn under "Every form", made from the part's own example; the top of the page says base's version and how many are shown and how many are on the list.
 
 ## 2.0.1-dev.170 (tagged 29 Dec)
 
