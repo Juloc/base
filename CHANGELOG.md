@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.181 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.182 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.181 (tagged 29 Dec)
 
 - **A phone turned sideways keeps the phone's desk** (decision 1144); the app in front keeps its page and what was typed.
 - **Fewer ways out of the desk** (decision 1145): the pictures of an app open large over the page; in a window of the desk, connecting with the hub or another server runs in a window of its own and comes back; a notice or search hit into an app opens its window.
