@@ -37,8 +37,8 @@ public class DeskTaskbarTests
         var css = Read("DeskFrame.css");
         foreach (var zone in new[] { "max", "left", "right", "tl", "tr", "bl", "br", "third1", "third2", "third3", "l23", "r23" })
         {
-            var rule = Regex.Match(css, @"\.d-work > \.d-win\.st-" + zone + @", \.d-snap\." + zone + @" \{[^}]*\}");
-            Assert.True(rule.Success, "the window and its preview share one rule for " + zone);
+            var rule = Regex.Match(css, @"\.d-work > \.d-win\.st-" + zone + @", \.d-work > \.d-win\.st-min:where\(\[data-was=""" + zone + @"""\]\), \.d-snap\." + zone + @" \{[^}]*\}");
+            Assert.True(rule.Success, "the window, the same window minimised (its page keeps its size) and its preview share one rule for " + zone);
         }
         Assert.DoesNotContain("calc(50% - 9px)", css);                         // the old 6 px inset of the preview
     }
