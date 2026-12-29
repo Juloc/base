@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.177 (on dev; the release will be 2.0.1)
 
-- **What is under the mouse has one source**: every hover asks `--hover-share` (raised plates) and `--hover` (quiet grounds); `Look.Default with { Hover = Hover.Strong }` gives an app the accent itself under the mouse. Without it nothing changes.
+- **What is under the mouse has one source**: every hover asks `--hover-share` (raised plates) and `--hover` (quiet grounds); `Look.Default with { Hover = Hover.Strong }` gives an app the accent itself under the mouse (decision 1141). Without it nothing changes.
 - **The parts of an OverPanel keep their distance**: a search field, tabs and a list no longer touch.
 
 ## 2.0.1-dev.176 (tagged 29 Dec)
