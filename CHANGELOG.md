@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.177 (on dev; the release will be 2.0.1)
 
 - `Badge.Write(..., fixedWidth: true)` is back: an app writes the even tags of its columns with it (it had gone with the options no app used).
+- "Appearance" shows "As in JulOS" for the colour too: it stood in the page but was hidden, so there was no way back from a colour of one's own.
 - **What is under the mouse has one source**: every hover asks `--hover-share` (raised plates) and `--hover` (quiet grounds); `Look.Default with { Hover = Hover.Strong }` gives an app the accent itself under the mouse (decision 1141). Without it nothing changes.
 - **The parts of an OverPanel keep their distance**: a search field, tabs and a list no longer touch.
 

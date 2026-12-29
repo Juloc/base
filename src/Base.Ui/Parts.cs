@@ -1049,8 +1049,7 @@ public sealed class ColorChoice(string labelKey, string hintKey, FormState state
         h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, CustomWas); h.Set(Attr.Value, preset ? FreeStart : shown);
         if (HubText is not null)
         {
-            h.Use("c/MaybeChoice.css");
-            h.Open(Tag.Label); h.Class("maybe-none"u8);
+            h.Open(Tag.Label); h.Class("as-hub"u8);
             h.Open(Tag.Input); h.Set(Attr.Type, "radio"); h.Set(Attr.NameOf, Name); h.Set(Attr.Value, Hub); if (shown == Hub) h.Flag(Attr.Checked);
             h.Open(Tag.Span); h.Text(HubText); h.Close(Tag.Span);
             h.Close(Tag.Label);
