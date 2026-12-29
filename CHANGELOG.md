@@ -4,7 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.185 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.186 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.185 (tagged 30 Dec)
+
+- **A page no longer fails now and then with "unexpected backend message"** (decision 1153): a read that failed or was given up at the very moment the driver prepared it spoiled its connection for the next one who asked the same. After a failed read the connection now forgets what it prepared, before it goes back to the pool. Nothing to do in an app that reads through `SqlScope` and the helpers of `Db`; one that opens a connection of `DataSources.Read` itself must call `UnprepareAll` after a failure.
+- **The heart as a key of its own** (`HeartKey`): for any row an app writes, answered in place by the same script as the heart of a card or a song.
 
 - **A chart on a card of the app's own** (decision 1152): `Chart.Bare` (no plate) and `Chart.Legend` (under the plot, the last series first, or none). Opt-in; what was there looks the same.
 

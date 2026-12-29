@@ -11718,6 +11718,29 @@
       ]
     },
     {
+      "name": "HeartKey",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The heart of a title or a song as a key of its own, for a row an app writes: the same small post form a card and a song have, so the page's one script answers…",
+      "ids": [
+        "heart-key"
+      ],
+      "entries": [
+        {
+          "id": "heart-key",
+          "title": "Heart key",
+          "group": "Media",
+          "purpose": "The heart of a title or a song as a key of its own, for a row an app writes: the same small post form a card and a song have, so the page's one script answers…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(MediaHeart heart, string title)"
+      ]
+    },
+    {
       "name": "HeroCard",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "The big card of the numbers: a tag and a line over the strip of numbers (one to four, a number may be a link) and a meter under it with a threshold mark.",
