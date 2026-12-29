@@ -188,6 +188,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Choose and tidy
 
+- `search-that-runs` Search that runs: Chips, Table<> — Several sources are asked and answer one after the other: a chip per source with a ring while it is asked (Chip.Waiting), then its number, or in red why it has…
 - `pick-field` Pick field: PickField — One of a few: a field that shows the chosen row and opens a window with the list.
 - `pick-field--a-tree` Pick field, a tree: PickList, PickRow — One of many from a tree of any depth: search on top, what was used last, groups that fold with the browser's own details, a pencil at every row, "New in …" as…
 - `check-tree` Check tree: CheckTree — Several of a tree: the box of a row that holds others ticks all of them and shows a dash while only some are ticked.

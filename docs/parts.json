@@ -4317,6 +4317,11 @@
           "name": "Tone",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Waiting",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -4330,6 +4335,7 @@
       "ids": [
         "chips-with-a-label-and-numbers",
         "chips",
+        "search-that-runs",
         "state-disabled",
         "parts-in-every-place"
       ],
@@ -4345,6 +4351,12 @@
           "title": "Chips",
           "group": "Lists",
           "purpose": "A row of filter chips (a chip may carry a tone: ok, warn or danger; a row may wrap on a phone with Wrap instead of swiping)."
+        },
+        {
+          "id": "search-that-runs",
+          "title": "Search that runs",
+          "group": "Choose and tidy",
+          "purpose": "Several sources are asked and answer one after the other: a chip per source with a ring while it is asked (Chip.Waiting), then its number, or in red why it has…"
         },
         {
           "id": "state-disabled",
@@ -13072,6 +13084,11 @@
       "members": [
         {
           "name": "Readings",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Waiting",
           "type": "bool",
           "access": "init"
         }
@@ -24854,6 +24871,7 @@
         "table-with-a-switch",
         "explorer-table",
         "table-with-card-rows",
+        "search-that-runs",
         "state-empty",
         "table-with-pinned-columns",
         "task-row-with-a-tick-ring"
@@ -24906,6 +24924,12 @@
           "title": "Table with card rows",
           "group": "Lists",
           "purpose": "The rows of an explorer are small raised cards with an even gap, their check box and actions inside the card, also at 375 px."
+        },
+        {
+          "id": "search-that-runs",
+          "title": "Search that runs",
+          "group": "Choose and tidy",
+          "purpose": "Several sources are asked and answer one after the other: a chip per source with a ring while it is asked (Chip.Waiting), then its number, or in red why it has…"
         },
         {
           "id": "state-empty",
@@ -25048,8 +25072,18 @@
           "access": "init"
         },
         {
+          "name": "TwoWordActions",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Variant",
           "type": "ListVariant?",
+          "access": "init"
+        },
+        {
+          "name": "Waiting",
+          "type": "int",
           "access": "init"
         }
       ],
