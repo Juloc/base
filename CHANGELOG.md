@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.180 (on dev; the release will be 2.0.1)
 
+- **One chat part** (decision 1143): `ChatView` with a composer, `ChatList`, `page.ChatHeader`, answer blocks (`ChatFigure`, `ChatRows`, `ChatChart`, `ChatSource`) and `ChatRun`/`ChatRuns` for a streaming answer the server renders; try it at `/base/catalog/chat`. New `Tag.BChat`, `Attr.Start`.
+
 ## 2.0.1-dev.179 (tagged 29 Dec)
 
 - **Fixed: a form in a window that a `<b-swap>` or `AutoSave` posts was posted twice**: `DialogHost` leaves a submit alone that something in the window already took, so a window can change its own parts while a person types.
@@ -23,7 +25,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.177 (tagged 29 Dec)
 
-- **One chat part** (decision 1143): `ChatView` with a composer, `ChatList`, `page.ChatHeader`, answer blocks (`ChatFigure`, `ChatRows`, `ChatChart`, `ChatSource`) and `ChatRun`/`ChatRuns` for a streaming answer the server renders; try it at `/base/catalog/chat`. New `Tag.BChat`, `Attr.Start`.
 - **What is under the mouse has one source**: every hover asks `--hover-share` (raised plates) and `--hover` (quiet grounds); `Look.Default with { Hover = Hover.Strong }` gives an app the accent itself under the mouse (decision 1141). Without it nothing changes.
 - **The parts of an OverPanel keep their distance**: a search field, tabs and a list no longer touch.
 
