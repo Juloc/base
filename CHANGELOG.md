@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.162 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.163 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.162 (tagged 29 Dec)
 
 - **`PhoneRound` works in the head of a folding card** (`FoldCard.Actions`): a key with a word becomes the round icon key on a phone, so the card's name keeps its room.
 - **New: `FoldCard.Flush`:** the body reaches the edges, so a table lies on the folding card instead of being a card in a card.
