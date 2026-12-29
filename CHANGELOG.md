@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.176 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.177 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.176 (tagged 29 Dec)
 
 - **Fixed: `check-gh.sh` missed the push run of a branch whose workflow has another name on the default branch** (decision 1140).
 - **Breaking: options no app used are gone** (decision 1139): `MediaCard.Load`, `MediaItem.Load` (the row's or list's `EagerFirst` says it), `Badge.Fit` with `Badge.FitCss`, `Badge.Fixed` and `fixedWidth` of `Badge.Write`.
