@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.169 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.170 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.169 (tagged 29 Dec)
 
 - **The keys and lines over a video, a book and a player are the kit's raised ones** (OverKey, OverTool, OverPanel): they had a flat look of their own.
 - **LanguageFlags can write the name beside each flag** (`Names = true`), and the row wraps between two languages. Sixteen more languages have a flag and a name (Tamil, Telugu, Kannada, Malayalam, Marathi, Punjabi, Gujarati, Bengali, Urdu, Persian, Filipino, Albanian, Macedonian, Bosnian, Georgian, Armenian); Catalan, Basque and Galician have a name.
