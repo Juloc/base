@@ -248,17 +248,17 @@ internal sealed class ChatDemoPage(ChatDemo demo, ChatRuns runs) : Page
         var all = new (string Title, int Days)[] { ("Heating costs in December", 0), ("A made-up letter to the landlord about the broken window in the kitchen", 1), ("Recipe for a winter soup", 3), ("Gift ideas", 9) };
         var now = DateTimeOffset.UtcNow;
         var found = all.Where(x => x.Title.Contains(_query, StringComparison.OrdinalIgnoreCase)).Select((x, i) => new ChatListItem(x.Title, Path, now.AddDays(-x.Days).AddHours(-1), here && i == 0 && _query.Length == 0)).ToArray();
-        return new ChatList(found) { Search = Path, Query = _query, New = Path + "?new=1" };
+        return new ChatList(found) { Search = Path, Query = _query };
     }
 
     public override void Define(PageBody page)
     {
         if (_list)
         {
-            page.Title("chat.chats").Back(Path).Add(Chats(here: false));
+            page.Title("chat.chats").Back(Path).Add(new ActionBar(null, null, new LinkButton(Path + "?new=1", "chat.new", ButtonKind.Primary) { IconName = Ic.Plus })).Add(Chats(here: false));
             return;
         }
-        page.ChatHeader("Made-up chat", "/base/catalog", Path + "?new=1", MenuItem.Link("chat.chats", Path + "?list=1", Ic.Menu), MenuItem.Separator(), MenuItem.Link("common.edit", Path, Ic.Edit), MenuItem.Link("common.delete", Path + "?new=1", Ic.Trash, danger: true));
+        page.ChatHeader("Made-up chat", "/base/catalog", Path + "?new=1", MenuItem.Link("chat.chats", Path + "?list=1", Ic.Menu), MenuItem.Separator(), MenuItem.Link("chat.rename", Path, Ic.Edit), MenuItem.Link("chat.delete", Path + "?new=1", Ic.Trash, danger: true));
         page.Add(new ChatView(_thread)
         {
             Action = Path,

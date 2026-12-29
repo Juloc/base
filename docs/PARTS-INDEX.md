@@ -225,6 +225,9 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 
 ## Messages
 
+- `chat` Chat: ChatView, ChatText, ChatChoices, ChatStep, ChatNote — The chat as a part of a page: the person's words at the right, the answers over the full width, the composer at the bottom.
+- `chat-blocks` Chat blocks: ChatFigure, ChatRows, ChatChart, ChatSource — The small blocks an answer may hold: a figure, at most three rows (the rest fold open in place), a chart at most 140 px high and a quiet source.
+- `chat-list-and-head` Chat list and head: ChatList — The chats with a search over them: a quiet column beside the thread of a wide window, a page of its own on a phone.
 - `result-card` Result card: Icon — The calm result of a step: a round mark (a tick, or a quiet one for a refusal), a line and a second line.
 - `notices-and-badges` Notices and badges: Notice, Badge — A notice stays in the page, in four tones (a danger notice is announced at once).
 - `state-of-a-page` State of a page: Notice — The state of a whole page in one wide line under its title: Notice.State with a bold sentence, a quiet addition and at most one button (a form, or a link butto…

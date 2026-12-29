@@ -4,7 +4,8 @@
 import { announce, fragment, h, icon, linked, word } from './dom.js';
 
 const NEAR = 4, STALL_MS = 40000, THINK_MS = 8000, SECONDS_MS = 30000, QUIET_MS = 1500, STOP_WAIT_MS = 3000;
-const BARS = '.pill, .frame-bar:not([hidden]), .chat-bar';
+// whatever lies at the bottom of a window over the page: the phone's pill, the pill of a computer with the page's actions, the app's own bar
+const BARS = '.pill, .actions-dock:not(.sel-only), .frame-bar:not([hidden])';
 
 const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -49,7 +50,7 @@ class BChat extends HTMLElement {
     let finger = 0;
     on(window, 'touchstart', (e) => { this.#touching = true; finger = e.touches[0].clientY; }, { passive: true });
     on(window, 'touchmove', (e) => { if (e.touches[0].clientY > finger + 2) this.#leave(); finger = e.touches[0].clientY; }, { passive: true });
-    for (const end of ['touchend', 'touchcancel']) on(window, end, () => { this.#touching = false; }, { passive: true });
+    for (const end of ['touchend', 'touchcancel']) on(window, end, (e) => { this.#touching = e.touches.length > 0; }, { passive: true });
     on(window, 'resize', () => this.#fit());
     if (window.visualViewport) { on(visualViewport, 'resize', () => this.#fit()); on(visualViewport, 'scroll', () => this.#fit()); }
     on(this.#box, 'focus', () => requestAnimationFrame(() => this.#fit()));
@@ -91,10 +92,8 @@ class BChat extends HTMLElement {
     }
     const bottom = Math.max(keyboard, Math.round(bar)) + 8;
     this.style.setProperty('--chat-bottom', bottom + 'px');
-    const main = this.closest('main');
-    const under = main ? Number.parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0;
     const top = this.#main.getBoundingClientRect().top + scrollY;
-    this.style.setProperty('--chat-min', Math.max(0, Math.floor(innerHeight - keyboard - top - under)) + 'px');
+    this.style.setProperty('--chat-min', Math.max(0, Math.floor(innerHeight - top - bottom)) + 'px');
     this.#bottom();
   }
 
@@ -398,6 +397,7 @@ class BChat extends HTMLElement {
     const t = e.target.closest?.('button');
     if (!t) return;
     if (t.classList.contains('chat-latest')) {
+      this.#touching = false;
       this.#follow = true;
       t.classList.remove('fresh');
       this.#bottom();

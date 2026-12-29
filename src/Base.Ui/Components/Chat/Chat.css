@@ -1,7 +1,9 @@
 /* The chat (decision 1143): the person's words at the right as a bubble, the answers at the left over the full width; the composer one round field that stays at the bottom. */
-b-chat { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); width: 100%; }
+b-chat { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); width: 100%; box-sizing: border-box; padding-bottom: var(--chat-bottom, calc(var(--pill-h) + var(--s4) + env(safe-area-inset-bottom))); }
+/* the chat holds its own room below the field (the bar's height), so the page adds none of its own under it */
+.shell-main.shell-main.shell-main.shell-main:has(b-chat) { padding-bottom: 0; }
 .chat-side { display: none; }
-.chat-main { display: flex; flex-direction: column; width: 100%; max-width: 48rem; min-width: 0; margin-inline: auto; min-height: var(--chat-min, calc(100dvh - 13rem)); }
+.chat-main { display: flex; flex-direction: column; width: 100%; max-width: 48rem; min-width: 0; margin-inline: auto; min-height: var(--chat-min, calc(100dvh - 14rem)); }
 .chat-thread { display: flex; flex: 1; flex-direction: column; gap: var(--s5); min-width: 0; padding-bottom: var(--s4); }
 .chat-empty { margin: auto; color: var(--text-3); text-align: center; }
 .chat-empty p { margin: 0; }
@@ -14,11 +16,12 @@ b-chat { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); w
 .chat-body p, .chat-body h3 { margin: 0; }
 .chat-body .md-h { margin-top: var(--s2); font: 700 18px/1.4 var(--font); }
 .chat-body .md-h-small { font-size: 16px; }
-.chat-body ul, .chat-body ol { margin: 0; padding-left: 1.5em; list-style: disc; }
-.chat-body ol { list-style: decimal; }
-.chat-body li + li, .chat-body li > ul, .chat-body li > ol { margin-top: 4px; }
-.chat-body li > ul { list-style: circle; }
-.chat-body li > ul ul { list-style: square; }
+/* the lists of the words have no class; a block's own lists (the rows) keep their look */
+.chat-body ul:not([class]), .chat-body ol:not([class]) { margin: 0; padding-left: 1.5em; list-style: disc; }
+.chat-body ol:not([class]) { list-style: decimal; }
+.chat-body li > ul:not([class]), .chat-body li > ol:not([class]), .chat-body ul:not([class]) > li + li, .chat-body ol:not([class]) > li + li { margin-top: 4px; }
+.chat-body li > ul:not([class]) { list-style: circle; }
+.chat-body li > ul:not([class]) ul { list-style: square; }
 .chat-body a { overflow-wrap: anywhere; }
 .chat-body code { padding: 1px 5px; border-radius: 6px; background: var(--surface-2); font: 400 0.9em/1.5 var(--font-mono); }
 .md-quote { display: flex; flex-direction: column; gap: var(--s2); padding-left: var(--s3); border-left: 3px solid var(--accent-soft); color: var(--text-2); }
@@ -94,7 +97,7 @@ a.chat-figure-row:hover { background: var(--hover, var(--surface-2)); }
 .chat-key { cursor: pointer; list-style: none; }
 .chat-key::-webkit-details-marker { display: none; }
 .chat-named { display: none; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chat-choices .chat-panel { top: auto; bottom: calc(100% + 10px); left: 0; right: auto; width: max-content; min-width: 15rem; max-width: min(22rem, calc(100vw - 40px)); max-height: min(55dvh, 26rem); overflow-y: auto; }
+.chat-choices .chat-panel { top: auto; bottom: calc(100% + 10px); left: 0; right: auto; width: max-content; min-width: 15rem; max-width: min(22rem, calc(100vw - 40px)); max-height: min(60dvh, 34rem); overflow-y: auto; }
 .chat-group + .chat-group { margin-top: var(--s2); }
 .chat-group { display: flex; flex-direction: column; }
 .chat-find { margin: 0 4px 4px; }

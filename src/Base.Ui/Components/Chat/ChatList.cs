@@ -4,7 +4,8 @@ namespace Base.Ui;
 public sealed record ChatListItem(string Title, string Href, DateTimeOffset At, bool Current = false);
 
 /// <summary>
-/// The chats of a person with a search over them (a plain GET form, <c>?q=</c>, the app filters): the column beside the thread of a wide window (<see cref="ChatView.Chats"/>), and on a phone the content of a page of its own.
+/// The chats of a person with a search over them (a plain GET form, <c>?q=</c>, the app filters): the column beside the thread of a wide window (<see cref="ChatView.Chats"/>), and on a phone the content of a page of its own
+/// (whose "New chat" is the page's action, like every page's).
 /// </summary>
 public sealed class ChatList(IReadOnlyList<ChatListItem> chats) : IComponent
 {
@@ -13,8 +14,6 @@ public sealed class ChatList(IReadOnlyList<ChatListItem> chats) : IComponent
 
     public string? Query { get; init; }
 
-    public string? New { get; init; }
-
     /// <summary>The page with older chats.</summary>
     public string? Older { get; init; }
 
@@ -22,7 +21,6 @@ public sealed class ChatList(IReadOnlyList<ChatListItem> chats) : IComponent
     {
         h.Use("c/Chat.css");
         h.Open(Tag.Div); h.Class("chat-list"u8);
-        if (New is not null) new LinkButton(New, "chat.new", ButtonKind.Primary) { IconName = Ic.Plus }.Write(ref h);
         if (Search is not null)
         {
             Form.Begin(ref h, Search, "chat-search", get: true);

@@ -48,7 +48,7 @@ internal static partial class CatalogueExamples
     {
         // show
         var at = new DateTimeOffset(2026, 12, 3, 12, 3, 0, TimeSpan.Zero);
-        return new ChatList([new ChatListItem("Heating costs in December", "/base/catalog", at, Current: true), new ChatListItem("", "/base/catalog", at.AddDays(-2))]) { Search = "/base/catalog", New = "/base/catalog" };
+        return new ChatList([new ChatListItem("Heating costs in December", "/base/catalog", at, Current: true), new ChatListItem("", "/base/catalog", at.AddDays(-2))]) { Search = "/base/catalog" };
         // end
     }
 }
