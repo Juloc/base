@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.161 (on dev; the release will be 2.0.1)
 
+- **`PickField` and `CheckTree` no longer break the page on an error code without words of its own:** they say that the value is not valid, as every other field does.
+- **A form field named "method"** no longer hides how its form is sent from the scripts (dialogs, parts of a page, job keys, notices).
+
 ## 2.0.1-dev.160 (tagged 29 Dec)
 
 - **`BaseAppOptions.WasmUnder`:** WebAssembly only for the answers under named paths; every other page keeps the strict policy (SEC-02, decision 1117). `AllowWasm` stays for an app that needs it everywhere.

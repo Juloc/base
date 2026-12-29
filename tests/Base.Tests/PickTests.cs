@@ -83,5 +83,16 @@ public class PickTests
     }
 
     [Fact]
+    public void An_error_code_without_words_says_not_valid_and_does_not_break_the_page()
+    {
+        PickRow[] rows = [new("a", "A"), new("b", "B")];
+        FormState Unknown(string name) => FormState.Failed(new Dictionary<string, string> { [name] = "x" }, new Dictionary<string, string> { [name] = "a_code_nobody_knows" });
+        Assert.Contains("field-error", Write(new PickField("c", "l", Unknown("c"), rows)));
+    }
+
+    [Fact]
+    public Task A_field_named_method_does_not_hide_how_the_form_is_sent() => NodeRun.Test("form-method.test.mjs", TestContext.Current.CancellationToken, "Script/dom.js");
+
+    [Fact]
     public Task The_search_and_the_box_over_boxes_are_pure() => NodeRun.Test("pick-match.test.mjs", TestContext.Current.CancellationToken, "PickField/PickMatch.js", "Script/dom.js");
 }
