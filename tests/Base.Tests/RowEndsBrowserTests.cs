@@ -38,8 +38,8 @@ public partial class SoftNavBrowserTests
         // a box that reaches to the window's edge: the keys and their press areas stay inside it
         await page.WidthAsync(390, 900);
         await page.LoadAsync("/base/catalog?group=media", 390);
-        await page.RunAsync("document.querySelectorAll('.swipe:has(~ .swipe-end)').forEach((row) => { const box = row.parentElement; box.style.position = 'fixed'; box.style.left = '0'; box.style.width = '390px'; box.style.top = '100px'; })");
-        Assert.True(await page.IsAsync("[...document.querySelectorAll('.swipe-end')].every((key) => { const r = key.getBoundingClientRect(), s = getComputedStyle(key, '::before'); return r.right - parseFloat(s.right) <= 390.5 && r.left + parseFloat(s.left) >= -0.5; })"));
+        await page.RunAsync("document.querySelectorAll('.swipe:has(~ .swipe-end)').forEach((row) => { const box = row.parentElement; box.style.position = 'fixed'; box.style.left = '0'; box.style.margin = '0'; box.style.width = '390px'; box.style.top = '100px'; })");
+        Assert.Equal("[]", await page.TextAsync("JSON.stringify([...document.querySelectorAll('.swipe-end')].map((key) => { const r = key.getBoundingClientRect(), s = getComputedStyle(key, '::before'); return { in: key.parentElement.className, step: key.dataset.step, from: r.left + parseFloat(s.left), to: r.right - parseFloat(s.right), shown: getComputedStyle(key).display }; }).filter((k) => k.shown !== 'none' && (k.to > 390.5 || k.from < -0.5)))"));
         Assert.Contains(seen, x => x.Contains("back=true", StringComparison.Ordinal));        // the test has seen both keys
         Assert.Contains(seen, x => x.Contains("on=true", StringComparison.Ordinal));
     }
