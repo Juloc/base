@@ -68,6 +68,28 @@ public partial class SoftNavBrowserTests
         page.AssertQuiet();
     }
 
+    [Fact]
+    public async Task A_long_name_beside_a_figure_stays_whole_and_the_figure_goes_behind_the_second_line()
+    {
+        await using var page = await Page.OpenAsync();
+        await page.LoadAsync("/base/catalog?only=pick-field--several&bare=1", 390);
+        await page.ClickAsync(".pf-key");
+        const string row = "document.querySelector('input[value=everyday]').closest('.ck-row')";
+        await page.RunAsync($$"""
+            { const name = {{row}}.querySelector('.pf-name');
+              name.children[0].textContent = 'Gemeinschaftskonto'; name.children[1].textContent = '1.284,05 €';
+              const sub = document.createElement('span'); sub.className = 'pf-sub'; sub.textContent = 'ING …3417'; name.append(sub);
+              name.style.flex = '0 0 170px'; }
+            """);
+        const string lines = $"{row}.querySelector('.pf-name > span').getClientRects().length";
+        const string top = $"{row}.querySelector('.pf-end').getBoundingClientRect().top";
+        const string detail = $"{row}.querySelector('.pf-sub').getBoundingClientRect().top";
+        await page.UntilAsync($"{lines} === 1 && Math.abs({top} - {detail}) < 8");
+        await page.RunAsync($"{row}.querySelector('.pf-name').style.flex = '0 0 260px'");
+        await page.UntilAsync($"{lines} === 1 && {detail} - {top} > 12");
+        page.AssertQuiet();
+    }
+
     private sealed partial class Page
     {
         public async Task KeyAsync(string key, int code, string text = "")

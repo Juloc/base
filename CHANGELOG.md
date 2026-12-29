@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.177 (on dev; the release will be 2.0.1)
 
+- **Fixed: a figure at the end of a choice row broke the name inside a word on a phone** (`PickField`, `PickManyField`, `CheckTree`, decision 1142): where name and figure do not fit beside each other the figure goes on behind the second line.
+
 ## 2.0.1-dev.176 (tagged 29 Dec)
 
 - **Fixed: `check-gh.sh` missed the push run of a branch whose workflow has another name on the default branch** (decision 1140).

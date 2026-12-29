@@ -8,6 +8,8 @@ const ASK = { 'X-Base': '1', 'X-Base-Dialog': '1' };
 const wide = () => !matchMedia('(pointer: coarse)').matches;
 const same = (href) => new URL(href, location.href).origin === location.origin;
 const nameOf = (row) => row.querySelector('.pf-name > span')?.textContent ?? '';
+// the closed field says no figure: a row's clone leaves it behind
+const unvalued = (face) => { face.querySelector('.pf-end')?.remove(); face.querySelector('.pf-valued')?.classList.remove('pf-valued'); };
 
 class BChoose extends HTMLElement {
   #win = null;
@@ -72,7 +74,8 @@ class BChoose extends HTMLElement {
     const row = this.#list.querySelector('input:checked')?.closest('.pf-row');
     if (!row) return;
     const now = this.querySelector('.pf-now');
-    now.replaceChildren(...[...row.children].filter((c) => c.tagName !== 'INPUT' && !c.matches('.pf-end')).map((c) => c.cloneNode(true)));
+    now.replaceChildren(...[...row.children].filter((c) => c.tagName !== 'INPUT').map((c) => c.cloneNode(true)));
+    unvalued(now);
     const head = row.closest('.pf-kids')?.closest('.pf-item').querySelector('.pf-head > .pf-row:not(.pf-title)');
     if (!head) return;
     let sub = now.querySelector('.pf-sub');
@@ -180,6 +183,7 @@ class BChoose extends HTMLElement {
       if (item.classList.contains('ck-gone')) one.append(...[...now.querySelector('[data-pf-gone]').children].map((n) => n.cloneNode(true)));
       one.append(...face.slice(0, face.indexOf(name) + 1).filter((n) => n.tagName !== 'INPUT').map((n) => n.cloneNode(true)));      // its sign and name
       one.querySelector('.pf-sub')?.remove();
+      unvalued(one);
       more.before(one);
     }
     more.textContent = '+' + Math.max(0, ticked.length - 3);

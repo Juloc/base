@@ -40,18 +40,14 @@ internal static class PickRows
         else new Avatar(r.Name) { IconName = r.Icon, Cat = r.Colour is >= 0 and <= 9 ? r.Colour : null, Square = true }.Write(ref h);
     }
 
-    public static void Name(ref Html h, string name, string? sub)
+    /// <summary>The name with its second line. A row with a figure at its end holds it too (<c>pf-valued</c>): it floats beside the name and, where both do not fit, goes on behind the second line; a name is never broken inside a word for it.</summary>
+    public static void Name(ref Html h, string name, string? sub, string? end = null)
     {
-        h.Open(Tag.Span); h.Class("pf-name"u8);
+        h.Open(Tag.Span); h.Class("pf-name"u8); if (!string.IsNullOrEmpty(end)) h.Class("pf-valued"u8);
         h.Open(Tag.Span); h.Text(name); h.Close(Tag.Span);
+        if (!string.IsNullOrEmpty(end)) { h.Open(Tag.Span); h.Class("pf-end"u8); h.Text(end); h.Close(Tag.Span); }      // before the second line: a float stands in the first line it fits
         if (!string.IsNullOrEmpty(sub)) { h.Open(Tag.Span); h.Class("pf-sub"u8); h.Text(sub); h.Close(Tag.Span); }
         h.Close(Tag.Span);
-    }
-
-    public static void End(ref Html h, string? end)
-    {
-        if (string.IsNullOrEmpty(end)) return;
-        h.Open(Tag.Span); h.Class("pf-end"u8); h.Text(end); h.Close(Tag.Span);
     }
 
     public static void Search(ref Html h, string key, string? field = null, string value = "")
@@ -175,8 +171,7 @@ public sealed class PickList(string name, IReadOnlyList<PickRow> rows) : ICompon
         h.Open(tag); h.Class("pf-row"u8); if (!r.Choosable) h.Class("pf-title"u8); h.Set(DataId, r.Id);
         if (r.Choosable) Radio(ref h, r.Id, r.Id == chosen);
         PickRows.Sign(ref h, r);
-        PickRows.Name(ref h, r.Name, r.Sub);
-        PickRows.End(ref h, r.End);
+        PickRows.Name(ref h, r.Name, r.Sub, r.End);
         h.Close(tag);
         if (r.EditHref is not null) Key(ref h, r.EditHref, "picklist.edit", Ic.Edit, "ghost", "pf-key-edit", Source is not null, r.Name, only: true);
         if (kids.Count == 0 && r.AddHref is not null) Key(ref h, r.AddHref, "picklist.new_in", Ic.Plus, "ghost", "pf-key-add", Source is not null, r.Name, only: true);

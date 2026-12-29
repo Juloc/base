@@ -68,6 +68,17 @@ public class PickTests
     }
 
     [Fact]
+    public void A_figure_at_the_end_stands_with_the_name_so_it_can_go_behind_the_second_line()
+    {
+        PickRow[] rows = [new("a", "A") { Sub = "Bank", End = "1.00" }, new("g", "Group") { End = "9.00" }, new("b", "B", "g")];
+        const string valued = "<span class=\"pf-name pf-valued\"><span>A</span><span class=\"pf-end\">1.00</span><span class=\"pf-sub\">Bank</span></span>";
+        Assert.Contains(valued, Write(new PickList("c", rows)));
+        Assert.Contains(valued, Write(new CheckTree("c", "l", rows)));
+        Assert.Contains("<span class=\"pf-name pf-valued\"><span>Group</span><span class=\"pf-end\">9.00</span></span>", Write(new CheckTree("c", "l", rows)));
+        Assert.Matches("<span class=\"pf-now\" id=\"pf-c-now\">((?!pf-end).)*</span><svg", Write(new PickField("c", "l", FormState.Empty, rows) { Start = "a" }));
+    }
+
+    [Fact]
     public void The_check_tree_ticks_a_parent_from_its_rows_and_dashes_it_while_only_some_are_ticked()
     {
         PickRow[] rows = [new("g", "Group"), new("a", "A", "g"), new("b", "B", "g"), new("h", "Head") { Choosable = false }, new("c", "C", "h")];
