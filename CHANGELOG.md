@@ -10,6 +10,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`Avatar` stands in a line of text** (`AvatarSize.Inline`, decision 1150), takes one to three letters (`Letters`), a colour of the app (`Own`, a class that sets `--av-own`) and a `Title`. New part `SignName`: a sign with its name beside it. What was there looks the same.
 
+- **A task board and the parts beside it, all opt-in** (decision 1147): `TaskRow.Card`, `TaskCards`, `ColumnBoard`, `TaskDays`, `TabPanel.Fill`, `NavLink.Mark`/`Count` in `Tabs`, `StarToggle`, `CatMark`, `ReviewGroup`/`ReviewCard`, `NameCell`, `ShareCell`, `CheckWrap`, `MarkedFields`, `FieldPair.NarrowFirst`, `NoteLine`, `EndBox`. An app's own CSS for such things can go.
+
 ## 2.0.1-dev.181 (tagged 29 Dec)
 
 - **A phone turned sideways keeps the phone's desk** (decision 1144); the app in front keeps its page and what was typed.

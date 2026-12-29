@@ -193,6 +193,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `pick-field--a-tree` Pick field, a tree: PickList, PickRow — One of many from a tree of any depth: search on top, what was used last, groups that fold with the browser's own details, a pencil at every row, "New in …" as…
 - `pick-field--several` Pick field, several: PickManyField — Several of many: closed, the field shows the signs and names of the chosen rows, three and then "+2", or what stands for none.
 - `check-tree` Check tree: CheckTree — Several of a tree: the box of a row that holds others ticks all of them and shows a dash while only some are ticked.
+- `proposed-changes` Proposed changes: ReviewGroup, ReviewCard, ReviewMark, ReviewFact, ReviewNew, ReviewMore, ReviewUndo — ReviewGroup and ReviewCard: what is proposed is confirmed one by one.
 - `tiles-to-choose-from` Tiles to choose from: PickBoard, PickTile, PickExample, SumBar, SumFigure, SumTrack, SumKey, SumLink, WorkRow — PickBoard: tiles with a symbol, a figure, where it goes, examples and a switch.
 - `three-areas-and-rows-to-tick` Three areas and rows to tick: TriPane, TriArea, TickRows, TickRow — TriPane: who | what of them | the one that is open, each scrolling by itself; below 900 px one area at a time.
 - `cards-of-rules` Cards of rules: RuleCards, RuleCard, SegmentPost, SegmentKey — RuleCards: symbol, name and line, the week's small chart (Spark), a segmented choice whose parts post (SegmentPost), and a note of new names.
@@ -330,6 +331,8 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `season-with-a-switch` Season with a switch: PostSwitch, MediaNote, FoldCard — FoldCard.Middle for a list of cards opened one after another: a PostSwitch as the Lead, the chevron exactly in the middle, the keys at the right; under the nam…
 - `needs-columns` What needs you, in two columns: NeedsList, Need, NeedStep — NeedsList with Lanes: what presses now and what comes soon side by side from 900 px of its own width, now first below that.
 - `needs-list` What needs you, as a list: NeedsList, Need — NeedsList as a list: a heading with the count of what is open, the first two rows (Rows) and "Show all", which is a link.
+- `a-board-of-task-cards` A board of task cards: ColumnBoard, BoardColumn, TaskRow, NoteLine, EndBox, StarToggle, CatMark — ColumnBoard: columns of cards in one tray.
+- `task-cards-by-day` Task cards by day: TaskDays, TaskDay, TaskCards — TaskDays: what is done, a group per day in one tray; with 640 px of its own width an entry is one line.
 
 ## Parts with script
 
@@ -392,6 +395,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `start-tiles` Start tiles: StartTiles, StartTile — A start of things one opens, each with its last picture: the first one large with a key to go on, the others beside it; on a phone rows below.
 - `session-files` Session files: SessionFiles — This device beside the computer: folders and files, what is on its way and what arrived, and the keys that send.
 - `session-clipboard` Session clipboard: SessionClipboard — What was copied, with a pin and what can be done with an entry.
+- `small-layouts-for-tables-and-forms` Small layouts for tables and forms: NameCell, ShareCell, CheckWrap, MarkedFields, FieldPair — NameCell: an icon and a name in the room of a tick ring.
 - `task-row-with-a-tick-ring` Task row with a tick ring: TickCell, TickPart, TickTone, Table<>, Column<> — The cell of a task row: the round tick button (a 26 px ring in a 44 px hit area; a tone for the priority: red, plain or accent; filled and struck through when…
 
 ## Media
@@ -430,6 +434,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `app-shelf-with-actions` App shelf with actions: AppShelf, ShelfApp — A shelf whose apps have more to do than the one key (ShelfApp.Actions with TwoPlaces): the width of the PLATE, not of the window, decides how many of them stan…
 - `app-pictures` App pictures: AppGallery — The pictures of an app on its page (AppGallery): large, 16:10, side by side in a well that is swiped, scrolled or, with the focus on it, moved with the arrow k…
 - `media-hero-with-a-shot` Media hero with a shot: MediaHero — The banner of an app (MediaHero with Shot and Tone): the ground runs from one of the eight category colours (Tone 0 to 7) into a dark shade of it and the pictu…
+- `tabs-that-fill-the-page` Tabs that fill the page: TabPanel, Tabs — TabPanel with Fill: from 900 px the panel fills the window and is the tray of the board in it.
 
 ## Updates
 

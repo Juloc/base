@@ -2138,6 +2138,94 @@
       ]
     },
     {
+      "name": "BoardColumn",
+      "folder": "src/Base.Ui/Components/ColumnBoard",
+      "purpose": "ColumnBoard: columns of cards in one tray.",
+      "ids": [
+        "a-board-of-task-cards"
+      ],
+      "entries": [
+        {
+          "id": "a-board-of-task-cards",
+          "title": "A board of task cards",
+          "group": "Records and totals",
+          "purpose": "ColumnBoard: columns of cards in one tray."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "BoardTime",
+          "values": [
+            "Any",
+            "Past",
+            "Now"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Cards",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "get"
+        },
+        {
+          "name": "Count",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Empty",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "End",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "More",
+          "type": "ValueTuple<IComponent, string>?",
+          "access": "init"
+        },
+        {
+          "name": "MorePhoneOnly",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Time",
+          "type": "BoardTime",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "IComponent",
+          "access": "get"
+        }
+      ],
+      "constructors": [
+        "(string key, IComponent title, IReadOnlyList<IComponent> cards)"
+      ]
+    },
+    {
       "name": "BoardDevice",
       "folder": "src/Base.Ui/Components/WidgetBoard",
       "purpose": "The cards of a start page on the page itself (decision 1066): one markup for computer and phone (4 and 2 columns by classes), arranged in place for each device…",
@@ -3187,6 +3275,45 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "CatMark",
+      "folder": "src/Base.Ui/Components/CatMark",
+      "purpose": "ColumnBoard: columns of cards in one tray.",
+      "ids": [
+        "a-board-of-task-cards"
+      ],
+      "entries": [
+        {
+          "id": "a-board-of-task-cards",
+          "title": "A board of task cards",
+          "group": "Records and totals",
+          "purpose": "ColumnBoard: columns of cards in one tray."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "CatMarkSize",
+          "values": [
+            "Default",
+            "Small",
+            "Medium",
+            "Large"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Size",
+          "type": "CatMarkSize",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string icon, int? color)"
+      ]
     },
     {
       "name": "CategoryPicker",
@@ -4614,6 +4741,29 @@
       ]
     },
     {
+      "name": "CheckWrap",
+      "folder": "src/Base.Ui/Components/Field",
+      "purpose": "NameCell: an icon and a name in the room of a tick ring.",
+      "ids": [
+        "small-layouts-for-tables-and-forms"
+      ],
+      "entries": [
+        {
+          "id": "small-layouts-for-tables-and-forms",
+          "title": "Small layouts for tables and forms",
+          "group": "Building blocks",
+          "purpose": "NameCell: an icon and a name in the room of a tick ring."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string labelKey, IComponent[] checks)"
+      ]
+    },
+    {
       "name": "Chip",
       "folder": "src/Base.Ui/Components/Chips",
       "purpose": "Chips with ShowLabel write their group's label in front (for a bar with several groups), and a chip's Count stands small after its words, also for words from d…",
@@ -5157,6 +5307,40 @@
       ],
       "constructors": [
         "(string HeaderKey, Cell<TRow> Write)"
+      ]
+    },
+    {
+      "name": "ColumnBoard",
+      "folder": "src/Base.Ui/Components/ColumnBoard",
+      "purpose": "ColumnBoard: columns of cards in one tray.",
+      "ids": [
+        "a-board-of-task-cards"
+      ],
+      "entries": [
+        {
+          "id": "a-board-of-task-cards",
+          "title": "A board of task cards",
+          "group": "Records and totals",
+          "purpose": "ColumnBoard: columns of cards in one tray."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Above",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Groups",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(BoardColumn[] columns)"
       ]
     },
     {
@@ -7722,6 +7906,29 @@
       ]
     },
     {
+      "name": "EndBox",
+      "folder": "src/Base.Ui/Components/ColumnBoard",
+      "purpose": "ColumnBoard: columns of cards in one tray.",
+      "ids": [
+        "a-board-of-task-cards"
+      ],
+      "entries": [
+        {
+          "id": "a-board-of-task-cards",
+          "title": "A board of task cards",
+          "group": "Records and totals",
+          "purpose": "ColumnBoard: columns of cards in one tray."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent content)"
+      ]
+    },
+    {
       "name": "Endless",
       "folder": "src/Base.Ui/Components/Endless",
       "purpose": "A view that goes on in both directions (Endless), here down with one box for each week; what comes in beside it is a part of its own (EndlessMore).",
@@ -8589,7 +8796,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Two fields side by side, also on a phone.",
       "ids": [
-        "two-fields--password-eye-and-a-wide-button"
+        "two-fields--password-eye-and-a-wide-button",
+        "small-layouts-for-tables-and-forms"
       ],
       "entries": [
         {
@@ -8597,12 +8805,24 @@
           "title": "Two fields, password eye and a wide button",
           "group": "Forms",
           "purpose": "Two fields side by side, also on a phone."
+        },
+        {
+          "id": "small-layouts-for-tables-and-forms",
+          "title": "Small layouts for tables and forms",
+          "group": "Building blocks",
+          "purpose": "NameCell: an icon and a name in the room of a tick ring."
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "NarrowFirst",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IComponent first, IComponent second)"
       ]
@@ -13967,6 +14187,29 @@
       ]
     },
     {
+      "name": "MarkedFields",
+      "folder": "src/Base.Ui/Components/Field",
+      "purpose": "NameCell: an icon and a name in the room of a tick ring.",
+      "ids": [
+        "small-layouts-for-tables-and-forms"
+      ],
+      "entries": [
+        {
+          "id": "small-layouts-for-tables-and-forms",
+          "title": "Small layouts for tables and forms",
+          "group": "Building blocks",
+          "purpose": "NameCell: an icon and a name in the room of a tick ring."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent mark, IComponent name, IComponent[] fields)"
+      ]
+    },
+    {
       "name": "Markup",
       "folder": "src/Base.Ui/Components/Markup",
       "purpose": "The bar over the pages of one item (decision 652): a switch between the items (chips that are links, so it works without script), a line of facts hidden below…",
@@ -16927,6 +17170,45 @@
       ]
     },
     {
+      "name": "NameCell",
+      "folder": "src/Base.Ui/Components/NameCell",
+      "purpose": "NameCell: an icon and a name in the room of a tick ring.",
+      "ids": [
+        "small-layouts-for-tables-and-forms"
+      ],
+      "entries": [
+        {
+          "id": "small-layouts-for-tables-and-forms",
+          "title": "Small layouts for tables and forms",
+          "group": "Building blocks",
+          "purpose": "NameCell: an icon and a name in the room of a tick ring."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Dialog",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IComponent icon, IComponent name, string href)"
+      ]
+    },
+    {
       "name": "NavGroupView",
       "folder": "src/Base.Ui/Components/NavGroup",
       "purpose": "A place of the side menu can be the head of a group (Place.Under names it): the head has an icon, a name and a chevron, its places stand under it without icons…",
@@ -16969,6 +17251,11 @@
       "states": [],
       "members": [
         {
+          "name": "Count",
+          "type": "int?",
+          "access": "init"
+        },
+        {
           "name": "Current",
           "type": "bool",
           "access": "init"
@@ -16986,6 +17273,11 @@
         {
           "name": "IconName",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
+          "type": "IComponent",
           "access": "init"
         },
         {
@@ -17258,6 +17550,29 @@
       "members": [],
       "constructors": [
         "(int seconds)"
+      ]
+    },
+    {
+      "name": "NoteLine",
+      "folder": "src/Base.Ui/Components/ColumnBoard",
+      "purpose": "ColumnBoard: columns of cards in one tray.",
+      "ids": [
+        "a-board-of-task-cards"
+      ],
+      "entries": [
+        {
+          "id": "a-board-of-task-cards",
+          "title": "A board of task cards",
+          "group": "Records and totals",
+          "purpose": "ColumnBoard: columns of cards in one tray."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent lead, IComponent words, IComponent end)"
       ]
     },
     {
@@ -21371,6 +21686,256 @@
       ]
     },
     {
+      "name": "ReviewCard",
+      "folder": "src/Base.Ui/Components/ReviewCard",
+      "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one.",
+      "ids": [
+        "proposed-changes"
+      ],
+      "entries": [
+        {
+          "id": "proposed-changes",
+          "title": "Proposed changes",
+          "group": "Choose and tidy",
+          "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Data",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Facts",
+          "type": "IReadOnlyList<ReviewFact>",
+          "access": "init"
+        },
+        {
+          "name": "Fields",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
+          "name": "Hidden",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
+          "name": "Marks",
+          "type": "IReadOnlyList<ReviewMark>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IComponent tick, string title, IComponent choice)"
+      ]
+    },
+    {
+      "name": "ReviewFact",
+      "folder": "src/Base.Ui/Components/ReviewCard",
+      "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one.",
+      "ids": [
+        "proposed-changes"
+      ],
+      "entries": [
+        {
+          "id": "proposed-changes",
+          "title": "Proposed changes",
+          "group": "Choose and tidy",
+          "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Reason",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Replaced",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Words",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IComponent Words, IComponent Lead, bool Replaced, bool Reason)"
+      ]
+    },
+    {
+      "name": "ReviewGroup",
+      "folder": "src/Base.Ui/Components/ReviewCard",
+      "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one.",
+      "ids": [
+        "proposed-changes"
+      ],
+      "entries": [
+        {
+          "id": "proposed-changes",
+          "title": "Proposed changes",
+          "group": "Choose and tidy",
+          "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Note",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IComponent title, int count, IComponent choice, IReadOnlyList<IComponent> cards)"
+      ]
+    },
+    {
+      "name": "ReviewMark",
+      "folder": "src/Base.Ui/Components/ReviewCard",
+      "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one.",
+      "ids": [
+        "proposed-changes"
+      ],
+      "entries": [
+        {
+          "id": "proposed-changes",
+          "title": "Proposed changes",
+          "group": "Choose and tidy",
+          "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "ByAi",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Data",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        },
+        {
+          "name": "Field",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Replaces",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Spark",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Words",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Field, string Words, IComponent Key)"
+      ]
+    },
+    {
+      "name": "ReviewMore",
+      "folder": "src/Base.Ui/Components/ReviewCard",
+      "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one.",
+      "ids": [
+        "proposed-changes"
+      ],
+      "entries": [
+        {
+          "id": "proposed-changes",
+          "title": "Proposed changes",
+          "group": "Choose and tidy",
+          "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string textKey, string name, string value)"
+      ]
+    },
+    {
+      "name": "ReviewNew",
+      "folder": "src/Base.Ui/Components/ReviewCard",
+      "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one.",
+      "ids": [
+        "proposed-changes"
+      ],
+      "entries": [
+        {
+          "id": "proposed-changes",
+          "title": "Proposed changes",
+          "group": "Choose and tidy",
+          "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent field)"
+      ]
+    },
+    {
+      "name": "ReviewUndo",
+      "folder": "src/Base.Ui/Components/ReviewCard",
+      "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one.",
+      "ids": [
+        "proposed-changes"
+      ],
+      "entries": [
+        {
+          "id": "proposed-changes",
+          "title": "Proposed changes",
+          "group": "Choose and tidy",
+          "purpose": "ReviewGroup and ReviewCard: what is proposed is confirmed one by one."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string name, string value, string label)"
+      ]
+    },
+    {
       "name": "Ring",
       "folder": "src/Base.Ui/Components/Ring",
       "purpose": "A ring with a number inside (days left, a share; its words may be a text key of the person's language with {value} and {max} in it, as a label or a spark may b…",
@@ -22898,6 +23463,29 @@
       ]
     },
     {
+      "name": "ShareCell",
+      "folder": "src/Base.Ui/Components/Meter",
+      "purpose": "NameCell: an icon and a name in the room of a tick ring.",
+      "ids": [
+        "small-layouts-for-tables-and-forms"
+      ],
+      "entries": [
+        {
+          "id": "small-layouts-for-tables-and-forms",
+          "title": "Small layouts for tables and forms",
+          "group": "Building blocks",
+          "purpose": "NameCell: an icon and a name in the room of a tick ring."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(Meter meter, string figure)"
+      ]
+    },
+    {
       "name": "ShelfApp",
       "folder": "src/Base.Ui/Components/AppShelf",
       "purpose": "A shelf of a store (AppShelf): a set-in well with a title, a quiet note and the number of apps, the apps as raised rows in as many columns as fit.",
@@ -24062,6 +24650,29 @@
       ],
       "constructors": [
         "(SplitPane list, SplitPane entry)"
+      ]
+    },
+    {
+      "name": "StarToggle",
+      "folder": "src/Base.Ui/Components/Button",
+      "purpose": "ColumnBoard: columns of cards in one tray.",
+      "ids": [
+        "a-board-of-task-cards"
+      ],
+      "entries": [
+        {
+          "id": "a-board-of-task-cards",
+          "title": "A board of task cards",
+          "group": "Records and totals",
+          "purpose": "ColumnBoard: columns of cards in one tray."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(bool on, IComponent[] key)"
       ]
     },
     {
@@ -25290,7 +25901,8 @@
       "folder": "src/Base.Ui/Components/Tabs",
       "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…",
       "ids": [
-        "title-tabs"
+        "title-tabs",
+        "tabs-that-fill-the-page"
       ],
       "entries": [
         {
@@ -25298,12 +25910,23 @@
           "title": "Title tabs",
           "group": "Media",
           "purpose": "The body of a details page: TabPanel, tabs that are joined to what they show (the chosen tab is the notch of ONE set-in tray, the others are words beside it; l…"
+        },
+        {
+          "id": "tabs-that-fill-the-page",
+          "title": "Tabs that fill the page",
+          "group": "Media",
+          "purpose": "TabPanel with Fill: from 900 px the panel fills the window and is the tray of the board in it."
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Fill",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "Name",
           "type": "string",
@@ -26116,7 +26739,8 @@
       "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping).",
       "ids": [
         "capsule-and-tabs",
-        "parts-in-every-place"
+        "parts-in-every-place",
+        "tabs-that-fill-the-page"
       ],
       "entries": [
         {
@@ -26130,6 +26754,12 @@
           "title": "Parts in every place",
           "group": "Building blocks",
           "purpose": "The switch, the badge, the field and the select, the segmented choice (capsule, tabs and the choice of a form), the chip and the pill in a page, a card, a form…"
+        },
+        {
+          "id": "tabs-that-fill-the-page",
+          "title": "Tabs that fill the page",
+          "group": "Media",
+          "purpose": "TabPanel with Fill: from 900 px the panel fills the window and is the tray of the board in it."
         }
       ],
       "variants": [],
@@ -26276,6 +26906,97 @@
       "members": [],
       "constructors": [
         "(TakeCard[] cards)"
+      ]
+    },
+    {
+      "name": "TaskCards",
+      "folder": "src/Base.Ui/Components/GroupColumns",
+      "purpose": "TaskDays: what is done, a group per day in one tray; with 640 px of its own width an entry is one line.",
+      "ids": [
+        "task-cards-by-day"
+      ],
+      "entries": [
+        {
+          "id": "task-cards-by-day",
+          "title": "Task cards by day",
+          "group": "Records and totals",
+          "purpose": "TaskDays: what is done, a group per day in one tray; with 640 px of its own width an entry is one line."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent[] rows)"
+      ]
+    },
+    {
+      "name": "TaskDay",
+      "folder": "src/Base.Ui/Components/ColumnBoard",
+      "purpose": "TaskDays: what is done, a group per day in one tray; with 640 px of its own width an entry is one line.",
+      "ids": [
+        "task-cards-by-day"
+      ],
+      "entries": [
+        {
+          "id": "task-cards-by-day",
+          "title": "Task cards by day",
+          "group": "Records and totals",
+          "purpose": "TaskDays: what is done, a group per day in one tray; with 640 px of its own width an entry is one line."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Day",
+          "type": "DateOnly",
+          "access": "init"
+        },
+        {
+          "name": "Entries",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(DateOnly Day, IComponent Title, IReadOnlyList<IComponent> Entries)"
+      ]
+    },
+    {
+      "name": "TaskDays",
+      "folder": "src/Base.Ui/Components/ColumnBoard",
+      "purpose": "TaskDays: what is done, a group per day in one tray; with 640 px of its own width an entry is one line.",
+      "ids": [
+        "task-cards-by-day"
+      ],
+      "entries": [
+        {
+          "id": "task-cards-by-day",
+          "title": "Task cards by day",
+          "group": "Records and totals",
+          "purpose": "TaskDays: what is done, a group per day in one tray; with 640 px of its own width an entry is one line."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Foot",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, IReadOnlyList<TaskDay> days)"
       ]
     },
     {
@@ -26449,7 +27170,8 @@
       "folder": "src/Base.Ui/Components/GroupColumns",
       "purpose": "GroupColumns: groups of raised rows.",
       "ids": [
-        "grouped-columns-of-task-rows"
+        "grouped-columns-of-task-rows",
+        "a-board-of-task-cards"
       ],
       "entries": [
         {
@@ -26457,12 +27179,24 @@
           "title": "Grouped columns of task rows",
           "group": "Records and totals",
           "purpose": "GroupColumns: groups of raised rows."
+        },
+        {
+          "id": "a-board-of-task-cards",
+          "title": "A board of task cards",
+          "group": "Records and totals",
+          "purpose": "ColumnBoard: columns of cards in one tray."
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Card",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(TickCell cell, IComponent end)"
       ]
