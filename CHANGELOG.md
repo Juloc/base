@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.163 (on dev; the release will be 2.0.1)
 
-- **New: a window for a list to choose from** (`DialogCard` with the size `w`): as wide as a page and always as high as the window, so nothing moves while its rows come in. A form in a window that only asks (a filter bar) is answered in the window; the cursor stays in its field.
+- **New: a window for a list to choose from** (`DialogCard` with the size `w`, decision 1127): as wide as a page and always as high as the window, so nothing moves while its rows come in. A form in a window that only asks (a filter bar) is answered in the window; the cursor stays in its field.
 - **The filter sheet of a list in a window lies over the whole window,** not only over the part that scrolls, and Escape closes the sheet before the window.
 - **New: `Table.Waiting`:** the last rows of a table that are still on their way; `Table.TwoWordActions` keeps room for two row keys with words from the first drawing on. A second line in a cell (a line break and quiet words) is smaller than the first.
 - **New: `Chip.Waiting`:** a small ring while the source behind a chip is asked. `LiveRegion.Waiting` asks for the piece once more when the stream is open, so an answer from before is not missed.
