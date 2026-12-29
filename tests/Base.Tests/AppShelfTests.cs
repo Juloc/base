@@ -38,6 +38,16 @@ public class AppShelfTests
         Assert.Contains("&lt;b&gt;one&lt;/b&gt;", html);
     }
 
+    [Fact]
+    public void The_pictures_of_an_app_open_large_over_the_page_never_in_a_new_tab()
+    {
+        var html = Render(new AppGallery([("/a.png", "One"), ("/b.png", "Two")]));
+        Assert.DoesNotContain("_blank", html);
+        Assert.StartsWith("<b-gallery>", html);
+        Assert.Equal(2, Count(html, "data-shot"));
+        Assert.Contains("class=\"gal-lb\"", html);
+    }
+
     [Theory]
     [InlineData("https://example.com/a.png")]
     [InlineData("//example.com/a.png")]

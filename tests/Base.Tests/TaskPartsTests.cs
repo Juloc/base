@@ -71,7 +71,7 @@ public class TaskPartsTests
     }
 
     [Fact]
-    public async Task The_drag_helper_and_the_popover_place_are_right() => await NodeRun.Test("task-parts.test.mjs", TestContext.Current.CancellationToken, "Drag.js", "Anchored.js");
+    public async Task The_drag_helper_and_the_popover_place_are_right() => await NodeRun.Test("task-parts.test.mjs", TestContext.Current.CancellationToken, "Drag.js", "Anchored.js", "PhoneShell.js");
 
     [Fact]
     public async Task The_rules_of_the_free_grid_push_the_items_a_drop_covers_and_settle_the_default_arrangement() => await NodeRun.Test("desk-grid.test.mjs", TestContext.Current.CancellationToken, "DeskGrid.js");

@@ -1,7 +1,7 @@
 // The filter of the desk's "open a window" messages (decision 501), run by DeskDockTests in node: DeskOpenFilter.mjs is a copy of Components/DeskFrame/DeskOpenFilter.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { acceptBack, acceptAsk, wantsKeys, allowOf, placeAllowed, acceptOpen, cleanTitle, cleanUrl, MAX_TITLE } from './DeskOpenFilter.mjs';
+import { appFor, acceptBack, acceptAsk, wantsKeys, allowOf, placeAllowed, acceptOpen, cleanTitle, cleanUrl, MAX_TITLE } from './DeskOpenFilter.mjs';
 
 const APP = 'https://remote.example';
 const frame = {};                       // stands for the contentWindow of the app's iframe
@@ -245,4 +245,12 @@ test('what a window may ask beside going back: refused only when the manifest is
     assert.ok(acceptAsk(ev(data), frame, APP, false, APP), data.t + ' the own server');
   }
   assert.equal(acceptAsk(ev({ t: 'base.desk.back', can: true }), frame, APP, true, APP), null, 'going back has its own door');
+});
+
+test('a link of the desk\'s own page into an app of the desk opens that app, anything else is left alone', () => {
+  const own = { origin: 'https://desk.example.com', apps: [{ id: 'todo', href: 'https://todo.example.com/' }, { id: 'here', href: 'https://desk.example.com/x' }] };
+  assert.deepEqual(appFor('https://todo.example.com/items/7', own), { app: 'todo', url: 'https://todo.example.com/items/7' });
+  assert.equal(appFor('https://other.example.com/items/7', own), null);
+  assert.equal(appFor('https://desk.example.com/x', own), null);
+  assert.equal(appFor('javascript:alert(1)', own), null);
 });

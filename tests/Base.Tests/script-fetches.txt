@@ -23,6 +23,7 @@ src/Base.Ui/Components/Media/MediaView.js
 src/Base.Ui/Components/Notify/Notify.js
 src/Base.Ui/Components/Pager/Pager.js
 src/Base.Ui/Components/PickField/PickField.js
+src/Base.Ui/Components/Return/NewVersion.js
 src/Base.Ui/Components/Script/doors.js
 src/Base.Ui/Components/SoftNav/SoftNav.js
 src/Base.Ui/Components/StepTimeline/StepTimeline.js
