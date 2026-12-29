@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.165 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.166 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.165 (tagged 29 Dec)
 
 - **New: `PageResult.Problem`** (decision 1128): a redirect whose message says that something did not work, with a warning sign instead of the check; it stays until it is closed.
 - **The calm bar of a phone (`Calm`) has the person at its edge again:** since 155 it stood right beside the title.
