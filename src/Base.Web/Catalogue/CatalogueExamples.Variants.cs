@@ -97,7 +97,7 @@ internal static partial class CatalogueExamples
                 { Href = Here, Slot = new Meter(91, 120) { LabelText = "Spent", Text = "91 of 120", Cat = 3 } },
             new ListRow(new Lead(Ic.Info, "cat-1 cat-soft"), new Text("Other"), new Text("no budget"), new RowAmount(new Text("48"))),
             new ListRow(new Lead(Ic.Disk, "d"), new Text("backups"), new T("catalog.var.sub.late"), Badge.Danger("catalog.badge.failed"), Menu("backups")) { Danger = true },
-            .. Enumerable.Range(1, 8).Select(i => new ListRow(new Lead(Ic.Inbox), new Text("statement-of-the-account-" + i + ".example.csv"), new Text("12 new, " + i + " completed"), Menu("statement " + i)))
+            .. Enumerable.Range(1, 2).Select(i => new ListRow(new Lead(Ic.Inbox), new Text("statement-of-the-account-" + i + ".example.csv"), new Text("12 new, " + i + " completed"), Menu("statement " + i)))
         ]) { Variant = ListVariant.Tray };
         // end
     }
@@ -108,8 +108,8 @@ internal static partial class CatalogueExamples
         // show
         const string Here = "/base/catalog";
         return new RowList([
-            .. Enumerable.Range(2026, 5).Select(y => new ListRow(null, new Text(y.ToString(CultureInfo.InvariantCulture)), new Text("Interest 2,716 · paid back 3,043"), new RowAmount(new Text((80 - 3 * (y - 2025)) + ",009")))
-                { Extra = y == 2030 ? null : [new Meter(50 + (y - 2026) * 4, 100) { LabelText = "Paid back", Bare = true, Tone = "ok" }] }),
+            .. Enumerable.Range(2026, 3).Select(y => new ListRow(null, new Text(y.ToString(CultureInfo.InvariantCulture)), new Text("Interest 2,716 · paid back 3,043"), new RowAmount(new Text((80 - 3 * (y - 2025)) + ",009")))
+                { Extra = y == 2028 ? null : [new Meter(50 + (y - 2026) * 4, 100) { LabelText = "Paid back", Bare = true, Tone = "ok" }] }),
             new AddRow(Here, "table.add")
         ]) { Variant = ListVariant.Tray, Two = true };
         // end
