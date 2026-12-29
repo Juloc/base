@@ -18,6 +18,7 @@ public sealed class LanguageFlags(params LanguageFlag[] items) : IComponent
         ["sv"] = "se", ["da"] = "dk", ["no"] = "no", ["nb"] = "no", ["nn"] = "no", ["fi"] = "fi", ["cs"] = "cz", ["sk"] = "sk", ["hu"] = "hu", ["ro"] = "ro", ["bg"] = "bg", ["el"] = "gr", ["uk"] = "ua", ["he"] = "il",
         ["ar"] = "sa", ["hi"] = "in", ["th"] = "th", ["vi"] = "vn", ["id"] = "id", ["ms"] = "my", ["hr"] = "hr", ["sr"] = "rs", ["sl"] = "si", ["et"] = "ee", ["lv"] = "lv", ["lt"] = "lt", ["is"] = "is",
         ["ta"] = "in", ["te"] = "in", ["bn"] = "bd", ["ur"] = "pk", ["fa"] = "ir", ["fil"] = "ph", ["tl"] = "ph", ["sq"] = "al", ["mk"] = "mk", ["bs"] = "ba", ["ka"] = "ge", ["hy"] = "am",
+        ["kn"] = "in", ["ml"] = "in", ["mr"] = "in", ["pa"] = "in", ["gu"] = "in",
     };
 
     private static readonly HashSet<string> English = new(StringComparer.Ordinal) { "us", "ca", "au", "nz", "ie", "in" };
