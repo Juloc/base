@@ -1935,3 +1935,6 @@ class BDesk extends HTMLElement {
 }
 
 customElements.define('b-desk', BDesk);
+
+// the desk stays open for days: it notices a new version like every page (decision 1146)
+if (globalThis.performance?.getEntriesByType('navigation')[0]) import(new URL('./NewVersion.js', import.meta.url).href).catch(() => {});

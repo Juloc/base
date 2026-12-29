@@ -281,3 +281,6 @@ function start() {
 }
 
 if (typeof document !== 'undefined') start();
+
+// an open page notices a new version of the server (decision 1146)
+if (globalThis.performance?.getEntriesByType('navigation')[0]) import(new URL('./NewVersion.js', import.meta.url).href).catch(() => {});
