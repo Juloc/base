@@ -6,9 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.174 (on dev; the release will be 2.0.1)
 
+- **CoverThumb can be square and carry a sign** (`Square`, `Sign`, `CoverThumb.Without`): the cover of an album or a playlist in a row; where a picture is missing or cannot be loaded the sign shows instead of a broken picture.
+
 ## 2.0.1-dev.173 (tagged 29 Dec)
 
-- **CoverThumb can be square and carry a sign** (`Square`, `Sign`, `CoverThumb.Without`): the cover of an album or a playlist in a row; where a picture is missing or cannot be loaded the sign shows instead of a broken picture.
 
 ## 2.0.1-dev.172 (tagged 29 Dec)
 
