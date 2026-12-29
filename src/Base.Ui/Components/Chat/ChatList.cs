@@ -24,23 +24,23 @@ public sealed class ChatList(IReadOnlyList<ChatListItem> chats) : IComponent
         if (Search is not null)
         {
             Form.Begin(ref h, Search, "chat-search", get: true);
-            h.Open(Tag.Input); h.Set(Attr.Type, "search"); h.Set(Attr.NameOf, "q"); h.Set(Attr.Value, Query ?? ""); h.AttrT(Attr.Placeholder, "chat.search"); h.AttrT(Attr.AriaLabel, "chat.search"); h.Set(Attr.Autocomplete, "off");
+            h.Open(Tag.Input); h.Set(Attr.Type, "search"); h.Set(Attr.NameOf, "q"); h.Set(Attr.Value, Query ?? ""); h.AttrT(Attr.Placeholder, "chatpart.search"); h.AttrT(Attr.AriaLabel, "chatpart.search"); h.Set(Attr.Autocomplete, "off");
             h.Close(Tag.Form);
         }
-        if (chats.Count == 0) { h.Open(Tag.P); h.Class("chat-none"u8); h.T(string.IsNullOrEmpty(Query) ? "chat.none" : "chat.nothing"); h.Close(Tag.P); }
+        if (chats.Count == 0) { h.Open(Tag.P); h.Class("chat-none"u8); h.T(string.IsNullOrEmpty(Query) ? "chatpart.none" : "chatpart.nothing"); h.Close(Tag.P); }
         else
         {
             h.Open(Tag.Ul); h.Class("chat-names"u8);
             foreach (var c in chats)
             {
                 h.Open(Tag.Li); h.Open(Tag.A); h.Set(Attr.Href, c.Href); if (c.Current) h.Set(Attr.AriaCurrent, "page");
-                h.Open(Tag.Span); h.Class("chat-name"u8); if (c.Title.Length == 0) h.T("chat.untitled"); else h.Text(c.Title); h.Close(Tag.Span);
+                h.Open(Tag.Span); h.Class("chat-name"u8); if (c.Title.Length == 0) h.T("chatpart.untitled"); else h.Text(c.Title); h.Close(Tag.Span);
                 h.Open(Tag.Small); h.Ago(c.At); h.Close(Tag.Small);
                 h.Close(Tag.A); h.Close(Tag.Li);
             }
             h.Close(Tag.Ul);
         }
-        if (Older is not null) new LinkButton(Older, "chat.older", ButtonKind.Quiet).Write(ref h);
+        if (Older is not null) new LinkButton(Older, "chatpart.older", ButtonKind.Quiet).Write(ref h);
         h.Close(Tag.Div);
     }
 }
@@ -50,11 +50,11 @@ public static class ChatHead
 {
     public static PageBody ChatHeader(this PageBody page, string title, string back, string? newHref = null, params MenuItem[] menu)
     {
-        if (title.Length == 0) page.Title("chat.untitled"); else page.TitleOf(title);
+        if (title.Length == 0) page.Title("chatpart.untitled"); else page.TitleOf(title);
         page.Back(back);
         var actions = new List<IComponent>(2);
-        if (newHref is not null) actions.Add(new LinkButton(newHref, "chat.new", ButtonKind.Primary) { IconName = Ic.Plus });
-        if (menu.Length > 0) actions.Add(new Menu("chat.menu", menu) { ShowLabel = true });
+        if (newHref is not null) actions.Add(new LinkButton(newHref, "chatpart.new", ButtonKind.Primary) { IconName = Ic.Plus });
+        if (menu.Length > 0) actions.Add(new Menu("chatpart.menu", menu) { ShowLabel = true });
         if (actions.Count > 0) page.Add(new ActionBar(null, null, [.. actions]) { InHeadWide = true });
         return page;
     }

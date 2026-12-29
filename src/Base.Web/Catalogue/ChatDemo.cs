@@ -161,10 +161,10 @@ internal sealed class ChatDemoTurn(ChatRuns runs, ChatDemo demo) : Service<ChatD
         var i = c.In;
         var text = i.Text?.Trim() ?? "";
         if (!ChatAsk.IsId(i.Id) || (text.Length == 0 && !i.Again) || text.Length > 8000) return new(Error.Invalid("invalid", "Nothing to ask."));
-        if (runs.Find(c.Caller, ChatDemo.Chat) is { State: ChatState.Running }) return new(Error.Conflict("turn_running", "An answer is still running."));
+        if (runs.Find(c.Caller, ChatDemo.Chat) is { State: ChatState.Running }) return new(Error.Conflict("chatpart.running", "An answer is still running."));
         demo.Ask(c.Caller.UserId, i.Id!, text);
         var run = runs.Start(c.Caller, ChatDemo.Chat, i.Id!, i.Lang, canAgain: true);
-        if (run is null) return new(Error.Conflict("turn_running", "An answer is still running."));
+        if (run is null) return new(Error.Conflict("chatpart.running", "An answer is still running."));
         _ = demo.PlayAsync(c.Caller.UserId, run, i.Scenario ?? "plain", slow: true);
         var stream = run.Follow();
         if (i.Scenario == "lost") stream = Cut(stream, 8);
@@ -256,10 +256,10 @@ internal sealed class ChatDemoPage(ChatDemo demo, ChatRuns runs, TimeProvider cl
     {
         if (_list)
         {
-            page.Title("chat.chats").Back(Path).Add(new ActionBar(null, null, new LinkButton(Path + "?new=1", "chat.new", ButtonKind.Primary) { IconName = Ic.Plus })).Add(Chats(here: false));
+            page.Title("chatpart.chats").Back(Path).Add(new ActionBar(null, null, new LinkButton(Path + "?new=1", "chatpart.new", ButtonKind.Primary) { IconName = Ic.Plus })).Add(Chats(here: false));
             return;
         }
-        page.ChatHeader("Made-up chat", "/base/catalog", Path + "?new=1", MenuItem.Link("chat.chats", Path + "?list=1", Ic.Menu), MenuItem.Separator(), MenuItem.Link("chat.rename", Path, Ic.Edit), MenuItem.Link("chat.delete", Path + "?new=1", Ic.Trash, danger: true));
+        page.ChatHeader("Made-up chat", "/base/catalog", Path + "?new=1", MenuItem.Link("chatpart.chats", Path + "?list=1", Ic.Menu), MenuItem.Separator(), MenuItem.Link("chatpart.rename", Path, Ic.Edit), MenuItem.Link("chatpart.delete", Path + "?new=1", Ic.Trash, danger: true));
         page.Add(new ChatView(_thread)
         {
             Action = Path,

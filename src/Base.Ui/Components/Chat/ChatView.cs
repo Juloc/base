@@ -91,7 +91,7 @@ public sealed class ChatView(IReadOnlyList<ChatMessage> messages) : IComponent
     /// <summary>What an empty chat says; null writes the base's sentence.</summary>
     public IComponent? Empty { get; init; }
 
-    public string PlaceholderKey { get; init; } = "chat.placeholder";
+    public string PlaceholderKey { get; init; } = "chatpart.placeholder";
 
     public int MaxLength { get; init; } = 8000;
 
@@ -105,10 +105,10 @@ public sealed class ChatView(IReadOnlyList<ChatMessage> messages) : IComponent
 
     private static readonly (Attr Attr, string Key)[] Words =
     [
-        (Attr.Data("w-thinking"), "chat.thinking"), (Attr.Data("w-seconds"), "chat.thinking_seconds"), (Attr.Data("w-coming"), "chat.coming"), (Attr.Data("w-lost"), "chat.lost"),
-        (Attr.Data("w-gone"), "chat.gone"), (Attr.Data("w-reload"), "chat.reload"), (Attr.Data("w-notsent"), "chat.not_sent"), (Attr.Data("w-stopped"), "chat.stopped"),
-        (Attr.Data("w-copied"), "copy.done"), (Attr.Data("w-nocopy"), "copy.failed"), (Attr.Data("w-send"), "chat.send"), (Attr.Data("w-stop"), "chat.stop"),
-        (Attr.Data("w-me"), "chat.me"), (Attr.Data("w-answer"), "chat.answer"),
+        (Attr.Data("w-thinking"), "chatpart.thinking"), (Attr.Data("w-seconds"), "chatpart.thinking_seconds"), (Attr.Data("w-coming"), "chatpart.coming"), (Attr.Data("w-lost"), "chatpart.lost"),
+        (Attr.Data("w-gone"), "chatpart.gone"), (Attr.Data("w-reload"), "chatpart.reload"), (Attr.Data("w-notsent"), "chatpart.not_sent"), (Attr.Data("w-stopped"), "chatpart.stopped"),
+        (Attr.Data("w-copied"), "copy.done"), (Attr.Data("w-nocopy"), "copy.failed"), (Attr.Data("w-send"), "chatpart.send"), (Attr.Data("w-stop"), "chatpart.stop"),
+        (Attr.Data("w-me"), "chatpart.me"), (Attr.Data("w-answer"), "chatpart.answer"),
     ];
 
     public void Write(ref Html h)
@@ -122,17 +122,17 @@ public sealed class ChatView(IReadOnlyList<ChatMessage> messages) : IComponent
         foreach (var (attr, key) in Words) h.AttrT(attr, key);
         if (Chats is not null)
         {
-            h.Open(Tag.Aside); h.Class("chat-side"u8); h.AttrT(Attr.AriaLabel, "chat.chats");
+            h.Open(Tag.Aside); h.Class("chat-side"u8); h.AttrT(Attr.AriaLabel, "chatpart.chats");
             Chats.Write(ref h);
             h.Close(Tag.Aside);
         }
         h.Open(Tag.Div); h.Class("chat-main"u8);
         Above?.Write(ref h);
-        h.Open(Tag.Div); h.Class("chat-thread"u8); h.Set(Attr.Role, "log"); h.Set(Attr.AriaLive, "off"); h.AttrT(Attr.AriaLabel, "chat.thread");
+        h.Open(Tag.Div); h.Class("chat-thread"u8); h.Set(Attr.Role, "log"); h.Set(Attr.AriaLive, "off"); h.AttrT(Attr.AriaLabel, "chatpart.thread");
         if (messages.Count == 0 && Run is null)
         {
             h.Open(Tag.Div); h.Class("chat-empty"u8);
-            if (Empty is not null) Empty.Write(ref h); else { h.Open(Tag.P); h.T("chat.empty"); h.Close(Tag.P); }
+            if (Empty is not null) Empty.Write(ref h); else { h.Open(Tag.P); h.T("chatpart.empty"); h.Close(Tag.P); }
             h.Close(Tag.Div);
         }
         // the question of a running answer is written by the app as the last message; its answer comes from the run
@@ -146,7 +146,7 @@ public sealed class ChatView(IReadOnlyList<ChatMessage> messages) : IComponent
             var html = Run.Snapshot(out var seq);
             h.Open(Tag.Div); h.Class("chat-msg"u8); h.Class("ai"u8); if (Run.State == ChatState.Running) h.Class("running"u8);
             h.Set(DataQ, Run.Question); if (Run.State == ChatState.Running) h.Set(DataSeq, seq.ToString(CultureInfo.InvariantCulture));
-            Who(ref h, "chat.answer");
+            Who(ref h, "chatpart.answer");
             h.Open(Tag.Div); h.Class("chat-body"u8);
             foreach (var block in html) h.Raw(block);
             h.Close(Tag.Div);
@@ -169,12 +169,12 @@ public sealed class ChatView(IReadOnlyList<ChatMessage> messages) : IComponent
         if (m.Question is not null) h.Set(DataQ, m.Question);
         if (m.Who == ChatWho.Me)
         {
-            Who(ref h, "chat.me");
+            Who(ref h, "chatpart.me");
             h.Open(Tag.Div); h.Class("chat-bubble"u8); h.Text(m.Text); h.Close(Tag.Div);
         }
         else
         {
-            Who(ref h, "chat.answer");
+            Who(ref h, "chatpart.answer");
             h.Open(Tag.Div); h.Class("chat-body"u8);
             if (m.Body is null)
             {
@@ -203,7 +203,7 @@ public sealed class ChatView(IReadOnlyList<ChatMessage> messages) : IComponent
     {
         h.Open(Tag.Div); h.Class("chat-dock"u8);
         h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Class("neutral"u8); h.Class("chat-latest"u8); h.Set(Attr.Type, "button"); h.Flag(Attr.Hidden);
-        Icon.WriteSmall(ref h, Ic.ArrowDown); h.Open(Tag.Span); h.T("chat.latest"); h.Close(Tag.Span); h.Open(Tag.I); h.Class("chat-new"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.I);
+        Icon.WriteSmall(ref h, Ic.ArrowDown); h.Open(Tag.Span); h.T("chatpart.latest"); h.Close(Tag.Span); h.Open(Tag.I); h.Class("chat-new"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.I);
         h.Close(Tag.Button);
         h.Open(Tag.P); h.Class("chat-line"u8); h.Set(Attr.Role, "status"); h.Flag(Attr.Hidden); h.Close(Tag.P);
         new Form(Action, new Composer(this)) { Id = FormId, Layout = "chat-composer" }.Write(ref h);
@@ -215,12 +215,12 @@ public sealed class ChatView(IReadOnlyList<ChatMessage> messages) : IComponent
         public void Write(ref Html h)
         {
             view.Choices?.Write(ref h);
-            h.Open(Tag.Label); h.Class("sr-only"u8); h.Set(Attr.For, "chat-text"); h.T("chat.input"); h.Close(Tag.Label);
+            h.Open(Tag.Label); h.Class("sr-only"u8); h.Set(Attr.For, "chat-text"); h.T("chatpart.input"); h.Close(Tag.Label);
             h.Open(Tag.Textarea); h.Class("chat-input"u8); h.Set(Attr.Id, "chat-text"); h.Set(Attr.NameOf, "text"); h.Set(Attr.Rows, "1");
             h.Set(Attr.Maxlength, view.MaxLength.ToString(CultureInfo.InvariantCulture)); h.AttrT(Attr.Placeholder, view.PlaceholderKey); h.Set(Attr.Autocomplete, "off");
             h.Close(Tag.Textarea);
             h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, "id"); h.Set(Attr.Value, ChatAsk.NewId());
-            h.Open(Tag.Button); h.Class("btn"u8); h.Class("go"u8); h.Class("icon-only"u8); h.Class("chat-send"u8); h.Set(Attr.Type, "submit"); h.AttrT(Attr.AriaLabel, "chat.send"); h.AttrT(Attr.Title, "chat.send"); if (view.Off) h.Flag(Attr.Disabled);
+            h.Open(Tag.Button); h.Class("btn"u8); h.Class("go"u8); h.Class("icon-only"u8); h.Class("chat-send"u8); h.Set(Attr.Type, "submit"); h.AttrT(Attr.AriaLabel, "chatpart.send"); h.AttrT(Attr.Title, "chatpart.send"); if (view.Off) h.Flag(Attr.Disabled);
             h.Open(Tag.Span); h.Class("chat-go"u8); Icon.Write(ref h, Ic.Send); h.Close(Tag.Span);
             h.Open(Tag.Span); h.Class("chat-halt"u8); Icon.Write(ref h, Ic.Stop); h.Close(Tag.Span);
             h.Close(Tag.Button);
@@ -248,7 +248,7 @@ internal static class ChatTail
         h.Open(Tag.Span); h.Class("chat-time"u8); h.Clock(at); h.Close(Tag.Span);
         if (keys)
         {
-            h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Class("quiet"u8); h.Class("icon-only"u8); h.Class("chat-copy"u8); h.Set(Attr.Type, "button"); h.AttrT(Attr.AriaLabel, "chat.copy"); h.AttrT(Attr.Title, "chat.copy");
+            h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Class("quiet"u8); h.Class("icon-only"u8); h.Class("chat-copy"u8); h.Set(Attr.Type, "button"); h.AttrT(Attr.AriaLabel, "chatpart.copy"); h.AttrT(Attr.Title, "chatpart.copy");
             Icon.WriteSmall(ref h, Ic.Copy); h.Close(Tag.Button);
             if (canAgain && question is not null && state != ChatState.Failed) Again(ref h, question, "chat-again-key", words: false);
             h.Open(Tag.Span); h.Class("chat-src"u8); h.Flag(Attr.Hidden); h.Text(source); h.Close(Tag.Span);
@@ -258,13 +258,13 @@ internal static class ChatTail
 
     public static void Stopped(ref Html h)
     {
-        h.Open(Tag.P); h.Class("chat-stopped"u8); h.T("chat.stopped"); h.Close(Tag.P);
+        h.Open(Tag.P); h.Class("chat-stopped"u8); h.T("chatpart.stopped"); h.Close(Tag.P);
     }
 
     public static void Failed(ref Html h, string? words, string? question)
     {
         h.Open(Tag.Div); h.Class("chat-failed"u8);
-        h.Open(Tag.Span); h.Class("chat-failed-words"u8); if (words is null) h.T("chat.failed"); else h.Text(words); h.Close(Tag.Span);
+        h.Open(Tag.Span); h.Class("chat-failed-words"u8); if (words is null) h.T("chatpart.failed"); else h.Text(words); h.Close(Tag.Span);
         if (question is not null) Again(ref h, question, "chat-retry", words: true);
         h.Close(Tag.Div);
     }
@@ -274,9 +274,9 @@ internal static class ChatTail
     {
         h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Class(words ? "outline"u8 : "quiet"u8); if (!words) h.Class("icon-only"u8); h.Class(name);
         h.Set(Attr.Type, "submit"); h.Set(Attr.FormId, ChatView.FormId); h.Flag(Attr.FormNoValidate); h.Set(Attr.NameOf, "retry"); h.Set(Attr.Value, question);
-        if (!words) { h.AttrT(Attr.AriaLabel, "chat.again"); h.AttrT(Attr.Title, "chat.again"); }
+        if (!words) { h.AttrT(Attr.AriaLabel, "chatpart.again"); h.AttrT(Attr.Title, "chatpart.again"); }
         Icon.WriteSmall(ref h, Ic.Refresh);
-        if (words) { h.Open(Tag.Span); h.T("chat.again"); h.Close(Tag.Span); }
+        if (words) { h.Open(Tag.Span); h.T("chatpart.again"); h.Close(Tag.Span); }
         h.Close(Tag.Button);
     }
 }

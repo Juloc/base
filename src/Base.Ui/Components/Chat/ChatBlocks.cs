@@ -31,7 +31,7 @@ public sealed class ChatRows(params ListRow[] rows) : IComponent
         if (rows.Length > Shown)
         {
             h.Open(Tag.Details); h.Class("chat-more"u8);
-            h.Open(Tag.Summary); h.T("chat.more", ("n", rows.Length - Shown)); Icon.WriteSmall(ref h, Ic.Down); h.Close(Tag.Summary);
+            h.Open(Tag.Summary); h.T("chatpart.more", ("n", rows.Length - Shown)); Icon.WriteSmall(ref h, Ic.Down); h.Close(Tag.Summary);
             new RowList(rows[Shown..]).Write(ref h);
             h.Close(Tag.Details);
         }

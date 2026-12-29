@@ -91,7 +91,7 @@ internal static class ChatMarkdown
             code.Append(lines[i].AsSpan(at)); any = true;
         }
         h.Open(Tag.Div); h.Class("md-code"u8);
-        h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Class("quiet"u8); h.Class("icon-only"u8); h.Class("md-copy"u8); h.Set(Attr.Type, "button"); h.AttrT(Attr.AriaLabel, "chat.copy_code"); h.AttrT(Attr.Title, "chat.copy_code");
+        h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Class("quiet"u8); h.Class("icon-only"u8); h.Class("md-copy"u8); h.Set(Attr.Type, "button"); h.AttrT(Attr.AriaLabel, "chatpart.copy_code"); h.AttrT(Attr.Title, "chatpart.copy_code");
         Icon.WriteSmall(ref h, Ic.Copy); h.Close(Tag.Button);
         h.Open(Tag.Pre); h.Set(Attr.Tabindex, "0"); h.Open(Tag.Code); h.Text(code.ToString()); h.Close(Tag.Code); h.Close(Tag.Pre);
         h.Close(Tag.Div);

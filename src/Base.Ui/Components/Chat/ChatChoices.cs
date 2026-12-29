@@ -23,7 +23,7 @@ public sealed class ChatChoices(IReadOnlyList<ChatChoice> choices, IReadOnlyList
         var named = choices.Count > 0 ? choices[0].Options.FirstOrDefault(o => o.Value == choices[0].Value) ?? choices[0].Options.FirstOrDefault() : null;
         h.Open(Tag.BMenu); h.Class("chat-choices"u8);
         Menu.Begin(ref h, alignStart: true);
-        h.Open(Tag.Summary); h.Class("btn"u8); h.Class("quiet"u8); h.Class("chat-key"u8); h.AttrT(Attr.AriaLabel, "chat.choices"); h.AttrT(Attr.Title, "chat.choices");
+        h.Open(Tag.Summary); h.Class("btn"u8); h.Class("quiet"u8); h.Class("chat-key"u8); h.AttrT(Attr.AriaLabel, "chatpart.choices"); h.AttrT(Attr.Title, "chatpart.choices");
         Icon.Write(ref h, Ic.Sliders);
         h.Open(Tag.Span); h.Class("chat-named"u8); h.Text(named?.Words ?? ""); h.Close(Tag.Span);
         h.Close(Tag.Summary);
