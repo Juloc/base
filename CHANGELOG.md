@@ -6,9 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.170 (on dev; the release will be 2.0.1)
 
+- **The keys and lines over a video, a book and a player are the kit's raised ones** (OverKey, OverTool, OverPanel): they had a flat look of their own.
+
 ## 2.0.1-dev.169 (tagged 29 Dec)
 
-- **The keys and lines over a video, a book and a player are the kit's raised ones** (OverKey, OverTool, OverPanel): they had a flat look of their own.
 - **LanguageFlags can write the name beside each flag** (`Names = true`), and the row wraps between two languages. Sixteen more languages have a flag and a name (Tamil, Telugu, Kannada, Malayalam, Marathi, Punjabi, Gujarati, Bengali, Urdu, Persian, Filipino, Albanian, Macedonian, Bosnian, Georgian, Armenian); Catalan, Basque and Galician have a name.
 - **A list's search is sent with Enter or the magnifier key only** (`FilterBar`, decision 1130): from 900 px of window on it was still sent while typing and the page loaded again. A flow that fills a search needs `press key Enter` now.
 - **New: `FormControl.Rows(n)`** (decision 1131): a multiline field starts `n` lines high (2 to 16) and still grows with its words. Without it nothing changes.
