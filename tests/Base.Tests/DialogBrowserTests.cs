@@ -43,4 +43,37 @@ public partial class SoftNavBrowserTests
         Assert.True(faults.Count == 0, faults.Count + " faults:\n" + string.Join('\n', faults.Take(60)));
         page.AssertNoScriptError();
     }
+
+    [Fact]
+    public async Task A_search_in_a_window_answers_in_the_window_and_Escape_closes_its_filter_sheet_first()
+    {
+        await using var page = await Page.OpenAsync(role: "admin");
+        await page.WidthAsync(1440, 900);
+        await page.LoadAsync("/base/catalog?group=choose-and-tidy", 1440);
+        await page.RunAsync("{ const a = document.createElement('a'); a.href = '/base/catalog/dialog?ask=1&size=w'; a.dataset.dialog = ''; document.querySelector('main').append(a); a.click(); }");
+        await page.UntilAsync("document.querySelector('dialog[open] input[name=q]')");
+        var under = await page.TextAsync("location.pathname");
+        // the field somebody types in keeps the cursor and what was typed while the answer was on its way
+        await page.RunAsync("{ const q = document.querySelector('dialog[open] input[name=q]'); q.focus(); q.value = 'alpha'; q.form.requestSubmit(); q.value = 'alphabet'; q.setSelectionRange(3, 3); }");
+        await page.UntilAsync("document.querySelector('dialog[open] .sheet-body > .muted')?.textContent === 'alpha / a'");
+        Assert.Equal("q alphabet 3", await page.TextAsync("document.activeElement.name + ' ' + document.activeElement.value + ' ' + document.activeElement.selectionStart"));
+        // the sheet lies over the whole window; Escape closes it and leaves the window, the next Escape closes the window
+        await page.RunAsync("document.querySelector('dialog[open] a[href=\"#ask-filter\"]').click()");
+        await page.UntilAsync("document.querySelector('dialog[open] b-sheet[aria-modal]:popover-open')");
+        await page.KeyAsync("Escape", 27);
+        await page.UntilAsync("!document.querySelector('b-sheet[aria-modal]')");
+        Assert.True(await page.IsAsync("!!document.querySelector('dialog[open] input[name=q]')"));
+        // a filter of the sheet answers in the window too, and closes the sheet
+        await page.RunAsync("document.querySelector('dialog[open] a[href=\"#ask-filter\"]').click()");
+        await page.UntilAsync("document.querySelector('dialog[open] b-sheet[aria-modal]')");
+        await page.RunAsync("{ const f = document.querySelector('dialog[open] b-sheet form'); f.elements.kind.value = 'b'; f.requestSubmit(); }");
+        await page.UntilAsync("document.querySelector('dialog[open] .sheet-body > .muted')?.textContent === 'alpha / b' && !document.querySelector('b-sheet[aria-modal]')");
+        Assert.Equal(under, await page.TextAsync("location.pathname"));
+        // in a filled search field the browser itself takes the first Escape and empties the field; the next one closes the window
+        await page.KeyAsync("Escape", 27);
+        await page.UntilAsync("document.querySelector('dialog[open] input[name=q]')?.value === ''");
+        await page.KeyAsync("Escape", 27);
+        await page.UntilAsync("!document.querySelector('dialog[open]')");
+        page.AssertNoScriptError();
+    }
 }
