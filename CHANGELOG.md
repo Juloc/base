@@ -9,6 +9,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **New: `ListVariant.Tray`** (decision 1126): a `RowList` whose rows are raised plates in a set-in tray, as in the explorer table; put it on the page itself, not in a card. A row that is a link has an arrow, a menu or an amount stands at the edge, `RowEnd` with keys goes under the name on a narrow row. `RowList.Two` gives it a second column where there is room.
 - **The legend of a chart stays the same element after the load** (878): its keys work as buttons without being replaced.
 - **An icon key says its number:** `Words` fill the places of a label also where only its name for a screen reader and its tooltip are left (a phone read out "Review changes ({n})").
+- **`ListVariant.Tray` on a phone:** a row with an amount and no bar stays one line, so its arrow no longer falls under the name; beside a bar the name keeps 12rem.
 - **`ChoiceTiles.Stacked`**: the tiles stand one under another at every width, for three choices with a sentence each (they stood two and one, with a hole beside the last).
 - **A row that folds open (`ListRow.Fold`) is as high and as light as the others:** it had taken the space and the bold text of a plain `details`.
 

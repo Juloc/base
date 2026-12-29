@@ -4469,7 +4469,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Stacked",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string name, string labelKey, FormState state, Tile[] tiles, string start)"
       ]
