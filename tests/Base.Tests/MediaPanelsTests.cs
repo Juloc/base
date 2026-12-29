@@ -6,7 +6,7 @@ namespace Base.Tests;
 public class MediaPanelsTests
 {
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
-        ("media.play", "Play"), ("media.more", "More"), ("media.less", "Less"), ("media.progress", "Progress"), ("media.episode.read", "Read"), ("media.state.have", "Available"), ("media.state.missing", "Not available"), ("media.avail.have", "Available"),
+        ("media.play", "Play"), ("media.cover.play", "Play {title}"), ("media.more", "More"), ("media.less", "Less"), ("media.progress", "Progress"), ("media.episode.read", "Read"), ("media.state.have", "Available"), ("media.state.missing", "Not available"), ("media.avail.have", "Available"),
         ("media.avail.missing", "Not available"), ("media.sync.same", "The same"), ("media.sync.differs", "Different"), ("media.stepper.less", "One less"), ("media.stepper.more", "One more"), ("media.all", "All")));
 
     [Fact]
@@ -80,5 +80,17 @@ public class MediaPanelsTests
     {
         // both arrows stayed off for good when the row arrived later (Deferred) or stood under the window
         Assert.Contains("ResizeObserver", Repo.Read("src", "Base.Ui", "Components", "Media", "MediaRow.js"));
+    }
+
+    [Fact]
+    public void The_number_of_a_song_can_play_it_while_the_row_leads_to_the_song()
+    {
+        var html = Render(new TrackList(new Track("1", "Low <b>", "/title/7#u1", "2:41") { Play = new MediaPost("/person/3/play", ("start", "1\"")) }, new Track("2", "Night Ferry", "/title/7#u2", "3:15")));
+        Assert.Matches("<form[^>]*track-play", html);
+        Assert.Contains("action=\"/person/3/play\"", html);
+        Assert.Contains("name=\"start\" value=\"1&quot;\"", html);
+        Assert.Matches("<button class=\"episode-no\" type=\"submit\" aria-label=\"[^\"]*Low &lt;b&gt;", html);
+        Assert.Contains("href=\"/title/7#u1\"", html);
+        Assert.Single(html.Split("<button class=\"episode-no\"")[1..]);     // without a play post the number is a sign, not a key
     }
 }

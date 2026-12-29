@@ -9,6 +9,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **A phone turned sideways keeps the phone's desk** (decision 1144); the app in front keeps its page and what was typed.
 - **Fewer ways out of the desk** (decision 1145): the pictures of an app open large over the page; in a window of the desk, connecting with the hub or another server runs in a window of its own and comes back; a notice or search hit into an app opens its window.
 - **An open page notices a new version** (decision 1146): the next link is a plain load, never with unsaved input.
+- **A song's number can be a key that plays it** (`Track.Play`): the row then leads to the song's own place. A finger always sees the play sign there.
+- **The slider has a thick form** (class `thick`): the line of what plays over the whole window.
 
 ## 2.0.1-dev.180 (tagged 29 Dec)
 
