@@ -183,7 +183,8 @@
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "A list in a card: rows with a round tile (dot), a title (rn), a second line (rm) and a tag at the right, also on a phone; the entry that makes a new row is a n…",
       "ids": [
-        "list-with-an-add-row-and-a-delete-row"
+        "list-with-an-add-row-and-a-delete-row",
+        "raised-rows-in-two-columns"
       ],
       "entries": [
         {
@@ -191,6 +192,12 @@
           "title": "List with an add row and a delete row",
           "group": "Lists",
           "purpose": "A list in a card: rows with a round tile (dot), a title (rn), a second line (rm) and a tag at the right, also on a phone; the entry that makes a new row is a n…"
+        },
+        {
+          "id": "raised-rows-in-two-columns",
+          "title": "Raised rows in two columns",
+          "group": "Lists",
+          "purpose": "RowList { Variant = ListVariant.Tray, Two = true }: a second column where each has 26rem, never a third, filled from the left to the right; one column on a pho…"
         }
       ],
       "variants": [],
@@ -12890,6 +12897,8 @@
         "dense-list",
         "list-as-tiles",
         "tiles-with-app-icons",
+        "raised-rows-in-a-tray",
+        "raised-rows-in-two-columns",
         "table-with-tinted-rows"
       ],
       "entries": [
@@ -12912,6 +12921,18 @@
           "purpose": "A row whose lead is an app: AppLead(name, symbol) is the app's themed icon (KIT-04), the symbol of the kit's icon set or, for a null or unknown symbol, the fir…"
         },
         {
+          "id": "raised-rows-in-a-tray",
+          "title": "Raised rows in a tray",
+          "group": "Lists",
+          "purpose": "Every row is a raised plate in a set-in tray, as in the explorer table: RowList { Variant = ListVariant.Tray }, on the page itself and not in a card."
+        },
+        {
+          "id": "raised-rows-in-two-columns",
+          "title": "Raised rows in two columns",
+          "group": "Lists",
+          "purpose": "RowList { Variant = ListVariant.Tray, Two = true }: a second column where each has 26rem, never a third, filled from the left to the right; one column on a pho…"
+        },
+        {
           "id": "table-with-tinted-rows",
           "title": "Table with tinted rows",
           "group": "Lists",
@@ -12926,7 +12947,8 @@
             "Dense",
             "Group",
             "Table",
-            "Tiles"
+            "Tiles",
+            "Tray"
           ]
         }
       ],
@@ -21334,13 +21356,19 @@
             "Dense",
             "Group",
             "Table",
-            "Tiles"
+            "Tiles",
+            "Tray"
           ]
         }
       ],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Two",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "Variant",
           "type": "ListVariant?",
@@ -24924,7 +24952,8 @@
             "Dense",
             "Group",
             "Table",
-            "Tiles"
+            "Tiles",
+            "Tray"
           ]
         }
       ],
