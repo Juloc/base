@@ -93,6 +93,8 @@ internal static partial class CatalogueExamples
                 { Href = Here, Slot = new Meter(298, 350) { LabelText = "Spent", Text = "298 of 350", Cat = 6 } },
             new ListRow(new Lead(Ic.Globe, "cat-5 cat-soft"), new Text("Travel, holidays and every trip that has a very long category name"), new Text("25 bookings"), new RowAmount(new Text("1,204.50")))
                 { Fold = [new El(Tag.P, new Text("Train: 958.00")), new El(Tag.P, new Text("Bus: 246.50"))] },
+            new ListRow(new Lead(Ic.Calendar, "cat-3 cat-soft"), new Text("Leisure"), new Text("7 months"), new RowAmount(new Text("1,029.00 left")))
+                { Href = Here, Slot = new Meter(91, 120) { LabelText = "Spent", Text = "91 of 120", Cat = 3 } },
             new ListRow(new Lead(Ic.Info, "cat-1 cat-soft"), new Text("Other"), new Text("no budget"), new RowAmount(new Text("48"))),
             new ListRow(new Lead(Ic.Disk, "d"), new Text("backups"), new T("catalog.var.sub.late"), Badge.Danger("catalog.badge.failed"), Menu("backups")) { Danger = true },
             .. Enumerable.Range(1, 8).Select(i => new ListRow(new Lead(Ic.Inbox), new Text("statement-of-the-account-" + i + ".example.csv"), new Text("12 new, " + i + " completed"), Menu("statement " + i)))
