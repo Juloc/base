@@ -14274,6 +14274,11 @@
           "access": "init"
         },
         {
+          "name": "PosterSign",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "PosterSources",
           "type": "MediaSource[]",
           "access": "init"
@@ -17896,7 +17901,8 @@
           "values": [
             "Usual",
             "Large",
-            "Main"
+            "Main",
+            "MainInBar"
           ]
         }
       ],
