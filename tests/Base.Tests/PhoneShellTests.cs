@@ -6,7 +6,7 @@ namespace Base.Tests;
 public class PhoneShellTests
 {
     private const string Touch = "(pointer: coarse) and (hover: none) and";
-    private const string Phone = $"(max-width: 599px), {Touch} (max-device-width: 599px), {Touch} (max-device-height: 599px)";
+    private const string Phone = $"(max-width: 599px), {Touch} ((max-device-width: 599px) or (max-device-height: 599px))";
     private const string Wide = "(min-width: 600px) and (not ((pointer: coarse) and (hover: none) and ((max-device-width: 599px) or (max-device-height: 599px))))";
 
     [Theory]
@@ -25,7 +25,7 @@ public class PhoneShellTests
         {
             var asked = media.Groups[1].Value;
             if (!asked.Contains("599px") && !asked.Contains("600px")) continue;
-            Assert.True(asked.Contains(Phone) || asked.Contains(Wide) || asked.Contains($"{Touch} (max-device-height: 599px)"), $"{file}: @media {asked}");
+            Assert.True(asked.Contains(Phone) || asked.Contains(Wide) || asked.Contains($"{Touch} ((max-device-width: 599px) or (max-device-height: 599px))"), $"{file}: @media {asked}");
         }
     }
 
@@ -33,8 +33,7 @@ public class PhoneShellTests
     public void The_scripts_of_the_shell_read_the_rule_from_one_place()
     {
         var one = Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "PhoneShell.js");
-        Assert.Contains("'(pointer: coarse) and (hover: none) and'", one);
-        Assert.Contains("`(max-width: 599px), ${TOUCH} (max-device-width: 599px), ${TOUCH} (max-device-height: 599px)`", one);
+        Assert.Contains($"export const PHONE = '{Phone}';", one);
         foreach (var (folder, file) in new[] { ("DeskFrame", "Desk.js"), ("DeskFrame", "Switch.js"), ("DeskFrame", "Phone.js"), ("DeskFrame", "Anchored.js"), ("InstallAsk", "InstallAsk.js") })
         {
             var script = Repo.Read("src", "Base.Ui", "Components", folder, file);

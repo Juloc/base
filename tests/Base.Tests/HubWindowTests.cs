@@ -32,7 +32,7 @@ public class HubWindowTests
         var js = Repo.Read("src", "Base.Ui", "Components", "HubWindow", "HubWindow.js");
         Assert.Contains("window.top === window", js);                                   // never in a frame of a desk
         Assert.Contains("(display-mode: ${m})", js);
-        Assert.Contains("if (!installed()) return;", js);
+        Assert.Contains("if (!installed() && !this.dataset.framed) return;", js);                 // in a frame only a part that says so (decision 1145)
         // two windows only: the installed app's (decision 749) and the one a frame of another site's desk opens (decision 759), each inside a submit handler (the person's press)
         var opens = System.Text.RegularExpressions.Regex.Matches(js, @"window\.open\(");
         Assert.Equal(2, opens.Count);

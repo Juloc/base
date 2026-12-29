@@ -16,7 +16,11 @@ internal static class BuildMark
     public static void Write(HttpContext ctx, string mark) => ctx.Response.OnStarting(static state =>
     {
         var (response, value) = ((HttpResponse, string))state;
-        if (!response.Headers.CacheControl.ToString().Contains("immutable", StringComparison.Ordinal)) response.Headers.Append("Server-Timing", value);
+        if (!response.Headers.CacheControl.ToString().Contains("immutable", StringComparison.Ordinal)) // one header line: a page writes its own times first
+        {
+            var said = response.Headers["Server-Timing"].ToString();
+            response.Headers["Server-Timing"] = said.Length == 0 ? value : said + ", " + value;
+        }
         return Task.CompletedTask;
     }, (ctx.Response, mark));
 }

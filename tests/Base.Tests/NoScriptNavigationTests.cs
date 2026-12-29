@@ -7,6 +7,7 @@ public class NoScriptNavigationTests
 {
     private static readonly string[] Named =
     [
+        "kit.js",             // asks /api/health once after hours away; its replaceState takes the desk's mark out of the address (decisions 509, 1146)
         "Desk.js",            // the desktop shell: its windows and the saved layout, no page of the app
         "DialogHost.js",      // a window over the page
         "Endless.js",         // rows added while scrolling
