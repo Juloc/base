@@ -67,8 +67,8 @@ internal static partial class CatalogueForms
     /// <summary>The instance of an example that takes a choice, where the first one refuses it or shows nothing of it (0 is the first): "Part.Member" or "Part".</summary>
     private static readonly Dictionary<string, int> Nth = new(StringComparer.Ordinal) { ["Column<>"] = 1, ["MenuItem"] = 1 };
 
-    /// <summary>The example a part's forms are made from, where another one would show nothing (a chart without data).</summary>
-    private static readonly Dictionary<string, string> Home = new(StringComparer.Ordinal) { ["Chart"] = "chart-bars" };
+    /// <summary>The example a part's forms are made from, where another one would show nothing (a chart without data, a key that is off).</summary>
+    private static readonly Dictionary<string, string> Home = new(StringComparer.Ordinal) { ["Chart"] = "chart-bars", ["LinkButton"] = "buttons" };
 
     private static IComponent Lines(params LineColumn[] columns) => new LineEditor("f", "catalog.lines.label", FormState.Empty, columns, [], max: 3);
 
