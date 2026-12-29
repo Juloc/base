@@ -331,6 +331,11 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `season-with-a-switch` Season with a switch: PostSwitch, MediaNote, FoldCard — FoldCard.Middle for a list of cards opened one after another: a PostSwitch as the Lead, the chevron exactly in the middle, the keys at the right; under the nam…
 - `needs-columns` What needs you, in two columns: NeedsList, Need, NeedStep — NeedsList with Lanes: what presses now and what comes soon side by side from 900 px of its own width, now first below that.
 - `needs-list` What needs you, as a list: NeedsList, Need — NeedsList as a list: a heading with the count of what is open, the first two rows (Rows) and "Show all", which is a link.
+- `a-record-that-folds-open` A record that folds open: RecordCard, CardNumber, RecordColumn, CardLine — RecordCard: mark, name, tag, one quiet line, numbers and keys in the head; open, up to three columns of CardLines.
+- `a-report--choices--figures-and-lists` A report: choices, figures and lists: ReportBar, SwitchGroup, SwitchLink, TagRow, ReportPanels, TightNote — ReportBar is the one row of choices (on a phone they go behind a key), SwitchGroup with SwitchLinks switches by loading an address, TagRow holds the figures of…
+- `what-stands-in-a-cell` What stands in a cell: CutText, MarkSlot, MarkedText, TwoLines, ValueNote, InlineBox, TreeName, TagSlot, NumberCurve — CutText, MarkedText with a MarkSlot, TwoLines, ValueNote and InlineBox for a table of one line a row (Table.OneLineRows); TreeName, TagSlot and NumberCurve for…
+- `fields-that-narrow-a-table--and-a-card-s-foot` Fields that narrow a table, and a card's foot: NarrowRow, FootFacts — NarrowRow is for fields an app's script filters rows with (written hidden); FootFacts puts the facts of a choice beside its button.
+- `a-log-that-fills-the-window--and-a-floating-key` A log that fills the window, and a floating key: FillLog, FloatingKey — FillLog is a page's last part: a row of kinds and one LiveLog that reaches down to the window's end.
 - `a-board-of-task-cards` A board of task cards: ColumnBoard, BoardColumn, TaskRow, NoteLine, EndBox, StarToggle, CatMark — ColumnBoard: columns of cards in one tray.
 - `task-cards-by-day` Task cards by day: TaskDays, TaskDay, TaskCards — TaskDays: what is done, a group per day in one tray; with 640 px of its own width an entry is one line.
 
