@@ -406,3 +406,5 @@ One line per decision since 728 (the owner, 13 Dec 2026): the number, what was d
 
 1140. **`check-gh.sh` judges a push run by the branch's own workflow file (27 Dec 2026).** GitHub reports a run's workflow name from the default branch, so an app whose branch renamed its workflow to `build` got "Server" and no run (School Notes). The script reads the path of the run's workflow and takes the run whose file in the branch says `name: build` or `tests`. Completes 1136.
 
+1141. **What is under the mouse has one source (29 Dec 2026).** Raised plates read `--hover-share`, quiet grounds read `--hover` with their old colour as the fallback, so no app looks different by itself. `Look.Default with { Hover = Hover.Strong }` puts the accent itself under the mouse for a whole app; Jularr shows it first, the owner decides about the others. Danger, solid and current parts keep their own colours. In an OverPanel a field, tabs or keys now keep a distance from what stands next to them.
+
