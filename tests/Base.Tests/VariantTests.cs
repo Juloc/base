@@ -31,7 +31,7 @@ public class VariantTests
         Assert.Equal("flat", Look.Word(CardVariant.Flat));
         Assert.Equal("tiles", Look.Word(ListVariant.Tiles));
         Assert.Equal(["v-soft", "v-flat", "v-open", "v-fill"], Look.CardClasses);
-        Assert.Equal(["v-rows", "v-dense", "v-group", "v-table", "v-tiles"], Look.ListClasses);
+        Assert.Equal(["v-rows", "v-dense", "v-group", "v-table", "v-tiles", "v-tray"], Look.ListClasses);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public class VariantTests
     public void A_list_and_a_table_write_the_class_of_their_own_variant_and_a_group_writes_its_title_and_rows()
     {
         Assert.Equal("<ul class=\"list\"></ul>", Render(new RowList()));
-        foreach (var v in Enum.GetValues<ListVariant>())
+        foreach (var v in Enum.GetValues<ListVariant>().Where(v => v != ListVariant.Tray))
             Assert.Equal($"<ul class=\"list v-{Look.Word(v)}\"></ul>", Render(new RowList { Variant = v }));
         var group = Render(new RowList(new RowGroup("t.g", new ListRow(null, new Text("one"), null))) { Variant = ListVariant.Group });
         Assert.Contains("<li class=\"grp\"><h3 class=\"grp-title\">Group</h3><ul class=\"grp-rows\"><li><div class=\"row wrap\">", group);
@@ -55,6 +55,16 @@ public class VariantTests
         Column<string>[] columns = [new("t.a", static (ref Html h, string s) => h.Text(s))];
         Assert.Contains("<div class=\"panel table-panel v-table\">", Render(new Table<string>(["x"], columns, "t.empty") { Variant = ListVariant.Table }));
         Assert.Contains("<div class=\"panel table-panel\">", Render(new Table<string>(["x"], columns, "t.empty")));
+    }
+
+    [Fact]
+    public void A_tray_writes_its_class_its_columns_and_no_default_of_the_app_reaches_it()
+    {
+        var html = Render(new RowList(new ListRow(null, new Text("one"), null, new RowEnd(new Text("x"))), new ListRow(null, new Text("two"), null) { Href = "/two" }) { Variant = ListVariant.Tray });
+        Assert.StartsWith("<ul class=\"list v-rows v-tray\"><li><div class=\"row wrap\">", html);
+        Assert.Contains("<li><a class=\"row wrap\" href=\"/two\"", html);
+        Assert.StartsWith("<ul class=\"list v-rows v-tray two\">", Render(new RowList { Variant = ListVariant.Tray, Two = true }));
+        Assert.Equal("<ul class=\"list v-dense\"></ul>", Render(new RowList { Variant = ListVariant.Dense, Two = true }));      // two columns are the tray's alone
     }
 
     [Fact]
