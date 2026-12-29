@@ -11,6 +11,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **A window opens where it was closed**, as large as it was, also full or snapped (kept per app in the browser).
 - **A window that fills the screen or is snapped keeps its size while it is minimised**: its page was squeezed to the small form on the way out and grew again on the way back (seen in Remote).
 
+- **Fixed: the row of a window kept its place only when no message lay ready in the window** (decision 1129): the hidden message of a switch that saves at once counted as a fault, so the window began at its top. The way back from one entry to the list in the same window stands at the row again too.
+
 ## 2.0.1-dev.166 (tagged 29 Dec)
 
 - Catalogue: a row whose details fold open under it opens again (the way back to the part had dropped the open row).
