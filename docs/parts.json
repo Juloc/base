@@ -12067,6 +12067,11 @@
       "states": [],
       "members": [
         {
+          "name": "Names",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Region",
           "type": "string",
           "access": "init"

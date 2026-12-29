@@ -38,7 +38,7 @@ public class LanguageFlagsTests
     public void Every_country_the_part_chooses_has_a_flag_file()
     {
         var flags = Directory.GetFiles(Repo.Path_("src", "Base.Ui", "Kit", "flags"), "*.svg").Select(f => Path.GetFileNameWithoutExtension(f)).ToHashSet();
-        foreach (var code in new[] { "de", "en", "ja", "ko", "zh", "fr", "es", "it", "pt", "ru", "nl", "pl", "tr", "sv", "da", "no", "nb", "nn", "fi", "cs", "sk", "hu", "ro", "bg", "el", "uk", "he", "ar", "hi", "th", "vi", "id", "ms", "hr", "sr", "sl", "et", "lv", "lt", "is" })
+        foreach (var code in new[] { "de", "en", "ja", "ko", "zh", "fr", "es", "it", "pt", "ru", "nl", "pl", "tr", "sv", "da", "no", "nb", "nn", "fi", "cs", "sk", "hu", "ro", "bg", "el", "uk", "he", "ar", "hi", "th", "vi", "id", "ms", "hr", "sr", "sl", "et", "lv", "lt", "is", "ta", "te", "bn", "ur", "fa", "fil", "tl", "sq", "mk", "bs", "ka", "hy", "kn", "ml", "mr", "pa", "gu" })
         {
             foreach (var region in new string?[] { null, "us", "ca", "au", "nz", "ie", "in", "br", "mx", "tw", "hk" })
                 Assert.Contains(LanguageFlags.CountryOf(code, region)!, flags);
@@ -58,6 +58,19 @@ public class LanguageFlagsTests
         Assert.Contains("width=\"24\" height=\"18\"", Render(new LanguageFlags(new LanguageFlag("de")) { Width = 24 }));
         Assert.Contains("aria-label=\"Deutsch (audio)\"", Render(new LanguageFlags(new LanguageFlag("de")), "de"));
         Assert.DoesNotContain("style=", html);
+    }
+
+    [Fact]
+    public void With_names_every_language_has_its_flag_and_its_name_and_none_is_read_twice()
+    {
+        var html = Render(new LanguageFlags(new LanguageFlag("de"), new LanguageFlag("en", Audio: false)) { Names = true });
+        Assert.StartsWith("<span class=\"lang-flags named\">", html);
+        Assert.Equal(2, html.Split("class=\"lang-named\"").Length - 1);
+        Assert.Contains("<span class=\"lang-flag\" aria-hidden=\"true\"><img", html);
+        Assert.Contains("<span>German</span>", html);
+        Assert.DoesNotContain("German (audio)", html);
+        Assert.Contains("aria-label=\"English (subtitles)\"", html);
+        Assert.Contains("<span aria-hidden=\"true\">English</span>", html);
     }
 
     [Fact]
@@ -82,7 +95,7 @@ public class LanguageFlagsTests
     [Fact]
     public void Every_language_that_has_a_flag_has_a_name_in_both_languages()
     {
-        string[] listed = ["de", "en", "ja", "ko", "zh", "fr", "es", "it", "pt", "ru", "nl", "pl", "tr", "sv", "da", "no", "nb", "nn", "fi", "cs", "sk", "hu", "ro", "bg", "el", "uk", "he", "ar", "hi", "th", "vi", "id", "ms", "hr", "sr", "sl", "et", "lv", "lt", "is"];
+        string[] listed = ["de", "en", "ja", "ko", "zh", "fr", "es", "it", "pt", "ru", "nl", "pl", "tr", "sv", "da", "no", "nb", "nn", "fi", "cs", "sk", "hu", "ro", "bg", "el", "uk", "he", "ar", "hi", "th", "vi", "id", "ms", "hr", "sr", "sl", "et", "lv", "lt", "is", "ta", "te", "bn", "ur", "fa", "fil", "tl", "sq", "mk", "bs", "ka", "hy", "kn", "ml", "mr", "pa", "gu"];
         foreach (var file in new[] { "en.txt", "de.txt" })
         {
             var text = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Texts", file));
