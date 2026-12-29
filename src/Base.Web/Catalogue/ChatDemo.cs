@@ -161,6 +161,7 @@ internal sealed class ChatDemoTurn(ChatRuns runs, ChatDemo demo) : Service<ChatD
         var i = c.In;
         var text = i.Text?.Trim() ?? "";
         if (!ChatAsk.IsId(i.Id) || (text.Length == 0 && !i.Again) || text.Length > 8000) return new(Error.Invalid("invalid", "Nothing to ask."));
+        if (runs.Find(c.Caller, ChatDemo.Chat) is { State: ChatState.Running }) return new(Error.Conflict("turn_running", "An answer is still running."));
         demo.Ask(c.Caller.UserId, i.Id!, text);
         var run = runs.Start(c.Caller, ChatDemo.Chat, i.Id!, i.Lang, canAgain: true);
         if (run is null) return new(Error.Conflict("turn_running", "An answer is still running."));
@@ -211,7 +212,7 @@ internal sealed class ChatDemoStop(ChatRuns runs) : Service<ChatDemoEnd, None>
 /// <summary>The catalogue's chat page: the chat part with a made-up stream, to try by hand. Without script the form posts here and the whole turn comes back.</summary>
 [Page(ChatDemoPage.Path, Permissions.Session, MaxBody = 96 * 1024)]
 [Budget(Kb = 150)]
-internal sealed class ChatDemoPage(ChatDemo demo, ChatRuns runs) : Page
+internal sealed class ChatDemoPage(ChatDemo demo, ChatRuns runs, TimeProvider clock) : Page
 {
     public const string Path = "/base/catalog/chat";
 
@@ -246,7 +247,7 @@ internal sealed class ChatDemoPage(ChatDemo demo, ChatRuns runs) : Page
     private ChatList Chats(bool here)
     {
         var all = new (string Title, int Days)[] { ("Heating costs in December", 0), ("A made-up letter to the landlord about the broken window in the kitchen", 1), ("Recipe for a winter soup", 3), ("Gift ideas", 9) };
-        var now = DateTimeOffset.UtcNow;
+        var now = clock.GetUtcNow();
         var found = all.Where(x => x.Title.Contains(_query, StringComparison.OrdinalIgnoreCase)).Select((x, i) => new ChatListItem(x.Title, Path, now.AddDays(-x.Days).AddHours(-1), here && i == 0 && _query.Length == 0)).ToArray();
         return new ChatList(found) { Search = Path, Query = _query };
     }

@@ -1398,4 +1398,5 @@ chat.gone=The rest of the answer cannot be fetched any more.
 chat.reload=Reload
 chat.not_sent=Not sent.
 chat.stopped=Stopped
+err.turn_running=An answer is still running.
 chat.failed=The answer could not be made.

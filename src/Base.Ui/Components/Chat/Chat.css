@@ -17,10 +17,10 @@ b-chat { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); w
 .chat-body .md-h { margin-top: var(--s2); font: 700 18px/1.4 var(--font); }
 .chat-body .md-h-small { font-size: 16px; }
 /* the lists of the words have no class; a block's own lists (the rows) keep their look */
-.chat-body ul:not([class]), .chat-body ol:not([class]) { margin: 0; padding-left: 1.5em; list-style: disc; }
-.chat-body ol:not([class]) { list-style: decimal; }
-.chat-body li > ul:not([class]), .chat-body li > ol:not([class]), .chat-body ul:not([class]) > li + li, .chat-body ol:not([class]) > li + li { margin-top: 4px; }
-.chat-body li > ul:not([class]) { list-style: circle; }
+.chat-body ul:not([class]) { margin: 0; padding-left: 1.5em; list-style: disc; }
+.chat-body ol:not([class]) { margin: 0; padding-left: 1.5em; list-style: decimal; }
+.chat-body li > ol:not([class]), .chat-body ul:not([class]) > li + li, .chat-body ol:not([class]) > li + li { margin-top: 4px; }
+.chat-body li > ul:not([class]) { margin-top: 4px; list-style: circle; }
 .chat-body li > ul:not([class]) ul { list-style: square; }
 .chat-body a { overflow-wrap: anywhere; }
 .chat-body code { padding: 1px 5px; border-radius: 6px; background: var(--surface-2); font: 400 0.9em/1.5 var(--font-mono); }
@@ -31,10 +31,10 @@ b-chat { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); w
 .md-copy { position: absolute; top: 4px; right: 4px; }
 .md-table { max-width: 100%; overflow-x: auto; border-radius: var(--r-m); background: var(--surface-1); }
 .md-table table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
-.md-table th, .md-table td { max-width: 18em; padding: 8px 12px; text-align: left; vertical-align: top; overflow-wrap: normal; word-break: normal; }
-.md-table th { font-weight: 650; }
+.md-table th, .md-table td { font-weight: inherit; max-width: 18em; padding: 8px 12px; text-align: left; vertical-align: top; overflow-wrap: normal; word-break: normal; }
+.md-table thead { font-weight: 650; }
 .md-table tbody tr:nth-child(odd) { background: var(--surface-2); }
-.md-table.more, .md-code > pre.more { mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+.md-table.more, .md-code > pre.more { mask-image: linear-gradient(90deg, var(--text) calc(100% - 32px), transparent); }
 
 .chat-under { display: flex; align-items: center; gap: 4px; margin-block: -4px; color: var(--text-3); font: 400 12.5px/1 var(--font); }
 .chat-time { margin-right: var(--s2); }
@@ -76,7 +76,7 @@ a.chat-figure-row:hover { background: var(--hover, var(--surface-2)); }
 /* the composer stays above the app's bar and the keyboard (--chat-bottom: Chat.js measures; without script the room of a phone's pill) */
 .chat-dock { position: sticky; z-index: 5; bottom: var(--chat-bottom, calc(var(--pill-h) + var(--s4) + env(safe-area-inset-bottom))); display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .chat-composer { display: flex; align-items: flex-end; gap: 4px; padding: 6px; border-radius: 28px; background: var(--surface); box-shadow: var(--shadow-float); }
-.chat-composer:has(.chat-input:focus) { box-shadow: 0 0 0 2px var(--accent), var(--shadow-float); }
+.chat-composer:has(.chat-input:focus) { box-shadow: var(--ring), var(--shadow-float); }
 .chat-input { flex: 1; min-width: 0; min-height: 44px; max-height: calc(5 * 24px + 20px); box-sizing: border-box; padding: 10px 10px; border: 0; outline: none; resize: none; overflow-y: auto; background: transparent; color: var(--text); font: 400 16px/24px var(--font); field-sizing: content; }
 .chat-input::placeholder { color: var(--text-3); }
 .chat-composer > .chat-input:first-of-type { padding-left: 14px; }

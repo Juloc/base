@@ -146,7 +146,7 @@ class BChat extends HTMLElement {
     // a phone's Enter is a new line; a keyboard sends (Ctrl or Cmd and Enter send everywhere)
     if (!(e.ctrlKey || e.metaKey || matchMedia('(pointer: fine)').matches)) return;
     e.preventDefault();
-    if (!this.#run && this.#box.value.trim()) this.#form.requestSubmit(this.#send);
+    if (!this.#run && !this.#send.disabled && this.#box.value.trim()) this.#form.requestSubmit(this.#send);
   }
 
   #submit(e) {
