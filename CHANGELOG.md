@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.171 (on dev; the release will be 2.0.1)
 
+- **The CSS an app has of its own only shrinks** (decision 1133): `tools/kit-override.py` counts its declarations against `scripts/own-css.txt`; more is red. The lift writes the number once, later it only goes down.
+
 ## 2.0.1-dev.170 (tagged 29 Dec)
 
 - **The keys and lines over a video, a book and a player are the kit's raised ones** (OverKey, OverTool, OverPanel): they had a flat look of their own.
