@@ -6,6 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.181 (on dev; the release will be 2.0.1)
 
+- **A phone turned sideways keeps the phone's desk** (decision 1144); the app in front keeps its page and what was typed.
+- **Fewer ways out of the desk** (decision 1145): the pictures of an app open large over the page; in a window of the desk, connecting with the hub or another server runs in a window of its own and comes back; a notice or search hit into an app opens its window.
+- **An open page notices a new version** (decision 1146): the next link is a plain load, never with unsaved input.
+
 ## 2.0.1-dev.180 (tagged 29 Dec)
 
 - **One chat part** (decision 1143): `ChatView` with a composer, `ChatList`, `page.ChatHeader`, answer blocks (`ChatFigure`, `ChatRows`, `ChatChart`, `ChatSource`) and `ChatRun`/`ChatRuns` for a streaming answer the server renders; try it at `/base/catalog/chat`. New `Tag.BChat`, `Attr.Start`.
