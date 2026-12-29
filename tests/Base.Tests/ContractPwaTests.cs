@@ -166,7 +166,7 @@ public class ContractPwaTests
         var member = await kit.AddPersonAsync("mia", "member");
 
         var html = (await kit.VisitAsync("/items/new", member)).Html;
-        Assert.Contains("<link rel=\"manifest\" href=\"/manifest.webmanifest\">", html);
+        Assert.Contains("<link rel=\"manifest\" href=\"/manifest.webmanifest\" crossorigin=\"use-credentials\">", html);      // without it the browser asks without cookies, and a proxy with a sign-in of its own redirects the request
         Assert.Contains("<link rel=\"icon\" type=\"image/svg+xml\" href=\"/icon.svg\">", html);
         Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/pwa\\.js\"></script>", html);     // no texts: no "new version" offer (decision 742)
         Assert.DoesNotContain("data-update", html);
