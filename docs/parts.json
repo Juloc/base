@@ -1495,7 +1495,8 @@
           "values": [
             "Small",
             "Row",
-            "Head"
+            "Head",
+            "Inline"
           ]
         }
       ],
@@ -1528,6 +1529,16 @@
           "access": "init"
         },
         {
+          "name": "Letters",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Own",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Size",
           "type": "AvatarSize",
           "access": "init"
@@ -1535,6 +1546,11 @@
         {
           "name": "Square",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
           "access": "init"
         }
       ],
@@ -1563,7 +1579,8 @@
           "values": [
             "Small",
             "Row",
-            "Head"
+            "Head",
+            "Inline"
           ]
         }
       ],
@@ -23174,6 +23191,35 @@
       ],
       "constructors": [
         "(string closeHref, IComponent[] body)"
+      ]
+    },
+    {
+      "name": "SignName",
+      "folder": "src/Base.Ui/Components/Avatar",
+      "purpose": "A round mark for who or what a row is about: a symbol on the soft colour of a category, or the first letter of a name.",
+      "ids": [
+        "avatar"
+      ],
+      "entries": [
+        {
+          "id": "avatar",
+          "title": "Avatar",
+          "group": "Icons and marks",
+          "purpose": "A round mark for who or what a row is about: a symbol on the soft colour of a category, or the first letter of a name."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IComponent sign, string name)"
       ]
     },
     {

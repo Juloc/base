@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.182 (on dev; the release will be 2.0.1)
 
+- **`Avatar` stands in a line of text** (`AvatarSize.Inline`, decision 1150), takes one to three letters (`Letters`), a colour of the app (`Own`, a class that sets `--av-own`) and a `Title`. New part `SignName`: a sign with its name beside it. What was there looks the same.
+
 ## 2.0.1-dev.181 (tagged 29 Dec)
 
 - **A phone turned sideways keeps the phone's desk** (decision 1144); the app in front keeps its page and what was typed.
