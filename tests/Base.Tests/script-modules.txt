@@ -6,6 +6,7 @@ AutoSave.js
 ChartStack.js
 ClockPlan.js
 DateText.js
+DeskFront.js
 DeskGrid.js
 DeskGroups.js
 DeskGroupsView.js
@@ -22,6 +23,7 @@ FilePickRules.js
 FilterBar.js
 FitNames.js
 FrameKeys.js
+FramePull.js
 FrameSessions.js
 FrameTabs.js
 FrameTabsHost.js

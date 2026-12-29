@@ -33,13 +33,14 @@ public class DeskWindowsTests
     public sealed class FramesProbePage(ReadDesk read, DeskFrames frames) : Page
     {
         private DeskState _state = DeskState.Empty;
+        private bool _live;
 
-        public override async ValueTask Load(PageContext c) { var r = await c.Run(read, new None()); if (r.Ok) _state = r.Value; }
+        public override async ValueTask Load(PageContext c) { _live = c.Query("live") == "1"; var r = await c.Run(read, new None()); if (r.Ok) _state = r.Value; }
 
         public override void Define(PageBody page)
         {
             var state = _state with { Pinned = ["files", "other", "local"] };
-            var windows = state.Windows.Select(w => new DeskWin(Apps.First(a => a.Id == w.App), w, new Text(w.App))).ToList();
+            var windows = state.Windows.Select(w => new DeskWin(Apps.First(a => a.Id == w.App), w, new Text(w.App)) { Live = _live }).ToList();
             page.Title("settings.title").Desktop(new DeskFrame(state, Apps, "/probe-frames") { Frames = frames.Origins(), Windows = windows, SaveTo = "/api/desk" });
         }
     }
@@ -124,6 +125,37 @@ public class DeskWindowsTests
         foreach (var part in new[] { "type=\"button\"", "data-act=\"back\"", "aria-label=\"Back\"", "title=\"Back\"" }) Assert.Contains(part, arrow.Value);
         Assert.Contains(" hidden", arrow.Value);      // decision 1074: only a tab of a desk of before still shows it (Desk.js #inBar)
         Assert.True(arrow.Index < html.IndexOf("class=\"ico", StringComparison.Ordinal));
+    }
+
+    // ---- a phone comes back to the program in front (decision 1132) ----
+
+    [Fact]
+    public async Task The_program_a_phone_left_in_front_stands_there_with_the_first_paint_and_the_home_screen_without_the_word()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db);
+        var person = await kit.AddPersonAsync("Test Person", "member", "en");
+        var ct = TestContext.Current.CancellationToken;
+        var notes = Win.Replace("\"files\"", "\"notes\"").Replace("https://files.example.com/", "https://notes.example.com/app");
+        Assert.True((await kit.Client.SendAsync(Layout(kit, person, A, "[" + Win + "," + notes + "]"), ct)).IsSuccessStatusCode);
+        async Task<string> Page(string? front) => WithoutTemplates(await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/probe-frames?live=1", person.Token, extraCookie: "startapp_dev=" + A + (front is null ? "" : "; b_front=" + Uri.EscapeDataString(front))), ct)));
+        static string Section(string html, string app) => Regex.Match(html, "<section class=\"d-win[^>]*data-app=\"" + app + "\"[^>]*>").Value;
+
+        var home = await Page(null);
+        Assert.Contains("<b-desk class=\"d-desk\"", home);
+        Assert.DoesNotContain("data-at=", home);
+
+        var back = await Page("files\nhttps://files.example.com/\nhttps://files.example.com/second");
+        Assert.Contains("<b-desk class=\"d-desk sw-app\"", back);
+        Assert.Contains("class=\"d-win focus", Section(back, "files"));
+        Assert.Contains("data-at=\"https://files.example.com/second\"", Section(back, "files"));
+        Assert.DoesNotContain("class=\"d-win focus", Section(back, "notes"));
+
+        var other = await Page("files\nhttps://files.example.com/\nhttps://evil.example.com/");
+        Assert.Contains("d-desk sw-app", other);
+        Assert.DoesNotContain("evil.example.com", other);
+
+        Assert.DoesNotContain("sw-app", await Page("mail\nhttps://mail.example.com/\n"));
     }
 
     // ---- the frame policy ----
