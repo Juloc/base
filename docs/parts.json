@@ -3935,6 +3935,365 @@
       ]
     },
     {
+      "name": "ChatChart",
+      "folder": "src/Base.Ui/Components/Chat",
+      "purpose": "The small blocks an answer may hold: a figure, at most three rows (the rest fold open in place), a chart at most 140 px high and a quiet source.",
+      "ids": [
+        "chat-blocks"
+      ],
+      "entries": [
+        {
+          "id": "chat-blocks",
+          "title": "Chat blocks",
+          "group": "Messages",
+          "purpose": "The small blocks an answer may hold: a figure, at most three rows (the rest fold open in place), a chart at most 140 px high and a quiet source."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ChartKind",
+          "values": [
+            "Area",
+            "Bars",
+            "BarsHorizontal",
+            "BarsStacked",
+            "BarsHorizontalStacked",
+            "Lines",
+            "Donut"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Format",
+          "type": "Func<double, string>",
+          "access": "init"
+        },
+        {
+          "name": "Height",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "ChartKind",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, IReadOnlyList<ChartSeries> series, IReadOnlyList<ChartPoint> points)"
+      ]
+    },
+    {
+      "name": "ChatChoices",
+      "folder": "src/Base.Ui/Components/Chat",
+      "purpose": "The chat as a part of a page: the person's words at the right, the answers over the full width, the composer at the bottom.",
+      "ids": [
+        "chat"
+      ],
+      "entries": [
+        {
+          "id": "chat",
+          "title": "Chat",
+          "group": "Messages",
+          "purpose": "The chat as a part of a page: the person's words at the right, the answers over the full width, the composer at the bottom."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IReadOnlyList<ChatChoice> choices, IReadOnlyList<ChatSwitch> switches)"
+      ]
+    },
+    {
+      "name": "ChatFigure",
+      "folder": "src/Base.Ui/Components/Chat",
+      "purpose": "The small blocks an answer may hold: a figure, at most three rows (the rest fold open in place), a chart at most 140 px high and a quiet source.",
+      "ids": [
+        "chat-blocks"
+      ],
+      "entries": [
+        {
+          "id": "chat-blocks",
+          "title": "Chat blocks",
+          "group": "Messages",
+          "purpose": "The small blocks an answer may hold: a figure, at most three rows (the rest fold open in place), a chart at most 140 px high and a quiet source."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string icon, string figure, string words)"
+      ]
+    },
+    {
+      "name": "ChatList",
+      "folder": "src/Base.Ui/Components/Chat",
+      "purpose": "The chats with a search over them: a quiet column beside the thread of a wide window, a page of its own on a phone.",
+      "ids": [
+        "chat-list-and-head"
+      ],
+      "entries": [
+        {
+          "id": "chat-list-and-head",
+          "title": "Chat list and head",
+          "group": "Messages",
+          "purpose": "The chats with a search over them: a quiet column beside the thread of a wide window, a page of its own on a phone."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Older",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Query",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Search",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<ChatListItem> chats)"
+      ]
+    },
+    {
+      "name": "ChatNote",
+      "folder": "src/Base.Ui/Components/Chat",
+      "purpose": "The chat as a part of a page: the person's words at the right, the answers over the full width, the composer at the bottom.",
+      "ids": [
+        "chat"
+      ],
+      "entries": [
+        {
+          "id": "chat",
+          "title": "Chat",
+          "group": "Messages",
+          "purpose": "The chat as a part of a page: the person's words at the right, the answers over the full width, the composer at the bottom."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Waits",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string words)"
+      ]
+    },
+    {
+      "name": "ChatRows",
+      "folder": "src/Base.Ui/Components/Chat",
+      "purpose": "The small blocks an answer may hold: a figure, at most three rows (the rest fold open in place), a chart at most 140 px high and a quiet source.",
+      "ids": [
+        "chat-blocks"
+      ],
+      "entries": [
+        {
+          "id": "chat-blocks",
+          "title": "Chat blocks",
+          "group": "Messages",
+          "purpose": "The small blocks an answer may hold: a figure, at most three rows (the rest fold open in place), a chart at most 140 px high and a quiet source."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(ListRow[] rows)"
+      ]
+    },
+    {
+      "name": "ChatSource",
+      "folder": "src/Base.Ui/Components/Chat",
+      "purpose": "The small blocks an answer may hold: a figure, at most three rows (the rest fold open in place), a chart at most 140 px high and a quiet source.",
+      "ids": [
+        "chat-blocks"
+      ],
+      "entries": [
+        {
+          "id": "chat-blocks",
+          "title": "Chat blocks",
+          "group": "Messages",
+          "purpose": "The small blocks an answer may hold: a figure, at most three rows (the rest fold open in place), a chart at most 140 px high and a quiet source."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string words, string href)"
+      ]
+    },
+    {
+      "name": "ChatStep",
+      "folder": "src/Base.Ui/Components/Chat",
+      "purpose": "The chat as a part of a page: the person's words at the right, the answers over the full width, the composer at the bottom.",
+      "ids": [
+        "chat"
+      ],
+      "entries": [
+        {
+          "id": "chat",
+          "title": "Chat",
+          "group": "Messages",
+          "purpose": "The chat as a part of a page: the person's words at the right, the answers over the full width, the composer at the bottom."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "Running",
+        "Waiting",
+        "Done",
+        "Failed"
+      ],
+      "members": [],
+      "constructors": [
+        "(string words, ChatStepState state)"
+      ]
+    },
+    {
+      "name": "ChatText",
+      "folder": "src/Base.Ui/Components/Chat",
+      "purpose": "The chat as a part of a page: the person's words at the right, the answers over the full width, the composer at the bottom.",
+      "ids": [
+        "chat"
+      ],
+      "entries": [
+        {
+          "id": "chat",
+          "title": "Chat",
+          "group": "Messages",
+          "purpose": "The chat as a part of a page: the person's words at the right, the answers over the full width, the composer at the bottom."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Source",
+          "type": "string",
+          "access": "get"
+        }
+      ],
+      "constructors": [
+        "(string markdown)"
+      ]
+    },
+    {
+      "name": "ChatView",
+      "folder": "src/Base.Ui/Components/Chat",
+      "purpose": "The chat as a part of a page: the person's words at the right, the answers over the full width, the composer at the bottom.",
+      "ids": [
+        "chat"
+      ],
+      "entries": [
+        {
+          "id": "chat",
+          "title": "Chat",
+          "group": "Messages",
+          "purpose": "The chat as a part of a page: the person's words at the right, the answers over the full width, the composer at the bottom."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Above",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Action",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Chats",
+          "type": "ChatList",
+          "access": "init"
+        },
+        {
+          "name": "Choices",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Empty",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "MaxLength",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Off",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "PlaceholderKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Resume",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Run",
+          "type": "ChatRun",
+          "access": "init"
+        },
+        {
+          "name": "Stop",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Turn",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<ChatMessage> messages)"
+      ]
+    },
+    {
       "name": "CheckChip",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Choices from data as chips you tick, for example a person's own labels: a checkbox each under one name, posted as a repeated field with each item's value.",

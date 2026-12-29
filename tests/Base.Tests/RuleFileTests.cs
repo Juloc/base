@@ -189,6 +189,7 @@ public partial class RuleFileTests
         // and, from 2.0.1 (decisions 888 and 889), the file pick (FilePick.js): the post of the save slot to /base/files/save (the session's token in the body), this origin only, with the header X-Base
         // and, from 2.0.1 (decision 924), the size of the media cards (MediaView.js): on release a post of one number to the path of this server the app named (data-action, MediaView.SaveTo) with the session's token, so the app can keep it with the account
         // and, from decision 1017, the view without an end (Endless.js): a get of the stretch before or after from the part the server named (data-before, data-after), this origin only, with the header X-Base-Part, put in by the one fragment()
+        // and, from decision 1143, the chat (Chat.js): the post of a question and of stop (the header X-Base) and the gets of the answer stream, to the paths of this server the server wrote into the element (data-turn, data-resume, data-stop)
         // and, from decision 1138, a program that looks whether the person's look changed (LookSync.js): a get of its own appearance page, this origin only
         Assert.Equal(Listed("script-fetches.txt"), scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         // and, from decision 1102, the choice window (PickField.js): a get and the form's own post of the app's dialog page a key of the list names, and a get of the source the server wrote; this origin only, with X-Base and X-Base-Dialog
