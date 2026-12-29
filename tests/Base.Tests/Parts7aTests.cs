@@ -280,8 +280,8 @@ public partial class Parts7aTests
     [Fact]
     public void A_sign_in_a_line_of_text_has_up_to_three_letters_a_colour_of_the_app_and_its_name_beside_it()
     {
-        Assert.Equal("<span class=\"avatar av-inline av-square av-own bank-x\" aria-hidden=\"true\" title=\"Example Bank\"><span class=\"av-letters three\">DKB</span></span>",
-            R(new Avatar("Example Bank") { Size = AvatarSize.Inline, Square = true, Letters = " DKBX ", Own = "bank-x", Cat = 2, Title = "Example Bank" }));
+        Assert.Equal("<span class=\"avatar av-inline av-square av-own bank-x\" aria-hidden=\"true\" title=\"Example Bank\"><span class=\"av-letters three\">EXB</span></span>",
+            R(new Avatar("Example Bank") { Size = AvatarSize.Inline, Square = true, Letters = " EXBX ", Own = "bank-x", Cat = 2, Title = "Example Bank" }));
         Assert.Contains("<span class=\"av-letters two\">\U0001F44D\U0001F3FDb</span>", R(new Avatar { Letters = "\U0001F44D\U0001F3FDb" }));
         Assert.Contains("<span class=\"av-letters\">É</span>", R(new Avatar { Letters = "É" }));
         var pair = R(new SignName(new Avatar { Size = AvatarSize.Inline, Letters = "A" }, "Savings <1>") { Title = "Bank \"A\" …1234" });

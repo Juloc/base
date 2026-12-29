@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.183 (on dev; the release will be 2.0.1)
 
+- **Fixed: two or three letters in a sign of 32, 40 or 64 px were too small to read** (`Avatar.Letters`, decision 1150); in a line of text they are as they were.
+
 ## 2.0.1-dev.182 (tagged 29 Dec)
 
 - **`Avatar` stands in a line of text** (`AvatarSize.Inline`, decision 1150), takes one to three letters (`Letters`), a colour of the app (`Own`, a class that sets `--av-own`) and a `Title`. New part `SignName`: a sign with its name beside it. What was there looks the same.
