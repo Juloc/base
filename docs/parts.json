@@ -5417,7 +5417,9 @@
         }
       ],
       "variants": [],
-      "factories": [],
+      "factories": [
+        "Without"
+      ],
       "states": [],
       "members": [
         {
@@ -5427,6 +5429,16 @@
         },
         {
           "name": "Large",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Sign",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Square",
           "type": "bool",
           "access": "init"
         }
