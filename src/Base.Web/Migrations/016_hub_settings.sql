@@ -18,3 +18,9 @@ create view person_settings as
   select h.user_id, h.key, h.value from hub_settings h join users u on u.id = h.user_id
   where u.hub_sub = h.sub and h.issuer = (select i.value #>> '{}' from instance_settings i where i.key = 'hub.url')
     and not exists (select 1 from user_settings o where o.user_id = h.user_id and o.key = h.key);
+
+-- The page "Appearance" stored the app's default as the person's own value as soon as anything on it was saved. For people of the hub such a value is no choice; it would stand over what the hub sends, so it goes. What counts
+-- for them stays the same until the hub sends something; a real choice (a language, light, a colour) stays theirs.
+delete from user_settings s using users u
+  where u.id = s.user_id and u.hub_sub is not null
+    and (s.key, s.value #>> '{}') in (('lang', 'system'), ('scheme', 'auto'), ('density', 'app'), ('zone', 'device'));
