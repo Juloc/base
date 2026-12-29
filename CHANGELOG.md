@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.165 (on dev; the release will be 2.0.1)
 
 - **New: `PageResult.Problem`** (decision 1128): a redirect whose message says that something did not work, with a warning sign instead of the check; it stays until it is closed.
+- **The calm bar of a phone (`Calm`) has the person at its edge again:** since 155 it stood right beside the title.
 
 ## 2.0.1-dev.164 (tagged 29 Dec)
 
