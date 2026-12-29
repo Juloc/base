@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.185 (on dev; the release will be 2.0.1)
 
+- **A chart on a card of the app's own** (decision 1152): `Chart.Bare` (no plate) and `Chart.Legend` (under the plot, the last series first, or none). Opt-in; what was there looks the same.
+
 ## 2.0.1-dev.184 (tagged 29 Dec)
 
 - **Coloured cards are a part** (decision 1151): `ColorCard`, `ColorCardGrid`, `ColorPlate` and `ColorSign`: a thing as one coloured surface with white writing, its plate, the large head of its page. New and opt-in; an app gives the colour with a class that sets `--card-color`.
