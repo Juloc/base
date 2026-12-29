@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.177 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.178 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.177 (tagged 29 Dec)
 
 - `Badge.Write(..., fixedWidth: true)` is back: an app writes the even tags of its columns with it (it had gone with the options no app used).
 - "Appearance" shows "As in JulOS" for the colour too: it stood in the page but was hidden, so there was no way back from a colour of one's own.
