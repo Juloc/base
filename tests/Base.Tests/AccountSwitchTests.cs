@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Base.Tests;
 
-/// <summary>Several accounts on one browser (decision 1156, AUTH-23): add, switch, back, remove; a kept session answers no request; nothing without the option.</summary>
+/// <summary>Several accounts on one browser (decision 1156, AUTH-20): add, switch, back, remove; a kept session answers no request; nothing without the option.</summary>
 public class AccountSwitchTests
 {
     private const string Sid = "startapp_sid", KeptCookie = "startapp_kept", Page = "/account-switch";
