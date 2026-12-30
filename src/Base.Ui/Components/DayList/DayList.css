@@ -11,7 +11,7 @@ b-days { display: block; }
 .page:has(.day-list) { --stay-row: max(var(--input-h), var(--control-h)); --stay-chips: 0px; }
 .page:has(.day-list):has(> .list-bar > .list-bar-chips) { --stay-chips: calc(var(--s2) + var(--touch)); }
 .page:has(.day-list) > .list-bar:has(.list-bar-search) > .list-bar-row { height: var(--stay-row); }
-.page:has(.day-list) > .list-bar:has(.list-bar-search) > .list-bar-chips { position: relative; flex-wrap: nowrap; height: var(--touch); overflow: auto hidden; scrollbar-width: none; }
+.page:has(.day-list) > .list-bar:has(.list-bar-search) > .list-bar-chips { flex-wrap: nowrap; height: var(--touch); overflow: auto hidden; scrollbar-width: none; position: relative; }
 .page:has(.day-list) > .list-bar:has(.list-bar-search) > .list-bar-chips > * { flex: none; }
 @media (min-width: 900px) {
   .page:has(.day-list) > .list-bar:has(.list-bar-search) { position: sticky; top: var(--stay-top, 0px); z-index: 15; margin: calc(-1 * var(--s3)) 0 0; padding: calc(2 * var(--s3)) 0 var(--s3); border-radius: 0; background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--stay-sides); animation: none; }

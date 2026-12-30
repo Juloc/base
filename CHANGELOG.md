@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.187 (on dev; the release will be 2.0.1)
 
+- The chat's field stands above a bar of the app that shows itself or grows after the page has loaded; now and then it stayed hidden behind it.
 ## 2.0.1-dev.186 (tagged 30 Dec)
 
 - **The head of a day stays right under what is on top** (decision 1155): under the top bar of a phone (it was one step behind it), and under the search where the search stays (every list bar with a search on a computer, `PageBody.SearchInPage` on a phone). On a page with a day list the bar with search and filter chips stays, the chips in one line that goes on sideways; the stuck band is opaque. An app that set `--day-top`, a sticky bar or a cover of its own for this takes it out. Seen differently: a `DayList` page with a bar (the bar now stays on a phone with `SearchInPage`), and every stuck day head is opaque instead of frosted.
