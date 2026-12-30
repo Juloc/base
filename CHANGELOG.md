@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **A chart on a card of the app's own** (decision 1152): `Chart.Bare` (no plate, `Clipped` to cut what reaches out) and `Chart.Legend` (under the plot, the last series first, or none). Opt-in; what was there looks the same.
 - **A sign for a row in a tray and for the head of a page** (decision 1154): `AvatarSize.Tray` (38 px) and `AvatarSize.PageHead` (56 px). An app's own width, height and corners of `.avatar` can go.
+- **Record cards, reports, one-line tables and a filling log, all opt-in** (decision 1148): `RecordCard`, `Table.OneLineRows`, `CutText`, `TreeName`, `ReportBar`, `ReportPanels`, `TagRow`, `Chart.Tall`, `FillLog`, `FloatingKey`, `PageBody.CompactHead` and the small parts beside them. An app's own CSS for such things can go.
 
 ## 2.0.1-dev.185 (tagged 30 Dec)
 
@@ -20,7 +21,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.183 (tagged 29 Dec)
 
-- **Record cards, reports, one-line tables and a filling log, all opt-in** (decision 1148): `RecordCard`, `Table.OneLineRows`, `CutText`, `TreeName`, `ReportBar`, `ReportPanels`, `TagRow`, `Chart.Tall`, `FillLog`, `FloatingKey`, `PageBody.CompactHead` and the small parts beside them. An app's own CSS for such things can go.
 - **A task board and the parts beside it, all opt-in** (decision 1147): `TaskRow.Card`, `TaskCards`, `ColumnBoard`, `TaskDays`, `TabPanel.Fill`, `NavLink.Mark`/`Count` in `Tabs`, `StarToggle`, `CatMark`, `ReviewGroup`/`ReviewCard`, `NameCell`, `ShareCell`, `CheckWrap`, `MarkedFields`, `FieldPair.NarrowFirst`, `NoteLine`, `EndBox`. An app's own CSS for such things can go.
 - **Fixed: two or three letters in a sign of 32, 40 or 64 px were too small to read** (`Avatar.Letters`, decision 1150); in a line of text they are as they were.
 
