@@ -330,6 +330,7 @@ history.hub.created = Über die Zentrale angelegt
 history.hub.login = Über die Zentrale angemeldet
 history.hub.refused = Anmeldung über die Zentrale abgelehnt
 history.hub.logout = Von der Zentrale abgemeldet
+history.hub.access_ended = Zugang in der Zentrale beendet
 history.hub.linked = Mit der Zentrale verbunden
 history.hub.unlinked = Von der Zentrale getrennt
 history.hub.settings = Einstellungen der Zentrale geändert

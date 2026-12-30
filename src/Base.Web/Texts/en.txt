@@ -330,6 +330,7 @@ history.hub.created = Created through the centre
 history.hub.login = Signed in through the centre
 history.hub.refused = Sign-in through the centre refused
 history.hub.logout = Signed out by the centre
+history.hub.access_ended = Access ended at the centre
 history.hub.linked = Connected to the centre
 history.hub.unlinked = Disconnected from the centre
 history.hub.settings = Centre settings changed

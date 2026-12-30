@@ -499,6 +499,7 @@ public sealed class MailBody(MailReader reader) : Page
 - `IPersonCard` (`LoadAsync(context, personId)`) adds a card on `/people/<id>`: keep no people list of your own.
 - `IPersonDeleting` offers two to four choices in the delete dialog; an exception refuses the delete (fail closed).
 - `IPersonChanged.ChangedAsync` runs in the web process only, with a token that is never cancelled; it cannot stop the change.
+- `IAccessEnding.EndAsync(tx, person, ct)` ends what only your app knows when a person's access ends (the hub's `access_ended`, a block, a delete): share links, keys of your own tables, open connections. It runs INSIDE the transaction that ends base's sessions, keys and links (write through `tx`, never commit; a throw undoes everything). Register with `services.AddSingleton<IAccessEnding, MyHook>()`. Your own statements on `users` must treat `hub_ended_at is not null` like a blocked person.
 
 ## Groups of people and sharing one thing
 

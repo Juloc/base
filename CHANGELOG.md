@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.188 (on dev; the release will be 2.0.1)
+
+- **A person whose access ends in the hub loses everything of theirs in the app at once** (AUTH-14): with the logout token's claim `access_ended`, their sessions, keys of every scope, the keys of apps they connected, share links, invitations, push devices and waiting sign-ins end, and until a new sign-in through the hub no password or key counts (the last active administrator keeps their own sign-in). A block or a delete in the app ends the same, so unblocking brings no key or link back. A live stream (`MapLiveStream`: the bell, an app's own) now ends within a heartbeat of its session ending, not only after 15 minutes. **For every app:** register an `IAccessEnding` for share links, keys or open connections of your own tables. **Breaking** for code that builds `PeopleService` or `HubAccounts` itself: both take `AccessEnding`. Migration `accounts/045_hub_ended`.
+
 ## 2.0.1-dev.187 (on dev; the release will be 2.0.1)
 
 - The chat's field stands above a bar of the app that shows itself or grows after the page has loaded; now and then it stayed hidden behind it.

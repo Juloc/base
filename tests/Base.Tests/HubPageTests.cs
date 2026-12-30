@@ -28,10 +28,10 @@ public partial class HubPageTests
         public HttpClient Http => Kit.Client;
 
         public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = true, bool connect = false, bool withAdmin = true, bool dock = false, string[]? openerPaths = null,
-            bool asksFirst = false, Action<Microsoft.AspNetCore.Builder.WebApplicationBuilder>? services = null)
+            bool asksFirst = false, Action<Microsoft.AspNetCore.Builder.WebApplicationBuilder>? services = null, Func<BaseAppOptions, BaseAppOptions>? change = null, Action<Microsoft.AspNetCore.Builder.WebApplication>? map = null)
         {
             var db = await TestDb.CreateAsync(migrate: false);
-            var kit = await StartAppKit.StartAsync(db, options: o => { o = o with { Embeddable = embeddable, Dock = dock, HubAsksFirst = asksFirst }; if (openerPaths is not null) o = o with { OpenerPaths = openerPaths }; return connect ? o with { Connect = new Base.Accounts.ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] } } : o; }, configure: services);
+            var kit = await StartAppKit.StartAsync(db, options: o => { o = o with { Embeddable = embeddable, Dock = dock, HubAsksFirst = asksFirst }; if (openerPaths is not null) o = o with { OpenerPaths = openerPaths }; if (connect) o = o with { Connect = new Base.Accounts.ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] } }; return change is null ? o : change(o); }, configure: services, map: map);
             var hub = await TestHub.StartAsync();
             var w = new World { Db = db, Kit = kit, Hub = hub, Admin = withAdmin ? await kit.AddRealPersonAsync("root", "admin") : null! };
             if (configure) await w.ConfigureAsync(enabled);
