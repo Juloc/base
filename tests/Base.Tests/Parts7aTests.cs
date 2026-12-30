@@ -291,6 +291,17 @@ public partial class Parts7aTests
     }
 
     [Fact]
+    public void The_sign_of_a_tray_row_and_of_a_page_head_is_a_row_sign_at_another_size()
+    {
+        Assert.Equal("<span class=\"avatar av-row av-tray\" aria-hidden=\"true\">M</span>", R(new Avatar("Maria Example") { Size = AvatarSize.Tray }));
+        Assert.Equal("<span class=\"avatar av-row av-pagehead av-square\" aria-hidden=\"true\">M</span>", R(new Avatar("Maria Example") { Size = AvatarSize.PageHead, Square = true }));
+        var css = Repo.Read("src", "Base.Ui", "Components", "Avatar", "Avatar.css");
+        Assert.Contains(".avatar.av-tray { width: 38px; height: 38px; border-radius: 12px; }", css);
+        Assert.Contains(".avatar.av-pagehead { width: 56px; height: 56px; border-radius: 17px; }", css);
+        Assert.Contains(".avatar.av-pagehead .icon { width: 28px; height: 28px; }", css);
+    }
+
+    [Fact]
     public void An_avatar_shows_the_picture_else_the_symbol_else_the_first_letter()
     {
         Assert.Equal("<span class=\"avatar av-row\" aria-hidden=\"true\">M</span>", R(new Avatar("  Maria Example")));

@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.186 (on dev; the release will be 2.0.1)
 
+- **A chart on a card of the app's own** (decision 1152): `Chart.Bare` (no plate, `Clipped` to cut what reaches out) and `Chart.Legend` (under the plot, the last series first, or none). Opt-in; what was there looks the same.
+- **A sign for a row in a tray and for the head of a page** (decision 1154): `AvatarSize.Tray` (38 px) and `AvatarSize.PageHead` (56 px). An app's own width, height and corners of `.avatar` can go.
+
 ## 2.0.1-dev.185 (tagged 30 Dec)
 
 - **A page no longer fails now and then with "unexpected backend message"** (decision 1153): a read that failed or was given up at the very moment the driver prepared it spoiled its connection for the next one who asked the same. After a failed read the connection now forgets what it prepared, before it goes back to the pool. Nothing to do in an app that reads through `SqlScope` and the helpers of `Db`; one that opens a connection of `DataSources.Read` itself must call `UnprepareAll` after a failure.
