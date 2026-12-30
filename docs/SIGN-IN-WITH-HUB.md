@@ -122,7 +122,7 @@ An app on the pages of 1.0 (`AddBase`) uses the same flow and the same code; wha
 
 ## Several accounts at the hub (decision 1156)
 
-A hub with `SeveralAccounts` may switch the person on a browser. For an app nothing is new: it gets the back-channel logout for the session that left (with `sid` and `sub`), ends it, and the next silent sign-in (decision 758) is the other person. A late or repeated logout token names the old `sid` and ends no newer session. The hub keeps an app closed on that browser until it took the token. Two limits: a session an app made with its own password or passkey is not the hub's and stays; and what the app itself keeps in the browser is not cleared by the hub.
+A hub with `SeveralAccounts` may switch the person on a browser. For an app nothing is new: it gets the back-channel logout for the session that left (with `sid` and `sub`), ends it, and the next silent sign-in (decision 758) is the other person. A late or repeated logout token names the old `sid` and ends no newer session. The hub keeps an app closed on that browser until it took the token. A session the app made with its own password or passkey is not the hub's and gets no logout: the desk's `desk_as` ends it when the app is opened from the desk (only from the same site; typed addresses are not covered). What the app keeps in the browser is cleared by the app's own pages when another person arrives. A hub that sends its own logout tokens should know what it counts as delivered (decision 1156); a base app answers 200 also for a session it does not have.
 
 ## Set at the hub, valid in the app (decision 1138)
 

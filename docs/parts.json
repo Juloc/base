@@ -7298,6 +7298,11 @@
           "access": "init"
         },
         {
+          "name": "As",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "AskInstall",
           "type": "string",
           "access": "init"

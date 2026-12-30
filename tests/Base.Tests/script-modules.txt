@@ -7,6 +7,7 @@ AutoSave.js
 ChartStack.js
 ClockPlan.js
 DateText.js
+DeskAs.js
 DeskFront.js
 DeskGrid.js
 DeskGroups.js
@@ -35,9 +36,10 @@ JobKeyPlan.js
 LeaveGuard.js
 LookSync.js
 MenuCountsPlan.js
-NewVersion.js
 Meter.js
+NewVersion.js
 OpenInDesk.js
+Person.first.js
 PhoneBack.js
 PhoneShell.js
 PhoneStatus.js
