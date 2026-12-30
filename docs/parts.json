@@ -13534,6 +13534,11 @@
           "access": "init"
         },
         {
+          "name": "WholePage",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Wide",
           "type": "bool",
           "access": "init"

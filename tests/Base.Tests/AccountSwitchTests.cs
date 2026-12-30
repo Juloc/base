@@ -122,6 +122,8 @@ public class AccountSwitchTests
         await using var kit = await StartAsync(db);
         var (browser, ann, ben) = await TwoAsync(kit);
         var keptBefore = browser.Kept.Single();
+        // the account page offers the way too, as a whole page (a phone shows it in a window of the desk)
+        Assert.Contains("href=\"/account-switch\" target=\"_top\"", await (await browser.GetAsync("/account")).Content.ReadAsStringAsync(Ct));
         var annSession = await SessionOf(db, ann.Id);
 
         var page = await (await browser.GetAsync(Page)).Content.ReadAsStringAsync(Ct);

@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.186 (on dev; the release will be 2.0.1)
 
-- **Several accounts on one browser** (decision 1156, AUTH-20): new and opt-in, `BaseAppOptions.SeveralAccounts`. "Switch account" in the person's menu and on the desk, the page `/account-switch`, one cookie `<app>_kept`, the hook `IAccountSwitch`. Migration 044 adds `sessions.parked`; a kept session answers no request. `DeskFrame.Alerts` and `Form.Native` are new. An app without the option is as before.
+- **Several accounts on one browser** (decision 1156, AUTH-20): new and opt-in, `BaseAppOptions.SeveralAccounts`. "Switch account" in the person's menu and on the desk, the page `/account-switch`, one cookie `<app>_kept`, the hook `IAccountSwitch`. Migration 044 adds `sessions.parked`; a kept session answers no request. `DeskFrame.Alerts`, `Form.Native` and `LinkButton.WholePage` are new; the account page offers the switch beside its sign-out (a phone). An app without the option is as before.
 
 ## 2.0.1-dev.185 (tagged 30 Dec)
 
