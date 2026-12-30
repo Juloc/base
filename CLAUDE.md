@@ -5,8 +5,8 @@ The shared framework of the app family: C# modules, the look, scripts; an app ge
 ## A change gets in
 
 1. A branch from `dev`; small commits, docs in the same commit, `CHANGELOG.md` line.
-2. Tests of what changed; the full run on GitHub (`tools/check-gh.sh`). Then merge into `dev`; never force. A red `dev` is fixed first.
-3. A tag (dev pre-release); apps are lifted by `scripts/lift-apps.sh`. A release into `main` needs the owner's yes.
+2. Tests of what changed, then merge into `dev`; never force. The full run goes beside it on GitHub (`tools/check-gh.sh`) and nobody waits for it, except for what touches data, sign-in or rights. A red `dev` is fixed first.
+3. A tag (dev pre-release) only on a green full run: every app stands on it. Apps are lifted by `scripts/lift-apps.sh`. A release into `main` needs the owner's yes.
 
 ## Special here
 
