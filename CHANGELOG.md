@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.186 (on dev; the release will be 2.0.1)
 
+- **Words and keys in an OverPanel** (decision 1161): a status line and a row of `.form-actions` begin where the panel's headings do; the keys stand at the left and wrap. Changes the look of panels that wrote such a row.
 - **A chart on a card of the app's own** (decision 1152): `Chart.Bare` (no plate, `Clipped` to cut what reaches out) and `Chart.Legend` (under the plot, the last series first, or none). Opt-in; what was there looks the same.
 - **A sign for a row in a tray and for the head of a page** (decision 1154): `AvatarSize.Tray` (38 px) and `AvatarSize.PageHead` (56 px). An app's own width, height and corners of `.avatar` can go.
 - **The save key of a form in a card lies at the foot of the window in the light look too** (decision 1160): the card had a blur nobody could see, and it held the floating bar on the fields. In the dark look it was right already.
