@@ -404,6 +404,7 @@ public async Task RunAsync(JobContext job, CancellationToken ct)
 Connect = new ConnectOptions { Scopes = [new("things.read", "connect.scope.things_read"), new("things.write", "connect.scope.things_write")] },
 Doors = [new ApiDoor("/api/things", ctx => ctx.RequestServices.GetRequiredService<ConnectedApps>().PassAsync(ctx, "things.read"), 64 * 1024)],
 ```
+- Rights that only some may give: `OnGranted` runs at every exchange; check ALL of `grant.App.Scopes` when `grant.KeyMade` (kept rights are handed out again), with `GrantedByBefore` and `ScopesBefore` for what the connection was. A throw refuses it and the old key stays.
 
 ## Connect to the hub or to another app
 
