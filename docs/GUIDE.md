@@ -297,6 +297,7 @@ app.MapMethods("/dav/{**path}", methods, (HttpContext ctx) => KeyDoor.RunAsync(c
 - Every app has `POST /api/mcp/v1`; people make access tokens on `/settings/access-tokens` (the client sends `Authorization: Bearer <token>`). Nothing to wire.
 - Mark services `[Tool(Main = true)]` for about ten a model sees first (at most 15), `[Tool]` for the rest, `[NoTool("why")]` for never.
 - Every statement must name the owner (`where user_id = $1`, `c.UserId`), or a token reaches others' rows. A token never opens a page.
+- The door takes out of an answer what looks like a key. A digest the next call needs is marked on the output record, `record Plan([property: NotSecret] string Digest, ...)`: hex or base 64, at most 128 characters, a `string` whose name is not one of a secret (else the start stops). Never mark a key or a token.
 
 ## Tools through the hub: the connect key and the statement
 
