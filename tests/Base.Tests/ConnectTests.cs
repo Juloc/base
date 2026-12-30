@@ -2153,6 +2153,44 @@ public class ConnectTests
         Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
     }
 
+    [Fact]
+    public async Task A_hook_that_refuses_a_right_also_refuses_the_reconnect_that_would_hand_it_out_again()
+    {
+        var seen = new List<ConnectGrant>();
+        var owner = Guid.Empty;
+        // the app's rule: only its owner gets a new key that holds demo.write out of it
+        await using var w = await World.CreateAsync(World.Two with
+        {
+            OnGranted = (_, grant, _) =>
+            {
+                seen.Add(grant);
+                if (grant.KeyMade && grant.App.Scopes.Contains("demo.write") && grant.GrantedBy != owner) throw new InvalidOperationException("only the owner hands out demo.write");
+                return ValueTask.FromResult<IReadOnlyDictionary<string, JsonNode?>?>(null);
+            },
+        });
+        owner = w.Admin.Who.Id;
+        var (key, _) = await w.ConnectAsync(want: "demo.read,demo.write", ticks: ("scope_demo.write", "1"));
+        Assert.Empty(seen[0].ScopesBefore);
+        Assert.Null(seen[0].GrantedByBefore);
+
+        // another administrator reconnects and asks for reading alone: the new key would hold writing too
+        var other = await w.Kit.AddRealPersonAsync("otto", "admin");
+        var pkce = Pkce.New();
+        var (response, html) = await w.Kit.SendFormAsync(w.Url(pkce), other.Who, ("do", "allow"), ("scope_demo.read", "1"), (StepUpRule.ButtonField, "connect.grant"));
+        var (status, _, _) = await w.ExchangeAsync(World.Q(World.GoneOn(response, html), "code"), pkce.Verifier);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, status);
+        var refused = seen[^1];
+        Assert.True(refused.KeyMade);
+        Assert.Equal(["demo.read", "demo.write"], refused.App.Scopes.Order());
+        Assert.Equal(["demo.read", "demo.write"], refused.ScopesBefore.Order());
+        Assert.Equal(owner, refused.GrantedByBefore);
+        Assert.Equal(other.Who.Id, refused.GrantedBy);
+        // nothing changed: the owner's key still works and the connection is still the owner's
+        Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.write", World.Ct));
+        Assert.Equal(owner, await w.Db.ScalarAsync<Guid>("select granted_by from connected_apps"));
+    }
+
     // ---- rights the granter cannot give now (decision 1057) ----
 
     /// <summary>A granter with a switch per right: <c>off["demo.write"] = ConnectUnavailable.NoAi</c>.</summary>

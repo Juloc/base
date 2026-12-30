@@ -221,9 +221,10 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
     {
         // the rights the origin held before (none when its key was taken back); one lock per origin, so the "before" is the state this exchange really changes
         string[] before = [];
-        await using (var bc = conn.Cmd(tx, "select scopes from connected_apps where lower(origin) = lower($1) and key_hash is not null and revoked_at is null", m.Origin))
+        Guid? grantedByBefore = null;
+        await using (var bc = conn.Cmd(tx, "select scopes, granted_by from connected_apps where lower(origin) = lower($1) and key_hash is not null and revoked_at is null", m.Origin))
         await using (var br = await bc.ExecuteReaderAsync(ct))
-            if (await br.ReadAsync(ct)) before = br.GetFieldValue<string[]>(0);
+            if (await br.ReadAsync(ct)) (before, grantedByBefore) = (br.GetFieldValue<string[]>(0), br.IsDBNull(1) ? null : br.GetGuid(1));
         var key = ConnectRules.NewKey();
         var keyHashNew = ConnectRules.Hash(key);
         var heldHash = m.HeldKey is null ? null : ConnectRules.Hash(m.HeldKey);
@@ -247,7 +248,7 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
         var over = SqlTx.Over(conn, tx);
         if (options.OnChanged is not null && !before.OrderBy(s => s, StringComparer.Ordinal).SequenceEqual(app.Scopes.OrderBy(s => s, StringComparer.Ordinal), StringComparer.Ordinal))
             await NotifyChangedAsync(over, app, before, app.Scopes, ct);
-        var extra = options.OnGranted is { } granted ? await granted(over, new ConnectGrant(app, made, m.Via, m.GrantedBy, m.Extras), ct) : null;
+        var extra = options.OnGranted is { } granted ? await granted(over, new ConnectGrant(app, made, m.Via, m.GrantedBy, m.Extras) { ScopesBefore = before, GrantedByBefore = grantedByBefore }, ct) : null;
         return new Made(app, made ? key : null, extra);
     }
 
