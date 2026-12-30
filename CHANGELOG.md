@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.191 (on dev; the release will be 2.0.1)
 
+- **Task cards can be marked** (`CardMarks`, `ColumnBoard.Marks`, `TaskCards.Marks`, `TaskRow.Mark`, decision 1170): Ctrl and Shift, long press, right click, keyboard, a start key.
+- `AfterSetup` (a question waits while the setup banner stands) and `NoteLine.Tail` (a question in one line).
+
 ## 2.0.1-dev.190 (tagged 30 Dec)
 
 - **Words and keys in an OverPanel** (decision 1161): a status line and a row of `.form-actions` begin where the panel's headings do; the keys stand at the left and wrap. Changes the look of panels that wrote such a row.
