@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.191 (on dev; the release will be 2.0.1)
 
+- **The parts of a file explorer** (decision 1180): `SideTree`, `FileMark`, `EntryTiles` with `ListTray`, `PlaceTiles`, `PageLinks`, `Figure`, `TextEditor`, `FileStage`, `FileMoves`, `AskBox` with `AskQuestion`, `ScrollList`; `Table.FileList`, `Column.NarrowWord`, `MainSide.SideFirst`, toast `at-foot`, the keys `data-pressable`, `data-needs-script` and `data-readout`, the field `find-field`. All opt-in.
+- **Our menu at the pointer also outside tables** (decision 1180): `SurfaceMenu` for the empty room; `FileTile`, `FileRow`, `EntryTiles` and `SideTree` bring it with them. A field and marked words keep the browser's menu, also in a `Table`; a list of files (`FileList`) opens the row's menu on a long press too.
+
 ## 2.0.1-dev.190 (tagged 30 Dec)
 
 - **Words and keys in an OverPanel** (decision 1161): a status line and a row of `.form-actions` begin where the panel's headings do; the keys stand at the left and wrap. Changes the look of panels that wrote such a row.
