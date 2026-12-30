@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using Base.Ui;
 using Base.Web.Files;
+using Base.Web.Net;
 
 namespace Base.Web.Desk;
 
@@ -11,10 +12,10 @@ public sealed class DeskIconHttp(HttpClient client)
     public HttpClient Client { get; } = client;
 
     /// <summary>
-    /// No redirect (an app must not send the server elsewhere), no proxy, 3 seconds in all. Unlike the push client it may reach private addresses: the apps of a host live on its own network (http://todo.example:8080), and the address
-    /// comes from the host's memory (<see cref="DeskOptions.AppIcons"/>), never from a request (SEC-01).
+    /// The guard of every outbound connection (SEC-09, <see cref="Outbound"/>) with the allowances of the family's apps (<see cref="HubDirectory.Rules"/>): they live on the host's own network (http://todo.example:8080), so private addresses and local names are reached,
+    /// plain http only to a private one, and never "any", multicast or link-local. No redirect (an app must not send the server elsewhere), no proxy, 3 seconds in all. The address comes from the host's memory (<see cref="DeskOptions.AppIcons"/>), never from a request (SEC-01).
     /// </summary>
-    public static DeskIconHttp Create() => new(new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false, ConnectTimeout = TimeSpan.FromSeconds(3) }, disposeHandler: true)
+    public static DeskIconHttp Create() => new(new HttpClient(HubDirectory.CreateHandler(), disposeHandler: true)
     { Timeout = TimeSpan.FromSeconds(3), DefaultRequestHeaders = { UserAgent = { new ProductInfoHeaderValue("BaseApp", null) } } });
 }
 
@@ -72,7 +73,7 @@ public sealed class DeskIcons(Func<string, ForeignAppIcon?> apps, DeskIconHttp h
     /// <summary>The body of GET origin+path when it is a 200 of at most <paramref name="max"/> bytes; null for anything else (a redirect is a 3xx: not followed, not taken).</summary>
     private async Task<byte[]?> FetchBodyAsync(string origin, string path, int max, CancellationToken ct)
     {
-        if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") || uri.UserInfo.Length > 0 || uri.PathAndQuery != "/") return null;
+        if (Outbound.CheckAddress(origin, HubDirectory.Rules) is not { Ok: true, Value: var uri } || uri.PathAndQuery != "/") return null;
         try
         {
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);

@@ -3,6 +3,10 @@ using Base.Accounts;
 using Base.Ui;
 using Base.Web;
 using Base.Web.Desk;
+using Base.Web.Net;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using StartApp;
 
@@ -323,5 +327,39 @@ public class DeskIconTests
         Assert.Equal("check", await icons.SymbolAsync("todo", Ct));
         Assert.Equal(2, handler.Calls);                                     // and is not asked again before the short time ends
     }
-}
 
+    [Theory]
+    [InlineData("http://169.254.169.254")]          // link-local: never, not for an app of the family either
+    [InlineData("http://224.0.0.1:8080")]
+    [InlineData("http://[fe80::1]")]
+    public async Task An_address_the_outbound_guard_refuses_is_never_asked(string origin)
+    {
+        var handler = new Handler(_ => Ok(Png()));
+        var icons = new DeskIcons(_ => new ForeignAppIcon(origin), new DeskIconHttp(new HttpClient(handler)), TimeProvider.System);
+        Assert.NotNull(await icons.GetAsync("todo", Ct));          // the drawn picture
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Fact]
+    public async Task The_real_client_reaches_an_app_in_the_local_network_and_judges_what_its_name_resolves_to()
+    {
+        var png = Png();
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var app = builder.Build();
+        app.MapGet("/icon-192.png", () => Results.Bytes(png, "image/png"));
+        await app.StartAsync(Ct);
+        var port = new Uri(app.Urls.First()).Port;
+        using var http = DeskIconHttp.Create().Client;
+
+        try
+        {
+            Outbound.TestResolve.Value = _ => [IPAddress.Loopback];
+            Assert.Equal(png, await new DeskIcons(_ => new ForeignAppIcon($"http://todo.example:{port}"), new DeskIconHttp(http), TimeProvider.System).GetAsync("todo", Ct));
+            // a name that leads to a public address is not asked over plain http, however it was typed
+            Outbound.TestResolve.Value = _ => [IPAddress.Parse("192.0.2.7")];
+            Assert.NotEqual(png, await new DeskIcons(_ => new ForeignAppIcon($"http://other.example:{port}"), new DeskIconHttp(http), TimeProvider.System).GetAsync("todo", Ct));
+        }
+        finally { Outbound.TestResolve.Value = null; }
+    }
+}
