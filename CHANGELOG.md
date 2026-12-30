@@ -9,6 +9,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **The head of a day stays right under what is on top** (decision 1155): under the top bar of a phone (it was one step behind it), and under the search where the search stays (every list bar with a search on a computer, `PageBody.SearchInPage` on a phone). On a page with a day list the bar with search and filter chips stays, the chips in one line that goes on sideways; the stuck band is opaque. An app that set `--day-top`, a sticky bar or a cover of its own for this takes it out. Seen differently: a `DayList` page with a bar (the bar now stays on a phone with `SearchInPage`), and every stuck day head is opaque instead of frosted.
 - **A chart on a card of the app's own** (decision 1152): `Chart.Bare` (no plate, `Clipped` to cut what reaches out) and `Chart.Legend` (under the plot, the last series first, or none). Opt-in; what was there looks the same.
 - **A sign for a row in a tray and for the head of a page** (decision 1154): `AvatarSize.Tray` (38 px) and `AvatarSize.PageHead` (56 px). An app's own width, height and corners of `.avatar` can go.
+- **The save key of a form in a card lies at the foot of the window in the light look too** (decision 1160): the card had a blur nobody could see, and it held the floating bar on the fields. In the dark look it was right already.
 
 ## 2.0.1-dev.185 (tagged 30 Dec)
 

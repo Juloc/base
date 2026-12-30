@@ -420,6 +420,14 @@ public partial class RuleFileTests
         Assert.Matches(@"\.sheet\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.Read("src", "Base.Ui", "Components", "Sheet", "Sheet.css"));
     }
 
+    /// <summary>A blur makes the card the frame of everything fixed inside it: the save key of a form in a card then lies on the fields instead of at the foot of the window (decision 1160).</summary>
+    [Fact]
+    public void A_card_blurs_nothing_so_a_floating_bar_in_it_stays_at_the_foot_of_the_window()
+    {
+        foreach (var file in Files(["src"], "*.css"))
+            Assert.DoesNotMatch(@"(?m)^\s*\.card\s*\{[^}]*backdrop-filter:\s*(?!none)", File.ReadAllText(file));
+    }
+
     [Fact]
     public void Dialogs_are_solid_and_close_when_the_page_changes()
     {
