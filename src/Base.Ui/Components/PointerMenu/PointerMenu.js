@@ -87,6 +87,8 @@ if (!window.basePointerMenu) {
   }, true);
   addEventListener('pointermove', (e) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > SLOP) cancel(); }, true);
   for (const name of ['pointerup', 'pointercancel', 'scroll']) addEventListener(name, cancel, true);
+  // the release must not make the mouse events a tap makes: they would move the focus to the entry under the finger, and the menu that lost it would close
+  addEventListener('touchend', (e) => { if (swallow && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
   addEventListener('click', (e) => {
     if (!swallow) return;
     swallow = false;
