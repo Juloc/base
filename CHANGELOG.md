@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.188 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.189 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.188 (tagged 30 Dec)
 
 - **Several accounts on one browser** (decision 1156, AUTH-20): new and opt-in, `BaseAppOptions.SeveralAccounts`. "Switch account" in the person's menu and on the desk, the page `/account-switch`, one cookie `<app>_kept`, the hook `IAccountSwitch`. Migration 044 adds `sessions.parked`; a kept session answers no request. `DeskFrame.Alerts`, `Form.Native` and `LinkButton.WholePage` are new; the account page offers the switch beside its sign-out (a phone).
   - **For every app:** `?desk_as=<sub>` from a hub's desk ends a session of anybody else (`/api/about` says `embed.deskAs`), and browser storage is cleared when another person signs in (a mark in every signed-in page, `Person.first.js`). A switch keeps the service worker and push subscription (`PageResult.LeftAccount`, `DeskFrame.As`). An app without the option is as before.
