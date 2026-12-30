@@ -4,7 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.190 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.191 (on dev; the release will be 2.0.1)
+
+- `ColorChoice.Apart` (decision 1167): the colour is for a thing, not for the pages. Opt-in.
+
+## 2.0.1-dev.190 (tagged 30 Dec)
 
 - **Words and keys in an OverPanel** (decision 1161): a status line and a row of `.form-actions` begin where the panel's headings do; the keys stand at the left and wrap. Changes the look of panels that wrote such a row.
 - **A row of media in a `SwapPart` and a `Menu` in a page with rows keep their distance** (decision 1162): they touched the part above. An app's own margin for this can go.

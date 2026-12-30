@@ -436,6 +436,8 @@ public partial class ComponentTests
     public void The_colour_choice_has_the_app_colour_the_presets_and_a_free_colour_and_reads_the_answer_without_script()
     {
         var plain = Render(new ColorChoice("t.label", "t.hint", FormState.Empty, ""));
+        Assert.DoesNotContain("data-apart", plain);          // the page follows the choice at once, but not when the colour is for a thing (decision 1167)
+        Assert.Contains("data-apart", Render(new ColorChoice("t.label", "t.hint", FormState.Empty, "") { Apart = true }));
         Assert.Contains("<label class=\"swatch-pick\" title=\"App colour\"><input type=\"radio\" name=\"accent\" value=\"\" aria-label=\"App colour\" checked><span class=\"swatch-dot app\"><svg class=\"icon pick-tick\"", plain);
         Assert.Contains("<label class=\"swatch-pick\" title=\"#1e6fd9\"><input type=\"radio\" name=\"accent\" value=\"#1e6fd9\" aria-label=\"#1e6fd9\"><span class=\"swatch-dot sw-1e6fd9\"><svg class=\"icon pick-tick\"", plain);
         Assert.Contains("<input type=\"color\" name=\"accent_custom\" value=\"#888888\" aria-label=\"Own colour\">", plain);
