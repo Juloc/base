@@ -7116,6 +7116,11 @@
       "states": [],
       "members": [
         {
+          "name": "Alerts",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
           "name": "AskInstall",
           "type": "string",
           "access": "init"
@@ -10732,6 +10737,11 @@
         },
         {
           "name": "Multipart",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Native",
           "type": "bool",
           "access": "init"
         },

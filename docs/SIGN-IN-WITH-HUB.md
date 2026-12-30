@@ -120,6 +120,10 @@ An app on the pages of 1.0 (`AddBase`) uses the same flow and the same code; wha
 - **The continue door** `GET /api/auth/hub/continue` (when a question comes first) is one more of these endpoints; its proof is the cookie of the pending row.
 - **Which of these endpoints exist** is one list, `RawDoors` in `Base.Web`, with the proof each one answers with (the own origin, the session and its form token, the state of the flow, a signed token); a test fails for an endpoint under `/api` that is not on it.
 
+## Several accounts at the hub (decision 1156)
+
+A hub with `SeveralAccounts` may switch the person on a browser. For an app nothing is new: it gets the back-channel logout for the session that left (with `sid` and `sub`), ends it, and the next silent sign-in (decision 758) is the other person. A late or repeated logout token names the old `sid` and ends no newer session. The hub keeps an app closed on that browser until it took the token. Two limits: a session an app made with its own password or passkey is not the hub's and stays; and what the app itself keeps in the browser is not cleared by the hub.
+
 ## Set at the hub, valid in the app (decision 1138)
 
 A hub may say about a person: **language** (the standard claim `locale`), **time zone** (`zoneinfo`), and light or dark, colour and density (one claim of the family, `base_ui`: `{"scheme": "dark", "accent": "#00897b", "density": "compact"}`). A claim that is not there means "not set at the hub". The app takes only these five, checks each with the rule of the setting, keeps them apart from the person's own settings (`hub_settings`, by the hub's address and `sub`) and removes them with the link to the hub.

@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.186 (on dev; the release will be 2.0.1)
 
+- **Several accounts on one browser** (decision 1156, AUTH-20): new and opt-in, `BaseAppOptions.SeveralAccounts`. "Switch account" in the person's menu and on the desk, the page `/account-switch`, one cookie `<app>_kept`, the hook `IAccountSwitch`. Migration 044 adds `sessions.parked`; a kept session answers no request. `DeskFrame.Alerts` and `Form.Native` are new. An app without the option is as before.
+
 ## 2.0.1-dev.185 (tagged 30 Dec)
 
 - **A page no longer fails now and then with "unexpected backend message"** (decision 1153): a read that failed or was given up at the very moment the driver prepared it spoiled its connection for the next one who asked the same. After a failed read the connection now forgets what it prepared, before it goes back to the pool. Nothing to do in an app that reads through `SqlScope` and the helpers of `Db`; one that opens a connection of `DataSources.Read` itself must call `UnprepareAll` after a failure.
