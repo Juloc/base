@@ -112,4 +112,12 @@ public class ReleasePartsTests
             Assert.Contains("&lt;b&gt;", html);
         }
     }
+
+    [Fact]
+    public void ASearchedCalendarBeginsAtItsTop()
+    {
+        Assert.DoesNotContain("rk-from-top", Render(new ReleaseHours(Week(), Monday, Monday)));
+        Assert.Contains("rk-from-top", Render(new ReleaseHours(Week(), Monday, Monday) { FromTop = true }));
+        Assert.Contains("rk-from-top", Render(new ReleaseMonthBoard(Week(), Monday, Monday) { FromTop = true }));
+    }
 }

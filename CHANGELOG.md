@@ -6,6 +6,11 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.190 (on dev; the release will be 2.0.1)
 
+- **Words and keys in an OverPanel** (decision 1161): a status line and a row of `.form-actions` begin where the panel's headings do; the keys stand at the left and wrap. Changes the look of panels that wrote such a row.
+- **A row of media in a `SwapPart` and a `Menu` in a page with rows keep their distance** (decision 1162): they touched the part above. An app's own margin for this can go.
+- **Fixed: the filter window of a media list (`FilterSheet.Sections`) scrolls again and shows its foot** (decision 1164); since dev.158 the key that applies the filter was out of reach.
+- `ReleaseHours.FromTop`, `ReleaseMonthBoard.FromTop` (decision 1163): a searched calendar begins at its top on a phone. Opt-in.
+
 ## 2.0.1-dev.189 (tagged 30 Dec)
 
 - **A person whose access ends in the hub loses everything of theirs in the app at once** (AUTH-14): with the logout token's claim `access_ended`, their sessions, keys of every scope, the keys of apps they connected, share links, invitations, push devices and waiting sign-ins end, and until a new sign-in through the hub no password or key counts (the last active administrator keeps their own sign-in). A block or a delete in the app ends the same, so unblocking brings no key or link back. A live stream (`MapLiveStream`: the bell, an app's own) now ends within a heartbeat of its session ending, not only after 15 minutes. **For every app:** register an `IAccessEnding` for share links, keys or open connections of your own tables. **Breaking** for code that builds `PeopleService` or `HubAccounts` itself: both take `AccessEnding`. Migration `accounts/045_hub_ended`.

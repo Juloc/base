@@ -22505,7 +22505,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "FromTop",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IReadOnlyList<ReleaseDate> week, DateOnly today, DateOnly chosen)"
       ]
@@ -22528,7 +22534,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "FromTop",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IReadOnlyList<ReleaseDate> days, DateOnly today, DateOnly chosen)"
       ]
