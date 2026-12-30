@@ -393,6 +393,14 @@ public class TableFormsTests
         return after - before;
     }
 
+    private static (long Allocated, int Bytes) Least(Table<R> table)
+    {
+        var least = long.MaxValue;
+        var bytes = 0;
+        for (var i = 0; i < 5; i++) least = Math.Min(least, Allocated(table, out bytes));
+        return (least, bytes);
+    }
+
     [Fact]
     public void A_table_with_a_tree_a_detail_and_a_switch_of_200_rows_allocates_no_more_than_one_of_2_rows()
     {
@@ -406,8 +414,9 @@ public class TableFormsTests
         var small = Make(all.Take(2).ToList());
         var large = Make(all);
         for (var i = 0; i < 5; i++) { Allocated(small, out _); Allocated(large, out _); }
-        var a2 = Allocated(small, out var b2);
-        var a200 = Allocated(large, out var b200);
+        // the least of five: what a row really allocates is there every time, a buffer the pool happens to make anew (30 Dec: 4.6 kB once on GitHub) is not
+        var (a2, b2) = Least(small);
+        var (a200, b200) = Least(large);
         TestContext.Current.SendDiagnosticMessage($"allocated: 2 rows {a2} bytes, 200 rows {a200} bytes (HTML {b2} and {b200} bytes)");
         Assert.True(b200 > 50 * b2 / 2, "the 200 rows were really written");
         Assert.True(a200 <= a2 + 128, $"2 rows allocated {a2} bytes, 200 rows {a200} bytes: rows are not streamed");
