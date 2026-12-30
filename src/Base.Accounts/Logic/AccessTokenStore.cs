@@ -65,12 +65,8 @@ public sealed class AccessTokenStore(NpgsqlDataSource db)
         limit 200
         """;
 
-    internal const string PeopleSql = $"select u.id, u.name from users u where ($1 or u.id = $2) and {PersonUsable} order by lower(u.name) limit 200";
-
     internal static AccessTokenRow ReadRow(NpgsqlDataReader r) =>
         new(r.GetGuid(0), r.GetGuid(1), r.GetString(2), r.GetString(3), r.GetBoolean(4), r.Time(5), r.TextOrNull(6), r.Time(7), r.IsDBNull(8) ? null : r.Time(8), r.IsDBNull(9) ? null : r.Time(9), r.GetString(10), r.GetString(11));
-
-    internal static TokenPerson ReadPerson(NpgsqlDataReader r) => new(r.GetGuid(0), r.GetString(1));
 
     /// <summary>
     /// Makes a token for a person inside the caller's transaction and returns it (the only time it exists in clear). The person is read with a share lock, so one who is blocked or deleted at the same moment cannot be given a token; null when there is

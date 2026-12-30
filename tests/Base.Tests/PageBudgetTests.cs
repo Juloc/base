@@ -276,9 +276,9 @@ public partial class PageBudgetTests
             "GET /settings/connections/hub/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,           // a question reads nothing
             "GET /settings/connections/ai/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
             "GET /settings/ai => calls=1, trips=2, statements=5, wtrips=0, wstatements=0 " + Default,                              // the AI state: one batch of four statements
-            "GET /settings/access-tokens => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,                  // the tokens and the people a token can be made for: ONE batch of two statements (the caller is the other trip)
-            "GET /settings/access-tokens/new => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,
-            "GET /settings/access-tokens/ACCESS/revoke => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,
+            "GET /settings/access-tokens => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                  // the tokens, in one statement
+            "GET /settings/access-tokens/new => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
+            "GET /settings/access-tokens/ACCESS/revoke => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /settings/ai-tools => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                        // the person's freed tools: ONE statement (the tools themselves are in memory)
             "GET /settings/ai-tools/set_item_done => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /settings/ai-activity => calls=1, trips=2, statements=4, wtrips=0, wstatements=0 " + Default,                      // the person's own calls, the changes of the AI and the undo state of each call: three statements in ONE trip
