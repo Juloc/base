@@ -5,7 +5,20 @@
 /* The day list drawn by the server (DayList.cs, DayList.js): the look is the 0.x look (base.css .day-*). This file adds what real markup needs: a row that is a link, the plain check boxes of choosing,
  * the "Earlier" and "Later" links and where the band sticks. What exists only with script shows through (scripting: enabled) from the first paint and holds its room (SHELL-02). */
 b-days { display: block; }
-@media (min-width: 900px) { .day-list { --day-top: 0px; } }
+/* what stays on a page with a day list, so that a day's head (--day-top) is right under it with nothing showing between or above. The top bar (--stay-top, TopBar.css), and the row of the list bar's search where the
+ * search stays: on a computer wherever the bar has a search, on a phone with PageBody.SearchInPage. Only that row stays, its height is known without script; the chips under it scroll away. */
+@media (min-width: 900px) {
+  .page:has(.day-list) > .list-bar:has(.list-bar-search) { display: contents; }
+  .page:has(.day-list) > .list-bar > .list-bar-row:has(.list-bar-search) { position: sticky; top: var(--stay-top, 0px); z-index: 15; box-sizing: border-box; height: calc(max(var(--input-h), var(--control-h)) + 2 * var(--s3)); padding-block: var(--s3); background: var(--bg); box-shadow: calc(-1 * var(--s2)) 0 0 var(--bg), var(--s2) 0 0 var(--bg); }
+  .page:has(> .list-bar .list-bar-search) .day-list { --day-top: calc(var(--stay-top, 0px) + max(var(--input-h), var(--control-h)) + 2 * var(--s3)); }
+}
+@media (max-width: 899px) {
+  .page.search-stays:has(.day-list) > .list-bar:has(.list-bar-search) { display: contents; }
+  .page.search-stays:has(.day-list) > .list-bar > .list-bar-row:has(.list-bar-search) { position: sticky; top: var(--stay-top, 0px); z-index: 15; box-sizing: border-box; height: calc(max(var(--input-h), var(--control-h)) + 2 * var(--s2)); padding-block: var(--s2); background: var(--bg); box-shadow: calc(-1 * var(--s2)) 0 0 var(--bg), var(--s2) 0 0 var(--bg); }
+  .page.search-stays:has(> .list-bar .list-bar-search) .day-list { --day-top: calc(var(--stay-top, 0px) + max(var(--input-h), var(--control-h)) + 2 * var(--s2)); }
+  /* the top bar of a phone floats a step under the window's edge: what passes above and around it is covered */
+  .shell:has(.day-list)::before { content: ""; position: fixed; z-index: 19; top: 0; left: 0; right: 0; height: var(--stay-top, 0px); background: var(--bg); }
+}
 .day-fragment { display: contents; }
 
 /* a row that is a link looks like the row that was a button in 0.x */

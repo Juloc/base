@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.186 (on dev; the release will be 2.0.1)
 
+- **The head of a day stays right under what is on top** (decision 1155): under the top bar of a phone (it was one step behind it), and under the search where the search stays (every list bar with a search on a computer, `PageBody.SearchInPage` on a phone). On a page with a day list only the row of the search stays, the filter chips scroll away; the stuck band is opaque. An app that set `--day-top`, a sticky bar or a cover of its own for this takes it out. Seen differently: a `DayList` page with a bar (the search row now stays on a phone with `SearchInPage`), and every stuck day head is opaque instead of frosted.
+
 ## 2.0.1-dev.185 (tagged 30 Dec)
 
 - **A page no longer fails now and then with "unexpected backend message"** (decision 1153): a read that failed or was given up at the very moment the driver prepared it spoiled its connection for the next one who asked the same. After a failed read the connection now forgets what it prepared, before it goes back to the pool. Nothing to do in an app that reads through `SqlScope` and the helpers of `Db`; one that opens a connection of `DataSources.Read` itself must call `UnprepareAll` after a failure.
