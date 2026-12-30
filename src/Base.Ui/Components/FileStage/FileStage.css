@@ -1,0 +1,49 @@
+/* FileStage: the stage of a viewer and what is drawn on it */
+.vw { height: var(--vw-h, calc(100dvh - var(--head-h) - var(--s1) * 2 - 4px - var(--s5) - env(safe-area-inset-top) - env(safe-area-inset-bottom))); min-height: 320px; display: flex; flex-direction: column; gap: var(--s3); }
+@media (min-width: 900px) { .vw { height: var(--vw-h, calc(100dvh - var(--head-h) - var(--s2) * 2 - var(--s4) - var(--s5) - env(safe-area-inset-bottom))); } }
+/* the first state has the room of the script state, so nothing moves when the script takes over; a longer first state scrolls inside */
+.vw:not(.vw-on) { overflow: auto; }
+.vw-view { display: flex; flex-direction: column; gap: var(--s2); flex: 1; min-height: 0; }
+.vw-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; display: grid; place-items: center; border-radius: var(--r-l); background: var(--surface-1); touch-action: none; outline: none; }
+.vw-img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; user-select: none; cursor: grab; }
+.vw-stage:active .vw-img { cursor: grabbing; }
+.vw-media { max-width: 100%; max-height: 100%; border-radius: var(--r-m); }
+/* a PDF, a Word file, a sheet: the stage scrolls (decision 23) */
+.vw-stage.vw-scroll { display: block; overflow: auto; touch-action: auto; }
+.vw-pages { display: flex; flex-direction: column; align-items: center; gap: var(--s3); padding: var(--s3) var(--s2); width: max-content; min-width: 100%; box-sizing: border-box; }
+.vw-page { flex: none; background: var(--surface); box-shadow: var(--shadow-card); }
+.vw-page.vw-bad { outline: 1px solid var(--danger); }
+.vw-canvas { display: block; width: 100%; height: 100%; }
+/* the Word file's own layout stays in its box: nothing it sets (position: fixed, z-index) reaches the controls around it */
+.vw-word { contain: paint; }
+.vw-word .docx-wrapper { background: transparent; align-items: flex-start; min-width: 100%; width: max-content; box-sizing: border-box; }
+.vw-word .docx-wrapper > section.docx { margin-left: auto; margin-right: auto; flex: none; }
+.vw-stage.vw-sheet { display: flex; flex-direction: column; align-items: stretch; overflow: hidden; }
+.vw-note { flex: none; margin: 0; padding: var(--s2) var(--s3); font-size: var(--text-xs); color: var(--text-2); }
+.vw-tablewrap { flex: 1; min-height: 0; overflow: auto; }
+.vw-table { border-collapse: separate; border-spacing: 0; font-size: var(--text-s); }
+.vw-table th, .vw-table td { padding: var(--s1) var(--s3); border-bottom: 1px solid var(--surface-2); border-right: 1px solid var(--surface-2); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.vw-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.vw-table thead th { position: sticky; top: 0; background: var(--surface-2); color: var(--text-2); font-weight: 600; text-align: center; }
+.vw-table .vw-rowno { position: sticky; left: 0; background: var(--surface-2); color: var(--text-2); text-align: right; font-weight: 400; }
+.vw-table .vw-corner { left: 0; z-index: 1; }
+.vw-error { margin: 0; font-size: var(--text-s); color: var(--text-2); }
+
+/* the black stage in both themes (decisions 54 and 88) */
+.vw-stage.vw-black { background: oklch(0 0 0); }
+.vw-stage.vw-black .vw-error { color: oklch(0.85 0 0); }
+@media (max-width: 899px) {
+  /* the way to the details under the file; on a black stage it stands on black like the stage */
+  .vw-tab4 { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; min-width: 44px; padding: var(--s1) 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--text-xs); text-decoration: none; cursor: pointer; }
+  .vw-tab4 .icon { width: 22px; height: 22px; }
+  .vw-dark .vw-view { background: oklch(0 0 0); border-radius: var(--r-l); overflow: hidden; }
+  .vw-dark .vw-tab4 { color: oklch(0.96 0 0); }
+  .vw-dark .vw-stage.vw-black { border-radius: 0; }
+}
+
+/* "3 of 24" beside the heading of a computer: the name is cut, the count stays */
+@media (min-width: 900px) { .vw-head { display: flex; align-items: baseline; gap: var(--s3); min-width: 0; } }
+.vw-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vw-of { font-weight: 400; flex: none; color: var(--text-2); font-size: var(--text-s); white-space: nowrap; }
+/* the pill stands at the foot of the window: the room base keeps there for a floating one is not needed */
+@media (min-width: 900px) { body .shell .shell-main:has(.vw) { padding-bottom: var(--s3); } }

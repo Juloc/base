@@ -457,3 +457,14 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `update-history` Update history: UpdateHistory, UpdatePast — The card "Recently" under the lists of an updates page (UpdateHistory with UpdatePast rows): picture or symbol tile, name and version, when, in the same set-in…
 - `update-note` Update note: UpdateNote — The quiet line under the lists of an updates page (UpdateNote): a shield and one sentence of the app about what happens before and after an update.
 - `step-timeline` Step timeline: StepTimeline, StepTimelineView, TimelineStep, TimelineLine, TimelineMeter — The five fixed steps of an update (backup, download, install, restart, check) as a vertical timeline (StepTimeline with a StepTimelineView): every step is its…
+
+## Files
+
+- `places-as-a-tree` Places as a tree: SideTree — SideTree and SideRow: the places of the side menu with their levels; a line may carry a menu for the right click.
+- `file-pictures-and-names` File pictures and names: FileMark — FileMark: a folder, a thumbnail, the ending on the colour of its kind, or a plain sheet, beside a name that may be very long.
+- `folder-as-tiles-and-as-names` Folder as tiles and as names: EntryTiles, ListTray — EntryTiles: a box that chooses, the picture and name as one link and the entry's menu; Names makes it a compact list.
+- `places-with-their-space` Places with their space: PlaceTiles — PlaceTiles and PlaceTile: a drive, a machine or a way to add one, with a meter of the free space where it is known.
+- `pages-of-a-long-list-and-a-picture` Pages of a long list and a picture: PageLinks, Figure — PageLinks: the pages of a long list as plain links.
+- `menu-of-the-empty-room` Menu of the empty room: SurfaceMenu, FileMoves — SurfaceMenu: a right click or a long press on the empty room of the page opens these lines at the pointer.
+- `editor-and-viewer` Editor and viewer: TextEditor, FileStage — TextEditor and FileStage: the room of an editor or a viewer that fills the window; without script what is inside stands there, the app's script takes over with…
+- `asking-a-person-in` Asking a person in: AskBox, AskQuestion, ScrollList — AskBox and AskQuestion: who asks, what it may do and the keys in columns (Layout ask-keys).

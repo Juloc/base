@@ -1,0 +1,18 @@
+/* TextEditor: the editor fills the page and nothing moves when the script takes over (SHELL-02) */
+.ed { height: var(--ed-h, calc(100dvh - var(--s6) - var(--s5))); min-height: 320px; display: flex; flex-direction: column; }
+/* the first state has the room of the script state, so nothing moves when the script takes over; a longer first state scrolls inside */
+.ed:not(.ed-on) { overflow: auto; }
+.ed-view { display: flex; flex-direction: column; gap: var(--s2); flex: 1; min-height: 0; }
+.ed-find { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; padding: var(--s2); border-radius: var(--r-m); background: var(--surface-1); }
+.ed-case { display: inline-flex; align-items: center; gap: var(--s1); font-size: var(--text-xs); color: var(--text-2); }
+.ed-count { min-width: 64px; font-size: var(--text-xs); color: var(--text-2); }
+.ed-note { padding: var(--s2) var(--s3); border-radius: var(--r-m); background: var(--danger-soft); color: var(--on-danger-soft); font-size: var(--text-s); }
+.ed-note.info { background: var(--warn-soft); color: var(--on-warn-soft); }
+.ed .ed-area { flex: 1; min-height: 0; width: 100%; resize: none; padding: var(--s3); border: 0; border-radius: var(--r-l); background: var(--surface); box-shadow: var(--shadow-card); color: var(--text); font-family: var(--font-mono); font-size: var(--text-s); line-height: 1.55; tab-size: 2; overflow: auto; }
+.ed .ed-area:focus, .ed .ed-area:focus-visible { outline: none; background: var(--surface); box-shadow: var(--shadow-card), 0 0 0 2px var(--accent-ink); }
+.ed-status { display: flex; gap: var(--s4); padding: 0 var(--s2); font-size: var(--text-xs); color: var(--text-2); }
+.ed-status.bad .ed-json { color: var(--danger); }
+.ed-status-r { margin-left: auto; color: var(--text-3); }
+@media (max-width: 899px) { .ed { height: var(--ed-h, calc(100dvh - 56px - var(--s6) - env(safe-area-inset-bottom))); } }
+/* the pill stands at the foot of the window: the room base keeps there for a floating one is not needed */
+@media (min-width: 900px) { body .shell .shell-main:has(.ed) { padding-bottom: var(--s3); } }
