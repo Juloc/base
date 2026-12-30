@@ -115,7 +115,7 @@ public partial class ScriptPartsTests
         Assert.Contains("<title>", html);
         Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
         Assert.Equal("calls=3, trips=3, kb=100, ms=100", response.Headers.GetValues("X-Base-Budget").Single());
-        Assert.Equal(8, Regex.Matches(html, "<script").Count);                                  // the dialog host (every page of the frame), back means back (Return.js), the notifications (Notify.js), the look switch of the popover (AutoSave.js),  a part with no scripted element needs none but the registration of the worker (step 6a) and the report of the device's zone
+        Assert.Equal(9, Regex.Matches(html, "<script").Count);          // with Person.first.js (decision 1156)                                  // the dialog host (every page of the frame), back means back (Return.js), the notifications (Notify.js), the look switch of the popover (AutoSave.js),  a part with no scripted element needs none but the registration of the worker (step 6a) and the report of the device's zone
         Assert.Contains("/pwa.js\"", html);
         Assert.Contains("/c/Zone.js\"", html);
     }
@@ -224,7 +224,7 @@ public partial class ScriptPartsTests
             var drop = url == $"/items/{id}";          // the entry's page has the attachments, and so the drop zone's file
             var date = dialog;          // the form of an entry has the due date, and so the date picker's file
             Assert.Equal(dialog ? ["c/AutoSave.js", "c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/LeaveGuard.js", "c/Notify.js", "c/Return.js", "c/Zone.js", "kit.js", "pwa.js"] : drop ? ["c/ActionPill.js", "c/AutoSave.js", "c/DialogHost.js", "c/Dock.js", "c/FileDrop.js", "c/Notify.js", "c/Return.js", "c/Zone.js", "pwa.js"] : ["c/AutoSave.js", "c/DialogHost.js", "c/Dock.js", "c/Notify.js", "c/Return.js", "c/Zone.js", "pwa.js"], Scripts(html).Order(StringComparer.Ordinal));                                      // the report of the device's zone: every page of a person on "as this device"
-            Assert.Equal(date ? 11 : drop ? 10 : 8, Regex.Matches(html, "<script").Count);
+            Assert.Equal(date ? 12 : drop ? 11 : 9, Regex.Matches(html, "<script").Count);          // each with Person.first.js (decision 1156)
             Assert.DoesNotContain("c/Deferred", html);
         }
         Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in", null))));      // the door has the kit's file for the eye (1.3.1) and no script of its own
