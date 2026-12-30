@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.188 (on dev; the release will be 2.0.1)
 
+- **Several accounts on one browser** (decision 1156, AUTH-20): new and opt-in, `BaseAppOptions.SeveralAccounts`. "Switch account" in the person's menu and on the desk, the page `/account-switch`, one cookie `<app>_kept`, the hook `IAccountSwitch`. Migration 044 adds `sessions.parked`; a kept session answers no request. `DeskFrame.Alerts`, `Form.Native` and `LinkButton.WholePage` are new; the account page offers the switch beside its sign-out (a phone).
+  - **For every app:** `?desk_as=<sub>` from a hub's desk ends a session of anybody else (`/api/about` says `embed.deskAs`), and browser storage is cleared when another person signs in (a mark in every signed-in page, `Person.first.js`). A switch keeps the service worker and push subscription (`PageResult.LeftAccount`, `DeskFrame.As`). An app without the option is as before.
+
 ## 2.0.1-dev.187 (tagged 30 Dec)
 
 - The chat's field stands above a bar of the app that shows itself or grows after the page has loaded; now and then it stayed hidden behind it.
@@ -16,9 +19,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **A chart on a card of the app's own** (decision 1152): `Chart.Bare` (no plate, `Clipped` to cut what reaches out) and `Chart.Legend` (under the plot, the last series first, or none). Opt-in; what was there looks the same.
 - **A sign for a row in a tray and for the head of a page** (decision 1154): `AvatarSize.Tray` (38 px) and `AvatarSize.PageHead` (56 px). An app's own width, height and corners of `.avatar` can go.
 - **Record cards, reports, one-line tables and a filling log, all opt-in** (decision 1148): `RecordCard`, `Table.OneLineRows`, `CutText`, `TreeName`, `ReportBar`, `ReportPanels`, `TagRow`, `Chart.Tall`, `FillLog`, `FloatingKey`, `PageBody.CompactHead` and the small parts beside them. An app's own CSS for such things can go.
-
-- **Several accounts on one browser** (decision 1156, AUTH-20): new and opt-in, `BaseAppOptions.SeveralAccounts`. "Switch account" in the person's menu and on the desk, the page `/account-switch`, one cookie `<app>_kept`, the hook `IAccountSwitch`. Migration 044 adds `sessions.parked`; a kept session answers no request. `DeskFrame.Alerts`, `Form.Native` and `LinkButton.WholePage` are new; the account page offers the switch beside its sign-out (a phone).
-  - **For every app:** `?desk_as=<sub>` from a hub's desk ends a session of anybody else (`/api/about` says `embed.deskAs`), and browser storage is cleared when another person signs in (a mark in every signed-in page, `Person.first.js`). A switch keeps the service worker and push subscription (`PageResult.LeftAccount`, `DeskFrame.As`). An app without the option is as before.
 
 ## 2.0.1-dev.185 (tagged 30 Dec)
 
