@@ -13,7 +13,7 @@ using StartApp.Items;
 namespace Base.Tests;
 
 /// <summary>
-/// Access tokens (1.3, TOOL-02, SEC-07): the key of one person to the tool door, made by the person or, for another, by an administrator. The tool door itself comes in the next slice; what is proved here is the token (shown once, stored only as its hash),
+/// Access tokens (1.3, TOOL-02, SEC-07): the key of one person to the tool door, made by that person alone. The tool door itself comes in the next slice; what is proved here is the token (shown once, stored only as its hash),
 /// the page and the services (the press of a critical step, a history without the value), the reader that makes a caller of it (expired, revoked, blocked, read only, one person), the count of wrong tokens, and that a session and a token never mix. Throwaway values only.
 /// </summary>
 public class AccessTokenTests
@@ -243,7 +243,7 @@ public class AccessTokenTests
     }
 
     [Fact]
-    public async Task An_administrator_makes_a_token_for_another_person_and_anyone_else_only_for_themself()
+    public async Task Everybody_makes_a_token_only_for_themself_and_an_administrator_sees_and_takes_back_the_others()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db, MembersMayMakeTokens);
@@ -260,31 +260,33 @@ public class AccessTokenTests
         Assert.Contains("href=\"/settings/ai-tools\"", (await kit.VisitAsync("/settings", vic)).Html);          // an area of the settings menu for every signed-in person
         Assert.Contains("href=\"/settings/ai-tools\"", (await kit.VisitAsync("/settings", mia)).Html);
 
-        // the administrator makes one for mia: it is mia's (she is the person it acts as), and both histories say who made it
-        var forMia = await MakeAsync(kit, admin.Who, "for mia", "30", person: mia.Id);
-        Assert.NotNull(forMia.Token);
-        Assert.Equal(mia.Id, await db.ScalarAsync<Guid>("select user_id from access_tokens where name = 'for mia'"));
-        Assert.Equal(admin.Id, await db.ScalarAsync<Guid>("select created_by from access_tokens where name = 'for mia'"));
-        Assert.Contains("for mia (read and write, 30 days) for mia", await db.ScalarAsync<string>("select detail from account_audit where event = 'token.create' and user_name = 'root'"));
-        Assert.Contains("by root", await db.ScalarAsync<string>("select detail from account_audit where event = 'token.create.by' and user_name = 'mia'"));
-        Assert.Contains("Access token made for you by an administrator", StartAppKit.Plain((await kit.VisitAsync($"/people/{mia.Id}/history", admin.Who)).Html));
+        // the administrator cannot make one that acts as mia: the form offers no person, and a post that names one makes a token of the administrator's own
+        Assert.DoesNotContain("name=\"person\"", (await kit.VisitAsync("/settings/access-tokens/new", admin.Who)).Html);
+        var named = await MakeAsync(kit, admin.Who, "named mia", "30", person: mia.Id);
+        Assert.NotNull(named.Token);
+        Assert.Equal(admin.Id, await db.ScalarAsync<Guid>("select user_id from access_tokens where name = 'named mia'"));
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from access_tokens where user_id = $1", mia.Id));
+        // a token an administrator made for her before this stays hers, in her list and in the administrator's
+        await MakeDirectAsync(db, mia.Id, "for mia", creator: admin.Id);
 
-        // mia (not an administrator) makes her own and sees only hers; the form offers no other person
+        // mia (not an administrator) makes her own and sees only hers
         Assert.DoesNotContain("name=\"person\"", (await kit.VisitAsync("/settings/access-tokens/new", mia)).Html);
         var own = await MakeAsync(kit, mia, "mine");
         Assert.NotNull(own.Token);
         var miasList = StartAppKit.Plain((await kit.VisitAsync("/settings/access-tokens", mia)).Html);
         Assert.Contains("mine", miasList);
         Assert.Contains("for mia", miasList);                                                  // it is hers, whoever made it
-        // ... but not for another person: refused, nothing made
-        var other = await MakeAsync(kit, mia, "for anna", person: anna.Id);
-        Assert.NotEqual(HttpStatusCode.OK, other.Response.StatusCode);
-        Assert.Null(other.Token);
-        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from access_tokens where name = 'for anna'"));
-        // a person who cannot have a token (blocked, or no such person) gets none, from the administrator too
+        // ... and naming another person makes it hers all the same
+        Assert.NotNull((await MakeAsync(kit, mia, "for anna", person: anna.Id)).Token);
+        Assert.Equal(mia.Id, await db.ScalarAsync<Guid>("select user_id from access_tokens where name = 'for anna'"));
+        // a person who cannot have a token (blocked, or no such person) gets none from the store either
         await db.ExecAsync("update users set state = 'blocked' where id = $1", anna.Id);
-        Assert.Null((await MakeAsync(kit, admin.Who, "for blocked", person: anna.Id)).Token);
-        Assert.Null((await MakeAsync(kit, admin.Who, "for nobody", person: Guid.NewGuid())).Token);
+        await using (var tx = await SqlTx.BeginAsync(db.Data, TestContext.Current.CancellationToken))
+        {
+            var store = new AccessTokenStore(db.Data);
+            Assert.Null(await store.CreateAsync(tx, anna.Id, anna.Id, "blocked", 30, false, DateTimeOffset.UtcNow, TestContext.Current.CancellationToken));
+            Assert.Null(await store.CreateAsync(tx, admin.Id, Guid.NewGuid(), "nobody", 30, false, DateTimeOffset.UtcNow, TestContext.Current.CancellationToken));
+        }
         await db.ExecAsync("update users set state = 'active' where id = $1", anna.Id);
 
         // the administrator sees everybody's, and may take back anybody's; mia cannot even ask about a token of somebody else
@@ -314,8 +316,7 @@ public class AccessTokenTests
         var mia = await kit.AddPersonAsync("mia", "member");
 
         // a token of vic's, made for them by the administrator, and one of mia's
-        var forVic = await MakeAsync(kit, admin.Who, "vics key", "30", person: vic.Id);
-        Assert.NotNull(forVic.Token);
+        await MakeDirectAsync(db, vic.Id, "vics key", creator: admin.Id);
         Assert.NotNull((await MakeAsync(kit, mia, "mias key")).Token);
         var vicsId = await db.ScalarAsync<Guid>("select id from access_tokens where name = 'vics key'");
         var miasId = await db.ScalarAsync<Guid>("select id from access_tokens where name = 'mias key'");
@@ -661,7 +662,6 @@ public class AccessTokenTests
         Assert.Equal(ErrorKind.Forbidden, (await asB.Run(kit.App.Services.GetRequiredService<CreateAccessToken>(), new NewAccessToken("more", 30, false), ct)).Error!.Kind);
         // bob may see his own tokens (decision 352) and only his own: the administrator's list is not his
         var bobsList = (await asB.Run(kit.App.Services.GetRequiredService<ListAccessTokens>(), default, ct)).Value;
-        Assert.False(bobsList.MayChoosePerson);
         Assert.All(bobsList.Tokens, t => Assert.Equal("bob", t.PersonName));
         // and when bob is blocked at the moment of a write, the write changes nothing (AUTH-12)
         await using var late = await As(bToken);

@@ -10,7 +10,7 @@ public sealed record ItemChange(Guid Id, string Title, string Note, bool Done, s
 [Tool]
 public sealed class UpdateItem : Service<ItemChange, None>
 {
-    public override ServiceInfo Info => new(Op.Write, "items.write");
+    public override ServiceInfo Info => new(Op.Write, "items.write") { GoesOut = false };
 
     protected override Error? Validate(ItemChange input) => ItemInput.Clean(input.Title, input.Note, input.Due).Check.Error;
 

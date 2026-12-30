@@ -40,21 +40,21 @@ public class RouteValueEndpointTests
     [ServiceEndpoint("GET", "/api/probe-count/{n}")]
     private sealed class ProbeCount : Service<CountIn, string>
     {
-        public override ServiceInfo Info => new(Op.Execute, Permissions.Session);
+        public override ServiceInfo Info => new(Op.Execute, Permissions.Session) { ReadsOnly = true };
         protected override ValueTask<Result<string>> Run(Call<CountIn> c) => ValueTask.FromResult<Result<string>>($"n={c.In.N}");
     }
 
     [ServiceEndpoint("GET", "/api/probe-kind/{kind}")]
     private sealed class ProbeKind : Service<KindIn, string>
     {
-        public override ServiceInfo Info => new(Op.Execute, Permissions.Session);
+        public override ServiceInfo Info => new(Op.Execute, Permissions.Session) { ReadsOnly = true };
         protected override ValueTask<Result<string>> Run(Call<KindIn> c) => ValueTask.FromResult<Result<string>>(c.In.Kind.ToString());
     }
 
     [ServiceEndpoint("GET", "/api/probe-ip")]
     private sealed class ProbeIp : Service<None, string>
     {
-        public override ServiceInfo Info => new(Op.Execute, Permissions.Session);
+        public override ServiceInfo Info => new(Op.Execute, Permissions.Session) { ReadsOnly = true };
         protected override ValueTask<Result<string>> Run(Call<None> c) => ValueTask.FromResult<Result<string>>($"{c.Client.Ip}|{c.Client.Address}");
     }
 
