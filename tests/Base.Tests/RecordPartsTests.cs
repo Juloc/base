@@ -50,11 +50,12 @@ public class RecordPartsTests
     [Fact]
     public void A_table_says_that_its_rows_are_one_line_only_when_asked()
     {
-        static Table<string> Of(bool one) => new(["a"], [new("col", static (ref Html h, string s) => h.Text(s)) { Width = one ? ColumnWidth.Address : ColumnWidth.Auto, PhoneKeep = one }, new("col", static (ref Html h, string s) => h.Text(s)) { PhoneKeep = one }], "n") { Explorer = true, LabelKey = "n", OneLineRows = one, SideBySide = one };
+        static Table<string> Of(bool one) => new(["a"], [new("col", static (ref Html h, string s) => h.Text(s)) { Width = one ? ColumnWidth.Address : ColumnWidth.Auto, PhoneKeep = one }, new("col", static (ref Html h, string s) => h.Text(s)) { PhoneKeep = one }], "n") { Explorer = true, LabelKey = "n", OneLineRows = one, SideBySide = one, QuietBar = one };
         var on = Render(Of(true));
         Assert.Contains("one-line beside", on);
         Assert.Contains("c-w-address", on);
         Assert.Contains("t-keep", on);
+        Assert.Contains("quiet-bar", on);
         var off = Render(Of(false));
         Assert.DoesNotContain("one-line", off);
         Assert.DoesNotContain("t-keep", off);

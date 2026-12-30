@@ -470,6 +470,9 @@ public sealed class Table<TRow> : IComponent, IMarksFrame
     /// <summary>Opt-in: the table's bar is there on a phone too (for fields of the page itself in <see cref="Head"/>), and a switch in a row has no margin of its own.</summary>
     public bool BarOnPhone { get; init; }
 
+    /// <summary>Opt-in, for a bar that opens on a phone's search key only (<c>FilterBar.PhoneOnAsk</c>): while the search is shut the bar takes no room there, the "Select" toggle is left out.</summary>
+    public bool QuietBar { get; init; }
+
     /// <summary>Opt-in: a fixed width of the actions column.</summary>
     public ActionsWidth ActionsWidth { get; init; }
 
@@ -543,6 +546,7 @@ public sealed class Table<TRow> : IComponent, IMarksFrame
         if (Selection is not null) h.Class("has-select"u8);
         if (OneLineRows) { h.Use("c/TableOneLine.css"); h.Class("one-line"u8); if (SideBySide) h.Class("beside"u8); }
         if (BarOnPhone) { h.Use("c/TableOneLine.css"); h.Class("bar-phone"u8); }
+        if (QuietBar) { h.Use("c/TableOneLine.css"); h.Class("quiet-bar"u8); }
         if (Selection is not null) { h.AttrT(DataSelected, "table.selected"); h.AttrT(DataDone, "table.done"); h.AttrT(DataClear, "table.clear"); h.AttrT(DataMore, "bar.more"); h.AttrT(DataAll, "table.select_all"); }
         if (Key is not null) h.Set(DataKey, Key);
         if (Live is { } live) h.Set(DataStream, live.Stream);

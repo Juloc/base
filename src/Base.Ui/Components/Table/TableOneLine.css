@@ -20,11 +20,11 @@ b-table.bar-phone .table.rich tr.t-row .switch { margin: 0; }
     b-table.one-line.beside .table.rich tr.t-row .t-sub-m { flex: 0 1 auto; max-width: 55%; }
   }
 }
-/* a bar that opens on a search key only: on a phone it takes no room while the search is shut */
+/* Table.QuietBar: a bar that opens on a search key only takes no room on a phone while the search is shut */
 @media (max-width: 899px) {
   @container t-table (max-width: 639px) {
-    body:has(.fbar.on-ask:not(.kept)) b-table.one-line .table-bar:not(:has(.list-bar-search:target)) { padding-block: 0; }
-    body:has(.fbar.on-ask:not(.kept)) b-table.one-line .table-bar:not(:has(.list-bar-search:target)) > .t-select { display: none; }
+    body:has(.fbar.on-ask:not(.kept)) b-table.quiet-bar .table-bar:not(:has(.list-bar-search:target)) { padding-block: 0; }
+    body:has(.fbar.on-ask:not(.kept)) b-table.quiet-bar .table-bar:not(:has(.list-bar-search:target)) > .t-select { display: none; }
   }
   b-table.bar-phone .table-bar { display: flex; }
 }
