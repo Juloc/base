@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Words and keys in an OverPanel** (decision 1161): a status line and a row of `.form-actions` begin where the panel's headings do; the keys stand at the left and wrap. Changes the look of panels that wrote such a row.
 - **A row of media in a `SwapPart` and a `Menu` in a page with rows keep their distance** (decision 1162): they touched the part above. An app's own margin for this can go.
+- **Fixed: the filter window of a media list (`FilterSheet.Sections`) scrolls again and shows its foot** (decision 1164); since dev.156 the key that applies the filter was out of reach.
 - `ReleaseHours.FromTop`, `ReleaseMonthBoard.FromTop` (decision 1163): a searched calendar begins at its top on a phone. Opt-in.
 
 ## 2.0.1-dev.188 (tagged 30 Dec)

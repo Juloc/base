@@ -44,6 +44,27 @@ public partial class SoftNavBrowserTests
         page.AssertNoScriptError();
     }
 
+    // decision 1164: the rules of the window stand in a later layer than those of the filter's groups, and they took the scrolling and the foot away
+    [Fact]
+    public async Task The_filter_window_scrolls_in_itself_keeps_its_foot_in_sight_and_marks_the_group_one_is_at()
+    {
+        await using var page = await Page.OpenAsync(role: "admin");
+        foreach (var (width, height) in new[] { (390, 640), (1440, 560) })
+        {
+            await page.WidthAsync(width, height);
+            await page.LoadAsync("/base/catalog?group=dialogs", width);
+            await page.UntilAsync("customElements.get('b-filter') && document.querySelector('b-filter .filter-nav')");
+            await page.RunAsync("document.querySelector(`a[href=\"#${document.querySelector('b-filter .filter-nav').closest('b-sheet').id}\"]`).click()");
+            await page.UntilAsync("document.querySelector('b-filter .filter-main').clientHeight > 0");
+            await Task.Delay(700, TestContext.Current.CancellationToken);          // the window rises
+            Assert.True(await page.IsAsync("(() => { const m = document.querySelector('b-filter .filter-main'); return m.scrollHeight > m.clientHeight + 40; })()"), width + ": the groups do not scroll");
+            Assert.True(await page.IsAsync("(() => { const f = document.querySelector('b-filter button[type=submit], b-filter .btn.primary'), r = f.getBoundingClientRect(); return r.height > 0 && r.bottom <= innerHeight && f.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })()"), width + ": the key that applies the filter is out of sight");
+            Assert.True(await page.IsAsync("document.querySelector('b-filter .filter-nav-item').getAttribute('aria-current') === 'true'"), width + ": another group than the first is marked");
+            Assert.True(await page.IsAsync("[...document.querySelectorAll('b-filter .chip-pair > .chip-not')].every((x) => !x.checkVisibility())"), width + ": with and without are two chips");
+        }
+        page.AssertNoScriptError();
+    }
+
     [Fact]
     public async Task A_search_in_a_window_answers_in_the_window_and_Escape_closes_its_filter_sheet_first()
     {
