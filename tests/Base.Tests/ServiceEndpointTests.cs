@@ -257,10 +257,48 @@ public class ServiceEndpointTests
         Assert.Throws<InvalidOperationException>(() => ServiceEndpoints.Declared(Of(new HealthClash()), [door]));
     }
 
+    [ServiceEndpoint("GET", "/api/probe/write")]
+    private sealed class GetWrite : Service<None, None>
+    {
+        public override ServiceInfo Info => new(Op.Write, "items.write");
+        protected override ValueTask<Result<None>> Run(Call<None> c) => ValueTask.FromResult<Result<None>>(new None());
+    }
+
+    [ServiceEndpoint("GET", "/api/probe/execute")]
+    private sealed class GetExecute : Service<None, None>
+    {
+        public override ServiceInfo Info => new(Op.Execute, "items.write");
+        protected override ValueTask<Result<None>> Run(Call<None> c) => ValueTask.FromResult<Result<None>>(new None());
+    }
+
+    [ServiceEndpoint("GET", "/api/probe/look")]
+    private sealed class GetLook : Service<None, None>
+    {
+        public override ServiceInfo Info => new(Op.Execute, "items.write") { ReadsOnly = true };
+        protected override ValueTask<Result<None>> Run(Call<None> c) => ValueTask.FromResult<Result<None>>(new None());
+    }
+
+    [ServiceEndpoint("GET", "/api/feed/write")]
+    private sealed class DoorGetWrite : Service<None, None>
+    {
+        public override ServiceInfo Info => ServiceInfo.Door(Op.Write);
+        protected override ValueTask<Result<None>> Run(Call<None> c) => ValueTask.FromResult<Result<None>>(new None());
+    }
+
+    [Fact]
+    public void A_service_that_writes_behind_GET_stops_the_start()
+    {
+        ApiDoor[] doors = [FeedDoor];
+        foreach (var bad in new IService[] { new GetWrite(), new GetExecute(), new DoorGetWrite() })
+            Assert.Contains("is a service that writes", Assert.Throws<InvalidOperationException>(() => ServiceEndpoints.Declared([bad], doors)).Message);
+        // what changes nothing may be a GET, and so may a door's call of its own (no cookie reaches it)
+        Assert.Equal(3, ServiceEndpoints.Declared([new GetLook(), new DoorPing(), new StartApp.Items.ApiReadItems()], doors).Count);
+    }
+
     [ServiceEndpoint("GET", RawDoors.Health)]
     private sealed class HealthClash : Service<None, None>
     {
-        public override ServiceInfo Info => ServiceInfo.Public(Op.Execute);
+        public override ServiceInfo Info => ServiceInfo.Public(Op.Read);
         protected override ValueTask<Result<None>> Run(Call<None> c) => ValueTask.FromResult<Result<None>>(new None());
     }
 

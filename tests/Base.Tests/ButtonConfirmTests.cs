@@ -142,22 +142,30 @@ public class ButtonConfirmTests
         await using var _ = kit;
         var ct = TestContext.Current.CancellationToken;
         var create = kit.App.Services.GetRequiredService<CreateAccessToken>();
+        var revoke = kit.App.Services.GetRequiredService<RevokeAccessToken>();
+        await using (var made = ScopeOf(kit, kit.App.Services.GetRequiredService<ICallerReader>()))
+        {
+            await made.ResolveCallerAsync(admin.Token, ct);
+            made.ConfirmByButton(CreateAccessToken.Purpose);
+            Assert.True((await made.Run(create, new NewAccessToken("first", 30, false), ct)).Ok);
+        }
+        var first = await db.ScalarAsync<Guid>("select id from access_tokens");
+        await db.ExecAsync("delete from account_audit");
         await using var scope = ScopeOf(kit, kit.App.Services.GetRequiredService<ICallerReader>());
         await scope.ResolveCallerAsync(admin.Token, ct);
-        scope.ConfirmByButton(CreateAccessToken.Purpose);
+        scope.ConfirmByButton(RevokeAccessToken.Purpose);
 
-        // a call that the service refuses (no such person) rolls back its history line and gives the press back
-        var refused = await scope.Run(create, new NewAccessToken("lost", 30, false, Guid.NewGuid()), ct);
+        // a call that the service refuses (no such token) rolls back and gives the press back
+        var refused = await scope.Run(revoke, Guid.NewGuid(), ct);
         Assert.False(refused.Ok);
         Assert.NotEqual(StepUpRule.NeededCode, refused.Error!.Code);
         Assert.Equal("", await HistoryAsync(db));
-        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from access_tokens"));
 
         // the next call passes with the same press and uses it up: a second one is asked to confirm again
-        Assert.True((await scope.Run(create, new NewAccessToken("first", 30, false), ct)).Ok);
-        Assert.Equal(StepUpRule.NeededCode, (await scope.Run(create, new NewAccessToken("second", 30, false), ct)).Error!.Code);
-        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from access_tokens"));
-        Assert.Equal("stepup.confirmed token.create", await HistoryAsync(db));
+        Assert.True((await scope.Run(revoke, first, ct)).Ok);
+        Assert.Equal(StepUpRule.NeededCode, (await scope.Run(revoke, first, ct)).Error!.Code);
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from access_tokens where revoked_at is not null"));
+        Assert.Equal("stepup.confirmed token.revoke", await HistoryAsync(db));
     }
 
     [Fact]

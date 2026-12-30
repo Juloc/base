@@ -73,6 +73,7 @@ internal sealed class TestAccounts
     public PeopleService People { get; }
     public PeopleImport Import { get; }
     public HubAccounts Hub { get; }
+    public AccessEnding Ending { get; }
     /// <summary>The hooks of a person's change the services are given (a test adds its own).</summary>
     public List<IPersonChanged> ChangeHooks { get; } = [];
     public AppRoles Roles { get; } = new([new(Base.Accounts.Roles.Admin, new Localized("Administrator")), new("member", new Localized("Member")), new("viewer", new Localized("Viewer"))]);
@@ -93,9 +94,10 @@ internal sealed class TestAccounts
         Limiter = new LoginLimiter(Clock);
         Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, SignInSteps, Devices, accountOptions, Clock, NullLogger<AccountService>.Instance, changed: ChangeHooks);
         Invites = new InviteStore(db.Data, Clock);
-        People = new PeopleService(Users, Sessions, Devices, Invites, Hasher, Limiter, Audit, Roles, accountOptions, Clock, [], NullLogger<PeopleService>.Instance, changed: ChangeHooks);
+        Ending = new AccessEnding(db.Data, ConnectOptions.Off, []);
+        People = new PeopleService(Users, Sessions, Ending, Invites, Hasher, Limiter, Audit, Roles, accountOptions, Clock, [], NullLogger<PeopleService>.Instance, changed: ChangeHooks);
         Import = new PeopleImport(Users, Roles, Audit, Clock, NullLogger<PeopleImport>.Instance);
-        Hub = new HubAccounts(Users, Sessions, Audit, Roles, db.Data, accountOptions, NullLogger<HubAccounts>.Instance, changed: ChangeHooks);
+        Hub = new HubAccounts(Users, Sessions, Audit, Roles, db.Data, accountOptions, NullLogger<HubAccounts>.Instance, Ending, changed: ChangeHooks);
     }
 
     /// <summary>The hash of a password as an ASP.NET Core Identity table holds it (made by the framework's own hasher, version 3), for the import of a person with an old password.</summary>

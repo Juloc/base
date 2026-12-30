@@ -12,7 +12,7 @@ public sealed record DoneChange(Guid Id, bool Done);
 [Tool(Main = true)]
 public sealed class SetItemDone : Service<DoneChange, None>
 {
-    public override ServiceInfo Info => new(Op.Write, "items.write") { Undo = typeof(UndoItemDone) };
+    public override ServiceInfo Info => new(Op.Write, "items.write") { GoesOut = false, Undo = typeof(UndoItemDone) };
 
     protected override async ValueTask<Result<None>> Run(Call<DoneChange> c)
     {
@@ -34,7 +34,7 @@ public sealed class SetItemDone : Service<DoneChange, None>
 [Tool]
 public sealed class UndoItemDone : Service<Guid, None>
 {
-    public override ServiceInfo Info => new(Op.Write, "items.write");
+    public override ServiceInfo Info => new(Op.Write, "items.write") { GoesOut = false };
 
     protected override async ValueTask<Result<None>> Run(Call<Guid> c)
     {

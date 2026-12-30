@@ -15,7 +15,7 @@ public class ClientHostTests
     [ServiceEndpoint("GET", "/api/probe-host")]
     private sealed class ProbeHost : Service<None, string>
     {
-        public override ServiceInfo Info => new(Op.Execute, Permissions.Session);
+        public override ServiceInfo Info => new(Op.Execute, Permissions.Session) { ReadsOnly = true };
         protected override ValueTask<Result<string>> Run(Call<None> c) => ValueTask.FromResult<Result<string>>(c.Client.Host ?? "(none)");
     }
 
