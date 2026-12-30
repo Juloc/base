@@ -266,6 +266,18 @@ public partial class SoftNavBrowserTests
     }
 
     [Fact]
+    public async Task A_bar_that_grows_after_the_chat_was_measured_lifts_the_field()
+    {
+        await using var page = await ChatAsync(390, 844, bar: true);
+        const string Above = "document.querySelector('.chat-composer').getBoundingClientRect().bottom <= Math.min(...[...document.querySelectorAll('.pill, .frame-bar:not([hidden])')].map(b => b.getBoundingClientRect().top))";
+        await page.UntilAsync(Above);
+        await page.RunAsync("document.querySelector('.frame-bar:not([hidden])').style.height = '180px'");        // nothing else of the page changes its size: only the bar tells
+        await page.UntilAsync("document.querySelector('.frame-bar:not([hidden])').offsetHeight >= 180");
+        await page.UntilAsync(Above);
+        page.AssertNoScriptError();
+    }
+
+    [Fact]
     public async Task With_the_keyboard_up_the_field_stays_on_the_screen()
     {
         await using var page = await ChatAsync(390, 400);

@@ -6746,6 +6746,7 @@
       "purpose": "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…",
       "ids": [
         "days-as-cards",
+        "day-list-under-what-stays",
         "day-list"
       ],
       "entries": [
@@ -6754,6 +6755,12 @@
           "title": "Days as cards",
           "group": "Records and totals",
           "purpose": "DayList with HeadAbove: every day is one raised card with its head above it, days to come are flat, a line with a word (DividerKey) stands between them and tod…"
+        },
+        {
+          "id": "day-list-under-what-stays",
+          "title": "Day list under what stays",
+          "group": "Parts with script",
+          "purpose": "The head of a day sticks right under whatever stays on top, with nothing showing between or above, and the server says it all in the stylesheet (--day-top): no…"
         },
         {
           "id": "day-list",
@@ -29546,7 +29553,8 @@
       "folder": "src/Base.Ui/Components/Toolbar",
       "purpose": "The bar above a list: a search field, filter buttons, a menu and the active filters as chips that can be taken off (a chip says plain data, or a text of the pa…",
       "ids": [
-        "toolbar"
+        "toolbar",
+        "day-list-under-what-stays"
       ],
       "entries": [
         {
@@ -29554,6 +29562,12 @@
           "title": "Toolbar",
           "group": "Lists",
           "purpose": "The bar above a list: a search field, filter buttons, a menu and the active filters as chips that can be taken off (a chip says plain data, or a text of the pa…"
+        },
+        {
+          "id": "day-list-under-what-stays",
+          "title": "Day list under what stays",
+          "group": "Parts with script",
+          "purpose": "The head of a day sticks right under whatever stays on top, with nothing showing between or above, and the server says it all in the stylesheet (--day-top): no…"
         }
       ],
       "variants": [],
