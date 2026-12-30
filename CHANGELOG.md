@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.186 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.187 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.186 (tagged 30 Dec)
 
 - **A chart on a card of the app's own** (decision 1152): `Chart.Bare` (no plate, `Clipped` to cut what reaches out) and `Chart.Legend` (under the plot, the last series first, or none). Opt-in; what was there looks the same.
 - **A sign for a row in a tray and for the head of a page** (decision 1154): `AvatarSize.Tray` (38 px) and `AvatarSize.PageHead` (56 px). An app's own width, height and corners of `.avatar` can go.
