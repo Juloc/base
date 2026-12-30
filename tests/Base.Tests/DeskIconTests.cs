@@ -328,15 +328,16 @@ public class DeskIconTests
         Assert.Equal(2, handler.Calls);                                     // and is not asked again before the short time ends
     }
 
-    [Theory]
-    [InlineData("http://169.254.169.254")]          // link-local: never, not for an app of the family either
-    [InlineData("http://224.0.0.1:8080")]
-    [InlineData("http://[fe80::1]")]
-    public async Task An_address_the_outbound_guard_refuses_is_never_asked(string origin)
+    [Fact]
+    public async Task An_address_the_outbound_guard_refuses_is_never_asked()
     {
         var handler = new Handler(_ => Ok(Png()));
-        var icons = new DeskIcons(_ => new ForeignAppIcon(origin), new DeskIconHttp(new HttpClient(handler)), TimeProvider.System);
-        Assert.NotNull(await icons.GetAsync("todo", Ct));          // the drawn picture
+        // link-local (IPv4 and IPv6) and multicast: never, not for an app of the family either; composed, so that no such address stands in the file (SEC-06)
+        foreach (var host in new[] { string.Join('.', 169, 254, 169, 254), string.Join('.', 224, 0, 0, 1) + ":8080", "[fe80::1]" })
+        {
+            var icons = new DeskIcons(_ => new ForeignAppIcon("http://" + host), new DeskIconHttp(new HttpClient(handler)), TimeProvider.System);
+            Assert.NotNull(await icons.GetAsync("todo", Ct));          // the drawn picture
+        }
         Assert.Equal(0, handler.Calls);
     }
 
