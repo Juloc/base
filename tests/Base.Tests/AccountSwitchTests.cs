@@ -88,7 +88,7 @@ public class AccountSwitchTests
 
         Assert.Equal(HttpStatusCode.SeeOther, added.StatusCode);
         Assert.Equal("/sign-in", added.Headers.Location!.OriginalString);
-        Assert.Contains("\"storage\"", added.Headers.GetValues("Clear-Site-Data").Single());
+        Assert.Equal("\"cache\"", added.Headers.GetValues("Clear-Site-Data").Single());          // never "storage": the worker and the push of the device stay
         Assert.Equal("", browser.Cookie(Sid));
         var kept = Assert.Single(browser.Kept);
         var header = browser.Headers[KeptCookie];
@@ -134,7 +134,7 @@ public class AccountSwitchTests
         var switched = await browser.MoveAsync("switch", annSession);
 
         Assert.Equal("/", switched.Headers.Location!.OriginalString);
-        Assert.Contains("\"storage\"", switched.Headers.GetValues("Clear-Site-Data").Single());
+        Assert.Equal("\"cache\"", switched.Headers.GetValues("Clear-Site-Data").Single());
         var now = browser.Cookie(Sid);
         Assert.NotEqual(ann.Token, now);
         Assert.NotEqual(keptBefore, now);
@@ -354,6 +354,20 @@ public class AccountSwitchTests
         Assert.Equal("/sign-in", signedOut.Headers.Location!.OriginalString);
         Assert.Null(StartAppKit.SetCookie(signedOut, KeptCookie).Header);
         Assert.DoesNotContain(Page, await (await browser.GetAsync("/sign-in")).Content.ReadAsStringAsync(Ct));
+    }
+
+    [Fact]
+    public async Task A_kept_account_counts_as_confirmed_no_longer_when_it_comes_back()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db);
+        var ann = await kit.AddPersonAsync("ann", "member");
+        var browser = new Browser(kit);
+        SignIn(browser, ann);
+        await db.ExecAsync("update sessions set confirmed_at = now() where user_id = $1", ann.Id);          // the passkey sign-in of a moment ago
+        await browser.MoveAsync("add");
+        await browser.MoveAsync("switch", await SessionOf(db, ann.Id));
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sessions where user_id = $1 and confirmed_at is not null", ann.Id));
     }
 
     private sealed class Heard : IAccountSwitch
