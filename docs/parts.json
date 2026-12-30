@@ -1496,7 +1496,9 @@
             "Small",
             "Row",
             "Head",
-            "Inline"
+            "Inline",
+            "Tray",
+            "PageHead"
           ]
         }
       ],
@@ -1580,7 +1582,9 @@
             "Small",
             "Row",
             "Head",
-            "Inline"
+            "Inline",
+            "Tray",
+            "PageHead"
           ]
         }
       ],
@@ -3424,6 +3428,7 @@
         "chart-close-to-its-values",
         "chart-with-gaps",
         "chart-donut",
+        "chart-on-a-card",
         "chart-with-legend",
         "forms-of-the-columns",
         "forms-of-the-horizontal-bars",
@@ -3493,6 +3498,12 @@
           "purpose": "A whole in parts (Kind = ChartKind.Donut): each series is a part with its total over the places, the sum and a legend of chips with value and share; its three…"
         },
         {
+          "id": "chart-on-a-card",
+          "title": "Chart on a card",
+          "group": "Charts",
+          "purpose": "A chart on a card of the page's own (Bare: no plate) with its legend under the plot (Legend = ChartLegend.Under; UnderReversed names the last series first; Non…"
+        },
+        {
           "id": "chart-with-legend",
           "title": "Chart with legend",
           "group": "Charts",
@@ -3552,6 +3563,15 @@
           ]
         },
         {
+          "enum": "ChartLegend",
+          "values": [
+            "Over",
+            "Under",
+            "UnderReversed",
+            "None"
+          ]
+        },
+        {
           "enum": "ChartParts",
           "values": [
             "Groove",
@@ -3581,6 +3601,16 @@
           "access": "init"
         },
         {
+          "name": "Bare",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Clipped",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Empty",
           "type": "IComponent",
           "access": "init"
@@ -3603,6 +3633,11 @@
         {
           "name": "Kind",
           "type": "ChartKind",
+          "access": "init"
+        },
+        {
+          "name": "Legend",
+          "type": "ChartLegend",
           "access": "init"
         },
         {
@@ -3750,6 +3785,37 @@
             "BarsHorizontalStacked",
             "Lines",
             "Donut"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "ChartLegend",
+      "folder": "src/Base.Ui/Components/Chart",
+      "purpose": "A chart on a card of the page's own (Bare: no plate) with its legend under the plot (Legend = ChartLegend.Under; UnderReversed names the last series first; Non…",
+      "ids": [
+        "chart-on-a-card"
+      ],
+      "entries": [
+        {
+          "id": "chart-on-a-card",
+          "title": "Chart on a card",
+          "group": "Charts",
+          "purpose": "A chart on a card of the page's own (Bare: no plate) with its legend under the plot (Legend = ChartLegend.Under; UnderReversed names the last series first; Non…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ChartLegend",
+          "values": [
+            "Over",
+            "Under",
+            "UnderReversed",
+            "None"
           ]
         }
       ],
