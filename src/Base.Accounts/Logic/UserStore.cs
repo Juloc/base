@@ -214,7 +214,8 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
         db.ExecAsync("update users set entitlements = $2::text::jsonb, quotas = $3::text::jsonb where id = $1", ct, id, OidcClaims.Write(entitlements), OidcClaims.Write(quotas));
 
     /// <param name="keepSession">With <paramref name="endSessions"/>: this session stays, for example the one the password is changed in.</param>
-    public Task SetPasswordAsync(Guid id, string passwordHash, bool endSessions, CancellationToken ct = default, Guid? keepSession = null) =>
+    /// <param name="endAllKeys">With <paramref name="endSessions"/>: the keys of the tool door end too, not only those of the app's own doors.</param>
+    public Task SetPasswordAsync(Guid id, string passwordHash, bool endSessions, CancellationToken ct = default, Guid? keepSession = null, bool endAllKeys = false) =>
         db.InTransactionAsync(async (conn, tx) =>
         {
             // a password set here ends the old one of an import; a person who still has to set the authenticator up stays imported
@@ -223,7 +224,7 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
             {
                 await conn.ExecAsync(tx, "delete from sessions where user_id = $1 and ($2::uuid is null or id <> $2)", ct, id, keepSession);
                 await conn.ExecAsync(tx, "delete from remembered_devices where user_id = $1", ct, id);        // a new password forgets every remembered device (AUTH-18)
-                await conn.ExecAsync(tx, AccessTokenStore.EndScopedSql, ct, id);                              // and ends the keys of the app's own doors (decision 1088)
+                await conn.ExecAsync(tx, endAllKeys ? AccessTokenStore.EndAllSql : AccessTokenStore.EndScopedSql, ct, id);          // and ends the keys of the app's own doors (decision 1088), or every key
             }
         }, ct);
 

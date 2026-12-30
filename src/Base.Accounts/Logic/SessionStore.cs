@@ -120,11 +120,11 @@ public sealed class SessionStore(NpgsqlDataSource db)
     public async Task<bool> DeleteByIdAsync(Guid userId, Guid sessionId, CancellationToken ct = default) =>
         await db.ExecAsync("delete from sessions where user_id = $1 and id = $2", ct, userId, sessionId) == 1;
 
-    public Task<int> DeleteOthersAsync(Guid userId, Guid keepId, CancellationToken ct = default) =>
+    public Task<int> DeleteOthersAsync(Guid userId, Guid keepId, CancellationToken ct = default, bool endAllKeys = false) =>
         db.InTransactionAsync(async (conn, tx) =>
         {
             var ended = await conn.ExecAsync(tx, "delete from sessions where user_id = $1 and id <> $2", ct, userId, keepId);
-            await conn.ExecAsync(tx, AccessTokenStore.EndScopedSql, ct, userId);          // the keys of the app's own doors end with them (decision 1088)
+            await conn.ExecAsync(tx, endAllKeys ? AccessTokenStore.EndAllSql : AccessTokenStore.EndScopedSql, ct, userId);          // the keys of the app's own doors end with them (decision 1088), or every key
             return ended;
         }, ct);
 

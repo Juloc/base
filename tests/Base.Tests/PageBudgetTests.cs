@@ -260,7 +260,7 @@ public partial class PageBudgetTests
             "GET /account/password => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                          // the caller, and one read: whether the person has a password (the form changes it or adds the first, decision 788)
             "GET /account/authenticator => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=16, kb=100]",
             "GET /account/devices/DEVICE/end => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
-            "GET /account/devices/end-others => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
+            "GET /account/devices/end-others => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /people => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                                     // one page of the list with the open invitations in ONE statement, whatever the number of people
             "GET /people/new => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=7, kb=100]",                                 // the roles are in memory: a call, no trip
             "GET /people/PERSON => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,

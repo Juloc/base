@@ -46,6 +46,9 @@ public sealed class AccessTokenStore(NpgsqlDataSource db)
     /// <summary>Ends every key of an app's own scope a person has, never a tool token: what a new password, a new authenticator and "sign out all others" do, in their own transaction.</summary>
     internal const string EndScopedSql = "update access_tokens set revoked_at = now() where user_id = $1 and scope <> 'tools' and revoked_at is null";
 
+    /// <summary>Ends every key a person has, tool tokens too: the box "Also end all keys" of a new password and of "sign out all others".</summary>
+    internal const string EndAllSql = "update access_tokens set revoked_at = now() where user_id = $1 and revoked_at is null";
+
     /// <summary>Whether a string could be a token of ours at all (no database is asked for one that cannot).</summary>
     public static bool LooksLikeToken(string? token) => token is { Length: > 8 and <= MaxLength } && token.StartsWith(Prefix, StringComparison.Ordinal);
 
