@@ -261,7 +261,7 @@ public partial class SoftNavBrowserTests
     public async Task The_field_stands_above_the_bar_of_the_app()
     {
         await using var page = await ChatAsync(390, 844, bar: true);
-        Assert.True(await page.IsAsync("document.querySelector('.chat-composer').getBoundingClientRect().bottom <= Math.min(...[...document.querySelectorAll('.pill, .frame-bar:not([hidden])')].map(b => b.getBoundingClientRect().top))"));
+        await page.UntilAsync("document.querySelector('.chat-composer').getBoundingClientRect().bottom <= Math.min(...[...document.querySelectorAll('.pill, .frame-bar:not([hidden])')].map(b => b.getBoundingClientRect().top))");          // settled: the bar is measured by script after the first paint
         page.AssertNoScriptError();
     }
 
