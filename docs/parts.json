@@ -5463,6 +5463,11 @@
       "states": [],
       "members": [
         {
+          "name": "Apart",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "HubText",
           "type": "string",
           "access": "init"
