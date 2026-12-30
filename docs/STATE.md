@@ -3,7 +3,7 @@
 ## Now
 
 - `main` = v2.0.0 (and one test mend). Newest tag **v2.0.1-dev.190**; `dev` says 2.0.1-dev.191 (untagged).
-- Branch `feat/round-191`, not yet in `dev`: one condition "this person's access holds" (`PersonAccess`, 1167), `[NotSecret]` for a digest in a tool's answer (1168), app pictures through the outbound guard, `docs/parts.json` gone (1169), mends for the night.
+- Branch `feat/round-191`, not yet in `dev` (`jularr` merged in: `ColorChoice.Apart`, 1167): one condition "this person's access holds" (`PersonAccess`, 1171), `[NotSecret]` for a digest in a tool's answer (1168), app pictures through the outbound guard, `docs/parts.json` gone (1169), mends for the night.
 - A green night tags and lifts every app by itself (`scripts/night-tag.sh`, decision 815); `--hotfix [--only owner/repo]` for a fix an app waits for. Before new public types merge: `scripts/name-clash.sh`.
 
 ## The night
