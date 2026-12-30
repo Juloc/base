@@ -31,5 +31,17 @@ public class ChartPlaceTests
     }
 
     [Fact]
+    public void Only_a_bare_chart_is_told_to_cut_what_reaches_out()
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, Real["en"], "test-token", null, null);
+        new Chart("a", [new("Alpha")], [new("1", [1])]) { Bare = true, Clipped = true }.Write(ref h);
+        new Chart("b", [new("Alpha")], [new("1", [1])]) { Clipped = true }.Write(ref h);
+        var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.Contains("class=\"panel chart ch-bare ch-clip\" id=\"a\"", html);
+        Assert.Contains("class=\"panel chart\" id=\"b\"", html);
+    }
+
+    [Fact]
     public void A_chart_of_days_keeps_both_settings() => Assert.Contains("class=\"panel chart ch-bare ch-under\"", Draw(true, ChartLegend.Under, days: true));
 }

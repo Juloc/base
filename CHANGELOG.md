@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.186 (on dev; the release will be 2.0.1)
 
-- **A chart on a card of the app's own** (decision 1152): `Chart.Bare` (no plate) and `Chart.Legend` (under the plot, the last series first, or none). Opt-in; what was there looks the same.
+- **A chart on a card of the app's own** (decision 1152): `Chart.Bare` (no plate, `Clipped` to cut what reaches out) and `Chart.Legend` (under the plot, the last series first, or none). Opt-in; what was there looks the same.
 
 ## 2.0.1-dev.185 (tagged 30 Dec)
 

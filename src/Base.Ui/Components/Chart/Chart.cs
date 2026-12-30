@@ -423,6 +423,10 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
     /// <summary>The chart stands on a card of the page's own and has no plate of its own: no ground, no shadow, no room around it (decision 1152). Default false.</summary>
     public bool Bare { get; init; }
 
+    /// <summary>A <see cref="Bare"/> chart lets what reaches out of it be seen (a tip, a name of a line). True cuts it at the edge of the chart, as the plate does: for a chart with many places in a narrow column, whose hidden
+    /// table would else widen the page. Default false; without <see cref="Bare"/> the plate cuts anyway.</summary>
+    public bool Clipped { get; init; }
+
     /// <summary>Where the legend stands (decision 1152), see <see cref="ChartLegend"/>. A chart of parts (<see cref="ChartKind.Donut"/>) keeps its own.</summary>
     public ChartLegend Legend { get; init; }
 
@@ -462,7 +466,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
                 var shortDate = new string(b[..Base.Ui.Format.ShortDate(b, day, today, spec)]);
                 made[i] = p with { Label = label, TitleValues = p.TitleValues ?? (p.TitleKey is not null ? [("date", shortDate)] : null), Day = null };
             }
-            new Chart(id, series, made) { TitleKey = TitleKey, Actions = Actions, Format = Format, Kind = Kind, Height = Height, Select = Select, Empty = Empty, Scale = Scale, Targets = Targets, Form = Form, AreaForm = AreaForm, Parts = Parts, MarkHighest = MarkHighest, Bare = Bare, Legend = Legend }.Write(ref h);
+            new Chart(id, series, made) { TitleKey = TitleKey, Actions = Actions, Format = Format, Kind = Kind, Height = Height, Select = Select, Empty = Empty, Scale = Scale, Targets = Targets, Form = Form, AreaForm = AreaForm, Parts = Parts, MarkHighest = MarkHighest, Bare = Bare, Clipped = Clipped, Legend = Legend }.Write(ref h);
             return;
         }
         if (series.Count == 0) throw new ArgumentException("A chart has at least one series.", nameof(series));
@@ -516,6 +520,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         h.Open(Tag.Figure); h.Class("panel"u8); h.Class("chart"u8);
         if (Bare || Legend is ChartLegend.Under or ChartLegend.UnderReversed) h.Use("c/ChartPlace.css");
         if (Bare) h.Class("ch-bare"u8);
+        if (Bare && Clipped) h.Class("ch-clip"u8);
         if (Legend is ChartLegend.Under or ChartLegend.UnderReversed) h.Class("ch-under"u8);
         if (Legend == ChartLegend.UnderReversed) h.Class("ch-under-rev"u8);
         h.Set(Attr.Id, id);
