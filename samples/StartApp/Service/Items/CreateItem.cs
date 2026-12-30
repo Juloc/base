@@ -12,7 +12,7 @@ public sealed record NewItem(string Title, string Note, bool Done = false, strin
 [Tool(Main = true)]
 public sealed class CreateItem : Service<NewItem, Guid>
 {
-    public override ServiceInfo Info => new(Op.Write, "items.write");
+    public override ServiceInfo Info => new(Op.Write, "items.write") { GoesOut = false };
 
     protected override Error? Validate(NewItem input) => ItemInput.Clean(input.Title, input.Note, input.Due).Check.Error;
 

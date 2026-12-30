@@ -304,7 +304,8 @@ app.MapMethods("/dav/{**path}", methods, (HttpContext ctx) => KeyDoor.RunAsync(c
 
 ## Writes through the tool door: freed tools, undo and preview
 
-- Every write asks first; a person may free a tool or set "do it, tell me, let me undo" on `/settings/ai-tools`. A `Dangerous` tool and one that `GoesOut` always ask; a critical one never runs.
+- Every write asks first; a person may free a tool or set "do it, tell me, let me undo" on `/settings/ai-tools`. A `Dangerous` tool and one that `GoesOut` always ask, and a write that does not say `GoesOut` counts as one that does: say `GoesOut = false` for what stays inside. A critical one never runs.
+- Count the write tools of an app that say nothing (from the app's folder; a count from the source, a service that builds its `Info` with a helper is not seen): `grep -rlZ '\[Tool\b' src --include=*.cs | xargs -0 -r perl -0777 -ne 'while(/\[Tool\b[^\n]*\]\s*(?:\[[^\n]*\]\s*)*[^\n]*?class\s+(\w+).*?ServiceInfo\s+Info\s*=>\s*([^\n]*)/sg){my($n,$i)=($1,$2);print "$n\n" if $i=~/Op\.(Write|Execute)/&&$i!~/GoesOut|ReadsOnly\s*=\s*true|Danger\.(Dangerous|Critical)|StepUp/}' | wc -l`
 
 ```csharp
 [Tool(Main = true)]

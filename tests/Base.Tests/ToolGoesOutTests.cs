@@ -250,16 +250,55 @@ public sealed class ToolGoesOutTests
 
     private const string Lines = "share_entry = Sends a text to somebody outside (a test tool).\n";
 
-    private static void WithShareTool(Microsoft.AspNetCore.Builder.WebApplicationBuilder b)
+    private static void WithShareTool(Microsoft.AspNetCore.Builder.WebApplicationBuilder b) => With(b, new ShareEntry(), Lines);
+
+    private static void With(Microsoft.AspNetCore.Builder.WebApplicationBuilder b, IService tool, string lines)
     {
-        b.Services.AddSingleton<IService>(new ShareEntry());
+        b.Services.AddSingleton(tool);
         b.Host.ConfigureContainer<IServiceCollection>((_, services) =>
         {
             // the test's own line comes from here, not from the file of the test assembly, whose lines must all be used by whoever registers any of its tools
-            services.AddSingleton(sp => ToolCatalog.Build(sp.GetServices<IService>(), assembly => assembly == typeof(ToolGoesOutTests).Assembly ? new StringReader(Lines)
+            services.AddSingleton(sp => ToolCatalog.Build(sp.GetServices<IService>(), assembly => assembly == typeof(ToolGoesOutTests).Assembly ? new StringReader(lines)
                 : assembly.GetManifestResourceStream(ToolCatalog.ResourceName) is { } file ? new StreamReader(file) : null));
             services.AddSingleton(new Base.Ui.TextCatalog(Base.Ui.Texts.Load(["de", "en"], [typeof(Base.Ui.Page).Assembly, typeof(BaseApp).Assembly, typeof(StartApp.StartAppHost).Assembly, typeof(ToolGoesOutTests).Assembly])));
         });
+    }
+
+    private static int _quiet;
+
+    // a routine write that does not say whether it goes out
+    [Tool(Main = true)]
+    private sealed class QuietEntry : Service<Words, Said>
+    {
+        public override ServiceInfo Info => new(Op.Execute, "items.write");
+        protected override ValueTask<Result<Said>> Run(Call<Words> c)
+        {
+            Interlocked.Increment(ref _quiet);
+            return ValueTask.FromResult<Result<Said>>(new Said(c.In.Text));
+        }
+    }
+
+    [Fact]
+    public async Task A_write_that_does_not_say_whether_it_goes_out_is_treated_as_going_out()
+    {
+        _quiet = 0;
+        await using var w = await World.CreateAsync(configure: b => With(b, new QuietEntry(), "quiet_entry = Keeps a text (a test tool).\n"));
+        static string Code(string text) => Parse(text)["error"]!.GetValue<string>();
+
+        // freed, and said yes to on a card of another app: neither opens it
+        await w.FreeAsync(w.Mia.Id, "quiet_entry", "free");
+        Assert.Equal("approval_needed", Code(World.Result(await w.CallAsync("quiet_entry", new { text = "hello" }, mode: "freed")).Text));
+        Assert.Equal("approval_needed", Code(World.Result(await w.CallAsync("quiet_entry", new { text = "hello" }, mode: "approved", tamper: c => c["via"] = "card")).Text));
+        Assert.Equal(0, _quiet);
+
+        Assert.False(World.Result(await w.CallAsync("quiet_entry", new { text = "hello" }, mode: "approved")).IsError);
+        Assert.Equal(1, _quiet);
+
+        // the list says it may reach outside; "nobody said" stays visible as a missing statement
+        var list = await w.SendAsync(Rpc("tools/list"), w.Hub.Statement("sub-mia", "tools/list"));
+        var listed = list.Result.GetProperty("tools").EnumerateArray().Single(t => t.GetProperty("name").GetString() == "quiet_entry");
+        Assert.True(listed.GetProperty("annotations").GetProperty("openWorldHint").GetBoolean());
+        Assert.False(listed.TryGetProperty("_meta", out var meta) && meta.TryGetProperty("outside", out _));
     }
 
     private static async Task<Result<TOut>> RunAsync<TIn, TOut>(StartAppKit kit, TestPerson who, Service<TIn, TOut> service, TIn input)

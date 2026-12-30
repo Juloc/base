@@ -10,6 +10,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **A new password and "Sign out all others" can end the keys too** (AUTH-10): a box "Also end all keys", ticked at first, shown to a person who has a key of the tool door. Without the tick those keys stay, as before.
 - **An administrator can no longer make a key as another person** (TOOL-02): a token acts as its person, so only that person makes one; the administrator still sees and takes back everybody's. **Breaking** for code that used `NewAccessToken.Person`, `AccessTokenList.People` or `TokenPerson`: they are gone.
 - **A granter's hook learns who had connected an app before** (CONTRACT-03): `ConnectGrant.ScopesBefore` and `GrantedByBefore`. `ConnectGrant.App.Scopes` is every right the key will hold, kept and asked. **For a granter with rights only some may give:** check all of them at every exchange that makes a key, not only the added ones; a reconnect hands them out again.
+- **A write tool that does not say whether it goes out is treated as going out** (TOOL-03): it asks every time, it cannot be freed and no chat's yes or card opens it. **Breaking** in what people see: say `GoesOut = false` on every write that stays inside (an undo tool too). How to count them: `docs/GUIDE.md`, "The tool door".
 
 ## 2.0.1-dev.188 (tagged 30 Dec)
 
