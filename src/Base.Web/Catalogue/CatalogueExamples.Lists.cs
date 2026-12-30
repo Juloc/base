@@ -35,11 +35,11 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Day list under what stays", "The head of a day sticks right under whatever stays on top, with nothing showing between or above, and the server says it all in the stylesheet (--day-top): no script measures. Three ways: a day list without a search bar (under the top bar of a phone, at the very top on a computer); with a list bar whose search does not stay on a phone (it is behind the key in the top bar; on a computer the search stays); and with PageBody.SearchInPage (the row of the search stays on every width, the filter chips scroll away).", typeof(DayList<>), typeof(Toolbar))]
+    [Example("Parts with script", "Day list under what stays", "The head of a day sticks right under whatever stays on top, with nothing showing between or above, and the server says it all in the stylesheet (--day-top): no script measures. Three ways: a day list without a search bar (under the top bar of a phone, at the very top on a computer); with a list bar whose search does not stay on a phone (it is behind the key in the top bar; on a computer the search stays); and with PageBody.SearchInPage (search and filter chips stay on every width, the chips in one line).", typeof(DayList<>), typeof(Toolbar))]
     private static IComponent DayListStaysExample()
     {
         // show
-        // page.SearchInPage();                                       // the search stays on a phone too
+        // page.SearchInPage();                                       // the search and its chips stay on a phone too
         // page.Add(new Toolbar("key", path) { Search = true, Chips = chips });      // a part of the page itself, before the list
         // page.Add(new DayList<Row>(rows, day, "key", title) { Today = today, HeadAbove = true });
         return new El(Tag.Div,
