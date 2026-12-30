@@ -347,6 +347,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--glass-under`: 0 1px 0 var(--glass-edge)
 - `--bar-flat`: 0 0 0 transparent
 - `--bar-stuck`: 0 1px 0 var(--glass-edge), 0 8px 18px -12px color-mix(in oklab, var(--text) 40%, transparent)
+- `--stay-sides`: calc(-1 * var(--s2)) 0 0 var(--bg), var(--s2) 0 0 var(--bg)
 - `--bar-fall`: 0 14px 30px -24px var(--sh-1)
 - `--bar-now`: 0 8px 18px -10px oklch(from var(--shc) l c h / 0.6)
 - `--fall-ok`: 0 14px 34px -14px var(--ok)
