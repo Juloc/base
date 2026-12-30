@@ -1,4 +1,5 @@
 # Scripts of the parts that are modules, no custom element of a page (RuleFileTests). One file name a line, sorted; put a new one where it belongs.
+Accounts.js
 Anchored.js
 AppTouch.js
 Arrow.first.js
@@ -6,6 +7,7 @@ AutoSave.js
 ChartStack.js
 ClockPlan.js
 DateText.js
+DeskAs.js
 DeskFront.js
 DeskGrid.js
 DeskGroups.js
@@ -34,9 +36,10 @@ JobKeyPlan.js
 LeaveGuard.js
 LookSync.js
 MenuCountsPlan.js
-NewVersion.js
 Meter.js
+NewVersion.js
 OpenInDesk.js
+Person.first.js
 PhoneBack.js
 PhoneShell.js
 PhoneStatus.js

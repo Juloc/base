@@ -7300,6 +7300,16 @@
       "states": [],
       "members": [
         {
+          "name": "Alerts",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
+          "name": "As",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "AskInstall",
           "type": "string",
           "access": "init"
@@ -10989,6 +10999,11 @@
           "access": "init"
         },
         {
+          "name": "Native",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Reload",
           "type": "string",
           "access": "init"
@@ -13808,6 +13823,11 @@
         {
           "name": "Size",
           "type": "ButtonSize",
+          "access": "init"
+        },
+        {
+          "name": "WholePage",
+          "type": "bool",
           "access": "init"
         },
         {
