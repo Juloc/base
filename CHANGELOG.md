@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.191 (on dev; the release will be 2.0.1)
 
+- **One condition "this person's access holds"** (AUTH-14, decision 1167): `PersonAccess.Holds(alias)` and `PersonAccess.HoldsFor("table.column")`, `UserRow.AccessHolds`. A person whose access ended in the hub is now also in no own group: not listed, nothing can be shared with them, no share of theirs or to them counts until they are let in again (migration `accounts/046_peers_access`); the steps of an imported sign-in and taking the authenticator away refuse them. **For every app:** write your statements through it (a helper of your own can go). `check-app.sh` now fails on `state = 'active'` without `hub_ended_at is null`; exceptions with their reason in `scripts/access-allow.txt`.
+
 ## 2.0.1-dev.190 (tagged 30 Dec)
 
 - **Words and keys in an OverPanel** (decision 1161): a status line and a row of `.form-actions` begin where the panel's headings do; the keys stand at the left and wrap. Changes the look of panels that wrote such a row.
