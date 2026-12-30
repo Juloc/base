@@ -280,14 +280,25 @@ public partial class Parts7aTests
     [Fact]
     public void A_sign_in_a_line_of_text_has_up_to_three_letters_a_colour_of_the_app_and_its_name_beside_it()
     {
-        Assert.Equal("<span class=\"avatar av-inline av-square av-own bank-x\" aria-hidden=\"true\" title=\"Example Bank\"><span class=\"av-letters three\">DKB</span></span>",
-            R(new Avatar("Example Bank") { Size = AvatarSize.Inline, Square = true, Letters = " DKBX ", Own = "bank-x", Cat = 2, Title = "Example Bank" }));
+        Assert.Equal("<span class=\"avatar av-inline av-square av-own bank-x\" aria-hidden=\"true\" title=\"Example Bank\"><span class=\"av-letters three\">EXB</span></span>",
+            R(new Avatar("Example Bank") { Size = AvatarSize.Inline, Square = true, Letters = " EXBX ", Own = "bank-x", Cat = 2, Title = "Example Bank" }));
         Assert.Contains("<span class=\"av-letters two\">\U0001F44D\U0001F3FDb</span>", R(new Avatar { Letters = "\U0001F44D\U0001F3FDb" }));
         Assert.Contains("<span class=\"av-letters\">É</span>", R(new Avatar { Letters = "É" }));
         var pair = R(new SignName(new Avatar { Size = AvatarSize.Inline, Letters = "A" }, "Savings <1>") { Title = "Bank \"A\" …1234" });
         Assert.StartsWith("<span class=\"sign-name\" title=\"Bank &quot;A&quot; …1234\"><span class=\"avatar av-inline\"", pair);
         Assert.Contains("<span>Savings &lt;1&gt;<span class=\"sr-only\">, Bank &quot;A&quot; …1234</span></span></span>", pair);
         Assert.DoesNotContain("sr-only", R(new SignName(new Avatar { Size = AvatarSize.Inline, Letters = "A" }, "Savings")));
+    }
+
+    [Fact]
+    public void The_sign_of_a_tray_row_and_of_a_page_head_is_a_row_sign_at_another_size()
+    {
+        Assert.Equal("<span class=\"avatar av-row av-tray\" aria-hidden=\"true\">M</span>", R(new Avatar("Maria Example") { Size = AvatarSize.Tray }));
+        Assert.Equal("<span class=\"avatar av-row av-pagehead av-square\" aria-hidden=\"true\">M</span>", R(new Avatar("Maria Example") { Size = AvatarSize.PageHead, Square = true }));
+        var css = Repo.Read("src", "Base.Ui", "Components", "Avatar", "Avatar.css");
+        Assert.Contains(".avatar.av-tray { width: 38px; height: 38px; border-radius: 12px; }", css);
+        Assert.Contains(".avatar.av-pagehead { width: 56px; height: 56px; border-radius: 17px; }", css);
+        Assert.Contains(".avatar.av-pagehead .icon { width: 28px; height: 28px; }", css);
     }
 
     [Fact]

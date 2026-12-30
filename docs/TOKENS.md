@@ -108,6 +108,21 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--mark-7`: #6f9a1a
 - `--mark-8`: #d9534a
 - `--mark-9`: #a0703c
+- `--card-on`: #fff
+- `--card-on-2`: rgb(255 255 255 / .86)
+- `--card-on-soft`: rgb(255 255 255 / .92)
+- `--card-accent`: #f1f1f1
+- `--card-ink`: #17181a
+- `--card-plain`: #4a4f57
+- `--card-muted`: #6d7178
+- `--card-warn`: #7a3a00
+- `--card-shadow-off`: inset 0 1px 0 rgb(255 255 255 / .2), 0 2px 5px -2px rgb(0 0 0 / .3)
+- `--card-plate-shadow`: 0 1px 2px rgb(0 0 0 / .25)
+- `--card-plate-shadow-small`: 0 1px 2px rgb(0 0 0 / .2), 0 3px 8px -4px rgb(0 0 0 / .3)
+- `--card-pen-shadow`: 0 1px 3px rgb(0 0 0 / .4)
+- `--card-tick-wash`: rgb(0 0 0 / .16)
+- `--card-tick-ring`: inset 0 0 0 2px rgb(255 255 255 / .75)
+- `--card-tick-pale`: rgb(0 0 0 / .34)
 - `--on-cat`: oklch(0.22 0.03 260)
 
 ## Chart colours
@@ -374,6 +389,9 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--ring-own`: inset 0 0 0 1.5px var(--own)
 - `--ring-machine`: inset 0 -2px 0 var(--cat, var(--hair))
 - `--mark-shadow`: inset 0 1px 0 color-mix(in srgb, white 35%, transparent), 0 3px 7px -3px color-mix(in oklab, var(--…
+- `--card-base`: oklab(from var(--card-color, var(--card-plain)) min(l, .7) a b)
+- `--card-fill`: linear-gradient(150deg, color-mix(in oklab, var(--b) 88%, #fff) 0%, var(--b) 45%, color-mix(in okla…
+- `--card-shadow`: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -2px 1px rgb(0 0 0 / .22), 0 14px 26px -14px color-mi…
 - `--cat-bar`: inset 3px 0 0 var(--cat, var(--accent))
 - `--cat-bar-focus`: var(--cat-bar), 0 0 0 3px var(--accent-soft)
 - `--raised-ticked`: var(--raised), 0 0 0 3px var(--accent)

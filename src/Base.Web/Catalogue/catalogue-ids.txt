@@ -50,6 +50,7 @@ chart-close-to-its-values
 chart-data-selector
 chart-donut
 chart-lines
+chart-on-a-card
 chart-with-gaps
 chart-with-legend
 chat
@@ -70,6 +71,8 @@ clock-and-open-calendar
 code-field
 code-view
 colour-choice
+coloured-cards
+coloured-head-of-a-page
 columns-of-cards
 confirm
 confirm-dialog
@@ -155,6 +158,7 @@ grouped-columns-of-task-rows
 grouped-list
 head-field
 head-of-an-item
+heart-key
 hero-card-with-a-number-trio
 hero-carousel
 hint
@@ -232,6 +236,7 @@ number-boxes
 number-boxes-in-a-category-colour
 number-trio-with-a-tone
 one-at-a-time
+one-coloured-card
 one-press-chooses
 only-wide-and-only-phone
 open-an-app-in-the-desk
