@@ -26712,6 +26712,11 @@
           "access": "init"
         },
         {
+          "name": "QuietBar",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "RowMenu",
           "type": "TableMenu<TRow>",
           "access": "init"
