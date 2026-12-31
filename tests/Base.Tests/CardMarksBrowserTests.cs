@@ -15,8 +15,9 @@ public partial class SoftNavBrowserTests
     public async Task Task_cards_are_marked_with_the_mouse_a_long_press_and_the_keyboard()
     {
         await using var page = await Page.OpenAsync(role: "admin");
-        await page.WidthAsync(1440, 900);
-        await page.LoadAsync("/base/catalog?only=a-board-of-task-cards", 1440);
+        // under 900 px the catalogue's board has its height (from there on a board fills a window of its own)
+        await page.WidthAsync(800, 900);
+        await page.LoadAsync("/base/catalog?only=a-board-of-task-cards", 800);
         await page.UntilAsync("!!customElements.get('b-cardmarks')");
         await page.RunAsync(OneBoard);
         var cards = int.Parse(await page.TextAsync($"String(document.querySelectorAll('{CardBoxes}').length)"), System.Globalization.CultureInfo.InvariantCulture);
