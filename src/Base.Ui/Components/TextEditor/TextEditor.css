@@ -9,7 +9,7 @@
 .ed-note { padding: var(--s2) var(--s3); border-radius: var(--r-m); background: var(--danger-soft); color: var(--on-danger-soft); font-size: var(--text-s); }
 .ed-note.info { background: var(--warn-soft); color: var(--on-warn-soft); }
 .ed .ed-area { flex: 1; min-height: 0; width: 100%; resize: none; padding: var(--s3); border: 0; border-radius: var(--r-l); background: var(--surface); box-shadow: var(--shadow-card); color: var(--text); font-family: var(--font-mono); font-size: var(--text-s); line-height: 1.55; tab-size: 2; overflow: auto; }
-.ed .ed-area:focus, .ed .ed-area:focus-visible { outline: none; background: var(--surface); box-shadow: var(--shadow-card), 0 0 0 2px var(--accent-ink); }
+.ed .ed-area:focus, .ed .ed-area:focus-visible { outline: none; background: var(--surface); box-shadow: var(--shadow-card), var(--editor-ring); }
 .ed-status { display: flex; gap: var(--s4); padding: 0 var(--s2); font-size: var(--text-xs); color: var(--text-2); }
 .ed-status.bad .ed-json { color: var(--danger); }
 .ed-status-r { margin-left: auto; color: var(--text-3); }

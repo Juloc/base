@@ -4,12 +4,12 @@
 .fmark { display: grid; place-items: center; width: 28px; height: 28px; flex: none; overflow: hidden; border-radius: var(--r-s); background: var(--surface-2); color: var(--text-2); }
 .fmark .icon { width: 18px; height: 18px; }
 .fmark-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.fmark-badge[class*="fmark-b-"] { background: var(--b); color: #fff; font-size: 9px; font-weight: 700; line-height: 1; text-transform: uppercase; }
-.fmark-b-pdf { --b: #d93025; }
-.fmark-b-arc { --b: #8a5a00; }
-.fmark-b-txt { --b: #5f6368; }
-.fmark-b-md { --b: #1a73e8; }
-.fmark-b-doc { --b: #2b579a; }
-.fmark-b-xls { --b: #217346; }
-.fmark-b-vid { --b: #7b1fa2; }
-.fmark-b-aud { --b: #e8710a; }
+.fmark-badge[class*="fmark-b-"] { background: var(--b); color: var(--file-ink); font-size: 9px; font-weight: 700; line-height: 1; text-transform: uppercase; }
+.fmark-b-pdf { --b: var(--file-pdf); }
+.fmark-b-arc { --b: var(--file-arc); }
+.fmark-b-txt { --b: var(--file-txt); }
+.fmark-b-md { --b: var(--file-md); }
+.fmark-b-doc { --b: var(--file-doc); }
+.fmark-b-xls { --b: var(--file-xls); }
+.fmark-b-vid { --b: var(--file-vid); }
+.fmark-b-aud { --b: var(--file-aud); }
