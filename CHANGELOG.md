@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.192 (on dev; the release will be 2.0.1)
 
+- **No back arrow on the pages of the side menu** (decision 1172): a place, an area of the settings and their lists show no arrow before the heading, and the heading stands at the edge. A page below one keeps it. Changes the look of every app from 900 px on.
+
 ## 2.0.1-dev.191 (tagged 31 Dec)
 
 - **One condition "this person's access holds"** (AUTH-14, decision 1171): `PersonAccess.Holds(alias)` and `PersonAccess.HoldsFor("table.column")`, `UserRow.AccessHolds`. A person whose access ended in the hub is now also in no own group: not listed, nothing can be shared with them, no share of theirs or to them counts until they are let in again (migration `accounts/046_peers_access`); the steps of an imported sign-in and taking the authenticator away refuse them. **For every app:** write your statements through it (a helper of your own can go). `check-app.sh` now fails on `state = 'active'` without `hub_ended_at is null`; exceptions with their reason in `scripts/access-allow.txt`.

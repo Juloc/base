@@ -383,6 +383,16 @@ internal static class ShellFrame
         return AreaAt(info, path)?.Parent ?? list;
     }
 
+    /// <summary>Whether the page is itself an entry of the side menu (a place, an area of the settings or of the administration, or one of their lists), not a page below one: nothing lies above it, so it shows no way back (decision 1172).</summary>
+    internal static bool IsMenuPage(ShellInfo info, RequestScope scope, string path)
+    {
+        static string Bare(string at) { var i = at.AsSpan().IndexOfAny('?', '#'); var p = i < 0 ? at : at[..i]; return p.Length > 1 ? p.TrimEnd('/') : p; }
+        var here = Bare(path);
+        if (here == AdministrationPath) return true;
+        foreach (var p in info.Places) if ((!p.MenuOnly || p.IsArea) && p.Parent is null && Visible(scope, p) && Bare(p.Path) == here) return true;          // an area under another one is no entry of its own
+        return false;
+    }
+
     /// <summary>The settings of the app: its first foot place (the list of the settings areas), else where the person button leads.</summary>
     internal static string SettingsHref(ShellInfo info, RequestScope scope)
     {
@@ -679,6 +689,7 @@ internal static class ShellFrame
         if ((marks & PageMarks.KeepsTitle) != 0) h.Class("keeps-title"u8);
         if ((marks & PageMarks.Tray) != 0) h.Class("with-tray"u8);
         if ((marks & PageMarks.HeadTabs) != 0) h.Class("head-tabs"u8);
+        if ((marks & PageMarks.MenuPage) != 0) h.Class("menu-page"u8);
     }
 
     /// <summary>Everything before the content of the page: the skip link, the side menu, the head, and the opening of <c>main</c>.</summary>
@@ -1234,7 +1245,7 @@ internal static class ShellFrame
 
 /// <summary>What the frame knows of a page's content before it writes it (the parts standing directly in the page; one nested deeper is still found by the stylesheet's <c>:has()</c>).</summary>
 [Flags]
-internal enum PageMarks { None = 0, Panel = 1, Search = 2, SplitTitle = 4, KeepsTitle = 8, Tray = 16, HeadTabs = 32, SplitLine = 64 }
+internal enum PageMarks { None = 0, Panel = 1, Search = 2, SplitTitle = 4, KeepsTitle = 8, Tray = 16, HeadTabs = 32, SplitLine = 64, MenuPage = 128 }
 
 /// <summary>A part that says which <see cref="PageMarks"/> it brings.</summary>
 internal interface IMarksFrame { PageMarks Marks { get; } }
