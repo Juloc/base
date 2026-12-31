@@ -49,6 +49,8 @@ check "the optional Paperless module is in base/ but not in the solution (decisi
 echo "it builds and is clean"
 check "builds (app, tests, modules)" nice -n 10 dotnet build "$app/TestApp.slnx" -clp:ErrorsOnly
 check "check-app.sh finds nothing" "$src/scripts/check-app.sh" "$app" --head
+# last, because it changes the copy: the picture scripts/lib.sh brings for an app's name is the one the build embeds, with no line in the app (decision 1173)
+check "the build embeds the one whole picture of the copy by itself" bash -c 'cp -r "$2/src/Base.Web/AppIcons/mail" "$1/base/src/Base.Web/AppIcons/" && dotnet msbuild "$1/base/src/Base.Web/Base.Web.csproj" -t:EmbedAppIcons -getItem:BaseAppIconId | grep -q "\"Identity\": \"mail\""' _ "$app" "$src"
 check "a sync of the copy changes nothing" bash -c '"$1/scripts/sync-base.sh" "$2" --head >/dev/null && "$1/scripts/check-app.sh" "$2" --head >/dev/null' _ "$src" "$app"
 
 echo "its page budget test"

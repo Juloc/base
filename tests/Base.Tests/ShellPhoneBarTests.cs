@@ -87,7 +87,7 @@ public partial class ShellTests
         Assert.Contains("<span class=\"btile\">", plain);
         Assert.DoesNotContain("<span class=\"btile\"><img", plain);
         // the tile drops its plate under an image
-        Assert.Contains(".btile:has(> img) { background: none; overflow: hidden; }", Repo.KitCss());
+        Assert.Contains(".btile:has(> img) { background: none; box-shadow: none; overflow: visible; }", Repo.KitCss());
     }
 
     [Fact]

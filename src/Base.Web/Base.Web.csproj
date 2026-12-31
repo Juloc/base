@@ -31,9 +31,9 @@
        So no app carries the other sets. A target, because a glob made from an item's name cannot be written in a plain item group. -->
   <Target Name="EmbedAppIcons" BeforeTargets="AssignTargetPaths">
     <ItemGroup>
-      <WholeAppIcon Include="AppIcons\*\icon-512.png" Condition="'$(BaseAppIcon)' == '' And Exists('..\..\MANIFEST')" />
-      <BaseAppIconId Include="$(BaseAppIcon)" />
-      <BaseAppIconId Include="@(WholeAppIcon->'$([System.IO.Path]::GetFileName($([System.IO.Path]::GetDirectoryName('%(FullPath)'))))')" />
+      <WholeAppIcon Include="AppIcons\*\icon-512.png" Condition="'$(BaseAppIcon)' == '' And Exists('$(MSBuildProjectDirectory)\..\..\MANIFEST')" />
+      <WholeAppIcon Set="$([System.IO.Path]::GetFileName($([System.IO.Path]::GetDirectoryName('%(WholeAppIcon.FullPath)'))))" />
+      <BaseAppIconId Include="$(BaseAppIcon);@(WholeAppIcon->'%(Set)')" />
       <AppIconFile Include="AppIcons\%(BaseAppIconId.Identity)\*.*" Set="%(BaseAppIconId.Identity)" />
       <EmbeddedResource Include="@(AppIconFile)" LogicalName="appicons/%(AppIconFile.Set)/%(AppIconFile.Filename)%(AppIconFile.Extension)" />
     </ItemGroup>
