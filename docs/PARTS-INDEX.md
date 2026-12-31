@@ -246,6 +246,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `problem-notice` Problem notice: ProblemNotice — What went wrong, in words, at the top of a form or a dialog: the text err.<code> of the error, else a general one; a lockout says how long to wait.
 - `state-chip--countdown--late-text-and-tint-dot` State chip, countdown, late text and tint dot: StateChip, CountdownTag, LateText, TintDot — Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…
 - `install-question` Install question: InstallAsk — Asks once whether the app shall be installed as a window of its own (decision 970).
+- `install-key` Install key: InstallKey — The place in the settings where a person installs the app (decision 1174): its picture, its name and the key.
 - `toast-with-undo` Toast with Undo: Toast, HintAction — A toast in place, with one action at its end.
 - `locked-frame` Locked frame: LockedFrame, PlainTextBody — Outside HTML (an HTML mail) in a frame that can do nothing: no script, no form, no origin of its own, and a content policy that the endpoint sends with it.
 - `what-is-missing-to-connect` What is missing to connect: OutsideMissing, OutsideWay, OutsideWayKind — One sentence and one key for what stands before a connect (decision 1054, ReadOutsideWay): the right at the hub (the key to allow it for who holds the settings…
