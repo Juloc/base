@@ -517,6 +517,12 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         }
 
         var guides = columns && n > 0 ? ChartMath.ColumnGuides(top, whole) : null;       // the guides of columns stand at round values, the top is just above the highest one
+        // small values: two decimals would write the same number on every guide. One decimal more than the step needs, so a value between two guides is told apart too
+        if (Format is null && Scale is null && n > 0 && !whole && (guides is [var first, ..] ? first : top / 4) is > 0 and < 0.1 and var step)
+        {
+            var decimals = ChartMath.Decimals(step) + 1;
+            format = v => ChartMath.Format(v, lang, decimals);
+        }
 
         h.Use("c/Chart.js");
         h.Use("c/ChartForms.css");

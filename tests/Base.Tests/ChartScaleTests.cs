@@ -110,6 +110,26 @@ public class ChartScaleTests
         Assert.Throws<ArgumentException>(() => ChartScale.Between(double.NaN, 5));
     }
 
+    [Theory]
+    [InlineData(ChartKind.Bars, 0.0026, "0.0026")]
+    [InlineData(ChartKind.BarsStacked, 0.0026, "0.0026")]
+    [InlineData(ChartKind.BarsHorizontal, 0.0026, "0.0026")]
+    [InlineData(ChartKind.Area, 0.0026, "0.0026")]
+    [InlineData(ChartKind.Bars, 0.03, "0.03")]
+    [InlineData(ChartKind.Bars, 0.026, "0.026")]
+    public void Small_values_without_a_scale_get_guides_that_differ(ChartKind kind, double value, string written)
+    {
+        var html = Render(new Chart("c", [new("S")], [new ChartPoint("a", [value]), new ChartPoint("b", [value / 2])]) { Kind = kind });
+        var guides = YLabels(html);
+        Assert.Equal(guides.Length, guides.Distinct().Count());
+        Assert.DoesNotContain("0", guides);
+        Assert.Contains(">" + written + "<", html);
+    }
+
+    [Fact]
+    public void Values_from_a_tenth_on_are_written_as_before() =>
+        Assert.Contains(">2.35<", Render(new Chart("c", [new("S")], [new ChartPoint("a", [2.346])]) { Kind = ChartKind.Bars }));
+
     [Fact]
     public void Tiny_steps_are_written_with_their_decimals() =>
         Assert.Equal(5, YLabels(Render(Lines(Days(0.000101, 0.000103), ChartScale.Close))).Distinct().Count());
