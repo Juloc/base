@@ -125,17 +125,24 @@ public class PwaTests
     }
 
     [Fact]
-    public void The_colours_come_from_the_accent_and_the_text_on_it_is_black_or_white()
+    public void The_colours_come_from_the_accent_and_a_drawn_picture_has_the_strength_of_the_familys()
     {
-        var violet = Pwa.Colours(Options() with { AccentHue = 299 });
-        Assert.Equal((1.0, 1.0, 1.0), violet.On);                                         // a dark violet takes white
-        var cyan = Pwa.Colours(Options() with { AccentColor = "#00e5ff" });
-        Assert.Equal("#00e5ff", Pwa.Hex(cyan.Fill));
-        Assert.Equal((0.0, 0.0, 0.0), cyan.On);                                           // a light colour takes black
-        // the page colour is a near white of the same hue
-        var (_, _, page) = cyan;
-        Assert.True(page.R > 0.9 && page.G > 0.9 && page.B > 0.9);
-        Assert.True(page.R < page.B);                                                    // tinted towards cyan, not red
+        Assert.Equal("#00e5ff", Pwa.Hex(Pwa.Accent(Options() with { AccentColor = "#00e5ff" })));
+        // whatever the app's own colour is, dark or pale: the picture keeps its hue and gets the same light and strength, lighter above than below
+        var dark = Pwa.InkOf(Pwa.FromOklch(0.2, 0.05, 150)); var pale = Pwa.InkOf(Pwa.FromOklch(0.9, 0.05, 150));
+        foreach (var ink in new[] { dark, pale })
+        {
+            Assert.True(ink.Top.G > ink.Top.R + 0.05 && ink.Top.G > ink.Top.B + 0.05, $"{ink}");
+            Assert.True(ink.Top.G > ink.Low.G, $"{ink}");
+        }
+        // an app without a colour is grey, and neither black nor white: it shows on a light and on a dark tab
+        var grey = Pwa.InkOfHue(null);
+        foreach (var c in new[] { grey.Top, grey.Low }) { Assert.True(Math.Abs(c.R - c.B) < 0.04, $"{c}"); Assert.InRange(c.R, 0.25, 0.65); }
+        // the page colours are the ones of tokens.css: nearly white and nearly black, with a trace of the hue
+        var cyan = Options() with { AccentColor = "#00e5ff" };
+        var light = Pwa.PageColour(cyan, dark: false); var night = Pwa.PageColour(cyan, dark: true);
+        Assert.True(light.R > 0.97 && light.R < light.B);
+        Assert.True(night.B < 0.06 && night.R < night.B);
         // the conversion round-trips a known colour: oklch(0.7 0.1 150) is a calm green
         var green = Pwa.FromOklch(0.7, 0.1, 150);
         Assert.True(green.G > green.R && green.G > green.B);

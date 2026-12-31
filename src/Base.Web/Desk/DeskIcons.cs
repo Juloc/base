@@ -207,11 +207,8 @@ public sealed class DeskIcons(Func<string, ForeignAppIcon?> apps, DeskIconHttp h
         return w is >= 16 and <= 1024 && h is >= 16 and <= 1024;
     }
 
-    private static byte[] Draw(ForeignAppIcon app)
-    {
-        var (bg, fg, _) = Pwa.ColoursOfHue(app.AccentHue);
-        return Raster.Png(192, Pwa.Glyph(app.Icon ?? "grid"), bg, fg, Raster.Kind.Any);
-    }
+    private static byte[] Draw(ForeignAppIcon app) =>
+        Raster.Png(192, Pwa.Glyph(app.Icon ?? "grid"), Pwa.InkOfHue(app.AccentHue), Raster.Kind.Any);
 }
 
 internal static class DeskIconDoor

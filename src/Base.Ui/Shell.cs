@@ -158,8 +158,8 @@ public sealed class ShellInfo
     /// <summary>The page behaves like an installed app on a phone (<c>BaseAppOptions.AppTouch</c>).</summary>
     public bool AppTouch { get; init; }
 
-    /// <summary>The app serves designed icons (<c>BaseAppOptions.AppIcon</c>): its pages also link <c>/favicon.svg</c>, <c>/favicon-32.png</c> and <c>/favicon.ico</c>.</summary>
-    public bool DesignedIcons { get; init; }
+    /// <summary>The icons and the bar colours the head of every page names (decision 1173); null (tests): none.</summary>
+    public HeadIcons? HeadIcons { get; init; }
 
     /// <summary>The page of the app's AI (<c>BaseAppOptions.AiPage</c>): when set, the wide top bar of the menu frame shows the spark that leads there, in the accent colour. Null (default): no spark, the app has no AI on.</summary>
     public string? AiPath { get; init; }
@@ -196,8 +196,6 @@ public sealed class ShellInfo
     public string NameFor(string language) => LocalName?.Invoke(language) ?? AppName;
     public Glyph Mark { get; }
 
-    /// <summary>The app serves its own <c>/icon.svg</c> from its wwwroot (its logo, the one the installed app shows): the brand tile of the side list and of the phone's top bar shows that image instead of the glyph. false: the glyph, as always.</summary>
-    public bool OwnLogo { get; init; }
     public IReadOnlyList<Place> Places { get; }
     public bool FilledIcons { get; }
 
@@ -474,8 +472,7 @@ internal static class ShellFrame
     {
         h.Open(Tag.A); h.Class(cls); h.Set(Attr.Href, home);
         h.Open(Tag.Span); h.Class("btile"u8);
-        if (info.OwnLogo || info.DesignedIcons) { h.Open(Tag.Img); h.Set(Attr.Src, "/icon.svg"); h.Set(Attr.Alt, ""); }      // the app brings its own /icon.svg (its wwwroot or its designed set): the tile shows that image, from this origin (img-src 'self')
-        else info.Mark.Write(ref h);
+        info.Mark.Write(ref h);
         h.Close(Tag.Span);
         h.Open(Tag.B); h.Text(info.NameFor(h.Texts.Language)); h.Close(Tag.B);
         h.Close(Tag.A);

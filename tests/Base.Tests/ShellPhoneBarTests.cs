@@ -78,7 +78,7 @@ public partial class ShellTests
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db, o => o with { AppIcon = "finance" });
         await using var _ = kit;
-        Assert.Contains("<span class=\"btile\"><img src=\"/icon.svg\" alt=\"\"></span>", await Page(kit, "/", member));
+        Assert.Matches("<span class=\"btile\"><img src=\"/icon\\.svg\\?v=[0-9a-f]{10}\" alt=\"\"></span>", await Page(kit, "/", member));
         // an app without its own icon keeps the drawn glyph
         await using var db2 = await TestDb.CreateAsync(migrate: false);
         var (kit2, member2, _) = await StartAsync(db2);
@@ -86,10 +86,8 @@ public partial class ShellTests
         var plain = await Page(kit2, "/", member2);
         Assert.Contains("<span class=\"btile\">", plain);
         Assert.DoesNotContain("<span class=\"btile\"><img", plain);
-        // an icon file in the app's wwwroot counts as its own icon too, and the tile drops its plate under an image
-        var app = File.ReadAllText(Repo.Path_("src", "Base.Web", "BaseApp.cs"));
-        Assert.Contains("OwnLogo = sp.GetService<IWebHostEnvironment>()?.WebRootFileProvider.GetFileInfo(\"icon.svg\").Exists == true", app);
-        Assert.Contains(".btile:has(> img) { background: none; overflow: hidden; }", Repo.KitCss());
+        // the tile drops its plate under an image
+        Assert.Contains(".btile:has(> img) { background: none; box-shadow: none; overflow: visible; }", Repo.KitCss());
     }
 
     [Fact]

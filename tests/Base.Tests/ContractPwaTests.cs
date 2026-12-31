@@ -167,7 +167,7 @@ public class ContractPwaTests
 
         var html = (await kit.VisitAsync("/items/new", member)).Html;
         Assert.Contains("<link rel=\"manifest\" href=\"/manifest.webmanifest\" crossorigin=\"use-credentials\">", html);      // without it the browser asks without cookies, and a proxy with a sign-in of its own redirects the request
-        Assert.Contains("<link rel=\"icon\" type=\"image/svg+xml\" href=\"/icon.svg\">", html);
+        Assert.Matches("<link rel=\"icon\" type=\"image/svg\\+xml\" href=\"/favicon\\.svg\\?v=[0-9a-f]{10}\">", html);
         Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/pwa\\.js\"></script>", html);     // no texts: no "new version" offer (decision 742)
         Assert.DoesNotContain("data-update", html);
         Assert.Equal(12, Regex.Matches(html, "<script").Count);          // and Person.first.js (decision 1156), on every signed-in page                          // back means back (Return.js), the notifications (Notify.js, SHELL-05),  a dialog page has no script but the kit file (Escape, DIALOG-01), the registration and the report of the device's zone (a person on "as this device")
@@ -176,7 +176,7 @@ public class ContractPwaTests
         var german = (await kit.VisitAsync("/items/new", await kit.AddPersonAsync("gerd", "member", "de"), acceptLanguage: null)).Html;
         Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/pwa\\.js\"></script>", german);
         Assert.DoesNotContain("Eine neue Version", german);
-        // nobody signed in: the door has none of it
+        // nobody signed in: the door has none of it (its icons it has: AppIconSetTests)
         var door = (await kit.VisitAsync("/sign-in", null)).Html;
         Assert.DoesNotContain("manifest", door);
         Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", door);      // the door has no script of its own; the kit's one file (the eye and Copy, 1.3.1) is the only one it may link

@@ -1,0 +1,6 @@
+# An app gets the picture whose folder has the name of its first project under src/ (small letters, up to the first dot): scripts/lib.sh, decision 1173.
+# Only the apps whose picture has another name stand here: project, folder.
+dockerapp docker
+junotes school
+rechner hosts
+todo to-do
