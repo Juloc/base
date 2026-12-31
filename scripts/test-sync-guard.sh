@@ -49,6 +49,13 @@ mkapp 0.5.1
 out="$("$C" "$app" 2>&1)"
 check "check-app of a stable app still ignores pre-releases (0.10.0, not 0.11.0-rc.1)" has "the base is 0.10.0" "$out"
 
+echo "the picture of an app is found by its name (decision 1173)"
+icons_of() { (source "$repo/scripts/lib.sh"; BASE_SRC="$src"; rm -rf "$tmp/pic"; mkdir -p "$tmp/pic/src/$1"; [ -z "${2:-}" ] || echo "<BaseAppIcon>$2</BaseAppIcon>" > "$tmp/pic/Directory.Build.props"; copy_base "$tmp/pic" >/dev/null; cd "$tmp/pic/base/src/Base.Web/AppIcons" && ls -d */icon-512.png | cut -d/ -f1 | tr '\n' ' '); }
+check "an app with a picture of its name gets that one, whole" test "$(icons_of Mail)" = "mail "
+check "a name in AppIcons/names.txt leads to its picture, also with a dot behind it" test "$(icons_of JuNotes.Frontend)" = "school "
+check "an app nobody has drawn a picture for gets none" test -z "$(icons_of Somethingnew 2>/dev/null)"
+check "the props file of the app wins" test "$(icons_of Mail 'hosts;finance')" = "finance hosts "
+
 echo "stable v1.0.0 exists"
 release 1.0.0
 mkapp 0.5.1

@@ -100,13 +100,25 @@ major_hint() { [ -z "$BASE_NEWER_MAJOR" ] || echo "note: a newer major exists ($
 layout_of_source() { if [ -d "$BASE_SRC/src/Base.Ui" ]; then echo 1; else echo 0; fi; }
 layout_of_app() { if [ -d "$1/base/src/Base.Ui" ]; then echo 1; else echo 0; fi; }
 
+# icon_set_of <app folder>: the family's picture of an app that names none (decision 1173): the folder of src/Base.Web/AppIcons with the name of one of the app's projects, through AppIcons/names.txt
+# where the two differ. Prints nothing for an app nobody has drawn a picture for: the base draws its icons from its symbol.
+icon_set_of() {
+  local sets="$BASE_SRC/src/Base.Web/AppIcons" dir name other
+  for dir in "$1"/src/*/; do
+    name="$(basename "$dir" | tr '[:upper:]' '[:lower:]')"; name="${name%%.*}"
+    other="$(awk -v name="$name" '$1 == name { print $2; exit }' "$sets/names.txt" 2>/dev/null || true)"
+    if [ -f "$sets/${other:-$name}/icon-512.png" ]; then echo "${other:-$name}"; return 0; fi
+  done
+}
+
 # copy_base <app folder>: writes <app>/base fresh from BASE_SRC. The modules and the files follow the layout of the source: a 1.0 source brings
 # Base.Service and Base.Ui and no top-level ui/ (the look lives in Base.Ui/Theme); ui/ is copied only while a module of the source still embeds files from it.
-# Of the designed icon sets (src/Base.Web/AppIcons/<id>/, decision 778) only the ids named by <BaseAppIcon> in the app's Directory.Build.props are copied
+# Of the designed icon sets (src/Base.Web/AppIcons/<id>/, decision 778) only the one of the app's name is copied (icon_set_of), or the ids named by <BaseAppIcon> in its Directory.Build.props
 # (";" separates ids; the props file is read from <app folder>, or from the optional second argument); of every other set only its icon.svg comes along (the family's 3D pictures, decision 843).
 copy_base() {
   local dest="$1/base" m modules="$BASE_MODULES_0X" props="${2:-$1}/Directory.Build.props" id icons=""
   [ ! -f "$props" ] || icons="$(sed -n 's#.*<BaseAppIcon>\([^<]*\)</BaseAppIcon>.*#\1#p' "$props" | head -1 | tr ';' ' ')"
+  [ -n "$icons" ] || icons="$(icon_set_of "${2:-$1}")"
   [ "$(layout_of_source)" -eq 0 ] || modules="$BASE_MODULES_10"
   rm -rf "$dest"
   mkdir -p "$dest/src"

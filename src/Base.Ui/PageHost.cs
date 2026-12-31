@@ -891,7 +891,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         }
         assets.Parts.Add(whole.WrittenSpan, uses);
         PageDocument.WriteHead(new Html(head, set), body.TitleKey, body.TitleText, shell?.NameFor(set.Language), set, caller, assets, uses, (shell?.Installable ?? false) && !body.FramedBySelf, shell?.Look, ctx.Items[Base.Service.SecurityHeaders.StyleNonceKey] as string,
-            DeskOrigin(ctx, shell, caller), shell?.DesignedIcons ?? false, body.Scheme, shell?.KeyboardResizes ?? false, shell?.AppTouch ?? false, BackOnly(ctx, shell), PersonMark(caller));
+            DeskOrigin(ctx, shell, caller), shell?.HeadIcons, body.Scheme, shell?.KeyboardResizes ?? false, shell?.AppTouch ?? false, BackOnly(ctx, shell), PersonMark(caller));
         var t3 = Stopwatch.GetTimestamp();
 
         var bytes = head.WrittenCount + whole.WrittenCount;
