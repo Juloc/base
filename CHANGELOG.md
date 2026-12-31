@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.191 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.192 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.191 (tagged 31 Dec)
 
 - **One condition "this person's access holds"** (AUTH-14, decision 1171): `PersonAccess.Holds(alias)` and `PersonAccess.HoldsFor("table.column")`, `UserRow.AccessHolds`. A person whose access ended in the hub is now also in no own group: not listed, nothing can be shared with them, no share of theirs or to them counts until they are let in again (migration `accounts/046_peers_access`); the steps of an imported sign-in and taking the authenticator away refuse them. **For every app:** write your statements through it (a helper of your own can go). `check-app.sh` now fails on `state = 'active'` without `hub_ended_at is null`; exceptions with their reason in `scripts/access-allow.txt`.
 - **A digest in a tool's answer can be marked as no secret** (TOOL-05, decision 1168): `[property: NotSecret] string Digest` on the output record. That member passes the filter of the tool door when it is hex or base 64 of at most 128 characters (else it is removed), also in the preview a refusal carries; the same text anywhere else is removed as before. A mark on anything but a `string`, or on a name of a secret, stops the start. **For an app** whose next call needs a digest (Caddy: preview, then apply): mark it.
