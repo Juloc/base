@@ -260,6 +260,10 @@ public class BackTests
         var area = await Html("/settings/list");
         Assert.Matches("<a class=\"nav-item nav-back\"[^>]*>.{0,200}<span>Einstellungen schließen</span>", area);
         Assert.DoesNotContain("href", Arrow(area));
+        // an entry of the side menu shows no arrow (decision 1172): the frame says so from the first byte; a page below one, or in no menu, keeps it
+        static string Frame(string html) => System.Text.RegularExpressions.Regex.Match(html, "<div class=\"(shell[^\"]*)\"").Groups[1].Value;
+        foreach (var entry in new[] { area, await Html("/settings/connections"), await Html("/settings/appearance") }) Assert.Contains("menu-page", Frame(entry));
+        foreach (var page in new[] { thing, calendar, await Html("/probe-next") }) Assert.DoesNotContain("menu-page", Frame(page));
     }
 
     [Fact]
