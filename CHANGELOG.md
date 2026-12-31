@@ -11,7 +11,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **The desk fetches the pictures of apps through the outbound guard** (SEC-09), with the allowances of the family's apps: the local network and local names as before, plain http only to a private address, never link-local or multicast. An app whose address resolves to a public one over plain http now shows the drawn picture.
 - **`docs/parts.json` is no longer kept** (897 KB, decision 1169): `tools/PartsMcp` makes the same data from the catalogue when it is asked, so it now also works in an app's copy (`base/tools/PartsMcp`, which builds `base/src/Base.Web`). A script of yours that read the file asks the tool instead.
 - **Fixed: a desk with pinned machines no longer draws their pale marks and the Remote key after the load** (decision 878): the server writes them.
-- **The night's walk starts the start app with its desk** (`--desk-demo`, as `tools/check.sh`): without it the desk's behaviours had nowhere to save (the icon let go at the right edge of a phone failed there for that reason).
+- `tools/walk-gh.sh` walks the base's start app with its desk (`--desk-demo`), as the night and `tools/check.sh` do.
 - `ColorChoice.Apart` (decision 1167): the colour is for a thing, not for the pages. Opt-in.
 
 ## 2.0.1-dev.190 (tagged 30 Dec)
