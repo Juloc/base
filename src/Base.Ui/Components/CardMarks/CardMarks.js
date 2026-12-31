@@ -118,7 +118,11 @@ function onContext(e) {
     items.push(item);
   };
   if (box.checked) {
+    const seen = new Set();                // the bar holds its delete key twice: in its "⋮" and beside it
     for (const key of document.querySelector(`b-pillsel[data-select-form="${CSS.escape(box.getAttribute('form'))}"]`)?.querySelectorAll('a[href], button[form][name]') ?? []) {
+      const id = key.getAttribute('href') ?? key.name + '=' + key.value;
+      if (seen.has(id)) continue;
+      seen.add(id);
       const item = key.cloneNode(true);
       item.className = key.matches('.dgo, .solid, .danger-ink, .danger') ? 'menu-item danger' : 'menu-item';
       item.setAttribute('role', 'menuitem');
