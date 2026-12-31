@@ -160,10 +160,12 @@ public partial class RuleFileTests
         Assert.DoesNotMatch(@"skip-waiting|postMessage|location\.reload|createElement|dataset", pwa);
         None(scripts, @"attachShadow", "shadow DOM: a part wraps working markup (CODE-06)");
         None(scripts, @"\bimport\s*\(|import\s[^;]*from\s+['""](?!\./)|\brequire\(|\bimportScripts\(", "an import of anything but a file beside it (CODE-06: no package, no other server)");
-        None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)", except: f => f.EndsWith("PickField.js", StringComparison.Ordinal) || f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal) || f.EndsWith("InstallAsk.js", StringComparison.Ordinal));
+        None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)", except: f => f.EndsWith("PickField.js", StringComparison.Ordinal) || f.EndsWith("DialogHost.js", StringComparison.Ordinal) || f.EndsWith("LeaveGuard.js", StringComparison.Ordinal) || f.EndsWith("InstallAsk.js", StringComparison.Ordinal) || f.EndsWith("InstallKey.js", StringComparison.Ordinal));
         // PickField.js (decision 1102) opens the choice window the server wrote and, over it, the app's own dialog page as a second window: neither is a question of the browser
         // InstallAsk.js (decision 970) opens the browser's own install question with the event's prompt(), after a press; no window.prompt, alert or confirm
         Assert.Equal(["this.#offer?.prompt("], System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(scripts.Single(f => Path.GetFileName(f) == "InstallAsk.js")), @"[\w.#?]*\b(alert|confirm|prompt)\s*\(").Select(m => m.Value).ToArray());
+        // InstallKey.js (decision 1174): the same question, from the key in the settings
+        Assert.Equal(["this.#offer?.prompt("], System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(scripts.Single(f => Path.GetFileName(f) == "InstallKey.js")), @"[\w.#?]*\b(alert|confirm|prompt)\s*\(").Select(m => m.Value).ToArray());
         None(scripts, @"\b(XMLHttpRequest|WebSocket|sendBeacon)\b", "a transport the parts do not use (D1: no form sent by script)");
         // the one live transport (step 7b): the live feed follows a server-sent event stream of this server, which only ever sends to the page
         // and only stream.js opens it (one connection per address for the feed and the regions of a page); it takes this origin only

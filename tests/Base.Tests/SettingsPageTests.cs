@@ -234,4 +234,28 @@ public class SettingsPageTests
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync("/settings/appearance", await kit.AddPersonAsync("vic", "viewer"), Form("/settings"))).Response.StatusCode);
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/settings/appearance", null)).Response.StatusCode);
     }
+
+    // decision 1174: the person installs the app from its settings; a window of the hub's desk cannot, and on an iPhone no browser asks, so the way stands there instead of a key
+    [Theory]
+    [InlineData("document", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/144.0 Safari/537.36", true, false)]
+    [InlineData("document", "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile Safari/604.1", false, true)]
+    [InlineData("document", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/26.0 Safari/605.1.15", false, true)]
+    [InlineData("document", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/144.0 Safari/537.36", true, false)]
+    [InlineData("iframe", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/144.0 Safari/537.36", false, false)]
+    public async Task The_appearance_offers_the_installation_where_a_browser_can_do_it(string dest, string agent, bool key, bool way)
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        var member = await kit.AddPersonAsync("mia", "member");
+        using var ask = kit.Get("/settings/appearance", member.Token);
+        ask.Headers.Add("Sec-Fetch-Dest", dest);
+        ask.Headers.TryAddWithoutValidation("User-Agent", agent);
+        using var r = await kit.Client.SendAsync(ask, TestContext.Current.CancellationToken);
+        var html = await r.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(key, html.Contains("data-install>", StringComparison.Ordinal));
+        Assert.Equal(key, html.Contains("InstallKey.js", StringComparison.Ordinal));
+        Assert.Equal(way, html.Contains("Home-Bildschirm", StringComparison.Ordinal) || html.Contains("Home Screen", StringComparison.Ordinal));
+        Assert.Equal(key || way, html.Contains("<b-installkey>", StringComparison.Ordinal));
+        Assert.DoesNotContain("b-installkey", (await kit.VisitAsync("/account", member)).Html);       // nowhere else
+    }
 }
