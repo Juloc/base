@@ -8,12 +8,17 @@
 
 ## The night
 
-It was red on 30 Dec. Mended on the branch: the taskbar's pinned machines appearing after the load, the walk of the start app without its desk, and (already in `dev`) two counts in the catalogue. **Still open, in JulOS:** on its page `/settings/ai-julos` the key "Try again" is seen only after the apps were asked, which the walk counts as a part that appears.
+Run on the branch (31 Dec, before `jularr` was merged): todo and docker-app green; the counts in the catalogue and the desk's late taskbar keys are mended. **Still red:**
+
+- base: the walk's "icon let go at the right edge of a phone" passes alone and fails after the desktop wall's behaviour, which leaves its layout for the same browser.
+- JulOS: on `/settings/ai-julos` the key "Try again" is seen only after the apps were asked; its flow `persons` does not press the new question before access is taken away (both in JulOS).
+- finance: a part of the home page appears after the load at phone width (not looked into; its `dev` had moved).
 
 ## Open
 
 - A block of one name keeps its password sign-in shut (audit of 30 Dec, row 7); files too large and lines too long (row 8).
 - The people list shows a person the hub ended as active.
+- Decision numbers 1161 to 1163 stand twice in `DECISIONS.md`.
 - The CSS budget of what every page links is full (`CssPartsTests`): move a part out of `kit.css` instead of adding to it.
 - `new-app.sh` puts a folder `dev/` at an app's root, the same name as the branch, so `git diff dev` is ambiguous: rename it.
 - `AppConnectionStore`, `HubKeys` and `HubSettings` open a sealed text by hand; `SecretBox.OpenText` does it.
