@@ -6,9 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.193 (on dev; the release will be 2.0.1)
 
+- **"Install as an app" in the settings** (decision 1174): `InstallKey` on Appearance, in every app that is installable; nothing to do in an app.
+
 ## 2.0.1-dev.192 (tagged 31 Dec)
 
-- **"Install as an app" in the settings** (decision 1174): `InstallKey` on Appearance, in every app that is installable; nothing to do in an app.
 - **The icon of an app is right by itself** (decision 1173): the sync brings the family's picture with the app's name, the build embeds it, the app serves it for the installed app, the tab, the sign-in and the head of the menu. An app without a picture gets a drawn one in the same look. **For your app:** delete icon files in your `wwwroot` (`icon.svg`, `icon-maskable.svg`, the PNGs), they still win; `<BaseAppIcon>` and `BaseAppOptions.AppIcon` are only needed for several sets. A list of your endpoints gains `/favicon.svg` and `/favicon-32.png`.
 - **The bar over an installed app's window has the page's colour**, also in the dark (`theme-color` in the head of every page). The icons are named on every page, the sign-in too, with the mark of their bytes. An app that is installed already offers its new picture in its three dots ("Review app update", Chrome 144 and newer).
 - `tools/icon-set.mjs <id>` makes every file of an icon set from its `icon.svg`.
