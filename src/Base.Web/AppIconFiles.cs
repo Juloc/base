@@ -7,7 +7,7 @@ namespace Base.Web;
 
 /// <summary>
 /// Every icon file of the app, made once: the family's picture of the app when its build carries one (<see cref="AppIcons"/>), else drawn from its symbol and colour in the same look (<see cref="Pwa.Svg"/>). An app says nothing
-/// for it (decision 1173). The manifest and the head of every page name the files with the mark of their own bytes, so a browser that keeps an icon by its address takes a new one by itself (decision 1092).
+/// for it (decision 1173). The manifest and the head of every page name the files with the mark of their own bytes, so a browser that keeps an icon by its address sees a new one (decision 1092).
 /// </summary>
 internal sealed class AppIconFiles
 {

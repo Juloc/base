@@ -36,7 +36,7 @@ internal static class Pwa
         if (options.AppPictures)      // opt-in: the picture of every embedded set, one fixed address each (an unknown id has no route)
             foreach (var id in AppIcons.Ids) files[AppPictures.PathOf(id)] = ("image/svg+xml", new(() => AppIcons.Read(id, "/icon.svg")));
         var own = app.ServiceProvider.GetRequiredService<IWebHostEnvironment>().WebRootFileProvider;
-        // decision 1092: Chrome (144 and newer) never looks at an icon again whose address is the same, so the address in the manifest carries the picture's own mark and an installed app takes a new icon by itself
+        // decision 1092: Chrome (144 and newer) never looks at an icon again whose address is the same, so the address in the manifest carries the picture's own mark: Chrome then offers the new icon in the three dots of the installed app, and the person says yes to it
         string Stamp(string path) => icons.Stamped(path);
         files["/manifest.webmanifest"] = ("application/manifest+json; charset=utf-8", new(() => Encoding.UTF8.GetBytes(Manifest(info, options, page, stamp: Stamp))));
         foreach (var (path, (type, bytes)) in files.Where(f => !own.GetFileInfo(f.Key).Exists))
