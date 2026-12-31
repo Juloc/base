@@ -138,7 +138,7 @@ function onContext(e) {
   }
   closeMenu();
   const details = h('details', { class: 'menu-wrap' }, h('summary', { hidden: '' }), h('div', { class: 'menu', role: 'menu' }, ...items));
-  menu = h('b-menu', { class: 't-bulk-menu' }, details);
+  menu = h('b-menu', { class: 'card-menu' }, details);
   document.body.append(menu);
   details.addEventListener('toggle', () => { if (!details.open) closeMenu(); });
   const r = row.getBoundingClientRect();

@@ -38,8 +38,8 @@ public partial class SoftNavBrowserTests
 
         // a right click has the card's own list, which starts the marking
         await page.PressAsync(CardBoxes, 1, button: "right");
-        await page.UntilAsync("!!document.querySelector('.t-bulk-menu .menu-item')");
-        await page.RunAsync("document.querySelector('.t-bulk-menu .menu-item').click()");
+        await page.UntilAsync("!!document.querySelector('.card-menu .menu-item')");
+        await page.RunAsync("document.querySelector('.card-menu .menu-item').click()");
         Assert.Equal("01000", await page.TextAsync(Marked));
         await page.RunAsync("document.querySelectorAll('.tick-cell > input[type=checkbox][form]')[3].focus()");
         await page.KeyAsync(" ", 32, " ");
