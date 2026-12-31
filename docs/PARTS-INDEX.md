@@ -340,7 +340,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `what-stands-in-a-cell` What stands in a cell: CutText, MarkSlot, MarkedText, TwoLines, ValueNote, InlineBox, TreeName, TagSlot, NumberCurve — CutText, MarkedText with a MarkSlot, TwoLines, ValueNote and InlineBox for a table of one line a row (Table.OneLineRows); TreeName, TagSlot and NumberCurve for…
 - `fields-that-narrow-a-table--and-a-card-s-foot` Fields that narrow a table, and a card's foot: NarrowRow, FootFacts — NarrowRow is for fields an app's script filters rows with (written hidden); FootFacts puts the facts of a choice beside its button.
 - `a-log-that-fills-the-window--and-a-floating-key` A log that fills the window, and a floating key: FillLog, FloatingKey — FillLog is a page's last part: a row of kinds and one LiveLog that reaches down to the window's end.
-- `a-board-of-task-cards` A board of task cards: ColumnBoard, BoardColumn, TaskRow, NoteLine, EndBox, StarToggle, CatMark — ColumnBoard: columns of cards in one tray.
+- `a-board-of-task-cards` A board of task cards: ColumnBoard, CardMarks, AfterSetup, BoardColumn, TaskRow, NoteLine, EndBox, StarToggle, CatMark — ColumnBoard: columns of cards in one tray.
 - `task-cards-by-day` Task cards by day: TaskDays, TaskDay, TaskCards — TaskDays: what is done, a group per day in one tray; with 640 px of its own width an entry is one line.
 
 ## Parts with script

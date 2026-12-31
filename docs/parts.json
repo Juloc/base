@@ -232,6 +232,29 @@
       ]
     },
     {
+      "name": "AfterSetup",
+      "folder": "src/Base.Ui",
+      "purpose": "ColumnBoard: columns of cards in one tray.",
+      "ids": [
+        "a-board-of-task-cards"
+      ],
+      "entries": [
+        {
+          "id": "a-board-of-task-cards",
+          "title": "A board of task cards",
+          "group": "Records and totals",
+          "purpose": "ColumnBoard: columns of cards in one tray."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent content)"
+      ]
+    },
+    {
       "name": "Agenda",
       "folder": "src/Base.Ui/Components/Agenda",
       "purpose": "Google's schedule view: a heading for each month, a row for each day (the weekday over a round date, today filled), its entries at the right.",
@@ -3279,6 +3302,40 @@
       ]
     },
     {
+      "name": "CardMarks",
+      "folder": "src/Base.Ui/Components/CardMarks",
+      "purpose": "ColumnBoard: columns of cards in one tray.",
+      "ids": [
+        "a-board-of-task-cards"
+      ],
+      "entries": [
+        {
+          "id": "a-board-of-task-cards",
+          "title": "A board of task cards",
+          "group": "Records and totals",
+          "purpose": "ColumnBoard: columns of cards in one tray."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "FormId",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string formId)"
+      ]
+    },
+    {
       "name": "CardNumber",
       "folder": "src/Base.Ui/Components/RecordCard",
       "purpose": "RecordCard: mark, name, tag, one quiet line, numbers and keys in the head; open, up to three columns of CardLines.",
@@ -5847,6 +5904,11 @@
         {
           "name": "Groups",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Marks",
+          "type": "CardMarks",
           "access": "init"
         }
       ],
@@ -18360,7 +18422,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Tail",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IComponent lead, IComponent words, IComponent end)"
       ]
@@ -28065,7 +28133,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Marks",
+          "type": "CardMarks",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(IComponent[] rows)"
       ]
@@ -28333,6 +28407,11 @@
         {
           "name": "Card",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Mark",
+          "type": "RowMark",
           "access": "init"
         }
       ],
