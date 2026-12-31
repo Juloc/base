@@ -6,7 +6,10 @@ namespace Base.Tests;
 public partial class SoftNavBrowserTests
 {
     private const string Marked = "[...document.querySelectorAll('.tick-cell > input[type=checkbox][form]')].map((b) => b.checked ? '1' : '0').join('')";
-    private const string CardBoxes = ".cboard li.task-li .tick-main";
+    private const string CardBoxes = ".cboard .tick-cell > input[form] ~ .tick-main";
+
+    // the catalogue draws an example once for every style of forms, and its frame takes no press: the test takes the first board out of it
+    private const string OneBoard = "(() => { const frame = [...document.querySelectorAll('.cboard-frame')].find((b) => b.getClientRects().length); const box = document.createElement('div'); box.append(frame.parentElement.querySelector('b-cardmarks'), frame); document.querySelector('main').replaceChildren(box); })()";
 
     [Fact]
     public async Task Task_cards_are_marked_with_the_mouse_a_long_press_and_the_keyboard()
@@ -15,6 +18,7 @@ public partial class SoftNavBrowserTests
         await page.WidthAsync(1440, 900);
         await page.LoadAsync("/base/catalog?only=a-board-of-task-cards", 1440);
         await page.UntilAsync("!!customElements.get('b-cardmarks')");
+        await page.RunAsync(OneBoard);
         var cards = int.Parse(await page.TextAsync($"String(document.querySelectorAll('{CardBoxes}').length)"), System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal(5, cards);
 
@@ -26,7 +30,7 @@ public partial class SoftNavBrowserTests
         Assert.Equal("11101", await page.TextAsync(Marked));
         Assert.True(await page.IsAsync("document.documentElement.hasAttribute('data-marking') && location.pathname === '/base/catalog'"));
         // the box stands where the round done key was
-        Assert.True(await page.IsAsync("[...document.querySelectorAll('.tick-cell .tick-button')].every((b) => !b.getClientRects().length)"));
+        Assert.True(await page.IsAsync("[...document.querySelectorAll('.tick-cell > input[form] ~ * .tick-button')].every((b) => !b.getClientRects().length)"));
         await page.KeyAsync("Escape", 27);
         Assert.Equal("00000", await page.TextAsync(Marked));
         Assert.False(await page.IsAsync("document.documentElement.hasAttribute('data-marking')"));
@@ -45,6 +49,7 @@ public partial class SoftNavBrowserTests
         await page.WidthAsync(390, 900);
         await page.LoadAsync("/base/catalog?only=a-board-of-task-cards", 390);
         await page.UntilAsync("!!customElements.get('b-cardmarks')");
+        await page.RunAsync(OneBoard);
         await page.TouchAsync(CardBoxes, 1, 700);
         await page.UntilAsync($"{Marked} === '01000'");
         await page.TouchAsync(CardBoxes, 2, 60);
