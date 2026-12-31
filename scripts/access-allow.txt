@@ -1,0 +1,20 @@
+# AUTH-14: statements of the base that rightly ask state = 'active' alone (tools/access-guard.py). File, tab, a piece of the line.
+# The hub lets the person in again: this is the statement that clears the mark.
+src/Base.Accounts/Logic/SessionStore.cs	u.hub_ended_at is not null and {UserStore.AtThisHubSql}
+# Whether the first setup is done, not who may do something: a marked person still counts as existing.
+src/Base.Accounts/Logic/UserStore.cs	public const string AnyCanSignInSql
+src/Base.Accounts/Logic/UserStore.cs	private const string AnyCanSignInTest
+# Accounts nobody finished (first setup): housekeeping, and the first account of an app that needs no password yet.
+src/Base.Accounts/Logic/UserStore.cs	if (replacePending) await conn.ExecAsync
+src/Base.Accounts/Logic/UserStore.cs	await conn.ExecAsync(tx, "delete from users where not totp_confirmed
+src/Base.Accounts/Logic/UserStore.cs	totp_last_step = 0 where id = $1 and state = 'active' and not totp_confirmed and password_hash = ''
+src/Base.Accounts/Logic/UserStore.cs	private const string NotUnfinished
+# The name a hub sign-in brings: it runs while the mark is still there (it is cleared with the session).
+src/Base.Accounts/Logic/UserStore.cs	try { return await db.ExecAsync("update users set name = $2
+# Old password hashes of an import that ran out are removed, also from a marked person.
+src/Base.Accounts/Logic/UserStore.cs	var Who = "select id from users where imported
+src/Base.Accounts/Logic/UserStore.cs	var joined = await conn.ExecAsync
+src/Base.Accounts/Logic/UserStore.cs	return joined + await conn.ExecAsync
+# Replaced by 046_peers_access (a migration is never changed).
+src/Base.Accounts/Migrations/037_groups.sql	join users p on p.id = a.user_id
+src/Base.Accounts/Migrations/037_groups.sql	join users q on q.id = b.user_id

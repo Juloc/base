@@ -4,3 +4,5 @@ aitool.share_entry.title = Text teilen
 aitool.share_entry.text = Ein Werkzeug der Tests, das etwas nach außen gibt.
 aitool.quiet_entry.title = Text merken
 aitool.quiet_entry.text = Ein Werkzeug der Tests, das nicht sagt, ob etwas hinausgeht.
+aitool.drop_plan.title = Plan verwerfen
+aitool.drop_plan.text = Ein Werkzeug der Tests.

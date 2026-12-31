@@ -249,6 +249,14 @@ rules_10() {
       [ -z "$missing" ] || bad I18N-02 "no text err.<code> in $lang.txt for:$missing"
     done
   fi
+  # AUTH-14: a statement that asks a person for state = 'active' asks hub_ended_at too (tools/access-guard.py; an app's exceptions stand in scripts/access-allow.txt).
+  # Only for an app whose copy has the column and the helper: before that lift there is nothing to mend it with.
+  if [ -f "$app/base/src/Base.Accounts/Logic/PersonAccess.cs" ]; then
+    local found code
+    found="$(python3 "$(dirname "$0")/../tools/access-guard.py" "$app" 2>&1)"; code=$?
+    if [ "$code" -eq 1 ]; then while IFS= read -r f; do bad AUTH-14 "$f"; done <<< "$found"
+    elif [ "$code" -ne 0 ]; then bad AUTH-14 "tools/access-guard.py did not run: $found"; fi
+  fi
   # CONTRACT-02: where the app's definition names an accent in code, it is the one of its app.css (COLOR-01); an app that names none takes the css alone
   css="$(ls "$app"/src/*/Assets/app.css "$app"/src/*/wwwroot/app.css 2>/dev/null | head -1 || true)"
   if [ -n "$css" ]; then

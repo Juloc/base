@@ -15,16 +15,10 @@ public partial class PartsIndexTests
 
     // ---- the parts index ----
 
-    internal static string Name(Type t) => t.IsGenericTypeDefinition ? t.Name[..t.Name.IndexOf('`')] + "<>" : t.Name;
+    internal static string Name(Type t) => PartsMcp.PartsBuild.Name(t);
 
     /// <summary>The first sentence of a note (up to the first full stop followed by a space or the end), spaces collapsed, cut with … when it is longer than <paramref name="max"/>.</summary>
-    internal static string FirstSentence(string note, int max = NoteMax)
-    {
-        var text = Spaces().Replace(note, " ").Trim();
-        var end = FullStop().Match(text);
-        if (end.Success) text = text[..(end.Index + 1)];
-        return text.Length <= max ? text : text[..(max - 1)].TrimEnd() + "…";
-    }
+    internal static string FirstSentence(string note, int max = NoteMax) => PartsMcp.PartsBuild.FirstSentence(note, max);
 
     internal static string BuildPartsIndex(IEnumerable<Catalogue.Entry> entries, IEnumerable<string> groups)
     {
@@ -206,7 +200,6 @@ public partial class PartsIndexTests
     }
 
     [GeneratedRegex(@"\s+")] private static partial Regex Spaces();
-    [GeneratedRegex(@"\.(?=\s|$)")] private static partial Regex FullStop();
     [GeneratedRegex(@"/\*(.*?)\*/", RegexOptions.Singleline)] private static partial Regex Comment();
     [GeneratedRegex(@":not\([^)]*\)")] private static partial Regex NotPart();
     [GeneratedRegex(@"\[data-([a-z]+)=""([^""]*)""\]")] private static partial Regex DataAttr();

@@ -21,9 +21,9 @@ public class ToolDoorTests
 {
     private const string Path = "/api/mcp/v1";
 
-    internal static async Task<(StartAppKit Kit, TestPerson Admin)> StartAsync(TestDb db, Func<BaseAppOptions, BaseAppOptions>? options = null)
+    internal static async Task<(StartAppKit Kit, TestPerson Admin)> StartAsync(TestDb db, Func<BaseAppOptions, BaseAppOptions>? options = null, Action<Microsoft.AspNetCore.Builder.WebApplicationBuilder>? configure = null)
     {
-        var kit = await StartAppKit.StartAsync(db, options: options);
+        var kit = await StartAppKit.StartAsync(db, options: options, configure: configure);
         return (kit, await kit.AddPersonAsync("root", "admin"));
     }
 

@@ -3,7 +3,7 @@ using PartsMcp;
 
 namespace Base.Tests;
 
-/// <summary>The developer tool <c>tools/PartsMcp</c> (UI layer plan step 6b): its stdio loop is run in-process on the generated <c>docs/parts.json</c>.</summary>
+/// <summary>The developer tool <c>tools/PartsMcp</c> (UI layer plan step 6b): its stdio loop is run in-process on the base folder.</summary>
 public class PartsMcpTests
 {
     private static async Task<List<JsonElement>> Talk(params string[] lines)

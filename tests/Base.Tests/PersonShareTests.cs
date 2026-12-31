@@ -82,6 +82,20 @@ public class PersonShareTests
     }
 
     [Fact]
+    public async Task A_person_the_hub_took_the_access_from_is_in_no_own_group_until_they_are_let_in_again()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.ShareAsync(w.Anna, w.Ben.UserId)).Ok);
+
+        await w.W.Db.ExecAsync("update users set hub_ended_at = now() where id = $1", w.Ben.UserId);          // as AccessEnding marks them: the state stays 'active'
+        await w.NothingForBenAsync();
+        Assert.Equal("people.unknown", (await w.ShareAsync(w.Anna, w.Ben.UserId, "y")).Error!.Code);
+
+        await w.W.Db.ExecAsync("update users set hub_ended_at = null where id = $1", w.Ben.UserId);
+        Assert.Equal((true, false), await w.MayAsync(w.Ben, w.Anna));
+    }
+
+    [Fact]
     public async Task The_receiver_sees_the_shared_thing_and_nothing_else_of_the_owner()
     {
         await using var w = await World.CreateAsync();
