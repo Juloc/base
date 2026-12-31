@@ -8,9 +8,8 @@
 
 ## The night
 
-Run on the branch (31 Dec, before `jularr` was merged): todo and docker-app green; the counts in the catalogue and the desk's late taskbar keys are mended. **Still red:**
+Run on the branch (31 Dec, before `jularr` was merged): todo and docker-app green; the counts in the catalogue and the desk's late taskbar keys are mended, and since then the walk's icon let go on a phone (it began with what the behaviour before it had left) and a test address the rule check took for private. **Still red:**
 
-- base: the walk's "icon let go at the right edge of a phone" passes alone and fails after the desktop wall's behaviour, which leaves its layout for the same browser.
 - JulOS: on `/settings/ai-julos` the key "Try again" is seen only after the apps were asked; its flow `persons` does not press the new question before access is taken away (both in JulOS).
 - finance: a part of the home page appears after the load at phone width (not looked into; its `dev` had moved).
 
