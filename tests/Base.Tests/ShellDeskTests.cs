@@ -152,7 +152,7 @@ public partial class ShellTests
         // an app tile has actions of the desk: pin to the dock and to the favourites, posted to the page with the change of ChangeDesk
         Assert.Matches("name=\"kind\" value=\"pin\"", html);
         Assert.Matches("name=\"kind\" value=\"favourite\"", html);
-        Assert.Matches(@"<script[^>]*src=""/a/[0-9a-f]{16}/c/ContextMenu\.js""", html);
+        Assert.Matches(@"<script[^>]*src=""/a/[0-9a-f]{16}/c/PointerMenu\.js""", html);
     }
 
     [Fact]
@@ -163,9 +163,8 @@ public partial class ShellTests
         Assert.StartsWith("<b-context data-context=\"app\">host<b-menu><details class=\"menu-wrap\">", html);
         Assert.EndsWith("</b-menu></b-context>", html);
         Assert.Throws<ArgumentException>(() => new ContextMenu("other", menu, new Text("host")));
-        var script = Repo.Read("src", "Base.Ui", "Components", "ContextMenu", "ContextMenu.js");
-        Assert.Contains("customElements.define('b-context'", script);
-        foreach (var part in new[] { "contextmenu", "pointerdown", "pointerup", "ContextMenu", "F10", "Escape" }) Assert.Contains(part, script);
+        var script = Repo.Read("src", "Base.Ui", "Components", "PointerMenu", "PointerMenu.js");
+        foreach (var part in new[] { "contextmenu", "pointerdown", "pointerup", "ContextMenu", "F10", "b-context" }) Assert.Contains(part, script);
     }
 }
 

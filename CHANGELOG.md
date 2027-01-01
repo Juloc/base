@@ -6,6 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.195 (on dev; the release will be 2.0.1)
 
+- **New: suggestions in the search of a `FilterBar`** (decision 1181): `SuggestAt = "/mail/suggest"`, a `Part` that returns `new SearchResults(q, groups) { Suggest = true }`. The last five searches of a list show in the empty field. The styles of the search's lines moved from `DeskFrame.css` to `SearchResults.css`. No script in the app.
+- **One right click** (decision 1179): whatever has a "⋯" list or named actions (table row, app tile, dock item, window bar, calendar, `SplitList` row, row or card with a "⋯") opens it at the pointer on a right click, a long press by touch (where no swipe or selection claims it) and the menu key. Fields, marked words and links held with Shift keep the browser's menu, also inside tables and tiles. `ContextMenu.js` is gone (`PointerMenu.js`). Nothing to do in an app.
+- **New: actions of a row in a list beside its entry** (decision 1178): `SplitList.Actions = new SplitActions("/mail/act", new("read", "mail.read", Ic.Eye) { When = r => r.Unread }, ...)`. With a mouse up to four keys stand in the place of the time; nothing on touch. A row can carry one short code to copy (`SplitRow { Copy = "482 913" }`), shown at the end of its second line on every device. No script in the app.
+
 ## 2.0.1-dev.194 (tagged 1 Jan)
 
 - **Fixed: the notice above a locked mail stands straight** (decision 1175): symbol, words and the key "Load pictures" on one centre line; on a narrow card the key stands below the words. Words with a mini key in a notice take the class `notice-line` on their wrapper.

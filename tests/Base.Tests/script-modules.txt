@@ -44,6 +44,7 @@ PhoneBack.js
 PhoneShell.js
 PhoneStatus.js
 PickMatch.js
+PointerMenu.js
 ProgramBar.js
 Return.js
 ServerMark.js
@@ -63,3 +64,4 @@ selection-bar.js
 stream-plan.js
 stream.js
 terminal-screen.js
+selection-menu.js
