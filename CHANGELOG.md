@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.194 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.195 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.194 (tagged 1 Jan)
 
 - **Fixed: the notice above a locked mail stands straight** (decision 1175): symbol, words and the key "Load pictures" on one centre line; on a narrow card the key stands below the words. Words with a mini key in a notice take the class `notice-line` on their wrapper.
 - **In a window of the desk and in an installed app a press shows that the next page is loading** (decision 1176): a thin bar at the top after 120 ms, and a list beside an opened entry marks the pressed row at once. Nothing to do in an app. Links of the base that save a file now have the `download` attribute; `MenuItem` and `FileTile` take `Download = true`. Every page links `c/Going.css` and `c/Going.js`.
