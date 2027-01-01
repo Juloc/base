@@ -88,7 +88,8 @@ public partial class SoftNavBrowserTests
         await page.RunAsync("document.getElementById('child').remove()");       // its question would hold the leave of the whole page
         await page.LoadAsync("/base/catalog?only=locked-frame", 1280);
         await page.UntilAsync("customElements.get('b-going')");
-        await page.RunAsync("const a = Object.assign(document.createElement('a'), { id: 'going-link', href: '/base/catalog?slow=1500' }); document.body.append(a); setTimeout(() => a.click(), 0)");
+        await page.RunAsync("const a = Object.assign(document.createElement('a'), { id: 'going-link', href: '/base/catalog?slow=5000' }); document.body.append(a); setTimeout(() => a.click(), 0)");
+        // the next page is far away on purpose: on a slow machine the question below would else meet the change of the page and get no answer
         await Task.Delay(600, TestContext.Current.CancellationToken);
         Assert.False(await page.IsAsync("document.documentElement.hasAttribute('data-going')"), "a tab has the browser's own sign");
         page.AssertNoScriptError();
