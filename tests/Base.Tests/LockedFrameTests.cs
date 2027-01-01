@@ -202,7 +202,7 @@ public class LockedFrameTests
     [Fact]
     public void A_narrow_frame_keeps_a_wide_picture_inside_and_the_policy_stays()
     {
-        Assert.Contains("@media (max-width:640px){img{max-width:100%!important;height:auto!important}}", LockedHtml.Prepare("<img width=600>"));
+        Assert.Contains("@media (max-width:640px){img{max-width:min(100%,calc(100vw - 16px))!important;height:auto!important}td,th{overflow-wrap:anywhere}}", LockedHtml.Prepare("<img width=600>"));
         Assert.Equal(PolicyWithoutImages, LockedHtml.Policy(false));
     }
 
