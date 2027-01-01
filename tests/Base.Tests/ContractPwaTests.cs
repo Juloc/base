@@ -170,7 +170,7 @@ public class ContractPwaTests
         Assert.Matches("<link rel=\"icon\" type=\"image/svg\\+xml\" href=\"/favicon\\.svg\\?v=[0-9a-f]{10}\">", html);
         Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/pwa\\.js\"></script>", html);     // no texts: no "new version" offer (decision 742)
         Assert.DoesNotContain("data-update", html);
-        Assert.Equal(12, Regex.Matches(html, "<script").Count);          // and Person.first.js (decision 1156), on every signed-in page                          // back means back (Return.js), the notifications (Notify.js, SHELL-05),  a dialog page has no script but the kit file (Escape, DIALOG-01), the registration and the report of the device's zone (a person on "as this device")
+        Assert.Equal(13, Regex.Matches(html, "<script").Count);          // and Person.first.js (decision 1156), on every signed-in page                          // back means back (Return.js), the notifications (Notify.js, SHELL-05),  a dialog page has no script but the kit file (Escape, DIALOG-01), the registration, the loading bar (Going.js, decision 1176) and the report of the device's zone (a person on "as this device")
         Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/c/Zone\\.js\"", html);
         // in German the same: the module carries no words, because it shows nothing
         var german = (await kit.VisitAsync("/items/new", await kit.AddPersonAsync("gerd", "member", "de"), acceptLanguage: null)).Html;
@@ -179,7 +179,7 @@ public class ContractPwaTests
         // nobody signed in: the door has none of it (its icons it has: AppIconSetTests)
         var door = (await kit.VisitAsync("/sign-in", null)).Html;
         Assert.DoesNotContain("manifest", door);
-        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", door);      // the door has no script of its own; the kit's one file (the eye and Copy, 1.3.1) is the only one it may link
+        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/(kit|c/Going)\.js"")", door);      // the door has no script of its own; the kit's file (the eye and Copy, 1.3.1) and the loading bar of every page (decision 1176) are all it may link
 
         // the module is a plain file under the build id, immutable, and holds no innerHTML
         var src = Regex.Match(html, "src=\"(/a/[0-9a-f]{16}/pwa\\.js)\"").Groups[1].Value;
@@ -200,7 +200,7 @@ public class ContractPwaTests
         var html = (await kit.VisitAsync("/items/new", member)).Html;
         Assert.DoesNotContain("manifest", html);
         Assert.DoesNotContain("pwa.js", html);
-        Assert.Equal(["c/AutoSave.js", "c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/LeaveGuard.js", "c/Notify.js", "c/Return.js", "c/Zone.js", "kit.js"], Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/([^\"]+)\"").Select(m => m.Groups[1].Value).Order(StringComparer.Ordinal).ToArray());          // only the report of the device's zone
-        Assert.Equal(11, Regex.Matches(html, "<script").Count);          // and Person.first.js (decision 1156)
+        Assert.Equal(["c/AutoSave.js", "c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/Going.js", "c/LeaveGuard.js", "c/Notify.js", "c/Return.js", "c/Zone.js", "kit.js"], Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/([^\"]+)\"").Select(m => m.Groups[1].Value).Order(StringComparer.Ordinal).ToArray());          // only the report of the device's zone
+        Assert.Equal(12, Regex.Matches(html, "<script").Count);          // and Person.first.js (decision 1156)
     }
 }

@@ -22,7 +22,8 @@
 .split-list .split-when.unread { color: var(--accent-ink); font-weight: 700; }
 .split-list .rn + .rm { color: var(--text); font-size: var(--text-s); }
 .split-list .rn:has(> .unread) + .rm { font-weight: 600; }
-.split-list a.row[aria-current] { background: var(--accent-soft); box-shadow: var(--raised); }
+/* the chosen row; while the next one loads (Going.js, decision 1176) it already shows on the pressed row, and on no other */
+.split-list:not(:has(a.row[data-going])) a.row[aria-current], .split-list a.row[data-going] { background: var(--accent-soft); box-shadow: var(--raised); }
 .split-group { list-style: none; padding: var(--s3) 0 var(--s1); }
 .split-group > h3 { margin: 0; color: var(--text-2); font: 600 var(--text-s)/1.2 var(--font); }
 
