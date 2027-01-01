@@ -91,9 +91,47 @@ internal static partial class CatalogueExamples
         return card;
     }
 
+    [Example("Frame", "Search with suggestions", "<c>FilterBar.SuggestAt</c> names a part that answers what was typed with <c>SearchResults { Suggest = true }</c>: groups of links with the typed part marked. Arrow keys, Enter and Escape as in the search of the desk; the empty field shows the last searches. Without script the field is the plain one.", typeof(FilterBar), typeof(SearchResults), Wide = true)]
+    private static IComponent SuggestExample()
+    {
+        // show
+        var bar = new FilterBar("catalog.split.list", "/base/catalog/mail-split", []) { SearchPlaceholderKey = "common.search", SuggestAt = "/base/catalog/suggest" };
+        // end
+        return bar;
+    }
+
     private sealed class SplitPane2(IComponent first, IComponent second) : IComponent
     {
         public void Write(ref Html h) { first.Write(ref h); second.Write(ref h); }
+    }
+}
+
+/// <summary>The suggestions of the example's search, from made-up data.</summary>
+[Part("/base/catalog/suggest", Base.Service.Permissions.Session)]
+internal sealed class CatalogueSuggestPart : Part
+{
+    private static readonly (string Group, string Title, string? Sub, string Icon)[] All =
+    [
+        ("people", "Lena Example", "lena@example.com", Ic.User), ("people", "Max Example", "max@example.com", Ic.User), ("people", "Example Utilities Company for Water and Electricity", "bills@example.com", Ic.User),
+        ("mails", "Meeting on Thursday", "Lena Example · 18:37", Ic.Send), ("mails", "Your yearly bill", "Example Utilities · 15:49", Ic.Send), ("mails", "Photos of the weekend", "Max Example · Fri", Ic.Send),
+        ("files", "Tax documents and receipts of the whole year 2026.pdf", "840 KB", Ic.Folder), ("files", "Holiday photos.zip", "2 MB", Ic.Folder),
+    ];
+
+    private string _q = "";
+
+    public override string? TitleKey => "catalog.split.list";
+
+    public override ValueTask Load(PageContext c)
+    {
+        _q = (c.Query("q") ?? "").Trim();
+        return ValueTask.CompletedTask;
+    }
+
+    public override IComponent Define()
+    {
+        var groups = All.Where(x => _q.Length > 0 && x.Title.Contains(_q, StringComparison.OrdinalIgnoreCase)).GroupBy(x => x.Group)
+            .Select(g => new SearchGroup(g.Key, "catalog.split." + g.Key, [.. g.Select(x => new SearchHit(x.Title, "/base/catalog/mail-split?q=" + Uri.EscapeDataString(x.Title)) { Sub = x.Sub, Icon = x.Icon })])).ToArray();
+        return new SearchResults(_q, groups) { Suggest = true };
     }
 }
 

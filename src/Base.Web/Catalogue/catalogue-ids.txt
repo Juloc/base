@@ -296,6 +296,7 @@ rows-with-meters--links-and-tags
 save-in-files-dialog
 search-results-and-sources
 search-that-runs
+search-with-suggestions
 season-with-a-switch
 secret-shown-once
 server-marks
