@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.198 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.199 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.198 (tagged 1 Jan)
 
 - **New: a number with a minus and a plus key** (`FormControl.Steps()`, decision 1184): typed or stepped, held down it goes on, limits kept; without script a plain number field. The unused stepper of `kit.js` (`.step` with its own number) is gone.
 - **A mail is as high as it is** (decision 1185): in Chrome 154 and later the `LockedFrame` grows with the mail and only the page scrolls; elsewhere as before. Nothing to do in an app.
