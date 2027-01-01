@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.194 (on dev; the release will be 2.0.1)
 
+- **Fixed: the notice above a locked mail stands straight** (decision 1175): symbol, words and the key "Load pictures" on one centre line; on a narrow card the key stands below the words. Words with a mini key in a notice take the class `notice-line` on their wrapper.
+
 ## 2.0.1-dev.193 (tagged 31 Dec)
 
 - **"Install as an app" in the settings** (decision 1174): `InstallKey` on Appearance, in every app that is installable; nothing to do in an app.
