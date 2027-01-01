@@ -11,6 +11,8 @@ public partial class MotionTests
     /// <summary>The allowed keyframes and why. A new one needs a reason here and a person's action or a loading state behind it.</summary>
     internal static readonly Dictionary<string, string> Allowed = new()
     {
+        ["going"] = "the bar at the top while the next page loads, in a frame or an installed app (a loading state, decision 1176)",
+        ["going-in"] = "the same bar under reduced motion: it fades in and stands still",
         ["spin"] = "a spinner: something is loading or a button is busy",
         ["shimmer"] = "the skeleton while content loads",
         ["act-rot"] = "the ring of a running job whose length is not known turns (Material circular indeterminate: a loading state)",

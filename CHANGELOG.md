@@ -6,6 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.194 (on dev; the release will be 2.0.1)
 
+- **Fixed: the notice above a locked mail stands straight** (decision 1175): symbol, words and the key "Load pictures" on one centre line; on a narrow card the key stands below the words. Words with a mini key in a notice take the class `notice-line` on their wrapper.
+- **In a window of the desk and in an installed app a press shows that the next page is loading** (decision 1176): a thin bar at the top after 120 ms, and a list beside an opened entry marks the pressed row at once. Nothing to do in an app. Links of the base that save a file now have the `download` attribute; `MenuItem` and `FileTile` take `Download = true`. Every page links `c/Going.css` and `c/Going.js`.
+- **Fixed: a page with a list beside its entry can no longer be moved up as a whole** (decision 1177): a hidden word low in a column made the document higher than the window, and the top of the menu and of both columns could scroll out of sight. Nothing to do in an app.
+
 ## 2.0.1-dev.193 (tagged 31 Dec)
 
 - **"Install as an app" in the settings** (decision 1174): `InstallKey` on Appearance, in every app that is installable; nothing to do in an app.
