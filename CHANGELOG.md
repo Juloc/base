@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.196 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.197 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.196 (tagged 1 Jan)
 
 - **No letter shows through an app's picture any more**: the first letter under a picture is text, which the rule for the fallback did not reach; seen behind the picture of Finance.
 - **A wide mail fits a phone** (decision 1182): in a narrow `LockedFrame` a mail laid out wider (a 600 px table, `min-width`) is shown whole, scaled down; one that adapts by itself is not. Nothing to do in an app.
