@@ -34,6 +34,18 @@ public partial class SoftNavBrowserTests
     }
 
     [Fact]
+    public async Task In_a_low_window_the_page_of_a_split_view_still_scrolls_to_what_does_not_fit()
+    {
+        await using var page = await Page.OpenAsync(role: "admin", bar: false);
+        await page.WidthAsync(1440, 300);
+        await page.LoadAsync("/base/catalog/mail-split?m=3", 1440);
+        await page.RunAsync(Below(".shell-main > .page"));
+        await page.RunAsync("scrollTo(0, 200)");
+        Assert.Equal("200", await page.TextAsync("String(Math.round(scrollY))"));
+        page.AssertNoScriptError();
+    }
+
+    [Fact]
     public async Task A_page_longer_than_its_window_still_scrolls_beside_the_split_view()
     {
         await using var page = await Page.OpenAsync(role: "admin", bar: false);

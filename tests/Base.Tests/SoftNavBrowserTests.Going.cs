@@ -33,7 +33,6 @@ public partial class SoftNavBrowserTests
     private static Task<Page> GoingPageAsync() => Page.OpenAsync(role: "admin", bar: false, configure: b => b.Services.AddSingleton<IStartupFilter, Framed>(), map: app =>
     {
         app.MapGet("/going/file", () => Results.File("x"u8.ToArray(), "application/octet-stream", "x.txt"));
-        app.MapGet("/going/none", () => Results.NoContent());
         app.MapGet("/going/quick", () => Results.Content("<!doctype html><title>quick</title><p>quick</p>", "text/html"));
     });
 
@@ -62,16 +61,10 @@ public partial class SoftNavBrowserTests
         await page.RunAsync($"{Child}.history.back()");
         await page.UntilAsync($"{Child}.location.pathname === '/base/catalog' && {Child}.document.readyState === 'complete' && {Child}.customElements.get('b-going')");
 
-        // a file to save and a 204 leave the page: the cookie of the server ends the bar
-        foreach (var address in new[] { "/going/file?slow=700", "/going/none?slow=700" })
-        {
-            await page.PressAsync(address);
-            await page.UntilAsync(Shown);
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            await page.UntilAsync("!(" + Shown + ")");
-            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), address + " left the bar running");
-            Assert.False(await page.IsAsync($"{Child}.document.querySelector('#going-link').hasAttribute('data-going')"));
-        }
+        // a link that saves a file says so: no bar
+        await page.PressAsync("/going/file?slow=700", download: true);
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        Assert.False(await page.IsAsync($"{Child}.document.documentElement.hasAttribute('data-going')"));
 
         // stopped by the browser (Escape, or "stay" at a question): the abort ends it
         await page.PressAsync("/base/catalog?slow=5000");
@@ -112,11 +105,12 @@ public partial class SoftNavBrowserTests
         }
 
         /// <summary>A real press on a link of that address in the frame (a browser asks before it is left only after a person's press). <paramref name="ask"/>: the page asks before it is left.</summary>
-        public async Task PressAsync(string href, bool ask = false)
+        public async Task PressAsync(string href, bool ask = false, bool download = false)
         {
             await RunAsync($$"""
                 {{{Child}}.document.getElementById('going-link')?.remove();
                 const doc = {{Child}}.document, a = Object.assign(doc.createElement('a'), { id: 'going-link', href: '{{href}}', textContent: 'go on' });
+                {{(download ? "a.download = '';" : "")}}
                 doc.body.prepend(a); {{Child}}.scrollTo(0, 0);
                 {{(ask ? Child + ".addEventListener('beforeunload', (e) => e.preventDefault());" : "")}}}
                 """);

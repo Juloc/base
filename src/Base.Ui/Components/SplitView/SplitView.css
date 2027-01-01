@@ -110,7 +110,10 @@
   .split-view.two .split-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: -8px; padding: 4px 8px calc(var(--s5) * 2 + var(--pill-h)); }
   .split-view.two .split-scroll > * { flex: none; }
   /* the page around it: the window's height, no scrollbar of its own; the room for the pill is at the end of each side; a window of the desktop (.in-desk) is such a page too */
-  .shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.two) { height: 100dvh; position: relative; overflow: clip; }     /* nothing makes this page scroll as a whole (decision 1177) */
+  .shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.two) { height: 100dvh; }
+  @media (min-height: 700px) {      /* nothing makes this page scroll as a whole (decision 1177); only where everything fits: in a lower window the page scrolls as before */
+    .shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.two) { position: relative; overflow: clip; }
+  }
   .shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.two) > .shell-body { min-height: 0; }
   .shell:not(.topbar) > .shell-body:has(> .shell-main > .page > .split-view.two) > .shell-main { display: flex; flex-direction: column; min-height: 0; padding-top: var(--s5); padding-bottom: 0; }
   /* a calendar's bar stands at the same height as in its other views (TopBar.css gives them the same room above) */
