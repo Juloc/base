@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.197 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.198 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.197 (tagged 1 Jan)
 
 - **A long dialog card opened as a page can be scrolled again** (decision 1183): finger and wheel did nothing, in every app. The dialog over a page still keeps the page behind it still.
 
