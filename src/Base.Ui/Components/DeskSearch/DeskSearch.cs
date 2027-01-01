@@ -77,7 +77,7 @@ public sealed class SearchResults(string query, IReadOnlyList<SearchGroup> group
             if (Suggest && group.Hits.Count == 0) continue;
             h.Open(Tag.Section); h.Class("search-group"u8);
             h.Open(Tag.H3); h.Class("search-group-name"u8); h.T(group.NameKey); h.Close(Tag.H3);
-            h.Open(Tag.Ul); h.Class("list"u8); h.Class("v-dense"u8);
+            h.Open(Tag.Ul); h.Class("list"u8); if (Suggest) h.Class("v-rows"u8); else h.Class("v-dense"u8);      // under a field no stripes: one tinted line is the chosen one
             foreach (var hit in group.Hits)
             {
                 if (Suggest && !hit.IsShown) continue;
