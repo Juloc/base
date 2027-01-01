@@ -392,7 +392,7 @@ public partial class SoftNavBrowserTests
         private static string? Chrome() => new[] { Environment.GetEnvironmentVariable("WALK_CHROME"), "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
             @"C:\Program Files\Google\Chrome\Application\chrome.exe", @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" }.FirstOrDefault(p => p is not null && File.Exists(p));
 
-        public static async Task<Page> OpenAsync(string before = "", string role = "viewer", Action<Microsoft.AspNetCore.Builder.WebApplicationBuilder>? configure = null, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null, Action<Microsoft.AspNetCore.Builder.WebApplication>? map = null, bool bar = true)
+        public static async Task<Page> OpenAsync(string before = "", string role = "viewer", Action<Microsoft.AspNetCore.Builder.WebApplicationBuilder>? configure = null, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null, Action<Microsoft.AspNetCore.Builder.WebApplication>? map = null, bool bar = true, bool mouse = false)
         {
             var chrome = Chrome();
             Assert.SkipWhen(chrome is null, "no Chromium on this machine (WALK_CHROME names one)");
@@ -402,7 +402,7 @@ public partial class SoftNavBrowserTests
                 page._kit = await StartAppKit.StartAsync(page._db, listen: true, configure: configure, map: map,
                     options: o => (options ?? (x => x))(o) with { FrameBar = bar ? () => new Base.Web.Catalogue.FrameBarDemo() : null, SecondFactor = Base.Accounts.SecondFactorMode.Optional });
                 var person = await page._kit.AddPersonAsync("Test Viewer", role, "en");
-                await page.StartAsync(chrome!);
+                await page.StartAsync(chrome!, mouse);
                 foreach (var domain in new[] { "Page", "Runtime", "Log", "Network" }) await page.SendAsync(domain + ".enable");
                 await page.SendAsync("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = 1280, ["height"] = 800, ["deviceScaleFactor"] = 1, ["mobile"] = false });
                 await page.SendAsync("Network.setCookie", new JsonObject { ["name"] = StartAppKit.Cookie, ["value"] = person.Token, ["url"] = page._kit.Origin });
@@ -412,7 +412,7 @@ public partial class SoftNavBrowserTests
             catch { await page.DisposeAsync(); throw; }
         }
 
-        private async Task StartAsync(string chrome)
+        private async Task StartAsync(string chrome, bool mouse)
         {
             // inside a container or on a runner Chromium may not build its sandbox; it only ever opens the test's own app
             foreach (var sandbox in new[] { true, false })
@@ -421,6 +421,8 @@ public partial class SoftNavBrowserTests
                 var start = new ProcessStartInfo(chrome) { RedirectStandardError = true, RedirectStandardOutput = true };
                 foreach (var a in new[] { "--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + _profile, "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-dev-shm-usage", "about:blank" })
                     start.ArgumentList.Add(a);
+                // headless says it has no mouse; this says it has one (media hover and pointer: fine)
+                if (mouse) start.ArgumentList.Add("--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4");
                 if (!sandbox) start.ArgumentList.Add("--no-sandbox");
                 _browser = Process.Start(start)!;
                 _browser.ErrorDataReceived += (_, _) => { }; _browser.OutputDataReceived += (_, _) => { };

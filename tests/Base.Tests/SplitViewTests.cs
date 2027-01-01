@@ -6,7 +6,7 @@ using Base.Ui;
 namespace Base.Tests;
 
 /// <summary>The list beside its opened entry (<see cref="SplitView"/>, <see cref="SplitList"/>, decision 929): the markup of both sides, the chosen row, the entry alone, ids and anchors, and the size of a page of 50 rows.</summary>
-public class SplitViewTests
+public partial class SplitViewTests
 {
     private static readonly (string, string)[] Words = [("t.list", "Inbox"), ("split.unread", "Unread"), ("pager.more", "Load more"), ("common.next", "Next"), ("pager.loading", "Loading"), ("pager.failed", "Could not load."), ("pager.retry", "Try again"), ("t.att", "Attachment")];
 

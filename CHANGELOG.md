@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.195 (on dev; the release will be 2.0.1)
 
+- **New: actions of a row in a list beside its entry** (decision 1178): `SplitList.Actions = new SplitActions("/mail/act", new("read", "mail.read", Ic.Eye) { When = r => r.Unread }, ...)`. With a mouse up to four keys stand in the place of the time; nothing on touch. No script in the app.
+
 ## 2.0.1-dev.194 (tagged 1 Jan)
 
 - **Fixed: the notice above a locked mail stands straight** (decision 1175): symbol, words and the key "Load pictures" on one centre line; on a narrow card the key stands below the words. Words with a mini key in a notice take the class `notice-line` on their wrapper.
