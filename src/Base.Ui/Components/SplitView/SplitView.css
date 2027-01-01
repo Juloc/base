@@ -2,6 +2,7 @@
    A media query, not a container query, because the page around it (its height, the title in the head row) changes with it. */
 .split-view { min-width: 0; }
 .split-pane, .split-scroll { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
+.split-scroll { position: relative; }     /* what is placed absolutely in a column (a word for a screen reader) stays in it and scrolls with it; else it made the whole page higher than the window (decision 1177) */
 .split-side { display: none; }     /* after the line above: the side is a pane too */
 .split-view.has-narrow > .split-entry { display: none; }     /* a small form of its own (Narrow) stands instead of the entry */
 .split-title { display: none; margin: 0; font: 600 22px/1.2 var(--font-head); letter-spacing: -0.02em; overflow-wrap: anywhere; }
@@ -110,7 +111,7 @@
   .split-view.two .split-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: -8px; padding: 4px 8px calc(var(--s5) * 2 + var(--pill-h)); }
   .split-view.two .split-scroll > * { flex: none; }
   /* the page around it: the window's height, no scrollbar of its own; the room for the pill is at the end of each side; a window of the desktop (.in-desk) is such a page too */
-  .shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.two) { height: 100dvh; }
+  .shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.two) { height: 100dvh; position: relative; overflow: clip; }     /* nothing makes this page scroll as a whole (decision 1177) */
   .shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.two) > .shell-body { min-height: 0; }
   .shell:not(.topbar) > .shell-body:has(> .shell-main > .page > .split-view.two) > .shell-main { display: flex; flex-direction: column; min-height: 0; padding-top: var(--s5); padding-bottom: 0; }
   /* a calendar's bar stands at the same height as in its other views (TopBar.css gives them the same room above) */
@@ -159,7 +160,7 @@
   .shell.dock-under .split-view.below > .split-entry > .split-scroll { padding-bottom: var(--s4); }
   .split-view.below > .split-side > .split-scroll { padding-bottom: var(--s2); }
   .split-view.below .split-scroll > * { flex: none; }
-  .shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.below) { height: 100dvh; }
+  .shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.below) { height: 100dvh; position: relative; overflow: clip; }
   .shell:not(.topbar):has(> .shell-body > .shell-main > .page > .split-view.below) > .shell-body { min-height: 0; }
   .shell:not(.topbar) > .shell-body:has(> .shell-main > .page > .split-view.below) > .shell-main { display: flex; flex-direction: column; min-height: 0; padding-top: var(--s5); padding-bottom: 0; }
   .shell:not(.topbar) > .shell-body > .shell-main:has(> .page > .split-view.below) > .page { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
