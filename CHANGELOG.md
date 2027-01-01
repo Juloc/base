@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.196 (tagged 1 Jan)
 
+- **A long dialog card opened as a page can be scrolled again** (decision 1183): finger and wheel did nothing, in every app. The dialog over a page still keeps the page behind it still.
 - **No letter shows through an app's picture any more**: the first letter under a picture is text, which the rule for the fallback did not reach; seen behind the picture of Finance.
 - **A wide mail fits a phone** (decision 1182): in a narrow `LockedFrame` a mail laid out wider (a 600 px table, `min-width`) is shown whole, scaled down; one that adapts by itself is not. Nothing to do in an app.
 
