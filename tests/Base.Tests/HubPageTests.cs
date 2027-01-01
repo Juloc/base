@@ -161,7 +161,7 @@ public partial class HubPageTests
         Assert.DoesNotContain(w.Hub.Url, html);
         Assert.DoesNotContain(TestHub.ClientId, html);
         Assert.DoesNotContain(TestHub.Secret, html);
-        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/(kit\.js|c/HubWindow\.js)"")", html);      // the kit's file for the eye (1.3.1) and the hub's window of an installed app (decision 749) are the only scripts of the door
+        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/(kit\.js|c/HubWindow\.js|c/Going\.js)"")", html);      // the kit's file for the eye (1.3.1) and the hub's window of an installed app (decision 749) and the loading bar of every page (decision 1176) are the only scripts of the door
 
         // the next stop travels with the button
         var next = await w.Kit.VisitAsync("/sign-in?next=%2Fitems%2Fnew", null);
