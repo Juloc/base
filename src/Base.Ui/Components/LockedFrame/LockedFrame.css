@@ -10,7 +10,7 @@
 .locked-swap.locked-medium { height: 28rem; }
 .locked-swap .locked-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
 .locked-swap .locked-behind { opacity: 0; pointer-events: none; }
-/* the frame is as high as the mail and only the page scrolls (decision 1184); a floor for an empty mail, a ceiling for a hostile one (it scrolls inside). Elsewhere the three steps above */
+/* the frame is as high as the mail and only the page scrolls (decision 1185); a floor for an empty mail, a ceiling for a hostile one (it scrolls inside). Elsewhere the three steps above */
 @supports (frame-sizing: content-height) {
   .locked .locked-frame { frame-sizing: content-height; height: auto; min-height: 6rem; max-height: 1000rem; }
   .locked .locked-swap { display: grid; grid-template-columns: minmax(0, 1fr); height: auto; }

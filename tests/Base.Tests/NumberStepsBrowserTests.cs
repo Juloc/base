@@ -25,6 +25,11 @@ public partial class SoftNavBrowserTests
         var at = await page.TextAsync($"{Field}.value");
         await Task.Delay(400, TestContext.Current.CancellationToken);
         Assert.Equal(at, await page.TextAsync($"{Field}.value"));
+        // the click that ends the long press is no step more; a finger that scrolls (down, then cancelled) is none at all
+        await page.RunAsync($"{More}.dispatchEvent(new MouseEvent('click', {{ bubbles: true, detail: 1 }}))");
+        Assert.Equal(at, await page.TextAsync($"{Field}.value"));
+        await page.RunAsync($"{More}.dispatchEvent(new PointerEvent('pointerdown', {{ bubbles: true, button: 0 }})); {More}.dispatchEvent(new PointerEvent('pointercancel', {{ bubbles: true }}))");
+        Assert.Equal(at, await page.TextAsync($"{Field}.value"));
 
         Assert.True(await page.IsAsync($"{More}.getBoundingClientRect().width >= 44 && {More}.getBoundingClientRect().height >= 44"));
         page.AssertNoScriptError();

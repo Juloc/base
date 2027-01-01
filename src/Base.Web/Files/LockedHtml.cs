@@ -59,7 +59,7 @@ public static partial class LockedHtml
     }
 
     /// <summary>
-    /// A mail laid out <paramref name="width"/> px wide in a narrower frame is shown whole, scaled down (decision 1182). Where the frame takes the mail's height (<c>frame-sizing</c>, decision 1184) the <c>zoom</c> is one of fixed steps of
+    /// A mail laid out <paramref name="width"/> px wide in a narrower frame is shown whole, scaled down (decision 1182). Where the frame takes the mail's height (<c>frame-sizing</c>, decision 1185) the <c>zoom</c> is one of fixed steps of
     /// <see cref="Step"/> px: a sandboxed frame is measured with every unit of the viewport or a container at zero. Elsewhere it is the frame's width (<c>100cqw</c> of the root, without a scrollbar) over the mail's width with the body's margin,
     /// <c>tan(atan2())</c> making the number of the two lengths. The address of a link at the foot of the frame keeps its size. A browser that knows neither shows the mail as before, to be scrolled sideways.
     /// </summary>
@@ -133,7 +133,7 @@ public static partial class LockedHtml
     internal static string WithoutMetaAndLink(string html) =>
         MetaOrLinkStart().Replace(MetaOrLinkTag().Replace(html, ""), "&lt;$1");
 
-    /// <summary>Lets the page of <paramref name="origin"/>, and no other, learn the height of the mail (decision 1184). The mail's own tag of this name is gone: every meta tag is taken out.</summary>
+    /// <summary>Lets the page of <paramref name="origin"/>, and no other, learn the height of the mail (decision 1185). The mail's own tag of this name is gone: every meta tag is taken out.</summary>
     private static string Sizing(string? origin) =>
         origin is null ? "" : "<meta name=\"responsive-embedded-sizing\" content=\"allow-origins=" + WebUtility.HtmlEncode(origin) + "\">";
 

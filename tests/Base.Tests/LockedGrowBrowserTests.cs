@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace Base.Tests;
 
-/// <summary>A locked frame as high as its mail (decision 1184), measured in a real browser: the six mails of <c>LockedFitBrowserTests</c>, the second of two frames, and hostile heights. With <c>MAIL_PICTURES</c> the pictures are kept.</summary>
+/// <summary>A locked frame as high as its mail (decision 1185), measured in a real browser: the six mails of <c>LockedFitBrowserTests</c>, the second of two frames, and hostile heights. With <c>MAIL_PICTURES</c> the pictures are kept.</summary>
 public partial class SoftNavBrowserTests
 {
     private const string Heights = "[...document.querySelectorAll('.locked > iframe, .locked > .locked-swap')].map((f) => f.offsetHeight).join(' ')";

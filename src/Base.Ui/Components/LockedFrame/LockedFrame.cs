@@ -14,7 +14,7 @@ public enum LockedSize { Long, Medium, Short }
 /// (<see cref="LoadImagesHref"/>, usually the page itself with the flag, a GET, no script). With <see cref="OutsideImages"/> the frame address gets <c>images=1</c> and the notice is not written.
 /// </para>
 /// <para>
-/// Where the browser has <c>frame-sizing: content-height</c> (Chrome 154) the frame is as high as the mail and only the page scrolls (decision 1184): no script, the answer of <c>LockedHtml</c> names this app's origin as the one that may
+/// Where the browser has <c>frame-sizing: content-height</c> (Chrome 154) the frame is as high as the mail and only the page scrolls (decision 1185): no script, the answer of <c>LockedHtml</c> names this app's origin as the one that may
 /// learn the height. Elsewhere the height is one of the steps of <see cref="Size"/> and the frame scrolls inside: the server guesses it from the HTML (<c>LockedHtml.SizeOf</c>).
 /// </para>
 /// <para>
