@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.197 (on dev; the release will be 2.0.1)
 
+- **New: a number with a minus and a plus key** (`FormControl.Steps()`, decision 1184): typed or stepped, held down it goes on, limits kept; without script a plain number field. The unused stepper of `kit.js` (`.step` with its own number) is gone.
 - **A long dialog card opened as a page can be scrolled again** (decision 1183): finger and wheel did nothing, in every app. The dialog over a page still keeps the page behind it still.
 
 ## 2.0.1-dev.196 (tagged 1 Jan)
