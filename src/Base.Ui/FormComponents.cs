@@ -342,7 +342,7 @@ public sealed class FormControl : IComponent
             if (_steps)
             {
                 h.Use("c/NumberSteps.css"); h.Use("c/NumberSteps.js");
-                h.Open(Tag.Div); h.Class("num-steps"u8);
+                h.Open(Tag.BSteps); h.Class("num-steps"u8);
                 StepKey(ref h, -1, "form.less", Ic.Minus);
             }
             h.Open(Tag.Input); h.Class("input"u8); if (_class is not null) h.Class(_class);
@@ -354,7 +354,7 @@ public sealed class FormControl : IComponent
             if (_suggestions is { Count: > 0 }) h.Set(Attr.List, _id + "-list");
             Common(ref h, error, focus);
             h.Close(Tag.Input);
-            if (_steps) { StepKey(ref h, 1, "form.more", Ic.Plus); h.Close(Tag.Div); }
+            if (_steps) { StepKey(ref h, 1, "form.more", Ic.Plus); h.Close(Tag.BSteps); }
             if (_suggestions is { Count: > 0 })
             {
                 h.Open(Tag.Datalist); h.Set(Attr.Id, _id + "-list");
