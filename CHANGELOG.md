@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.197 (on dev; the release will be 2.0.1)
 
+- **A mail is as high as it is** (decision 1184): in Chrome 154 and later the `LockedFrame` grows with the mail and only the page scrolls; elsewhere as before. Nothing to do in an app.
 - **A long dialog card opened as a page can be scrolled again** (decision 1183): finger and wheel did nothing, in every app. The dialog over a page still keeps the page behind it still.
 
 ## 2.0.1-dev.196 (tagged 1 Jan)
