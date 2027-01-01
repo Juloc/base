@@ -163,9 +163,8 @@ public partial class ShellTests
         Assert.StartsWith("<b-context data-context=\"app\">host<b-menu><details class=\"menu-wrap\">", html);
         Assert.EndsWith("</b-menu></b-context>", html);
         Assert.Throws<ArgumentException>(() => new ContextMenu("other", menu, new Text("host")));
-        var script = Repo.Read("src", "Base.Ui", "Components", "ContextMenu", "ContextMenu.js");
-        Assert.Contains("customElements.define('b-context'", script);
-        foreach (var part in new[] { "contextmenu", "pointerdown", "pointerup", "ContextMenu", "F10", "Escape" }) Assert.Contains(part, script);
+        var script = Repo.Read("src", "Base.Ui", "Components", "PointerMenu", "PointerMenu.js");
+        foreach (var part in new[] { "contextmenu", "pointerdown", "pointerup", "ContextMenu", "F10", "b-context" }) Assert.Contains(part, script);
     }
 }
 

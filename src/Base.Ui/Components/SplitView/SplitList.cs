@@ -153,6 +153,7 @@ public sealed class SplitList(string address, string labelKey, IEnumerable<Split
         public void Write(ref Html h)
         {
             h.Use("c/SplitActs.css");
+            h.Use("c/PointerMenu.js");
             actions.Write(ref h, r, rowsId);
         }
     }

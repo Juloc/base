@@ -241,6 +241,7 @@ number-trio-with-a-tone
 one-at-a-time
 one-coloured-card
 one-press-chooses
+one-right-click
 only-wide-and-only-phone
 open-an-app-in-the-desk
 open-pages-as-tabs

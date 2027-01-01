@@ -79,6 +79,18 @@ internal static partial class CatalogueExamples
         return new SplitPane2(mails, files);
     }
 
+    [Example("Frame", "One right click", "A right click, a long press on a touch device or the menu key opens at the pointer the same list a \"⋯\" or a row's named actions hold: a table row, an app tile, a row of a <c>SplitList</c>, a card with a \"⋯\". Nothing to write: whatever has such a list brings the script. Fields, marked words and a link held with Shift keep the browser's own menu.", typeof(Menu), typeof(SplitActions))]
+    private static IComponent PointerMenuExample()
+    {
+        // show
+        var card = new Card("catalog.split.files", new El(Tag.P, new Text("Holiday photos, tax documents and the receipts of the whole year. Right click anywhere on this card.")))
+        {
+            Action = new Menu("catalog.split.files", MenuItem.Link("catalog.split.move", "/base/catalog/mail-split?m=1", Ic.Folder), MenuItem.Link("catalog.split.archive", "/base/catalog/mail-split?m=2", Ic.Archive)),
+        };
+        // end
+        return card;
+    }
+
     private sealed class SplitPane2(IComponent first, IComponent second) : IComponent
     {
         public void Write(ref Html h) { first.Write(ref h); second.Write(ref h); }
