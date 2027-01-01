@@ -69,6 +69,7 @@ internal static partial class CatalogueExamples
             new("a1", "/base/catalog/mail-split?m=1", "Lena Example", "18:37") { Line = "Meeting on Thursday, and the long list of open points we still have to go through together", Third = "Does 3 pm suit you? I bring the papers.", Unread = true, Lead = new Avatar("Lena Example") },
             new("a2", "/base/catalog/mail-split?m=2", "Example Utilities Company for Water and Electricity", "15:49") { Line = "Your yearly bill", Marks = [new(Ic.Paperclip, "catalog.split.attachment")], Lead = new Avatar("Example Utilities") { Cat = 1 } },
             new("a3", "/base/catalog/mail-split?m=3", "Parcel Service", "Sat") { Line = "Your parcel comes tomorrow", Lead = new Avatar("Parcel Service") { Cat = 2 } },
+            new("a4", "/base/catalog/mail-split?m=6", "Example Bank", "Fri") { Line = "Your sign-in code for the new device, valid for ten minutes from now", Copy = "482 913", Lead = new Avatar("Example Bank") { Cat = 3 } },
         ]) { Actions = mail };
         var files = new SplitList("/base/catalog/acts-files", "catalog.split.files",
         [

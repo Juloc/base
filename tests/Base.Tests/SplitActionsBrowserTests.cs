@@ -19,6 +19,21 @@ public partial class SoftNavBrowserTests
     }
 
     [Fact]
+    public async Task The_code_of_a_row_is_copied_by_one_press_and_the_row_stays_closed()
+    {
+        await using var page = await Page.OpenAsync(role: "admin");
+        await page.WidthAsync(390, 844);
+        await page.TouchAsync();
+        await page.LoadAsync("/base/catalog?only=actions-of-a-row-in-a-list", 390);
+        await page.UntilAsync("customElements.get('b-copy') !== undefined");
+        await page.RunAsync("navigator.clipboard.writeText = (t) => { window.copied = t; return Promise.resolve(); }");
+        // what lies at the middle of the code is the key, not the row's link
+        await page.RunAsync("const c = document.querySelector('#row-a4 > .split-code'); c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); document.elementFromPoint(r.left + 12, r.top + r.height / 2).click()");
+        await page.UntilAsync("window.copied === '482 913'");
+        Assert.True(await page.IsAsync("location.search.includes('only=') && !location.hash"));
+    }
+
+    [Fact]
     public async Task A_touch_device_shows_no_keys()
     {
         await using var page = await Page.OpenAsync(role: "admin");

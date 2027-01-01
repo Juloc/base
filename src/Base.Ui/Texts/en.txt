@@ -746,6 +746,7 @@ search.go = Search
 search.none = Nothing found.
 search.last = Last searches
 search.forget = Remove this search
+split.copy_code = Copy code {code}
 search.hint = Type to search the apps and the settings.
 search.sources = Where to search
 search.sources_save = Save

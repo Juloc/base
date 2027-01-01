@@ -69,6 +69,18 @@ public sealed record SplitRow(string Id, string Href, string Title, string When)
     public IReadOnlyList<SplitMark>? Marks { get; init; }
     public bool Unread { get; init; }
 
+    /// <summary>
+    /// One short text to copy (a sign-in code that stands in a mail): a key at the end of the second line that copies it (<see cref="CopyText"/>'s script) and does not open the row. Text from outside: at most <see cref="CopyMost"/>
+    /// characters, ASCII letters, digits, blank and hyphen; anything else shows nothing (<see cref="Copyable"/>).
+    /// </summary>
+    public string? Copy { get; init; }
+
+    public const int CopyMost = 12;
+
+    /// <summary>The text of <see cref="Copy"/> as it is shown, or null when it may not be.</summary>
+    public static string? Copyable(string? text) =>
+        text is { Length: > 0 and <= CopyMost } && !string.IsNullOrWhiteSpace(text) && text.All(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '-') ? text : null;
+
     /// <summary>The row whose entry is shown beside the list.</summary>
     public bool Current { get; init; }
 
@@ -142,19 +154,40 @@ public sealed class SplitList(string address, string labelKey, IEnumerable<Split
     {
         var anchor = Anchor(r.Id);
         var href = r.Href.Contains('#') ? r.Href : r.Href + "#" + Uri.EscapeDataString(anchor);
-        new ListRow(r.Lead, new Head(r), r.Line is null ? null : new Plain(r.Line))
+        var code = SplitRow.Copyable(r.Copy);
+        var after = actions is null && code is null ? null : new RowKeysAfter(actions, r, rowsId, code);
+        new ListRow(r.Lead, new Head(r), code is not null ? new LineBeforeCode(r.Line, code) : r.Line is null ? null : new Plain(r.Line))
         {
-            Href = href, Id = anchor, Before = gestures is null || !r.Choosable ? null : new Tick(r, gestures), Current = r.Current, Extra = r.Third is null ? null : [new Third(r.Third)], After = actions is null ? null : new RowForm(actions, r, rowsId),
+            Href = href, Id = anchor, Before = gestures is null || !r.Choosable ? null : new Tick(r, gestures), Current = r.Current, Extra = r.Third is null ? null : [new Third(r.Third)], After = after,
         }.Write(ref h);
     }
 
-    private sealed class RowForm(SplitActions actions, SplitRow r, string rowsId) : IComponent
+    // what stands beside the row's link: the keys of its actions and the key that copies
+    private sealed class RowKeysAfter(SplitActions? actions, SplitRow r, string rowsId, string? code) : IComponent
     {
         public void Write(ref Html h)
         {
-            h.Use("c/SplitActs.css");
-            h.Use("c/PointerMenu.js");
-            actions.Write(ref h, r, rowsId);
+            if (actions is not null)
+            {
+                h.Use("c/SplitActs.css");
+                h.Use("c/PointerMenu.js");
+                actions.Write(ref h, r, rowsId);
+            }
+            if (code is not null)
+            {
+                h.Use("c/SplitCopy.css");
+                CopyText.RowKey(ref h, code, r.Third is not null);
+            }
+        }
+    }
+
+    // the second line keeps the room of the key: an unseen stand-in of the same text, so the line is cut and the code never
+    private sealed class LineBeforeCode(string? line, string code) : IComponent
+    {
+        public void Write(ref Html h)
+        {
+            h.Open(Tag.Span); h.Class("split-line-text"u8); h.Text(line ?? ""); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.Class("split-room"u8); h.Set(Attr.Data("code"), code); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Span);
         }
     }
 
