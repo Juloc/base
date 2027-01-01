@@ -1,12 +1,19 @@
 // PointerMenu (decision 1179): the ONE right click, long press (touch) and menu key. Whatever has a "⋯" list or named actions opens that same list at the pointer: a table row, an app tile, a dock item, a window's title bar, a calendar
 // (all <b-context>), a row of a SplitList with actions, a row with a "⋯", a card with a "⋯" in its head; on one of several chosen rows it is the menu of the chosen (selection-menu.js). The browser keeps its own menu in fields, on
-// marked words and on a link held with Shift. Loaded by what has such a list (Menu.js, ContextMenu, Table.js, SplitList); no app writes anything.
+// marked words and on a link held with Shift. Loaded by what has such a list (Menu, ContextMenu, Table.js, SplitList); no app writes anything.
 import { openMenuAt } from './menu-at.js';
 import { browsersOwn, bulkButtons, openSelectionMenu } from './selection-menu.js';
 
 const LONG_PRESS = 500, SLOP = 8;
 const HOST = 'b-context, [data-no-context], tr.t-row, .split-list > li, li:has(.row-more > b-menu), li.row, .card:has(> .card-head > b-menu)';
 const CHOSEN = 'input.t-check, input.rg-tick';
+
+/** Opens a row's own list at a point; a form in it that asks for the page it stands on ({here}) gets that address first. */
+export function openRowMenu(details, x, y, alignRight = false) {
+  const here = location.pathname + location.search;
+  for (const input of details.querySelectorAll('input[name="next"]')) if (input.value === '{here}' || input.dataset.here) { input.dataset.here = '1'; input.value = here; }
+  openMenuAt(details, x, y, alignRight);
+}
 
 /** The innermost thing with a menu around the target; null on a list that is open, or where a part says no (data-no-context). */
 function hostOf(target) {
@@ -35,7 +42,7 @@ function menuOf(host) {
     : host.matches('tr') ? host.querySelector('td.c-act b-menu > details')
     : host.matches('.card') ? host.querySelector(':scope > .card-head > b-menu > details')
     : [...host.querySelectorAll('b-menu > details')].find((d) => d.closest(HOST) === host && d.checkVisibility());
-  return own ? (x, y) => openMenuAt(own, x, y) : null;
+  return own ? (x, y) => openRowMenu(own, x, y) : null;
 }
 
 // where a key's menu stands: at the thing itself

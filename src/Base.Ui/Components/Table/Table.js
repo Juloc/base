@@ -15,7 +15,7 @@
 //  8. (decision 882, TablePanel.Under) A click or Enter on a row follows the address of its chevron (the list with ?panel=<id>, or without it for the open row): the server writes the details under the row (decision 1091).
 import { h, icon, word } from './dom.js';
 import { openMenuAt } from './menu-at.js';
-import './PointerMenu.js';
+import { openRowMenu } from './PointerMenu.js';
 import { subscribe } from './stream.js';
 import { selectionBar } from './selection-bar.js';
 
@@ -211,7 +211,7 @@ class BTable extends HTMLElement {
     const d = e.target;
     if (!(d instanceof HTMLDetailsElement) || !d.open || !d.closest('td.c-act') || d.querySelector('.menu.at-pointer')) return;
     const r = d.querySelector('summary').getBoundingClientRect();
-    openMenuAt(d, r.right, r.bottom + 4, true);
+    openRowMenu(d, r.right, r.bottom + 4, true);
   };
 
   // a long press on a phone: choosing rows starts with this row chosen (a table that cannot choose opens the row's menu)

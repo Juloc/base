@@ -100,8 +100,6 @@ export function topLayer(details) {
 // alignRight: x is the right edge of the list (the "⋯" of a row opens it under the button, ending at the button's right edge)
 export function openMenuAt(details, x, y, alignRight = false) {
   if (!details) return;
-  const here = location.pathname + location.search;
-  for (const input of details.querySelectorAll('input[name="next"]')) if (input.value === '{here}' || input.dataset.here) { input.dataset.here = '1'; input.value = here; }
   for (const other of document.querySelectorAll('b-menu > details[open]')) if (other !== details) other.open = false;
   const panel = details.querySelector('.menu');
   panel.classList.add('at-pointer');

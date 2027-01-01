@@ -2,7 +2,6 @@
 // back to its button) and when the keyboard leaves it, and lifts every list that hangs under a key to the top layer (menu-at.js), so no card or box cuts it. Without the script the menu still works, it just stays open until its button is pressed
 // again. No shadow DOM; the list is measured once it is open, the page itself does not move (no layout shift).
 import { topLayer, panelOf, floorOf } from './menu-at.js';
-import './PointerMenu.js';          // whatever has a "⋯" opens it at the pointer too (decision 1179)
 
 // Only where the list did not go to the top layer (a menu of the desk): one that runs past the lower edge (a frame of the desk ends above the phone's back and home, which would cover it) opens upwards instead, when there is room for it there.
 function up(d, m) {

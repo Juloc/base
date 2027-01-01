@@ -152,7 +152,7 @@ public partial class ShellTests
         // an app tile has actions of the desk: pin to the dock and to the favourites, posted to the page with the change of ChangeDesk
         Assert.Matches("name=\"kind\" value=\"pin\"", html);
         Assert.Matches("name=\"kind\" value=\"favourite\"", html);
-        Assert.Matches(@"<script[^>]*src=""/a/[0-9a-f]{16}/c/ContextMenu\.js""", html);
+        Assert.Matches(@"<script[^>]*src=""/a/[0-9a-f]{16}/c/PointerMenu\.js""", html);
     }
 
     [Fact]
