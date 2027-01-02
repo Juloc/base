@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.199 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.200 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.199 (tagged 2 Jan)
 
 - **A fold row can show a long value whole** (`FoldRow.Whole`, decision 1186): it wraps instead of being cut, for an address or a path. Nothing to do in an app.
 
