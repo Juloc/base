@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.199 (on dev; the release will be 2.0.1)
 
+- **A fold row can show a long value whole** (`FoldRow.Whole`, decision 1186): it wraps instead of being cut, for an address or a path. Nothing to do in an app.
+
 ## 2.0.1-dev.198 (tagged 1 Jan)
 
 - **New: a number with a minus and a plus key** (`FormControl.Steps()`, decision 1184): typed or stepped, held down it goes on, limits kept; without script a plain number field. The unused stepper of `kit.js` (`.step` with its own number) is gone.

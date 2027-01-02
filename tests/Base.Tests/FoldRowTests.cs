@@ -26,6 +26,13 @@ public sealed class FoldRowTests
     }
 
     [Fact]
+    public void A_long_value_stands_whole_when_the_row_says_so()
+    {
+        Assert.Contains("<details class=\"fr whole\"><summary>", Render(new FoldRow("time.allday") { Value = "a-long-name@a-long-domain.example.com", Whole = true }));
+        Assert.DoesNotContain("whole", Render(new FoldRow("time.allday") { Value = "short" }));
+    }
+
+    [Fact]
     public void An_empty_row_says_the_quiet_word_and_the_live_one_is_wrapped()
     {
         var html = Render(new FoldRow("time.allday") { Live = true });
